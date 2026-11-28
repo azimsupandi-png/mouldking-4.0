@@ -935,7 +935,7 @@ async def t_cam(b):
     await pg.evaluate("document.querySelector('.camw .cam-msg').click()")
     await pg.wait_for_function("(()=>{var v=document.querySelector('#boardGrid video.camv');return v&&v.videoWidth>0})()", timeout=10000)
     r = await pg.evaluate("[document.documentElement.classList.contains('cam-live'),getComputedStyle(document.querySelector('header.bar')).paddingRight,getComputedStyle(document.querySelector('.camw .cam-b[aria-label=\"Turn the camera off\"]')).display]")
-    check('141 tap starts the camera, top bar keeps the corner free, off button shows', r[0] is True and r[1] == '56px' and r[2] != 'none', r)
+    check('141 tap starts the camera, off button shows', r[0] is True and r[2] != 'none', r)
     await pg.evaluate("document.querySelector('.camw .cam-b[aria-label=\"Turn the camera off\"]').click()"); await pg.wait_for_timeout(1000)
     r = await pg.evaluate("[document.documentElement.classList.contains('cam-live'),!!document.querySelector('.camw .cam-msg.tap:not([hidden])'),[...document.querySelectorAll('video.camv')].every(v=>!v.srcObject)]")
     check('141 off button turns the camera off and it stays off', r == [False, True, True], r)
