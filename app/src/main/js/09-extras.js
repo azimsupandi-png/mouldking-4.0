@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:143,items:[["fix", "Camera buttons sit at the right edge of the Camera widget again (they had moved towards the middle in builds 141 and 142)"]]},
     {b:142,items:[["fix", "The \u2022\u2022\u2022 options button sits at the far right end of the landscape dashboard bar again (the space kept for the camera dot is removed)"]]},
     {b:141,items:[["new", "Camera setting \"Start the camera\": Automatically, or When I tap it (the camera and Android's green dot stay off until you tap the widget), with a button to turn the camera off again"], ["better", "The camera buttons shrink to fit short widgets"]]},
     {b:140,items:[["fix", "The camera no longer switches on by itself on other pages (when the board refreshes, the phone turns, or you come back to the app), so Android's green camera dot only shows while the Camera widget is on screen"]]},

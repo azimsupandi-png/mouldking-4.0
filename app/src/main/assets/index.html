@@ -2020,7 +2020,7 @@ html.wr-fl[data-v=home] main{padding-bottom:calc(var(--nav-h,64px) + 40px + min(
 .camx .cam-b.on svg{fill:#141414}
 .camx .cam-b[aria-label="Record video"] svg{fill:#E24B4A}
 /* the buttons shrink to fit a short widget instead of being cut off; "camera off" shows only while it is on */
-.camx .cam-btns{align-items:center}
+.camx .cam-btns{align-items:flex-end;pointer-events:none}.camx .cam-btns .cam-b{pointer-events:auto}
 .camx .cam-b{flex:0 1 30px;width:auto;height:auto;aspect-ratio:1;min-height:20px}
 .cam-fsl .cam-b{flex-basis:44px;width:auto;height:auto}
 html:not(.cam-live) .camx .cam-b[aria-label="Turn the camera off"]{display:none}

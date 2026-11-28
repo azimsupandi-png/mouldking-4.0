@@ -939,6 +939,8 @@ async def t_cam(b):
     await pg.evaluate("document.querySelector('.camw .cam-b[aria-label=\"Turn the camera off\"]').click()"); await pg.wait_for_timeout(1000)
     r = await pg.evaluate("[document.documentElement.classList.contains('cam-live'),!!document.querySelector('.camw .cam-msg.tap:not([hidden])'),[...document.querySelectorAll('video.camv')].every(v=>!v.srcObject)]")
     check('141 off button turns the camera off and it stays off', r == [False, True, True], r)
+    r = await pg.evaluate("(()=>{var x=document.querySelector('.camw .camx').getBoundingClientRect();return [...document.querySelectorAll('.camw .cam-b')].filter(b=>b.offsetParent).map(b=>Math.round(x.right-b.getBoundingClientRect().right))})()")
+    check('143 camera buttons sit at the right edge of the picture', len(r) > 0 and all(v <= 8 for v in r), r)
     check('CAM no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close(); await b2.close()
 
