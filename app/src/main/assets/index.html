@@ -2016,6 +2016,17 @@ html.wr-fl[data-v=home] main{padding-bottom:calc(var(--nav-h,64px) + 40px + min(
 .camx .cam-b svg{width:58%;height:58%;fill:currentColor;display:block}
 .camx .cam-b.on svg{fill:#141414}
 .camx .cam-b[aria-label="Record video"] svg{fill:#E24B4A}
+/* the buttons shrink to fit a short widget instead of being cut off; "camera off" shows only while it is on */
+.camx .cam-btns{align-items:center}
+.camx .cam-b{flex:0 1 30px;width:auto;height:auto;aspect-ratio:1;min-height:20px}
+.cam-fsl .cam-b{flex-basis:44px;width:auto;height:auto}
+html:not(.cam-live) .camx .cam-b[aria-label="Turn the camera off"]{display:none}
+/* "Tap to start" card */
+.camx .cam-msg.tap{cursor:pointer;background:radial-gradient(circle at 50% 45%,#1b2029,#07090c 75%);gap:10px;align-content:center;font-weight:700;color:#e8e8ea}
+.camx .cam-msg.tap .cam-tapi{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#ffc400;box-shadow:0 0 18px rgba(255,196,0,.45)}
+.camx .cam-msg.tap .cam-tapi svg{width:30px;height:30px;fill:#141414}
+/* while the camera is on, Android draws its green camera dot in the top right corner: keep that corner free */
+html.cam-live header.bar,html.cam-live #dashBar{padding-right:56px!important}
 /* the camera is not a control: no dimming when no hub is connected */
 :root.dash.nolink .bdw.camw{opacity:1}
 html.v2-nohub #boardGrid > .bdw.camw > *:not(.bdw-ed){opacity:1!important;filter:none!important}

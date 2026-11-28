@@ -927,6 +927,18 @@ async def t_cam(b):
     await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(2600)
     r = await pg.evaluate("[...document.querySelectorAll('video.camv')].every(v=>!v.srcObject||v.srcObject.getTracks().every(t=>t.readyState==='ended'))")
     check('CAM camera turns off when the widget is not on screen', r is True, r)
+    # 141: "When I tap it" - camera waits for a tap, has an off button, and the top bars keep the corner free while on
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("(()=>{window.__gum=0;__t.C.board=__t.cleanBoard([{k:'cam',c:0,d:1,ts:1},{k:'j',c:0,d:1}]);__t.syncBoard()})()"); await pg.wait_for_timeout(1600)
+    r = await pg.evaluate("[window.__gum,!!document.querySelector('.camw .cam-msg.tap'),document.documentElement.classList.contains('cam-live'),getComputedStyle(document.querySelector('.camw .cam-b[aria-label=\"Turn the camera off\"]')).display]")
+    check('141 tap mode: camera stays off and shows Tap to start', r == [0, True, False, 'none'], r)
+    await pg.evaluate("document.querySelector('.camw .cam-msg').click()")
+    await pg.wait_for_function("(()=>{var v=document.querySelector('#boardGrid video.camv');return v&&v.videoWidth>0})()", timeout=10000)
+    r = await pg.evaluate("[document.documentElement.classList.contains('cam-live'),getComputedStyle(document.querySelector('header.bar')).paddingRight,getComputedStyle(document.querySelector('.camw .cam-b[aria-label=\"Turn the camera off\"]')).display]")
+    check('141 tap starts the camera, top bar keeps the corner free, off button shows', r[0] is True and r[1] == '56px' and r[2] != 'none', r)
+    await pg.evaluate("document.querySelector('.camw .cam-b[aria-label=\"Turn the camera off\"]').click()"); await pg.wait_for_timeout(1000)
+    r = await pg.evaluate("[document.documentElement.classList.contains('cam-live'),!!document.querySelector('.camw .cam-msg.tap:not([hidden])'),[...document.querySelectorAll('video.camv')].every(v=>!v.srcObject)]")
+    check('141 off button turns the camera off and it stays off', r == [False, True, True], r)
     check('CAM no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close(); await b2.close()
 

@@ -636,6 +636,8 @@
     if(CAM.st){try{CAM.st.getTracks().forEach(function(t){t.stop()})}catch(_){}}
     CAM.st=null;CAM.track=null;CAM.torch=false;CAM.zoom=1;CAM.face='';CAM.q=0;
     [].forEach.call(document.querySelectorAll('video.camv'),function(v){try{v.srcObject=null}catch(_){}});
+    document.documentElement.classList.remove('cam-live');
+    [].forEach.call(document.querySelectorAll('.bdw.camw'),function(el){if(el.__camIdle) el.__camIdle()});
   }
   function camGet(face,q){
     if(CAM.st&&CAM.face===face&&CAM.q===q) return Promise.resolve(CAM.st);
@@ -645,7 +647,7 @@
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('nocam'));
     var h=q||720;
     CAM.starting=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:Math.round(h*16/9)},height:{ideal:h}}}).then(function(st){
-      CAM.starting=null;CAM.st=st;CAM.face=face;CAM.q=q;CAM.track=st.getVideoTracks()[0]||null;CAM.err='';return st},
+      CAM.starting=null;CAM.st=st;CAM.face=face;CAM.q=q;document.documentElement.classList.add('cam-live');CAM.track=st.getVideoTracks()[0]||null;CAM.err='';return st},
       function(e){CAM.starting=null;CAM.err=(e&&e.name)||'error';throw e});
     return CAM.starting;
   }
@@ -661,9 +663,9 @@
     var on=!bdEditing&&!document.hidden&&!(typeof V2!=='undefined'&&V2&&V2.v!=='drive')&&[].some.call(document.querySelectorAll('video.camv'),function(v){return v.isConnected&&v.offsetParent!==null&&v.srcObject===CAM.st});
     if(on) CAM.lastSeen=Date.now(); else if(!CAM.rec) camStop();
   },700);
-  document.addEventListener('visibilitychange',function(){if(document.hidden) camStop(); else setTimeout(camWake,300)});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){CAM.tapOn=false;camStop()} else setTimeout(camWake,300)});
   // the camera may start only for a widget that is really on screen, on the Drive page, not while editing
-  function camCan(el){return !bdEditing&&!document.hidden&&el.isConnected&&el.offsetParent!==null&&!(typeof V2!=='undefined'&&V2&&V2.v!=='drive')}
+  function camCan(el){return (!el.__ts||CAM.tapOn)&&!bdEditing&&!document.hidden&&el.isConnected&&el.offsetParent!==null&&!(typeof V2!=='undefined'&&V2&&V2.v!=='drive')}
   function camWake(){[].forEach.call(document.querySelectorAll('.bdw.camw'),function(el){if(el.__camStart&&camCan(el)) el.__camStart()})}
   function camName(ext){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return 'MK6_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+ext}
   // saves to the phone's gallery (Pictures/MK6, Movies/MK6) through the app, in pieces; in a browser it downloads
@@ -726,6 +728,8 @@
       document.documentElement.classList.toggle('cam-fs',!!fsL);
       bFs.innerHTML=camI(fsL?'fx':'fs');bFs.setAttribute('aria-label',fsL?'Exit full screen':'Full screen')};
     var bFs=mkB('fs','Full screen',function(){setFs(!fsL)});
+    el.__ts=!!it.ts;
+    if(it.ts) mkB('voff','Turn the camera off',function(){CAM.tapOn=false;if(fsL) setFs(false);if(CAM.rec) camRecStop();camStop()});
     var bTo=mkB('tof','Torch',function(b){var cp=camCaps();if(!CAM.track||!cp.torch){toast('This camera has no torch.');return}
       var on=!CAM.torch;CAM.track.applyConstraints({advanced:[{torch:on}]}).then(function(){CAM.torch=on;b.classList.toggle('on',on);b.innerHTML=camI(on?'ton':'tof')},function(){toast('This camera has no torch.')})});
     var bZm=mkB('1×','Zoom',function(b){var z=CAM.zoom>=2?1:2,cp=camCaps();
@@ -744,8 +748,11 @@
       camGet(face,q).then(function(st){if(!v.isConnected) return;if(v.srcObject!==st) v.srcObject=st;var pr=v.play&&v.play();if(pr&&pr.catch) pr.catch(function(){});msg.hidden=true;CAM.lastSeen=Date.now()},
         function(e){el.__camErr=1;if(!v.isConnected) return;var n=e&&e.name;msg.textContent=n==='NotAllowedError'||n==='SecurityError'?'Camera not allowed. Allow the camera for MK6 Console in the phone’s settings, then tap here.':n==='NotFoundError'||(e&&e.message==='nocam')?'No camera found on this phone.':'The camera could not start. Tap to try again.'})};
     el.__camStart=start;
-    msg.addEventListener('click',function(e){e.stopPropagation();start()});
-    if(bdEditing) msg.textContent='Camera (off while editing)'; else setTimeout(function(){if(camCan(el)) start(); else msg.textContent='Camera (off)'},0);
+    // shown while the camera is off: with "When I tap it" the picture waits for a tap
+    el.__camIdle=function(){if(CAM.st) return;msg.hidden=false;msg.classList.toggle('tap',!!it.ts&&!bdEditing);
+      msg.innerHTML=bdEditing?'Camera (off while editing)':it.ts?'<span class="cam-tapi">'+camI('von')+'</span><span>Tap to start the camera</span>':'Camera (off)'};
+    msg.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;if(it.ts) CAM.tapOn=true;start()});
+    if(bdEditing||it.ts&&!CAM.tapOn) el.__camIdle(); else setTimeout(function(){if(camCan(el)) start(); else el.__camIdle()},0);
     var lastP='',lastR='',lastRec='';
     var upd=function(){
       if(!el.isConnected) return;
@@ -761,7 +768,7 @@
     requestAnimationFrame(upd);
   }
   // Google Material Symbols (Rounded, filled; Apache License 2.0)
-  var CAMI={"fs": "M150-120q-12.75 0-21.37-8.63Q120-137.25 120-150v-240q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v168l558-558H570q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h240q12.75 0 21.38 8.62Q840-822.75 840-810v240q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-168L222-180h168q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z", "fx": "M420-378 143-101q-9 9-21 9t-21-9q-9-9-9-21t9-21l277-277H190q-13 0-21.5-8.5T160-450q0-13 8.5-21.5T190-480h260q13 0 21.5 8.5T480-450v260q0 13-8.5 21.5T450-160q-13 0-21.5-8.5T420-190v-188Zm162-162h188q13 0 21.5 8.5T800-510q0 13-8.5 21.5T770-480H510q-13 0-21.5-8.5T480-510v-260q0-13 8.5-21.5T510-800q13 0 21.5 8.5T540-770v188l277-277q9-9 21-9t21 9q9 9 9 21t-9 21L582-540Z", "ton": "M240-764v-56q0-24.75 17.63-42.38Q275.25-880 300-880h360q24.75 0 42.38 17.62Q720-844.75 720-820v56H240Zm276 423.18q15-14.83 15-36Q531-398 516.18-413q-14.83-15-36-15Q459-428 444-413.18q-15 14.83-15 36Q429-356 443.82-341q14.83 15 36 15Q501-326 516-340.82ZM330-140v-383l-80-117q-5.38-7.73-7.69-16.23Q240-664.73 240-674v-30h480v30q0 9.27-2.31 17.77T710-640l-80 117v383q0 24.75-17.62 42.37Q594.75-80 570-80H390q-24.75 0-42.37-17.63Q330-115.25 330-140Z", "tof": "M341-140v-423L88-816q-9-9-9-21t9-21q9-9 21.5-9t21.5 9l707 707q9 9 9 21t-9 21q-9 9-21.5 9t-21.5-9L641-263v123q0 25-17.5 42.5T581-80H401q-25 0-42.5-17.5T341-140Zm-30-624-60-60q0-25 17.5-40.5T311-880h360q25 0 42.5 17.5T731-820v56H311Zm330 331L371-704h360v30q0 9-2.5 17.5T721-640l-80 117v90Z", "rec": "M282.5-282.5Q200-365 200-480t82.5-197.5Q365-760 480-760t197.5 82.5Q760-595 760-480t-82.5 197.5Q595-200 480-200t-197.5-82.5Z", "stop": "M240-300v-360q0-24.75 17.63-42.38Q275.25-720 300-720h360q24.75 0 42.38 17.62Q720-684.75 720-660v360q0 24.75-17.62 42.37Q684.75-240 660-240H300q-24.75 0-42.37-17.63Q240-275.25 240-300Z", "cam": "M480-267q72 0 121-49t49-121q0-73-49-121.5T480-607q-73 0-121.5 48.5T310-437q0 72 48.5 121T480-267Zm0-60q-48 0-79-31.5T370-437q0-48 31-79t79-31q47 0 78.5 31t31.5 79q0 47-31.5 78.5T480-327ZM140-120q-24 0-42-18t-18-42v-513q0-23 18-41.5t42-18.5h147l55-66q8-11 20-16t26-5h184q14 0 26 5t20 16l55 66h147q23 0 41.5 18.5T880-693v513q0 24-18.5 42T820-120H140Z"};
+  var CAMI={"von":"M140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h520q24 0 42 18t18 42v215l134-134q7-7 16.5-3.5T880-649v338q0 10-9.5 13.5T854-301L720-435v215q0 24-18 42t-42 18H140Z","voff":"m720-525 134-134q7-7 16.5-3.5T880-649v338q0 10-9.5 13.5T854-301L720-435v39q0 20-18.5 27.5T669-375L295-749q-7-7-8-15.5t2-16.5q3-8 10-13.5t17-5.5h344q24 0 42 18t18 42v215ZM827-48 60-815q-9-9-9-21t9-21q9-9 21-9t21 9L869-90q9 9 9 21t-9 21q-9 9-21 9t-21-9ZM159-800l561 561v19q0 24-18 42t-42 18H140q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h19Z","fs": "M150-120q-12.75 0-21.37-8.63Q120-137.25 120-150v-240q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v168l558-558H570q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h240q12.75 0 21.38 8.62Q840-822.75 840-810v240q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-168L222-180h168q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z", "fx": "M420-378 143-101q-9 9-21 9t-21-9q-9-9-9-21t9-21l277-277H190q-13 0-21.5-8.5T160-450q0-13 8.5-21.5T190-480h260q13 0 21.5 8.5T480-450v260q0 13-8.5 21.5T450-160q-13 0-21.5-8.5T420-190v-188Zm162-162h188q13 0 21.5 8.5T800-510q0 13-8.5 21.5T770-480H510q-13 0-21.5-8.5T480-510v-260q0-13 8.5-21.5T510-800q13 0 21.5 8.5T540-770v188l277-277q9-9 21-9t21 9q9 9 9 21t-9 21L582-540Z", "ton": "M240-764v-56q0-24.75 17.63-42.38Q275.25-880 300-880h360q24.75 0 42.38 17.62Q720-844.75 720-820v56H240Zm276 423.18q15-14.83 15-36Q531-398 516.18-413q-14.83-15-36-15Q459-428 444-413.18q-15 14.83-15 36Q429-356 443.82-341q14.83 15 36 15Q501-326 516-340.82ZM330-140v-383l-80-117q-5.38-7.73-7.69-16.23Q240-664.73 240-674v-30h480v30q0 9.27-2.31 17.77T710-640l-80 117v383q0 24.75-17.62 42.37Q594.75-80 570-80H390q-24.75 0-42.37-17.63Q330-115.25 330-140Z", "tof": "M341-140v-423L88-816q-9-9-9-21t9-21q9-9 21.5-9t21.5 9l707 707q9 9 9 21t-9 21q-9 9-21.5 9t-21.5-9L641-263v123q0 25-17.5 42.5T581-80H401q-25 0-42.5-17.5T341-140Zm-30-624-60-60q0-25 17.5-40.5T311-880h360q25 0 42.5 17.5T731-820v56H311Zm330 331L371-704h360v30q0 9-2.5 17.5T721-640l-80 117v90Z", "rec": "M282.5-282.5Q200-365 200-480t82.5-197.5Q365-760 480-760t197.5 82.5Q760-595 760-480t-82.5 197.5Q595-200 480-200t-197.5-82.5Z", "stop": "M240-300v-360q0-24.75 17.63-42.38Q275.25-720 300-720h360q24.75 0 42.38 17.62Q720-684.75 720-660v360q0 24.75-17.62 42.37Q684.75-240 660-240H300q-24.75 0-42.37-17.63Q240-275.25 240-300Z", "cam": "M480-267q72 0 121-49t49-121q0-73-49-121.5T480-607q-73 0-121.5 48.5T310-437q0 72 48.5 121T480-267Zm0-60q-48 0-79-31.5T370-437q0-48 31-79t79-31q47 0 78.5 31t31.5 79q0 47-31.5 78.5T480-327ZM140-120q-24 0-42-18t-18-42v-513q0-23 18-41.5t42-18.5h147l55-66q8-11 20-16t26-5h184q14 0 26 5t20 16l55 66h147q23 0 41.5 18.5T880-693v513q0 24-18.5 42T820-120H140Z"};
   function camI(k){return '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="'+CAMI[k]+'"/></svg>'}
   function L1(i){var t=tagOf(i);return t.charAt(t.length-1)}
   function camEsc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}

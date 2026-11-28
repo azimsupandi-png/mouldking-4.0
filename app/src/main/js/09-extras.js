@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:141,items:[["new", "Camera setting \"Start the camera\": Automatically, or When I tap it (the camera and Android's green dot stay off until you tap the widget), with a button to turn the camera off again"], ["better", "While the camera is on, the top bar leaves the top right corner free so Android's green camera dot doesn't cover buttons; the camera buttons shrink to fit short widgets"]]},
     {b:140,items:[["fix", "The camera no longer switches on by itself on other pages (when the board refreshes, the phone turns, or you come back to the app), so Android's green camera dot only shows while the Camera widget is on screen"]]},
     {b:139,items:[["better", "LED bars widget shows up to 6 channels (Bar 1 to Bar 6)"], ["fix", "The phone's camera turns off at once when you leave the board or edit it, so Android's green camera dot goes away"]]},
     {b:138,items:[["fix", "Camera full screen covers the whole app, top bar included; going back to the board turns the camera on again"], ["better", "Camera buttons use Google Material Symbols icons, and the camera picture is no longer dimmed when no hub is connected"]]},
