@@ -886,6 +886,8 @@
   function bkGroups(sq){var g=[];sq.steps.forEach(function(st,n){if(n>0&&st.par&&g.length) g[g.length-1].push(st); else g.push([st])});return g}
   function bkFlat(G){var out=[];G.forEach(function(g){g.forEach(function(st,k){st.par=k>0;out.push(st)})});return out}
   function bkTimes(sq){var t=0,ls=0,m=new Map();sq.steps.forEach(function(st,n){var a=(st.par&&n>0)?ls:t;ls=a;var e=a+Math.round(st.dur*1000/(sq.speed||1));m.set(st,[a,e]);t=Math.max(t,e)});return {m:m,total:t}}
+  // channel tag in the editor: A–F with one hub; A1, B1 … A2, B2 … with two or three hubs
+  function bkTag(i){var s=(i/PER)|0;return activeSlots().length<2?L[i%PER]:L[i%PER]+(s+1)}
   function bkCol(ch){return ch<0?'#7c8698':(pcolOf(tagOf(ch))||'#9aa3b0')}
   function bkSnap(){var sq=seqCur();if(!sq) return;BK.undo.push(JSON.stringify(sq.steps));if(BK.undo.length>60) BK.undo.shift();BK.redo=[]}
   function bkCommit(){var sq=seqCur();if(sq&&sq.steps[0]) sq.steps[0].par=false;save();syncSeq();bkRender()}
@@ -900,8 +902,8 @@
       '<button type="button" class="bk-ib" data-a="undo" aria-label="Undo">'+bkI('undo')+'</button><button type="button" class="bk-ib" data-a="redo" aria-label="Redo">'+bkI('redo')+'</button>'+
       '<button type="button" class="bk-run" data-a="run"><span class="ic"></span><span class="l">Run</span><span class="t"></span></button></div>'+
       '<div class="bk-ov"><div class="bk-ovb"></div><i class="bk-ph" hidden></i></div>'+
-      '<div class="bk-hint" hidden></div><div class="bk-bin" hidden aria-label="Delete">'+bkI('bin')+'</div>'+
-      '<div class="bk-cv"><div class="bk-flow"></div><div class="bk-slot" hidden></div></div>'+
+      '<div class="bk-mid"><div class="bk-cv"><div class="bk-flow"></div><div class="bk-slot" hidden></div></div>'+
+      '<div class="bk-hint" hidden></div><div class="bk-bin" hidden aria-label="Delete">'+bkI('bin')+'</div></div>'+
       '<div class="bk-dock"><div class="bk-dl">BLOCKS</div><div class="bk-dk"></div></div>';
     document.body.appendChild(el);BK.el=el;
     el.addEventListener('click',function(e){
@@ -933,8 +935,8 @@
   function bkBlockHTML(st){
     var c=bkCol(st.ch),w=Math.max(6,Math.min(100,st.dur/3*100));
     if(st.ch<0) return '<div class="bk-b bk-wait" style="--c:'+c+'"><div class="h"><span class="bkt">'+bkI('wait')+'</span><span class="nm">Wait</span></div><div class="v"><b>'+st.dur.toFixed(1)+'</b><span>s</span></div><div class="dur"><i style="width:'+w+'%"></i></div></div>';
-    var p=st.pwr,a=Math.abs(p)/100*88,t=tagOf(st.ch);
-    return '<div class="bk-b" style="--c:'+c+'"><div class="h"><span class="bkt">'+bkEsc(t.charAt(t.length-1))+'</span><span class="nm">'+bkEsc(C.ch[st.ch]?C.ch[st.ch].name:t)+'</span></div>'+
+    var p=st.pwr,a=Math.abs(p)/100*88,t=bkTag(st.ch);
+    return '<div class="bk-b" style="--c:'+c+'"><div class="h"><span class="bkt">'+bkEsc(t)+'</span><span class="nm">'+bkEsc(C.ch[st.ch]?C.ch[st.ch].name:t)+'</span></div>'+
       '<div class="v"><b>'+(p>0?'+':p<0?'−':'')+Math.abs(p)+'</b><span>% · '+st.dur.toFixed(1)+' s</span></div>'+
       '<svg class="ring'+(p<0?' neg':'')+'" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" class="r0"/><circle cx="18" cy="18" r="14" class="r1" stroke-dasharray="'+a.toFixed(1)+' 88"'+'/></svg>'+
       '<div class="dur"><i style="width:'+w+'%"></i></div></div>';
@@ -965,7 +967,7 @@
       oh+='<i style="flex:'+Math.max(1,e-s)+' 0 0;background:'+bg+'"></i>'});
     ob.innerHTML=oh;
     var dk=$('.bk-dk',el),dh='';
-    activeIdx().forEach(function(i){var t=tagOf(i);dh+='<button type="button" class="bk-pk" data-ch="'+i+'" style="--c:'+bkCol(i)+'"><span class="bkt">'+bkEsc(t.charAt(t.length-1))+'</span><span>'+bkEsc(C.ch[i].name)+'</span></button>'});
+    activeIdx().forEach(function(i){var t=bkTag(i);dh+='<button type="button" class="bk-pk" data-ch="'+i+'" style="--c:'+bkCol(i)+'"><span class="bkt">'+bkEsc(t)+'</span><span>'+bkEsc(C.ch[i].name)+'</span></button>'});
     dh+='<span class="bk-dsep"></span><button type="button" class="bk-pk" data-ch="-1" style="--c:#7c8698">'+bkI('wait')+'<span>Wait</span></button>';
     dk.innerHTML=dh;
     if(BK.pop) bkPopPlace();
@@ -984,6 +986,10 @@
     [].forEach.call(bl,function(b){var st=fl[+b.getAttribute('data-i')],q=st&&T.m.get(st),r=on&&q&&t>=q[0]&&t<q[1];
       if(b.classList.contains('running')!==!!r) b.classList.toggle('running',!!r);
       var i=b.querySelector('.dur i');if(i&&q){var w=r?((t-q[0])/Math.max(1,q[1]-q[0])*100):Math.max(6,Math.min(100,st.dur/3*100));i.style.width=w+'%'}});
+    if(on&&!BK.drag&&!BK.pop){var rn=el.querySelector('.bk-flow .bk-b.running');
+      if(rn&&rn!==BK.follow){BK.follow=rn;var cv=$('.bk-cv',el),cr=cv.getBoundingClientRect(),br=rn.getBoundingClientRect();
+        if(br.left<cr.left+16||br.right>cr.right-16){var to=cv.scrollLeft+(br.left+br.width/2)-(cr.left+cr.width/2);try{cv.scrollTo({left:to,behavior:'smooth'})}catch(_){cv.scrollLeft=to}}}}
+    if(!on) BK.follow=null;
     [].forEach.call(el.querySelectorAll('.bk-w'),function(w,k){var g=G[k],q=g&&T.m.get(g[0]);var lv=on&&q&&t>=q[0];if(w.classList.contains('live')!==!!lv) w.classList.toggle('live',!!lv)});
   }
   function bkTick(){if(!BK.el||BK.el.hidden) return;bkPaintRun();BK.raf=requestAnimationFrame(bkTick)}
@@ -1085,7 +1091,7 @@
     bkPopClose();
     var el=BK.el,p=document.createElement('div');p.className='bk-pop';BK.pop={st:st,el:p};BK.popSnap=false;
     var chs=activeIdx(),h='';
-    h+='<div class="bk-prow">'+chs.map(function(i){var t=tagOf(i);return '<button type="button" class="bk-pc'+(st.ch===i?' on':'')+'" data-c="'+i+'" style="--c:'+bkCol(i)+'">'+bkEsc(t.charAt(t.length-1))+'</button>'}).join('')+
+    h+='<div class="bk-prow">'+chs.map(function(i){var t=bkTag(i);return '<button type="button" class="bk-pc'+(st.ch===i?' on':'')+'" data-c="'+i+'" style="--c:'+bkCol(i)+'">'+bkEsc(t)+'</button>'}).join('')+
       '<button type="button" class="bk-pc w'+(st.ch<0?' on':'')+'" data-c="-1" aria-label="Wait">'+bkI('wait')+'</button>'+
       '<button type="button" class="bk-pdel" aria-label="Delete block">'+bkI('bin')+'</button></div>';
     if(st.ch>=0) h+='<div class="bk-lab">POWER <b class="pv"></b></div><input class="bk-rng" type="range" min="-100" max="100" step="5" aria-label="Power">'+
