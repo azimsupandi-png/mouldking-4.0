@@ -873,6 +873,79 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_blocks(b):
+    # Build 144: block editor for sequences - pick, drag and place blocks
+    ctx, pg = await page(b, 900, 412)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')")
+    await pg.evaluate("""(()=>{__t.C.seq=[{id:'s1',name:'Seq',loop:false,reps:1,speed:1,delay:0,steps:[{ch:0,pwr:60,dur:1,par:false},{ch:2,pwr:80,dur:1.5,par:false},{ch:3,pwr:-40,dur:1.5,par:true},{ch:-1,pwr:0,dur:0.5,par:false}]}];__t.save();mk6Go('drive')})()""")
+    await pg.wait_for_timeout(300)
+    await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!document.querySelector('.bke').hidden,document.querySelectorAll('.bk-flow .bk-g').length,document.querySelectorAll('.bk-flow .bk-par .bk-b').length,document.querySelectorAll('.bk-dk .bk-pk').length,document.querySelector('.bk-run .t').textContent]")
+    check('BLK editor opens: 3 columns, Arm+Scoop together, 6 channels + Wait in the dock, total 3.0 s', r == [True, 3, 2, 7, '3.0 s'], r)
+    st = "JSON.stringify(__t.C.seq[0].steps.map(s=>[s.ch,s.pwr,s.dur,s.par]))"
+    async def drag(src, x, y):
+        bb = await (await pg.query_selector(src)).bounding_box()
+        await pg.mouse.move(bb['x'] + bb['width']/2, bb['y'] + bb['height']/2); await pg.mouse.down()
+        await pg.mouse.move(bb['x'] + bb['width']/2, bb['y'] + bb['height']/2 - 14, steps=3)
+        await pg.mouse.move(x, y, steps=10); await pg.wait_for_timeout(120)
+        hint = await pg.evaluate("document.querySelector('.bk-hint').hidden?'':document.querySelector('.bk-hint').textContent")
+        await pg.mouse.up(); await pg.wait_for_timeout(200)
+        return hint
+    # tap a dock block = add it at the end
+    await pg.click('.bk-pk[data-ch="4"]'); await pg.wait_for_timeout(200)
+    check('BLK tap a dock block adds it last', (await pg.evaluate(st)).endswith('[4,50,1,false]]'), await pg.evaluate(st))
+    # drag Lights from the dock to the very start (before Left wheel)
+    lw = await (await pg.query_selector('.bk-flow .bk-g')).bounding_box()
+    h = await drag('.bk-pk[data-ch="5"]', lw['x'] + 4, lw['y'] + lw['height']/2)
+    r = await pg.evaluate(st)
+    check('BLK drag from the dock and drop before the first block', r.startswith('[[5,50,1,false],[0,60,1,false]') and 'first' in h, [r, h])
+    # drag the Winch block onto the Left wheel column = together
+    g1 = await pg.evaluate("(()=>{var r=document.querySelectorAll('.bk-flow .bk-g')[1].getBoundingClientRect();return [r.x+r.width/2,r.bottom-6]})()")
+    h = await drag('.bk-flow .bk-b[data-i="5"]', g1[0], g1[1])
+    r = await pg.evaluate(st)
+    check('BLK drop on a block = run together with it', r == '[[5,50,1,false],[0,60,1,false],[4,50,1,true],[2,80,1.5,false],[3,-40,1.5,true],[-1,0,0.5,false]]' and 'together' in h, [r, h])
+    # drag a block to the bin = delete
+    bin_ = "(()=>{var r=document.querySelector('.bk-bin').getBoundingClientRect();return r})()"
+    bb = await (await pg.query_selector('.bk-flow .bk-b[data-i="0"]')).bounding_box()
+    await pg.mouse.move(bb['x']+40, bb['y']+40); await pg.mouse.down(); await pg.mouse.move(bb['x']+40, bb['y']+20, steps=3)
+    br = await pg.evaluate("(()=>{var r=document.querySelector('.bk-bin').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,document.querySelector('.bk-bin').hidden]})()")
+    await pg.mouse.move(br[0], br[1], steps=10); await pg.wait_for_timeout(100)
+    hot = await pg.evaluate("document.querySelector('.bk-bin').classList.contains('hot')")
+    await pg.mouse.up(); await pg.wait_for_timeout(200)
+    r = await pg.evaluate(st)
+    check('BLK bin shows while dragging and deletes the block', br[2] is False and hot and r == '[[0,60,1,false],[4,50,1,true],[2,80,1.5,false],[3,-40,1.5,true],[-1,0,0.5,false]]', [br[2], hot, r])
+    # undo brings it back, redo removes it again
+    await pg.click('.bk-ib[data-a="undo"]'); await pg.wait_for_timeout(150)
+    u = await pg.evaluate(st)
+    await pg.click('.bk-ib[data-a="redo"]'); await pg.wait_for_timeout(150)
+    check('BLK undo and redo', u.startswith('[[5,50,1,false]') and (await pg.evaluate(st)).startswith('[[0,60,1,false]'), u)
+    # tap a block = quick editor: power chips, time +, change channel
+    await pg.click('.bk-flow .bk-b[data-i="0"]'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[!!document.querySelector('.bk-pop'),document.querySelector('.bk-pop .pv').textContent,document.querySelector('.bk-flow .bk-b[data-i=\"0\"]').classList.contains('sel')]")
+    await pg.click('.bk-pop [data-p="-50"]'); await pg.click('.bk-pop [data-d="1"]'); await pg.click('.bk-pop [data-d="1"]')
+    await pg.wait_for_timeout(150)
+    r2 = await pg.evaluate("[__t.C.seq[0].steps[0].pwr,__t.C.seq[0].steps[0].dur,document.querySelector('.bk-flow .bk-b[data-i=\"0\"] .v b').textContent]")
+    check('BLK tap opens the quick editor; power and time change the block', r == [True, '+60%', True] and r2 == [-50, 1.2, '\u221250'], [r, r2])
+    await pg.click('.bk-pop .bk-pc[data-c="1"]'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.C.seq[0].steps[0].ch,!!document.querySelector('.bk-pop')]")
+    check('BLK quick editor changes the channel and stays open', r == [1, True], r)
+    cvr = await pg.evaluate("(()=>{var r=document.querySelector('.bk-cv').getBoundingClientRect();return [r.left+12,r.bottom-8]})()")
+    await pg.mouse.click(cvr[0], cvr[1]); await pg.wait_for_timeout(150)
+    check('BLK tapping empty space closes the quick editor', await pg.evaluate("!document.querySelector('.bk-pop')"), '')
+    # run: the running block lights up, Run turns into Stop with the time
+    await pg.click('.bk-run'); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[document.querySelector('.bk-run .l').textContent,document.querySelectorAll('.bk-flow .bk-b.running').length,!document.querySelector('.bk-ph').hidden,/\\d \\/ \\d/.test(document.querySelector('.bk-run .t').textContent)]")
+    check('BLK run lights the running blocks, shows Stop and the time', r[0] == 'Stop' and r[1] >= 1 and r[2] and r[3], r)
+    await pg.click('.bk-run'); await pg.wait_for_timeout(200)
+    # the list editor shows the same steps, and Back closes the editor
+    n = await pg.evaluate("document.querySelectorAll('#steps .step').length")
+    back = await pg.evaluate("window.mk6Back()")
+    m = await pg.evaluate("__t.C.seq[0].steps.length")
+    check('BLK same steps in the list; phone Back closes the editor', n == m == 5 and back is True and await pg.evaluate("document.querySelector('.bke').hidden"), [n, m, back, await pg.evaluate(st)])
+    check('BLK no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def t_cam(b):
     # Build 137: Camera widget - live view from the phone camera, HUD reads the other widgets' channels, never drives
     b2 = await b.browser_type.launch(args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])
@@ -2488,7 +2561,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_joined, t_cam, t_blocks, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:

@@ -41,6 +41,7 @@
   })();
   // Android back button: close an open dialog, then go up one screen, then Home; only then leave the app
   window.mk6Back=function(){
+    if(BK.el&&!BK.el.hidden){if(BK.drag) bkDragEnd(null); else if(BK.pop) bkPopClose(); else bkClose();return true}
     var dl=['#dashTpl','#jcDlg','#lxDlg'].map(function(q){return $(q)}).filter(function(e){return e&&!e.hidden});
     if(dl.length){dl[0].hidden=true;return true}
     if(TLE){tlClose();return true}
