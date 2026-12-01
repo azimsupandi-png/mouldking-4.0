@@ -24,7 +24,7 @@ function mk6Err(where,e){try{
   clearTimeout(mk6Err.tm);mk6Err.tm=setTimeout(function(){try{localStorage.setItem('mk6err',JSON.stringify(ERRLOG.slice(-40)))}catch(_){}},500);
 }catch(_){}}
 function mk6ErrText(){return ERRLOG.map(function(x){return x.t+'  '+x.w+': '+x.m+(x.n>1?'  (\u00d7'+x.n+')':'')}).join('\n')}
-window.addEventListener('error',function(e){mk6Err('Script',e.error||e.message)});
+window.addEventListener('error',function(e){if(/ResizeObserver loop/.test(String(e.message||''))) return; /* a harmless browser notice, not a bug */ mk6Err('Script',e.error||e.message)});
 window.addEventListener('unhandledrejection',function(e){mk6Err('Script',e.reason)});
 // screen-only timers: they do nothing while the app is in the background, and board ones only run on the Drive page
 function uiEvery(fn,ms,board){return setInterval(function(){if(document.hidden) return;if(board&&document.documentElement.getAttribute('data-v')!=='drive') return;fn()},ms)}

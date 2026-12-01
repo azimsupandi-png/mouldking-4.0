@@ -2182,6 +2182,7 @@ html.v2-nohub #boardGrid > .bdw.camw::after{display:none!important}
 [data-ui=light] .stack > .card,[data-ui=light] #ioCard{background:rgba(255,255,255,.88);border-color:#d6dbe3;box-shadow:0 6px 18px rgba(20,30,50,.1)}
 /* ===== 152 · long names slide when touched ===== */
 .mq{text-overflow:clip!important}
+.bdw-h>span.mq>.bdw-chip{position:sticky;left:0;z-index:1;box-shadow:6px 0 6px -1px #1a1f27}
 /* ===== 152 · block editor: view switch, help, timeline, first-run guide ===== */
 .bk-vw{flex:none;display:flex;padding:2px;gap:2px;border-radius:999px;background:#141820;border:1px solid #2e3440}
 .bk-vw button{height:28px;border:0;border-radius:999px;padding:0 10px;display:flex;align-items:center;gap:5px;font:700 12px var(--f-body,sans-serif);color:#cfd3da;background:none}
@@ -2212,7 +2213,9 @@ html.v2-nohub #boardGrid > .bdw.camw::after{display:none!important}
 .tl-b.pop{animation:bkpop .25s ease-out}
 .tl-ph{position:absolute;top:18px;bottom:16px;width:2px;margin-left:-1px;z-index:4;pointer-events:none;background:#ffd84a;box-shadow:0 0 10px #ffd84a}
 .tl-ph:before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;border-radius:50%;background:#ffd84a}
-.tl-e{margin-left:56px}
+.tl-e{margin-left:56px;width:max-content;max-width:calc(100vw - 110px);height:auto;min-height:56px;white-space:normal}
+@media (max-width:600px){.bke .bk-bar{flex-wrap:wrap;row-gap:6px}.bke .bk-chips{order:9;flex:1 1 100%}.bke .bk-sel{flex:1 1 60px;min-width:0}}
+@media (max-width:430px){.bke .bk-run .t{display:none}.bke .bk-run{padding-left:12px;padding-right:14px}}
 .bk-gd{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:rgba(6,8,11,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .bk-gdi{width:min(640px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:22px;background:linear-gradient(180deg,#1d222b,#12151b);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.6);text-align:center}
 .bk-gdc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}

@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:153,items:[["fix","Kids mode in the landscape dashboard: the Cruise and full-screen buttons no longer cover the Kids badge"],["better","Long names now also slide on their own every few seconds (widgets, blocks and the dock), and the channel tag stays in place while the name moves"],["fix","Block editor upright: the Blocks | Timeline switch and Run fit again (Run on the top row, the switches on a second row)"],["fix","Undo after dragging a block into or out of a together column brings back the right order"],["better","Trimmed: unused drawing code removed, and a harmless browser notice no longer fills the error log"]]},
     {b:152,items:[["new","Block editor: Blocks | Timeline switch in the top bar. The timeline shows one track per channel on a time ruler: drag a bar along its track to move it (it joins a column that starts at the same time), drag its white handle to change the time, tap it to edit; a yellow line follows Run"],["new","Block editor guide: three steps (drag, drop, run) the first time the editor opens; the ? button in the top bar shows it again"],["new","Kids mode (Settings > Safety): every channel capped (20\u201380%, Turbo too), no Edit, settings, models or deleting, a purple Kids badge at the top; leaving needs a 4-digit PIN"],["new","Automatic backup: daily, weekly or monthly to dated files in Download/MK6/backup (the last 4 kept), with the list of files, Back up now and Restore"],["better","Long names: touch a block, a dock block or a widget and a cut-off name slides slowly to its end and back"],["better","Record & replay, Sequences, Backup and the other older cards in the glass style of the block editor: coloured strip at the left, icon badge, pill buttons"],["better","Malay: the new screens (block editor, timeline, guide, kids mode, backup) and some older labels are translated"],["better","Lighter: channel cards for hubs 2 and 3 are only built when those hubs are switched on"]]},
     {b:151,items:[["fix", "Fix: the timeline editor drew its graph into the new close icon, so the lanes looked empty; the graph is back"], ["fix", "Fix: the Favourites star is visible on the yellow (selected) button"], ["fix", "Fix: the padlock on Hub wiring, the Board card and the landscape bar was invisible (its icon clashed with another style); it shows again, gold, closed or open"]]},
     {b:150,items:[["better", "Channel tags are the same everywhere: A\u2013F with one hub, A1, B1 \u2026 A2, B2 \u2026 with two or three hubs (no more M1A)"], ["better", "Icons: the padlocks, favourite star, rename pencil, warning, close and widget tool buttons are now one set of line icons instead of emoji and symbols"], ["better", "Lighter on the battery: screen-only timers pause while the app is in the background, and board ones only run on the Drive page"], ["new", "Settings > Error log: Bluetooth, saving, camera and script problems are recorded (repeats counted) so they can be copied into a bug report; the diagnostics report includes it"], ["new", "Landscape dashboard: \u2022\u2022\u2022 > Blocks opens the block editor"]]},
@@ -709,7 +710,8 @@
     function fit(){
       var de=document.documentElement;
       if(!de.classList.contains('dash-l')){if(bar.style.left){bar.style.left='';bar.style.maxWidth='';bar.style.width=''}return}
-      var p=$('#v2Pill'),e=$('#estop'),L=12,R=window.innerWidth-12;
+      var p=$('#v2Pill'),kb=$('#kidBadge'),e=$('#estop'),L=12,R=window.innerWidth-12;
+      if(kb&&!kb.hidden&&kb.getBoundingClientRect().width) p=kb; // kids mode: the bar starts after the Kids badge
       if(p){var pr=p.getBoundingClientRect();if(pr.width) L=pr.right+8}
       if(e){var er=e.getBoundingClientRect();if(er.width) R=er.left-8}
       var l=Math.round(L)+'px',w=Math.max(0,Math.round(R-L))+'px';
@@ -717,7 +719,7 @@
     }
     window.addEventListener('resize',fit);
     try{new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(_){}
-    try{var ro=new ResizeObserver(fit);['#v2Pill','#estop'].forEach(function(q){var el=$(q);if(el) ro.observe(el)})}catch(_){}
+    try{var ro=new ResizeObserver(fit);['#v2Pill','#estop','#kidBadge'].forEach(function(q){var el=$(q);if(el) ro.observe(el)})}catch(_){}
     uiEvery(fit,1000);fit();
   })();
   // the first syncAll() runs before the board is set up; draw the board once everything exists
@@ -807,7 +809,6 @@
   // ---- long names: touching a block, a dock block or a widget slides a cut-off name slowly to its end and back ----
   function mqRun(el){
     if(!el||el._mq) return;var ov=el.scrollWidth-el.clientWidth;if(ov<3) return;
-    if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     el._mq=1;el.classList.add('mq');var dur=Math.max(700,ov*30),pz=800,t0=performance.now();
     function ez(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
     (function f(now){var t=now-t0,x;
@@ -817,8 +818,15 @@
       el.scrollLeft=x;requestAnimationFrame(f)})(t0);
   }
   window.mk6Mq=mqRun;
+  // and on their own: every 6 s the cut-off names on screen slide once, one after another
+  var MQSEL='.bdw-h>span,.bk-b .nm,.bk-pk>span:last-child';
+  uiEvery(function(){
+    if(bdEditing||BK.drag) return;
+    var k=0;[].forEach.call(document.querySelectorAll(MQSEL),function(e){if(k>5||e._mq||e.scrollWidth-e.clientWidth<3) return;var r=e.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight) return;
+      setTimeout(function(){mqRun(e)},k*350);k++});
+  },6000);
   document.addEventListener('pointerdown',function(e){var h=e.target&&e.target.closest&&e.target.closest('.bk-b,.bk-pk,.bdw');if(!h) return;
-    [].forEach.call(h.querySelectorAll('.nm,.bk-pk>span:last-child,.bdw-h>span'),mqRun)},true);
+    [].forEach.call(h.querySelectorAll(MQSEL.replace(/\.bk-b /,'')),mqRun)},true);
   window.mk6Kid={on:kidOn,exit:kidExit,start:kidStart};
   v2Click('#sKid',function(){if(kidOn()) kidExit(); else kidStart()});
   kidPaint();

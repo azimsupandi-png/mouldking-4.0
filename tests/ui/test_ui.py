@@ -1063,6 +1063,11 @@ async def t_b152(b):
     await pg.wait_for_timeout(900)
     sl = await pg.evaluate("(()=>{var e=document.querySelector('.bk-flow .bk-b .nm');return [e.scrollWidth>e.clientWidth,e.scrollLeft,e.classList.contains('mq')]})()")
     check('152 a cut-off block name slides when the block is touched', sl[0] and sl[1] > 0 and sl[2], sl)
+    await pg.wait_for_timeout(3000)
+    try:
+        await pg.wait_for_function("document.querySelector('.bk-flow .bk-b .nm').scrollLeft>0", timeout=9000); sl = True
+    except Exception: sl = False
+    check('152 cut-off names also slide on their own every few seconds', sl, sl)
     await pg.keyboard.press('Escape')
     # timeline view
     await pg.click('.bk-vw [data-a="vt"]'); await pg.wait_for_timeout(200)
@@ -1121,6 +1126,9 @@ async def t_b152(b):
     o = await pg.evaluate("Math.round(__t.rt.o[0])")
     check('152 kids mode caps the output (100% asked -> 30%)', 0 < o <= 30, o)
     await pg.evaluate("__t.rt.t[0]=0")
+    await pg.wait_for_timeout(1100)
+    r = await pg.evaluate("(()=>{var b=document.getElementById('kidBadge').getBoundingClientRect(),d=document.getElementById('dashBar').getBoundingClientRect();return [document.documentElement.classList.contains('dash-l'),b.width>0,d.left>=b.right]})()")
+    check('152 kids mode: in the landscape dashboard the buttons start after the Kids badge', r == [True, True, True], r)
     r = await pg.evaluate("mk6Go('settings');[document.documentElement.getAttribute('data-v'),!!document.querySelector('.kid-dlg'),getComputedStyle(document.querySelector('#tabbar [data-tab=settings]')).display]")
     check('152 kids mode: Settings is hidden and asks for the PIN', r == ['drive', True, 'none'], r)
     for k in '1111': await pg.click('.kid-pad [data-n="%s"]' % k)
