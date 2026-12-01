@@ -957,6 +957,8 @@ async def t_blocks(b):
     r = await pg.evaluate("(()=>{var c=document.querySelector('.bk-cv').getBoundingClientRect(),b=document.querySelector('.bk-flow .bk-b.running');if(!b) return 'none';var r=b.getBoundingClientRect();return [r.left>=c.left-2,r.right<=c.right+2,document.querySelector('.bk-cv').scrollLeft>0]})()")
     check('145 the running block is scrolled into view', r == [True, True, True], r)
     await pg.click('.bk-run')
+    r = await pg.evaluate("(()=>{var b=document.querySelector('.bk-bar').getBoundingClientRect(),r=document.querySelector('.bk-run').getBoundingClientRect(),e=document.querySelector('.bke').getBoundingClientRect();return [r.top>=b.top&&r.bottom<=b.bottom&&r.right<=b.right,b.left-e.left<=8,e.right-b.right<=8]})()")
+    check('146 Run stays in the one-row top bar; the editor uses the full width', r == [True, True, True], r)
     check('BLK no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 

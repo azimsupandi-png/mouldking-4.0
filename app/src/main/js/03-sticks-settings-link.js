@@ -896,9 +896,8 @@
     var el=document.createElement('div');el.className='bke';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Block editor');
     el.innerHTML='<div class="bk-bar"><button type="button" class="bk-ib" data-a="back" aria-label="Back">'+bkI('back')+'</button>'+
       '<select class="bk-sel" aria-label="Sequence"></select>'+
-      '<button type="button" class="bk-chip" data-a="loop">'+bkI('loop')+'<span>Loop</span></button>'+
-      '<button type="button" class="bk-chip" data-a="reps"></button><button type="button" class="bk-chip" data-a="speed"></button>'+
-      '<span class="bk-sp"></span>'+
+      '<div class="bk-chips"><button type="button" class="bk-chip" data-a="loop">'+bkI('loop')+'<span>Loop</span></button>'+
+      '<button type="button" class="bk-chip" data-a="reps"></button><button type="button" class="bk-chip" data-a="speed"></button></div>'+
       '<button type="button" class="bk-ib" data-a="undo" aria-label="Undo">'+bkI('undo')+'</button><button type="button" class="bk-ib" data-a="redo" aria-label="Redo">'+bkI('redo')+'</button>'+
       '<button type="button" class="bk-run" data-a="run"><span class="ic"></span><span class="l">Run</span><span class="t"></span></button></div>'+
       '<div class="bk-ov"><div class="bk-ovb"></div><i class="bk-ph" hidden></i></div>'+
