@@ -897,6 +897,7 @@
     arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>'};
   function bkI(k,c){return '<svg class="bk-i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+BKI[k]+'</svg>'}
   function bkEsc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function bkFl(sq){var f=[];bkGroups(sq).forEach(function(g){g.forEach(function(x){f.push(x)})});return f}
   function bkGroups(sq){var g=[];sq.steps.forEach(function(st,n){if(n>0&&st.par&&g.length&&!seqIsMk(st)&&!seqIsMk(sq.steps[n-1])) g[g.length-1].push(st); else g.push([st])});return g}
   function bkFlat(G){var out=[];G.forEach(function(g){g.forEach(function(st,k){st.par=k>0&&!seqIsMk(st);out.push(st)})});return seqNorm(out)}
   // when each block runs (a block inside a repeat runs several times): m = block -> [[start,end,rep]], lp = repeat start -> [[start,end]] per round, cols = columns as they run
@@ -922,7 +923,6 @@
       '<button type="button" class="bk-chip" data-a="reps"></button><button type="button" class="bk-chip" data-a="speed"></button></div>'+
       '<button type="button" class="bk-ib" data-a="undo" aria-label="Undo">'+bkI('undo')+'</button><button type="button" class="bk-ib" data-a="redo" aria-label="Redo">'+bkI('redo')+'</button>'+
       '<button type="button" class="bk-run" data-a="run"><span class="ic"></span><span class="l">Run</span><span class="t"></span></button></div>'+
-      '<div class="bk-ov"><div class="bk-ovb"></div><i class="bk-ph" hidden></i></div>'+
       '<div class="bk-mid"><div class="bk-cv"><div class="bk-flow"></div><div class="bk-slot" hidden></div></div>'+
       '<div class="bk-hint" hidden></div><div class="bk-bin" hidden aria-label="Delete">'+bkI('bin')+'</div></div>'+
       '<div class="bk-dock"><div class="bk-dl">BLOCKS</div><div class="bk-dk"></div></div>';
@@ -955,12 +955,12 @@
   function bkClose(){if(!BK.el) return;bkPopClose();bkDragEnd(null);BK.el.hidden=true;document.documentElement.classList.remove('bk-open');cancelAnimationFrame(BK.raf)}
   function bkBlockHTML(st){
     var c=bkCol(st.ch),w=Math.max(6,Math.min(100,st.dur/3*100));
-    if(st.ch<0) return '<div class="bk-b bk-wait" style="--c:'+c+'"><div class="h"><span class="bkt">'+bkI('wait')+'</span><span class="nm">Wait</span></div><div class="v"><b>'+st.dur.toFixed(1)+'</b><span>s</span></div><div class="dur"><i style="width:'+w+'%"></i></div></div>';
+    if(st.ch<0) return '<div class="bk-b bk-wait" style="--c:'+c+'"><div class="h"><span class="bkt">'+bkI('wait')+'</span><span class="nm">Wait</span></div><div class="v"><b>'+st.dur.toFixed(1)+'</b><span>s</span></div><div class="dur"><i style="width:'+w+'%"></i></div><span class="shn"></span></div>';
     var p=st.pwr,a=Math.abs(p)/100*88,t=bkTag(st.ch);
     return '<div class="bk-b" style="--c:'+c+'"><div class="h"><span class="bkt">'+bkEsc(t)+'</span><span class="nm">'+bkEsc(C.ch[st.ch]?C.ch[st.ch].name:t)+'</span></div>'+
       '<div class="v"><b>'+(p>0?'+':p<0?'−':'')+Math.abs(p)+'</b><span>% · '+st.dur.toFixed(1)+' s</span></div>'+
       '<svg class="ring'+(p<0?' neg':'')+'" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" class="r0"/><circle cx="18" cy="18" r="14" class="r1" stroke-dasharray="'+a.toFixed(1)+' 88"'+'/></svg>'+
-      '<div class="dur"><i style="width:'+w+'%"></i></div></div>';
+      '<div class="dur"><i style="width:'+w+'%"></i></div><span class="shn"></span></div>';
   }
   function bkRender(){
     if(!BK.el||BK.el.hidden) return;
@@ -986,11 +986,8 @@
     if(inLp) h+='</div>';
     if(!G.length) h+='<div class="bk-w"></div><div class="bk-empty">'+bkI('arrow')+'Drag a block from below, or tap one to add it</div>';
     fl.innerHTML=h;
-    // overview strip: one bar per column, as long as it runs
-    var T=bkTimes(sq),ob=$('.bk-ovb',el),oh='';
-    T.cols.forEach(function(c){var s=c.s,e=c.e,cs=c.cs,bg=cs.length>1?'linear-gradient(180deg,'+cs.map(function(c,k){return c+' '+(k*100/cs.length)+'% '+((k+1)*100/cs.length)+'%'}).join(',')+')':cs[0];
-      oh+='<i style="flex:'+Math.max(1,e-s)+' 0 0;background:'+bg+'"></i>'});
-    ob.innerHTML=oh;
+    // blocks just added pop in
+    if(BK.fresh){[].forEach.call(fl.querySelectorAll('.bk-b'),function(b){var st=bkFl(sq)[+b.getAttribute('data-i')];if(BK.fresh.indexOf(st)>=0) b.classList.add('pop')});BK.fresh=null}
     var dk=$('.bk-dk',el),dh='';
     activeIdx().forEach(function(i){var t=bkTag(i);dh+='<button type="button" class="bk-pk" data-ch="'+i+'" style="--c:'+bkCol(i)+'"><span class="bkt">'+bkEsc(t)+'</span><span>'+bkEsc(C.ch[i].name)+'</span></button>'});
     dh+='<span class="bk-dsep"></span><button type="button" class="bk-pk" data-ch="-1" style="--c:#7c8698">'+bkI('wait')+'<span>Wait</span></button>'+
@@ -1007,10 +1004,11 @@
     var lab=on?'Stop':'Run';if($('.l',rb).textContent!==lab){$('.l',rb).textContent=lab;$('.ic',rb).innerHTML=bkI(on?'stop':'play')}
     var tt=on?(t/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+' s':(T.total/1000).toFixed(1)+' s';if($('.t',rb).textContent!==tt) $('.t',rb).textContent=tt;
     rb.disabled=!sq.steps.length||(!on&&(!!S.play||!!S.rec||S.estop));
-    var ph=$('.bk-ph',el);ph.hidden=!on;if(on) ph.style.left=(t/tot*100)+'%';
+    el.classList.toggle('playing',on);
     var bl=el.querySelectorAll('.bk-flow .bk-b'),G=bkGroups(sq),fl=[];G.forEach(function(g){g.forEach(function(st){fl.push(st)})});
-    [].forEach.call(bl,function(b){var st=fl[+b.getAttribute('data-i')],q=on?bkAt(T.m.get(st),t):null,r=!!q;
-      if(b.classList.contains('running')!==r) b.classList.toggle('running',r);
+    [].forEach.call(bl,function(b){var st=fl[+b.getAttribute('data-i')],q=on?bkAt(T.m.get(st),t):null,r=!!q,all=T.m.get(st)||[],dn=on&&!r&&all.length&&t>=all[all.length-1][1];
+      if(b.classList.contains('running')!==r){b.classList.toggle('running',r);if(r){b.classList.remove('kick');void b.offsetWidth;b.classList.add('kick')}}
+      if(b.classList.contains('done')!==!!dn) b.classList.toggle('done',!!dn);
       var i=b.querySelector('.dur i');if(i&&st){var w=r?((t-q[0])/Math.max(1,q[1]-q[0])*100):Math.max(6,Math.min(100,st.dur/3*100));i.style.width=w+'%'}});
     [].forEach.call(el.querySelectorAll('.bk-flow .bk-cap.s'),function(c){var mk=fl[+c.getAttribute('data-i')],L=T.lp.get(mk)||[],k=-1;
       if(on) for(var z=0;z<L.length;z++) if(L[z]&&t>=L[z][0]&&t<L[z][1]){k=z;break}
@@ -1041,7 +1039,7 @@
   function bkInLoop(sq,gi){var G=bkGroups(sq),o=false;for(var k=0;k<gi&&k<G.length;k++){if(G[k][0].ch===-2) o=true;else if(G[k][0].ch===-3) o=false}return o}
   function bkAddEnd(st){var sq=seqCur();if(!sq) return;var need=st.ch===-2?2:1;if(sq.steps.length+need>MAX_STEPS){toast('A sequence can have up to '+MAX_STEPS+' blocks.');return}
     if(st.ch===-2&&bkInLoop(sq,1e9)){toast('A repeat can\u2019t go inside another repeat.');return}
-    bkSnap();sq.steps.push(st);if(st.ch===-2) sq.steps.push({ch:-3,pwr:0,dur:0.1,par:false});bkBuzz();bkCommit();var cv=$('.bk-cv',BK.el);cv.scrollLeft=cv.scrollWidth}
+    bkSnap();sq.steps.push(st);if(st.ch===-2) sq.steps.push({ch:-3,pwr:0,dur:0.1,par:false});BK.fresh=[st];bkBuzz();bkCommit();var cv=$('.bk-cv',BK.el);cv.scrollLeft=cv.scrollWidth}
   function bkBlockDown(e){
     var cap=e.target.closest('.bk-cap');if(cap&&cap.closest('.bk-flow')){bkCapDown(e,cap);return}
     var b=e.target.closest('.bk-b');if(!b||!b.closest('.bk-flow')) return;
@@ -1121,7 +1119,7 @@
     G=G.map(function(g){return g.filter(function(s){return s!==d.st}).map(function(s){return s===M?d.st:s})}).filter(function(g){return g.length});
     var nw=bkFlat(G);
     if(JSON.stringify(nw)===JSON.stringify(sq.steps)&&d.src) {bkRender();return}
-    bkSnap();sq.steps=nw;bkCommit();
+    BK.fresh=[d.st];bkSnap();sq.steps=nw;bkCommit();
   }
   // ---- quick editor popup (tap a block) ----
   function bkPopOpen(st,b){

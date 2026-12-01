@@ -2012,9 +2012,6 @@ html.bk-open .toast{z-index:9100}
 .bk-run .t{font:700 11px var(--f-mono,monospace);padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.15)}
 .bk-run.on{background:linear-gradient(180deg,#3a4150,#262b35);color:#ffd84a;box-shadow:inset 0 0 0 1px rgba(255,216,74,.55)}
 .bk-run:disabled{opacity:.45}
-.bk-ov{position:relative;flex:none;margin:8px 12px 0;height:8px}
-.bk-ovb{display:flex;gap:3px;height:6px}.bk-ovb i{display:block;border-radius:3px;min-width:4px}
-.bk-ph{position:absolute;top:-5px;width:3px;height:16px;margin-left:-1px;border-radius:2px;background:#ffd84a;box-shadow:0 0 8px #ffd84a}
 .bk-mid{position:relative;flex:1 1 auto;min-height:0;display:flex}
 .bk-hint{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;white-space:nowrap;max-width:calc(100% - 100px);overflow:hidden;text-overflow:ellipsis;
   display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#cfd3da;background:rgba(20,24,31,.95);border:1px solid #2e3440}
@@ -2070,6 +2067,32 @@ html.bk-open .toast{z-index:9100}
 .bk-pk .bk-i{width:20px;height:20px}
 .bk-dsep{flex:none;width:1px;align-self:stretch;background:#2e3440;margin:4px 2px}
 .dragging .bk-cv{overflow:hidden}
+/* block animations */
+@property --bka{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes bkspin{to{--bka:360deg}}
+@keyframes bkbreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.035)}}
+@keyframes bkkick{0%{transform:scale(.9)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes bkpop{0%{transform:scale(.4) rotate(-6deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:none}}
+@keyframes bksheen{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(220%) skewX(-20deg)}}
+@keyframes bkglow{0%,100%{box-shadow:0 0 0 1px rgba(255,216,74,.35),0 0 18px rgba(255,196,0,.25),0 10px 24px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 1px rgba(255,216,74,.6),0 0 34px rgba(255,196,0,.5),0 14px 28px rgba(0,0,0,.5)}}
+@keyframes bkring{to{rotate:270deg}}
+@keyframes bkstart{0%,100%{box-shadow:0 10px 24px rgba(255,180,0,.2)}50%{box-shadow:0 0 30px rgba(255,196,0,.7)}}
+@keyframes bkloop{to{rotate:360deg}}
+.bk-b.pop{animation:bkpop .42s cubic-bezier(.2,.9,.3,1.3)}
+.bk-b.running{animation:bkbreathe 1.1s ease-in-out infinite,bkglow 1.1s ease-in-out infinite;z-index:1}
+.bk-b.running.kick{animation:bkkick .35s ease-out,bkbreathe 1.1s ease-in-out .35s infinite,bkglow 1.1s ease-in-out infinite}
+.bk-b.running:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--bka),transparent 0 55%,var(--c) 70%,#fff 78%,#ffd84a 84%,transparent 95%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:bkspin 1.4s linear infinite}
+.bk-b .shn{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.bk-b.running .shn:before{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);animation:bksheen 1.3s ease-in-out infinite}
+.bk-b.running .ring .r1{animation:bkring 1.4s linear infinite}
+.bk-b.running .v b{color:#fff;text-shadow:0 0 12px var(--c)}
+.bk-b.done{opacity:.55;filter:saturate(.6)}
+.bk-b.done .ring{opacity:0}.bk-b.done:after{content:"\2713";position:absolute;right:9px;top:9px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 11px var(--f-body,sans-serif);color:#141414;background:#3fe0a6;box-shadow:0 0 10px rgba(63,224,166,.6)}
+.playing .bk-start{animation:bkstart 1.2s ease-in-out infinite}
+.bk-loop.running .bk-cap.s .ll .bk-i{animation:bkloop 1.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.bk-b.running,.bk-b.running.kick,.bk-b.pop,.playing .bk-start,.bk-b.running:after,.bk-b.running .shn:before,.bk-b.running .ring .r1,.bk-loop.running .bk-cap.s .ll .bk-i{animation:none}}
 /* repeat frame */
 .bk-loop{flex:none;display:flex;align-items:center;position:relative;padding:34px 10px 10px 4px;margin-left:2px;border-radius:20px;background:linear-gradient(180deg,rgba(239,159,39,.13),rgba(239,159,39,.04));border:1px solid rgba(239,159,39,.5)}
 .bk-loop.running{border-color:#ffd84a;box-shadow:0 0 18px rgba(255,196,0,.25)}
@@ -2088,7 +2111,7 @@ html.bk-open .toast{z-index:9100}
  .bk-b,.bk-ghost>.bk-b{height:66px;padding-top:7px}.bk-b .v{margin-top:3px}.bk-b .v b{font-size:18px}.bk-b .dur{bottom:7px}
  .bk-start{height:66px;width:80px}.bk-g{gap:6px}.bk-par{padding:6px}.bk-empty{height:66px}
  .bk-pk{height:50px;width:68px;gap:3px}.bk-cv{padding-top:26px;padding-bottom:6px}.bk-bar{min-height:42px;padding:4px 6px}
- .bk-ib{width:34px;height:34px}.bk-sel{height:34px}.bk-run{height:36px}.bk-ov{margin-top:6px}
+ .bk-ib{width:34px;height:34px}.bk-sel{height:34px}.bk-run{height:36px}
 }
 /* quick editor */
 .bk-pop{position:fixed;z-index:9060;border-radius:16px;padding:12px;background:rgba(28,33,42,.98);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px rgba(0,0,0,.6);max-height:calc(100% - 16px);overflow:auto}
