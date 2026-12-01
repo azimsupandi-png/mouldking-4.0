@@ -98,7 +98,7 @@
   function v2LogText(){var t='';try{t=NB&&NB.log?String(NB.log()||''):''}catch(_){}return t}
   v2Click('#diagCopy',function(){
     var t='MK6 Console diagnostics\n'+v2DiagData().map(function(r){return r[0]+': '+r[1]}).join('\n')+'\nApp: '+navigator.userAgent.replace(/.*(Android [0-9.]+).*?(Chrome\/[0-9]+).*/,'$1 · $2');
-    var lg=v2LogText();if(lg) t+='\n\nConnection log:\n'+lg;
+    var lg=v2LogText();if(lg) t+='\n\nConnection log:\n'+lg;var er=mk6ErrText();if(er) t+='\n\nError log:\n'+er;
     v2Copy(t,'Report copied.');
   });
   // ---- Connection log: shows the newest lines while its box is open ----
@@ -112,6 +112,12 @@
   }
   (function(){var b=$('#logBox');if(!b) return;b.addEventListener('toggle',function(){
     clearInterval(v2LogTimer);if(b.open){v2LogPaint();v2LogTimer=setInterval(v2LogPaint,1000)}})})();
+  // ---- Error log ----
+  function v2ErrPaint(){var pre=$('#errLog');if(!pre) return;var t=mk6ErrText()||tr2('No errors. Good.');if(pre._t!==t){pre._t=t;pre.textContent=t;pre.scrollTop=pre.scrollHeight}
+    var sm=$('#errBox summary');if(sm) sm.setAttribute('data-n',ERRLOG.length?String(ERRLOG.length):'')}
+  (function(){var b=$('#errBox');if(!b) return;var tm=0;b.addEventListener('toggle',function(){clearInterval(tm);if(b.open){v2ErrPaint();tm=setInterval(v2ErrPaint,1000)}});v2ErrPaint()})();
+  v2Click('#errCopy',function(){var t=mk6ErrText();if(!t){toast('No errors to copy.');return}v2Copy(t,'Errors copied.')});
+  v2Click('#errClear',function(){ERRLOG.length=0;try{localStorage.removeItem('mk6err')}catch(_){}v2ErrPaint();toast('Error log cleared.')});
   v2Click('#logCopy',function(){var t=v2LogText();if(!t){toast('The log is empty.');return}v2Copy(t,'Log copied.')});
   v2Click('#logClear',function(){try{NB&&NB.clearLog&&NB.clearLog()}catch(_){}var p=$('#connLog');if(p) p._t='';v2LogPaint()});
   // ---- H4.0 / H6.0 hubs: choose the hub by its Bluetooth address ----

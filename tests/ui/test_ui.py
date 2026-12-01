@@ -472,7 +472,9 @@ async def t_led(b):
     await pg.evaluate("var box=[...document.querySelectorAll('#gEdit .wsf')].find(f=>f.querySelector('.wsl').textContent==='Light program');[...box.querySelectorAll('button')].find(b=>b.textContent==='Chase').click();[...document.querySelectorAll('#gEdit .gact button')].find(b=>b.textContent==='Save').click();__ed()")
     await pg.wait_for_timeout(300)
     await pg.evaluate("window.__all=[];document.querySelector('#boardGrid .lx-pg').click()")
-    await pg.wait_for_timeout(1500)
+    # wait until both halves of the chase were seen (a slow CI machine can need more than 1.5 s)
+    try: await pg.wait_for_function("(()=>{var s=new Set((window.__all||[]).map(f=>String(f).split(',').map(Number).slice(4,6).map(v=>v>0?1:0).join('')));return s.has('10')&&s.has('01')})()", timeout=5000)
+    except Exception: pass
     r = await pg.evaluate("[[...new Set(window.__all.map(f=>String(f).split(',').map(Number).slice(4,6).map(v=>v>0?1:0).join('')))].sort(),document.querySelector('#boardGrid .lx-pg').getAttribute('aria-pressed')]")
     check('light program Chase alternates the panel lights', '10' in r[0] and '01' in r[0] and r[1] == 'true', r)
     # Program speed: changing it while the program runs takes effect at once, and Slow < Normal < Fast
@@ -570,10 +572,10 @@ async def t_bdlock(b):
     r = await pg.evaluate("mk6Go('settings');[...document.querySelectorAll('#scrSet .v2-grp')].map(e=>e.textContent).indexOf('Hub')")
     check('102 Settings has no Hub heading', r == -1, r)
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("var l=document.getElementById('bdLock');[l.textContent,(l.click(),l.textContent),JSON.parse(localStorage.getItem('mk6v2')).prefs.bdlock]")
-    check('102 🔒 toggles and is saved', r == ['🔓', '🔒', True], r)
-    r = await pg.evaluate("[getComputedStyle(document.getElementById('boardGrid')).pointerEvents,document.getElementById('dbLock').textContent]")
-    check('103 locked: widgets ignore touches (page still scrolls), landscape bar 🔒 matches', r == ['none', '🔒'], r)
+    r = await pg.evaluate("var l=document.getElementById('bdLock');[l.getAttribute('aria-pressed'),(l.click(),l.getAttribute('aria-pressed')),JSON.parse(localStorage.getItem('mk6v2')).prefs.bdlock,!!l.querySelector('svg.ico.lk')]")
+    check('102 lock toggles and is saved (SVG padlock)', r == ['false', 'true', True, True], r)
+    r = await pg.evaluate("[getComputedStyle(document.getElementById('boardGrid')).pointerEvents,document.getElementById('dbLock').getAttribute('aria-pressed')]")
+    check('103 locked: widgets ignore touches (page still scrolls), landscape bar lock matches', r == ['none', 'true'], r)
     r = await pg.evaluate("document.getElementById('bdEdit').click();document.getElementById('bdEdit').getAttribute('aria-pressed')")
     check('102 locked board cannot be edited', r == 'false', r)
     r = await pg.evaluate("document.getElementById('bdLock').click();document.getElementById('bdEdit').click();document.getElementById('bdEdit').getAttribute('aria-pressed')")
@@ -915,6 +917,18 @@ async def t_repeat(b):
     r = await pg.evaluate(st)
     check('REP remove repeat keeps the blocks', r == '[[0,60],[1,40]]', r)
     check('REP no JS errors', not pg.errors, pg.errors[:3])
+    # 150: error log in Settings, tags A1/B2 with two hubs, SVG lock icon
+    await pg.evaluate("window.mk6Back();mk6Err('Bluetooth send',new Error('test failure'));mk6Err('Bluetooth send',new Error('test failure'));mk6Go('settings')")
+    await pg.wait_for_timeout(200)
+    r = await pg.evaluate("(()=>{var b=document.getElementById('errBox');b.open=true;b.dispatchEvent(new Event('toggle'));return [document.getElementById('errLog').textContent,b.querySelector('summary').getAttribute('data-n')]})()")
+    check('150 error log lists problems, repeats counted', 'Bluetooth send: test failure' in r[0] and '\u00d72' in r[0] and r[1] == '1', r)
+    await pg.evaluate("document.getElementById('errClear').click()"); await pg.wait_for_timeout(100)
+    check('150 error log clears', await pg.evaluate("ERRLOG.length") == 0, '')
+    await pg.evaluate("__t.C.hubs=[0,1,-1];__t.save()")
+    await pg.evaluate("mk6Go('drive');document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.querySelector('.bk-dk .bk-pk[data-ch=\"0\"] .bkt').textContent,document.querySelector('.bk-dk .bk-pk[data-ch=\"7\"] .bkt').textContent,pcolOf('B2'),pcolOf('A1+')]")
+    await pg.evaluate("window.mk6Back()")
+    check('150 tags A1 / B2 with two hubs, colours still found', r == ['A1', 'B2', '#1D9E75', '#E24B4A'], r)
     await ctx.close()
 
 async def t_blocks(b):
@@ -1011,6 +1025,11 @@ async def t_blocks(b):
     check('148 finished blocks are marked done, the running one animates', r == 'd,r', r)
     await pg.wait_for_timeout(700)
     check('148 done marks clear when the run ends', await pg.evaluate("document.querySelectorAll('.bk-flow .bk-b.done').length") == 0, '')
+    # 150: landscape dashboard > ••• > Blocks opens the block editor
+    await pg.evaluate("window.mk6Back();__t.C.dash=true;__t.save();mk6Go('drive')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("(()=>{var m=document.getElementById('dbMore');if(!m) return 'nomenu';m.click();var b=document.getElementById('dbBlocks');var vis=b.offsetParent!==null;b.click();return [vis,!document.querySelector('.bke').hidden,document.getElementById('dbMore').getAttribute('aria-expanded')]})()")
+    check('150 dashboard ••• menu has Blocks, which opens the editor and closes the menu', r == [True, True, 'false'], r)
+    await pg.evaluate("window.mk6Back()")
     check('BLK no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
@@ -1160,7 +1179,7 @@ async def t_wiremap(b):
               if(!best) return 'covered';
               var e=R.elementFromPoint(best[0],best[1]);e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:7,clientX:best[0],clientY:best[1]}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,clientX:best[0],clientY:best[1]}));
               return document.querySelector('#wrPanel .chip').textContent})""" .replace('\n',' ') + "('" + kind + "','" + L + "')")
-            if r != 'M%d' % (hub + 1) + L:
+            if r != L + str(hub + 1):
                 bad.append(str(hub) + kind + L + '->' + str(r))
             await pg.evaluate("var b=document.querySelector('#wrPanel .wr-f');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))"); await pg.wait_for_timeout(450)
             fr = await pg.evaluate("(window.__last||'').split(',').map(Number)")
@@ -1549,7 +1568,7 @@ async def t_wire12(b):
     await pg.evaluate("document.querySelector('#wrPanel .wr-sw').click();document.querySelector('#wrPanel .wr-f').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))"); await pg.wait_for_timeout(1200)
     r2 = await pg.evaluate("document.querySelector('#wrPanel .wr-pv').textContent")
     await pg.evaluate("document.querySelector('#wrPanel .wr-f').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));document.querySelector('#wrPanel .wr-sw').click()"); await pg.wait_for_timeout(300)
-    check('port panel floats over the page; with Reverse on, Hold forward shows the reversed power the hub gets', r == [False, 'fixed', 'M2A'] and r2.startswith('-'), [r, r2])
+    check('port panel floats over the page; with Reverse on, Hold forward shows the reversed power the hub gets', r == [False, 'fixed', 'A2'] and r2.startswith('-'), [r, r2])
     await pg.evaluate("document.querySelectorAll('#wrTabs button')[0].click()"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[document.getElementById('wrPanel').hidden,document.documentElement.classList.contains('wr-fl')]")
     check('leaving All hubs closes a panel opened from a picture that is no longer shown', r == [True, False], r)
@@ -1813,7 +1832,7 @@ async def t_drtl(b):
       r.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:b.left+b.width*0.6,clientY:b.top+60,pointerId:5}));
       r.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:b.left+b.width*0.6,clientY:b.top+60,pointerId:5}));return __t.C.tl[0].lanes[0].pts.length-n})()""")
     check('S4: a sliding touch on a lane does not add a point', r == 0, r)
-    r = await pg.evaluate("[...document.querySelectorAll('#boardGrid .bdw[data-k=tl] .bdw-ed button')].filter(b=>b.textContent==='\u270E').length")
+    r = await pg.evaluate("[...document.querySelectorAll('#boardGrid .bdw[data-k=tl] .bdw-ed button')].filter(b=>/^Rename/.test(b.getAttribute('aria-label')||'')).length")
     check('S4: only one pencil (Rename) on the timeline toolbar', r == 1, r)
     await pg.evaluate("document.querySelector('#tlEd [data-a=done]').click()")
     r = await pg.evaluate("[!document.getElementById('tlEd'),JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.tl[0].lanes.length]")
@@ -1858,15 +1877,20 @@ async def t_swing(b):
     r = await pg.evaluate("[!!document.querySelector('#boardGrid .bdw[data-k=sw] svg image[href=\"img/swing-upper.webp\"]'),!!document.querySelector('#boardGrid .bdw[data-k=sw] svg image[href=\"img/swing-tracks.webp\"]')]")
     check('Swing: the widget shows the excavator (tracks + turning upper)', r == [True, True], r)
     await pg.evaluate("__t.rt.t[2]=100")
-    await pg.wait_for_timeout(1000)
+    try: await pg.wait_for_function("__t.C.board[1].a>8", timeout=5000)
+    except Exception: pass
+    await pg.wait_for_timeout(150)
     r = await pg.evaluate("[__t.C.board[1].a,document.querySelector('#boardGrid .bdw[data-k=sw] .bdw-h output').textContent,document.querySelector('#boardGrid .bdw[data-k=sw] svg g[filter]').getAttribute('transform')]")
     check('Swing: driving the channel turns the cab and shows the angle', r[0] > 8 and r[1].startswith('+') and 'rotate(' in r[2], r)
     await pg.evaluate("__t.C.board[1].a=145")
-    await pg.wait_for_timeout(1500)
+    try: await pg.wait_for_function("__t.C.board[1].a==150&&+(window.__last||'').split(',')[2]==0", timeout=5000)
+    except Exception: pass
+    await pg.wait_for_timeout(150)
     r = await pg.evaluate("[__t.C.board[1].a,+(window.__last||'').split(',')[2],document.querySelector('#boardGrid .bdw[data-k=sw] svg').textContent.indexOf('turn back only')>=0]")
     check('Swing: it stops at the right limit and the output goes to 0', r[0] == 150 and r[1] == 0 and r[2], r)
     await pg.evaluate("__t.rt.t[2]=-100")
-    await pg.wait_for_timeout(800)
+    try: await pg.wait_for_function("__t.C.board[1].a<150&&+(window.__last||'').split(',')[2]<0", timeout=5000)
+    except Exception: pass
     r = await pg.evaluate("[__t.C.board[1].a,+(window.__last||'').split(',')[2]]")
     check('Swing: turning back away from the limit still works', r[0] < 150 and r[1] < 0, r)
     await pg.evaluate("__t.rt.t[2]=0")

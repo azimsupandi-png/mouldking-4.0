@@ -402,7 +402,7 @@ function keepOffHub(k){var f=fit(ST[k].t,k),H=HUBR,m=12;if(f.x>H[2]+m||f.x+f.w<H
  POS[k]=[POS[k][0]+d[0],POS[k][1]+d[1]];inView(k)}
 function savePos(){if(!C.pfp||typeof C.pfp!=='object') C.pfp={};Object.keys(ST).forEach(function(k){if(ST[k].t) C.pfp[pfpKey(k)]=[Math.round(POS[k][0]),Math.round(POS[k][1])]});save()}
 function wrLockPaint(){var b=document.getElementById('wrLock'),on=!!store.prefs.wrlock,key=on+'|'+store.prefs.lang;if(WR.lk===key) return;WR.lk=key;
- if(b){b.setAttribute('aria-pressed',String(on));b.textContent=on?'🔒':'🔓';b.title=tr2(on?'Layout locked':'Layout unlocked');b.setAttribute('aria-label',b.title)}
+ if(b){b.setAttribute('aria-pressed',String(on));b.innerHTML=icoSvg(on?'lock':'unlock','lk');b.title=tr2(on?'Layout locked':'Layout unlocked');b.setAttribute('aria-label',b.title)}
  if(WR.svg) WR.svg.classList.toggle('lk',on);var h=document.querySelector('#wrCard .v2-h2s');if(h) v2T(h,tr2(on?'Tap a port':'Tap a port or drag a part'))}
 
 // ======================================================================

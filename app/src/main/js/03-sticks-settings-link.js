@@ -757,7 +757,7 @@
         el.classList.add('step-rep');
         el.innerHTML='<div class="step-top"><span class="step-n">'+(n+1)+'</span><b class="step-rl">'+(st.ch===-2?'\u21bb Repeat start':'\u21bb Repeat end')+'</b>'+
           (st.ch===-2?'<label class="step-rc">Times<input class="sRep" type="number" min="2" max="20" step="1" inputmode="numeric"></label>':'')+
-          '<button class="btn mini sDel" type="button" aria-label="Remove repeat">&#10005;</button></div>';
+          '<button class="btn mini sDel" type="button" aria-label="Remove repeat">'+icoSvg('x')+'</button></div>';
         stepsEl.appendChild(el);
         var rc=$('.sRep',el);if(rc){rc.value=st.pwr;rc.addEventListener('change',function(){st.pwr=Math.round(num(rc.value,2,20,st.pwr));rc.value=st.pwr;save();paintSeqInfo();syncSeq()})}
         $('.sDel',el).addEventListener('click',function(){seqDropRep(sq,st);save();renderSteps();paintSeqInfo()});
@@ -910,7 +910,7 @@
     return {m:m,lp:lp,cols:cols,total:t}}
   function bkAt(q,t){if(!q) return null;for(var k=0;k<q.length;k++) if(t>=q[k][0]&&t<q[k][1]) return q[k];return null}
   // channel tag in the editor: A–F with one hub; A1, B1 … A2, B2 … with two or three hubs
-  function bkTag(i){var s=(i/PER)|0;return activeSlots().length<2?L[i%PER]:L[i%PER]+(s+1)}
+  function bkTag(i){return tagOf(i)}
   function bkCol(ch){return ch<0?'#7c8698':(pcolOf(tagOf(ch))||'#9aa3b0')}
   function bkSnap(){var sq=seqCur();if(!sq) return;BK.undo.push(JSON.stringify(sq.steps));if(BK.undo.length>60) BK.undo.shift();BK.redo=[]}
   function bkCommit(){var sq=seqCur();if(sq&&sq.steps[0]) sq.steps[0].par=false;save();syncSeq();bkRender()}
@@ -1184,6 +1184,8 @@
   }
   function bkPopClose(){if(!BK.pop) return;BK.pop.el.remove();BK.pop=null;if(BK.el)[].forEach.call(BK.el.querySelectorAll('.bk-b.sel'),function(x){x.classList.remove('sel')})}
   $('#seqBlocks').addEventListener('click',bkOpen);
+  // landscape dashboard: ••• > Blocks opens the same editor
+  $('#dbBlocks').addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();bkOpen()});
 
   // ---- Feedback (sound, vibration), toast, safety ----
   var AC=null, toastEl=$('#toast'), toastTimer=0;

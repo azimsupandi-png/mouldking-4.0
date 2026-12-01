@@ -398,7 +398,7 @@
     var old=document.getElementById('chShare');if(old) old.remove();
     var ov=document.createElement('div');ov.id='chShare';ov.className='gedit';
     var bx=document.createElement('div');bx.className='gbox ch-sh';ov.appendChild(bx);
-    bx.innerHTML='<h3><span>⚠ </span><span></span> <i class="bdw-chip"></i></h3><p class="note"><span></span> <b class="ch-u"></b></p><p class="note"></p><div class="gact"><button class="btn" type="button" data-a="x"></button><button class="btn" type="button" aria-pressed="true" data-a="go"></button></div>';
+    bx.innerHTML='<h3><span class="ch-warn">'+icoSvg('alert')+'</span><span></span> <i class="bdw-chip"></i></h3><p class="note"><span></span> <b class="ch-u"></b></p><p class="note"></p><div class="gact"><button class="btn" type="button" data-a="x"></button><button class="btn" type="button" aria-pressed="true" data-a="go"></button></div>';
     var h=bx.querySelectorAll('h3 span');h[1].textContent='This channel is already used';bx.querySelector('h3 .bdw-chip').textContent=tagOf(v);
     var p=bx.querySelectorAll('p');p[0].querySelector('span').textContent='Also used by:';p[0].querySelector('.ch-u').textContent=us[0];if(us.length>1) p[0].appendChild(document.createTextNode(' +'+(us.length-1)));
     p[1].textContent='Both widgets will drive the same channel. The last one you touch wins.';
@@ -533,9 +533,9 @@
     if(it.k!=='e') defs.push(['\u270E','Rename widget',function(e){bdRename(it,e.target.closest('.bdw-h'))}]);
     if(it.k!=='e') defs.push(['\u29C9','Duplicate',function(){bdDup(it)}]);
     if(dash) defs.push(['\u229E','Select several',function(){bdGroupTog(it)},BD_SEL.length>0]);
-    defs.push(['✕','Remove',function(){var q=C.board.indexOf(it);if(q>=0){BD_UNDO.push({it:JSON.parse(JSON.stringify(it)),q:q});if(BD_UNDO.length>20)BD_UNDO.shift();C.board.splice(q,1)}save();syncBoard()}]);
+    defs.push(['\u2715','Remove',function(){var q=C.board.indexOf(it);if(q>=0){BD_UNDO.push({it:JSON.parse(JSON.stringify(it)),q:q});if(BD_UNDO.length>20)BD_UNDO.shift();C.board.splice(q,1)}save();syncBoard()}]);
     defs.forEach(function(d){
-      var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=d[0];b.setAttribute('aria-label',d[1]);
+      var b=document.createElement('button');b.type='button';b.className='btn';var ik={'\u2699':'gear','\u270E':'pen','\u29C9':'copy','\u229E':'grid','\u2715':'x','\u223F':'wave','\u25A3':'size','\u2195':'updown'}[d[0]];if(ik) b.innerHTML=icoSvg(ik); else b.textContent=d[0];b.setAttribute('aria-label',d[1]);
       if(d.length>3) b.setAttribute('aria-pressed',String(d[3]));
       b.addEventListener('click',function(e){if(dashOn()&&Date.now()-bdPickAt<150){e.preventDefault();return}d[2](e)});ed.appendChild(b);
     });
@@ -648,7 +648,7 @@
     var h=q||720;
     CAM.starting=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:Math.round(h*16/9)},height:{ideal:h}}}).then(function(st){
       CAM.starting=null;CAM.st=st;CAM.face=face;CAM.q=q;document.documentElement.classList.add('cam-live');CAM.track=st.getVideoTracks()[0]||null;CAM.err='';return st},
-      function(e){CAM.starting=null;CAM.err=(e&&e.name)||'error';throw e});
+      function(e){CAM.starting=null;CAM.err=(e&&e.name)||'error';mk6Err('Camera',e);throw e});
     return CAM.starting;
   }
   function camCaps(){try{return (CAM.track&&CAM.track.getCapabilities)?CAM.track.getCapabilities():{}}catch(_){return {}}}
@@ -671,7 +671,7 @@
   // saves to the phone's gallery (Pictures/MK6, Movies/MK6) through the app, in pieces; in a browser it downloads
   function camSave(blob,name,mime,done){
     if(!NB||!NB.mediaBegin){try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);done(true)}catch(_){done(false)}return}
-    var id=0;try{id=NB.mediaBegin(name,mime)}catch(_){id=0}
+    var id=0;try{id=NB.mediaBegin(name,mime)}catch(e){id=0;mk6Err('Gallery save',e)}
     if(!id){done(false);return}
     var CH=393216,off=0;
     (function next(){
@@ -770,7 +770,7 @@
   // Google Material Symbols (Rounded, filled; Apache License 2.0)
   var CAMI={"von":"M140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h520q24 0 42 18t18 42v215l134-134q7-7 16.5-3.5T880-649v338q0 10-9.5 13.5T854-301L720-435v215q0 24-18 42t-42 18H140Z","voff":"m720-525 134-134q7-7 16.5-3.5T880-649v338q0 10-9.5 13.5T854-301L720-435v39q0 20-18.5 27.5T669-375L295-749q-7-7-8-15.5t2-16.5q3-8 10-13.5t17-5.5h344q24 0 42 18t18 42v215ZM827-48 60-815q-9-9-9-21t9-21q9-9 21-9t21 9L869-90q9 9 9 21t-9 21q-9 9-21 9t-21-9ZM159-800l561 561v19q0 24-18 42t-42 18H140q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h19Z","fs": "M150-120q-12.75 0-21.37-8.63Q120-137.25 120-150v-240q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v168l558-558H570q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h240q12.75 0 21.38 8.62Q840-822.75 840-810v240q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-168L222-180h168q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z", "fx": "M420-378 143-101q-9 9-21 9t-21-9q-9-9-9-21t9-21l277-277H190q-13 0-21.5-8.5T160-450q0-13 8.5-21.5T190-480h260q13 0 21.5 8.5T480-450v260q0 13-8.5 21.5T450-160q-13 0-21.5-8.5T420-190v-188Zm162-162h188q13 0 21.5 8.5T800-510q0 13-8.5 21.5T770-480H510q-13 0-21.5-8.5T480-510v-260q0-13 8.5-21.5T510-800q13 0 21.5 8.5T540-770v188l277-277q9-9 21-9t21 9q9 9 9 21t-9 21L582-540Z", "ton": "M240-764v-56q0-24.75 17.63-42.38Q275.25-880 300-880h360q24.75 0 42.38 17.62Q720-844.75 720-820v56H240Zm276 423.18q15-14.83 15-36Q531-398 516.18-413q-14.83-15-36-15Q459-428 444-413.18q-15 14.83-15 36Q429-356 443.82-341q14.83 15 36 15Q501-326 516-340.82ZM330-140v-383l-80-117q-5.38-7.73-7.69-16.23Q240-664.73 240-674v-30h480v30q0 9.27-2.31 17.77T710-640l-80 117v383q0 24.75-17.62 42.37Q594.75-80 570-80H390q-24.75 0-42.37-17.63Q330-115.25 330-140Z", "tof": "M341-140v-423L88-816q-9-9-9-21t9-21q9-9 21.5-9t21.5 9l707 707q9 9 9 21t-9 21q-9 9-21.5 9t-21.5-9L641-263v123q0 25-17.5 42.5T581-80H401q-25 0-42.5-17.5T341-140Zm-30-624-60-60q0-25 17.5-40.5T311-880h360q25 0 42.5 17.5T731-820v56H311Zm330 331L371-704h360v30q0 9-2.5 17.5T721-640l-80 117v90Z", "rec": "M282.5-282.5Q200-365 200-480t82.5-197.5Q365-760 480-760t197.5 82.5Q760-595 760-480t-82.5 197.5Q595-200 480-200t-197.5-82.5Z", "stop": "M240-300v-360q0-24.75 17.63-42.38Q275.25-720 300-720h360q24.75 0 42.38 17.62Q720-684.75 720-660v360q0 24.75-17.62 42.37Q684.75-240 660-240H300q-24.75 0-42.37-17.63Q240-275.25 240-300Z", "cam": "M480-267q72 0 121-49t49-121q0-73-49-121.5T480-607q-73 0-121.5 48.5T310-437q0 72 48.5 121T480-267Zm0-60q-48 0-79-31.5T370-437q0-48 31-79t79-31q47 0 78.5 31t31.5 79q0 47-31.5 78.5T480-327ZM140-120q-24 0-42-18t-18-42v-513q0-23 18-41.5t42-18.5h147l55-66q8-11 20-16t26-5h184q14 0 26 5t20 16l55 66h147q23 0 41.5 18.5T880-693v513q0 24-18.5 42T820-120H140Z"};
   function camI(k){return '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="'+CAMI[k]+'"/></svg>'}
-  function L1(i){var t=tagOf(i);return t.charAt(t.length-1)}
+  function L1(i){return tagOf(i)}
   function camEsc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   // a channel muted on a Levels (EQ) widget stays muted only while that widget is on the board, so a mute is never hidden
   function muteTidy(){
@@ -1886,14 +1886,14 @@
     bdEditBtn.setAttribute('aria-pressed',String(bdEditing));
     bdEditBtn.textContent=bdEditing?'Done editing':lk?(store.prefs.bdlock?'Board locked':'Stop the hub to edit the board'):'Edit board';
     var on=!!store.prefs.bdlock;document.documentElement.classList.toggle('bdlk',on);
-    ['#bdLock','#dbLock'].forEach(function(q){var bl=$(q);if(bl&&bl._on!==on){bl._on=on;bl.setAttribute('aria-pressed',String(on));bl.textContent=on?'🔒':'🔓';bl.setAttribute('aria-label',tr2(on?'Board locked':'Board unlocked'))}})
+    ['#bdLock','#dbLock'].forEach(function(q){var bl=$(q);if(bl&&bl._on!==on){bl._on=on;bl.setAttribute('aria-pressed',String(on));bl.innerHTML=icoSvg(on?'lock':'unlock','lk');bl.setAttribute('aria-label',tr2(on?'Board locked':'Board unlocked'))}})
   }
   function bdEditEnd(why){bdEditing=false;dashAdd=false;bdPick=null;snapBoard();syncBoard();if(why) toast('Hub started: board editing ended.')}
-  bdEditBtn.addEventListener('click',function(){if(bdEditLocked()){toast(store.prefs.bdlock?'Board locked. Tap 🔒 to unlock.':'Stop the hub to edit the board.');return}bdEditing=!bdEditing;if(!bdEditing) snapBoard();else{bdPick=null;if(!dashOn()) toast('Tap a widget to show its tools.')}syncBoard()});
-  // 🔒 on the Board card (🔒 in the landscape bar too): widgets ignore touches, so the page can be scrolled with no accidental moves
+  bdEditBtn.addEventListener('click',function(){if(bdEditLocked()){toast(store.prefs.bdlock?'Board locked. Tap the lock to unlock.':'Stop the hub to edit the board.');return}bdEditing=!bdEditing;if(!bdEditing) snapBoard();else{bdPick=null;if(!dashOn()) toast('Tap a widget to show its tools.')}syncBoard()});
+  // the lock on the Board card (and in the landscape bar): widgets ignore touches, so the page can be scrolled with no accidental moves
   function bdLockTog(){store.prefs.bdlock=!store.prefs.bdlock;save();if(store.prefs.bdlock&&bdEditing) bdEditEnd();if(store.prefs.bdlock) feedback('ok');bdEditPaint();toast(store.prefs.bdlock?'Board locked: widgets ignore touches, scroll freely.':'Board unlocked: widgets work again.')}
   $('#bdLock').addEventListener('click',bdLockTog);$('#dbLock').addEventListener('click',function(){dashAdd=false;bdLockTog()});
-  $('#dbEdit').addEventListener('click',function(){if(!bdEditing&&store.prefs.bdlock){toast('Board locked. Tap 🔒 to unlock.');return}bdEditing=!bdEditing;if(!bdEditing){dashAdd=false;snapBoard()}syncBoard()});
+  $('#dbEdit').addEventListener('click',function(){if(!bdEditing&&store.prefs.bdlock){toast('Board locked. Tap the lock to unlock.');return}bdEditing=!bdEditing;if(!bdEditing){dashAdd=false;snapBoard()}syncBoard()});
   $('#dbAdd').addEventListener('click',function(){dashAdd=!dashAdd;syncBoard()});
   var rstT=0;
   $('#dbReset').addEventListener('click',function(){

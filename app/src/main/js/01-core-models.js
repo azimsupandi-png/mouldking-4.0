@@ -5,7 +5,31 @@ document.documentElement.classList.remove('booting');
 
 /* Port colour tags A-F: one colour per channel letter, shared by the wiring plugs, the wiring labels and the dashboard chips */
 var PCOL={A:'#E24B4A',B:'#1D9E75',C:'#3A9BDC',D:'#FFC400',E:'#9B5DE5',F:'#A0663C'};
-function pcolOf(t){var m=/([A-F])\+?$/.exec(String(t||'').trim());return m?PCOL[m[1]]:''}
+// one icon set for the whole app (line icons, 24×24); the padlock is drawn gold like before
+var ICO={lock:'<rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#ffc400" stroke="#ffc400"/><path d="M8 10.5V7.5a4 4 0 018 0v3" stroke="#c9ced8"/><circle cx="12" cy="15.6" r="1.5" fill="#141414" stroke="none"/>',
+  unlock:'<rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#ffc400" stroke="#ffc400"/><path d="M8 10.5V7.5a4 4 0 017.6-1.8" stroke="#c9ced8"/><circle cx="12" cy="15.6" r="1.5" fill="#141414" stroke="none"/>',
+  star:'<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.8l-5.3 2.9 1.1-6L3.4 9.5l6-.8z" fill="currentColor"/>',
+  alert:'<path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/>',
+  pen:'<path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4z"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  wave:'<path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5-1"/>',size:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/>',updown:'<path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/>'};
+// ---- Error log: problems that used to fail silently are written here (Settings > Error log); the same one in a row is counted ----
+var ERRLOG=[];try{ERRLOG=JSON.parse(localStorage.getItem('mk6err')||'[]');if(!Array.isArray(ERRLOG)) ERRLOG=[]}catch(_){ERRLOG=[]}
+function mk6Err(where,e){try{
+  var m=String((e&&(e.message||e.name))||e||'unknown').slice(0,160),d=new Date(),p=function(n){return (n<10?'0':'')+n},
+    ts=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()),last=ERRLOG[ERRLOG.length-1];
+  if(last&&last.w===where&&last.m===m){last.n=(last.n||1)+1;last.t=ts} else {ERRLOG.push({t:ts,w:where,m:m,n:1});if(ERRLOG.length>80) ERRLOG.shift()}
+  clearTimeout(mk6Err.tm);mk6Err.tm=setTimeout(function(){try{localStorage.setItem('mk6err',JSON.stringify(ERRLOG.slice(-40)))}catch(_){}},500);
+}catch(_){}}
+function mk6ErrText(){return ERRLOG.map(function(x){return x.t+'  '+x.w+': '+x.m+(x.n>1?'  (\u00d7'+x.n+')':'')}).join('\n')}
+window.addEventListener('error',function(e){mk6Err('Script',e.error||e.message)});
+window.addEventListener('unhandledrejection',function(e){mk6Err('Script',e.reason)});
+// screen-only timers: they do nothing while the app is in the background, and board ones only run on the Drive page
+function uiEvery(fn,ms,board){return setInterval(function(){if(document.hidden) return;if(board&&document.documentElement.getAttribute('data-v')!=='drive') return;fn()},ms)}
+function icoSvg(k,cls){return '<svg class="ico'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[k]||'')+'</svg>'}
+function pcolOf(t){var m=/([A-F])\d?\+?$/.exec(String(t||'').trim());return m?PCOL[m[1]]:''}
 function pcolInk(c){return c===PCOL.D?'#141414':'#ffffff'}
 (function(){
   var q=0;
@@ -485,7 +509,7 @@ try{
   // a failed save (the app's storage is full) used to be silent, so changes vanished at the next start: say so
   var SAVEERR=0;
   function save(){
-    try{localStorage.setItem('mk6v2',JSON.stringify(store))}catch(e){if(Date.now()-SAVEERR>20000){SAVEERR=Date.now();try{toast('App storage is full: changes are not being saved. Remove a model photo or a wallpaper, or delete old models.',9000)}catch(_){}}}
+    try{localStorage.setItem('mk6v2',JSON.stringify(store))}catch(e){mk6Err('Save',e);if(Date.now()-SAVEERR>20000){SAVEERR=Date.now();try{toast('App storage is full: changes are not being saved. Remove a model photo or a wallpaper, or delete old models.',9000)}catch(_){}}}
     if(NB&&NB.shortcuts){clearTimeout(scTimer);scTimer=setTimeout(pushShortcuts,1500)}
     clearTimeout(hcTimer);hcTimer=setTimeout(sendHall,250);
   }
@@ -533,14 +557,15 @@ try{
     if(bad.length){toast('Hub '+(bad[0]+1)+' needs its Bluetooth address. Open Settings, tap Find hub and choose it.',6000);return false}return true}
   function activeSlots(){var o=[];for(var s=0;s<3;s++) if(slotOn(s)) o.push(s);return o}
   function activeIdx(){var o=[];for(var i=0;i<NMAX;i++) if(isActive(i)) o.push(i);return o}
-  // channel tag: M1A when every hub has its own module number; H2A (hub number) when a 6.0 and a 4.0 hub share one
+  // channel tag: A–F with one hub; A1, B1 … A2 … with two or three (the number is the hub's module number M1–M3,
+  // or its slot when two hubs share a module number)
   function tagOf(i){var s=(i/PER)|0,sl=activeSlots();if(sl.length<2) return L[i%PER];
     var dup=sl.some(function(a){return sl.some(function(b){return a!==b&&C.hubs[a]===C.hubs[b]})})||sl.some(isHall);
-    return (dup?'H'+(s+1):'M'+(C.hubs[s]+1))+L[i%PER]}
+    return L[i%PER]+(dup?(s+1):(C.hubs[s]+1))}
 
   /* Transport: broadcasts through the native bridge when running inside the Android app. */
   var transport={send:function(frame,changed){
-    if(RH()){try{NB.send(frame.join(','))}catch(e){}}
+    if(RH()){try{NB.send(frame.join(','))}catch(e){mk6Err('Bluetooth send',e)}}
     if(changed)logFrame(frame);
   }};
 

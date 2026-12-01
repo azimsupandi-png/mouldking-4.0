@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:150,items:[["better", "Channel tags are the same everywhere: A\u2013F with one hub, A1, B1 \u2026 A2, B2 \u2026 with two or three hubs (no more M1A)"], ["better", "Icons: the padlocks, favourite star, rename pencil, warning, close and widget tool buttons are now one set of line icons instead of emoji and symbols"], ["better", "Lighter on the battery: screen-only timers pause while the app is in the background, and board ones only run on the Drive page"], ["new", "Settings > Error log: Bluetooth, saving, camera and script problems are recorded (repeats counted) so they can be copied into a bug report; the diagnostics report includes it"], ["new", "Landscape dashboard: \u2022\u2022\u2022 > Blocks opens the block editor"]]},
     {b:148,items:[["better", "Block editor: the progress strip under the top bar is gone; gentle animations: blocks fade in when added, the running block glows softly with a slow light running round its edge, finished blocks get a small green tick, and the Start block and the repeat icon pulse slowly during Run"]]},
     {b:147,items:[["new", "Repeat block: drag Repeat from the dock to make a frame, drop blocks inside, tap its label to set 2\u201320 times. The frame shows the round (2 / 3) while running"]]},
     {b:146,items:[["better", "Block editor uses the whole screen (the front camera area at the sides is ignored), Run always stays in the top bar, and blocks are a little smaller on short screens so a TOGETHER column fits"]]},
@@ -186,7 +187,7 @@
     // 6 · theme
     v2Theme();
   }
-  setInterval(function(){v2Paint();v2Live()},250);
+  uiEvery(function(){v2Paint();v2Live()},250);
 
   // ---- 6 · Landscape: driving only; Edit / Reset / Lock / Exit behind one "more" button ----
   (function(){
@@ -529,7 +530,7 @@
       if((el.getAttribute('data-crz')||'')!==tx){if(tx) el.setAttribute('data-crz',tx);else el.removeAttribute('data-crz')}
     });
   }
-  setInterval(function(){if(CRZ.on||document.querySelector('#boardGrid [data-crz]')) v2CrzPaint()},150);
+  uiEvery(function(){if(CRZ.on||document.querySelector('#boardGrid [data-crz]')) v2CrzPaint()},150);
   v2Click('#dCruise',v2Cruise);v2Click('#dbCruise',v2Cruise);
 
   // ---- 3 · Steering eases at speed (model settings) ----
@@ -687,7 +688,7 @@
     var mv=!!document.querySelector('#boardGrid .moving');if(bar.classList.contains('under')!==mv) bar.classList.toggle('under',mv);
     var u=$('#unU'),r=$('#unR');if(u.disabled!==!V2UN.u.length) u.disabled=!V2UN.u.length;if(r.disabled!==!V2UN.r.length) r.disabled=!V2UN.r.length;
   }
-  setInterval(function(){v2UnCheck();v2UnPaint()},250);
+  uiEvery(function(){v2UnCheck();v2UnPaint()},250);
 
   // ---- 12 · Focus mode (landscape): only the controls, E-Stop and a small status ----
   function v2Focus(){var on=!!store.prefs.focus;v2Tog(R2,'v2-focus',on);var b=$('#dbFocus');if(b&&b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))}
@@ -715,7 +716,7 @@
     window.addEventListener('resize',fit);
     try{new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(_){}
     try{var ro=new ResizeObserver(fit);['#v2Pill','#estop'].forEach(function(q){var el=$(q);if(el) ro.observe(el)})}catch(_){}
-    setInterval(fit,1000);fit();
+    uiEvery(fit,1000);fit();
   })();
   // the first syncAll() runs before the board is set up; draw the board once everything exists
   try{syncBoard()}catch(_){}
@@ -809,7 +810,7 @@ try{
   var AL=null,agen=-1,aT=0;
   function all(){var nw=Date.now();if(!AL||agen!==window.__bdGen||nw-aT>1000){agen=window.__bdGen;aT=nw;AL=document.querySelectorAll('.bdw input[type=range], .pwr')}for(var i=0;i<AL.length;i++)g(AL[i])}
   document.addEventListener('input',function(e){var t=e.target;if(t&&t.matches&&t.matches('.bdw input[type=range], .pwr'))g(t)},true);
-  setInterval(all,80);all();
+  uiEvery(all,80,true);all();
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 
@@ -852,7 +853,7 @@ try{
   function p(el){var mn=+el.min||0,mx=+el.max||100,v=+el.value;var q=mx>mn?((v-mn)/(mx-mn)*100):0;var t=q.toFixed(1)+'%';if(el._p!==t){el._p=t;el.style.setProperty('--p',t)}}
   function all(){var l=document.querySelectorAll('main input[type=range]:not(.pwr)');for(var i=0;i<l.length;i++) if(!l[i].closest('.bdw')) p(l[i])}
   document.addEventListener('input',function(e){var t=e.target;if(t&&t.type==='range'&&!t.classList.contains('pwr')) p(t)},true);
-  setInterval(all,300);all();
+  uiEvery(all,300);all();
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 
@@ -878,7 +879,7 @@ try{
       var ch=p.querySelectorAll(':scope>.parw');for(var c2=0;c2<ch.length;c2++){var cl=ch[c2].classList[1];ch[c2].style.opacity=v['p'+cl]}
     }
   }
-  setInterval(tick,40);
+  uiEvery(tick,40,true);
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 
@@ -996,7 +997,7 @@ try{
     }
   }
   window.__ovk={set:function(x,y,t){DX=x;DY=y;T=t||T;document.querySelectorAll('.bdv input[type=range]:not(.ovr),input.hsl:not(.ovr)').forEach(function(i){i._yk=null;i._sk=null;i._L=null})}};
-  setInterval(scan,40);
+  uiEvery(scan,40,true);
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 

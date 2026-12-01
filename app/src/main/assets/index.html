@@ -681,6 +681,8 @@ textarea.txt{padding:8px;font-family:var(--f-mono);font-size:12px;line-height:1.
 #lostBanner[hidden]{display:none}
 :root.bdlk #boardGrid{pointer-events:none}
 :root.bdlk #boardGrid>.bdw{opacity:.94}
+#errBox summary[data-n]:not([data-n=""])::after{content:attr(data-n);margin-left:8px;padding:1px 7px;border-radius:999px;font:700 11px var(--f-mono,monospace);background:rgba(226,75,74,.2);color:#ff8a8a}
+svg.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}svg.ico.lk{width:24px;height:24px;vertical-align:middle}svg.ico.st{color:#ffc400;margin-right:5px}.ch-warn{color:#ffc400;margin-right:4px}
 #dashBar > #dbLock,#dashBar > #dbLock[aria-pressed]{min-width:44px;font-size:24px;padding:0 4px!important;background:none!important;border:0!important;box-shadow:none!important}
 :root.dash .bdw{transition:opacity .25s}
 :root.dash.nolink .bdw{opacity:.5}
@@ -2221,7 +2223,7 @@ html.v2-nohub #boardGrid > .bdw.camw::after{display:none!important}
       </div>
     </section>
     <section class="card wr-card" id="wrCard">
-      <div class="wr-head"><h2>Hub wiring <small class="v2-h2s">Tap a port</small></h2><button class="btn wr-lock" id="wrLock" type="button" aria-pressed="true" aria-label="Lock layout">🔒</button></div>
+      <div class="wr-head"><h2>Hub wiring <small class="v2-h2s">Tap a port</small></h2><button class="btn wr-lock" id="wrLock" type="button" aria-pressed="true" aria-label="Lock layout"><svg class="ico lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#ffc400" stroke="#ffc400"/><path d="M8 10.5V7.5a4 4 0 018 0v3" stroke="#c9ced8"/><circle cx="12" cy="15.6" r="1.5" fill="#141414" stroke="none"/></svg></button></div>
       <div class="wr-tabs" id="wrTabs" hidden></div>
       <div id="wrHost"></div>
       <div class="wr-all" id="wrAll" hidden></div>
@@ -2270,6 +2272,11 @@ html.v2-nohub #boardGrid > .bdw.camw::after{display:none!important}
         <pre class="v2-log" id="connLog" tabindex="0"></pre>
         <div class="rec-row"><button class="btn" id="logCopy" type="button">Copy log</button><button class="btn" id="logClear" type="button">Clear log</button></div>
       </details>
+      <details class="v2-subd" id="errBox"><summary>Error log</summary>
+        <p class="note">Problems the app noticed (Bluetooth, saving, camera, script errors). Copy it and send it with a bug report.</p>
+        <pre class="v2-log" id="errLog" tabindex="0"></pre>
+        <div class="rec-row"><button class="btn" id="errCopy" type="button">Copy errors</button><button class="btn" id="errClear" type="button">Clear errors</button></div>
+      </details>
       <details class="v2-subd" id="insBox"><summary>Nearby Bluetooth devices</summary>
         <p class="note">Hubs with a direct Bluetooth connection (H4.0 and H6.0) show a name like YX-01 or YX-02. Classic 4.0 and 6.0 modules only listen, so they may not appear.</p>
         <div class="rec-row"><button class="btn" id="insScan" type="button">Scan for 30 s</button></div>
@@ -2297,7 +2304,7 @@ html.v2-nohub #boardGrid > .bdw.camw::after{display:none!important}
   <section class="v2-scr" id="scrModels" aria-label="My models">
     <h2 class="v2-big">My models</h2>
     <label class="v2-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6l4.6 4.6"/></svg><input id="mSearch" type="search" placeholder="Search models…" autocomplete="off" aria-label="Search models"></label>
-    <div class="v2-chips" id="mSort" role="group" aria-label="Sort models"><button class="btn" type="button" data-s="f" aria-pressed="true">★ Favourites</button><button class="btn" type="button" data-s="r" aria-pressed="false">Recent</button><button class="btn" type="button" data-s="a" aria-pressed="false">A–Z</button></div>
+    <div class="v2-chips" id="mSort" role="group" aria-label="Sort models"><button class="btn" type="button" data-s="f" aria-pressed="true"><svg class="ico st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.8l-5.3 2.9 1.1-6L3.4 9.5l6-.8z" fill="currentColor"/></svg><span>Favourites</span></button><button class="btn" type="button" data-s="r" aria-pressed="false">Recent</button><button class="btn" type="button" data-s="a" aria-pressed="false">A–Z</button></div>
     <div class="v2-gal" id="mList"></div>
     <p class="note" id="mNone" hidden>No model matches your search.</p>
     <section class="card v2-bk">
@@ -2359,7 +2366,7 @@ html.v2-nohub #boardGrid > .bdw.camw::after{display:none!important}
   <!-- 5 · Hub & channel test / 11 · empty state -->
   <section class="card model" aria-label="Model">
     <div class="model-row">
-      <label>Model<span class="prof-wrap"><select id="prof"></select><input class="txt" id="profLabel" type="text" maxlength="24" autocomplete="off" hidden><button class="btn" id="profRen" type="button" aria-label="Rename model in the list">✎</button></span></label>
+      <label>Model<span class="prof-wrap"><select id="prof"></select><input class="txt" id="profLabel" type="text" maxlength="24" autocomplete="off" hidden><button class="btn" id="profRen" type="button" aria-label="Rename model in the list"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4z"/></svg></button></span></label>
       <label>Model name<input class="txt" id="profName" type="text" maxlength="24" autocomplete="off"></label>
     </div>
     <div class="swatches" id="swatches" role="group" aria-label="Model colour"><span>Model colour</span></div>
@@ -2400,7 +2407,7 @@ html.v2-nohub #boardGrid > .bdw.camw::after{display:none!important}
     </section>
 
     <section class="card" id="boardCard" aria-label="Control board">
-      <div class="wr-head"><h2>Board</h2><button class="btn wr-lock" id="bdLock" type="button" aria-pressed="false" aria-label="Board unlocked">🔓</button></div>
+      <div class="wr-head"><h2>Board</h2><button class="btn wr-lock" id="bdLock" type="button" aria-pressed="false" aria-label="Board unlocked"></button></div>
       <div class="bdgrid" id="boardGrid"></div>
       <p class="rec-stat" id="bdNote"></p>
       <div class="dtpl" id="jcDlg" hidden role="dialog" aria-label="Joystick settings">
@@ -2463,13 +2470,14 @@ html.v2-nohub #boardGrid > .bdw.camw::after{display:none!important}
         <button class="btn v2-dbkeep" id="dbCruise" type="button" aria-pressed="false">Cruise</button>
         <button class="btn v2-dbkeep" id="dbFocus" type="button" aria-pressed="false" aria-label="Focus mode"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
         <button class="btn" id="dbEdit" type="button" aria-pressed="false">Edit</button>
+        <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (sequences)">Blocks</button>
         <button class="btn" id="dbAdd" type="button" aria-pressed="false" aria-label="Add widget" hidden>+ Add</button>
         <button class="btn" id="dbTpl" type="button" aria-label="Layout templates" hidden>Template</button>
         <button class="btn" id="dbTidy" type="button" aria-label="Tidy up widgets" hidden>Tidy</button>
         <button class="btn" id="dbReset" type="button" aria-label="Reset layout">Reset</button>
         <button class="btn" id="dbBack" type="button" aria-label="Put back the last removed widget" hidden>Back</button>
         <select id="dbModel" aria-label="Model"></select>
-        <button class="btn v2-dbkeep" id="dbLock" type="button" aria-pressed="false" aria-label="Board unlocked">🔓</button>
+        <button class="btn v2-dbkeep" id="dbLock" type="button" aria-pressed="false" aria-label="Board unlocked"></button>
         <button class="btn" id="dbExit" type="button" aria-label="Exit dashboard">Exit</button>
       </div>
       <label class="check bd-dashchk" for="bdDash"><input id="bdDash" type="checkbox">Dashboard when the phone is sideways</label>
