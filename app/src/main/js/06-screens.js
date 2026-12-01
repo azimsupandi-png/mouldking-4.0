@@ -11,6 +11,7 @@
     if(v.indexOf('/')>0) v=v.split('/')[0];
     if(v==='hub') v='home'; // the hub cards now live on Home
     if(v==='m-app') v='settings'; // the App options now live under Settings › Experience
+    if(store.prefs.kid&&store.prefs.kid.on&&(v2Tab(v)==='models'||v2Tab(v)==='settings')){if(window.mk6Kid) window.mk6Kid.exit();return} // kids mode: no settings or model editing without the PIN
     V2.v=v;R2.setAttribute('data-v',v);
     var t=v2Tab(v);
     if(v!=='drive'&&bdEditing){var be=$('#bdEdit');if(be) be.click()}
@@ -27,6 +28,7 @@
     if(v==='drive') v2Pick();
     if(v==='m-pad') v2GpDraw();
     if(v==='m-tilt'){TLX.k='';TLX.ck='';syncTiltUi()}
+    if(v==='backup') bkPaint();
     v2Paint();
     try{window.dispatchEvent(new Event('resize'))}catch(_){}
   }

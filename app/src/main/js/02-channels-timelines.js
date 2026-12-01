@@ -121,7 +121,8 @@
   function partOf(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
   function isLight(i){return C.ch[i].kind==='light'}
   function scaleOf(i,live){
-    var lim=(live&&(S.turbo[i]||cal))?100:C.limit;
+    var kd=store.prefs.kid&&store.prefs.kid.on,lim=(live&&!kd&&(S.turbo[i]||cal))?100:C.limit;
+    if(live&&kd) lim=Math.min(lim,store.prefs.kid.lim);
     return lim/100*(live?PLAY.f:1);
   }
   // trim: kept at rest to move a servo's centre (or a port with no part set);
@@ -151,8 +152,8 @@
   // what the hub gets at a full 100% request; meters mark it
   function hubMax(i){
     if(isLight(i)) return 100;
-    var tb=!!S.turbo[i]||!!cal;
-    return Math.min(100,powerFor(100,C.ch[i])*(tb?100:C.limit)/100);
+    var kd=store.prefs.kid&&store.prefs.kid.on,tb=!kd&&(!!S.turbo[i]||!!cal);
+    return Math.min(100,powerFor(100,C.ch[i])*Math.min(tb?100:C.limit,kd?store.prefs.kid.lim:100)/100);
   }
   // step every active channel towards its goal and return the values to send (reverse applied), indexed by channel
   // smoothing 0..100 to the largest change of one output per tick
@@ -1365,6 +1366,7 @@
     if(S.estop) v=0; else if(S.play&&!force) return;
     var nv0=clamp(Math.round(v),-100,100)||0;crzLatch(i,rt.t[i],nv0);
     rt.t[i]=nv0;
+    if(!refs[i]) return;
     if(!fromUI||S.estop) refs[i].rng.value=rt.t[i];
     refs[i].val.textContent=fmt(rt.t[i]);
     if(refs[i].preB) refs[i].preB.forEach(function(b){b.classList.toggle('on',+b.dataset.v===rt.t[i])});
@@ -1377,7 +1379,7 @@
   }
   function zeroAll(){
     for(var u=0;u<NMAX;u++){unlockCh(u);if(runBlk)runBlk[u]=false}
-    for(var i=0;i<NMAX;i++){rt.t[i]=0;rt.o[i]=0;refs[i].rng.value=0;refs[i].val.textContent='0'}
+    for(var i=0;i<NMAX;i++){rt.t[i]=0;rt.o[i]=0;if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}}
   }
   function buildChannel(i){
     var el=document.createElement('article');el.className='ch';
@@ -1403,13 +1405,13 @@
         '<div class="cvslot"><span class="set-top"><span>Response curve</span></span></div>'+
         '<div class="seg" role="group" aria-label="Control type"><button class="btn kS" type="button" aria-pressed="true">Slider</button><button class="btn kH" type="button" aria-pressed="false">Hold</button><button class="btn kL" type="button" aria-pressed="false">Light</button></div>'+
       '</div></details>';
-    wrap.appendChild(el);
+    wrap.insertBefore(el,groups[((i/PER)|0)+1]||null);
     var r={el:el,tag:$('.tag',el),name:$('.name',el),inv:$('.inv',el),track:$('.track',el),fill:$('.fill',el),rng:$('.pwr',el),
       holds:$('.holds',el),hRev:$('.hold.rev',el),hFwd:$('.hold.fwd',el),val:$('.val',el),mw:$('.meter-wrap',el),meter:$('.meter',el),sent:$('.sent',el),
       lock:$('.lock',el),max:$('.max',el),maxOut:$('.maxOut',el),rmax:$('.rmax',el),rmaxOut:$('.rmaxOut',el),rmp:$('.rmp',el),rmpOut:$('.rmpOut',el),hmbox:$('.hmbox',el),hm:$('.hm',el),ha:$('.ha',el),hb:$('.hb',el),hs:$('.hs',el),hsOut:$('.hsOut',el),off:$('.off',el),offOut:$('.offOut',el),cvslot:$('.cvslot',el),
       pre:$('.pre',el),preB:[].slice.call(el.querySelectorAll('.pre .btn')),st1:$('.st1',el),st5:$('.st5',el),st10:$('.st10',el),
       kS:$('.kS',el),kH:$('.kH',el),kL:$('.kL',el),lights:$('.lights',el),ltOn:$('.lt-on',el),ltB:$('.lt-bright',el),ltOut:$('.ltOut',el),ltBl:$('.lt-blink',el)};
-    refs.push(r);
+    refs[i]=r;
 
     r.rng.addEventListener('input',function(){
       var v=+r.rng.value;
@@ -1505,14 +1507,16 @@
     r.ltBl.addEventListener('change',function(){C.ch[i].blink=r.ltBl.value;save()});
     r.kH.addEventListener('click',function(){setKind('hold')});
   }
-  for(var gs=0;gs<3;gs++){
-    var g=document.createElement('div');g.className='grp';wrap.appendChild(g);groups.push(g);
-    for(var gj=0;gj<PER;gj++) buildChannel(gs*PER+gj);
-  }
+  // channel cards are built per hub: hub 1 now, hubs 2 and 3 only when they are switched on (a lighter page)
+  for(var gs=0;gs<3;gs++){var g=document.createElement('div');g.className='grp';g.hidden=true;wrap.appendChild(g);groups.push(g)}
+  function chGrp(s){if(refs[s*PER]) return;for(var gj=0;gj<PER;gj++) buildChannel(s*PER+gj);if(C&&C.ch) for(var gk=0;gk<PER;gk++) syncChannel(s*PER+gk)}
+  function chRef(i){chGrp((i/PER)|0);return refs[i]}
+  chGrp(0);
 
   function drawCurve(i){if(refs[i]&&refs[i].cve) refs[i].cve.redraw()}
   function syncChannel(i){
     var c=C.ch[i], r=refs[i], hold=c.kind==='hold', light=c.kind==='light';
+    if(!r) return;
     r.tag.textContent=tagOf(i);
     r.name.value=c.name;
     r.name.setAttribute('aria-label','Name of channel '+tagOf(i));

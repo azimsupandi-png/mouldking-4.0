@@ -14,6 +14,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
@@ -698,6 +699,67 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Dated backups in Download/MK6/backup: writes one file, keeps the newest "keep" files of ours. */
+    private static final String BK_DIR = Environment.DIRECTORY_DOWNLOADS + "/MK6/backup/";
+    private boolean writeDatedBackup(String json, String name, int keep) {
+        if (json == null || name == null || Build.VERSION.SDK_INT < 29) return false;
+        if (!name.matches("MK6_backup_[0-9]{4}-[0-9]{2}-[0-9]{2}\\.json")) return false;
+        try {
+            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+            if (bytes.length == 0 || bytes.length > MAX_IMPORT_BYTES) return false;
+            ContentResolver cr = getContentResolver();
+            Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+            try {
+                cr.delete(collection,
+                        MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?",
+                        new String[]{name, BK_DIR});
+            } catch (RuntimeException ignored) {
+            }
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, BK_DIR);
+            Uri item = cr.insert(collection, v);
+            if (item == null) return false;
+            try (OutputStream os = cr.openOutputStream(item, "wt")) {
+                if (os == null) return false;
+                os.write(bytes);
+            }
+            // keep the newest ones (names sort by date)
+            JSONArray all = listDatedBackups();
+            for (int i = Math.max(1, keep); i < all.length(); i++) {
+                try {
+                    cr.delete(collection,
+                            MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?",
+                            new String[]{all.getJSONObject(i).getString("n"), BK_DIR});
+                } catch (Exception ignored) {
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** [{"n":"MK6_backup_2026-12-01.json","s":48123}, ...] newest first; only files this app wrote are visible. */
+    private JSONArray listDatedBackups() {
+        JSONArray out = new JSONArray();
+        if (Build.VERSION.SDK_INT < 29) return out;
+        try (Cursor c = getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                new String[]{MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE},
+                MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE 'MK6_backup_%'",
+                new String[]{BK_DIR}, MediaStore.MediaColumns.DISPLAY_NAME + " DESC")) {
+            if (c != null) while (c.moveToNext()) {
+                JSONObject o = new JSONObject();
+                o.put("n", c.getString(0));
+                o.put("s", c.getLong(1));
+                out.put(o);
+            }
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
     private void readModelExtra(Intent intent) {
         if (intent == null) return;
         String model = intent.getStringExtra("model");
@@ -1124,6 +1186,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void autoBackup(String json) {
             new Thread(() -> notifyApp(writeBackup(json) ? "backupok" : "backupfail")).start();
+        }
+
+        @JavascriptInterface
+        public void backupTo(String json, String name, int keep) {
+            new Thread(() -> notifyApp(writeDatedBackup(json, name, keep) ? "backupok" : "backupfail")).start();
+        }
+
+        @JavascriptInterface
+        public String backupList() {
+            return listDatedBackups().toString();
         }
 
         /** Version info for Settings: {"code":346,"name":"1.2","build":46,"date":"2026-11-13"} */

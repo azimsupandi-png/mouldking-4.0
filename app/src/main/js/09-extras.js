@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:152,items:[["new","Block editor: Blocks | Timeline switch in the top bar. The timeline shows one track per channel on a time ruler: drag a bar along its track to move it (it joins a column that starts at the same time), drag its white handle to change the time, tap it to edit; a yellow line follows Run"],["new","Block editor guide: three steps (drag, drop, run) the first time the editor opens; the ? button in the top bar shows it again"],["new","Kids mode (Settings > Safety): every channel capped (20\u201380%, Turbo too), no Edit, settings, models or deleting, a purple Kids badge at the top; leaving needs a 4-digit PIN"],["new","Automatic backup: daily, weekly or monthly to dated files in Download/MK6/backup (the last 4 kept), with the list of files, Back up now and Restore"],["better","Long names: touch a block, a dock block or a widget and a cut-off name slides slowly to its end and back"],["better","Record & replay, Sequences, Backup and the other older cards in the glass style of the block editor: coloured strip at the left, icon badge, pill buttons"],["better","Malay: the new screens (block editor, timeline, guide, kids mode, backup) and some older labels are translated"],["better","Lighter: channel cards for hubs 2 and 3 are only built when those hubs are switched on"]]},
     {b:151,items:[["fix", "Fix: the timeline editor drew its graph into the new close icon, so the lanes looked empty; the graph is back"], ["fix", "Fix: the Favourites star is visible on the yellow (selected) button"], ["fix", "Fix: the padlock on Hub wiring, the Board card and the landscape bar was invisible (its icon clashed with another style); it shows again, gold, closed or open"]]},
     {b:150,items:[["better", "Channel tags are the same everywhere: A\u2013F with one hub, A1, B1 \u2026 A2, B2 \u2026 with two or three hubs (no more M1A)"], ["better", "Icons: the padlocks, favourite star, rename pencil, warning, close and widget tool buttons are now one set of line icons instead of emoji and symbols"], ["better", "Lighter on the battery: screen-only timers pause while the app is in the background, and board ones only run on the Drive page"], ["new", "Settings > Error log: Bluetooth, saving, camera and script problems are recorded (repeats counted) so they can be copied into a bug report; the diagnostics report includes it"], ["new", "Landscape dashboard: \u2022\u2022\u2022 > Blocks opens the block editor"]]},
     {b:148,items:[["better", "Block editor: the progress strip under the top bar is gone; gentle animations: blocks fade in when added, the running block glows softly with a slow light running round its edge, finished blocks get a small green tick, and the Start block and the repeat icon pulse slowly during Run"]]},
@@ -746,6 +747,81 @@
   document.addEventListener('visibilitychange',function(){if(!document.hidden) tkWake()});
   window.mk6Rate=function(){return tkD};
   tkLoop();
+
+  // ---- Kids mode: every channel capped at a power limit, no editing, settings or deleting; a 4-digit PIN leaves it ----
+  var KIDD={el:null};
+  function kidOn(){return !!(store.prefs.kid&&store.prefs.kid.on)}
+  function kidPaint(){
+    var k=store.prefs.kid||{},on=kidOn();
+    R2.classList.toggle('kid',on);
+    var v=$('#sKidV');if(v) v.textContent=on?('On · '+k.lim+'%'):'Off';
+    var b=$('#kidBadge');
+    if(!b){var bi=document.querySelector('.bar-in');if(bi){b=document.createElement('button');b.type='button';b.id='kidBadge';b.className='kid-badge';
+      b.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M5 20.5c.6-4 3.4-6.4 7-6.4s6.4 2.4 7 6.4"/></svg><span></span>';
+      b.addEventListener('click',function(){kidExit()});var pl=$('#v2Pill');bi.insertBefore(b,pl?pl.nextSibling:bi.firstChild)}}
+    if(b){b.hidden=!on;b.querySelector('span').textContent='Kids · '+(k.lim||40)+'%';b.setAttribute('aria-label','Kids mode, '+(k.lim||40)+'%. Tap to leave (PIN).')}
+  }
+  function kidClose(){if(KIDD.el){KIDD.el.remove();KIDD.el=null}}
+  // a sheet with an optional power slider and a 4-digit PIN pad
+  function kidSheet(setup,done){
+    kidClose();
+    var k=store.prefs.kid,lim=k.lim||40,pin='',hold=0;
+    var d=document.createElement('div');d.className='kid-dlg';d.setAttribute('role','dialog');d.setAttribute('aria-label',setup?'Kids mode':'Leave kids mode');
+    d.innerHTML='<div class="kid-in">'+
+      (setup?'<div class="kid-h"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M5 20.5c.6-4 3.4-6.4 7-6.4s6.4 2.4 7 6.4"/></svg><b>Kids mode</b></div>'+
+        '<div class="kid-lab">POWER LIMIT</div><div class="kid-lim"><input type="range" min="20" max="80" step="5" aria-label="Power limit"><output></output></div>'+
+        '<p class="kid-n">No Edit, no settings, no deleting. Every channel is capped.</p><div class="kid-lab">CHOOSE A 4-DIGIT PIN</div>'
+        :'<div class="kid-h"><b>Leave kids mode</b></div><div class="kid-lab kid-fg" role="button" tabindex="0">Enter the PIN · forgot it? Hold here 10 s</div>')+
+      '<div class="kid-dots"><i></i><i></i><i></i><i></i></div>'+
+      '<div class="kid-pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button type="button" data-n="'+n+'">'+n+'</button>'}).join('')+
+      '<button type="button" data-x="c" class="kid-c">Cancel</button><button type="button" data-n="0">0</button><button type="button" data-x="b" aria-label="Delete digit">⌫</button></div>'+
+      (setup?'<button type="button" class="kid-go" disabled>Start kids mode</button>':'')+'</div>';
+    document.body.appendChild(d);KIDD.el=d;
+    var rng=d.querySelector('input[type=range]'),out=d.querySelector('output');
+    function paint(){[].forEach.call(d.querySelectorAll('.kid-dots i'),function(x,n){x.classList.toggle('on',n<pin.length)});
+      if(rng){rng.value=lim;out.textContent=lim+'%';rng.style.setProperty('--f',((lim-20)/60*100)+'%')}
+      var g=d.querySelector('.kid-go');if(g) g.disabled=pin.length!==4}
+    if(rng) rng.addEventListener('input',function(){lim=+rng.value;paint()});
+    d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b) return;
+      if(b.hasAttribute('data-n')){if(pin.length<4){pin+=b.getAttribute('data-n');feedback('tap')}
+        if(!setup&&pin.length===4){if(pin===k.pin){kidClose();done()}else{d.querySelector('.kid-dots').classList.add('bad');feedback('warn');setTimeout(function(){pin='';var q=d.querySelector('.kid-dots');if(q) q.classList.remove('bad');paint()},450)}}}
+      else if(b.getAttribute('data-x')==='b') pin=pin.slice(0,-1);
+      else if(b.getAttribute('data-x')==='c'){kidClose();return}
+      else if(b.classList.contains('kid-go')&&pin.length===4){kidClose();done(lim,pin);return}
+      paint()});
+    var fg=d.querySelector('.kid-fg');
+    if(fg){fg.addEventListener('pointerdown',function(){clearTimeout(hold);hold=setTimeout(function(){kidClose();done()},10000)});
+      ['pointerup','pointercancel','pointerleave'].forEach(function(ev){fg.addEventListener(ev,function(){clearTimeout(hold)})})}
+    paint();
+  }
+  function kidStart(){
+    kidSheet(true,function(lim,pin){store.prefs.kid={on:true,lim:lim,pin:pin};save();kidPaint();
+      if(bdEditing){var be=$('#bdEdit');if(be) be.click()}
+      if(BK.el&&!BK.el.hidden) bkClose();
+      v2Go('drive');toast('Kids mode on: every channel is limited to '+lim+'%.',3500);feedback('ok')});
+  }
+  function kidExit(){
+    if(!kidOn()) return;
+    kidSheet(false,function(){store.prefs.kid.on=false;save();kidPaint();toast('Kids mode off.');feedback('ok')});
+  }
+  // ---- long names: touching a block, a dock block or a widget slides a cut-off name slowly to its end and back ----
+  function mqRun(el){
+    if(!el||el._mq) return;var ov=el.scrollWidth-el.clientWidth;if(ov<3) return;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    el._mq=1;el.classList.add('mq');var dur=Math.max(700,ov*30),pz=800,t0=performance.now();
+    function ez(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+    (function f(now){var t=now-t0,x;
+      if(!el.isConnected){el._mq=0;return}
+      if(t<pz/2) x=0; else if(t<pz/2+dur) x=ov*ez((t-pz/2)/dur); else if(t<pz*1.5+dur) x=ov; else if(t<pz*1.5+2*dur) x=ov*(1-ez((t-pz*1.5-dur)/dur));
+      else{el.scrollLeft=0;el.classList.remove('mq');el._mq=0;return}
+      el.scrollLeft=x;requestAnimationFrame(f)})(t0);
+  }
+  window.mk6Mq=mqRun;
+  document.addEventListener('pointerdown',function(e){var h=e.target&&e.target.closest&&e.target.closest('.bk-b,.bk-pk,.bdw');if(!h) return;
+    [].forEach.call(h.querySelectorAll('.nm,.bk-pk>span:last-child,.bdw-h>span'),mqRun)},true);
+  window.mk6Kid={on:kidOn,exit:kidExit,start:kidStart};
+  v2Click('#sKid',function(){if(kidOn()) kidExit(); else kidStart()});
+  kidPaint();
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 

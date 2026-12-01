@@ -167,6 +167,7 @@
   function syncLayout(){
     cols.classList.add('board');
     syncBoard();
+    activeSlots().forEach(function(s){chGrp(s)});
     var mapped={}, multi=activeSlots().length>1, first=false, visible=[0,0,0];
     refs.forEach(function(r,i){
       var hid=!isActive(i)||!!mapped[i];
@@ -263,7 +264,7 @@
     for(var t=0;t<3;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]) h[t]=-1;
     C.hubs=cleanHubs(h,C.hubT);
     stopPlay(true);
-    for(var i=0;i<NMAX;i++) if(!isActive(i)){rt.t[i]=0;rt.o[i]=0;refs[i].rng.value=0;refs[i].val.textContent='0'}
+    for(var i=0;i<NMAX;i++) if(!isActive(i)){rt.t[i]=0;rt.o[i]=0;if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}}
     if(RH()&&S.connected){NB.stop();S.connected=false;hubMsg='';live.textContent='Hub setup changed. Tap Connect hub to reconnect.'}
     last=null;
     syncAll();paintLink();save();
@@ -693,7 +694,7 @@
     for(var i=0;i<NMAX;i++){
       if(!isActive(i)) continue;
       var o=Math.round(rt.o[i]),v=vals[i];
-      var r=refs[i];
+      var r=refs[i]||chRef(i);
       var rk=o+'|'+(S.estop?1:0)+(S.play?1:0)+(r.locked?1:0)+(S.connected?v:'')+(C.ch[i].kind==='light'?(rt.t[i]>0?'L':'l'):'');
       if(r._rk===rk) continue;r._rk=rk;
       r.track.classList.toggle('dis',!!(S.estop||S.play||r.locked));
@@ -894,7 +895,9 @@
     undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
     play:'<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
     wait:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',bin:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',par:'<path d="M4 7h16M4 17h16"/>',
-    arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>'};
+    arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/>',blk:'<rect x="3" y="6" width="7" height="12" rx="2"/><rect x="14" y="6" width="7" height="12" rx="2"/>',tl:'<path d="M4 6h9M8 12h12M4 18h7"/>'};
+  try{BK.view=localStorage.getItem('mk6bkv')==='t'?'t':'b'}catch(_){BK.view='b'}
   function bkI(k,c){return '<svg class="bk-i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+BKI[k]+'</svg>'}
   function bkEsc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function bkFl(sq){var f=[];bkGroups(sq).forEach(function(g){g.forEach(function(x){f.push(x)})});return f}
@@ -919,17 +922,19 @@
     var el=document.createElement('div');el.className='bke';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Block editor');
     el.innerHTML='<div class="bk-bar"><button type="button" class="bk-ib" data-a="back" aria-label="Back">'+bkI('back')+'</button>'+
       '<select class="bk-sel" aria-label="Sequence"></select>'+
-      '<div class="bk-chips"><button type="button" class="bk-chip" data-a="loop">'+bkI('loop')+'<span>Loop</span></button>'+
+      '<div class="bk-chips"><div class="bk-vw" role="group" aria-label="View"><button type="button" data-a="vb">'+bkI('blk')+'<span>Blocks</span></button><button type="button" data-a="vt">'+bkI('tl')+'<span>Timeline</span></button></div><button type="button" class="bk-chip" data-a="loop">'+bkI('loop')+'<span>Loop</span></button>'+
       '<button type="button" class="bk-chip" data-a="reps"></button><button type="button" class="bk-chip" data-a="speed"></button></div>'+
-      '<button type="button" class="bk-ib" data-a="undo" aria-label="Undo">'+bkI('undo')+'</button><button type="button" class="bk-ib" data-a="redo" aria-label="Redo">'+bkI('redo')+'</button>'+
+      '<button type="button" class="bk-ib" data-a="help" aria-label="How to use the block editor">'+bkI('help')+'</button><button type="button" class="bk-ib" data-a="undo" aria-label="Undo">'+bkI('undo')+'</button><button type="button" class="bk-ib" data-a="redo" aria-label="Redo">'+bkI('redo')+'</button>'+
       '<button type="button" class="bk-run" data-a="run"><span class="ic"></span><span class="l">Run</span><span class="t"></span></button></div>'+
-      '<div class="bk-mid"><div class="bk-cv"><div class="bk-flow"></div><div class="bk-slot" hidden></div></div>'+
+      '<div class="bk-mid"><div class="bk-cv"><div class="bk-flow"></div><div class="bk-tl" hidden></div><div class="bk-slot" hidden></div></div>'+
       '<div class="bk-hint" hidden></div><div class="bk-bin" hidden aria-label="Delete">'+bkI('bin')+'</div></div>'+
       '<div class="bk-dock"><div class="bk-dl">BLOCKS</div><div class="bk-dk"></div></div>';
     document.body.appendChild(el);BK.el=el;
     el.addEventListener('click',function(e){
       var b=e.target.closest('[data-a]');if(!b||!el.contains(b)) return;var a=b.getAttribute('data-a'),sq=seqCur();
       if(a==='back'){bkClose();return}
+      if(a==='help'){bkGuide(true);return}
+      if(a==='vb'||a==='vt'){BK.view=a==='vt'?'t':'b';try{localStorage.setItem('mk6bkv',BK.view)}catch(_){}bkPopClose();bkRender();return}
       if(!sq) return;
       if(a==='loop'){bkSnap();sq.loop=!sq.loop;bkCommit()}
       else if(a==='reps'){var R=[1,2,3,5,10];sq.reps=R[(R.indexOf(sq.reps)+1)%R.length];bkCommit()}
@@ -944,12 +949,15 @@
     cv.addEventListener('pointerdown',function(e){if(e.target.closest('.bk-b')) return;bkPopClose()});
     $('.bk-dk',el).addEventListener('pointerdown',bkDockDown);
     cv.addEventListener('pointerdown',bkBlockDown);
+    cv.addEventListener('pointerdown',bkTlDown);
   }
   function bkOpen(){
+    if(store.prefs.kid&&store.prefs.kid.on) return;
     if(!C.seq.length) $('#seqNew').click();
     if(!seqCur()) return;
     if(!BK.el) bkBuild();
     BK.undo=[];BK.redo=[];BK.el.hidden=false;document.documentElement.classList.add('bk-open');bkRender();
+    if(!store.prefs.bkGuide) bkGuide(false);
     cancelAnimationFrame(BK.raf);BK.raf=requestAnimationFrame(bkTick);
   }
   function bkClose(){if(!BK.el) return;bkPopClose();bkDragEnd(null);BK.el.hidden=true;document.documentElement.classList.remove('bk-open');cancelAnimationFrame(BK.raf)}
@@ -970,6 +978,8 @@
     var rp=$('[data-a=reps]',el);rp.textContent='Repeat '+sq.reps+'×';rp.disabled=!!sq.loop;
     $('[data-a=speed]',el).textContent='Speed '+sq.speed+'×';
     $('[data-a=undo]',el).disabled=!BK.undo.length;$('[data-a=redo]',el).disabled=!BK.redo.length;
+    var tlv=BK.view==='t';el.classList.toggle('tlv',tlv);[].forEach.call(el.querySelectorAll('.bk-vw [data-a]'),function(b){var on=(b.getAttribute('data-a')==='vt')===tlv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+    $('.bk-tl',el).hidden=!tlv;
     var G=bkGroups(sq),fl=$('.bk-flow',el),h='<div class="bk-start">'+bkI('play')+'<span>Start</span></div>';
     var idx=0;
     var inLp=false;
@@ -985,7 +995,8 @@
     });
     if(inLp) h+='</div>';
     if(!G.length) h+='<div class="bk-w"></div><div class="bk-empty">'+bkI('arrow')+'Drag a block from below, or tap one to add it</div>';
-    fl.innerHTML=h;
+    fl.innerHTML=tlv?'':h;
+    if(tlv) bkTlRender(sq);
     // blocks just added pop in
     if(BK.fresh){[].forEach.call(fl.querySelectorAll('.bk-b'),function(b){var st=bkFl(sq)[+b.getAttribute('data-i')];if(BK.fresh.indexOf(st)>=0) b.classList.add('pop')});BK.fresh=null}
     var dk=$('.bk-dk',el),dh='';
@@ -1014,10 +1025,11 @@
       if(on) for(var z=0;z<L.length;z++) if(L[z]&&t>=L[z][0]&&t<L[z][1]){k=z;break}
       var tx=k>=0?(k+1)+' / '+mk.pwr:'';var rn=c.querySelector('.rn');if(rn.textContent!==tx) rn.textContent=tx;
       if(c.parentNode.classList.contains('running')!==(k>=0)) c.parentNode.classList.toggle('running',k>=0)});
-    if(on&&!BK.drag&&!BK.pop){var rn=el.querySelector('.bk-flow .bk-b.running');
+    if(on&&!BK.drag&&!BK.pop&&BK.view!=='t'){var rn=el.querySelector('.bk-flow .bk-b.running');
       if(rn&&rn!==BK.follow){BK.follow=rn;var cv=$('.bk-cv',el),cr=cv.getBoundingClientRect(),br=rn.getBoundingClientRect();
         if(br.left<cr.left+16||br.right>cr.right-16){var to=cv.scrollLeft+(br.left+br.width/2)-(cr.left+cr.width/2);try{cv.scrollTo({left:to,behavior:'smooth'})}catch(_){cv.scrollLeft=to}}}}
     if(!on) BK.follow=null;
+    if(BK.view==='t') bkTlPaint(on,t,T);
     [].forEach.call(el.querySelectorAll('.bk-w'),function(w){var g=G[+w.getAttribute('data-w')],q=g&&(seqIsMk(g[0])?null:T.m.get(g[0]));var lv=on&&q&&q.length&&t>=q[0][0];if(w.classList.contains('live')!==!!lv) w.classList.toggle('live',!!lv)});
   }
   function bkTick(){if(!BK.el||BK.el.hidden) return;bkPaintRun();BK.raf=requestAnimationFrame(bkTick)}
@@ -1031,7 +1043,7 @@
         if(mode==='drag') bkDragStart(bkNew(ch),null,pk,ev)}
       if(mode==='scroll') dk.scrollLeft=sl-dx; else bkDragMove(ev)};
     var up=function(ev){pk.removeEventListener('pointermove',mv);pk.removeEventListener('pointerup',up);pk.removeEventListener('pointercancel',up);
-      if(mode==='drag') bkDragEnd(ev.type==='pointerup'?ev:null);
+      if(mode==='drag'){if(BK.view==='t'){var dd=BK.drag;bkDragEnd(null);if(dd&&ev.type==='pointerup'){var c2=$('.bk-cv',BK.el).getBoundingClientRect();if(ev.clientY<c2.bottom&&ev.clientY>c2.top) bkAddEnd(dd.st)}} else bkDragEnd(ev.type==='pointerup'?ev:null)}
       else if(!mode&&ev.type==='pointerup') bkAddEnd(bkNew(ch))};
     pk.addEventListener('pointermove',mv);pk.addEventListener('pointerup',up);pk.addEventListener('pointercancel',up);
   }
@@ -1114,12 +1126,90 @@
     if(!d.src&&sq.steps.length+(d.st.ch===-2?2:1)>MAX_STEPS){toast('A sequence can have up to '+MAX_STEPS+' blocks.');return}
     if(d.st.ch===-2){var gi=t.par?t.g:t.gi;if(bkInLoop(sq,gi)){toast('A repeat can\u2019t go inside another repeat.');return}
       var G2=bkGroups(sq);G2.splice(gi,0,[d.st],[{ch:-3,pwr:0,dur:0.1,par:false}]);bkSnap();sq.steps=bkFlat(G2);bkCommit();return}
-    var G=bkGroups(sq),M={m:1};
+    var was=JSON.stringify(sq.steps),G=bkGroups(sq),M={m:1};
     if(t.par) G[t.g].splice(t.pos,0,M); else G.splice(t.gi,0,[M]);
     G=G.map(function(g){return g.filter(function(s){return s!==d.st}).map(function(s){return s===M?d.st:s})}).filter(function(g){return g.length});
     var nw=bkFlat(G);
-    if(JSON.stringify(nw)===JSON.stringify(sq.steps)&&d.src) {bkRender();return}
-    BK.fresh=[d.st];bkSnap();sq.steps=nw;bkCommit();
+    if(JSON.stringify(nw)===was&&d.src){bkRender();return}
+    BK.undo.push(was);if(BK.undo.length>60) BK.undo.shift();BK.redo=[];
+    BK.fresh=[d.st];sq.steps=nw;bkCommit();
+  }
+  // ---- timeline view: one track per channel, bars on a time ruler (same steps as the blocks) ----
+  var TLW=56;
+  function bkTlScale(sq,T){var cv=$('.bk-cv',BK.el),w=Math.max(200,cv.clientWidth-24-TLW-30),sec=Math.max(1,T.total/1000);return Math.max(36,Math.min(240,w/sec))}
+  function bkTlRender(sq){
+    var box=$('.bk-tl',BK.el),T=bkTimes(sq),pps=bkTlScale(sq,T),fl=bkFl(sq),rows=[],h='';
+    BK.tl={pps:pps,T:T};
+    fl.forEach(function(st){if(seqIsMk(st)) return;var k=st.ch<0?-1:st.ch;if(rows.indexOf(k)<0) rows.push(k)});
+    rows.sort(function(a,b){return (a<0?1:0)-(b<0?1:0)}); // order of first use, Wait last
+    var sec=Math.max(1,Math.ceil(T.total/1000)),stp=pps<50?2:1,W=TLW+sec*pps+40;
+    h+='<div class="tl-ru" style="width:'+W+'px">';for(var q=0;q<=sec;q+=stp) h+='<span style="left:'+(TLW+q*pps)+'px">'+q+'s</span>';h+='</div>';
+    if(!rows.length) h+='<div class="bk-empty tl-e">'+bkI('arrow')+'Drag a block from below, or tap one to add it</div>';
+    rows.forEach(function(k){
+      var c=bkCol(k);
+      h+='<div class="tl-r" style="width:'+W+'px"><span class="tl-l" style="--c:'+c+'">'+(k<0?bkI('wait'):'<span class="bkt">'+bkEsc(bkTag(k))+'</span>')+'</span><div class="tl-tk">';
+      fl.forEach(function(st,i){if(seqIsMk(st)||(st.ch<0?-1:st.ch)!==k) return;
+        (T.m.get(st)||[]).forEach(function(qq,n){var x=qq[0]*pps/1000,w=Math.max(10,(qq[1]-qq[0])*pps/1000);
+          var lb=st.ch<0?st.dur.toFixed(1)+' s':(st.pwr>0?'+':st.pwr<0?'−':'')+Math.abs(st.pwr)+'%';
+          h+='<div class="tl-b'+(n>0?' rp':'')+(st.ch<0?' wt':'')+'" '+(n===0?'data-i="'+i+'"':'data-r="'+i+'"')+' style="left:'+x.toFixed(1)+'px;width:'+w.toFixed(1)+'px;--c:'+c+'"><span>'+lb+'</span>'+(n===0?'<i class="tl-h" aria-label="Drag to change the time"></i>':'')+'</div>'})});
+      h+='</div></div>';
+    });
+    h+='<div class="tl-ph" hidden></div>';
+    box.innerHTML=h;
+    if(BK.fresh){var b=box.querySelector('.tl-b[data-i="'+fl.indexOf(BK.fresh[0])+'"]');if(b) b.classList.add('pop');BK.fresh=null}
+  }
+  function bkTlPaint(on,t,T){
+    var box=$('.bk-tl',BK.el),ph=box&&box.querySelector('.tl-ph');if(!ph||!BK.tl) return;
+    ph.hidden=!on;if(on) ph.style.left=(TLW+t*BK.tl.pps/1000)+'px';
+    var fl=bkFl(seqCur()||{steps:[]});
+    [].forEach.call(box.querySelectorAll('.tl-b'),function(b){var i=b.getAttribute('data-i');if(i===null) i=b.getAttribute('data-r');var st=fl[+i];
+      var x=parseFloat(b.style.left)*1000/BK.tl.pps,w=parseFloat(b.style.width)*1000/BK.tl.pps,r=on&&t>=x&&t<x+w;
+      if(b.classList.contains('running')!==r) b.classList.toggle('running',r);
+      var dn=on&&t>=x+w;if(b.classList.contains('done')!==dn) b.classList.toggle('done',dn)});
+    if(on&&!BK.pop){var cv=$('.bk-cv',BK.el),px=TLW+t*BK.tl.pps/1000+12;if(px<cv.scrollLeft+TLW+20||px>cv.scrollLeft+cv.clientWidth-30) cv.scrollLeft=Math.max(0,px-cv.clientWidth/3)}
+  }
+  function bkTlDown(e){
+    if(BK.view!=='t') return;
+    var b=e.target.closest('.tl-b');if(!b||!b.hasAttribute('data-i')) return;
+    var sq=seqCur(),fl=bkFl(sq),st=fl[+b.getAttribute('data-i')];if(!st) return;
+    var rs=!!e.target.closest('.tl-h'),x0=e.clientX,y0=e.clientY,w0=parseFloat(b.style.width),l0=parseFloat(b.style.left),mode=rs?'size':'',d0=st.dur,pps=BK.tl.pps;
+    e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}
+    bkPopClose();
+    var mv=function(ev){var dx=ev.clientX-x0,dy=ev.clientY-y0;
+      if(!mode){if(Math.hypot(dx,dy)<8) return;mode=Math.abs(dx)>=Math.abs(dy)?'move':'none';if(mode==='move'){b.classList.add('lift2');bkBuzz()}}
+      if(mode==='size'){var nd=Math.round(Math.max(0.1,Math.min(60,(w0+dx)*(sq.speed||1)/pps)) *10)/10;b.style.width=Math.max(10,nd*1000/(sq.speed||1)*pps/1000)+'px';var sp=b.querySelector('span');b.setAttribute('data-d',nd.toFixed(1)+' s');b.classList.add('sizing');b._nd=nd}
+      else if(mode==='move') b.style.transform='translateX('+dx+'px)'};
+    var up=function(ev){b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);
+      if(ev.type!=='pointerup'){bkRender();return}
+      if(mode==='size'){if(b._nd&&b._nd!==d0){bkSnap();st.dur=b._nd;bkCommit()} else bkRender();return}
+      if(mode==='move'){bkTlDrop(sq,st,(l0+ev.clientX-x0)*1000/pps);return}
+      if(!mode) bkPopOpen(st,b)};
+    b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+  }
+  // a bar dropped at time t (ms, its left edge): it joins the column that starts there (0.06 s before to 0.15 s after) or goes before the first column that starts later
+  function bkTlDrop(sq,st,t){
+    var was=JSON.stringify(sq.steps),T=bkTimes(sq),G=bkGroups(sq).map(function(g){return g.filter(function(s){return s!==st})}).filter(function(g){return g.length}),tgt=-1,par=false;
+    for(var k=0;k<G.length;k++){var g=G[k];if(seqIsMk(g[0])) continue;var q=T.m.get(g[0]);if(!q||!q.length) continue;var s0=q[0][0];
+      if(t>=s0-60&&t<=s0+150&&st.ch>=0&&g[0].ch>=0){tgt=k;par=true;break}
+      if(s0>t){tgt=k;break}}
+    if(par) G[tgt].push(st); else if(tgt<0) G.push([st]); else G.splice(tgt,0,[st]);
+    var nw=bkFlat(G); // bkFlat sets .par on the step objects, so compare and snapshot against the copy taken first
+    if(JSON.stringify(nw)===was){bkRender();return}
+    BK.undo.push(was);if(BK.undo.length>60) BK.undo.shift();BK.redo=[];
+    BK.fresh=[st];sq.steps=nw;bkCommit();
+  }
+  // ---- first-run guide: drag, drop, run (again from the ? button) ----
+  function bkGuide(again){
+    var old=BK.el.querySelector('.bk-gd');if(old) old.remove();
+    var g=document.createElement('div');g.className='bk-gd';g.setAttribute('role','dialog');g.setAttribute('aria-label','How to use the block editor');
+    g.innerHTML='<div class="bk-gdi"><div class="bk-gdc">'+
+      '<div class="gs"><b class="n">1</b><div class="pic p1"><span class="mb" style="--c:#E24B4A"><span class="bkt">A</span>Left</span></div><b>Drag</b><small>a block from the dock up to the top</small></div>'+
+      '<div class="gs"><b class="n">2</b><div class="pic p2"><i></i><span class="ln"></span><i></i></div><b>Drop</b><small>where the yellow line shows</small></div>'+
+      '<div class="gs"><b class="n">3</b><div class="pic p3"><span class="rn">'+bkI('play')+'Run</span></div><b>Run</b><small>and watch the blocks light up</small></div>'+
+      '</div><p class="bk-gdn">Tap a block to change channel, power and time. Drag it to the bin to delete.</p><button type="button" class="bk-gdok">Got it</button></div>';
+    BK.el.appendChild(g);
+    g.querySelector('.bk-gdok').addEventListener('click',function(){g.remove();if(!store.prefs.bkGuide){store.prefs.bkGuide=true;save()}});
+    g.addEventListener('pointerdown',function(e){e.stopPropagation()});
   }
   // ---- quick editor popup (tap a block) ----
   function bkPopOpen(st,b){
@@ -1174,15 +1264,15 @@
       else if(q.classList.contains('bk-prem')){seqDropRep(sq,mk);bkPopClose();bkCommit()}});
     bkPopPlace();
   }
-  function bkFindEl(st){var sq=seqCur(),fl=[];bkGroups(sq).forEach(function(g){g.forEach(function(s){fl.push(s)})});var i=fl.indexOf(st);return i<0?null:BK.el.querySelector('.bk-flow [data-i="'+i+'"]:is(.bk-b,.bk-cap)')}
+  function bkFindEl(st){var sq=seqCur(),fl=[];bkGroups(sq).forEach(function(g){g.forEach(function(s){fl.push(s)})});var i=fl.indexOf(st);return i<0?null:BK.el.querySelector(BK.view==='t'?'.bk-tl .tl-b[data-i="'+i+'"]':'.bk-flow [data-i="'+i+'"]:is(.bk-b,.bk-cap)')}
   function bkPopPlace(){
     var P=BK.pop;if(!P) return;var b=bkFindEl(P.st);if(!b){bkPopClose();return}
-    [].forEach.call(BK.el.querySelectorAll('.bk-flow .sel'),function(x){x.classList.remove('sel')});b.classList.add('sel');
+    [].forEach.call(BK.el.querySelectorAll('.bk-flow .sel,.bk-tl .sel'),function(x){x.classList.remove('sel')});b.classList.add('sel');
     var r=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,pw=Math.min(300,W-16),ph=P.el.offsetHeight;
     var left=Math.max(8,Math.min(W-pw-8,r.left+r.width/2-pw/2)),top=r.bottom+10;if(top+ph>H-8) top=Math.max(8,r.top-ph-10);
     P.el.style.width=pw+'px';P.el.style.left=left+'px';P.el.style.top=top+'px';
   }
-  function bkPopClose(){if(!BK.pop) return;BK.pop.el.remove();BK.pop=null;if(BK.el)[].forEach.call(BK.el.querySelectorAll('.bk-b.sel'),function(x){x.classList.remove('sel')})}
+  function bkPopClose(){if(!BK.pop) return;BK.pop.el.remove();BK.pop=null;if(BK.el)[].forEach.call(BK.el.querySelectorAll('.bk-b.sel,.tl-b.sel'),function(x){x.classList.remove('sel')})}
   $('#seqBlocks').addEventListener('click',bkOpen);
   // landscape dashboard: ••• > Blocks opens the same editor
   $('#dbBlocks').addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();bkOpen()});
@@ -1254,7 +1344,7 @@
       if(sf.run>0&&!S.play&&isActive(i)&&C.ch[i].kind!=='light'&&rt.t[i]!==0){
         if(!runSince[i]) runSince[i]=now;
         else if(now-runSince[i]>sf.run*1000){
-          runBlk[i]=true;runSince[i]=0;rt.t[i]=0;unlockCh(i);refs[i].rng.value=0;refs[i].val.textContent='0';
+          runBlk[i]=true;runSince[i]=0;rt.t[i]=0;unlockCh(i);if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}
           toast('Channel '+tagOf(i)+' stopped after '+sf.run+' s of running. Move it back to 0, then start again.',6000);feedback('warn');
         }
       }else runSince[i]=0;
@@ -1272,7 +1362,7 @@
   window.onAppEvent=function(ev){
     if(ev==='resume'){resumeAt=Date.now();tiltNative()}
     if(ev==='notilt') toast('This phone has no tilt sensor.',5000);
-    if(ev==='backupok'){store.prefs.lastBackup=Date.now();save();bkPaint();if(bkManual) toast('Backup saved to the Downloads folder.',4000);bkManual=false}
+    if(ev==='backupok'){store.prefs.lastBackup=Date.now();save();bkPaint();if(bkManual) toast('Backup saved to Download/MK6/backup.',4000);bkManual=false}
     if(ev==='backupfail'){if(bkManual) toast('Backup failed. Use Export models instead.',5000);bkManual=false}
     if(ev==='bt1'){S.bt=true;if(!S.connected&&(hubMsg===HUB_TEXT.off||hubMsg===HUB_TEXT.btoff)){hubMsg='';paintLink()}paintBt();
       // Bluetooth is back: bring the hub link back (channels at zero) if it was on when Bluetooth went off
@@ -1404,24 +1494,34 @@
     recFrom.value='0';recTo.value=cur?(cur.dur/1000).toFixed(1):'1';
   }
 
-  // Backup to the Downloads folder (native side only)
-  var BK_MS=7*24*3600*1000, bkAuto=$('#bkAuto'), bkNow=$('#bkNow'), bkMsg=$('#bkMsg'), bkManual=false;
+  // Backup to Download/MK6/backup (native side only): dated files, daily, weekly or monthly, the last 4 kept
+  var BK_KEEP=4, bkAuto=$('#bkAuto'), bkNow=$('#bkNow'), bkMsg=$('#bkMsg'), bkManual=false;
+  function bkMs(){return {d:1,w:7,m:30}[store.prefs.bkFreq||'w']*24*3600*1000}
+  function bkNative(){return !!(NB&&(NB.backupTo||NB.autoBackup))}
+  function bkName(){var d=new Date(),z=function(n){return (n<10?'0':'')+n};return 'MK6_backup_'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.json'}
+  function bkFiles(){if(!(NB&&NB.backupList)) return [];try{var a=JSON.parse(NB.backupList()||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
   function bkPaint(){
     if(!bkMsg) return;
-    var t=store.prefs.lastBackup;
-    bkMsg.textContent=t?('Last backup: '+new Date(t).toLocaleDateString()+'. File: Downloads/MK6-Console-backup.json'):'No backup yet. The file goes to Downloads/MK6-Console-backup.json.';
+    var t=store.prefs.lastBackup,f=store.prefs.bkFreq||'w';
+    bkMsg.textContent=t?('Last backup: '+new Date(t).toLocaleDateString()+'.'):'No backup yet.';
     bkAuto.checked=store.prefs.autoBackup;
-    bkNow.hidden=!(NB&&NB.autoBackup);
-    bkAuto.disabled=!(NB&&NB.autoBackup);
+    bkNow.hidden=!bkNative();
+    bkAuto.disabled=!bkNative();
+    var w=$('#bkWhere');if(w) w.textContent=({d:'Every day',w:'Every week',m:'Every month'}[f])+' to Download/MK6/backup \u00b7 keeps the last '+BK_KEEP;
+    Array.prototype.forEach.call(document.querySelectorAll('#bkFreq [data-f]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-f')===f))});
+    var fr=$('#bkFreq');if(fr) fr.classList.toggle('off',!store.prefs.autoBackup);
+    var L=$('#bkList');if(L){L.innerHTML='';bkFiles().slice(0,BK_KEEP).forEach(function(x){var r=document.createElement('div');r.className='bk2-row';
+      r.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span><small></small>';
+      r.querySelector('span').textContent=String(x.n||'');r.querySelector('small').textContent=Math.max(1,Math.round((+x.s||0)/1024))+' KB';L.appendChild(r)})}
   }
   function bkRun(manual){
-    if(!(NB&&NB.autoBackup)) return;
+    if(!bkNative()) return;
     bkManual=!!manual;
-    try{NB.autoBackup(exportJson())}catch(e){}
+    try{if(NB.backupTo) NB.backupTo(exportJson(),bkName(),BK_KEEP); else NB.autoBackup(exportJson())}catch(e){mk6Err('backup',e)}
   }
   function bkCheck(){
-    if(!(NB&&NB.autoBackup)||!store.prefs.autoBackup) return;
-    if(Date.now()-store.prefs.lastBackup>BK_MS) bkRun(false);
+    if(!bkNative()||!store.prefs.autoBackup) return;
+    if(Date.now()-store.prefs.lastBackup>bkMs()) bkRun(false);
   }
   // ---- Board history: the last 3 boards of the current model, saved whenever editing finishes ----
   var SNAPK='mk6.boardsnaps';
@@ -1458,7 +1558,9 @@
   window.__snap={take:snapBoard,list:snapLoad};
   snapPaint();
   setTimeout(snapBoard,5000);
-  bkAuto.addEventListener('change',function(){store.prefs.autoBackup=bkAuto.checked;save()});
+  bkAuto.addEventListener('change',function(){store.prefs.autoBackup=bkAuto.checked;save();bkPaint()});
+  Array.prototype.forEach.call(document.querySelectorAll('#bkFreq [data-f]'),function(b){b.addEventListener('click',function(){store.prefs.bkFreq=b.getAttribute('data-f');save();bkPaint();bkCheck()})});
+  (function(){var r=$('#bkRestore');if(r) r.addEventListener('click',function(){$('#imBtn').click()})})();
   bkNow.addEventListener('click',function(){bkRun(true)});
   setInterval(bkCheck,3600000);
   setTimeout(bkCheck,4000);
