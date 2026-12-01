@@ -1007,7 +1007,7 @@
     el.classList.toggle('playing',on);
     var bl=el.querySelectorAll('.bk-flow .bk-b'),G=bkGroups(sq),fl=[];G.forEach(function(g){g.forEach(function(st){fl.push(st)})});
     [].forEach.call(bl,function(b){var st=fl[+b.getAttribute('data-i')],q=on?bkAt(T.m.get(st),t):null,r=!!q,all=T.m.get(st)||[],dn=on&&!r&&all.length&&t>=all[all.length-1][1];
-      if(b.classList.contains('running')!==r){b.classList.toggle('running',r);if(r){b.classList.remove('kick');void b.offsetWidth;b.classList.add('kick')}}
+      if(b.classList.contains('running')!==r) b.classList.toggle('running',r);
       if(b.classList.contains('done')!==!!dn) b.classList.toggle('done',!!dn);
       var i=b.querySelector('.dur i');if(i&&st){var w=r?((t-q[0])/Math.max(1,q[1]-q[0])*100):Math.max(6,Math.min(100,st.dur/3*100));i.style.width=w+'%'}});
     [].forEach.call(el.querySelectorAll('.bk-flow .bk-cap.s'),function(c){var mk=fl[+c.getAttribute('data-i')],L=T.lp.get(mk)||[],k=-1;

@@ -1,6 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
-    {b:148,items:[["better", "Block editor: the progress strip under the top bar is gone; blocks pop in when added, the running block breathes with a glowing ring running round its edge and a sweep of light, finished blocks get a green tick, and the Start block and the repeat icon pulse during Run"]]},
+    {b:148,items:[["better", "Block editor: the progress strip under the top bar is gone; gentle animations: blocks fade in when added, the running block glows softly with a slow light running round its edge, finished blocks get a small green tick, and the Start block and the repeat icon pulse slowly during Run"]]},
     {b:147,items:[["new", "Repeat block: drag Repeat from the dock to make a frame, drop blocks inside, tap its label to set 2\u201320 times. The frame shows the round (2 / 3) while running"]]},
     {b:146,items:[["better", "Block editor uses the whole screen (the front camera area at the sides is ignored), Run always stays in the top bar, and blocks are a little smaller on short screens so a TOGETHER column fits"]]},
     {b:145,items:[["better", "Block editor: same space on both sides in landscape; tags A1, B1 \u2026 A2, B2 with two or three hubs; the bin and hints no longer cover the progress bar; the running block always scrolls into view"]]},
