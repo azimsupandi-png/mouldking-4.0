@@ -873,6 +873,50 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_repeat(b):
+    # Build 147: Repeat block - wraps blocks, runs them N times; one level only
+    ctx, pg = await page(b, 900, 412)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')")
+    await pg.evaluate("""(()=>{__t.C.seq=[{id:'s1',name:'Seq',loop:false,reps:1,speed:1,delay:0,steps:[{ch:0,pwr:60,dur:0.5,par:false},{ch:1,pwr:40,dur:0.5,par:false}]}];__t.save();mk6Go('drive');document.getElementById('seqBlocks').click()})()""")
+    await pg.wait_for_timeout(300)
+    st = "JSON.stringify(__t.C.seq[0].steps.map(s=>[s.ch,s.pwr]))"
+    # drag Repeat from the dock between the two blocks
+    pk = await (await pg.query_selector('.bk-pk[data-ch="-2"]')).bounding_box()
+    g1 = await pg.evaluate("(()=>{var r=document.querySelectorAll('.bk-flow .bk-g')[1].getBoundingClientRect();return [r.left+4,r.top+r.height/2]})()")
+    await pg.mouse.move(pk['x']+30, pk['y']+30); await pg.mouse.down(); await pg.mouse.move(pk['x']+30, pk['y']+10, steps=3)
+    await pg.mouse.move(g1[0], g1[1], steps=10); await pg.mouse.up(); await pg.wait_for_timeout(200)
+    r = await pg.evaluate(st)
+    check('REP drag Repeat from the dock makes an empty frame', r == '[[0,60],[-2,2],[-3,0],[1,40]]' and await pg.evaluate("document.querySelectorAll('.bk-flow .bk-loop').length") == 1, r)
+    # drag Right wheel into the frame
+    bb = await (await pg.query_selector('.bk-flow .bk-b[data-i="3"]')).bounding_box()
+    e = await pg.evaluate("(()=>{var r=document.querySelector('.bk-flow .bk-cap.e').getBoundingClientRect();return [r.left-2,r.top+r.height/2]})()")
+    await pg.mouse.move(bb['x']+40, bb['y']+40); await pg.mouse.down(); await pg.mouse.move(bb['x']+40, bb['y']+20, steps=3)
+    await pg.mouse.move(e[0], e[1], steps=10); await pg.mouse.up(); await pg.wait_for_timeout(200)
+    r = await pg.evaluate(st)
+    check('REP drop a block into the frame', r == '[[0,60],[-2,2],[1,40],[-3,0]]', r)
+    # tap the frame label: 3 times
+    await pg.click('.bk-flow .bk-cap.s'); await pg.wait_for_timeout(150)
+    await pg.click('.bk-pop [data-n="1"]'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[__t.C.seq[0].steps[1].pwr,document.querySelector('.bk-flow .bk-cap.s b').textContent,document.querySelector('.bk-run .t').textContent]")
+    check('REP repeat count 3x, total time counts the repeats (0.5 + 3 x 0.5 = 2.0 s)', r == [3, '3\u00d7', '2.0 s'], r)
+    await pg.mouse.click(30, 330); await pg.wait_for_timeout(100)
+    # run: the block inside lights up 3 times, the frame shows the round
+    await pg.evaluate("document.querySelector('[data-a=back]').click();document.getElementById('seqBlocks').click()")
+    await pg.click('.bk-run'); await pg.wait_for_timeout(1250)
+    r = await pg.evaluate("[document.querySelector('.bk-flow .bk-cap.s .rn').textContent,Math.round(__t.rt.t[1]),document.querySelector('.bk-loop').classList.contains('running')]")
+    check('REP running shows the round (2 / 3) and drives the block inside', r == ['2 / 3', 40, True], r)
+    await pg.wait_for_timeout(1200)
+    r = await pg.evaluate("[!!__t.S.play,Math.round(__t.rt.t[1])]")
+    check('REP stops after the last round', r == [False, 0], r)
+    # remove the repeat, keep the block
+    await pg.click('.bk-flow .bk-cap.s'); await pg.wait_for_timeout(150)
+    await pg.click('.bk-pop .bk-prem'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate(st)
+    check('REP remove repeat keeps the blocks', r == '[[0,60],[1,40]]', r)
+    check('REP no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def t_blocks(b):
     # Build 144: block editor for sequences - pick, drag and place blocks
     ctx, pg = await page(b, 900, 412)
@@ -882,7 +926,7 @@ async def t_blocks(b):
     await pg.wait_for_timeout(300)
     await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[!document.querySelector('.bke').hidden,document.querySelectorAll('.bk-flow .bk-g').length,document.querySelectorAll('.bk-flow .bk-par .bk-b').length,document.querySelectorAll('.bk-dk .bk-pk').length,document.querySelector('.bk-run .t').textContent]")
-    check('BLK editor opens: 3 columns, Arm+Scoop together, 6 channels + Wait in the dock, total 3.0 s', r == [True, 3, 2, 7, '3.0 s'], r)
+    check('BLK editor opens: 3 columns, Arm+Scoop together, 6 channels + Wait + Repeat in the dock, total 3.0 s', r == [True, 3, 2, 8, '3.0 s'], r)
     st = "JSON.stringify(__t.C.seq[0].steps.map(s=>[s.ch,s.pwr,s.dur,s.par]))"
     async def drag(src, x, y):
         bb = await (await pg.query_selector(src)).bounding_box()
@@ -2577,7 +2621,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_joined, t_cam, t_blocks, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:

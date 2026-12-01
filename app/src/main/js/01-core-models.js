@@ -106,22 +106,50 @@ try{
       var steps=[];
       (Array.isArray(x.steps)?x.steps:[]).slice(0,MAX_STEPS).forEach(function(q,n){
         if(!q||typeof q!=='object') return;
+        var qc=Math.round(num(q.ch,-3,NMAX-1,-1));
         steps.push({
-          ch:Math.round(num(q.ch,-1,NMAX-1,-1)),
-          pwr:Math.round(num(q.pwr,-100,100,50)),
+          ch:qc,
+          pwr:qc===-2?Math.round(num(q.pwr,2,20,2)):Math.round(num(q.pwr,-100,100,50)),
           dur:Math.round(num(q.dur,0.1,60,1)*10)/10,
-          par:n>0&&q.par===true
+          par:n>0&&q.par===true&&qc>=-1
         });
       });
+      steps=seqNorm(steps);
       out.push({id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Sequence').slice(0,24),loop:x.loop===true,reps:pickOf(x.reps,[1,2,3,5,10],1),speed:pickOf(x.speed,[0.5,0.75,1,1.5,2],1),delay:pickOf(x.delay,[0,1,2,3,5,10],0),steps:steps});
     });
+    return out;
+  }
+  // Repeat blocks: a step with ch -2 starts a repeat (pwr = how many times), ch -3 ends it. One level, no nesting.
+  function seqIsMk(st){return st&&st.ch<=-2}
+  function seqNorm(steps){
+    var out=[],open=false;
+    steps.forEach(function(st){
+      if(st.ch===-2){if(open) return;open=true;st.par=false;out.push(st);return}
+      if(st.ch===-3){if(!open) return;open=false;st.par=false;out.push(st);return}
+      if(out.length&&seqIsMk(out[out.length-1])) st.par=false;
+      out.push(st);
+    });
+    if(open) out.push({ch:-3,pwr:0,dur:0.1,par:false});
+    if(out[0]) out[0].par=false;
+    return out;
+  }
+  // the steps as they run, with repeats unrolled: [{st, par, lp (its repeat start or null), rep}]
+  function seqExpand(steps){
+    var out=[],i=0;
+    while(i<steps.length){var st=steps[i];
+      if(st.ch===-2){var j=i+1;while(j<steps.length&&steps[j].ch!==-3) j++;
+        var inner=steps.slice(i+1,j).filter(function(q){return q.ch>=-1}),n=Math.max(1,st.pwr|0);
+        for(var r=0;r<n;r++) inner.forEach(function(q,k){out.push({st:q,par:k>0&&q.par,lp:st,rep:r})});
+        i=j+1;continue}
+      if(st.ch>=-1) out.push({st:st,par:st.par&&i>0&&!seqIsMk(steps[i-1]),lp:null,rep:0});
+      i++}
     return out;
   }
   // Turn a sequence into a recording-style timeline so the existing playback (E-Stop, locking, loop) runs it.
   function compileSeq(sq){
     var ev=[],t=0,lastStart=0;
-    sq.steps.forEach(function(st,n){
-      var start=(st.par&&n>0)?lastStart:t, end=start+Math.round(st.dur*1000/(sq.speed||1));
+    seqExpand(sq.steps).forEach(function(ex,n){var st=ex.st;
+      var start=(ex.par&&n>0)?lastStart:t, end=start+Math.round(st.dur*1000/(sq.speed||1));
       lastStart=start;
       if(st.ch>=0){ev.push([start,1,st.ch,st.pwr]);ev.push([end,0,st.ch,0])}
       t=Math.max(t,end);

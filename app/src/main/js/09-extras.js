@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:147,items:[["new", "Repeat block: drag Repeat from the dock to make a frame, drop blocks inside, tap its label to set 2\u201320 times. The frame shows the round (2 / 3) while running"]]},
     {b:146,items:[["better", "Block editor uses the whole screen (the front camera area at the sides is ignored), Run always stays in the top bar, and blocks are a little smaller on short screens so a TOGETHER column fits"]]},
     {b:145,items:[["better", "Block editor: same space on both sides in landscape; tags A1, B1 \u2026 A2, B2 with two or three hubs; the bin and hints no longer cover the progress bar; the running block always scrolls into view"]]},
     {b:144,items:[["new", "Block editor for sequences: tap Block editor, then drag blocks from the dock, drop them in order, or onto a block to run together. Tap a block to change channel, power and time; drag it to the bin to delete. Undo/redo, and the running blocks light up during Run"]]},
