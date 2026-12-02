@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:155,items:[["better","Home is now one screen: your model with the hub's ports round its picture (tag, name and live power), connection and phone battery, one big Drive / Connect hub button, and Hub tools rows (wiring, power budget, calibration, link diagnostics, hubs & names) that each open their own page"],["new","Tap a port on Home: a panel with its live power and bar, Test 1.5 s (with a progress bar), Reverse and Rename"],["better","Two or three hubs: tabs Hub 1 / Hub 2 above the picture; a model with its own photo shows the photo instead of the hub"],["better","Drive: Record & replay and Sequences are rows under the board (with their counts) and open their own page"]]},
     {b:154,items:[["better","Tidier screens: one colour mark per card (the side strips are gone), status lines in the normal font, even spacing"],["better","Long explanations fold to one line with an (i) button that opens them"],["better","Long names now wrap onto two lines (blocks, the dock and widget titles) instead of sliding"]]},
     {b:153,items:[["fix","Kids mode in the landscape dashboard: the Cruise and full-screen buttons no longer cover the Kids badge"],["better","Long names now also slide on their own every few seconds (widgets, blocks and the dock), and the channel tag stays in place while the name moves"],["fix","Block editor upright: the Blocks | Timeline switch and Run fit again (Run on the top row, the switches on a second row)"],["fix","Undo after dragging a block into or out of a together column brings back the right order"],["better","Trimmed: unused drawing code removed, and a harmless browser notice no longer fills the error log"]]},
     {b:152,items:[["new","Block editor: Blocks | Timeline switch in the top bar. The timeline shows one track per channel on a time ruler: drag a bar along its track to move it (it joins a column that starts at the same time), drag its white handle to change the time, tap it to edit; a yellow line follows Run"],["new","Block editor guide: three steps (drag, drop, run) the first time the editor opens; the ? button in the top bar shows it again"],["new","Kids mode (Settings > Safety): every channel capped (20\u201380%, Turbo too), no Edit, settings, models or deleting, a purple Kids badge at the top; leaving needs a 4-digit PIN"],["new","Automatic backup: daily, weekly or monthly to dated files in Download/MK6/backup (the last 4 kept), with the list of files, Back up now and Restore"],["better","Long names: touch a block, a dock block or a widget and a cut-off name slides slowly to its end and back"],["better","Record & replay, Sequences, Backup and the other older cards in the glass style of the block editor: coloured strip at the left, icon badge, pill buttons"],["better","Malay: the new screens (block editor, timeline, guide, kids mode, backup) and some older labels are translated"],["better","Lighter: channel cards for hubs 2 and 3 are only built when those hubs are switched on"]]},
@@ -465,7 +466,7 @@
   // ---- 12 · Interactive guide: spotlight on the real controls, step by step ----
   var V2CO=[
     {t:'Welcome to MK6 Console',b:'Drive up to three Mould King 6.0 hubs from your phone. This guide shows the real buttons, step by step.',welcome:true},
-    {v:'home',q:'#hubEmpty:not([hidden]), #hubCard',t:'Connect',b:'Turn the hub on, then tap Connect. Your hub, its wiring and the power budget are all here on Home.'},
+    {v:'home',q:'#nhHero',t:'Connect',b:'Turn the hub on, then tap Connect hub. Your model, its ports and the hub tools (wiring, power budget, calibration) are all here on Home.'},
     {v:'drive',q:'#boardGrid > .bdw:not(.v2-es):not([data-k=ps])',t:'Drive',b:'Move the controls to drive. Lift your finger and they go back to 0.'},
     {v:'drive',q:'#v2Pill',t:'E-Stop',b:'Press Volume Up to stop every motor at once. Tap the red banner to release.'},
     {v:'drive',q:'#bdEdit, #dbEdit',t:'Arrange the board',b:'Tap Edit to add, move or resize widgets. \u29C9 copies a widget, \u229E moves several together.'},
@@ -750,6 +751,113 @@
   document.addEventListener('visibilitychange',function(){if(!document.hidden) tkWake()});
   window.mk6Rate=function(){return tkD};
   tkLoop();
+
+  // ---- Home: model card with the hub's ports around its picture (tap a port for a quick panel) + hub tools as rows ----
+  var NH={slot:0,sh:null,tt:0};
+  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo'};
+  function nhPart(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
+  function nhIc(d,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
+  var NHI={bt:'<path d="M7 7.5l10 9-5 4.5v-18l5 4.5-10 9"/>',bat:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/>',sig:'<path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V7"/>',
+    play:'<path d="M8 5.5v13l10.5-6.5z"/>',rev:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+  function nhVal(i){var c=C.ch[i]||{},o=Math.round(rt.o[i]||0);if(c.kind==='light') return o?'ON':'OFF';return (o>0?'+':o<0?'−':'')+Math.abs(o)+'%'}
+  function nhSlots(){var a=activeSlots();return a.length?a:[0]}
+  function nhPaint(){
+    var hero=$('#nhHero');if(!hero) return;
+    var sl=nhSlots();if(sl.indexOf(NH.slot)<0) NH.slot=sl[0];
+    var p=activeProfile()||{};
+    v2T($('#nhName'),profLbl(p));
+    var av=$('#nhAv'),ak=(C.photo?'p'+C.photo.length:'')+'|'+(C.icon||'')+'|'+profLbl(p);if(av&&av._k!==ak){av._k=ak;av.innerHTML=v2Avatar(C,true)}
+    var md=document.querySelector('#dMode [aria-pressed=true]'),nCh=activeIdx().length;
+    v2T($('#nhSub'),sl.length+(sl.length===1?' hub':' hubs')+' · '+nCh+(nCh===1?' channel':' channels')+(md?' · '+md.textContent.trim():''));
+    // hub tabs (two or three hubs)
+    var tb=$('#nhTabs'),tk=sl.join(',')+'|'+NH.slot+'|'+(S.connected?1:0);
+    tb.hidden=sl.length<2;
+    if(!tb.hidden&&tb._k!==tk){tb._k=tk;tb.innerHTML='';sl.forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(s===NH.slot));
+      var nm=(C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1));b.innerHTML='<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
+      b.addEventListener('click',function(){NH.slot=s;nhPaint()});tb.appendChild(b)})}
+    // picture: the model's photo, else the hub
+    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||'img/pf/hubpic.webp';
+    if(img.getAttribute('src')!==src) img.setAttribute('src',src);
+    pic.classList.toggle('ph',!!C.photo);pic.classList.toggle('off',!S.connected);
+    // ports round the picture
+    var box=$('#nhChips'),idx=[];for(var j=0;j<PER;j++){var ii=NH.slot*PER+j;if(isActive(ii)) idx.push(ii)}
+    var ck=idx.map(function(i){return i+':'+tagOf(i)+':'+(C.ch[i]||{}).name}).join('|');
+    if(box._k!==ck){box._k=ck;box.innerHTML='';
+      idx.forEach(function(i,n){var b=document.createElement('button');b.type='button';b.className='nh-chip '+(n<3?'l':'r')+' p'+(n%3);b.setAttribute('data-i',i);
+        b.style.setProperty('--c',pcolOf(tagOf(i))||'#7c8698');b.querySelector&&0;b.innerHTML='<i></i><span><b></b><em></em></span>';
+        b.querySelector('i').textContent=tagOf(i);b.querySelector('b').textContent=(C.ch[i]||{}).name||'';var tc=pcolOf(tagOf(i));if(tc) b.querySelector('i').style.color=pcolInk(tc);
+        b.addEventListener('click',function(){nhSheet(i)});box.appendChild(b)})}
+    nhLive();
+    // status
+    var busy=hubMsg==='Pairing…',hb=$('#hbat'),bm=hb&&!hb.hidden?(hb.textContent.match(/(\d+)%/)||[]):[],lk=$('#lkChip'),stv='';
+    if(!S.connected) stv='<span class="nh-st bad">'+nhIc(NHI.bt)+'<span>'+(busy?'Pairing…':'No hub')+'</span></span>';
+    else stv='<span class="nh-st '+(busy?'busy':'ok')+'">'+nhIc(NHI.bt)+'<span>'+(busy?'Pairing…':'Connected')+'</span></span>';
+    if(bm[1]) stv+='<span class="nh-st">'+nhIc(NHI.bat)+'<span>Phone '+bm[1]+'%</span></span>';
+    if(S.connected&&lk&&!lk.hidden&&lk.textContent) stv+='<span class="nh-st">'+nhIc(NHI.sig)+'<span>'+bkEsc(lk.textContent)+'</span></span>';
+    var st=$('#nhStats');if(st._k!==stv){st._k=stv;st.innerHTML=stv}
+    var cta=$('#nhCta'),cv=S.connected?'d':'c';
+    if(cta._k!==cv){cta._k=cv;cta.innerHTML=S.connected?nhIc(NHI.play,'ic fill')+'<span>Drive</span>':nhIc(NHI.bt)+'<span>Connect hub</span>'}
+    // hub tool summaries
+    var used=activeIdx().filter(function(i){return !!nhPart(i)}).length;
+    v2T($('#nhWire small'),used+' / '+activeIdx().length+' ports');
+    var bt=($('#wrBud')||{}).textContent||'',am=bt.match(/([\d.]+)\s*A(?![A-Za-z])/),pc=bt.match(/(\d+)%\s*of/);
+    v2T($('#nhBud small'),am?(am[1]+' A'+(pc?' · '+pc[1]+'%':'')):'—');
+    v2T($('#nhCal small'),'Test '+C.testPwr+'%');
+    v2T($('#nhDiag small'),S.connected&&lk&&!lk.hidden&&lk.textContent?lk.textContent:'—');
+    v2T($('#nhHubs small'),sl.length+(sl.length===1?' hub':' hubs'));
+    v2T($('#dtRec small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
+    v2T($('#dtSeq small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
+  }
+  function nhLive(){
+    [].forEach.call(document.querySelectorAll('#nhChips .nh-chip'),function(b){var i=+b.getAttribute('data-i'),v=S.connected?nhVal(i):'—',e=b.querySelector('em');
+      if(e.textContent!==v) e.textContent=v;var idle=!S.connected||!Math.round(rt.o[i]||0);if(b.classList.contains('idle')!==idle) b.classList.toggle('idle',idle)});
+    if(NH.sh) nhSheetLive();
+  }
+  uiEvery(function(){if(V2.v==='home') nhPaint(); else if(V2.v==='drive') nhPaint()},700);
+  uiEvery(function(){if(V2.v==='home'||NH.sh) nhLive()},150);
+  // quick panel for one port: live power with a bar, Test 1.5 s (with its own progress bar), Reverse, Rename
+  function nhSheetClose(){if(!NH.sh) return;nhTestStop();NH.sh.d.remove();NH.sh.p.remove();NH.sh=null}
+  function nhTestStop(){if(NH.tt){clearTimeout(NH.tt);NH.tt=0;if(NH.sh){setT(NH.sh.i,0,false);var tp=NH.sh.p.querySelector('.nh-tp');tp.classList.remove('on')}}}
+  function nhSheet(i){
+    nhSheetClose();
+    var c=C.ch[i]||{},d=document.createElement('div');d.className='nh-dim';
+    var p=document.createElement('div');p.className='nh-sheet';p.setAttribute('role','dialog');p.setAttribute('aria-label',tagOf(i)+' '+(c.name||''));
+    var s=(i/PER)|0,port='ABCDEF'[i%PER],part=nhPart(i),pn=part&&NHPART[part]?NHPART[part]:'';
+    p.innerHTML='<div class="nh-grab"></div><div class="nh-sh-h" style="--c:'+(pcolOf(tagOf(i))||'#7c8698')+'"><i></i><div><input type="text" maxlength="24" aria-label="Channel name"><small></small></div></div>'+
+      '<div class="nh-big"></div><div class="nh-pb"><b></b></div><div class="nh-pbl"><span>−100</span><span>0</span><span>+100</span></div>'+
+      '<div class="nh-tp"><b></b></div>'+
+      '<div class="nh-acts"><button type="button" data-a="test">'+nhIc(NHI.play)+'<span>Test 1.5 s</span></button><button type="button" data-a="rev" aria-pressed="'+(!!c.inv)+'">'+nhIc(NHI.rev)+'<span>Reverse</span></button><button type="button" data-a="ren">'+nhIc(NHI.pen)+'<span>Rename</span></button></div>';
+    p.querySelector('.nh-sh-h i').textContent=tagOf(i);var tc2=pcolOf(tagOf(i));if(tc2) p.querySelector('.nh-sh-h i').style.color=pcolInk(tc2);
+    var inp=p.querySelector('input');inp.value=c.name||'';
+    p.querySelector('.nh-sh-h small').textContent=((C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1)))+' · port '+port+(pn?' · '+pn:'');
+    if(c.kind==='light'){p.querySelector('[data-a=rev]').disabled=true;p.querySelector('.nh-pbl').innerHTML='<span>OFF</span><span></span><span>ON</span>'}
+    document.body.appendChild(d);document.body.appendChild(p);NH.sh={i:i,d:d,p:p};
+    d.addEventListener('click',nhSheetClose);
+    inp.addEventListener('change',function(){var v=inp.value.trim();if(!v){inp.value=C.ch[i].name;return}C.ch[i].name=v;syncChannel(i);syncSticks();save();nhPaint();toast('Renamed: '+tagOf(i)+' '+v)});
+    p.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b) return;var a=b.getAttribute('data-a');
+      if(a==='ren'){inp.focus();inp.select();return}
+      if(a==='rev'){C.ch[i].inv=!C.ch[i].inv;syncChannel(i);save();b.setAttribute('aria-pressed',String(!!C.ch[i].inv));toast(tagOf(i)+(C.ch[i].inv?' reversed':' normal direction'));feedback('ok');return}
+      if(a==='test'){
+        if(NH.tt) return;
+        if(!S.connected){toast('Connect the hub first.');return}
+        if(S.estop||S.play||S.rec){toast('Release E-Stop and stop any sequence or recording first.');return}
+        var tp=p.querySelector('.nh-tp');tp.classList.remove('on');void tp.offsetWidth;tp.classList.add('on');
+        noteInput();setT(i,c.kind==='light'?100:C.testPwr,false);feedback('ok');
+        NH.tt=setTimeout(function(){NH.tt=0;setT(i,0,false);if(NH.sh) NH.sh.p.querySelector('.nh-tp').classList.remove('on')},1500);
+      }});
+    nhSheetLive();
+  }
+  function nhSheetLive(){
+    var i=NH.sh.i,o=Math.round(rt.o[i]||0),big=NH.sh.p.querySelector('.nh-big'),v=S.connected?nhVal(i):'—';
+    if(big.textContent!==v) big.textContent=v;big.classList.toggle('idle',!o);
+    var b=NH.sh.p.querySelector('.nh-pb b'),lt=(C.ch[i]||{}).kind==='light';
+    if(lt){b.style.left='0';b.style.width=(o?100:0)+'%'}
+    else{var w=Math.min(50,Math.abs(o)/2);b.style.left=(o<0?50-w:50)+'%';b.style.width=w+'%'}
+  }
+  v2Click('#nhSwitch',function(){v2Go('models')});
+  v2Click('#nhCta',function(){if(S.connected) v2Go('drive'); else {var g=$('#hubGo');if(g) g.click()}});
+  window.mk6Nh={paint:nhPaint,close:nhSheetClose,open:nhSheet,isOpen:function(){return !!NH.sh}};
+  nhPaint();
 
   // ---- Kids mode: every channel capped at a power limit, no editing, settings or deleting; a 4-digit PIN leaves it ----
   var KIDD={el:null};

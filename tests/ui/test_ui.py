@@ -45,7 +45,7 @@ W = "new Promise(r=>setTimeout(()=>r(%s),400))"
 async def t_click_everything(b):
     errs = []
     total = 0
-    for v in ['home', 'drive', 'models', 'medit', 'tpl', 'settings', 'hub', 'safety', 'backup', 'm-tilt', 'm-pad', 'm-log']:
+    for v in ['home', 'drive', 'models', 'medit', 'tpl', 'settings', 'h-wire', 'safety', 'backup', 'm-tilt', 'm-pad', 'm-log']:
         ctx, pg = await page(b)
         await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')")
         for _ in range(2):
@@ -121,7 +121,7 @@ async def t_screens(b):
     ctx, pg = await page(b, 360, 740)
     await pg.evaluate("var l=document.getElementById('lang');l.value='ms';l.dispatchEvent(new Event('change'))")
     over = {}
-    for v in ['home', 'drive', 'models', 'settings', 'hub', 'tpl', 'medit']:
+    for v in ['home', 'drive', 'models', 'settings', 'h-wire', 'tpl', 'medit']:
         r = await pg.evaluate(f"mk6Go('{v}');new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('body *')].filter(e=>{{const q=e.getBoundingClientRect();return e.offsetParent&&q.width>0&&q.right>document.documentElement.clientWidth+1}}).length),300))")
         if r: over[v] = r
     check('no horizontal overflow at 360 px (Malay)', not over, over)
@@ -136,7 +136,7 @@ async def t_features(b):
     check('model search filters', r == 1, r)
     r = await pg.evaluate("q.value='';q.dispatchEvent(new Event('input'));var m=document.querySelectorAll('#mList .v2-mmain')[0];m.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));new Promise(r=>setTimeout(()=>{m.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));m.click();r(document.documentElement.dataset.v)},750))")
     check('long press on a model opens its settings', r == 'medit', r)
-    r = await pg.evaluate("mk6Go('hub');document.querySelector('#hubSlots .btn').click();" + W % "[document.getElementById('hub1').value,!!document.getElementById('chTest'),document.querySelectorAll('#wrTabs button').length]")
+    r = await pg.evaluate("mk6Go('h-hubs');document.querySelector('#hubSlots .btn').click();mk6Go('h-wire');" + W % "[document.getElementById('hub1').value,!!document.getElementById('chTest'),document.querySelectorAll('#wrTabs button').length]")
     check('Hub: Add second hub shows hub tabs in wiring (channel test is gone)', r == ['1', False, 3], r)
     r = await pg.evaluate("document.querySelector('#hubSlots .btn').click();" + W % "document.getElementById('hub1').value")
     check('Hub: Remove second hub', r == '-1', r)
@@ -171,7 +171,7 @@ async def t_graphics(b):
 
 async def t_extras(b):
     ctx, pg = await page(b)
-    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('hub');document.getElementById('hubDiag').open=true")
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-diag');document.getElementById('hubDiag').open=true")
     await pg.wait_for_timeout(400)
     r = await pg.evaluate("[...document.querySelectorAll('#diagList dt')].map(e=>e.textContent).join('|')+' :: '+[...document.querySelectorAll('#diagList dd')].map(e=>e.textContent).join('|')")
     check('diagnostics show send mode, counts and the last error', '1 hub' in r and '130' in r and 'internal Bluetooth error' in r and 'Error time' in r, r)
@@ -220,7 +220,7 @@ async def t_light_contrast(b):
     ctx, pg = await page(b)
     await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('settings');document.getElementById('sLight').click()")
     bad = {}
-    for v in ['home', 'drive', 'models', 'settings', 'hub', 'medit', 'tpl']:
+    for v in ['home', 'drive', 'models', 'settings', 'h-wire', 'medit', 'tpl']:
         await pg.evaluate(f"mk6Go('{v}')")
         await pg.wait_for_timeout(300)
         r = await pg.evaluate(CONTRAST_JS)
@@ -523,7 +523,7 @@ async def t_lefty(b):
     await pg.evaluate("mk6Go('settings')")
     r = await pg.evaluate("[!!document.getElementById('sLefty'),document.querySelector('#sLframe span').textContent]")
     check('98 Left-handed removed, switch reads Live frame', r == [False, 'Live frame'], r)
-    await pg.evaluate("mk6Go('hub')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(300)
     await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.slot[data-p=B]').dispatchEvent(new MouseEvent('click'))"); await pg.wait_for_timeout(200)
     await pg.evaluate("document.querySelector('#wrPanel .wr-nav[data-d=\"1\"]').click()"); await pg.wait_for_timeout(200)
     c = await pg.evaluate("document.querySelector('#wrPanel .chip').textContent")
@@ -546,7 +546,7 @@ async def t_buggy(b):
     await pg.add_init_script(STUB + seed)
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};onHubState('ready');mk6Go('hub')"); await pg.wait_for_timeout(600)
+    await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(600)
     await pg.evaluate("""(function(){var R=document.getElementById('wrHost').shadowRoot,g=R.querySelector('.pt[data-p=B]'),r=g.getBoundingClientRect();
       g.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:3,clientX:r.x+5,clientY:r.y+5}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:3,clientX:r.x+5,clientY:r.y+5}))})()"""); await pg.wait_for_timeout(300)
     await pg.evaluate("for(var n=0;n<8;n++){var g=document.querySelector('#wrPanel .wr-grid [data-p=B]');if(g.getAttribute('data-t')==='bg')break;g.click()}"); await pg.wait_for_timeout(300)
@@ -558,7 +558,7 @@ async def t_buggy(b):
     await pg.evaluate("for(var n=0;n<8;n++){var g=document.querySelector('#wrPanel .wr-grid [data-p=B]');if(g.getAttribute('data-t')==='bg')break;g.click()}")
     check('109 panel shows the wiring grid A-F, no Wiggle', g == 'ABCDEF|false', g)
     check('99 Buggy motor is saved and shows with two output discs', r == [True, True, True, 'bg'], r)
-    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('hub')"); await pg.wait_for_timeout(400)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(400)
     await pg.evaluate("document.querySelector('#wrPanel .wr-f').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))"); await pg.wait_for_timeout(700)
     t0 = await pg.evaluate(CRO); await pg.wait_for_timeout(130); t1 = await pg.evaluate(CRO)
     await pg.evaluate("document.querySelector('#wrPanel .wr-f').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))")
@@ -634,7 +634,7 @@ async def t_mk4(b):
     await pg.evaluate("document.getElementById('hubConn').click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("__calls.filter(c=>c.startsWith('start:'))")
     check('MK4 connect sends 10+module for a 4.0 hub', r[-1:] == ['start:0,10'], r)
-    await pg.evaluate("onHubState('ready');mk6Go('home')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     await pg.evaluate("[...document.querySelectorAll('#scrHome button')].find(b=>/Hub 2/.test(b.textContent)).click()"); await pg.wait_for_timeout(600)
     r = await pg.evaluate("(()=>{const sv=document.getElementById('wrHost').shadowRoot.querySelector('svg');return [sv.classList.contains('mk4'),[...document.querySelectorAll('#scrHome button')].some(b=>/Hub 2 · M1 · 4[.]0/.test(b.textContent))]})()")
     check('MK4 wiring picture of a 4.0 hub greys out E/F and its tab says 4.0', r == [True, True], r)
@@ -657,7 +657,7 @@ async def t_mk4oo(b):
     await pg.evaluate("document.getElementById('hubConn').click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("__calls.filter(c=>c.startsWith('start:'))")
     check('MK4OO connect sends 20+module for an on/off box', r[-1:] == ['start:20,21,10'], r)
-    await pg.evaluate("onHubState('ready');mk6Go('home')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     r = await pg.evaluate("[...document.querySelectorAll('#scrHome button')].some(b=>/Hub 1 · M1 · 4[.]0 on\\/off/.test(b.textContent))")
     check('MK4OO hub tab says 4.0 on/off', r, r)
     r = await pg.evaluate("[...document.getElementById('gpTrig').options].map(o=>+o.value).filter(v=>v>=4&&v<6)")
@@ -1037,6 +1037,72 @@ async def t_blocks(b):
     check('BLK no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b155(b):
+    # Build 155: Home = model card with ports round the picture + hub tools rows; port panel; Drive tools rows
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("__t.C.ch[0].name='Left wheel';__t.save();mk6Go('home')"); await pg.wait_for_timeout(400)
+    vis = "(s=>{var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0})"
+    r = await pg.evaluate(f"[{vis}('#nhHero'),{vis}('#nhTools'),{vis}('#wrCard'),{vis}('#calCard'),{vis}('#hubDiag'),document.querySelectorAll('#nhChips .nh-chip').length,document.querySelector('#nhCta').textContent]")
+    check('155 Home: model card and hub tools, the old cards are off Home, 6 ports, Connect hub without a hub', r == [True, True, False, False, False, 6, 'Connect hub'], r)
+    r = await pg.evaluate("document.documentElement.scrollHeight<=window.innerHeight*1.45")
+    check('155 Home fits in about one screen', r, await pg.evaluate("document.documentElement.scrollHeight"))
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(1500)
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("[document.querySelector('#nhCta').textContent,document.querySelector('#nhChips .nh-chip b').textContent,document.querySelector('#nhStats .nh-st.ok')!==null]")
+    check('155 connected: Drive button, port names and a Connected chip', r == ['Drive', 'Left wheel', True], r)
+    await pg.evaluate("__t.rt.t[0]=60"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("document.querySelector('#nhChips .nh-chip em').textContent")
+    check('155 ports show live power', r.startswith('+') and r.endswith('%') and r != '+0%', r)
+    await pg.evaluate("__t.rt.t[0]=0"); await pg.wait_for_timeout(600)
+    await pg.click('#nhChips .nh-chip'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!document.querySelector('.nh-sheet'),document.querySelector('.nh-sheet input').value,document.querySelector('.nh-sheet .nh-sh-h small').textContent]")
+    check('155 tapping a port opens its panel', r[0] and r[1] == 'Left wheel' and 'port A' in r[2], r)
+    await pg.click('.nh-sheet [data-a=test]'); await pg.wait_for_timeout(250)
+    r = await pg.evaluate("[__t.rt.t[0],document.querySelector('.nh-tp').classList.contains('on')]")
+    await pg.wait_for_timeout(1500)
+    r2 = await pg.evaluate("[__t.rt.t[0],document.querySelector('.nh-tp').classList.contains('on')]")
+    check('155 Test 1.5 s runs the port at the test power with a progress bar, then stops', r[0] > 0 and r[1] and r2 == [0, False], [r, r2])
+    inv = await pg.evaluate("!!__t.C.ch[0].inv")
+    await pg.click('.nh-sheet [data-a=rev]'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[!!__t.C.ch[0].inv,document.querySelector('.nh-sheet [data-a=rev]').getAttribute('aria-pressed')]")
+    check('155 Reverse flips the channel', r == [not inv, str(not inv).lower()], r)
+    await pg.fill('.nh-sheet input', 'Front axle'); await pg.press('.nh-sheet input', 'Enter'); await pg.evaluate("document.querySelector('.nh-sheet input').dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.C.ch[0].name,window.mk6Back(),!!document.querySelector('.nh-sheet')]")
+    check('155 Rename saves the name; Back closes the panel', r == ['Front axle', True, False], r)
+    # hub tools open their own pages
+    out = {}
+    for v, card in [('h-wire', '#wrCard'), ('h-bud', '#wrBudget'), ('h-cal', '#calCard'), ('h-diag', '#hubDiag'), ('h-hubs', '#hubAdv')]:
+        await pg.evaluate(f"mk6Go('{v}')"); await pg.wait_for_timeout(250)
+        out[v] = await pg.evaluate(f"[{vis}('{card}'),{vis}('#nhHero'),document.getElementById('subTitle').textContent,!document.getElementById('subHead').hidden]")
+    ok = all(x[0] and not x[1] and x[3] for x in out.values())
+    check('155 each hub tool opens its own page with a back header', ok and out['h-cal'][2] == 'Calibration', out)
+    r = await pg.evaluate("[window.mk6Back(),document.documentElement.getAttribute('data-v'),document.querySelector('#tabbar [data-tab=home]').getAttribute('aria-pressed')]")
+    check('155 Back from a hub tool returns to Home', r == [True, 'home', 'true'], r)
+    await pg.evaluate("document.getElementById('nhWire').click()"); await pg.wait_for_timeout(200)
+    check('155 the row opens the page', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'h-wire', '')
+    # Drive tools
+    await pg.evaluate("__t.C.seq=[{id:'s1',name:'S',loop:false,reps:1,speed:1,delay:0,steps:[{ch:0,pwr:50,dur:.5,par:false}]}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate(f"[{vis}('#dTools'),{vis}('#recCard'),{vis}('#seqCard'),document.querySelector('#dtSeq small').textContent]")
+    check('155 Drive: Record and Sequences are rows under the board', r[0] and not r[1] and not r[2] and 'sequence' in r[3], r)
+    await pg.evaluate("document.getElementById('dtSeq').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate(f"[document.documentElement.getAttribute('data-v'),{vis}('#seqCard'),{vis}('#seqBlocks'),{vis}('#dTools'),document.getElementById('subTitle').textContent]")
+    check('155 Sequences opens as a page with its controls', r == ['d-seq', True, True, False, 'Sequences'], r)
+    await pg.evaluate("mk6Go('drive');document.getElementById('dtRec').click()"); await pg.wait_for_timeout(300)
+    check('155 Record & replay opens as a page', await pg.evaluate(f"[document.documentElement.getAttribute('data-v'),{vis}('#recBtn')]") == ['d-rec', True], '')
+    # two hubs: tabs
+    await pg.evaluate("__t.C.hubs=[0,1,-1];__t.save();__t.switchProfile(__t.store.active);mk6Go('home')"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("[document.getElementById('nhTabs').hidden,document.querySelectorAll('#nhTabs button').length]")
+    await pg.evaluate("document.querySelectorAll('#nhTabs button')[1].click()"); await pg.wait_for_timeout(200)
+    r2 = await pg.evaluate("document.querySelector('#nhChips .nh-chip i').textContent")
+    check('155 two hubs: Hub 1 / Hub 2 tabs switch the ports', r == [False, 2] and r2 == 'A2', [r, r2])
+    # kids mode: hub tools need the PIN
+    await pg.evaluate("__t.store.prefs.kid={on:true,lim:40,pin:'1234'};__t.save();mk6Go('h-wire')"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.documentElement.getAttribute('data-v'),!!document.querySelector('.kid-dlg')]")
+    check('155 kids mode: hub tools ask for the PIN', r == ['home', True], r)
+    check('155 no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def t_b152(b):
     # Build 152: timeline view, editor guide, long names slide, kids mode, dated backups, lazy channel cards, glass cards, Malay
     ctx, pg = await page(b, 900, 412)
@@ -1286,14 +1352,14 @@ async def t_wiremap(b):
     await pg.add_init_script(STUB + seed)
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};document.getElementById('hubConn').click();onHubState('ready');mk6Go('home')"); await pg.wait_for_timeout(700)
-    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     bad = []
     hosts = await pg.evaluate("[...document.querySelectorAll('#wrCard [id^=wrHost], #wrCard .wr-host')].length")
     for hub in [0, 1]:
      if hub == 1:
         await pg.evaluate("document.querySelectorAll('#wrTabs button')[1].click()"); await pg.wait_for_timeout(500)
-        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(500)
+        await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(500)
      for kind in ['pt', 'sock']:
         for L in 'ABCDEF':
             await pg.evaluate("var x=document.querySelector('#wrPanel .wr-x');if(x&&!document.getElementById('wrPanel').hidden) x.click()"); await pg.wait_for_timeout(150)
@@ -1354,7 +1420,7 @@ async def t_inview(b):
     await pg.add_init_script(STUB + seed)
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(600)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(600)
     r = await pg.evaluate("""(function(){var R=document.getElementById('wrHost').shadowRoot,svg=R.querySelector('svg'),vb=[0,0,1360,1560],out=[];
       ['A','B'].forEach(function(k){var b=R.querySelector('#pt'+k+' .hit').getBBox(),m=R.querySelector('#pt'+k).transform.baseVal.consolidate().matrix;
         var x0=m.e+b.x*m.a,y0=m.f+b.y*m.d,x1=x0+b.width*m.a,y1=y0+b.height*m.d;out.push(x0>=0&&y0>=0&&x1<=1360&&y1<=1560)});return out})()""")
@@ -1655,7 +1721,7 @@ async def t_wire12(b):
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};onHubState('ready')"); await pg.wait_for_timeout(700)
-    await pg.evaluate("mk6Go('hub')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     cfg = "JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg"
     r = await pg.evaluate("[...document.getElementById('wrHost').shadowRoot.querySelectorAll('.lbn')].map(t=>t.textContent).join(',')")
     check('wiring labels: each part shows its channel name', 'Right wheel' in r and 'Arm' in r, r)
@@ -1829,7 +1895,7 @@ async def t_pro(b):
     # P1 live link centre
     stats = """window.__alive=[1,1];window.__n=0;window.MK6Bridge.stats=function(){__n++;return JSON.stringify({mode:'parallel',hubs:2,ok:__n*20,fail:0,frames:__n*22,watchdog:0,up:9000,lastFrameAgo:30,tx:1,err:0,errAgo:-1,mods:[0,1],alive:__alive,lat:60})};"""
     ctx, pg = await mk(seed, extra=stats)
-    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('hub');document.getElementById('hubDiag').open=true")
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-diag');document.getElementById('hubDiag').open=true")
     await pg.wait_for_timeout(3500)
     r = await pg.evaluate("[+document.getElementById('lkRate').textContent,document.querySelectorAll('#lkHubs .lk-hub').length,document.getElementById('lkChip').textContent,document.querySelector('#lkSpark .lk-a').getAttribute('d').length,document.getElementById('lkMsg').textContent]")
     check('P1: live rate, hub rings, steady chip and graph', r[0] > 5 and r[1] == 2 and r[2] == 'Steady' and r[3] > 20, r)
@@ -2328,7 +2394,7 @@ async def t_wire(b):
     await pg.add_init_script(STUB + seed)
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};onHubState('ready');mk6Go('hub')"); await pg.wait_for_timeout(600)
+    await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(600)
     r = await pg.evaluate("(function(){var R=document.getElementById('wrHost').shadowRoot;return [!!R,R.querySelectorAll('.pt').length,JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.pf.slice(0,6).join(',')]})()")
     check('wiring: hub picture with a part on each set port, bad part names dropped', r[0] and r[1] == 4 and r[2] == 'l,,sv,lt,,xl', r)
     await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.slot[data-p=B]').dispatchEvent(new MouseEvent('click'));for(var n=0;n<8;n++){var g=document.querySelector('#wrPanel .wr-grid [data-p=B]');if(g.getAttribute('data-t')==='xl')break;g.click()}"); await pg.wait_for_timeout(300)
@@ -2352,7 +2418,7 @@ async def t_wirelock(b):
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("window.MK6Bridge.send=function(){};onHubState('ready')"); await pg.wait_for_timeout(300)
-    await pg.evaluate("mk6Go('hub')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     await pg.evaluate("document.querySelectorAll('#wrTabs button')[1].click()"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[document.querySelectorAll('#wrTabs button')[1].classList.contains('sel'),document.getElementById('wrHost').shadowRoot.querySelectorAll('.pt').length>0]")
     check('wiring tabs: switching to hub 2 shows its wiring', r == [True, True], r)
@@ -2416,7 +2482,7 @@ async def t_stage4(b):
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("document.getElementById('gSkip') && document.getElementById('gSkip').click()")
     await pg.evaluate("document.getElementById('hubT0').value='14';document.getElementById('hubT0').dispatchEvent(new Event('change',{bubbles:true}));0")
-    await pg.evaluate("window.__t.C.hubA[0]={a:'AA:BB:CC:DD:EE:03',n:'YX-01'};window.MK6Bridge.stats=function(){return JSON.stringify({mode:'single',hubs:1,ok:1,fail:0,frames:1,watchdog:0,up:1000,lastFrameAgo:10,tx:1,err:0,errAgo:-1,mods:[20],alive:[1],lat:60,smart:[[1,0,1,0]]})};document.getElementById('hubConn').click();onHubState('ready');mk6Go('hub')")
+    await pg.evaluate("window.__t.C.hubA[0]={a:'AA:BB:CC:DD:EE:03',n:'YX-01'};window.MK6Bridge.stats=function(){return JSON.stringify({mode:'single',hubs:1,ok:1,fail:0,frames:1,watchdog:0,up:1000,lastFrameAgo:10,tx:1,err:0,errAgo:-1,mods:[20],alive:[1],lat:60,smart:[[1,0,1,0]]})};document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-wire')")
     await pg.wait_for_timeout(2500)
     r = await pg.evaluate("window.__t.C.pf.slice(0,4)")
     check('smart motors on ports A and C are set to Motor M', r == ['m', '', 'm', ''], r)
@@ -2482,7 +2548,7 @@ async def t_hhub(b):
 
 async def t_loginspect(b):
     ctx, pg = await page(b)
-    await pg.evaluate("window.__log='12:00:00.000  Start requested: hubs 6.0 M1\\n12:00:00.050  Connect telegram: 6D 7B';window.__devs=[{a:'AA:BB:CC',n:'YX-01',r:-50,c:10,ago:100,m:'FFF0: 01 02',u:''},{a:'DD:EE:FF',n:'',r:-80,c:3,ago:200,m:'',u:''}];document.getElementById('hubConn').click();onHubState('ready');mk6Go('hub');document.getElementById('hubDiag').open=true;document.getElementById('logBox').open=true;document.getElementById('insBox').open=true")
+    await pg.evaluate("window.__log='12:00:00.000  Start requested: hubs 6.0 M1\\n12:00:00.050  Connect telegram: 6D 7B';window.__devs=[{a:'AA:BB:CC',n:'YX-01',r:-50,c:10,ago:100,m:'FFF0: 01 02',u:''},{a:'DD:EE:FF',n:'',r:-80,c:3,ago:200,m:'',u:''}];document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-wire');document.getElementById('hubDiag').open=true;document.getElementById('logBox').open=true;document.getElementById('insBox').open=true")
     await pg.wait_for_timeout(600)
     r = await pg.evaluate("document.getElementById('connLog').textContent")
     check('connection log shows the native log lines', 'Start requested' in r and 'Connect telegram' in r, r)
@@ -2555,7 +2621,7 @@ async def t_stack(b):
     await pg.add_init_script(STUB + seed)
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    await pg.evaluate("mk6Go('hub')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     P = "(function(){var R=document.getElementById('wrHost').shadowRoot;return [R.querySelectorAll('image[href*=plug_]').length,[...R.querySelectorAll('.pt')].map(g=>g.getAttribute('data-p')).sort().join(',')]})()"
     r = await pg.evaluate(P)
     check('stack: 6.0 port A shows two plugs and both parts', r[0] == 3 and r[1] == 'A,A2,B', r)
@@ -2569,7 +2635,7 @@ async def t_stack(b):
     r = await pg.evaluate("[...document.querySelectorAll('#wrPanel .wr-grid button')].filter(b=>b.getAttribute('data-p')==='B2'&&!b.classList.contains('wr-add')).length")
     check('stack: the panel lists the stacked part as its own card', r == 1, r)
     # take the bottom part off port A: the stacked one moves down
-    await pg.evaluate("__t.switchProfile('m1');mk6Go('hub')"); await pg.wait_for_timeout(500)
+    await pg.evaluate("__t.switchProfile('m1');mk6Go('h-wire')"); await pg.wait_for_timeout(500)
     await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=A]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(300)
     for _ in range(20):
         await pg.evaluate("document.querySelector('#wrPanel .wr-grid button[data-p=A]').click()"); await pg.wait_for_timeout(100)
@@ -2577,7 +2643,7 @@ async def t_stack(b):
     r = await pg.evaluate("(()=>{var c=JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg;return [c.pf[0],c.pf2[0]]})()")
     check('stack: removing the bottom part moves the stacked one down', r == ['l', ''], r)
     # 4.0
-    await pg.evaluate("__t.switchProfile('m2');mk6Go('hub')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("__t.switchProfile('m2');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     r = await pg.evaluate(P)
     check('stack: 4.0 port B shows two plugs', r[0] == 3 and r[1] == 'A,B,B2', r)
     await pg.evaluate("__t.switchProfile('m1');mk6Go('home')"); await pg.wait_for_timeout(300)
@@ -2585,10 +2651,10 @@ async def t_stack(b):
     r = await pg.evaluate("(document.getElementById('wrBud')||{}).textContent||''")
     check('power budget shows numbers for MK motors and stacked parts (no NaN)', r and 'NaN' not in r, r[:120])
     # wiring follows the hub link: still while not connected, moves once Hub active, back to still when it drops
-    await pg.evaluate("__t.switchProfile('m1');mk6Go('home');document.getElementById('hubConn').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("__t.switchProfile('m1');mk6Go('h-wire');document.getElementById('hubConn').click()"); await pg.wait_for_timeout(300)
     SPIN = "(()=>{var e=document.getElementById('wrHost').shadowRoot.querySelector('[id^=croA]');return e?e.getAttribute('transform'):''})()"
     async def spins():
-        await pg.evaluate("__t.rt.o[0]=80;mk6Go('home');document.getElementById('wrHost').scrollIntoView()")
+        await pg.evaluate("__t.rt.o[0]=80;mk6Go('h-wire');document.getElementById('wrHost').scrollIntoView()")
         a1 = await pg.evaluate(SPIN); await pg.wait_for_timeout(400)
         await pg.evaluate("__t.rt.o[0]=80"); a2 = await pg.evaluate(SPIN)
         return a1 != a2
@@ -2612,17 +2678,17 @@ async def t_wire2(b):
     await pg.add_init_script(STUB + seed)
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    await pg.evaluate("mk6Go('hub')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     R = "(function(){var R=document.getElementById('wrHost').shadowRoot;return [R.querySelector('.hubg').getAttribute('href'),[...R.querySelectorAll('image[href*=plug_]')].map(i=>i.getAttribute('href').replace('img/pf/plug_','').replace('.webp','')).sort().join(','),[...R.querySelectorAll('.pt image')].map(i=>i.getAttribute('href').replace('img/pf/','').replace('.webp','')).sort().join(',')]})()"
     r = await pg.evaluate(R)
     check('6.0 wiring: hub 6.0 picture, the given connectors (3 back, 3 front)', r[0].endswith('hub6.webp') and r[1] == 'b,b,b,f,f,f', r)
     check('6.0 wiring: the four MK motors show next to the old parts', r[2] == 'bg,lt,mk_l,mk_m,mk_sv,mk_xl', r[2])
-    await pg.evaluate("__t.switchProfile('m2');mk6Go('hub')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("__t.switchProfile('m2');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     r = await pg.evaluate(R)
     check('4.0 wiring: hub 4.0 picture, four ports with their connectors', r[0].endswith('hub4.webp') and r[1] == 'ab,ab,cd,cd' and r[2] == 'm,mk_l,mk_m,sv', r)
     r = await pg.evaluate("[...document.getElementById('wrHost').shadowRoot.querySelectorAll('.slot')].map(g=>g.getAttribute('data-p'))")
     check('4.0 wiring: no E or F spots', 'E' not in r and 'F' not in r, r)
-    await pg.evaluate("__t.switchProfile('m1');mk6Go('hub')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("__t.switchProfile('m1');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=D]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(300)
     names = []
     for _ in range(11):
@@ -2631,10 +2697,10 @@ async def t_wire2(b):
     check('a port cycles through every part, old and MK', all(n in names for n in ['Motor M', 'Servo', 'LED lights', 'MK Motor M', 'MK Motor L', 'MK Motor XL', 'MK Servo']), names)
     r = await pg.evaluate("getComputedStyle(document.getElementById('wrHost').shadowRoot.querySelector('.hubled')).display")
     check('hub LED stays dark while the hub is not active', r == 'none', r)
-    await pg.evaluate("window.MK6Bridge.send=function(){};document.getElementById('hubConn').click();onHubState('ready');mk6Go('hub')"); await pg.wait_for_timeout(1500)
+    await pg.evaluate("window.MK6Bridge.send=function(){};document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(1500)
     r = await pg.evaluate("getComputedStyle(document.getElementById('wrHost').shadowRoot.querySelector('.hubled')).display")
     check('hub LED lights once the hub is active', r != 'none', r)
-    await pg.evaluate("mk6Go('home');document.getElementById('wrHost').scrollIntoView()")
+    await pg.evaluate("mk6Go('h-wire');document.getElementById('wrHost').scrollIntoView()")
     seen = set()
     for _ in range(36):
         seen.add(await pg.evaluate("(document.getElementById('wrHost').shadowRoot.querySelector('.hubled .lb')||{style:{}}).style.opacity"))
@@ -2780,7 +2846,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_b155, t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:

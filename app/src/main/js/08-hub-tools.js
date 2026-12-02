@@ -83,7 +83,7 @@
     var ms=$('#lkMsg');if(ms){v2T(ms,LK.msg||(has?'Not connected.':'Live data is shown in the Android app.'));var c='lk-msg '+(LK.lvl||'');if(ms.className!==c) ms.className=c}
   }
   function v2Diag(force){
-    var dg=$('#hubDiag');if(!dg||!dg.open||V2.v!=='home') return;
+    var dg=$('#hubDiag');if(!dg||!dg.open||V2.v!=='h-diag') return;
     var now=Date.now();if(!force&&now-v2DiagT<1000) return;v2DiagT=now;
     var rows=v2DiagData(),dl=$('#diagList');
     if(v2DiagRows.length!==rows.length){dl.innerHTML='';v2DiagRows=rows.map(function(){var t=document.createElement('dt'),v=document.createElement('dd');dl.appendChild(t);dl.appendChild(v);return [t,v]})}
@@ -337,8 +337,8 @@
     box.setAttribute('aria-label','Safety score '+sc+' of 100');
   }
   // ---- Search every setting by name ----
-  var SR_SCR=[['#scrSet','settings'],['#scrHome','home'],['#calCard','home'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
-  var SR_WHERE={settings:'Settings',home:'Home',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_SCR=[['#scrSet','settings'],['#wrCard','h-wire'],['#wrBudget','h-bud'],['#hubDiag','h-diag'],['#hubAdv','h-hubs'],['#hubCard','h-hubs'],['#scrHome','home'],['#calCard','h-cal'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
+  var SR_WHERE={settings:'Settings',home:'Home','h-wire':'Hub wiring','h-bud':'Power budget','h-cal':'Calibration','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};

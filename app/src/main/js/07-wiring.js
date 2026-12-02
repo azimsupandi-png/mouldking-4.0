@@ -426,7 +426,7 @@ function animPort(k,x,dt){var t=x.t,d=IMG[t],R=WR.root;
   var cg=R.getElementById('cg'+k);if(cg){cg.setAttribute('opacity',f>.01?(.5+f*.5):0);cg.setAttribute('stroke-dashoffset',x.flow)}}
  return f}
 function wrFrame(ts){WR.raf=0;
- if(V2.v!=='home'||document.hidden||!WR.on||WR.vis===false){WR.last=0;return}
+ if(V2.v!=='h-wire'||document.hidden||!WR.on||WR.vis===false){WR.last=0;return}
  // every changed attribute repaints the whole picture, so it is drawn at most ~30 times a second
  if(WR.last&&ts-WR.last<30){WR.raf=requestAnimationFrame(wrFrame);return}
  var dt=Math.min(.05,(ts-(WR.last||ts))/1000),any=false;WR.fdt=Math.min(.25,(ts-(WR.last||ts))/1000);WR.last=ts;
@@ -780,8 +780,8 @@ return API;
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
     v2T($('#hubSub'),'● '+txt+(n>1?' · '+n+' hubs':''));
-    if(V2.v==='home') v2HubRows();
-    if(V2.v==='home') WIRE.tick();
+    if(V2.v==='home'||V2.v==='h-hubs') v2HubRows();
+    if(V2.v==='home'||V2.v==='h-wire'||V2.v==='h-bud') WIRE.tick();
     v2Alerts();
     v2Gfx(st);
     v2Diag(false);lkSample(false);if(V2.v==='safety') sfPaint(false);
