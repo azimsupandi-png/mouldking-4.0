@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:160,items:[["better","Drive without a hub: the No hub strip is gone (the top bar already shows the hub state); widgets stay dimmed"],["better","Landscape bar: the drive mode and STOP buttons are gone; the lock now sits to the right of the more button"]]},
     {b:159,items:[["better","Drive without a hub: one \"No hub\" strip with a Connect button above the board instead of a red tag under every widget"],["better","Bigger touch targets: buttons, lists and fields on the upright screens are at least 48 px tall; block editor chips and icons are larger"],["better","Easier to read: explanations are 13 px and a brighter grey"],["better","Clear buttons: the main action is solid yellow, others are outlined, Delete is red and disabled buttons are dashed"],["better","Landscape bar: only the hub, drive mode (tap to switch), STOP and the more button; Cruise, Edit, Blocks, Reset, model and Exit sit behind more"],["better","My models: a Start from a template row (car, excavator, dual stick, robot) under your models"],["better","The same short vibration for every button, row and switch; dragging and dropping blocks and hitting the power limit each have their own"],["better","Drive tools \u203a Quick actions: pick which sequences and recordings show as quick buttons on the Drive screen"]]},
     {b:158,items:[["better","Home: the Connected / Phone / Steady chips and the big Drive / Connect hub button are gone from the model card; the top bar and the bottom bar already have them"],["better","Widget titles show only the channel chip and the channel name (no more \"LED meter \u00b7 A1 \u00b7\"); two-channel widgets show both names"]]},
     {b:157,items:[["better","Home: the model's photo (or the hub) fills the top of the card with its name on it, Switch is a round button on the picture, and the ports sit in a 2 x 3 grid below with a small power bar each; a moving port gets a yellow frame"]]},
@@ -182,7 +183,7 @@
   };
   v2Click('#sLight',function(){store.prefs.ui=store.prefs.ui==='light'?'dark':'light';save();v2Theme();});
   function v2Gfx(st){
-    // 4 · no hub: dim the board widgets (not E-Stop / START-STOP); one strip above the board says so (build 159)
+    // 4 · no hub: dim the board widgets (not E-Stop / START-STOP); the top bar already shows the hub state (build 160: no extra strip)
     v2Tog(R2,'v2-nohub',st!=='on');v2Tog(R2,'v2-editing',!!bdEditing);
     var bg=$('#boardGrid');if(bg){for(var q=0;q<bg.children.length;q++){var c=bg.children[q];if(!c._es){c._es=1;if(c.querySelector('.dw-es')) c.classList.add('v2-es')}}}
     // 5 · empty states
@@ -203,12 +204,7 @@
     var m=document.createElement('button');m.type='button';m.className='btn v2-dbmore';m.id='dbMore';m.setAttribute('aria-label','More');m.setAttribute('aria-expanded','false');m.innerHTML=v2Ic('more');
     m.addEventListener('click',function(){var o=!R2.classList.contains('v2-dbopen');R2.classList.toggle('v2-dbopen',o);m.setAttribute('aria-expanded',String(o))});
     bar.appendChild(m);
-    // build 159: closed bar = hub (status pill), drive mode, E-Stop and more; the rest sits behind more
-    var md=document.createElement('button');md.type='button';md.className='btn v2-dbkeep v2-dbmode';md.id='dbMode';md.setAttribute('aria-label','Drive mode');
-    md.addEventListener('click',function(){var lm=store.prefs.lim,cur=-1;lm.forEach(function(l,k){if(C.limit===l.l) cur=k});var p=$('#limP'+((cur+1)%3));if(p){p.click();v2Mode(true)}});
-    var es=document.createElement('button');es.type='button';es.className='btn v2-dbkeep v2-dbstop';es.id='dbStop';es.setAttribute('aria-label','Emergency stop');es.textContent='STOP';
-    es.addEventListener('click',function(){var e=$('#estop');if(e) e.click()});
-    bar.insertBefore(es,m);bar.insertBefore(md,es);
+    var lk=$('#dbLock');if(lk) bar.appendChild(lk); // build 160: the lock sits to the right of more
   })();
 
   // =====================================================================================
@@ -222,8 +218,6 @@
   function v2Mode(force){
     var lm=store.prefs.lim,row=$('#dMode');if(!row) return;
     Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){var i=+b.getAttribute('data-lp');var on=C.limit===lm[i].l;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
-    var md=$('#dbMode');if(md){var nm='';lm.forEach(function(l,k){if(C.limit===l.l) nm=['Eco','Normal','Sport'][k]});v2T(md,nm||(C.limit+'%'))}
-    var es=$('#dbStop');if(es){var on=!!S.estop;if(es.classList.contains('on')!==on){es.classList.toggle('on',on);es.textContent=on?'RELEASE':'STOP'}}
   }
 
   // ---- 5 · Play-time limit per day (parents: change it by holding the row for 2 s) ----
@@ -861,7 +855,6 @@
   // build 159: every button, row and switch gives the same short tap (widgets on the board keep their own feel)
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,.btn,.v2-li,[role=switch],[role=button]');
     if(!b||b.disabled||b.closest('.bdw,.bk-cv')) return;mk6Hap('tap')},true);
-  v2Click('#v2NhGo',function(){var g=$('#hubGo');if(g) g.click()});
   v2Click('#nhSwitch',function(){v2Go('models')});
   window.mk6Nh={paint:nhPaint,close:nhSheetClose,open:nhSheet,isOpen:function(){return !!NH.sh}};
   nhPaint();

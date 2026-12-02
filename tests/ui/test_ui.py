@@ -1043,8 +1043,8 @@ async def t_b159(b):
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("__t.C.seq=[{name:'Dig',steps:[]}];__t.C.rec=[{id:7,name:'Park',dur:5000,f:[]}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(700)
     vis = "(s=>{var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0})"
-    r = await pg.evaluate(f"[{vis}('#v2NhBar'),getComputedStyle(document.querySelector('#boardGrid > .bdw'),'::after').content]")
-    check('159 no hub: one strip above the board, no tag under each widget', r[0] and r[1] in ('none', 'normal'), r)
+    r = await pg.evaluate("[!!document.querySelector('#v2NhBar'),getComputedStyle(document.querySelector('#boardGrid > .bdw'),'::after').content]")
+    check('160 no hub: no strip and no tag under each widget', r[0] is False and r[1] in ('none', 'normal'), r)
     r = await pg.evaluate("document.querySelector('#dtQa small').textContent")
     check('159 Drive tools: Quick actions row counts the buttons', r == '1 button', r)
     await pg.click('#dtQa'); await pg.wait_for_timeout(500)
@@ -1059,12 +1059,8 @@ async def t_b159(b):
     r = await pg.evaluate(f"[{vis}('#mTpl'),document.querySelectorAll('#mTpl [data-wiz]').length]")
     check('159 Models: template strip under the gallery', r == [True, 4], r)
     await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(900)
-    r = await pg.evaluate(f"[{vis}('#dbMode'),{vis}('#dbStop'),{vis}('#dbCruise'),{vis}('#dbModel'),document.querySelector('#dbMode').textContent]")
-    check('159 landscape bar: mode and STOP visible, the rest behind more', r[0] and r[1] and not r[2] and not r[3] and r[4] in ('Eco', 'Normal', 'Sport'), r)
-    m0 = r[4]
-    await pg.click('#dbMode'); await pg.wait_for_timeout(400)
-    r = await pg.evaluate("document.querySelector('#dbMode').textContent")
-    check('159 tapping the mode chip moves to the next mode', r != m0 and r in ('Eco', 'Normal', 'Sport'), (m0, r))
+    r = await pg.evaluate(f"[!!document.querySelector('#dbMode,#dbStop'),{vis}('#dbLock'),{vis}('#dbCruise'),{vis}('#dbModel'),(()=>{{var l=document.querySelector('#dbLock').getBoundingClientRect(),m=document.querySelector('#dbMore').getBoundingClientRect();return m.right<=l.left+1&&l.left-m.right<24&&Math.abs((l.top+l.bottom)-(m.top+m.bottom))<4}})()]")
+    check('160 landscape bar: no mode or STOP, lock just right of more, the rest behind more', r == [False, True, False, False, True], r)
     check('159 no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 

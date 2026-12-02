@@ -2356,12 +2356,6 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
 .nh-acts .ic{width:20px;height:20px;stroke:#ffd84a}
 [data-ui=light] .nh-chip,[data-ui=light] .nh-sheet{background:#fff;color:#14181d;border-color:#d6dbe3}
 [data-ui=light] .nh-chip em{color:#8a5a00}[data-ui=light] .nh-chip.idle em{color:#5d6773}
-/* build 159: one "No hub" strip above the board instead of a tag under every widget */
-.v2-nhbar{display:none;align-items:center;gap:8px;margin:0 0 10px;padding:6px 6px 6px 12px;border-radius:999px;border:1px solid rgba(239,159,39,.6);background:rgba(239,159,39,.12);color:#ffd84a;font:700 14px var(--f-body)}
-.v2-nhbar .ic{width:18px;height:18px;flex:none}.v2-nhbar span{flex:1;min-width:0}
-.v2-nhbar .btn{min-height:40px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd54a,#f2b600);color:#141414;font-weight:800}
-html.v2-nohub:not(.v2-editing):not(.dash) .v2-nhbar{display:flex}
-[data-ui=light] .v2-nhbar{color:#7a4b00;background:rgba(239,159,39,.16)}
 /* build 159: touch size, readable text and one button hierarchy on the portrait screens
    (widgets on the board, the block editor canvas and the landscape dashboard keep their own sizes) */
 :root:not(.dash) main .btn:not(.bdw .btn):not(.bdw-ed .btn):not(.v2-dbmore){min-height:48px!important}
@@ -2374,13 +2368,12 @@ html.v2-nohub:not(.v2-editing):not(.dash) .v2-nhbar{display:flex}
 main .btn.del{background:transparent;border:1.5px solid rgba(226,75,74,.5);color:#ff8a8a;font-weight:700}
 [data-ui=light] main .btn.del{color:#b3261e}
 main .btn:disabled{opacity:.5;border-style:dashed!important;background:transparent!important;color:var(--muted)!important}
-/* landscape bar: hub pill, drive mode, STOP and more; the rest behind more */
-html.dash-l:not(.v2-dbopen) #dashBar > .btn.v2-dbkeep:not(.v2-dbmode):not(.v2-dbstop){display:none!important}
+/* landscape bar (build 160): hub pill, more and lock (lock on the far right); the rest behind more */
+html.dash-l:not(.v2-dbopen) #dashBar > .btn.v2-dbkeep:not(#dbLock){display:none!important}
 html.dash-l:not(.v2-dbopen) #dbModel{display:none!important}
-html:not(.dash-l) :is(.v2-dbmode,.v2-dbstop){display:none!important}
-.v2-dbmode{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800!important;padding:0 16px!important}
-.v2-dbstop{background:radial-gradient(circle at 40% 35%,#ff6b6a,#c7302f)!important;color:#fff!important;border:2px solid #ffb3b2!important;font-weight:900!important;letter-spacing:.06em;padding:0 14px!important;border-radius:999px!important}
-.v2-dbstop.on{background:#fff!important;color:#c7302f!important;border-color:#c7302f!important}
+html.dash-l:not(.v2-dbopen) #dashBar > #dbLock{position:absolute!important;right:0;top:50%;transform:translateY(-50%);margin:0!important}
+html.dash-l:not(.v2-dbopen) #dashBar > .v2-dbmore{right:52px!important}
+html.dash-l:not(.v2-dbopen) #dashBar{padding-right:104px!important}
 /* Quick actions page */
 html[data-v]:not([data-v=d-qa]) main > #qaCard{display:none!important}
 html[data-v=d-qa]:not(.dash) main > #qaCard{display:block!important}
@@ -2656,7 +2649,6 @@ html[data-v=d-qa]:not(.dash) main > #qaCard{display:block!important}
 
     <section class="card" id="boardCard" aria-label="Control board">
       <div class="wr-head"><h2>Board</h2><button class="btn wr-lock" id="bdLock" type="button" aria-pressed="false" aria-label="Board unlocked"></button></div>
-      <div class="v2-nhbar" id="v2NhBar" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg><span>No hub</span><button class="btn pri" id="v2NhGo" type="button">Connect</button></div>
       <div class="bdgrid" id="boardGrid"></div>
       <p class="rec-stat" id="bdNote"></p>
       <div class="dtpl" id="jcDlg" hidden role="dialog" aria-label="Joystick settings">
