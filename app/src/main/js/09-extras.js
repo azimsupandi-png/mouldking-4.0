@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:157,items:[["better","Home: the model's photo (or the hub) fills the top of the card with its name on it, Switch is a round button on the picture, and the ports sit in a 2 x 3 grid below with a small power bar each; a moving port gets a yellow frame"]]},
     {b:156,items:[["better","Tilt steering, Gamepad and Frames sent moved from Settings \u203a Advanced to Drive tools (Back returns to Drive)"]]},
     {b:155,items:[["better","Home is now one screen: your model with the hub's ports round its picture (tag, name and live power), connection and phone battery, one big Drive / Connect hub button, and Hub tools rows (wiring, power budget, calibration, link diagnostics, hubs & names) that each open their own page"],["new","Tap a port on Home: a panel with its live power and bar, Test 1.5 s (with a progress bar), Reverse and Rename"],["better","Two or three hubs: tabs Hub 1 / Hub 2 above the picture; a model with its own photo shows the photo instead of the hub"],["better","Drive: Record & replay and Sequences are rows under the board (with their counts) and open their own page"]]},
     {b:154,items:[["better","Tidier screens: one colour mark per card (the side strips are gone), status lines in the normal font, even spacing"],["better","Long explanations fold to one line with an (i) button that opens them"],["better","Long names now wrap onto two lines (blocks, the dock and widget titles) instead of sliding"]]},
@@ -767,7 +768,6 @@
     var sl=nhSlots();if(sl.indexOf(NH.slot)<0) NH.slot=sl[0];
     var p=activeProfile()||{};
     v2T($('#nhName'),profLbl(p));
-    var av=$('#nhAv'),ak=(C.photo?'p'+C.photo.length:'')+'|'+(C.icon||'')+'|'+profLbl(p);if(av&&av._k!==ak){av._k=ak;av.innerHTML=v2Avatar(C,true)}
     var md=document.querySelector('#dMode [aria-pressed=true]'),nCh=activeIdx().length;
     v2T($('#nhSub'),sl.length+(sl.length===1?' hub':' hubs')+' · '+nCh+(nCh===1?' channel':' channels')+(md?' · '+md.textContent.trim():''));
     // hub tabs (two or three hubs)
@@ -784,8 +784,8 @@
     var box=$('#nhChips'),idx=[];for(var j=0;j<PER;j++){var ii=NH.slot*PER+j;if(isActive(ii)) idx.push(ii)}
     var ck=idx.map(function(i){return i+':'+tagOf(i)+':'+(C.ch[i]||{}).name}).join('|');
     if(box._k!==ck){box._k=ck;box.innerHTML='';
-      idx.forEach(function(i,n){var b=document.createElement('button');b.type='button';b.className='nh-chip '+(n<3?'l':'r')+' p'+(n%3);b.setAttribute('data-i',i);
-        b.style.setProperty('--c',pcolOf(tagOf(i))||'#7c8698');b.querySelector&&0;b.innerHTML='<i></i><span><b></b><em></em></span>';
+      idx.forEach(function(i,n){var b=document.createElement('button');b.type='button';b.className='nh-chip';b.setAttribute('data-i',i);
+        b.style.setProperty('--c',pcolOf(tagOf(i))||'#7c8698');b.querySelector&&0;b.innerHTML='<i></i><span><b></b><em></em></span><u><s></s></u>';
         b.querySelector('i').textContent=tagOf(i);b.querySelector('b').textContent=(C.ch[i]||{}).name||'';var tc=pcolOf(tagOf(i));if(tc) b.querySelector('i').style.color=pcolInk(tc);
         b.addEventListener('click',function(){nhSheet(i)});box.appendChild(b)})}
     nhLive();
@@ -812,7 +812,7 @@
   }
   function nhLive(){
     [].forEach.call(document.querySelectorAll('#nhChips .nh-chip'),function(b){var i=+b.getAttribute('data-i'),v=S.connected?nhVal(i):'—',e=b.querySelector('em');
-      if(e.textContent!==v) e.textContent=v;var idle=!S.connected||!Math.round(rt.o[i]||0);if(b.classList.contains('idle')!==idle) b.classList.toggle('idle',idle)});
+      if(e.textContent!==v) e.textContent=v;var o=S.connected?Math.round(rt.o[i]||0):0,idle=!o;if(b.classList.contains('idle')!==idle) b.classList.toggle('idle',idle);var w=Math.min(100,Math.abs(o))+'%',sb=b.querySelector('u s');if(sb.style.width!==w) sb.style.width=w});
     if(NH.sh) nhSheetLive();
   }
   uiEvery(function(){if(V2.v==='home') nhPaint(); else if(V2.v==='drive') nhPaint()},700);
