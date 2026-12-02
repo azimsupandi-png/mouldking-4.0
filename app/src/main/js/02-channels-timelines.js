@@ -1058,7 +1058,7 @@
     var row=document.createElement('div');row.className='tgdir';
     var bs=[];
     [['Reverse',-1,'\u25C0'],['Stop',0,'\u25A0'],['Forward',1,'\u25B6']].forEach(function(d){
-      var b=document.createElement('button');b.type='button';b.className='tgd';b.setAttribute('data-d',String(d[1]));
+      var b=document.createElement('button');b.type='button';b.className='tgd';b.setAttribute('data-d',String(d[1]));b.setAttribute('aria-label',d[0]);
       var ic=document.createElement('i');ic.textContent=d[2];ic.setAttribute('aria-hidden','true');
       var tx=document.createElement('span');tx.textContent=d[0];b.appendChild(ic);b.appendChild(tx);
       b.addEventListener('click',function(){noteInput();if(S.estop||S.play) return;act(d[1])});
