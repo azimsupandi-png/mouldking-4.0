@@ -1043,14 +1043,14 @@ async def t_b155(b):
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("__t.C.ch[0].name='Left wheel';__t.save();mk6Go('home')"); await pg.wait_for_timeout(400)
     vis = "(s=>{var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0})"
-    r = await pg.evaluate(f"[{vis}('#nhHero'),{vis}('#nhTools'),{vis}('#wrCard'),{vis}('#calCard'),{vis}('#hubDiag'),document.querySelectorAll('#nhChips .nh-chip').length,document.querySelector('#nhCta').textContent]")
-    check('155 Home: model card and hub tools, the old cards are off Home, 6 ports, Connect hub without a hub', r == [True, True, False, False, False, 6, 'Connect hub'], r)
+    r = await pg.evaluate(f"[{vis}('#nhHero'),{vis}('#nhTools'),{vis}('#wrCard'),{vis}('#calCard'),{vis}('#hubDiag'),document.querySelectorAll('#nhChips .nh-chip').length,!!document.querySelector('#nhCta,#nhStats')]")
+    check('155 Home: model card and hub tools, the old cards are off Home, 6 ports, no status chips or big button (158)', r == [True, True, False, False, False, 6, False], r)
     r = await pg.evaluate("document.documentElement.scrollHeight<=window.innerHeight*1.45")
     check('155 Home fits in about one screen', r, await pg.evaluate("document.documentElement.scrollHeight"))
     await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(1500)
     await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(900)
-    r = await pg.evaluate("[document.querySelector('#nhCta').textContent,document.querySelector('#nhChips .nh-chip b').textContent,document.querySelector('#nhStats .nh-st.ok')!==null]")
-    check('155 connected: Drive button, port names and a Connected chip', r == ['Drive', 'Left wheel', True], r)
+    r = await pg.evaluate("document.querySelector('#nhChips .nh-chip b').textContent")
+    check('155 connected: port names', r == 'Left wheel', r)
     await pg.evaluate("__t.rt.t[0]=60"); await pg.wait_for_timeout(900)
     r = await pg.evaluate("document.querySelector('#nhChips .nh-chip em').textContent")
     check('155 ports show live power', r.startswith('+') and r.endswith('%') and r != '+0%', r)
@@ -2729,7 +2729,7 @@ async def t_swipegrp(b):
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500)
     r = await pg.evaluate("[...document.querySelectorAll('.bdw-h')].slice(0,3).map(h=>h.textContent).join(' | ')")
-    check('pair: titles show the widget and channel names again, no pair letters or values', r == 'AStick · A+B | AXY pad · A+B | CD-pad · C+D'.replace('AStick','A+Stick').replace('AXY','A+XY').replace('CD-pad','C+D-pad') and not await pg.evaluate("!!document.querySelector('.g-key,.bdw-grp')"), r)
+    check('pair: titles show only the channel names (no widget type, build 158), no pair letters or values', r == 'A+Left wheel / Right wheel | A+Left wheel / Right wheel | C+Arm / Scoop' and not await pg.evaluate("!!document.querySelector('.g-key,.bdw-grp')"), r)
     async def setf(i, picks, nums=None):
         await pg.evaluate("__t.wsEdit(__t.C.board[%d])" % i); await pg.wait_for_timeout(150)
         for lab, opt in picks:
@@ -2759,7 +2759,7 @@ async def t_swipegrp(b):
     # Stick: grid off; drive mode tank
     await setf(0, [('Grid', 'Off'), ('Drive mode', 'Tank (2 motors)')])
     r = await pg.evaluate("var w=document.querySelectorAll('.bdw')[0];[w.querySelector('.pad').classList.contains('nog'),w.querySelectorAll('.brail').length,getComputedStyle(w.querySelector('.pad'),'::after').display,__t.C.board[0].m,w.querySelector('.bdw-h').textContent].join()")
-    check('pair: Stick grid off hides the cross and ring; drive mode Tank is saved; no LED rails', r == 'true,0,none,tank,A+Tank · A+B', r)
+    check('pair: Stick grid off hides the cross and ring; drive mode Tank is saved; no LED rails', r == 'true,0,none,tank,A+Left wheel / Right wheel', r)
     await setf(0, [('Drive mode', 'Car (drive + steer)')])
     r = await pg.evaluate("__t.C.board[0].m")
     check('pair: Stick drive mode back to Car (drive + steer)', r == 'axis', r)

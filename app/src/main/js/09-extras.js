@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:158,items:[["better","Home: the Connected / Phone / Steady chips and the big Drive / Connect hub button are gone from the model card; the top bar and the bottom bar already have them"],["better","Widget titles show only the channel chip and the channel name (no more \"LED meter \u00b7 A1 \u00b7\"); two-channel widgets show both names"]]},
     {b:157,items:[["better","Home: the model's photo (or the hub) fills the top of the card with its name on it, Switch is a round button on the picture, and the ports sit in a 2 x 3 grid below with a small power bar each; a moving port gets a yellow frame"]]},
     {b:156,items:[["better","Tilt steering, Gamepad and Frames sent moved from Settings \u203a Advanced to Drive tools (Back returns to Drive)"]]},
     {b:155,items:[["better","Home is now one screen: your model with the hub's ports round its picture (tag, name and live power), connection and phone battery, one big Drive / Connect hub button, and Hub tools rows (wiring, power budget, calibration, link diagnostics, hubs & names) that each open their own page"],["new","Tap a port on Home: a panel with its live power and bar, Test 1.5 s (with a progress bar), Reverse and Rename"],["better","Two or three hubs: tabs Hub 1 / Hub 2 above the picture; a model with its own photo shows the photo instead of the hub"],["better","Drive: Record & replay and Sequences are rows under the board (with their counts) and open their own page"]]},
@@ -789,16 +790,8 @@
         b.querySelector('i').textContent=tagOf(i);b.querySelector('b').textContent=(C.ch[i]||{}).name||'';var tc=pcolOf(tagOf(i));if(tc) b.querySelector('i').style.color=pcolInk(tc);
         b.addEventListener('click',function(){nhSheet(i)});box.appendChild(b)})}
     nhLive();
-    // status
-    var busy=hubMsg==='Pairing…',hb=$('#hbat'),bm=hb&&!hb.hidden?(hb.textContent.match(/(\d+)%/)||[]):[],lk=$('#lkChip'),stv='';
-    if(!S.connected) stv='<span class="nh-st bad">'+nhIc(NHI.bt)+'<span>'+(busy?'Pairing…':'No hub')+'</span></span>';
-    else stv='<span class="nh-st '+(busy?'busy':'ok')+'">'+nhIc(NHI.bt)+'<span>'+(busy?'Pairing…':'Connected')+'</span></span>';
-    if(bm[1]) stv+='<span class="nh-st">'+nhIc(NHI.bat)+'<span>Phone '+bm[1]+'%</span></span>';
-    if(S.connected&&lk&&!lk.hidden&&lk.textContent) stv+='<span class="nh-st">'+nhIc(NHI.sig)+'<span>'+bkEsc(lk.textContent)+'</span></span>';
-    var st=$('#nhStats');if(st._k!==stv){st._k=stv;st.innerHTML=stv}
-    var cta=$('#nhCta'),cv=S.connected?'d':'c';
-    if(cta._k!==cv){cta._k=cv;cta.innerHTML=S.connected?nhIc(NHI.play,'ic fill')+'<span>Drive</span>':nhIc(NHI.bt)+'<span>Connect hub</span>'}
     // hub tool summaries
+    var lk=$('#lkChip');
     var used=activeIdx().filter(function(i){return !!nhPart(i)}).length;
     v2T($('#nhWire small'),used+' / '+activeIdx().length+' ports');
     var bt=($('#wrBud')||{}).textContent||'',am=bt.match(/([\d.]+)\s*A(?![A-Za-z])/),pc=bt.match(/(\d+)%\s*of/);
@@ -857,7 +850,6 @@
     else{var w=Math.min(50,Math.abs(o)/2);b.style.left=(o<0?50-w:50)+'%';b.style.width=w+'%'}
   }
   v2Click('#nhSwitch',function(){v2Go('models')});
-  v2Click('#nhCta',function(){if(S.connected) v2Go('drive'); else {var g=$('#hubGo');if(g) g.click()}});
   window.mk6Nh={paint:nhPaint,close:nhSheetClose,open:nhSheet,isOpen:function(){return !!NH.sh}};
   nhPaint();
 

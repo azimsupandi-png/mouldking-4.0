@@ -579,7 +579,14 @@
         c0.addEventListener('pointerdown',function(e){e.stopPropagation()});c0.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();chPop(it,c0)})}
       return c0};
     var nm=document.createElement('span');nm.textContent=(it&&it.lbl)||text||'';if(it&&it.lbl) nm.title=text||'';
-    else if(text){
+    else if(text&&CRs.length){
+      // build 158: no widget type in the title ("LED meter · A1 · Left wheel" shows the A1 chip and "Left wheel");
+      // two-channel widgets show both channel names. The full text stays as the tooltip
+      var cv=[];CRs.forEach(function(r){var v=chGet(it,r.k);if(v>=0&&cv.indexOf(v)<0) cv.push(v)});
+      if(cv.length){nm.title=text;nm.textContent='';nm.appendChild(mkChip(tagOf(cv[0])+(cv.length>1?'+':'')));
+        nm.appendChild(document.createTextNode(cv.map(function(v){return (C.ch[v]||{}).name||tagOf(v)}).join(' / ')))}
+    }
+    if(!nm.querySelector('.bdw-chip')&&text&&!(it&&it.lbl)){
       // "Dial · A · Left wheel" becomes a channel chip plus the channel name; the full text stays as the tooltip
       var cm=/^(?:(.+?)\s\u00b7\s)?((?:M\d)?[A-F])\s\u00b7\s(.+)$/.exec(text);
       if(cm){nm.title=text;nm.textContent='';nm.appendChild(mkChip(cm[2]));nm.appendChild(document.createTextNode(cm[3]))}
