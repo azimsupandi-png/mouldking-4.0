@@ -29,6 +29,7 @@
     if(v==='m-pad') v2GpDraw();
     if(v==='m-tilt'){TLX.k='';TLX.ck='';syncTiltUi()}
     if(v==='backup') bkPaint();
+    setTimeout(function(){if(window.mk6NoteFold) window.mk6NoteFold()},60);
     v2Paint();
     try{window.dispatchEvent(new Event('resize'))}catch(_){}
   }

@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:154,items:[["better","Tidier screens: one colour mark per card (the side strips are gone), status lines in the normal font, even spacing"],["better","Long explanations fold to one line with an (i) button that opens them"],["better","Long names now wrap onto two lines (blocks, the dock and widget titles) instead of sliding"]]},
     {b:153,items:[["fix","Kids mode in the landscape dashboard: the Cruise and full-screen buttons no longer cover the Kids badge"],["better","Long names now also slide on their own every few seconds (widgets, blocks and the dock), and the channel tag stays in place while the name moves"],["fix","Block editor upright: the Blocks | Timeline switch and Run fit again (Run on the top row, the switches on a second row)"],["fix","Undo after dragging a block into or out of a together column brings back the right order"],["better","Trimmed: unused drawing code removed, and a harmless browser notice no longer fills the error log"]]},
     {b:152,items:[["new","Block editor: Blocks | Timeline switch in the top bar. The timeline shows one track per channel on a time ruler: drag a bar along its track to move it (it joins a column that starts at the same time), drag its white handle to change the time, tap it to edit; a yellow line follows Run"],["new","Block editor guide: three steps (drag, drop, run) the first time the editor opens; the ? button in the top bar shows it again"],["new","Kids mode (Settings > Safety): every channel capped (20\u201380%, Turbo too), no Edit, settings, models or deleting, a purple Kids badge at the top; leaving needs a 4-digit PIN"],["new","Automatic backup: daily, weekly or monthly to dated files in Download/MK6/backup (the last 4 kept), with the list of files, Back up now and Restore"],["better","Long names: touch a block, a dock block or a widget and a cut-off name slides slowly to its end and back"],["better","Record & replay, Sequences, Backup and the other older cards in the glass style of the block editor: coloured strip at the left, icon badge, pill buttons"],["better","Malay: the new screens (block editor, timeline, guide, kids mode, backup) and some older labels are translated"],["better","Lighter: channel cards for hubs 2 and 3 are only built when those hubs are switched on"]]},
     {b:151,items:[["fix", "Fix: the timeline editor drew its graph into the new close icon, so the lanes looked empty; the graph is back"], ["fix", "Fix: the Favourites star is visible on the yellow (selected) button"], ["fix", "Fix: the padlock on Hub wiring, the Board card and the landscape bar was invisible (its icon clashed with another style); it shows again, gold, closed or open"]]},
@@ -806,27 +807,19 @@
     if(!kidOn()) return;
     kidSheet(false,function(){store.prefs.kid.on=false;save();kidPaint();toast('Kids mode off.');feedback('ok')});
   }
-  // ---- long names: touching a block, a dock block or a widget slides a cut-off name slowly to its end and back ----
-  function mqRun(el){
-    if(!el||el._mq) return;var ov=el.scrollWidth-el.clientWidth;if(ov<3) return;
-    el._mq=1;el.classList.add('mq');var dur=Math.max(700,ov*30),pz=800,t0=performance.now();
-    function ez(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
-    (function f(now){var t=now-t0,x;
-      if(!el.isConnected){el._mq=0;return}
-      if(t<pz/2) x=0; else if(t<pz/2+dur) x=ov*ez((t-pz/2)/dur); else if(t<pz*1.5+dur) x=ov; else if(t<pz*1.5+2*dur) x=ov*(1-ez((t-pz*1.5-dur)/dur));
-      else{el.scrollLeft=0;el.classList.remove('mq');el._mq=0;return}
-      el.scrollLeft=x;requestAnimationFrame(f)})(t0);
+  // ---- long notes fold to one line with an (i) button that opens them (checked on every screen as it is shown) ----
+  function noteFold(){
+    [].forEach.call(document.querySelectorAll('main .note, main p:not(.rec-stat)'),function(e){
+      if(e.classList.contains('nf')||e.closest('.nf-row,.kid-dlg,.bke,.v2-empty')||e.textContent.trim().length<=110) return;
+      var r=e.getBoundingClientRect();if(!r.width) return;
+      var w=document.createElement('div');w.className='nf-row';e.parentNode.insertBefore(w,e);w.appendChild(e);e.classList.add('nf');
+      var b=document.createElement('button');b.type='button';b.className='nf-i';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Show more');w.appendChild(b);
+      b.addEventListener('click',function(){var o=w.classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Show less':'Show more')});
+    });
   }
-  window.mk6Mq=mqRun;
-  // and on their own: every 6 s the cut-off names on screen slide once, one after another
-  var MQSEL='.bdw-h>span,.bk-b .nm,.bk-pk>span:last-child';
-  uiEvery(function(){
-    if(bdEditing||BK.drag) return;
-    var k=0;[].forEach.call(document.querySelectorAll(MQSEL),function(e){if(k>5||e._mq||e.scrollWidth-e.clientWidth<3) return;var r=e.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight) return;
-      setTimeout(function(){mqRun(e)},k*350);k++});
-  },6000);
-  document.addEventListener('pointerdown',function(e){var h=e.target&&e.target.closest&&e.target.closest('.bk-b,.bk-pk,.bdw');if(!h) return;
-    [].forEach.call(h.querySelectorAll(MQSEL.replace(/\.bk-b /,'')),mqRun)},true);
+  window.mk6NoteFold=noteFold;
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.v2-foldh,summary')) setTimeout(noteFold,80)},true); // a folded card or a <details> opening shows new notes
+  setTimeout(noteFold,300);
   window.mk6Kid={on:kidOn,exit:kidExit,start:kidStart};
   v2Click('#sKid',function(){if(kidOn()) kidExit(); else kidStart()});
   kidPaint();

@@ -1058,16 +1058,9 @@ async def t_b152(b):
     g3 = await pg.evaluate("!!document.querySelector('.bk-gd')")
     await pg.click('.bk-gdok')
     check('152 guide: 3 steps the first time, Got it closes it for good, ? shows it again', g == 3 and g2 == [True, True] and g3, [g, g2, g3])
-    # long name slides when touched
-    await pg.evaluate("document.querySelector('.bk-flow .bk-b .nm').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
-    await pg.wait_for_timeout(900)
-    sl = await pg.evaluate("(()=>{var e=document.querySelector('.bk-flow .bk-b .nm');return [e.scrollWidth>e.clientWidth,e.scrollLeft,e.classList.contains('mq')]})()")
-    check('152 a cut-off block name slides when the block is touched', sl[0] and sl[1] > 0 and sl[2], sl)
-    await pg.wait_for_timeout(3000)
-    try:
-        await pg.wait_for_function("document.querySelector('.bk-flow .bk-b .nm').scrollLeft>0", timeout=9000); sl = True
-    except Exception: sl = False
-    check('152 cut-off names also slide on their own every few seconds', sl, sl)
+    # long names: two lines, nothing slides
+    sl = await pg.evaluate("(()=>{var e=document.querySelector('.bk-flow .bk-b .nm'),k=document.querySelector('.bk-pk>span:last-child'),cs=getComputedStyle(e);return [cs.webkitLineClamp,cs.whiteSpace,e.scrollHeight<=e.clientHeight+1,Math.round(e.clientHeight/parseFloat(cs.lineHeight)),getComputedStyle(k).webkitLineClamp,typeof window.mk6Mq]})()")
+    check('152 long block names wrap onto two lines instead of sliding', sl == ['2', 'normal', True, 2, '2', 'undefined'], sl)
     await pg.keyboard.press('Escape')
     # timeline view
     await pg.click('.bk-vw [data-a="vt"]'); await pg.wait_for_timeout(200)
@@ -1147,8 +1140,8 @@ async def t_b152(b):
     await pg.evaluate("__calls.length=0;document.getElementById('bkRestore').click()")
     check('152 backup: Restore opens the file picker', await pg.evaluate("__calls.indexOf('import')>=0"), '')
     # glass cards
-    r = await pg.evaluate("(()=>{mk6Go('drive');var c=document.getElementById('recCard');return [getComputedStyle(c,'::before').content,getComputedStyle(c).getPropertyValue('--cc').trim()]})()")
-    check('152 old cards get the coloured strip of the glass style', r == ['""', '#E24B4A'], r)
+    r = await pg.evaluate("(()=>{mk6Go('drive');var c=document.getElementById('recCard');return getComputedStyle(c).getPropertyValue('--cc').trim()})()")
+    check('152 old cards keep their colour for the icon badge', r == '#E24B4A', r)
     # Malay
     await pg.evaluate("__t.store.prefs.lang='ms';document.getElementById('lang').value='ms';document.getElementById('lang').dispatchEvent(new Event('change'))")
     await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(300)
@@ -1156,6 +1149,12 @@ async def t_b152(b):
     await pg.evaluate("window.mk6Back();mk6Go('settings')"); await pg.wait_for_timeout(200)
     r2 = await pg.evaluate("document.querySelector('#sKid span').textContent")
     check('152 Malay: Timeline, Repeat and Kids mode are translated', r == ['Garis masa', 'Ulang 1×'] and r2 == 'Mod kanak-kanak', [r, r2])
+    await pg.evaluate("__t.store.prefs.lang='en';document.getElementById('lang').value='en';document.getElementById('lang').dispatchEvent(new Event('change'))"); await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('m-tilt')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("(()=>{var w=document.querySelector('#tiltCard .nf-row'),n=w&&w.querySelector('.nf');if(!w) return 'none';var h1=n.clientHeight,lc=getComputedStyle(n).webkitLineClamp;w.querySelector('.nf-i').click();var h2=n.clientHeight;return [lc,h2>h1*2,w.querySelector('.nf-i').getAttribute('aria-expanded')]})()")
+    check('154 a long note shows one line and the (i) button opens it', r == ['1', True, 'true'], r)
+    r = await pg.evaluate("[getComputedStyle(document.getElementById('calStat')).fontFamily.indexOf('mono')<0,getComputedStyle(document.getElementById('recCard'),'::before').content]")
+    check('154 status text uses the body font and the cards have no side strip', r == [True, 'none'], r)
     check('152 no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 

@@ -2173,16 +2173,29 @@ html.v2-nohub #boardGrid > .bdw.camw::after{display:none!important}
 .stack > .card,#ioCard,#scrSafety .card,html[data-v] main .card.v2-glass{position:relative;border-radius:20px;border:1px solid rgba(255,255,255,.08);
   background:linear-gradient(180deg,rgba(40,46,57,.78),rgba(20,24,31,.86));box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.stack > .card:before,#ioCard:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--cc,#ffc400);box-shadow:0 0 12px var(--cc,#ffc400);pointer-events:none}
 #recCard{--cc:#E24B4A}#seqCard{--cc:#ffc400}#tiltCard{--cc:#3b8fe0}#padCard{--cc:#9b6cf0}#calCard{--cc:#1D9E75}#setCard{--cc:#EF9F27}#logCard{--cc:#7c8698}#ioCard{--cc:#3fe0a6}
 .v2-fold > .v2-foldh > .ic:first-child{width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:10px;color:var(--cc,#ffc400);background:color-mix(in srgb,var(--cc,#ffc400) 16%,transparent);border:1px solid color-mix(in srgb,var(--cc,#ffc400) 40%,transparent)}
 .v2-fold > .v2-foldh small{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
 .stack > .card .btn,#ioCard .btn{border-radius:999px}
 .stack > .card .btn[aria-pressed=true]{background:linear-gradient(180deg,#ffd54a,#f2b600);color:#141414;border-color:transparent}
 [data-ui=light] .stack > .card,[data-ui=light] #ioCard{background:rgba(255,255,255,.88);border-color:#d6dbe3;box-shadow:0 6px 18px rgba(20,30,50,.1)}
-/* ===== 152 · long names slide when touched ===== */
-.mq{text-overflow:clip!important}
-.bdw-h>span.mq>.bdw-chip{position:sticky;left:0;z-index:1;box-shadow:6px 0 6px -1px #1a1f27}
+/* ===== 154 · tidy: one accent per card, status text in the body font, long notes folded behind an (i) button, even spacing ===== */
+.rec-stat,.v2-ver{font-family:var(--f-body)!important;letter-spacing:0}
+main .card > h2 + *{margin-top:10px}
+.nf-row{display:flex;align-items:flex-start;gap:6px;margin-bottom:10px}
+.nf-row>.nf{flex:1;min-width:0;margin-bottom:0!important}
+.nf-row:not(.open)>.nf{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+.nf-i{flex:none;width:30px;height:30px;margin:-6px -4px -6px 0;border:0;background:none;padding:4px;display:grid;place-items:center;cursor:pointer}
+.nf-i:before{content:"i";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #ffc400;color:#ffc400;font:800 12px var(--f-body);box-sizing:border-box}
+.nf-row.open .nf-i:before{content:"\00d7";background:#ffc400;color:#141414}
+/* ===== 154 · long names on two lines (blocks, dock, widgets) ===== */
+.bk-b .h{white-space:normal;align-items:center;min-height:25px}
+.bk-b .nm{font-size:11.5px}
+.bk-b .v{margin-top:3px}
+.bke .bk-b,.bk-ghost>.bk-b{width:144px}
+@media (max-height:500px){.bke .bk-b,.bk-ghost>.bk-b{height:74px;padding-top:6px}.bke .bk-b .v{margin-top:1px}.bke .bk-b .dur{bottom:7px}}
+.bk-b .nm,.bk-pk>span:last-child,.bdw-h>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;line-height:1.15}
+.bk-pk>span:last-child{text-align:center;font-size:.92em}
 /* ===== 152 · block editor: view switch, help, timeline, first-run guide ===== */
 .bk-vw{flex:none;display:flex;padding:2px;gap:2px;border-radius:999px;background:#141820;border:1px solid #2e3440}
 .bk-vw button{height:28px;border:0;border-radius:999px;padding:0 10px;display:flex;align-items:center;gap:5px;font:700 12px var(--f-body,sans-serif);color:#cfd3da;background:none}
