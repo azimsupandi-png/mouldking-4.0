@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:161,items:[["better","New icons: the whole app now uses Lucide icons (ISC licence, kept inside the app, no internet needed)"],["better","Templates: each template is a card with a big icon; Empty board is a dashed button below"],["better","Tilt steering: a moving picture of the phone and three short steps while tilt is off"],["better","Dial selector, Session timer and Camera show a small icon chip instead of their name"],["better","Ramp widget: target power and ramp time as two chips (tap to change) and a progress bar while it ramps"]]},
     {b:160,items:[["better","Drive without a hub: the No hub strip is gone (the top bar already shows the hub state); widgets stay dimmed"],["better","Landscape bar: the drive mode and STOP buttons are gone; the lock now sits to the right of the more button"]]},
     {b:159,items:[["better","Drive without a hub: one \"No hub\" strip with a Connect button above the board instead of a red tag under every widget"],["better","Bigger touch targets: buttons, lists and fields on the upright screens are at least 48 px tall; block editor chips and icons are larger"],["better","Easier to read: explanations are 13 px and a brighter grey"],["better","Clear buttons: the main action is solid yellow, others are outlined, Delete is red and disabled buttons are dashed"],["better","Landscape bar: only the hub, drive mode (tap to switch), STOP and the more button; Cruise, Edit, Blocks, Reset, model and Exit sit behind more"],["better","My models: a Start from a template row (car, excavator, dual stick, robot) under your models"],["better","The same short vibration for every button, row and switch; dragging and dropping blocks and hitting the power limit each have their own"],["better","Drive tools \u203a Quick actions: pick which sequences and recordings show as quick buttons on the Drive screen"]]},
     {b:158,items:[["better","Home: the Connected / Phone / Steady chips and the big Drive / Connect hub button are gone from the model card; the top bar and the bottom bar already have them"],["better","Widget titles show only the channel chip and the channel name (no more \"LED meter \u00b7 A1 \u00b7\"); two-channel widgets show both names"]]},
@@ -762,8 +763,8 @@
   var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo'};
   function nhPart(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
   function nhIc(d,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
-  var NHI={bt:'<path d="M7 7.5l10 9-5 4.5v-18l5 4.5-10 9"/>',bat:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/>',sig:'<path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V7"/>',
-    play:'<path d="M8 5.5v13l10.5-6.5z"/>',rev:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+  var NHI={bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17" />',bat:'<path d="M22 14v-4" /><rect x="2" y="6" width="16" height="12" rx="2" />',sig:'<path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V7"/>',
+    play:'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />',rev:'<path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" />',pen:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />'};
   function nhVal(i){var c=C.ch[i]||{},o=Math.round(rt.o[i]||0);if(c.kind==='light') return o?'ON':'OFF';return (o>0?'+':o<0?'−':'')+Math.abs(o)+'%'}
   function nhSlots(){var a=activeSlots();return a.length?a:[0]}
   function nhPaint(){
@@ -868,7 +869,7 @@
     var v=$('#sKidV');if(v) v.textContent=on?('On · '+k.lim+'%'):'Off';
     var b=$('#kidBadge');
     if(!b){var bi=document.querySelector('.bar-in');if(bi){b=document.createElement('button');b.type='button';b.id='kidBadge';b.className='kid-badge';
-      b.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M5 20.5c.6-4 3.4-6.4 7-6.4s6.4 2.4 7 6.4"/></svg><span></span>';
+      b.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /><path d="M15 12h.01" /><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /><path d="M9 12h.01" /></svg><span></span>';
       b.addEventListener('click',function(){kidExit()});var pl=$('#v2Pill');bi.insertBefore(b,pl?pl.nextSibling:bi.firstChild)}}
     if(b){b.hidden=!on;b.querySelector('span').textContent='Kids · '+(k.lim||40)+'%';b.setAttribute('aria-label','Kids mode, '+(k.lim||40)+'%. Tap to leave (PIN).')}
   }
@@ -879,7 +880,7 @@
     var k=store.prefs.kid,lim=k.lim||40,pin='',hold=0;
     var d=document.createElement('div');d.className='kid-dlg';d.setAttribute('role','dialog');d.setAttribute('aria-label',setup?'Kids mode':'Leave kids mode');
     d.innerHTML='<div class="kid-in">'+
-      (setup?'<div class="kid-h"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M5 20.5c.6-4 3.4-6.4 7-6.4s6.4 2.4 7 6.4"/></svg><b>Kids mode</b></div>'+
+      (setup?'<div class="kid-h"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /><path d="M15 12h.01" /><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /><path d="M9 12h.01" /></svg><b>Kids mode</b></div>'+
         '<div class="kid-lab">POWER LIMIT</div><div class="kid-lim"><input type="range" min="20" max="80" step="5" aria-label="Power limit"><output></output></div>'+
         '<p class="kid-n">No Edit, no settings, no deleting. Every channel is capped.</p><div class="kid-lab">CHOOSE A 4-DIGIT PIN</div>'
         :'<div class="kid-h"><b>Leave kids mode</b></div><div class="kid-lab kid-fg" role="button" tabindex="0">Enter the PIN · forgot it? Hold here 10 s</div>')+

@@ -570,6 +570,7 @@
     inp.addEventListener('pointerdown',function(e){e.stopPropagation()});
     setTimeout(function(){try{inp.focus();inp.select()}catch(_){}},0);
   }
+  var BDHI={ds:'<path d="M15.6 2.7a10 10 0 1 0 5.7 5.7" /><circle cx="12" cy="12" r="2" /><path d="M13.4 10.6 19 5" />',tm:'<line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" />',cam:'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" />'};
   function bdHead(el,text,it,withOut){
     if(!text&&!bdEditing&&!withOut) return null;
     var head=document.createElement('div');head.className='bdw-h';
@@ -579,12 +580,17 @@
         c0.addEventListener('pointerdown',function(e){e.stopPropagation()});c0.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();chPop(it,c0)})}
       return c0};
     var nm=document.createElement('span');nm.textContent=(it&&it.lbl)||text||'';if(it&&it.lbl) nm.title=text||'';
-    else if(text&&CRs.length){
+    else if(text&&CRs.length&&!/^Camera/.test(text)){
       // build 158: no widget type in the title ("LED meter · A1 · Left wheel" shows the A1 chip and "Left wheel");
       // two-channel widgets show both channel names. The full text stays as the tooltip
       var cv=[];CRs.forEach(function(r){var v=chGet(it,r.k);if(v>=0&&cv.indexOf(v)<0) cv.push(v)});
       if(cv.length){nm.title=text;nm.textContent='';nm.appendChild(mkChip(tagOf(cv[0])+(cv.length>1?'+':'')));
         nm.appendChild(document.createTextNode(cv.map(function(v){return (C.ch[v]||{}).name||tagOf(v)}).join(' / ')))}
+    }
+    else if(text&&(!CRs.length||/^Camera/.test(text))){
+      // build 161: widgets without a channel show a small icon chip in place of their type name
+      var ik=/^Dial selector/.test(text)?'ds':/^Session timer/.test(text)?'tm':/^Camera/.test(text)?'cam':'';
+      if(ik){nm.title=text;nm.textContent='';var ci=mkChip('');ci.classList.add('bdw-ico');ci.setAttribute('aria-label',text);ci.setAttribute('role','img');ci.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+BDHI[ik]+'</svg>';nm.appendChild(ci)}
     }
     if(!nm.querySelector('.bdw-chip')&&text&&!(it&&it.lbl)){
       // "Dial · A · Left wheel" becomes a channel chip plus the channel name; the full text stays as the tooltip
@@ -979,6 +985,13 @@
           RAMP[yc]={t0:performance.now(),from:rt.t[yc],to:wOut(it,dir*(it.p||50)),d:it.d};RAMPLAST[yc]={to:RAMP[yc].to,d:it.d,s:HCNT[yc]||0};
         });
         w.yr={c:yc,bs:ybs,it:it};
+        // build 161: target power and ramp time as two chips (tap = settings) and a progress bar while it runs
+        var yrc=document.createElement('div');yrc.className='yr-chips';
+        yrc.innerHTML='<button type="button" class="yr-chip" data-k="p"><svg viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg><span></span></button><button type="button" class="yr-chip" data-k="d"><svg viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg><span></span></button>';
+        yrc.querySelector('[data-k=p] span').textContent=(it.p||50)+'%';yrc.querySelector('[data-k=d] span').textContent=it.d+' s';
+        Array.prototype.forEach.call(yrc.querySelectorAll('.yr-chip'),function(b){b.addEventListener('pointerdown',function(e){e.stopPropagation()});b.addEventListener('click',function(e){e.stopPropagation();wsEdit(it)})});
+        var yhd=el.querySelector('.bdw-h');if(yhd){var yo=yhd.querySelector('output');yhd.insertBefore(yrc,yo||null)} else el.appendChild(yrc);
+        var ybar=document.createElement('div');ybar.className='yr-bar';ybar.hidden=true;ybar.innerHTML='<i></i>';el.appendChild(ybar);w.yr.bar=ybar;w.yr.el=el;el.classList.add('yrw');
         if(it.sc) w.yr.m=meterBuild(el,{k:'k',c:yc});
       }else if(it.k==='f'||it.k==='i'||it.k==='k'){
         var mtc=it.c;
@@ -1350,7 +1363,7 @@
         if(it.k==='xy'){swPairs(el,it,'svg');var xdg=el.querySelector(':scope>.dialdots');if(xdg){xdg.classList.add('xyd');el.classList.add('xyw');el.__xyd=xdg}}
       }else if(it.k==='cam'){
         bdHead(el,'Camera \u00b7 '+(it.fr?'front':'rear'),it,false);
-        var cch=el.querySelector('.bdw-h .bdw-chip');if(cch){cch.textContent='CAM';cch.classList.add('camchip')}
+        var cch=el.querySelector('.bdw-h .bdw-chip');if(cch&&chRoles(it).length){cch.classList.remove('bdw-ico');cch.removeAttribute('role');cch.textContent='CAM';cch.classList.add('camchip')}
         camBuild(el,it);
       }else if(it.k==='z'){
         bdHead(el,'Session timer',it,false);
@@ -1793,6 +1806,8 @@
         var yv0r=rt.t[w.yr.c], yv0=wIn(w.yr.it,yv0r);
         if(w.out) w.out.textContent=fmtV(yv0r);
         if(w.yr.m) w.yr.m.upd();
+        if(w.yr.el){var ynar=w.yr.el.clientWidth<300;if(w.yr.el.classList.contains('yr-nar')!==ynar) w.yr.el.classList.toggle('yr-nar',ynar)}
+        var yrp=RAMP[w.yr.c];if(w.yr.bar){var yon=!!(yrp&&yrp.d>0);if(w.yr.bar.hidden===yon) w.yr.bar.hidden=!yon;if(yon){var yf=Math.min(1,(performance.now()-yrp.t0)/(yrp.d*1000));w.yr.bar.firstChild.style.width=Math.round(yf*100)+'%'}}
         w.yr.bs.forEach(function(b){var d=+b.getAttribute('data-d');b.classList.toggle('on',d===0?yv0===0:(d>0?yv0>0:yv0<0));b.disabled=S.estop||!!S.play});
       }else if(w.mtr){
         w.mtr.upd();

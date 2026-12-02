@@ -793,7 +793,7 @@
     startPlay(r,{rid:r.id});
   }
   // build 159: Drive tools › Quick actions: one switch per sequence and recording
-  var QAI={seq:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h10"/><path d="M16 10l4 2-4 2z"/></svg>',rec:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></svg>'};
+  var QAI={seq:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg>',rec:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg>'};
   function qaPaint(){
     var L=$('#qaList');if(!L) return;L.innerHTML='';
     var add=function(kind,o){var r=document.createElement('div');r.className='qa-row';
