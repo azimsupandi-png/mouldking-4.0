@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:156,items:[["better","Tilt steering, Gamepad and Frames sent moved from Settings \u203a Advanced to Drive tools (Back returns to Drive)"]]},
     {b:155,items:[["better","Home is now one screen: your model with the hub's ports round its picture (tag, name and live power), connection and phone battery, one big Drive / Connect hub button, and Hub tools rows (wiring, power budget, calibration, link diagnostics, hubs & names) that each open their own page"],["new","Tap a port on Home: a panel with its live power and bar, Test 1.5 s (with a progress bar), Reverse and Rename"],["better","Two or three hubs: tabs Hub 1 / Hub 2 above the picture; a model with its own photo shows the photo instead of the hub"],["better","Drive: Record & replay and Sequences are rows under the board (with their counts) and open their own page"]]},
     {b:154,items:[["better","Tidier screens: one colour mark per card (the side strips are gone), status lines in the normal font, even spacing"],["better","Long explanations fold to one line with an (i) button that opens them"],["better","Long names now wrap onto two lines (blocks, the dock and widget titles) instead of sliding"]]},
     {b:153,items:[["fix","Kids mode in the landscape dashboard: the Cruise and full-screen buttons no longer cover the Kids badge"],["better","Long names now also slide on their own every few seconds (widgets, blocks and the dock), and the channel tag stays in place while the name moves"],["fix","Block editor upright: the Blocks | Timeline switch and Run fit again (Run on the top row, the switches on a second row)"],["fix","Undo after dragging a block into or out of a together column brings back the right order"],["better","Trimmed: unused drawing code removed, and a harmless browser notice no longer fills the error log"]]},
@@ -807,6 +808,7 @@
     v2T($('#nhHubs small'),sl.length+(sl.length===1?' hub':' hubs'));
     v2T($('#dtRec small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
     v2T($('#dtSeq small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
+    v2T($('#dtTilt small'),C.tilt&&C.tilt.on?'On':'Off');
   }
   function nhLive(){
     [].forEach.call(document.querySelectorAll('#nhChips .nh-chip'),function(b){var i=+b.getAttribute('data-i'),v=S.connected?nhVal(i):'—',e=b.querySelector('em');
