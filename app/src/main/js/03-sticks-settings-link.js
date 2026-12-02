@@ -792,11 +792,26 @@
     if(S.play||S.rec||S.estop) return;
     startPlay(r,{rid:r.id});
   }
+  // build 159: Drive tools › Quick actions: one switch per sequence and recording
+  var QAI={seq:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h10"/><path d="M16 10l4 2-4 2z"/></svg>',rec:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></svg>'};
+  function qaPaint(){
+    var L=$('#qaList');if(!L) return;L.innerHTML='';
+    var add=function(kind,o){var r=document.createElement('div');r.className='qa-row';
+      r.innerHTML='<i style="--k:'+(kind==='seq'?'#EF9F27':'#E24B4A')+'">'+QAI[kind]+'</i><span><b></b><small></small></span><button class="qa-sw" type="button" role="switch"></button>';
+      r.querySelector('b').textContent=o.name||'';r.querySelector('small').textContent=kind==='seq'?'Sequence':'Recording · '+fmtTime(o.dur||0);
+      var sw=r.querySelector('.qa-sw'),on=function(){return kind==='seq'?!o.nq:!!o.btn};sw.setAttribute('aria-checked',String(on()));sw.setAttribute('aria-label',o.name||'');
+      sw.addEventListener('click',function(){if(kind==='seq'){if(o.nq) delete o.nq; else o.nq=true}else o.btn=!o.btn;save();renderQuick();sw.setAttribute('aria-checked',String(on()))});
+      L.appendChild(r)};
+    C.seq.forEach(function(q){add('seq',q)});C.rec.forEach(function(q){add('rec',q)});
+    $('#qaNone').hidden=!!(C.seq.length||C.rec.length);
+  }
+  window.mk6QaPaint=qaPaint;
   function renderQuick(){
     quickEl.innerHTML='';quickBtns=[];recQBtns=[];
     var rq=C.rec.filter(function(r){return r.btn});
-    quickCard.hidden=!C.seq.length&&!rq.length;
+    quickCard.hidden=!C.seq.some(function(q){return !q.nq})&&!rq.length;
     C.seq.forEach(function(sq){
+      if(sq.nq) return; // build 159: hidden on the Quick actions page
       var b=document.createElement('button');b.type='button';b.className='qbtn';b.textContent='\u25B6 '+sq.name;
       b.addEventListener('click',function(){runSeq(sq.id)});
       quickEl.appendChild(b);quickBtns.push({b:b,sq:sq});
@@ -917,7 +932,10 @@
   function bkCol(ch){return ch<0?'#7c8698':(pcolOf(tagOf(ch))||'#9aa3b0')}
   function bkSnap(){var sq=seqCur();if(!sq) return;BK.undo.push(JSON.stringify(sq.steps));if(BK.undo.length>60) BK.undo.shift();BK.redo=[]}
   function bkCommit(){var sq=seqCur();if(sq&&sq.steps[0]) sq.steps[0].par=false;save();syncSeq();bkRender()}
-  function bkBuzz(){try{if(navigator.vibrate) navigator.vibrate(8)}catch(_){}}
+  function bkBuzz(){mk6Hap('drag')}
+  // build 159: one short vibration per kind of action (follows the Vibration setting)
+  function mk6Hap(kind){if(store.prefs.haptic===false) return;var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
+    if(NB&&NB.haptic){try{NB.haptic(kind)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(ms)}catch(_){}}}
   function bkBuild(){
     var el=document.createElement('div');el.className='bke';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Block editor');
     el.innerHTML='<div class="bk-bar"><button type="button" class="bk-ib" data-a="back" aria-label="Back">'+bkI('back')+'</button>'+
@@ -1117,7 +1135,7 @@
     hint.hidden=false;
   }
   function bkDragEnd(ev){
-    var d=BK.drag;if(!d) return;BK.drag=null;
+    var d=BK.drag;if(!d) return;BK.drag=null;mk6Hap('drop');
     var t=ev?bkTarget(ev.clientX,ev.clientY):null,sq=seqCur();  // before the bin hides, so a drop on it counts
     d.gh.remove();if(d.src) d.src.classList.remove('lift');
     var el=BK.el;$('.bk-slot',el).hidden=true;$('.bk-hint',el).hidden=true;$('.bk-bin',el).hidden=true;$('.bk-bin',el).classList.remove('hot');el.classList.remove('dragging');

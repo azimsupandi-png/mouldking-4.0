@@ -15,7 +15,7 @@
    Type: Barlow Condensed for labels, IBM Plex Sans for UI, IBM Plex Mono for every number. */
 :root{
   --bg:#E8EAEC; --panel:#F5F6F7; --well:#DADEE2; --line:#C3C9CF;
-  --fg:#1B2127; --muted:#58636D;
+  --fg:#1B2127; --muted:#4A545E;
   --fwd:#B07F00; --rev:#1C6EA4; --danger:#C92A2A; --ok:#2B8A3E;
   --f-display:'Barlow Condensed','Arial Narrow',sans-serif;
   --f-body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
@@ -25,14 +25,14 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#12161A; --panel:#1B2025; --well:#0E1215; --line:#2D353C;
-    --fg:#E6E9EC; --muted:#8E99A3;
+    --fg:#E6E9EC; --muted:#AAB4BE;
     --fwd:#FFC400; --rev:#4DA3E0; --danger:#E24B4A; --ok:#1D9E75;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#12161A; --panel:#1B2025; --well:#0E1215; --line:#2D353C;
-  --fg:#E6E9EC; --muted:#8E99A3;
+  --fg:#E6E9EC; --muted:#AAB4BE;
   --fwd:#FFC400; --rev:#4DA3E0; --danger:#E24B4A; --ok:#1D9E75;
   color-scheme:dark;
 }
@@ -1840,10 +1840,6 @@ html.booting body>*{content-visibility:hidden}
 /* ---------- Graphics upgrade 4 · no hub: board widgets dim, with a "No hub" tag (E-Stop and START/STOP stay bright) ---------- */
 html.v2-nohub:not(.dash) #boardGrid > .bdw:not(.psw):not(.v2-es),html.v2-nohub:not(.dash) .v2-previn .bdw:not(.psw):not(.v2-es){position:relative;overflow:visible}
 html.v2-nohub:not(.dash) #boardGrid > .bdw:not(.psw):not(.v2-es) > *:not(.bdw-ed),html.v2-nohub:not(.dash) .v2-previn .bdw:not(.psw):not(.v2-es) > *:not(.bdw-ed){opacity:.45;filter:saturate(.4)}
-html.v2-nohub:not(.v2-editing):not(.dash) #boardGrid > .bdw:not(.psw):not(.v2-es)::after{content:var(--v2nh,"No hub");position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:5px;
-  padding:3px 10px 3px 24px;border:1px solid rgba(226,75,74,.65);border-radius:11px;background:#0b0d11 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E24B4A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9.5 14.5 7 17a3.2 3.2 0 0 1-4.5-4.5L5 10M14.5 9.5 17 7a3.2 3.2 0 0 1 4.5 4.5L19 14M4 4l16 16'/%3E%3C/svg%3E") 8px center/12px no-repeat;
-  font:800 11px var(--f-body);letter-spacing:.02em;color:#E24B4A;white-space:nowrap;pointer-events:none}
-
 /* ---------- Graphics upgrade 5 · empty states: line illustration + one yellow main action ---------- */
 .v2-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 10px 8px}
 .v2-empty svg.ill{width:150px;height:84px;color:#4a5260}
@@ -2360,6 +2356,49 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
 .nh-acts .ic{width:20px;height:20px;stroke:#ffd84a}
 [data-ui=light] .nh-chip,[data-ui=light] .nh-sheet{background:#fff;color:#14181d;border-color:#d6dbe3}
 [data-ui=light] .nh-chip em{color:#8a5a00}[data-ui=light] .nh-chip.idle em{color:#5d6773}
+/* build 159: one "No hub" strip above the board instead of a tag under every widget */
+.v2-nhbar{display:none;align-items:center;gap:8px;margin:0 0 10px;padding:6px 6px 6px 12px;border-radius:999px;border:1px solid rgba(239,159,39,.6);background:rgba(239,159,39,.12);color:#ffd84a;font:700 14px var(--f-body)}
+.v2-nhbar .ic{width:18px;height:18px;flex:none}.v2-nhbar span{flex:1;min-width:0}
+.v2-nhbar .btn{min-height:40px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd54a,#f2b600);color:#141414;font-weight:800}
+html.v2-nohub:not(.v2-editing):not(.dash) .v2-nhbar{display:flex}
+[data-ui=light] .v2-nhbar{color:#7a4b00;background:rgba(239,159,39,.16)}
+/* build 159: touch size, readable text and one button hierarchy on the portrait screens
+   (widgets on the board, the block editor canvas and the landscape dashboard keep their own sizes) */
+:root:not(.dash) main .btn:not(.bdw .btn):not(.bdw-ed .btn):not(.v2-dbmore){min-height:48px!important}
+:root:not(.dash) main :is(select,.txt):not(.bdw *){min-height:48px!important}
+.bk-chip{height:40px}.bk-ib{width:44px;height:44px}.bk-sel{height:44px}
+:root:not(.dash) main :is(.note,.v2-hint,.rec-stat,.rec-label,.set label,.model-row label,.bd-fields label,.v2-ssrow label,.seglbl,.v2-olbl,.v2-mst,.nd-f,.nd-l,.cap,.sent,.v2-mrow .v2-grow small,.v2-mmain small,.v2-madd small,.lk-top small,.lk-hub,.wn .wn-sub,.v2-fold>.v2-foldh small,.step-row label,.stats):not(.bdw *){font-size:13px;line-height:1.45}
+:root:not(.dash) main .btn:not(.bdw .btn):not(.bdw-ed .btn):not(.pri):not(.go):not(.warn):not(.del):not([aria-pressed=true]):not(.v2-dbmore):not(.wr-lock){background:transparent;border:1.5px solid rgba(201,206,214,.45);font-weight:700}
+[data-ui=light] main .btn:not(.bdw .btn):not(.pri):not(.go):not(.warn):not(.del):not([aria-pressed=true]){border-color:rgba(27,33,39,.35)}
+:root:not(.dash) main .btn.pri:not(:disabled){background:linear-gradient(180deg,#ffd54a,#f2b600)!important;border:0!important;color:#141414!important;font-weight:800}
+main .btn.del{background:transparent;border:1.5px solid rgba(226,75,74,.5);color:#ff8a8a;font-weight:700}
+[data-ui=light] main .btn.del{color:#b3261e}
+main .btn:disabled{opacity:.5;border-style:dashed!important;background:transparent!important;color:var(--muted)!important}
+/* landscape bar: hub pill, drive mode, STOP and more; the rest behind more */
+html.dash-l:not(.v2-dbopen) #dashBar > .btn.v2-dbkeep:not(.v2-dbmode):not(.v2-dbstop){display:none!important}
+html.dash-l:not(.v2-dbopen) #dbModel{display:none!important}
+html:not(.dash-l) :is(.v2-dbmode,.v2-dbstop){display:none!important}
+.v2-dbmode{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800!important;padding:0 16px!important}
+.v2-dbstop{background:radial-gradient(circle at 40% 35%,#ff6b6a,#c7302f)!important;color:#fff!important;border:2px solid #ffb3b2!important;font-weight:900!important;letter-spacing:.06em;padding:0 14px!important;border-radius:999px!important}
+.v2-dbstop.on{background:#fff!important;color:#c7302f!important;border-color:#c7302f!important}
+/* Quick actions page */
+html[data-v]:not([data-v=d-qa]) main > #qaCard{display:none!important}
+html[data-v=d-qa]:not(.dash) main > #qaCard{display:block!important}
+.qa-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line)}
+.qa-row:last-child{border-bottom:0}
+.qa-row i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-style:normal;background:rgba(255,255,255,.05);color:var(--k)}
+.qa-row i .ic{width:20px;height:20px}
+.qa-row span{flex:1;min-width:0;display:flex;flex-direction:column}
+.qa-row b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qa-row small{color:var(--muted);font-size:13px}
+.qa-sw{flex:none;width:52px;height:32px;border-radius:16px;border:1px solid var(--line);background:#2a3039;position:relative;padding:0}
+.qa-sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#aab4be;transition:transform .15s}
+.qa-sw[aria-checked=true]{background:#f2b600;border-color:#f2b600}.qa-sw[aria-checked=true]:after{transform:translateX(20px);background:#141414}
+/* Models: templates strip under the gallery */
+.m-tgrp{margin-top:18px}
+.m-tpl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.m-tpl .btn{flex-direction:column;display:flex;align-items:center;justify-content:center;gap:6px;min-height:84px!important;border-radius:16px!important;padding:8px 4px!important;font-size:12px}
+.m-tpl .ic{width:28px;height:28px;color:#ffd84a}
 </style>
 </head>
 <body>
@@ -2471,12 +2510,12 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
       <p class="note v2-diagn">The hub only listens and never answers, so the phone cannot measure signal strength. If a model stutters, hold the phone closer and watch Bluetooth errors.</p>
       <details class="v2-subd" id="logBox"><summary>Connection log</summary>
         <pre class="v2-log" id="connLog" tabindex="0"></pre>
-        <div class="rec-row"><button class="btn" id="logCopy" type="button">Copy log</button><button class="btn" id="logClear" type="button">Clear log</button></div>
+        <div class="rec-row"><button class="btn" id="logCopy" type="button">Copy log</button><button class="btn del" id="logClear" type="button">Clear log</button></div>
       </details>
       <details class="v2-subd" id="errBox"><summary>Error log</summary>
         <p class="note">Problems the app noticed (Bluetooth, saving, camera, script errors). Copy it and send it with a bug report.</p>
         <pre class="v2-log" id="errLog" tabindex="0"></pre>
-        <div class="rec-row"><button class="btn" id="errCopy" type="button">Copy errors</button><button class="btn" id="errClear" type="button">Clear errors</button></div>
+        <div class="rec-row"><button class="btn" id="errCopy" type="button">Copy errors</button><button class="btn del" id="errClear" type="button">Clear errors</button></div>
       </details>
       <details class="v2-subd" id="insBox"><summary>Nearby Bluetooth devices</summary>
         <p class="note">Hubs with a direct Bluetooth connection (H4.0 and H6.0) show a name like YX-01 or YX-02. Classic 4.0 and 6.0 modules only listen, so they may not appear.</p>
@@ -2508,6 +2547,13 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
     <div class="v2-chips" id="mSort" role="group" aria-label="Sort models"><button class="btn" type="button" data-s="f" aria-pressed="true"><svg class="ico st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.8l-5.3 2.9 1.1-6L3.4 9.5l6-.8z" fill="currentColor"/></svg><span>Favourites</span></button><button class="btn" type="button" data-s="r" aria-pressed="false">Recent</button><button class="btn" type="button" data-s="a" aria-pressed="false">A–Z</button></div>
     <div class="v2-gal" id="mList"></div>
     <p class="note" id="mNone" hidden>No model matches your search.</p>
+    <div class="v2-grp m-tgrp">Start from a template</div>
+    <div class="m-tpl" id="mTpl">
+      <button class="btn" type="button" data-wiz="car"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 15.5v-3l2.2-4.6A2 2 0 0 1 7.5 6.8h9a2 2 0 0 1 1.8 1.1l2.2 4.6v3z"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg><span>Car / Truck</span></button>
+      <button class="btn" type="button" data-wiz="exc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="15" width="11" height="4" rx="2"/><path d="M5 15v-4h6v4M11 11l5-5 4 4-2 3"/></svg><span>Excavator</span></button>
+      <button class="btn" type="button" data-wiz="dual"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3.5"/><circle cx="17" cy="12" r="3.5"/><circle cx="7" cy="12" r="1" fill="currentColor"/><circle cx="17" cy="12" r="1" fill="currentColor"/></svg><span>Dual stick</span></button>
+      <button class="btn" type="button" data-wiz="four"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="7" width="12" height="11" rx="3"/><path d="M12 7V4M9.5 12h.01M14.5 12h.01M9.5 15h5"/></svg><span>Robot</span></button>
+    </div>
     <section class="card v2-bk">
       <h2>Backup all models</h2>
       <div class="rec-row">
@@ -2585,12 +2631,17 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
     </div>
     <div class="model-row">
       <button class="btn" id="profNew" type="button">New model</button>
-      <button class="btn" id="profDel" type="button">Delete</button>
+      <button class="btn del" id="profDel" type="button">Delete</button>
     </div>
     <div class="rec-row v2-share"><button class="btn v2-icbtn" id="mShare" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4"/></svg><span>Share this model</span></button></div>
     <p class="note v2-sharen">Sends the model as a file (board, channels, recordings and sequences). Your friend opens it with MK6 Console.</p>
   </section>
 
+  <section class="card" id="qaCard" aria-label="Quick actions">
+    <p class="v2-hint">Pick which sequences and recordings show as a button on the Drive screen.</p>
+    <div id="qaList"></div>
+    <p class="note" id="qaNone" hidden>No sequences or recordings yet. Make one in Sequences or Record &amp; replay.</p>
+  </section>
   <section class="card" id="quickCard" aria-label="Quick actions" hidden>
     <h2>Quick actions</h2>
     <div class="quick" id="quick"></div>
@@ -2605,6 +2656,7 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
 
     <section class="card" id="boardCard" aria-label="Control board">
       <div class="wr-head"><h2>Board</h2><button class="btn wr-lock" id="bdLock" type="button" aria-pressed="false" aria-label="Board unlocked"></button></div>
+      <div class="v2-nhbar" id="v2NhBar" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg><span>No hub</span><button class="btn pri" id="v2NhGo" type="button">Connect</button></div>
       <div class="bdgrid" id="boardGrid"></div>
       <p class="rec-stat" id="bdNote"></p>
       <div class="dtpl" id="jcDlg" hidden role="dialog" aria-label="Joystick settings">
@@ -2743,7 +2795,7 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
         <div class="rec-row">
           <label class="check" for="bdWideChk"><input id="bdWideChk" type="checkbox">Wide</label>
           <span class="spacer"></span>
-          <button class="btn" id="bdAdd" type="button">Add to board</button>
+          <button class="btn pri" id="bdAdd" type="button">Add to board</button>
         </div>
       </div>
     </section>
@@ -2775,7 +2827,7 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
         <p class="note">Touch and hold the joystick with one thumb. Up and down drives. Tilt the phone left or right like a steering wheel to steer. It works with the left joystick, or the first joystick on the Board. Hold the phone upright or sideways, not flat.</p>
       </section>
 
-        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" data-go="d-rec"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></svg></span><span>Record & replay</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="v2-li nh-li" type="button" id="dtSeq" data-go="d-seq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h10"/><path d="M16 10l4 2-4 2z"/></svg></span><span>Sequences</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="v2-li nh-li" type="button" id="dtTilt" data-go="m-tilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="10" height="17" rx="2" transform="rotate(-18 12 12)"/><path d="M3 18.5c1.5 1.3 3.2 2 5 2.2M21 5.5c-1.5-1.3-3.2-2-5-2.2"/></svg></span><span>Tilt steering</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4.6l-.6 3.6a2.3 2.3 0 0 1-4 1l-1.8-2.2H9.4l-1.8 2.2a2.3 2.3 0 0 1-4-1L3 12.6A4 4 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.3h.1M17.5 13h.1"/></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="v2-li nh-li" type="button" id="dtLog" data-go="m-log"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.5 6.5h.1M4.5 12h.1M4.5 17.5h.1"/></svg></span><span>Frames sent</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" data-go="d-rec"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></svg></span><span>Record & replay</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="v2-li nh-li" type="button" id="dtSeq" data-go="d-seq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h10"/><path d="M16 10l4 2-4 2z"/></svg></span><span>Sequences</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="v2-li nh-li" type="button" id="dtTilt" data-go="m-tilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="10" height="17" rx="2" transform="rotate(-18 12 12)"/><path d="M3 18.5c1.5 1.3 3.2 2 5 2.2M21 5.5c-1.5-1.3-3.2-2-5-2.2"/></svg></span><span>Tilt steering</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4.6l-.6 3.6a2.3 2.3 0 0 1-4 1l-1.8-2.2H9.4l-1.8 2.2a2.3 2.3 0 0 1-4-1L3 12.6A4 4 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.3h.1M17.5 13h.1"/></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="v2-li nh-li" type="button" id="dtLog" data-go="m-log"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11M4.5 6.5h.1M4.5 12h.1M4.5 17.5h.1"/></svg></span><span>Frames sent</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
       <section class="card" id="seqCard">
         <h2>Sequences</h2>
         <p class="note" style="margin-top:0">Each sequence becomes a quick action button. Steps run one after another; tick "together" to start a step with the one above.</p>
@@ -2793,13 +2845,13 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
         <div class="rec-row" style="margin-top:10px">
           <button class="btn" id="seqBlocks" type="button">Block editor</button>
           <button class="btn" id="stepAdd" type="button">Add step</button>
-          <button class="btn" id="seqRun" type="button">Run</button>
+          <button class="btn pri" id="seqRun" type="button">Run</button>
         </div>
         <p class="rec-stat" id="seqInfo"></p>
         <div class="rec-row">
           <button class="btn" id="seqNew" type="button">New sequence</button>
           <button class="btn" id="seqDup" type="button">Copy</button>
-          <button class="btn" id="seqDel" type="button">Delete</button>
+          <button class="btn del" id="seqDel" type="button">Delete</button>
         </div>
         <p class="rec-stat" id="seqNote"></p>
       </section>
@@ -2847,8 +2899,8 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
         <p class="note">Used by Calibration and the hub wiring tests. Ignores Limit and Speed, so raise it until the motor just moves.</p>
         <p class="rec-stat" id="calStat">Connect the hub first, then press Start.</p>
         <div class="rec-row">
-          <button class="btn" id="calStart" type="button">Start</button>
-          <button class="btn" id="calOk" type="button" hidden>Correct</button>
+          <button class="btn pri" id="calStart" type="button">Start</button>
+          <button class="btn pri" id="calOk" type="button" hidden>Correct</button>
           <button class="btn" id="calRev" type="button" hidden>Reversed</button>
           <button class="btn" id="calAgain" type="button" hidden>Repeat</button>
           <button class="btn" id="calCancel" type="button" hidden>Cancel</button>
@@ -2859,14 +2911,14 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
         <h2>Record &amp; replay</h2>
         <div class="rec-row">
           <button class="btn" id="recBtn" type="button" aria-pressed="false">Record</button>
-          <button class="btn" id="playBtn" type="button" aria-pressed="false">Play</button>
+          <button class="btn pri" id="playBtn" type="button" aria-pressed="false">Play</button>
           <label class="check" for="loop"><input id="loop" type="checkbox">Loop</label>
         </div>
         <p class="rec-stat" id="recStat">Ready</p>
         <label class="rec-label">Recordings<select id="recSel"></select></label>
         <div class="rec-row">
           <input class="txt" id="recName" type="text" maxlength="24" autocomplete="off" aria-label="Recording name" style="flex:1 1 140px">
-          <button class="btn" id="recDel" type="button">Delete</button>
+          <button class="btn del" id="recDel" type="button">Delete</button>
         </div>
         <label class="check v2-recq" for="recQuick"><input id="recQuick" type="checkbox">Show as a quick button</label>
         <details class="adv"><summary>Edit recording</summary>

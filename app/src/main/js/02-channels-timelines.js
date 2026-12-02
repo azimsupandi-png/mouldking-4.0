@@ -1365,6 +1365,7 @@
     if(runBlk&&runBlk[i]&&!force){ if(v===0||S.estop) runBlk[i]=false; else return }
     if(S.estop) v=0; else if(S.play&&!force) return;
     var nv0=clamp(Math.round(v),-100,100)||0;crzLatch(i,rt.t[i],nv0);
+    if(fromUI){var lmv=Math.min(100,C.limit||100),atl=Math.abs(nv0)>=lmv;if(atl&&Math.abs(rt.t[i])<lmv) mk6Hap('limit')}
     rt.t[i]=nv0;
     if(!refs[i]) return;
     if(!fromUI||S.estop) refs[i].rng.value=rt.t[i];

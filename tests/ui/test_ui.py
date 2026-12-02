@@ -1037,6 +1037,38 @@ async def t_blocks(b):
     check('BLK no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b159(b):
+    # Build 159: one No hub strip, Quick actions page, landscape bar mode + STOP, button classes, Models templates
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("__t.C.seq=[{name:'Dig',steps:[]}];__t.C.rec=[{id:7,name:'Park',dur:5000,f:[]}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(700)
+    vis = "(s=>{var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0})"
+    r = await pg.evaluate(f"[{vis}('#v2NhBar'),getComputedStyle(document.querySelector('#boardGrid > .bdw'),'::after').content]")
+    check('159 no hub: one strip above the board, no tag under each widget', r[0] and r[1] in ('none', 'normal'), r)
+    r = await pg.evaluate("document.querySelector('#dtQa small').textContent")
+    check('159 Drive tools: Quick actions row counts the buttons', r == '1 button', r)
+    await pg.click('#dtQa'); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[document.documentElement.getAttribute('data-v'),document.querySelectorAll('#qaList .qa-row').length,[...document.querySelectorAll('#qaList .qa-sw')].map(x=>x.getAttribute('aria-checked')).join()]")
+    check('159 Quick actions page lists sequences and recordings with switches', r == ['d-qa', 2, 'true,false'], r)
+    await pg.click('#qaList .qa-row:nth-child(1) .qa-sw'); await pg.click('#qaList .qa-row:nth-child(2) .qa-sw'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!__t.C.seq[0].nq,!!__t.C.rec[0].btn,[...document.querySelectorAll('#quick .qbtn')].map(x=>x.textContent).join('|')]")
+    check('159 switches hide the sequence and show the recording as quick buttons', r[0] and r[1] and 'Dig' not in r[2] and 'Park' in r[2], r)
+    r = await pg.evaluate("[...document.querySelectorAll('#calStart.pri,#playBtn.pri,#recDel.del,#seqDel.del')].length")
+    check('159 button hierarchy: Start/Play primary, Delete red', r == 4, r)
+    await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate(f"[{vis}('#mTpl'),document.querySelectorAll('#mTpl [data-wiz]').length]")
+    check('159 Models: template strip under the gallery', r == [True, 4], r)
+    await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate(f"[{vis}('#dbMode'),{vis}('#dbStop'),{vis}('#dbCruise'),{vis}('#dbModel'),document.querySelector('#dbMode').textContent]")
+    check('159 landscape bar: mode and STOP visible, the rest behind more', r[0] and r[1] and not r[2] and not r[3] and r[4] in ('Eco', 'Normal', 'Sport'), r)
+    m0 = r[4]
+    await pg.click('#dbMode'); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("document.querySelector('#dbMode').textContent")
+    check('159 tapping the mode chip moves to the next mode', r != m0 and r in ('Eco', 'Normal', 'Sport'), (m0, r))
+    check('159 no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
+
 async def t_b155(b):
     # Build 155: Home = model card with ports round the picture + hub tools rows; port panel; Drive tools rows
     ctx, pg = await page(b, 390, 844)
@@ -2846,7 +2878,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_b155, t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_b159, t_b155, t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:
