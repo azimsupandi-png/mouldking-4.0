@@ -724,68 +724,21 @@
   paintEstop();
 
   // ---- Sequences and quick actions ----
-  var seqSel=$('#seqSel'), seqName=$('#seqName'), seqLoop=$('#seqLoop'), seqReps=$('#seqReps'), seqSpeed=$('#seqSpeed'), seqDelay=$('#seqDelay'), stepsEl=$('#steps'), seqInfo=$('#seqInfo');
+  var seqSel=$('#seqSel'), seqName=$('#seqName'), seqLoop=$('#seqLoop'), seqReps=$('#seqReps'), seqSpeed=$('#seqSpeed'), seqDelay=$('#seqDelay'), seqInfo=$('#seqInfo');
   var seqRun=$('#seqRun'), quickCard=$('#quickCard'), quickEl=$('#quick'), seqCur_=null, quickBtns=[];
   function setSeqNote(t){var a=$('#seqNote'),b=$('#qNote');if(a)a.textContent=t||'';if(b)b.textContent=t||''}
-  function seqCur(){
+  // build 167: any sequence without tracks (older data put straight into C) gets them
+  function seqFix(){(C.seq||[]).forEach(function(q){if(!q.tk||!Array.isArray(q.tk.b)) q.tk=stepsToTk(seqNorm(Array.isArray(q.steps)?q.steps:[]))})}
+  function seqCur(){seqFix();
     var f=C.seq.filter(function(x){return x.id===seqCur_})[0];
     return f||C.seq[0]||null;
-  }
-  function chOptions(sel,cur){
-    sel.innerHTML='';
-    var w=document.createElement('option');w.value='-1';w.textContent='Wait (all stopped)';sel.appendChild(w);
-    var idxs=activeIdx();
-    if(cur>=0&&idxs.indexOf(cur)<0) idxs.push(cur);
-    idxs.forEach(function(i){var o=document.createElement('option');o.value=String(i);
-      o.textContent=tagOf(i)+' · '+C.ch[i].name+(isActive(i)?'':' (hub off)');sel.appendChild(o)});
-    sel.value=String(cur);
   }
   function paintSeqInfo(){
     var sq=seqCur();
     if(!sq){seqInfo.textContent='No sequence yet.';return}
-    var raw=0,t=0,ls=0;
-    seqExpand(sq.steps).forEach(function(ex,n){var a=(ex.par&&n>0)?ls:t;ls=a;t=Math.max(t,a+Math.round(ex.st.dur*1000/(sq.speed||1)))});
-    raw=t;
-    seqInfo.textContent=sq.steps.length+' step'+(sq.steps.length===1?'':'s')+' · '+(raw/1000).toFixed(1)+' s'+(raw>MAX_REC_MS?' (too long: only the first 90 s run)':'');
+    var n=sq.tk.b.length,run=tkRunLen(sq.tk)/(sq.speed||1);
+    seqInfo.textContent=n+' block'+(n===1?'':'s')+' · '+run.toFixed(1)+' s'+(run*1000>MAX_REC_MS?' (too long: only the first 90 s run)':'');
   }
-  function renderSteps(){
-    var sq=seqCur();
-    stepsEl.innerHTML='';
-    if(!sq) return;
-    sq.steps.forEach(function(st,n){
-      var el=document.createElement('div');el.className='step';
-      if(st.ch<=-2){
-        el.classList.add('step-rep');
-        el.innerHTML='<div class="step-top"><span class="step-n">'+(n+1)+'</span><b class="step-rl">'+(st.ch===-2?'\u21bb Repeat start':'\u21bb Repeat end')+'</b>'+
-          (st.ch===-2?'<label class="step-rc">Times<input class="sRep" type="number" min="2" max="20" step="1" inputmode="numeric"></label>':'')+
-          '<button class="btn mini sDel" type="button" aria-label="Remove repeat">'+icoSvg('x')+'</button></div>';
-        stepsEl.appendChild(el);
-        var rc=$('.sRep',el);if(rc){rc.value=st.pwr;rc.addEventListener('change',function(){st.pwr=Math.round(num(rc.value,2,20,st.pwr));rc.value=st.pwr;save();paintSeqInfo();syncSeq()})}
-        $('.sDel',el).addEventListener('click',function(){seqDropRep(sq,st);save();renderSteps();paintSeqInfo()});
-        return;
-      }
-      el.innerHTML='<div class="step-top"><span class="step-n">'+(n+1)+'</span><select class="sCh" aria-label="Channel"></select>'+
-        '<button class="btn mini sUp" type="button" aria-label="Move up">&#9650;</button><button class="btn mini sDn" type="button" aria-label="Move down">&#9660;</button><button class="btn mini sDel" type="button" aria-label="Delete step">&#10005;</button></div>'+
-        '<div class="step-row"><label>Power %<input class="sPwr" type="number" min="-100" max="100" step="5" inputmode="numeric"></label>'+
-        '<label>Seconds<input class="sDur" type="number" min="0.1" max="60" step="0.1" inputmode="decimal"></label>'+
-        '<label class="check"><input class="sPar" type="checkbox">Together</label></div>';
-      stepsEl.appendChild(el);
-      var ch=$('.sCh',el),pw=$('.sPwr',el),du=$('.sDur',el),pr=$('.sPar',el);
-      chOptions(ch,st.ch);pw.value=st.pwr;du.value=st.dur;pr.checked=st.par;
-      pr.disabled=n===0;pw.disabled=st.ch<0;
-      ch.addEventListener('change',function(){st.ch=+ch.value;pw.disabled=st.ch<0;save();paintSeqInfo()});
-      pw.addEventListener('change',function(){st.pwr=Math.round(num(pw.value,-100,100,st.pwr));pw.value=st.pwr;save()});
-      du.addEventListener('change',function(){st.dur=Math.round(num(du.value,0.1,60,st.dur)*10)/10;du.value=st.dur;save();paintSeqInfo()});
-      pr.addEventListener('change',function(){st.par=pr.checked;save();paintSeqInfo()});
-      $('.sDel',el).addEventListener('click',function(){sq.steps.splice(n,1);if(sq.steps[0])sq.steps[0].par=false;save();renderSteps();paintSeqInfo()});
-      $('.sUp',el).addEventListener('click',function(){if(n<1)return;sq.steps.splice(n-1,0,sq.steps.splice(n,1)[0]);sq.steps[0].par=false;save();renderSteps();paintSeqInfo()});
-      $('.sDn',el).addEventListener('click',function(){if(n>=sq.steps.length-1)return;sq.steps.splice(n+1,0,sq.steps.splice(n,1)[0]);sq.steps[0].par=false;save();renderSteps();paintSeqInfo()});
-    });
-  }
-  // removes a repeat (its start and end), keeping the blocks inside
-  function seqDropRep(sq,mk){var i=sq.steps.indexOf(mk),j=i;if(i<0) return;
-    if(mk.ch===-2){j=i+1;while(j<sq.steps.length&&sq.steps[j].ch!==-3) j++}else{j=i-1;while(j>=0&&sq.steps[j].ch!==-2) j--}
-    sq.steps=seqNorm(sq.steps.filter(function(q,k){return k!==i&&k!==j}))}
   var recQBtns=[];
   function runRecBtn(r){
     if(S.play&&S.play.rid===r.id){stopPlay(true);return}
@@ -825,6 +778,7 @@
     paintQuick();
   }
   function paintQuick(){
+    seqFix();
     if(!quickBtns) return;
     recQBtns.forEach(function(q){
       var mine=!!(S.play&&S.play.rid===q.r.id);
@@ -836,11 +790,11 @@
       var mine=!!(S.play&&S.play.seq===q.sq.id);
       q.b.classList.toggle('on',mine);
       q.b.textContent=(mine?'\u25A0 ':'\u25B6 ')+q.sq.name;
-      q.b.disabled=!mine&&(!!S.rec||!!S.play||S.estop||!q.sq.steps.length);
+      q.b.disabled=!mine&&(!!S.rec||!!S.play||S.estop||!q.sq.tk.b.length);
     });
     var cur=seqCur();
     seqRun.textContent=(S.play&&cur&&S.play.seq===cur.id)?'Stop':'Run';
-    seqRun.disabled=!cur||!cur.steps.length||(!S.play&&(S.estop||!!S.rec))||(!!S.play&&S.play.seq!==cur.id);
+    seqRun.disabled=!cur||!cur.tk.b.length||(!S.play&&(S.estop||!!S.rec))||(!!S.play&&S.play.seq!==cur.id);
     if(typeof paintBoard==='function') paintBoard();
   }
   function runSeq(id){
@@ -848,7 +802,7 @@
     if(!sq) return;
     if(S.play&&S.play.seq===id){stopPlay(true);setSeqNote('');return}
     setSeqNote('');
-    if(S.play||S.rec||S.estop||!sq.steps.length) return;
+    if(S.play||S.rec||S.estop||!sq.tk.b.length) return;
     startPlay(compileSeq(sq),{seq:id,loop:sq.loop,reps:sq.reps,delay:sq.delay});
   }
   function syncSeq(){
@@ -863,11 +817,10 @@
     seqLoop.checked=!!(cur&&cur.loop);seqLoop.disabled=!cur;
     seqReps.value=String(cur?cur.reps:1);seqSpeed.value=String(cur?cur.speed:1);seqDelay.value=String(cur?cur.delay:0);
     seqReps.disabled=!cur||!!cur.loop;seqSpeed.disabled=!cur;seqDelay.disabled=!cur;
-    $('#stepAdd').disabled=!cur||cur.steps.length>=MAX_STEPS;
     $('#seqDup').disabled=!cur||C.seq.length>=MAX_SEQ;
     $('#seqDel').disabled=!cur;
     $('#seqNew').disabled=C.seq.length>=MAX_SEQ;
-    renderSteps();paintSeqInfo();renderQuick();buildGpMap();
+    paintSeqInfo();renderQuick();buildGpMap();if(typeof tkRender==='function') tkRender();
   }
   seqSel.addEventListener('change',function(){seqCur_=seqSel.value;syncSeq()});
   seqName.addEventListener('input',function(){
@@ -880,15 +833,9 @@
   seqReps.addEventListener('change',function(){var c=seqCur();if(c){c.reps=pickOf(seqReps.value,[1,2,3,5,10],1);save()}});
   seqSpeed.addEventListener('change',function(){var c=seqCur();if(c){c.speed=pickOf(seqSpeed.value,[0.5,0.75,1,1.5,2],1);save();paintSeqInfo()}});
   seqDelay.addEventListener('change',function(){var c=seqCur();if(c){c.delay=pickOf(seqDelay.value,[0,1,2,3,5,10],0);save()}});
-  $('#stepAdd').addEventListener('click',function(){
-    var c=seqCur();if(!c||c.steps.length>=MAX_STEPS) return;
-    var idx=activeIdx();
-    c.steps.push({ch:idx.length?idx[0]:-1,pwr:50,dur:1,par:false});
-    save();syncSeq();
-  });
   $('#seqNew').addEventListener('click',function(){
     if(C.seq.length>=MAX_SEQ) return;
-    var n={id:uid(),name:(store.prefs.lang==='ms'?'Jujukan ':'Sequence ')+(C.seq.length+1),loop:false,reps:1,speed:1,delay:0,steps:[]};
+    var n={id:uid(),name:(store.prefs.lang==='ms'?'Jujukan ':'Sequence ')+(C.seq.length+1),loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:activeIdx().slice(0,4),z:null,mk:[]}};
     C.seq.push(n);seqCur_=n.id;save();syncSeq();
   });
   $('#seqDup').addEventListener('click',function(){
@@ -903,398 +850,12 @@
   });
   seqRun.addEventListener('click',function(){var c=seqCur();if(c) runSeq(c.id)});
   syncSeq();
-  // ---- Block editor: build a sequence by picking, dragging and placing blocks ----
-  // Works on the same steps as the list above ({ch,pwr,dur,par}); blocks that run "together" sit in one column.
-  var BK={el:null,undo:[],redo:[],drag:null,pop:null,raf:0,popSnap:false};
-  var BKI={back:'<path d="M15 18l-6-6 6-6"/>',loop:'<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/>',
-    undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
-    play:'<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
-    wait:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',bin:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',par:'<path d="M4 7h16M4 17h16"/>',
-    arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',
-    help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/>',blk:'<rect x="3" y="6" width="7" height="12" rx="2"/><rect x="14" y="6" width="7" height="12" rx="2"/>',tl:'<path d="M4 6h9M8 12h12M4 18h7"/>'};
-  try{BK.view=localStorage.getItem('mk6bkv')==='t'?'t':'b'}catch(_){BK.view='b'}
-  function bkI(k,c){return '<svg class="bk-i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+BKI[k]+'</svg>'}
-  function bkEsc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function bkFl(sq){var f=[];bkGroups(sq).forEach(function(g){g.forEach(function(x){f.push(x)})});return f}
-  function bkGroups(sq){var g=[];sq.steps.forEach(function(st,n){if(n>0&&st.par&&g.length&&!seqIsMk(st)&&!seqIsMk(sq.steps[n-1])) g[g.length-1].push(st); else g.push([st])});return g}
-  function bkFlat(G){var out=[];G.forEach(function(g){g.forEach(function(st,k){st.par=k>0&&!seqIsMk(st);out.push(st)})});return seqNorm(out)}
-  // when each block runs (a block inside a repeat runs several times): m = block -> [[start,end,rep]], lp = repeat start -> [[start,end]] per round, cols = columns as they run
-  function bkTimes(sq){var t=0,ls=0,m=new Map(),lp=new Map(),cols=[],X=seqExpand(sq.steps);
-    X.forEach(function(ex,n){var st=ex.st,a=(ex.par&&n>0)?ls:t;ls=a;var e=a+Math.round(st.dur*1000/(sq.speed||1));
-      if(!m.has(st)) m.set(st,[]);m.get(st).push([a,e,ex.rep]);
-      if(ex.lp){if(!lp.has(ex.lp)) lp.set(ex.lp,[]);var L=lp.get(ex.lp);if(!L[ex.rep]) L[ex.rep]=[a,e];else{L[ex.rep][0]=Math.min(L[ex.rep][0],a);L[ex.rep][1]=Math.max(L[ex.rep][1],e)}}
-      if(ex.par&&cols.length){var c=cols[cols.length-1];c.e=Math.max(c.e,e);c.cs.push(bkCol(st.ch))} else cols.push({s:a,e:e,cs:[bkCol(st.ch)]});
-      t=Math.max(t,e)});
-    return {m:m,lp:lp,cols:cols,total:t}}
-  function bkAt(q,t){if(!q) return null;for(var k=0;k<q.length;k++) if(t>=q[k][0]&&t<q[k][1]) return q[k];return null}
-  // channel tag in the editor: A–F with one hub; A1, B1 … A2, B2 … with two or three hubs
-  function bkTag(i){return tagOf(i)}
-  function bkCol(ch){return ch<0?'#7c8698':(pcolOf(tagOf(ch))||'#9aa3b0')}
-  function bkSnap(){var sq=seqCur();if(!sq) return;BK.undo.push(JSON.stringify(sq.steps));if(BK.undo.length>60) BK.undo.shift();BK.redo=[]}
-  function bkCommit(){var sq=seqCur();if(sq&&sq.steps[0]) sq.steps[0].par=false;save();syncSeq();bkRender()}
-  function bkBuzz(){mk6Hap('drag')}
   // build 159: one short vibration per kind of action (follows the Vibration setting)
   function mk6Hap(kind){if(store.prefs.haptic===false) return;var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
     if(NB&&NB.haptic){try{NB.haptic(kind)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(ms)}catch(_){}}}
-  function bkBuild(){
-    var el=document.createElement('div');el.className='bke';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Block editor');
-    el.innerHTML='<div class="bk-bar"><button type="button" class="bk-ib" data-a="back" aria-label="Back">'+bkI('back')+'</button>'+
-      '<select class="bk-sel" aria-label="Sequence"></select>'+
-      '<div class="bk-chips"><div class="bk-vw" role="group" aria-label="View"><button type="button" data-a="vb" aria-label="Blocks">'+bkI('blk')+'<span>Blocks</span></button><button type="button" data-a="vt" aria-label="Timeline">'+bkI('tl')+'<span>Timeline</span></button></div><button type="button" class="bk-chip" data-a="loop" aria-label="Loop">'+bkI('loop')+'<span>Loop</span></button>'+
-      '<button type="button" class="bk-chip" data-a="reps"><svg class="bk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /><path d="M11 10h1v4" /></svg><span></span></button><button type="button" class="bk-chip" data-a="speed"><svg class="bk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg><span></span></button></div>'+
-      '<button type="button" class="bk-ib" data-a="help" aria-label="How to use the block editor">'+bkI('help')+'</button><button type="button" class="bk-ib" data-a="undo" aria-label="Undo">'+bkI('undo')+'</button><button type="button" class="bk-ib" data-a="redo" aria-label="Redo">'+bkI('redo')+'</button>'+
-      '<button type="button" class="bk-run" data-a="run"><span class="ic"></span><span class="l">Run</span><span class="t"></span></button></div>'+
-      '<div class="bk-mid"><div class="bk-cv"><div class="bk-flow"></div><div class="bk-tl" hidden></div><div class="bk-slot" hidden></div></div>'+
-      '<div class="bk-hint" hidden></div><div class="bk-bin" hidden aria-label="Delete">'+bkI('bin')+'</div></div>'+
-      '<div class="bk-dock"><div class="bk-dl">BLOCKS</div><div class="bk-dk"></div></div>';
-    document.body.appendChild(el);BK.el=el;
-    el.addEventListener('click',function(e){
-      var b=e.target.closest('[data-a]');if(!b||!el.contains(b)) return;var a=b.getAttribute('data-a'),sq=seqCur();
-      if(a==='back'){bkClose();return}
-      if(a==='help'){bkGuide(true);return}
-      if(a==='vb'||a==='vt'){BK.view=a==='vt'?'t':'b';try{localStorage.setItem('mk6bkv',BK.view)}catch(_){}bkPopClose();bkRender();return}
-      if(!sq) return;
-      if(a==='loop'){bkSnap();sq.loop=!sq.loop;bkCommit()}
-      else if(a==='reps'){var R=[1,2,3,5,10];sq.reps=R[(R.indexOf(sq.reps)+1)%R.length];bkCommit()}
-      else if(a==='speed'){var P=[0.5,0.75,1,1.5,2];sq.speed=P[(P.indexOf(sq.speed)+1)%P.length];bkCommit()}
-      else if(a==='undo'&&BK.undo.length){BK.redo.push(JSON.stringify(sq.steps));sq.steps=JSON.parse(BK.undo.pop());bkPopClose();bkCommit()}
-      else if(a==='redo'&&BK.redo.length){BK.undo.push(JSON.stringify(sq.steps));sq.steps=JSON.parse(BK.redo.pop());bkPopClose();bkCommit()}
-      else if(a==='run'){bkPopClose();runSeq(sq.id);bkRender()}
-    });
-    $('.bk-sel',el).addEventListener('change',function(){seqCur_=this.value;BK.undo=[];BK.redo=[];bkPopClose();syncSeq();bkRender()});
-    // empty canvas: drag to scroll sideways, tap to close the editor popup
-    var cv=$('.bk-cv',el);
-    cv.addEventListener('pointerdown',function(e){if(e.target.closest('.bk-b')) return;bkPopClose()});
-    $('.bk-dk',el).addEventListener('pointerdown',bkDockDown);
-    cv.addEventListener('pointerdown',bkBlockDown);
-    cv.addEventListener('pointerdown',bkTlDown);
-  }
-  function bkOpen(){
-    if(store.prefs.kid&&store.prefs.kid.on) return;
-    if(!C.seq.length) $('#seqNew').click();
-    if(!seqCur()) return;
-    if(!BK.el) bkBuild();
-    BK.undo=[];BK.redo=[];BK.el.hidden=false;document.documentElement.classList.add('bk-open');bkRender();
-    if(!store.prefs.bkGuide) bkGuide(false);
-    cancelAnimationFrame(BK.raf);BK.raf=requestAnimationFrame(bkTick);
-  }
-  function bkClose(){if(!BK.el) return;bkPopClose();bkDragEnd(null);BK.el.hidden=true;document.documentElement.classList.remove('bk-open');cancelAnimationFrame(BK.raf)}
-  function bkBlockHTML(st){
-    var c=bkCol(st.ch),w=Math.max(6,Math.min(100,st.dur/3*100));
-    if(st.ch<0) return '<div class="bk-b bk-wait" style="--c:'+c+'"><div class="h"><span class="bkt">'+bkI('wait')+'</span><span class="nm">Wait</span></div><div class="v"><b>'+st.dur.toFixed(1)+'</b><span>s</span></div><div class="dur"><i style="width:'+w+'%"></i></div><span class="shn"></span></div>';
-    var p=st.pwr,a=Math.abs(p)/100*88,t=bkTag(st.ch);
-    return '<div class="bk-b" style="--c:'+c+'"><div class="h"><span class="bkt">'+bkEsc(t)+'</span><span class="nm">'+bkEsc(C.ch[st.ch]?C.ch[st.ch].name:t)+'</span></div>'+
-      '<div class="v"><b>'+(p>0?'+':p<0?'−':'')+Math.abs(p)+'</b><span>% · '+st.dur.toFixed(1)+' s</span></div>'+
-      '<svg class="ring'+(p<0?' neg':'')+'" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" class="r0"/><circle cx="18" cy="18" r="14" class="r1" stroke-dasharray="'+a.toFixed(1)+' 88"'+'/></svg>'+
-      '<div class="dur"><i style="width:'+w+'%"></i></div><span class="shn"></span></div>';
-  }
-  function bkRender(){
-    if(!BK.el||BK.el.hidden) return;
-    var sq=seqCur(),el=BK.el;if(!sq) return;
-    var sel=$('.bk-sel',el);sel.innerHTML='';C.seq.forEach(function(x){var o=document.createElement('option');o.value=x.id;o.textContent=x.name||'(unnamed)';sel.appendChild(o)});sel.value=sq.id;
-    var lp=$('[data-a=loop]',el);lp.classList.toggle('on',!!sq.loop);
-    // build 165: short chips (icon + value) so the bar fits; the full name is the label
-    var rp=$('[data-a=reps]',el);var nR=sq.reps||1,nS=sq.speed||1;rp.querySelector('span').textContent=nR+'×';rp.disabled=!!sq.loop;var tw=typeof tr2==='function'?tr2:function(x){return x};rp.setAttribute('aria-label',tw('Repeat')+' '+nR+'×');rp.title=tw('Repeat');
-    var spd=$('[data-a=speed]',el);spd.querySelector('span').textContent=nS+'×';spd.setAttribute('aria-label',tw('Speed')+' '+nS+'×');spd.title=tw('Speed');
-    $('[data-a=undo]',el).disabled=!BK.undo.length;$('[data-a=redo]',el).disabled=!BK.redo.length;
-    var tlv=BK.view==='t';el.classList.toggle('tlv',tlv);[].forEach.call(el.querySelectorAll('.bk-vw [data-a]'),function(b){var on=(b.getAttribute('data-a')==='vt')===tlv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-    $('.bk-tl',el).hidden=!tlv;
-    var G=bkGroups(sq),fl=$('.bk-flow',el),h='<div class="bk-start">'+bkI('play')+'<span>Start</span></div>';
-    var idx=0;
-    var inLp=false;
-    G.forEach(function(g,gi){
-      var st0=g[0];
-      if(st0.ch===-2){inLp=true;h+='<div class="bk-loop"><div class="bk-w" data-w="'+gi+'"></div><div class="bk-g bk-cap s" data-g="'+gi+'" data-i="'+(idx++)+'"><span class="ll">'+bkI('loop')+'<b>'+st0.pwr+'\u00d7</b></span><span class="rn"></span></div>';return}
-      if(st0.ch===-3){h+='<div class="bk-w" data-w="'+gi+'"></div><div class="bk-g bk-cap e" data-g="'+gi+'" data-i="'+(idx++)+'"></div></div>';inLp=false;return}
-      h+='<div class="bk-w" data-w="'+gi+'"></div>';
-      if(g.length>1) h+='<div class="bk-g bk-par" data-g="'+gi+'"><span class="pl">'+bkI('par')+'TOGETHER</span>';
-      else h+='<div class="bk-g" data-g="'+gi+'">';
-      g.forEach(function(st,k){h+=bkBlockHTML(st).replace('<div class="bk-b','<div data-i="'+(idx++)+'" data-k="'+k+'" class="bk-b')});
-      h+='</div>';
-    });
-    if(inLp) h+='</div>';
-    if(!G.length) h+='<div class="bk-w"></div><div class="bk-empty">'+bkI('arrow')+'Drag a block from below, or tap one to add it</div>';
-    fl.innerHTML=tlv?'':h;
-    if(tlv) bkTlRender(sq);
-    // blocks just added pop in
-    if(BK.fresh){[].forEach.call(fl.querySelectorAll('.bk-b'),function(b){var st=bkFl(sq)[+b.getAttribute('data-i')];if(BK.fresh.indexOf(st)>=0) b.classList.add('pop')});BK.fresh=null}
-    var dk=$('.bk-dk',el),dh='';
-    activeIdx().forEach(function(i){var t=bkTag(i);dh+='<button type="button" class="bk-pk" data-ch="'+i+'" style="--c:'+bkCol(i)+'"><span class="bkt">'+bkEsc(t)+'</span><span>'+bkEsc(C.ch[i].name)+'</span></button>'});
-    dh+='<span class="bk-dsep"></span><button type="button" class="bk-pk" data-ch="-1" style="--c:#7c8698">'+bkI('wait')+'<span>Wait</span></button>'+
-      '<button type="button" class="bk-pk" data-ch="-2" style="--c:#EF9F27">'+bkI('loop')+'<span>Repeat</span></button>';
-    dk.innerHTML=dh;
-    if(BK.pop) bkPopPlace();
-    bkPaintRun();
-  }
-  function bkPaintRun(){
-    var sq=seqCur(),el=BK.el;if(!sq||!el) return;
-    var on=!!(S.play&&S.play.seq===sq.id),T=bkTimes(sq),tot=Math.max(1,Math.min(T.total,MAX_REC_MS));
-    var t=on?Math.max(0,Math.min(tot,performance.now()-S.play.start)):0;
-    var rb=$('.bk-run',el);rb.classList.toggle('on',on);
-    var lab=on?'Stop':'Run';if($('.l',rb).textContent!==lab){$('.l',rb).textContent=lab;$('.ic',rb).innerHTML=bkI(on?'stop':'play')}
-    var tt=on?(t/1000).toFixed(1)+' / '+(tot/1000).toFixed(1)+' s':(T.total/1000).toFixed(1)+' s';if($('.t',rb).textContent!==tt) $('.t',rb).textContent=tt;
-    rb.disabled=!sq.steps.length||(!on&&(!!S.play||!!S.rec||S.estop));
-    el.classList.toggle('playing',on);
-    var bl=el.querySelectorAll('.bk-flow .bk-b'),G=bkGroups(sq),fl=[];G.forEach(function(g){g.forEach(function(st){fl.push(st)})});
-    [].forEach.call(bl,function(b){var st=fl[+b.getAttribute('data-i')],q=on?bkAt(T.m.get(st),t):null,r=!!q,all=T.m.get(st)||[],dn=on&&!r&&all.length&&t>=all[all.length-1][1];
-      if(b.classList.contains('running')!==r) b.classList.toggle('running',r);
-      if(b.classList.contains('done')!==!!dn) b.classList.toggle('done',!!dn);
-      var i=b.querySelector('.dur i');if(i&&st){var w=r?((t-q[0])/Math.max(1,q[1]-q[0])*100):Math.max(6,Math.min(100,st.dur/3*100));i.style.width=w+'%'}});
-    [].forEach.call(el.querySelectorAll('.bk-flow .bk-cap.s'),function(c){var mk=fl[+c.getAttribute('data-i')],L=T.lp.get(mk)||[],k=-1;
-      if(on) for(var z=0;z<L.length;z++) if(L[z]&&t>=L[z][0]&&t<L[z][1]){k=z;break}
-      var tx=k>=0?(k+1)+' / '+mk.pwr:'';var rn=c.querySelector('.rn');if(rn.textContent!==tx) rn.textContent=tx;
-      if(c.parentNode.classList.contains('running')!==(k>=0)) c.parentNode.classList.toggle('running',k>=0)});
-    if(on&&!BK.drag&&!BK.pop&&BK.view!=='t'){var rn=el.querySelector('.bk-flow .bk-b.running');
-      if(rn&&rn!==BK.follow){BK.follow=rn;var cv=$('.bk-cv',el),cr=cv.getBoundingClientRect(),br=rn.getBoundingClientRect();
-        if(br.left<cr.left+16||br.right>cr.right-16){var to=cv.scrollLeft+(br.left+br.width/2)-(cr.left+cr.width/2);try{cv.scrollTo({left:to,behavior:'smooth'})}catch(_){cv.scrollLeft=to}}}}
-    if(!on) BK.follow=null;
-    if(BK.view==='t') bkTlPaint(on,t,T);
-    [].forEach.call(el.querySelectorAll('.bk-w'),function(w){var g=G[+w.getAttribute('data-w')],q=g&&(seqIsMk(g[0])?null:T.m.get(g[0]));var lv=on&&q&&q.length&&t>=q[0][0];if(w.classList.contains('live')!==!!lv) w.classList.toggle('live',!!lv)});
-  }
-  function bkTick(){if(!BK.el||BK.el.hidden) return;bkPaintRun();BK.raf=requestAnimationFrame(bkTick)}
-  // ---- dragging ----
-  function bkDockDown(e){
-    var pk=e.target.closest('.bk-pk');if(!pk) return;
-    var ch=+pk.getAttribute('data-ch'),dk=$('.bk-dk',BK.el),x0=e.clientX,y0=e.clientY,sl=dk.scrollLeft,mode='';
-    e.preventDefault();try{pk.setPointerCapture(e.pointerId)}catch(_){}
-    var mv=function(ev){var dx=ev.clientX-x0,dy=ev.clientY-y0;
-      if(!mode){if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)) mode='drag'; else if(Math.abs(dx)>8) mode='scroll'; else return;
-        if(mode==='drag') bkDragStart(bkNew(ch),null,pk,ev)}
-      if(mode==='scroll') dk.scrollLeft=sl-dx; else bkDragMove(ev)};
-    var up=function(ev){pk.removeEventListener('pointermove',mv);pk.removeEventListener('pointerup',up);pk.removeEventListener('pointercancel',up);
-      if(mode==='drag'){if(BK.view==='t'){var dd=BK.drag;bkDragEnd(null);if(dd&&ev.type==='pointerup'){var c2=$('.bk-cv',BK.el).getBoundingClientRect();if(ev.clientY<c2.bottom&&ev.clientY>c2.top) bkAddEnd(dd.st)}} else bkDragEnd(ev.type==='pointerup'?ev:null)}
-      else if(!mode&&ev.type==='pointerup') bkAddEnd(bkNew(ch))};
-    pk.addEventListener('pointermove',mv);pk.addEventListener('pointerup',up);pk.addEventListener('pointercancel',up);
-  }
-  function bkNew(ch){return ch===-2?{ch:-2,pwr:2,dur:0.1,par:false}:{ch:ch,pwr:ch<0?0:50,dur:1,par:false}}
-  function bkInLoop(sq,gi){var G=bkGroups(sq),o=false;for(var k=0;k<gi&&k<G.length;k++){if(G[k][0].ch===-2) o=true;else if(G[k][0].ch===-3) o=false}return o}
-  function bkAddEnd(st){var sq=seqCur();if(!sq) return;var need=st.ch===-2?2:1;if(sq.steps.length+need>MAX_STEPS){toast('A sequence can have up to '+MAX_STEPS+' blocks.');return}
-    if(st.ch===-2&&bkInLoop(sq,1e9)){toast('A repeat can\u2019t go inside another repeat.');return}
-    bkSnap();sq.steps.push(st);if(st.ch===-2) sq.steps.push({ch:-3,pwr:0,dur:0.1,par:false});BK.fresh=[st];bkBuzz();bkCommit();var cv=$('.bk-cv',BK.el);cv.scrollLeft=cv.scrollWidth}
-  function bkBlockDown(e){
-    var cap=e.target.closest('.bk-cap');if(cap&&cap.closest('.bk-flow')){bkCapDown(e,cap);return}
-    var b=e.target.closest('.bk-b');if(!b||!b.closest('.bk-flow')) return;
-    var sq=seqCur(),fl=[];bkGroups(sq).forEach(function(g){g.forEach(function(st){fl.push(st)})});
-    var st=fl[+b.getAttribute('data-i')];if(!st) return;
-    var cv=$('.bk-cv',BK.el),x0=e.clientX,y0=e.clientY,sl=cv.scrollLeft,mode='',ev0=e;
-    e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}
-    var lp=setTimeout(function(){if(!mode){mode='drag';bkBuzz();bkDragStart(st,b,b,ev0)}},260);
-    var mv=function(ev){ev0=ev;var dx=ev.clientX-x0,dy=ev.clientY-y0;
-      if(!mode){if(Math.hypot(dx,dy)<8) return;clearTimeout(lp);mode=Math.abs(dy)>Math.abs(dx)*1.2?'drag':'scroll';if(mode==='drag') bkDragStart(st,b,b,ev)}
-      if(mode==='scroll') cv.scrollLeft=sl-dx; else bkDragMove(ev)};
-    var up=function(ev){clearTimeout(lp);b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);
-      if(mode==='drag') bkDragEnd(ev.type==='pointerup'?ev:null);
-      else if(!mode&&ev.type==='pointerup') bkPopOpen(st,b)};
-    b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
-  }
-  function bkDragStart(st,src,from,ev){
-    bkPopClose();
-    var r=from.getBoundingClientRect(),gh=document.createElement('div');gh.className='bk-ghost';
-    gh.innerHTML=bkBlockHTML(st);gh.style.width=Math.max(120,src?r.width:128)+'px';
-    BK.el.appendChild(gh);
-    BK.drag={st:st,src:src,gh:gh,ox:src?ev.clientX-r.left:60,oy:src?ev.clientY-r.top:40,tgt:null,key:''};
-    if(src) src.classList.add('lift');
-    $('.bk-bin',BK.el).hidden=false;BK.el.classList.add('dragging');
-    bkDragMove(ev);
-  }
-  function bkTarget(x,y){
-    var el=BK.el,bin=$('.bk-bin',el).getBoundingClientRect();
-    if(x>=bin.left-6&&x<=bin.right+6&&y>=bin.top-6&&y<=bin.bottom+6) return {bin:true};
-    var cvr=$('.bk-cv',el).getBoundingClientRect();
-    var gs=[].slice.call(el.querySelectorAll('.bk-flow .bk-g'));
-    for(var i=0;i<gs.length;i++){var r=gs[i].getBoundingClientRect();
-      if(gs[i].classList.contains('bk-cap')||(BK.drag&&BK.drag.st.ch===-2)) continue;
-      if(x>r.left+16&&x<r.right-16&&y>r.top-34&&y<r.bottom+34&&y>cvr.top&&y<cvr.bottom){
-        var bs=[].slice.call(gs[i].querySelectorAll('.bk-b')),pos=bs.length;
-        for(var k=0;k<bs.length;k++){var q=bs[k].getBoundingClientRect();if(y<q.top+q.height/2){pos=k;break}}
-        return {par:true,g:i,pos:pos}}}
-    var gi=gs.length;for(var j=0;j<gs.length;j++){var rr=gs[j].getBoundingClientRect(),mid=gs[j].classList.contains('s')&&gs[j].classList.contains('bk-cap')?rr.left+8:rr.left+rr.width/2;if(x<mid){gi=j;break}}
-    if(y<cvr.top-10||y>cvr.bottom+10) return null;
-    return {seq:true,gi:gi};
-  }
-  function bkDragMove(ev){
-    var d=BK.drag;if(!d) return;
-    d.gh.style.transform='translate('+(ev.clientX-d.ox)+'px,'+(ev.clientY-d.oy)+'px) rotate(-4deg) scale(1.05)';
-    var t=bkTarget(ev.clientX,ev.clientY),key=t?(t.bin?'bin':t.par?'p'+t.g+'.'+t.pos:'s'+t.gi):'';
-    // auto-scroll near the edges of the canvas
-    var cv=$('.bk-cv',BK.el),cr=cv.getBoundingClientRect();
-    if(ev.clientY>cr.top&&ev.clientY<cr.bottom){if(ev.clientX<cr.left+40) cv.scrollLeft-=12; else if(ev.clientX>cr.right-40) cv.scrollLeft+=12}
-    if(key!==d.key){d.key=key;d.tgt=t;if(t) bkBuzz();bkSlot(t)}
-  }
-  function bkSlot(t){
-    var el=BK.el,sl=$('.bk-slot',el),bin=$('.bk-bin',el),hint=$('.bk-hint',el),cv=$('.bk-cv',el),cr=cv.getBoundingClientRect();
-    bin.classList.toggle('hot',!!(t&&t.bin));
-    if(!t||t.bin){sl.hidden=true;hint.hidden=!t;if(t) hint.innerHTML=bkI('bin')+'<span>Let go to <b>delete</b> this block</span>';return}
-    var gs=el.querySelectorAll('.bk-flow .bk-g'),r;
-    sl.hidden=false;
-    if(t.par){var g=gs[t.g].getBoundingClientRect(),bs=gs[t.g].querySelectorAll('.bk-b'),y=t.pos<bs.length?bs[t.pos].getBoundingClientRect().top-5:bs[bs.length-1].getBoundingClientRect().bottom+3;
-      sl.className='bk-slot h';sl.style.cssText='left:'+(g.left-cr.left+cv.scrollLeft+6)+'px;top:'+(y-cr.top)+'px;width:'+(g.width-12)+'px';
-      hint.innerHTML=bkI('par')+'<span>Let go to run <b>together</b> with this column</span>'}
-    else{var x;if(t.gi<gs.length){var gt=gs[t.gi];r=(gt.classList.contains('bk-cap')?gt.parentNode:gt).getBoundingClientRect();x=gt.classList.contains('e')?gt.getBoundingClientRect().left-8:r.left-11}else if(gs.length){r=gs[gs.length-1].getBoundingClientRect();x=r.right+5}else{r=$('.bk-start',el).getBoundingClientRect();x=r.right+5}
-      sl.className='bk-slot v';sl.style.cssText='left:'+(x-cr.left+cv.scrollLeft)+'px;top:'+(r.top-cr.top)+'px;height:'+r.height+'px';
-      hint.innerHTML=bkI('arrow')+'<span>Let go to place it <b>'+(t.gi===0?'first':t.gi>=gs.length?'last':'here')+'</b></span>'}
-    hint.hidden=false;
-  }
-  function bkDragEnd(ev){
-    var d=BK.drag;if(!d) return;BK.drag=null;mk6Hap('drop');
-    var t=ev?bkTarget(ev.clientX,ev.clientY):null,sq=seqCur();  // before the bin hides, so a drop on it counts
-    d.gh.remove();if(d.src) d.src.classList.remove('lift');
-    var el=BK.el;$('.bk-slot',el).hidden=true;$('.bk-hint',el).hidden=true;$('.bk-bin',el).hidden=true;$('.bk-bin',el).classList.remove('hot');el.classList.remove('dragging');
-    if(!t||!sq) return;
-    if(t.bin){if(d.src){bkSnap();sq.steps=sq.steps.filter(function(s){return s!==d.st});bkCommit()}return}
-    if(!d.src&&sq.steps.length+(d.st.ch===-2?2:1)>MAX_STEPS){toast('A sequence can have up to '+MAX_STEPS+' blocks.');return}
-    if(d.st.ch===-2){var gi=t.par?t.g:t.gi;if(bkInLoop(sq,gi)){toast('A repeat can\u2019t go inside another repeat.');return}
-      var G2=bkGroups(sq);G2.splice(gi,0,[d.st],[{ch:-3,pwr:0,dur:0.1,par:false}]);bkSnap();sq.steps=bkFlat(G2);bkCommit();return}
-    var was=JSON.stringify(sq.steps),G=bkGroups(sq),M={m:1};
-    if(t.par) G[t.g].splice(t.pos,0,M); else G.splice(t.gi,0,[M]);
-    G=G.map(function(g){return g.filter(function(s){return s!==d.st}).map(function(s){return s===M?d.st:s})}).filter(function(g){return g.length});
-    var nw=bkFlat(G);
-    if(JSON.stringify(nw)===was&&d.src){bkRender();return}
-    BK.undo.push(was);if(BK.undo.length>60) BK.undo.shift();BK.redo=[];
-    BK.fresh=[d.st];sq.steps=nw;bkCommit();
-  }
-  // ---- timeline view: one track per channel, bars on a time ruler (same steps as the blocks) ----
-  var TLW=56;
-  function bkTlScale(sq,T){var cv=$('.bk-cv',BK.el),w=Math.max(200,cv.clientWidth-24-TLW-30),sec=Math.max(1,T.total/1000);return Math.max(36,Math.min(240,w/sec))}
-  function bkTlRender(sq){
-    var box=$('.bk-tl',BK.el),T=bkTimes(sq),pps=bkTlScale(sq,T),fl=bkFl(sq),rows=[],h='';
-    BK.tl={pps:pps,T:T};
-    fl.forEach(function(st){if(seqIsMk(st)) return;var k=st.ch<0?-1:st.ch;if(rows.indexOf(k)<0) rows.push(k)});
-    rows.sort(function(a,b){return (a<0?1:0)-(b<0?1:0)}); // order of first use, Wait last
-    var sec=Math.max(1,Math.ceil(T.total/1000)),stp=pps<50?2:1,W=TLW+sec*pps+40;
-    h+='<div class="tl-ru" style="width:'+W+'px">';for(var q=0;q<=sec;q+=stp) h+='<span style="left:'+(TLW+q*pps)+'px">'+q+'s</span>';h+='</div>';
-    if(!rows.length) h+='<div class="bk-empty tl-e">'+bkI('arrow')+'Drag a block from below, or tap one to add it</div>';
-    rows.forEach(function(k){
-      var c=bkCol(k);
-      h+='<div class="tl-r" style="width:'+W+'px"><span class="tl-l" style="--c:'+c+'">'+(k<0?bkI('wait'):'<span class="bkt">'+bkEsc(bkTag(k))+'</span>')+'</span><div class="tl-tk">';
-      fl.forEach(function(st,i){if(seqIsMk(st)||(st.ch<0?-1:st.ch)!==k) return;
-        (T.m.get(st)||[]).forEach(function(qq,n){var x=qq[0]*pps/1000,w=Math.max(10,(qq[1]-qq[0])*pps/1000);
-          var lb=st.ch<0?st.dur.toFixed(1)+' s':(st.pwr>0?'+':st.pwr<0?'−':'')+Math.abs(st.pwr)+'%';
-          h+='<div class="tl-b'+(n>0?' rp':'')+(st.ch<0?' wt':'')+'" '+(n===0?'data-i="'+i+'"':'data-r="'+i+'"')+' style="left:'+x.toFixed(1)+'px;width:'+w.toFixed(1)+'px;--c:'+c+'"><span>'+lb+'</span>'+(n===0?'<i class="tl-h" aria-label="Drag to change the time"></i>':'')+'</div>'})});
-      h+='</div></div>';
-    });
-    h+='<div class="tl-ph" hidden></div>';
-    box.innerHTML=h;
-    if(BK.fresh){var b=box.querySelector('.tl-b[data-i="'+fl.indexOf(BK.fresh[0])+'"]');if(b) b.classList.add('pop');BK.fresh=null}
-  }
-  function bkTlPaint(on,t,T){
-    var box=$('.bk-tl',BK.el),ph=box&&box.querySelector('.tl-ph');if(!ph||!BK.tl) return;
-    ph.hidden=!on;if(on) ph.style.left=(TLW+t*BK.tl.pps/1000)+'px';
-    var fl=bkFl(seqCur()||{steps:[]});
-    [].forEach.call(box.querySelectorAll('.tl-b'),function(b){var i=b.getAttribute('data-i');if(i===null) i=b.getAttribute('data-r');var st=fl[+i];
-      var x=parseFloat(b.style.left)*1000/BK.tl.pps,w=parseFloat(b.style.width)*1000/BK.tl.pps,r=on&&t>=x&&t<x+w;
-      if(b.classList.contains('running')!==r) b.classList.toggle('running',r);
-      var dn=on&&t>=x+w;if(b.classList.contains('done')!==dn) b.classList.toggle('done',dn)});
-    if(on&&!BK.pop){var cv=$('.bk-cv',BK.el),px=TLW+t*BK.tl.pps/1000+12;if(px<cv.scrollLeft+TLW+20||px>cv.scrollLeft+cv.clientWidth-30) cv.scrollLeft=Math.max(0,px-cv.clientWidth/3)}
-  }
-  function bkTlDown(e){
-    if(BK.view!=='t') return;
-    var b=e.target.closest('.tl-b');if(!b||!b.hasAttribute('data-i')) return;
-    var sq=seqCur(),fl=bkFl(sq),st=fl[+b.getAttribute('data-i')];if(!st) return;
-    var rs=!!e.target.closest('.tl-h'),x0=e.clientX,y0=e.clientY,w0=parseFloat(b.style.width),l0=parseFloat(b.style.left),mode=rs?'size':'',d0=st.dur,pps=BK.tl.pps;
-    e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}
-    bkPopClose();
-    var mv=function(ev){var dx=ev.clientX-x0,dy=ev.clientY-y0;
-      if(!mode){if(Math.hypot(dx,dy)<8) return;mode=Math.abs(dx)>=Math.abs(dy)?'move':'none';if(mode==='move'){b.classList.add('lift2');bkBuzz()}}
-      if(mode==='size'){var nd=Math.round(Math.max(0.1,Math.min(60,(w0+dx)*(sq.speed||1)/pps)) *10)/10;b.style.width=Math.max(10,nd*1000/(sq.speed||1)*pps/1000)+'px';var sp=b.querySelector('span');b.setAttribute('data-d',nd.toFixed(1)+' s');b.classList.add('sizing');b._nd=nd}
-      else if(mode==='move') b.style.transform='translateX('+dx+'px)'};
-    var up=function(ev){b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);
-      if(ev.type!=='pointerup'){bkRender();return}
-      if(mode==='size'){if(b._nd&&b._nd!==d0){bkSnap();st.dur=b._nd;bkCommit()} else bkRender();return}
-      if(mode==='move'){bkTlDrop(sq,st,(l0+ev.clientX-x0)*1000/pps);return}
-      if(!mode) bkPopOpen(st,b)};
-    b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
-  }
-  // a bar dropped at time t (ms, its left edge): it joins the column that starts there (0.06 s before to 0.15 s after) or goes before the first column that starts later
-  function bkTlDrop(sq,st,t){
-    var was=JSON.stringify(sq.steps),T=bkTimes(sq),G=bkGroups(sq).map(function(g){return g.filter(function(s){return s!==st})}).filter(function(g){return g.length}),tgt=-1,par=false;
-    for(var k=0;k<G.length;k++){var g=G[k];if(seqIsMk(g[0])) continue;var q=T.m.get(g[0]);if(!q||!q.length) continue;var s0=q[0][0];
-      if(t>=s0-60&&t<=s0+150&&st.ch>=0&&g[0].ch>=0){tgt=k;par=true;break}
-      if(s0>t){tgt=k;break}}
-    if(par) G[tgt].push(st); else if(tgt<0) G.push([st]); else G.splice(tgt,0,[st]);
-    var nw=bkFlat(G); // bkFlat sets .par on the step objects, so compare and snapshot against the copy taken first
-    if(JSON.stringify(nw)===was){bkRender();return}
-    BK.undo.push(was);if(BK.undo.length>60) BK.undo.shift();BK.redo=[];
-    BK.fresh=[st];sq.steps=nw;bkCommit();
-  }
-  // ---- first-run guide: drag, drop, run (again from the ? button) ----
-  function bkGuide(again){
-    var old=BK.el.querySelector('.bk-gd');if(old) old.remove();
-    var g=document.createElement('div');g.className='bk-gd';g.setAttribute('role','dialog');g.setAttribute('aria-label','How to use the block editor');
-    g.innerHTML='<div class="bk-gdi"><div class="bk-gdc">'+
-      '<div class="gs"><b class="n">1</b><div class="pic p1"><span class="mb" style="--c:#E24B4A"><span class="bkt">A</span>Left</span></div><b>Drag</b><small>a block from the dock up to the top</small></div>'+
-      '<div class="gs"><b class="n">2</b><div class="pic p2"><i></i><span class="ln"></span><i></i></div><b>Drop</b><small>where the yellow line shows</small></div>'+
-      '<div class="gs"><b class="n">3</b><div class="pic p3"><span class="rn">'+bkI('play')+'Run</span></div><b>Run</b><small>and watch the blocks light up</small></div>'+
-      '</div><p class="bk-gdn">Tap a block to change channel, power and time. Drag it to the bin to delete.</p><button type="button" class="bk-gdok">Got it</button></div>';
-    BK.el.appendChild(g);
-    g.querySelector('.bk-gdok').addEventListener('click',function(){g.remove();if(!store.prefs.bkGuide){store.prefs.bkGuide=true;save()}});
-    g.addEventListener('pointerdown',function(e){e.stopPropagation()});
-  }
-  // ---- quick editor popup (tap a block) ----
-  function bkPopOpen(st,b){
-    bkPopClose();
-    var el=BK.el,p=document.createElement('div');p.className='bk-pop';BK.pop={st:st,el:p};BK.popSnap=false;
-    var chs=activeIdx(),h='';
-    h+='<div class="bk-prow">'+chs.map(function(i){var t=bkTag(i);return '<button type="button" class="bk-pc'+(st.ch===i?' on':'')+'" data-c="'+i+'" style="--c:'+bkCol(i)+'">'+bkEsc(t)+'</button>'}).join('')+
-      '<button type="button" class="bk-pc w'+(st.ch<0?' on':'')+'" data-c="-1" aria-label="Wait">'+bkI('wait')+'</button>'+
-      '<button type="button" class="bk-pdel" aria-label="Delete block">'+bkI('bin')+'</button></div>';
-    if(st.ch>=0) h+='<div class="bk-lab">POWER <b class="pv"></b></div><input class="bk-rng" type="range" min="-100" max="100" step="5" aria-label="Power">'+
-      '<div class="bk-qk">'+[-100,-50,0,50,100].map(function(v){return '<button type="button" data-p="'+v+'">'+(v>0?'+':v<0?'−':'')+Math.abs(v)+'</button>'}).join('')+'</div>';
-    h+='<div class="bk-lab">TIME</div><div class="bk-step"><button type="button" data-d="-1" aria-label="Shorter">−</button><b class="dv"></b><button type="button" data-d="1" aria-label="Longer">+</button></div>';
-    var sq=seqCur(),i0=sq.steps.indexOf(st);
-    if(i0>0) h+='<label class="bk-tg"><input type="checkbox" class="bk-par"'+(st.par?' checked':'')+'><span>Run together with the block before</span></label>';
-    p.innerHTML=h;el.appendChild(p);
-    var ch=function(){if(!BK.popSnap){bkSnap();BK.popSnap=true}};
-    var paint=function(){var pv=$('.pv',p);if(pv) pv.textContent=(st.pwr>0?'+':'')+st.pwr+'%';var r=$('.bk-rng',p);if(r){r.value=st.pwr;r.style.setProperty('--f',((st.pwr+100)/2)+'%')}
-      $('.dv',p).textContent=st.dur.toFixed(1)+' s';[].forEach.call(p.querySelectorAll('[data-p]'),function(q){q.classList.toggle('on',+q.getAttribute('data-p')===st.pwr)})};
-    paint();
-    var rng=$('.bk-rng',p);
-    if(rng) rng.style.setProperty('--fc',bkCol(st.ch));
-    if(rng){rng.addEventListener('input',function(){ch();st.pwr=+rng.value;paint();save();bkRender()});rng.addEventListener('change',function(){syncSeq()})}
-    p.addEventListener('pointerdown',function(e){e.stopPropagation()});
-    p.addEventListener('click',function(e){
-      var q=e.target.closest('button,input');if(!q) return;
-      if(q.hasAttribute('data-p')){ch();st.pwr=+q.getAttribute('data-p');paint();save();syncSeq();bkRender()}
-      else if(q.hasAttribute('data-d')){ch();st.dur=Math.round(Math.max(0.1,Math.min(60,st.dur+(+q.getAttribute('data-d'))*(st.dur>=5?0.5:0.1)))*10)/10;paint();save();syncSeq();bkRender()}
-      else if(q.hasAttribute('data-c')){var c=+q.getAttribute('data-c');if(c===st.ch) return;ch();var was=st.ch;st.ch=c;if(c>=0&&was<0&&!st.pwr) st.pwr=50;save();syncSeq();var s2=st;bkPopClose();bkRender();var nb=bkFindEl(s2);if(nb) bkPopOpen(s2,nb)}
-      else if(q.classList.contains('bk-pdel')){bkSnap();sq.steps=sq.steps.filter(function(s){return s!==st});bkPopClose();bkCommit()}
-      else if(q.classList.contains('bk-par')){ch();st.par=q.checked;bkCommit()}
-    });
-    bkPopPlace();
-  }
-  function bkCapDown(e,cap){
-    var sq=seqCur(),fl=[];bkGroups(sq).forEach(function(g){g.forEach(function(st){fl.push(st)})});
-    var mk=fl[+cap.getAttribute('data-i')];if(!mk) return;if(mk.ch===-3){var i=sq.steps.indexOf(mk);while(i>=0&&sq.steps[i].ch!==-2) i--;mk=sq.steps[i];if(!mk) return}
-    var x0=e.clientX,y0=e.clientY;
-    var up=function(ev){cap.removeEventListener('pointerup',up);if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<10) bkRepPop(mk,cap)};
-    cap.addEventListener('pointerup',up);
-  }
-  function bkRepPop(mk,cap){
-    bkPopClose();
-    var el=BK.el,p=document.createElement('div');p.className='bk-pop';BK.pop={st:mk,el:p,rep:true};BK.popSnap=false;
-    p.innerHTML='<div class="bk-lab">REPEAT</div><div class="bk-step"><button type="button" data-n="-1" aria-label="Fewer">\u2212</button><b class="dv"></b><button type="button" data-n="1" aria-label="More">+</button></div>'+
-      '<button type="button" class="bk-prem">'+bkI('bin')+'<span>Remove repeat (keep the blocks)</span></button>';
-    el.appendChild(p);
-    var paint=function(){$('.dv',p).textContent=mk.pwr+' times'};paint();
-    p.addEventListener('pointerdown',function(e){e.stopPropagation()});
-    p.addEventListener('click',function(e){var q=e.target.closest('button');if(!q) return;var sq=seqCur();
-      if(!BK.popSnap){bkSnap();BK.popSnap=true}
-      if(q.hasAttribute('data-n')){mk.pwr=Math.max(2,Math.min(20,mk.pwr+(+q.getAttribute('data-n'))));paint();save();syncSeq();bkRender()}
-      else if(q.classList.contains('bk-prem')){seqDropRep(sq,mk);bkPopClose();bkCommit()}});
-    bkPopPlace();
-  }
-  function bkFindEl(st){var sq=seqCur(),fl=[];bkGroups(sq).forEach(function(g){g.forEach(function(s){fl.push(s)})});var i=fl.indexOf(st);return i<0?null:BK.el.querySelector(BK.view==='t'?'.bk-tl .tl-b[data-i="'+i+'"]':'.bk-flow [data-i="'+i+'"]:is(.bk-b,.bk-cap)')}
-  function bkPopPlace(){
-    var P=BK.pop;if(!P) return;var b=bkFindEl(P.st);if(!b){bkPopClose();return}
-    [].forEach.call(BK.el.querySelectorAll('.bk-flow .sel,.bk-tl .sel'),function(x){x.classList.remove('sel')});b.classList.add('sel');
-    var r=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,pw=Math.min(300,W-16),ph=P.el.offsetHeight;
-    var left=Math.max(8,Math.min(W-pw-8,r.left+r.width/2-pw/2)),top=r.bottom+10;if(top+ph>H-8) top=Math.max(8,r.top-ph-10);
-    P.el.style.width=pw+'px';P.el.style.left=left+'px';P.el.style.top=top+'px';
-  }
-  function bkPopClose(){if(!BK.pop) return;BK.pop.el.remove();BK.pop=null;if(BK.el)[].forEach.call(BK.el.querySelectorAll('.bk-b.sel,.tl-b.sel'),function(x){x.classList.remove('sel')})}
-  $('#seqBlocks').addEventListener('click',bkOpen);
+  $('#seqBlocks').addEventListener('click',function(){tkOpen()});
   // landscape dashboard: ••• > Blocks opens the same editor
-  $('#dbBlocks').addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();bkOpen()});
+  $('#dbBlocks').addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();tkOpen()});
 
   // ---- Feedback (sound, vibration), toast, safety ----
   var AC=null, toastEl=$('#toast'), toastTimer=0;

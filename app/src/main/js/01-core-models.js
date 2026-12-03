@@ -139,9 +139,63 @@ try{
         });
       });
       steps=seqNorm(steps);
-      out.push({id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Sequence').slice(0,24),loop:x.loop===true,reps:pickOf(x.reps,[1,2,3,5,10],1),speed:pickOf(x.speed,[0.5,0.75,1,1.5,2],1),delay:pickOf(x.delay,[0,1,2,3,5,10],0),steps:steps});
+      // build 166: sequences are tracks (one per channel) of timed blocks; older step lists are turned into tracks once
+      var tk=(x.tk&&typeof x.tk==='object')?cleanTk(x.tk):stepsToTk(steps);
+      out.push({id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Sequence').slice(0,24),loop:x.loop===true,reps:pickOf(x.reps,[1,2,3,5,10],1),speed:pickOf(x.speed,[0.5,0.75,1,1.5,2],1),delay:pickOf(x.delay,[0,1,2,3,5,10],0),nq:x.nq===true?true:undefined,tk:tk});
     });
     return out;
+  }
+  // ---- Track sequences (build 166) ----
+  // tk = {b:[{c,t,d,p,e,m}], l:[channel...], z:{a,b,n}|null, mk:[{t,n}]}; times in seconds (0.1 steps)
+  // c channel, t start, d length, p power (-100..100; lights 0..100), e ease 0 none / 1 soft 0.3 s / 2 slow 1 s, m light mode 0 steady / 1 blink / 2 pulse
+  var TK_MAXB=80,TK_MAXT=90;
+  function r1(v){return Math.round(v*10)/10}
+  function cleanTk(x){
+    var b=[],l=[];
+    (Array.isArray(x.b)?x.b:[]).slice(0,TK_MAXB).forEach(function(q){
+      if(!q||typeof q!=='object') return;
+      var c=Math.round(num(q.c,0,NMAX-1,-1));if(c<0) return;
+      b.push({c:c,t:r1(num(q.t,0,TK_MAXT,0)),d:r1(num(q.d,0.1,TK_MAXT,1)),p:Math.round(num(q.p,-100,100,50)),e:pickOf(q.e,[0,1,2],0),m:pickOf(q.m,[0,1,2],0)});
+    });
+    (Array.isArray(x.l)?x.l:[]).forEach(function(c){c=Math.round(num(c,0,NMAX-1,-1));if(c>=0&&l.indexOf(c)<0) l.push(c)});
+    b.forEach(function(q){if(l.indexOf(q.c)<0) l.push(q.c)});
+    tkFix(b);
+    var z=null;if(x.z&&typeof x.z==='object'){var za=r1(num(x.z.a,0,TK_MAXT,0)),zb=r1(num(x.z.b,0,TK_MAXT,0));if(zb-za>=0.2) z={a:za,b:zb,n:pickOf(x.z.n,[2,3,5,10],2)}}
+    var mk=[];(Array.isArray(x.mk)?x.mk:[]).slice(0,10).forEach(function(q){if(q&&typeof q==='object') mk.push({t:r1(num(q.t,0,TK_MAXT,0)),n:String(q.n||'').slice(0,16)})});
+    return {b:b,l:l.slice(0,NMAX),z:z,mk:mk};
+  }
+  // blocks on one channel never overlap: a later block is pushed past the one before it
+  function tkFix(b){
+    b.sort(function(p,q){return p.c-q.c||p.t-q.t});
+    for(var i=1;i<b.length;i++) if(b[i].c===b[i-1].c){var e=r1(b[i-1].t+b[i-1].d);if(b[i].t<e) b[i].t=e}
+    b.sort(function(p,q){return p.t-q.t||p.c-q.c});
+  }
+  // an older step list becomes tracks: same timing, a repeat becomes the repeat zone, waits become gaps
+  function stepsToTk(steps){
+    var b=[],t=0,ls=0,z=null,i=0;
+    var put=function(st,par){var a=par?ls:t;ls=a;if(st.ch>=0) b.push({c:st.ch,t:r1(a),d:st.dur,p:st.pwr,e:0,m:0});t=Math.max(t,r1(a+st.dur))};
+    while(i<steps.length){var st=steps[i];
+      if(st.ch===-2){var j=i+1,za=t,n=0;while(j<steps.length&&steps[j].ch!==-3){put(steps[j],n>0&&steps[j].par);n++;j++}
+        if(t-za>=0.2&&!z) z={a:r1(za),b:r1(t),n:[2,3,5,10].reduce(function(p,q){return Math.abs(q-st.pwr)<Math.abs(p-st.pwr)?q:p},2)};
+        i=j+1;continue}
+      if(st.ch>=-1) put(st,i>0&&st.par&&steps[i-1].ch>-2);
+      i++}
+    return cleanTk({b:b,z:z,mk:[]});
+  }
+  function tkEnd(tk){var e=0;tk.b.forEach(function(q){e=Math.max(e,q.t+q.d)});return r1(e)}
+  // seconds on the track -> seconds as it runs (the zone plays n times)
+  function tkRunLen(tk){var e=tkEnd(tk),z=tk.z;return r1(z&&z.b<=e+0.05?e+(z.n-1)*(z.b-z.a):e)}
+  function tkToRun(tk,t){var z=tk.z;if(!z||t<z.a) return t;if(t<z.b) return t;return t+(z.n-1)*(z.b-z.a)}
+  function tkFromRun(tk,u){var z=tk.z;if(!z||u<z.a) return u;var L=z.b-z.a,zu=z.n*L;if(u<z.a+zu) return z.a+((u-z.a)%L);return u-(z.n-1)*L}
+  function tkVal(tk,c,t){
+    for(var i=0;i<tk.b.length;i++){var q=tk.b[i];if(q.c!==c||t<q.t||t>=q.t+q.d) continue;
+      var v=q.p,k=1,ramp=q.e===1?0.3:q.e===2?1:0;
+      if(ramp){ramp=Math.min(ramp,q.d/2);var a=t-q.t,z=q.t+q.d-t;k=Math.min(1,a/ramp,z/ramp)}
+      var lt=C.ch[c]&&C.ch[c].kind==='light';
+      if(lt&&q.m===1) k*=(Math.floor((t-q.t)/0.5)%2)?0:1;
+      else if(lt&&q.m===2) k*=0.3+0.7*(0.5-0.5*Math.cos((t-q.t)/1.2*2*Math.PI));
+      return Math.round(v*k)}
+    return 0;
   }
   // Repeat blocks: a step with ch -2 starts a repeat (pwr = how many times), ch -3 ends it. One level, no nesting.
   function seqIsMk(st){return st&&st.ch<=-2}
@@ -157,41 +211,26 @@ try{
     if(out[0]) out[0].par=false;
     return out;
   }
-  // the steps as they run, with repeats unrolled: [{st, par, lp (its repeat start or null), rep}]
-  function seqExpand(steps){
-    var out=[],i=0;
-    while(i<steps.length){var st=steps[i];
-      if(st.ch===-2){var j=i+1;while(j<steps.length&&steps[j].ch!==-3) j++;
-        var inner=steps.slice(i+1,j).filter(function(q){return q.ch>=-1}),n=Math.max(1,st.pwr|0);
-        for(var r=0;r<n;r++) inner.forEach(function(q,k){out.push({st:q,par:k>0&&q.par,lp:st,rep:r})});
-        i=j+1;continue}
-      if(st.ch>=-1) out.push({st:st,par:st.par&&i>0&&!seqIsMk(steps[i-1]),lp:null,rep:0});
-      i++}
-    return out;
-  }
-  // Turn a sequence into a recording-style timeline so the existing playback (E-Stop, locking, loop) runs it.
-  function compileSeq(sq){
-    var ev=[],t=0,lastStart=0;
-    seqExpand(sq.steps).forEach(function(ex,n){var st=ex.st;
-      var start=(ex.par&&n>0)?lastStart:t, end=start+Math.round(st.dur*1000/(sq.speed||1));
-      lastStart=start;
-      if(st.ch>=0){ev.push([start,1,st.ch,st.pwr]);ev.push([end,0,st.ch,0])}
-      t=Math.max(t,end);
-    });
-    var total=Math.min(t,MAX_REC_MS);
-    ev=ev.filter(function(e){return e[0]<=total});
-    ev.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});
-    var v=[],i,pts=[],k=0;
-    for(i=0;i<NMAX;i++) v.push(0);
-    pts.push([0].concat(v));
-    while(k<ev.length){
-      var tm=ev[k][0];
-      while(k<ev.length&&ev[k][0]===tm){v[ev[k][2]]=ev[k][3];k++}
-      if(tm===0) pts[0]=[0].concat(v); else pts.push([tm].concat(v));
-    }
-    if(pts[pts.length-1][0]<total) pts.push([total].concat(v.map(function(){return 0})));
-    if(pts.length<2) pts.push([Math.max(1,total)].concat(v.map(function(){return 0})));
-    return {id:sq.id,name:sq.name,dur:Math.max(1,total),pts:pts};
+  // a sequence runs as a recording-style timeline, so the existing playback (E-Stop, locking, loop) runs it
+  function compileSeq(sq){return compileTk(sq)}
+  // build 166: a track sequence as a recording: rows at every block edge and every 50 ms where a value moves (ease, blink, pulse)
+  function compileTk(sq){
+    var tk=sq.tk,sp=sq.speed||1,U=Math.min(tkRunLen(tk),MAX_REC_MS/1000*sp),ts={},k;
+    var add=function(u){if(u>=0&&u<=U) ts[Math.round(u*1000)]=1};
+    var z=tk.z,L=z?z.b-z.a:0,R=z?z.n:1,moving=false;
+    var edge=function(x){if(!z||x<z.a) add(x);else if(x<=z.b){for(var r=0;r<R;r++) add(x+r*L)}else add(x+(R-1)*L)};
+    if(z) for(var r=0;r<=R;r++) add(z.a+r*L);
+    tk.b.forEach(function(q){edge(q.t);edge(r1(q.t+q.d));if(q.e||(C.ch[q.c]&&C.ch[q.c].kind==='light'&&q.m)) moving=true});
+    if(moving) for(var u=0;u<U;u+=0.05) add(u);
+    add(0);add(U);
+    var keys=Object.keys(ts).map(Number).sort(function(p,q){return p-q}),pts=[],prev='';
+    keys.forEach(function(ms){var u=ms/1000,t=tkFromRun(tk,u),row=[Math.round(ms/sp)];
+      for(k=0;k<NMAX;k++) row.push(u>=U?0:tkVal(tk,k,t));
+      var sig=row.slice(1).join(',');if(sig===prev&&ms!==keys[keys.length-1]) return;prev=sig;pts.push(row)});
+    if(pts.length>MAX_PTS) pts=pts.slice(0,MAX_PTS-1).concat([pts[pts.length-1]]);
+    if(pts.length<2) pts.push([1000].concat(pts[0].slice(1).map(function(){return 0})));
+    var dur=Math.max(1,pts[pts.length-1][0]);
+    return {id:sq.id,name:sq.name,dur:dur,pts:pts};
   }
   function cleanRecs(r){
     var out=[];
