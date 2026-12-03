@@ -61,6 +61,8 @@
     var cv=$('.tk-cv',el);
     cv.addEventListener('pointerdown',tkDown);
     $('.tk-lib',el).addEventListener('pointerdown',tkLibDown);
+    // while a channel is picked up the list must not scroll under the finger
+    $('.tk-lib',el).addEventListener('touchmove',function(ev){if(TKLD&&ev.cancelable) ev.preventDefault()},{passive:false});
     $('.tk-ins',el).addEventListener('input',tkInsInput);
     $('.tk-ins',el).addEventListener('change',tkInsChange);
     // pinch with two fingers zooms the time ruler
@@ -75,7 +77,7 @@
     if(!C.seq.length) $('#seqNew').click();
     if(!tkSq()) return;
     if(!TK.el) tkBuild();
-    TK.undo=[];TK.redo=[];TK.sel=null;TK.ph=0;TK.fit=true;TK.el.hidden=false;document.documentElement.classList.add('tk-open');tkRender();
+    TK.undo=[];TK.redo=[];TK.sel=null;TK.ph=0;TK.fit=true;TK.el.hidden=false;document.documentElement.classList.add('tk-open');tkRender();var lb=$('.tk-lib',TK.el);lb.scrollTop=0;lb.scrollLeft=0;
     cancelAnimationFrame(TK.raf);TK.raf=requestAnimationFrame(tkTick);
   }
   function tkClose(){if(!TK.el||TK.el.hidden) return;TK.drag=null;TK.el.hidden=true;document.documentElement.classList.remove('tk-open');cancelAnimationFrame(TK.raf);syncSeq()}
@@ -160,7 +162,7 @@
       h='<div class="tk-ph">'+tkI('info')+'<span>SEQUENCE</span></div>'+
         '<div class="tk-row"><span>Blocks</span><b>'+tk.b.length+'</b></div><div class="tk-row"><span>Tracks</span><b>'+tkLanes(sq).length+'</b></div>'+
         '<div class="tk-row"><span>Length</span><b>'+(end/sp).toFixed(1)+' s</b></div>'+(tk.z?'<div class="tk-row"><span>With repeats</span><b>'+(tkRunLen(tk)/sp).toFixed(1)+' s</b></div>':'')+
-        '<p class="tk-hint">'+(tk.b.length?'Tap a block to change it. Drag it to move it, drag its ends to change its length, hold it to copy. Tap the ruler to move the yellow line.':'Tap a channel in the library to add a block at the yellow line, or drag it onto a track.')+'</p>';
+        '<p class="tk-hint">'+(tk.b.length?'Tap a block to change it. Drag it to move it, drag its ends to change its length, hold it to copy. Tap the ruler to move the yellow line.':'Tap a channel in the library to add a block at the yellow line, or hold it and drag it onto a track.')+'</p>';
     }
     box.innerHTML=h;
   }
@@ -316,16 +318,20 @@
     if(d.moved){if(JSON.stringify(sq.tk)!==d.was){TK.undo.push(d.was);if(TK.undo.length>60) TK.undo.shift();TK.redo=[]}mk6Hap('drop');tkCommit()} else tkRender()
   }
   // ---- library: tap adds at the yellow line, drag drops on a track ----
+  // library: a tap adds a block, a swipe scrolls the list, and a long press (or a mouse drag) picks the channel up to drop on a track
+  var TKLD=null;
   function tkLibDown(e){var it=e.target.closest('.tk-li[data-c]');if(!it||e.button>0) return;
-    var c=+it.getAttribute('data-c'),x0=e.clientX,y0=e.clientY,gh=null;
-    try{it.setPointerCapture(e.pointerId)}catch(_){}
-    var mv=function(ev){if(!gh&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<10) return;
-      if(!gh){gh=document.createElement('div');gh.className='tk-ghost';gh.style.background=tkCol(c);gh.textContent=tagOf(c);document.body.appendChild(gh)}
+    var c=+it.getAttribute('data-c'),x0=e.clientX,y0=e.clientY,gh=null,moved=false,touch=e.pointerType!=='mouse',tm=0;
+    var lift=function(){if(gh) return;TKLD=true;try{it.setPointerCapture(e.pointerId)}catch(_){}
+      gh=document.createElement('div');gh.className='tk-ghost';gh.style.background=tkCol(c);gh.textContent=tagOf(c);gh.style.left=x0+'px';gh.style.top=y0+'px';document.body.appendChild(gh);if(typeof mk6Hap==='function') mk6Hap('drag')};
+    if(touch) tm=setTimeout(function(){if(!moved) lift()},350);
+    var mv=function(ev){if(!gh){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<10) return;moved=true;if(touch) return;lift()}
       gh.style.left=ev.clientX+'px';gh.style.top=ev.clientY+'px'};
-    var up=function(ev){it.removeEventListener('pointermove',mv);it.removeEventListener('pointerup',up);it.removeEventListener('pointercancel',up);
-      if(!gh){if(ev.type==='pointerup') tkAdd(c,TK.ph);return}
+    var up=function(ev){clearTimeout(tm);TKLD=null;it.removeEventListener('pointermove',mv);it.removeEventListener('pointerup',up);it.removeEventListener('pointercancel',up);
+      if(!gh){if(ev.type==='pointerup'&&!moved) tkAdd(c,TK.ph);return}
       gh.remove();var main=$('.tk-main',TK.el).getBoundingClientRect();
-      if(ev.type==='pointerup'&&ev.clientX>=main.left&&ev.clientX<=main.right&&ev.clientY>=main.top&&ev.clientY<=main.bottom) tkAdd(c,r1(Math.max(0,tkTimeAt(ev.clientX))))};
+      if(ev.type==='pointerup'&&ev.clientX>=main.left&&ev.clientX<=main.right&&ev.clientY>=main.top&&ev.clientY<=main.bottom) tkAdd(c,r1(Math.max(0,tkTimeAt(ev.clientX))));
+      else if(ev.type==='pointerup'&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<10) tkAdd(c,TK.ph)};
     it.addEventListener('pointermove',mv);it.addEventListener('pointerup',up);it.addEventListener('pointercancel',up);
   }
   // ---- a recording becomes a sequence (one block for each steady stretch on each channel) ----

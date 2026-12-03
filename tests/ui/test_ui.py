@@ -879,6 +879,69 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b168(b):
+    # Build 168: the library scrolls with a finger (landscape up/down, portrait sideways); a swipe adds nothing, a tap still adds
+    for (w, h, axis) in ((915, 380, 'y'), (390, 760, 'x')):
+        ctx, pg = await page(b, w, h, touch=True)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
+        await pg.evaluate("__t.C.seq=[{id:'s1',name:'Dig',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[0],z:null,mk:[]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
+        await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(600)
+        g = await pg.evaluate("(()=>{var l=document.querySelector('.tk-lib');return [l.scrollHeight-l.clientHeight,l.scrollWidth-l.clientWidth,document.querySelectorAll('.tk-li').length]})()")
+        if axis == 'y':
+            # three hubs: all 18 channels listed; scroll to the end by finger and tap hub 3's last channel
+            await pg.evaluate("document.querySelector('.tke [data-a=back]').click();__t.C.hubs=[1,2,3];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(500)
+            await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(600)
+            n = await pg.evaluate("document.querySelectorAll('.tk-li[data-c]').length")
+            lb = await pg.evaluate("(()=>{var r=document.querySelector('.tk-lib').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*0.75]})()")
+            cdp0 = await ctx.new_cdp_session(pg)
+            for _ in range(6):
+                await cdp0.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': lb[0], 'y': lb[1]}]})
+                for i in range(1, 13):
+                    await cdp0.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': lb[0], 'y': lb[1] - i * 12}]}); await pg.wait_for_timeout(16)
+                await cdp0.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(250)
+            last = await pg.evaluate("(()=>{var l=document.querySelector('.tk-lib'),e=[...document.querySelectorAll('.tk-li[data-c]')].pop(),r=e.getBoundingClientRect(),q=l.getBoundingClientRect();return [r.top>=q.top&&r.bottom<=q.bottom+1,e.textContent,e.getAttribute('data-c')]})()")
+            await pg.tap('.tk-li[data-c="%s"]' % last[2]); await pg.wait_for_timeout(300)
+            r = await pg.evaluate("__t.C.seq[0].tk.b.map(q=>q.c)")
+            check('B168 three hubs: 18 channels, scroll down by finger to hub 3 and tap it', n == 18 and last[0] and r == [17], [n, last, r])
+            await pg.evaluate("document.querySelector('.tke [data-a=back]').click();__t.C.hubs=[1,-1,-1];__t.C.seq[0].tk.b=[];__t.C.seq[0].tk.l=[0];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(500)
+            await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(600)
+            g = await pg.evaluate("(()=>{var l=document.querySelector('.tk-lib');return [l.scrollHeight-l.clientHeight,l.scrollWidth-l.clientWidth,document.querySelectorAll('.tk-li').length]})()")
+        it = await pg.evaluate("(()=>{var r=document.querySelector('.tk-li[data-c]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+        cdp = await ctx.new_cdp_session(pg)
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': it[0], 'y': it[1]}]})
+        for i in range(1, 13):
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': it[0] - (i * 10 if axis == 'x' else 0), 'y': it[1] - (i * 10 if axis == 'y' else 0)}]}); await pg.wait_for_timeout(16)
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        await pg.wait_for_timeout(400)
+        r = await pg.evaluate("(()=>{var l=document.querySelector('.tk-lib');return [l.scrollTop,l.scrollLeft,__t.C.seq[0].tk.b.length,!!document.querySelector('.tk-ghost')]})()")
+        moved = r[0] if axis == 'y' else r[1]
+        check('B168 library scrolls by finger (%s) and a swipe adds nothing' % axis, (g[0] > 0 if axis == 'y' else g[1] > 0) and moved > 20 and r[2] == 0 and not r[3], [g, r])
+        await pg.evaluate("document.querySelector('.tk-lib').scrollTo(0,0)"); await pg.wait_for_timeout(100)
+        await pg.tap('.tk-li[data-c="0"]'); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("__t.C.seq[0].tk.b.length")
+        check('B168 a tap on a channel (%s) still adds one block' % axis, r == 1, r)
+        if axis == 'y':
+            # long press picks the channel up; drop it on the tracks
+            tr = await pg.evaluate("(()=>{var r=document.querySelector('.tk-main').getBoundingClientRect();return [r.left+r.width*0.6,r.top+r.height*0.6]})()")
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': it[0], 'y': it[1]}]})
+            await pg.wait_for_timeout(500)
+            g1 = await pg.evaluate("!!document.querySelector('.tk-ghost')")
+            for i in range(1, 11):
+                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': it[0] + (tr[0] - it[0]) * i / 10, 'y': it[1] + (tr[1] - it[1]) * i / 10}]}); await pg.wait_for_timeout(16)
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(300)
+            r = await pg.evaluate("[__t.C.seq[0].tk.b.length,!!document.querySelector('.tk-ghost'),document.querySelector('.tk-lib').scrollTop]")
+            # the inspector scrolls by finger too
+            ip = await pg.evaluate("(()=>{var l=document.querySelector('.tk-ins'),r=l.querySelector('.tk-ih').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2+40,l.scrollHeight-l.clientHeight]})()")
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': ip[0], 'y': ip[1]}]})
+            for i in range(1, 13):
+                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': ip[0], 'y': ip[1] - i * 10}]}); await pg.wait_for_timeout(16)
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(300)
+            r2 = await pg.evaluate("document.querySelector('.tk-ins').scrollTop")
+            check('B168 inspector scrolls by finger', ip[2] > 0 and r2 > 20, [ip, r2])
+            check('B168 long press picks a channel up and drops it on the tracks', g1 and r[0] == 2 and not r[1] and r[2] == 0, [g1, r])
+        await ctx.close()
+
 async def t_seq2(b):
     # Build 166: sequence editor redesign: tracks per channel, timed blocks, inspector, zone, markers, live view, recording -> sequence
     ctx, pg = await page(b, 915, 410)
@@ -2806,7 +2869,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:
