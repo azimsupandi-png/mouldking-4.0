@@ -6,15 +6,15 @@ document.documentElement.classList.remove('booting');
 /* Port colour tags A-F: one colour per channel letter, shared by the wiring plugs, the wiring labels and the dashboard chips */
 var PCOL={A:'#E24B4A',B:'#1D9E75',C:'#3A9BDC',D:'#FFC400',E:'#9B5DE5',F:'#A0663C'};
 // one icon set for the whole app (line icons, 24×24); the padlock is drawn gold like before
-var ICO={lock:'<rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#ffc400" stroke="#ffc400"/><path d="M8 10.5V7.5a4 4 0 018 0v3" stroke="#c9ced8"/><circle cx="12" cy="15.6" r="1.5" fill="#141414" stroke="none"/>',
-  unlock:'<rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#ffc400" stroke="#ffc400"/><path d="M8 10.5V7.5a4 4 0 017.6-1.8" stroke="#c9ced8"/><circle cx="12" cy="15.6" r="1.5" fill="#141414" stroke="none"/>',
+var ICO={lock:'<g stroke="#ffc400" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></g>',
+  unlock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" />',
   star:'<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.8l-5.3 2.9 1.1-6L3.4 9.5l6-.8z" fill="currentColor"/>',
-  alert:'<path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/>',
-  pen:'<path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4z"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',
-  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
-  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/>',
-  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-  wave:'<path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5-1"/>',size:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/>',updown:'<path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/>'};
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />',
+  pen:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />',x:'<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
+  gear:'<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" />',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
+  grid:'<rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" />',
+  wave:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',size:'<path d="M15 3h6v6" /><path d="m21 3-7 7" /><path d="m3 21 7-7" /><path d="M9 21H3v-6" />',updown:'<path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" />'};
 // ---- Error log: problems that used to fail silently are written here (Settings > Error log); the same one in a row is counted ----
 var ERRLOG=[];try{ERRLOG=JSON.parse(localStorage.getItem('mk6err')||'[]');if(!Array.isArray(ERRLOG)) ERRLOG=[]}catch(_){ERRLOG=[]}
 function mk6Err(where,e){try{
@@ -470,7 +470,7 @@ try{
     mine.board.forEach(function(o){o.gp=o.g.slice()});
     return [{id:uid(),name:'My model',cfg:sanitizeCfg(mine)}];
   }
-  function cleanLim(a){var D=[[40,80],[70,60],[100,40]];return D.map(function(d,i){var x=(Array.isArray(a)&&a[i]&&typeof a[i]==='object')?a[i]:{};return {l:Math.round(num(x.l,10,100,d[0])),r:Math.round(num(x.r,0,100,d[1]))}})}
+  function cleanLim(a){var D=[[40,80],[85,60],[100,40]];return D.map(function(d,i){var x=(Array.isArray(a)&&a[i]&&typeof a[i]==='object')?a[i]:{};return {l:Math.round(num(x.l,10,100,d[0])),r:Math.round(num(x.r,0,100,d[1]))}})}
   function cleanTpls(a){
     var out=[];if(!Array.isArray(a)) return out;
     a.slice(0,10).forEach(function(t){

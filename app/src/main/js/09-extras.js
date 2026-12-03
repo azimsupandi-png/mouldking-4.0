@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:163,items:[["better","Drive modes: hold Eco, Normal or Sport (on Drive or in Model settings) to change its power and smoothing right there"],["better","The first profile button in Limits now says Eco (was Kid); new installs start with Normal at 85%"],["better","Camera: no more \"undefined\" label when the camera widget has no channel; \"No camera found\" has an icon"],["better","Light theme: disabled buttons and Hub tools icons are darker and easier to see"],["better","Board lock, camera buttons and widget edit buttons use Lucide icons too"]]},
     {b:162,items:[["better","Model icons (car, loader, forklift, truck, tractor, sailboat) now use Lucide too"],["better","Ramp buttons in a narrow widget show only \u25c0 \u25a0 \u25b6 so their labels are no longer cut off"]]},
     {b:161,items:[["better","New icons: the whole app now uses Lucide icons (ISC licence, kept inside the app, no internet needed)"],["better","Templates: each template is a card with a big icon; Empty board is a dashed button below"],["better","Tilt steering: a moving picture of the phone and three short steps while tilt is off"],["better","Dial selector, Session timer and Camera show a small icon chip instead of their name"],["better","Ramp widget: target power and ramp time as two chips (tap to change) and a progress bar while it ramps"]]},
     {b:160,items:[["better","Drive without a hub: the No hub strip is gone (the top bar already shows the hub state); widgets stay dimmed"],["better","Landscape bar: the drive mode and STOP buttons are gone; the lock now sits to the right of the more button"]]},
@@ -221,6 +222,41 @@
     var lm=store.prefs.lim,row=$('#dMode');if(!row) return;
     Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){var i=+b.getAttribute('data-lp');var on=C.limit===lm[i].l;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
   }
+
+  // build 163: hold Eco / Normal / Sport (Drive row or Model settings) to change that mode's power and smoothing
+  var MDN=['Eco','Normal','Sport'],mdPop=null;
+  function mdClose(){if(mdPop){mdPop.remove();mdPop=null;document.removeEventListener('pointerdown',mdOut,true)}}
+  function mdOut(e){if(mdPop&&!mdPop.contains(e.target)) mdClose()}
+  function mdOpen(i,anchor){
+    mdClose();var lm=store.prefs.lim[i],l=lm.l,r=lm.r;
+    var p=document.createElement('div');p.className='md-pop';p.setAttribute('role','dialog');p.setAttribute('aria-label',MDN[i]);
+    p.innerHTML='<div class="md-h"><b></b><output class="md-l"></output></div><input type="range" class="md-rl" min="10" max="100" step="5" aria-label="Power limit"><div class="md-h2"><span>Smoothing</span><output class="md-r"></output></div><input type="range" class="md-rr" min="0" max="100" step="5" aria-label="Smoothing"><div class="md-a"><button type="button" class="btn md-x">Cancel</button><button type="button" class="btn pri md-s">Save</button></div>';
+    p.querySelector('b').textContent=MDN[i];
+    var rl=p.querySelector('.md-rl'),rr=p.querySelector('.md-rr'),ol=p.querySelector('.md-l'),or=p.querySelector('.md-r');
+    rl.value=l;rr.value=r;var sh=function(){ol.textContent=rl.value+'%';or.textContent=rr.value};sh();
+    rl.addEventListener('input',sh);rr.addEventListener('input',sh);
+    p.querySelector('.md-x').addEventListener('click',mdClose);
+    p.querySelector('.md-s').addEventListener('click',function(){var was=C.limit===lm.l;store.prefs.lim[i]={l:+rl.value,r:+rr.value};
+      if(was){C.limit=+rl.value;C.ramp=+rr.value;save();if(typeof syncSettings==='function') syncSettings()} else save();
+      if(typeof syncLimSeg==='function') syncLimSeg();v2Mode(true);mdClose();toast(MDN[i]+' '+rl.value+'%')});
+    document.body.appendChild(p);mdPop=p;
+    var a=anchor.getBoundingClientRect(),w=Math.min(300,innerWidth-24);p.style.width=w+'px';
+    p.style.left=Math.max(12,Math.min(innerWidth-w-12,a.left+a.width/2-w/2))+'px';
+    var top=a.bottom+8;if(top+p.offsetHeight>innerHeight-12) top=Math.max(12,a.top-8-p.offsetHeight);p.style.top=top+'px';
+    setTimeout(function(){document.addEventListener('pointerdown',mdOut,true)},0);
+  }
+  function mdHold(b,i){
+    var t=null,fired=false,x0=0,y0=0;
+    b.addEventListener('pointerdown',function(e){fired=false;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(function(){fired=true;mk6Hap('drop');mdOpen(i,b)},500)});
+    var cancel=function(){clearTimeout(t)};
+    b.addEventListener('pointermove',function(e){if(Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0)>10) cancel()});
+    b.addEventListener('pointerup',cancel);b.addEventListener('pointercancel',cancel);b.addEventListener('pointerleave',cancel);
+    b.addEventListener('contextmenu',function(e){e.preventDefault()});
+    b.addEventListener('click',function(e){if(fired){fired=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+  }
+  window.mk6ModeEdit=mdOpen;
+  [0,1,2].forEach(function(i){var b=$('#limP'+i);if(b) mdHold(b,i)});
+  (function(){var row=$('#dMode');if(row) Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){mdHold(b,+b.getAttribute('data-lp'))})})();
 
   // ---- 5 · Play-time limit per day (parents: change it by holding the row for 2 s) ----
   var V2PLAYK='mk6play';

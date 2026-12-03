@@ -2422,6 +2422,18 @@ html[data-v=d-qa]:not(.dash) main > #qaCard{display:block!important}
 .yr-bar{height:6px;border-radius:3px;background:rgba(150,160,175,.25);overflow:hidden;margin-top:8px}
 .yr-bar i{display:block;height:100%;width:0;background:#1D9E75;border-radius:3px}
 .yr-bar[hidden]{display:none}
+/* build 163: hold-to-edit drive mode, Lucide camera icons, light theme contrast */
+.md-pop{position:fixed;z-index:60;padding:14px 16px;border-radius:18px;background:#232832;border:1px solid #4a515d;box-shadow:0 18px 40px rgba(0,0,0,.55);color:var(--fg)}
+.md-h,.md-h2{display:flex;justify-content:space-between;align-items:baseline}
+.md-h b{font:800 17px var(--f-body)}.md-h output{font:800 20px var(--f-mono,monospace);color:#ffd84a}
+.md-h2{margin-top:10px;font-size:13px;color:var(--muted)}.md-h2 output{font:700 14px var(--f-mono,monospace);color:var(--fg)}
+.md-pop input[type=range]{width:100%;margin:8px 0 2px;accent-color:#ffc400;min-height:32px}
+.md-a{display:flex;gap:8px;margin-top:12px}.md-a .btn{flex:1;min-height:44px}
+.md-a .btn.pri{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800}
+[data-ui=light] .md-pop{background:#fff;border-color:#c9ced6;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+svg.lu{fill:none!important;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-ui=light] main .btn:disabled{opacity:1!important;color:#5f6873!important;border-color:#8f98a3!important}
+[data-ui=light] .nh-li .nh-ib{color:color-mix(in srgb,var(--k) 70%,#000);background:color-mix(in srgb,var(--k) 28%,#fff);border-color:color-mix(in srgb,var(--k) 55%,#fff)}
 </style>
 </head>
 <body>
@@ -2962,7 +2974,7 @@ html[data-v=d-qa]:not(.dash) main > #qaCard{display:block!important}
           <div class="set-row"><label for="ramp"><span class="set-top"><span>Acceleration smoothing</span><output id="rampOut">60</output></span></label>
             <input id="ramp" type="range" min="0" max="100" step="5" value="60"></div>
           <div class="set-row"><span class="set-top"><span>Save current limit as profile</span></span>
-            <div class="seg" id="limSave" role="group" aria-label="Save profile"><button class="btn" id="limS0" type="button" data-i="0">Kid</button><button class="btn" id="limS1" type="button" data-i="1">Normal</button><button class="btn" id="limS2" type="button" data-i="2">Full</button></div></div>
+            <div class="seg" id="limSave" role="group" aria-label="Save profile"><button class="btn" id="limS0" type="button" data-i="0">Eco</button><button class="btn" id="limS1" type="button" data-i="1">Normal</button><button class="btn" id="limS2" type="button" data-i="2">Full</button></div></div>
           <label>Stick range (maximum output)<select id="zoneSel"><option value="100">100%</option><option value="75">75%</option><option value="50">50%</option><option value="25">25%</option></select></label>
           <label>Auto-stop when idle<select id="sfIdle"><option value="0">Off</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="120">2 min</option></select></label>
           <label>Stop a channel after running this long<select id="sfRun"><option value="0">Off</option><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select></label>

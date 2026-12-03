@@ -1037,6 +1037,29 @@ async def t_blocks(b):
     check('BLK no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b163(b):
+    # Build 163: hold a drive mode to edit it, Eco label, no "undefined" on the camera, Lucide lock and camera icons
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    r = await pg.evaluate("[document.querySelector('#limS0').textContent,JSON.stringify(__t.store.prefs.lim.map(x=>x.l))]")
+    check('163 Limits: first profile button says Eco; defaults 40/85/100', r[0] == 'Eco' and r[1] == '[40,85,100]', r)
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500)
+    bb = await pg.evaluate("(()=>{var r=document.querySelector('#dMode [data-lp=\"1\"]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    await pg.mouse.move(bb[0], bb[1]); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!document.querySelector('.md-pop'),document.querySelector('.md-pop b')&&document.querySelector('.md-pop b').textContent,document.querySelector('.md-rl')&&document.querySelector('.md-rl').value]")
+    check('163 holding Normal opens its editor with 85%', r == [True, 'Normal', '85'], r)
+    await pg.evaluate("(()=>{var s=document.querySelector('.md-rl');s.value='90';s.dispatchEvent(new Event('input'));document.querySelector('.md-s').click()})()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!document.querySelector('.md-pop'),__t.store.prefs.lim[1].l]")
+    check('163 Save closes the editor and stores Normal 90%', r == [False, 90], r)
+    await pg.evaluate("__t.C.board=[{k:'cam'}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate("[...document.querySelectorAll('.cam-rd')].map(x=>x.hidden+':'+x.textContent).join()")
+    check('163 camera without a channel: no undefined readout', 'undefined' not in r, r)
+    r = await pg.evaluate("[document.querySelectorAll('.cam-b svg.lu').length>0,document.querySelector('#bdLock').innerHTML.indexOf('M7 11V7a5 5 0 0 1 9.9-1')>=0||document.querySelector('#bdLock').innerHTML.indexOf('M7 11V7a5 5 0 0 1 10 0v4')>=0]")
+    check('163 camera buttons and board lock use Lucide icons', r == [True, True], r)
+    check('163 no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
+
 async def t_b159(b):
     # Build 159: one No hub strip, Quick actions page, landscape bar mode + STOP, button classes, Models templates
     ctx, pg = await page(b, 390, 844)
@@ -2884,7 +2907,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_b159, t_b155, t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:
