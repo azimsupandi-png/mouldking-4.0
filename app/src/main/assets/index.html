@@ -200,6 +200,32 @@ textarea.txt{padding:8px;font-family:var(--f-mono);font-size:12px;line-height:1.
 #calCard .cal-start{flex:1}
 #calCard .cal-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 12px}#calCard .cal-tbl th{font:700 11px var(--f-body);color:var(--muted);text-align:left;padding:4px 3px;letter-spacing:.04em}
 #calCard .cal-tbl td{padding:7px 3px;border-top:1px solid var(--line)}#calCard .cal-tbl td.m{font-family:var(--f-mono)}#calCard .cal-tbl .ok{color:#3fe0a6}#calCard .cal-tbl .ch{color:#ffd84a}#calCard .cal-tbl .no{color:#ff8a8a}
+
+#calCard .cal-pick{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);color:var(--fg);font:600 14px var(--f-body);cursor:pointer;text-align:left}
+#calCard .cal-pick b{color:#ffd84a;white-space:nowrap}#calCard .cal-ptx{flex:1;min-width:0;color:var(--muted);font-size:13px}
+#calCard .cal-ptags{display:flex;gap:4px;flex-wrap:wrap;max-width:58%}#calCard .cal-ptags i,.cal-sheet .cal-chip i{font-style:normal;min-width:30px;padding:3px 5px;border-radius:8px;color:#fff;font-weight:700;font-size:12px;text-align:center}
+#calCard .cal-ptags em{font-style:normal;color:var(--muted);font-size:12px;align-self:center}
+#calCard .cal-opts{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px}
+#calCard .cal-opt{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:700 13px var(--f-body);cursor:pointer}
+#calCard .cal-opt::before{content:"+ ";color:var(--muted)}#calCard .cal-opt[aria-pressed="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111;border-color:transparent}#calCard .cal-opt[aria-pressed="true"]::before{content:"\2713  ";color:#111}
+#calCard #calChip{margin:2px 0 6px}
+#calCard .cal-go{position:sticky;bottom:calc(var(--nav-h,64px) + 36px + env(safe-area-inset-bottom,0px));z-index:6;margin:14px -18px 0;padding:14px 18px 6px;border-radius:0;background:linear-gradient(rgba(18,21,27,0),#14181f 38%)}
+#calCard .cal-go .btn{box-shadow:0 6px 20px rgba(0,0,0,.55)}
+html.dash #calCard .cal-go,html:not([data-v]) #calCard .cal-go{position:static;bottom:auto}
+.cal-sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.cal-sheet[hidden]{display:none}
+.cal-sh{width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;background:#161a21;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.cal-grab{width:40px;height:4px;border-radius:2px;background:#4a515d;margin:2px auto 10px}
+.cal-shh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cal-shh b{font-size:17px}
+.cal-mini{display:flex;gap:6px}.cal-mini .btn{min-height:34px!important;height:34px;padding:0 14px!important;font-size:13px;border-radius:999px;letter-spacing:0;text-transform:none}
+.cal-shb{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;margin:0 -4px;padding:0 4px 8px}
+.cal-hub{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px;font:700 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cal-hub b{color:#ffd84a;letter-spacing:0}.cal-hub button{border:0;background:none;color:#ffd84a;font:700 12px var(--f-body);cursor:pointer;padding:6px 4px;text-transform:none;letter-spacing:0}
+.cal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cal-sheet .cal-chip{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:4px 10px 4px 5px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 14px var(--f-body);cursor:pointer;text-align:left}
+.cal-sheet .cal-chip i{background:rgba(150,160,175,.25)}.cal-sheet .cal-chip span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-sheet .cal-chip[aria-pressed="true"]{border-color:var(--cc2,#ffc400);color:var(--fg)}.cal-sheet .cal-chip[aria-pressed="true"] i{background:var(--cc2,#ffc400)}
+#calShDone{margin-top:8px;width:100%;min-height:48px;background:linear-gradient(#ffd84a,#f0b400);color:#111;border-color:transparent;font-weight:700}
 #calCard .cal-st{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;margin:0 0 12px;background:rgba(150,160,175,.16);color:var(--fg)}
 #calCard .cal-st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 #calCard .cal-st.ok{background:#173d31;color:#3fe0a6}#calCard .cal-st.warn{background:#3d3217;color:#ffd84a}#calCard .cal-st.err{background:#3a2020;color:#ff8a8a}
@@ -3076,19 +3102,20 @@ html.tk-open .toast{z-index:9100}
       <section class="card" id="calCard">
         <h2>Calibration</h2>
         <p class="note" style="margin-top:0">Lift the model off the ground. Each channel runs in turn and you say how it moved.</p>
+        <div class="cal-st" id="calChip" hidden></div>
         <div id="calSet">
           <div class="set-row"><label for="calPwr"><span class="set-top"><span>Test power</span><output id="calPwrOut">60%</output></span></label>
             <input id="calPwr" type="range" min="10" max="100" step="5" value="60"></div>
           <p class="note">Used by Calibration and the hub wiring tests. Ignores Limit and Speed, so raise it until the motor just moves.</p>
-          <div class="cal-lbl"><span>Channels</span><span class="cal-mini"><button class="btn" id="calAll" type="button">All</button><button class="btn" id="calNone" type="button">Clear</button></span></div>
-          <div class="cal-chips" id="calChs" role="group" aria-label="Channels to test"></div>
+          <div class="cal-lbl"><span>Channels</span></div>
+          <button class="cal-pick" id="calPick" type="button"><span class="cal-ptags" id="calPTags"></span><span class="cal-ptx" id="calPTx"></span><b>Change ›</b></button>
           <div class="cal-lbl"><span>Run time</span></div>
           <div class="seg cal-seg" id="calDur" role="group" aria-label="Run time"><button class="btn" type="button" data-ms="1000" aria-pressed="false">1 s</button><button class="btn" type="button" data-ms="1500" aria-pressed="true">1.5 s</button><button class="btn" type="button" data-ms="3000" aria-pressed="false">3 s</button></div>
           <div class="cal-lbl"><span>Also check</span></div>
-          <div class="cal-opts">
-            <label class="check" for="calOptSt"><input id="calOptSt" type="checkbox">Find start power</label>
-            <label class="check" for="calOptRv"><input id="calOptRv" type="checkbox">Test reverse</label>
-            <label class="check" for="calOptTr"><input id="calOptTr" type="checkbox">Run straight (trim)</label>
+          <div class="cal-opts" role="group" aria-label="Also check">
+            <button class="cal-opt" id="calOptSt" type="button" aria-pressed="false">Start power</button>
+            <button class="cal-opt" id="calOptRv" type="button" aria-pressed="false">Reverse</button>
+            <button class="cal-opt" id="calOptTr" type="button" aria-pressed="false">Run straight</button>
           </div>
           <div class="cal-pair" id="calPair" hidden>
             <label><span>Left wheel</span><select id="calTrA"></select></label>
@@ -3107,10 +3134,15 @@ html.tk-open .toast{z-index:9100}
           <table class="cal-tbl"><thead><tr><th>Channel</th><th>Direction</th><th>Start</th><th>Reverse</th><th>Trim</th></tr></thead><tbody id="calRows"></tbody></table>
           <div class="rec-row cal-btns"><button class="btn pri" id="calSave" type="button">Save</button><button class="btn" id="calUndo" type="button">Undo all</button></div>
         </div>
-        <div class="cal-st" id="calChip" hidden></div>
-        <div class="rec-row" id="calGo"><button class="btn pri cal-start" id="calStart" type="button">Start</button></div>
+        <div class="rec-row cal-go" id="calGo"><button class="btn pri cal-start" id="calStart" type="button">Start</button></div>
       </section>
 
+      <div class="cal-sheet" id="calSheet" hidden><div class="cal-sh" role="dialog" aria-modal="true" aria-labelledby="calShT">
+        <div class="cal-grab"></div>
+        <div class="cal-shh"><b id="calShT">Choose channels</b><span class="cal-mini"><button class="btn" id="calAll" type="button">All</button><button class="btn" id="calNone" type="button">Clear</button></span></div>
+        <div class="cal-shb" id="calChs" role="group" aria-label="Channels to test"></div>
+        <button class="btn pri" id="calShDone" type="button">Done</button>
+      </div></div>
       <section class="card" id="recCard">
         <h2>Record &amp; replay</h2>
         <div class="rec-row">

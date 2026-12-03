@@ -888,8 +888,14 @@ async def t_b169(b):
     r = await pg.evaluate("[document.querySelectorAll('#calChs .cal-chip').length,document.querySelectorAll('#calChs .cal-chip[aria-pressed=true]').length,document.getElementById('calStart').textContent,document.getElementById('calCard').offsetHeight>0,!!document.querySelector('#calCard .nf-row')]")
     n = r[0]
     check('B169 calibration lists every channel as chips, all picked, no folded note', n >= 4 and r[1] == n and ('%d channels' % n) in r[2] and r[3] and not r[4], r)
+    await pg.click('#calPick'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[!document.getElementById('calSheet').hidden,document.getElementById('calSheet').parentNode===document.body,document.querySelectorAll('#calChs .cal-chip').length]")
+    check('B169 Change opens the channel sheet', r[0] and r[1] and r[2] == n, r)
     await pg.click('#calNone'); await pg.click('#calChs .cal-chip[data-c="0"]'); await pg.click('#calChs .cal-chip[data-c="1"]')
-    await pg.click('#calDur [data-ms="1000"]'); await pg.check('#calOptSt'); await pg.check('#calOptRv'); await pg.check('#calOptTr')
+    await pg.click('#calShDone'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[document.getElementById('calSheet').hidden,document.getElementById('calPTags').textContent,document.getElementById('calPTx').textContent]")
+    check('B169 sheet closes; the card shows the picked tags', r[0] and r[1] == 'AB' and r[2] == '2 of %d' % n, r)
+    await pg.click('#calDur [data-ms="1000"]'); await pg.click('#calOptSt'); await pg.click('#calOptRv'); await pg.click('#calOptTr')
     r = await pg.evaluate("[JSON.stringify(__t.C.cal),document.getElementById('calStart').textContent,document.getElementById('calPair').hidden,document.getElementById('calTrA').value,document.getElementById('calTrB').value]")
     check('B169 picks, run time and checks are saved; trim pair shows', '"sel":[0,1]' in r[0] and '"ms":1000' in r[0] and '"st":true' in r[0] and 'Start · 2 channels' in r[1] and not r[2] and r[3] != r[4], r)
     inv0 = await pg.evaluate("[__t.C.ch[0].inv,__t.C.ch[0].off,__t.C.ch[0].rmax,__t.C.ch[0].trim,__t.C.ch[1].trim]")
@@ -927,7 +933,7 @@ async def t_b169(b):
     r = await pg.evaluate("[__t.C.ch[0].inv,__t.C.ch[0].off,__t.C.ch[0].rmax,__t.C.ch[0].trim,__t.C.ch[1].trim,document.getElementById('calChip').textContent,!document.getElementById('calSet').hidden]")
     check('B169 Undo all puts every setting back', r[:5] == inv0 and r[5] == 'Changes undone' and r[6], [inv0, r])
     # a light channel: on, then blinks, then asks
-    await pg.click('#calNone'); await pg.click('#calChs .cal-chip[data-c="4"]'); await pg.uncheck('#calOptTr')
+    await pg.click('#calPick'); await pg.click('#calNone'); await pg.click('#calChs .cal-chip[data-c="4"]'); await pg.click('#calShDone'); await pg.click('#calOptTr')
     await pg.click('#calStart'); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__t.rt.t[4],document.getElementById('calStep').textContent]")
     await pg.wait_for_selector('#calLit', timeout=4000); await pg.click('#calLit'); await pg.wait_for_timeout(200)
@@ -935,7 +941,7 @@ async def t_b169(b):
     check('B169 a light channel lights, blinks and asks', r[0] == 100 and r[1].startswith('Light') and 'Lights up' in r2[0] and r2[1] == 0, [r, r2])
     await pg.click('#calSave'); await pg.wait_for_timeout(150)
     # Stop part way keeps the summary; not connected shows a red chip
-    await pg.click('#calChs .cal-chip[data-c="0"]'); await pg.click('#calStart'); await pg.wait_for_timeout(200)
+    await pg.click('#calPick'); await pg.click('#calChs .cal-chip[data-c="0"]'); await pg.click('#calShDone'); await pg.click('#calStart'); await pg.wait_for_timeout(200)
     await pg.click('#calCancel'); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[document.getElementById('calChip').textContent,document.getElementById('calChip').className,__t.rt.t[0],__t.rt.t[4]]")
     check('B169 Stop halts every channel and shows the summary', r[0] == 'Stopped' and 'err' in r[1] and r[2] == 0 and r[3] == 0, r)
@@ -944,8 +950,8 @@ async def t_b169(b):
     r = await pg.evaluate("[document.getElementById('calChip').textContent,document.getElementById('calChip').className,document.getElementById('calRun').hidden]")
     check('B169 not connected: red chip, nothing runs', 'Connect the hub' in r[0] and 'err' in r[1] and r[2], r)
     await pg.evaluate("var l=document.getElementById('lang');l.value='ms';l.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(600)
-    r = await pg.evaluate("[document.getElementById('calStart').textContent,document.querySelector('#calCard .cal-opts').textContent,document.querySelector('#calCard .note').textContent]")
-    check('B169 calibration in Malay', 'Mula' in r[0] and 'Cari kuasa mula' in r[1] and 'Uji undur' in r[1] and 'Angkat model' in r[2], r)
+    r = await pg.evaluate("[document.getElementById('calStart').textContent,document.querySelector('#calCard .cal-opts').textContent+document.getElementById('calPick').textContent,document.querySelector('#calCard .note').textContent]")
+    check('B169 calibration in Malay', 'Mula' in r[0] and 'Kuasa mula' in r[1] and 'Undur' in r[1] and 'Ubah' in r[1] and 'Angkat model' in r[2], r)
     await ctx.close()
 
 async def t_b168(b):

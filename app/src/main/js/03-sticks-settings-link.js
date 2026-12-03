@@ -980,23 +980,43 @@
   // the setup can paint before the language tables exist (start-up), so fall back to English then
   function calT(x){try{return tr2(x)}catch(e){return x}}
   function calSetPaint(){
-    var cf=calCfg(),act=activeIdx(),sel=calSel(),box=$('#calChs');if(!box) return;
-    box.innerHTML=act.map(function(i){return '<button class="cal-chip" type="button" data-c="'+i+'" aria-pressed="'+(sel.indexOf(i)>=0)+'" style="--cc2:'+tkCol(i)+'"><i>'+tagOf(i)+'</i><span>'+tkEsc(C.ch[i].name)+'</span></button>'}).join('');
+    var cf=calCfg(),act=activeIdx(),sel=calSel(),tg=$('#calPTags');if(!tg) return;
+    var tagH=function(i){return '<i style="background:'+tkCol(i)+'">'+tagOf(i)+'</i>'};
+    tg.innerHTML=sel.slice(0,5).map(tagH).join('')+(sel.length>5?'<em>+'+(sel.length-5)+'</em>':'');
+    $('#calPTx').textContent=!sel.length?calT('None picked'):sel.length===act.length?(calT('All')+' '+act.length):(sel.length+' '+calT('of')+' '+act.length);
+    calSheetPaint();
     [].forEach.call($('#calDur').children,function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-ms')===cf.ms))});
-    $('#calOptSt').checked=cf.st;$('#calOptRv').checked=cf.rv;$('#calOptTr').checked=cf.tr;
+    $('#calOptSt').setAttribute('aria-pressed',String(cf.st));$('#calOptRv').setAttribute('aria-pressed',String(cf.rv));$('#calOptTr').setAttribute('aria-pressed',String(cf.tr));
     var m=calMotors(),pr=calPairOf(),opt=m.map(function(i){return '<option value="'+i+'">'+tagOf(i)+' · '+tkEsc(C.ch[i].name)+'</option>'}).join('');
     $('#calPair').hidden=!cf.tr;$('#calTrA').innerHTML=opt;$('#calTrB').innerHTML=opt;$('#calTrA').value=String(pr[0]);$('#calTrB').value=String(pr[1]);
     var n=sel.length;$('#calStart').textContent=n?(calT('Start')+' · '+n+' '+calT(n===1?'channel':'channels')):(cf.tr?calT('Start'):calT('Pick a channel'));
     $('#calStart').disabled=!n&&!cf.tr;
   }
   window.mk6CalPaint=calSetPaint;
-  $('#calChs').addEventListener('click',function(e){var b=e.target.closest('.cal-chip');if(!b||cal) return;
-    var cf=calCfg(),i=+b.getAttribute('data-c'),s=calSel().slice(),k=s.indexOf(i);if(k>=0) s.splice(k,1);else s.push(i);
-    cf.sel=s.length===activeIdx().length?null:s.sort(function(x,y){return x-y});save();calSetPaint();feedback('tap')});
+  // the channel sheet: one group per hub (with its own All), two chips a row
+  function calSheetPaint(){
+    var box=$('#calChs');if(!box) return;var act=activeIdx(),sel=calSel(),sl=activeSlots(),h='';
+    sl.forEach(function(sn){var ch=act.filter(function(i){return ((i/PER)|0)===sn});if(!ch.length) return;
+      var on=ch.filter(function(i){return sel.indexOf(i)>=0}).length;
+      if(sl.length>1) h+='<div class="cal-hub"><span>'+tkEsc((C.hubNames&&C.hubNames[sn])||(calT('Hub')+' '+(sn+1)))+' · <b>'+on+'/'+ch.length+'</b></span><button type="button" data-hub="'+sn+'">'+calT(on===ch.length?'Clear':'All')+'</button></div>';
+      h+='<div class="cal-grid">'+ch.map(function(i){return '<button class="cal-chip" type="button" data-c="'+i+'" aria-pressed="'+(sel.indexOf(i)>=0)+'" style="--cc2:'+tkCol(i)+'"><i>'+tagOf(i)+'</i><span>'+tkEsc(C.ch[i].name)+'</span></button>'}).join('')+'</div>'});
+    box.innerHTML=h}
+  function calSheet(open){var sh=$('#calSheet');if(!sh) return;if(open&&cal) return;sh.hidden=!open;if(open){calSheetPaint();var f=sh.querySelector('.cal-chip');}else calSetPaint()}
+  window.mk6CalSheet=function(){var sh=$('#calSheet');if(sh&&!sh.hidden){calSheet(false);return true}return false};
+  (function(){var sh=$('#calSheet');if(sh&&sh.parentNode!==document.body) document.body.appendChild(sh)})();
+  function calSelSet(s){var act=activeIdx();calCfg().sel=s.length===act.length?null:s.slice().sort(function(x,y){return x-y});save();calSetPaint()}
+  $('#calPick').addEventListener('click',function(){calSheet(true);feedback('tap')});
+  $('#calShDone').addEventListener('click',function(){calSheet(false)});
+  $('#calSheet').addEventListener('click',function(e){if(e.target===e.currentTarget) calSheet(false)});
+  $('#calChs').addEventListener('click',function(e){if(cal) return;
+    var hb=e.target.closest('[data-hub]');if(hb){var sn=+hb.getAttribute('data-hub'),ch=activeIdx().filter(function(i){return ((i/PER)|0)===sn}),s=calSel().filter(function(i){return ch.indexOf(i)<0}),all=ch.every(function(i){return calSel().indexOf(i)>=0});
+      calSelSet(all?s:s.concat(ch));feedback('tap');return}
+    var b=e.target.closest('.cal-chip');if(!b) return;
+    var i=+b.getAttribute('data-c'),s2=calSel().slice(),k=s2.indexOf(i);if(k>=0) s2.splice(k,1);else s2.push(i);calSelSet(s2);feedback('tap')});
   $('#calAll').addEventListener('click',function(){if(cal) return;calCfg().sel=null;save();calSetPaint()});
   $('#calNone').addEventListener('click',function(){if(cal) return;calCfg().sel=[];save();calSetPaint()});
   $('#calDur').addEventListener('click',function(e){var b=e.target.closest('[data-ms]');if(!b||cal) return;calCfg().ms=+b.getAttribute('data-ms');save();calSetPaint()});
-  [['#calOptSt','st'],['#calOptRv','rv'],['#calOptTr','tr']].forEach(function(q){$(q[0]).addEventListener('change',function(){calCfg()[q[1]]=$(q[0]).checked;save();calSetPaint()})});
+  [['#calOptSt','st'],['#calOptRv','rv'],['#calOptTr','tr']].forEach(function(q){$(q[0]).addEventListener('click',function(){if(cal) return;var cf=calCfg();cf[q[1]]=!cf[q[1]];save();calSetPaint();feedback('tap')})});
   ['#calTrA','#calTrB'].forEach(function(id,k){$(id).addEventListener('change',function(){var cf=calCfg(),v=+$(id).value;if(k){cf.b=v;if(cf.a===v) cf.a=-1}else{cf.a=v;if(cf.b===v) cf.b=-1}var p=calPairOf();cf.a=p[0];cf.b=p[1];save();calSetPaint()})});
 
   // ---- running ----
