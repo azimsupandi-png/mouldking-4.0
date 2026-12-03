@@ -217,6 +217,7 @@
     var B={empty:[],exc:[[2,4,14,32,'s'],[20,4,52,32,'j'],[76,4,14,32,'s']],car:[[2,4,22,32,'s'],[28,4,20,15,'l'],[28,21,20,15,'b'],[52,4,20,15,'t'],[76,4,18,15,'e'],[52,21,42,15,'h']]};
     var L=key==='copy'?(C.board||[]).filter(function(o){return o.g}).slice(0,12).map(function(o){return [o.g[0]/48*96+2,o.g[1]/24*36+2,o.g[2]/48*96-2,o.g[3]/24*36-2,'x']}):B[key]||[];
     var o='<svg viewBox="0 0 100 40" aria-hidden="true"><rect x=".5" y=".5" width="99" height="39" rx="5" fill="#0b0c0e" stroke="'+(key==='empty'?'#3a3f47':'#262a31')+'"'+(key==='empty'?' stroke-dasharray="3 2"':'')+'/>';
+    if(key==='copy'){var keep=[];L.forEach(function(b){if(!keep.some(function(k){return b[0]<k[0]+k[2]-.5&&k[0]<b[0]+b[2]-.5&&b[1]<k[1]+k[3]-.5&&k[1]<b[1]+b[3]-.5})) keep.push(b)});L=keep} // build 165: no stacked rectangles in the preview
     L.forEach(function(b){o+='<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'" rx="3" fill="#232831" stroke="#4a505b" stroke-width=".6"/>';
       var cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;o+=b[4]==='s'||b[4]==='h'?'<rect x="'+(cx-(b[4]==='h'?b[2]/2-4:1.5))+'" y="'+(cy-(b[4]==='h'?1.5:b[3]/2-4))+'" width="'+(b[4]==='h'?b[2]-8:3)+'" height="'+(b[4]==='h'?3:b[3]-8)+'" rx="1.5" fill="#FFC400"/>':b[4]==='e'?'<circle cx="'+cx+'" cy="'+cy+'" r="4.5" fill="#E24B4A"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="'+Math.min(b[2],b[3])*.28+'" fill="#FFC400"/>'});
     return o+'</svg>';

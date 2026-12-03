@@ -940,8 +940,8 @@
     var el=document.createElement('div');el.className='bke';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Block editor');
     el.innerHTML='<div class="bk-bar"><button type="button" class="bk-ib" data-a="back" aria-label="Back">'+bkI('back')+'</button>'+
       '<select class="bk-sel" aria-label="Sequence"></select>'+
-      '<div class="bk-chips"><div class="bk-vw" role="group" aria-label="View"><button type="button" data-a="vb">'+bkI('blk')+'<span>Blocks</span></button><button type="button" data-a="vt">'+bkI('tl')+'<span>Timeline</span></button></div><button type="button" class="bk-chip" data-a="loop">'+bkI('loop')+'<span>Loop</span></button>'+
-      '<button type="button" class="bk-chip" data-a="reps"></button><button type="button" class="bk-chip" data-a="speed"></button></div>'+
+      '<div class="bk-chips"><div class="bk-vw" role="group" aria-label="View"><button type="button" data-a="vb" aria-label="Blocks">'+bkI('blk')+'<span>Blocks</span></button><button type="button" data-a="vt" aria-label="Timeline">'+bkI('tl')+'<span>Timeline</span></button></div><button type="button" class="bk-chip" data-a="loop" aria-label="Loop">'+bkI('loop')+'<span>Loop</span></button>'+
+      '<button type="button" class="bk-chip" data-a="reps"><svg class="bk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /><path d="M11 10h1v4" /></svg><span></span></button><button type="button" class="bk-chip" data-a="speed"><svg class="bk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg><span></span></button></div>'+
       '<button type="button" class="bk-ib" data-a="help" aria-label="How to use the block editor">'+bkI('help')+'</button><button type="button" class="bk-ib" data-a="undo" aria-label="Undo">'+bkI('undo')+'</button><button type="button" class="bk-ib" data-a="redo" aria-label="Redo">'+bkI('redo')+'</button>'+
       '<button type="button" class="bk-run" data-a="run"><span class="ic"></span><span class="l">Run</span><span class="t"></span></button></div>'+
       '<div class="bk-mid"><div class="bk-cv"><div class="bk-flow"></div><div class="bk-tl" hidden></div><div class="bk-slot" hidden></div></div>'+
@@ -993,8 +993,9 @@
     var sq=seqCur(),el=BK.el;if(!sq) return;
     var sel=$('.bk-sel',el);sel.innerHTML='';C.seq.forEach(function(x){var o=document.createElement('option');o.value=x.id;o.textContent=x.name||'(unnamed)';sel.appendChild(o)});sel.value=sq.id;
     var lp=$('[data-a=loop]',el);lp.classList.toggle('on',!!sq.loop);
-    var rp=$('[data-a=reps]',el);rp.textContent='Repeat '+sq.reps+'×';rp.disabled=!!sq.loop;
-    $('[data-a=speed]',el).textContent='Speed '+sq.speed+'×';
+    // build 165: short chips (icon + value) so the bar fits; the full name is the label
+    var rp=$('[data-a=reps]',el);var nR=sq.reps||1,nS=sq.speed||1;rp.querySelector('span').textContent=nR+'×';rp.disabled=!!sq.loop;var tw=typeof tr2==='function'?tr2:function(x){return x};rp.setAttribute('aria-label',tw('Repeat')+' '+nR+'×');rp.title=tw('Repeat');
+    var spd=$('[data-a=speed]',el);spd.querySelector('span').textContent=nS+'×';spd.setAttribute('aria-label',tw('Speed')+' '+nS+'×');spd.title=tw('Speed');
     $('[data-a=undo]',el).disabled=!BK.undo.length;$('[data-a=redo]',el).disabled=!BK.redo.length;
     var tlv=BK.view==='t';el.classList.toggle('tlv',tlv);[].forEach.call(el.querySelectorAll('.bk-vw [data-a]'),function(b){var on=(b.getAttribute('data-a')==='vt')===tlv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
     $('.bk-tl',el).hidden=!tlv;

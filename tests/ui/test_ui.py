@@ -1037,6 +1037,27 @@ async def t_blocks(b):
     check('BLK no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b165(b):
+    # Build 165: block editor bar fits at every size; empty hint stays on screen; new dashboard sheet fits
+    ok = True
+    for w, h in [(360, 780), (390, 844), (780, 360), (915, 410)]:
+        ctx, pg = await page(b, w, h)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("__t.C.seq=[{name:'Sequence 1',steps:[]}];__t.save();mk6Go('d-seq')"); await pg.wait_for_timeout(400)
+        await pg.evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Block editor').click()"); await pg.wait_for_timeout(700)
+        r = await pg.evaluate("(()=>{var b=document.querySelector('.bk-bar'),c=document.querySelector('.bk-chips'),e=document.querySelector('.bk-empty');var inb=[...b.querySelectorAll('button,select')].every(x=>{var q=x.getBoundingClientRect();return q.right<=innerWidth+1&&q.left>=-1});return [b.scrollWidth<=b.clientWidth+1,c.scrollWidth<=c.clientWidth+1,e.getBoundingClientRect().right<=innerWidth+1,inb,document.querySelector('[data-a=reps] span').textContent]})()")
+        if r != [True, True, True, True, '1×']: ok = False; print('bar', w, h, r)
+        await ctx.close()
+    check('165 block editor bar and hint fit at 360, 390, 780 and 915 px', ok)
+    ctx, pg = await page(b, 360, 780)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("document.getElementById('tabPlus').click()"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(()=>{var b=document.querySelector('.ndbox').getBoundingClientRect();return [document.documentElement.scrollWidth<=innerWidth,b.right<=innerWidth+1,b.left>=-1]})()")
+    check('165 new dashboard sheet fits a 360 px screen', r == [True, True, True], r)
+    check('165 no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
+
 async def t_b164(b):
     # Build 164: arrange my widgets, Settings sub-pages, tour, faster start
     ctx, pg = await page(b, 844, 390)
@@ -1306,7 +1327,7 @@ async def t_b152(b):
     # Malay
     await pg.evaluate("__t.store.prefs.lang='ms';document.getElementById('lang').value='ms';document.getElementById('lang').dispatchEvent(new Event('change'))")
     await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[document.querySelector('.bk-vw [data-a=vt] span').textContent,document.querySelector('[data-a=reps]').textContent]")
+    r = await pg.evaluate("[document.querySelector('.bk-vw [data-a=vt] span').textContent,document.querySelector('[data-a=reps]').getAttribute('aria-label')]")
     await pg.evaluate("window.mk6Back();mk6Go('settings')"); await pg.wait_for_timeout(200)
     r2 = await pg.evaluate("document.querySelector('#sKid span').textContent")
     check('152 Malay: Timeline, Repeat and Kids mode are translated', r == ['Garis masa', 'Ulang 1×'] and r2 == 'Mod kanak-kanak', [r, r2])
@@ -2941,7 +2962,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_b165, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:

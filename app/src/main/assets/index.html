@@ -1794,8 +1794,8 @@ html[data-cb] .sf-fill.warn,html[data-cb] .sf-tip.warn{stroke:#E69F00;color:#E69
 .ch-sh h3{color:#EF9F27}.ch-sh .ch-u{font-weight:700}
 .nd-f{display:grid;gap:5px;font-size:12px;color:var(--muted);margin-bottom:12px}
 .nd-l{font-size:12px;color:var(--muted);margin-bottom:6px}
-.nd-t{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.nd-tp{display:grid;gap:3px;text-align:left;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:rgba(0,0,0,.18);color:var(--fg);font:inherit;cursor:pointer}
+.nd-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.nd-tp{display:grid;min-width:0;overflow:hidden;gap:3px;text-align:left;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:rgba(0,0,0,.18);color:var(--fg);font:inherit;cursor:pointer}
 .nd-tp svg{width:100%;height:auto;margin-bottom:4px}.nd-tp b{font-size:13px}.nd-tp small{font-size:12px;color:var(--muted)}
 .nd-tp[aria-pressed=true]{border-color:var(--acc,#FFC400);background:rgba(255,196,0,.08)}
 .nd-rot{font-size:12px;color:var(--muted);margin:12px 0 4px}
@@ -2222,7 +2222,12 @@ main .card > h2 + *{margin-top:10px}
 .tl-ph{position:absolute;top:18px;bottom:16px;width:2px;margin-left:-1px;z-index:4;pointer-events:none;background:#ffd84a;box-shadow:0 0 10px #ffd84a}
 .tl-ph:before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;border-radius:50%;background:#ffd84a}
 .tl-e{margin-left:56px;width:max-content;max-width:calc(100vw - 110px);height:auto;min-height:56px;white-space:normal}
-@media (max-width:600px){.bke .bk-bar{flex-wrap:wrap;row-gap:6px}.bke .bk-chips{order:9;flex:1 1 100%}.bke .bk-sel{flex:1 1 60px;min-width:0}}
+/* build 165: portrait bar in two rows: back · sequence · undo · redo · Run, then view · loop · repeat · speed · help */
+@media (max-width:600px){.bke .bk-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"bk sel un re run" "ch ch ch ch hp";row-gap:6px;align-items:center}
+ .bke .bk-bar [data-a=back]{grid-area:bk}.bke .bk-sel{grid-area:sel;width:100%;min-width:0;max-width:none}.bke .bk-bar [data-a=undo]{grid-area:un}.bke .bk-bar [data-a=redo]{grid-area:re}
+ .bke .bk-run{grid-area:run}.bke .bk-run .t{display:none}.bke .bk-chips{grid-area:ch;min-width:0}.bke .bk-bar [data-a=help]{grid-area:hp}
+ .bke .bk-chip[data-a=loop] span{display:none}
+ .bke .bk-empty{height:auto;min-height:66px;white-space:normal;line-height:1.35;padding:10px 14px;max-width:calc(100vw - 150px)}}
 @media (max-width:430px){.bke .bk-run .t{display:none}.bke .bk-run{padding-left:12px;padding-right:14px}}
 .bk-gd{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:rgba(6,8,11,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .bk-gdi{width:min(640px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:22px;background:linear-gradient(180deg,#1d222b,#12151b);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.6);text-align:center}
@@ -2445,6 +2450,10 @@ html[data-v=s-disp] #scrSet > :not(.sg-d),html[data-v=s-ctl] #scrSet > :not(.sg-
 html.dash .pvx{aspect-ratio:auto;flex:1;min-height:0}
 .pvx canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 .pvx .v2-simhint{pointer-events:none}
+.bk-empty{max-width:calc(100vw - 170px);box-sizing:border-box}
+.ndbox{box-sizing:border-box;max-width:calc(100vw - 24px);overflow-x:hidden}.nd-tp b,.nd-tp small{overflow-wrap:anywhere}
+/* build 165: on narrower screens the view switch and Loop show only their icons so the whole bar fits */
+@media (max-width:1000px){.bke .bk-vw span,.bke .bk-chip[data-a=loop] span{display:none}.bke .bk-sel{max-width:140px}}
 </style>
 </head>
 <body>
