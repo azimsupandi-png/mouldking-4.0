@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:164,items:[["new","New Practice view widget: the practice model on the board, the same size as the camera (Add \u203a Meters). With it on the board, the separate Practice card hides"],["better","Dashboard \u203a \u2022\u2022\u2022 \u203a Template: new Arrange my widgets row (Controls at the sides, Meters on top, Even grid) moves the widgets you have into place in one tap; Back undoes it"],["better","Settings is shorter: Experience now opens Display and Sound & connection pages; search still finds every option"],["better","Guided tour updated for the new layout: Connect hub at the top, your model card, drive modes (hold to change) and arranging the dashboard"],["better","Faster start: no full-page layout while the app starts; unused code and styles removed"]]},
     {b:163,items:[["better","Drive modes: hold Eco, Normal or Sport (on Drive or in Model settings) to change its power and smoothing right there"],["better","The first profile button in Limits now says Eco (was Kid); new installs start with Normal at 85%"],["better","Camera: no more \"undefined\" label when the camera widget has no channel; \"No camera found\" has an icon"],["better","Light theme: disabled buttons and Hub tools icons are darker and easier to see"],["better","Board lock, camera buttons and widget edit buttons use Lucide icons too"]]},
     {b:162,items:[["better","Model icons (car, loader, forklift, truck, tractor, sailboat) now use Lucide too"],["better","Ramp buttons in a narrow widget show only \u25c0 \u25a0 \u25b6 so their labels are no longer cut off"]]},
     {b:161,items:[["better","New icons: the whole app now uses Lucide icons (ISC licence, kept inside the app, no internet needed)"],["better","Templates: each template is a card with a big icon; Empty board is a dashed button below"],["better","Tilt steering: a moving picture of the phone and three short steps while tilt is off"],["better","Dial selector, Session timer and Camera show a small icon chip instead of their name"],["better","Ramp widget: target power and ramp time as two chips (tap to change) and a progress bar while it ramps"]]},
@@ -255,6 +256,13 @@
     b.addEventListener('click',function(e){if(fired){fired=false;e.stopImmediatePropagation();e.preventDefault()}},true);
   }
   window.mk6ModeEdit=mdOpen;
+  // build 164: summaries on the two Experience rows
+  window.mk6SetSum=function(){
+    var on=function(id){var b=$('#'+id);return b&&b.getAttribute('aria-checked')==='true'};
+    var d=[on('sLight')?'Light theme':'Dark theme'];var tx=$('#sText small');if(tx&&tx.textContent) d.push(tx.textContent);
+    v2T($('#sDispV'),d.join(' · '));
+    v2T($('#sCtlV'),on('sFb')?'On':'Off');
+  };
   [0,1,2].forEach(function(i){var b=$('#limP'+i);if(b) mdHold(b,i)});
   (function(){var row=$('#dMode');if(row) Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){mdHold(b,+b.getAttribute('data-lp'))})})();
 
@@ -301,8 +309,8 @@
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTW:'w',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw'],light:['l','t','b','w'],meter:['cam','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','ps','a']};
+    var K={bdTPV:'pv',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTW:'w',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw'],light:['l','t','b','w'],meter:['cam','pv','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','ps','a']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -360,6 +368,7 @@
       case 'sw': o=ring(24,12,10,.35,Y)+'<rect x="20.5" y="9" width="7" height="8" rx="1.5" fill="'+Y+'"/><rect x="23" y="2.5" width="2" height="8" rx=".8" fill="'+Y+'" transform="rotate(35 24 13)"/>';break;
       case 'ax': o='<circle cx="24" cy="10.5" r="8.5" fill="#4a4e54" stroke="#0b0b0b" stroke-width=".7"/>';[[0,-4],[4,0],[0,4],[-4,0]].forEach(function(q){o+='<circle cx="'+(24+q[0])+'" cy="'+(10.5+q[1])+'" r="1.6" fill="#16181b" stroke="#c9ced6" stroke-width=".5"/>'});o+='<circle cx="24" cy="10.5" r="1.9" fill="#95571E"/><rect x="23.5" y="9.2" width="1" height="2.6" fill="#1b1208"/><rect x="22.7" y="10" width="2.6" height="1" fill="#1b1208"/>';for(var ax=0;ax<8;ax++) o+='<rect x="'+(14.4+ax*2.5+(ax>3?.6:0))+'" y="20.4" width="1.8" height="2.4" rx=".4" fill="'+(ax>3&&ax<7?(ax>5?PAL.o:PAL.g):'#2e3540')+'"/>';break;
       case 'ro': o='<circle cx="24" cy="12" r="10.5" fill="'+D+'" stroke="'+S+'" stroke-width=".6"/>';[0,120,240].forEach(function(a){o+='<path d="M24 12 L22.6 3.5 Q24 2.4 25.4 3.5Z" fill="#c9ced6" transform="rotate('+a+' 24 12)"/>'});o+='<circle cx="24" cy="12" r="2" fill="'+Y+'"/>';break;
+      case 'pv': o='<rect x="6" y="3" width="36" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 17q6-10 14-6" fill="none" stroke="#ffd84a" stroke-width="1" stroke-dasharray="1.5 2"/><rect x="27" y="7" width="9" height="5" rx="1.5" fill="#ffc400" transform="rotate(-20 31 9)"/>';break;
       case 'z': o='<text x="24" y="15.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#e8e8ea">12:30</text>';break;
       case 'e': o='<circle cx="24" cy="12" r="9" fill="'+R+'"/><text x="24" y="13.6" font-size="4.4" font-weight="900" text-anchor="middle" fill="#fff">STOP</text>';break;
       case 'ps': o=ring(24,12,10,1,Y)+'<circle cx="24" cy="12" r="6.5" fill="#2a303b" stroke="'+Y+'" stroke-width=".6"/><text x="24" y="13.4" font-size="3.6" font-weight="900" text-anchor="middle" fill="#fff">START</text>';break;
@@ -509,10 +518,12 @@
   // ---- 12 · Interactive guide: spotlight on the real controls, step by step ----
   var V2CO=[
     {t:'Welcome to MK6 Console',b:'Drive up to three Mould King 6.0 hubs from your phone. This guide shows the real buttons, step by step.',welcome:true},
-    {v:'home',q:'#nhHero',t:'Connect',b:'Turn the hub on, then tap Connect hub. Your model, its ports and the hub tools (wiring, power budget, calibration) are all here on Home.'},
+    {v:'home',q:'#v2Pill',t:'Connect',b:'Turn the hub on, then tap Connect hub at the top. The same pill shows the hub and phone battery.'},
+    {v:'home',q:'#nhHero',t:'Your model',b:'Your model and its ports. Tap a port to test it, rename it or reverse it. Hub tools (wiring, power budget, calibration) are in the list below.'},
     {v:'drive',q:'#boardGrid > .bdw:not(.v2-es):not([data-k=ps])',t:'Drive',b:'Move the controls to drive. Lift your finger and they go back to 0.'},
-    {v:'drive',q:'#v2Pill',t:'E-Stop',b:'Press Volume Up to stop every motor at once. Tap the red banner to release.'},
-    {v:'drive',q:'#bdEdit, #dbEdit',t:'Arrange the board',b:'Tap Edit to add, move or resize widgets. \u29C9 copies a widget, \u229E moves several together.'},
+    {v:'drive',q:'#dMode',t:'Drive mode',b:'Tap Eco, Normal or Sport to limit the power. Hold one to change its value.'},
+    {v:'drive',q:'#boardGrid > .bdw.v2-es, #v2Pill',t:'E-Stop',b:'Press Volume Up or the E-Stop button to stop every motor at once. Tap the red banner to release.'},
+    {v:'drive',q:'#bdEdit, #dbEdit',t:'Arrange the board',b:'Tap Edit to add, move or resize widgets. Turn the phone sideways for the dashboard; ••• › Template arranges your widgets in one tap.'},
     {v:'drive',q:'#tabbar [data-tab=models]',t:'Your models',b:'Make your own board, start from a template, or share a model with a friend.'}
   ];
   var v2Co={i:0,el:null};
@@ -657,24 +668,24 @@
 
   // ---- 7 · Practice simulator: a virtual model drives on screen with your controls ----
   var V2SIM={x:.5,y:.6,a:-Math.PI/2,v:0,tr:[],raf:0,last:0};
-  function v2SimOn(){return !!S.connected&&!RH()&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')}
-  function v2SimLoop(t){
-    V2SIM.raf=0;var box=$('#dSim'),cv=$('#simCv');if(!box||!cv) return;
-    var on=v2SimOn();if(box.hidden===on) box.hidden=!on;if(!on){V2SIM.last=0;return}
-    var dt=V2SIM.last?Math.min(.05,(t-V2SIM.last)/1000):0;V2SIM.last=t;
-    var W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
-    if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-    var g0=(C.ss&&C.ss.on)?{st:C.ss.st,th:C.ss.th}:v2SsGuess(),thr=(rt.o[g0.th]||0)/100,str=(rt.o[g0.st]||0)/100;
-    V2SIM.v+=(thr*120-V2SIM.v)*Math.min(1,dt*3);
-    V2SIM.a+=str*2.4*dt*(V2SIM.v/120)*(Math.abs(V2SIM.v)>2?1:0);
-    V2SIM.x+=Math.cos(V2SIM.a)*V2SIM.v*dt/W;V2SIM.y+=Math.sin(V2SIM.a)*V2SIM.v*dt/H;
-    V2SIM.x=(V2SIM.x+1)%1;V2SIM.y=(V2SIM.y+1)%1;
-    if(Math.abs(V2SIM.v)>3){V2SIM.tr.push([V2SIM.x,V2SIM.y]);if(V2SIM.tr.length>90) V2SIM.tr.shift()}
+  function v2SimOn(){return !!S.connected&&!RH()&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')&&!(C.board||[]).some(function(o){return o.k==='pv'})}
+  // build 164: one simulation step (move + draw) for any state and canvas: the Practice card and the board widget share it
+  function simNew(){return {x:.5,y:.6,a:-Math.PI/2,v:0,tr:[]}}
+  function simStep(st,cv,dt){
+    var W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(!W||!H) return;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    var on=!!S.connected&&!RH();
+    var g0=(C.ss&&C.ss.on)?{st:C.ss.st,th:C.ss.th}:v2SsGuess(),thr=on?(rt.o[g0.th]||0)/100:0,str=on?(rt.o[g0.st]||0)/100:0;
+    st.v+=(thr*120-st.v)*Math.min(1,dt*3);
+    st.a+=str*2.4*dt*(st.v/120)*(Math.abs(st.v)>2?1:0);
+    st.x+=Math.cos(st.a)*st.v*dt/W;st.y+=Math.sin(st.a)*st.v*dt/H;
+    st.x=(st.x+1)%1;st.y=(st.y+1)%1;
+    if(Math.abs(st.v)>3){st.tr.push([st.x,st.y]);if(st.tr.length>90) st.tr.shift()}
     var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
     c.strokeStyle='rgba(150,160,175,.10)';c.lineWidth=1;for(var gx=0;gx<W;gx+=28){c.beginPath();c.moveTo(gx+.5,0);c.lineTo(gx+.5,H);c.stroke()}for(var gy=0;gy<H;gy+=28){c.beginPath();c.moveTo(0,gy+.5);c.lineTo(W,gy+.5);c.stroke()}
-    c.fillStyle='rgba(255,216,74,.35)';V2SIM.tr.forEach(function(p,n){if(n%3) return;c.beginPath();c.arc(p[0]*W,p[1]*H,1.4,0,7);c.fill()});
-    var lit=false;for(var li=0;li<C.ch.length;li++) if(C.ch[li]&&C.ch[li].kind==='light'&&Math.abs(rt.o[li]||0)>1) lit=true;
-    c.save();c.translate(V2SIM.x*W,V2SIM.y*H);c.rotate(V2SIM.a);
+    c.fillStyle='rgba(255,216,74,.35)';st.tr.forEach(function(p,n){if(n%3) return;c.beginPath();c.arc(p[0]*W,p[1]*H,1.4,0,7);c.fill()});
+    var lit=false;if(on) for(var li=0;li<C.ch.length;li++) if(C.ch[li]&&C.ch[li].kind==='light'&&Math.abs(rt.o[li]||0)>1) lit=true;
+    c.save();c.translate(st.x*W,st.y*H);c.rotate(st.a);
     var big=C.icon==='truck'||C.icon==='crane',L=big?40:30,Wd=big?18:16,col=ACC[C.accent||0];
     if(lit){var lg=c.createRadialGradient(L/2+16,0,2,L/2+16,0,30);lg.addColorStop(0,'rgba(255,240,180,.55)');lg.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=lg;c.beginPath();c.moveTo(L/2,-6);c.lineTo(L/2+44,-20);c.lineTo(L/2+44,20);c.lineTo(L/2,6);c.fill()}
     c.fillStyle='#111';[[-L/2+4,-Wd/2-3],[L/2-11,-Wd/2-3],[-L/2+4,Wd/2-1],[L/2-11,Wd/2-1]].forEach(function(p){c.fillRect(p[0],p[1],8,4)});
@@ -682,6 +693,13 @@
     c.fillStyle='rgba(0,0,0,.55)';c.fillRect(L/2-12,-Wd/2+3,7,Wd-6);
     if(C.icon==='dig'||C.icon==='crane'){c.strokeStyle='#e8e8ea';c.lineWidth=2.4;c.beginPath();c.moveTo(0,0);c.lineTo(L/2+10,-6);c.stroke()}
     c.restore();
+  }
+  window.mk6SimNew=simNew;window.mk6SimStep=simStep;
+  function v2SimLoop(t){
+    V2SIM.raf=0;var box=$('#dSim'),cv=$('#simCv');if(!box||!cv) return;
+    var on=v2SimOn();if(box.hidden===on) box.hidden=!on;if(!on){V2SIM.last=0;return}
+    var dt=V2SIM.last?Math.min(.05,(t-V2SIM.last)/1000):0;V2SIM.last=t;
+    simStep(V2SIM,cv,dt);
     V2SIM.raf=requestAnimationFrame(v2SimLoop);
   }
   function v2SimKick(){if(!V2SIM.raf&&v2SimOn()) V2SIM.raf=requestAnimationFrame(v2SimLoop);else if(!v2SimOn()){var b=$('#dSim');if(b&&!b.hidden) b.hidden=true}}
@@ -1231,7 +1249,7 @@ try{
    E-Stop is the Volume Up key, so it works with the header away; the header stays put
    while an E-Stop or link-lost banner shows. */
 (function(){
-  var root=document.documentElement,bar=document.querySelector('header.bar'),lastY=window.scrollY||0,acc=0,raf=0;
+  var root=document.documentElement,bar=document.querySelector('header.bar'),lastY=0,acc=0,raf=0; // build 164: no scrollY read at start (it forces a layout)
   if(!bar) return;
   function setH(){root.style.setProperty('--barh',bar.offsetHeight+'px')}
   function alert(){var a=document.getElementById('esBanner'),b=document.getElementById('lostBanner');return (a&&!a.hidden)||(b&&!b.hidden)}
@@ -1253,5 +1271,5 @@ try{
   window.addEventListener('resize',function(){setH();show(true,true)});
   // a new screen starts with both bars showing
   try{new MutationObserver(function(){show(true,true);lastY=window.scrollY||0;acc=0}).observe(root,{attributes:true,attributeFilter:['data-v']})}catch(_){}
-  setH();
+  requestAnimationFrame(setH); // build 164: measure after the first paint, not during start-up
 })();

@@ -271,7 +271,7 @@ async def t_twelve(b):
     check('9 size: a widget can be made 2x1', 'w2' in r, r)
     # 10 gallery: picture cards and category tabs
     r = await pg.evaluate("var t=[...document.querySelectorAll('.v2-gtabs .btn')].find(b=>b.textContent==='Meters');t.click();[document.querySelectorAll('.bd-types .gt svg').length,[...document.querySelectorAll('.bd-types > .btn')].filter(b=>!b.hidden).length]")
-    check('10 gallery: 36 picture cards, Meters tab shows 8', r == [36, 8], r)
+    check('10 gallery: 37 picture cards, Meters tab shows 9 (Practice view, build 164)', r == [37, 9], r)
     await pg.evaluate("__ed()")
     # 8 model colour persists and tints the board
     await pg.evaluate("mk6Go('medit');document.querySelectorAll('#swatches .sw')[2].click()")
@@ -294,7 +294,7 @@ async def t_twelve(b):
     await pg.wait_for_timeout(500)
     r = await pg.evaluate("[document.documentElement.dataset.v,!document.querySelector('#guide .co-hole').hidden]")
     check('12 guide step 2 highlights START on Home', r == ['home', True], r)
-    for _ in range(5):
+    for _ in range(7):
         await pg.evaluate("document.getElementById('gNext').click()")
         await pg.wait_for_timeout(250)
     check('12 guide closes after the last step', await pg.evaluate("!document.getElementById('guide')"))
@@ -706,8 +706,8 @@ async def t_lpmulti(b):
     check('Volume Up: no on-screen E-Stop button, a press stops, a second press keeps it on, banner shows', r == ['none', True, True, True], r)
     r = await pg.evaluate("document.getElementById('esBanner').click();[__t.S.estop,document.getElementById('esBanner').hidden]")
     check('tapping the red banner releases E-Stop', r == [False, True], r)
-    # header / footer hide while scrolling (portrait)
-    await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(400)
+    # header / footer hide while scrolling (portrait); Settings is short since build 164, so use Limits
+    await pg.evaluate("mk6Go('safety')"); await pg.wait_for_timeout(400)
     await pg.mouse.move(200, 400); await pg.mouse.wheel(0, 600); await pg.wait_for_timeout(400)
     r = await pg.evaluate("""(()=>{const c=document.documentElement.classList,e=document.getElementById('estop').getBoundingClientRect();return [c.contains('v2-hidehd'),c.contains('v2-hideft'),e.top>=0&&e.bottom<=innerHeight]})()""")
     check('scrolling down the page hides the header and keeps the footer', r[:2] == [True, False], r)
@@ -1036,6 +1036,40 @@ async def t_blocks(b):
     await pg.evaluate("window.mk6Back()")
     check('BLK no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
+
+async def t_b164(b):
+    # Build 164: arrange my widgets, Settings sub-pages, tour, faster start
+    ctx, pg = await page(b, 844, 390)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("__t.C.board=__t.cleanBoard([{k:'f',c:0,g:[0,0,12,10]},{k:'j',c:0,d:1,m:'axis',g:[12,0,12,14]},{k:'i',c:1,g:[24,0,8,12]},{k:'xy',c:2,d:3,g:[32,0,16,12]},{k:'l',c:4,g:[0,10,8,8]},{k:'e',g:[24,12,8,8]}]);__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(1000)
+    ok = True
+    for k in ['sides', 'top', 'grid']:
+        r = await pg.evaluate(f"(()=>{{var ok=window.mk6Arrange('{k}');var b=__t.C.board,g=b.map(o=>o.g);var inb=g.every(q=>q&&q[0]>=0&&q[1]>=0&&q[0]+q[2]<=48&&q[1]+q[3]<=24);var ov=false;for(var i=0;i<g.length;i++)for(var j=i+1;j<g.length;j++){{var a=g[i],c=g[j];if(a[0]<c[0]+c[2]&&c[0]<a[0]+a[2]&&a[1]<c[1]+c[3]&&c[1]<a[1]+a[3]) ov=true}}return [ok,b.length,inb,ov]}})()")
+        if r != [True, 6, True, False]: ok = False; print('arrange', k, r)
+    check('164 arrange: sides, meters on top and grid keep all 6 widgets inside the board with no overlap', ok)
+    r = await pg.evaluate("(()=>{var b=JSON.stringify(__t.C.board.map(o=>o.g));__t.switchProfile(__t.store.active);return b===JSON.stringify(__t.C.board.map(o=>o.g))})()")
+    check('164 an arrangement survives a reload', r is True, r)
+    r = await pg.evaluate("(()=>{var j=__t.C.board.find(o=>o.k==='j');mk6Arrange('sides');return __t.C.board.find(o=>o.k==='j').g[0]===0})()")
+    check('164 Controls at the sides puts the joystick on the left edge', r is True, r)
+    await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(400)
+    vis = "(s=>{var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0})"
+    r = await pg.evaluate(f"[{vis}('#sDisp'),{vis}('#sCtl'),{vis}('#sLight'),{vis}('#sFb'),{vis}('#sLang')]")
+    check('164 Settings: Display and Sound rows show, their options are inside', r == [True, True, False, False, True], r)
+    await pg.click('#sDisp'); await pg.wait_for_timeout(400)
+    r = await pg.evaluate(f"[document.documentElement.getAttribute('data-v'),{vis}('#sLight'),{vis}('#sText'),{vis}('#sFb'),{vis}('#sDisp')]")
+    check('164 Display page shows only display options', r == ['s-disp', True, True, False, False], r)
+    await pg.evaluate("mk6Go('s-ctl')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate(f"[{vis}('#sFb'),{vis}('#sRelink'),{vis}('#sLight')]")
+    check('164 Sound & connection page shows its options', r == [True, True, False], r)
+    await pg.evaluate("(()=>{var b=document.getElementById('sPrac');if(b.getAttribute('aria-checked')!=='true') b.click();document.getElementById('hubConn').click()})()"); await pg.wait_for_timeout(1200)
+    await pg.evaluate("__t.C.board=__t.cleanBoard([{k:'pv'},{k:'j',c:0,d:1,m:'axis'}]);__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(800)
+    await pg.evaluate("window.__pvI=setInterval(()=>{__t.rt.t[0]=80;__t.rt.t[1]=30},50)"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate("(()=>{clearInterval(window.__pvI);var c=document.querySelector('.bdw[data-k=pv] canvas');var r=c.getBoundingClientRect();var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=0;i<d.length;i+=16){if(d[i]>200&&d[i+1]>150&&d[i+2]<80)n++}return [r.height>100,n>0,document.getElementById('dSim').hidden,__t.C.board[0].k]})()")
+    check('164 Practice view widget draws the moving model; the separate Practice card hides', r == [True, True, True, 'pv'], r)
+    check('164 no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 
 async def t_b163(b):
     # Build 163: hold a drive mode to edit it, Eco label, no "undefined" on the camera, Lucide lock and camera icons
@@ -2033,7 +2067,7 @@ async def t_pro2(b):
     # P7
     await pg.evaluate("document.getElementById('sTour').click()")
     await pg.wait_for_timeout(400)
-    for _ in range(4):
+    for _ in range(6):
         await pg.evaluate("document.getElementById('gNext').click()")
         await pg.wait_for_timeout(250)
     r = await pg.evaluate("[document.querySelector('#guide .co-t').textContent,document.querySelector('#guide .co-hole').hidden]")
@@ -2907,7 +2941,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_blocks, t_repeat, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:

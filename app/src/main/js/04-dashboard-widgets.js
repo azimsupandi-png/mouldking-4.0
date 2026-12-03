@@ -21,6 +21,7 @@
     if(k==='st') return L?[10,12]:[14,12];
     if(k==='xy') return L?[12,14]:[16,16];
     if(k==='cam') return L?[22,14]:[24,14];
+    if(k==='pv') return L?[22,14]:[24,14]; // build 164: practice view, same size as the camera
     if(k==='xf') return L?[16,12]:[20,12];
     if(k==='ro') return L?[10,12]:[14,12];
     if(k==='ax') return L?[10,12]:[14,12];
@@ -570,7 +571,7 @@
     inp.addEventListener('pointerdown',function(e){e.stopPropagation()});
     setTimeout(function(){try{inp.focus();inp.select()}catch(_){}},0);
   }
-  var BDHI={ds:'<path d="M15.6 2.7a10 10 0 1 0 5.7 5.7" /><circle cx="12" cy="12" r="2" /><path d="M13.4 10.6 19 5" />',tm:'<line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" />',cam:'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" />'};
+  var BDHI={pv:'<path d="M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15" /><circle cx="18" cy="19" r="3" /><circle cx="6" cy="5" r="3" />',ds:'<path d="M15.6 2.7a10 10 0 1 0 5.7 5.7" /><circle cx="12" cy="12" r="2" /><path d="M13.4 10.6 19 5" />',tm:'<line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" />',cam:'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" />'};
   function bdHead(el,text,it,withOut){
     if(!text&&!bdEditing&&!withOut) return null;
     var head=document.createElement('div');head.className='bdw-h';
@@ -589,7 +590,7 @@
     }
     else if(text&&(!CRs.length||/^Camera/.test(text))){
       // build 161: widgets without a channel show a small icon chip in place of their type name
-      var ik=/^Dial selector/.test(text)?'ds':/^Session timer/.test(text)?'tm':/^Camera/.test(text)?'cam':'';
+      var ik=/^Dial selector/.test(text)?'ds':/^Session timer/.test(text)?'tm':/^Camera/.test(text)?'cam':/^Practice view/.test(text)?'pv':'';
       if(ik){nm.title=text;nm.textContent='';var ci=mkChip('');ci.classList.add('bdw-ico');ci.setAttribute('aria-label',text);ci.setAttribute('role','img');ci.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+BDHI[ik]+'</svg>';nm.appendChild(ci)}
     }
     if(!nm.querySelector('.bdw-chip')&&text&&!(it&&it.lbl)){
@@ -1367,6 +1368,22 @@
         bdHead(el,'Camera \u00b7 '+(it.fr?'front':'rear'),it,false);
         var cch=el.querySelector('.bdw-h .bdw-chip');if(cch&&chRoles(it).length){cch.classList.remove('bdw-ico');cch.removeAttribute('role');cch.textContent='CAM';cch.classList.add('camchip')}
         camBuild(el,it);
+      }else if(it.k==='pv'){
+        // build 164: practice view on the board, the same virtual model as the Practice card
+        bdHead(el,'Practice view',it,false);
+        var pvb=document.createElement('div');pvb.className='pvx';
+        var pcv=document.createElement('canvas');pcv.setAttribute('aria-label','Practice: virtual model');
+        var ptag=document.createElement('span');ptag.className='v2-simtag';ptag.textContent='Practice';
+        var phint=document.createElement('small');phint.className='v2-simhint';phint.textContent='tap to put the model back in the middle';
+        pvb.appendChild(pcv);pvb.appendChild(ptag);pvb.appendChild(phint);el.appendChild(pvb);
+        var pst=window.mk6SimNew?window.mk6SimNew():null,plast=0;
+        pcv.addEventListener('pointerdown',function(e){e.stopPropagation()});
+        pcv.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;if(window.mk6SimNew) pst=window.mk6SimNew()});
+        var pvLoop=function(t){
+          if(!el.isConnected) return;
+          if(!document.hidden&&el.offsetParent!==null&&pst&&window.mk6SimStep){var dt=plast?Math.min(.05,(t-plast)/1000):0;plast=t;window.mk6SimStep(pst,pcv,dt)} else plast=0;
+          requestAnimationFrame(pvLoop)};
+        requestAnimationFrame(pvLoop);
       }else if(it.k==='z'){
         bdHead(el,'Session timer',it,false);
         var zd=document.createElement('button');zd.type='button';zd.className='sesst';
@@ -1950,6 +1967,56 @@
     });
     $('#dtplSave').disabled=!C.board.length;
   }
+  // build 164: arrange the widgets already on the board (nothing added or removed)
+  var BIGK={j:1,xy:1,dp:1,lv:1,ax:1,sw:1};
+  function arBig(o){return !!BIGK[o.k]||((o.k==='s'||o.k==='m')&&o.v)}
+  function arMeter(o){return o.k==='f'||o.k==='i'||o.k==='k'}
+  // lay items out in a box as rows; widths follow each widget's minimum width; returns false if they do not fit
+  function arPack(items,x,y,w,h,out){
+    var n=items.length;if(!n) return true;
+    var best=null;
+    for(var R=1;R<=n;R++){
+      var per=Math.ceil(n/R),rows=[],ok=true;
+      for(var r=0;r<R;r++){var seg=items.slice(r*per,(r+1)*per);if(seg.length) rows.push(seg)}
+      var RH=rows.length,rhs=[];for(var r2=0;r2<RH;r2++) rhs.push(Math.floor(h/RH)+(r2<h%RH?1:0));
+      var cand=[],yy=y;
+      rows.forEach(function(seg,ri){
+        var mins=seg.map(function(o){return dmin(o)}),wt=seg.map(function(o,k){return Math.max(mins[k][0],arBig(o)||o.k==='d'?14:8)}),sm=wt.reduce(function(a,v){return a+v},0);
+        if(mins.reduce(function(a,m){return a+m[0]},0)>w){ok=false;return}
+        var xx=x,left=w;
+        seg.forEach(function(o,k){var ww=k===seg.length-1?left:Math.max(mins[k][0],Math.round(w*wt[k]/sm));
+          if(ww<mins[k][0]||rhs[ri]<mins[k][1]) ok=false;cand.push([o,[xx,yy,ww,rhs[ri]]]);xx+=ww;left-=ww});
+        if(left<0) ok=false;yy+=rhs[ri]});
+      if(!ok) continue;
+      // prefer cells close to square (a grid unit is about square)
+      var sc=cand.reduce(function(a,c){var g=c[1];return a+Math.abs(Math.log(g[2]/g[3]))},0);
+      if(!best||sc<best.sc) best={sc:sc,c:cand};
+    }
+    if(!best) return false;
+    best.c.forEach(function(c){out.push(c)});return true;
+  }
+  function arLayout(kind){
+    var b=C.board,gx=DG.x,gy=DG.y,out=[],ok=false;if(!b.length) return false;
+    if(kind==='sides'){
+      var big=b.filter(arBig).slice(0,2),rest=b.filter(function(o){return big.indexOf(o)<0});
+      if(!big.length) return false;
+      var sw=big.map(function(o){return Math.max(dmin(o)[0],Math.round(gx/4))});
+      if(!rest.length&&big.length===2){sw=[gx>>1,gx-(gx>>1)]}
+      var L=sw[0],Rw=big.length>1?sw[1]:0;
+      out.push([big[0],[0,0,L,gy]]);if(big[1]) out.push([big[1],[gx-Rw,0,Rw,gy]]);
+      ok=arPack(rest,L,0,gx-L-Rw,gy,out);
+    } else if(kind==='top'){
+      var mt=b.filter(arMeter),rs=b.filter(function(o){return !arMeter(o)});
+      if(!mt.length||!rs.length) return false;
+      var th=mt.reduce(function(a,o){return Math.max(a,dmin(o)[1])},0);th=Math.max(th,Math.round(gy/3));
+      ok=arPack(mt,0,0,gx,th,out)&&arPack(rs,0,th,gx,gy-th,out);
+    } else ok=arPack(b.slice(),0,0,gx,gy,out);
+    if(!ok) return false;
+    BD_UNDO.push({board:JSON.parse(JSON.stringify(C.board))});if(BD_UNDO.length>20)BD_UNDO.shift();
+    out.forEach(function(c){c[0][DG.k]=c[1]});
+    save();syncBoard();return true;
+  }
+  window.mk6Arrange=arLayout;
   function dtplApply(board,label){
     dashOn();
     BD_UNDO.push({board:JSON.parse(JSON.stringify(C.board))});if(BD_UNDO.length>20)BD_UNDO.shift();
@@ -2117,6 +2184,10 @@
     var t=store.prefs.tpls[+b.getAttribute('data-my')];if(t) dtplApply(t.board,t.name);
   });
   $('#dbTpl').addEventListener('click',function(){dashTplShow(true)});
+  Array.prototype.forEach.call(document.querySelectorAll('#dtplArr [data-ar]'),function(b){b.addEventListener('click',function(){
+    var k=b.getAttribute('data-ar');
+    if(arLayout(k)){dashTplShow(false);toast(b.querySelector('b').textContent+'. Back undoes it.')}
+    else toast(k==='sides'?'No joystick or tall slider to put at the sides.':k==='top'?'Needs at least one meter and one control.':'Too many widgets to fit. Remove one first.')})});
   // Tidy: pack every widget (same size) to the first free spot, reading order, no gaps
   function dashTidy(){
     if(!dashOn()) return;
@@ -2191,7 +2262,7 @@
   $('#bdAdd').addEventListener('click',function(){
     if(C.board.length>=16){bdNote.textContent='The board is full (16 controls).';return}
     var v=bdSel.map(function(s){return s.value});
-    if(!v[0]&&bdK!=='e'&&bdK!=='z'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
+    if(!v[0]&&bdK!=='e'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
     var ww=bdWideChk.checked?2:1, m=bdMode.value==='tank'?'tank':'axis', n=v.map(function(x){return Math.round(+x)});
     var hd=!bdSpring.checked;
     if(bdK==='w'){
@@ -2230,6 +2301,7 @@
       C.board.push({k:'dp',c:n[0],d:n[1],w:ww,m:m==='tank'?'tank':'car',p:70});
     }
     else if(bdK==='z') C.board.push({k:'z',w:ww,a:15});
+    else if(bdK==='pv') C.board.push({k:'pv',w:2});
     else if(bdK==='ps') C.board.push({k:'ps',w:ww,hd:500,md:0,o0:1,o1:1,o2:1,o3:1,o4:1,o5:1});
     else if(bdK==='rs') C.board.push({k:'rs',w:ww,p:100,ns:6,s:0});
     else if(bdK==='t'){

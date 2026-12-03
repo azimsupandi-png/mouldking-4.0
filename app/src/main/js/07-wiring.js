@@ -148,7 +148,6 @@ function hubKind(){var k=isMk4(WR.slot)?'4':'6',h=HUBS[k];HM=h.M;HK=h.K;HWH=h.WH
 function W(x,y,z){return [HP[0]+HK*(HM[0][0]*x+HM[0][1]*y+HM[0][2])+(z-HZ)*AZ[0],HP[1]+HK*(HM[1][0]*x+HM[1][1]*y+HM[1][2])+(z-HZ)*AZ[1]]}
 function pt(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}
 // matrix that draws hub-drawing px onto the plane z (top face of the hub or of a plug)
-function topM(z){var a=HK*HM[0][0],b=HK*HM[1][0],c=HK*HM[0][1],d=HK*HM[1][1],o=W(0,0,z);return 'matrix('+[a,b,c,d,o[0],o[1]].map(function(v){return v.toFixed(5)}).join(' ')+')'}
 // a hole on a vertical face: face spanned by axis e1 (screen per unit) and up; centre c (screen), radius in face units
 function hole(c,e1,r,dark){var M='matrix('+e1[0]+' '+e1[1]+' '+AZ[0]+' '+AZ[1]+' '+c[0].toFixed(1)+' '+c[1].toFixed(1)+')';
  return '<g transform="'+M+'"><circle r="'+r+'" fill="url(#'+(dark?'holeD':'holeL')+')" stroke="#0b0c0e" stroke-width="0.075"/><circle r="'+(r*.64)+'" fill="url(#holeIn)" stroke="#0b0c0e" stroke-width="0.055"/>'+
