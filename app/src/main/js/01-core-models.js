@@ -443,6 +443,9 @@ try{
     d.ramp=num(c.ramp,0,100,60);
     d.zone=pickOf(c.zone,[25,50,75,100],100);
     d.testPwr=Math.round(num(c.testPwr,10,100,60));
+    // calibration choices: channels to test (null = every active one), run time, extra checks, the wheel pair for trim
+    var cc=(c.cal&&typeof c.cal==='object')?c.cal:{},ci=function(v){v=Math.round(+v);return (isFinite(v)&&v>=0&&v<NMAX)?v:-1};
+    d.cal={sel:Array.isArray(cc.sel)?cc.sel.map(ci).filter(function(v,k,a){return v>=0&&a.indexOf(v)===k}):null,ms:pickOf(cc.ms,[1000,1500,3000],1500),st:cc.st===true,rv:cc.rv===true,tr:cc.tr===true,a:ci(cc.a===undefined?-1:cc.a),b:ci(cc.b===undefined?-1:cc.b)};
     d.dash=c.dash===true;
     d.dgv=2;
     d.hubNames=[0,1,2].map(function(q){var v=Array.isArray(c.hubNames)?c.hubNames[q]:'';return typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''});

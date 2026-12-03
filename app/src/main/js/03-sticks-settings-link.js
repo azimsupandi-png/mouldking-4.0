@@ -200,7 +200,7 @@
     }
     if(window.hAddrPaint) window.hAddrPaint();
     $('#zoneSel').value=String(C.zone||100);
-    $('#calPwr').value=C.testPwr;$('#calPwrOut').textContent=C.testPwr+'%';
+    $('#calPwr').value=C.testPwr;$('#calPwrOut').textContent=C.testPwr+'%';if(!cal) calSetPaint();
     syncLimSeg();
   }
   function syncLimSeg(){
@@ -964,49 +964,134 @@
 
 
   // ---- Calibration, phone battery ----
-  var CAL_MS=1500, cal=null;
-  var calStatEl=$('#calStat');
-  function calShow(ids){['calStart','calOk','calRev','calAgain','calCancel'].forEach(function(id){$('#'+id).hidden=ids.indexOf(id)<0})}
-  function calIdle(msg){
-    if(cal){
-      if(cal.timer) clearTimeout(cal.timer);
-      var ci=cal.list[cal.n];if(ci!==undefined) setT(ci,0,false);
-    }
-    cal=null;calStatEl.textContent=msg;calShow(['calStart']);
+  // A guided check, one channel at a time: direction (forward), then optionally the power where the motor starts to move,
+  // reverse speed, and a light test for light channels; then a run-straight trim for the wheel pair.
+  // Changes apply as you go, and the summary keeps them (Save) or puts everything back (Undo all).
+  var cal=null, calStatEl=$('#calStat');
+  function calCfg(){if(!C.cal) C.cal={sel:null,ms:1500,st:false,rv:false,tr:false,a:-1,b:-1};return C.cal}
+  function calSel(){var cf=calCfg(),act=activeIdx();return cf.sel?act.filter(function(i){return cf.sel.indexOf(i)>=0}):act}
+  function calMotors(){return activeIdx().filter(function(i){return !isLight(i)})}
+  function calPairOf(){var cf=calCfg(),m=calMotors(),a=cf.a,b=cf.b;
+    if(m.indexOf(a)<0){a=(C.s1&&C.s1.mode!=='axis'&&m.indexOf(C.s1.a)>=0)?C.s1.a:(m[0]===undefined?-1:m[0])}
+    if(m.indexOf(b)<0||b===a){b=(C.s1&&C.s1.mode!=='axis'&&m.indexOf(C.s1.b)>=0&&C.s1.b!==a)?C.s1.b:-1;if(b<0) for(var k=0;k<m.length;k++) if(m[k]!==a){b=m[k];break}}
+    return [a,b]}
+  function calChip(msg,kind){var el=$('#calChip');if(!msg){el.hidden=true;return}el.hidden=false;el.className='cal-st'+(kind?' '+kind:'');el.textContent=msg}
+  function calMode(m){$('#calSet').hidden=m!=='set';$('#calRun').hidden=m!=='run';$('#calSum').hidden=m!=='sum';$('#calGo').hidden=m!=='set'}
+  // the setup can paint before the language tables exist (start-up), so fall back to English then
+  function calT(x){try{return tr2(x)}catch(e){return x}}
+  function calSetPaint(){
+    var cf=calCfg(),act=activeIdx(),sel=calSel(),box=$('#calChs');if(!box) return;
+    box.innerHTML=act.map(function(i){return '<button class="cal-chip" type="button" data-c="'+i+'" aria-pressed="'+(sel.indexOf(i)>=0)+'" style="--cc2:'+tkCol(i)+'"><i>'+tagOf(i)+'</i><span>'+tkEsc(C.ch[i].name)+'</span></button>'}).join('');
+    [].forEach.call($('#calDur').children,function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-ms')===cf.ms))});
+    $('#calOptSt').checked=cf.st;$('#calOptRv').checked=cf.rv;$('#calOptTr').checked=cf.tr;
+    var m=calMotors(),pr=calPairOf(),opt=m.map(function(i){return '<option value="'+i+'">'+tagOf(i)+' · '+tkEsc(C.ch[i].name)+'</option>'}).join('');
+    $('#calPair').hidden=!cf.tr;$('#calTrA').innerHTML=opt;$('#calTrB').innerHTML=opt;$('#calTrA').value=String(pr[0]);$('#calTrB').value=String(pr[1]);
+    var n=sel.length;$('#calStart').textContent=n?(calT('Start')+' · '+n+' '+calT(n===1?'channel':'channels')):(cf.tr?calT('Start'):calT('Pick a channel'));
+    $('#calStart').disabled=!n&&!cf.tr;
   }
-  function calRun(){
-    var i=cal.list[cal.n];
-    if(!S.connected||S.estop||S.play||S.rec){calIdle('Stopped. Connect the hub, release E-Stop and try again.');return}
-    cal.phase='run';calShow(['calCancel']);
-    calStatEl.textContent='Testing channel '+tagOf(i)+' ('+C.ch[i].name+') forward at '+C.testPwr+'%';
-    noteInput();setT(i,C.testPwr,false);
-    cal.timer=setTimeout(function(){
-      if(!cal) return;
-      setT(i,0,false);cal.phase='ask';
-      calShow(['calOk','calRev','calAgain','calCancel']);
-      calStatEl.textContent='Channel '+tagOf(i)+': did it move the right way?';
-    },CAL_MS);
-  }
-  function calNext(){
-    cal.n++;
-    if(cal.n>=cal.list.length){calIdle('Done. Every channel is checked.');return}
-    calRun();
-  }
+  window.mk6CalPaint=calSetPaint;
+  $('#calChs').addEventListener('click',function(e){var b=e.target.closest('.cal-chip');if(!b||cal) return;
+    var cf=calCfg(),i=+b.getAttribute('data-c'),s=calSel().slice(),k=s.indexOf(i);if(k>=0) s.splice(k,1);else s.push(i);
+    cf.sel=s.length===activeIdx().length?null:s.sort(function(x,y){return x-y});save();calSetPaint();feedback('tap')});
+  $('#calAll').addEventListener('click',function(){if(cal) return;calCfg().sel=null;save();calSetPaint()});
+  $('#calNone').addEventListener('click',function(){if(cal) return;calCfg().sel=[];save();calSetPaint()});
+  $('#calDur').addEventListener('click',function(e){var b=e.target.closest('[data-ms]');if(!b||cal) return;calCfg().ms=+b.getAttribute('data-ms');save();calSetPaint()});
+  [['#calOptSt','st'],['#calOptRv','rv'],['#calOptTr','tr']].forEach(function(q){$(q[0]).addEventListener('change',function(){calCfg()[q[1]]=$(q[0]).checked;save();calSetPaint()})});
+  ['#calTrA','#calTrB'].forEach(function(id,k){$(id).addEventListener('change',function(){var cf=calCfg(),v=+$(id).value;if(k){cf.b=v;if(cf.a===v) cf.a=-1}else{cf.a=v;if(cf.b===v) cf.b=-1}var p=calPairOf();cf.a=p[0];cf.b=p[1];save();calSetPaint()})});
+
+  // ---- running ----
+  function calClear(){if(!cal) return;clearTimeout(cal.timer);clearInterval(cal.iv);cal.timer=cal.iv=0}
+  function calZero(){if(!cal) return;cal.touch.forEach(function(i){setT(i,0,false,true)})}
+  function calOkToRun(){if(!S.connected||S.estop||S.play||S.rec){calHalt('Stopped. Connect the hub, release E-Stop and try again.','err');return false}return true}
+  function calHead(i,step){var t=$('#calTag');
+    if(Array.isArray(i)){t.textContent=tagOf(i[0])+'+'+tagOf(i[1]);t.style.background='#3a414d';$('#calName').textContent=tr2('Run straight')}
+    else{t.textContent=tagOf(i);t.style.background=tkCol(i);$('#calName').textContent=C.ch[i].name}
+    $('#calStep').textContent=step;$('#calBig').hidden=true;calBar(0,'');calStatEl.textContent='';calBtns([])}
+  function calBar(f,t){$('#calBar').style.width=Math.round(Math.max(0,Math.min(1,f))*100)+'%';$('#calBt').textContent=t||''}
+  function calBtns(list){var box=$('#calBtns');box.innerHTML='';list.forEach(function(q){var b=document.createElement('button');b.type='button';b.className='btn'+(q[1]?' '+q[1]:'');b.textContent=tr2(q[0]);if(q[3]) b.id=q[3];
+    b.addEventListener('click',function(){if(cal) q[2]()});box.appendChild(b)})}
+  var CAL_STOP=['Stop','',function(){calFinish(true)},'calCancel'];
+  // run for the chosen time with a progress bar, then call done
+  function calTimed(ms,done){var t0=Date.now();calClear();
+    cal.iv=setInterval(function(){var e=Date.now()-t0;calBar(e/ms,(e/1000).toFixed(1)+' / '+(ms/1000).toFixed(1)+' s')},50);
+    cal.timer=setTimeout(function(){calClear();calBar(1,(ms/1000).toFixed(1)+' / '+(ms/1000).toFixed(1)+' s');done()},ms)}
+  function calRes(i){return cal.res[i]||(cal.res[i]={})}
+  function calStep(i,name){var k=cal.list.indexOf(i);return tr2(name)+' · '+(k+1)+'/'+cal.list.length}
+  function calFwd(i){
+    if(!calOkToRun()) return;calHead(i,calStep(i,'Forward'));calBtns([CAL_STOP]);
+    calStatEl.textContent=tr2('Running forward at')+' '+C.testPwr+'%';noteInput();setT(i,C.testPwr,false,true);
+    calTimed(C.cal.ms,function(){setT(i,0,false,true);calStatEl.textContent=tr2('Did it move the right way?');
+      calBtns([['Correct','cal-good',function(){if(!calRes(i).dir) calRes(i).dir='ok';calAfterFwd(i)},'calOk'],
+        ['Reversed','cal-bad',function(){C.ch[i].inv=!C.ch[i].inv;syncChannel(i);calRes(i).dir=calRes(i).dir==='rev'?'ok':'rev';calFwd(i)},'calRev'],
+        ['Repeat','',function(){calFwd(i)},'calAgain'],CAL_STOP])})}
+  function calAfterFwd(i){if(C.cal.st) calStart(i);else if(C.cal.rv) calRevRun(i);else calNext()}
+  // start power: raise the power slowly (5% a second, from 0 to 50%) with the curve and start power set aside
+  function calStart(i){
+    if(!calOkToRun()) return;calHead(i,calStep(i,'Start power'));var c=C.ch[i];
+    if(!cal.keep[i]) cal.keep[i]={off:c.off,cv:c.cv.slice()};c.off=0;c.cv=[25,50,75];
+    var v=0,big=$('#calBig');big.hidden=false;big.textContent='0%';calStatEl.textContent=tr2('Raising the power slowly. Tap when it starts to move.');
+    var back=function(){var k=cal.keep[i];if(k){c.off=k.off;c.cv=k.cv;delete cal.keep[i]}};
+    calBtns([['It moves!','pri',function(){calClear();setT(i,0,false,true);var k=cal.keep[i];delete cal.keep[i];c.cv=k.cv;c.off=Math.max(0,Math.min(50,Math.round(v)));calRes(i).st=c.off;syncChannel(i);
+        if(C.cal.rv) calRevRun(i);else calNext()},'calMoved'],
+      ['Skip','',function(){calClear();setT(i,0,false,true);back();if(C.cal.rv) calRevRun(i);else calNext()},'calSkip'],CAL_STOP]);
+    noteInput();calClear();
+    cal.iv=setInterval(function(){if(!calOkToRun()) return;v=Math.min(50,v+0.25);big.textContent=Math.round(v)+'%';calBar(v/50,'0 – 50%');setT(i,v,false,true);
+      if(v>=50){calClear();setT(i,0,false,true);back();calStatEl.textContent=tr2('Nothing moved up to 50%. Check the wiring, then repeat.');
+        calBtns([['Repeat','',function(){calStart(i)},'calAgain'],['Skip','',function(){if(C.cal.rv) calRevRun(i);else calNext()},'calSkip'],CAL_STOP])}},50)}
+  function calRevRun(i){
+    if(!calOkToRun()) return;calHead(i,calStep(i,'Reverse'));calBtns([CAL_STOP]);var c=C.ch[i];
+    calStatEl.textContent=tr2('Running in reverse at')+' '+C.testPwr+'%';noteInput();setT(i,-C.testPwr,false,true);
+    calTimed(C.cal.ms,function(){setT(i,0,false,true);calStatEl.textContent=tr2('Was the reverse speed right?');
+      calBtns([['Correct','cal-good',function(){calNext()},'calOk'],
+        ['Too fast','cal-bad',function(){c.rmax=Math.max(10,(c.rmax||c.max)-10);calRes(i).rv=c.rmax;syncChannel(i);calRevRun(i)},'calFast'],
+        ['Repeat','',function(){calRevRun(i)},'calAgain'],CAL_STOP])})}
+  // lights: on for a moment, then three blinks
+  function calLight(i){
+    if(!calOkToRun()) return;calHead(i,calStep(i,'Light'));calBtns([CAL_STOP]);calStatEl.textContent=tr2('On, then three blinks');noteInput();
+    var n=0,ms=800+6*250;setT(i,100,false,true);calClear();var t0=Date.now();
+    cal.iv=setInterval(function(){var e=Date.now()-t0;calBar(e/ms,'');if(e>=800){var ph=Math.floor((e-800)/250);if(ph!==n){n=ph;setT(i,ph%2?100:0,false,true)}}
+      if(e>=ms){calClear();setT(i,0,false,true);calBar(1,'');calStatEl.textContent=tr2('Did it light up?');
+        calBtns([['Lights up','cal-good',function(){calRes(i).lt='ok';calNext()},'calLit'],['No light','cal-bad',function(){calRes(i).lt='no';calNext()},'calNoLit'],['Repeat','',function(){calLight(i)},'calAgain'],CAL_STOP])}},50)}
+  function calChan(){var i=cal.list[cal.n];if(isLight(i)) calLight(i);else calFwd(i)}
+  function calNext(){cal.n++;if(cal.n<cal.list.length){calChan();return}if(C.cal.tr&&cal.pair) calTrim();else calFinish(false)}
+  // run straight: both wheels forward together; the side the model pulls towards gets a little more power
+  function calTrimShow(){var a=cal.pair[0],b=cal.pair[1],ta=C.ch[a].trim||0,tb=C.ch[b].trim||0,big=$('#calBig');big.hidden=false;
+    big.textContent=ta>0?(tr2('Left')+' +'+ta+'%'):tb>0?(tr2('Right')+' +'+tb+'%'):'0';cal.res.tr=ta>0?['L',ta]:tb>0?['R',tb]:['',0]}
+  function calTrimSet(d){var a=cal.pair[0],b=cal.pair[1],bal=(C.ch[a].trim||0)-(C.ch[b].trim||0);bal=Math.max(-20,Math.min(20,bal+d));
+    C.ch[a].trim=Math.max(0,bal);C.ch[b].trim=Math.max(0,-bal);syncChannel(a);syncChannel(b);calTrimShow();feedback('tap')}
+  function calTrim(){
+    if(!calOkToRun()) return;var a=cal.pair[0],b=cal.pair[1];calHead(cal.pair,tr2('Trim'));cal.phase='trim';
+    if(!cal.trimKeep){cal.trimKeep=1}
+    calTrimShow();calStatEl.textContent=tr2('Run both wheels, then tap the side the model pulls towards.');
+    var run=function(){if(!calOkToRun()) return;noteInput();setT(a,C.testPwr,false,true);setT(b,C.testPwr,false,true);
+      calTimed(2000,function(){setT(a,0,false,true);setT(b,0,false,true)})};
+    calBtns([['Pulls left','',function(){calTrimSet(1)},'calTrL'],['Pulls right','',function(){calTrimSet(-1)},'calTrR'],
+      ['Run 2 s','pri',run,'calTrRun'],['Done','cal-good',function(){calClear();calZero();cal.phase='';calFinish(false)},'calTrOk']])}
+  function calHalt(msg,kind){calClear();calZero();var keep=cal;cal.phase='';if(cal.list.length||cal.res.tr) calSum(msg,kind);else{cal=null;calMode('set');calChip(msg,kind);calSetPaint()}}
+  function calFinish(stopped){if(!cal) return;calClear();calZero();cal.phase='';
+    Object.keys(cal.keep).forEach(function(i){var c=C.ch[i];c.off=cal.keep[i].off;c.cv=cal.keep[i].cv});cal.keep={};
+    calSum(stopped?'Stopped':'Done',stopped?'err':'ok')}
+  function calSum(msg,kind){
+    var dirTx={ok:['Correct','ok'],rev:['Reversed','ch']},rows=cal.list.map(function(i){var r=cal.res[i]||{},c=C.ch[i],lt=isLight(i);
+      var d=lt?(r.lt==='ok'?['Lights up','ok']:r.lt==='no'?['No light','no']:['–','']):(dirTx[r.dir]||['–','']);
+      var tr=cal.pair&&cal.res.tr&&cal.res.tr[1]&&((cal.res.tr[0]==='L'&&i===cal.pair[0])||(cal.res.tr[0]==='R'&&i===cal.pair[1]))?'+'+cal.res.tr[1]:'–';
+      return '<tr><td><span class="cal-tag" style="background:'+tkCol(i)+';font-size:12px;padding:3px 5px">'+tagOf(i)+'</span></td><td class="'+d[1]+'">'+tr2(d[0])+'</td><td class="m">'+(r.st!==undefined?r.st+'%':'–')+'</td><td class="m">'+(r.rv?r.rv+'%':'–')+'</td><td class="m">'+tr+'</td></tr>'});
+    if(cal.pair&&cal.res.tr&&cal.list.indexOf(cal.pair[0])<0&&cal.list.indexOf(cal.pair[1])<0) rows.push('<tr><td>'+tagOf(cal.pair[0])+'+'+tagOf(cal.pair[1])+'</td><td>–</td><td class="m">–</td><td class="m">–</td><td class="m">'+(cal.res.tr[1]?(cal.res.tr[0]==='L'?tr2('Left'):tr2('Right'))+' +'+cal.res.tr[1]:'0')+'</td></tr>');
+    $('#calRows').innerHTML=rows.join('');calMode('sum');calChip(tr2(msg),kind)}
+  $('#calSave').addEventListener('click',function(){if(!cal) return;save();cal=null;calMode('set');calChip(tr2('Saved'),'ok');calSetPaint();feedback('ok')});
+  $('#calUndo').addEventListener('click',function(){if(!cal) return;Object.keys(cal.snap).forEach(function(i){var c=C.ch[i],o=cal.snap[i];c.inv=o.inv;c.off=o.off;c.rmax=o.rmax;c.trim=o.trim;c.cv=o.cv;syncChannel(+i)});
+    save();cal=null;calMode('set');calChip(tr2('Changes undone'),'warn');calSetPaint();feedback('tap')});
   $('#calStart').addEventListener('click',function(){
     if(cal) return;
-    if(!S.connected){calStatEl.textContent='Connect the hub first (top right), then press Start.';return}
-    if(S.estop||S.play||S.rec){calStatEl.textContent='Release E-Stop and stop any sequence or recording first.';return}
-    cal={list:activeIdx(),n:0,phase:'run',timer:0};
-    calRun();
+    if(!S.connected){calChip(tr2('Connect the hub first, then press Start.'),'err');return}
+    if(S.estop||S.play||S.rec){calChip(tr2('Release E-Stop and stop any sequence or recording first.'),'err');return}
+    var cf=calCfg(),list=calSel(),pr=calPairOf(),pair=(cf.tr&&pr[0]>=0&&pr[1]>=0)?pr:null;
+    if(!list.length&&!pair){calChip(tr2('Pick at least one channel.'),'err');return}
+    var touch=list.slice();if(pair) pair.forEach(function(i){if(touch.indexOf(i)<0) touch.push(i)});
+    var snap={};touch.forEach(function(i){var c=C.ch[i];snap[i]={inv:c.inv,off:c.off,rmax:c.rmax,trim:c.trim,cv:c.cv.slice()}});
+    cal={list:list,n:0,phase:'',timer:0,iv:0,res:{},keep:{},snap:snap,pair:pair,touch:touch};
+    calChip('');calMode('run');if(list.length) calChan();else calTrim();
   });
-  $('#calOk').addEventListener('click',function(){if(cal&&cal.phase==='ask') calNext()});
-  $('#calRev').addEventListener('click',function(){
-    if(!cal||cal.phase!=='ask') return;
-    var i=cal.list[cal.n];
-    C.ch[i].inv=!C.ch[i].inv;syncChannel(i);save();calRun();
-  });
-  $('#calAgain').addEventListener('click',function(){if(cal&&cal.phase==='ask') calRun()});
-  $('#calCancel').addEventListener('click',function(){if(cal) calIdle('Cancelled.')});
 
 
   var batEl=$('#bat'), batWarned=false;

@@ -180,6 +180,30 @@ textarea.txt{padding:8px;font-family:var(--f-mono);font-size:12px;line-height:1.
 .set-top output{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .set input[type=range]{width:100%;accent-color:#f4b800;min-height:28px}
 #calCard input[type=range]{width:100%;accent-color:#f4b800;min-height:28px}
+/* calibration: channel chips, run time, checks, live step with a progress bar, summary table, status chip */
+#calCard .cal-lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px;font:700 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#calCard .cal-mini{display:flex;gap:6px}#calCard .cal-mini .btn{min-height:34px;padding:4px 12px;font-size:12px;letter-spacing:0;text-transform:none}
+#calCard .cal-chips{display:flex;flex-wrap:wrap;gap:8px}
+#calCard .cal-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px 4px 5px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 13px var(--f-body);cursor:pointer}
+#calCard .cal-chip i{font-style:normal;min-width:30px;padding:3px 5px;border-radius:8px;background:rgba(150,160,175,.25);color:#fff;font-weight:700;font-size:12px;text-align:center}
+#calCard .cal-chip[aria-pressed="true"]{border-color:var(--cc2,#ffc400);color:var(--fg)}#calCard .cal-chip[aria-pressed="true"] i{background:var(--cc2,#ffc400)}
+#calCard .cal-chip span{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#calCard .cal-seg{margin-bottom:0}#calCard .cal-seg .btn{min-height:40px}#calCard .cal-seg .btn[aria-pressed="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111;border-color:transparent}
+#calCard .cal-opts{display:flex;flex-direction:column;gap:12px}#calCard .cal-opts .check{font-size:14px;min-height:28px}
+#calCard .cal-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#calCard .cal-pair label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}#calCard .cal-pair select{min-height:40px}
+#calCard .cal-now{display:flex;align-items:center;gap:10px;margin:14px 0 10px}#calSet{margin-top:14px}#calSum{margin-top:12px}#calCard .cal-now b{font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#calCard .cal-now small{color:var(--muted);font-size:12px;white-space:nowrap}
+#calCard .cal-tag{flex:none;min-width:38px;padding:5px 7px;border-radius:9px;color:#fff;font-weight:700;font-size:14px;text-align:center}
+#calCard .cal-big{font:700 34px/1.1 var(--f-mono);color:#ffd84a;text-align:center;margin:2px 0 8px}
+#calCard .cal-bar{height:10px;border-radius:6px;background:rgba(150,160,175,.22);overflow:hidden}#calCard .cal-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#1D9E75,#ffc400)}
+#calCard .cal-bt{font:12px var(--f-mono);color:var(--muted);text-align:right;margin:4px 0 8px;min-height:1.2em}
+#calCard .cal-btns .btn{flex:1 1 40%}#calCard .btn.cal-good{background:#1D9E75;border-color:#1D9E75;color:#fff}#calCard .btn.cal-bad{background:#E24B4A;border-color:#E24B4A;color:#fff}
+#calCard .cal-start{flex:1}
+#calCard .cal-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 12px}#calCard .cal-tbl th{font:700 11px var(--f-body);color:var(--muted);text-align:left;padding:4px 3px;letter-spacing:.04em}
+#calCard .cal-tbl td{padding:7px 3px;border-top:1px solid var(--line)}#calCard .cal-tbl td.m{font-family:var(--f-mono)}#calCard .cal-tbl .ok{color:#3fe0a6}#calCard .cal-tbl .ch{color:#ffd84a}#calCard .cal-tbl .no{color:#ff8a8a}
+#calCard .cal-st{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;margin:0 0 12px;background:rgba(150,160,175,.16);color:var(--fg)}
+#calCard .cal-st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+#calCard .cal-st.ok{background:#173d31;color:#3fe0a6}#calCard .cal-st.warn{background:#3d3217;color:#ffd84a}#calCard .cal-st.err{background:#3a2020;color:#ff8a8a}
+
 .check{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--fg)}
 .check input{width:18px;height:18px;accent-color:var(--acc)}
 .hubrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -3051,18 +3075,40 @@ html.tk-open .toast{z-index:9100}
 
       <section class="card" id="calCard">
         <h2>Calibration</h2>
-        <p class="note" style="margin-top:0">Runs each channel forward at the test power for 1.5 seconds. Lift the model off the ground first. Say whether it moved the right way and the app fixes the direction for you.</p>
-        <div class="set-row"><label for="calPwr"><span class="set-top"><span>Test power</span><output id="calPwrOut">60%</output></span></label>
-          <input id="calPwr" type="range" min="10" max="100" step="5" value="60"></div>
-        <p class="note">Used by Calibration and the hub wiring tests. Ignores Limit and Speed, so raise it until the motor just moves.</p>
-        <p class="rec-stat" id="calStat">Connect the hub first, then press Start.</p>
-        <div class="rec-row">
-          <button class="btn pri" id="calStart" type="button">Start</button>
-          <button class="btn pri" id="calOk" type="button" hidden>Correct</button>
-          <button class="btn" id="calRev" type="button" hidden>Reversed</button>
-          <button class="btn" id="calAgain" type="button" hidden>Repeat</button>
-          <button class="btn" id="calCancel" type="button" hidden>Cancel</button>
+        <p class="note" style="margin-top:0">Lift the model off the ground. Each channel runs in turn and you say how it moved.</p>
+        <div id="calSet">
+          <div class="set-row"><label for="calPwr"><span class="set-top"><span>Test power</span><output id="calPwrOut">60%</output></span></label>
+            <input id="calPwr" type="range" min="10" max="100" step="5" value="60"></div>
+          <p class="note">Used by Calibration and the hub wiring tests. Ignores Limit and Speed, so raise it until the motor just moves.</p>
+          <div class="cal-lbl"><span>Channels</span><span class="cal-mini"><button class="btn" id="calAll" type="button">All</button><button class="btn" id="calNone" type="button">Clear</button></span></div>
+          <div class="cal-chips" id="calChs" role="group" aria-label="Channels to test"></div>
+          <div class="cal-lbl"><span>Run time</span></div>
+          <div class="seg cal-seg" id="calDur" role="group" aria-label="Run time"><button class="btn" type="button" data-ms="1000" aria-pressed="false">1 s</button><button class="btn" type="button" data-ms="1500" aria-pressed="true">1.5 s</button><button class="btn" type="button" data-ms="3000" aria-pressed="false">3 s</button></div>
+          <div class="cal-lbl"><span>Also check</span></div>
+          <div class="cal-opts">
+            <label class="check" for="calOptSt"><input id="calOptSt" type="checkbox">Find start power</label>
+            <label class="check" for="calOptRv"><input id="calOptRv" type="checkbox">Test reverse</label>
+            <label class="check" for="calOptTr"><input id="calOptTr" type="checkbox">Run straight (trim)</label>
+          </div>
+          <div class="cal-pair" id="calPair" hidden>
+            <label><span>Left wheel</span><select id="calTrA"></select></label>
+            <label><span>Right wheel</span><select id="calTrB"></select></label>
+          </div>
         </div>
+        <div id="calRun" hidden>
+          <div class="cal-now"><span class="cal-tag" id="calTag"></span><b id="calName"></b><small id="calStep"></small></div>
+          <div class="cal-big" id="calBig" hidden></div>
+          <div class="cal-bar" id="calBarW"><i id="calBar"></i></div>
+          <div class="cal-bt" id="calBt"></div>
+          <p class="rec-stat" id="calStat"></p>
+          <div class="rec-row cal-btns" id="calBtns"></div>
+        </div>
+        <div id="calSum" hidden>
+          <table class="cal-tbl"><thead><tr><th>Channel</th><th>Direction</th><th>Start</th><th>Reverse</th><th>Trim</th></tr></thead><tbody id="calRows"></tbody></table>
+          <div class="rec-row cal-btns"><button class="btn pri" id="calSave" type="button">Save</button><button class="btn" id="calUndo" type="button">Undo all</button></div>
+        </div>
+        <div class="cal-st" id="calChip" hidden></div>
+        <div class="rec-row" id="calGo"><button class="btn pri cal-start" id="calStart" type="button">Start</button></div>
       </section>
 
       <section class="card" id="recCard">

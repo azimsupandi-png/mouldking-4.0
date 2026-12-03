@@ -879,6 +879,75 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b169(b):
+    # Build 169: calibration with channel chips, run time, start power, reverse, light test, trim, summary with Save / Undo all
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
+    await pg.evaluate("__t.C.ch[4].kind='light';__t.C.testPwr=60;__t.save();__t.switchProfile(__t.store.active);mk6Go('h-cal')"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[document.querySelectorAll('#calChs .cal-chip').length,document.querySelectorAll('#calChs .cal-chip[aria-pressed=true]').length,document.getElementById('calStart').textContent,document.getElementById('calCard').offsetHeight>0,!!document.querySelector('#calCard .nf-row')]")
+    n = r[0]
+    check('B169 calibration lists every channel as chips, all picked, no folded note', n >= 4 and r[1] == n and ('%d channels' % n) in r[2] and r[3] and not r[4], r)
+    await pg.click('#calNone'); await pg.click('#calChs .cal-chip[data-c="0"]'); await pg.click('#calChs .cal-chip[data-c="1"]')
+    await pg.click('#calDur [data-ms="1000"]'); await pg.check('#calOptSt'); await pg.check('#calOptRv'); await pg.check('#calOptTr')
+    r = await pg.evaluate("[JSON.stringify(__t.C.cal),document.getElementById('calStart').textContent,document.getElementById('calPair').hidden,document.getElementById('calTrA').value,document.getElementById('calTrB').value]")
+    check('B169 picks, run time and checks are saved; trim pair shows', '"sel":[0,1]' in r[0] and '"ms":1000' in r[0] and '"st":true' in r[0] and 'Start · 2 channels' in r[1] and not r[2] and r[3] != r[4], r)
+    inv0 = await pg.evaluate("[__t.C.ch[0].inv,__t.C.ch[0].off,__t.C.ch[0].rmax,__t.C.ch[0].trim,__t.C.ch[1].trim]")
+    await pg.click('#calStart'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[__t.rt.t[0],document.getElementById('calTag').textContent,document.getElementById('calStep').textContent,!document.getElementById('calRun').hidden,document.getElementById('calBar').style.width]")
+    check('B169 forward run: channel at test power with a progress bar', r[0] == 60 and r[2].startswith('Forward') and r[3] and r[4] not in ('', '0%'), r)
+    await pg.wait_for_selector('#calRev', timeout=3000); await pg.click('#calRev'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[__t.C.ch[0].inv,__t.rt.t[0]]")
+    check('B169 Reversed flips the channel and runs it again', r[0] != inv0[0] and r[1] == 60, [inv0, r])
+    await pg.wait_for_selector('#calOk', timeout=3000); await pg.click('#calOk')
+    await pg.wait_for_timeout(1300)
+    r = await pg.evaluate("[__t.rt.t[0],document.getElementById('calBig').textContent,__t.C.ch[0].off,JSON.stringify(__t.C.ch[0].cv)]")
+    check('B169 start power ramps up slowly with the start power and curve set aside', 3 <= r[0] <= 12 and r[1].endswith('%') and r[2] == 0 and r[3] == '[25,50,75]', r)
+    await pg.click('#calMoved'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.C.ch[0].off,__t.rt.t[0],document.getElementById('calStep').textContent]")
+    check('B169 It moves! keeps that power as start power, then reverse runs', 3 <= r[0] <= 12 and r[1] == -60 and r[2].startswith('Reverse'), r)
+    await pg.wait_for_selector('#calFast', timeout=3000); await pg.click('#calFast'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("__t.C.ch[0].rmax+'/'+__t.C.ch[0].max")
+    check('B169 Too fast lowers the reverse limit by 10%', r.split('/')[0] == str(int(r.split('/')[1]) - 10), r)
+    await pg.wait_for_selector('#calOk', timeout=3000); await pg.click('#calOk')
+    await pg.wait_for_selector('#calOk', timeout=3000); await pg.click('#calOk')
+    await pg.wait_for_selector('#calSkip', timeout=3000); await pg.click('#calSkip')
+    await pg.wait_for_selector('#calOk', timeout=3000); await pg.click('#calOk')
+    await pg.wait_for_selector('#calTrL', timeout=3000)
+    await pg.click('#calTrL'); await pg.click('#calTrL'); await pg.click('#calTrR'); await pg.click('#calTrR'); await pg.click('#calTrR')
+    r = await pg.evaluate("[__t.C.ch[0].trim,__t.C.ch[1].trim,document.getElementById('calBig').textContent]")
+    check('B169 trim: pulls left/right move the balance between the wheels', r[0] == 0 and r[1] == 1 and 'Right' in r[2], r)
+    await pg.click('#calTrRun'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.rt.t[0],__t.rt.t[1],__t.rt.o?1:0]")
+    check('B169 trim run drives both wheels together', r[0] == 60 and r[1] == 60, r)
+    await pg.wait_for_timeout(2000); await pg.click('#calTrOk'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[!document.getElementById('calSum').hidden,document.querySelectorAll('#calRows tr').length,document.getElementById('calRows').textContent,document.getElementById('calChip').textContent,__t.rt.t[0],__t.rt.t[1]]")
+    check('B169 summary lists each channel with what changed', r[0] and r[1] == 2 and 'Reversed' in r[2] and 'Correct' in r[2] and '+1' in r[2] and r[3] == 'Done' and r[4] == 0 and r[5] == 0, r)
+    await pg.click('#calUndo'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.C.ch[0].inv,__t.C.ch[0].off,__t.C.ch[0].rmax,__t.C.ch[0].trim,__t.C.ch[1].trim,document.getElementById('calChip').textContent,!document.getElementById('calSet').hidden]")
+    check('B169 Undo all puts every setting back', r[:5] == inv0 and r[5] == 'Changes undone' and r[6], [inv0, r])
+    # a light channel: on, then blinks, then asks
+    await pg.click('#calNone'); await pg.click('#calChs .cal-chip[data-c="4"]'); await pg.uncheck('#calOptTr')
+    await pg.click('#calStart'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[__t.rt.t[4],document.getElementById('calStep').textContent]")
+    await pg.wait_for_selector('#calLit', timeout=4000); await pg.click('#calLit'); await pg.wait_for_timeout(200)
+    r2 = await pg.evaluate("[document.getElementById('calRows').textContent,__t.rt.t[4]]")
+    check('B169 a light channel lights, blinks and asks', r[0] == 100 and r[1].startswith('Light') and 'Lights up' in r2[0] and r2[1] == 0, [r, r2])
+    await pg.click('#calSave'); await pg.wait_for_timeout(150)
+    # Stop part way keeps the summary; not connected shows a red chip
+    await pg.click('#calChs .cal-chip[data-c="0"]'); await pg.click('#calStart'); await pg.wait_for_timeout(200)
+    await pg.click('#calCancel'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.getElementById('calChip').textContent,document.getElementById('calChip').className,__t.rt.t[0],__t.rt.t[4]]")
+    check('B169 Stop halts every channel and shows the summary', r[0] == 'Stopped' and 'err' in r[1] and r[2] == 0 and r[3] == 0, r)
+    await pg.click('#calSave'); await pg.evaluate("onHubState('off')"); await pg.wait_for_timeout(300)
+    await pg.click('#calStart'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[document.getElementById('calChip').textContent,document.getElementById('calChip').className,document.getElementById('calRun').hidden]")
+    check('B169 not connected: red chip, nothing runs', 'Connect the hub' in r[0] and 'err' in r[1] and r[2], r)
+    await pg.evaluate("var l=document.getElementById('lang');l.value='ms';l.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(600)
+    r = await pg.evaluate("[document.getElementById('calStart').textContent,document.querySelector('#calCard .cal-opts').textContent,document.querySelector('#calCard .note').textContent]")
+    check('B169 calibration in Malay', 'Mula' in r[0] and 'Cari kuasa mula' in r[1] and 'Uji undur' in r[1] and 'Angkat model' in r[2], r)
+    await ctx.close()
+
 async def t_b168(b):
     # Build 168: the library scrolls with a finger (landscape up/down, portrait sideways); a swipe adds nothing, a tap still adds
     for (w, h, axis) in ((915, 380, 'y'), (390, 760, 'x')):
@@ -2869,7 +2938,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:

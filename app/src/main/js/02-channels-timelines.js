@@ -138,7 +138,7 @@
     var c=C.ch[i],m=powerFor(Math.abs(t),c,t<0),out=(t<0?-m:m)*scaleOf(i,live);
     if(live&&C.ss&&C.ss.on&&i===C.ss.st&&C.ss.th!==i&&!cal) out*=1-(1-C.ss.min/100)*Math.min(1,Math.abs(rt.o[C.ss.th]||0)/100);
     var tr=trimAt(i,t);
-    if(tr&&!(live&&(S.estop||cal))) out=clamp100(out+tr*(live?PLAY.f:1));
+    if(tr&&!(live&&(S.estop||(cal&&cal.phase!=='trim')))) out=clamp100(out+tr*(live?PLAY.f:1));
     return live?swLim(i,out):out;
   }
   // one light channel: brightness mapped above the LED start level, blink pattern, automatic brake/reverse light

@@ -563,6 +563,7 @@ return API;
    C.ch.forEach(function(o){if(typeof o.ls==='number') o.ls=f(o.ls)});
    ['s1','s2'].forEach(function(q){if(C[q]){if(C[q].a>=0) C[q].a=f(C[q].a);if(C[q].b>=0) C[q].b=f(C[q].b)}});
    if(C.ss){C.ss.st=f(C.ss.st);C.ss.th=f(C.ss.th)}
+   if(C.cal){if(C.cal.sel) C.cal.sel=C.cal.sel.map(f);if(C.cal.a>=0) C.cal.a=f(C.cal.a);if(C.cal.b>=0) C.cal.b=f(C.cal.b)}
    if(C.pad){if(C.pad.trig>=0) C.pad.trig=f(C.pad.trig);Object.keys(C.pad.map||{}).forEach(function(b){var m=/^([frlt])(\d{1,2})$/.exec(C.pad.map[b]);if(m) C.pad.map[b]=m[1]+f(+m[2])})}
    (C.seq||[]).forEach(function(q){(q.steps||[]).forEach(function(st){if(st.ch>=0) st.ch=f(st.ch)});if(q.tk){q.tk.b.forEach(function(st){st.c=f(st.c)});q.tk.l=q.tk.l.map(f)}});
    (C.tl||[]).forEach(function(q){(q.lanes||[]).forEach(function(l){l.c=f(l.c)})});
