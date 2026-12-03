@@ -202,16 +202,14 @@ textarea.txt{padding:8px;font-family:var(--f-mono);font-size:12px;line-height:1.
 #calCard .cal-tbl td{padding:7px 3px;border-top:1px solid var(--line)}#calCard .cal-tbl td.m{font-family:var(--f-mono)}#calCard .cal-tbl .ok{color:#3fe0a6}#calCard .cal-tbl .ch{color:#ffd84a}#calCard .cal-tbl .no{color:#ff8a8a}
 
 #calCard .cal-pick{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);color:var(--fg);font:600 14px var(--f-body);cursor:pointer;text-align:left}
-#calCard .cal-pick b{color:#ffd84a;white-space:nowrap}#calCard .cal-ptx{flex:1;min-width:0;color:var(--muted);font-size:13px}
-#calCard .cal-ptags{display:flex;gap:4px;flex-wrap:wrap;max-width:58%}#calCard .cal-ptags i,.cal-sheet .cal-chip i{font-style:normal;min-width:30px;padding:3px 5px;border-radius:8px;color:#fff;font-weight:700;font-size:12px;text-align:center}
+#calCard .cal-pick b{color:#ffd84a;white-space:nowrap}#calCard .cal-ptx{flex:1;min-width:0;color:var(--muted);font-size:13px;white-space:nowrap}
+#calCard .cal-ptags{display:flex;gap:4px;flex-wrap:nowrap;flex:none}#calCard .cal-ptags i,.cal-sheet .cal-chip i{font-style:normal;min-width:30px;padding:3px 5px;border-radius:8px;color:#fff;font-weight:700;font-size:12px;text-align:center}
 #calCard .cal-ptags em{font-style:normal;color:var(--muted);font-size:12px;align-self:center}
 #calCard .cal-opts{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px}
 #calCard .cal-opt{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:700 13px var(--f-body);cursor:pointer}
 #calCard .cal-opt::before{content:"+ ";color:var(--muted)}#calCard .cal-opt[aria-pressed="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111;border-color:transparent}#calCard .cal-opt[aria-pressed="true"]::before{content:"\2713  ";color:#111}
 #calCard #calChip{margin:2px 0 6px}
-#calCard .cal-go{position:sticky;bottom:calc(var(--nav-h,64px) + 36px + env(safe-area-inset-bottom,0px));z-index:6;margin:14px -18px 0;padding:14px 18px 6px;border-radius:0;background:linear-gradient(rgba(18,21,27,0),#14181f 38%)}
-#calCard .cal-go .btn{box-shadow:0 6px 20px rgba(0,0,0,.55)}
-html.dash #calCard .cal-go,html:not([data-v]) #calCard .cal-go{position:static;bottom:auto}
+#calCard .cal-go{margin:16px 0 0}
 .cal-sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .cal-sheet[hidden]{display:none}
 .cal-sh{width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;background:#161a21;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px))}

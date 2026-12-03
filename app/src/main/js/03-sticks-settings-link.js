@@ -982,7 +982,7 @@
   function calSetPaint(){
     var cf=calCfg(),act=activeIdx(),sel=calSel(),tg=$('#calPTags');if(!tg) return;
     var tagH=function(i){return '<i style="background:'+tkCol(i)+'">'+tagOf(i)+'</i>'};
-    tg.innerHTML=sel.slice(0,5).map(tagH).join('')+(sel.length>5?'<em>+'+(sel.length-5)+'</em>':'');
+    tg.innerHTML=sel.slice(0,sel.length>4?3:4).map(tagH).join('')+(sel.length>4?'<em>+'+(sel.length-3)+'</em>':'');
     $('#calPTx').textContent=!sel.length?calT('None picked'):sel.length===act.length?(calT('All')+' '+act.length):(sel.length+' '+calT('of')+' '+act.length);
     calSheetPaint();
     [].forEach.call($('#calDur').children,function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-ms')===cf.ms))});
