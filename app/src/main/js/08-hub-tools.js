@@ -339,8 +339,8 @@
     box.setAttribute('aria-label','Safety score '+sc+' of 100');
   }
   // ---- Search every setting by name ----
-  var SR_SCR=[['#scrSet','settings'],['#wrCard','h-wire'],['#wrBudget','h-bud'],['#hubDiag','h-diag'],['#hubAdv','h-hubs'],['#hubCard','h-hubs'],['#scrHome','home'],['#calCard','h-cal'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
-  var SR_WHERE={settings:'Settings','s-disp':'Settings › Display','s-ctl':'Settings › Sound & connection',home:'Home','h-wire':'Hub wiring','h-bud':'Power budget','h-cal':'Calibration','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_SCR=[['#scrSet','settings'],['#wrCard','h-wire'],['#wrBudget','h-bud'],['#hubDiag','h-diag'],['#hubAdv','h-hubs'],['#hubCard','h-hubs'],['#scrHome','home'],['#calCard','h-cal'],['#wckCard','h-wck'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
+  var SR_WHERE={settings:'Settings','s-disp':'Settings › Display','s-ctl':'Settings › Sound & connection',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};

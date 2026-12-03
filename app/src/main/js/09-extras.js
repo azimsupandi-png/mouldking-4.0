@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:172,items:[["new","Tests: Calibration, Hub wiring check and Battery are now three tabs of one page, opened from Home"],["new","Run all tests: the wiring check runs first, then calibration starts straight after"],["better","The Hub wiring tab shows each hub's ports with their parts and checks every hub at once; the Battery tab adds the phone battery"],["new","Calibration tests servos: left, centre and right, then you nudge the centre until the wheels point straight"],["new","Quiet mode runs every test at 30% at most, so the model does not jump off the table"],["new","Blink all lights: every light channel blinks together three times to check the light wiring"],["new","The calibration summary can be shared as a picture; after Run all tests it also shows the wiring result"],["new","Drive shows a reminder until the model has been calibrated and its ports are set; \u00d7 hides it for that model"]]},
     {b:171,items:[["fix","Calibration: the Start button sits at the end of the card again instead of floating over the checks; the channel summary stays on one line"]]},
     {b:170,items:[["better","Calibration is tidier: the card shows only the picked channels; Change opens a sheet grouped by hub, each hub with its own All"],["better","Calibration: status sits at the top, the extra checks are one row of chips, and Start stays in view above the bottom bar"]]},
     {b:169,items:[["new","Calibration: pick which channels to test with chips, and choose a run time of 1, 1.5 or 3 seconds"],["new","Calibration can find each motor's start power: the power rises slowly and you tap It moves!"],["new","Calibration can test reverse too, and Too fast lowers that channel's reverse limit"],["new","Run straight: both wheels run together and you tap the side the model pulls towards to set the trim"],["better","Light channels are tested with on and three blinks instead of a direction question"],["better","Calibration ends with a summary of every change, with Save or Undo all, and shows its status as a coloured chip"]]},
@@ -860,7 +861,7 @@
     v2T($('#nhWire small'),used+' / '+activeIdx().length+' ports');
     var bt=($('#wrBud')||{}).textContent||'',am=bt.match(/([\d.]+)\s*A(?![A-Za-z])/),pc=bt.match(/(\d+)%\s*of/);
     v2T($('#nhBud small'),am?(am[1]+' A'+(pc?' · '+pc[1]+'%':'')):'—');
-    v2T($('#nhCal small'),'Test '+C.testPwr+'%');
+    v2T($('#nhCal small'),tr2('3 tests'));
     v2T($('#nhDiag small'),S.connected&&lk&&!lk.hidden&&lk.textContent?lk.textContent:'—');
     v2T($('#nhHubs small'),sl.length+(sl.length===1?' hub':' hubs'));
     v2T($('#dtRec small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
@@ -993,6 +994,60 @@
   window.mk6Kid={on:kidOn,exit:kidExit,start:kidStart};
   v2Click('#sKid',function(){if(kidOn()) kidExit(); else kidStart()});
   kidPaint();
+  // ---- Tests page: Calibration, Hub wiring check and Battery are three tabs of one page ----
+  (function(){
+    var box=document.getElementById('wrChkBox'),home=box&&box.parentNode,next=box&&box.nextSibling,slot=document.getElementById('wckSlot');
+    var TS={h:1,'h-cal':1,'h-wck':1,'h-bud':1};
+    function partOfPort(i){return C.pf&&C.pf[i]}
+    function tsPaint(){
+      var hubs=document.getElementById('wckHubs');if(!hubs) return;var sl=activeSlots(),h='';
+      sl.forEach(function(sn){var n=0,row='';for(var p=0;p<PER;p++){var i=sn*PER+p,on=!!partOfPort(i);if(on) n++;
+          row+='<span class="'+(on?'':'no')+'"><i'+(on?' style="background:'+tkCol(i)+'"':'')+'>'+tagOf(i)+'</i>'+(on?tkEsc(C.ch[i].name):'')+'</span>'}
+        h+='<div class="ts-hub"><div class="ts-hh"><span>'+tkEsc((C.hubNames&&C.hubNames[sn])||(tr2('Hub')+' '+(sn+1)))+'</span><em class="'+(n?'ok':'warn')+'">'+(n?n+' '+tr2(n===1?'part':'parts'):tr2('No parts set'))+'</em></div><div class="ts-ports">'+row+'</div></div>'});
+      hubs.innerHTML=h;
+      var busy=window.mk6WrChk&&window.mk6WrChk.busy(),any=window.mk6WrChk&&window.mk6WrChk.ports().length>0;
+      var st=document.getElementById('wckStart');st.textContent=tr2(busy?'Stop check':'Check wiring');st.disabled=!busy&&!any;
+      var lb=document.getElementById('tsLights');lb.hidden=!lightsOf().length;lb.textContent=tr2(LB?'Stop blinking':'Blink all lights');
+      document.getElementById('wckQuiet').setAttribute('aria-pressed',String(!!(C.cal&&C.cal.lo)));
+      document.getElementById('tsAll').disabled=!!busy;document.getElementById('wckCard').classList.toggle('busy',!!busy);
+      var ph=document.getElementById('tsPhone'),p=-1;try{if(NB&&NB.battery) p=+NB.battery()}catch(e){}
+      if(ph){ph.hidden=!(p>=0);if(p>=0){var b=document.getElementById('tsPhoneV');b.textContent=p+'%';b.className=p<=15?'low':''}}
+    }
+    window.mk6TsPaint=tsPaint;
+    // all light channels blink together three times (quick check of the light wiring)
+    var LB=null;
+    function lightsOf(){return activeIdx().filter(function(i){return isLight(i)||partOfPort(i)==='lt'})}
+    function lbStop(){if(!LB) return;clearInterval(LB.iv);LB.ls.forEach(function(i){setT(i,0,false,true)});LB=null;tsPaint()}
+    function lbStart(){var ls=lightsOf();if(!ls.length){toast(tr2('No light channels in this model.'));return}
+      if(!S.connected){toast(tr2('Connect the hub first.'));return}if(S.estop){toast(tr2('Release E-Stop first.'));return}
+      var n=0;noteInput();LB={ls:ls,iv:setInterval(function(){n++;var on=n%2===1;ls.forEach(function(i){setT(i,on?Math.max(tsPwr(),60):0,false,true)});if(n>=6) lbStop()},300)};
+      ls.forEach(function(i){setT(i,Math.max(tsPwr(),60),false,true)});toast(tr2('Every light should blink 3 times.'),3000);tsPaint()}
+    window.mk6LbStop=lbStop;
+    document.getElementById('tsLights').addEventListener('click',function(){if(LB) lbStop();else lbStart()});
+    document.getElementById('wckQuiet').addEventListener('click',function(){var cf=C.cal||{};cf.lo=!cf.lo;C.cal=cf;save();if(window.mk6CalPaint) window.mk6CalPaint();tsPaint();feedback('tap')});
+    // Drive reminder: until this model has been calibrated (and its ports set), with a way to the tests and a way to hide it
+    function dwPaint(){var el=document.getElementById('dWarn');if(!el) return;var parts=C.pf&&C.pf.some(function(x){return !!x}),msg='';
+      if(!C.calAt&&!parts) msg='Ports not set and not calibrated yet.';else if(!parts) msg='Ports not set yet: set them in Hub wiring.';else if(!C.calAt) msg='Not calibrated yet: run the tests before driving.';
+      el.hidden=!msg||!!C.tsHide;if(msg) document.getElementById('dWarnTx').textContent=tr2(msg)}
+    window.mk6DwPaint=dwPaint;
+    document.getElementById('dWarnGo').addEventListener('click',function(){v2Go(C.pf&&C.pf.some(function(x){return !!x})?'h-cal':'h-wire')});
+    document.getElementById('dWarnX').addEventListener('click',function(){C.tsHide=true;save();dwPaint();feedback('tap')});
+    dwPaint();
+
+    window.mk6TsShow=function(v){
+      [].forEach.call(document.querySelectorAll('#tsTabs [data-go2]'),function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-go2')===v))});
+      // the wiring check box lives on the Tests page while it is open, and on Hub wiring otherwise
+      if(box&&slot){if(v==='h-wck'){if(box.parentNode!==slot) slot.appendChild(box)}else if(box.parentNode!==home) home.insertBefore(box,next)}
+      if(window.mk6WrChk&&window.mk6WrChk.busy()&&v!=='h-wck'&&v!=='h-wire') window.mk6WrChk.stop();
+      if(LB&&v!=='h-wck') lbStop();
+      if(v==='drive') dwPaint();
+      if(TS[v]) tsPaint()};
+    window.mk6TsCal=function(){v2Go('h-cal');setTimeout(function(){var b=document.getElementById('calStart');if(b&&!b.disabled) b.click()},60)};
+    [].forEach.call(document.querySelectorAll('#tsTabs [data-go2]'),function(b){b.addEventListener('click',function(){if(V2.v===b.getAttribute('data-go2')) return;v2Go(b.getAttribute('data-go2'));feedback('tap')})});
+    document.getElementById('wckStart').addEventListener('click',function(){if(window.mk6WrChk.busy()){window.mk6WrChk.stop();tsPaint();return}window.mk6WrChk.start(true,false)});
+    document.getElementById('tsAll').addEventListener('click',function(){if(!window.mk6WrChk.ports().length){window.mk6TsCal();return}window.mk6WrChk.start(true,true)});
+  })();
+
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 

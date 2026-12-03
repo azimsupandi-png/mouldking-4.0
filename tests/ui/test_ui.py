@@ -879,6 +879,115 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b172b(b):
+    # Build 172: quiet mode, servo test with centre trim, chained wiring line + report picture, blink all lights, Drive reminder
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
+    await pg.evaluate("__t.C.pf=['m','m','sv',null,'lt',null];__t.C.ch[4].kind='light';__t.C.ch[2].kind='motor';__t.C.testPwr=60;__t.C.calAt=0;__t.C.tsHide=false;__t.C.cal={sel:[2],ms:1000,st:false,rv:false,tr:false,a:-1,b:-1};__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[document.getElementById('dWarn').offsetParent!==null,document.getElementById('dWarnTx').textContent]")
+    check('B172 Drive reminds that the model is not calibrated yet', r[0] and 'Not calibrated' in r[1], r)
+    await pg.click('#dWarnGo'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("document.documentElement.dataset.v")
+    check('B172 the reminder opens the tests', r == 'h-cal', r)
+    await pg.click('#calQuiet'); await pg.wait_for_timeout(100)
+    await pg.click('#calStart'); await pg.wait_for_timeout(250)
+    r = await pg.evaluate("[__t.rt.t[2],document.getElementById('calStep').textContent,__t.C.cal.lo]")
+    check('B172 quiet mode: the servo test turns left at 30%', r[0] == -30 and r[1].startswith('Servo') and r[2] is True, r)
+    await pg.wait_for_timeout(1050)
+    r = await pg.evaluate("__t.rt.t[2]")
+    check('B172 servo test goes right after the centre', r == 30, r)
+    await pg.wait_for_selector('#calOk', timeout=3000); await pg.click('#calOk'); await pg.wait_for_timeout(100)
+    await pg.click('#calSvR'); await pg.click('#calSvR'); await pg.click('#calSvR'); await pg.click('#calSvL'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.C.ch[2].trim,document.getElementById('calBig').textContent,Math.round(__t.rt.o[2]||0)]")
+    check('B172 servo centre nudges the trim and holds the servo there', r[0] == 2 and r[1] == '+2', r)
+    await pg.click('#calSvOk'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.getElementById('calRows').textContent,document.getElementById('calWck').hidden]")
+    check('B172 summary shows the servo centre', '+2 ⊙' in r[0] and r[1], r)
+    await pg.evaluate("(()=>{window.MK6Bridge.shareImage=function(n,b,t){window.__img=[n,(b||'').length,t]};return 1})()")
+    await pg.click('#calShare'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("window.__img||null")
+    check('B172 the report is shared as a PNG picture', r and r[0] == 'mk6-test-report.png' and r[1] > 2000 and r[2] == 'Test report', r)
+    await pg.click('#calSave'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("__t.C.calAt>0")
+    check('B172 saving calibration records when it was done', r, r)
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("document.getElementById('dWarn').hidden")
+    check('B172 the Drive reminder goes away once calibrated', r, r)
+    # wiring tab: blink all lights, quiet mode shared, run all -> wiring line in the summary
+    await pg.evaluate("mk6Go('h-wck')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[document.getElementById('tsLights').hidden,document.getElementById('wckQuiet').getAttribute('aria-pressed')]")
+    check('B172 wiring tab offers Blink all lights and shows quiet mode on', not r[0] and r[1] == 'true', r)
+    await pg.click('#tsLights'); await pg.wait_for_timeout(120)
+    r1 = await pg.evaluate("[__t.rt.t[4],document.getElementById('tsLights').textContent]")
+    await pg.wait_for_timeout(2200)
+    r2 = await pg.evaluate("[__t.rt.t[4],document.getElementById('tsLights').textContent]")
+    check('B172 lights blink together and stop by themselves', r1[0] > 0 and r1[1] == 'Stop blinking' and r2[0] == 0 and r2[1] == 'Blink all lights', [r1, r2])
+    await pg.evaluate("__t.C.cal.sel=[0]"); await pg.click('#tsAll')
+    for _ in range(4):
+        el = await pg.wait_for_selector('#wrChkBox [data-a="y"], #wckNext', timeout=4000)
+        if await el.get_attribute('id') == 'wckNext': break
+        await el.click()
+    r0 = await pg.evaluate("__t.C.wckAt>0")
+    await pg.click('#wckNext'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("__t.rt.t[0]")
+    await pg.wait_for_selector('#calCancel', timeout=3000); await pg.click('#calCancel'); await pg.wait_for_timeout(200)
+    r2 = await pg.evaluate("[document.getElementById('calWck').hidden,document.getElementById('calWck').textContent]")
+    check('B172 run all: wiring result is kept and shown above the calibration summary', r0 and r == 30 and not r2[0] and '4 right' in r2[1], [r0, r, r2])
+    await pg.click('#calSave')
+    # hiding the reminder
+    await pg.evaluate("__t.C.calAt=0;__t.save();mk6Go('drive')"); await pg.wait_for_timeout(300)
+    await pg.click('#dWarnX'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[document.getElementById('dWarn').hidden,__t.C.tsHide]")
+    check('B172 × hides the reminder for this model', r[0] and r[1] is True, r)
+    check('B172 no JS errors', not pg.errors, pg.errors[:3]) if hasattr(pg, 'errors') else None
+    await ctx.close()
+
+async def t_b172(b):
+    # Build 172: one Tests page with Calibration, Hub wiring check and Battery tabs; Run all tests = wiring check then calibration
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
+    await pg.evaluate("__t.C.pf=['m','l',null,null,null,null];__t.C.testPwr=60;__t.C.cal={sel:[0],ms:1000,st:false,rv:false,tr:false,a:-1,b:-1};__t.save();__t.switchProfile(__t.store.active);mk6Go('home')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[!!document.getElementById('nhBud'),document.querySelector('#nhCal span:not(.nh-ib)').textContent]")
+    check('B172 Home lists one Tests entry instead of Power budget + Calibration', not r[0] and r[1] == 'Tests', r)
+    await pg.click('#nhCal'); await pg.wait_for_timeout(300)
+    vis = "(()=>{var v=id=>{var e=document.getElementById(id);return !!e&&e.offsetParent!==null};return [document.documentElement.dataset.v,document.getElementById('subTitle').textContent,v('tsTabs'),v('calCard'),v('wckCard'),v('wrBudget'),[...document.querySelectorAll('#tsTabs [aria-selected=true]')].map(b=>b.textContent).join()]})()"
+    r = await pg.evaluate(vis)
+    check('B172 Tests opens on Calibration with three tabs', r[0] == 'h-cal' and r[1] == 'Tests' and r[2] and r[3] and not r[4] and not r[5] and r[6] == 'Calibration', r)
+    await pg.click('#tsTabs [data-go2="h-wck"]'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate(vis)
+    r2 = await pg.evaluate("[document.querySelectorAll('#wckHubs .ts-hub').length,document.querySelector('#wckHubs .ts-hh em').textContent,document.getElementById('wckStart').disabled,document.querySelectorAll('#wckHubs .ts-ports span.no').length]")
+    check('B172 Hub wiring tab: hub card with its parts, check button ready', r[0] == 'h-wck' and r[4] and not r[3] and r[6] == 'Hub wiring' and r2[0] >= 1 and r2[1] == '2 parts' and not r2[2] and r2[3] == 4, [r, r2])
+    await pg.click('#wckStart'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.getElementById('wrChkBox').closest('#wckCard')!==null,!document.getElementById('wrChkBox').hidden,__t.rt.t[0],document.getElementById('wckActs').offsetParent===null,document.getElementById('tsAll').offsetParent===null]")
+    check('B172 wiring check runs on the Tests page; the page buttons step aside', r[0] and r[1] and r[2] == 60 and r[3] and r[4], r)
+    await pg.click('#wrChkBox [data-a="x"]'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.getElementById('wrChkBox').hidden,__t.rt.t[0],document.getElementById('wckStart').textContent]")
+    check('B172 Stop check halts the port', r[0] and r[1] == 0 and r[2] == 'Check wiring', r)
+    # run all: wiring check (2 ports) then calibration
+    await pg.click('#tsAll')
+    for _ in range(2):
+        await pg.wait_for_selector('#wrChkBox [data-a="y"]', timeout=4000); await pg.click('#wrChkBox [data-a="y"]')
+    await pg.wait_for_selector('#wckNext', timeout=3000); await pg.click('#wckNext'); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[document.documentElement.dataset.v,!document.getElementById('calRun').hidden,__t.rt.t[0],[...document.querySelectorAll('#tsTabs [aria-selected=true]')].map(b=>b.textContent).join()]")
+    check('B172 Run all tests: after the wiring check, calibration starts', r[0] == 'h-cal' and r[1] and r[2] == 60 and r[3] == 'Calibration', r)
+    await pg.wait_for_selector('#calCancel', timeout=3000); await pg.click('#calCancel'); await pg.wait_for_timeout(150); await pg.click('#calSave')
+    await pg.click('#tsTabs [data-go2="h-bud"]'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate(vis)
+    check('B172 Battery tab shows the power budget', r[0] == 'h-bud' and r[5] and not r[3] and not r[4] and r[6] == 'Battery', r)
+    # leaving during a check stops it; the check box goes back to Hub wiring
+    await pg.click('#tsTabs [data-go2="h-wck"]'); await pg.click('#wckStart'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("document.querySelector('#wckCard .note').textContent.length<110&&!document.querySelector('#wckCard .nf-row')")
+    check('B172 the wiring note is short enough not to fold', r, r)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[document.getElementById('wrChkBox').closest('#wrCard')!==null,__t.rt.t[0]]")
+    check('B172 the check box is back on Hub wiring and nothing keeps running', r[0], r)
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('h-wck')"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.rt.t[0],document.getElementById('wrChkBox').hidden]")
+    check('B172 leaving the Tests page stops a running check', r[0] == 0, r)
+    await ctx.close()
+
 async def t_b169(b):
     # Build 169: calibration with channel chips, run time, start power, reverse, light test, trim, summary with Save / Undo all
     ctx, pg = await page(b, 390, 844)
@@ -950,7 +1059,7 @@ async def t_b169(b):
     r = await pg.evaluate("[document.getElementById('calChip').textContent,document.getElementById('calChip').className,document.getElementById('calRun').hidden]")
     check('B169 not connected: red chip, nothing runs', 'Connect the hub' in r[0] and 'err' in r[1] and r[2], r)
     await pg.evaluate("var l=document.getElementById('lang');l.value='ms';l.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(600)
-    r = await pg.evaluate("[document.getElementById('calStart').textContent,document.querySelector('#calCard .cal-opts').textContent+document.getElementById('calPick').textContent,document.querySelector('#calCard .note').textContent]")
+    r = await pg.evaluate("[document.getElementById('calStart').textContent,document.getElementById('calOptSt').parentNode.textContent+document.getElementById('calPick').textContent,document.querySelector('#calCard .note').textContent]")
     check('B169 calibration in Malay', 'Mula' in r[0] and 'Kuasa mula' in r[1] and 'Undur' in r[1] and 'Ubah' in r[1] and 'Angkat model' in r[2], r)
     await ctx.close()
 
@@ -1233,7 +1342,7 @@ async def t_b155(b):
         await pg.evaluate(f"mk6Go('{v}')"); await pg.wait_for_timeout(250)
         out[v] = await pg.evaluate(f"[{vis}('{card}'),{vis}('#nhHero'),document.getElementById('subTitle').textContent,!document.getElementById('subHead').hidden]")
     ok = all(x[0] and not x[1] and x[3] for x in out.values())
-    check('155 each hub tool opens its own page with a back header', ok and out['h-cal'][2] == 'Calibration', out)
+    check('155 each hub tool opens its own page with a back header', ok and out['h-cal'][2] == 'Tests' and out['h-bud'][2] == 'Tests', out)
     r = await pg.evaluate("[window.mk6Back(),document.documentElement.getAttribute('data-v'),document.querySelector('#tabbar [data-tab=home]').getAttribute('aria-pressed')]")
     check('155 Back from a hub tool returns to Home', r == [True, 'home', 'true'], r)
     await pg.evaluate("document.getElementById('nhWire').click()"); await pg.wait_for_timeout(200)
@@ -2944,7 +3053,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:

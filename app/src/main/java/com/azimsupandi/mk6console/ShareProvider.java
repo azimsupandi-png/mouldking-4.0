@@ -72,7 +72,8 @@ public class ShareProvider extends ContentProvider {
 
     @Override
     public String getType(Uri uri) {
-        return "application/json";
+        String n = uri.getLastPathSegment();
+        return n != null && n.endsWith(".png") ? "image/png" : "application/json";
     }
 
     @Override

@@ -579,26 +579,29 @@ return API;
    save();syncAll();wrVis().forEach(function(w){w.redraw()})}
   // idea 3: guided wiring check: each port runs for a moment and the app asks if the right part moved
   var WCK=null;
-  function wrChkPorts(){var out=[];(wrAllOn()?activeSlots():[WR.slot]).forEach(function(sl){for(var p=0;p<PER;p++){var i=sl*PER+p;if(C.pf&&C.pf[i]) out.push(i)}});return out}
-  function wrChkStart(){var q=wrChkPorts();if(!q.length){toast('Pick what is plugged into each port first.');return}if(!wrGuard()) return;
-   WCK={q:q,n:0,ok:0,sw:0,bad:0,st:'run',tm:0};wrChkRun()}
+  function wrChkPorts(all){var out=[];((all||wrAllOn())?activeSlots():[WR.slot]).forEach(function(sl){for(var p=0;p<PER;p++){var i=sl*PER+p;if(C.pf&&C.pf[i]) out.push(i)}});return out}
+  function wrChkStart(all,chain){var q=wrChkPorts(all);if(!q.length){toast('Pick what is plugged into each port first.');return false}if(!wrGuard()) return false;
+   WCK={q:q,n:0,ok:0,sw:0,bad:0,st:'run',tm:0,chain:!!chain};wrChkRun();return true}
   function wrChkStop(){if(!WCK) return;clearTimeout(WCK.tm);var i=WCK.q[WCK.n];if(i>=0) setT(i,0,false,true)}
   function wrChkRun(){var i=WCK.q[WCK.n];if(i===undefined){WCK.st='done';wrChkPaint();return}
    if(!wrGuard()){WCK.st='ask';wrChkPaint();return}
-   WCK.st='run';wrChkPaint();var pw=C.testPwr||60;noteInput();setT(i,pw,false);
+   WCK.st='run';wrChkPaint();var pw=tsPwr()||60;noteInput();setT(i,pw,false);
    if(isSvT(C.pf[i])) WCK.tm=setTimeout(function(){setT(i,-pw,false);WCK.tm=setTimeout(function(){setT(i,0,false);WCK.st='ask';wrChkPaint()},600)},600);
    else WCK.tm=setTimeout(function(){setT(i,0,false);WCK.st='ask';wrChkPaint()},1000)}
   function wrChkName(i){return tagOf(i)+' · '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo'})[C.pf[i]]||'')+' · '+C.ch[i].name}
   function wrChkPaint(){var box=document.getElementById('wrChkBox');if(!box) return;if(!WCK){box.hidden=true;return}box.hidden=false;var i=WCK.q[WCK.n],h='';
    var prog='<div class="wr-ckp">'+WCK.q.map(function(q,n){return '<i class="'+(n<WCK.n?'ok':n===WCK.n&&WCK.st!=='done'?'on':'')+'">'+tagOf(q)+'</i>'}).join('')+'</div>';
-   if(WCK.st==='done'){h=prog+'<b>'+tr2('Wiring check done')+'</b><p>'+WCK.ok+' '+tr2('right')+' · '+WCK.sw+' '+tr2('swapped')+' · '+WCK.bad+' '+tr2('to check')+'</p><div class="wr-ckb"><button class="btn" data-a="x">'+tr2('Close')+'</button></div>'}
+   if(WCK.st==='done'&&!WCK.saved){WCK.saved=1;C.wckAt=Date.now();save();if(window.mk6DwPaint) window.mk6DwPaint()}
+   if(WCK.st==='done'&&window.mk6TsPaint) setTimeout(window.mk6TsPaint,0);
+   if(WCK.st==='done'){h=prog+'<b>'+tr2('Wiring check done')+'</b><p>'+WCK.ok+' '+tr2('right')+' · '+WCK.sw+' '+tr2('swapped')+' · '+WCK.bad+' '+tr2('to check')+'</p><div class="wr-ckb">'+(WCK.chain?'<button class="btn go" data-a="cal" id="wckNext">'+tr2('Next: calibration')+'</button>':'')+'<button class="btn" data-a="x">'+tr2('Close')+'</button></div>'}
    else if(WCK.st==='run'){h=prog+'<b>'+wesc(wrChkName(i))+'</b><p>'+tr2('Running for a moment… watch which part moves.')+'</p><div class="wr-ckb"><button class="btn" data-a="x">'+tr2('Stop check')+'</button></div>'}
    else if(WCK.st==='which'){var oth=WCK.q.filter(function(q){return q!==i&&Math.floor(q/PER)===Math.floor(i/PER)});
     h=prog+'<b>'+tr2('Which part moved?')+'</b><p>'+tr2('The app swaps the two ports: names, settings and widgets follow the motors.')+'</p><div class="wr-ckb wr-ckw">'+oth.map(function(q){return '<button class="btn" data-w="'+q+'">'+wesc(wrChkName(q))+'</button>'}).join('')+'<button class="btn" data-a="none">'+tr2('Nothing moved')+'</button></div>'}
    else h=prog+'<b>'+wesc(wrChkName(i))+'</b><p>'+tr2('Did this part move?')+'</p><div class="wr-ckb"><button class="btn go" data-a="y">'+tr2('Yes')+'</button><button class="btn" data-a="n">'+tr2('No')+'</button><button class="btn" data-a="r">'+tr2('Again')+'</button></div>';
    box.innerHTML=h;
    [].forEach.call(box.querySelectorAll('button'),function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-a'),w=b.getAttribute('data-w');
-    if(a==='x'){wrChkStop();WCK=null;wrChkPaint();return}
+    if(a==='x'){wrChkStop();WCK=null;wrChkPaint();if(window.mk6TsPaint) window.mk6TsPaint();return}
+    if(a==='cal'){window.mk6WckRes={ok:WCK.ok,sw:WCK.sw,bad:WCK.bad};WCK=null;wrChkPaint();if(window.mk6TsCal) window.mk6TsCal();return}
     if(a==='y'){WCK.ok++;WCK.n++;wrChkRun();return}
     if(a==='r'){wrChkRun();return}
     if(a==='n'){WCK.st='which';wrChkPaint();return}
@@ -660,6 +663,7 @@ return API;
    on('.wr-cbs button','click',function(b){var i=openPort();if(i<0) return;if(!Array.isArray(C.pcl)){C.pcl=[];for(var n=0;n<NMAX;n++) C.pcl.push(20)}C.pcl[i]=+b.getAttribute('data-l')===50?50:20;save();redrawAll();if(WCUR) WCUR.panel()});
    on('.wr-adds button','click',function(b){var i=openPort();if(i>=0) wrAddW(b.getAttribute('data-w'),i)});
    // card buttons: wiring check and tidy
+   window.mk6WrChk={start:function(all,chain){var r=wrChkStart(all,chain);if(window.mk6TsPaint) window.mk6TsPaint();return r},busy:function(){return !!WCK},stop:function(){if(WCK){wrChkStop();WCK=null;wrChkPaint()}},ports:function(){return wrChkPorts(true)}};
    var ck=document.getElementById('wrChk');if(ck) ck.addEventListener('click',function(){if(WCK){wrChkStop();WCK=null;wrChkPaint();return}wrChkStart()});
    var td=document.getElementById('wrTidy');if(td) td.addEventListener('click',function(){var n=wrVis().length;wrVis().forEach(function(w,q){w.tidy(q===n-1?function(){toast('Tidied: each part back on its side of the hub.')}:null)})})}
 

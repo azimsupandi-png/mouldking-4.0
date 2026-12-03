@@ -2309,14 +2309,52 @@ html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid
 .kid-pad .kid-c{font-size:13px;color:#9aa3b0}
 .kid-go{width:100%;height:48px;margin-top:12px;border:0;border-radius:999px;font:800 15px var(--f-body,sans-serif);color:#fff;background:linear-gradient(180deg,#a47cf5,#7d4fe0)}
 .kid-go:disabled{opacity:.4}
+
+
+/* build 172: quiet mode chip, wiring line + share in the calibration summary, extra wiring buttons, Drive reminder */
+#calCard .cal-q,#wckCard .cal-q{margin-top:10px}
+#wckCard .cal-q{min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:700 13px var(--f-body);margin-top:8px}
+#wckCard .cal-q[aria-pressed="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111;border-color:transparent}
+#wckMore{margin-top:-4px}#wckMore .btn{flex:1}
+#calCard .cal-wck{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:12px;font-size:13px}#calCard .cal-wck span{color:var(--muted)}
+#calCard .cal-share{width:100%;margin-top:8px}
+.dw-strip{align-items:center;gap:10px;margin:0 0 10px;padding:8px 8px 8px 12px;border-radius:16px;border:1px solid #6b5a1a;background:#2a2412;color:#ffd84a;font-size:13px}
+.dw-ic{flex:none;width:22px;height:22px;border-radius:50%;background:#ffd84a;color:#111;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dw-tx{flex:1;min-width:0;color:#f1e3b0;line-height:1.35}
+.dw-go{flex:none;min-height:38px!important;padding:0 12px!important;border-radius:999px;background:linear-gradient(#ffd84a,#f0b400)!important;color:#111!important;border:0!important;font-weight:700;font-size:13px}
+.dw-x{flex:none;width:36px;height:36px;border:0;background:none;color:#c9b56a;font-size:22px;cursor:pointer}
+html[data-v=drive]:not(.dash):not(.kid) main > #dWarn:not([hidden]){display:flex!important}
+#dWarn{display:none}
+/* Tests: Calibration, Hub wiring check and Battery as tabs of one page (build 172) */
+#tsTabs,#wckCard{display:none}
+html:is([data-v=h-cal],[data-v=h-wck],[data-v=h-bud]):not(.dash) #scrHome > #tsTabs{display:flex!important}
+html[data-v=h-wck]:not(.dash) #scrHome > #wckCard{display:block!important}
+html[data-v=h-cal]:not(.dash) #scrHome{margin-bottom:-6px}
+.ts-tabs{gap:4px;padding:4px;border-radius:999px;background:#12151b;border:1px solid var(--line)}
+.ts-tabs button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;color:var(--muted);font:700 13px var(--f-body);cursor:pointer;white-space:nowrap}
+.ts-tabs button[aria-selected="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111}
+.ts-hubs{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.ts-hub{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ts-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.ts-hh em{font-style:normal;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(150,160,175,.16);color:var(--muted)}
+.ts-hh em.ok{background:#173d31;color:#3fe0a6}.ts-hh em.warn{background:#3d3217;color:#ffd84a}
+.ts-ports{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ts-ports span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.ts-ports i{font-style:normal;min-width:28px;padding:2px 5px;border-radius:7px;color:#fff;font-weight:700;font-size:11.5px;text-align:center;background:#3a414d}
+.ts-ports span.no i{background:transparent;border:1px dashed #4a515d;color:#6b7280}
+.ts-acts .btn{flex:1}.ts-all{flex:1}.ts-allnote{text-align:center;margin:6px 0 0}
+#wckCard #wrChkBox{margin:0 0 12px}
+#wckCard.busy #wckActs,#wckCard.busy #wckMore,#wckCard.busy #tsAll,#wckCard.busy .ts-allnote{display:none}
+.ts-phone{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin:4px 0 10px;border:1px solid var(--line);border-radius:14px;font-size:14px}
+.ts-phone b{font-family:var(--f-mono);color:#ffd84a}.ts-phone b.low{color:#ff8a8a}
 /* ===== 155 · Home: model card + hub tools; wiring, budget, calibration, diagnostics and hubs open as their own pages ===== */
 html[data-v^="h-"]:not(.dash) main > #scrHome{display:flex!important;flex-direction:column;gap:14px}
-html[data-v=home] #scrHome > :is(#hubEmpty,#hubCard,#wrCard,#wrBudget,#hubSlots,#hubDiag,#hubAdv){display:none!important}
+html[data-v=home] #scrHome > :is(#tsTabs,#wckCard,#hubEmpty,#hubCard,#wrCard,#wrBudget,#hubSlots,#hubDiag,#hubAdv){display:none!important}
 html[data-v=home]:not(.dash) #cols .stack > #calCard{display:none!important}
 html[data-v=h-cal]:not(.dash) #cols .stack > #calCard{display:block!important}
 html[data-v^="h-"] #scrHome > :is(#nhHero,#nhTools){display:none!important}
-html[data-v=h-wire] #scrHome > :not(#wrCard):not(#hAlerts),html[data-v=h-bud] #scrHome > :not(#wrBudget):not(#hAlerts),
-html[data-v=h-cal] #scrHome > :not(#hAlerts),html[data-v=h-diag] #scrHome > :not(#hubDiag):not(#hAlerts),
+html[data-v=h-wire] #scrHome > :not(#wrCard):not(#hAlerts),html[data-v=h-bud] #scrHome > :not(#wrBudget):not(#hAlerts):not(#tsTabs),
+html[data-v=h-cal] #scrHome > :not(#hAlerts):not(#tsTabs),html[data-v=h-wck] #scrHome > :not(#hAlerts):not(#tsTabs):not(#wckCard),html[data-v=h-diag] #scrHome > :not(#hubDiag):not(#hAlerts),
 html[data-v=h-hubs] #scrHome > :not(#hubEmpty):not(#hubCard):not(#hubSlots):not(#hubAdv):not(#hAlerts){display:none!important}
 html[data-v=h-bud] #wrBudget > h2,html[data-v=h-cal] #calCard > h2{display:none}
 html[data-v=h-diag] #hubDiag > summary,html[data-v=h-hubs] #hubAdv > summary{display:none}
@@ -2638,6 +2676,20 @@ html.tk-open .toast{z-index:9100}
   <!-- 1 · Home (cockpit) -->
   <section class="v2-scr" id="scrHome" aria-label="Home">
     <div id="hAlerts"></div>
+    <div class="ts-tabs" id="tsTabs" role="tablist" aria-label="Tests">
+      <button type="button" role="tab" data-go2="h-cal" aria-selected="false">Calibration</button>
+      <button type="button" role="tab" data-go2="h-wck" aria-selected="false">Hub wiring</button>
+      <button type="button" role="tab" data-go2="h-bud" aria-selected="false">Battery</button>
+    </div>
+    <section class="card ts-card" id="wckCard">
+      <p class="note" style="margin-top:0">Each port runs briefly. Say if the right part moved; swapped plugs are fixed for you.</p>
+      <div class="ts-hubs" id="wckHubs"></div>
+      <div id="wckSlot"></div>
+      <div class="rec-row ts-acts" id="wckActs"><button class="btn" id="wckStart" type="button">Check wiring</button><button class="btn" id="wckEdit" type="button" data-go="h-wire">Edit ports</button></div>
+      <div class="rec-row ts-acts" id="wckMore"><button class="btn" id="tsLights" type="button">Blink all lights</button><button class="btn cal-opt cal-q" id="wckQuiet" type="button" aria-pressed="false">Quiet mode · 30%</button></div>
+      <div class="rec-row"><button class="btn pri ts-all" id="tsAll" type="button">Run all tests</button></div>
+      <p class="note ts-allnote">Wiring check first, then calibration.</p>
+    </section>
     <section class="card nh-hero" id="nhHero" aria-label="Model and hub">
       <div class="nh-pic" id="nhPic"><img id="nhImg" src="img/pf/hubpic.webp" alt=""><button class="nh-sw" type="button" id="nhSwitch" aria-label="Switch model"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg></button>
         <div class="nh-cap"><small>MODEL</small><b id="nhName"></b><em id="nhSub"></em></div></div>
@@ -2646,7 +2698,7 @@ html.tk-open .toast{z-index:9100}
     </section>
     <div class="nh-tools" id="nhTools">
       <div class="v2-grp nh-grp">Hub tools</div>
-      <button class="v2-li nh-li" type="button" id="nhWire" data-go="h-wire"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" /><path d="M17 21v-2" /><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" /><path d="M21 21v-2" /><path d="M3 5V3" /><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" /><path d="M7 5V3" /></svg></span><span>Hub wiring</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhBud" data-go="h-bud"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Power budget</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhCal" data-go="h-cal"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" /></svg></span><span>Calibration</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhDiag" data-go="h-diag"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></span><span>Link diagnostics</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhHubs" data-go="h-hubs"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg></span><span>Hubs & names</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+      <button class="v2-li nh-li" type="button" id="nhWire" data-go="h-wire"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" /><path d="M17 21v-2" /><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" /><path d="M21 21v-2" /><path d="M3 5V3" /><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" /><path d="M7 5V3" /></svg></span><span>Hub wiring</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhCal" data-go="h-cal"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" /></svg></span><span>Tests</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhDiag" data-go="h-diag"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></span><span>Link diagnostics</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhHubs" data-go="h-hubs"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg></span><span>Hubs & names</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     </div>
     <div class="card v2-emptyhub" id="hubEmpty">
       <div class="v2-hubpic" aria-hidden="true"><i></i><i></i><i></i><img src="img/pf/hubpic.webp" alt=""><span class="bt"><svg viewBox="0 0 24 24"><path d="M7 7.5l10 9-5 4.5v-18l5 4.5-10 9"/></svg></span></div>
@@ -2696,6 +2748,7 @@ html.tk-open .toast{z-index:9100}
     </section>
     <section class="card wr-bud-card" id="wrBudget">
       <h2>Power budget <small class="v2-h2s">estimate</small></h2>
+      <div class="ts-phone" id="tsPhone" hidden><span>Phone battery</span><b id="tsPhoneV"></b></div>
       <div id="wrBud"></div>
       <p class="wr-note">Hubs do not report current: these are estimates from each part and its power. Play time assumes a 1500 mAh battery.</p>
     </section>
@@ -2730,6 +2783,7 @@ html.tk-open .toast{z-index:9100}
   </section>
 
   <!-- 2 · Drive header: model chip, edit, quick record -->
+  <div class="dw-strip" id="dWarn" hidden role="status"><span class="dw-ic" aria-hidden="true">!</span><span class="dw-tx" id="dWarnTx"></span><button class="btn dw-go" id="dWarnGo" type="button">Run tests ›</button><button class="dw-x" id="dWarnX" type="button" aria-label="Hide this reminder">×</button></div>
   <div class="v2-dhead" id="dHead">
     <label class="v2-mchip"><span class="v2-knob sm" aria-hidden="true"></span><b id="dName"></b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg><select id="dPick" aria-label="Model"></select></label>
     <button class="v2-ib" id="dEdit" type="button" aria-label="Model settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></button>
@@ -3105,6 +3159,7 @@ html.tk-open .toast{z-index:9100}
           <div class="set-row"><label for="calPwr"><span class="set-top"><span>Test power</span><output id="calPwrOut">60%</output></span></label>
             <input id="calPwr" type="range" min="10" max="100" step="5" value="60"></div>
           <p class="note">Used by Calibration and the hub wiring tests. Ignores Limit and Speed, so raise it until the motor just moves.</p>
+          <div class="cal-opts"><button class="cal-opt cal-q" id="calQuiet" type="button" aria-pressed="false">Quiet mode · 30%</button></div>
           <div class="cal-lbl"><span>Channels</span></div>
           <button class="cal-pick" id="calPick" type="button"><span class="cal-ptags" id="calPTags"></span><span class="cal-ptx" id="calPTx"></span><b>Change ›</b></button>
           <div class="cal-lbl"><span>Run time</span></div>
@@ -3129,8 +3184,10 @@ html.tk-open .toast{z-index:9100}
           <div class="rec-row cal-btns" id="calBtns"></div>
         </div>
         <div id="calSum" hidden>
+          <div class="cal-wck" id="calWck" hidden></div>
           <table class="cal-tbl"><thead><tr><th>Channel</th><th>Direction</th><th>Start</th><th>Reverse</th><th>Trim</th></tr></thead><tbody id="calRows"></tbody></table>
           <div class="rec-row cal-btns"><button class="btn pri" id="calSave" type="button">Save</button><button class="btn" id="calUndo" type="button">Undo all</button></div>
+          <button class="btn cal-share" id="calShare" type="button">Share report as a picture</button>
         </div>
         <div class="rec-row cal-go" id="calGo"><button class="btn pri cal-start" id="calStart" type="button">Start</button></div>
       </section>

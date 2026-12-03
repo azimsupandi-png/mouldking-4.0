@@ -1104,6 +1104,43 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        // share a picture made by the page (the test report): base64 PNG -> cache/share/<name>.png -> share sheet
+        @JavascriptInterface
+        public void shareImage(String fileName, String b64, String title) {
+            String safe = fileName == null ? "report.png" : fileName.replaceAll("[^A-Za-z0-9 ._()-]", "_");
+            if (safe.isEmpty() || safe.length() > 80 || !safe.endsWith(".png")) safe = "report.png";
+            final String name = safe;
+            new Thread(() -> {
+                try {
+                    byte[] bytes = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.DEFAULT);
+                    if (bytes.length == 0 || bytes.length > 4 * MAX_IMPORT_BYTES) throw new IOException("size");
+                    File dir = ShareProvider.dir(MainActivity.this);
+                    File[] old = dir.listFiles();
+                    if (old != null) for (File f : old) //noinspection ResultOfMethodCallIgnored
+                        f.delete();
+                    try (FileOutputStream os = new FileOutputStream(new File(dir, name))) {
+                        os.write(bytes);
+                    }
+                    Uri uri = ShareProvider.uriFor(name);
+                    runOnUiThread(() -> {
+                        try {
+                            Intent send = new Intent(Intent.ACTION_SEND);
+                            send.setType("image/png");
+                            send.putExtra(Intent.EXTRA_STREAM, uri);
+                            send.putExtra(Intent.EXTRA_SUBJECT, title != null ? title : name);
+                            send.setClipData(android.content.ClipData.newRawUri(name, uri));
+                            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(Intent.createChooser(send, title != null ? title : name));
+                        } catch (RuntimeException e) {
+                            notifyApp("sharefail");
+                        }
+                    });
+                } catch (Exception e) {
+                    notifyApp("sharefail");
+                }
+            }).start();
+        }
+
         @JavascriptInterface
         public int battery() {
             try {
