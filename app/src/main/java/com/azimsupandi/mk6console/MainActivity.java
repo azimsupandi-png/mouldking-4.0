@@ -111,7 +111,6 @@ public class MainActivity extends Activity {
     private Vibrator vibrator;
     private PadExtras padX;
     private boolean padTouchOn;
-    private long padTouchLast;
     private SensorManager sm;
 
     private boolean pageReady;
@@ -315,26 +314,17 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    // ---- PS4 / PS5 touchpad: finger movement and click go to the page (window.onPadTouch) while it asks for them ----
-    // No pointer capture: capturing the pointer stops Android passing the sticks, D-pad and L1 / L2 to the page.
-    // Android moves its own (hidden) pointer with the touchpad; we pass that movement on and keep it from the page.
+    // ---- PS4 / PS5 touchpad click: only the click is taken (window.onPadTouch('c')), while the page asks for it.
+    // Nothing else from the touchpad is touched: holding the pointer or hiding it stopped the sticks and buttons reaching the page.
     private boolean padTouch(android.view.MotionEvent e) {
         if (!padTouchOn || web == null || !pageReady || !PadExtras.isPadTouch(e)) return false;
         int a = e.getActionMasked();
-        String k;
-        if (a == android.view.MotionEvent.ACTION_BUTTON_PRESS) k = "c";
-        else if (a == android.view.MotionEvent.ACTION_BUTTON_RELEASE) k = "r";
-        else if (a == android.view.MotionEvent.ACTION_MOVE || a == android.view.MotionEvent.ACTION_HOVER_MOVE) {
-            long now = SystemClock.uptimeMillis();
-            if (now - padTouchLast < 25) return true;
-            padTouchLast = now;
-            k = "m";
-        } else return true;
-        float w = Math.max(1, web.getWidth()), h = Math.max(1, web.getHeight());
-        float x = Math.max(0, Math.min(1, e.getX() / w)), y = Math.max(0, Math.min(1, e.getY() / h));
-        String js = "window.onPadTouch&&window.onPadTouch('" + k + "'," + x + "," + y + ")";
-        web.evaluateJavascript(js, null);
-        return true;
+        if (a == android.view.MotionEvent.ACTION_BUTTON_PRESS) {
+            web.evaluateJavascript("window.onPadTouch&&window.onPadTouch('c',0,0)", null);
+            return true;
+        }
+        // the click's own down / up / release must not click the page under the pointer
+        return a == android.view.MotionEvent.ACTION_BUTTON_RELEASE || a == android.view.MotionEvent.ACTION_DOWN || a == android.view.MotionEvent.ACTION_UP;
     }
 
     @Override
@@ -349,12 +339,10 @@ public class MainActivity extends Activity {
         return super.dispatchTouchEvent(e);
     }
 
-    // hide Android's pointer while the touchpad is ours (it still moves, but nothing under it is clicked)
     private void padCapture() {
         if (web == null) return;
         try {
             if (web.hasPointerCapture()) web.releasePointerCapture();
-            web.setPointerIcon(padTouchOn ? android.view.PointerIcon.getSystemIcon(this, android.view.PointerIcon.TYPE_NULL) : null);
         } catch (Exception ignored) {
         }
     }

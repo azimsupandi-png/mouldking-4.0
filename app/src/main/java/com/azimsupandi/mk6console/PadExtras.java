@@ -35,18 +35,38 @@ final class PadExtras {
         this.ctx = ctx;
     }
 
-    /** The connected game controller (not its touchpad or motion sensor half), or null. */
+    private boolean listed;
+
+    /** The connected game controller (not its touchpad or motion sensor half), or null. Sony controllers first. */
     private InputDevice pad() {
+        InputDevice best = null;
+        int bestScore = 0;
+        StringBuilder all = listed ? null : new StringBuilder("Input devices:");
         for (int id : InputDevice.getDeviceIds()) {
             InputDevice d = InputDevice.getDevice(id);
-            if (d == null || d.isVirtual()) continue;
+            if (d == null) continue;
             int s = d.getSources();
-            boolean gp = (s & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
-                    || (s & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
             String n = d.getName() == null ? "" : d.getName();
-            if (gp && !n.toLowerCase().contains("touchpad") && !n.toLowerCase().contains("motion")) return d;
+            String ln = n.toLowerCase();
+            if (all != null) all.append(String.format(" [%s src %08X %04X:%04X%s]", n, s, d.getVendorId(), d.getProductId(), d.isVirtual() ? " virtual" : ""));
+            if (d.isVirtual() || ln.contains("touchpad") || ln.contains("motion")) continue;
+            int score = 0;
+            if ((s & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) score += 4;
+            if ((s & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) score += 4;
+            if ((s & InputDevice.SOURCE_CLASS_JOYSTICK) != 0) score += 2;
+            if (d.getVendorId() == 0x054C) score += 3;
+            if (ln.contains("controller") || ln.contains("gamepad") || ln.contains("dualshock") || ln.contains("dualsense")) score += 1;
+            if (score >= 4 && score > bestScore) {
+                best = d;
+                bestScore = score;
+            }
         }
-        return null;
+        if (all != null) {
+            listed = true;
+            ConnLog.add(all.toString());
+            ConnLog.add(best == null ? "Gamepad: no controller picked" : "Gamepad: using " + best.getName());
+        }
+        return best;
     }
 
     /** True for the touchpad half of a PS4 / PS5 controller (or any touchpad that is not the phone screen). */
@@ -61,6 +81,7 @@ final class PadExtras {
     String caps() {
         JSONObject o = new JSONObject();
         try {
+            listed = false; // log the device list each time the Gamepad page asks
             InputDevice d = pad();
             o.put("api", Build.VERSION.SDK_INT);
             o.put("name", d == null ? "" : d.getName());

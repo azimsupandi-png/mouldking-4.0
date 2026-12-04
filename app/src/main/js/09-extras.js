@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:177,items:[["fix","Gamepad: the touchpad now gives only its click (with an optional double click), so the sticks, D-pad and buttons keep working; swipes and the touchpad stick are gone"],["fix","Light bar and vibration: the controller is found more reliably, and the connection log lists the phone's input devices to check"]]},
     {b:176,items:[["fix","Gamepad: with the touchpad on, the sticks, D-pad, L1 and L2 work again (the touchpad no longer takes over the controller)"],["better","Touchpad: swipes are read from the movement and a stroke ends when it pauses; one click waits a moment in case a double click follows"],["fix","Light bar: the colour is sent again after every change, and the connection log shows what the controller's lights report"]]},
     {b:175,items:[["new","Gamepad: the controller can vibrate for E-Stop, a lost hub, a drive mode change, recording and a finished sequence, with your own strength"],["new","Gamepad: the PS4 / PS5 light bar follows the drive mode or one colour, flashes red during E-Stop and turns yellow when the phone battery is low (Android 12+)"],["new","Gamepad: touchpad click, swipes and double tap as shortcuts, or the touchpad as a third stick"],["better","Faster start: the app's code is compacted in the build and only the last 10 builds stay in What's new"],["better","Battery: the screen stays on only while a hub is linked (and 2 minutes after)"]]},
     {b:173,items:[["fix","A 4.0 hub has four ports: the Tests page, wiring check, power budget and Drive reminder no longer count E and F on it"]]},
@@ -892,14 +893,12 @@
     function cfg(){var g=store.prefs.gpx;if(!g||typeof g!=='object') g=store.prefs.gpx={};
       if(!g.rb) g.rb={on:true,st:70,ev:{estop:1,link:1,mode:1,rec:0,seq:0}};
       if(!g.lt) g.lt={m:'mode',col:'#ffc400',br:60,stop:1,bat:1};
-      if(!g.tp) g.tp={on:false,click:'estop',lr:'mode',ud:'pow',dbl:'seq1',stick:false,cx:-1,cy:-1};
+      if(!g.tp) g.tp={on:false,click:'estop',dbl:'seq1'};
       return g}
     var CAPS={};
     function caps(){try{CAPS=NB&&NB.padCaps?JSON.parse(NB.padCaps()||'{}'):{}}catch(_){CAPS={}}return CAPS}
     var EVN=[['estop','E-Stop'],['link','Hub disconnected'],['mode','Drive mode change'],['rec','Recording start / stop'],['seq','Sequence finished']];
     var ACT=[['','Nothing'],['estop','E-Stop'],['stop','Stop all channels'],['mode','Next drive mode'],['seq1','Quick sequence 1'],['seq2','Quick sequence 2'],['rec','Record / stop recording']];
-    var ACT_LR=[['','Nothing'],['mode','Change drive mode'],['seq','Right: sequence 1 · left: sequence 2']];
-    var ACT_UD=[['','Nothing'],['pow','Power up / down 10%'],['mode','Change drive mode']];
     var SW=['#ffc400','#1D9E75','#3b8fe0','#E24B4A','#9b6cf0','#ffffff'];
     var MODECOL=['#1D9E75','#3b8fe0','#E24B4A'];
     // ---- vibration ----
@@ -927,7 +926,7 @@
     setInterval(function(){if(!document.hidden){LT.last=null;ltPaint()}},30000);
     window.addEventListener('gamepadconnected',function(){LT.last=null;setTimeout(function(){caps();uiPaint();ltPaint();tpSync()},400)});
     // ---- touchpad ----
-    var TP={d:null,tm:0,ct:0};
+    var TP={ct:0};
     function tpSync(){var g=cfg().tp;try{NB&&NB.padTouch&&NB.padTouch(!!g.on)}catch(_){}}
     function quick(n){var l=(C.seq||[]).filter(function(x){return !x.nq&&x.tk&&x.tk.b.length});var q=l[n];if(!q){toast(tr2('No quick sequence there.'));return}
       if(!S.connected){toast(tr2('Connect the hub first.'));return}if(typeof runSeq==='function') runSeq(q.id)}
@@ -942,25 +941,14 @@
       if(a==='seq'){quick(dir<0?1:0);return}
       if(a==='rec'){if(S.rec) stopRecord();else startRecord();return}}
     function tpRaw(t){var el=document.getElementById('gpeTpRaw');if(el&&document.getElementById('gpeTp').open) el.textContent=t}
-    // Android moves a hidden pointer with the touchpad: a stroke is the movement until it pauses (no finger up/down events)
-    function tpEnd(){var d=TP.d;TP.d=null;var g=cfg().tp;if(!d) return;
-      if(g.stick){if(g.cx>=0) setT(g.cx,0,true);if(g.cy>=0) setT(g.cy,0,true);return}
-      var dx=d.lx-d.x,dy=d.ly-d.y;
-      if(Math.abs(dx)>.15&&Math.abs(dx)>Math.abs(dy)*1.3){act(g.lr,dx>0?1:-1);return}
-      if(Math.abs(dy)>.12&&Math.abs(dy)>Math.abs(dx)*1.3){act(g.ud,dy<0?1:-1)}}
-    window.onPadTouch=function(k,x,y){
-      var g=cfg().tp;if(!g.on) return;x=+x;y=+y;tpRaw(k+'  x '+x.toFixed(2)+'  y '+y.toFixed(2));
-      if(k==='m'){if(!TP.d) TP.d={x:x,y:y,lx:x,ly:y};TP.d.lx=x;TP.d.ly=y;clearTimeout(TP.tm);TP.tm=setTimeout(tpEnd,g.stick?260:170);
-        if(g.stick){var sx=Math.max(-1,Math.min(1,(x-TP.d.x)*4)),sy=Math.max(-1,Math.min(1,(TP.d.y-y)*4));noteInput();
-          if(g.cx>=0) setT(g.cx,Math.round(sx*100),true);if(g.cy>=0) setT(g.cy,Math.round(sy*100),true)}
-        return}
-      if(k==='c'&&!g.stick){
-        if(g.dbl){if(TP.ct){clearTimeout(TP.ct);TP.ct=0;act(g.dbl);rumble(40,.6);return}
-          TP.ct=setTimeout(function(){TP.ct=0;act(g.click);rumble(40,.6)},350);return}
-        act(g.click);rumble(40,.6)}};
+    // touchpad click (Android passes only the click; one click waits a moment in case a second one follows)
+    window.onPadTouch=function(k){
+      var g=cfg().tp;if(!g.on||k!=='c') return;tpRaw(tr2('Touchpad click')+' · '+new Date().toLocaleTimeString());
+      if(g.dbl){if(TP.ct){clearTimeout(TP.ct);TP.ct=0;act(g.dbl);rumble(40,.6);return}
+        TP.ct=setTimeout(function(){TP.ct=0;act(g.click);rumble(40,.6)},350);return}
+      act(g.click);rumble(40,.6)};
     // ---- settings UI ----
     function sel(id,list,val){var e=document.getElementById(id);e.innerHTML=list.map(function(q){return '<option value="'+q[0]+'">'+tkEsc(tr2(q[1]))+'</option>'}).join('');e.value=val||''}
-    function chSel(id,val){var e=document.getElementById(id);e.innerHTML='<option value="-1">'+tkEsc(tr2('Nothing'))+'</option>'+activeIdx().map(function(i){return '<option value="'+i+'">'+tagOf(i)+' · '+tkEsc(C.ch[i].name)+'</option>'}).join('');e.value=String(val)}
     function uiPaint(){var g=cfg(),c=CAPS,nat=!!(NB&&NB.padCaps);
       var cp=document.getElementById('gpeCaps');
       cp.innerHTML=!nat?tkEsc(tr2('Vibration, light bar and touchpad work in the Android app.')):!c.name?tkEsc(tr2('Connect the controller to see what it supports.')):
@@ -974,18 +962,18 @@
       var sw=document.getElementById('gpeLtSw');sw.hidden=g.lt.m!=='one';sw.innerHTML=SW.map(function(c){return '<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'" aria-pressed="'+(c===g.lt.col)+'"></button>'}).join('');
       document.getElementById('gpeLtBr').value=g.lt.br;document.getElementById('gpeLtBrO').textContent=g.lt.br+'%';
       document.getElementById('gpeLtStop').checked=!!g.lt.stop;document.getElementById('gpeLtBat').checked=!!g.lt.bat;
-      document.getElementById('gpeTpOn').checked=!!g.tp.on;document.getElementById('gpeTpStick').checked=!!g.tp.stick;
-      var rows=document.getElementById('gpeTpRows');rows.hidden=g.tp.stick;
-      rows.innerHTML=[['gpeTpClick','Click','click',ACT],['gpeTpLR','Swipe left / right','lr',ACT_LR],['gpeTpUD','Swipe up / down','ud',ACT_UD],['gpeTpDbl','Double click','dbl',ACT]].map(function(q){return '<label>'+tkEsc(tr2(q[1]))+'<select id="'+q[0]+'" data-k="'+q[2]+'"></select></label>'}).join('');
-      sel('gpeTpClick',ACT,g.tp.click);sel('gpeTpLR',ACT_LR,g.tp.lr);sel('gpeTpUD',ACT_UD,g.tp.ud);sel('gpeTpDbl',ACT,g.tp.dbl);
-      document.getElementById('gpeTpCh').hidden=!g.tp.stick;chSel('gpeTpX',g.tp.cx);chSel('gpeTpY',g.tp.cy)}
+      document.getElementById('gpeTpOn').checked=!!g.tp.on;
+      var rows=document.getElementById('gpeTpRows');
+      rows.innerHTML=[['gpeTpClick','Click','click',ACT],['gpeTpDbl','Double click','dbl',ACT]].map(function(q){return '<label>'+tkEsc(tr2(q[1]))+'<select id="'+q[0]+'" data-k="'+q[2]+'"></select></label>'}).join('');
+      sel('gpeTpClick',ACT,g.tp.click);sel('gpeTpDbl',ACT,g.tp.dbl);
+}
     window.mk6GpePaint=function(){caps();uiPaint()};
     function ch(){save();uiPaint();LT.last=null;ltPaint();tpSync()}
     box.addEventListener('change',function(e){var t=e.target,g=cfg();
       if(t.id==='gpeRbOn') g.rb.on=t.checked;else if(t.id==='gpeLtStop') g.lt.stop=t.checked;else if(t.id==='gpeLtBat') g.lt.bat=t.checked;
-      else if(t.id==='gpeTpOn') g.tp.on=t.checked;else if(t.id==='gpeTpStick') g.tp.stick=t.checked;
+      else if(t.id==='gpeTpOn') g.tp.on=t.checked;
       else if(t.getAttribute('data-k')) g.tp[t.getAttribute('data-k')]=t.value;
-      else if(t.id==='gpeTpX') g.tp.cx=+t.value;else if(t.id==='gpeTpY') g.tp.cy=+t.value;else return;ch()});
+      else return;ch()});
     box.addEventListener('input',function(e){var t=e.target,g=cfg();
       if(t.id==='gpeRbSt'){g.rb.st=+t.value;document.getElementById('gpeRbStO').textContent=t.value+'%';save()}
       if(t.id==='gpeLtBr'){g.lt.br=+t.value;document.getElementById('gpeLtBrO').textContent=t.value+'%';save();ltPaint()}});
