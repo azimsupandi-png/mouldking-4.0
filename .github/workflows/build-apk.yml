@@ -44,6 +44,11 @@ jobs:
       - name: UI tests (fake Android bridge - clicks, hold, idle, graphics, sharing, 360 px)
         run: python tests/ui/test_ui.py
 
+      - name: UI tests again on the minified app.js (what the APK ships)
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py
+
   build:
     needs: test
     runs-on: ubuntu-latest
@@ -58,6 +63,13 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Minify app.js (smaller, faster start)
+        run: npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
 
       - name: Build release APK
         run: |

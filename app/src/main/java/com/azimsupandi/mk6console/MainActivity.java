@@ -109,6 +109,9 @@ public class MainActivity extends Activity {
     private HubLink mk6;
     private BleInspector inspector;
     private Vibrator vibrator;
+    private PadExtras padX;
+    private boolean padTouchOn;
+    private long padTouchLast;
     private SensorManager sm;
 
     private boolean pageReady;
@@ -207,6 +210,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
 
         vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        padX = new PadExtras(this);
         // A model shortcut (or a shared file) is acted on once, when it is really tapped. Android hands the
         // same old intent back when the app is reopened from Recents or rebuilt after it was closed in the
         // background; acting on it again switched to the shortcut's model (other wiring, other hubs) by itself.
@@ -286,6 +290,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         // Safety: never keep driving a model while the app is in the background.
         mk6.stop();
+        if (padX != null) padX.closeLight();
         if (inspector != null) inspector.stop();
         setTilt(false);
         // Battery: no page timers or rendering while the app is in the background.
@@ -308,6 +313,50 @@ public class MainActivity extends Activity {
         setTilt(false);
         mk6.destroy();
         super.onDestroy();
+    }
+
+    // ---- PS4 / PS5 touchpad: finger position and click go to the page (window.onPadTouch) while it asks for them ----
+    private boolean padTouch(android.view.MotionEvent e) {
+        if (!padTouchOn || web == null || !pageReady || !PadExtras.isPadTouch(e)) return false;
+        int a = e.getActionMasked();
+        String k;
+        if (a == android.view.MotionEvent.ACTION_DOWN || a == android.view.MotionEvent.ACTION_POINTER_DOWN) k = "d";
+        else if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL || a == android.view.MotionEvent.ACTION_HOVER_EXIT) k = "u";
+        else if (a == android.view.MotionEvent.ACTION_BUTTON_PRESS) k = "c";
+        else if (a == android.view.MotionEvent.ACTION_BUTTON_RELEASE) k = "r";
+        else if (a == android.view.MotionEvent.ACTION_MOVE || a == android.view.MotionEvent.ACTION_HOVER_MOVE || a == android.view.MotionEvent.ACTION_HOVER_ENTER) {
+            long now = SystemClock.uptimeMillis();
+            if (now - padTouchLast < 25) return true;
+            padTouchLast = now;
+            k = a == android.view.MotionEvent.ACTION_HOVER_ENTER ? "d" : "m";
+        } else return true;
+        float[] xy = PadExtras.norm(e);
+        String js = "window.onPadTouch&&window.onPadTouch('" + k + "'," + xy[0] + "," + xy[1] + ")";
+        web.evaluateJavascript(js, null);
+        return true;
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        if (padTouch(e)) return true;
+        return super.dispatchGenericMotionEvent(e);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        if (padTouch(e)) return true;
+        return super.dispatchTouchEvent(e);
+    }
+
+    private void padCapture() {
+        if (web == null) return;
+        try {
+            if (padTouchOn && hasWindowFocus()) {
+                web.setOnCapturedPointerListener((v, ev) -> padTouch(ev));
+                web.requestPointerCapture();
+            } else if (web.hasPointerCapture()) web.releasePointerCapture();
+        } catch (Exception ignored) {
+        }
     }
 
     /**
@@ -356,7 +405,10 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) applyFull();
+        if (hasFocus) {
+            applyFull();
+            padCapture();
+        }
     }
 
     @Override
@@ -1139,6 +1191,41 @@ public class MainActivity extends Activity {
                     notifyApp("sharefail");
                 }
             }).start();
+        }
+
+        // battery: the page keeps the screen on only while a hub is linked (and a short while after)
+        @JavascriptInterface
+        public void keepAwake(boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        // ---- game controller extras (PadExtras): rumble, light bar, touchpad ----
+        @JavascriptInterface
+        public String padCaps() {
+            return padX == null ? "{}" : padX.caps();
+        }
+
+        @JavascriptInterface
+        public void padRumble(int strength, int ms) {
+            if (padX != null) padX.rumble(strength, ms);
+        }
+
+        @JavascriptInterface
+        public void padLight(int argb) {
+            runOnUiThread(() -> {
+                if (padX != null) padX.light(argb);
+            });
+        }
+
+        @JavascriptInterface
+        public void padTouch(boolean on) {
+            runOnUiThread(() -> {
+                padTouchOn = on;
+                padCapture();
+            });
         }
 
         @JavascriptInterface

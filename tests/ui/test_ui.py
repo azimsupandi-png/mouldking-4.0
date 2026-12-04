@@ -879,6 +879,51 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b174(b):
+    # Build 174: gamepad extras (vibration, light bar, touchpad), keep-awake
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("""(()=>{var B=window.MK6Bridge;window.__pc=[];
+      B.padCaps=function(){return JSON.stringify({name:'Wireless Controller',rumble:true,light:true,touch:true,api:31})};
+      B.padRumble=function(s,ms){__pc.push(['r',s,ms])};B.padLight=function(c){__pc.push(['l',c>>>0])};B.padTouch=function(on){__pc.push(['t',on])};
+      B.keepAwake=function(on){__pc.push(['k',on])};return 1})()""")
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("__pc.filter(x=>x[0]==='k').map(x=>x[1])")
+    check('B174 the screen is kept awake while a hub is linked', r[-1:] == [True], r)
+    await pg.evaluate("mk6Go('m-pad')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[document.getElementById('gpExtras').offsetParent!==null,document.getElementById('gpeCaps').textContent,document.querySelectorAll('#gpExtras .gpe-sec').length,document.querySelectorAll('#gpExtras .gpe-sec.na').length]")
+    check('B174 Gamepad page lists what the controller supports', r[0] and 'Wireless Controller' in r[1] and '✓ Vibration' in r[1] and r[2] == 3 and r[3] == 0, r)
+    await pg.evaluate("__pc.length=0;document.getElementById('estop')&&0;mk6VolUp&&mk6VolUp()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[__pc.filter(x=>x[0]==='r'),__pc.filter(x=>x[0]==='l').map(x=>x[1].toString(16))]")
+    check('B174 E-Stop rumbles the controller and flashes the light bar red', r[0][:1] == [['r', 179, 320]] and any(c.startswith('ffe24b4a') for c in r[1]), r)
+    await pg.evaluate("document.getElementById('gpeRb').open=true;document.getElementById('gpeLt').open=true;document.getElementById('gpeTp').open=true"); await pg.wait_for_timeout(100)
+    await pg.click('#gpeLtM [data-m="off"]'); await pg.click('#gpeLtStop'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[__pc.filter(x=>x[0]==='l').slice(-1)[0],store?1:1]") if False else await pg.evaluate("__pc.filter(x=>x[0]==='l').slice(-1)[0]")
+    check('B174 light bar Off gives the light back (0)', r == ['l', 0], r)
+    await pg.click('#gpeLtM [data-m="one"]'); await pg.click('#gpeLtSw [data-c="#1D9E75"]'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("(__pc.filter(x=>x[0]==='l').slice(-1)[0]||[0,0])[1].toString(16)")
+    check('B174 one colour at 60% brightness', r == 'ff115f46', r)
+    # touchpad: on, click = E-Stop already; release E-Stop first via the page
+    await pg.evaluate("window.mk6Back&&0"); await pg.click('#gpeTpOn'); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("__pc.filter(x=>x[0]==='t').slice(-1)[0]")
+    check('B174 turning the touchpad on asks Android for it', r == ['t', True], r)
+    r0 = await pg.evaluate("__t.C.limit")
+    await pg.evaluate("onPadTouch('d',.2,.5);onPadTouch('m',.5,.5);onPadTouch('m',.8,.5);onPadTouch('u',.8,.5)"); await pg.wait_for_timeout(200)
+    r1 = await pg.evaluate("__t.C.limit")
+    check('B174 swipe right changes the drive mode', r1 != r0, [r0, r1])
+    await pg.evaluate("onPadTouch('d',.5,.8);onPadTouch('m',.5,.5);onPadTouch('m',.5,.2);onPadTouch('u',.5,.2)"); await pg.wait_for_timeout(200)
+    r2 = await pg.evaluate("__t.C.limit")
+    check('B174 swipe up raises the power 10%', r2 == min(100, r1 + 10), [r1, r2])
+    await pg.evaluate("document.getElementById('esBanner').click()"); await pg.wait_for_timeout(100)
+    await pg.evaluate("var g=__t.store.prefs.gpx.tp;g.stick=true;g.cx=0;g.cy=1;__t.save();mk6GpePaint()")
+    await pg.evaluate("onPadTouch('d',.75,.25)"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[__t.rt.t[0],__t.rt.t[1]]")
+    await pg.evaluate("onPadTouch('u',.75,.25)"); await pg.wait_for_timeout(100)
+    r3 = await pg.evaluate("[__t.rt.t[0],__t.rt.t[1]]")
+    check('B174 touchpad as a stick drives two channels and lets go to 0', r == [50, 50] and r3 == [0, 0], [r, r3])
+    check('B174 no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def t_b173(b):
     # Build 173: a 4.0 hub has 4 ports: Tests, wiring check, power budget and the Drive reminder ignore E/F on it
     ctx, pg = await page(b, 390, 844)
@@ -2941,6 +2986,8 @@ async def t_wire2(b):
 
 async def t_joined(b):
     import subprocess, os, sys
+    if os.environ.get('MK6_MIN'):
+        check('app.js is the minified build (join check skipped)', True); return
     r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'join_js.py'), '--check'])
     check('app.js matches the parts in app/src/main/js (run tools/join_js.py after editing)', r.returncode == 0, r.returncode)
 
@@ -3073,11 +3120,17 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
-            try:
-                await t(b)
-            except Exception as e:
-                check(t.__name__ + ' ran', False, str(e)[:300])
+        TESTS = (t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
+        par = max(1, int(os.environ.get('MK6_PAR', '4')))
+        sem = asyncio.Semaphore(par)
+        async def one(t):
+            async with sem:
+                try:
+                    await t(b)
+                except Exception as e:
+                    check(t.__name__ + ' ran', False, str(e)[:300])
+        await asyncio.gather(*(one(t) for t in TESTS))
         await b.close()
     failed = [n for n, ok in RESULTS if not ok]
     print(f'\n{len(RESULTS) - len(failed)}/{len(RESULTS)} passed')

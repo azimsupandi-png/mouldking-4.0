@@ -411,10 +411,10 @@
     recNote='';
     S.rec={start:performance.now(),pts:[],last:null};
     recordSample(0,true);
-    paintRec();
+    paintRec();if(window.mk6PadEv) window.mk6PadEv('rec');
   }
   function stopRecord(){
-    if(!S.rec) return;
+    if(!S.rec) return;if(window.mk6PadEv) window.mk6PadEv('rec');
     var el=Math.min(performance.now()-S.rec.start,MAX_REC_MS);
     recordSample(el,true);
     var pts=S.rec.pts;S.rec=null;
@@ -448,7 +448,7 @@
     if(el>=dur){
       if((p.loop===undefined?S.loop:p.loop)&&dur>200){p.start=now-(el%dur);el=el%dur;p.idx=0}
       else if((p.seq||p.tl)&&p.reps>1&&dur>200){p.reps--;p.start=now-(el%dur);el=el%dur;p.idx=0}
-      else{stopPlay(true);return}
+      else{var wasSeq=!!(p.seq||p.tl);stopPlay(true);if(wasSeq&&window.mk6PadEv) window.mk6PadEv('seq');return}
     }
     var pts=p.rec.pts;
     while(p.idx+1<pts.length&&pts[p.idx+1][0]<=el) p.idx++;
@@ -595,12 +595,18 @@
   });
   // Auto-reconnect: if the hub link was on when the app went to the background, bring it back (channels at zero) on return
   var wantLink=false,resumeAt=0,relinkTries=0;
+  // battery: keep the screen awake while a hub is linked, and for 2 minutes after it stops; then let the phone dim as usual
+  var AWK={on:null,tm:0};
+  function awake(on){clearTimeout(AWK.tm);if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
+    AWK.tm=setTimeout(function(){if(S.connected) return;AWK.on=false;try{NB&&NB.keepAwake&&NB.keepAwake(false)}catch(_){}},120000)}
   window.onHubState=function(s){
+    setTimeout(function(){awake(!!S.connected)},0);
     if(!RH()&&s!=='stopped') return;
     last=null;
     if(s==='connecting'){S.connected=true;hubMsg='Pairing…'}
     else if(s==='ready'){S.connected=true;hubMsg='';relinkTries=0;feedback('ok');if(RH()&&!store.prefs.linkOn){store.prefs.linkOn=true;save()}}
     else if(s==='stopped'){
+      if(S.connected&&window.mk6PadEv) window.mk6PadEv('link');
       S.connected=false;hubMsg='';stopPlay(true);
       if(wantLink&&RH()&&store.prefs.relink&&S.bt!==false&&!S.estop&&Date.now()-resumeAt<3000&&relinkTries<3){
         if(!hubsReady()) return;sendHall();relinkTries++;zeroAll();hubMsg='Pairing…';S.connected=true;
@@ -653,6 +659,7 @@
   }
   function setEstop(on){
     if(S.estop===on) return;
+    setTimeout(function(){if(window.mk6PadEv) window.mk6PadEv(on?'estop':'estopoff')},0);
     if(on) bbSave();
     S.estop=on;
     stopRecord();stopPlay(false);
@@ -1167,7 +1174,7 @@
     if(p<=15&&!batWarned){batWarned=true;toast('Phone battery is low ('+p+'%). Charge it before driving.',6000);feedback('warn')}
     if(p>20) batWarned=false;
   }
-  setInterval(pollBattery,30000);pollBattery();
+  setInterval(pollBattery,30000);pollBattery();awake(false);
 
 
   // ---- Speed profiles, run limiter setting, recording tools, backup ----

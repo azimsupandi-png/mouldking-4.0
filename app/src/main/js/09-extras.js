@@ -1,128 +1,17 @@
   // ---- What's new, version and update check ----
+  // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:174,items:[["new","Gamepad: the controller can vibrate for E-Stop, a lost hub, a drive mode change, recording and a finished sequence, with your own strength"],["new","Gamepad: the PS4 / PS5 light bar follows the drive mode or one colour, flashes red during E-Stop and turns yellow when the phone battery is low (Android 12+)"],["new","Gamepad: touchpad click, swipes and double tap as shortcuts, or the touchpad as a third stick"],["better","Faster start: the app's code is compacted in the build and only the last 10 builds stay in What's new"],["better","Battery: the screen stays on only while a hub is linked (and 2 minutes after)"]]},
     {b:173,items:[["fix","A 4.0 hub has four ports: the Tests page, wiring check, power budget and Drive reminder no longer count E and F on it"]]},
-    {b:172,items:[["new","Tests: Calibration, Hub wiring check and Battery are now three tabs of one page, opened from Home"],["new","Run all tests: the wiring check runs first, then calibration starts straight after"],["better","The Hub wiring tab shows each hub's ports with their parts and checks every hub at once; the Battery tab adds the phone battery"],["new","Calibration tests servos: left, centre and right, then you nudge the centre until the wheels point straight"],["new","Quiet mode runs every test at 30% at most, so the model does not jump off the table"],["new","Blink all lights: every light channel blinks together three times to check the light wiring"],["new","The calibration summary can be shared as a picture; after Run all tests it also shows the wiring result"],["new","Drive shows a reminder until the model has been calibrated and its ports are set; \u00d7 hides it for that model"]]},
+    {b:172,items:[["new","Tests: Calibration, Hub wiring check and Battery are now three tabs of one page, opened from Home"],["new","Run all tests: the wiring check runs first, then calibration starts straight after"],["better","The Hub wiring tab shows each hub's ports with their parts and checks every hub at once; the Battery tab adds the phone battery"],["new","Calibration tests servos: left, centre and right, then you nudge the centre until the wheels point straight"],["new","Quiet mode runs every test at 30% at most, so the model does not jump off the table"],["new","Blink all lights: every light channel blinks together three times to check the light wiring"],["new","The calibration summary can be shared as a picture; after Run all tests it also shows the wiring result"],["new","Drive shows a reminder until the model has been calibrated and its ports are set; × hides it for that model"]]},
     {b:171,items:[["fix","Calibration: the Start button sits at the end of the card again instead of floating over the checks; the channel summary stays on one line"]]},
     {b:170,items:[["better","Calibration is tidier: the card shows only the picked channels; Change opens a sheet grouped by hub, each hub with its own All"],["better","Calibration: status sits at the top, the extra checks are one row of chips, and Start stays in view above the bottom bar"]]},
     {b:169,items:[["new","Calibration: pick which channels to test with chips, and choose a run time of 1, 1.5 or 3 seconds"],["new","Calibration can find each motor's start power: the power rises slowly and you tap It moves!"],["new","Calibration can test reverse too, and Too fast lowers that channel's reverse limit"],["new","Run straight: both wheels run together and you tap the side the model pulls towards to set the trim"],["better","Light channels are tested with on and three blinks instead of a direction question"],["better","Calibration ends with a summary of every change, with Save or Undo all, and shows its status as a coloured chip"]]},
     {b:168,items:[["fix","Sequence editor: the channel library scrolls with your finger again (up and down in landscape, sideways when upright); tap a channel to add a block, hold it to pick it up and drop it on a track"]]},
-    {b:167,items:[["new","Sequence editor redesigned: a track for each channel on a time ruler, the library on the left and an inspector on the right. Blocks are placed in time: drag to move, drag the ends to change the length, hold to copy; blocks on different tracks run together"],["new","Inspector: power or brightness, start and length in 0.1 s steps, soft or slow ease in and out, light blink or pulse, change channel, copy, delete"],["new","Play from the yellow line, Pause and Stop; running blocks glow and the inspector shows each channel live. Tap or drag the ruler to move the yellow line, also while playing"],["new","Repeat zone (2\u00d7, 3\u00d7, 5\u00d7 or 10\u00d7) with draggable edges, named markers, Insert 1 s, zoom buttons and two-finger zoom"],["new","Record & replay \u203a Edit as a sequence turns a recording into blocks you can change"],["better","Your sequences are moved to tracks automatically with the same timing; a repeat becomes the repeat zone. Quick action buttons keep working"]]},
+    {b:167,items:[["new","Sequence editor redesigned: a track for each channel on a time ruler, the library on the left and an inspector on the right. Blocks are placed in time: drag to move, drag the ends to change the length, hold to copy; blocks on different tracks run together"],["new","Inspector: power or brightness, start and length in 0.1 s steps, soft or slow ease in and out, light blink or pulse, change channel, copy, delete"],["new","Play from the yellow line, Pause and Stop; running blocks glow and the inspector shows each channel live. Tap or drag the ruler to move the yellow line, also while playing"],["new","Repeat zone (2×, 3×, 5× or 10×) with draggable edges, named markers, Insert 1 s, zoom buttons and two-finger zoom"],["new","Record & replay › Edit as a sequence turns a recording into blocks you can change"],["better","Your sequences are moved to tracks automatically with the same timing; a repeat becomes the repeat zone. Quick action buttons keep working"]]},
     {b:165,items:[["fix","Block editor: the top bar always fits: Repeat and Speed are short chips (icon + value), and on narrower screens the view switch and Loop show only their icons; on a phone held upright the bar has two tidy rows"],["fix","Block editor: the \"Drag a block\" hint wraps instead of running off the screen"],["fix","New dashboard: the sheet never gets wider than the screen, and the Copy this board picture no longer draws widgets on top of each other"]]},
-    {b:164,items:[["new","New Practice view widget: the practice model on the board, the same size as the camera (Add \u203a Meters). With it on the board, the separate Practice card hides"],["better","Dashboard \u203a \u2022\u2022\u2022 \u203a Template: new Arrange my widgets row (Controls at the sides, Meters on top, Even grid) moves the widgets you have into place in one tap; Back undoes it"],["better","Settings is shorter: Experience now opens Display and Sound & connection pages; search still finds every option"],["better","Guided tour updated for the new layout: Connect hub at the top, your model card, drive modes (hold to change) and arranging the dashboard"],["better","Faster start: no full-page layout while the app starts; unused code and styles removed"]]},
-    {b:163,items:[["better","Drive modes: hold Eco, Normal or Sport (on Drive or in Model settings) to change its power and smoothing right there"],["better","The first profile button in Limits now says Eco (was Kid); new installs start with Normal at 85%"],["better","Camera: no more \"undefined\" label when the camera widget has no channel; \"No camera found\" has an icon"],["better","Light theme: disabled buttons and Hub tools icons are darker and easier to see"],["better","Board lock, camera buttons and widget edit buttons use Lucide icons too"]]},
-    {b:162,items:[["better","Model icons (car, loader, forklift, truck, tractor, sailboat) now use Lucide too"],["better","Ramp buttons in a narrow widget show only \u25c0 \u25a0 \u25b6 so their labels are no longer cut off"]]},
-    {b:161,items:[["better","New icons: the whole app now uses Lucide icons (ISC licence, kept inside the app, no internet needed)"],["better","Templates: each template is a card with a big icon; Empty board is a dashed button below"],["better","Tilt steering: a moving picture of the phone and three short steps while tilt is off"],["better","Dial selector, Session timer and Camera show a small icon chip instead of their name"],["better","Ramp widget: target power and ramp time as two chips (tap to change) and a progress bar while it ramps"]]},
-    {b:160,items:[["better","Drive without a hub: the No hub strip is gone (the top bar already shows the hub state); widgets stay dimmed"],["better","Landscape bar: the drive mode and STOP buttons are gone; the lock now sits to the right of the more button"]]},
-    {b:159,items:[["better","Drive without a hub: one \"No hub\" strip with a Connect button above the board instead of a red tag under every widget"],["better","Bigger touch targets: buttons, lists and fields on the upright screens are at least 48 px tall; block editor chips and icons are larger"],["better","Easier to read: explanations are 13 px and a brighter grey"],["better","Clear buttons: the main action is solid yellow, others are outlined, Delete is red and disabled buttons are dashed"],["better","Landscape bar: only the hub, drive mode (tap to switch), STOP and the more button; Cruise, Edit, Blocks, Reset, model and Exit sit behind more"],["better","My models: a Start from a template row (car, excavator, dual stick, robot) under your models"],["better","The same short vibration for every button, row and switch; dragging and dropping blocks and hitting the power limit each have their own"],["better","Drive tools \u203a Quick actions: pick which sequences and recordings show as quick buttons on the Drive screen"]]},
-    {b:158,items:[["better","Home: the Connected / Phone / Steady chips and the big Drive / Connect hub button are gone from the model card; the top bar and the bottom bar already have them"],["better","Widget titles show only the channel chip and the channel name (no more \"LED meter \u00b7 A1 \u00b7\"); two-channel widgets show both names"]]},
-    {b:157,items:[["better","Home: the model's photo (or the hub) fills the top of the card with its name on it, Switch is a round button on the picture, and the ports sit in a 2 x 3 grid below with a small power bar each; a moving port gets a yellow frame"]]},
-    {b:156,items:[["better","Tilt steering, Gamepad and Frames sent moved from Settings \u203a Advanced to Drive tools (Back returns to Drive)"]]},
-    {b:155,items:[["better","Home is now one screen: your model with the hub's ports round its picture (tag, name and live power), connection and phone battery, one big Drive / Connect hub button, and Hub tools rows (wiring, power budget, calibration, link diagnostics, hubs & names) that each open their own page"],["new","Tap a port on Home: a panel with its live power and bar, Test 1.5 s (with a progress bar), Reverse and Rename"],["better","Two or three hubs: tabs Hub 1 / Hub 2 above the picture; a model with its own photo shows the photo instead of the hub"],["better","Drive: Record & replay and Sequences are rows under the board (with their counts) and open their own page"]]},
-    {b:154,items:[["better","Tidier screens: one colour mark per card (the side strips are gone), status lines in the normal font, even spacing"],["better","Long explanations fold to one line with an (i) button that opens them"],["better","Long names now wrap onto two lines (blocks, the dock and widget titles) instead of sliding"]]},
-    {b:153,items:[["fix","Kids mode in the landscape dashboard: the Cruise and full-screen buttons no longer cover the Kids badge"],["better","Long names now also slide on their own every few seconds (widgets, blocks and the dock), and the channel tag stays in place while the name moves"],["fix","Block editor upright: the Blocks | Timeline switch and Run fit again (Run on the top row, the switches on a second row)"],["fix","Undo after dragging a block into or out of a together column brings back the right order"],["better","Trimmed: unused drawing code removed, and a harmless browser notice no longer fills the error log"]]},
-    {b:152,items:[["new","Block editor: Blocks | Timeline switch in the top bar. The timeline shows one track per channel on a time ruler: drag a bar along its track to move it (it joins a column that starts at the same time), drag its white handle to change the time, tap it to edit; a yellow line follows Run"],["new","Block editor guide: three steps (drag, drop, run) the first time the editor opens; the ? button in the top bar shows it again"],["new","Kids mode (Settings > Safety): every channel capped (20\u201380%, Turbo too), no Edit, settings, models or deleting, a purple Kids badge at the top; leaving needs a 4-digit PIN"],["new","Automatic backup: daily, weekly or monthly to dated files in Download/MK6/backup (the last 4 kept), with the list of files, Back up now and Restore"],["better","Long names: touch a block, a dock block or a widget and a cut-off name slides slowly to its end and back"],["better","Record & replay, Sequences, Backup and the other older cards in the glass style of the block editor: coloured strip at the left, icon badge, pill buttons"],["better","Malay: the new screens (block editor, timeline, guide, kids mode, backup) and some older labels are translated"],["better","Lighter: channel cards for hubs 2 and 3 are only built when those hubs are switched on"]]},
-    {b:151,items:[["fix", "Fix: the timeline editor drew its graph into the new close icon, so the lanes looked empty; the graph is back"], ["fix", "Fix: the Favourites star is visible on the yellow (selected) button"], ["fix", "Fix: the padlock on Hub wiring, the Board card and the landscape bar was invisible (its icon clashed with another style); it shows again, gold, closed or open"]]},
-    {b:150,items:[["better", "Channel tags are the same everywhere: A\u2013F with one hub, A1, B1 \u2026 A2, B2 \u2026 with two or three hubs (no more M1A)"], ["better", "Icons: the padlocks, favourite star, rename pencil, warning, close and widget tool buttons are now one set of line icons instead of emoji and symbols"], ["better", "Lighter on the battery: screen-only timers pause while the app is in the background, and board ones only run on the Drive page"], ["new", "Settings > Error log: Bluetooth, saving, camera and script problems are recorded (repeats counted) so they can be copied into a bug report; the diagnostics report includes it"], ["new", "Landscape dashboard: \u2022\u2022\u2022 > Blocks opens the block editor"]]},
-    {b:148,items:[["better", "Block editor: the progress strip under the top bar is gone; gentle animations: blocks fade in when added, the running block glows softly with a slow light running round its edge, finished blocks get a small green tick, and the Start block and the repeat icon pulse slowly during Run"]]},
-    {b:147,items:[["new", "Repeat block: drag Repeat from the dock to make a frame, drop blocks inside, tap its label to set 2\u201320 times. The frame shows the round (2 / 3) while running"]]},
-    {b:146,items:[["better", "Block editor uses the whole screen (the front camera area at the sides is ignored), Run always stays in the top bar, and blocks are a little smaller on short screens so a TOGETHER column fits"]]},
-    {b:145,items:[["better", "Block editor: same space on both sides in landscape; tags A1, B1 \u2026 A2, B2 with two or three hubs; the bin and hints no longer cover the progress bar; the running block always scrolls into view"]]},
-    {b:144,items:[["new", "Block editor for sequences: tap Block editor, then drag blocks from the dock, drop them in order, or onto a block to run together. Tap a block to change channel, power and time; drag it to the bin to delete. Undo/redo, and the running blocks light up during Run"]]},
-    {b:143,items:[["fix", "Camera buttons sit at the right edge of the Camera widget again (they had moved towards the middle in builds 141 and 142)"]]},
-    {b:142,items:[["fix", "The \u2022\u2022\u2022 options button sits at the far right end of the landscape dashboard bar again (the space kept for the camera dot is removed)"]]},
-    {b:141,items:[["new", "Camera setting \"Start the camera\": Automatically, or When I tap it (the camera and Android's green dot stay off until you tap the widget), with a button to turn the camera off again"], ["better", "The camera buttons shrink to fit short widgets"]]},
-    {b:140,items:[["fix", "The camera no longer switches on by itself on other pages (when the board refreshes, the phone turns, or you come back to the app), so Android's green camera dot only shows while the Camera widget is on screen"]]},
-    {b:139,items:[["better", "LED bars widget shows up to 6 channels (Bar 1 to Bar 6)"], ["fix", "The phone's camera turns off at once when you leave the board or edit it, so Android's green camera dot goes away"]]},
-    {b:138,items:[["fix", "Camera full screen covers the whole app, top bar included; going back to the board turns the camera on again"], ["better", "Camera buttons use Google Material Symbols icons, and the camera picture is no longer dimmed when no hub is connected"]]},
-    {b:137,items:[["new", "Camera widget: the phone's camera as a live view on the board, with a speed LED rail, channel readout and path lines that bend with steering (read from your other widgets, it never drives). Full screen, torch, 1\u00d7/2\u00d7 zoom, video recording and photos saved to the gallery (Movies/MK6, Pictures/MK6)"]]},
-    {b:136,items:[["fix", "Full screen off: no empty band above the phone's navigation buttons; the bottom bar sits right on them"]]},
-    {b:135,items:[["new", "XY pad: drive mode, like the Stick. Car (X and Y go straight to the two channels) or Tank (up and down drive both motors, left and right turn)"]]},
-    {b:134,items:[["better", "Stick, D-pad and XY pad: the titles show the widget and channel names again; the pair letters and values are gone"], ["new", "Stick and XY pad share one settings list: deadzone, sensitivity, power limit, axis lock, when you let go, swipe to other pairs and grid. The Stick also has drive mode (tank or car); the XY pad keeps its LED rails"], ["new", "D-pad: when you let go (stay where it is: tap the centre to stop) and swipe to other pairs"], ["better", "XY pad: the yellow arrows glow toward the push, and the pair dots sit just under the pad"]]},
-    {b:133,items:[["better", "Stick, D-pad and XY pad: the title is now the channel chip and the port pair letters, glowing red; tap the letters for the next pair (AB, CD, EF). The pair bar at the bottom is gone, so the control gets more room"], ["better", "Sideways dashboard: the two channel values show in the title"], ["fix", "Sideways dashboard: nothing covers the bottom of the controls any more"]]},
-    {b:132,items:[["fix", "Stick, D-pad and XY pad: the port pair switch moved to a small bar at the bottom of the widget (tap \u2039 \u203a or swipe the dots), so the title shows in full and the control is not switched by mistake"], ["fix", "Switching a pair while holding another control no longer freezes it"]]},
-    {b:131,items:[["new", "Stick, D-pad and XY pad: swipe the title bar to move to the next port pair on the same hub (AB, CD, EF); red LEDs show the pair, empty pairs are skipped"]]},
-    {b:128,items:[["better", "Version 1.3. Hub 4.0: plugs A and B sit a little further out so the push button and its LED stay visible"], ["better", "Hub 6.0 picture: push button ring drawn with the same line weight as the hub"]]},
-    {b:127,items:[["better", "Wiring: motors turn faster on screen, and slow, medium and fast are clearly different"]]},
-    {b:126,items:[["fix", "Wiring: one standard cable width on both hubs"]]},
-    {b:125,items:[["fix", "Power budget: MK motors no longer show NaN; MK motors get the test slider, reverse, cable length and add-widget in the port panel"]]},
-    {b:124,items:[["new", "Wiring: real hub 6.0 and 4.0 drawings with their own connectors, colour tags A\u2013F that match the dashboard chips, and four MK motors (M, L, XL, Servo)"], ["new", "Wiring: every part at true size on one stud scale; two connectors can be stacked on one port (same channel)"], ["new", "Blue hub LED blinks the hub number (M1 once, M2 twice, M3 three times) while the status shows Hub active"], ["better", "Top status pill shows one ring per hub; a model without a photo shows its initials; lighter wiring background"]]},
-    {b:123,items:[["fix","E-Stop: the red banner (tap to release) shows on the landscape dashboard too"],["better","Gamepad: each stick shows what it drives (channels, up/down and left/right or tank) on its card and on the controller picture"]]},
-    {b:122,items:[["new","Mould King 4.0 hubs: MK 4.0 (ports A\u2013D, 7 speed steps each way) and older MK 4.0 on/off boxes, mixed freely with 6.0 hubs; every hub drives its outputs at the same time"],["new","H4.0 and H6.0 hubs (YX-01, YX-02, YX-05, YX-06) with a direct Bluetooth connection, smart-motor servo mode and end stops (not yet tried on real hubs)"],["better","Home: one Connect button opens the Connect sheet with the type and module of all three hubs, Find H4.0 / H6.0 hubs and Connect"],["new","Board and gamepad buttons: Hold, Toggle, PingPong and Accelerator; Train mode for Board sliders; per channel its own reverse top speed and acceleration smoothing"],["better","E-Stop is the Volume Up key: one press stops every motor, tap the red banner to release (the on-screen button is gone)"],["new","Gamepad: left and right sticks can drive chosen channels directly (separate or tank mixing); PS4 / PS5 controllers are read from the controller, not its touchpad; Raw input view"],["fix","Light programs on several panels and hubs play at the same time; choosing a motor in Wiring makes the port a motor channel, so reverse works"],["fix","Restore shows its result on every page and brings back up to 30 models; a Levels mute no longer carries over to another model"],["better","Connection log with Copy and a Bluetooth inspector; in portrait the header and footer slide away while scrolling and the Undo / Redo bar can be moved"]]},
-    {b:121,items:[["better","PS4 picture: symbols centred on each button's centre dot, D-pad spots on the key faces; blue light from the front of the pad when connected (no bar). Tilt gauge moves every frame with a glowing yellow triangle pointer; tilt sensor read twice as often"]]},
-    {b:120,items:[["new","Gamepad: PS4 renders with live sticks, buttons and triggers; L1/R1 and L2/R2 on the rear view. Tilt steering: live LED gauge, set centre, sensitivity buttons, response curve with dead zone and expo"]]},
-    {b:119,items:[["better","LED lights picture: the inside of the cable coil is see-through, so the background shows"]]},
-    {b:118,items:[["better","Faster tab switching; the hub wiring animation is lighter and pauses for a hub picture scrolled off screen"]]},
-    {b:117,items:[["better", "Removed for good: player mode, settings lock and PIN, Effects setting, Show guide button and Add model to home screen (Guided tour stays)"]]},
-    {b:116,items:[["better","Settings: Effects, Show guide, Add model to home screen, Player mode, its power limit, Lock settings and PIN rows removed from Experience"]]},
-    {b:115,items:[["better", "Settings: the App screen is gone; its options (effects, reconnect, full screen, guide, home-screen shortcut, player mode, lock and PIN) are now rows under Experience"]]},
-    {b:114,items:[["fix", "Hub wiring: a part can no longer end up outside the picture (pushed off the hub past the edge); one that already did comes back inside so it can be dragged again"]]},
-    {b:113,items:[["better", "Hub wiring and the output to the hub are rewritten: one clear path from each control to its hub port, one touch handler for the whole wiring picture, and new tests that check every port of every hub end to end"]]},
-    {b:112,items:[["fix", "Hub wiring: a tap lands on the part you touch. Before, the clear corners of a part's picture could cover a neighbour, so tapping one part opened another port"], ["fix", "Changing the part on a port resets its trim to 0, so a trim left from the old part no longer drives the new one (the 9% on port B)"], ["better", "Port panel: Max power and trim use − and + buttons, so scrolling the panel can no longer change them by accident"]]},
-    {b:111,items:[["fix", "A motor or light no longer gets power at rest from its trim: trim now only moves a servo's centre, and evens out a motor while it runs (this kept port B of Hub 1 at 9%)"]]},
-    {b:110,items:[["fix", "Port panel: Hold reverse, Hold forward and the test slider stay on every port, also when it is set to Nothing"]]},
-    {b:109,items:[["better", "Port panel: the part pictures, Wiggle and Stop are replaced by the hub's wiring: six port cards (A–F) with part and channel name. Tap a port to change its part"]]},
-    {b:108,items:[["better", "Port panel: text follows the app's sizes, and the part pictures sit in two roomy rows of four"]]},
-    {b:107,items:[["better", "Home hub card is compact: one slim line per hub, and its heading matches the other cards"], ["better", "Text sizes tidied across the app: odd in-between sizes now follow one scale"]]},
-    {b:106,items:[["better", "Home, no hub: the ? is replaced by the hub with blue Bluetooth rings"], ["better", "Home hub card: one row for each hub with its own name, output LEDs and send rate"]]},
-    {b:105,items:[["better", "LED bar and arc meter widgets: the white limit lines are gone"], ["better", "Hub wiring: the coloured outlines round the hub ports are gone; the running colour now shows only on the cables"]]},
-    {b:104,items:[["better", "Landscape bar: the lock is just the 🔒/🔓 symbol, no oval around it"]]},
-    {b:103,items:[["fix", "Landscape board: widgets are no longer squeezed by the Board heading"], ["better", "🔒 now locks the widgets against touches, so you can scroll the board in portrait or landscape without moving anything by mistake. In landscape the 🔒 replaces the Lock button in the top bar"]]},
-    {b:102,items:[["better", "Settings: the empty Hub heading is gone"], ["new", "Board card: 🔒 locks the board so it cannot be edited by mistake; widgets still work. Tap again to unlock"]]},
-    {b:101,items:[["better", "Home now holds the hub card, Hub wiring, power budget, link diagnostics and calibration. The old Home cards (START/STOP, Active model, Record and Sequences) are gone, and the Hub row in Settings with them"]]},
-    {b:100,items:[["better", "Buggy motor is bigger and a deeper black in the hub wiring"]]},
-    {b:99,items:[["new", "Hub wiring: new part Buggy motor (glossy black), its two red outputs turn together at the right angle when the port runs"]]},
-    {b:98,items:[["better", "Settings: the switch is now just called Live frame, and Left-handed (landscape) is removed"], ["better", "Hub wiring panel is smaller: part types on one row, a ✕ to close and ▾ to fold it down to the name, live bar, Hold buttons and test slider"], ["new", "Hub wiring panel: ‹ › step to the next port, a live output bar under the name, Wiggle to find which part is on the port, and Max power and trim for that port"]]},
-    {b:97,items:[["better", "Hub screen: Build board and Channel test are removed, with their code (test a port from its panel in Hub wiring)"]]},
-    {b:96,items:[["better", "Settings: Light trails and Two-finger fine control are removed, with their code"]]},
-    {b:95,items:[["new", "Hub wiring sketches itself while you build a board: each new widget fills in the part on its empty ports (drive = Motor L, steering = Servo, lever = Motor XL, lights = LED, others = Motor M). Parts you picked are never changed"]]},
-    {b:94,items:[["better", "Cleaner app: unused code, old translations and two unused pictures removed (smaller, faster to load)"]]},
-    {b:93,items:[["fix", "Fixed: the app could switch to another model by itself (other wiring, other hubs) when it came back from the background or Recents after a model shortcut had been used once; a shortcut now opens its model only when tapped"], ["better", "If the app's storage is full, a message now says changes are not being saved (before, they were lost quietly at the next start)"]]},
-    {b:92,items:[["better", "Model icons: Google Material Symbols in gold (car, loader, forklift, truck, tractor, sailboat)"], ["new", "Hub wiring panel: tap the channel name to rename it"], ["better", "Hub wiring panel: the test slider has a yellow knob on a plain track, and part names fit their tiles"]]},
-    {b:91,items:[["better", "Model settings: the Advanced part is gone (Standard / Joystick / Dual stick layouts, Setup wizard and Test hub). Every model drives with the Board; older models get a starter board"], ["better", "Settings: the Live output meter is gone, and values always show ▲/▼ for direction (the switch is gone)"], ["better", "Model icons are now detailed pictures: car, excavator, crane, truck, tractor and boat"]]},
-    {b:90,items:[["better", "Hub wiring: the port panel floats above the page, with Hold and the test slider at the top, so a motor can be tested while the wiring stays in view"], ["fix", "Hub wiring: with Reverse direction on, the motor picture, the cable pulses and the panel value now show the reversed direction the hub really gets"], ["fix", "Hub wiring: a port panel left open from another model or from All hubs closes instead of showing the wrong hub"]]},
-    {b:89,items:[['new', 'Hub wiring: Build board makes a board from what is plugged in (two drive motors become a tank joystick, servo a steering wheel, XL a lever, lights a toggle, plus E-Stop). Back on the board undoes it'], ['new', 'Power budget under the hub wiring: estimated current per port and per hub, warnings at high load and an estimate of play time left'], ['new', 'Check wiring: each port runs for a moment and the app asks if the right part moved; if not, pick the part that did and the two ports swap with their names, settings and widgets'], ['new', 'Hub wiring cables come alive: bright pulses run along a cable while its port has power, faster with more power and backwards in reverse'], ['new', 'Hub wiring labels show the channel name under the part'], ['new', 'Port panel: test slider (let go = stop), reverse direction switch, cable length (20 or 50 cm) and Add to board for that port'], ['new', 'Tidy: parts glide back to their own side of the hub so the cables are short and do not cross'], ['new', 'Cable length: a cable turns red when the part sits further away than its cable reaches (5 studs = 4 cm)'], ['new', 'All hubs: see every hub\'s wiring at once (side by side when the phone is sideways); the channel test then shows every hub']]},
-    {b:88,items:[['better','Motor axle: full-width LED display, it fills left to right going forward and right to left in reverse']]},
-    {b:87,items:[['new','New meter widget Motor axle: the orange axle spins with the power and an LED bar shows forward and reverse']]},
-    {b:86,items:[['fix','Hub wiring: LED cable joins the white connector cleanly, no stray black cable']]},
-    {b:85,items:[['better','Hub wiring: the lock button is just the 🔒/🔓 symbol, no box']]},
-    {b:84,items:[['better','Channel test shows only the hub picked in Hub wiring'],['new','Hub wiring: lock button (on by default) so a stray touch cannot move the hub or parts; unlock to rearrange']]},
-    {b:83,items:[['new','Hub wiring: drag the hub too; its plugs stay locked on it and the cables follow'],['fix','Hub wiring: no more light edge under the hub']]},
-    {b:82,items:[['better','Hub wiring: the hub is now the real picture of the hub, sharper and unchanged in shape and look']]},
-    {b:81,items:[['new','Hub wiring in 3D: the real hub shape drawn in the motor style, 3D plugs and 4-core cables. Drag any motor anywhere on the board; cables re-route themselves around the hub and the other parts']]},
-    {b:80,items:[['better','Hub wiring: LED lights are shown without the grey plug and its cable; the hub cable goes straight to the white connector'],['fix','Hub wiring: the glow around a running plug is now a full frame (neighbouring plugs no longer cover it)']]},
-    {b:79,items:[['new','Hub wiring: the Hub screen now shows your Mould King hub with its six ports. Tap a port to say what is plugged in (Motor M, L, XL, Servo or LED lights); plugs, cables and parts light up and turn with the real output, and you can hold to test each port']]},
-    {b:77,items:[['better','Upright board: editing is only available while the hub is stopped; starting the hub ends editing']]},
-    {b:76,items:[['better','Smoother and lighter: fewer layout reads in the paint loop, the frame log only updates while on screen, the effects monitor sleeps off the sideways board, and the swing angle pictures are 5× smaller']]},
-    {b:75,items:[['fix','Arc meter: the 5-second mini graph now shows on the sideways board too, whenever it fits']]},
-    {b:74,items:[['better','Edit mode upright: tap a widget to show its tools as round buttons over its corner, like the sideways board (no more cramped rows)']]},
-    {b:71,items:[['new','Dial comet tail: the LED ring segments the dial just passed glow and fade in 0.4 s (with Light trails in Settings)'],['new','Swap widgets: in dashboard edit mode, drop a widget on another and they swap places and sizes (Back undoes it)'],['new','Match size: pick a widget, tap ▣ and then tap others to give them the same size where there is room'],['new','Double tap to 0: double tap the knob of a slider, dial or lever and it glides back to 0 (lever: to N)'],['new','E-Stop black box: the last 10 s of every channel are kept when E-Stop goes on; see them in Settings (last 3 stops)']]},
-    {b:70,items:[['new','Joystick light trail: a short yellow tail follows the knob and fades in 0.4 s (Settings → Experience)'],['new','Live frames: the widget rim turns green while its motor runs, red at full stroke, and blinks red on E-Stop'],['new','Pinch to resize: in dashboard edit mode, pinch a widget with two fingers to resize it in grid steps (Back undoes it)'],['new','Two-finger fine control: rest a second finger on empty board space and sliders and joysticks move only 30% of your finger (20 / 30 / 50% or off in Settings)']]},
-    {b:69,items:[['fix','Joystick glow as bright as the sliders: it no longer shrinks with the joystick size, and it is drawn above the knob shadow']]},
-    {b:68,items:[['fix','One glow for every knob: sliders (flat and upright), joysticks and the ON switch now light up the same way; flat sliders draw their knob like the upright ones, so the glow is no longer cut off']]},
-    {b:67,items:[['better','Channel letter: tap it any time, even while driving with the hub on; every widget with channels has one (double stick too). Cleaner chip look, ⇄ button removed']]},
-    {b:66,items:[['new','Channels, every widget: tap the yellow channel letter while editing (or ⇄) to move a widget to another channel or hub; the named list shows who uses each channel']]},
-    {b:65,items:[['fix','Graph: while recording, the extra channels keep their lines too, and stay after Stop']]},
-    {b:64,items:[['new','New dashboard button (+) between Drive and Models: name it, pick a start, and it opens sideways in edit mode'],['better','Sharper model photos (512 px)']]},
-    {b:57,items:[['new','Swing angle widget: the excavator seen from above turns with the estimated cab angle, slows near the limits and stops at them']]},
-    {b:56,items:[['better','Timeline player: smaller play and stop signs, channel letters on each lane, a live dot on each curve and the repeat count'],['better','D/R switch removed']]},
-    {b:52,items:[['new','Timeline: draw smooth moves for several channels on lanes, then play them with one button']]},
-    {b:51,items:[['new','Search settings: type a word such as power or lock and jump straight to it'],
-      ['new','My models: \u2605 favourites, sort by Favourites, Recent or A\u2013Z, and driving time on each card'],
-      ['new','Safety score in Limits & auto-stop, with the next best step to turn on'],
-      ['new','PIN for the settings lock and the play time limit'],
-      ['better','Guided tour shows how to arrange the board, and can be replayed from Settings'],
-      ['better','Softer button and switch movement, and a light vibration for taps, switches and success']]},
-    {b:49,items:[['new','Live link centre: send-rate graph, a ring for each hub and an early warning when sending slows down'],
-      ['new','Edit mode: ⧉ duplicates a widget onto the next free channel; ⊞ selects several widgets to move together'],
-      ['new','Colour-blind colours (blue / orange) and ▲/▼ direction arrows on values'],
-      ['better','High contrast is stronger for outdoor use; TalkBack reads each widget\'s name'],
-      ['better','Pink alignment guides while moving widgets'],
-      ['new','Check for updates, and this What\'s new list']]},
-    {b:45,items:[['fix','Light program speed now changes while the program runs; Slow, Normal and Fast are clearly different']]},
-    {b:44,items:[['better','Rotor: jet turbine or silver boat propeller'],['better','Crossfader: the master fader is the throttle and starts at 0']]},
-    {b:42,items:[['new','New widgets: XY pad, crossfader and rotor']]},
-    {b:41,items:[['better','Cleaner LED bar, LED meter and dial: extra value labels removed']]},
-    {b:40,items:[['new','LED bars work both ways; tap a bar to mute it'],['new','Dial: fine turning, tap the centre for 0, and scene selector'],['new','LED matrix: draw your own icon and scroll it']]}
+    {b:164,items:[["new","New Practice view widget: the practice model on the board, the same size as the camera (Add › Meters). With it on the board, the separate Practice card hides"],["better","Dashboard › ••• › Template: new Arrange my widgets row (Controls at the sides, Meters on top, Even grid) moves the widgets you have into place in one tap; Back undoes it"],["better","Settings is shorter: Experience now opens Display and Sound & connection pages; search still finds every option"],["better","Guided tour updated for the new layout: Connect hub at the top, your model card, drive modes (hold to change) and arranging the dashboard"],["better","Faster start: no full-page layout while the app starts; unused code and styles removed"]]},
+    {b:163,items:[["better","Drive modes: hold Eco, Normal or Sport (on Drive or in Model settings) to change its power and smoothing right there"],["better","The first profile button in Limits now says Eco (was Kid); new installs start with Normal at 85%"],["better","Camera: no more \"undefined\" label when the camera widget has no channel; \"No camera found\" has an icon"],["better","Light theme: disabled buttons and Hub tools icons are darker and easier to see"],["better","Board lock, camera buttons and widget edit buttons use Lucide icons too"]]}
   ];
   function appInfo(){var o=null;try{o=NB&&NB.appInfo?JSON.parse(NB.appInfo()||'{}'):null}catch(_){o=null}
     if(!o||!(o.build>0)) o={name:'1.3',build:CHANGES[0].b,date:'',web:!NB||!NB.appInfo};return o}
@@ -229,6 +118,7 @@
   })();
   function v2Mode(force){
     var lm=store.prefs.lim,row=$('#dMode');if(!row) return;
+    if(v2Mode.last!==undefined&&v2Mode.last!==C.limit&&window.mk6PadEv) window.mk6PadEv('mode');v2Mode.last=C.limit;
     Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){var i=+b.getAttribute('data-lp');var on=C.limit===lm[i].l;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
   }
 
@@ -995,6 +885,112 @@
   window.mk6Kid={on:kidOn,exit:kidExit,start:kidStart};
   v2Click('#sKid',function(){if(kidOn()) kidExit(); else kidStart()});
   kidPaint();
+  // ---- Gamepad extras: vibration, light bar and touchpad (native, PadExtras.java) ----
+  (function(){
+    var box=document.getElementById('gpExtras');if(!box) return;
+    function cfg(){var g=store.prefs.gpx;if(!g||typeof g!=='object') g=store.prefs.gpx={};
+      if(!g.rb) g.rb={on:true,st:70,ev:{estop:1,link:1,mode:1,rec:0,seq:0}};
+      if(!g.lt) g.lt={m:'mode',col:'#ffc400',br:60,stop:1,bat:1};
+      if(!g.tp) g.tp={on:false,click:'estop',lr:'mode',ud:'pow',dbl:'seq1',stick:false,cx:-1,cy:-1};
+      return g}
+    var CAPS={};
+    function caps(){try{CAPS=NB&&NB.padCaps?JSON.parse(NB.padCaps()||'{}'):{}}catch(_){CAPS={}}return CAPS}
+    var EVN=[['estop','E-Stop'],['link','Hub disconnected'],['mode','Drive mode change'],['rec','Recording start / stop'],['seq','Sequence finished']];
+    var ACT=[['','Nothing'],['estop','E-Stop'],['stop','Stop all channels'],['mode','Next drive mode'],['seq1','Quick sequence 1'],['seq2','Quick sequence 2'],['rec','Record / stop recording']];
+    var ACT_LR=[['','Nothing'],['mode','Change drive mode'],['seq','Right: sequence 1 · left: sequence 2']];
+    var ACT_UD=[['','Nothing'],['pow','Power up / down 10%'],['mode','Change drive mode']];
+    var SW=['#ffc400','#1D9E75','#3b8fe0','#E24B4A','#9b6cf0','#ffffff'];
+    var MODECOL=['#1D9E75','#3b8fe0','#E24B4A'];
+    // ---- vibration ----
+    function rumble(ms,mul){var g=cfg();if(!g.rb.on||!(NB&&NB.padRumble)) return;try{NB.padRumble(Math.round(g.rb.st*2.55*(mul||1)),ms)}catch(_){}}
+    var PAT={estop:[[320,1]],link:[[140,1],[140,1]],mode:[[60,.7]],rec:[[110,.8]],seq:[[90,.8],[90,.8]]};
+    window.mk6PadEv=function(k){
+      if(k==='estop'||k==='estopoff'||k==='mode') ltPaint();
+      var g=cfg(),key=k==='estopoff'?'':k;if(!key||!g.rb.ev[key]) return;
+      var t=0;(PAT[key]||[]).forEach(function(q){setTimeout(function(){rumble(q[0],q[1])},t);t+=q[0]+120})};
+    // ---- light bar ----
+    var LT={last:null,iv:0,ph:0};
+    function hex(c,br){var n=parseInt(c.slice(1),16),f=br/100;return (0xff<<24|Math.round(((n>>16)&255)*f)<<16|Math.round(((n>>8)&255)*f)<<8|Math.round((n&255)*f))>>>0}
+    function modeIdx(){var lm=store.prefs.lim||[];for(var i=0;i<lm.length;i++) if(lm[i]&&lm[i].l===C.limit) return i;return 1}
+    function ltWant(){var g=cfg().lt,bat=-1;if(g.m==='off'&&!(g.stop&&S.estop)) return 0;
+      if(g.stop&&S.estop) return LT.ph?hex('#E24B4A',100):hex('#300000',100);
+      try{bat=NB&&NB.battery?+NB.battery():-1}catch(_){}
+      if(g.bat&&bat>=0&&bat<=15) return hex('#ffc400',g.br);
+      if(g.m==='off') return 0;
+      return hex(g.m==='one'?g.col:MODECOL[modeIdx()]||'#3b8fe0',g.br)}
+    function ltSend(v){if(v===LT.last) return;LT.last=v;try{NB&&NB.padLight&&NB.padLight(v|0)}catch(_){}}
+    function ltPaint(){var g=cfg().lt;clearInterval(LT.iv);LT.iv=0;
+      if(g.stop&&S.estop){LT.ph=1;LT.iv=setInterval(function(){LT.ph=1-LT.ph;ltSend(ltWant())},420)}
+      ltSend(ltWant())}
+    window.mk6PadLight=ltPaint;
+    setInterval(function(){if(!document.hidden) ltPaint()},30000);
+    window.addEventListener('gamepadconnected',function(){LT.last=null;setTimeout(function(){caps();uiPaint();ltPaint();tpSync()},400)});
+    // ---- touchpad ----
+    var TP={d:null,lastTap:0};
+    function tpSync(){var g=cfg().tp;try{NB&&NB.padTouch&&NB.padTouch(!!g.on)}catch(_){}}
+    function quick(n){var l=(C.seq||[]).filter(function(x){return !x.nq&&x.tk&&x.tk.b.length});var q=l[n];if(!q){toast(tr2('No quick sequence there.'));return}
+      if(!S.connected){toast(tr2('Connect the hub first.'));return}if(typeof runSeq==='function') runSeq(q.id)}
+    function nextMode(d){var lm=store.prefs.lim||[];if(!lm.length) return;var i=(modeIdx()+(d||1)+lm.length)%lm.length,b=document.getElementById('limP'+i);if(b){b.click();v2Mode(true);toast(tr2(MDN[i]||'Mode'),1200)}}
+    function pow(d){C.limit=Math.max(10,Math.min(100,(C.limit||100)+d));save();if(typeof syncSettings==='function') syncSettings();v2Mode(true);toast(tr2('Power')+' '+C.limit+'%',1200)}
+    function act(a,dir){noteInput();
+      if(a==='estop'){if(!S.estop) setEstop(true);return}
+      if(a==='stop'){zeroAll();return}
+      if(a==='mode'){nextMode(dir||1);return}
+      if(a==='pow'){pow(dir<0?-10:10);return}
+      if(a==='seq1'){quick(0);return}if(a==='seq2'){quick(1);return}
+      if(a==='seq'){quick(dir<0?1:0);return}
+      if(a==='rec'){if(S.rec) stopRecord();else startRecord();return}}
+    function tpRaw(t){var el=document.getElementById('gpeTpRaw');if(el&&document.getElementById('gpeTp').open) el.textContent=t}
+    window.onPadTouch=function(k,x,y){
+      var g=cfg().tp;if(!g.on) return;x=+x;y=+y;tpRaw(k+'  x '+x.toFixed(2)+'  y '+y.toFixed(2));
+      if(g.stick){var on=k==='d'||k==='m';
+        if(g.cx>=0) setT(g.cx,on?Math.round((x-.5)*2*100):0,true);if(g.cy>=0) setT(g.cy,on?Math.round((.5-y)*2*100):0,true);if(on) noteInput();return}
+      if(k==='c'){act(g.click);rumble(40,.6);return}
+      if(k==='d'){TP.d={x:x,y:y,t:Date.now()};return}
+      if(k==='m'){if(!TP.d) TP.d={x:x,y:y,t:Date.now()};TP.d.lx=x;TP.d.ly=y;return}
+      if(k==='u'&&TP.d){var d=TP.d;TP.d=null;var dx=(d.lx==null?x:d.lx)-d.x,dy=(d.ly==null?y:d.ly)-d.y,ms=Date.now()-d.t;
+        if(Math.abs(dx)>.28&&Math.abs(dx)>Math.abs(dy)*1.3){act(g.lr,dx>0?1:-1);return}
+        if(Math.abs(dy)>.3&&Math.abs(dy)>Math.abs(dx)*1.3){act(g.ud,dy<0?1:-1);return}
+        if(ms<300&&Math.abs(dx)<.08&&Math.abs(dy)<.08){var now=Date.now();if(now-TP.lastTap<380){TP.lastTap=0;act(g.dbl)}else TP.lastTap=now}}};
+    // ---- settings UI ----
+    function sel(id,list,val){var e=document.getElementById(id);e.innerHTML=list.map(function(q){return '<option value="'+q[0]+'">'+tkEsc(tr2(q[1]))+'</option>'}).join('');e.value=val||''}
+    function chSel(id,val){var e=document.getElementById(id);e.innerHTML='<option value="-1">'+tkEsc(tr2('Nothing'))+'</option>'+activeIdx().map(function(i){return '<option value="'+i+'">'+tagOf(i)+' · '+tkEsc(C.ch[i].name)+'</option>'}).join('');e.value=String(val)}
+    function uiPaint(){var g=cfg(),c=CAPS,nat=!!(NB&&NB.padCaps);
+      var cp=document.getElementById('gpeCaps');
+      cp.innerHTML=!nat?tkEsc(tr2('Vibration, light bar and touchpad work in the Android app.')):!c.name?tkEsc(tr2('Connect the controller to see what it supports.')):
+        '<b>'+tkEsc(c.name)+'</b><br>'+[['rumble','Vibration'],['light','Light bar'],['touch','Touchpad']].map(function(q){return '<i class="'+(c[q[0]]?'ok':'no')+'">'+(c[q[0]]?'✓ ':'✕ ')+tkEsc(tr2(q[1]))+'</i>'}).join('')+(c.api&&c.api<31?'<br>'+tkEsc(tr2('Light bar needs Android 12 or newer.')):'');
+      document.getElementById('gpeRb').classList.toggle('na',nat&&!!c.name&&!c.rumble);
+      document.getElementById('gpeLt').classList.toggle('na',nat&&!!c.name&&!c.light);
+      document.getElementById('gpeTp').classList.toggle('na',nat&&!!c.name&&!c.touch);
+      document.getElementById('gpeRbOn').checked=!!g.rb.on;document.getElementById('gpeRbSt').value=g.rb.st;document.getElementById('gpeRbStO').textContent=g.rb.st+'%';
+      document.getElementById('gpeRbEv').innerHTML=EVN.map(function(q){return '<button type="button" data-ev="'+q[0]+'" aria-pressed="'+!!g.rb.ev[q[0]]+'">'+tkEsc(tr2(q[1]))+'</button>'}).join('');
+      [].forEach.call(document.querySelectorAll('#gpeLtM [data-m]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-m')===g.lt.m))});
+      var sw=document.getElementById('gpeLtSw');sw.hidden=g.lt.m!=='one';sw.innerHTML=SW.map(function(c){return '<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'" aria-pressed="'+(c===g.lt.col)+'"></button>'}).join('');
+      document.getElementById('gpeLtBr').value=g.lt.br;document.getElementById('gpeLtBrO').textContent=g.lt.br+'%';
+      document.getElementById('gpeLtStop').checked=!!g.lt.stop;document.getElementById('gpeLtBat').checked=!!g.lt.bat;
+      document.getElementById('gpeTpOn').checked=!!g.tp.on;document.getElementById('gpeTpStick').checked=!!g.tp.stick;
+      var rows=document.getElementById('gpeTpRows');rows.hidden=g.tp.stick;
+      rows.innerHTML=[['gpeTpClick','Click','click',ACT],['gpeTpLR','Swipe left / right','lr',ACT_LR],['gpeTpUD','Swipe up / down','ud',ACT_UD],['gpeTpDbl','Double tap','dbl',ACT]].map(function(q){return '<label>'+tkEsc(tr2(q[1]))+'<select id="'+q[0]+'" data-k="'+q[2]+'"></select></label>'}).join('');
+      sel('gpeTpClick',ACT,g.tp.click);sel('gpeTpLR',ACT_LR,g.tp.lr);sel('gpeTpUD',ACT_UD,g.tp.ud);sel('gpeTpDbl',ACT,g.tp.dbl);
+      document.getElementById('gpeTpCh').hidden=!g.tp.stick;chSel('gpeTpX',g.tp.cx);chSel('gpeTpY',g.tp.cy)}
+    window.mk6GpePaint=function(){caps();uiPaint()};
+    function ch(){save();uiPaint();ltPaint();tpSync()}
+    box.addEventListener('change',function(e){var t=e.target,g=cfg();
+      if(t.id==='gpeRbOn') g.rb.on=t.checked;else if(t.id==='gpeLtStop') g.lt.stop=t.checked;else if(t.id==='gpeLtBat') g.lt.bat=t.checked;
+      else if(t.id==='gpeTpOn') g.tp.on=t.checked;else if(t.id==='gpeTpStick') g.tp.stick=t.checked;
+      else if(t.getAttribute('data-k')) g.tp[t.getAttribute('data-k')]=t.value;
+      else if(t.id==='gpeTpX') g.tp.cx=+t.value;else if(t.id==='gpeTpY') g.tp.cy=+t.value;else return;ch()});
+    box.addEventListener('input',function(e){var t=e.target,g=cfg();
+      if(t.id==='gpeRbSt'){g.rb.st=+t.value;document.getElementById('gpeRbStO').textContent=t.value+'%';save()}
+      if(t.id==='gpeLtBr'){g.lt.br=+t.value;document.getElementById('gpeLtBrO').textContent=t.value+'%';save();ltPaint()}});
+    box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b) return;var g=cfg();
+      if(b.hasAttribute('data-ev')){var k=b.getAttribute('data-ev');g.rb.ev[k]=g.rb.ev[k]?0:1;ch();if(g.rb.ev[k]) window.mk6PadEv(k);return}
+      if(b.hasAttribute('data-m')){g.lt.m=b.getAttribute('data-m');ch();return}
+      if(b.closest('#gpeLtSw')&&b.hasAttribute('data-c')){g.lt.col=b.getAttribute('data-c');ch();return}
+      if(b.id==='gpeRbTest'){if(!(NB&&NB.padRumble)){toast(tr2('Vibration works in the Android app.'));return}if(!caps().rumble){toast(tr2('This controller does not report vibration to the phone.'));}rumble(250,1);return}});
+    caps();uiPaint();ltPaint();tpSync();
+  })();
+
   // ---- Tests page: Calibration, Hub wiring check and Battery are three tabs of one page ----
   (function(){
     var box=document.getElementById('wrChkBox'),home=box&&box.parentNode,next=box&&box.nextSibling,slot=document.getElementById('wckSlot');
@@ -1043,6 +1039,7 @@
       if(window.mk6WrChk&&window.mk6WrChk.busy()&&v!=='h-wck'&&v!=='h-wire') window.mk6WrChk.stop();
       if(LB&&v!=='h-wck') lbStop();
       if(v==='drive') dwPaint();
+      if(v==='m-pad'&&window.mk6GpePaint) window.mk6GpePaint();
       if(TS[v]) tsPaint()};
     window.mk6TsCal=function(){v2Go('h-cal');setTimeout(function(){var b=document.getElementById('calStart');if(b&&!b.disabled) b.click()},60)};
     [].forEach.call(document.querySelectorAll('#tsTabs [data-go2]'),function(b){b.addEventListener('click',function(){if(V2.v===b.getAttribute('data-go2')) return;v2Go(b.getAttribute('data-go2'));feedback('tap')})});
