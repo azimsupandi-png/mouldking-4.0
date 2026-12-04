@@ -94,7 +94,7 @@
   (function(){
     var bi=document.querySelector('.bar-in');if(!bi) return;
     var b=document.createElement('button');b.type='button';b.id='v2Pill';b.className='v2-pill';b.setAttribute('data-st','off');b.setAttribute('data-bt','on');
-    b.innerHTML=v2Ic('bt','ic pbt')+'<i class="pdv" aria-hidden="true"></i><i class="pdot" aria-hidden="true"></i><span class="prings" aria-hidden="true"></span><span class="ptx"></span><em class="pbat"></em>';
+    b.innerHTML=v2Ic('bt','ic pbt')+'<i class="pdv" aria-hidden="true"></i><i class="pdot" aria-hidden="true"></i><span class="prings" aria-hidden="true"></span><span class="ptx"></span><em class="pbat"></em><em class="pbat pdbat"></em>';
     b.addEventListener('click',function(){if(S.bt===false){$('#btBtn').click();return}v2Conn()});
     bi.insertBefore(b,bi.firstChild);
   })();

@@ -233,6 +233,10 @@ final class PadExtras {
                 android.hardware.BatteryState b = d.getBatteryState();
                 float c = b == null ? Float.NaN : b.getCapacity();
                 if (b != null && b.isPresent() && !Float.isNaN(c) && c >= 0) {
+                    if (!batLogged) {
+                        batLogged = true;
+                        ConnLog.add("Gamepad battery: " + Math.round(c * 100) + "% (from the controller)");
+                    }
                     o.put("pct", Math.round(c * 100));
                     o.put("chg", b.getStatus() == android.hardware.BatteryState.STATUS_CHARGING);
                     return o.toString();
@@ -241,6 +245,10 @@ final class PadExtras {
             }
             int lvl = btLevel(d.getName());
             if (lvl >= 0) {
+                if (!batLogged) {
+                    batLogged = true;
+                    ConnLog.add("Gamepad battery: " + lvl + "% (from Bluetooth)");
+                }
                 o.put("pct", lvl);
                 o.put("chg", false);
                 return o.toString();
