@@ -2262,10 +2262,17 @@ html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid
 
 
 
+
+/* Gamepad page: every fold-out section looks the same (a framed box with a bold title) */
+#padCard > details.adv{border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin:6px 0 0}
+#padCard > details.adv[open]{padding-bottom:12px}
+#padCard > details.adv > summary{font-weight:700;color:var(--fg);font-size:14px;min-height:44px;display:flex;align-items:center}
+#padCard .gpe-sec > summary{display:flex;align-items:center;font-size:14px}
+#padCard .gpe-cap{margin-top:8px}
 /* gamepad extras: vibration, light bar, touchpad (build 174) */
 .gpe{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .gpe-cap{font-size:12px;color:var(--muted);line-height:1.4}
-.gpe-cap b{color:var(--fg)}.gpe-cap i{font-style:normal;padding:2px 8px;border-radius:999px;margin-right:4px;background:rgba(150,160,175,.16)}.gpe-cap i.ok{background:#173d31;color:#3fe0a6}.gpe-cap i.no{background:#3a2020;color:#ff8a8a}
+.gpe-cap b{color:var(--fg)}.gpe-cap i{font-style:normal;display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:999px;margin:4px 4px 0 0;background:rgba(150,160,175,.16)}.gpe-cap i.ok{background:#173d31;color:#3fe0a6}.gpe-cap i.no{background:#3a2020;color:#ff8a8a}
 .gpe-sec{border:1px solid var(--line);border-radius:14px;padding:4px 12px}
 .gpe-sec[open]{padding-bottom:12px}.gpe-sec > summary{font-weight:700;color:var(--fg);font-size:14px;min-height:44px}
 .gpe-sec.na > summary::after{content:" · not supported";color:var(--muted);font-weight:400}

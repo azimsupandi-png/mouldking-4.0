@@ -216,23 +216,66 @@ final class PadExtras {
         lightDev = -1;
     }
 
-    /** The controller's own battery: {"pct":0..100,"chg":bool} or {} when it does not say (Android 12+). */
-    @SuppressLint("NewApi")
+    private boolean batLogged;
+
+    /**
+     * The controller's own battery: {"pct":0..100,"chg":bool} or {} when nothing says.
+     * First the input device (Android 12+), then the Bluetooth battery level Android keeps for paired devices.
+     */
+    @SuppressLint({"NewApi", "MissingPermission"})
     String battery() {
         JSONObject o = new JSONObject();
-        if (Build.VERSION.SDK_INT < 31) return "{}";
+        String why = "";
         try {
             InputDevice d = pad();
             if (d == null) return "{}";
-            android.hardware.BatteryState b = d.getBatteryState();
-            if (b == null || !b.isPresent()) return "{}";
-            float c = b.getCapacity();
-            if (Float.isNaN(c) || c < 0) return "{}";
-            o.put("pct", Math.round(c * 100));
-            o.put("chg", b.getStatus() == android.hardware.BatteryState.STATUS_CHARGING);
-        } catch (Exception ignored) {
+            if (Build.VERSION.SDK_INT >= 31) {
+                android.hardware.BatteryState b = d.getBatteryState();
+                float c = b == null ? Float.NaN : b.getCapacity();
+                if (b != null && b.isPresent() && !Float.isNaN(c) && c >= 0) {
+                    o.put("pct", Math.round(c * 100));
+                    o.put("chg", b.getStatus() == android.hardware.BatteryState.STATUS_CHARGING);
+                    return o.toString();
+                }
+                why = b == null ? "no battery state" : ("present " + b.isPresent() + ", capacity " + c);
+            }
+            int lvl = btLevel(d.getName());
+            if (lvl >= 0) {
+                o.put("pct", lvl);
+                o.put("chg", false);
+                return o.toString();
+            }
+            if (!batLogged) {
+                batLogged = true;
+                ConnLog.add("Gamepad battery: not reported (" + why + "; Bluetooth level " + lvl + ")");
+            }
+        } catch (Exception e) {
+            if (!batLogged) {
+                batLogged = true;
+                ConnLog.add("Gamepad battery failed: " + e.getClass().getSimpleName());
+            }
         }
         return o.toString();
+    }
+
+    /** Battery level Android's Bluetooth keeps for a paired controller (hidden API; -1 when unknown). */
+    @SuppressLint("MissingPermission")
+    private int btLevel(String inputName) {
+        try {
+            android.bluetooth.BluetoothManager bm = (android.bluetooth.BluetoothManager) ctx.getSystemService(Context.BLUETOOTH_SERVICE);
+            if (bm == null || bm.getAdapter() == null) return -1;
+            String want = inputName == null ? "" : inputName.toLowerCase().replace(" touchpad", "").replace(" motion sensors", "");
+            for (android.bluetooth.BluetoothDevice bd : bm.getAdapter().getBondedDevices()) {
+                String n = bd.getName() == null ? "" : bd.getName().toLowerCase();
+                if (!(n.equals(want) || n.contains("wireless controller") || n.contains("dualshock") || n.contains("dualsense"))) continue;
+                java.lang.reflect.Method m = bd.getClass().getMethod("getBatteryLevel");
+                Object r = m.invoke(bd);
+                int v = r instanceof Integer ? (Integer) r : -1;
+                if (v >= 0 && v <= 100) return v;
+            }
+        } catch (Exception ignored) {
+        }
+        return -1;
     }
 
     // ---- the controller's own motion sensor: tilt for steering ----

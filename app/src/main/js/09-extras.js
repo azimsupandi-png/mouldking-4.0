@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:181,items:[["fix","DS4 battery: when the controller itself does not report it, the level Android's Bluetooth keeps is used; the log says why if neither has it"],["fix","Gamepad page: the support chips no longer break across lines"],["better","Gamepad page: every fold-out section is now the same framed box"]]},
     {b:180,items:[["new","DS4 battery: the controller's charge shows in the top bar, with a warning at 15%"],["new","L1 shortcuts: hold L1 and press another button to run a sequence, change model or drive mode, stop all or record"],["new","Vibration: a short pulse when E-Stop is released"],["new","Light bar: slow yellow blink when the controller battery is at 20% or less"]]},
     {b:179,items:[["new","Gamepad: Feel the speed, a soft rumble that grows with motor power"],["new","Gamepad: tilt the PS4 / PS5 controller to steer a channel, with its own full-turn angle"],["new","Light bar: By power (green, yellow, red as the motors work harder) and By model (each model its own colour)"],["new","Vibration: a short triple pulse when the hub signal gets weak"],["better","Connection log: the controller is logged once when it changes, without repeats"]]},
     {b:178,items:[["fix","Vibration and light bar: phones that show a PS4 controller as one device named \"Wireless Controller Touchpad\" are now recognised"]]},
