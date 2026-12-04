@@ -28,6 +28,8 @@ final class PadExtras {
     private final Context ctx;
     private Object lightSession; // LightsManager.LightsSession, kept open while a colour is set (closing restores the default)
     private int lightDev = -1;
+    private boolean lightLogged;
+    private int lightSets;
 
     PadExtras(Context ctx) {
         this.ctx = ctx;
@@ -131,9 +133,19 @@ final class PadExtras {
         try {
             InputDevice d = pad();
             if (argb == 0 || d == null || d.getId() != lightDev) closeLight();
-            if (argb == 0 || d == null) return;
+            if (d == null) {
+                if (!lightLogged) ConnLog.add("Gamepad light: no controller found");
+                return;
+            }
+            if (argb == 0) return;
             LightsManager lm = d.getLightsManager();
             List<Light> ls = lm.getLights();
+            if (!lightLogged) {
+                lightLogged = true;
+                StringBuilder sb = new StringBuilder("Gamepad lights on " + d.getName() + ": " + ls.size());
+                for (Light l : ls) sb.append(" [").append(l.getName()).append(" type ").append(l.getType()).append(l.hasRgbControl() ? " rgb" : "").append(l.hasBrightnessControl() ? " brightness" : "").append("]");
+                ConnLog.add(sb.toString());
+            }
             LightsRequest.Builder b = new LightsRequest.Builder();
             int n = 0;
             for (Light l : ls) {
@@ -147,6 +159,7 @@ final class PadExtras {
                 lightDev = d.getId();
             }
             ((LightsManager.LightsSession) lightSession).requestLights(b.build());
+            if (lightSets++ < 3) ConnLog.add(String.format("Gamepad light set #%06X on %d light(s)", argb & 0xFFFFFF, n));
         } catch (Exception e) {
             ConnLog.add("Gamepad light failed: " + e.getClass().getSimpleName());
             closeLight();

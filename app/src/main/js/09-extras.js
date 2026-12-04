@@ -1,7 +1,8 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:174,items:[["new","Gamepad: the controller can vibrate for E-Stop, a lost hub, a drive mode change, recording and a finished sequence, with your own strength"],["new","Gamepad: the PS4 / PS5 light bar follows the drive mode or one colour, flashes red during E-Stop and turns yellow when the phone battery is low (Android 12+)"],["new","Gamepad: touchpad click, swipes and double tap as shortcuts, or the touchpad as a third stick"],["better","Faster start: the app's code is compacted in the build and only the last 10 builds stay in What's new"],["better","Battery: the screen stays on only while a hub is linked (and 2 minutes after)"]]},
+    {b:176,items:[["fix","Gamepad: with the touchpad on, the sticks, D-pad, L1 and L2 work again (the touchpad no longer takes over the controller)"],["better","Touchpad: swipes are read from the movement and a stroke ends when it pauses; one click waits a moment in case a double click follows"],["fix","Light bar: the colour is sent again after every change, and the connection log shows what the controller's lights report"]]},
+    {b:175,items:[["new","Gamepad: the controller can vibrate for E-Stop, a lost hub, a drive mode change, recording and a finished sequence, with your own strength"],["new","Gamepad: the PS4 / PS5 light bar follows the drive mode or one colour, flashes red during E-Stop and turns yellow when the phone battery is low (Android 12+)"],["new","Gamepad: touchpad click, swipes and double tap as shortcuts, or the touchpad as a third stick"],["better","Faster start: the app's code is compacted in the build and only the last 10 builds stay in What's new"],["better","Battery: the screen stays on only while a hub is linked (and 2 minutes after)"]]},
     {b:173,items:[["fix","A 4.0 hub has four ports: the Tests page, wiring check, power budget and Drive reminder no longer count E and F on it"]]},
     {b:172,items:[["new","Tests: Calibration, Hub wiring check and Battery are now three tabs of one page, opened from Home"],["new","Run all tests: the wiring check runs first, then calibration starts straight after"],["better","The Hub wiring tab shows each hub's ports with their parts and checks every hub at once; the Battery tab adds the phone battery"],["new","Calibration tests servos: left, centre and right, then you nudge the centre until the wheels point straight"],["new","Quiet mode runs every test at 30% at most, so the model does not jump off the table"],["new","Blink all lights: every light channel blinks together three times to check the light wiring"],["new","The calibration summary can be shared as a picture; after Run all tests it also shows the wiring result"],["new","Drive shows a reminder until the model has been calibrated and its ports are set; × hides it for that model"]]},
     {b:171,items:[["fix","Calibration: the Start button sits at the end of the card again instead of floating over the checks; the channel summary stays on one line"]]},
@@ -923,10 +924,10 @@
       if(g.stop&&S.estop){LT.ph=1;LT.iv=setInterval(function(){LT.ph=1-LT.ph;ltSend(ltWant())},420)}
       ltSend(ltWant())}
     window.mk6PadLight=ltPaint;
-    setInterval(function(){if(!document.hidden) ltPaint()},30000);
+    setInterval(function(){if(!document.hidden){LT.last=null;ltPaint()}},30000);
     window.addEventListener('gamepadconnected',function(){LT.last=null;setTimeout(function(){caps();uiPaint();ltPaint();tpSync()},400)});
     // ---- touchpad ----
-    var TP={d:null,lastTap:0};
+    var TP={d:null,tm:0,ct:0};
     function tpSync(){var g=cfg().tp;try{NB&&NB.padTouch&&NB.padTouch(!!g.on)}catch(_){}}
     function quick(n){var l=(C.seq||[]).filter(function(x){return !x.nq&&x.tk&&x.tk.b.length});var q=l[n];if(!q){toast(tr2('No quick sequence there.'));return}
       if(!S.connected){toast(tr2('Connect the hub first.'));return}if(typeof runSeq==='function') runSeq(q.id)}
@@ -941,17 +942,22 @@
       if(a==='seq'){quick(dir<0?1:0);return}
       if(a==='rec'){if(S.rec) stopRecord();else startRecord();return}}
     function tpRaw(t){var el=document.getElementById('gpeTpRaw');if(el&&document.getElementById('gpeTp').open) el.textContent=t}
+    // Android moves a hidden pointer with the touchpad: a stroke is the movement until it pauses (no finger up/down events)
+    function tpEnd(){var d=TP.d;TP.d=null;var g=cfg().tp;if(!d) return;
+      if(g.stick){if(g.cx>=0) setT(g.cx,0,true);if(g.cy>=0) setT(g.cy,0,true);return}
+      var dx=d.lx-d.x,dy=d.ly-d.y;
+      if(Math.abs(dx)>.15&&Math.abs(dx)>Math.abs(dy)*1.3){act(g.lr,dx>0?1:-1);return}
+      if(Math.abs(dy)>.12&&Math.abs(dy)>Math.abs(dx)*1.3){act(g.ud,dy<0?1:-1)}}
     window.onPadTouch=function(k,x,y){
       var g=cfg().tp;if(!g.on) return;x=+x;y=+y;tpRaw(k+'  x '+x.toFixed(2)+'  y '+y.toFixed(2));
-      if(g.stick){var on=k==='d'||k==='m';
-        if(g.cx>=0) setT(g.cx,on?Math.round((x-.5)*2*100):0,true);if(g.cy>=0) setT(g.cy,on?Math.round((.5-y)*2*100):0,true);if(on) noteInput();return}
-      if(k==='c'){act(g.click);rumble(40,.6);return}
-      if(k==='d'){TP.d={x:x,y:y,t:Date.now()};return}
-      if(k==='m'){if(!TP.d) TP.d={x:x,y:y,t:Date.now()};TP.d.lx=x;TP.d.ly=y;return}
-      if(k==='u'&&TP.d){var d=TP.d;TP.d=null;var dx=(d.lx==null?x:d.lx)-d.x,dy=(d.ly==null?y:d.ly)-d.y,ms=Date.now()-d.t;
-        if(Math.abs(dx)>.28&&Math.abs(dx)>Math.abs(dy)*1.3){act(g.lr,dx>0?1:-1);return}
-        if(Math.abs(dy)>.3&&Math.abs(dy)>Math.abs(dx)*1.3){act(g.ud,dy<0?1:-1);return}
-        if(ms<300&&Math.abs(dx)<.08&&Math.abs(dy)<.08){var now=Date.now();if(now-TP.lastTap<380){TP.lastTap=0;act(g.dbl)}else TP.lastTap=now}}};
+      if(k==='m'){if(!TP.d) TP.d={x:x,y:y,lx:x,ly:y};TP.d.lx=x;TP.d.ly=y;clearTimeout(TP.tm);TP.tm=setTimeout(tpEnd,g.stick?260:170);
+        if(g.stick){var sx=Math.max(-1,Math.min(1,(x-TP.d.x)*4)),sy=Math.max(-1,Math.min(1,(TP.d.y-y)*4));noteInput();
+          if(g.cx>=0) setT(g.cx,Math.round(sx*100),true);if(g.cy>=0) setT(g.cy,Math.round(sy*100),true)}
+        return}
+      if(k==='c'&&!g.stick){
+        if(g.dbl){if(TP.ct){clearTimeout(TP.ct);TP.ct=0;act(g.dbl);rumble(40,.6);return}
+          TP.ct=setTimeout(function(){TP.ct=0;act(g.click);rumble(40,.6)},350);return}
+        act(g.click);rumble(40,.6)}};
     // ---- settings UI ----
     function sel(id,list,val){var e=document.getElementById(id);e.innerHTML=list.map(function(q){return '<option value="'+q[0]+'">'+tkEsc(tr2(q[1]))+'</option>'}).join('');e.value=val||''}
     function chSel(id,val){var e=document.getElementById(id);e.innerHTML='<option value="-1">'+tkEsc(tr2('Nothing'))+'</option>'+activeIdx().map(function(i){return '<option value="'+i+'">'+tagOf(i)+' · '+tkEsc(C.ch[i].name)+'</option>'}).join('');e.value=String(val)}
@@ -970,11 +976,11 @@
       document.getElementById('gpeLtStop').checked=!!g.lt.stop;document.getElementById('gpeLtBat').checked=!!g.lt.bat;
       document.getElementById('gpeTpOn').checked=!!g.tp.on;document.getElementById('gpeTpStick').checked=!!g.tp.stick;
       var rows=document.getElementById('gpeTpRows');rows.hidden=g.tp.stick;
-      rows.innerHTML=[['gpeTpClick','Click','click',ACT],['gpeTpLR','Swipe left / right','lr',ACT_LR],['gpeTpUD','Swipe up / down','ud',ACT_UD],['gpeTpDbl','Double tap','dbl',ACT]].map(function(q){return '<label>'+tkEsc(tr2(q[1]))+'<select id="'+q[0]+'" data-k="'+q[2]+'"></select></label>'}).join('');
+      rows.innerHTML=[['gpeTpClick','Click','click',ACT],['gpeTpLR','Swipe left / right','lr',ACT_LR],['gpeTpUD','Swipe up / down','ud',ACT_UD],['gpeTpDbl','Double click','dbl',ACT]].map(function(q){return '<label>'+tkEsc(tr2(q[1]))+'<select id="'+q[0]+'" data-k="'+q[2]+'"></select></label>'}).join('');
       sel('gpeTpClick',ACT,g.tp.click);sel('gpeTpLR',ACT_LR,g.tp.lr);sel('gpeTpUD',ACT_UD,g.tp.ud);sel('gpeTpDbl',ACT,g.tp.dbl);
       document.getElementById('gpeTpCh').hidden=!g.tp.stick;chSel('gpeTpX',g.tp.cx);chSel('gpeTpY',g.tp.cy)}
     window.mk6GpePaint=function(){caps();uiPaint()};
-    function ch(){save();uiPaint();ltPaint();tpSync()}
+    function ch(){save();uiPaint();LT.last=null;ltPaint();tpSync()}
     box.addEventListener('change',function(e){var t=e.target,g=cfg();
       if(t.id==='gpeRbOn') g.rb.on=t.checked;else if(t.id==='gpeLtStop') g.lt.stop=t.checked;else if(t.id==='gpeLtBat') g.lt.bat=t.checked;
       else if(t.id==='gpeTpOn') g.tp.on=t.checked;else if(t.id==='gpeTpStick') g.tp.stick=t.checked;
