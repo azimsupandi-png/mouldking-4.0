@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:180,items:[["new","DS4 battery: the controller's charge shows in the top bar, with a warning at 15%"],["new","L1 shortcuts: hold L1 and press another button to run a sequence, change model or drive mode, stop all or record"],["new","Vibration: a short pulse when E-Stop is released"],["new","Light bar: slow yellow blink when the controller battery is at 20% or less"]]},
     {b:179,items:[["new","Gamepad: Feel the speed, a soft rumble that grows with motor power"],["new","Gamepad: tilt the PS4 / PS5 controller to steer a channel, with its own full-turn angle"],["new","Light bar: By power (green, yellow, red as the motors work harder) and By model (each model its own colour)"],["new","Vibration: a short triple pulse when the hub signal gets weak"],["better","Connection log: the controller is logged once when it changes, without repeats"]]},
     {b:178,items:[["fix","Vibration and light bar: phones that show a PS4 controller as one device named \"Wireless Controller Touchpad\" are now recognised"]]},
     {b:177,items:[["fix","Gamepad: the touchpad now gives only its click (with an optional double click), so the sticks, D-pad and buttons keep working; swipes and the touchpad stick are gone"],["fix","Light bar and vibration: the controller is found more reliably, and the connection log lists the phone's input devices to check"]]},
@@ -893,23 +894,23 @@
   (function(){
     var box=document.getElementById('gpExtras');if(!box) return;
     function cfg(){var g=store.prefs.gpx;if(!g||typeof g!=='object') g=store.prefs.gpx={};
-      if(!g.rb) g.rb={on:true,st:70,ev:{estop:1,link:1,mode:1,rec:0,seq:0,weak:1}};if(g.rb.spd===undefined) g.rb.spd=false;if(g.rb.ev.weak===undefined) g.rb.ev.weak=1;
+      if(!g.rb) g.rb={on:true,st:70,ev:{estop:1,link:1,mode:1,rec:0,seq:0,weak:1}};if(g.rb.spd===undefined) g.rb.spd=false;if(g.rb.ev.weak===undefined) g.rb.ev.weak=1;if(g.rb.ev.free===undefined) g.rb.ev.free=1;
       if(!g.ti) g.ti={on:false,c:-1,deg:35,inv:false};
-      if(!g.lt) g.lt={m:'mode',col:'#ffc400',br:60,stop:1,bat:1};
+      if(!g.lt) g.lt={m:'mode',col:'#ffc400',br:60,stop:1,bat:1};if(g.lt.ds===undefined) g.lt.ds=1;
       if(!g.tp) g.tp={on:false,click:'estop',dbl:'seq1'};
       return g}
     var CAPS={};
     function caps(){try{CAPS=NB&&NB.padCaps?JSON.parse(NB.padCaps()||'{}'):{}}catch(_){CAPS={}}return CAPS}
-    var EVN=[['estop','E-Stop'],['link','Hub disconnected'],['weak','Weak hub signal'],['mode','Drive mode change'],['rec','Recording start / stop'],['seq','Sequence finished']];
+    var EVN=[['estop','E-Stop'],['free','E-Stop released'],['link','Hub disconnected'],['weak','Weak hub signal'],['mode','Drive mode change'],['rec','Recording start / stop'],['seq','Sequence finished']];
     var ACT=[['','Nothing'],['estop','E-Stop'],['stop','Stop all channels'],['mode','Next drive mode'],['seq1','Quick sequence 1'],['seq2','Quick sequence 2'],['rec','Record / stop recording']];
     var SW=['#ffc400','#1D9E75','#3b8fe0','#E24B4A','#9b6cf0','#ffffff'];
     var MODECOL=['#1D9E75','#3b8fe0','#E24B4A'];
     // ---- vibration ----
     function rumble(ms,mul){var g=cfg();if(!g.rb.on||!(NB&&NB.padRumble)) return;try{NB.padRumble(Math.round(g.rb.st*2.55*(mul||1)),ms)}catch(_){}}
-    var PAT={estop:[[320,1]],link:[[140,1],[140,1]],weak:[[70,.9],[70,.9],[70,.9]],mode:[[60,.7]],rec:[[110,.8]],seq:[[90,.8],[90,.8]]};
+    var PAT={estop:[[320,1]],free:[[90,.8]],link:[[140,1],[140,1]],weak:[[70,.9],[70,.9],[70,.9]],mode:[[60,.7]],rec:[[110,.8]],seq:[[90,.8],[90,.8]]};
     window.mk6PadEv=function(k){
       if(k==='estop'||k==='estopoff'||k==='mode') ltPaint();
-      var g=cfg(),key=k==='estopoff'?'':k;if(!key||!g.rb.ev[key]) return;
+      var g=cfg(),key=k==='estopoff'?'free':k;if(!key||!g.rb.ev[key]) return;
       var t=0;(PAT[key]||[]).forEach(function(q){setTimeout(function(){rumble(q[0],q[1])},t);t+=q[0]+120})};
     // ---- light bar ----
     var LT={last:null,iv:0,ph:0};
@@ -917,6 +918,7 @@
     function modeIdx(){var lm=store.prefs.lim||[];for(var i=0;i<lm.length;i++) if(lm[i]&&lm[i].l===C.limit) return i;return 1}
     function ltWant(){var g=cfg().lt,bat=-1;if(g.m==='off'&&!(g.stop&&S.estop)) return 0;
       if(g.stop&&S.estop) return LT.ph?hex('#E24B4A',100):hex('#300000',100);
+      if(g.ds&&dsLow()) return LT.ph?hex('#ffc400',Math.max(40,g.br)):hex('#2a2000',100);
       try{bat=NB&&NB.battery?+NB.battery():-1}catch(_){}
       if(g.bat&&bat>=0&&bat<=15) return hex('#ffc400',g.br);
       if(g.m==='off') return 0;
@@ -935,10 +937,23 @@
     function ltSend(v){if(v===LT.last) return;LT.last=v;try{NB&&NB.padLight&&NB.padLight(v|0)}catch(_){}}
     function ltPaint(){var g=cfg().lt;clearInterval(LT.iv);LT.iv=0;
       if(g.stop&&S.estop){LT.ph=1;LT.iv=setInterval(function(){LT.ph=1-LT.ph;ltSend(ltWant())},420)}
+      else if(g.ds&&dsLow()){LT.ph=1;LT.iv=setInterval(function(){LT.ph=1-LT.ph;ltSend(ltWant())},900)}
       ltSend(ltWant())}
     window.mk6PadLight=ltPaint;
+    // ---- the controller's own battery: header chip, a warning at 15%, slow yellow light bar at 20% ----
+    var DSB={pct:-1,chg:false,warned:false};
+    function dsLow(){return DSB.pct>=0&&DSB.pct<=20&&!DSB.chg}
+    function dsPoll(){var o={};try{o=NB&&NB.padBattery?JSON.parse(NB.padBattery()||'{}'):{}}catch(_){o={}}
+      var was=dsLow();DSB.pct=typeof o.pct==='number'?o.pct:-1;DSB.chg=!!o.chg;
+      var el=document.getElementById('hpad');if(el){el.hidden=DSB.pct<0;if(DSB.pct>=0){el.textContent='\u00b7 \ud83c\udfae '+DSB.pct+'%'+(DSB.chg?' \u26a1':'');el.classList.toggle('low',DSB.pct<=15&&!DSB.chg)}}
+      if(DSB.pct>=0&&DSB.pct<=15&&!DSB.chg&&!DSB.warned){DSB.warned=true;toast(tr2('Controller battery low')+' · '+DSB.pct+'%. '+tr2('Charge it before you drive again.'),6000);rumble(200,.8)}
+      if(DSB.pct>25||DSB.chg) DSB.warned=false;
+      if(was!==dsLow()){LT.last=null;ltPaint()}}
+    window.mk6DsPoll=dsPoll;
+    setInterval(function(){if(!document.hidden) dsPoll()},30000);
     setInterval(function(){if(!document.hidden){LT.last=null;ltPaint()}},30000);
-    window.addEventListener('gamepadconnected',function(){LT.last=null;setTimeout(function(){caps();uiPaint();ltPaint();tpSync()},400)});
+    window.addEventListener('gamepadconnected',function(){LT.last=null;setTimeout(function(){caps();uiPaint();dsPoll();ltPaint();tpSync()},400)});
+    window.addEventListener('gamepaddisconnected',function(){setTimeout(dsPoll,400)});
     // ---- tilt the controller to steer (its own motion sensor) ----
     var TI={last:null};
     function tiSync(){var g=cfg().ti;try{NB&&NB.padTilt&&NB.padTilt(!!(g.on&&g.c>=0))}catch(_){}if(!(g.on&&g.c>=0)&&TI.last!==null){var c=TI.c;TI.last=null;if(c>=0) setT(c,0,true)}}
@@ -983,7 +998,7 @@
       [].forEach.call(document.querySelectorAll('#gpeLtM [data-m]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-m')===g.lt.m))});
       var sw=document.getElementById('gpeLtSw'),cur=g.lt.m==='model'?modelCol():g.lt.col;sw.hidden=g.lt.m!=='one'&&g.lt.m!=='model';sw.innerHTML=SW.map(function(c){return '<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'" aria-pressed="'+(c===cur)+'"></button>'}).join('');
       document.getElementById('gpeLtBr').value=g.lt.br;document.getElementById('gpeLtBrO').textContent=g.lt.br+'%';
-      document.getElementById('gpeLtStop').checked=!!g.lt.stop;document.getElementById('gpeLtBat').checked=!!g.lt.bat;
+      document.getElementById('gpeLtStop').checked=!!g.lt.stop;document.getElementById('gpeLtBat').checked=!!g.lt.bat;document.getElementById('gpeLtDs').checked=!!g.lt.ds;
       document.getElementById('gpeTpOn').checked=!!g.tp.on;
       document.getElementById('gpeTi').classList.toggle('na',nat&&!!c.name&&!c.tilt);
       document.getElementById('gpeTiOn').checked=!!g.ti.on;document.getElementById('gpeTiInv').checked=!!g.ti.inv;document.getElementById('gpeTiDeg').value=g.ti.deg;document.getElementById('gpeTiDegO').textContent=g.ti.deg+'°';
@@ -995,7 +1010,7 @@
     window.mk6GpePaint=function(){caps();uiPaint()};
     function ch(){save();uiPaint();LT.last=null;ltPaint();tpSync();spdSync();tiSync()}
     box.addEventListener('change',function(e){var t=e.target,g=cfg();
-      if(t.id==='gpeRbOn') g.rb.on=t.checked;else if(t.id==='gpeRbSpd') g.rb.spd=t.checked;else if(t.id==='gpeTiOn') g.ti.on=t.checked;else if(t.id==='gpeTiInv') g.ti.inv=t.checked;else if(t.id==='gpeTiC') g.ti.c=+t.value;else if(t.id==='gpeLtStop') g.lt.stop=t.checked;else if(t.id==='gpeLtBat') g.lt.bat=t.checked;
+      if(t.id==='gpeRbOn') g.rb.on=t.checked;else if(t.id==='gpeRbSpd') g.rb.spd=t.checked;else if(t.id==='gpeTiOn') g.ti.on=t.checked;else if(t.id==='gpeTiInv') g.ti.inv=t.checked;else if(t.id==='gpeTiC') g.ti.c=+t.value;else if(t.id==='gpeLtStop') g.lt.stop=t.checked;else if(t.id==='gpeLtBat') g.lt.bat=t.checked;else if(t.id==='gpeLtDs') g.lt.ds=t.checked;
       else if(t.id==='gpeTpOn') g.tp.on=t.checked;
       else if(t.getAttribute('data-k')) g.tp[t.getAttribute('data-k')]=t.value;
       else return;ch()});
@@ -1011,7 +1026,7 @@
     // the light bar follows the model; tilt and the light come back after the app was in the background
     window.mk6GpeModel=function(){LT.last=null;ltPaint();if(document.getElementById('gpeTiC')) uiPaint()};
     document.addEventListener('visibilitychange',function(){if(!document.hidden){LT.last=null;ltPaint();tiSync()}});
-    caps();uiPaint();ltPaint();tpSync();spdSync();tiSync();
+    caps();uiPaint();dsPoll();ltPaint();tpSync();spdSync();tiSync();
   })();
 
   // ---- Tests page: Calibration, Hub wiring check and Battery are three tabs of one page ----

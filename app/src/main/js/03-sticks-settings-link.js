@@ -288,7 +288,7 @@
   }
   function syncAll(){
     refs.forEach(function(r,i){syncChannel(i)});
-    syncSticks();syncSettings();syncLayout();syncProfiles();syncRec();paintAccent();paintLamps();syncSeq();syncSafety();syncApp();buildGpMap();syncRecTools();bkPaint();syncBoard();syncTiltUi();
+    syncSticks();syncSettings();syncLayout();syncProfiles();syncRec();paintAccent();paintLamps();syncSeq();syncSafety();syncApp();buildGpMap();if(window.mk6GpCmb) window.mk6GpCmb();syncRecTools();bkPaint();syncBoard();syncTiltUi();
   }
   // Model colour: tints the model's widgets (knobs, LED rings) and its card; UI accent, E-Stop and meters keep their colours
   var ACC=['#FFC400','#E24B4A','#4DA3E0','#1D9E75','#B57EDC','#E8E8EA'], ACCN=['Yellow','Red','Blue','Green','Purple','White'];
@@ -828,7 +828,7 @@
     $('#seqDup').disabled=!cur||C.seq.length>=MAX_SEQ;
     $('#seqDel').disabled=!cur;
     $('#seqNew').disabled=C.seq.length>=MAX_SEQ;
-    paintSeqInfo();renderQuick();buildGpMap();if(typeof tkRender==='function') tkRender();
+    paintSeqInfo();renderQuick();buildGpMap();if(window.mk6GpCmb) window.mk6GpCmb();if(typeof tkRender==='function') tkRender();
   }
   seqSel.addEventListener('change',function(){seqCur_=seqSel.value;syncSeq()});
   seqName.addEventListener('input',function(){

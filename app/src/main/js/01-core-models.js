@@ -494,6 +494,9 @@ try{
       rs:{a:Math.round(num(rs0.a,-1,NMAX-1,-1)),b:Math.round(num(rs0.b,-1,NMAX-1,-1)),mx:rs0.mx===true},
       ls:{a:Math.round(num(ls0.a,-1,NMAX-1,-1)),b:Math.round(num(ls0.b,-1,NMAX-1,-1)),mx:ls0.mx===true}};
     var mts=(pd.mt&&typeof pd.mt==='object')?pd.mt:{};PAD_BTNS.forEach(function(b){if(['t','p','a'].indexOf(mts[b])>=0) d.pad.mt[b]=mts[b]});
+    // L1 + button shortcuts: button -> action (s:<seq id>, mn / mp = next / previous model, md = next drive mode, z = stop all, R = record)
+    d.pad.cmb={};var cms=(pd.cmb&&typeof pd.cmb==='object')?pd.cmb:{};
+    [0,1,2,3,5,12,13,14,15].forEach(function(b){var v=cms[b];if(typeof v==='string'&&(/^s:[A-Za-z0-9_-]{1,40}$/.test(v)||['mn','mp','md','z','R'].indexOf(v)>=0)) d.pad.cmb[b]=v});
     var msrc=(pd.map&&typeof pd.map==='object')?pd.map:{};
     PAD_BTNS.forEach(function(b){
       var v=msrc[b];

@@ -879,6 +879,58 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b180(b):
+    # Build 180: L1 shortcuts, DS4 battery chip + warning, E-Stop release rumble, light bar blink on a low controller battery
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("""(()=>{var B=window.MK6Bridge;window.__pc=[];window.__bat={pct:14,chg:false};
+      B.padCaps=function(){return JSON.stringify({name:'Wireless Controller Touchpad',rumble:true,light:true,touch:true,tilt:true,api:31})};
+      B.padBattery=function(){return JSON.stringify(window.__bat)};
+      B.padRumble=function(s,ms){__pc.push(['r',s,ms])};B.padLight=function(c){__pc.push(['l',(c>>>0).toString(16)])};B.padTouch=function(){};B.padTilt=function(){};
+      window.__gp={connected:true,id:'Wireless Controller',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+      navigator.getGamepads=()=>[window.__gp];return 1})()""")
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
+    await pg.evaluate("mk6DsPoll()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.getElementById('hpad').hidden,document.getElementById('hpad').textContent,document.getElementById('hpad').classList.contains('low'),__pc.filter(x=>x[0]==='r'&&x[2]===200).length,document.body.textContent.includes('Controller battery low')]")
+    check('B180 DS4 battery shows in the top bar, warns once at 15%', not r[0] and '14%' in r[1] and r[2] and r[3] == 1 and r[4], r)
+    r = await pg.evaluate("__pc.filter(x=>x[0]==='l').map(x=>x[1]).slice(-3)")
+    await pg.wait_for_timeout(1000)
+    r2 = await pg.evaluate("__pc.filter(x=>x[0]==='l').map(x=>x[1]).slice(-3)")
+    check('B180 light bar blinks yellow slowly on a low controller battery', 'ff997600' in r + r2 and 'ff2a2000' in r + r2, [r, r2])
+    await pg.evaluate("window.__bat={pct:60,chg:true};mk6DsPoll()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.getElementById('hpad').textContent,document.getElementById('hpad').classList.contains('low')]")
+    check('B180 charging shows the bolt and clears the warning', '60%' in r[0] and '⚡' in r[0] and not r[1], r)
+    # E-Stop and release: a short pulse on release
+    await pg.evaluate("__pc.length=0;mk6VolUp()"); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('esBanner').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("__pc.filter(x=>x[0]==='r').map(x=>x[2])")
+    check('B180 E-Stop release gives a short pulse', 320 in r and 90 in r, r)
+    # L1 shortcuts: L1 + Cross runs a sequence; L1 alone and Cross alone keep quiet while held together
+    await pg.evaluate("""__t.C.seq=[{id:'q1',name:'Dig',loop:false,reps:1,speed:1,delay:0,tk:{b:[{c:0,t:0,d:2,p:60,e:0,m:0}],l:[0],z:null,mk:[]}}];
+      __t.C.pad.on=true;__t.C.pad.map={0:'f1',4:'f2'};__t.C.pad.cmb={0:'s:q1',15:'md'};__t.save();__t.switchProfile(__t.store.active);mk6Go('m-pad')""")
+    await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[document.querySelectorAll('#gpCmb select').length,document.querySelector('#gpCmb select').value]")
+    check('B180 L1 shortcuts list nine buttons with the saved choice', r == [9, 's:q1'], r)
+    await pg.evaluate("__gp.buttons[4]={pressed:true,value:1}"); await pg.wait_for_timeout(150)
+    r0 = await pg.evaluate("[__t.rt.t[2]]")
+    await pg.evaluate("__gp.buttons[0]={pressed:true,value:1}"); await pg.wait_for_timeout(250)
+    r1 = await pg.evaluate("[__t.rt.t[0],__t.rt.t[1],__t.rt.t[2]]")
+    await pg.evaluate("__gp.buttons[0]={pressed:false,value:0};__gp.buttons[4]={pressed:false,value:0}"); await pg.wait_for_timeout(150)
+    check('B180 L1 + Cross runs the sequence; neither L1 nor Cross does its own job', r0 == [0] and r1[0] == 60 and r1[1] == 0 and r1[2] == 0, [r0, r1])
+    await pg.evaluate("document.getElementById('estop')&&0"); await pg.wait_for_timeout(2300)
+    await pg.evaluate("__gp.buttons[0]={pressed:true,value:1}"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("__t.rt.t[1]")
+    await pg.evaluate("__gp.buttons[0]={pressed:false,value:0}"); await pg.wait_for_timeout(150)
+    check('B180 Cross alone still does its own job', r == 100, r)
+    l0 = await pg.evaluate("__t.C.limit")
+    await pg.evaluate("__gp.buttons[4]={pressed:true,value:1}"); await pg.wait_for_timeout(120)
+    await pg.evaluate("__gp.buttons[15]={pressed:true,value:1}"); await pg.wait_for_timeout(200)
+    await pg.evaluate("__gp.buttons[15]={pressed:false,value:0};__gp.buttons[4]={pressed:false,value:0}"); await pg.wait_for_timeout(150)
+    l1 = await pg.evaluate("__t.C.limit")
+    check('B180 L1 + D-pad right changes the drive mode', l1 != l0, [l0, l1])
+    check('B180 no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def t_b179(b):
     # Build 179: feel the speed, light bar by power / by model, tilt to steer, weak-signal rumble
     ctx, pg = await page(b, 390, 844)
@@ -3156,7 +3208,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

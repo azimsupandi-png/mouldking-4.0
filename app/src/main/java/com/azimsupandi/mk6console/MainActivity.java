@@ -1200,6 +1200,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String padBattery() {
+            return padX == null ? "{}" : padX.battery();
+        }
+
+        @JavascriptInterface
         public void padRumble(int strength, int ms) {
             if (padX != null) padX.rumble(strength, ms);
         }

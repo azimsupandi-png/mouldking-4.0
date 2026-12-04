@@ -216,6 +216,25 @@ final class PadExtras {
         lightDev = -1;
     }
 
+    /** The controller's own battery: {"pct":0..100,"chg":bool} or {} when it does not say (Android 12+). */
+    @SuppressLint("NewApi")
+    String battery() {
+        JSONObject o = new JSONObject();
+        if (Build.VERSION.SDK_INT < 31) return "{}";
+        try {
+            InputDevice d = pad();
+            if (d == null) return "{}";
+            android.hardware.BatteryState b = d.getBatteryState();
+            if (b == null || !b.isPresent()) return "{}";
+            float c = b.getCapacity();
+            if (Float.isNaN(c) || c < 0) return "{}";
+            o.put("pct", Math.round(c * 100));
+            o.put("chg", b.getStatus() == android.hardware.BatteryState.STATUS_CHARGING);
+        } catch (Exception ignored) {
+        }
+        return o.toString();
+    }
+
     // ---- the controller's own motion sensor: tilt for steering ----
     interface TiltSink {
         void tilt(float x, float y, float z);
