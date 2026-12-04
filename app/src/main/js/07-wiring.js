@@ -579,7 +579,7 @@ return API;
    save();syncAll();wrVis().forEach(function(w){w.redraw()})}
   // idea 3: guided wiring check: each port runs for a moment and the app asks if the right part moved
   var WCK=null;
-  function wrChkPorts(all){var out=[];((all||wrAllOn())?activeSlots():[WR.slot]).forEach(function(sl){for(var p=0;p<PER;p++){var i=sl*PER+p;if(C.pf&&C.pf[i]) out.push(i)}});return out}
+  function wrChkPorts(all){var out=[];((all||wrAllOn())?activeSlots():[WR.slot]).forEach(function(sl){for(var p=0;p<PER;p++){var i=sl*PER+p;if(isActive(i)&&C.pf&&C.pf[i]) out.push(i)}});return out}
   function wrChkStart(all,chain){var q=wrChkPorts(all);if(!q.length){toast('Pick what is plugged into each port first.');return false}if(!wrGuard()) return false;
    WCK={q:q,n:0,ok:0,sw:0,bad:0,st:'run',tm:0,chain:!!chain};wrChkRun();return true}
   function wrChkStop(){if(!WCK) return;clearTimeout(WCK.tm);var i=WCK.q[WCK.n];if(i>=0) setT(i,0,false,true)}
@@ -614,7 +614,7 @@ return API;
   var WAMP={m:.55,l:.85,xl:1.6,bg:1.8,sv:.6,lt:.05,mk_m:.55,mk_l:.85,mk_xl:1.6,mk_sv:.6},WBUD=4,WBT={t:0,avg:0};
   function wrBudget(){var box=document.getElementById('wrBud');if(!box) return;var now=performance.now();if(now-WBT.t<250) return;var dt=WBT.t?Math.min(2,(now-WBT.t)/1000):0;WBT.t=now;
    var sl=wrAllOn()?activeSlots():[WR.slot],h='',tot=0,mx=0;
-   sl.forEach(function(s){var a=0,rows='';for(var p=0;p<PER;p++){var i=s*PER+p,t=C.pf&&C.pf[i],f=Math.min(1,Math.abs(liveO(i))/100),q=t?(WAMP[t]||0)*(t==='lt'?f:f*(.35+.65*f)):0,t2=t&&C.pf2&&C.pf2[i];if(t2) q+=(WAMP[t2]||0)*(t2==='lt'?f:f*(.35+.65*f));a+=q;
+   sl.forEach(function(s){var a=0,rows='';for(var p=0;p<PER;p++){var i=s*PER+p;if(!isActive(i)) continue;var t=C.pf&&C.pf[i],f=Math.min(1,Math.abs(liveO(i))/100),q=t?(WAMP[t]||0)*(t==='lt'?f:f*(.35+.65*f)):0,t2=t&&C.pf2&&C.pf2[i];if(t2) q+=(WAMP[t2]||0)*(t2==='lt'?f:f*(.35+.65*f));a+=q;
      rows+='<div class="wr-bp'+(t?'':' no')+'"><span>'+LT.charAt(p)+'</span><i><b style="width:'+Math.round(Math.min(1,q/1.6)*100)+'%;background:'+wcol(q/1.6)+'"></b></i><em>'+(t?q.toFixed(2)+' A':'—')+'</em></div>'}
     tot+=a;var L=a/WBUD;mx=Math.max(mx,L);var seg='';for(var n=0;n<20;n++){var g=(n+.5)/20;seg+='<i style="background:'+(g<=L?wcol(g):'')+'"></i>'}
     h+='<div class="wr-bh"><div class="wr-bt"><b>'+(sl.length>1||activeSlots().length>1?'Hub '+(s+1)+' · ':'')+a.toFixed(1)+' A</b><span>'+Math.round(L*100)+'% '+tr2('of the hub budget')+'</span></div><div class="wr-bseg">'+seg+'</div><div class="wr-bps">'+rows+'</div></div>'});

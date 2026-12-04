@@ -1,5 +1,6 @@
   // ---- What's new, version and update check ----
   var CHANGES=[
+    {b:173,items:[["fix","A 4.0 hub has four ports: the Tests page, wiring check, power budget and Drive reminder no longer count E and F on it"]]},
     {b:172,items:[["new","Tests: Calibration, Hub wiring check and Battery are now three tabs of one page, opened from Home"],["new","Run all tests: the wiring check runs first, then calibration starts straight after"],["better","The Hub wiring tab shows each hub's ports with their parts and checks every hub at once; the Battery tab adds the phone battery"],["new","Calibration tests servos: left, centre and right, then you nudge the centre until the wheels point straight"],["new","Quiet mode runs every test at 30% at most, so the model does not jump off the table"],["new","Blink all lights: every light channel blinks together three times to check the light wiring"],["new","The calibration summary can be shared as a picture; after Run all tests it also shows the wiring result"],["new","Drive shows a reminder until the model has been calibrated and its ports are set; \u00d7 hides it for that model"]]},
     {b:171,items:[["fix","Calibration: the Start button sits at the end of the card again instead of floating over the checks; the channel summary stays on one line"]]},
     {b:170,items:[["better","Calibration is tidier: the card shows only the picked channels; Change opens a sheet grouped by hub, each hub with its own All"],["better","Calibration: status sits at the top, the extra checks are one row of chips, and Start stays in view above the bottom bar"]]},
@@ -1001,7 +1002,7 @@
     function partOfPort(i){return C.pf&&C.pf[i]}
     function tsPaint(){
       var hubs=document.getElementById('wckHubs');if(!hubs) return;var sl=activeSlots(),h='';
-      sl.forEach(function(sn){var n=0,row='';for(var p=0;p<PER;p++){var i=sn*PER+p,on=!!partOfPort(i);if(on) n++;
+      sl.forEach(function(sn){var n=0,row='';for(var p=0;p<PER;p++){var i=sn*PER+p;if(!isActive(i)) continue;var on=!!partOfPort(i);if(on) n++;
           row+='<span class="'+(on?'':'no')+'"><i'+(on?' style="background:'+tkCol(i)+'"':'')+'>'+tagOf(i)+'</i>'+(on?tkEsc(C.ch[i].name):'')+'</span>'}
         h+='<div class="ts-hub"><div class="ts-hh"><span>'+tkEsc((C.hubNames&&C.hubNames[sn])||(tr2('Hub')+' '+(sn+1)))+'</span><em class="'+(n?'ok':'warn')+'">'+(n?n+' '+tr2(n===1?'part':'parts'):tr2('No parts set'))+'</em></div><div class="ts-ports">'+row+'</div></div>'});
       hubs.innerHTML=h;
@@ -1026,11 +1027,12 @@
     document.getElementById('tsLights').addEventListener('click',function(){if(LB) lbStop();else lbStart()});
     document.getElementById('wckQuiet').addEventListener('click',function(){var cf=C.cal||{};cf.lo=!cf.lo;C.cal=cf;save();if(window.mk6CalPaint) window.mk6CalPaint();tsPaint();feedback('tap')});
     // Drive reminder: until this model has been calibrated (and its ports set), with a way to the tests and a way to hide it
-    function dwPaint(){var el=document.getElementById('dWarn');if(!el) return;var parts=C.pf&&C.pf.some(function(x){return !!x}),msg='';
+    function hasParts(){return activeIdx().some(function(i){return !!partOfPort(i)})}
+    function dwPaint(){var el=document.getElementById('dWarn');if(!el) return;var parts=hasParts(),msg='';
       if(!C.calAt&&!parts) msg='Ports not set and not calibrated yet.';else if(!parts) msg='Ports not set yet: set them in Hub wiring.';else if(!C.calAt) msg='Not calibrated yet: run the tests before driving.';
       el.hidden=!msg||!!C.tsHide;if(msg) document.getElementById('dWarnTx').textContent=tr2(msg)}
     window.mk6DwPaint=dwPaint;
-    document.getElementById('dWarnGo').addEventListener('click',function(){v2Go(C.pf&&C.pf.some(function(x){return !!x})?'h-cal':'h-wire')});
+    document.getElementById('dWarnGo').addEventListener('click',function(){v2Go(hasParts()?'h-cal':'h-wire')});
     document.getElementById('dWarnX').addEventListener('click',function(){C.tsHide=true;save();dwPaint();feedback('tap')});
     dwPaint();
 

@@ -879,6 +879,26 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b173(b):
+    # Build 173: a 4.0 hub has 4 ports: Tests, wiring check, power budget and the Drive reminder ignore E/F on it
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
+    await pg.evaluate("__t.C.hubs=[1,2,-1];__t.C.hubT=[4,6,6];__t.C.pf=['m','m','m','m','m','lt','xl',null,null,null,null,null];__t.save();__t.switchProfile(__t.store.active);mk6Go('h-wck')"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[...document.querySelectorAll('#wckHubs .ts-hub')].map(h=>[h.querySelectorAll('.ts-ports span').length,h.querySelector('em').textContent])")
+    check('B173 Tests tab: a 4.0 hub shows 4 ports and counts only those', r[0] == [4, '4 parts'] and r[1] == [6, '1 part'], r)
+    await pg.click('#wckStart'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[...document.querySelectorAll('#wrChkBox .wr-ckp i')].map(i=>i.textContent).join(',')")
+    check('B173 wiring check skips E/F on the 4.0 hub', len(r.split(',')) == 5 and not r.startswith('E') and 'E' not in r and 'F' not in r, r)
+    await pg.click('#wrChkBox [data-a="x"]')
+    await pg.evaluate("mk6Go('h-bud')"); await pg.wait_for_timeout(600)
+    r = await pg.evaluate("[...document.querySelectorAll('#wrBud .wr-bh')].map(h=>h.querySelectorAll('.wr-bp').length)")
+    check('B173 power budget lists 4 ports for the 4.0 hub', len(r) >= 1 and r[0] == 4, r)
+    await pg.evaluate("__t.C.pf=[null,null,null,null,'m','lt',null,null,null,null,null,null];__t.C.calAt=Date.now();__t.C.tsHide=false;__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[document.getElementById('dWarn').hidden,document.getElementById('dWarnTx').textContent]")
+    check('B173 parts only on unused 4.0 ports count as not set', not r[0] and 'Ports not set' in r[1], r)
+    await ctx.close()
+
 async def t_b172b(b):
     # Build 172: quiet mode, servo test with centre trim, chained wiring line + report picture, blink all lights, Drive reminder
     ctx, pg = await page(b, 390, 844)
@@ -3053,7 +3073,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        for t in (t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
+        for t in (t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything):
             try:
                 await t(b)
             except Exception as e:
