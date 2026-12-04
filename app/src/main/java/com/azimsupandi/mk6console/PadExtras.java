@@ -49,8 +49,13 @@ final class PadExtras {
             String n = d.getName() == null ? "" : d.getName();
             String ln = n.toLowerCase();
             if (all != null) all.append(String.format(" [%s src %08X %04X:%04X%s]", n, s, d.getVendorId(), d.getProductId(), d.isVirtual() ? " virtual" : ""));
-            if (d.isVirtual() || ln.contains("touchpad") || ln.contains("motion")) continue;
+            if (d.isVirtual()) continue;
             int score = 0;
+            // some phones show a PS4 controller as one device named "... Touchpad" (sticks, buttons and touchpad together):
+            // a name only rules a device out when it has no gamepad or joystick part
+            boolean padBits = (s & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (s & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+            if (!padBits && (ln.contains("touchpad") || ln.contains("motion"))) continue;
+            if (ln.contains("touchpad") || ln.contains("motion")) score -= 1;
             if ((s & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) score += 4;
             if ((s & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) score += 4;
             if ((s & InputDevice.SOURCE_CLASS_JOYSTICK) != 0) score += 2;
@@ -69,12 +74,18 @@ final class PadExtras {
         return best;
     }
 
-    /** True for the touchpad half of a PS4 / PS5 controller (or any touchpad that is not the phone screen). */
+    /** True for a touchpad click / pointer event from a game controller's touchpad (never for its sticks or buttons). */
     static boolean isPadTouch(MotionEvent e) {
+        int src = e.getSource();
+        boolean pointer = (src & InputDevice.SOURCE_CLASS_POINTER) != 0 || (src & InputDevice.SOURCE_CLASS_POSITION) != 0;
+        if (!pointer) return false;
+        if ((src & InputDevice.SOURCE_TOUCHSCREEN) == InputDevice.SOURCE_TOUCHSCREEN) return false;
         InputDevice d = e.getDevice();
-        String n = d == null || d.getName() == null ? "" : d.getName().toLowerCase();
-        if (n.contains("touchpad") && (n.contains("wireless controller") || n.contains("dualsense") || n.contains("dualshock") || n.contains("controller"))) return true;
-        return (e.getSource() & InputDevice.SOURCE_TOUCHPAD) == InputDevice.SOURCE_TOUCHPAD;
+        if (d == null) return false;
+        String n = d.getName() == null ? "" : d.getName().toLowerCase();
+        int ds = d.getSources();
+        boolean pad = (ds & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (ds & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+        return n.contains("touchpad") || (pad && d.getVendorId() == 0x054C);
     }
 
     /** {"name":..,"rumble":bool,"light":bool,"touch":bool,"api":int} */
@@ -92,7 +103,7 @@ final class PadExtras {
                 InputDevice t = InputDevice.getDevice(id);
                 if (t == null || t.getName() == null) continue;
                 String n = t.getName().toLowerCase();
-                if (n.contains("touchpad") && !t.isVirtual()) touch = true;
+                if (!t.isVirtual() && (n.contains("touchpad") || (t.getSources() & InputDevice.SOURCE_TOUCHPAD) == InputDevice.SOURCE_TOUCHPAD)) touch = true;
             }
             o.put("touch", touch);
         } catch (Exception ignored) {
