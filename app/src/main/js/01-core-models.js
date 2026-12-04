@@ -500,7 +500,7 @@ try{
     var msrc=(pd.map&&typeof pd.map==='object')?pd.map:{};
     PAD_BTNS.forEach(function(b){
       var v=msrc[b];
-      if(typeof v!=='string'||!/^([frlt]\d{1,2}|z|R|P|rp|rn|rg|s:[A-Za-z0-9_-]{1,40})$/.test(v)) return;
+      if(typeof v!=='string'||!/^([frlt]\d{1,2}|z|R|P|r[png](?::\d)?|w:\d|s:[A-Za-z0-9_-]{1,40})$/.test(v)) return;
       if(/^[frlt]\d/.test(v)&&+v.slice(1)>=NMAX) return;
       d.pad.map[b]=v;
     });

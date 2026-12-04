@@ -333,7 +333,29 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
         if (padTouch(e)) return true;
+        padHat(e);
         return super.dispatchGenericMotionEvent(e);
+    }
+
+    // ---- D-pad: some controllers send it only as the hat axes. Passed to the page as buttons 12-15
+    // (up, down, left, right), the same way as L3 / R3, so a mapped D-pad works either way.
+    private int hatBits = 0;
+    private void padHat(android.view.MotionEvent e) {
+        if (web == null || !pageReady) return;
+        if ((e.getSource() & android.view.InputDevice.SOURCE_JOYSTICK) != android.view.InputDevice.SOURCE_JOYSTICK) return;
+        if (e.getActionMasked() != android.view.MotionEvent.ACTION_MOVE) return;
+        float hx = e.getAxisValue(android.view.MotionEvent.AXIS_HAT_X), hy = e.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y);
+        int bits = (hy < -0.5f ? 1 : 0) | (hy > 0.5f ? 2 : 0) | (hx < -0.5f ? 4 : 0) | (hx > 0.5f ? 8 : 0);
+        if (bits == hatBits) return;
+        StringBuilder js = new StringBuilder("if(window.mk6PadKey){");
+        for (int i = 0; i < 4; i++) {
+            int m = 1 << i;
+            if ((bits & m) != (hatBits & m)) js.append("mk6PadKey(").append(12 + i).append(',').append((bits & m) != 0).append(");");
+        }
+        js.append('}');
+        if (hatBits == 0 && bits != 0 && padKeysSeen.add(-1)) ConnLog.add("Gamepad D-pad: hat axes");
+        hatBits = bits;
+        web.evaluateJavascript(js.toString(), null);
     }
 
     @Override

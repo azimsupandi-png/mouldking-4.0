@@ -1,8 +1,16 @@
   // ---- Gamepad button mapping ----
   var BTN_NAMES={0:'✕ Cross',1:'○ Circle',2:'□ Square',3:'△ Triangle',4:'L1',5:'R1',10:'L3',11:'R3',12:'D-pad up',13:'D-pad down',14:'D-pad left',15:'D-pad right'};
+  // translated text, safe while the language table is still loading
+  function mapT(t){try{return tr2(t)}catch(e){return t}}
+  // dial selectors the mapping offers: one set per selector on the board, and never fewer than a saved mapping uses
+  function gpSwN(){return (C.board||[]).filter(function(it){return it&&it.k==='w'&&isActive(it.c)&&isActive(it.d)}).length}
+  function gpDialN(){var n=(C.board||[]).filter(function(it){return it&&it.k==='rs'}).length;
+    Object.keys(C.pad.map||{}).forEach(function(b){var m=/^r[png]:(\d)$/.exec(C.pad.map[b]);if(m) n=Math.max(n,+m[1]+1)});return Math.max(1,n)}
+  var GPM_N=-1;
+  window.mk6GpMapBoard=function(){var n=gpDialN()+'/'+gpSwN();if(n!==GPM_N) buildGpMap()};
   function buildGpMap(){
     var box=$('#gpMap');if(!BTN_NAMES||!box||!box.appendChild) return;
-    box.innerHTML='';
+    box.innerHTML='';GPM_N=gpDialN()+'/'+gpSwN();
     PAD_BTNS.forEach(function(b){
       var row=document.createElement('label');row.className='pm';
       var nm=document.createElement('span');nm.textContent=BTN_NAMES[b];
@@ -12,17 +20,22 @@
       o=document.createElement('option');o.value='R';o.textContent='Record / stop recording';sel.appendChild(o);
       o=document.createElement('option');o.value='P';o.textContent='Play / stop recording';sel.appendChild(o);
       activeIdx().forEach(function(i){
-        var op=document.createElement('option');op.value='l'+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+' light on/off';sel.appendChild(op);
-        op=document.createElement('option');op.value='t'+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+' Turbo (hold)';sel.appendChild(op);
+        var op=document.createElement('option');op.value='l'+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+mapT(C.ch[i].kind==='light'?' light on/off':' on/off');sel.appendChild(op);
+        op=document.createElement('option');op.value='t'+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+mapT(' Turbo (hold)');sel.appendChild(op);
       });
       activeIdx().forEach(function(i){
         [['f','forward'],['r','reverse']].forEach(function(d){
-          var op=document.createElement('option');op.value=d[0]+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+' '+d[1];sel.appendChild(op);
+          var op=document.createElement('option');op.value=d[0]+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+mapT(' '+d[1]);sel.appendChild(op);
         });
       });
-      [['rp','Dial selector: previous position'],['rn','Dial selector: next position'],['rg','Dial selector: on/off']].forEach(function(d){
-        var op=document.createElement('option');op.value=d[0];op.textContent=d[1];sel.appendChild(op);
+      // one set per dial selector on the board (the first keeps the old values rp / rn / rg)
+      var nsel=gpDialN();
+      for(var sj=0;sj<nsel;sj++) [['rp','previous position'],['rn','next position'],['rg','on/off']].forEach(function(d){
+        var op=document.createElement('option');op.value=d[0]+(sj?':'+sj:'');op.textContent=nsel>1?mapT('Dial selector')+' '+(sj+1)+': '+mapT(d[1]):mapT('Dial selector: '+d[1]);sel.appendChild(op);
       });
+      // each switch (SPDT) on the board: flip it A → B → (centre off) → A
+      (C.board||[]).filter(function(it){return it&&it.k==='w'&&isActive(it.c)&&isActive(it.d)}).forEach(function(it,wj){
+        var op=document.createElement('option');op.value='w:'+wj;op.textContent=mapT('Switch')+' '+tagOf(it.c)+' / '+tagOf(it.d)+': '+mapT('flip');sel.appendChild(op)});
       C.seq.forEach(function(q){var op=document.createElement('option');op.value='s:'+q.id;op.textContent='Run: '+q.name;sel.appendChild(op)});
       var cur=C.pad.map[b]||'';
       if(cur&&!Array.prototype.some.call(sel.options,function(x){return x.value===cur})){delete C.pad.map[b];cur=''}
@@ -78,10 +91,15 @@
     padList().forEach(function(g){var s=padScore(g);if(s>bs){bs=s;best=g}});
     return best;
   }
+  // what the two sticks drive on the board, in board order: joysticks (each stick of a double stick counts) and XY pads
+  function gpTargets(){
+    if(C.layout!=='board'||typeof BD_GP==='undefined') return [];
+    return BD_GP.filter(function(t){return t.el.isConnected});
+  }
   function padDz(v,d){var a=Math.abs(+v||0);return a<d?0:(v<0?-1:1)*Math.min(1,(a-d)/(1-d))}
   function releasePad(){
-    var bp=(C.layout==='board'&&typeof BD_PADS!=='undefined')?BD_PADS.filter(function(p){return p.jp.isConnected}):[];
-    for(var k=0;k<2;k++) if(GP.on[k]){GP.on[k]=false;if(stickOn(k?C.pad.rs:C.pad.ls)) applyStickCh(k?C.pad.rs:C.pad.ls,0,0); else if(bp[k]) applyJoy(bp[k].it,0,0); else applyStick(k,0,0)}
+    var bp=gpTargets();
+    for(var k=0;k<2;k++) if(GP.on[k]){GP.on[k]=false;if(stickOn(k?C.pad.rs:C.pad.ls)) applyStickCh(k?C.pad.rs:C.pad.ls,0,0); else if(bp[k]) bp[k].go(0,0); else applyStick(k,0,0)}
     if(GP.tb) Object.keys(GP.tb).forEach(function(b){var q=GP.tb[b];setT(q.c,q.p,false);S.turbo[q.c]=false;delete GP.tb[b]});
     if(GP.trig){GP.trig=false;if(C.pad.trig>=0) setT(C.pad.trig,0,false)}
     Object.keys(GP.hold).forEach(function(b){setT(GP.hold[b],0,false);delete GP.hold[b]});
@@ -106,6 +124,7 @@
     if(a==='mn'||a==='mp'){var ps=store.profiles||[];if(ps.length<2) return;var k=0;ps.forEach(function(p,i){if(p.id===store.active) k=i});
       var np=ps[(k+(a==='mn'?1:-1)+ps.length)%ps.length];releasePad();switchProfile(np.id);var sel=document.getElementById('prof');if(sel) sel.value=np.id;toast(tr2('Model')+': '+(np.name||''),1500);feedback('ok')}
   }
+  var DIAL_RE=/^r([png])(?::(\d))?$/;
   function padPoll(){
     var g=padInfo();
     padStatus(g);
@@ -118,20 +137,27 @@
     // L1 + button shortcuts: while L1 is held those buttons do their shortcut, not their own job; with any shortcut set, L1 is the shortcut key only
     var cmb=C.pad.cmb||{},hasC=Object.keys(cmb).length>0,l1=hasC&&!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5));
     GP.cb=GP.cb||{};
-    if(hasC) Object.keys(cmb).forEach(function(b){var pb=g.buttons[+b],dn=l1&&!!(pb&&(pb.pressed||pb.value>.5)),was=!!GP.cb[b];GP.cb[b]=dn;if(dn&&!was){noteInput();padCombo(cmb[b])}});
+    if(hasC) Object.keys(cmb).forEach(function(b){var pb=g.buttons[+b],dn=l1&&(!!(pb&&(pb.pressed||pb.value>.5))||!!GP.vk[b]),was=!!GP.cb[b];GP.cb[b]=dn;if(dn&&!was){noteInput();padCombo(cmb[b])}});
     Object.keys(m).forEach(function(b){
       var a=m[b],pb=g.buttons[+b],down=!!(pb&&(pb.pressed||pb.value>0.5))||!!GP.vk[b],was=!!GP.mb[b];
       if(hasC&&(b==='4'||(l1&&cmb[b])||GP.cb[b])) down=false;
       GP.mb[b]=down;
       if(down) noteInput();
-      if(a==='rp'||a==='rn'||a==='rg'){
+      var dm=DIAL_RE.exec(a);
+      if(dm){
         if(down&&!was&&!S.estop&&!S.play){
-          var rw0=bdW.filter(function(q){return q.rsd&&q.rsd.k.isConnected})[0];
+          var rw0=bdW.filter(function(q){return q.rsd&&q.rsd.k.isConnected})[+(dm[2]||0)];
           if(rw0){
             var rd1=rw0.rsd;
-            if(a==='rg'){rd1.tog();feedback('hold')}
-            else rd1.mv(Math.max(0,Math.min(rd1.n-1,rd1.cur()+(a==='rn'?1:-1))));
+            if(dm[1]==='g'){rd1.tog();feedback('hold')}
+            else rd1.mv(Math.max(0,Math.min(rd1.n-1,rd1.cur()+(dm[1]==='n'?1:-1))));
           }
+        }
+      }
+      else if(a.indexOf('w:')===0){
+        if(down&&!was&&!S.estop&&!S.play){
+          var sw0=bdW.filter(function(q){return q.spdt&&q.spdt.sw.isConnected})[+a.slice(2)];
+          if(sw0){var sp0=sw0.spdt,pc=sp0.pos();sp0.set(pc==='a'?'b':pc==='b'?(sp0.it.mid?'':'a'):'a')}
         }
       }
       else if(a.charAt(0)==='s'){if(down&&!was) runSeq(a.slice(2))}
@@ -140,7 +166,8 @@
       else if(a==='P'){if(down&&!was){if(S.play) stopPlay(true); else startPlay(null,{loop:S.loop})}}
       else if(a.charAt(0)==='l'){
         var lc=+a.slice(1);
-        if(down&&!was&&isActive(lc)&&!S.estop&&!S.play){if(C.ch[lc].kind!=='light'){C.ch[lc].kind='light';save();syncChannel(lc)}setT(lc,rt.t[lc]>0?0:C.ch[lc].bright,false)}
+        // on / off without changing what the channel is (a motor channel goes to full power)
+        if(down&&!was&&isActive(lc)&&!S.estop&&!S.play) setT(lc,rt.t[lc]!==0?0:(C.ch[lc].kind==='light'?C.ch[lc].bright:100),false)
       }
     });
     if(S.estop||S.play){releasePad();return}
@@ -154,7 +181,7 @@
         return;
       }
       if(c0!=='f'&&c0!=='r') return;
-      if(a==='rp'||a==='rn'||a==='rg') return;
+      if(DIAL_RE.test(a)) return;
       var ch=+a.slice(1);
       if(!isActive(ch)) return;
       var ty=C.pad.mt&&C.pad.mt[b],dn=!!GP.mb[b];GP.pv=GP.pv||{};var pv=!!GP.pv[b];GP.pv[b]=dn;var sg=c0==='f'?1:-1;
@@ -169,7 +196,7 @@
     });
     var d=C.pad.dead/100, ax=g.axes||[];
     var xs=[[padDz(ax[0],d),padDz(ax[1],d)],[padDz(ax[2],d),padDz(ax[3],d)]];
-    var bp=C.layout==='board'?BD_PADS.filter(function(p){return p.jp.isConnected}):[];
+    var bp=gpTargets();
     var stOn=[stickOn(C.pad.ls),stickOn(C.pad.rs)];
     var n=(bp.length>1||stOn[1])?2:1;
     for(var k=0;k<n;k++){
@@ -177,7 +204,7 @@
       if(act) noteInput();
       if(act||GP.on[k]){
         if(stOn[k]) applyStickCh(k?C.pad.rs:C.pad.ls,x,y);
-        else if(bp[k]){if(!bp[k].busy()) applyJoy(bp[k].it,x,y)}
+        else if(bp[k]){if(!bp[k].busy()) bp[k].go(x,y)}
         else applyStick(k,x,y)
       }
       GP.on[k]=act;
@@ -270,7 +297,7 @@
     'Delete?':'Padam?','Up to 10 templates. Delete one first.':'Maksimum 10 templat. Padam satu dahulu.',
     'Rename widget':'Namakan semula widget','Widget name':'Nama widget','Widget name (empty = default)':'Nama widget (kosong = asal)',
     'No recording':'Tiada rakaman',
-    'Record / stop recording':'Rakam / henti rakam','Play / stop recording':'Main / henti rakaman',' light on/off':' lampu hidup/mati',' Turbo (hold)':' Turbo (tahan)',
+    'Record / stop recording':'Rakam / henti rakam','Play / stop recording':'Main / henti rakaman',' light on/off':' lampu hidup/mati','flip':'tukar','Switch':'Suis',' on/off':' hidup/mati','on/off':'hidup/mati','previous position':'kedudukan sebelum','next position':'kedudukan seterusnya',' forward':' ke depan',' reverse':' undur',' Turbo (hold)':' Turbo (tahan)',
     'LOW':'RENDAH','MID':'SEDANG','FULL':'PENUH','BLINK':'KELIP',
     
     'Preview on the screen only. The hub is not connected, so nothing moves.':'Pratonton pada skrin sahaja. Hub belum disambung, jadi tiada yang bergerak.',
@@ -384,6 +411,7 @@
   function applyLang(){
     var de=document.documentElement;
     if(de&&de.setAttribute) de.setAttribute('lang',store.prefs.lang==='ms'?'ms':'en');
+    try{buildGpMap()}catch(_){}
     if(document.body) trWalk(document.body);
     $('#lang').value=store.prefs.lang;
     if(typeof guideRender==='function') guideRender();

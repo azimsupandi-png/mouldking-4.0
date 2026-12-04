@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:186,items:[["fix","Gamepad: each dial selector on the board has its own buttons (previous, next, on/off); before, only the first one worked"],["new","Gamepad: a button can flip each switch (A / B) on the board"],["fix","Gamepad: on/off on a motor channel no longer turns it into a light"],["fix","Gamepad: the mapping list follows board changes and the language"],["fix","Gamepad: the sticks now drive XY pads on the board (left stick the first, right stick the second), shaped by each pad and joystick's own tuning"],["fix","Gamepad: a D-pad that Android sends as hat axes now works for mapped buttons and L1 shortcuts"]]},
     {b:185,items:[["better","Landscape bar: the Record icon now sits next to the hub pill, and the menu sits next to the lock"]]},
     {b:184,items:[["better","Landscape bar: Cruise and Focus mode made way for a Record icon between the menu and the lock (tap to record, tap again to stop; the time shows while it records)"]]},
     {b:183,items:[["better","Top bar: phone and DS4 battery with their own icons, stacked to the right so the hub status is not cut short"]]},
@@ -290,9 +291,10 @@
   var GPB={5:[130,296,30,-1,250],4:[742,296,30,1,250]}, GPT={7:[128,385],6:[743,385]};
   var GPSYM={0:'crs',1:'cir',2:'sq',3:'tri'}, GPSC={tri:'#4fd6a2',cir:'#ff6f73',crs:'#76a6ff',sq:'#ef8fd8'};
   function gpShort(a){if(!a) return '';var c0=a.charAt(0),i=+a.slice(1);
-    if(a==='z') return tr2('Stop all');if(a==='R') return tr2('Record');if(a==='P') return tr2('Play');if(a==='rp') return tr2('Dial −');if(a==='rn') return tr2('Dial +');if(a==='rg') return tr2('Dial on/off');
+    if(a==='z') return tr2('Stop all');if(a==='R') return tr2('Record');if(a==='P') return tr2('Play');var dq=/^r([png])(?::(\d))?$/.exec(a);if(dq){var dn_=dq[2]?' '+(+dq[2]+1):'';return dq[1]==='p'?tr2('Dial')+dn_+' −':dq[1]==='n'?tr2('Dial')+dn_+' +':tr2('Dial')+dn_+' '+tr2('on/off')}
+    if(a.indexOf('w:')===0) return tr2('Switch')+' '+(+a.slice(2)+1);
     if(a.indexOf('s:')===0){var q=C.seq.filter(function(x){return x.id===a.slice(2)})[0];return '▶ '+(q?q.name:'').slice(0,12)}
-    if(!C.ch[i]) return '';var t=tagOf(i);return c0==='l'?t+' '+tr2('light'):c0==='t'?t+' '+tr2('Turbo'):c0==='f'?t+' ▲':c0==='r'?t+' ▼':''}
+    if(!C.ch[i]) return '';var t=tagOf(i);return c0==='l'?t+' '+tr2(C.ch[i].kind==='light'?'light':'on/off'):c0==='t'?t+' '+tr2('Turbo'):c0==='f'?t+' ▲':c0==='r'?t+' ▼':''}
   function gpSym(t,x,y,c){var a=' fill="none" stroke="'+c+'" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"',z=11;
     // triangle drawn around its centroid, so the centre dot sits in the middle of it
     if(t==='tri') return '<path d="M'+x+' '+(y-12)+' L'+(x+12)+' '+(y+6)+' L'+(x-12)+' '+(y+6)+' Z"'+a+'/>';

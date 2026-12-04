@@ -580,6 +580,8 @@
       svg.addEventListener('pointermove',function(e){if(e.pointerId!==pid) return;var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy)});
       ['pointerup','pointercancel'].forEach(function(ev){svg.addEventListener(ev,function(e){if(e.pointerId!==pid) return;pid=null;if(!it.hd) send(0,0)})});
       var sx=0,sy=0;
+      // gamepad stick drives the pad like a finger (not while a finger is on it)
+      if(typeof BD_GP!=='undefined') BD_GP.push({el:svg,dr:it.m==='tank'?{a:it.c,b:it.d,mx:true}:{a:it.d,b:it.c,mx:false},busy:function(){return pid!==null||bdEditing||S.estop||S.play},go:function(x,y){var jx=it.jc&&it.jc.ax;if(jx==='x') y=0;if(jx==='y') x=0;send(x*100,y*100)}});
       m.upd=function(){var tx=(rt.t[it.c]||0)/z(),ty=(rt.t[it.d]||0)/z();if(it.m==='tank'){var ta=tx,tb=ty;ty=(ta+tb)/2;tx=(ta-tb)/2}if(pid===null){sx+=(tx-sx)*.55;sy+=(ty-sy)*.55;if(Math.abs(sx-tx)<.5) sx=tx;if(Math.abs(sy-ty)<.5) sy=ty;place(sx,sy)}else{sx=dx;sy=dy}
         if(LX.length){rail(LX,rt.t[it.c]||0,true);rail(LY,rt.t[it.d]||0,false)}
         arrows(sx,sy);

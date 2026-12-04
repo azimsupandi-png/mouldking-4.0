@@ -119,9 +119,9 @@
   function stickDrive(k){
     var cf=k?C.pad.rs:C.pad.ls;
     if(stickOn(cf)) return {a:cf.a,b:cf.b,mx:!!cf.mx};
-    var bp=(C.layout==='board'&&typeof BD_PADS!=='undefined')?BD_PADS.filter(function(p){return p.jp.isConnected}):[];
+    var bp=(C.layout==='board'&&typeof BD_GP!=='undefined')?BD_GP.filter(function(p){return p.el.isConnected}):[];
     if(k===1&&bp.length<2) return null;
-    if(bp[k]) return {a:bp[k].it.c,b:bp[k].it.d,mx:bp[k].it.m!=='axis'};
+    if(bp[k]) return bp[k].dr;
     if(k===0&&C.s1) return {a:C.s1.a,b:C.s1.b,mx:C.s1.mode!=='axis'};
     return null;
   }
@@ -1376,7 +1376,7 @@
     setT(it.c,va*100,false);
     if(it.d>=0) setT(it.d,vb*100,false);
   }
-  var BD_UNDO=[], BD_PADS=[], BD_SL=null;
+  var BD_UNDO=[], BD_PADS=[], BD_GP=[], BD_SL=null;
   var LMODES=[{t:'OFF',v:0},{t:'LOW',v:30},{t:'MID',v:60},{t:'FULL',v:100},{t:'BLINK',v:100,blink:true}];
   function lightMode(c){
     var v=rt.t[c]||0;
@@ -1502,6 +1502,8 @@
     jp.addEventListener('pointerup',jend);jp.addEventListener('pointercancel',jend);
     if(hold) applyJoy(it,0,0);
     BD_PADS.push({jp:jp,kn:kn,it:it,busy:function(){return pid!==null},lx:null,ly:null});
+    // gamepad stick: shaped like a finger on this joystick (axis lock, dead zone, sensitivity, limit)
+    BD_GP.push({el:jp,dr:{a:a,b:b,mx:m!=='axis'},busy:function(){return pid!==null},go:function(x,y){var jc=bi&&bi.jc;if(x||y){var sh=jshape(x,y,jc);x=sh[0];y=sh[1]}applyJoy(it,x,y)}});
     return jp;
   }
   // Joysticks on the board show what their channels are doing when no finger is on them

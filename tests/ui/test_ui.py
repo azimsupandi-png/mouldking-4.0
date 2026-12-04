@@ -879,6 +879,70 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b186b(b):
+    # Build 186: the sticks drive XY pads on the board (left = first, right = second); D-pad from Android's hat axes
+    ctx, pg = await page(b, w=844, h=390)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("""(()=>{window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;C.pad.cmb={};
+      C.board=[{k:'xy',w:1,g:[0,0,16,14],c:2,d:3},{k:'rs',w:1,g:[16,0,16,14],ns:6},{k:'xy',w:1,g:[32,0,16,14],c:0,d:1},{k:'e',w:1,g:[48,0,8,8]}];__t.save();__t.syncBoard();
+      document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')})()""")
+    await pg.wait_for_timeout(500)
+    st = "__t.rt.t.slice(0,4).map(Math.round).join(',')"
+    out = []
+    for ax in ([1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 0, 0], [0, 0, 1, -1], [0, 0, 0, 0]):
+        await pg.evaluate("__gp.axes=%s" % ax); await pg.wait_for_timeout(200); out.append(await pg.evaluate(st))
+    check('186 left stick drives the first XY pad, right stick the second, and both let go', out == ['0,0,100,0', '0,0,0,100', '0,0,0,0', '100,100,0,0', '0,0,0,0'], out)
+    await pg.evaluate("__t.C.pad.map={12:'rn',14:'f0'}")
+    await pg.evaluate("mk6PadKey(12,true)"); await pg.wait_for_timeout(150); await pg.evaluate("mk6PadKey(12,false)"); await pg.wait_for_timeout(150)
+    await pg.evaluate("mk6PadKey(14,true)"); await pg.wait_for_timeout(150); r1 = await pg.evaluate(st)
+    await pg.evaluate("mk6PadKey(14,false)"); await pg.wait_for_timeout(150); r2 = await pg.evaluate(st)
+    r0 = await pg.evaluate("__t.C.board[1].s")
+    check('186 D-pad sent by Android (hat axes) works for mapped buttons', r0 == 1 and r1 == '100,0,0,0' and r2 == '0,0,0,0', [r0, r1, r2])
+    await pg.evaluate("__t.C.board[0].jc={ax:'y',dz:0,sn:100,lm:50};__t.save();__t.syncBoard()"); await pg.wait_for_timeout(200)
+    await pg.evaluate("__gp.axes=[1,-1,0,0]"); await pg.wait_for_timeout(200); r = await pg.evaluate(st)
+    await pg.evaluate("__gp.axes=[0,0,0,0]"); await pg.wait_for_timeout(200)
+    check('186 the stick follows the pad tuning (axis lock and limit)', r == '0,0,0,50', r)
+    await pg.evaluate("mk6Go('m-pad')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[document.getElementById('gpLM').textContent,document.getElementById('gpRM').textContent]")
+    check('186 the gamepad page names what each stick drives', r == ['↕ D · ↔ C', '↕ B · ↔ A'], r)
+    check('186b no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
+async def t_b186(b):
+    # Build 186: gamepad buttons reach every dial selector and every switch on the board; on/off keeps a motor a motor
+    ctx, pg = await page(b, w=844, h=390)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("""(()=>{window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;
+      C.board=[{k:'rs',w:1,g:[0,0,16,14],ns:6},{k:'rs',w:1,g:[16,0,16,14],ns:6,hb:1},{k:'w',w:1,g:[0,14,24,7],c:0,d:1},{k:'w',w:1,g:[24,14,24,7],c:2,d:3,mid:1},{k:'e',w:1,g:[32,0,16,14]}];__t.save();__t.syncBoard();
+      document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')})()""")
+    await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[...document.querySelector('#gpMap select').options].map(o=>o.value).filter(v=>/^(r[png]|w:)/.test(v))")
+    check('186 mapping lists both dial selectors and both switches', r == ['rp', 'rn', 'rg', 'rp:1', 'rn:1', 'rg:1', 'w:0', 'w:1'], r)
+    async def press(n):
+        await pg.evaluate("__gp.buttons[%d]={pressed:true,value:1}" % n); await pg.wait_for_timeout(150)
+        await pg.evaluate("__gp.buttons[%d]={pressed:false,value:0}" % n); await pg.wait_for_timeout(150)
+    await pg.evaluate("__t.C.pad.map={0:'rn',1:'rn:1',2:'w:0',3:'w:1',12:'l1'};__t.save()")
+    await press(0); await press(1); await press(1)
+    r = await pg.evaluate("__t.C.board.filter(x=>x.k==='rs').map(x=>x.s||0)")
+    check('186 each dial selector moves from its own button', r == [1, 2], r)
+    out = []
+    for n in (2, 2, 3, 3, 3):
+        await press(n); out.append(await pg.evaluate("__t.rt.t.slice(0,4).join(',')"))
+    check('186 a button flips each switch (A, B, then centre off when set)', out == ['100,0,0,0', '0,100,0,0', '0,100,100,0', '0,100,0,100', '0,100,0,0'], out)
+    await press(12)
+    r = await pg.evaluate("[__t.rt.t[1],__t.C.ch[1].kind]")
+    check('186 on/off on a motor channel switches it without making it a light', r == [0, 'slider'], r)
+    await pg.evaluate("__t.C.board=__t.C.board.filter(x=>x.k!=='w');__t.save();__t.syncBoard()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[[...document.querySelector('#gpMap select').options].some(o=>/^w:/.test(o.value)),[...document.querySelector('#gpMap select').options].some(o=>o.value==='rg:1')]")
+    check('186 the mapping list follows the board (switch removed, dial kept)', r == [False, True], r)
+    await pg.evaluate("var l=document.getElementById('lang');l.value='ms';l.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[...document.querySelector('#gpMap select').options].filter(o=>o.value==='rn:1'||o.value==='l0').map(o=>o.text)")
+    check('186 mapping choices in Malay', r == ['A · Drive hidup/mati', 'Suis dail 2: kedudukan seterusnya'], r)
+    check('186 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def t_b180(b):
     # Build 180: L1 shortcuts, DS4 battery chip + warning, E-Stop release rumble, light bar blink on a low controller battery
     ctx, pg = await page(b, 390, 844)
@@ -3204,7 +3268,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)
