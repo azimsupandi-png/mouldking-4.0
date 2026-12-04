@@ -8513,6 +8513,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:185,items:[["better","Landscape bar: the Record icon now sits next to the hub pill, and the menu sits next to the lock"]]},
     {b:184,items:[["better","Landscape bar: Cruise and Focus mode made way for a Record icon between the menu and the lock (tap to record, tap again to stop; the time shows while it records)"]]},
     {b:183,items:[["better","Top bar: phone and DS4 battery with their own icons, stacked to the right so the hub status is not cut short"]]},
     {b:182,items:[["fix","DS4 battery now shows in the top bar of the app (next to the phone battery)"]]},

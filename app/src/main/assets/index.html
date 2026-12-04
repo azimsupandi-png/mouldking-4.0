@@ -1642,7 +1642,7 @@ html[data-ui=light]:not(.dash) .lx-lb.on{background:#fff4c2;border-color:#d9a400
 #boardGrid > .bdw[data-crz]::before{content:attr(data-crz);position:absolute;right:10px;top:8px;z-index:3;padding:2px 8px;border-radius:9px;background:var(--acc);color:#1b1b1b;font:800 11px var(--f-body);letter-spacing:.03em;pointer-events:none}
 #dbFocus .ic{width:18px;height:18px}
 /* landscape bar: Record (start / stop, with the time while it records) */
-#dashBar > #dbRec,#dashBar > #dbRec[aria-pressed]{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums;font-size:13px;min-width:44px;height:44px;padding:0 4px!important;background:none!important;border:0!important;box-shadow:none!important}
+#dashBar > #dbRec,#dashBar > #dbRec[aria-pressed]{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;font-variant-numeric:tabular-nums;font-size:13px;min-width:44px;height:44px;padding:0 4px!important;background:none!important;border:0!important;box-shadow:none!important}
 #dbRec .db-ri{width:26px;height:26px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
 #dbRec .db-ri .db-led{fill:#E24B4A;stroke:none;filter:drop-shadow(0 0 2px rgba(226,75,74,.9))}
 #dbRec > span{display:none}
@@ -2430,10 +2430,9 @@ main .btn:disabled{opacity:.5;border-style:dashed!important;background:transpare
 html.dash-l:not(.v2-dbopen) #dashBar > .btn.v2-dbkeep:not(#dbLock):not(#dbRec){display:none!important}
 html.dash-l:not(.v2-dbopen) #dbModel{display:none!important}
 html.dash-l:not(.v2-dbopen) #dashBar > #dbLock{position:absolute!important;right:0;top:50%;transform:translateY(-50%);margin:0!important}
-html.dash-l:not(.v2-dbopen) #dashBar > .v2-dbmore{right:100px!important}
-html.dash-l.db-recing:not(.v2-dbopen) #dashBar > .v2-dbmore{right:126px!important}
-html.dash-l:not(.v2-dbopen) #dashBar{padding-right:210px!important}
-html.dash-l:not(.v2-dbopen) #dashBar > #dbRec{display:inline-flex!important;position:absolute!important;right:50px;top:50%;transform:translateY(-50%);margin:0!important}
+html.dash-l:not(.v2-dbopen) #dashBar > .v2-dbmore{right:52px!important}
+html.dash-l:not(.v2-dbopen) #dashBar{padding-right:110px!important}
+html.dash-l:not(.v2-dbopen) #dashBar > #dbRec{display:inline-flex!important;position:static!important;transform:none!important;margin:0 auto 0 6px!important}
 /* Quick actions page */
 html[data-v]:not([data-v=d-qa]) main > #qaCard{display:none!important}
 html[data-v=d-qa]:not(.dash) main > #qaCard{display:block!important}
