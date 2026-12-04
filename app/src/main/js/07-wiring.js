@@ -771,11 +771,11 @@ return API;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');
       v2T(pl.querySelector('.ptx'),ptx);v2Rings(pl,st,real);
       var hb=$('#hbat'),bm=hb&&!hb.hidden?(hb.textContent.match(/(\d+)%/)||[]):[];
-      var pb=pl.querySelector('.pbat');v2T(pb,bm[1]?bm[1]+'%':'');pb.classList.toggle('low',!!(hb&&hb.classList.contains('low')));
+      var pb=pl.querySelector('.pbat');pb.hidden=!bm[1];v2T(pb.querySelector('b'),bm[1]?bm[1]+'%':'');pb.classList.toggle('low',!!(hb&&hb.classList.contains('low')));
       // the controller's own battery next to the phone's (Gamepad › DS4 battery)
       var hp=$('#hpad'),pm=hp&&!hp.hidden?(hp.textContent.match(/(\d+)%/)||[]):[],pd=pl.querySelector('.pdbat');
-      if(pd){v2T(pd,pm[1]?'\ud83c\udfae'+pm[1]+'%'+(/\u26a1/.test(hp.textContent)?'\u26a1':''):'');pd.classList.toggle('low',!!(hp&&hp.classList.contains('low')))}
-      pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', battery '+bm[1]+'%':''));
+      if(pd){pd.hidden=!pm[1];v2T(pd.querySelector('b'),pm[1]?pm[1]+'%'+(/\u26a1/.test(hp.textContent)?'\u26a1':''):'');pd.classList.toggle('low',!!(hp&&hp.classList.contains('low')))}
+      pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', phone battery '+bm[1]+'%':'')+(pm[1]?', controller battery '+pm[1]+'%':''));
     }
     // settings values
     v2T($('#sHubSt'),busy?'…':S.connected?'Active':'Off');

@@ -1501,6 +1501,12 @@ html[data-v] .v2-pill{display:inline-flex}
 .v2-pill[data-st=on] .ptx{color:var(--fg)}.v2-pill[data-st=busy] .ptx{color:var(--acc)}
 .v2-pill .pbat{flex:none;font:600 12px var(--f-mono,monospace);font-style:normal;color:var(--muted);margin-left:2px}
 .v2-pill .pbat:empty{display:none}
+/* phone and controller battery: Lucide icons, stacked so the hub status keeps its room */
+.v2-pill .pbats{flex:none;display:flex;flex-direction:column;justify-content:center;gap:1px;margin-left:4px;padding-left:8px;border-left:1px solid var(--line)}
+.v2-pill .pbats:not(:has(.pbat:not([hidden]))){display:none}
+.v2-pill .pbats .pbat{display:flex;align-items:center;gap:4px;margin:0;font:600 11px/1.15 var(--f-mono,monospace)}
+.v2-pill .pbats .pbat[hidden]{display:none}
+.v2-pill .pbi{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .v2-pill .prings{display:none;gap:6px;align-items:center;flex:none}
 .v2-pill.rings .prings{display:flex}
 .v2-pill.rings[data-bt=on] .pbt,.v2-pill.rings .pdv,.v2-pill.rings .pdot{display:none}
