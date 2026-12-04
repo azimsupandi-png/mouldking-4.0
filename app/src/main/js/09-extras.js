@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:184,items:[["better","Landscape bar: Cruise and Focus mode made way for a Record icon between the menu and the lock (tap to record, tap again to stop; the time shows while it records)"]]},
     {b:183,items:[["better","Top bar: phone and DS4 battery with their own icons, stacked to the right so the hub status is not cut short"]]},
     {b:182,items:[["fix","DS4 battery now shows in the top bar of the app (next to the phone battery)"]]},
     {b:181,items:[["fix","DS4 battery: when the controller itself does not report it, the level Android's Bluetooth keeps is used; the log says why if neither has it"],["fix","Gamepad page: the support chips no longer break across lines"],["better","Gamepad page: every fold-out section is now the same framed box"]]},
@@ -485,7 +486,7 @@
   }
   function v2CrzPaint(){
     var ks=Object.keys(CRZ.v),lab=CRZ.on?(ks.length?'Cruise \u00b7 '+ks.length:'Cruise on'):'Cruise';
-    ['#dCruise','#dbCruise'].forEach(function(q){var b=$(q);if(!b) return;if(b.getAttribute('aria-pressed')!==String(CRZ.on)) b.setAttribute('aria-pressed',String(CRZ.on));var sp=b.querySelector('span')||b;v2T(sp,lab)});
+    ['#dCruise'].forEach(function(q){var b=$(q);if(!b) return;if(b.getAttribute('aria-pressed')!==String(CRZ.on)) b.setAttribute('aria-pressed',String(CRZ.on));var sp=b.querySelector('span')||b;v2T(sp,lab)});
     // widgets whose channel is being held by cruise show the held value
     var bg=$('#boardGrid');if(!bg) return;
     Array.prototype.forEach.call(bg.children,function(el){
@@ -496,7 +497,7 @@
     });
   }
   uiEvery(function(){if(CRZ.on||document.querySelector('#boardGrid [data-crz]')) v2CrzPaint()},150);
-  v2Click('#dCruise',v2Cruise);v2Click('#dbCruise',v2Cruise);
+  v2Click('#dCruise',v2Cruise);
 
   // ---- 3 · Steering eases at speed (model settings) ----
   function v2SsGuess(){
@@ -664,7 +665,14 @@
 
   // ---- 12 · Focus mode (landscape): only the controls, E-Stop and a small status ----
   function v2Focus(){var on=!!store.prefs.focus;v2Tog(R2,'v2-focus',on);var b=$('#dbFocus');if(b&&b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))}
-  v2Click('#dbFocus',function(){store.prefs.focus=!store.prefs.focus;save();v2Focus();feedback('ok');if(store.prefs.focus) toast('Focus mode. Tap the focus button at the top to leave.',3000)});
+  // Focus mode is gone (its button made way for Record); anyone who had it on gets the full bar back
+  if(store.prefs.focus){store.prefs.focus=false;save()}
+  // landscape bar: Record / stop recording, the running time while it records
+  function dbRecPaint(){var b=$('#dbRec');if(!b) return;var on=!!S.rec;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on));document.documentElement.classList.toggle('db-recing',on);
+    var t=on?Math.floor((performance.now()-S.rec.start)/1000):0,tx=on?(Math.floor(t/60)+':'+('0'+t%60).slice(-2)):'';v2T(b.querySelector('span'),tx);
+    var al=on?tr2('Stop recording')+' '+tx:tr2('Record');if(b.getAttribute('aria-label')!==al){b.setAttribute('aria-label',al);b.title=al}}
+  v2Click('#dbRec',function(){if(S.rec){stopRecord();feedback('ok')}else{if(S.estop){toast(tr2('Release E-Stop first.'));return}if(S.play){toast(tr2('Stop the replay first.'));return}startRecord();feedback('hold')}dbRecPaint()});
+  setInterval(function(){if(S.rec||($('#dbRec')||{}).getAttribute&&$('#dbRec').getAttribute('aria-pressed')==='true') dbRecPaint()},500);
 
   // ---- 4 · Reconnect when the app is opened, if the hub link was on last time ----
   setTimeout(function(){
