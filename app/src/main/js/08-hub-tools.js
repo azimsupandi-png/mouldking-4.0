@@ -58,6 +58,7 @@
       else if(d.lastFrameAgo>1400){lvl='warn';msg='Send rate dropped: no new frame for '+v2Dur(d.lastFrameAgo)+'. Keep the app open and the screen on.'}
       else if(d.mode==='rotate'){lvl='warn';msg='Hubs take turns, so each hub gets news about every '+(d.lat||0)+' ms.'}
     }
+    if(lvl==='bad'&&LK.lvl!=='bad'&&window.mk6PadEv) window.mk6PadEv('weak');
     LK.lvl=lvl;LK.msg=msg;LK.d=d;LK.r=r;
     var chip=$('#lkChip');if(chip){chip.hidden=!lvl;if(lvl){v2T(chip,lvl==='ok'?'Steady':lvl==='warn'?'Check':'Problem');if(chip.className!=='lk-chip '+lvl) chip.className='lk-chip '+lvl}}
     lkPaint();

@@ -879,6 +879,41 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b179(b):
+    # Build 179: feel the speed, light bar by power / by model, tilt to steer, weak-signal rumble
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("""(()=>{var B=window.MK6Bridge;window.__pc=[];
+      B.padCaps=function(){return JSON.stringify({name:'Wireless Controller Touchpad',rumble:true,light:true,touch:true,tilt:true,api:31})};
+      B.padRumble=function(s,ms){__pc.push(['r',s,ms])};B.padLight=function(c){__pc.push(['l',(c>>>0).toString(16)])};B.padTouch=function(){};B.padTilt=function(on){__pc.push(['t',on])};return 1})()""")
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
+    await pg.evaluate("mk6Go('m-pad')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("['gpeRb','gpeLt','gpeTi'].forEach(i=>document.getElementById(i).open=true)")
+    r = await pg.evaluate("[document.getElementById('gpeCaps').textContent,document.querySelectorAll('#gpeLtM button').length,!!document.querySelector('#gpeRbEv [data-ev=weak]')]")
+    check('B179 new options: tilt in the caps, five light modes, weak-signal event', '✓ Tilt' in r[0] and r[1] == 5 and r[2], r)
+    await pg.click('#gpeRbSpd'); await pg.click('#gpeLtM [data-m="pow"]'); await pg.wait_for_timeout(100)
+    await pg.evaluate("__pc.length=0;__t.setT?0:0"); await pg.evaluate("window.__t.rt.o[0]=90;window.__t.rt.t[0]=90"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[__pc.filter(x=>x[0]==='r').length,(__pc.filter(x=>x[0]==='r').slice(-1)[0]||[])[1],__pc.filter(x=>x[0]==='l').map(x=>x[1]).slice(-1)[0]]")
+    check('B179 feel the speed rumbles while the motors work, light bar goes red at 90%', r[0] >= 2 and r[1] > 100 and r[2] and r[2] == 'ff882d2c', r)
+    await pg.evaluate("window.__t.rt.o[0]=0;window.__t.rt.t[0]=0"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("__pc.filter(x=>x[0]==='l').map(x=>x[1]).slice(-1)[0]")
+    check('B179 light bar by power dims back at rest', r and r != 'ff882d2c', r)
+    await pg.click('#gpeLtM [data-m="model"]'); await pg.click('#gpeLtSw [data-c="#9b6cf0"]'); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.C.lbc,__pc.filter(x=>x[0]==='l').map(x=>x[1]).slice(-1)[0]]")
+    check('B179 by model: the colour is kept with this model', r[0] == '#9b6cf0' and r[1] == 'ff5d4190', r)
+    await pg.select_option('#gpeTiC', '1'); await pg.click('#gpeTiOn'); await pg.wait_for_timeout(100)
+    r0 = await pg.evaluate("__pc.filter(x=>x[0]==='t').slice(-1)[0]")
+    await pg.evaluate("onPadTilt(4.9,0,8.5)"); await pg.wait_for_timeout(100)
+    r1 = await pg.evaluate("[__t.rt.t[1],document.getElementById('gpeTiRaw').textContent]")
+    await pg.evaluate("onPadTilt(0,0,9.8)"); await pg.wait_for_timeout(100)
+    r2 = await pg.evaluate("__t.rt.t[1]")
+    check('B179 tilt to steer: 30° turns the channel most of the way, level brings it back', r0 == ['t', True] and 80 <= r1[0] <= 100 and '30°' in r1[1] and r2 == 0, [r0, r1, r2])
+    await pg.evaluate("__pc.length=0;mk6PadEv('weak')"); await pg.wait_for_timeout(600)
+    r = await pg.evaluate("__pc.filter(x=>x[0]==='r'&&x[2]===70).length")
+    check('B179 weak hub signal: three short pulses', r == 3, r)
+    check('B179 no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def t_b174(b):
     # Build 174: gamepad extras (vibration, light bar, touchpad), keep-awake
     ctx, pg = await page(b, 390, 844)
@@ -892,7 +927,7 @@ async def t_b174(b):
     check('B174 the screen is kept awake while a hub is linked', r[-1:] == [True], r)
     await pg.evaluate("mk6Go('m-pad')"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[document.getElementById('gpExtras').offsetParent!==null,document.getElementById('gpeCaps').textContent,document.querySelectorAll('#gpExtras .gpe-sec').length,document.querySelectorAll('#gpExtras .gpe-sec.na').length]")
-    check('B174 Gamepad page lists what the controller supports', r[0] and 'Wireless Controller' in r[1] and '✓ Vibration' in r[1] and r[2] == 3 and r[3] == 0, r)
+    check('B174 Gamepad page lists what the controller supports', r[0] and 'Wireless Controller' in r[1] and '✓ Vibration' in r[1] and r[2] == 4 and r[3] == 1, r)
     await pg.evaluate("__pc.length=0;document.getElementById('estop')&&0;mk6VolUp&&mk6VolUp()"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[__pc.filter(x=>x[0]==='r'),__pc.filter(x=>x[0]==='l').map(x=>x[1].toString(16))]")
     check('B174 E-Stop rumbles the controller and flashes the light bar red', r[0][:1] == [['r', 179, 320]] and any(c.startswith('ffe24b4a') for c in r[1]), r)
@@ -3121,7 +3156,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

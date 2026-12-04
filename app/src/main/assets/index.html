@@ -2272,7 +2272,7 @@ html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid
 .gpe-sec .check{margin:6px 0;display:flex!important;align-items:center;gap:10px;min-height:36px}.gpe-sec .check input{margin:0;flex:none}
 .gpe-evs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
 .gpe-evs button,.gpe-sw button{min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:600 13px var(--f-body);cursor:pointer}
-.gpe-evs button[aria-pressed="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111;border-color:transparent}
+.gpe-evs button[aria-pressed="true"],.gpe-lm button[aria-pressed="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111;border-color:transparent}
 .gpe-seg{margin-bottom:12px!important}.gpe-seg .btn[aria-pressed="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111;border-color:transparent}
 .gpe-sw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.gpe-sw button{width:38px;padding:0}
 .gpe-sw button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px #ffd84a}
@@ -3121,15 +3121,23 @@ html.tk-open .toast{z-index:9100}
           <details class="adv gpe-sec" id="gpeRb"><summary>Vibration</summary>
             <label class="check" for="gpeRbOn"><input id="gpeRbOn" type="checkbox">Vibrate the controller</label>
             <div class="set-row"><label for="gpeRbSt"><span class="set-top"><span>Strength</span><output id="gpeRbStO">70%</output></span></label><input id="gpeRbSt" type="range" min="10" max="100" step="5" value="70"></div>
+            <label class="check" for="gpeRbSpd"><input id="gpeRbSpd" type="checkbox">Feel the speed (rumble grows with motor power)</label>
             <div class="gpe-evs" id="gpeRbEv"></div>
             <button class="btn" id="gpeRbTest" type="button">Test vibration</button>
           </details>
           <details class="adv gpe-sec" id="gpeLt"><summary>Light bar</summary>
-            <div class="seg gpe-seg" id="gpeLtM" role="group" aria-label="Light bar colour"><button class="btn" type="button" data-m="mode">By drive mode</button><button class="btn" type="button" data-m="one">One colour</button><button class="btn" type="button" data-m="off">Off</button></div>
+            <div class="gpe-evs gpe-lm" id="gpeLtM" role="group" aria-label="Light bar colour"><button type="button" data-m="mode">By drive mode</button><button type="button" data-m="pow">By power</button><button type="button" data-m="model">By model</button><button type="button" data-m="one">One colour</button><button type="button" data-m="off">Off</button></div>
             <div class="gpe-sw" id="gpeLtSw"></div>
             <div class="set-row"><label for="gpeLtBr"><span class="set-top"><span>Brightness</span><output id="gpeLtBrO">60%</output></span></label><input id="gpeLtBr" type="range" min="10" max="100" step="5" value="60"></div>
             <label class="check" for="gpeLtStop"><input id="gpeLtStop" type="checkbox">Flash red during E-Stop</label>
             <label class="check" for="gpeLtBat"><input id="gpeLtBat" type="checkbox">Yellow when the phone battery is low</label>
+          </details>
+          <details class="adv gpe-sec" id="gpeTi"><summary>Tilt to steer</summary>
+            <label class="check" for="gpeTiOn"><input id="gpeTiOn" type="checkbox">Tilt the controller to steer</label>
+            <div class="gpe-rows"><label>Channel<select id="gpeTiC"></select></label></div>
+            <div class="set-row"><label for="gpeTiDeg"><span class="set-top"><span>Tilt for full turn</span><output id="gpeTiDegO">35°</output></span></label><input id="gpeTiDeg" type="range" min="15" max="60" step="5" value="35"></div>
+            <label class="check" for="gpeTiInv"><input id="gpeTiInv" type="checkbox">Swap left and right</label>
+            <pre class="v2-raw gpe-raw" id="gpeTiRaw" aria-live="off">Tilt the controller: the angle shows here.</pre>
           </details>
           <details class="adv gpe-sec" id="gpeTp"><summary>Touchpad click</summary>
             <label class="check" for="gpeTpOn"><input id="gpeTpOn" type="checkbox">Use the touchpad click</label>

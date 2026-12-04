@@ -316,6 +316,7 @@
     Object.keys(MUTE).forEach(function(k){delete MUTE[k]});
     zeroAll();last=null;
     syncAll();paintRec();save();
+    if(window.mk6GpeModel) window.mk6GpeModel();
   }
   prof.addEventListener('change',function(){switchProfile(prof.value)});
   profName.addEventListener('input',function(){

@@ -2,6 +2,10 @@ package com.azimsupandi.mk6console;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.hardware.lights.Light;
 import android.hardware.lights.LightState;
 import android.hardware.lights.LightsManager;
@@ -36,6 +40,7 @@ final class PadExtras {
     }
 
     private boolean listed;
+    private String lastPick = "?";
 
     /** The connected game controller (not its touchpad or motion sensor half), or null. Sony controllers first. */
     private InputDevice pad() {
@@ -66,11 +71,15 @@ final class PadExtras {
                 bestScore = score;
             }
         }
+        String pick = best == null ? "" : best.getName() + "#" + best.getId();
         if (all != null) {
             listed = true;
-            ConnLog.add(all.toString());
-            ConnLog.add(best == null ? "Gamepad: no controller picked" : "Gamepad: using " + best.getName());
+            if (!pick.equals(lastPick)) {
+                if (best == null) ConnLog.add(all.toString());
+                ConnLog.add(best == null ? "Gamepad: no controller found" : "Gamepad: using " + best.getName());
+            }
         }
+        lastPick = pick;
         return best;
     }
 
@@ -106,6 +115,7 @@ final class PadExtras {
                 if (!t.isVirtual() && (n.contains("touchpad") || (t.getSources() & InputDevice.SOURCE_TOUCHPAD) == InputDevice.SOURCE_TOUCHPAD)) touch = true;
             }
             o.put("touch", touch);
+            o.put("tilt", d != null && accel(d) != null);
         } catch (Exception ignored) {
         }
         return o.toString();
@@ -165,10 +175,7 @@ final class PadExtras {
         try {
             InputDevice d = pad();
             if (argb == 0 || d == null || d.getId() != lightDev) closeLight();
-            if (d == null) {
-                if (!lightLogged) ConnLog.add("Gamepad light: no controller found");
-                return;
-            }
+            if (d == null) return;
             if (argb == 0) return;
             LightsManager lm = d.getLightsManager();
             List<Light> ls = lm.getLights();
@@ -191,7 +198,7 @@ final class PadExtras {
                 lightDev = d.getId();
             }
             ((LightsManager.LightsSession) lightSession).requestLights(b.build());
-            if (lightSets++ < 3) ConnLog.add(String.format("Gamepad light set #%06X on %d light(s)", argb & 0xFFFFFF, n));
+
         } catch (Exception e) {
             ConnLog.add("Gamepad light failed: " + e.getClass().getSimpleName());
             closeLight();
@@ -207,6 +214,61 @@ final class PadExtras {
         }
         lightSession = null;
         lightDev = -1;
+    }
+
+    // ---- the controller's own motion sensor: tilt for steering ----
+    interface TiltSink {
+        void tilt(float x, float y, float z);
+    }
+
+    private SensorEventListener tiltL;
+    private SensorManager tiltSm;
+
+    @SuppressLint("NewApi")
+    private Sensor accel(InputDevice d) {
+        if (Build.VERSION.SDK_INT < 31) return null;
+        try {
+            SensorManager sm = d.getSensorManager();
+            return sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @SuppressLint("NewApi")
+    void tilt(boolean on, TiltSink sink) {
+        if (tiltL != null && tiltSm != null) {
+            try {
+                tiltSm.unregisterListener(tiltL);
+            } catch (Exception ignored) {
+            }
+        }
+        tiltL = null;
+        tiltSm = null;
+        if (!on || Build.VERSION.SDK_INT < 31) return;
+        InputDevice d = pad();
+        Sensor a = d == null ? null : accel(d);
+        if (a == null) {
+            ConnLog.add("Gamepad tilt: the controller reports no motion sensor");
+            return;
+        }
+        tiltSm = d.getSensorManager();
+        tiltL = new SensorEventListener() {
+            long last;
+
+            @Override
+            public void onSensorChanged(SensorEvent e) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (now - last < 40 || e.values.length < 3) return;
+                last = now;
+                sink.tilt(e.values[0], e.values[1], e.values[2]);
+            }
+
+            @Override
+            public void onAccuracyChanged(Sensor sensor, int accuracy) {
+            }
+        };
+        tiltSm.registerListener(tiltL, a, SensorManager.SENSOR_DELAY_GAME);
     }
 
     /** Finger position on the touchpad as 0..1 (x left to right, y top to bottom). */

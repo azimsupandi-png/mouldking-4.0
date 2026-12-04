@@ -289,7 +289,10 @@ public class MainActivity extends Activity {
     protected void onPause() {
         // Safety: never keep driving a model while the app is in the background.
         mk6.stop();
-        if (padX != null) padX.closeLight();
+        if (padX != null) {
+            padX.closeLight();
+            padX.tilt(false, null);
+        }
         if (inspector != null) inspector.stop();
         setTilt(false);
         // Battery: no page timers or rendering while the app is in the background.
@@ -1205,6 +1208,17 @@ public class MainActivity extends Activity {
         public void padLight(int argb) {
             runOnUiThread(() -> {
                 if (padX != null) padX.light(argb);
+            });
+        }
+
+        @JavascriptInterface
+        public void padTilt(boolean on) {
+            runOnUiThread(() -> {
+                if (padX == null) return;
+                padX.tilt(on, (x, y, z) -> {
+                    if (web == null || !pageReady) return;
+                    web.post(() -> web.evaluateJavascript("window.onPadTilt&&window.onPadTilt(" + x + "," + y + "," + z + ")", null));
+                });
             });
         }
 
