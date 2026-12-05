@@ -8,6 +8,40 @@
     Object.keys(C.pad.map||{}).forEach(function(b){var m=/^r[png]:(\d)$/.exec(C.pad.map[b]);if(m) n=Math.max(n,+m[1]+1)});return Math.max(1,n)}
   var GPM_N=-1;
   window.mk6GpMapBoard=function(){var n=gpDialN()+'/'+gpSwN();if(n!==GPM_N) buildGpMap()};
+  function gpActCh(a){return /^[frlt]\d/.test(a||'')?+a.slice(1):-1}
+  // hub 4.0 (proportional) sends 7 power steps; a channel's Max power under 100% never reaches the 7th
+  function gpIs40(ch){var sl=Math.floor(ch/PER);return !!(C.hubT&&C.hubT[sl]===4)}
+  function gpRowPaint(row){
+    var b=row.dataset.b,a=C.pad.map[b]||'',ch=gpActCh(a),lb=row.querySelector('.pmlb'),sel=row.querySelector('.pms select');
+    var lt=ch>=0&&!!C.ch[ch]&&C.ch[ch].kind==='light';if(lb) lb.classList.toggle('on',lt);if(sel) sel.classList.toggle('haslb',lt);
+    var px=row.querySelector('.pmx');if(!px) return;
+    var warn=ch>=0&&!lt&&C.ch[ch]&&gpIs40(ch)&&isActive(ch)&&(C.ch[ch].max||100)<100&&/^[fr]/.test(a);
+    var wk=warn?ch+':'+C.ch[ch].max:'';if(px._w!==wk){px._w=wk;
+      var wv=px.querySelector('.pmwarn');if(wv) wv.remove();
+      if(warn){var d=document.createElement('div');d.className='pmwarn';
+        d.appendChild(document.createTextNode('⚠ '+mapT('Max power')+' '+tagOf(ch)+' '+C.ch[ch].max+'% · '+mapT('hub 4.0 never reaches step 7')+' '));
+        var fx=document.createElement('button');fx.type='button';fx.className='pmfix';fx.textContent=mapT('Fix');
+        fx.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();C.ch[ch].max=100;save();try{syncChannel(ch)}catch(_){}
+          Array.prototype.forEach.call(document.querySelectorAll('#gpMap .pm'),gpRowPaint);toast(tagOf(ch)+' · '+mapT('Max power')+' 100%')});
+        d.appendChild(fx);px.appendChild(d)}}
+    px.hidden=!px.firstChild;
+  }
+  // live line under a pressed button's row (called each frame while the Gamepad page is open)
+  window.mk6GpRowLive=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#gpMap .pm'),function(row){
+      var b=row.dataset.b,a=C.pad.map[b]||'',ch=gpActCh(a),px=row.querySelector('.pmx');if(!px) return;
+      var on=ch>=0&&C.ch[ch]&&isActive(ch)&&(GP.mb[b]||(GP.rl&&GP.rl[b])||(GP.ah&&GP.ah[b]));
+      var lv=px.querySelector('.pml');
+      if(!on){if(lv){lv.remove();px.hidden=!px.firstChild}return}
+      var v=Math.round(+(rt.o[ch]!=null&&C.ch[ch].kind!=='light'?rt.o[ch]:rt.t[ch])||0),av=Math.min(100,Math.abs(v));
+      if(!lv){lv=document.createElement('div');lv.className='pml';lv.innerHTML='<b class="pmlt"></b><span class="pmlb2"><i></i></span><b class="pmlv"></b><span class="pmls"></span>';px.prepend(lv);px.hidden=false}
+      var tx=tagOf(ch)+' '+(v<0?'▼':'▲');if(lv._t!==tx){lv._t=tx;lv.querySelector('.pmlt').textContent=tx}
+      var bi=lv.querySelector('i'),w=av+'%';if(bi.style.width!==w){bi.style.width=w;bi.style.background=av>75?'#E24B4A':av>40?'#EF9F27':'#1D9E75'}
+      var pv=av+'%';if(lv._v!==pv){lv._v=pv;lv.querySelector('.pmlv').textContent=pv}
+      var ss=lv.querySelector('.pmls'),stp=gpIs40(ch)&&C.ch[ch].kind!=='light'?Math.min(7,Math.floor(av/100*7+1e-9)):-1,sk=String(stp);
+      if(ss._k!==sk){ss._k=sk;if(stp<0) ss.innerHTML='';else{var h='';for(var i=0;i<7;i++) h+='<i class="'+(i<stp?(i<4?'g':i<6?'y':'r'):'')+'"></i>';ss.innerHTML=h+'<em>4.0 · '+stp+'/7</em>'}}
+    });
+  };
   function buildGpMap(){
     var box=$('#gpMap');if(!BTN_NAMES||!box||!box.appendChild) return;
     box.innerHTML='';GPM_N=gpDialN()+'/'+gpSwN();
@@ -52,8 +86,14 @@
         if(!/^[fr]\d/.test(sel.value)) delete C.pad.mt[b];
         tyShow();save();
       });
-      var pw=document.createElement('span');pw.className='pmw';pw.appendChild(sel);pw.appendChild(tys);
-      row.appendChild(nm);row.appendChild(pw);box.appendChild(row);
+      // a light channel shows a bulb in its box; under the row: live power while pressed, hub 4.0 steps and warnings
+      var ps=document.createElement('span');ps.className='pms';ps.appendChild(sel);
+      ps.insertAdjacentHTML('beforeend','<svg class="pmlb" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>');
+      var pw=document.createElement('span');pw.className='pmw';pw.appendChild(ps);pw.appendChild(tys);
+      var px=document.createElement('div');px.className='pmx';px.hidden=true;
+      row.dataset.b=b;row.appendChild(nm);row.appendChild(pw);row.appendChild(px);box.appendChild(row);
+      gpRowPaint(row);
+      sel.addEventListener('change',function(){gpRowPaint(row)});
     });
   }
 
@@ -115,6 +155,7 @@
     if(GP.tb) Object.keys(GP.tb).forEach(function(b){var q=GP.tb[b];setT(q.c,q.p,false);S.turbo[q.c]=false;delete GP.tb[b]});
     if(GP.trig){GP.trig=false;if(C.pad.trig>=0) setT(C.pad.trig,0,false)}
     Object.keys(GP.hold).forEach(function(b){setT(GP.hold[b],0,false);delete GP.hold[b]});
+    GP.rl={};GP.sl=[null,null];GP.sd=[null,null];
   }
   function padEdge(g,n){
     var b=g.buttons[n],down=!!(b&&(b.pressed||b.value>0.5)),was=!!GP.btn[n];
@@ -138,6 +179,7 @@
   }
   // ramp-up time in ms for held buttons and sticks (0 = straight to full)
   function padRu(){return Math.max(0,Math.min(30,+C.pad.ru||0))*100}
+  function padRd(){return Math.max(0,Math.min(30,+C.pad.rd||0))*100}
   var DIAL_RE=/^r([png])(?::(\d))?$/;
   function padPoll(){
     var g=padInfo();
@@ -146,6 +188,14 @@
     if(!!g!==GP.had){GP.had=!!g;if(g) feedback('ok'); else{feedback('lost');GP.mb={}}}
     if(!g||!C.pad.on){releasePad();return}
     dpLog(g);
+    // the D-pad drives the board's D-pad widget for any direction that has no job of its own
+    GP.dw=GP.dw||{};
+    var dpw=C.layout==='board'?bdW.filter(function(q){return q.dpd&&q.dpd.bs.u&&q.dpd.bs.u.isConnected})[0]:null;
+    [[12,'u'],[13,'d'],[14,'l'],[15,'r']].forEach(function(q){var i=q[0],x=g.buttons[i],dn=!!((x&&(x.pressed||x.value>.5))||GP.vk[i]);
+      var l1h=!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5)),mine=dpw&&!(C.pad.map||{})[i]&&!(l1h&&C.pad.cmb&&C.pad.cmb[i]);
+      if(mine&&dn!==!!GP.dw[i]) dpw.dpd.pad(q[1],dn);
+      else if(!mine&&GP.dw[i]&&dpw) dpw.dpd.pad(q[1],false);
+      GP.dw[i]=mine&&dn});
     // every mapping button moves the highlight on the Gamepad page when pressed (not only the D-pad)
     GP.hl=GP.hl||{};
     if(window.v2GpPress) PAD_BTNS.forEach(function(b){var x=g.buttons[b],dn=!!(x&&(x.pressed||x.value>.5));if(dn&&!GP.hl[b]) try{window.v2GpPress(b)}catch(_){}GP.hl[b]=dn});
@@ -211,9 +261,15 @@
         if(dn||GP.ah[b]) setT(ch,Math.round(v),false);GP.ah[b]=dn||v!==0;return}
       // Hold: power rises from 0 to full over the ramp-up time (Gamepad › Ramp up), straight back to 0 on release
       GP.hs=GP.hs||{};
-      if(GP.mb[b]){var ru=padRu(),nw2=performance.now();if(!pv||GP.hs[b]===undefined) GP.hs[b]=nw2;
+      if(GP.mb[b]){var ru=padRu(),nw2=performance.now();
+        // pressed again while easing off: carry on up from where it is
+        if(!pv||GP.hs[b]===undefined){GP.hs[b]=nw2-(GP.rl&&GP.rl[b]?Math.abs(rt.t[ch])/100*ru:0);if(GP.rl) delete GP.rl[b]}
         var hv=ru>0?Math.min(100,Math.round(100*(nw2-GP.hs[b])/ru)):100;setT(ch,sg*hv,false);GP.hold[b]=ch}
-      else{delete GP.hs[b];if(GP.hold[b]!==undefined){setT(GP.hold[b],0,false);delete GP.hold[b]}}
+      else{delete GP.hs[b];
+        // Ramp down: back to 0 over the ramp-down time (Gamepad › Ramp down), or straight away
+        if(GP.hold[b]!==undefined){var rdn=padRd(),nw4=performance.now();GP.rl=GP.rl||{};
+          if(rdn>0){if(!GP.rl[b]) GP.rl[b]={c:GP.hold[b],v:rt.t[GP.hold[b]],t0:nw4};var q4=GP.rl[b],f4=1-(nw4-q4.t0)/rdn;if(f4>0){setT(q4.c,Math.round(q4.v*f4),false);return}}
+          delete GP.rl[b];setT(GP.hold[b],0,false);delete GP.hold[b]}}
     });
     var d=C.pad.dead/100, ax=g.axes||[];
     var xs=[[padDz(ax[0],d),padDz(ax[1],d)],[padDz(ax[2],d),padDz(ax[3],d)]];
@@ -227,12 +283,17 @@
     for(var k=0;k<n;k++){
       var x=xs[k][0],y=-xs[k][1],act=x!==0||y!==0;
       if(act) noteInput();
+      // Ramp down: a stick let go eases back to the centre over the ramp-down time
+      GP.sl=GP.sl||[null,null];GP.sd=GP.sd||[null,null];var hold=false;
+      if(act){GP.sl[k]=[x,y];GP.sd[k]=null}
+      else if(GP.on[k]&&GP.sl[k]&&padRd()>0){var nw5=performance.now();if(!GP.sd[k]) GP.sd[k]=nw5;var f5=1-(nw5-GP.sd[k])/padRd();
+        if(f5>0){x=GP.sl[k][0]*f5;y=GP.sl[k][1]*f5;hold=true}else{GP.sl[k]=null;GP.sd[k]=null}}
       if(act||GP.on[k]){
         if(stOn[k]) applyStickCh(k?C.pad.rs:C.pad.ls,x,y);
         else if(bp[k]){if(!bp[k].busy()) bp[k].go(x,y)}
         else applyStick(k,x,y)
       }
-      GP.on[k]=act;
+      GP.on[k]=act||hold;
     }
     if(C.pad.trig>=0&&isActive(C.pad.trig)){
       var rt_=g.buttons[7]?g.buttons[7].value:0, lt_=g.buttons[6]?g.buttons[6].value:0;
@@ -322,7 +383,7 @@
     'Delete?':'Padam?','Up to 10 templates. Delete one first.':'Maksimum 10 templat. Padam satu dahulu.',
     'Rename widget':'Namakan semula widget','Widget name':'Nama widget','Widget name (empty = default)':'Nama widget (kosong = asal)',
     'No recording':'Tiada rakaman',
-    'Record / stop recording':'Rakam / henti rakam','Play / stop recording':'Main / henti rakaman',' light on/off':' lampu hidup/mati','Ramp up (held buttons and sticks)':'Naik beransur (butang ditekan dan joystick)','Straight to full':'Terus penuh','flip':'tukar','Switch':'Suis',' on/off':' hidup/mati','on/off':'hidup/mati','previous position':'kedudukan sebelum','next position':'kedudukan seterusnya',' forward':' ke depan',' reverse':' undur',' Turbo (hold)':' Turbo (tahan)',
+    'Record / stop recording':'Rakam / henti rakam','Play / stop recording':'Main / henti rakaman',' light on/off':' lampu hidup/mati','hub 4.0 never reaches step 7':'hub 4.0 tidak sampai langkah 7','Fix':'Betulkan','Copy from another model…':'Salin dari model lain…','Copied from':'Disalin dari','Ramp down (when let go)':'Turun beransur (bila dilepas)','Straight to 0':'Terus ke 0','Light channels do not make the controller vibrate.':'Saluran lampu tidak menyebabkan alat kawalan bergetar.','Ramp up (held buttons and sticks)':'Naik beransur (butang ditekan dan joystick)','Straight to full':'Terus penuh','flip':'tukar','Switch':'Suis',' on/off':' hidup/mati','on/off':'hidup/mati','previous position':'kedudukan sebelum','next position':'kedudukan seterusnya',' forward':' ke depan',' reverse':' undur',' Turbo (hold)':' Turbo (tahan)',
     'LOW':'RENDAH','MID':'SEDANG','FULL':'PENUH','BLINK':'KELIP',
     
     'Preview on the screen only. The hub is not connected, so nothing moves.':'Pratonton pada skrin sahaja. Hub belum disambung, jadi tiada yang bergerak.',

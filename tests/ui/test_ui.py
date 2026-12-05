@@ -879,6 +879,60 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b193(b):
+    # Build 193: bulb for light channels, copy from another model, live power line, ramp down, hub 4.0 steps, D-pad to the board D-pad
+    ctx, pg = await page(b)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var C=__t.C;C.hubs=[0,1,2];C.hubT=[40,6,4];C.ch[12].kind='light';C.ch[14].max=95;C.pad.map={12:'f12',13:'f13',14:'f14'};C.pad.ru=0;__t.save()")
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("""(()=>{window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+      navigator.getGamepads=()=>[window.__gp];__t.C.pad.on=true;mk6Go('m-pad');document.querySelectorAll('#padCard details').forEach(d=>d.open=true)})()""")
+    await pg.wait_for_timeout(400)
+    row = "document.querySelector('#gpMap .pm[data-b=\"%s\"]')"
+    r = await pg.evaluate("[%s.querySelector('.pmlb.on')!==null,%s.querySelector('.pmlb.on')!==null,!!document.querySelector('.gpnote')]" % (row % 12, row % 13))
+    check('193 a light channel shows a bulb in its row, a motor does not; the vibration note is there', r == [True, False, True], r)
+    r = await pg.evaluate("(()=>{var w=%s.querySelector('.pmwarn');return w?w.textContent:''})()" % (row % 14))
+    check('193 a hub 4.0 channel under 100%% Max power is flagged with Fix', 'C3 95%' in r and 'step 7' in r and 'Fix' in r, r)
+    await pg.evaluate("%s.querySelector('.pmfix').click()" % (row % 14)); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.C.ch[14].max,!!%s.querySelector('.pmwarn')]" % (row % 14))
+    check('193 Fix sets Max power to 100% and the warning goes', r == [100, False], r)
+    await pg.evaluate("mk6PadKey(14,true,'h')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("(()=>{var l=%s.querySelector('.pml');return l?[l.querySelector('.pmlt').textContent,l.querySelector('.pmlv').textContent,l.querySelector('.pmls em').textContent,l.querySelectorAll('.pmls i.r').length]:null})()" % (row % 14))
+    await pg.evaluate("mk6PadKey(14,false,'h')"); await pg.wait_for_timeout(300)
+    gone = await pg.evaluate("!%s.querySelector('.pml')" % (row % 14))
+    check('193 a pressed button shows its live power and hub 4.0 steps, gone on release', r == ['C3 ▲', '100%', '4.0 · 7/7', 1] and gone, [r, gone])
+    # ramp down
+    await pg.evaluate("__t.C.pad.rd=10;__t.save()")
+    await pg.evaluate("mk6PadKey(13,true,'h')"); await pg.wait_for_timeout(250)
+    await pg.evaluate("mk6PadKey(13,false,'h')"); await pg.wait_for_timeout(450); mid = await pg.evaluate("__t.rt.t[13]")
+    await pg.wait_for_timeout(800); end = await pg.evaluate("__t.rt.t[13]")
+    check('193 ramp down eases a released button back to 0', 20 <= mid <= 80 and end == 0, [mid, end])
+    await pg.evaluate("__t.C.pad.rd=0;__t.save()")
+    # copy from another model
+    r = await pg.evaluate("""(()=>{var st=__t.store;var src=JSON.parse(JSON.stringify(__t.C));src.pad.map={0:'f0',5:'z'};src.pad.mt={0:'t'};
+      st.profiles.push({id:'zz',name:'Other',label:'',cfg:src});var s=document.getElementById('gpCopy');s.dispatchEvent(new Event('focus'));
+      var has=[...s.options].some(o=>o.value==='zz');s.value='zz';s.dispatchEvent(new Event('change'));
+      return [has,JSON.stringify(__t.C.pad.map),__t.C.pad.mt[0],document.querySelector('#gpMap .pm[data-b="5"] select').value]})()""")
+    check('193 Copy from another model copies the buttons and their types', r == [True, '{"0":"f0","5":"z"}', 't', 'z'], r)
+    await ctx.close()
+    # D-pad to the board D-pad widget
+    ctx, pg = await page(b, w=844, h=390)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("""(()=>{window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;C.pad.ru=0;C.pad.map={15:'f5'};C.pad.cmb={};
+      C.board=[{k:'dp',w:1,g:[0,0,20,14],c:0,d:1,m:'car',p:70,rt:0},{k:'e',w:1,g:[38,0,10,14]}];__t.save();__t.syncBoard();
+      document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')})()""")
+    await pg.wait_for_timeout(400)
+    await pg.evaluate("__gp.buttons[12]={pressed:true,value:1}"); await pg.wait_for_timeout(250); a = await pg.evaluate("__t.rt.t.slice(0,2).join(',')")
+    await pg.evaluate("__gp.buttons[12]={pressed:false,value:0}"); await pg.wait_for_timeout(250); c = await pg.evaluate("__t.rt.t.slice(0,2).join(',')")
+    await pg.evaluate("mk6PadKey(14,true,'h')"); await pg.wait_for_timeout(250); l = await pg.evaluate("__t.rt.t.slice(0,2).join(',')")
+    await pg.evaluate("mk6PadKey(14,false,'h')"); await pg.wait_for_timeout(250)
+    await pg.evaluate("__gp.buttons[15]={pressed:true,value:1}"); await pg.wait_for_timeout(250); rr = await pg.evaluate("[__t.rt.t[1],__t.rt.t[5]]")
+    await pg.evaluate("__gp.buttons[15]={pressed:false,value:0}"); await pg.wait_for_timeout(200)
+    check('193 the D-pad drives the board D-pad widget; a direction with its own job keeps it', a == '70,0' and c == '0,0' and l == '0,-70' and rr == [0, 100], [a, c, l, rr])
+    check('193 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def t_b188(b):
     # Build 189: held buttons and sticks ramp up 0 -> 100; rumble and light bar follow the power, with or without a hub
     ctx, pg = await page(b, w=844, h=390)
@@ -3339,7 +3393,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

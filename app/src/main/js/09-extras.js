@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:193,items:[["new","Gamepad: a light channel shows a bulb in its mapping row, and a note under Feel the speed says light channels do not vibrate"],["new","Gamepad: Copy from another model copies all buttons, types, L1 shortcuts, sticks and ramps"],["new","Gamepad: a pressed button shows its live power under its row (with hub 4.0 power steps 1-7)"],["new","Gamepad: Ramp down eases held buttons and sticks back to 0 when let go (off by default)"],["new","Gamepad: a hub 4.0 channel whose Max power is under 100% is flagged (it never reaches step 7), with a Fix button"],["new","Gamepad: the D-pad drives the board D-pad widget for any direction that has no job of its own"]]},
     {b:192,items:[["better","Gamepad page: pressing any button on the controller moves the yellow highlight to its row in Button mapping (before, only the D-pad did)"]]},
     {b:190,items:[["fix","Gamepad: a held D-pad no longer lets go early when Android cancels its D-pad keys while the hat still holds the press"],["new","Gamepad: the first presses of each D-pad direction go to the connection log, with how long they were held and where they came from"]]},
     {b:189,items:[["better","Gamepad: a held button or a pushed stick now ramps the output up from 0 to 100% (Ramp up, 1.0 s by default, 0 = straight to full)"],["fix","Gamepad: Feel the speed rumble and Light bar by power now work with or without a hub linked; the rumble grows from nothing to the set strength, and the light goes green, yellow, red"],["better","Gamepad: the white flash and rumble on every press from build 188 are gone; the power feedback replaces them"]]},
@@ -366,7 +367,7 @@
     if(el.textContent!==t) el.textContent=t;
   }
   function gpxLive(g){
-    gpRawPaint(g);
+    gpRawPaint(g);try{window.mk6GpRowLive&&window.mk6GpRowLive()}catch(_){}
     var ax=g&&C.pad.on?(g.axes||[]):[],d=C.pad.dead/100;
     [['#gpL',0],['#gpR',2]].forEach(function(q){var p=$(q[0]);if(!p||!p.offsetWidth) return;var kn=p.querySelector('.knob'),dz=p.querySelector('.gpx-dz'),R=Math.max(8,(p.offsetWidth-kn.offsetWidth*0.6)/2-7);
       var x=+ax[q[1]]||0,y=+ax[q[1]+1]||0,m=Math.hypot(x,y);if(m>1){x/=m;y/=m}

@@ -1313,7 +1313,11 @@
         var dph=document.createElement('div');dph.className='dphub';dbx.appendChild(dph);
         // "Stay where it is": the last arrow keeps running; tap the centre to stop
         if(it.hold||it.tg){dph.setAttribute('role','button');dph.setAttribute('aria-label','Stop');dph.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();if(S.estop||S.play) return;dpClear()})}
-        dww.appendChild(dbx);el.appendChild(dww);w.dpd={bs:dbs,r:function(){return dpr},clr:dpClear};
+        dww.appendChild(dbx);el.appendChild(dww);w.dpd={bs:dbs,r:function(){return dpr},clr:dpClear,
+          // the controller's D-pad works this widget like a finger on its arrows
+          pad:function(dir,on){if(S.estop||S.play) return;
+            if(on){if(it.tg){var was=!!dpr[dir];dpr={};if(!was) dpr[dir]=1}else if(it.hold){dpr={};dpr[dir]=1}else dpr[dir]=1;dpApply()}
+            else if(!it.tg&&!it.hold&&dpr[dir]){delete dpr[dir];dpApply()}}};
         swPairs(el,it,'.dpbox');
       }else if(it.k==='ps'){
         el.classList.add('psw');

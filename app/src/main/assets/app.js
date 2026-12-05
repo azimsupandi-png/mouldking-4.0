@@ -489,7 +489,7 @@ try{
     d.accentV=3;
     var pd=(c.pad&&typeof c.pad==='object')?c.pad:{};
     var rs0=(pd.rs&&typeof pd.rs==='object')?pd.rs:{},ls0=(pd.ls&&typeof pd.ls==='object')?pd.ls:{};
-    d.pad={on:pd.on!==false,dead:Math.round(num(pd.dead,5,40,12)),ru:Math.round(num(pd.ru,0,30,10)),trig:Math.round(num(pd.trig,-1,NMAX-1,-1)),map:{},mt:{},
+    d.pad={on:pd.on!==false,dead:Math.round(num(pd.dead,5,40,12)),ru:Math.round(num(pd.ru,0,30,10)),rd:Math.round(num(pd.rd,0,30,0)),trig:Math.round(num(pd.trig,-1,NMAX-1,-1)),map:{},mt:{},
       // right stick straight to channels (up/down = a, left/right = b, mx = mixed / tank), -1 = not used
       rs:{a:Math.round(num(rs0.a,-1,NMAX-1,-1)),b:Math.round(num(rs0.b,-1,NMAX-1,-1)),mx:rs0.mx===true},
       ls:{a:Math.round(num(ls0.a,-1,NMAX-1,-1)),b:Math.round(num(ls0.b,-1,NMAX-1,-1)),mx:ls0.mx===true}};
@@ -2382,7 +2382,7 @@ try{
     activeIdx().forEach(function(i){var o=document.createElement('option');o.value=String(i);o.textContent=tagOf(i)+' · '+C.ch[i].name;gpTrig.appendChild(o)});
     if(C.pad.trig>=0&&!isActive(C.pad.trig)) C.pad.trig=-1;
     gpTrig.value=String(C.pad.trig);
-    gpRuPaint();
+    gpRuPaint();gpRdPaint();gpCopyPaint();
     gpRsPaint();
     for(var s=0;s<3;s++){
       $('#hub'+s).value=String(C.hubs[s]);var hts=$('#hubT'+s);if(hts){hts.value=String(C.hubT[s]);hts.disabled=C.hubs[s]<0}
@@ -2434,6 +2434,17 @@ try{
   // ramp up for held buttons and sticks, 0..3 s
   function gpRuPaint(){var r=$('#gpRu');if(!r) return;var v=C.pad.ru==null?10:C.pad.ru;r.value=v;$('#gpRuO').textContent=v?(v/10).toFixed(1)+' s':(function(){try{return tr2('Straight to full')}catch(_){return 'Straight to full'}})()}
   (function(){var r=$('#gpRu');if(r) r.addEventListener('input',function(){C.pad.ru=+r.value;gpRuPaint();save()})})();
+  function gpRdPaint(){var r=$('#gpRd');if(!r) return;var v=C.pad.rd||0;r.value=v;$('#gpRdO').textContent=v?(v/10).toFixed(1)+' s':(function(){try{return tr2('Straight to 0')}catch(_){return 'Straight to 0'}})()}
+  (function(){var r=$('#gpRd');if(r) r.addEventListener('input',function(){C.pad.rd=+r.value;gpRdPaint();save()})})();
+  // copy the whole gamepad setup (buttons, types, L1 shortcuts, sticks, ramps) from another model
+  function gpCopyPaint(){var s=$('#gpCopy'),bx=$('#gpCopyBox');if(!s) return;var ot=store.profiles.filter(function(p){return p.id!==store.active});
+    bx.hidden=!ot.length;var key=ot.map(function(p){return p.id+'='+p.name}).join('|')+(store.prefs&&store.prefs.lang||'');
+    if(s._h!==key){s._h=key;s.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent=(function(){try{return tr2('Copy from another model…')}catch(_){return 'Copy from another model…'}})();s.appendChild(o0);
+      ot.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=p.name;s.appendChild(o)})}s.value=''}
+  (function(){var s=$('#gpCopy');if(!s) return;s.addEventListener('focus',gpCopyPaint);s.addEventListener('pointerdown',gpCopyPaint);
+    s.addEventListener('change',function(){var p=store.profiles.filter(function(x){return x.id===s.value})[0];s.value='';if(!p||!p.cfg||!p.cfg.pad) return;
+      releasePad();var on=C.pad.on;var nc=sanitizeCfg(Object.assign({},C,{pad:JSON.parse(JSON.stringify(p.cfg.pad))}));C.pad=nc.pad;C.pad.on=on;save();
+      buildGpMap();try{buildGpCmb()}catch(_){}syncSettings();try{v2GpDraw()}catch(_){}toast(tr2('Copied from')+' '+p.name)})})();
   // Right stick straight to channels (Gamepad page): used instead of the board's second joystick
   // (the left stick has the same choices: #gpLsA / #gpLsB / #gpLsMx -> C.pad.ls)
   function gpRsPaint(){['rs','ls'].forEach(gpStickPaint);stickLabelsPaint()}
@@ -5392,7 +5403,11 @@ try{
         var dph=document.createElement('div');dph.className='dphub';dbx.appendChild(dph);
         // "Stay where it is": the last arrow keeps running; tap the centre to stop
         if(it.hold||it.tg){dph.setAttribute('role','button');dph.setAttribute('aria-label','Stop');dph.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();if(S.estop||S.play) return;dpClear()})}
-        dww.appendChild(dbx);el.appendChild(dww);w.dpd={bs:dbs,r:function(){return dpr},clr:dpClear};
+        dww.appendChild(dbx);el.appendChild(dww);w.dpd={bs:dbs,r:function(){return dpr},clr:dpClear,
+          // the controller's D-pad works this widget like a finger on its arrows
+          pad:function(dir,on){if(S.estop||S.play) return;
+            if(on){if(it.tg){var was=!!dpr[dir];dpr={};if(!was) dpr[dir]=1}else if(it.hold){dpr={};dpr[dir]=1}else dpr[dir]=1;dpApply()}
+            else if(!it.tg&&!it.hold&&dpr[dir]){delete dpr[dir];dpApply()}}};
         swPairs(el,it,'.dpbox');
       }else if(it.k==='ps'){
         el.classList.add('psw');
@@ -6467,6 +6482,40 @@ try{
     Object.keys(C.pad.map||{}).forEach(function(b){var m=/^r[png]:(\d)$/.exec(C.pad.map[b]);if(m) n=Math.max(n,+m[1]+1)});return Math.max(1,n)}
   var GPM_N=-1;
   window.mk6GpMapBoard=function(){var n=gpDialN()+'/'+gpSwN();if(n!==GPM_N) buildGpMap()};
+  function gpActCh(a){return /^[frlt]\d/.test(a||'')?+a.slice(1):-1}
+  // hub 4.0 (proportional) sends 7 power steps; a channel's Max power under 100% never reaches the 7th
+  function gpIs40(ch){var sl=Math.floor(ch/PER);return !!(C.hubT&&C.hubT[sl]===4)}
+  function gpRowPaint(row){
+    var b=row.dataset.b,a=C.pad.map[b]||'',ch=gpActCh(a),lb=row.querySelector('.pmlb'),sel=row.querySelector('.pms select');
+    var lt=ch>=0&&!!C.ch[ch]&&C.ch[ch].kind==='light';if(lb) lb.classList.toggle('on',lt);if(sel) sel.classList.toggle('haslb',lt);
+    var px=row.querySelector('.pmx');if(!px) return;
+    var warn=ch>=0&&!lt&&C.ch[ch]&&gpIs40(ch)&&isActive(ch)&&(C.ch[ch].max||100)<100&&/^[fr]/.test(a);
+    var wk=warn?ch+':'+C.ch[ch].max:'';if(px._w!==wk){px._w=wk;
+      var wv=px.querySelector('.pmwarn');if(wv) wv.remove();
+      if(warn){var d=document.createElement('div');d.className='pmwarn';
+        d.appendChild(document.createTextNode('⚠ '+mapT('Max power')+' '+tagOf(ch)+' '+C.ch[ch].max+'% · '+mapT('hub 4.0 never reaches step 7')+' '));
+        var fx=document.createElement('button');fx.type='button';fx.className='pmfix';fx.textContent=mapT('Fix');
+        fx.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();C.ch[ch].max=100;save();try{syncChannel(ch)}catch(_){}
+          Array.prototype.forEach.call(document.querySelectorAll('#gpMap .pm'),gpRowPaint);toast(tagOf(ch)+' · '+mapT('Max power')+' 100%')});
+        d.appendChild(fx);px.appendChild(d)}}
+    px.hidden=!px.firstChild;
+  }
+  // live line under a pressed button's row (called each frame while the Gamepad page is open)
+  window.mk6GpRowLive=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#gpMap .pm'),function(row){
+      var b=row.dataset.b,a=C.pad.map[b]||'',ch=gpActCh(a),px=row.querySelector('.pmx');if(!px) return;
+      var on=ch>=0&&C.ch[ch]&&isActive(ch)&&(GP.mb[b]||(GP.rl&&GP.rl[b])||(GP.ah&&GP.ah[b]));
+      var lv=px.querySelector('.pml');
+      if(!on){if(lv){lv.remove();px.hidden=!px.firstChild}return}
+      var v=Math.round(+(rt.o[ch]!=null&&C.ch[ch].kind!=='light'?rt.o[ch]:rt.t[ch])||0),av=Math.min(100,Math.abs(v));
+      if(!lv){lv=document.createElement('div');lv.className='pml';lv.innerHTML='<b class="pmlt"></b><span class="pmlb2"><i></i></span><b class="pmlv"></b><span class="pmls"></span>';px.prepend(lv);px.hidden=false}
+      var tx=tagOf(ch)+' '+(v<0?'▼':'▲');if(lv._t!==tx){lv._t=tx;lv.querySelector('.pmlt').textContent=tx}
+      var bi=lv.querySelector('i'),w=av+'%';if(bi.style.width!==w){bi.style.width=w;bi.style.background=av>75?'#E24B4A':av>40?'#EF9F27':'#1D9E75'}
+      var pv=av+'%';if(lv._v!==pv){lv._v=pv;lv.querySelector('.pmlv').textContent=pv}
+      var ss=lv.querySelector('.pmls'),stp=gpIs40(ch)&&C.ch[ch].kind!=='light'?Math.min(7,Math.floor(av/100*7+1e-9)):-1,sk=String(stp);
+      if(ss._k!==sk){ss._k=sk;if(stp<0) ss.innerHTML='';else{var h='';for(var i=0;i<7;i++) h+='<i class="'+(i<stp?(i<4?'g':i<6?'y':'r'):'')+'"></i>';ss.innerHTML=h+'<em>4.0 · '+stp+'/7</em>'}}
+    });
+  };
   function buildGpMap(){
     var box=$('#gpMap');if(!BTN_NAMES||!box||!box.appendChild) return;
     box.innerHTML='';GPM_N=gpDialN()+'/'+gpSwN();
@@ -6511,8 +6560,14 @@ try{
         if(!/^[fr]\d/.test(sel.value)) delete C.pad.mt[b];
         tyShow();save();
       });
-      var pw=document.createElement('span');pw.className='pmw';pw.appendChild(sel);pw.appendChild(tys);
-      row.appendChild(nm);row.appendChild(pw);box.appendChild(row);
+      // a light channel shows a bulb in its box; under the row: live power while pressed, hub 4.0 steps and warnings
+      var ps=document.createElement('span');ps.className='pms';ps.appendChild(sel);
+      ps.insertAdjacentHTML('beforeend','<svg class="pmlb" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>');
+      var pw=document.createElement('span');pw.className='pmw';pw.appendChild(ps);pw.appendChild(tys);
+      var px=document.createElement('div');px.className='pmx';px.hidden=true;
+      row.dataset.b=b;row.appendChild(nm);row.appendChild(pw);row.appendChild(px);box.appendChild(row);
+      gpRowPaint(row);
+      sel.addEventListener('change',function(){gpRowPaint(row)});
     });
   }
 
@@ -6574,6 +6629,7 @@ try{
     if(GP.tb) Object.keys(GP.tb).forEach(function(b){var q=GP.tb[b];setT(q.c,q.p,false);S.turbo[q.c]=false;delete GP.tb[b]});
     if(GP.trig){GP.trig=false;if(C.pad.trig>=0) setT(C.pad.trig,0,false)}
     Object.keys(GP.hold).forEach(function(b){setT(GP.hold[b],0,false);delete GP.hold[b]});
+    GP.rl={};GP.sl=[null,null];GP.sd=[null,null];
   }
   function padEdge(g,n){
     var b=g.buttons[n],down=!!(b&&(b.pressed||b.value>0.5)),was=!!GP.btn[n];
@@ -6597,6 +6653,7 @@ try{
   }
   // ramp-up time in ms for held buttons and sticks (0 = straight to full)
   function padRu(){return Math.max(0,Math.min(30,+C.pad.ru||0))*100}
+  function padRd(){return Math.max(0,Math.min(30,+C.pad.rd||0))*100}
   var DIAL_RE=/^r([png])(?::(\d))?$/;
   function padPoll(){
     var g=padInfo();
@@ -6605,6 +6662,14 @@ try{
     if(!!g!==GP.had){GP.had=!!g;if(g) feedback('ok'); else{feedback('lost');GP.mb={}}}
     if(!g||!C.pad.on){releasePad();return}
     dpLog(g);
+    // the D-pad drives the board's D-pad widget for any direction that has no job of its own
+    GP.dw=GP.dw||{};
+    var dpw=C.layout==='board'?bdW.filter(function(q){return q.dpd&&q.dpd.bs.u&&q.dpd.bs.u.isConnected})[0]:null;
+    [[12,'u'],[13,'d'],[14,'l'],[15,'r']].forEach(function(q){var i=q[0],x=g.buttons[i],dn=!!((x&&(x.pressed||x.value>.5))||GP.vk[i]);
+      var l1h=!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5)),mine=dpw&&!(C.pad.map||{})[i]&&!(l1h&&C.pad.cmb&&C.pad.cmb[i]);
+      if(mine&&dn!==!!GP.dw[i]) dpw.dpd.pad(q[1],dn);
+      else if(!mine&&GP.dw[i]&&dpw) dpw.dpd.pad(q[1],false);
+      GP.dw[i]=mine&&dn});
     // every mapping button moves the highlight on the Gamepad page when pressed (not only the D-pad)
     GP.hl=GP.hl||{};
     if(window.v2GpPress) PAD_BTNS.forEach(function(b){var x=g.buttons[b],dn=!!(x&&(x.pressed||x.value>.5));if(dn&&!GP.hl[b]) try{window.v2GpPress(b)}catch(_){}GP.hl[b]=dn});
@@ -6670,9 +6735,15 @@ try{
         if(dn||GP.ah[b]) setT(ch,Math.round(v),false);GP.ah[b]=dn||v!==0;return}
       // Hold: power rises from 0 to full over the ramp-up time (Gamepad › Ramp up), straight back to 0 on release
       GP.hs=GP.hs||{};
-      if(GP.mb[b]){var ru=padRu(),nw2=performance.now();if(!pv||GP.hs[b]===undefined) GP.hs[b]=nw2;
+      if(GP.mb[b]){var ru=padRu(),nw2=performance.now();
+        // pressed again while easing off: carry on up from where it is
+        if(!pv||GP.hs[b]===undefined){GP.hs[b]=nw2-(GP.rl&&GP.rl[b]?Math.abs(rt.t[ch])/100*ru:0);if(GP.rl) delete GP.rl[b]}
         var hv=ru>0?Math.min(100,Math.round(100*(nw2-GP.hs[b])/ru)):100;setT(ch,sg*hv,false);GP.hold[b]=ch}
-      else{delete GP.hs[b];if(GP.hold[b]!==undefined){setT(GP.hold[b],0,false);delete GP.hold[b]}}
+      else{delete GP.hs[b];
+        // Ramp down: back to 0 over the ramp-down time (Gamepad › Ramp down), or straight away
+        if(GP.hold[b]!==undefined){var rdn=padRd(),nw4=performance.now();GP.rl=GP.rl||{};
+          if(rdn>0){if(!GP.rl[b]) GP.rl[b]={c:GP.hold[b],v:rt.t[GP.hold[b]],t0:nw4};var q4=GP.rl[b],f4=1-(nw4-q4.t0)/rdn;if(f4>0){setT(q4.c,Math.round(q4.v*f4),false);return}}
+          delete GP.rl[b];setT(GP.hold[b],0,false);delete GP.hold[b]}}
     });
     var d=C.pad.dead/100, ax=g.axes||[];
     var xs=[[padDz(ax[0],d),padDz(ax[1],d)],[padDz(ax[2],d),padDz(ax[3],d)]];
@@ -6686,12 +6757,17 @@ try{
     for(var k=0;k<n;k++){
       var x=xs[k][0],y=-xs[k][1],act=x!==0||y!==0;
       if(act) noteInput();
+      // Ramp down: a stick let go eases back to the centre over the ramp-down time
+      GP.sl=GP.sl||[null,null];GP.sd=GP.sd||[null,null];var hold=false;
+      if(act){GP.sl[k]=[x,y];GP.sd[k]=null}
+      else if(GP.on[k]&&GP.sl[k]&&padRd()>0){var nw5=performance.now();if(!GP.sd[k]) GP.sd[k]=nw5;var f5=1-(nw5-GP.sd[k])/padRd();
+        if(f5>0){x=GP.sl[k][0]*f5;y=GP.sl[k][1]*f5;hold=true}else{GP.sl[k]=null;GP.sd[k]=null}}
       if(act||GP.on[k]){
         if(stOn[k]) applyStickCh(k?C.pad.rs:C.pad.ls,x,y);
         else if(bp[k]){if(!bp[k].busy()) bp[k].go(x,y)}
         else applyStick(k,x,y)
       }
-      GP.on[k]=act;
+      GP.on[k]=act||hold;
     }
     if(C.pad.trig>=0&&isActive(C.pad.trig)){
       var rt_=g.buttons[7]?g.buttons[7].value:0, lt_=g.buttons[6]?g.buttons[6].value:0;
@@ -6781,7 +6857,7 @@ try{
     'Delete?':'Padam?','Up to 10 templates. Delete one first.':'Maksimum 10 templat. Padam satu dahulu.',
     'Rename widget':'Namakan semula widget','Widget name':'Nama widget','Widget name (empty = default)':'Nama widget (kosong = asal)',
     'No recording':'Tiada rakaman',
-    'Record / stop recording':'Rakam / henti rakam','Play / stop recording':'Main / henti rakaman',' light on/off':' lampu hidup/mati','Ramp up (held buttons and sticks)':'Naik beransur (butang ditekan dan joystick)','Straight to full':'Terus penuh','flip':'tukar','Switch':'Suis',' on/off':' hidup/mati','on/off':'hidup/mati','previous position':'kedudukan sebelum','next position':'kedudukan seterusnya',' forward':' ke depan',' reverse':' undur',' Turbo (hold)':' Turbo (tahan)',
+    'Record / stop recording':'Rakam / henti rakam','Play / stop recording':'Main / henti rakaman',' light on/off':' lampu hidup/mati','hub 4.0 never reaches step 7':'hub 4.0 tidak sampai langkah 7','Fix':'Betulkan','Copy from another model…':'Salin dari model lain…','Copied from':'Disalin dari','Ramp down (when let go)':'Turun beransur (bila dilepas)','Straight to 0':'Terus ke 0','Light channels do not make the controller vibrate.':'Saluran lampu tidak menyebabkan alat kawalan bergetar.','Ramp up (held buttons and sticks)':'Naik beransur (butang ditekan dan joystick)','Straight to full':'Terus penuh','flip':'tukar','Switch':'Suis',' on/off':' hidup/mati','on/off':'hidup/mati','previous position':'kedudukan sebelum','next position':'kedudukan seterusnya',' forward':' ke depan',' reverse':' undur',' Turbo (hold)':' Turbo (tahan)',
     'LOW':'RENDAH','MID':'SEDANG','FULL':'PENUH','BLINK':'KELIP',
     
     'Preview on the screen only. The hub is not connected, so nothing moves.':'Pratonton pada skrin sahaja. Hub belum disambung, jadi tiada yang bergerak.',
@@ -8574,6 +8650,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:193,items:[["new","Gamepad: a light channel shows a bulb in its mapping row, and a note under Feel the speed says light channels do not vibrate"],["new","Gamepad: Copy from another model copies all buttons, types, L1 shortcuts, sticks and ramps"],["new","Gamepad: a pressed button shows its live power under its row (with hub 4.0 power steps 1-7)"],["new","Gamepad: Ramp down eases held buttons and sticks back to 0 when let go (off by default)"],["new","Gamepad: a hub 4.0 channel whose Max power is under 100% is flagged (it never reaches step 7), with a Fix button"],["new","Gamepad: the D-pad drives the board D-pad widget for any direction that has no job of its own"]]},
     {b:192,items:[["better","Gamepad page: pressing any button on the controller moves the yellow highlight to its row in Button mapping (before, only the D-pad did)"]]},
     {b:190,items:[["fix","Gamepad: a held D-pad no longer lets go early when Android cancels its D-pad keys while the hat still holds the press"],["new","Gamepad: the first presses of each D-pad direction go to the connection log, with how long they were held and where they came from"]]},
     {b:189,items:[["better","Gamepad: a held button or a pushed stick now ramps the output up from 0 to 100% (Ramp up, 1.0 s by default, 0 = straight to full)"],["fix","Gamepad: Feel the speed rumble and Light bar by power now work with or without a hub linked; the rumble grows from nothing to the set strength, and the light goes green, yellow, red"],["better","Gamepad: the white flash and rumble on every press from build 188 are gone; the power feedback replaces them"]]},
@@ -8939,7 +9016,7 @@ return API;
     if(el.textContent!==t) el.textContent=t;
   }
   function gpxLive(g){
-    gpRawPaint(g);
+    gpRawPaint(g);try{window.mk6GpRowLive&&window.mk6GpRowLive()}catch(_){}
     var ax=g&&C.pad.on?(g.axes||[]):[],d=C.pad.dead/100;
     [['#gpL',0],['#gpR',2]].forEach(function(q){var p=$(q[0]);if(!p||!p.offsetWidth) return;var kn=p.querySelector('.knob'),dz=p.querySelector('.gpx-dz'),R=Math.max(8,(p.offsetWidth-kn.offsetWidth*0.6)/2-7);
       var x=+ax[q[1]]||0,y=+ax[q[1]+1]||0,m=Math.hypot(x,y);if(m>1){x/=m;y/=m}

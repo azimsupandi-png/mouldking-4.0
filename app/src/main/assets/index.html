@@ -2038,7 +2038,19 @@ html.wr-fl[data-v=home] main{padding-bottom:calc(var(--nav-h,64px) + 40px + min(
 .bdv>.trmk{left:12%;right:12%;height:3px;top:calc(50% - var(--tv,0) * 0.45% * 100 / 100 - 1.5px)}
 .bdhz>.trmk{top:12%;bottom:12%;width:3px;left:calc(50% + var(--tv,0) * 0.45% * 100 / 100 - 1.5px)}
 .trmk.on{opacity:1}
-.pmw{display:flex;gap:6px;min-width:0}.pmw select{min-width:0;flex:1}.pmw .pmt{flex:0 0 7.6em;color:#ffd84a}.pmw .pmt[hidden]{display:none}
+.pmw{display:flex;gap:6px;min-width:0}.pmw select{min-width:0;flex:1}
+.pms{position:relative;display:flex;flex:1;min-width:0}.pms select{flex:1;min-width:0}.pms select.haslb{padding-left:34px}
+.pmlb{position:absolute;left:11px;top:50%;width:17px;height:17px;transform:translateY(-50%);fill:none;stroke:#ffd84a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;display:none;filter:drop-shadow(0 0 3px rgba(255,216,74,.55))}.pmlb.on{display:block}
+.pmx{grid-column:1/-1;display:flex;flex-direction:column;gap:5px;margin:-2px 2px 2px}.pmx[hidden]{display:none}
+.pml{display:flex;align-items:center;gap:8px;font:700 13px/1 inherit;color:#ffd84a;flex-wrap:wrap}.pml .pmlt{min-width:3.2em}
+.pml .pmlb2{flex:1;min-width:80px;height:6px;border-radius:3px;background:rgba(150,160,175,.32);overflow:hidden}.pml .pmlb2 i{display:block;height:100%;width:0;border-radius:3px;background:#1D9E75}
+.pml .pmlv{min-width:2.8em;text-align:right}.pml .pmls{display:flex;align-items:center;gap:3px;flex-basis:100%}.pml .pmls:empty{display:none}
+.pml .pmls i{width:15px;height:11px;border-radius:3px;background:rgba(150,160,175,.32)}.pml .pmls i.g{background:#1D9E75}.pml .pmls i.y{background:#EF9F27}.pml .pmls i.r{background:#E24B4A}
+.pml .pmls em{font-style:normal;font-size:12px;margin-left:6px;color:#ffd84a}
+.pmwarn{font-size:12px;line-height:1.4;color:#EF9F27}.pmfix{background:none;border:0;padding:0 2px;color:#ffd84a;font:700 12px inherit;text-decoration:underline;cursor:pointer}
+.gpcopy{position:relative;margin:6px 0 10px}.gpcopy .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}.gpcopy .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
+.gpcopy select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.gpnote{display:flex;gap:8px;align-items:center}.gpnote svg{flex:none;width:17px;height:17px;fill:none;stroke:#ffd84a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pmw .pmt{flex:0 0 7.6em;color:#ffd84a}.pmw .pmt[hidden]{display:none}
 .bdw.xyw:not(#z){position:relative}
 
 
@@ -3128,6 +3140,7 @@ html.tk-open .toast{z-index:9100}
         <div class="gpx-trg"><b>R2</b><div class="gpx-bar" id="gpR2"></div><output id="gpR2O">0%</output></div>
         <div class="set"><label>Trigger channel (R2 forward, L2 reverse)<select id="gpTrig"></select></label></div>
         <div class="set"><label for="gpRu">Ramp up (held buttons and sticks) <output id="gpRuO">1.0 s</output></label><input id="gpRu" type="range" min="0" max="30" step="1" value="10"></div>
+        <div class="set"><label for="gpRd">Ramp down (when let go) <output id="gpRdO">Straight to 0</output></label><input id="gpRd" type="range" min="0" max="30" step="1" value="0"></div>
         <details class="adv" id="gpLsBox"><summary>Left stick to channels</summary>
           <div class="set hmrow" style="margin-top:8px"><label>Up / down<select id="gpLsA"></select></label><label>Left / right<select id="gpLsB"></select></label></div>
           <div class="set"><label>Steering<select id="gpLsMx"><option value="0">Separate (up/down and left/right)</option><option value="1">Mixed (tank: left and right track)</option></select></label></div>
@@ -3138,7 +3151,7 @@ html.tk-open .toast{z-index:9100}
           <div class="set"><label>Steering<select id="gpRsMx"><option value="0">Separate (up/down and left/right)</option><option value="1">Mixed (tank: left and right track)</option></select></label></div>
           <p class="note">When a channel is chosen, the right stick drives it directly, even if the board has no second joystick.</p>
         </details>
-        <details class="adv"><summary>Button mapping</summary><div class="set" id="gpMap" style="margin-top:8px"></div></details>
+        <details class="adv"><summary>Button mapping</summary><div class="gpcopy" id="gpCopyBox"><button class="btn primary" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy from another model…</span></button><select id="gpCopy" aria-label="Copy the gamepad setup from another model"></select></div><div class="set" id="gpMap" style="margin-top:8px"></div></details>
         <details class="adv" id="gpCmbBox"><summary>L1 shortcuts</summary><p class="note">Hold L1 and press another button. Once any shortcut is set, L1 is only the shortcut key.</p><div class="set" id="gpCmb" style="margin-top:8px"></div></details>
         <details class="adv" id="gpRawBox"><summary>Raw input (for checking a controller)</summary><p class="note">Press a button or move a stick: the numbers the phone reports show here. Tell us what L3 and R3 show if they do not work.</p><pre class="v2-raw" id="gpRaw" aria-live="off">No controller.</pre></details>
         <div class="gpe" id="gpExtras">
@@ -3147,6 +3160,7 @@ html.tk-open .toast{z-index:9100}
             <label class="check" for="gpeRbOn"><input id="gpeRbOn" type="checkbox">Vibrate the controller</label>
             <div class="set-row"><label for="gpeRbSt"><span class="set-top"><span>Strength</span><output id="gpeRbStO">70%</output></span></label><input id="gpeRbSt" type="range" min="10" max="100" step="5" value="70"></div>
             <label class="check" for="gpeRbSpd"><input id="gpeRbSpd" type="checkbox">Feel the speed (rumble grows with motor power)</label>
+            <p class="note gpnote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Light channels do not make the controller vibrate.</span></p>
             <div class="gpe-evs" id="gpeRbEv"></div>
             <button class="btn" id="gpeRbTest" type="button">Test vibration</button>
           </details>

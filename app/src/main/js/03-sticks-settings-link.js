@@ -193,7 +193,7 @@
     activeIdx().forEach(function(i){var o=document.createElement('option');o.value=String(i);o.textContent=tagOf(i)+' · '+C.ch[i].name;gpTrig.appendChild(o)});
     if(C.pad.trig>=0&&!isActive(C.pad.trig)) C.pad.trig=-1;
     gpTrig.value=String(C.pad.trig);
-    gpRuPaint();
+    gpRuPaint();gpRdPaint();gpCopyPaint();
     gpRsPaint();
     for(var s=0;s<3;s++){
       $('#hub'+s).value=String(C.hubs[s]);var hts=$('#hubT'+s);if(hts){hts.value=String(C.hubT[s]);hts.disabled=C.hubs[s]<0}
@@ -245,6 +245,17 @@
   // ramp up for held buttons and sticks, 0..3 s
   function gpRuPaint(){var r=$('#gpRu');if(!r) return;var v=C.pad.ru==null?10:C.pad.ru;r.value=v;$('#gpRuO').textContent=v?(v/10).toFixed(1)+' s':(function(){try{return tr2('Straight to full')}catch(_){return 'Straight to full'}})()}
   (function(){var r=$('#gpRu');if(r) r.addEventListener('input',function(){C.pad.ru=+r.value;gpRuPaint();save()})})();
+  function gpRdPaint(){var r=$('#gpRd');if(!r) return;var v=C.pad.rd||0;r.value=v;$('#gpRdO').textContent=v?(v/10).toFixed(1)+' s':(function(){try{return tr2('Straight to 0')}catch(_){return 'Straight to 0'}})()}
+  (function(){var r=$('#gpRd');if(r) r.addEventListener('input',function(){C.pad.rd=+r.value;gpRdPaint();save()})})();
+  // copy the whole gamepad setup (buttons, types, L1 shortcuts, sticks, ramps) from another model
+  function gpCopyPaint(){var s=$('#gpCopy'),bx=$('#gpCopyBox');if(!s) return;var ot=store.profiles.filter(function(p){return p.id!==store.active});
+    bx.hidden=!ot.length;var key=ot.map(function(p){return p.id+'='+p.name}).join('|')+(store.prefs&&store.prefs.lang||'');
+    if(s._h!==key){s._h=key;s.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent=(function(){try{return tr2('Copy from another model…')}catch(_){return 'Copy from another model…'}})();s.appendChild(o0);
+      ot.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=p.name;s.appendChild(o)})}s.value=''}
+  (function(){var s=$('#gpCopy');if(!s) return;s.addEventListener('focus',gpCopyPaint);s.addEventListener('pointerdown',gpCopyPaint);
+    s.addEventListener('change',function(){var p=store.profiles.filter(function(x){return x.id===s.value})[0];s.value='';if(!p||!p.cfg||!p.cfg.pad) return;
+      releasePad();var on=C.pad.on;var nc=sanitizeCfg(Object.assign({},C,{pad:JSON.parse(JSON.stringify(p.cfg.pad))}));C.pad=nc.pad;C.pad.on=on;save();
+      buildGpMap();try{buildGpCmb()}catch(_){}syncSettings();try{v2GpDraw()}catch(_){}toast(tr2('Copied from')+' '+p.name)})})();
   // Right stick straight to channels (Gamepad page): used instead of the board's second joystick
   // (the left stick has the same choices: #gpLsA / #gpLsB / #gpLsMx -> C.pad.ls)
   function gpRsPaint(){['rs','ls'].forEach(gpStickPaint);stickLabelsPaint()}
