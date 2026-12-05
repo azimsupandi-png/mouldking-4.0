@@ -489,7 +489,7 @@ try{
     d.accentV=3;
     var pd=(c.pad&&typeof c.pad==='object')?c.pad:{};
     var rs0=(pd.rs&&typeof pd.rs==='object')?pd.rs:{},ls0=(pd.ls&&typeof pd.ls==='object')?pd.ls:{};
-    d.pad={on:pd.on!==false,dead:Math.round(num(pd.dead,5,40,12)),trig:Math.round(num(pd.trig,-1,NMAX-1,-1)),map:{},mt:{},
+    d.pad={on:pd.on!==false,dead:Math.round(num(pd.dead,5,40,12)),ru:Math.round(num(pd.ru,0,30,10)),trig:Math.round(num(pd.trig,-1,NMAX-1,-1)),map:{},mt:{},
       // right stick straight to channels (up/down = a, left/right = b, mx = mixed / tank), -1 = not used
       rs:{a:Math.round(num(rs0.a,-1,NMAX-1,-1)),b:Math.round(num(rs0.b,-1,NMAX-1,-1)),mx:rs0.mx===true},
       ls:{a:Math.round(num(ls0.a,-1,NMAX-1,-1)),b:Math.round(num(ls0.b,-1,NMAX-1,-1)),mx:ls0.mx===true}};

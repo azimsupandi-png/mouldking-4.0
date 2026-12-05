@@ -124,6 +124,8 @@
     if(a==='mn'||a==='mp'){var ps=store.profiles||[];if(ps.length<2) return;var k=0;ps.forEach(function(p,i){if(p.id===store.active) k=i});
       var np=ps[(k+(a==='mn'?1:-1)+ps.length)%ps.length];releasePad();switchProfile(np.id);var sel=document.getElementById('prof');if(sel) sel.value=np.id;toast(tr2('Model')+': '+(np.name||''),1500);feedback('ok')}
   }
+  // ramp-up time in ms for held buttons and sticks (0 = straight to full)
+  function padRu(){return Math.max(0,Math.min(30,+C.pad.ru||0))*100}
   var DIAL_RE=/^r([png])(?::(\d))?$/;
   function padPoll(){
     var g=padInfo();
@@ -137,14 +139,12 @@
     // L1 + button shortcuts: while L1 is held those buttons do their shortcut, not their own job; with any shortcut set, L1 is the shortcut key only
     var cmb=C.pad.cmb||{},hasC=Object.keys(cmb).length>0,l1=hasC&&!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5));
     GP.cb=GP.cb||{};
-    if(hasC) Object.keys(cmb).forEach(function(b){var pb=g.buttons[+b],dn=l1&&(!!(pb&&(pb.pressed||pb.value>.5))||!!GP.vk[b]),was=!!GP.cb[b];GP.cb[b]=dn;if(dn&&!was){noteInput();if(window.mk6PadEv) try{window.mk6PadEv('btn')}catch(_){}padCombo(cmb[b])}});
+    if(hasC) Object.keys(cmb).forEach(function(b){var pb=g.buttons[+b],dn=l1&&(!!(pb&&(pb.pressed||pb.value>.5))||!!GP.vk[b]),was=!!GP.cb[b];GP.cb[b]=dn;if(dn&&!was){noteInput();padCombo(cmb[b])}});
     Object.keys(m).forEach(function(b){
       var a=m[b],pb=g.buttons[+b],down=!!(pb&&(pb.pressed||pb.value>0.5))||!!GP.vk[b],was=!!GP.mb[b];
       if(hasC&&(b==='4'||(l1&&cmb[b])||GP.cb[b])) down=false;
       GP.mb[b]=down;
       if(down) noteInput();
-      // feedback on the controller for every mapped button: short rumble and light flash (Gamepad › Vibration / Light bar)
-      if(down&&!was&&a&&window.mk6PadEv) try{window.mk6PadEv('btn')}catch(_){}
       var dm=DIAL_RE.exec(a);
       if(dm){
         if(down&&!was&&!S.estop&&!S.play){
@@ -193,11 +193,18 @@
         // Accelerator: 1 s to full power while held, 1 s back to 0 after
         if(dn) v=sg*Math.min(100,Math.abs(v)+100*dt);else if(GP.ah[b]) v=Math.abs(v)<=100*dt?0:v-Math.sign(v)*100*dt;
         if(dn||GP.ah[b]) setT(ch,Math.round(v),false);GP.ah[b]=dn||v!==0;return}
-      if(GP.mb[b]){setT(ch,c0==='f'?100:-100,false);GP.hold[b]=ch}
-      else if(GP.hold[b]!==undefined){setT(GP.hold[b],0,false);delete GP.hold[b]}
+      // Hold: power rises from 0 to full over the ramp-up time (Gamepad › Ramp up), straight back to 0 on release
+      GP.hs=GP.hs||{};
+      if(GP.mb[b]){var ru=padRu(),nw2=performance.now();if(!pv||GP.hs[b]===undefined) GP.hs[b]=nw2;
+        var hv=ru>0?Math.min(100,Math.round(100*(nw2-GP.hs[b])/ru)):100;setT(ch,sg*hv,false);GP.hold[b]=ch}
+      else{delete GP.hs[b];if(GP.hold[b]!==undefined){setT(GP.hold[b],0,false);delete GP.hold[b]}}
     });
     var d=C.pad.dead/100, ax=g.axes||[];
     var xs=[[padDz(ax[0],d),padDz(ax[1],d)],[padDz(ax[2],d),padDz(ax[3],d)]];
+    // ramp up: a stick pushed from the centre reaches its full value over the ramp-up time
+    var ru2=padRu(),nw3=performance.now();GP.ss=GP.ss||[null,null];
+    xs.forEach(function(v,k){if(!v[0]&&!v[1]){GP.ss[k]=null;return}if(GP.ss[k]===null) GP.ss[k]=nw3;
+      var f=ru2>0?Math.min(1,(nw3-GP.ss[k])/ru2):1;if(f<1){v[0]*=f;v[1]*=f}});
     var bp=gpTargets();
     var stOn=[stickOn(C.pad.ls),stickOn(C.pad.rs)];
     var n=(bp.length>1||stOn[1])?2:1;
@@ -299,7 +306,7 @@
     'Delete?':'Padam?','Up to 10 templates. Delete one first.':'Maksimum 10 templat. Padam satu dahulu.',
     'Rename widget':'Namakan semula widget','Widget name':'Nama widget','Widget name (empty = default)':'Nama widget (kosong = asal)',
     'No recording':'Tiada rakaman',
-    'Record / stop recording':'Rakam / henti rakam','Play / stop recording':'Main / henti rakaman',' light on/off':' lampu hidup/mati','Button press':'Tekan butang','White flash on a button press':'Kelip putih bila butang ditekan','flip':'tukar','Switch':'Suis',' on/off':' hidup/mati','on/off':'hidup/mati','previous position':'kedudukan sebelum','next position':'kedudukan seterusnya',' forward':' ke depan',' reverse':' undur',' Turbo (hold)':' Turbo (tahan)',
+    'Record / stop recording':'Rakam / henti rakam','Play / stop recording':'Main / henti rakaman',' light on/off':' lampu hidup/mati','Ramp up (held buttons and sticks)':'Naik beransur (butang ditekan dan joystick)','Straight to full':'Terus penuh','flip':'tukar','Switch':'Suis',' on/off':' hidup/mati','on/off':'hidup/mati','previous position':'kedudukan sebelum','next position':'kedudukan seterusnya',' forward':' ke depan',' reverse':' undur',' Turbo (hold)':' Turbo (tahan)',
     'LOW':'RENDAH','MID':'SEDANG','FULL':'PENUH','BLINK':'KELIP',
     
     'Preview on the screen only. The hub is not connected, so nothing moves.':'Pratonton pada skrin sahaja. Hub belum disambung, jadi tiada yang bergerak.',

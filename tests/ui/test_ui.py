@@ -595,7 +595,7 @@ async def t_gpmap(b):
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("""window.__gpB=-1;window.__gpV={};navigator.getGamepads=function(){var B=[];for(var i=0;i<17;i++){var v=window.__gpV[i]||(i===window.__gpB?1:0);B.push({pressed:v>.5,value:v})}
-      return [{id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',connected:true,mapping:'standard',axes:[0,0,0,0],buttons:B}]};mk6Go('m-pad')""")
+      return [{id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',connected:true,mapping:'standard',axes:[0,0,0,0],buttons:B}]};__t.C.pad.ru=0;mk6Go('m-pad')""")
     await pg.wait_for_timeout(300)
     bad = []
     for btn in [0, 1, 2, 3, 4, 5, 10, 11, 12, 13, 14, 15]:
@@ -732,7 +732,7 @@ async def t_fix5(b):
     await pg.wait_for_timeout(200)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
     await pg.evaluate("""(()=>{window.__gp={connected:true,id:'pad',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
-      navigator.getGamepads=()=>[window.__gp];__t.C.pad.on=true;__t.C.pad.map={10:'f0'};document.getElementById('hubConn').click();onHubState('ready')})()""")
+      navigator.getGamepads=()=>[window.__gp];__t.C.pad.on=true;__t.C.pad.ru=0;__t.C.pad.map={10:'f0'};document.getElementById('hubConn').click();onHubState('ready')})()""")
     await pg.wait_for_timeout(200)
     await pg.evaluate("window.mk6PadKey(10,true)"); await pg.wait_for_timeout(300)
     r1 = await pg.evaluate("__t.rt.t[0]")
@@ -762,7 +762,7 @@ async def t_fix5(b):
     await pg.wait_for_timeout(500)
     r = await pg.evaluate("+String(window.__last||'0').split(',')[0]")
     check('reverse on such a port reaches the hub', r < 0, r)
-    await pg.evaluate("""(()=>{window.__gp.buttons[10]={pressed:true,value:1};window.__gp.axes=[0,0,0.5,-1];navigator.getGamepads=()=>[window.__gp];__t.C.pad.on=true;mk6Go('m-pad')})()""")
+    await pg.evaluate("""(()=>{window.__gp.buttons[10]={pressed:true,value:1};window.__gp.axes=[0,0,0.5,-1];navigator.getGamepads=()=>[window.__gp];__t.C.pad.on=true;__t.C.pad.ru=0;mk6Go('m-pad')})()""")
     await pg.wait_for_timeout(300)
     await pg.evaluate("document.getElementById('gpRawBox').open=true")
     await pg.wait_for_timeout(400)
@@ -772,14 +772,14 @@ async def t_fix5(b):
     await pg.evaluate("""(()=>{const mk=(id)=>({connected:true,id:id,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))});
       const tp=mk('Wireless Controller Touchpad (STANDARD GAMEPAD Vendor: 054c)'),pad=mk('Wireless Controller (STANDARD GAMEPAD Vendor: 054c)');
       tp.axes=[0.75,0.74,0,0];pad.buttons[11]={pressed:true,value:1};window.__pads=[tp,pad];navigator.getGamepads=()=>window.__pads;
-      __t.rt.t[0]=0;__t.C.pad.on=true;__t.C.pad.map={11:'f1'};mk6Go('m-pad')})()""")
+      __t.rt.t[0]=0;__t.C.pad.on=true;__t.C.pad.ru=0;__t.C.pad.map={11:'f1'};mk6Go('m-pad')})()""")
     await pg.wait_for_timeout(500)
     r = await pg.evaluate("[__t.rt.t[1],__t.rt.t[0],document.getElementById('gpRaw').textContent]")
     check('PS4: R3 on the controller drives its mapping, the touchpad does not move the sticks', r[0] == 100 and r[1] == 0, r)
     check('PS4: raw input lists both and marks the controller in use', '\u25b6 Wireless Controller (STANDARD' in r[2] and 'Touchpad' in r[2], r[2])
     # Right stick straight to channels, with no second board joystick
     await pg.evaluate("""(()=>{const pad={connected:true,id:'Wireless Controller',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
-      window.__rp=pad;navigator.getGamepads=()=>[pad];__t.C.pad.on=true;__t.C.pad.map={};for(let i=0;i<6;i++) __t.rt.t[i]=0;__t.C.pad.rs={a:-1,b:-1,mx:false};mk6Go('drive')})()""")
+      window.__rp=pad;navigator.getGamepads=()=>[pad];__t.C.pad.on=true;__t.C.pad.ru=0;__t.C.pad.map={};for(let i=0;i<6;i++) __t.rt.t[i]=0;__t.C.pad.rs={a:-1,b:-1,mx:false};mk6Go('drive')})()""")
     await pg.evaluate("window.__rp.axes=[0,0,0.9,-0.9]"); await pg.wait_for_timeout(300)
     r0 = await pg.evaluate("[__t.rt.t[2],__t.rt.t[3]]")
     await pg.evaluate("window.__rp.axes=[0,0,0,0];mk6Go('m-pad')"); await pg.wait_for_timeout(300)
@@ -866,7 +866,7 @@ async def t_btypes(b):
     check('TR Train: double tap goes to 0', await pg.evaluate(rt0) == 0, await pg.evaluate(rt0))
     # gamepad types
     await pg.evaluate("""window.__gpB=-1;navigator.getGamepads=function(){var B=[];for(var i=0;i<17;i++)B.push({pressed:i===window.__gpB,value:i===window.__gpB?1:0});return [{id:'Wireless Controller',connected:true,mapping:'standard',axes:[0,0,0,0],buttons:B}]};
-      __t.C.pad.on=true;__t.C.pad.map={0:'f0',1:'f1'};__t.C.pad.mt={0:'t',1:'a'};__t.C.layout='std'""")
+      __t.C.pad.on=true;__t.C.pad.ru=0;__t.C.pad.map={0:'f0',1:'f1'};__t.C.pad.mt={0:'t',1:'a'};__t.C.layout='std'""")
     W2 = "new Promise(r=>setTimeout(()=>r(%s),160))"
     a = await pg.evaluate("window.__gpB=0;" + W2 % "__t.rt.t[0]")
     b2 = await pg.evaluate("window.__gpB=-1;" + W2 % "__t.rt.t[0]")
@@ -880,35 +880,35 @@ async def t_btypes(b):
     await ctx.close()
 
 async def t_b188(b):
-    # Build 188: every mapped button gives a short rumble and a white light flash on the controller (3 hubs, D-pad to A3..D3)
+    # Build 189: held buttons and sticks ramp up 0 -> 100; rumble and light bar follow the power, with or without a hub
     ctx, pg = await page(b, w=844, h=390)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    await pg.evaluate("var C=__t.C;C.hubs=[0,1,2];C.hubT=[40,6,4];__t.save()")
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("""(()=>{var B=window.MK6Bridge;window.__pc=[];
       B.padCaps=function(){return JSON.stringify({name:'Wireless Controller Touchpad',rumble:true,light:true,touch:true,tilt:true,api:31})};
-      B.padRumble=function(s,ms){__pc.push(['r',s,ms])};B.padLight=function(c){__pc.push(['l',(c>>>0).toString(16)])};B.padTouch=function(){};B.padTilt=function(){};
+      B.padRumble=function(s,ms){__pc.push(['r',s,ms,performance.now()])};B.padLight=function(c){__pc.push(['l',(c>>>0).toString(16)])};B.padTouch=function(){};B.padTilt=function(){};
       window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
-      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;C.pad.map={12:'f12',13:'f13',14:'f14',15:'f15'};__t.save();
-      document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')})()""")
-    await pg.wait_for_timeout(500)
-    out = []
-    for n in (12, 13, 14, 15):
-        await pg.evaluate("__pc.length=0;mk6PadKey(%d,true)" % n); await pg.wait_for_timeout(300)
-        r = await pg.evaluate("[__t.rt.t[%d],__pc.some(x=>x[0]==='r'&&x[2]===40),__pc.filter(x=>x[0]==='l').length>=2]" % n)
-        await pg.evaluate("mk6PadKey(%d,false)" % n); await pg.wait_for_timeout(300)
-        out.append(r)
-    check('188 each D-pad key drives its hub 3 channel with a rumble and a light flash', out == [[100, True, True]] * 4, out)
-    await pg.evaluate("mk6Go('m-pad')"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[!!document.querySelector('#gpeRbEv [data-ev=btn][aria-pressed=true]'),document.getElementById('gpeLtBtn').checked]")
-    check('188 the button press feedback can be switched off (on by default)', r == [True, True], r)
-    await pg.evaluate("document.getElementById('gpeLt').open=true;document.getElementById('gpeRb').open=true")
-    await pg.evaluate("document.querySelector('#gpeRbEv [data-ev=btn]').click();document.querySelector('label[for=gpeLtBtn]').click()"); await pg.wait_for_timeout(150)
-    await pg.evaluate("__pc.length=0;mk6PadKey(12,true)"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[__pc.some(x=>x[0]==='r'&&x[2]===40),__pc.some(x=>x[0]==='l')]")
+      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;C.pad.map={12:'f0'};C.ramp=0;__t.save();mk6Go('m-pad')})()""")
+    await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[__t.C.pad.ru,document.getElementById('gpRuO').textContent]")
+    check('189 ramp up defaults to 1.0 s', r == [10, '1.0 s'], r)
+    await pg.evaluate("document.getElementById('gpeRb').open=true;document.getElementById('gpeLt').open=true;var c=document.getElementById('gpeRbSpd');if(!c.checked) c.click();document.querySelector('#gpeLtM [data-m=pow]').click()")
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("__pc.length=0;mk6PadKey(12,true)")
+    seen = []
+    for k in range(6):
+        await pg.wait_for_timeout(220); seen.append(await pg.evaluate("Math.round(__t.rt.t[0])"))
+    rr = await pg.evaluate("__pc.filter(x=>x[0]==='r').map(x=>x[1])")
+    ll = await pg.evaluate("[...new Set(__pc.filter(x=>x[0]==='l').map(x=>x[1].slice(-6)))]")
+    await pg.evaluate("mk6PadKey(12,false)"); await pg.wait_for_timeout(250)
+    off = await pg.evaluate("__t.rt.t[0]")
+    check('189 a held button rises from 0 to 100 (no hub linked) and drops on release', seen[0] < 40 and seen == sorted(seen) and seen[-1] == 100 and off == 0, [seen, off])
+    check('189 the rumble grows with the power', len(rr) >= 3 and rr[0] < rr[-1], rr)
+    check('189 the light bar goes green, yellow, then red as the power rises', len(ll) >= 3, ll)
+    await pg.evaluate("__t.C.pad.ru=0;__t.save()")
+    await pg.evaluate("mk6PadKey(12,true)"); await pg.wait_for_timeout(150); r = await pg.evaluate("__t.rt.t[0]")
     await pg.evaluate("mk6PadKey(12,false)")
-    check('188 with both off, a press gives no rumble or flash', r == [False, False], r)
-    check('188 no page errors', not pg.errors, pg.errors)
+    check('189 ramp up 0 goes straight to full', r == 100, r)
+    check('189 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 
 async def t_b187(b):
@@ -916,7 +916,7 @@ async def t_b187(b):
     ctx, pg = await page(b)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("""(()=>{window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
-      navigator.getGamepads=()=>[window.__gp];__t.C.pad.on=true;__t.C.pad.map={};document.getElementById('hubConn').click();onHubState('ready');mk6Go('m-pad')})()""")
+      navigator.getGamepads=()=>[window.__gp];__t.C.pad.on=true;__t.C.pad.ru=0;__t.C.pad.map={};document.getElementById('hubConn').click();onHubState('ready');mk6Go('m-pad')})()""")
     await pg.wait_for_timeout(400)
     await pg.evaluate("document.querySelector('#gpPic .gp-b[data-b=\"15\"]').scrollIntoView({block:'center'})")
     await pg.click('#gpPic .gp-b[data-b="15"]'); await pg.wait_for_timeout(300)
@@ -942,7 +942,7 @@ async def t_b186b(b):
     ctx, pg = await page(b, w=844, h=390)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("""(()=>{window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
-      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;C.pad.cmb={};
+      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;C.pad.ru=0;C.pad.cmb={};
       C.board=[{k:'xy',w:1,g:[0,0,16,14],c:2,d:3},{k:'rs',w:1,g:[16,0,16,14],ns:6},{k:'xy',w:1,g:[32,0,16,14],c:0,d:1},{k:'e',w:1,g:[48,0,8,8]}];__t.save();__t.syncBoard();
       document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')})()""")
     await pg.wait_for_timeout(500)
@@ -972,7 +972,7 @@ async def t_b186(b):
     ctx, pg = await page(b, w=844, h=390)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("""(()=>{window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
-      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;
+      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;C.pad.ru=0;
       C.board=[{k:'rs',w:1,g:[0,0,16,14],ns:6},{k:'rs',w:1,g:[16,0,16,14],ns:6,hb:1},{k:'w',w:1,g:[0,14,24,7],c:0,d:1},{k:'w',w:1,g:[24,14,24,7],c:2,d:3,mid:1},{k:'e',w:1,g:[32,0,16,14]}];__t.save();__t.syncBoard();
       document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')})()""")
     await pg.wait_for_timeout(500)
@@ -1032,7 +1032,7 @@ async def t_b180(b):
     check('B180 E-Stop release gives a short pulse', 320 in r and 90 in r, r)
     # L1 shortcuts: L1 + Cross runs a sequence; L1 alone and Cross alone keep quiet while held together
     await pg.evaluate("""__t.C.seq=[{id:'q1',name:'Dig',loop:false,reps:1,speed:1,delay:0,tk:{b:[{c:0,t:0,d:2,p:60,e:0,m:0}],l:[0],z:null,mk:[]}}];
-      __t.C.pad.on=true;__t.C.pad.map={0:'f1',4:'f2'};__t.C.pad.cmb={0:'s:q1',15:'md'};__t.save();__t.switchProfile(__t.store.active);mk6Go('m-pad')""")
+      __t.C.pad.on=true;__t.C.pad.ru=0;__t.C.pad.map={0:'f1',4:'f2'};__t.C.pad.cmb={0:'s:q1',15:'md'};__t.save();__t.switchProfile(__t.store.active);mk6Go('m-pad')""")
     await pg.wait_for_timeout(400)
     r = await pg.evaluate("[document.querySelectorAll('#gpCmb select').length,document.querySelector('#gpCmb select').value]")
     check('B180 L1 shortcuts list nine buttons with the saved choice', r == [9, 's:q1'], r)
