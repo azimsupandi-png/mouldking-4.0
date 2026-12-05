@@ -8545,6 +8545,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:187,items:[["fix","Gamepad picture: tapping a button or its + now unfolds Button mapping and opens that button's list of jobs (before, nothing showed while the section was folded)"],["fix","Gamepad: D-pad keys a controller sends as keys now reach the mapping, and no longer move the page focus"]]},
     {b:186,items:[["fix","Gamepad: each dial selector on the board has its own buttons (previous, next, on/off); before, only the first one worked"],["new","Gamepad: a button can flip each switch (A / B) on the board"],["fix","Gamepad: on/off on a motor channel no longer turns it into a light"],["fix","Gamepad: the mapping list follows board changes and the language"],["fix","Gamepad: the sticks now drive XY pads on the board (left stick the first, right stick the second), shaped by each pad and joystick's own tuning"],["fix","Gamepad: a D-pad that Android sends as hat axes now works for mapped buttons and L1 shortcuts"]]},
     {b:185,items:[["better","Landscape bar: the Record icon now sits next to the hub pill, and the menu sits next to the lock"]]},
     {b:184,items:[["better","Landscape bar: Cruise and Focus mode made way for a Record icon between the menu and the lock (tap to record, tap again to stop; the time shows while it records)"]]},
@@ -8927,7 +8928,11 @@ return API;
     GPSEL=b;v2GpDraw();
     var rows=document.querySelectorAll('#gpMap .pm'),i=PAD_BTNS.indexOf(b),row=rows[i];
     Array.prototype.forEach.call(rows,function(r){r.classList.toggle('v2sel',r===row)});
-    if(row){try{row.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}var sel=row.querySelector('select');if(sel&&!press) try{sel.focus()}catch(_){}}
+    // the row can sit inside a folded section (Button mapping): unfold every section around it first
+    for(var dp=row&&row.parentNode;dp&&dp!==document.body;dp=dp.parentNode) if(dp.tagName==='DETAILS'&&!dp.open) dp.open=true;
+    if(row){try{row.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}var sel=row.querySelector('select');if(sel&&!press){try{sel.focus()}catch(_){}
+      // a tap on a button (or its + chip) opens the list of jobs straight away
+      try{if(typeof sel.showPicker==='function') sel.showPicker()}catch(_){}}}
     if(press) v2T($('#gpHint'),'Button '+BTN_NAMES[b]+' found: pick what it does.');
   }
   window.v2GpPress=function(b){if(V2.v==='m-pad'&&BTN_NAMES[b]) v2GpFocus(b,true)};

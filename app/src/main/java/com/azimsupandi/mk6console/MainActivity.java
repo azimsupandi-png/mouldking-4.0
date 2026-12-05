@@ -385,6 +385,18 @@ public class MainActivity extends Activity {
             }
             return true;
         }
+        // D-pad keys from a controller (some send the D-pad as keys, and Android turns the hat into keys when
+        // the page does not take it): passed to the page as buttons 12-15 and kept from moving the page focus.
+        int dk = event.getKeyCode();
+        int didx = dk == KeyEvent.KEYCODE_DPAD_UP ? 12 : dk == KeyEvent.KEYCODE_DPAD_DOWN ? 13 : dk == KeyEvent.KEYCODE_DPAD_LEFT ? 14 : dk == KeyEvent.KEYCODE_DPAD_RIGHT ? 15 : -1;
+        if (didx >= 0 && web != null && pageReady && fromPad(event)) {
+            if (event.getRepeatCount() == 0 && (event.getAction() == KeyEvent.ACTION_DOWN || event.getAction() == KeyEvent.ACTION_UP)) {
+                boolean dn = event.getAction() == KeyEvent.ACTION_DOWN;
+                if (dn && padKeysSeen.add(dk)) ConnLog.add("Gamepad key: " + KeyEvent.keyCodeToString(dk));
+                web.evaluateJavascript("window.mk6PadKey&&window.mk6PadKey(" + didx + "," + dn + ")", null);
+            }
+            return true;
+        }
         // Gamepad buttons: the first press of each key is logged (to tell which code a controller sends),
         // and the stick buttons are also passed to the page directly, for controllers whose L3 / R3
         // never reach the page's gamepad buttons 10 and 11.
@@ -398,6 +410,17 @@ public class MainActivity extends Activity {
             }
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    private static boolean fromPad(KeyEvent e) {
+        int src = e.getSource();
+        if ((src & android.view.InputDevice.SOURCE_GAMEPAD) == android.view.InputDevice.SOURCE_GAMEPAD) return true;
+        if ((src & android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) return true;
+        android.view.InputDevice d = e.getDevice();
+        if (d == null || d.isVirtual()) return false;
+        int ds = d.getSources();
+        return (ds & android.view.InputDevice.SOURCE_GAMEPAD) == android.view.InputDevice.SOURCE_GAMEPAD
+                || (ds & android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK;
     }
 
     private final java.util.Set<Integer> padKeysSeen = new java.util.HashSet<>();
