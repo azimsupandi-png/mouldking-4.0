@@ -879,6 +879,38 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b188(b):
+    # Build 188: every mapped button gives a short rumble and a white light flash on the controller (3 hubs, D-pad to A3..D3)
+    ctx, pg = await page(b, w=844, h=390)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var C=__t.C;C.hubs=[0,1,2];C.hubT=[40,6,4];__t.save()")
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("""(()=>{var B=window.MK6Bridge;window.__pc=[];
+      B.padCaps=function(){return JSON.stringify({name:'Wireless Controller Touchpad',rumble:true,light:true,touch:true,tilt:true,api:31})};
+      B.padRumble=function(s,ms){__pc.push(['r',s,ms])};B.padLight=function(c){__pc.push(['l',(c>>>0).toString(16)])};B.padTouch=function(){};B.padTilt=function(){};
+      window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+      navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;C.pad.map={12:'f12',13:'f13',14:'f14',15:'f15'};__t.save();
+      document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')})()""")
+    await pg.wait_for_timeout(500)
+    out = []
+    for n in (12, 13, 14, 15):
+        await pg.evaluate("__pc.length=0;mk6PadKey(%d,true)" % n); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("[__t.rt.t[%d],__pc.some(x=>x[0]==='r'&&x[2]===40),__pc.filter(x=>x[0]==='l').length>=2]" % n)
+        await pg.evaluate("mk6PadKey(%d,false)" % n); await pg.wait_for_timeout(300)
+        out.append(r)
+    check('188 each D-pad key drives its hub 3 channel with a rumble and a light flash', out == [[100, True, True]] * 4, out)
+    await pg.evaluate("mk6Go('m-pad')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!document.querySelector('#gpeRbEv [data-ev=btn][aria-pressed=true]'),document.getElementById('gpeLtBtn').checked]")
+    check('188 the button press feedback can be switched off (on by default)', r == [True, True], r)
+    await pg.evaluate("document.getElementById('gpeLt').open=true;document.getElementById('gpeRb').open=true")
+    await pg.evaluate("document.querySelector('#gpeRbEv [data-ev=btn]').click();document.querySelector('label[for=gpeLtBtn]').click()"); await pg.wait_for_timeout(150)
+    await pg.evaluate("__pc.length=0;mk6PadKey(12,true)"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[__pc.some(x=>x[0]==='r'&&x[2]===40),__pc.some(x=>x[0]==='l')]")
+    await pg.evaluate("mk6PadKey(12,false)")
+    check('188 with both off, a press gives no rumble or flash', r == [False, False], r)
+    check('188 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def t_b187(b):
     # Build 187: tapping a button (or its + chip) on the gamepad picture goes to its job list; remapping lets go of the old job
     ctx, pg = await page(b)
@@ -3294,7 +3326,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

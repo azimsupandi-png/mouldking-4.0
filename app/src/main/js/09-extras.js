@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:188,items:[["new","Gamepad: every mapped button gives a short rumble and a white light bar flash when pressed, so you can check the mapping without a hub (Vibration › Button press, Light bar › White flash)"]]},
     {b:187,items:[["fix","Gamepad picture: tapping a button or its + now unfolds Button mapping and opens that button's list of jobs (before, nothing showed while the section was folded)"],["fix","Gamepad: D-pad keys a controller sends as keys now reach the mapping, and no longer move the page focus"]]},
     {b:186,items:[["fix","Gamepad: each dial selector on the board has its own buttons (previous, next, on/off); before, only the first one worked"],["new","Gamepad: a button can flip each switch (A / B) on the board"],["fix","Gamepad: on/off on a motor channel no longer turns it into a light"],["fix","Gamepad: the mapping list follows board changes and the language"],["fix","Gamepad: the sticks now drive XY pads on the board (left stick the first, right stick the second), shaped by each pad and joystick's own tuning"],["fix","Gamepad: a D-pad that Android sends as hat axes now works for mapped buttons and L1 shortcuts"]]},
     {b:185,items:[["better","Landscape bar: the Record icon now sits next to the hub pill, and the menu sits next to the lock"]]},
@@ -913,21 +914,27 @@
   (function(){
     var box=document.getElementById('gpExtras');if(!box) return;
     function cfg(){var g=store.prefs.gpx;if(!g||typeof g!=='object') g=store.prefs.gpx={};
-      if(!g.rb) g.rb={on:true,st:70,ev:{estop:1,link:1,mode:1,rec:0,seq:0,weak:1}};if(g.rb.spd===undefined) g.rb.spd=false;if(g.rb.ev.weak===undefined) g.rb.ev.weak=1;if(g.rb.ev.free===undefined) g.rb.ev.free=1;
+      if(!g.rb) g.rb={on:true,st:70,ev:{estop:1,link:1,mode:1,rec:0,seq:0,weak:1}};if(g.rb.spd===undefined) g.rb.spd=false;if(g.rb.ev.weak===undefined) g.rb.ev.weak=1;if(g.rb.ev.free===undefined) g.rb.ev.free=1;if(g.rb.ev.btn===undefined) g.rb.ev.btn=1;
       if(!g.ti) g.ti={on:false,c:-1,deg:35,inv:false};
-      if(!g.lt) g.lt={m:'mode',col:'#ffc400',br:60,stop:1,bat:1};if(g.lt.ds===undefined) g.lt.ds=1;
+      if(!g.lt) g.lt={m:'mode',col:'#ffc400',br:60,stop:1,bat:1};if(g.lt.ds===undefined) g.lt.ds=1;if(g.lt.btn===undefined) g.lt.btn=1;
       if(!g.tp) g.tp={on:false,click:'estop',dbl:'seq1'};
       return g}
     var CAPS={};
     function caps(){try{CAPS=NB&&NB.padCaps?JSON.parse(NB.padCaps()||'{}'):{}}catch(_){CAPS={}}return CAPS}
-    var EVN=[['estop','E-Stop'],['free','E-Stop released'],['link','Hub disconnected'],['weak','Weak hub signal'],['mode','Drive mode change'],['rec','Recording start / stop'],['seq','Sequence finished']];
+    var EVN=[['btn','Button press'],['estop','E-Stop'],['free','E-Stop released'],['link','Hub disconnected'],['weak','Weak hub signal'],['mode','Drive mode change'],['rec','Recording start / stop'],['seq','Sequence finished']];
     var ACT=[['','Nothing'],['estop','E-Stop'],['stop','Stop all channels'],['mode','Next drive mode'],['seq1','Quick sequence 1'],['seq2','Quick sequence 2'],['rec','Record / stop recording']];
     var SW=['#ffc400','#1D9E75','#3b8fe0','#E24B4A','#9b6cf0','#ffffff'];
     var MODECOL=['#1D9E75','#3b8fe0','#E24B4A'];
     // ---- vibration ----
     function rumble(ms,mul){var g=cfg();if(!g.rb.on||!(NB&&NB.padRumble)) return;try{NB.padRumble(Math.round(g.rb.st*2.55*(mul||1)),ms)}catch(_){}}
-    var PAT={estop:[[320,1]],free:[[90,.8]],link:[[140,1],[140,1]],weak:[[70,.9],[70,.9],[70,.9]],mode:[[60,.7]],rec:[[110,.8]],seq:[[90,.8],[90,.8]]};
+    var PAT={btn:[[40,.55]],estop:[[320,1]],free:[[90,.8]],link:[[140,1],[140,1]],weak:[[70,.9],[70,.9],[70,.9]],mode:[[60,.7]],rec:[[110,.8]],seq:[[90,.8],[90,.8]]};
+    // a mapped button pressed: a short white flash of the light bar (then back to what it was showing)
+    var BTNF=0;
+    function btnFlash(){var g=cfg().lt;if(!g.btn||(g.stop&&S.estop)) return;clearTimeout(BTNF);
+      try{NB&&NB.padLight&&NB.padLight(hex('#ffffff',Math.max(40,g.br))|0)}catch(_){}LT.last=null;
+      BTNF=setTimeout(function(){LT.last=null;ltSend(ltWant())},140)}
     window.mk6PadEv=function(k){
+      if(k==='btn') btnFlash();
       if(k==='estop'||k==='estopoff'||k==='mode') ltPaint();
       var g=cfg(),key=k==='estopoff'?'free':k;if(!key||!g.rb.ev[key]) return;
       var t=0;(PAT[key]||[]).forEach(function(q){setTimeout(function(){rumble(q[0],q[1])},t);t+=q[0]+120})};
@@ -1017,7 +1024,7 @@
       [].forEach.call(document.querySelectorAll('#gpeLtM [data-m]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-m')===g.lt.m))});
       var sw=document.getElementById('gpeLtSw'),cur=g.lt.m==='model'?modelCol():g.lt.col;sw.hidden=g.lt.m!=='one'&&g.lt.m!=='model';sw.innerHTML=SW.map(function(c){return '<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'" aria-pressed="'+(c===cur)+'"></button>'}).join('');
       document.getElementById('gpeLtBr').value=g.lt.br;document.getElementById('gpeLtBrO').textContent=g.lt.br+'%';
-      document.getElementById('gpeLtStop').checked=!!g.lt.stop;document.getElementById('gpeLtBat').checked=!!g.lt.bat;document.getElementById('gpeLtDs').checked=!!g.lt.ds;
+      document.getElementById('gpeLtStop').checked=!!g.lt.stop;document.getElementById('gpeLtBat').checked=!!g.lt.bat;document.getElementById('gpeLtDs').checked=!!g.lt.ds;var lb_=document.getElementById('gpeLtBtn');if(lb_) lb_.checked=!!g.lt.btn;
       document.getElementById('gpeTpOn').checked=!!g.tp.on;
       document.getElementById('gpeTi').classList.toggle('na',nat&&!!c.name&&!c.tilt);
       document.getElementById('gpeTiOn').checked=!!g.ti.on;document.getElementById('gpeTiInv').checked=!!g.ti.inv;document.getElementById('gpeTiDeg').value=g.ti.deg;document.getElementById('gpeTiDegO').textContent=g.ti.deg+'°';
@@ -1029,7 +1036,7 @@
     window.mk6GpePaint=function(){caps();uiPaint()};
     function ch(){save();uiPaint();LT.last=null;ltPaint();tpSync();spdSync();tiSync()}
     box.addEventListener('change',function(e){var t=e.target,g=cfg();
-      if(t.id==='gpeRbOn') g.rb.on=t.checked;else if(t.id==='gpeRbSpd') g.rb.spd=t.checked;else if(t.id==='gpeTiOn') g.ti.on=t.checked;else if(t.id==='gpeTiInv') g.ti.inv=t.checked;else if(t.id==='gpeTiC') g.ti.c=+t.value;else if(t.id==='gpeLtStop') g.lt.stop=t.checked;else if(t.id==='gpeLtBat') g.lt.bat=t.checked;else if(t.id==='gpeLtDs') g.lt.ds=t.checked;
+      if(t.id==='gpeRbOn') g.rb.on=t.checked;else if(t.id==='gpeRbSpd') g.rb.spd=t.checked;else if(t.id==='gpeTiOn') g.ti.on=t.checked;else if(t.id==='gpeTiInv') g.ti.inv=t.checked;else if(t.id==='gpeTiC') g.ti.c=+t.value;else if(t.id==='gpeLtStop') g.lt.stop=t.checked;else if(t.id==='gpeLtBat') g.lt.bat=t.checked;else if(t.id==='gpeLtDs') g.lt.ds=t.checked;else if(t.id==='gpeLtBtn') g.lt.btn=t.checked;
       else if(t.id==='gpeTpOn') g.tp.on=t.checked;
       else if(t.getAttribute('data-k')) g.tp[t.getAttribute('data-k')]=t.value;
       else return;ch()});
