@@ -80,7 +80,19 @@
   // ---- Gamepad (browser Gamepad API; standard mapping) ----
   var GP={on:[false,false],trig:false,btn:{},stat:'',had:false,hold:{},mb:{},vk:{}};
   // L3 / R3 sent straight from Android (MainActivity) for controllers whose stick buttons never reach the gamepad API
-  window.mk6PadKey=function(i,d){GP.vk[i]=!!d;if(d) noteInput();if(d&&typeof window.v2GpPress==='function') window.v2GpPress(i)};
+  // buttons Android passes on itself, per source (b = keys like L3 / R3, h = D-pad hat axes, k = D-pad keys): a button is
+  // down while any source holds it, so one source letting go (Android cancels its D-pad keys) does not end a held press
+  GP.vs={};
+  window.mk6PadKey=function(i,d,src){var k=src||'b';(GP.vs[k]=GP.vs[k]||{})[i]=!!d;
+    var any=false;Object.keys(GP.vs).forEach(function(q){if(GP.vs[q][i]) any=true});GP.vk[i]=any;
+    if(d) noteInput();if(d&&typeof window.v2GpPress==='function') window.v2GpPress(i)};
+  // the first few D-pad presses go to the connection log with where they came from and how long they were held
+  var DPN=['up','down','left','right'],DPL={};
+  function dpLog(g){for(var i=12;i<16;i++){var pb=g.buttons[i],api=!!(pb&&(pb.pressed||pb.value>.5)),h=!!(GP.vs.h&&GP.vs.h[i]),k=!!(GP.vs.k&&GP.vs.k[i]);
+    var q=DPL[i]=DPL[i]||{n:0,t:0,s:''},dn=api||h||k;
+    if(dn&&!q.t){q.t=performance.now();q.s=''}
+    if(dn){if(api&&q.s.indexOf('page')<0) q.s+=' page';if(h&&q.s.indexOf('hat')<0) q.s+=' hat';if(k&&q.s.indexOf('keys')<0) q.s+=' keys'}
+    if(!dn&&q.t){var ms=Math.round(performance.now()-q.t);q.t=0;if(q.n<3){q.n++;try{NB&&NB.logNote&&NB.logNote('Gamepad D-pad '+DPN[i-12]+': held '+ms+' ms, from'+(q.s||' nothing'))}catch(_){}}}}}
   // Android splits some controllers (PS4 / PS5) into several gamepads: the controller itself, its
   // touchpad and its motion sensors. Use the controller: never the touchpad or the sensors when the
   // controller is there, then a standard mapping, then a full set of buttons.
@@ -133,6 +145,7 @@
     if(typeof V2!=='undefined'&&V2&&V2.v==='m-pad') gpxLive(g);
     if(!!g!==GP.had){GP.had=!!g;if(g) feedback('ok'); else{feedback('lost');GP.mb={}}}
     if(!g||!C.pad.on){releasePad();return}
+    dpLog(g);
     if(padEdge(g,8)) setEstop(true);
     if(padEdge(g,9)) setEstop(false);
     var m=C.pad.map||{};

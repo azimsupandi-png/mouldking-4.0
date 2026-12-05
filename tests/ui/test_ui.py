@@ -908,6 +908,13 @@ async def t_b188(b):
     await pg.evaluate("mk6PadKey(12,true)"); await pg.wait_for_timeout(150); r = await pg.evaluate("__t.rt.t[0]")
     await pg.evaluate("mk6PadKey(12,false)")
     check('189 ramp up 0 goes straight to full', r == 100, r)
+    await pg.evaluate("window.__notes=[];window.MK6Bridge.logNote=function(t){__notes.push(t)}")
+    await pg.evaluate("mk6PadKey(12,true,'h');mk6PadKey(12,true,'k')"); await pg.wait_for_timeout(150)
+    await pg.evaluate("mk6PadKey(12,false,'k')"); await pg.wait_for_timeout(300); a = await pg.evaluate("__t.rt.t[0]")
+    await pg.evaluate("mk6PadKey(12,false,'h')"); await pg.wait_for_timeout(200); c = await pg.evaluate("__t.rt.t[0]")
+    n = await pg.evaluate("__notes")
+    check('190 a D-pad key Android cancels does not end a press the hat still holds', a == 100 and c == 0, [a, c])
+    check('190 the D-pad press goes to the connection log with its sources', any(isinstance(x, str) and x.startswith('Gamepad D-pad up: held') and 'hat keys' in x for x in n), n)
     check('189 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 

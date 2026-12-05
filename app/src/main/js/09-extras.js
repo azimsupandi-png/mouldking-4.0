@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:190,items:[["fix","Gamepad: a held D-pad no longer lets go early when Android cancels its D-pad keys while the hat still holds the press"],["new","Gamepad: the first presses of each D-pad direction go to the connection log, with how long they were held and where they came from"]]},
     {b:189,items:[["better","Gamepad: a held button or a pushed stick now ramps the output up from 0 to 100% (Ramp up, 1.0 s by default, 0 = straight to full)"],["fix","Gamepad: Feel the speed rumble and Light bar by power now work with or without a hub linked; the rumble grows from nothing to the set strength, and the light goes green, yellow, red"],["better","Gamepad: the white flash and rumble on every press from build 188 are gone; the power feedback replaces them"]]},
     {b:188,items:[["new","Gamepad: every mapped button gives a short rumble and a white light bar flash when pressed, so you can check the mapping without a hub (Vibration › Button press, Light bar › White flash)"]]},
     {b:187,items:[["fix","Gamepad picture: tapping a button or its + now unfolds Button mapping and opens that button's list of jobs (before, nothing showed while the section was folded)"],["fix","Gamepad: D-pad keys a controller sends as keys now reach the mapping, and no longer move the page focus"]]},

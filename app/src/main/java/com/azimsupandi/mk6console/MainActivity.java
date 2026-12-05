@@ -350,7 +350,7 @@ public class MainActivity extends Activity {
         StringBuilder js = new StringBuilder("if(window.mk6PadKey){");
         for (int i = 0; i < 4; i++) {
             int m = 1 << i;
-            if ((bits & m) != (hatBits & m)) js.append("mk6PadKey(").append(12 + i).append(',').append((bits & m) != 0).append(");");
+            if ((bits & m) != (hatBits & m)) js.append("mk6PadKey(").append(12 + i).append(',').append((bits & m) != 0).append(",'h');");
         }
         js.append('}');
         if (hatBits == 0 && bits != 0 && padKeysSeen.add(-1)) ConnLog.add("Gamepad D-pad: hat axes");
@@ -393,7 +393,7 @@ public class MainActivity extends Activity {
             if (event.getRepeatCount() == 0 && (event.getAction() == KeyEvent.ACTION_DOWN || event.getAction() == KeyEvent.ACTION_UP)) {
                 boolean dn = event.getAction() == KeyEvent.ACTION_DOWN;
                 if (dn && padKeysSeen.add(dk)) ConnLog.add("Gamepad key: " + KeyEvent.keyCodeToString(dk));
-                web.evaluateJavascript("window.mk6PadKey&&window.mk6PadKey(" + didx + "," + dn + ")", null);
+                web.evaluateJavascript("window.mk6PadKey&&window.mk6PadKey(" + didx + "," + dn + ",'k')", null);
             }
             return true;
         }
@@ -1077,6 +1077,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void clearLog() {
             ConnLog.clear();
+        }
+
+        /** A line from the page for the connection log (gamepad checks). */
+        @JavascriptInterface
+        public void logNote(String line) {
+            if (line == null) return;
+            ConnLog.add(line.length() > 200 ? line.substring(0, 200) : line);
         }
 
         /** Starts a 30 s Bluetooth scan for the inspector. */
