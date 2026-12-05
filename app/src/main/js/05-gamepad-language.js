@@ -137,6 +137,9 @@
       var np=ps[(k+(a==='mn'?1:-1)+ps.length)%ps.length];releasePad();switchProfile(np.id);var sel=document.getElementById('prof');if(sel) sel.value=np.id;toast(tr2('Model')+': '+(np.name||''),1500);feedback('ok')}
   }
   // ramp-up time in ms for held buttons and sticks (0 = straight to full)
+  // channels the gamepad buttons are driving right now (held or easing off), for the power feedback on the controller
+  window.mk6PadHeld=function(){var o=[];Object.keys(GP.hold||{}).forEach(function(b){o.push(GP.hold[b])});
+    Object.keys(GP.ah||{}).forEach(function(b){if(GP.ah[b]){var a=(C.pad.map||{})[b];if(a&&/^[fr]\d/.test(a)) o.push(+a.slice(1))}});return o};
   function padRu(){return Math.max(0,Math.min(30,+C.pad.ru||0))*100}
   var DIAL_RE=/^r([png])(?::(\d))?$/;
   function padPoll(){

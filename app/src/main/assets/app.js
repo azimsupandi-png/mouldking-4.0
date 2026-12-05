@@ -6596,6 +6596,9 @@ try{
       var np=ps[(k+(a==='mn'?1:-1)+ps.length)%ps.length];releasePad();switchProfile(np.id);var sel=document.getElementById('prof');if(sel) sel.value=np.id;toast(tr2('Model')+': '+(np.name||''),1500);feedback('ok')}
   }
   // ramp-up time in ms for held buttons and sticks (0 = straight to full)
+  // channels the gamepad buttons are driving right now (held or easing off), for the power feedback on the controller
+  window.mk6PadHeld=function(){var o=[];Object.keys(GP.hold||{}).forEach(function(b){o.push(GP.hold[b])});
+    Object.keys(GP.ah||{}).forEach(function(b){if(GP.ah[b]){var a=(C.pad.map||{})[b];if(a&&/^[fr]\d/.test(a)) o.push(+a.slice(1))}});return o};
   function padRu(){return Math.max(0,Math.min(30,+C.pad.ru||0))*100}
   var DIAL_RE=/^r([png])(?::(\d))?$/;
   function padPoll(){
@@ -8571,6 +8574,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:191,items:[["fix","Gamepad: a button that drives a light channel now gives the Feel the speed rumble and the Light bar by power colours too (they only counted motor channels); a light simply left on still does not"]]},
     {b:190,items:[["fix","Gamepad: a held D-pad no longer lets go early when Android cancels its D-pad keys while the hat still holds the press"],["new","Gamepad: the first presses of each D-pad direction go to the connection log, with how long they were held and where they came from"]]},
     {b:189,items:[["better","Gamepad: a held button or a pushed stick now ramps the output up from 0 to 100% (Ramp up, 1.0 s by default, 0 = straight to full)"],["fix","Gamepad: Feel the speed rumble and Light bar by power now work with or without a hub linked; the rumble grows from nothing to the set strength, and the light goes green, yellow, red"],["better","Gamepad: the white flash and rumble on every press from build 188 are gone; the power feedback replaces them"]]},
     {b:188,items:[["new","Gamepad: every mapped button gives a short rumble and a white light bar flash when pressed, so you can check the mapping without a hub (Vibration › Button press, Light bar › White flash)"]]},
@@ -9519,7 +9523,9 @@ return API;
       return hex(g.m==='one'?g.col:MODECOL[modeIdx()]||'#3b8fe0',g.br)}
     function modelCol(){if(C.lbc) return C.lbc;var k=0,id=String(store.active||'');for(var i=0;i<id.length;i++) k=(k*31+id.charCodeAt(i))>>>0;return SW[k%SW.length]}
     // how hard the motors are working now: the biggest output of any motor channel (0..1)
-    function powNow(){var m=0;activeIdx().forEach(function(i){if(isLight(i)) return;var v=Math.abs(+(rt.o[i]!=null?rt.o[i]:rt.t[i])||0);if(v>m) m=v});return Math.min(1,m/100)}
+    // motor power, plus any channel a gamepad button is driving (a light channel too, so every mapped button gives feedback)
+    function powNow(){var m=0,held={};try{(window.mk6PadHeld?window.mk6PadHeld():[]).forEach(function(c){held[c]=1})}catch(_){}
+      activeIdx().forEach(function(i){if(isLight(i)&&!held[i]) return;var v=Math.abs(+(isLight(i)?rt.t[i]:(rt.o[i]!=null?rt.o[i]:rt.t[i]))||0);if(v>m) m=v});return Math.min(1,m/100)}
     // feel the speed: a soft rumble that grows with motor power, and the light bar by power, while a hub is linked
     var SPD={iv:0,lastB:-1};
     function spdTick(){var g=cfg();if(document.hidden||S.estop) return;var p=powNow();
