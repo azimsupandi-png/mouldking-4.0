@@ -146,6 +146,9 @@
     if(!!g!==GP.had){GP.had=!!g;if(g) feedback('ok'); else{feedback('lost');GP.mb={}}}
     if(!g||!C.pad.on){releasePad();return}
     dpLog(g);
+    // every mapping button moves the highlight on the Gamepad page when pressed (not only the D-pad)
+    GP.hl=GP.hl||{};
+    if(window.v2GpPress) PAD_BTNS.forEach(function(b){var x=g.buttons[b],dn=!!(x&&(x.pressed||x.value>.5));if(dn&&!GP.hl[b]) try{window.v2GpPress(b)}catch(_){}GP.hl[b]=dn});
     if(padEdge(g,8)) setEstop(true);
     if(padEdge(g,9)) setEstop(false);
     var m=C.pad.map||{};

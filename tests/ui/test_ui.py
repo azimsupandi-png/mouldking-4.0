@@ -931,6 +931,12 @@ async def t_b187(b):
     await pg.click('#gpPic .chip[data-b="15"]'); await pg.wait_for_timeout(500)
     r2 = await pg.evaluate("(()=>{var row=document.querySelectorAll('#gpMap .pm')[11];return [row.classList.contains('v2sel'),document.activeElement===row.querySelector('select')]})()")
     check('187 tapping D-pad right and its + chip goes to the D-pad right job list', r == ['15:+'] and r2 == [True, True], [r, r2])
+    out = []
+    for n, row in ((0, 0), (5, 5), (10, 6), (3, 3)):
+        await pg.evaluate("__gp.buttons[%d]={pressed:true,value:1}" % n); await pg.wait_for_timeout(200)
+        await pg.evaluate("__gp.buttons[%d]={pressed:false,value:0}" % n); await pg.wait_for_timeout(150)
+        out.append(await pg.evaluate("[...document.querySelectorAll('#gpMap .pm')].findIndex(r=>r.classList.contains('v2sel'))"))
+    check('192 pressing any button on the gamepad moves the highlight to its row (not only the D-pad)', out == [0, 5, 6, 3], out)
     sel = "document.querySelectorAll('#gpMap .pm')[11].querySelector('select')"
     await pg.evaluate(sel + ".value='f0';" + sel + ".dispatchEvent(new Event('change',{bubbles:true}))")
     await pg.evaluate("mk6PadKey(15,true)"); await pg.wait_for_timeout(200)
