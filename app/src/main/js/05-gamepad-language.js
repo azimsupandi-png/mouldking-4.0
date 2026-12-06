@@ -186,6 +186,7 @@
     padStatus(g);
     if(typeof V2!=='undefined'&&V2&&V2.v==='m-pad') gpxLive(g);
     if(!!g!==GP.had){GP.had=!!g;if(g) feedback('ok'); else{feedback('lost');GP.mb={}}}
+    if(g&&!store.prefs.padSeen){store.prefs.padSeen=true;save()}
     if(!g||!C.pad.on){releasePad();return}
     dpLog(g);
     // the D-pad drives the board's D-pad widget for any direction that has no job of its own

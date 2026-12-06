@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:195,items:[["fix","Tests › Problems: a widget on a port that is not in use is hidden by the board, so it could not be found; the problem now offers Remove (the board undo can bring it back)"],["fix","Tests › Problems: a Ramp widget's ramp time is no longer taken for a channel"],["better","Tests › Problems: No controller found only shows for a controller you have used before"]]},
     {b:194,items:[["better","The app is English only: the language choice and all Malay text are gone (a smaller, faster app)"],["new","Tests › Problems: Check now looks through hubs, channels, gamepad and board offline, with Fix or a way to the right page; it also runs when the hubs connect"],["new","Voice commands (Settings › Voice): tap the mic beside Rec and say stop, forward, back, faster, slower, left, right, straight, lights on/off, eco, normal, sport, record, replay or run <name>"]]},
     {b:193,items:[["new","Gamepad: a light channel shows a bulb in its mapping row, and a note under Feel the speed says light channels do not vibrate"],["new","Gamepad: Copy from another model copies all buttons, types, L1 shortcuts, sticks and ramps"],["new","Gamepad: a pressed button shows its live power under its row (with hub 4.0 power steps 1-7)"],["new","Gamepad: Ramp down eases held buttons and sticks back to 0 when let go (off by default)"],["new","Gamepad: a hub 4.0 channel whose Max power is under 100% is flagged (it never reaches step 7), with a Fix button"],["new","Gamepad: the D-pad drives the board D-pad widget for any direction that has no job of its own"]]},
     {b:192,items:[["better","Gamepad page: pressing any button on the controller moves the yellow highlight to its row in Button mapping (before, only the D-pad did)"]]},
@@ -1166,9 +1167,14 @@
       function add(lv,t,d,bt,fn){out.push({lv:lv,t:t,d:d,bt:bt,fn:fn})}
       // E-Stop
       if(S.estop) add('r','E-Stop is on','Every channel is locked at 0.','Release',function(){setEstop(false)});else ok++;
-      // board widgets on channels that are switched off
-      var bad=[];(C.board||[]).forEach(function(it){['c','d'].forEach(function(k){var v=it[k];if(typeof v==='number'&&v>=0&&C.ch[v]&&!isActive(v)) bad.push((WSPEC[it.k]&&WSPEC[it.k].t?WSPEC[it.k].t.replace(/ settings$/,''):'A widget')+' uses '+String.fromCharCode(65+v%PER)+(Math.floor(v/PER)+1))})});
-      if(bad.length) add('r',bad[0]+(bad.length>1?' (+'+(bad.length-1)+' more)':''),'That channel is on a hub port that is not in use (a 4.0 hub has ports A–D only, or the hub is off).','Board',function(){v2Go('drive')});else ok++;
+      // board widgets on channels that are switched off: the board does not draw them, so they cannot be seen or edited
+      var DCH={w:1,xy:1,xf:1,dp:1,j:1,m:1,cam:1,lx:1},hid=[];
+      (C.board||[]).forEach(function(it,ix){var keys=['c'];if(DCH[it.k]) keys.push('d');var badk=keys.filter(function(k){var v=it[k];return typeof v==='number'&&v>=0&&C.ch[v]&&!isActive(v)})[0];
+        if(badk!==undefined) hid.push({ix:ix,t:(WSPEC[it.k]&&WSPEC[it.k].t?WSPEC[it.k].t.replace(/ settings$/,''):'A widget')+' uses '+String.fromCharCode(65+it[badk]%PER)+(Math.floor(it[badk]/PER)+1)})});
+      if(hid.length) add('r',hid[0].t+(hid.length>1?' (+'+(hid.length-1)+' more)':''),'That port is not in use (a 4.0 hub has ports A–D only, or the hub is off), so the board hides this widget and it cannot be edited. Remove it, then add it again on a port you use.','Remove',function(){
+        var snap=JSON.parse(JSON.stringify(C.board));try{BD_UNDO.push({board:snap,msg:'Hidden widgets restored.'});if(BD_UNDO.length>20) BD_UNDO.shift()}catch(_){}
+        var drop={};hid.forEach(function(h){drop[h.ix]=1});C.board=C.board.filter(function(_,i){return !drop[i]});save();try{syncBoard()}catch(_){}
+        toast(hid.length+(hid.length===1?' hidden widget removed':' hidden widgets removed'),3000)});else ok++;
       if(C.layout==='board'&&!(C.board||[]).length) add('y','The board is empty','Add widgets or pick a template to drive this model.','Board',function(){v2Go('drive')});else ok++;
       // hub 4.0 channels that never reach full power
       var mx=act.filter(function(i){var sl=Math.floor(i/PER);return C.hubT&&C.hubT[sl]===4&&!isLight(i)&&(C.ch[i].max||100)<100});
@@ -1180,7 +1186,7 @@
       var gx=(store.prefs.gpx||{}).rb||{};
       if(C.pad.on&&gx.on!==false&&gx.spd&&lt.length) add('y',(BTN_NAMES[lt[0]]||'A button')+' drives '+tagOf(+m[lt[0]].slice(1))+', a light','Light channels do not make the controller vibrate.','Open',function(){v2Go('m-pad')});else ok++;
       var pads=[];try{pads=[].filter.call(navigator.getGamepads?navigator.getGamepads():[],function(g){return g&&g.connected})}catch(_){}
-      if(C.pad.on&&Object.keys(m).length&&!pads.length) add('y','No controller found','Gamepad buttons are mapped, but no controller is connected. Turn it on and pair it in Android Bluetooth.','Open',function(){v2Go('m-pad')});else ok++;
+      if(C.pad.on&&store.prefs.padSeen&&Object.keys(m).length&&!pads.length) add('y','No controller found','Gamepad buttons are mapped, but the controller is not connected. Press its PS button (or pair it in Android Bluetooth). Ignore this if you are not using it now.','Open',function(){v2Go('m-pad')});else ok++;
       // tests not done yet
       if(!C.calAt&&act.length) add('y','Not calibrated yet','Run the calibration so every motor turns the right way at the right power.','Tests',function(){v2Go('h-cal')});else ok++;
       if(!C.wckAt&&act.length) add('y','Wiring not checked yet','The wiring check finds swapped plugs for you.','Check',function(){v2Go('h-wck')});else ok++;
