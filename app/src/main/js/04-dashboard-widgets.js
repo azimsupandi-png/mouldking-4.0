@@ -591,7 +591,9 @@
     else if(text&&(!CRs.length||/^Camera/.test(text))){
       // build 161: widgets without a channel show a small icon chip in place of their type name
       var ik=/^Dial selector/.test(text)?'ds':/^Session timer/.test(text)?'tm':/^Camera/.test(text)?'cam':/^Practice view/.test(text)?'pv':'';
-      if(ik){nm.title=text;nm.textContent='';var ci=mkChip('');ci.classList.add('bdw-ico');ci.setAttribute('aria-label',text);ci.setAttribute('role','img');ci.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+BDHI[ik]+'</svg>';nm.appendChild(ci)}
+      if(ik){nm.title=text;nm.textContent='';var ci=mkChip('');ci.classList.add('bdw-ico');ci.setAttribute('aria-label',text);ci.setAttribute('role','img');ci.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+BDHI[ik]+'</svg>';nm.appendChild(ci)
+        // a dial selector names the hub it works on (Hub 1, Hub 2, Hub 3)
+        if(ik==='ds'&&it){var hn=(it.hb||0)+1;nm.appendChild(document.createTextNode('Hub '+hn));nm.title=text+' · Hub '+hn}}
     }
     if(!nm.querySelector('.bdw-chip')&&text&&!(it&&it.lbl)){
       // "Dial · A · Left wheel" becomes a channel chip plus the channel name; the full text stays as the tooltip

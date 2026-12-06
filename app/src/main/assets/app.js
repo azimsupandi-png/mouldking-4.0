@@ -4681,7 +4681,9 @@ try{
     else if(text&&(!CRs.length||/^Camera/.test(text))){
       // build 161: widgets without a channel show a small icon chip in place of their type name
       var ik=/^Dial selector/.test(text)?'ds':/^Session timer/.test(text)?'tm':/^Camera/.test(text)?'cam':/^Practice view/.test(text)?'pv':'';
-      if(ik){nm.title=text;nm.textContent='';var ci=mkChip('');ci.classList.add('bdw-ico');ci.setAttribute('aria-label',text);ci.setAttribute('role','img');ci.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+BDHI[ik]+'</svg>';nm.appendChild(ci)}
+      if(ik){nm.title=text;nm.textContent='';var ci=mkChip('');ci.classList.add('bdw-ico');ci.setAttribute('aria-label',text);ci.setAttribute('role','img');ci.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+BDHI[ik]+'</svg>';nm.appendChild(ci)
+        // a dial selector names the hub it works on (Hub 1, Hub 2, Hub 3)
+        if(ik==='ds'&&it){var hn=(it.hb||0)+1;nm.appendChild(document.createTextNode('Hub '+hn));nm.title=text+' · Hub '+hn}}
     }
     if(!nm.querySelector('.bdw-chip')&&text&&!(it&&it.lbl)){
       // "Dial · A · Left wheel" becomes a channel chip plus the channel name; the full text stays as the tooltip
@@ -8275,6 +8277,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:197,items:[["better","Dial selectors show the hub they work on (Hub 1, Hub 2, Hub 3) next to their icon"]]},
     {b:196,items:[["better","Tidier styles: 175 style lines that were always overridden and 10 rules for parts that no longer exist are gone, and half of the forced (!important) rules with them; the app looks exactly the same"]]},
     {b:195,items:[["fix","Tests › Problems: a widget on a port that is not in use is hidden by the board, so it could not be found; the problem now offers Remove (the board undo can bring it back)"],["fix","Tests › Problems: a Ramp widget's ramp time is no longer taken for a channel"],["better","Tests › Problems: No controller found only shows for a controller you have used before"]]},
     {b:194,items:[["better","The app is English only: the language choice and all Malay text are gone (a smaller, faster app)"],["new","Tests › Problems: Check now looks through hubs, channels, gamepad and board offline, with Fix or a way to the right page; it also runs when the hubs connect"],["new","Voice commands (Settings › Voice): tap the mic beside Rec and say stop, forward, back, faster, slower, left, right, straight, lights on/off, eco, normal, sport, record, replay or run <name>"]]},

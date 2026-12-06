@@ -1101,6 +1101,8 @@ async def t_b186(b):
       document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')})()""")
     await pg.wait_for_timeout(500)
     r = await pg.evaluate("[...document.querySelector('#gpMap select').options].map(o=>o.value).filter(v=>/^(r[png]|w:)/.test(v))")
+    r0 = await pg.evaluate("[...document.querySelectorAll('#boardGrid .bdw-h span')].map(x=>x.textContent).filter(t=>/^Hub /.test(t))")
+    check('197 each dial selector shows the hub it works on', r0 == ['Hub 1', 'Hub 2'], r0)
     check('186 mapping lists both dial selectors and both switches', r == ['rp', 'rn', 'rg', 'rp:1', 'rn:1', 'rg:1', 'w:0', 'w:1'], r)
     async def press(n):
         await pg.evaluate("__gp.buttons[%d]={pressed:true,value:1}" % n); await pg.wait_for_timeout(150)
