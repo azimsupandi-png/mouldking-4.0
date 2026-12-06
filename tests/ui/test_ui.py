@@ -119,12 +119,11 @@ async def t_idle(b):
 
 async def t_screens(b):
     ctx, pg = await page(b, 360, 740)
-    await pg.evaluate("var l=document.getElementById('lang');l.value='ms';l.dispatchEvent(new Event('change'))")
     over = {}
     for v in ['home', 'drive', 'models', 'settings', 'h-wire', 'tpl', 'medit']:
         r = await pg.evaluate(f"mk6Go('{v}');new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('body *')].filter(e=>{{const q=e.getBoundingClientRect();return e.offsetParent&&q.width>0&&q.right>document.documentElement.clientWidth+1}}).length),300))")
         if r: over[v] = r
-    check('no horizontal overflow at 360 px (Malay)', not over, over)
+    check('no horizontal overflow at 360 px', not over, over)
     await ctx.close()
 
 async def t_features(b):
@@ -286,7 +285,7 @@ async def t_twelve(b):
     await pg.evaluate("mk6Go('home');document.getElementById('v2Pill').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientY:20}))")
     await pg.wait_for_timeout(800)
     r = await pg.evaluate("[!!document.getElementById('v2QS'),document.querySelectorAll('#v2QS .qs-t').length]")
-    check('11 quick settings open by holding the status pill', r == [True, 5], r)
+    check('11 quick settings open by holding the status pill', r == [True, 4], r)
     await pg.evaluate("document.getElementById('v2QS').click()")
     await pg.wait_for_timeout(300)
     # 12 interactive guide: spotlight on real controls, 6 steps
@@ -879,6 +878,54 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b194(b):
+    # Build 194: English only, Tests › Problems, voice commands
+    ctx, pg = await page(b)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    r = await pg.evaluate("[document.documentElement.lang,__t.store.prefs.lang,!!document.getElementById('sLang'),[...document.getElementById('lang').options].map(o=>o.value).join()]")
+    check('194 the app is English only (no language row)', r == ['en', 'en', False, 'en'], r)
+    await pg.evaluate("var C=__t.C;C.hubs=[0,1,2];C.hubT=[40,6,4];C.ch[14].max=95;C.board.push({k:'s',c:5,w:1,g:[0,30,6,6]});__t.save()")
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("mk6Go('h-prob')"); await pg.wait_for_timeout(300)
+    vis = await pg.evaluate("[getComputedStyle(document.getElementById('probCard')).display!=='none',getComputedStyle(document.getElementById('tsTabs')).display!=='none',document.querySelector('#tsTabs [data-go2=h-prob]').getAttribute('aria-selected')]")
+    await pg.click('#probGo'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[...document.querySelectorAll('#probList .pb-i')].map(x=>x.className.slice(-1)+':'+x.querySelector('b').textContent)")
+    check('194 Problems tab shows and lists what is wrong', vis == [True, True, 'true'] and any(x.startswith('r:') and ' uses ' in x for x in r) and 'y:C3 Max power 95%' in r and r[-1] == 'g:Everything else', [vis, r])
+    await pg.evaluate("[...document.querySelectorAll('#probList .pb-i')].find(x=>/Max power/.test(x.textContent)).querySelector('.btn').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.C.ch[14].max,[...document.querySelectorAll('#probList .pb-i b')].some(x=>/Max power/.test(x.textContent))]")
+    check('194 Fix sets Max power to 100% and the item goes', r == [100, False], r)
+    r = await pg.evaluate("window.__toasts=[];var o=window.toast;mk6ProbAuto();document.querySelector('#toast,.toast')?document.querySelector('#toast,.toast').textContent:''")
+    check('194 connecting with a problem shows a note', 'problem' in r, r)
+    await ctx.close()
+    # voice
+    ctx, pg = await page(b)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("window.__vc=[];var B=window.MK6Bridge;B.voiceAvail=()=>true;B.voiceStart=()=>__vc.push('start');B.voiceStop=()=>__vc.push('stop');B.voicePrep=()=>__vc.push('prep')")
+    await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(300)
+    r0 = await pg.evaluate("[document.getElementById('dbMic').hidden,document.getElementById('sVoiceL').hidden]")
+    await pg.evaluate("document.getElementById('sVoice').scrollIntoView({block:'center'})"); await pg.click('#sVoice'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.store.prefs.voice,document.getElementById('sVoice').getAttribute('aria-checked'),document.getElementById('sVoiceL').hidden,document.getElementById('dbMic').hidden,__vc.includes('prep')]")
+    check('194 Voice commands switch shows the word list and the mic, and asks for the microphone', r0 == [True, True] and r == [True, 'true', False, False, True], [r0, r])
+    await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("(()=>{var m=document.getElementById('dbMic').getBoundingClientRect(),q=document.getElementById('dbRec').getBoundingClientRect();return [m.width>0,m.left>=q.right-1&&m.left-q.right<24]})()")
+    check('194 the mic sits beside Rec in the landscape bar', r == [True, True], r)
+    await pg.click('#dbMic'); await pg.evaluate("mk6Voice({type:'start'});mk6Voice({type:'partial',text:['lights']})"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__vc.includes('start'),!document.getElementById('vov').hidden,document.getElementById('vovT').textContent,document.getElementById('dbMic').getAttribute('aria-pressed')]")
+    check('194 tapping the mic listens and shows what it hears', r == [True, True, '\u201clights\u201d', 'true'], r)
+    await pg.evaluate("mk6Voice({type:'final',text:['light son','lights on']});mk6Voice({type:'end'})"); await pg.wait_for_timeout(1200)
+    r = await pg.evaluate("[__t.rt.t[2],__t.rt.t[4],document.getElementById('vov').hidden,document.getElementById('dbMic').getAttribute('aria-pressed')]")
+    check('194 "lights on" (second guess) turns the lights on; the bar goes', r[0] > 0 and r[1] > 0 and r[2] and r[3] == 'false', r)
+    out = []
+    for w in ['forward', 'faster', 'left', 'straight', 'back', 'eco', 'sport', 'stop', 'forward', 'release']:
+        await pg.evaluate("mk6VoiceRun(['%s'])" % w); await pg.wait_for_timeout(80)
+        out.append(await pg.evaluate("[__t.rt.t[0],__t.rt.t[1],__t.C.limit,__t.S.estop?1:0].join(',')"))
+    check('194 voice words drive, steer, change mode, and stop wins', out == ['50,0,100,0', '70,0,100,0', '70,-100,100,0', '70,0,100,0', '-50,0,100,0', '-50,0,40,0', '-50,0,100,0', '0,0,100,1', '0,0,100,1', '0,0,100,0'], out)
+    r = await pg.evaluate("mk6VoiceRun(['what is this'])")
+    check('194 unknown words do nothing', r == '', r)
+    check('194 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def t_b193(b):
     # Build 193: bulb for light channels, copy from another model, live power line, ramp down, hub 4.0 steps, D-pad to the board D-pad
     ctx, pg = await page(b)
@@ -1062,9 +1109,8 @@ async def t_b186(b):
     await pg.evaluate("__t.C.board=__t.C.board.filter(x=>x.k!=='w');__t.save();__t.syncBoard()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[[...document.querySelector('#gpMap select').options].some(o=>/^w:/.test(o.value)),[...document.querySelector('#gpMap select').options].some(o=>o.value==='rg:1')]")
     check('186 the mapping list follows the board (switch removed, dial kept)', r == [False, True], r)
-    await pg.evaluate("var l=document.getElementById('lang');l.value='ms';l.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[...document.querySelector('#gpMap select').options].filter(o=>o.value==='rn:1'||o.value==='l0').map(o=>o.text)")
-    check('186 mapping choices in Malay', r == ['A · Drive hidup/mati', 'Suis dail 2: kedudukan seterusnya'], r)
+    check('186 mapping choice names', r == ['A · Drive on/off', 'Dial selector 2: next position'], r)
     check('186 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 
@@ -1403,9 +1449,6 @@ async def t_b169(b):
     await pg.click('#calStart'); await pg.wait_for_timeout(150)
     r = await pg.evaluate("[document.getElementById('calChip').textContent,document.getElementById('calChip').className,document.getElementById('calRun').hidden]")
     check('B169 not connected: red chip, nothing runs', 'Connect the hub' in r[0] and 'err' in r[1] and r[2], r)
-    await pg.evaluate("var l=document.getElementById('lang');l.value='ms';l.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(600)
-    r = await pg.evaluate("[document.getElementById('calStart').textContent,document.getElementById('calOptSt').parentNode.textContent+document.getElementById('calPick').textContent,document.querySelector('#calCard .note').textContent]")
-    check('B169 calibration in Malay', 'Mula' in r[0] and 'Kuasa mula' in r[1] and 'Undur' in r[1] and 'Ubah' in r[1] and 'Angkat model' in r[2], r)
     await ctx.close()
 
 async def t_b168(b):
@@ -1570,8 +1613,8 @@ async def t_b164(b):
     await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
     await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(400)
     vis = "(s=>{var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0})"
-    r = await pg.evaluate(f"[{vis}('#sDisp'),{vis}('#sCtl'),{vis}('#sLight'),{vis}('#sFb'),{vis}('#sLang')]")
-    check('164 Settings: Display and Sound rows show, their options are inside', r == [True, True, False, False, True], r)
+    r = await pg.evaluate(f"[{vis}('#sDisp'),{vis}('#sCtl'),{vis}('#sLight'),{vis}('#sFb'),!!document.getElementById('sLang')]")
+    check('164 Settings: Display and Sound rows show, their options are inside; no language row', r == [True, True, False, False, False], r)
     await pg.click('#sDisp'); await pg.wait_for_timeout(400)
     r = await pg.evaluate(f"[document.documentElement.getAttribute('data-v'),{vis}('#sLight'),{vis}('#sText'),{vis}('#sFb'),{vis}('#sDisp')]")
     check('164 Display page shows only display options', r == ['s-disp', True, True, False, False], r)
@@ -1760,13 +1803,6 @@ async def t_b152(b):
     # glass cards
     r = await pg.evaluate("(()=>{mk6Go('drive');var c=document.getElementById('recCard');return getComputedStyle(c).getPropertyValue('--cc').trim()})()")
     check('152 old cards keep their colour for the icon badge', r == '#E24B4A', r)
-    # Malay
-    await pg.evaluate("__t.store.prefs.lang='ms';document.getElementById('lang').value='ms';document.getElementById('lang').dispatchEvent(new Event('change'))")
-    await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[document.querySelector('.tk-grp').textContent,document.querySelector('.tk-run .l').textContent]")
-    await pg.evaluate("window.mk6Back();mk6Go('settings')"); await pg.wait_for_timeout(200)
-    r2 = await pg.evaluate("document.querySelector('#sKid span').textContent")
-    check('152 Malay: sequence editor and Kids mode are translated', r == ['SALURAN', 'Main'] and r2 == 'Mod kanak-kanak', [r, r2])
     await pg.evaluate("__t.store.prefs.lang='en';document.getElementById('lang').value='en';document.getElementById('lang').dispatchEvent(new Event('change'))"); await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
     await pg.evaluate("mk6Go('m-tilt')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("(()=>{var w=document.querySelector('#tiltCard .nf-row'),n=w&&w.querySelector('.nf');if(!w) return 'none';var h1=n.clientHeight,lc=getComputedStyle(n).webkitLineClamp;w.querySelector('.nf-i').click();var h2=n.clientHeight;return [lc,h2>h1*2,w.querySelector('.nf-i').getAttribute('aria-expanded')]})()")
@@ -2455,11 +2491,11 @@ async def t_pro(b):
     upd = """window.MK6Bridge.appInfo=function(){return JSON.stringify({name:'1.2',build:50,date:'2026-11-13'})};
       window.MK6Bridge.checkUpdate=function(){__calls.push('check');setTimeout(function(){onUpdate(JSON.stringify({name:'MK6 Console (build 51)',apk:'https://github.com/azimsupandi-png/Mouldking-6.0.1/releases/download/latest/a.apk',page:'',notes:''}))},50)};
       window.MK6Bridge.openUrl=function(u){__calls.push('open:'+u)};"""
-    seed3 = seed.replace("wn:46", "wn:45,lang:'ms'")
+    seed3 = seed.replace("wn:46", "wn:45")
     ctx, pg = await mk(seed3, extra=upd)
     await pg.wait_for_timeout(1800)
     r = await pg.evaluate("(function(){var s=document.getElementById('wnSheet');return s?[s.querySelector('h3').textContent,[...s.querySelectorAll('.wn-t')].map(x=>x.textContent).slice(0,2).join(),s.querySelectorAll('.wn-b').length]:null})()")
-    check('P6: What\'s new opens once after an update (Malay labels)', r and r[0] == 'Apa yang baharu' and all(x in ('BAHARU', 'BAIK', 'BAIKI') for x in r[1].split(',')) and r[2] >= 3, r)
+    check('P6: What\'s new opens once after an update', r and r[0] == "What's new" and all(x in ('NEW', 'IMPROVED', 'FIX', 'FIXED') for x in r[1].split(',')) and r[2] >= 3, r)
     await pg.evaluate("document.querySelector('#wnSheet .btn.pri').click()")
     r = await pg.evaluate("[__t.store.prefs.wn,document.getElementById('sVer').textContent]")
     check('P6: version and build date in Settings', r[0] == 50 and 'build 50' in r[1] and '2026-11-13' in r[1], r)
@@ -2468,7 +2504,7 @@ async def t_pro(b):
     check('P6: quiet daily check finds a newer build', r[0] == 1 and '51' in r[1], r)
     await pg.evaluate("document.getElementById('sUpd').click()")
     r = await pg.evaluate("(function(){var s=document.getElementById('wnSheet');if(!s) return null;var h=s.querySelector('h3').textContent;s.querySelector('.btn.pri').click();return [h,__calls.filter(c=>c.indexOf('open:')===0)]})()")
-    check('P6: update sheet downloads the APK from GitHub', r and r[0] == 'Kemas kini tersedia' and len(r[1]) == 1 and r[1][0].endswith('a.apk'), r)
+    check('P6: update sheet downloads the APK from GitHub', r and r[0] == 'Update available' and len(r[1]) == 1 and r[1][0].endswith('a.apk'), r)
     check('P6: no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
@@ -3393,7 +3429,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

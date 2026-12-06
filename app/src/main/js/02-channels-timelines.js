@@ -240,7 +240,7 @@
     if(!C.tl) C.tl=[];
     if(C.tl.length>=MAX_TL){C.tl=C.tl.filter(function(t){return C.board.some(function(o){return o.k==='tl'&&o.tl===t.id})});if(C.tl.length>=MAX_TL) return null}
     var ch=activeIdx().filter(function(c){return C.ch[c].kind!=='light'}).slice(0,2);if(!ch.length) ch=activeIdx().slice(0,1);
-    var t={id:uid(),name:(store.prefs.lang==='ms'?'Garis masa ':'Timeline ')+(C.tl.length+1),dur:5,rp:1,lanes:ch.map(function(c,i){return {c:c,pts:i?[[0,0,0],[2,-40,0],[4,40,0],[5,0,0]]:[[0,0,0],[1.5,60,0],[3.5,60,0],[5,0,0]]}})};
+    var t={id:uid(),name:'Timeline '+(C.tl.length+1),dur:5,rp:1,lanes:ch.map(function(c,i){return {c:c,pts:i?[[0,0,0],[2,-40,0],[4,40,0],[5,0,0]]:[[0,0,0],[1.5,60,0],[3.5,60,0],[5,0,0]]}})};
     C.tl.push(t);return t;
   }
   // value of one lane at time t (s)
@@ -422,7 +422,7 @@
     };
     m.upd(true);return m;
   }
-  function tr2(s){return store.prefs.lang==='ms'&&Object.prototype.hasOwnProperty.call(MS,s)?MS[s]:s}
+  function tr2(s){return s}
   // ---- Timeline editor: one lane per channel, drag points, pick the shape of each change ----
   var TLE=null;
   function tlEdit(it){

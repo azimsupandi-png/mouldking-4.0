@@ -780,7 +780,6 @@ return API;
     // settings values
     v2T($('#sHubSt'),busy?'…':S.connected?'Active':'Off');
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
-    v2T($('#sLangV'),store.prefs.lang==='ms'?'BM':'EN');
     $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
     $('#sFb').setAttribute('aria-checked',String(!!(store.prefs.sound||store.prefs.haptic)));
     $('#sPrac').setAttribute('aria-checked',String(!!store.prefs.practice));

@@ -95,6 +95,8 @@ public class MainActivity extends Activity {
     private static final int REQ_WALL = 44;
     private static final int REQ_SCAN = 45;
     private static final int REQ_CAMERA = 46;
+    private static final int REQ_MIC = 47;
+    private VoiceInput voice;
     /** A camera request from the page waiting for the Android camera permission. */
     private PermissionRequest pendingCam;
     /** Photos and videos from the Camera widget being written to the gallery, by id. */
@@ -294,6 +296,7 @@ public class MainActivity extends Activity {
             padX.tilt(false, null);
         }
         if (inspector != null) inspector.stop();
+        if (voice != null) voice.close();
         setTilt(false);
         // Battery: no page timers or rendering while the app is in the background.
         if (web != null) {
@@ -460,6 +463,16 @@ public class MainActivity extends Activity {
                 } catch (RuntimeException ignored) {
                 }
             }
+            return;
+        }
+        if (requestCode == REQ_MIC + 1) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (!ok) sendVoice("{\"type\":\"error\",\"code\":9}");
+            return;
+        }
+        if (requestCode == REQ_MIC) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (ok) voiceInput().start(); else sendVoice("{\"type\":\"error\",\"code\":9}");
             return;
         }
         if (requestCode == REQ_SCAN) {
@@ -947,6 +960,16 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- JS bridge
 
+    private VoiceInput voiceInput() {
+        if (voice == null) voice = new VoiceInput(this, this::sendVoice);
+        return voice;
+    }
+
+    private void sendVoice(String json) {
+        if (web == null) return;
+        web.evaluateJavascript("window.mk6Voice&&window.mk6Voice(" + json + ")", null);
+    }
+
     private final class Bridge {
 
         /** Camera widget: start writing a photo ("image/jpeg") or a video ("video/mp4", "video/webm") into
@@ -1077,6 +1100,38 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void clearLog() {
             ConnLog.clear();
+        }
+
+        /** Voice commands: is a speech recogniser on this phone? */
+        @JavascriptInterface
+        public boolean voiceAvail() {
+            return android.speech.SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+        }
+
+        /** Voice commands: listen once (asks for the microphone the first time). */
+        @JavascriptInterface
+        public void voiceStart() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                    return;
+                }
+                voiceInput().start();
+            });
+        }
+
+        /** Voice commands turned on: ask for the microphone now (not later, while driving). */
+        @JavascriptInterface
+        public void voicePrep() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC + 1);
+            });
+        }
+
+        @JavascriptInterface
+        public void voiceStop() {
+            runOnUiThread(() -> { if (voice != null) voice.stop(); });
         }
 
         /** A line from the page for the connection log (gamepad checks). */

@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:194,items:[["better","The app is English only: the language choice and all Malay text are gone (a smaller, faster app)"],["new","Tests › Problems: Check now looks through hubs, channels, gamepad and board offline, with Fix or a way to the right page; it also runs when the hubs connect"],["new","Voice commands (Settings › Voice): tap the mic beside Rec and say stop, forward, back, faster, slower, left, right, straight, lights on/off, eco, normal, sport, record, replay or run <name>"]]},
     {b:193,items:[["new","Gamepad: a light channel shows a bulb in its mapping row, and a note under Feel the speed says light channels do not vibrate"],["new","Gamepad: Copy from another model copies all buttons, types, L1 shortcuts, sticks and ramps"],["new","Gamepad: a pressed button shows its live power under its row (with hub 4.0 power steps 1-7)"],["new","Gamepad: Ramp down eases held buttons and sticks back to 0 when let go (off by default)"],["new","Gamepad: a hub 4.0 channel whose Max power is under 100% is flagged (it never reaches step 7), with a Fix button"],["new","Gamepad: the D-pad drives the board D-pad widget for any direction that has no job of its own"]]},
     {b:192,items:[["better","Gamepad page: pressing any button on the controller moves the yellow highlight to its row in Button mapping (before, only the D-pad did)"]]},
     {b:190,items:[["fix","Gamepad: a held D-pad no longer lets go early when Android cancels its D-pad keys while the hat still holds the press"],["new","Gamepad: the first presses of each D-pad direction go to the connection log, with how long they were held and where they came from"]]},
@@ -414,7 +415,6 @@
     }
     tile('bt','Bluetooth',S.bt!==false,function(){$('#btBtn').click()});
     tile('cap','Practice',!!store.prefs.practice,function(){v2Practice(!store.prefs.practice)});
-    tile('globe',store.prefs.lang==='ms'?'English':'Bahasa Melayu',false,function(){$('#sLang').click()});
     tile('sync',S.connected?'Disconnect':'Connect hub',!!S.connected,function(){v2Conn()});
     tile('vibe',store.prefs.ui==='light'?'Dark theme':'Light theme',false,function(){$('#sLight').click()});
     var es=ov.querySelector('.qs-es');
@@ -466,8 +466,6 @@
     ov.querySelector('#gSkip').addEventListener('click',guideClose);
     if(st.welcome){
       var x=ov.querySelector('.co-x');
-      [['en','English'],['ms','Bahasa Melayu']].forEach(function(l){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=l[1];b.setAttribute('aria-pressed',String(store.prefs.lang===l[0]));
-        b.addEventListener('click',function(){if(store.prefs.lang!==l[0]){store.prefs.lang=l[0];save();applyLang();v2CoShow()}});x.appendChild(b)});
       var tw=document.createElement('button');tw.type='button';tw.className='btn';tw.textContent='Try without a hub';
       tw.addEventListener('click',function(){guideClose();v2Practice(true);if(!S.connected) v2Conn();v2Go('drive')});x.appendChild(tw);
       ov.classList.add('center');
@@ -681,6 +679,63 @@
   // Focus mode is gone (its button made way for Record); anyone who had it on gets the full bar back
   if(store.prefs.focus){store.prefs.focus=false;save()}
   // landscape bar: Record / stop recording, the running time while it records
+  // ---- Voice commands (Settings › Voice): Android's speech recogniser, English; the app matches key words ----
+  (function(){
+    var mic=$('#dbMic'),ov=$('#vov'),sw=$('#sVoice'),VO={on:false};
+    function avail(){try{return !!(NB&&NB.voiceAvail&&NB.voiceAvail())}catch(_){return false}}
+    function paint(){var on=!!store.prefs.voice;if(sw){sw.setAttribute('aria-checked',String(on));var l=$('#sVoiceL');if(l) l.hidden=!on}
+      var show=on&&!!(NB&&NB.voiceStart);if(mic) mic.hidden=!show;document.documentElement.classList.toggle('vo-on',show)}
+    function ovShow(t,sub){if(!ov) return;ov.hidden=false;v2T($('#vovT'),t);if(sub!==undefined) v2T($('#vovS'),sub)}
+    function ovHide(){if(ov) ov.hidden=true}
+    function drvCh(){var a=activeIdx().filter(function(i){return !isLight(i)});var st=steerCh();a=a.filter(function(i){return i!==st});
+      var n=a.filter(function(i){return /drive|throttle|motor|speed/i.test(C.ch[i].name||'')})[0];return n!==undefined?n:(a.length?a[0]:-1)}
+    function steerCh(){var a=activeIdx().filter(function(i){return !isLight(i)});
+      var n=a.filter(function(i){return /steer|servo/i.test(C.ch[i].name||'')||/servo/i.test(String((C.pf&&C.pf[i])||''))})[0];return n!==undefined?n:-1}
+    // the words: the first alternative that matches wins
+    var CMDS=[
+      [/\b(stop|halt|emergency|freeze)\b/,function(){setEstop(true);return 'E-Stop'}],
+      [/\brelease\b/,function(){if(S.estop){setEstop(false);return 'E-Stop released'}return ''}],
+      [/\blights? (on)\b|\bturn on( the)? lights?\b/,function(){var n=0;activeIdx().forEach(function(i){if(isLight(i)){setT(i,C.ch[i].bright||100,false);n++}});return n?'Lights on':''}],
+      [/\blights? (off)\b|\bturn off( the)? lights?\b/,function(){var n=0;activeIdx().forEach(function(i){if(isLight(i)){setT(i,0,false);n++}});return n?'Lights off':''}],
+      [/\b(eco|economy)\b/,function(){var b=$('#limP0');if(b) b.click();return 'Eco mode'}],
+      [/\b(normal)\b/,function(){var b=$('#limP1');if(b) b.click();return 'Normal mode'}],
+      [/\b(sport|turbo mode)\b/,function(){var b=$('#limP2');if(b) b.click();return 'Sport mode'}],
+      [/\b(record|recording)\b/,function(){if(S.rec){stopRecord();return 'Recording stopped'}startRecord();return 'Recording'}],
+      [/\b(replay|play back|playback)\b/,function(){if(S.play){stopPlay(true);return 'Replay stopped'}startPlay(null,{loop:S.loop});return 'Replay'}],
+      [/\brun (.+)$/,function(m){var q=m[1].trim(),sq=(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase()===q})[0]||(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase().indexOf(q)>=0})[0];
+        if(!sq) return '';runSeq(sq.id);return 'Run '+sq.name}],
+      [/\b(forward|forwards|go|ahead|drive)\b/,function(){var c=drvCh();if(c<0) return '';setT(c,50,false);return tagOf(c)+' forward 50%'}],
+      [/\b(back|backward|backwards|reverse)\b/,function(){var c=drvCh();if(c<0) return '';setT(c,-50,false);return tagOf(c)+' back 50%'}],
+      [/\b(faster|speed up|more)\b/,function(){var c=drvCh();if(c<0) return '';var v=rt.t[c]||0,d=v<0?-1:1;v=d*Math.min(100,Math.abs(v)+20);setT(c,v,false);return tagOf(c)+' '+Math.abs(v)+'%'}],
+      [/\b(slower|slow down|less)\b/,function(){var c=drvCh();if(c<0) return '';var v=rt.t[c]||0,d=v<0?-1:1;v=d*Math.max(0,Math.abs(v)-20);setT(c,v,false);return tagOf(c)+' '+Math.abs(v)+'%'}],
+      [/\b(left)\b/,function(){var c=steerCh();if(c<0) return '';setT(c,-100,false);return tagOf(c)+' left'}],
+      [/\b(right)\b/,function(){var c=steerCh();if(c<0) return '';setT(c,100,false);return tagOf(c)+' right'}],
+      [/\b(straight|centre|center|middle)\b/,function(){var c=steerCh();if(c<0) return '';setT(c,0,false);return tagOf(c)+' straight'}]
+    ];
+    function run(alts){
+      for(var a=0;a<alts.length;a++){var t=String(alts[a]||'').toLowerCase().replace(/[.,!?]/g,'').trim();if(!t) continue;
+        for(var k=0;k<CMDS.length;k++){var m=CMDS[k][0].exec(t);if(!m) continue;
+          if(k>1&&(S.estop||S.play)&&!/^(record|replay)/.test(t)){toast(S.estop?'E-Stop is on: say "release" first.':'Stop the replay first.',2600);return t}
+          noteInput();var done=CMDS[k][1](m);
+          if(done){toast('✓ '+done,1800);feedback('ok');return t}
+        }
+      }
+      toast('Didn’t catch that'+(alts[0]?': “'+alts[0]+'”':''),2400);feedback('lost');return '';
+    }
+    window.mk6VoiceRun=run;
+    var ERR={1:'Network timeout',2:'No internet for speech',3:'Microphone problem',5:'Speech stopped',6:'Nothing heard',7:'Didn’t catch that',8:'Speech is busy',9:'Microphone permission is off',11:'Speech pack missing (Settings › Voice input)','-1':'No speech recogniser on this phone','-2':'Speech could not start'};
+    window.mk6Voice=function(e){if(!e) return;
+      if(e.type==='start'){VO.on=true;if(mic) mic.setAttribute('aria-pressed','true');ovShow('Listening…','Say a command · “stop” halts everything')}
+      else if(e.type==='partial'){var p=(e.text||[])[0];if(p) ovShow('“'+p+'”','Listening…')}
+      else if(e.type==='final'){var al=e.text||[];if(al[0]) ovShow('“'+al[0]+'”','');run(al)}
+      else if(e.type==='error'){var m=ERR[e.code]||('Speech error '+e.code);if(e.code!==5) toast(m,2600)}
+      else if(e.type==='end'){VO.on=false;if(mic) mic.setAttribute('aria-pressed','false');setTimeout(function(){if(!VO.on) ovHide()},900)}
+    };
+    if(mic) v2Click('#dbMic',function(){if(VO.on){try{NB.voiceStop()}catch(_){}return}try{NB.voiceStart();feedback('tap')}catch(_){toast('Voice commands need the Android app.')}});
+    if(sw) v2Click('#sVoice',function(){store.prefs.voice=!store.prefs.voice;save();paint();
+      if(store.prefs.voice){if(!(NB&&NB.voiceStart)) toast('Voice commands need the Android app.');else if(!avail()) toast('No speech recogniser on this phone.',3000);else{try{NB.voicePrep&&NB.voicePrep()}catch(_){}}}feedback('tap')});
+    paint();
+  })();
   function dbRecPaint(){var b=$('#dbRec');if(!b) return;var on=!!S.rec;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on));document.documentElement.classList.toggle('db-recing',on);
     var t=on?Math.floor((performance.now()-S.rec.start)/1000):0,tx=on?(Math.floor(t/60)+':'+('0'+t%60).slice(-2)):'';v2T(b.querySelector('span'),tx);
     var al=on?tr2('Stop recording')+' '+tx:tr2('Record');if(b.getAttribute('aria-label')!==al){b.setAttribute('aria-label',al);b.title=al}}
@@ -1103,7 +1158,51 @@
       if(LB&&v!=='h-wck') lbStop();
       if(v==='drive') dwPaint();
       if(v==='m-pad'&&window.mk6GpePaint) window.mk6GpePaint();
+      if(v==='h-prob') probPaint(probRun());
       if(TS[v]) tsPaint()};
+    // ---- Tests › Problems: offline checks of hubs, channels, gamepad and board, each with a fix or a way there ----
+    function probRun(){
+      var out=[],ok=0,act=activeIdx();
+      function add(lv,t,d,bt,fn){out.push({lv:lv,t:t,d:d,bt:bt,fn:fn})}
+      // E-Stop
+      if(S.estop) add('r','E-Stop is on','Every channel is locked at 0.','Release',function(){setEstop(false)});else ok++;
+      // board widgets on channels that are switched off
+      var bad=[];(C.board||[]).forEach(function(it){['c','d'].forEach(function(k){var v=it[k];if(typeof v==='number'&&v>=0&&C.ch[v]&&!isActive(v)) bad.push((WSPEC[it.k]&&WSPEC[it.k].t?WSPEC[it.k].t.replace(/ settings$/,''):'A widget')+' uses '+String.fromCharCode(65+v%PER)+(Math.floor(v/PER)+1))})});
+      if(bad.length) add('r',bad[0]+(bad.length>1?' (+'+(bad.length-1)+' more)':''),'That channel is on a hub port that is not in use (a 4.0 hub has ports A–D only, or the hub is off).','Board',function(){v2Go('drive')});else ok++;
+      if(C.layout==='board'&&!(C.board||[]).length) add('y','The board is empty','Add widgets or pick a template to drive this model.','Board',function(){v2Go('drive')});else ok++;
+      // hub 4.0 channels that never reach full power
+      var mx=act.filter(function(i){var sl=Math.floor(i/PER);return C.hubT&&C.hubT[sl]===4&&!isLight(i)&&(C.ch[i].max||100)<100});
+      if(mx.length) add('y',tagOf(mx[0])+' Max power '+C.ch[mx[0]].max+'%'+(mx.length>1?' (+'+(mx.length-1)+' more)':''),'Hub 4.0 sends 7 power steps; under 100% never reaches step 7.','Fix',function(){mx.forEach(function(i){C.ch[i].max=100;try{syncChannel(i)}catch(_){}});save()});else ok++;
+      // drive limit
+      if((C.limit||100)<40) add('y','Drive limit '+C.limit+'%','Every motor is held to '+C.limit+'% and may be too weak to move.','Open',function(){v2Go('safety')});else ok++;
+      // gamepad
+      var m=C.pad.map||{},lt=Object.keys(m).filter(function(b){var a=m[b];return /^[frlt]\d/.test(a)&&C.ch[+a.slice(1)]&&isLight(+a.slice(1))});
+      var gx=(store.prefs.gpx||{}).rb||{};
+      if(C.pad.on&&gx.on!==false&&gx.spd&&lt.length) add('y',(BTN_NAMES[lt[0]]||'A button')+' drives '+tagOf(+m[lt[0]].slice(1))+', a light','Light channels do not make the controller vibrate.','Open',function(){v2Go('m-pad')});else ok++;
+      var pads=[];try{pads=[].filter.call(navigator.getGamepads?navigator.getGamepads():[],function(g){return g&&g.connected})}catch(_){}
+      if(C.pad.on&&Object.keys(m).length&&!pads.length) add('y','No controller found','Gamepad buttons are mapped, but no controller is connected. Turn it on and pair it in Android Bluetooth.','Open',function(){v2Go('m-pad')});else ok++;
+      // tests not done yet
+      if(!C.calAt&&act.length) add('y','Not calibrated yet','Run the calibration so every motor turns the right way at the right power.','Tests',function(){v2Go('h-cal')});else ok++;
+      if(!C.wckAt&&act.length) add('y','Wiring not checked yet','The wiring check finds swapped plugs for you.','Check',function(){v2Go('h-wck')});else ok++;
+      // kids mode
+      if(store.prefs.kid&&store.prefs.kid.on) add('y','Kids mode is on','Every channel is limited and settings are locked.','Open',function(){v2Go('settings')});else ok++;
+      return {list:out,ok:ok};
+    }
+    function probPaint(r){
+      var sm=document.getElementById('probSum'),ls=document.getElementById('probList');if(!sm||!ls) return;
+      var nr=r.list.filter(function(x){return x.lv==='r'}).length,ny=r.list.length-nr;
+      sm.hidden=false;sm.innerHTML='';[['r',nr,nr===1?'problem':'problems'],['y',ny,ny===1?'warning':'warnings'],['g',r.ok,'OK']].forEach(function(q){var e=document.createElement('span');e.className=q[0];e.textContent=q[1]+' '+q[2];sm.appendChild(e)});
+      ls.innerHTML='';
+      r.list.concat(r.ok?[{lv:'g',t:'Everything else',d:r.ok+(r.ok===1?' check':' checks')+' passed'}]:[]).forEach(function(x){
+        var d=document.createElement('div');d.className='pb-i '+x.lv;var i=document.createElement('i');d.appendChild(i);
+        var t=document.createElement('div');t.className='t';var b=document.createElement('b');b.textContent=x.t;t.appendChild(b);t.appendChild(document.createTextNode(x.d));d.appendChild(t);
+        if(x.bt){var bt=document.createElement('button');bt.type='button';bt.className='btn';bt.textContent=x.bt;bt.addEventListener('click',function(){x.fn();feedback('tap');setTimeout(function(){if(V2.v==='h-prob') probPaint(probRun())},60)});d.appendChild(bt)}
+        ls.appendChild(d)});
+    }
+    window.mk6Problems=probRun;
+    document.getElementById('probGo').addEventListener('click',function(){probPaint(probRun());feedback('ok')});
+    // also checked when the hubs connect: a note if something would stop the model working
+    window.mk6ProbAuto=function(){var r=probRun(),n=r.list.filter(function(x){return x.lv==='r'}).length;if(n) toast(n+(n===1?' problem':' problems')+' found · Tests › Problems',4000)};
     window.mk6TsCal=function(){v2Go('h-cal');setTimeout(function(){var b=document.getElementById('calStart');if(b&&!b.disabled) b.click()},60)};
     [].forEach.call(document.querySelectorAll('#tsTabs [data-go2]'),function(b){b.addEventListener('click',function(){if(V2.v===b.getAttribute('data-go2')) return;v2Go(b.getAttribute('data-go2'));feedback('tap')})});
     document.getElementById('wckStart').addEventListener('click',function(){if(window.mk6WrChk.busy()){window.mk6WrChk.stop();tsPaint();return}window.mk6WrChk.start(true,false)});

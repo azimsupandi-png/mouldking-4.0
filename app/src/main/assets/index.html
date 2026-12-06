@@ -1643,6 +1643,17 @@ html[data-ui=light]:not(.dash) .lx-lb.on{background:#fff4c2;border-color:#d9a400
 #dbFocus .ic{width:18px;height:18px}
 /* landscape bar: Record (start / stop, with the time while it records) */
 #dashBar > #dbRec,#dashBar > #dbRec[aria-pressed]{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;font-variant-numeric:tabular-nums;font-size:13px;min-width:44px;height:44px;padding:0 4px!important;background:none!important;border:0!important;box-shadow:none!important}
+#dashBar > #dbMic{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 4px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--txt,#e8e8ea)}
+#dbMic .db-mi{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dashBar > #dbMic[aria-pressed="true"]{color:#ff6b6b}
+#vov{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(13,16,20,.94);border:1px solid #3a414d;border-radius:28px;padding:9px 18px 9px 10px;display:flex;align-items:center;gap:12px;z-index:900;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:92vw}
+#vov[hidden]{display:none}
+#vov .vr{flex:none;width:38px;height:38px;border-radius:50%;background:#E24B4A;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(226,75,74,.25),0 0 0 12px rgba(226,75,74,.1);animation:vovP 1.2s ease-in-out infinite}
+#vov .vr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vov .vt{font-weight:700;font-size:15px;color:#e8e8ea;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vov .vt small{display:block;font-weight:400;font-size:12px;color:#8a93a0}
+@keyframes vovP{50%{box-shadow:0 0 0 9px rgba(226,75,74,.3),0 0 0 16px rgba(226,75,74,.08)}}
+@media (prefers-reduced-motion:reduce){#vov .vr{animation:none}}
+.vcl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin:6px 4px 10px;color:var(--mut2,#c8cdd4)}.vcl b{color:var(--acc,#ffd84a);font-family:ui-monospace,monospace;font-weight:600}
 #dbRec .db-ri{width:26px;height:26px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
 #dbRec .db-ri .db-led{fill:#E24B4A;stroke:none;filter:drop-shadow(0 0 2px rgba(226,75,74,.9))}
 #dbRec > span{display:none}
@@ -2039,6 +2050,13 @@ html.wr-fl[data-v=home] main{padding-bottom:calc(var(--nav-h,64px) + 40px + min(
 .bdhz>.trmk{top:12%;bottom:12%;width:3px;left:calc(50% + var(--tv,0) * 0.45% * 100 / 100 - 1.5px)}
 .trmk.on{opacity:1}
 .pmw{display:flex;gap:6px;min-width:0}.pmw select{min-width:0;flex:1}
+.pb-h{margin:0;font-size:17px}.pb-go{width:100%;margin:8px 0 4px}
+.pb-sum{display:flex;gap:8px;margin:10px 0 2px}.pb-sum span{flex:1;text-align:center;padding:6px 0;border-radius:12px;font-weight:700;font-size:13px}
+.pb-sum .r{background:rgba(226,75,74,.15);color:#ff8a8a}.pb-sum .y{background:rgba(239,159,39,.15);color:#EF9F27}.pb-sum .g{background:rgba(29,158,117,.15);color:#3fe0a6}
+.pb-i{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#262b34)}
+.pb-i>i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}.pb-i.r>i{background:#E24B4A}.pb-i.y>i{background:#EF9F27}.pb-i.g>i{background:#1D9E75}
+.pb-i .t{flex:1;min-width:0;font-size:13px;line-height:1.4;color:var(--mut2,#c8cdd4)}.pb-i .t b{display:block;font-size:14px;color:var(--txt,#e8e8ea)}
+.pb-i .btn{flex:none;min-height:34px;padding:4px 12px;font-size:12px}
 .pms{position:relative;display:flex;flex:1;min-width:0}.pms select{flex:1;min-width:0}.pms select.haslb{padding-left:34px}
 .pmlb{position:absolute;left:11px;top:50%;width:17px;height:17px;transform:translateY(-50%);fill:none;stroke:#ffd84a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;display:none;filter:drop-shadow(0 0 3px rgba(255,216,74,.55))}.pmlb.on{display:block}
 .pmx{grid-column:1/-1;display:flex;flex-direction:column;gap:5px;margin:-2px 2px 2px}.pmx[hidden]{display:none}
@@ -2330,7 +2348,8 @@ html[data-v=drive]:not(.dash):not(.kid) main > #dWarn:not([hidden]){display:flex
 #dWarn{display:none}
 /* Tests: Calibration, Hub wiring check and Battery as tabs of one page (build 172) */
 #tsTabs,#wckCard{display:none}
-html:is([data-v=h-cal],[data-v=h-wck],[data-v=h-bud]):not(.dash) #scrHome > #tsTabs{display:flex!important}
+html:is([data-v=h-cal],[data-v=h-wck],[data-v=h-bud],[data-v=h-prob]):not(.dash) #scrHome > #tsTabs{display:flex!important}
+html[data-v=h-prob]:not(.dash) #scrHome > #probCard{display:block!important}
 html[data-v=h-wck]:not(.dash) #scrHome > #wckCard{display:block!important}
 html[data-v=h-cal]:not(.dash) #scrHome{margin-bottom:-6px}
 .ts-tabs{gap:4px;padding:4px;border-radius:999px;background:#12151b;border:1px solid var(--line)}
@@ -2357,7 +2376,7 @@ html[data-v=home]:not(.dash) #cols .stack > #calCard{display:none!important}
 html[data-v=h-cal]:not(.dash) #cols .stack > #calCard{display:block!important}
 html[data-v^="h-"] #scrHome > :is(#nhHero,#nhTools){display:none!important}
 html[data-v=h-wire] #scrHome > :not(#wrCard):not(#hAlerts),html[data-v=h-bud] #scrHome > :not(#wrBudget):not(#hAlerts):not(#tsTabs),
-html[data-v=h-cal] #scrHome > :not(#hAlerts):not(#tsTabs),html[data-v=h-wck] #scrHome > :not(#hAlerts):not(#tsTabs):not(#wckCard),html[data-v=h-diag] #scrHome > :not(#hubDiag):not(#hAlerts),
+html[data-v=h-cal] #scrHome > :not(#hAlerts):not(#tsTabs),html[data-v=h-prob] #scrHome > :not(#hAlerts):not(#tsTabs):not(#probCard),html:not([data-v=h-prob]) #probCard,html[data-v=h-wck] #scrHome > :not(#hAlerts):not(#tsTabs):not(#wckCard),html[data-v=h-diag] #scrHome > :not(#hubDiag):not(#hAlerts),
 html[data-v=h-hubs] #scrHome > :not(#hubEmpty):not(#hubCard):not(#hubSlots):not(#hubAdv):not(#hAlerts){display:none!important}
 html[data-v=h-bud] #wrBudget > h2,html[data-v=h-cal] #calCard > h2{display:none}
 html[data-v=h-diag] #hubDiag > summary,html[data-v=h-hubs] #hubAdv > summary{display:none}
@@ -2439,12 +2458,15 @@ main .btn.del{background:transparent;border:1.5px solid rgba(226,75,74,.5);color
 [data-ui=light] main .btn.del{color:#b3261e}
 main .btn:disabled{opacity:.5;border-style:dashed!important;background:transparent!important;color:var(--muted)!important}
 /* landscape bar (build 160): hub pill, more and lock (lock on the far right); the rest behind more */
-html.dash-l:not(.v2-dbopen) #dashBar > .btn.v2-dbkeep:not(#dbLock):not(#dbRec){display:none!important}
+html.dash-l:not(.v2-dbopen) #dashBar > .btn.v2-dbkeep:not(#dbLock):not(#dbRec):not(#dbMic){display:none!important}
 html.dash-l:not(.v2-dbopen) #dbModel{display:none!important}
 html.dash-l:not(.v2-dbopen) #dashBar > #dbLock{position:absolute!important;right:0;top:50%;transform:translateY(-50%);margin:0!important}
 html.dash-l:not(.v2-dbopen) #dashBar > .v2-dbmore{right:52px!important}
 html.dash-l:not(.v2-dbopen) #dashBar{padding-right:110px!important}
 html.dash-l:not(.v2-dbopen) #dashBar > #dbRec{display:inline-flex!important;position:static!important;transform:none!important;margin:0 auto 0 6px!important}
+html.dash-l:not(.v2-dbopen) #dashBar > #dbMic{display:inline-flex!important;position:static!important;transform:none!important;margin:0 auto 0 2px!important}
+html.vo-on.dash-l:not(.v2-dbopen) #dashBar > #dbRec{margin:0 0 0 6px!important}
+html #dashBar > #dbMic[hidden],html.dash-l:not(.v2-dbopen) #dashBar > #dbMic[hidden]{display:none!important}
 /* Quick actions page */
 html[data-v]:not([data-v=d-qa]) main > #qaCard{display:none!important}
 html[data-v=d-qa]:not(.dash) main > #qaCard{display:block!important}
@@ -2684,7 +2706,15 @@ html.tk-open .toast{z-index:9100}
       <button type="button" role="tab" data-go2="h-cal" aria-selected="false">Calibration</button>
       <button type="button" role="tab" data-go2="h-wck" aria-selected="false">Hub wiring</button>
       <button type="button" role="tab" data-go2="h-bud" aria-selected="false">Battery</button>
+      <button type="button" role="tab" data-go2="h-prob" aria-selected="false">Problems</button>
     </div>
+    <section class="card ts-card" id="probCard">
+      <h3 class="pb-h">Check for problems</h3>
+      <p class="note" style="margin-top:2px">Looks through your hubs, channels, gamepad and board. Nothing is sent to the internet.</p>
+      <button class="btn pri pb-go" id="probGo" type="button">Check now</button>
+      <div class="pb-sum" id="probSum" hidden></div>
+      <div class="pb-list" id="probList"></div>
+    </section>
     <section class="card ts-card" id="wckCard">
       <p class="note" style="margin-top:0">Each port runs briefly. Say if the right part moved; swapped plugs are fixed for you.</p>
       <div class="ts-hubs" id="wckHubs"></div>
@@ -2843,6 +2873,9 @@ html.tk-open .toast{z-index:9100}
     <div class="v2-grp">Experience</div>
     <button class="v2-li sg-m" type="button" data-go="s-disp" id="sDisp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg><span>Display</span><small id="sDispV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button class="v2-li sg-m" type="button" data-go="s-ctl" id="sCtl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></svg><span>Sound &amp; connection</span><small id="sCtlV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    <div class="v2-grp">Voice</div>
+    <button class="v2-li v2-sw" type="button" id="sVoice" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Voice commands</span><i class="tg" aria-hidden="true"></i></button>
+    <div class="vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
     <button class="v2-li v2-sw  sg-c" type="button" id="sFb" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2" /><path d="m22 8-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="2" /></svg><span>Vibration &amp; sound</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li v2-sw sg-d" type="button" id="sLight" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg><span>Light theme (outdoors)</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li sg-d" type="button" id="sText"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 16 2.536-7.328a1.02 1.02 1 0 1 1.928 0L22 16" /><path d="M15.697 14h5.606" /><path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16" /><path d="M3.304 13h6.392" /></svg><span>Text size</span><small id="sTextV">Normal</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
@@ -2851,10 +2884,10 @@ html.tk-open .toast{z-index:9100}
     <button class="v2-li sg-c" type="button" id="sBb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M17 12h-2l-2 5-2-10-2 5H7" /></svg><span>E-Stop black box</span><small id="sBbV">None yet</small></button>
     <button class="v2-li v2-sw sg-d" type="button" id="sLframe" role="switch" aria-checked="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" x2="2" y1="6" y2="6" /><line x1="22" x2="2" y1="18" y2="18" /><line x1="6" x2="6" y1="2" y2="22" /><line x1="18" x2="18" y1="2" y2="22" /></svg><span>Live frame</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li v2-sw v2-lk sg-c" type="button" id="sPrac" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg><span>Practice mode (no hub)</span><i class="tg" aria-hidden="true"></i></button>
-    <button class="v2-li" type="button" id="sLang"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span>Language</span><small id="sLangV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    
     <button class="v2-li v2-sw sg-c" type="button" id="sRelink" role="switch" aria-checked="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg><span>Reconnect automatically</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li v2-sw sg-d" type="button" id="sFull" role="switch" aria-checked="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg><span>Full screen (hide system bars)</span><i class="tg" aria-hidden="true"></i></button>
-    <div hidden><select id="lang"><option value="en">English</option><option value="ms">Bahasa Melayu</option></select><input id="optSound" type="checkbox" checked><input id="optHaptic" type="checkbox" checked><input id="optRelink" type="checkbox" checked><input id="optFull" type="checkbox" checked></div>
+    <div hidden><select id="lang"><option value="en">English</option></select><input id="optSound" type="checkbox" checked><input id="optHaptic" type="checkbox" checked><input id="optRelink" type="checkbox" checked><input id="optFull" type="checkbox" checked></div>
     <div class="v2-grp">About</div>
     <button class="v2-li" type="button" id="sTour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></svg><span>Guided tour</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button class="v2-li" type="button" id="sNew"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span>What's new</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
@@ -2980,6 +3013,7 @@ html.tk-open .toast{z-index:9100}
       </div>
       <div class="dashbar" id="dashBar">
         <button class="btn v2-dbkeep db-rec" id="dbRec" type="button" aria-pressed="false" aria-label="Record"><svg class="db-ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="db-led" cx="12" cy="12" r="4.5"/></svg><span></span></button>
+        <button class="btn v2-dbkeep db-mic" id="dbMic" type="button" aria-pressed="false" aria-label="Voice command" hidden><svg class="db-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
         <button class="btn" id="dbEdit" type="button" aria-pressed="false">Edit</button>
         <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (sequences)">Blocks</button>
         <button class="btn" id="dbAdd" type="button" aria-pressed="false" aria-label="Add widget" hidden>+ Add</button>
@@ -3151,7 +3185,7 @@ html.tk-open .toast{z-index:9100}
           <div class="set"><label>Steering<select id="gpRsMx"><option value="0">Separate (up/down and left/right)</option><option value="1">Mixed (tank: left and right track)</option></select></label></div>
           <p class="note">When a channel is chosen, the right stick drives it directly, even if the board has no second joystick.</p>
         </details>
-        <details class="adv"><summary>Button mapping</summary><div class="gpcopy" id="gpCopyBox"><button class="btn primary" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy from another model…</span></button><select id="gpCopy" aria-label="Copy the gamepad setup from another model"></select></div><div class="set" id="gpMap" style="margin-top:8px"></div></details>
+        <details class="adv"><summary>Button mapping</summary><div class="gpcopy" id="gpCopyBox"><button class="btn pri" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy from another model…</span></button><select id="gpCopy" aria-label="Copy the gamepad setup from another model"></select></div><div class="set" id="gpMap" style="margin-top:8px"></div></details>
         <details class="adv" id="gpCmbBox"><summary>L1 shortcuts</summary><p class="note">Hold L1 and press another button. Once any shortcut is set, L1 is only the shortcut key.</p><div class="set" id="gpCmb" style="margin-top:8px"></div></details>
         <details class="adv" id="gpRawBox"><summary>Raw input (for checking a controller)</summary><p class="note">Press a button or move a stick: the numbers the phone reports show here. Tell us what L3 and R3 show if they do not work.</p><pre class="v2-raw" id="gpRaw" aria-live="off">No controller.</pre></details>
         <div class="gpe" id="gpExtras">
@@ -3345,5 +3379,6 @@ html.tk-open .toast{z-index:9100}
 (function(){setTimeout(function(){document.documentElement.classList.remove('booting')},4000);function go(){var s=document.createElement('script');s.src='app.js';s.async=false;document.body.appendChild(s)}
 if(window.requestAnimationFrame) requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,0)})});else setTimeout(go,0)})();
 </script>
+<div id="vov" hidden role="status" aria-live="polite"><span class="vr"><svg  viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span class="vt"><span id="vovT">Listening…</span><small id="vovS">Say a command · "stop" halts everything</small></span></div>
 </body>
 </html>
