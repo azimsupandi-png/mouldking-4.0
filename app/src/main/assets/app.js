@@ -8277,6 +8277,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:198,items:[["better","Gamepad › Vibration is tidier: the events are a two-column checklist under Buzz on with short names, the controls fade while vibration is off, and Test vibration has its icon"]]},
     {b:197,items:[["better","Dial selectors show the hub they work on (Hub 1, Hub 2, Hub 3) next to their icon"]]},
     {b:196,items:[["better","Tidier styles: 175 style lines that were always overridden and 10 rules for parts that no longer exist are gone, and half of the forced (!important) rules with them; the app looks exactly the same"]]},
     {b:195,items:[["fix","Tests › Problems: a widget on a port that is not in use is hidden by the board, so it could not be found; the problem now offers Remove (the board undo can bring it back)"],["fix","Tests › Problems: a Ramp widget's ramp time is no longer taken for a channel"],["better","Tests › Problems: No controller found only shows for a controller you have used before"]]},
@@ -9259,7 +9260,7 @@ return API;
       return g}
     var CAPS={};
     function caps(){try{CAPS=NB&&NB.padCaps?JSON.parse(NB.padCaps()||'{}'):{}}catch(_){CAPS={}}return CAPS}
-    var EVN=[['estop','E-Stop'],['free','E-Stop released'],['link','Hub disconnected'],['weak','Weak hub signal'],['mode','Drive mode change'],['rec','Recording start / stop'],['seq','Sequence finished']];
+    var EVN=[['estop','E-Stop'],['free','E-Stop off'],['link','Hub lost'],['weak','Weak signal'],['mode','Mode change'],['rec','Recording'],['seq','Sequence done']];
     var ACT=[['','Nothing'],['estop','E-Stop'],['stop','Stop all channels'],['mode','Next drive mode'],['seq1','Quick sequence 1'],['seq2','Quick sequence 2'],['rec','Record / stop recording']];
     var SW=['#ffc400','#1D9E75','#3b8fe0','#E24B4A','#9b6cf0','#ffffff'];
     var MODECOL=['#1D9E75','#3b8fe0','#E24B4A'];
@@ -9352,7 +9353,7 @@ return API;
       document.getElementById('gpeRb').classList.toggle('na',nat&&!!c.name&&!c.rumble);
       document.getElementById('gpeLt').classList.toggle('na',nat&&!!c.name&&!c.light);
       document.getElementById('gpeTp').classList.toggle('na',nat&&!!c.name&&!c.touch);
-      document.getElementById('gpeRbOn').checked=!!g.rb.on;document.getElementById('gpeRbSpd').checked=!!g.rb.spd;document.getElementById('gpeRbSt').value=g.rb.st;document.getElementById('gpeRbStO').textContent=g.rb.st+'%';
+      document.getElementById('gpeRbOn').checked=!!g.rb.on;document.getElementById('gpeRb').classList.toggle('rb-off',!g.rb.on);document.getElementById('gpeRbSpd').checked=!!g.rb.spd;document.getElementById('gpeRbSt').value=g.rb.st;document.getElementById('gpeRbStO').textContent=g.rb.st+'%';
       document.getElementById('gpeRbEv').innerHTML=EVN.map(function(q){return '<button type="button" data-ev="'+q[0]+'" aria-pressed="'+!!g.rb.ev[q[0]]+'">'+tkEsc(tr2(q[1]))+'</button>'}).join('');
       [].forEach.call(document.querySelectorAll('#gpeLtM [data-m]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-m')===g.lt.m))});
       var sw=document.getElementById('gpeLtSw'),cur=g.lt.m==='model'?modelCol():g.lt.col;sw.hidden=g.lt.m!=='one'&&g.lt.m!=='model';sw.innerHTML=SW.map(function(c){return '<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'" aria-pressed="'+(c===cur)+'"></button>'}).join('');
