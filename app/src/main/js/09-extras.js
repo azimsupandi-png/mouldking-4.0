@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:205,items:[["better","The Drive record button in portrait looks and works like the landscape one (ring, red light that pulses, time)"],["better","Recording starts and stops only from the Drive dashboard; Record & replay plays, pauses, stops and rewinds"],["better","Record & replay redone: time and progress bar, round play/pause/stop/rewind/loop buttons, Edit recording in labelled parts"],["better","The Undo bar after a delete counts down (also with phone animations off)"]]},
     {b:204,items:[["better","Slider ticks moved into each slider widget's settings (Slider ticks and Tick strength); the Settings rows are gone"],["better","Battery saver row is one line"]]},
     {b:203,items:[["new","Hubs & names: Identify blinks the light ports of one hub 3 times, so you can tell the hubs apart"],["new","Undo for 6 sec after deleting a model, a recording or a sequence"],["new","When the hub link drops, the app tries again up to 5 times with a countdown on Home (motors stay at 0); Stop trying ends it"],["new","Slider ticks: the phone gives a short tick as a control you drag passes 0, 50 and 100 (Settings › Sound & connection)"],["new","Battery saver when idle: after 5 sec with every output at 0 the radio advertises less often; the first touch brings full rate back (off by default)"],["new","Press and hold a widget title on the board to see its port, hub, type, output, curve and max"],["fix","The old lost-link banner showed \\u00b7 instead of a dot"]]},
     {b:202,items:[["better","Record & replay and Sequences no longer have a first-time screen: their controls always show, and opening Sequences with none makes the first one"]]},
@@ -742,11 +743,14 @@
       if(store.prefs.voice){if(!(NB&&NB.voiceStart)) toast('Voice commands need the Android app.');else if(!avail()) toast('No speech recogniser on this phone.',3000);else{try{NB.voicePrep&&NB.voicePrep()}catch(_){}}}feedback('tap')});
     paint();
   })();
-  function dbRecPaint(){var b=$('#dbRec');if(!b) return;var on=!!S.rec;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on));document.documentElement.classList.toggle('db-recing',on);
-    var t=on?Math.floor((performance.now()-S.rec.start)/1000):0,tx=on?(Math.floor(t/60)+':'+('0'+t%60).slice(-2)):'';v2T(b.querySelector('span'),tx);
-    var al=on?tr2('Stop recording')+' '+tx:tr2('Record');if(b.getAttribute('aria-label')!==al){b.setAttribute('aria-label',al);b.title=al}}
+  // the record button on the dashboard: the same in landscape (#dbRec) and portrait (#dRec)
+  function dbRecPaint(){var on=!!S.rec;document.documentElement.classList.toggle('db-recing',on);
+    var t=on?Math.floor((performance.now()-S.rec.start)/1000):0,tx=on?(Math.floor(t/60)+':'+('0'+t%60).slice(-2)):'';
+    ['#dbRec','#dRec'].forEach(function(q){var b=$(q);if(!b) return;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on));v2T(b.querySelector('span'),tx);
+      var al=on?tr2('Stop recording')+' '+tx:tr2('Record');if(b.getAttribute('aria-label')!==al){b.setAttribute('aria-label',al);b.title=al}})}
+  v2Click('#dRec',function(){if(S.rec){stopRecord();feedback('ok')}else{if(S.estop){toast(tr2('Release E-Stop first.'));return}if(S.play){toast(tr2('Stop the replay first.'));return}startRecord();feedback('hold')}dbRecPaint()});
   v2Click('#dbRec',function(){if(S.rec){stopRecord();feedback('ok')}else{if(S.estop){toast(tr2('Release E-Stop first.'));return}if(S.play){toast(tr2('Stop the replay first.'));return}startRecord();feedback('hold')}dbRecPaint()});
-  setInterval(function(){if(S.rec||($('#dbRec')||{}).getAttribute&&$('#dbRec').getAttribute('aria-pressed')==='true') dbRecPaint()},500);
+  setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint()},500);
 
   // ---- 4 · Reconnect when the app is opened, if the hub link was on last time ----
   setTimeout(function(){
@@ -844,7 +848,7 @@
   setTimeout(gpTabApply,0);
   // Drive tools open their page straight away: Record starts recording, Sequences makes the first sequence if there is none
   (function(){
-    var r=$('#dtRec');if(r) r.addEventListener('click',function(){v2Go('d-rec');if(!S.rec&&!S.estop&&!S.play){var b=$('#recBtn');if(b&&!b.disabled) b.click()}});
+    var r=$('#dtRec');if(r) r.addEventListener('click',function(){v2Go('d-rec')});
     var t=$('#dtTilt');if(t) t.addEventListener('click',function(){v2Go('m-tilt')});
     var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length){var n=$('#seqNew');if(n&&!n.disabled) n.click()}v2Go('d-seq')});
   })();

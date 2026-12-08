@@ -108,7 +108,6 @@
     store.profiles.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=profLbl(p);if(p.id===store.active) o.selected=true;s.appendChild(o)});
   }
   (function(){var s=$('#dPick');if(s) s.addEventListener('change',function(){if(s.value&&s.value!==store.active){switchProfile(s.value);v2Pick();v2Paint()}})})();
-  v2Click('#dRec',function(){var r=$('#recBtn');if(r&&!r.disabled) r.click()});
   function v2Fold(card,key,ic,title){
     if(!card) return null;
     var h=document.createElement('button');h.type='button';h.className='v2-foldh';

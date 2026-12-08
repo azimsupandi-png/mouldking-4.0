@@ -378,7 +378,7 @@
   });
 
   /* ---------- Record & replay ---------- */
-  var recBtn=$('#recBtn'), playBtn=$('#playBtn'), recStat=$('#recStat'), recSelEl=$('#recSel'), recName=$('#recName'), recDel=$('#recDel'), recDelArmed=0;
+  var playBtn=$('#playBtn'), recStopB=$('#recStop'), recResetB=$('#recReset'), recDeck=$('#recDeck'), recStat=$('#recStat'), recSelEl=$('#recSel'), recName=$('#recName'), recDel=$('#recDel'), recDelArmed=0;
   function selectedRec(){
     var f=C.rec.filter(function(r){return r.id===recSel})[0];
     return f||C.rec[0]||null;
@@ -399,12 +399,16 @@
     var cur=selectedRec();
     if(typeof recQBtns!=='undefined'&&recQBtns.length) try{paintQuick()}catch(_){}
     var rq=$('#recQuick');if(rq){rq.checked=!!(cur&&cur.btn);rq.disabled=!cur}
-    recBtn.textContent=S.rec?'Stop recording':'Record';
-    recBtn.setAttribute('aria-pressed',String(!!S.rec));
-    recBtn.disabled=!S.rec&&(!!S.play||S.estop);
-    playBtn.textContent=S.play?'Stop':'Play';
-    playBtn.setAttribute('aria-pressed',String(!!S.play));
+    // recording starts and stops only from the Drive dashboard; this screen plays, pauses, stops and rewinds
+    var going=!!(S.play&&!S.play.paused);
+    playBtn.setAttribute('aria-pressed',String(going));
+    var pl=going?'Pause':(S.play&&S.play.paused?'Resume':'Play');if(playBtn.getAttribute('aria-label')!==pl){playBtn.setAttribute('aria-label',pl);playBtn.title=pl}
     playBtn.disabled=!S.play&&(!cur||!!S.rec||S.estop);
+    if(recStopB) recStopB.disabled=!S.play;
+    if(recResetB) recResetB.disabled=!S.play||!!(S.play.seq||S.play.tl);
+    var hint=$('#recHint');if(hint) hint.hidden=!!C.rec.length&&!S.rec;
+    ['.rp-name','#recToSeq','.rp-q','#recEd'].forEach(function(q){var e=$('#recCard '+q)||$(q);if(e) e.hidden=!C.rec.length});
+    if(hint){var hs=hint.querySelector('span'),ht=S.rec?'Recording on the Drive dashboard. Press the record button there to stop.':'To record, press the record button on the Drive dashboard. Recordings appear here.';if(hs.textContent!==ht) hs.textContent=ht}
     recDel.disabled=!cur||!!S.rec||!!S.play;
     recName.disabled=!cur;
     recSelEl.disabled=!!S.rec||!!S.play||!C.rec.length;
@@ -414,11 +418,24 @@
   function paintRecStatus(now){
     var t='';
     if(S.rec) t='Recording '+fmtTime(now-S.rec.start)+' / '+fmtTime(MAX_REC_MS);
+    else if(S.play&&S.play.paused) t='Paused';
     else if(S.play&&now<S.play.start) t='Starts in '+Math.ceil((S.play.start-now)/1000)+' s'
     else if(S.play) t=(S.play.preview?'Preview ':'Playing ')+fmtTime(Math.min(now-S.play.start,S.play.rec.dur))+' / '+fmtTime(S.play.rec.dur)+((S.play.loop===undefined?S.loop:S.play.loop)?' (loop)':'');
     else t=recNote||'Ready';
     if(recStat.textContent!==t) recStat.textContent=t;
+    // time, length and progress bar of the recording on this screen
+    var cur=S.play&&!S.play.seq&&!S.play.tl?S.play.rec:selectedRec(),dur=cur?cur.dur:0,pos=0;
+    if(S.play&&S.play.rec===cur){pos=Math.max(0,Math.min(dur,(S.play.paused||now)-S.play.start))}
+    var pe=$('#recPos'),de=$('#recDur'),bi=$('#recBar i');
+    if(pe){var a=fmtTime(pos);if(pe.textContent!==a) pe.textContent=a}
+    if(de){var d='/ '+fmtTime(dur);if(de.textContent!==d) de.textContent=d}
+    if(bi) bi.style.transform='scaleX('+(dur?(pos/dur).toFixed(4):0)+')';
+    if(recDeck){var st=S.play?(S.play.paused?'pause':'play'):'stop';if(recDeck.getAttribute('data-s')!==st) recDeck.setAttribute('data-s',st)}
   }
+  // pause: motors go to 0 and the time stands still; resume carries on from the same point
+  function pausePlay(){var p=S.play;if(!p||p.paused||p.seq||p.tl) return;p.paused=performance.now();for(var z=0;z<NMAX;z++) setT(z,0,false,true);paintRec()}
+  function resumePlay(){var p=S.play;if(!p||!p.paused) return;p.start+=performance.now()-p.paused;p.paused=0;paintRec()}
+  function rewindPlay(){var p=S.play;if(!p||p.seq||p.tl) return;var n=performance.now();p.start=n;p.idx=0;if(p.paused) p.paused=n;paintRec()}
   function syncLock(){cols.classList.toggle('locked',S.estop||!!S.play)}
   function recordSample(el,force){
     var v=rt.t.slice();
@@ -462,6 +479,7 @@
     var p=S.play;
     if(!p) return;
     if(p.preview&&S.connected){stopPlay(true);toast('Hub connected. Preview stopped. Press Play to run it for real.');return}
+    if(p.paused){for(var q=0;q<NMAX;q++) setT(q,0,false,true);return}
     var el=now-p.start, dur=p.rec.dur;
     if(el<0){for(var z=0;z<NMAX;z++) setT(z,0,false,true);return}
     if(el>=dur){
@@ -480,8 +498,13 @@
     if(el>=MAX_REC_MS||S.rec.pts.length>=MAX_PTS){stopRecord();return}
     recordSample(el,false);
   }
-  recBtn.addEventListener('click',function(){if(S.rec)stopRecord();else startRecord()});
-  playBtn.addEventListener('click',function(){if(S.play)stopPlay(true);else startPlay()});
+  playBtn.addEventListener('click',function(){
+    if(!S.play){startPlay();feedback('tap');return}
+    if(S.play.seq||S.play.tl){stopPlay(true);return}
+    if(S.play.paused) resumePlay(); else pausePlay();feedback('tap');
+  });
+  if(recStopB) recStopB.addEventListener('click',function(){if(S.play){stopPlay(true);feedback('ok')}});
+  if(recResetB) recResetB.addEventListener('click',function(){if(S.play){rewindPlay();feedback('tap')}});
   recSelEl.addEventListener('change',function(){recSel=recSelEl.value;recNote='';syncRec()});
   recName.addEventListener('input',function(){
     var cur=selectedRec();
@@ -496,11 +519,11 @@
     var cur=selectedRec();
     if(!cur) return;
     if(!recDelArmed){
-      recDelArmed=setTimeout(function(){recDelArmed=0;recDel.textContent='Delete';recDel.classList.remove('warn')},3000);
-      recDel.textContent='Confirm';recDel.classList.add('warn');
+      recDelArmed=setTimeout(function(){recDelArmed=0;recDel.lastChild.textContent='Delete';recDel.classList.remove('warn')},3000);
+      recDel.lastChild.textContent='Confirm';recDel.classList.add('warn');
       return;
     }
-    clearTimeout(recDelArmed);recDelArmed=0;recDel.textContent='Delete';recDel.classList.remove('warn');
+    clearTimeout(recDelArmed);recDelArmed=0;recDel.lastChild.textContent='Delete';recDel.classList.remove('warn');
     var rix=C.rec.indexOf(cur),rmod=store.active;
     C.rec=C.rec.filter(function(r){return r.id!==cur.id});
     recSel=null;recNote='Recording deleted.';save();syncRec();
@@ -937,14 +960,18 @@
   var UNDO={el:null,tm:0};
   function undoToast(msg,fn){
     if(!UNDO.el){var d=document.createElement('div');d.className='undo-t';d.setAttribute('role','status');
-      d.innerHTML='<span></span><button type="button" class="btn pri">Undo</button><i></i>';document.body.appendChild(d);UNDO.el=d;
+      d.innerHTML='<span></span><button type="button" class="btn pri">Undo<em></em></button><i><b></b></i>';document.body.appendChild(d);UNDO.el=d;
       d.querySelector('button').addEventListener('click',function(){var f=UNDO.fn;undoHide();if(f){f();feedback('ok')}})}
     var e=UNDO.el;e.querySelector('span').textContent=msg;UNDO.fn=fn;e.hidden=false;
-    var bar=e.querySelector('i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';
-    clearTimeout(UNDO.tm);UNDO.tm=setTimeout(undoHide,6000);
+    // the bar runs down over 6 s (drawn from JS, so it also moves when the phone has animations off)
+    var bar=e.querySelector('i b'),sec=e.querySelector('.btn em'),t0=performance.now(),T=6000;
+    clearTimeout(UNDO.tm);UNDO.tm=setTimeout(undoHide,T);cancelAnimationFrame(UNDO.raf);clearInterval(UNDO.iv);
+    var tick=function(){if(e.hidden) return;var f=Math.max(0,1-(performance.now()-t0)/T);bar.style.transform='scaleX('+f.toFixed(4)+')';var s2=Math.ceil(f*T/1000)+'s';if(sec.textContent!==s2) sec.textContent=s2};
+    tick();UNDO.iv=setInterval(tick,50);
   }
-  function undoHide(){clearTimeout(UNDO.tm);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
+  function undoHide(){clearTimeout(UNDO.tm);clearInterval(UNDO.iv);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
   window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('span').textContent:''};
+  window.mk6UndoBar=function(){return UNDO.el?UNDO.el.querySelector('i b').style.transform:''};
   function toast(msg,ms){
     if(!toastEl) return;
     toastEl.textContent=msg;toastEl.hidden=false;

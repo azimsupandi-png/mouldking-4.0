@@ -1190,8 +1190,6 @@ html[data-v=home]:not(.dash) main > #scrHome{display:flex!important;flex-directi
 .v2-mchip b{flex:1 1 auto;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2-mchip .ic{width:18px;height:18px;color:var(--muted)}
 .v2-mchip select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-.v2-recb[aria-pressed=true]{color:#E24B4A}
-.v2-recb[aria-pressed=true] .ic circle:last-child{fill:#E24B4A}
 .v2-fold > .v2-foldh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:-4px 0;padding:0;border:0;background:none;color:var(--fg);font:700 15px var(--f-body);text-align:left;cursor:pointer}
 .v2-fold > .v2-foldh span{flex:1 1 auto}
 .v2-fold > .v2-foldh small{font-size:12px;font-weight:600;color:var(--muted)}
@@ -1487,14 +1485,14 @@ html[data-ui=light]:not(.dash) .lx-lb.on{background:#fff4c2;border-color:#d9a400
 @keyframes vovP{50%{box-shadow:0 0 0 9px rgba(226,75,74,.3),0 0 0 16px rgba(226,75,74,.08)}}
 @media (prefers-reduced-motion:reduce){#vov .vr{animation:none}}
 .vcl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin:6px 4px 10px;color:var(--mut2,#c8cdd4)}.vcl b{color:var(--acc,#ffd84a);font-family:ui-monospace,monospace;font-weight:600}
-#dbRec .db-ri{width:26px;height:26px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
-#dbRec .db-ri .db-led{fill:#E24B4A;stroke:none;filter:drop-shadow(0 0 2px rgba(226,75,74,.9))}
-#dbRec > span{display:none}
+.db-ri{width:26px;height:26px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
+.db-ri .db-led{fill:#E24B4A;stroke:none;filter:drop-shadow(0 0 2px rgba(226,75,74,.9))}
+#dbRec > span,#dRec > span{display:none}
 #dashBar > #dbRec[aria-pressed="true"]{color:#ff8a8a}
-#dbRec[aria-pressed="true"] > span{display:inline}
-#dbRec[aria-pressed="true"] .db-led{fill:#ff3b3b;filter:drop-shadow(0 0 4px #ff3b3b);animation:dbRecPulse 1s ease-in-out infinite}
+#dbRec[aria-pressed="true"] > span,#dRec[aria-pressed="true"] > span{display:inline}
+.db-rec[aria-pressed="true"] .db-led{fill:#ff3b3b;filter:drop-shadow(0 0 4px #ff3b3b);animation:dbRecPulse 1s ease-in-out infinite}
 @keyframes dbRecPulse{50%{opacity:.3}}
-@media (prefers-reduced-motion:reduce){#dbRec[aria-pressed="true"] .db-led{animation:none}}
+
 /* ---------- 3 · steering eases at speed ---------- */
 .v2-ssbox{margin:12px 0 4px}.v2-ssrow{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:8px 2px 0}
 .v2-ssrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.v2-ssrow .seg,.v2-ssrow .note{grid-column:1/-1}.v2-ssrow .note{margin:0;font-size:12px}
@@ -2133,9 +2131,8 @@ html[data-v=drive]:not(.dash) #cols #dTools{order:5}
 .undo-t{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;align-items:center;gap:12px;padding:10px 10px 14px 16px;border-radius:16px;background:#1d222b;border:1px solid #3a414d;box-shadow:0 10px 30px rgba(0,0,0,.6);color:var(--fg);font:600 14px var(--f-body);overflow:hidden}
 .undo-t[hidden]{display:none}.undo-t span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .undo-t .btn{min-height:40px;padding:0 18px}
-.undo-t i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ffc400;transform-origin:left;animation:undoBar 6s linear forwards}
-@keyframes undoBar{to{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.undo-t i{animation:none}}
+.undo-t i{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)}.undo-t i b{position:absolute;inset:0;background:linear-gradient(90deg,#ffb000,#ffd84a);transform-origin:left;box-shadow:0 0 8px rgba(255,196,0,.7);border-radius:0 2px 2px 0}.undo-t .btn em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.7;margin-left:6px}
+
 .winfo{position:fixed;z-index:130;padding:12px 14px;border-radius:16px;background:#1d222b;border:1px solid #3a414d;box-shadow:0 14px 40px rgba(0,0,0,.7);color:var(--fg);font-family:var(--f-body)}
 .winfo .wi-h{display:flex;align-items:center;gap:8px}.winfo .wi-h b{flex:1;font-size:15px}
 .winfo .wi-h button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:var(--fg)}.winfo .wi-h .ic{width:18px;height:18px}
@@ -2429,6 +2426,63 @@ html.tk-open .toast{z-index:9100}
  .tk-foot{display:none}
  .tk-lnm{width:64px}.tk-lnm small{display:none}.tk-rn{width:64px}
 }
+
+/* build 205 · Record & replay */
+#dRec{display:inline-flex;align-items:center;gap:6px;width:auto;min-width:44px;padding:0 6px;font:700 14px var(--f-body);font-variant-numeric:tabular-nums;color:#e8e8ea}
+#dRec[aria-pressed="true"]{color:#ff8a8a}
+#dRec .db-ri{width:28px;height:28px}
+.rp-pick{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--well);margin:0 0 12px}
+.rp-pick > .ic:first-child{color:#E24B4A;flex:none}
+.rp-pick select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:none;border:0;color:var(--fg);font:600 15px var(--f-body);min-height:50px;padding:0 24px 0 0}
+.rp-pick .rp-cd{position:absolute;right:14px;width:16px;height:16px;color:var(--muted);pointer-events:none}
+.rp-deck{padding:14px 14px 12px;border-radius:18px;background:linear-gradient(180deg,#1d222b,#12151b);border:1px solid #2c323c;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);margin:0 0 12px}
+.rp-time{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
+.rp-time b{font:800 30px var(--f-body);color:#e8e8ea;letter-spacing:.01em}
+.rp-time span{font:600 15px var(--f-body);color:var(--muted)}
+.rp-st{margin-left:auto;font:600 12.5px var(--f-body);font-style:normal;color:var(--muted);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%}
+.rp-deck[data-s=play] .rp-st{color:#5fd3a8}.rp-deck[data-s=pause] .rp-st{color:#ffd84a}
+.rp-bar{position:relative;height:6px;border-radius:3px;background:rgba(150,160,175,.22);margin:10px 0 14px;overflow:hidden}
+.rp-bar i{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#ffb000,#ffd84a);box-shadow:0 0 8px rgba(255,196,0,.6);border-radius:3px}
+.rp-tr{display:flex;align-items:center;justify-content:center;gap:14px}
+.rp-b{position:relative;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:1px solid #3a414d;background:radial-gradient(circle at 50% 35%,#2a303b,#171b22);color:#e8e8ea;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .15s,color .15s}
+.rp-b .ic{width:22px;height:22px}
+.rp-b:active{transform:scale(.94)}
+.rp-b:disabled{opacity:.35;cursor:default}
+.rp-main{width:68px;height:68px;border:0;background:radial-gradient(circle at 50% 30%,#ffd84a,#ffc400 55%,#d9a200);color:#1b1b1b;box-shadow:0 6px 18px rgba(255,196,0,.28)}
+.rp-main .ic{width:28px;height:28px;fill:currentColor}
+.rp-main .rp-pa{display:none}
+.rp-main[aria-pressed=true] .rp-pl{display:none}.rp-main[aria-pressed=true] .rp-pa{display:block}
+.rp-main:disabled{background:#3a414c;color:#8a93a0;box-shadow:none}
+#recStop .ic{fill:currentColor;width:18px;height:18px}
+.rp-loop input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.rp-loop:has(input:checked){color:#ffd84a;border-color:#ffc400;box-shadow:0 0 0 3px rgba(255,196,0,.15)}
+.rp-hint{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;border:1px dashed #3a414d;color:var(--muted);font:500 13px/1.4 var(--f-body)}
+.rp-hint .db-ri{width:26px;height:26px;flex:none;color:#c5ccd6}
+.rp-name{display:flex;gap:10px;margin:0 0 10px}
+.rp-name .txt{flex:1 1 auto;min-width:0}
+.rp-del{display:inline-flex;align-items:center;gap:8px;flex:none}
+.rp-del .ic{width:18px;height:18px}
+.rp-li > .ic:first-child{color:#c5ccd6}
+.rp-q input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.rp-q{position:relative}
+.rp-q:has(input:checked) .tg{background:var(--acc)}.rp-q:has(input:checked) .tg::after{transform:translateX(18px);background:#1b1b1b}
+.rp-q:has(input:checked) > .ic:first-child{color:#ffd84a}
+.rp-q:has(input:disabled){opacity:.45}
+.rp-ed{margin:0}
+.rp-ed > summary{list-style:none}
+.rp-ed > summary::-webkit-details-marker{display:none}
+.rp-ed[open] > summary{border-color:#4a5260;margin-bottom:10px}
+.rp-ed .rp-cd{transition:transform .2s}.rp-ed[open] .rp-cd{transform:rotate(180deg)}
+.rp-er{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:0 0 8px}
+.rp-eh{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--muted);font:700 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.rp-eh .ic{width:16px;height:16px;color:#ffd84a}
+.rp-ec{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.rp-ec select{flex:1 1 140px;min-width:0}
+.rp-ec label{display:grid;gap:2px;flex:1 1 90px;font-size:12px;color:var(--muted)}
+.rp-ec .btn{flex:none}
+#recCard.rp > h2{display:none}
+#recCard.rp [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.rp-b,.rp-ed .rp-cd{transition:none}}
 </style>
 </head>
 <body>
@@ -2590,7 +2644,7 @@ html.tk-open .toast{z-index:9100}
   <div class="v2-dhead" id="dHead">
     <label class="v2-mchip"><span class="v2-knob sm" aria-hidden="true"></span><b id="dName"></b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg><select id="dPick" aria-label="Model"></select></label>
     <button class="v2-ib" id="dEdit" type="button" aria-label="Model settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></button>
-    <button class="v2-ib v2-recb" id="dRec" type="button" aria-label="Record" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></button>
+    <button class="v2-ib v2-recb db-rec" id="dRec" type="button" aria-label="Record" aria-pressed="false"><svg class="db-ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="db-led" cx="12" cy="12" r="4.5"/></svg><span></span></button>
   </div>
   <div class="v2-dmode" id="dMode">
     <div class="v2-seg3" role="group" aria-label="Drive mode"><button type="button" data-lp="0" aria-pressed="false">Eco</button><button type="button" data-lp="1" aria-pressed="false">Normal</button><button type="button" data-lp="2" aria-pressed="false">Sport</button></div>
@@ -3031,28 +3085,31 @@ html.tk-open .toast{z-index:9100}
         <div class="cal-shb" id="calChs" role="group" aria-label="Channels to test"></div>
         <button class="btn pri" id="calShDone" type="button">Done</button>
       </div></div>
-      <section class="card" id="recCard">
+      <section class="card rp" id="recCard">
         <h2>Record &amp; replay</h2>
-        <div class="rec-row">
-          <button class="btn" id="recBtn" type="button" aria-pressed="false">Record</button>
-          <button class="btn pri" id="playBtn" type="button" aria-pressed="false">Play</button>
-          <label class="check" for="loop"><input id="loop" type="checkbox">Loop</label>
-        </div>
-        <p class="rec-stat" id="recStat">Ready</p>
-        <label class="rec-label">Recordings<select id="recSel"></select></label>
-        <div class="rec-row">
-          <input class="txt" id="recName" type="text" maxlength="24" autocomplete="off" aria-label="Recording name" style="flex:1 1 140px">
-          <button class="btn del" id="recDel" type="button">Delete</button>
-        </div>
-        <button class="btn" id="recToSeq" type="button">Edit as a sequence</button>
-        <label class="check v2-recq" for="recQuick"><input id="recQuick" type="checkbox">Show as a quick button</label>
-        <details class="adv"><summary>Edit recording</summary>
-          <div class="set" style="margin-top:8px">
-            <div class="rec-row"><select id="recSpd" aria-label="Speed"><option value="0.5">Half speed</option><option value="0.75">Slower (0.75x)</option><option value="1.5">Faster (1.5x)</option><option value="2">Double speed</option></select><button class="btn" id="recSpdGo" type="button">Save as new</button></div>
-            <div class="rec-row"><label>From (s)<input class="txt" id="recFrom" type="number" min="0" step="0.1" value="0" inputmode="decimal"></label><label>To (s)<input class="txt" id="recTo" type="number" min="0.1" step="0.1" value="1" inputmode="decimal"></label><button class="btn" id="recTrim" type="button">Trim to new</button></div>
-            <div class="rec-row"><select id="recJoinSel" aria-label="Recording to join"></select><button class="btn" id="recJoin" type="button">Join to end</button></div>
-            <div class="rec-row"><button class="btn" id="recCopy" type="button">Copy</button></div>
+        <label class="rp-pick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg><select id="recSel" aria-label="Recording"></select><svg class="ic rp-cd" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+        <div class="rp-deck" id="recDeck">
+          <div class="rp-time"><b id="recPos">0:00</b><span id="recDur">/ 0:00</span><em class="rp-st" id="recStat">Ready</em></div>
+          <div class="rp-bar" id="recBar" aria-hidden="true"><i></i></div>
+          <div class="rp-tr">
+            <button class="rp-b" id="recReset" type="button" aria-label="Back to the start"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+            <button class="rp-b rp-main" id="playBtn" type="button" aria-pressed="false" aria-label="Play"><svg class="ic rp-pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg><svg class="ic rp-pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>
+            <button class="rp-b" id="recStop" type="button" aria-label="Stop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/></svg></button>
+            <label class="rp-b rp-loop" for="loop" aria-label="Loop"><input id="loop" type="checkbox"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></label>
           </div>
+        </div>
+        <p class="rp-hint" id="recHint"><svg class="db-ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="db-led" cx="12" cy="12" r="4.5"/></svg><span>To record, press the record button on the Drive dashboard. Recordings appear here.</span></p>
+        <div class="rp-name">
+          <input class="txt" id="recName" type="text" maxlength="24" autocomplete="off" aria-label="Recording name" placeholder="Name">
+          <button class="btn del rp-del" id="recDel" type="button" aria-label="Delete recording"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Delete</span></button>
+        </div>
+        <button class="v2-li rp-li" id="recToSeq" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span>Edit as a sequence</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <label class="v2-li rp-li rp-q" for="recQuick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg><span>Show as a quick button</span><input id="recQuick" type="checkbox"><i class="tg" aria-hidden="true"></i></label>
+        <details class="rp-ed" id="recEd"><summary class="v2-li rp-li"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span>Edit recording</span><small>Speed · trim · join</small><svg class="ic v2ch rp-cd" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="rp-er"><div class="rp-eh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><b>Speed</b></div><div class="rp-ec"><select id="recSpd" aria-label="Speed"><option value="0.5">Half speed</option><option value="0.75">Slower (0.75x)</option><option value="1.5">Faster (1.5x)</option><option value="2">Double speed</option></select><button class="btn" id="recSpdGo" type="button">Save as new</button></div></div>
+          <div class="rp-er"><div class="rp-eh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg><b>Trim</b></div><div class="rp-ec"><label>From (s)<input class="txt" id="recFrom" type="number" min="0" step="0.1" value="0" inputmode="decimal"></label><label>To (s)<input class="txt" id="recTo" type="number" min="0.1" step="0.1" value="1" inputmode="decimal"></label><button class="btn" id="recTrim" type="button">Trim to new</button></div></div>
+          <div class="rp-er"><div class="rp-eh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1"/><path d="M19 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1"/><path d="m7 15 3 3"/><path d="m7 21 3-3H5a2 2 0 0 1-2-2v-2"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="3" width="7" height="7" rx="1"/></svg><b>Join</b></div><div class="rp-ec"><select id="recJoinSel" aria-label="Recording to join"></select><button class="btn" id="recJoin" type="button">Join to end</button></div></div>
+          <div class="rp-er"><div class="rp-eh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><b>Copy</b></div><div class="rp-ec"><button class="btn" id="recCopy" type="button">Make a copy</button></div></div>
         </details>
       </section>
 

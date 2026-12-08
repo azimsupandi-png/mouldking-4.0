@@ -760,7 +760,7 @@ return API;
     var st=!S.connected?'off':busy?'busy':'on';
     var nm=(C.hubNames&&C.hubNames[C.hubs[0]])||'', n=activeSlots().length;
     v2T($('#dName'),profLbl(activeProfile()));
-    var dr=$('#dRec');if(dr){dr.setAttribute('aria-pressed',String(!!S.rec));dr.setAttribute('aria-label',S.rec?'Stop recording':'Record')}
+    if(typeof dbRecPaint==='function') dbRecPaint();
     if(v2FR) v2T(v2FR.querySelector('small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
     if(v2FS) v2T(v2FS.querySelector('small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
     var pl=$('#v2Pill');
