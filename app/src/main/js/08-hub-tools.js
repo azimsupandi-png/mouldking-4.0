@@ -26,7 +26,6 @@
   }
   // ---- Live link centre: send rate for the last 60 s, one ring per hub, early warning ----
   // an H-hub tells which ports have a smart motor: those ports with no part set get Motor M
-  var smartSeen={};
   function autoSmart(d){
     if(!Array.isArray(d.smart)) return;
     var sl=activeSlots(),found=[];

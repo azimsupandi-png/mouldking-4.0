@@ -8,7 +8,6 @@
 var API={WR:WR};
 var G='#1D9E75',Y='#EF9F27',R='#E24B4A',K='#ffd84a',OFF='rgba(150,160,175,.28)';
 function col(f){return f<=.55?G:f<=.8?Y:R}
-var TOP=['B','D','F'],BOT=['A','C','E'];
 var DEFS='<defs>'+
  '<radialGradient id="gMetal" cx="35%" cy="30%"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#8d939c"/><stop offset="1" stop-color="#3a4049"/></radialGradient>'+
  '<radialGradient id="gMetalL" cx="35%" cy="30%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a3aab3"/></radialGradient>'+
@@ -113,7 +112,7 @@ function partSvg(k){var s=ST[k],t=s.t;if(!t) return '';var f=fit(t,k),d=IMG[t],o
 // ---- 3D hub, drawn in the same line-and-flat-shade style as the motor pictures ----
 // World: x,y in the hub drawing's own px (162 px = 1 stud; plate 215..1670 x 88..885), z in studs from the hub's base.
 // Screen axes per stud: along the hub (A/B end at right, E/F end at lower left), toward the back (A/C/E row), and up.
-var SS=U,AX=[-.84*SS,.40*SS],AY=[-.66*SS,-.42*SS],AZ=[0,-.84*SS],HZ=3.4,CZ=2.25,PZ=1.15,O3=[0,0];
+var SS=U,AX=[-.84*SS,.40*SS],AY=[-.66*SS,-.42*SS],AZ=[0,-.84*SS],HZ=3.4,PZ=1.15,O3=[0,0];
 // the hub is the real picture (redrawn in the motor style); its top plane maps hub-drawing px onto picture px with this affine fit
 // (least squares on the 12 stud centres, rms 5 px); HK scales the picture so one stud matches U
 var HM=[[-0.53579,-0.46667,1307.89668],[0.25023,-0.3043,143.12769]],HK=.6,HWH=[1125,962],HP=[0,0];
@@ -164,7 +163,6 @@ function hubLed(){var h=HUBS[HKIND];if(!h||!h.led) return '';var hm=(C.hubs&&C.h
  var step=.26,dur=n*step+.9,rise=.04,hold=.07,fall=.1,kt=[0],vs=[0];
  for(var i=0;i<n;i++){var t=i*step;kt.push((t)/dur,(t+rise)/dur,(t+rise+hold)/dur,(t+rise+hold+fall)/dur);vs.push(0,1,1,0)}
  kt.push(1);vs.push(0);
- var KT=kt.map(function(v){return v.toFixed(4)}).join(';');
  WR.ledK={kt:kt,vs:vs,dur:dur};
  // the blink is driven from the frame loop (style.opacity), so it runs the same on every WebView; data-hi is the peak opacity
  function an(attr,lo,hi){return ''}
@@ -793,7 +791,7 @@ return API;
     v2Gfx(st);
     v2Diag(false);lkSample(false);if(V2.v==='safety') sfPaint(false);
     // drive mode, play time, meter, left-handed
-    v2Mode();v2CrzPaint();v2Focus();v2SimKick();
+    v2Mode();v2CrzPaint();v2SimKick();
     if(V2.v==='medit'){v2SsPaint();}
     v2MiPaint();
     var pl0=store.prefs.playLim||0;v2T($('#sPlayV'),pl0?pl0+' min':'Off');

@@ -726,7 +726,7 @@
     var box=document.createElement('div');box.className='camx'+(it.ct?' fit':'');
     var v=document.createElement('video');v.className='camv';v.muted=true;v.autoplay=true;v.setAttribute('playsinline','');v.setAttribute('muted','');
     var NS='http://www.w3.org/2000/svg',hud=document.createElementNS(NS,'svg');hud.setAttribute('class','camhud');hud.setAttribute('viewBox','0 0 400 225');hud.setAttribute('preserveAspectRatio','none');
-    var full=!it.hu,minH=it.hu===1,offH=it.hu===2;
+    var full=!it.hu,offH=it.hu===2;
     hud.innerHTML=(full?'<g class="cx" stroke="#ffd84a" stroke-width="1.4" fill="none" opacity=".85" vector-effect="non-scaling-stroke"><path d="M188 112h-10M212 112h10M200 100v-8M200 124v8" vector-effect="non-scaling-stroke"/><circle cx="200" cy="112" r="5" vector-effect="non-scaling-stroke"/></g>':'')+
       ((!offH&&!it.np&&it.d>=0)?'<g class="pth" fill="none" stroke="rgba(255,216,74,.8)" stroke-width="2.4" stroke-linecap="round"><path vector-effect="non-scaling-stroke"/><path vector-effect="non-scaling-stroke"/></g>':'');
     var msg=document.createElement('div');msg.className='cam-msg';msg.textContent='Starting the camera…';

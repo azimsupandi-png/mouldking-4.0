@@ -52,7 +52,7 @@
       var o=document.createElement('option');o.value='';o.textContent='Nothing';sel.appendChild(o);
       o=document.createElement('option');o.value='z';o.textContent='Stop all channels';sel.appendChild(o);
       o=document.createElement('option');o.value='R';o.textContent='Record / stop recording';sel.appendChild(o);
-      o=document.createElement('option');o.value='P';o.textContent='Play / stop recording';sel.appendChild(o);
+      o=document.createElement('option');o.value='P';o.textContent='Play / stop replay';sel.appendChild(o);
       activeIdx().forEach(function(i){
         var op=document.createElement('option');op.value='l'+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+mapT(C.ch[i].kind==='light'?' light on/off':' on/off');sel.appendChild(op);
         op=document.createElement('option');op.value='t'+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+mapT(' Turbo (hold)');sel.appendChild(op);
@@ -72,7 +72,10 @@
         var op=document.createElement('option');op.value='w:'+wj;op.textContent=mapT('Switch')+' '+tagOf(it.c)+' / '+tagOf(it.d)+': '+mapT('flip');sel.appendChild(op)});
       C.seq.forEach(function(q){var op=document.createElement('option');op.value='s:'+q.id;op.textContent='Run: '+q.name;sel.appendChild(op)});
       var cur=C.pad.map[b]||'';
-      if(cur&&!Array.prototype.some.call(sel.options,function(x){return x.value===cur})){delete C.pad.map[b];cur=''}
+      // a job that points at a hub no longer in the model is kept (it comes back with the hub), shown as unavailable
+      if(cur&&!Array.prototype.some.call(sel.options,function(x){return x.value===cur})){
+        if(/^s:/.test(cur)){delete C.pad.map[b];cur=''}
+        else{var ox=document.createElement('option');ox.value=cur;ox.textContent=mapT('Unavailable (hub not in this model)');sel.appendChild(ox)}}
       sel.value=cur;
       // button type for channel forward/reverse: Hold (default), Toggle, PingPong, Accelerator
       var tys=document.createElement('select');tys.className='pmt';tys.setAttribute('aria-label',BTN_NAMES[b]+' button type');
@@ -307,7 +310,6 @@
   if(typeof window.addEventListener==='function') window.addEventListener('gamepaddisconnected',function(){releasePad()});
   // ---- Language: the app is English only (Bahasa Melayu was removed in build 194) ----
   var MS={};
-  function trWalk(){}
   function applyLang(){
     var de=document.documentElement;if(de&&de.setAttribute) de.setAttribute('lang','en');
     try{buildGpMap()}catch(_){}

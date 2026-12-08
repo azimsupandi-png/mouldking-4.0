@@ -262,7 +262,7 @@ try{
     if(!g.every(function(q){return isFinite(q)})||g[0]<0||g[1]<0||g[2]<mn[0]||g[3]<mn[1]||g[0]+g[2]>gx||g[1]+g[3]>gy) return null;
     return g;
   }
-  var DMIN={pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,8],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,6],f:[10,8],i:[6,10],k:[12,8],ps:[8,9]};
+  var DMIN={cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9]};
   function ci(v,lo,hi,def){v=Math.round(+v);return (v>=lo&&v<=hi)?v:def}
   function cleanJc(j){
     if(!j||typeof j!=='object') return null;
@@ -534,7 +534,7 @@ try{
   }
   // Kids mode: every channel capped, no editing or settings; a 4-digit PIN leaves it
   function cleanKid(k){k=(k&&typeof k==='object')?k:{};var pin=(typeof k.pin==='string'&&/^\d{4}$/.test(k.pin))?k.pin:'';return {on:k.on===true&&!!pin,lim:num(k.lim,20,80,40),pin:pin}}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),bkGuide:p.bkGuide===true,full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',tour:p.tour===true,linkOn:p.linkOn===true,focus:p.focus===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true}}
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true}}
   var store={active:null,profiles:[],prefs:cleanPrefs()};
   try{
     var raw=localStorage.getItem('mk6v2');
@@ -3656,7 +3656,7 @@ try{
     bdK=k;
     if(bdBtn&&!bdTypes.some(function(t){return t[1].id===bdBtn&&t[0]===k})) bdBtn=null;
     bdTypes.forEach(function(t){t[1].setAttribute('aria-pressed',String(t[0]===k&&(bdBtn?t[1].id===bdBtn:!BPRE[t[1].id])))});
-    bdWideChk.checked=(k==='j'||k==='d'||k==='m'||k==='tl');
+    bdWideChk.checked=(k==='j'||k==='d'||k==='m'||k==='tl'||k==='xf'||k==='w');
     bdWideChk.disabled=(k==='d');
     if(k==='d') bdWideChk.checked=true;
     bdFill();
@@ -4904,7 +4904,7 @@ try{
     var box=document.createElement('div');box.className='camx'+(it.ct?' fit':'');
     var v=document.createElement('video');v.className='camv';v.muted=true;v.autoplay=true;v.setAttribute('playsinline','');v.setAttribute('muted','');
     var NS='http://www.w3.org/2000/svg',hud=document.createElementNS(NS,'svg');hud.setAttribute('class','camhud');hud.setAttribute('viewBox','0 0 400 225');hud.setAttribute('preserveAspectRatio','none');
-    var full=!it.hu,minH=it.hu===1,offH=it.hu===2;
+    var full=!it.hu,offH=it.hu===2;
     hud.innerHTML=(full?'<g class="cx" stroke="#ffd84a" stroke-width="1.4" fill="none" opacity=".85" vector-effect="non-scaling-stroke"><path d="M188 112h-10M212 112h10M200 100v-8M200 124v8" vector-effect="non-scaling-stroke"/><circle cx="200" cy="112" r="5" vector-effect="non-scaling-stroke"/></g>':'')+
       ((!offH&&!it.np&&it.d>=0)?'<g class="pth" fill="none" stroke="rgba(255,216,74,.8)" stroke-width="2.4" stroke-linecap="round"><path vector-effect="non-scaling-stroke"/><path vector-effect="non-scaling-stroke"/></g>':'');
     var msg=document.createElement('div');msg.className='cam-msg';msg.textContent='Starting the camera…';
@@ -6618,7 +6618,7 @@ try{
       var o=document.createElement('option');o.value='';o.textContent='Nothing';sel.appendChild(o);
       o=document.createElement('option');o.value='z';o.textContent='Stop all channels';sel.appendChild(o);
       o=document.createElement('option');o.value='R';o.textContent='Record / stop recording';sel.appendChild(o);
-      o=document.createElement('option');o.value='P';o.textContent='Play / stop recording';sel.appendChild(o);
+      o=document.createElement('option');o.value='P';o.textContent='Play / stop replay';sel.appendChild(o);
       activeIdx().forEach(function(i){
         var op=document.createElement('option');op.value='l'+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+mapT(C.ch[i].kind==='light'?' light on/off':' on/off');sel.appendChild(op);
         op=document.createElement('option');op.value='t'+i;op.textContent=tagOf(i)+' · '+C.ch[i].name+mapT(' Turbo (hold)');sel.appendChild(op);
@@ -6638,7 +6638,10 @@ try{
         var op=document.createElement('option');op.value='w:'+wj;op.textContent=mapT('Switch')+' '+tagOf(it.c)+' / '+tagOf(it.d)+': '+mapT('flip');sel.appendChild(op)});
       C.seq.forEach(function(q){var op=document.createElement('option');op.value='s:'+q.id;op.textContent='Run: '+q.name;sel.appendChild(op)});
       var cur=C.pad.map[b]||'';
-      if(cur&&!Array.prototype.some.call(sel.options,function(x){return x.value===cur})){delete C.pad.map[b];cur=''}
+      // a job that points at a hub no longer in the model is kept (it comes back with the hub), shown as unavailable
+      if(cur&&!Array.prototype.some.call(sel.options,function(x){return x.value===cur})){
+        if(/^s:/.test(cur)){delete C.pad.map[b];cur=''}
+        else{var ox=document.createElement('option');ox.value=cur;ox.textContent=mapT('Unavailable (hub not in this model)');sel.appendChild(ox)}}
       sel.value=cur;
       // button type for channel forward/reverse: Hold (default), Toggle, PingPong, Accelerator
       var tys=document.createElement('select');tys.className='pmt';tys.setAttribute('aria-label',BTN_NAMES[b]+' button type');
@@ -6873,7 +6876,6 @@ try{
   if(typeof window.addEventListener==='function') window.addEventListener('gamepaddisconnected',function(){releasePad()});
   // ---- Language: the app is English only (Bahasa Melayu was removed in build 194) ----
   var MS={};
-  function trWalk(){}
   function applyLang(){
     var de=document.documentElement;if(de&&de.setAttribute) de.setAttribute('lang','en');
     try{buildGpMap()}catch(_){}
@@ -7144,7 +7146,6 @@ try{
 var API={WR:WR};
 var G='#1D9E75',Y='#EF9F27',R='#E24B4A',K='#ffd84a',OFF='rgba(150,160,175,.28)';
 function col(f){return f<=.55?G:f<=.8?Y:R}
-var TOP=['B','D','F'],BOT=['A','C','E'];
 var DEFS='<defs>'+
  '<radialGradient id="gMetal" cx="35%" cy="30%"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#8d939c"/><stop offset="1" stop-color="#3a4049"/></radialGradient>'+
  '<radialGradient id="gMetalL" cx="35%" cy="30%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a3aab3"/></radialGradient>'+
@@ -7249,7 +7250,7 @@ function partSvg(k){var s=ST[k],t=s.t;if(!t) return '';var f=fit(t,k),d=IMG[t],o
 // ---- 3D hub, drawn in the same line-and-flat-shade style as the motor pictures ----
 // World: x,y in the hub drawing's own px (162 px = 1 stud; plate 215..1670 x 88..885), z in studs from the hub's base.
 // Screen axes per stud: along the hub (A/B end at right, E/F end at lower left), toward the back (A/C/E row), and up.
-var SS=U,AX=[-.84*SS,.40*SS],AY=[-.66*SS,-.42*SS],AZ=[0,-.84*SS],HZ=3.4,CZ=2.25,PZ=1.15,O3=[0,0];
+var SS=U,AX=[-.84*SS,.40*SS],AY=[-.66*SS,-.42*SS],AZ=[0,-.84*SS],HZ=3.4,PZ=1.15,O3=[0,0];
 // the hub is the real picture (redrawn in the motor style); its top plane maps hub-drawing px onto picture px with this affine fit
 // (least squares on the 12 stud centres, rms 5 px); HK scales the picture so one stud matches U
 var HM=[[-0.53579,-0.46667,1307.89668],[0.25023,-0.3043,143.12769]],HK=.6,HWH=[1125,962],HP=[0,0];
@@ -7300,7 +7301,6 @@ function hubLed(){var h=HUBS[HKIND];if(!h||!h.led) return '';var hm=(C.hubs&&C.h
  var step=.26,dur=n*step+.9,rise=.04,hold=.07,fall=.1,kt=[0],vs=[0];
  for(var i=0;i<n;i++){var t=i*step;kt.push((t)/dur,(t+rise)/dur,(t+rise+hold)/dur,(t+rise+hold+fall)/dur);vs.push(0,1,1,0)}
  kt.push(1);vs.push(0);
- var KT=kt.map(function(v){return v.toFixed(4)}).join(';');
  WR.ledK={kt:kt,vs:vs,dur:dur};
  // the blink is driven from the frame loop (style.opacity), so it runs the same on every WebView; data-hi is the peak opacity
  function an(attr,lo,hi){return ''}
@@ -7929,7 +7929,7 @@ return API;
     v2Gfx(st);
     v2Diag(false);lkSample(false);if(V2.v==='safety') sfPaint(false);
     // drive mode, play time, meter, left-handed
-    v2Mode();v2CrzPaint();v2Focus();v2SimKick();
+    v2Mode();v2CrzPaint();v2SimKick();
     if(V2.v==='medit'){v2SsPaint();}
     v2MiPaint();
     var pl0=store.prefs.playLim||0;v2T($('#sPlayV'),pl0?pl0+' min':'Off');
@@ -7966,7 +7966,6 @@ return API;
   }
   // ---- Live link centre: send rate for the last 60 s, one ring per hub, early warning ----
   // an H-hub tells which ports have a smart motor: those ports with no part set get Motor M
-  var smartSeen={};
   function autoSmart(d){
     if(!Array.isArray(d.smart)) return;
     var sl=activeSlots(),found=[];
@@ -8333,6 +8332,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:207,items:[["fix","Landscape dashboard: camera, XY pad, crossfader, ramp and timeline keep a usable minimum size"],["better","Crossfader and Switch are added full width by default, so their labels fit"],["fix","Sliders show at once after turning the phone (no 1 s blank)"],["fix","Button mapping: Play / stop replay is named correctly; a job for a hub you removed is kept and comes back with the hub"],["better","Faster and lighter: the frame-rate check runs only 10 s after the Dashboard opens; fewer timers; smaller app files in the APK"],["better","Old unused code removed (focus mode, old settings, unused styles)"]]},
     {b:206,items:[["fix","Landscape dashboard bar: Edit, Blocks, Reset and Back are icons, so the model name and the lock always fit beside the record time"],["fix","A paused replay shows a strip on Drive with Resume and Stop (the board was locked with no reason shown)"],["fix","Model cards: the star and the ⋯ button no longer overlap on small phones"],["fix","Bigger touch targets: drive modes, model colours, Show more, diagnostics sections"],["fix","Hub pill with several hubs says Active instead of a cut-off Hub ..."],["better","Sequences: tidier spacing and a name placeholder"],["fix","A quick button for a recording works while a replay is paused"],["fix","Gamepad and voice start recording only on the Drive dashboard"]]},
     {b:205,items:[["better","The Drive record button in portrait looks and works like the landscape one (ring, red light that pulses, time)"],["better","Recording starts and stops only from the Drive dashboard; Record & replay plays, pauses, stops and rewinds"],["better","Record & replay redone: time and progress bar, round play/pause/stop/rewind/loop buttons, Edit recording in labelled parts"],["better","The Undo bar after a delete counts down (also with phone animations off)"]]},
     {b:204,items:[["better","Slider ticks moved into each slider widget's settings (Slider ticks and Tick strength); the Settings rows are gone"],["better","Battery saver row is one line"]]},
@@ -8790,7 +8790,6 @@ return API;
   function guideOpen(){v2Co.i=0;v2CoShow()}
   function guideClose(){
     if(v2Co.el){v2Co.el.remove();v2Co.el=null}
-    if(!store.prefs.tour){store.prefs.tour=true;save()}
     if(!store.prefs.seen){store.prefs.seen=true;save()}
   }
   function guideRender(){if(v2Co.el) v2CoShow()}
@@ -9014,10 +9013,6 @@ return API;
   }
   uiEvery(function(){v2UnCheck();v2UnPaint()},250);
 
-  // ---- 12 · Focus mode (landscape): only the controls, E-Stop and a small status ----
-  function v2Focus(){var on=!!store.prefs.focus;v2Tog(R2,'v2-focus',on);}
-  // Focus mode is gone (its button made way for Record); anyone who had it on gets the full bar back
-  if(store.prefs.focus){store.prefs.focus=false;save()}
   // landscape bar: Record / stop recording, the running time while it records
   // ---- Voice commands (Settings › Voice): Android's speech recogniser, English; the app matches key words ----
   (function(){
@@ -9083,7 +9078,8 @@ return API;
       var al=on?tr2('Stop recording')+' '+tx:tr2('Record');if(b.getAttribute('aria-label')!==al){b.setAttribute('aria-label',al);b.title=al}})}
   v2Click('#dRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
   v2Click('#dbRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
-  setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint()},500);
+  // one 500 ms pass while recording: the record buttons' time and the Drive status line
+  setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint();if(S.rec&&V2.v==='drive'&&typeof nhPaint==='function') nhPaint()},500);
 
   // ---- 4 · Reconnect when the app is opened, if the hub link was on last time ----
   setTimeout(function(){
@@ -9185,7 +9181,6 @@ return API;
     var t=$('#dtTilt');if(t) t.addEventListener('click',function(){v2Go('m-tilt')});
     var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length){var n=$('#seqNew');if(n&&!n.disabled) n.click()}v2Go('d-seq')});
   })();
-  setInterval(function(){if(S.rec&&V2.v==='drive') nhPaint()},500);
 
   // ---- build 203 · 5: when the hub link drops, try again up to 5 times with a countdown (motors stay at 0) ----
   var RC={on:false,n:0,left:0,iv:0};
@@ -9926,9 +9921,13 @@ try{
   autoLvl=lvl;
   function apply(){for(var i=1;i<=3;i++) root.classList.toggle('lite'+i,i<=lvl)}
   function save(){try{localStorage.setItem(KEY,String(lvl))}catch(_){}}
+  // measure only for the first 10 s each time the Dashboard opens, then rest (no rAF every frame while idle)
+  var meas=0;
   function loop(t){
+    var dash=root.classList.contains('dash');if(!dash) meas=0;
+    if(dash&&!meas) meas=t;
     // nothing to measure: check again in a second instead of running every frame
-    if(fxm!=='auto'||document.hidden||!root.classList.contains('dash')||lvl>=3){last=0;t0=0;bad=0;dts=[];setTimeout(function(){requestAnimationFrame(loop)},1000);return}
+    if(fxm!=='auto'||document.hidden||!dash||lvl>=3||t-meas>10000){last=0;t0=0;bad=0;dts=[];setTimeout(function(){requestAnimationFrame(loop)},1000);return}
     requestAnimationFrame(loop);
     if(last&&t-last<250) dts.push(t-last); last=t; if(!t0) t0=t;
     if(t-t0>=2500){
@@ -9949,7 +9948,7 @@ try{
   function upd(i){
     var o=i._ok;if(!o) return;
     var hz=i.classList.contains('hsl'),kv=parseFloat(i.style.zoom)||1,Ts=T*kv;
-    if(i._L==null||i._kv!==kv||REL){var rc=i.getBoundingClientRect();i._L=hz?rc.width:rc.height;i._kv=kv}
+    if(!i._L||i._kv!==kv||REL){var rc=i.getBoundingClientRect();i._L=hz?rc.width:rc.height;i._kv=kv}
     var L=i._L;
     if(!L) return;
     var mn=+i.min,mx=+i.max,f=mx>mn?(i.value-mn)/(mx-mn):0.5;
@@ -9962,8 +9961,12 @@ try{
   // slider lengths are measured again after a resize and once a second (no layout read on every 40 ms pass)
   var REL=false,relT=0,LST=null,lgen=-1;
   window.addEventListener('resize',function(){relT=0});
+  var wasDash=false;
   function scan(){
-    if(!root.classList.contains('dash')||document.hidden) return;
+    var dash=root.classList.contains('dash');
+    // just switched to the Dashboard: measure the sliders again now (their size changed), not up to 1 s later
+    if(dash&&!wasDash){relT=0;LST=null}wasDash=dash;
+    if(!dash||document.hidden) return;
     var nw=Date.now();REL=nw-relT>1000;if(REL) relT=nw;
     if(!LST||REL||lgen!==window.__bdGen){lgen=window.__bdGen;LST=document.querySelectorAll('.bdv input[type=range]:not(.ovr),input.hsl:not(.ovr)')}
     var l=LST;

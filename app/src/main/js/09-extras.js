@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:207,items:[["fix","Landscape dashboard: camera, XY pad, crossfader, ramp and timeline keep a usable minimum size"],["better","Crossfader and Switch are added full width by default, so their labels fit"],["fix","Sliders show at once after turning the phone (no 1 s blank)"],["fix","Button mapping: Play / stop replay is named correctly; a job for a hub you removed is kept and comes back with the hub"],["better","Faster and lighter: the frame-rate check runs only 10 s after the Dashboard opens; fewer timers; smaller app files in the APK"],["better","Old unused code removed (focus mode, old settings, unused styles)"]]},
     {b:206,items:[["fix","Landscape dashboard bar: Edit, Blocks, Reset and Back are icons, so the model name and the lock always fit beside the record time"],["fix","A paused replay shows a strip on Drive with Resume and Stop (the board was locked with no reason shown)"],["fix","Model cards: the star and the ⋯ button no longer overlap on small phones"],["fix","Bigger touch targets: drive modes, model colours, Show more, diagnostics sections"],["fix","Hub pill with several hubs says Active instead of a cut-off Hub ..."],["better","Sequences: tidier spacing and a name placeholder"],["fix","A quick button for a recording works while a replay is paused"],["fix","Gamepad and voice start recording only on the Drive dashboard"]]},
     {b:205,items:[["better","The Drive record button in portrait looks and works like the landscape one (ring, red light that pulses, time)"],["better","Recording starts and stops only from the Drive dashboard; Record & replay plays, pauses, stops and rewinds"],["better","Record & replay redone: time and progress bar, round play/pause/stop/rewind/loop buttons, Edit recording in labelled parts"],["better","The Undo bar after a delete counts down (also with phone animations off)"]]},
     {b:204,items:[["better","Slider ticks moved into each slider widget's settings (Slider ticks and Tick strength); the Settings rows are gone"],["better","Battery saver row is one line"]]},
@@ -458,7 +459,6 @@
   function guideOpen(){v2Co.i=0;v2CoShow()}
   function guideClose(){
     if(v2Co.el){v2Co.el.remove();v2Co.el=null}
-    if(!store.prefs.tour){store.prefs.tour=true;save()}
     if(!store.prefs.seen){store.prefs.seen=true;save()}
   }
   function guideRender(){if(v2Co.el) v2CoShow()}
@@ -682,10 +682,6 @@
   }
   uiEvery(function(){v2UnCheck();v2UnPaint()},250);
 
-  // ---- 12 · Focus mode (landscape): only the controls, E-Stop and a small status ----
-  function v2Focus(){var on=!!store.prefs.focus;v2Tog(R2,'v2-focus',on);}
-  // Focus mode is gone (its button made way for Record); anyone who had it on gets the full bar back
-  if(store.prefs.focus){store.prefs.focus=false;save()}
   // landscape bar: Record / stop recording, the running time while it records
   // ---- Voice commands (Settings › Voice): Android's speech recogniser, English; the app matches key words ----
   (function(){
@@ -751,7 +747,8 @@
       var al=on?tr2('Stop recording')+' '+tx:tr2('Record');if(b.getAttribute('aria-label')!==al){b.setAttribute('aria-label',al);b.title=al}})}
   v2Click('#dRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
   v2Click('#dbRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
-  setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint()},500);
+  // one 500 ms pass while recording: the record buttons' time and the Drive status line
+  setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint();if(S.rec&&V2.v==='drive'&&typeof nhPaint==='function') nhPaint()},500);
 
   // ---- 4 · Reconnect when the app is opened, if the hub link was on last time ----
   setTimeout(function(){
@@ -853,7 +850,6 @@
     var t=$('#dtTilt');if(t) t.addEventListener('click',function(){v2Go('m-tilt')});
     var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length){var n=$('#seqNew');if(n&&!n.disabled) n.click()}v2Go('d-seq')});
   })();
-  setInterval(function(){if(S.rec&&V2.v==='drive') nhPaint()},500);
 
   // ---- build 203 · 5: when the hub link drops, try again up to 5 times with a countdown (motors stay at 0) ----
   var RC={on:false,n:0,left:0,iv:0};
@@ -1594,9 +1590,13 @@ try{
   autoLvl=lvl;
   function apply(){for(var i=1;i<=3;i++) root.classList.toggle('lite'+i,i<=lvl)}
   function save(){try{localStorage.setItem(KEY,String(lvl))}catch(_){}}
+  // measure only for the first 10 s each time the Dashboard opens, then rest (no rAF every frame while idle)
+  var meas=0;
   function loop(t){
+    var dash=root.classList.contains('dash');if(!dash) meas=0;
+    if(dash&&!meas) meas=t;
     // nothing to measure: check again in a second instead of running every frame
-    if(fxm!=='auto'||document.hidden||!root.classList.contains('dash')||lvl>=3){last=0;t0=0;bad=0;dts=[];setTimeout(function(){requestAnimationFrame(loop)},1000);return}
+    if(fxm!=='auto'||document.hidden||!dash||lvl>=3||t-meas>10000){last=0;t0=0;bad=0;dts=[];setTimeout(function(){requestAnimationFrame(loop)},1000);return}
     requestAnimationFrame(loop);
     if(last&&t-last<250) dts.push(t-last); last=t; if(!t0) t0=t;
     if(t-t0>=2500){
@@ -1617,7 +1617,7 @@ try{
   function upd(i){
     var o=i._ok;if(!o) return;
     var hz=i.classList.contains('hsl'),kv=parseFloat(i.style.zoom)||1,Ts=T*kv;
-    if(i._L==null||i._kv!==kv||REL){var rc=i.getBoundingClientRect();i._L=hz?rc.width:rc.height;i._kv=kv}
+    if(!i._L||i._kv!==kv||REL){var rc=i.getBoundingClientRect();i._L=hz?rc.width:rc.height;i._kv=kv}
     var L=i._L;
     if(!L) return;
     var mn=+i.min,mx=+i.max,f=mx>mn?(i.value-mn)/(mx-mn):0.5;
@@ -1630,8 +1630,12 @@ try{
   // slider lengths are measured again after a resize and once a second (no layout read on every 40 ms pass)
   var REL=false,relT=0,LST=null,lgen=-1;
   window.addEventListener('resize',function(){relT=0});
+  var wasDash=false;
   function scan(){
-    if(!root.classList.contains('dash')||document.hidden) return;
+    var dash=root.classList.contains('dash');
+    // just switched to the Dashboard: measure the sliders again now (their size changed), not up to 1 s later
+    if(dash&&!wasDash){relT=0;LST=null}wasDash=dash;
+    if(!dash||document.hidden) return;
     var nw=Date.now();REL=nw-relT>1000;if(REL) relT=nw;
     if(!LST||REL||lgen!==window.__bdGen){lgen=window.__bdGen;LST=document.querySelectorAll('.bdv input[type=range]:not(.ovr),input.hsl:not(.ovr)')}
     var l=LST;

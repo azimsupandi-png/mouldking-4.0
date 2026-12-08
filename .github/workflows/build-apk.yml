@@ -71,6 +71,9 @@ jobs:
       - name: Minify app.js (smaller, faster start)
         run: npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
 
+      - name: Shrink index.html (CSS and markup whitespace)
+        run: python3 tools/min_html.py
+
       - name: Build release APK
         run: |
           chmod +x gradlew

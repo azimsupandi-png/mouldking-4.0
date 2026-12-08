@@ -1451,7 +1451,7 @@
     bdK=k;
     if(bdBtn&&!bdTypes.some(function(t){return t[1].id===bdBtn&&t[0]===k})) bdBtn=null;
     bdTypes.forEach(function(t){t[1].setAttribute('aria-pressed',String(t[0]===k&&(bdBtn?t[1].id===bdBtn:!BPRE[t[1].id])))});
-    bdWideChk.checked=(k==='j'||k==='d'||k==='m'||k==='tl');
+    bdWideChk.checked=(k==='j'||k==='d'||k==='m'||k==='tl'||k==='xf'||k==='w');
     bdWideChk.disabled=(k==='d');
     if(k==='d') bdWideChk.checked=true;
     bdFill();
