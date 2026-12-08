@@ -609,6 +609,7 @@
     // upright board: the tools sit on the widget itself (not dimmed with its title when no hub is connected)
     if(bdEditing) (dashOn()?head:el).appendChild(bdToolbar(it));
     else if(withOut){out=document.createElement('output');out.textContent='0';head.appendChild(out)}
+    if(!bdEditing&&it&&window.mk6WInfoBind) window.mk6WInfoBind(head,it,text);
     el.appendChild(head);
     return out;
   }

@@ -33,6 +33,7 @@
     if(window.mk6TsShow) window.mk6TsShow(v);
     if(v==='settings'&&window.mk6SetSum) window.mk6SetSum();
     if(v==='d-rec'||v==='d-seq'){var fc=$(v==='d-rec'?'#recCard':'#seqCard');if(fc) fc.classList.add('open')}
+    if(v==='d-seq'&&!C.seq.length){var sn=$('#seqNew');if(sn&&!sn.disabled) sn.click()}
     if(v==='home'&&window.mk6Nh) window.mk6Nh.paint();
     if(v==='drive') v2Pick();
     if(v==='m-pad') v2GpDraw();

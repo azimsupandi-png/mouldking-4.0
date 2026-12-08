@@ -533,7 +533,7 @@ try{
   }
   // Kids mode: every channel capped, no editing or settings; a 4-digit PIN leaves it
   function cleanKid(k){k=(k&&typeof k==='object')?k:{};var pin=(typeof k.pin==='string'&&/^\d{4}$/.test(k.pin))?k.pin:'';return {on:k.on===true&&!!pin,lim:num(k.lim,20,80,40),pin:pin}}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),bkGuide:p.bkGuide===true,full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',tour:p.tour===true,linkOn:p.linkOn===true,focus:p.focus===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true}}
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),bkGuide:p.bkGuide===true,full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',tour:p.tour===true,linkOn:p.linkOn===true,focus:p.focus===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,det:pickOf(p.det,[0,1,2,3],2),detS:['drag','dial','drop'].indexOf(p.detS)>=0?p.detS:'dial'}}
   var store={active:null,profiles:[],prefs:cleanPrefs()};
   try{
     var raw=localStorage.getItem('mk6v2');
@@ -2005,11 +2005,18 @@ try{
   }
   setInterval(sessTick,500);
   // Slider minimum / maximum only limit the channel's own slider, never other widgets (selector, dial, joystick ...)
+  // slider detents: a short tick when a control you are dragging passes 0, 50 or 100 (Settings › Sound & connection)
+  var DETM=[[],[0],[-100,-50,0,50,100],[-100,-75,-50,-25,0,25,50,75,100]];
+  function detTick(a,b){
+    var m=DETM[store.prefs.det]||[];if(!m.length||a===b||Math.abs(b-a)>40||store.prefs.haptic===false) return;
+    for(var k=0;k<m.length;k++){var x=m[k];if((a<x&&b>=x)||(a>x&&b<=x)){if(NB&&NB.haptic){try{NB.haptic(store.prefs.detS)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate({drag:8,dial:15,drop:22}[store.prefs.detS]||15)}catch(_){}}return}}
+  }
   function setT(i,v,fromUI,force){
     if(runBlk&&runBlk[i]&&!force){ if(v===0||S.estop) runBlk[i]=false; else return }
     if(S.estop) v=0; else if(S.play&&!force) return;
     var nv0=clamp(Math.round(v),-100,100)||0;crzLatch(i,rt.t[i],nv0);
     if(fromUI){var lmv=Math.min(100,C.limit||100),atl=Math.abs(nv0)>=lmv;if(atl&&Math.abs(rt.t[i])<lmv) mk6Hap('limit')}
+    if(fromUI) detTick(rt.t[i],nv0);
     rt.t[i]=nv0;
     if(!refs[i]) return;
     if(!fromUI||S.estop) refs[i].rng.value=rt.t[i];
@@ -2560,9 +2567,10 @@ try{
       return;
     }
     clearTimeout(delArmed);delArmed=0;pdT('Delete this model');profDel.classList.remove('warn');
-    var id=store.active;
+    var id=store.active,pix=-1;store.profiles.forEach(function(p,k){if(p.id===id) pix=k});var gone=store.profiles[pix];
     store.profiles=store.profiles.filter(function(p){return p.id!==id});
     switchProfile(store.profiles[0].id);
+    if(gone) undoToast('"'+(gone.name||'Model')+'" deleted',function(){if(store.profiles.some(function(p){return p.id===gone.id})) return;store.profiles.splice(Math.min(pix,store.profiles.length),0,gone);switchProfile(gone.id);save()});
   });
 
   /* ---------- Record & replay ---------- */
@@ -2689,8 +2697,10 @@ try{
       return;
     }
     clearTimeout(recDelArmed);recDelArmed=0;recDel.textContent='Delete';recDel.classList.remove('warn');
+    var rix=C.rec.indexOf(cur),rmod=store.active;
     C.rec=C.rec.filter(function(r){return r.id!==cur.id});
     recSel=null;recNote='Recording deleted.';save();syncRec();
+    undoToast('"'+(cur.name||'Recording')+'" deleted',function(){if(store.active!==rmod||C.rec.indexOf(cur)>=0) return;C.rec.splice(Math.min(rix,C.rec.length),0,cur);recSel=cur.id;recNote='';save();syncRec();if(typeof renderQuick==='function') renderQuick()});
   });
 
   /* ---------- Backup ---------- */
@@ -2898,6 +2908,15 @@ try{
     if(LOGVIS) logFlush(); else logDirty=true;
   }
 
+  // battery saver: after 5 s with every output at 0 the radio advertises less often; the first non-zero frame brings full rate back
+  var SAV={idle:false,since:0};
+  function saverStep(moving,now){
+    var on=!!store.prefs.saver&&RH()&&!!(NB&&NB.idle)&&S.connected&&hubMsg!=='Pairing…';
+    if(!on||moving){SAV.since=0;if(SAV.idle){SAV.idle=false;try{NB.idle(false)}catch(_){}}return}
+    if(!SAV.since) SAV.since=now;
+    if(!SAV.idle&&now-SAV.since>5000){SAV.idle=true;try{NB.idle(true)}catch(_){}}
+  }
+  window.mk6Saver=function(){return SAV.idle};
   function tick(){
     padPoll();tiltStep();bbRec(performance.now());
     if(C.layout==='board') paintBoard();
@@ -2926,6 +2945,7 @@ try{
     var frame=frameOf(vals);
     var changed=!last||last.length!==frame.length||frame.some(function(v,k){return v!==last[k]});
     var moving=frame.some(function(v){return v!==0});
+    saverStep(moving,now);
     if(changed||now-lastSend>(moving?150:1000)){
       transport.send(frame,changed);
       last=frame;lastSend=now;sent++;
@@ -3060,7 +3080,9 @@ try{
   $('#seqDel').addEventListener('click',function(){
     var c=seqCur();if(!c) return;
     if(S.play&&S.play.seq===c.id) stopPlay(true);
+    var six=C.seq.indexOf(c),smod=store.active;
     C.seq=C.seq.filter(function(x){return x!==c});seqCur_=null;save();syncSeq();
+    undoToast('"'+(c.name||'Sequence')+'" deleted',function(){if(store.active!==smod||C.seq.indexOf(c)>=0) return;C.seq.splice(Math.min(six,C.seq.length),0,c);seqCur_=c.id;save();syncSeq();renderQuick()});
   });
   seqRun.addEventListener('click',function(){var c=seqCur();if(c) runSeq(c.id)});
   syncSeq();
@@ -3107,6 +3129,18 @@ try{
     if(f[0].length) beep(f[0],f[1]);
     if(store.prefs.haptic&&NB&&NB.haptic){try{NB.haptic(f[2])}catch(e){}}
   }
+  // a toast with Undo for 6 s after something is deleted
+  var UNDO={el:null,tm:0};
+  function undoToast(msg,fn){
+    if(!UNDO.el){var d=document.createElement('div');d.className='undo-t';d.setAttribute('role','status');
+      d.innerHTML='<span></span><button type="button" class="btn pri">Undo</button><i></i>';document.body.appendChild(d);UNDO.el=d;
+      d.querySelector('button').addEventListener('click',function(){var f=UNDO.fn;undoHide();if(f){f();feedback('ok')}})}
+    var e=UNDO.el;e.querySelector('span').textContent=msg;UNDO.fn=fn;e.hidden=false;
+    var bar=e.querySelector('i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';
+    clearTimeout(UNDO.tm);UNDO.tm=setTimeout(undoHide,6000);
+  }
+  function undoHide(){clearTimeout(UNDO.tm);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
+  window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('span').textContent:''};
   function toast(msg,ms){
     if(!toastEl) return;
     toastEl.textContent=msg;toastEl.hidden=false;
@@ -4701,6 +4735,7 @@ try{
     // upright board: the tools sit on the widget itself (not dimmed with its title when no hub is connected)
     if(bdEditing) (dashOn()?head:el).appendChild(bdToolbar(it));
     else if(withOut){out=document.createElement('output');out.textContent='0';head.appendChild(out)}
+    if(!bdEditing&&it&&window.mk6WInfoBind) window.mk6WInfoBind(head,it,text);
     el.appendChild(head);
     return out;
   }
@@ -6828,6 +6863,7 @@ try{
     if(window.mk6TsShow) window.mk6TsShow(v);
     if(v==='settings'&&window.mk6SetSum) window.mk6SetSum();
     if(v==='d-rec'||v==='d-seq'){var fc=$(v==='d-rec'?'#recCard':'#seqCard');if(fc) fc.classList.add('open')}
+    if(v==='d-seq'&&!C.seq.length){var sn=$('#seqNew');if(sn&&!sn.disabled) sn.click()}
     if(v==='home'&&window.mk6Nh) window.mk6Nh.paint();
     if(v==='drive') v2Pick();
     if(v==='m-pad') v2GpDraw();
@@ -8123,7 +8159,6 @@ return API;
     var I={board:'<rect x="6" y="5" width="138" height="74" rx="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>'+
         '<rect x="18" y="15" width="34" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="58" y="15" width="34" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="98" y="15" width="34" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>'+
         '<g class="y" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="75" cy="60" r="12"/><path d="M75 54v12M69 60h12"/></g>',
-      rec:'<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="22" cy="22" r="17"/></g><circle class="y" cx="22" cy="22" r="6.5" fill="currentColor"/>',
       seq:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="4" width="36" height="36" rx="9"/><path d="M11 15h13M11 22h13M11 29h8"/></g><path class="y" d="M28 25l7 4.5-7 4.5z" fill="currentColor"/>'};
     var vb=k==='board'?'0 0 150 84':'0 0 44 44';
     return '<svg class="ill" viewBox="'+vb+'" aria-hidden="true">'+I[k]+'</svg>';
@@ -8142,19 +8177,6 @@ return API;
       var a=document.createElement('button');a.type='button';a.className='btn pri';a.textContent='Templates';a.addEventListener('click',function(){v2Go('tpl')});
       var w=document.createElement('button');w.type='button';w.className='btn';w.textContent='Add widget';w.addEventListener('click',function(){var be=$('#bdEdit');if(be&&!bdEditing) be.click()});
       r.appendChild(a);r.appendChild(w);e.appendChild(r);bn.parentNode.insertBefore(e,bn.nextSibling);v2E.bd=e;
-    }
-    var rc=$('#recCard'),rs=$('#recStat');
-    if(rc&&rs){var e2=document.createElement('div');e2.className='v2-empty rec-empty';e2.id='v2RecEmpty';e2.hidden=true;
-      e2.innerHTML='<button class="rec-big" type="button" aria-label="Start recording"><i></i></button><b>Record your first drive</b><p>Tap the red button and drive. Tap Record again to stop, then replay it or turn it into a sequence.</p>';
-      e2.querySelector('.rec-big').addEventListener('click',function(){var r=$('#recBtn');if(r&&!r.disabled) r.click()});
-      rc.insertBefore(e2,rc.querySelector('.rec-row'));v2E.rec=e2}
-    var sc=$('#seqCard');
-    if(sc){
-      var e3=v2EmptyBox('v2SeqEmpty','seq','No sequences yet','A sequence runs steps one after another from one button.',true);
-      var r3=document.createElement('div');r3.className='rec-row';r3.style.marginTop='10px';
-      var nb=document.createElement('button');nb.type='button';nb.className='btn pri';nb.textContent='New sequence';nb.addEventListener('click',function(){var x=$('#seqNew');if(x) x.click()});
-      r3.appendChild(nb);var e3w=document.createElement('div');e3w.className='v2-empty';e3w.id='v2SeqEmptyW';e3w.hidden=true;e3w.style.padding='4px 0 6px';
-      e3.hidden=false;e3w.appendChild(e3);e3w.appendChild(r3);var h=sc.querySelector('.v2-foldh');sc.insertBefore(e3w,h?h.nextSibling:sc.firstChild);v2E.seq=e3w;
     }
   })();
   function v2Theme(){
@@ -8260,6 +8282,8 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:203,items:[["new","Hubs & names: Identify blinks the light ports of one hub 3 times, so you can tell the hubs apart"],["new","Undo for 6 sec after deleting a model, a recording or a sequence"],["new","When the hub link drops, the app tries again up to 5 times with a countdown on Home (motors stay at 0); Stop trying ends it"],["new","Slider ticks: the phone gives a short tick as a control you drag passes 0, 50 and 100 (Settings › Sound & connection)"],["new","Battery saver when idle: after 5 sec with every output at 0 the radio advertises less often; the first touch brings full rate back (off by default)"],["new","Press and hold a widget title on the board to see its port, hub, type, output, curve and max"],["fix","The old lost-link banner showed \\u00b7 instead of a dot"]]},
+    {b:202,items:[["better","Record & replay and Sequences no longer have a first-time screen: their controls always show, and opening Sequences with none makes the first one"]]},
     {b:201,items:[["better","Drive tools are a list. Record opens Record & replay and starts recording, Tilt steer opens Tilt steering, Sequences opens Sequences (making the first one if needed)"],["better","Sideways dashboard is always automatic: the checkbox is gone, and Edit board hides while the board is locked"],["better","Connect strip says 2 sec"]]},
     {b:200,items:[["better","Drive tools: Record starts and stops recording right on the Drive screen, Tilt steer turns on in place, and Sequences opens the editor straight away when there are none; a small corner button opens each page"],["better","Templates and New dashboard are one page: pick a name, a template or Copy this model, and switch on Open sideways to arrange; the yellow (+) and New model both open it, and the template strip under Models is gone"],["better","Gamepad and Feedback sections have icons"],["fix","Model thumbnails had a stray frame on their corners"],["fix","Model cards: the ••• button sits on the picture so the text no longer runs under Backup; the Connect strip keeps 2 s on one line"]]},
     {b:199,items:[["new","Home shows a Connect strip when no hub is linked, and each port shows its part (Motor, Servo, Light) instead of a dash"],["better","Drive tools are a 3x2 grid with a Practice tile; Frames sent moved into Link diagnostics"],["better","Hubs & names: one card per hub with its name, module and type"],["better","Gamepad page has four tabs: Sticks, Buttons, Triggers and Feedback"],["better","Models: the menu dot no longer covers the text, Backup links to Settings, and Delete sits in a Danger zone (Duplicate this model stays)"],["better","Record & replay and Quick actions have clear first-time screens with buttons"],["better","Tests tabs are tiles that show each test state; Battery shows a phone gauge"],["better","Link diagnostics opens with three key numbers; all readings fold away"],["better","Limits use tap chips instead of drop-down lists; Display has a Dark / Light / Outdoor theme picker"],["better","Top pill says Tap to connect and shows link bars when a hub is live"]]},
@@ -8374,10 +8398,6 @@ return API;
     // 5 · empty states
     var noBd=C.layout==='board'&&!C.board.length&&!bdEditing;
     if(v2E.bd){if(v2E.bd.hidden===noBd) v2E.bd.hidden=!noBd;v2Tog($('#boardCard'),'v2-none',noBd)}
-    var noRec=!C.rec.length&&!S.rec;
-    if(v2E.rec){if(v2E.rec.hidden===noRec) v2E.rec.hidden=!noRec;v2Tog($('#recCard'),'v2-none',noRec)}
-    var noSeq=!C.seq.length;
-    if(v2E.seq){if(v2E.seq.hidden===noSeq) v2E.seq.hidden=!noSeq;v2Tog($('#seqCard'),'v2-none',noSeq)}
     // 6 · theme
     v2Theme();
   }
@@ -9109,8 +9129,112 @@ return API;
     var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length){var n=$('#seqNew');if(n&&!n.disabled) n.click()}v2Go('d-seq')});
   })();
   setInterval(function(){if(S.rec&&V2.v==='drive') nhPaint()},500);
+
+  // ---- build 203 · 5: when the hub link drops, try again up to 5 times with a countdown (motors stay at 0) ----
+  var RC={on:false,n:0,left:0,iv:0};
+  function rcPaint(cn){
+    cn=cn||$('#nhConn');if(!cn) return;
+    var on=RC.on;if(cn.classList.contains('rc')!==on) cn.classList.toggle('rc',on);
+    v2T(cn.querySelector('b'),on?'Hub link lost — reconnecting':'Hub not connected');
+    v2T(cn.querySelector('small'),on?(RC.left>0?'Next try in '+RC.left+' sec':'Trying now')+' · try '+RC.n+' of 5 · motors are at 0':'Hold the hub button for 2 sec, then tap Connect');
+    var bt=$('#nhConnGo');if(bt){if(bt.classList.contains('rc')!==on) bt.classList.toggle('rc',on);v2T(bt.lastChild,on?'Stop trying':'Connect')}
+  }
+  function rcStop(){RC.on=false;RC.n=0;clearInterval(RC.iv);RC.iv=0;if(!S.connected&&/^Reconnecting/.test(hubMsg)) hubMsg='';paintLink();rcPaint();nhPaint()}
+  function rcNext(){
+    clearInterval(RC.iv);RC.n++;
+    if(RC.n>5){rcStop();toast('Could not reconnect. Tap Connect to try again.',5000);feedback('warn');return}
+    RC.left=3;hubMsg='Reconnecting in 3…';paintLink();rcPaint();
+    RC.iv=setInterval(function(){
+      if(!RC.on){clearInterval(RC.iv);return}
+      if(S.connected){rcStop();return}
+      if(S.estop||S.bt===false){rcStop();return}
+      RC.left--;
+      if(RC.left>0){hubMsg='Reconnecting in '+RC.left+'…';paintLink();rcPaint();return}
+      clearInterval(RC.iv);RC.iv=0;rcPaint();zeroAll();
+      try{link.click()}catch(_){rcStop()}
+    },1000);
+  }
+  (function(){
+    var orig=window.onHubState;if(!orig) return;
+    window.onHubState=function(st){
+      var was=!!S.connected;orig(st);
+      if(st==='ready'){if(RC.on){RC.on=false;clearInterval(RC.iv);RC.iv=0;toast('Hub reconnected.');rcPaint();nhPaint()}return}
+      if(st==='connecting') return;
+      if(RC.on&&!S.connected&&!RC.iv){rcNext();return}
+      if(!RC.on&&was&&st==='error'&&store.prefs.relink&&RH()&&S.bt!==false&&!S.estop){RC.on=true;RC.n=0;var lb=$('#lostBanner');if(lb) lb.hidden=true;rcNext()}
+    };
+  })();
+  window.mk6Rc=function(){return {on:RC.on,n:RC.n,left:RC.left}};
+
+  // ---- build 203 · 1: Identify blinks the light ports of one hub 3 times ----
+  var IDF={tm:0,h:-1};
+  function hubIdentify(h,btn){
+    if(IDF.tm) return;
+    if(!S.connected){toast('Connect the hub first, then tap Identify.');return}
+    if(S.estop||S.play){toast('Stop E-Stop or the replay first.');return}
+    var ls=[];for(var j=0;j<PER;j++){var i=h*PER+j;if(isActive(i)&&C.ch[i]&&C.ch[i].kind==='light') ls.push(i)}
+    if(!ls.length){toast('Hub '+(h+1)+' has no light port to blink. Set one as Light in Hub wiring.',4500);return}
+    var card=btn&&btn.closest('.hubc'),n=0;IDF.h=h;if(card) card.classList.add('idf');
+    var step=function(){var on=n%2===0;ls.forEach(function(i){setT(i,on?100:0,false,true)});
+      if(btn) btn.lastChild.textContent=on?'Blinking… '+(Math.floor(n/2)+1)+'/3':'Blinking…';
+      n++;if(n<6){IDF.tm=setTimeout(step,350);return}
+      IDF.tm=0;IDF.h=-1;if(card) card.classList.remove('idf');if(btn) btn.lastChild.textContent='Identify'};
+    step();feedback('tap');
+  }
+  [].forEach.call(document.querySelectorAll('.hubc-id'),function(b){b.addEventListener('click',function(){hubIdentify(+b.getAttribute('data-h'),b)})});
+  window.mk6Identify=hubIdentify;
+
+  // ---- build 203 · 8: press and hold a widget's title for its channel details ----
+  var WI={el:null};
+  function wInfoClose(){if(WI.el){WI.el.remove();WI.el=null}}
+  function wInfo(head,it,text){
+    wInfoClose();
+    var d=document.createElement('div');d.className='winfo';d.setAttribute('role','dialog');
+    var h='<div class="wi-h"><b></b><button type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></div><small class="wi-k"></small>';
+    var vs=[];chRoles(it).forEach(function(r){var v=chGet(it,r.k);if(v>=0&&vs.indexOf(v)<0) vs.push(v)});
+    var ttl=it.lbl||(vs.length?(C.ch[vs[0]]||{}).name:'')||CHKN[it.k]||'Widget';
+    d.innerHTML=h;d.querySelector('b').textContent=ttl;d.querySelector('.wi-k').textContent=CHKN[it.k]||'Widget';
+    if(!vs.length){var p0=document.createElement('p');p0.textContent='This widget has no channel.';d.appendChild(p0)}
+    vs.forEach(function(v){
+      var c=C.ch[v]||{},s=(v/PER)|0,o=Math.round(rt.o[v]||0);
+      var rows=[['Port',tagOf(v)+' · '+(c.name||'')],['Hub','Hub '+(s+1)+(C.hubNames&&C.hubNames[s]?' · '+C.hubNames[s]:'')],['Type',c.kind==='light'?'Light':'Motor'],
+        ['Output now',c.kind==='light'?(o?'On':'Off'):(o>0?'+':'')+o+'%'],['Curve',cvName(c.cv||[25,50,75])+(c.inv?' · reversed':'')],['Max',(c.max||100)+'%']];
+      var g=document.createElement('dl');rows.forEach(function(r){var dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r[0];dd.textContent=r[1];g.appendChild(dt);g.appendChild(dd)});d.appendChild(g);
+    });
+    d.querySelector('.wi-h button').addEventListener('click',wInfoClose);
+    document.body.appendChild(d);WI.el=d;
+    var r=head.getBoundingClientRect(),w=Math.min(280,innerWidth-24),x=Math.max(12,Math.min(innerWidth-w-12,r.left)),y=r.bottom+6;
+    d.style.width=w+'px';d.style.left=x+'px';
+    var hh=d.offsetHeight;if(y+hh>innerHeight-12) y=Math.max(12,r.top-hh-6);d.style.top=y+'px';
+    feedback('hold');
+  }
+  window.mk6WInfoBind=function(head,it,text){
+    var t=0,x0=0,y0=0,fired=false;
+    head.addEventListener('pointerdown',function(e){if(bdEditing) return;fired=false;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(function(){fired=true;wInfo(head,it,text)},550)});
+    head.addEventListener('pointermove',function(e){if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>8){clearTimeout(t);t=0}});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(k){head.addEventListener(k,function(){clearTimeout(t);t=0})});
+    head.addEventListener('click',function(e){if(fired){e.stopPropagation();e.preventDefault();fired=false}},true);
+    head.addEventListener('contextmenu',function(e){e.preventDefault()});
+  };
+  window.mk6WInfo=wInfo;
+  document.addEventListener('pointerdown',function(e){if(WI.el&&!WI.el.contains(e.target)) wInfoClose()},true);
+
+  // ---- build 203 · 6 and 7: slider ticks and battery saver (Settings › Sound & connection) ----
+  function sc2Paint(){
+    [].forEach.call(document.querySelectorAll('#sDet [data-v]'),function(b){b.setAttribute('aria-checked',String(+b.getAttribute('data-v')===store.prefs.det))});
+    [].forEach.call(document.querySelectorAll('#sDetS [data-v]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-v')===store.prefs.detS))});
+    var ds=$('#sDetSRow');if(ds) ds.hidden=!store.prefs.det;
+    var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver));
+  }
+  (function(){
+    var a=$('#sDet');if(a) a.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b) return;store.prefs.det=+b.getAttribute('data-v');save();sc2Paint();detTick(-1,1)});
+    var bb=$('#sDetS');if(bb) bb.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b) return;store.prefs.detS=b.getAttribute('data-v');save();sc2Paint();detTick(-1,1)});
+    var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});
+    sc2Paint();
+  })();
+  uiEvery(function(){if(V2.v==='s-ctl') sc2Paint()},1000);
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
-  (function(){var b=$('#nhConnGo');if(b) b.addEventListener('click',function(){if(S.bt===false){$('#btBtn').click();return}v2Conn()})})();
+  (function(){var b=$('#nhConnGo');if(b) b.addEventListener('click',function(){if(RC.on){rcStop();toast('Stopped reconnecting.');return}if(S.bt===false){$('#btBtn').click();return}v2Conn()})})();
   function nhVal(i){var c=C.ch[i]||{},o=Math.round(rt.o[i]||0);if(c.kind==='light') return o?'ON':'OFF';return (o>0?'+':o<0?'−':'')+Math.abs(o)+'%'}
   function nhSlots(){var a=activeSlots();return a.length?a:[0]}
   function nhPaint(){
@@ -9160,7 +9284,7 @@ return API;
     var pr=!!store.prefs.practice,dp=$('#dtPrac');if(dp){dp.setAttribute('aria-pressed',String(pr));v2T(dp.querySelector('small'),pr?'On':'Off')}
   }
   function nhLive(){
-    var cn=$('#nhConn');if(cn&&cn.hidden===!S.connected) cn.hidden=!!S.connected;
+    var cn=$('#nhConn');if(cn){var cvis=!S.connected||RC.on;if(cn.hidden===cvis) cn.hidden=!cvis;rcPaint(cn)}
     [].forEach.call(document.querySelectorAll('#nhChips .nh-chip'),function(b){var i=+b.getAttribute('data-i'),v=S.connected?nhVal(i):nhOffTxt(i),e=b.querySelector('em');
       if(e.textContent!==v) e.textContent=v;if(e.classList.contains('nh-off')===!!S.connected) e.classList.toggle('nh-off',!S.connected);var o=S.connected?Math.round(rt.o[i]||0):0,idle=!o;if(b.classList.contains('idle')!==idle) b.classList.toggle('idle',idle);var w=Math.min(100,Math.abs(o))+'%',sb=b.querySelector('u s');if(sb.style.width!==w) sb.style.width=w});
     if(NH.sh) nhSheetLive();

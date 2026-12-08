@@ -259,6 +259,10 @@ final class HubLink {
     }
 
     /** Flat frame: hub i channel j at index i*6+j in the order of the hubs given to start(), -100..100. */
+    void setIdle(boolean on) {
+        if (adv != null) adv.setIdle(on);
+    }
+
     void setFrame(int[] frame) {
         if (!running || spec == null || stopping) return;
         statFrames++;

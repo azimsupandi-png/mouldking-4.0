@@ -1363,11 +1363,18 @@
   }
   setInterval(sessTick,500);
   // Slider minimum / maximum only limit the channel's own slider, never other widgets (selector, dial, joystick ...)
+  // slider detents: a short tick when a control you are dragging passes 0, 50 or 100 (Settings › Sound & connection)
+  var DETM=[[],[0],[-100,-50,0,50,100],[-100,-75,-50,-25,0,25,50,75,100]];
+  function detTick(a,b){
+    var m=DETM[store.prefs.det]||[];if(!m.length||a===b||Math.abs(b-a)>40||store.prefs.haptic===false) return;
+    for(var k=0;k<m.length;k++){var x=m[k];if((a<x&&b>=x)||(a>x&&b<=x)){if(NB&&NB.haptic){try{NB.haptic(store.prefs.detS)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate({drag:8,dial:15,drop:22}[store.prefs.detS]||15)}catch(_){}}return}}
+  }
   function setT(i,v,fromUI,force){
     if(runBlk&&runBlk[i]&&!force){ if(v===0||S.estop) runBlk[i]=false; else return }
     if(S.estop) v=0; else if(S.play&&!force) return;
     var nv0=clamp(Math.round(v),-100,100)||0;crzLatch(i,rt.t[i],nv0);
     if(fromUI){var lmv=Math.min(100,C.limit||100),atl=Math.abs(nv0)>=lmv;if(atl&&Math.abs(rt.t[i])<lmv) mk6Hap('limit')}
+    if(fromUI) detTick(rt.t[i],nv0);
     rt.t[i]=nv0;
     if(!refs[i]) return;
     if(!fromUI||S.estop) refs[i].rng.value=rt.t[i];

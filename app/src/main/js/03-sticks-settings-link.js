@@ -371,9 +371,10 @@
       return;
     }
     clearTimeout(delArmed);delArmed=0;pdT('Delete this model');profDel.classList.remove('warn');
-    var id=store.active;
+    var id=store.active,pix=-1;store.profiles.forEach(function(p,k){if(p.id===id) pix=k});var gone=store.profiles[pix];
     store.profiles=store.profiles.filter(function(p){return p.id!==id});
     switchProfile(store.profiles[0].id);
+    if(gone) undoToast('"'+(gone.name||'Model')+'" deleted',function(){if(store.profiles.some(function(p){return p.id===gone.id})) return;store.profiles.splice(Math.min(pix,store.profiles.length),0,gone);switchProfile(gone.id);save()});
   });
 
   /* ---------- Record & replay ---------- */
@@ -500,8 +501,10 @@
       return;
     }
     clearTimeout(recDelArmed);recDelArmed=0;recDel.textContent='Delete';recDel.classList.remove('warn');
+    var rix=C.rec.indexOf(cur),rmod=store.active;
     C.rec=C.rec.filter(function(r){return r.id!==cur.id});
     recSel=null;recNote='Recording deleted.';save();syncRec();
+    undoToast('"'+(cur.name||'Recording')+'" deleted',function(){if(store.active!==rmod||C.rec.indexOf(cur)>=0) return;C.rec.splice(Math.min(rix,C.rec.length),0,cur);recSel=cur.id;recNote='';save();syncRec();if(typeof renderQuick==='function') renderQuick()});
   });
 
   /* ---------- Backup ---------- */
@@ -709,6 +712,15 @@
     if(LOGVIS) logFlush(); else logDirty=true;
   }
 
+  // battery saver: after 5 s with every output at 0 the radio advertises less often; the first non-zero frame brings full rate back
+  var SAV={idle:false,since:0};
+  function saverStep(moving,now){
+    var on=!!store.prefs.saver&&RH()&&!!(NB&&NB.idle)&&S.connected&&hubMsg!=='Pairing…';
+    if(!on||moving){SAV.since=0;if(SAV.idle){SAV.idle=false;try{NB.idle(false)}catch(_){}}return}
+    if(!SAV.since) SAV.since=now;
+    if(!SAV.idle&&now-SAV.since>5000){SAV.idle=true;try{NB.idle(true)}catch(_){}}
+  }
+  window.mk6Saver=function(){return SAV.idle};
   function tick(){
     padPoll();tiltStep();bbRec(performance.now());
     if(C.layout==='board') paintBoard();
@@ -737,6 +749,7 @@
     var frame=frameOf(vals);
     var changed=!last||last.length!==frame.length||frame.some(function(v,k){return v!==last[k]});
     var moving=frame.some(function(v){return v!==0});
+    saverStep(moving,now);
     if(changed||now-lastSend>(moving?150:1000)){
       transport.send(frame,changed);
       last=frame;lastSend=now;sent++;
@@ -871,7 +884,9 @@
   $('#seqDel').addEventListener('click',function(){
     var c=seqCur();if(!c) return;
     if(S.play&&S.play.seq===c.id) stopPlay(true);
+    var six=C.seq.indexOf(c),smod=store.active;
     C.seq=C.seq.filter(function(x){return x!==c});seqCur_=null;save();syncSeq();
+    undoToast('"'+(c.name||'Sequence')+'" deleted',function(){if(store.active!==smod||C.seq.indexOf(c)>=0) return;C.seq.splice(Math.min(six,C.seq.length),0,c);seqCur_=c.id;save();syncSeq();renderQuick()});
   });
   seqRun.addEventListener('click',function(){var c=seqCur();if(c) runSeq(c.id)});
   syncSeq();
@@ -918,6 +933,18 @@
     if(f[0].length) beep(f[0],f[1]);
     if(store.prefs.haptic&&NB&&NB.haptic){try{NB.haptic(f[2])}catch(e){}}
   }
+  // a toast with Undo for 6 s after something is deleted
+  var UNDO={el:null,tm:0};
+  function undoToast(msg,fn){
+    if(!UNDO.el){var d=document.createElement('div');d.className='undo-t';d.setAttribute('role','status');
+      d.innerHTML='<span></span><button type="button" class="btn pri">Undo</button><i></i>';document.body.appendChild(d);UNDO.el=d;
+      d.querySelector('button').addEventListener('click',function(){var f=UNDO.fn;undoHide();if(f){f();feedback('ok')}})}
+    var e=UNDO.el;e.querySelector('span').textContent=msg;UNDO.fn=fn;e.hidden=false;
+    var bar=e.querySelector('i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';
+    clearTimeout(UNDO.tm);UNDO.tm=setTimeout(undoHide,6000);
+  }
+  function undoHide(){clearTimeout(UNDO.tm);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
+  window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('span').textContent:''};
   function toast(msg,ms){
     if(!toastEl) return;
     toastEl.textContent=msg;toastEl.hidden=false;

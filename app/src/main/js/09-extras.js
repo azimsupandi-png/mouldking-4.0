@@ -1,6 +1,8 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:203,items:[["new","Hubs & names: Identify blinks the light ports of one hub 3 times, so you can tell the hubs apart"],["new","Undo for 6 sec after deleting a model, a recording or a sequence"],["new","When the hub link drops, the app tries again up to 5 times with a countdown on Home (motors stay at 0); Stop trying ends it"],["new","Slider ticks: the phone gives a short tick as a control you drag passes 0, 50 and 100 (Settings › Sound & connection)"],["new","Battery saver when idle: after 5 sec with every output at 0 the radio advertises less often; the first touch brings full rate back (off by default)"],["new","Press and hold a widget title on the board to see its port, hub, type, output, curve and max"],["fix","The old lost-link banner showed \\u00b7 instead of a dot"]]},
+    {b:202,items:[["better","Record & replay and Sequences no longer have a first-time screen: their controls always show, and opening Sequences with none makes the first one"]]},
     {b:201,items:[["better","Drive tools are a list. Record opens Record & replay and starts recording, Tilt steer opens Tilt steering, Sequences opens Sequences (making the first one if needed)"],["better","Sideways dashboard is always automatic: the checkbox is gone, and Edit board hides while the board is locked"],["better","Connect strip says 2 sec"]]},
     {b:200,items:[["better","Drive tools: Record starts and stops recording right on the Drive screen, Tilt steer turns on in place, and Sequences opens the editor straight away when there are none; a small corner button opens each page"],["better","Templates and New dashboard are one page: pick a name, a template or Copy this model, and switch on Open sideways to arrange; the yellow (+) and New model both open it, and the template strip under Models is gone"],["better","Gamepad and Feedback sections have icons"],["fix","Model thumbnails had a stray frame on their corners"],["fix","Model cards: the ••• button sits on the picture so the text no longer runs under Backup; the Connect strip keeps 2 s on one line"]]},
     {b:199,items:[["new","Home shows a Connect strip when no hub is linked, and each port shows its part (Motor, Servo, Light) instead of a dash"],["better","Drive tools are a 3x2 grid with a Practice tile; Frames sent moved into Link diagnostics"],["better","Hubs & names: one card per hub with its name, module and type"],["better","Gamepad page has four tabs: Sticks, Buttons, Triggers and Feedback"],["better","Models: the menu dot no longer covers the text, Backup links to Settings, and Delete sits in a Danger zone (Duplicate this model stays)"],["better","Record & replay and Quick actions have clear first-time screens with buttons"],["better","Tests tabs are tiles that show each test state; Battery shows a phone gauge"],["better","Link diagnostics opens with three key numbers; all readings fold away"],["better","Limits use tap chips instead of drop-down lists; Display has a Dark / Light / Outdoor theme picker"],["better","Top pill says Tap to connect and shows link bars when a hub is live"]]},
@@ -115,10 +117,6 @@
     // 5 · empty states
     var noBd=C.layout==='board'&&!C.board.length&&!bdEditing;
     if(v2E.bd){if(v2E.bd.hidden===noBd) v2E.bd.hidden=!noBd;v2Tog($('#boardCard'),'v2-none',noBd)}
-    var noRec=!C.rec.length&&!S.rec;
-    if(v2E.rec){if(v2E.rec.hidden===noRec) v2E.rec.hidden=!noRec;v2Tog($('#recCard'),'v2-none',noRec)}
-    var noSeq=!C.seq.length;
-    if(v2E.seq){if(v2E.seq.hidden===noSeq) v2E.seq.hidden=!noSeq;v2Tog($('#seqCard'),'v2-none',noSeq)}
     // 6 · theme
     v2Theme();
   }
@@ -850,8 +848,112 @@
     var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length){var n=$('#seqNew');if(n&&!n.disabled) n.click()}v2Go('d-seq')});
   })();
   setInterval(function(){if(S.rec&&V2.v==='drive') nhPaint()},500);
+
+  // ---- build 203 · 5: when the hub link drops, try again up to 5 times with a countdown (motors stay at 0) ----
+  var RC={on:false,n:0,left:0,iv:0};
+  function rcPaint(cn){
+    cn=cn||$('#nhConn');if(!cn) return;
+    var on=RC.on;if(cn.classList.contains('rc')!==on) cn.classList.toggle('rc',on);
+    v2T(cn.querySelector('b'),on?'Hub link lost — reconnecting':'Hub not connected');
+    v2T(cn.querySelector('small'),on?(RC.left>0?'Next try in '+RC.left+' sec':'Trying now')+' · try '+RC.n+' of 5 · motors are at 0':'Hold the hub button for 2 sec, then tap Connect');
+    var bt=$('#nhConnGo');if(bt){if(bt.classList.contains('rc')!==on) bt.classList.toggle('rc',on);v2T(bt.lastChild,on?'Stop trying':'Connect')}
+  }
+  function rcStop(){RC.on=false;RC.n=0;clearInterval(RC.iv);RC.iv=0;if(!S.connected&&/^Reconnecting/.test(hubMsg)) hubMsg='';paintLink();rcPaint();nhPaint()}
+  function rcNext(){
+    clearInterval(RC.iv);RC.n++;
+    if(RC.n>5){rcStop();toast('Could not reconnect. Tap Connect to try again.',5000);feedback('warn');return}
+    RC.left=3;hubMsg='Reconnecting in 3…';paintLink();rcPaint();
+    RC.iv=setInterval(function(){
+      if(!RC.on){clearInterval(RC.iv);return}
+      if(S.connected){rcStop();return}
+      if(S.estop||S.bt===false){rcStop();return}
+      RC.left--;
+      if(RC.left>0){hubMsg='Reconnecting in '+RC.left+'…';paintLink();rcPaint();return}
+      clearInterval(RC.iv);RC.iv=0;rcPaint();zeroAll();
+      try{link.click()}catch(_){rcStop()}
+    },1000);
+  }
+  (function(){
+    var orig=window.onHubState;if(!orig) return;
+    window.onHubState=function(st){
+      var was=!!S.connected;orig(st);
+      if(st==='ready'){if(RC.on){RC.on=false;clearInterval(RC.iv);RC.iv=0;toast('Hub reconnected.');rcPaint();nhPaint()}return}
+      if(st==='connecting') return;
+      if(RC.on&&!S.connected&&!RC.iv){rcNext();return}
+      if(!RC.on&&was&&st==='error'&&store.prefs.relink&&RH()&&S.bt!==false&&!S.estop){RC.on=true;RC.n=0;var lb=$('#lostBanner');if(lb) lb.hidden=true;rcNext()}
+    };
+  })();
+  window.mk6Rc=function(){return {on:RC.on,n:RC.n,left:RC.left}};
+
+  // ---- build 203 · 1: Identify blinks the light ports of one hub 3 times ----
+  var IDF={tm:0,h:-1};
+  function hubIdentify(h,btn){
+    if(IDF.tm) return;
+    if(!S.connected){toast('Connect the hub first, then tap Identify.');return}
+    if(S.estop||S.play){toast('Stop E-Stop or the replay first.');return}
+    var ls=[];for(var j=0;j<PER;j++){var i=h*PER+j;if(isActive(i)&&C.ch[i]&&C.ch[i].kind==='light') ls.push(i)}
+    if(!ls.length){toast('Hub '+(h+1)+' has no light port to blink. Set one as Light in Hub wiring.',4500);return}
+    var card=btn&&btn.closest('.hubc'),n=0;IDF.h=h;if(card) card.classList.add('idf');
+    var step=function(){var on=n%2===0;ls.forEach(function(i){setT(i,on?100:0,false,true)});
+      if(btn) btn.lastChild.textContent=on?'Blinking… '+(Math.floor(n/2)+1)+'/3':'Blinking…';
+      n++;if(n<6){IDF.tm=setTimeout(step,350);return}
+      IDF.tm=0;IDF.h=-1;if(card) card.classList.remove('idf');if(btn) btn.lastChild.textContent='Identify'};
+    step();feedback('tap');
+  }
+  [].forEach.call(document.querySelectorAll('.hubc-id'),function(b){b.addEventListener('click',function(){hubIdentify(+b.getAttribute('data-h'),b)})});
+  window.mk6Identify=hubIdentify;
+
+  // ---- build 203 · 8: press and hold a widget's title for its channel details ----
+  var WI={el:null};
+  function wInfoClose(){if(WI.el){WI.el.remove();WI.el=null}}
+  function wInfo(head,it,text){
+    wInfoClose();
+    var d=document.createElement('div');d.className='winfo';d.setAttribute('role','dialog');
+    var h='<div class="wi-h"><b></b><button type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></div><small class="wi-k"></small>';
+    var vs=[];chRoles(it).forEach(function(r){var v=chGet(it,r.k);if(v>=0&&vs.indexOf(v)<0) vs.push(v)});
+    var ttl=it.lbl||(vs.length?(C.ch[vs[0]]||{}).name:'')||CHKN[it.k]||'Widget';
+    d.innerHTML=h;d.querySelector('b').textContent=ttl;d.querySelector('.wi-k').textContent=CHKN[it.k]||'Widget';
+    if(!vs.length){var p0=document.createElement('p');p0.textContent='This widget has no channel.';d.appendChild(p0)}
+    vs.forEach(function(v){
+      var c=C.ch[v]||{},s=(v/PER)|0,o=Math.round(rt.o[v]||0);
+      var rows=[['Port',tagOf(v)+' · '+(c.name||'')],['Hub','Hub '+(s+1)+(C.hubNames&&C.hubNames[s]?' · '+C.hubNames[s]:'')],['Type',c.kind==='light'?'Light':'Motor'],
+        ['Output now',c.kind==='light'?(o?'On':'Off'):(o>0?'+':'')+o+'%'],['Curve',cvName(c.cv||[25,50,75])+(c.inv?' · reversed':'')],['Max',(c.max||100)+'%']];
+      var g=document.createElement('dl');rows.forEach(function(r){var dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r[0];dd.textContent=r[1];g.appendChild(dt);g.appendChild(dd)});d.appendChild(g);
+    });
+    d.querySelector('.wi-h button').addEventListener('click',wInfoClose);
+    document.body.appendChild(d);WI.el=d;
+    var r=head.getBoundingClientRect(),w=Math.min(280,innerWidth-24),x=Math.max(12,Math.min(innerWidth-w-12,r.left)),y=r.bottom+6;
+    d.style.width=w+'px';d.style.left=x+'px';
+    var hh=d.offsetHeight;if(y+hh>innerHeight-12) y=Math.max(12,r.top-hh-6);d.style.top=y+'px';
+    feedback('hold');
+  }
+  window.mk6WInfoBind=function(head,it,text){
+    var t=0,x0=0,y0=0,fired=false;
+    head.addEventListener('pointerdown',function(e){if(bdEditing) return;fired=false;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(function(){fired=true;wInfo(head,it,text)},550)});
+    head.addEventListener('pointermove',function(e){if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>8){clearTimeout(t);t=0}});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(k){head.addEventListener(k,function(){clearTimeout(t);t=0})});
+    head.addEventListener('click',function(e){if(fired){e.stopPropagation();e.preventDefault();fired=false}},true);
+    head.addEventListener('contextmenu',function(e){e.preventDefault()});
+  };
+  window.mk6WInfo=wInfo;
+  document.addEventListener('pointerdown',function(e){if(WI.el&&!WI.el.contains(e.target)) wInfoClose()},true);
+
+  // ---- build 203 · 6 and 7: slider ticks and battery saver (Settings › Sound & connection) ----
+  function sc2Paint(){
+    [].forEach.call(document.querySelectorAll('#sDet [data-v]'),function(b){b.setAttribute('aria-checked',String(+b.getAttribute('data-v')===store.prefs.det))});
+    [].forEach.call(document.querySelectorAll('#sDetS [data-v]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-v')===store.prefs.detS))});
+    var ds=$('#sDetSRow');if(ds) ds.hidden=!store.prefs.det;
+    var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver));
+  }
+  (function(){
+    var a=$('#sDet');if(a) a.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b) return;store.prefs.det=+b.getAttribute('data-v');save();sc2Paint();detTick(-1,1)});
+    var bb=$('#sDetS');if(bb) bb.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b) return;store.prefs.detS=b.getAttribute('data-v');save();sc2Paint();detTick(-1,1)});
+    var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});
+    sc2Paint();
+  })();
+  uiEvery(function(){if(V2.v==='s-ctl') sc2Paint()},1000);
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
-  (function(){var b=$('#nhConnGo');if(b) b.addEventListener('click',function(){if(S.bt===false){$('#btBtn').click();return}v2Conn()})})();
+  (function(){var b=$('#nhConnGo');if(b) b.addEventListener('click',function(){if(RC.on){rcStop();toast('Stopped reconnecting.');return}if(S.bt===false){$('#btBtn').click();return}v2Conn()})})();
   function nhVal(i){var c=C.ch[i]||{},o=Math.round(rt.o[i]||0);if(c.kind==='light') return o?'ON':'OFF';return (o>0?'+':o<0?'−':'')+Math.abs(o)+'%'}
   function nhSlots(){var a=activeSlots();return a.length?a:[0]}
   function nhPaint(){
@@ -901,7 +1003,7 @@
     var pr=!!store.prefs.practice,dp=$('#dtPrac');if(dp){dp.setAttribute('aria-pressed',String(pr));v2T(dp.querySelector('small'),pr?'On':'Off')}
   }
   function nhLive(){
-    var cn=$('#nhConn');if(cn&&cn.hidden===!S.connected) cn.hidden=!!S.connected;
+    var cn=$('#nhConn');if(cn){var cvis=!S.connected||RC.on;if(cn.hidden===cvis) cn.hidden=!cvis;rcPaint(cn)}
     [].forEach.call(document.querySelectorAll('#nhChips .nh-chip'),function(b){var i=+b.getAttribute('data-i'),v=S.connected?nhVal(i):nhOffTxt(i),e=b.querySelector('em');
       if(e.textContent!==v) e.textContent=v;if(e.classList.contains('nh-off')===!!S.connected) e.classList.toggle('nh-off',!S.connected);var o=S.connected?Math.round(rt.o[i]||0):0,idle=!o;if(b.classList.contains('idle')!==idle) b.classList.toggle('idle',idle);var w=Math.min(100,Math.abs(o))+'%',sb=b.querySelector('u s');if(sb.style.width!==w) sb.style.width=w});
     if(NH.sh) nhSheetLive();

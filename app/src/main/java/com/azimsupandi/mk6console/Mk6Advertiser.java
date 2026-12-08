@@ -111,6 +111,8 @@ final class Mk6Advertiser {
     private long lastPushAt;
     private long lastFrameAt;
     private boolean liveNonZero;
+    /** Battery saver: while every output is 0 the radio advertises less often (set by the app after a few idle seconds). */
+    private boolean idle;
 
     // ---- diagnostics (read by the app's Hub screen) ----
     private long statOk;
@@ -281,7 +283,7 @@ final class Mk6Advertiser {
             if (rotateIdx >= modules.length) rotateIdx = 0;
             pushModule(rotateIdx);
             rotateIdx = (rotateIdx + 1) % modules.length;
-            handler.postDelayed(this, ROTATE_MS);
+            handler.postDelayed(this, idle ? 3 * ROTATE_MS : ROTATE_MS);
         }
     };
 
@@ -447,12 +449,12 @@ final class Mk6Advertiser {
                 .build();
     }
 
-    private static AdvertisingSetParameters params() {
+    private AdvertisingSetParameters params() {
         return new AdvertisingSetParameters.Builder()
                 .setLegacyMode(true)
                 .setConnectable(true)
                 .setScannable(true)
-                .setInterval(AdvertisingSetParameters.INTERVAL_LOW)
+                .setInterval(idle ? AdvertisingSetParameters.INTERVAL_MEDIUM : AdvertisingSetParameters.INTERVAL_LOW)
                 .setTxPowerLevel(AdvertisingSetParameters.TX_POWER_HIGH)
                 .build();
     }
@@ -558,6 +560,32 @@ final class Mk6Advertiser {
     }
 
     /** Flat frame: hub i channel j at index i*6+j, values -100..100. */
+    /** Battery saver on or off. Any non-zero frame also turns it off at once (see setFrame). */
+    void setIdle(boolean on) {
+        if (on == idle) return;
+        if (on && (!running || connecting || stopping || starting || liveNonZero)) return;
+        idle = on;
+        applyInterval();
+        ConnLog.add(on ? "Battery saver: idle, slower advertising" : "Battery saver: full rate");
+    }
+
+    private void applyInterval() {
+        AdvertisingSetParameters p = params();
+        applyInterval(set, p);
+        for (int i = 1; i < extra.length; i++) applyInterval(extra[i], p);
+    }
+
+    private static void applyInterval(AdvertisingSet s, AdvertisingSetParameters p) {
+        if (s == null) return;
+        try {
+            s.enableAdvertising(false, 0, 0);
+            s.setAdvertisingParameters(p);
+            s.enableAdvertising(true, 0, 0);
+        } catch (RuntimeException e) {
+            ConnLog.add("Battery saver: could not change the interval (" + e.getClass().getSimpleName() + ")");
+        }
+    }
+
     void setFrame(int[] frame) {
         statFrames++;
         lastFrameAt = SystemClock.uptimeMillis();
@@ -569,6 +597,7 @@ final class Mk6Advertiser {
             }
         }
         liveNonZero = nz;
+        if (nz && idle) setIdle(false);
         for (int i = 0; i < modules.length; i++) {
             for (int j = 0; j < CHANNELS; j++) {
                 int k = i * CHANNELS + j;
@@ -602,6 +631,7 @@ final class Mk6Advertiser {
         pushScheduled = false;
         handler.removeCallbacks(watchdog);
         liveNonZero = false;
+        idle = false;
         if (running && set != null) {
             for (int i = 0; i < modules.length; i++) {
                 Arrays.fill(latest[i], 0);

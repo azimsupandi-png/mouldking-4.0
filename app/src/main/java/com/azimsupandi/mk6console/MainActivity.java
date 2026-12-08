@@ -1084,6 +1084,12 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> mk6.stop());
         }
 
+        /** Battery saver: true while every output has been 0 for a few seconds. */
+        @JavascriptInterface
+        public void idle(boolean on) {
+            runOnUiThread(() -> mk6.setIdle(on));
+        }
+
         /** Options for the H4.0 / H6.0 hubs: stall protection, servo ports and end stops (JSON, see HubLink.configure). */
         @JavascriptInterface
         public void hallConfig(String json) {

@@ -1556,7 +1556,6 @@ html[data-hc][data-ui=light]:not(.dash) .v2-nav button,html[data-hc][data-ui=lig
 html[data-hc] .card,html[data-hc] .v2-li,html[data-hc] .v2-pill{border-color:var(--line)!important}
 .v2-share{margin-top:12px}.v2-sharen{font-size:12px;margin:6px 2px 0}
 .v2-recq{margin:6px 0 4px}
-#recCard.v2-none .v2-recq{display:none!important}
 /* ---------- Colour-blind palette & outdoor high contrast ---------- */
 html[data-cb],html[data-cb] .bdw,html[data-cb] .v2-knob{--ok:#56B4E9!important;--danger:#D55E00!important;--rev:#CC79A7!important}
 html[data-cb] .v2-leds i.g{background:#56B4E9;box-shadow:0 0 6px rgba(86,180,233,.6)}html[data-cb] .v2-leds i.o{background:#E69F00;box-shadow:0 0 6px rgba(230,159,0,.6)}html[data-cb] .v2-leds i.r{background:#D55E00;box-shadow:0 0 6px rgba(213,94,0,.6)}
@@ -1768,15 +1767,7 @@ html.v2-nohub:not(.dash) #boardGrid > .bdw:not(.psw):not(.v2-es) > *:not(.bdw-ed
 .v2-empty.sm svg.ill{width:44px;height:44px;flex:none}
 .v2-empty.sm b{margin:0;font-size:15px}.v2-empty.sm p{margin:2px 0 0;max-width:none;font-size:12px}
 #boardCard.v2-none #bdNote{display:none}
-#recCard.v2-none #recStat,#recCard.v2-none .rec-label,#recCard.v2-none .rec-label + .rec-row,#recCard.v2-none details.adv{display:none!important}
-#seqCard.v2-none > :not(.v2-foldh):not(.v2-empty){display:none!important}
-#recCard .rec-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:14px 6px 8px}
-#recCard .rec-empty[hidden]{display:none}
-.rec-big{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:radial-gradient(#5a6376,#2a303b 60%,#14181f);border:3px solid #0d1015;box-shadow:0 0 0 3px #6b7280,0 8px 24px rgba(0,0,0,.5)}
-.rec-big i{width:38px;height:38px;border-radius:50%;background:#E24B4A;box-shadow:0 0 18px #E24B4A}
-.rec-big:active i{transform:scale(.9)}
-.rec-empty b,.qa-empty b{font:800 17px var(--f-body);color:var(--fg)}.rec-empty p,.qa-empty p{margin:0;font-size:13px;line-height:1.45;color:var(--muted);max-width:280px}
-#recCard.v2-none #recBtn,#recCard.v2-none #playBtn,#recCard.v2-none label[for=loop],#recCard.v2-none #recToSeq{display:none!important}
+.qa-empty b{font:800 17px var(--f-body);color:var(--fg)}.qa-empty p{margin:0;font-size:13px;line-height:1.45;color:var(--muted);max-width:280px}
 .qa-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:14px 6px 6px}
 .qa-empty[hidden]{display:none}
 .qa-eic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:rgba(255,196,0,.14);color:#ffc400}
@@ -2133,6 +2124,30 @@ html[data-v=drive]:not(.dash) #cols #dTools{order:5}
 #dtPrac[aria-pressed="true"] small{color:#1D9E75;font-weight:700}
 #dtPrac[aria-pressed="true"]{border-color:rgba(29,158,117,.6);background:rgba(29,158,117,.1)}#dtPrac[aria-pressed="true"] small{color:#1D9E75}
 .dg-log{margin-top:10px}
+.hubc-id{grid-column:2;justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;font-size:13px}
+.hubc-id .ic{width:16px;height:16px}
+.hubc.idf{border-color:#ffc400;box-shadow:0 0 0 2px #ffc400,0 0 22px rgba(255,196,0,.45)}
+#hubAdv .hubc.idf .hubc-id{background:linear-gradient(#ffd84a,#f0b400)!important;color:#111!important;border-color:transparent!important;opacity:1!important}
+.nh-conn.rc{border-color:rgba(239,159,39,.55);background:rgba(239,159,39,.08)}.nh-conn.rc>i{background:#EF9F27;box-shadow:0 0 8px #EF9F27}
+.nh-cbtn.rc{background:#1d222b;color:var(--fg);border:1px solid var(--line)}.nh-cbtn.rc svg{display:none}
+.undo-t{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;align-items:center;gap:12px;padding:10px 10px 14px 16px;border-radius:16px;background:#1d222b;border:1px solid #3a414d;box-shadow:0 10px 30px rgba(0,0,0,.6);color:var(--fg);font:600 14px var(--f-body);overflow:hidden}
+.undo-t[hidden]{display:none}.undo-t span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undo-t .btn{min-height:40px;padding:0 18px}
+.undo-t i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ffc400;transform-origin:left;animation:undoBar 6s linear forwards}
+@keyframes undoBar{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.undo-t i{animation:none}}
+.winfo{position:fixed;z-index:130;padding:12px 14px;border-radius:16px;background:#1d222b;border:1px solid #3a414d;box-shadow:0 14px 40px rgba(0,0,0,.7);color:var(--fg);font-family:var(--f-body)}
+.winfo .wi-h{display:flex;align-items:center;gap:8px}.winfo .wi-h b{flex:1;font-size:15px}
+.winfo .wi-h button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:var(--fg)}.winfo .wi-h .ic{width:18px;height:18px}
+.winfo .wi-k{display:block;font-size:12px;color:var(--muted);margin-top:-2px}
+.winfo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+.winfo dl+dl{margin-top:10px}.winfo dt{color:var(--muted)}.winfo dd{margin:0;text-align:right;font-weight:700}
+.winfo p{margin:10px 0 0;font-size:13px;color:var(--muted)}
+[data-ui=light] .winfo,[data-ui=light] .undo-t{background:#fff;border-color:#d5dae1}
+#scrSet .sc2>span,#scrSet #sSaver>span{white-space:normal!important;overflow:visible!important}#scrSet .sc2>span small,#scrSet #sSaver>span small{display:block;font-size:12px;font-weight:500;color:var(--muted);white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#scrSet>.sc2c{margin:-4px 0 12px}
+html[data-v=s-ctl] #scrSet > #sDetSRow[hidden],#sDetSRow[hidden]{display:none!important}
+
 #bdEdit.bd-lockd{display:none!important}
 #dtRec[aria-pressed="true"] small{color:#ff8a89;font-weight:700}
 #dtRec[aria-pressed="true"]{border-color:#E24B4A;background:rgba(226,75,74,.12)}#dtRec[aria-pressed="true"] small{color:#ff8a89}
@@ -2436,7 +2451,7 @@ html.tk-open .toast{z-index:9100}
     <!-- E-Stop is the Volume Up key now; the button stays (hidden) as the page's E-Stop switch -->
     <button class="estop" id="estop" type="button" aria-pressed="false" aria-label="Emergency stop" hidden>E-Stop</button>
   </div>
-  <div id="lostBanner" role="alert" hidden>HUB LINK LOST \u00b7 motors stopped. Tap to dismiss.</div>
+  <div id="lostBanner" role="alert" hidden>HUB LINK LOST · motors stopped. Tap to dismiss.</div>
   <div class="bar-banner" id="esBanner" role="alert" hidden>E-Stop is on (Volume Up). Every channel is locked at 0. Tap here to release.</div>
 </header>
 <div class="live" id="live" role="status" aria-live="polite"></div>
@@ -2633,6 +2648,10 @@ html.tk-open .toast{z-index:9100}
     <button class="v2-li v2-sw sg-d" type="button" id="sLframe" role="switch" aria-checked="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" x2="2" y1="6" y2="6" /><line x1="22" x2="2" y1="18" y2="18" /><line x1="6" x2="6" y1="2" y2="22" /><line x1="18" x2="18" y1="2" y2="22" /></svg><span>Live frame</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li v2-sw v2-lk sg-c" type="button" id="sPrac" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg><span>Practice mode (no hub)</span><i class="tg" aria-hidden="true"></i></button>
     
+    <div class="v2-li sg-c sc2" id="sDetRow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2" /><path d="m22 8-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="2" /></svg><span>Slider ticks<small>A short tick as you drag past a mark</small></span></div>
+    <div class="sel-chips sg-c sc2c" id="sDet" role="radiogroup" aria-label="Slider ticks"><button type="button" role="radio" data-v="0">Off</button><button type="button" role="radio" data-v="1">0 only</button><button type="button" role="radio" data-v="2">0 · 50 · 100</button><button type="button" role="radio" data-v="3">Every 25</button></div>
+    <div class="sg-c sc2c" id="sDetSRow"><div class="sel-chips" id="sDetS" role="radiogroup" aria-label="Tick strength"><button type="button" role="radio" data-v="drag">Light</button><button type="button" role="radio" data-v="dial">Medium</button><button type="button" role="radio" data-v="drop">Strong</button></div></div>
+    <button class="v2-li v2-sw sg-c" type="button" id="sSaver" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14v-4" /><path d="M22 14v-4" /><path d="M6 14v-4" /><rect x="2" y="6" width="16" height="12" rx="2" /></svg><span>Battery saver when idle<small>Slower Bluetooth while every output is 0</small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li v2-sw sg-c" type="button" id="sRelink" role="switch" aria-checked="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg><span>Reconnect automatically</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li v2-sw sg-d" type="button" id="sFull" role="switch" aria-checked="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg><span>Full screen (hide system bars)</span><i class="tg" aria-hidden="true"></i></button>
     <div hidden><select id="lang"><option value="en">English</option></select><input id="optSound" type="checkbox" checked><input id="optHaptic" type="checkbox" checked><input id="optRelink" type="checkbox" checked><input id="optFull" type="checkbox" checked></div>
@@ -3062,9 +3081,9 @@ html.tk-open .toast{z-index:9100}
           <label>Stop a channel after running this long<select id="sfRun"><option value="0">Off</option><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select></label>
           <label>Warn after long full power<select id="sfWarn"><option value="0">Off</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">60 s</option></select></label>
           <div class="set-row hubcards"><span class="set-top"><span>Hubs on this model</span></span>
-              <div class="hubc" id="hubC0"><span class="hubc-n">1</span><input class="txt" id="hubN0" maxlength="12" placeholder="Hub 1" aria-label="Hub 1 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub0"><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT0" class="hubT" aria-label="Hub 1 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div></div>
-              <div class="hubc" id="hubC1"><span class="hubc-n">2</span><input class="txt" id="hubN1" maxlength="12" placeholder="Hub 2" aria-label="Hub 2 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub1"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT1" class="hubT" aria-label="Hub 2 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div></div>
-              <div class="hubc" id="hubC2"><span class="hubc-n">3</span><input class="txt" id="hubN2" maxlength="12" placeholder="Hub 3" aria-label="Hub 3 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub2"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT2" class="hubT" aria-label="Hub 3 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div></div>
+              <div class="hubc" id="hubC0"><span class="hubc-n">1</span><input class="txt" id="hubN0" maxlength="12" placeholder="Hub 1" aria-label="Hub 1 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub0"><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT0" class="hubT" aria-label="Hub 1 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div><button class="btn hubc-id" type="button" data-h="0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span>Identify</span></button></div>
+              <div class="hubc" id="hubC1"><span class="hubc-n">2</span><input class="txt" id="hubN1" maxlength="12" placeholder="Hub 2" aria-label="Hub 2 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub1"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT1" class="hubT" aria-label="Hub 2 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div><button class="btn hubc-id" type="button" data-h="1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span>Identify</span></button></div>
+              <div class="hubc" id="hubC2"><span class="hubc-n">3</span><input class="txt" id="hubN2" maxlength="12" placeholder="Hub 3" aria-label="Hub 3 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub2"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT2" class="hubT" aria-label="Hub 3 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div><button class="btn hubc-id" type="button" data-h="2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span>Identify</span></button></div>
             <p class="note" id="hubTNote">MK 4.0 hubs have 4 ports (A–D) and 7 speed steps each way. Older MK 4.0 on/off boxes only switch each port on or off (full power). H4.0 and H6.0 hubs connect directly, so choose the hub with Find hub (untested on real hubs).</p>
             <div id="hAddr" hidden></div>
             <label class="hstall"><input type="checkbox" id="hStall" checked> Stall protection for H4.0 / H6.0 hubs (the hub stops a blocked motor)</label>
