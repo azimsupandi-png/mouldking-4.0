@@ -9,7 +9,7 @@ from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HTML = 'file://' + os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'index.html')
-STUB = """
+STUB = """window.__mk6GpAll=1;
 window.__ed=function(){var b=document.getElementById('bdEdit');if(b.getAttribute('aria-pressed')==='true'){b.click();if(window.__edOn)onHubState('ready');window.__edOn=0}else{window.__edOn=b.disabled;if(b.disabled)onHubState('off');b.click()}};
 
 window.__calls=[];window.__bt=true;
@@ -37,7 +37,7 @@ async def page(b, w=390, h=844, touch=False):
     await pg.goto(HTML)
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.wait_for_timeout(300)
-    await pg.evaluate("document.getElementById('gSkip').click()")
+    await pg.evaluate("document.getElementById('gSkip').click();window.mk6GpTab&&mk6GpTab('all')")
     return ctx, pg
 
 W = "new Promise(r=>setTimeout(()=>r(%s),400))"
@@ -72,7 +72,7 @@ async def t_hub_paths(b):
     r = await pg.evaluate("mk6Go('home');onHubState('error');" + W % "[...document.querySelectorAll('#hAlerts h2')].map(e=>e.textContent)")
     check('lost link shows Connection lost alert', 'Connection lost' in r, r)
     r = await pg.evaluate("onHubState('off');__bt=true;onAppEvent('bt1');" + W % "document.querySelector('#v2Pill .ptx').textContent")
-    check('Bluetooth back on clears the stale message', r == 'Connect hub', r)
+    check('Bluetooth back on clears the stale message', r == 'Tap to connect', r)
     r = await pg.evaluate("__calls=[];mk6Go('settings');document.getElementById('sPrac').click();mk6Go('home');document.getElementById('hubConn').click();" + W % "__calls.filter(c=>c.startsWith('start')||c=='send').length")
     check('practice mode never calls the hub', r == 0, r)
     r = await pg.evaluate("onAppEvent('watchdog');document.querySelector('.toast').textContent")
@@ -878,6 +878,71 @@ async def t_btypes(b):
     check('BT no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b199(b):
+    # Build 199: tidy-up of 12 screens
+    ctx, pg = await page(b)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
+    await pg.evaluate("var g=document.getElementById('gSkip');if(g&&g.offsetParent) g.click();mk6GpTab('all')")
+    vis = "(q=>{var e=document.querySelector(q);return !!e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=='hidden'})"
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate(f"[{vis}('#nhConn'),document.querySelector('#nhChips .nh-chip em').textContent]")
+    check('199 home: Connect strip and part names when no hub', r[0] and r[1] not in ('—', ''), r)
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate(f"[getComputedStyle(document.getElementById('dTools')).display,{vis}('#dtPrac'),!!document.querySelector('#dTools #dtLog'),!!document.querySelector('#hubDiag #dtLog')]")
+    check('199 drive tools grid with Practice; Frames sent in diagnostics', r == ['grid', True, False, True], r)
+    await pg.evaluate("document.getElementById('dtPrac').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.store.prefs.practice,document.getElementById('dtPrac').getAttribute('aria-pressed')]")
+    check('199 Practice tile turns practice on', r == [True, 'true'], r)
+    await pg.evaluate("document.getElementById('dtPrac').click()"); await pg.wait_for_timeout(200)
+    await pg.evaluate("mk6Go('h-hubs');document.getElementById('hubAdv').open=true"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[document.querySelectorAll('.hubc').length,document.getElementById('hubC1').classList.contains('off'),!!document.querySelector('#hubC0 #hub0'),!!document.querySelector('#hubC0 #hubN0')]")
+    check('199 one card per hub, unused hubs dimmed', r == [3, True, True, True], r)
+    await pg.evaluate("mk6Go('m-pad');mk6GpTab('t')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate(f"[{vis}('#gpTabs'),{vis}('#gpRu'),{vis}('#gpPic'),{vis}('#gpLsBox'),{vis}('#gpExtras')]")
+    check('199 gamepad Triggers tab shows only trigger and ramp settings', r == [True, True, False, False, False], r)
+    await pg.evaluate("document.querySelector('#gpTabs [data-gt=b]').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate(f"[{vis}('#gpPic'),{vis}('#gpRu'),document.querySelector('#gpTabs [data-gt=b]').getAttribute('aria-selected')]")
+    check('199 gamepad Buttons tab', r == [True, False, 'true'], r)
+    await pg.evaluate("mk6GpTab('all')")
+    await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate(f"[{vis}('#mBkGo'),!!document.querySelector('.v2-bk')]")
+    check('199 models: Backup link, no duplicate backup card', r == [True, False], r)
+    await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!document.querySelector('.m-danger #profDel'),document.getElementById('profNew').textContent.trim()]")
+    check('199 Delete in Danger zone; Duplicate kept', r == [True, 'Duplicate this model'], r)
+    await pg.evaluate("mk6Go('d-qa')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate(f"[{vis}('#qaNone'),{vis}('#qaNewSeq')]")
+    check('199 quick actions empty state with buttons', r == [True, True], r)
+    await pg.evaluate("document.getElementById('qaGoRec').click()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate(f"[document.documentElement.dataset.v,{vis}('#v2RecEmpty .rec-big'),{vis}('#playBtn')]")
+    check('199 record empty state: big record button', r == ['d-rec', True, False], r)
+    await pg.evaluate("document.querySelector('#v2RecEmpty .rec-big').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate(f"[__t.S.rec?1:0,{vis}('#recBtn')]")
+    check('199 big button starts recording and Record stays to stop', r == [1, True], r)
+    await pg.evaluate("document.getElementById('recBtn').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('h-cal')"); await pg.wait_for_timeout(1300)
+    r = await pg.evaluate("[...document.querySelectorAll('#tsTabs .ts-st')].map(e=>e.textContent)")
+    check('199 test tiles show each state', len(r) == 4 and r[0] == 'Not done' and r[2].endswith('%'), r)
+    await pg.evaluate("mk6Go('h-diag')"); await pg.wait_for_timeout(1300)
+    r = await pg.evaluate("[document.querySelector('#dgStat [data-k=a] b').textContent,/All \\d+ readings/.test(document.querySelector('#dgAll summary').textContent)]")
+    check('199 diagnostics: key numbers and folded readings', r == ['Off', True], r)
+    await pg.evaluate("mk6Go('safety')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("[...document.querySelectorAll('.sel-chips button')].find(b=>b.textContent==='2 min').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.C.safety.idle,document.getElementById('sfIdle').value,document.querySelectorAll('.sel-chips').length]")
+    check('199 limits chips set the value', r == [120, '120', 4], r)
+    await pg.evaluate("mk6Go('s-disp');document.querySelector('#sTheme [data-th=hc]').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.store.prefs.hc,document.documentElement.hasAttribute('data-hc'),document.querySelector('#sTheme [data-th=hc]').getAttribute('aria-checked')]")
+    check('199 theme picker: Outdoor = high contrast', r == [True, True, 'true'], r)
+    await pg.evaluate("document.querySelector('#sTheme [data-th=light]').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.store.prefs.hc,__t.store.prefs.ui,document.getElementById('sLight').getAttribute('aria-checked')]")
+    check('199 theme picker: Light', r == [False, 'light', 'true'], r)
+    await pg.evaluate("document.querySelector('#sTheme [data-th=dark]').click()")
+    await pg.evaluate("mk6Go('h-bud')"); await pg.wait_for_timeout(1300)
+    r = await pg.evaluate(f"[{vis}('#tsGauge'),{vis}('#tsNoHub'),{vis}('#wrBud')]")
+    check('199 battery: gauge and Connect note when no hub', r == [True, True, False], r)
+    check('199 no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def t_b194(b):
     # Build 194: English only, Tests › Problems, voice commands
     ctx, pg = await page(b)
@@ -1355,13 +1420,13 @@ async def t_b172(b):
     r = await pg.evaluate("[!!document.getElementById('nhBud'),document.querySelector('#nhCal span:not(.nh-ib)').textContent]")
     check('B172 Home lists one Tests entry instead of Power budget + Calibration', not r[0] and r[1] == 'Tests', r)
     await pg.click('#nhCal'); await pg.wait_for_timeout(300)
-    vis = "(()=>{var v=id=>{var e=document.getElementById(id);return !!e&&e.offsetParent!==null};return [document.documentElement.dataset.v,document.getElementById('subTitle').textContent,v('tsTabs'),v('calCard'),v('wckCard'),v('wrBudget'),[...document.querySelectorAll('#tsTabs [aria-selected=true]')].map(b=>b.textContent).join()]})()"
+    vis = "(()=>{var v=id=>{var e=document.getElementById(id);return !!e&&e.offsetParent!==null};return [document.documentElement.dataset.v,document.getElementById('subTitle').textContent,v('tsTabs'),v('calCard'),v('wckCard'),v('wrBudget'),[...document.querySelectorAll('#tsTabs [aria-selected=true] b')].map(b=>b.textContent).join()]})()"
     r = await pg.evaluate(vis)
     check('B172 Tests opens on Calibration with three tabs', r[0] == 'h-cal' and r[1] == 'Tests' and r[2] and r[3] and not r[4] and not r[5] and r[6] == 'Calibration', r)
     await pg.click('#tsTabs [data-go2="h-wck"]'); await pg.wait_for_timeout(300)
     r = await pg.evaluate(vis)
     r2 = await pg.evaluate("[document.querySelectorAll('#wckHubs .ts-hub').length,document.querySelector('#wckHubs .ts-hh em').textContent,document.getElementById('wckStart').disabled,document.querySelectorAll('#wckHubs .ts-ports span.no').length]")
-    check('B172 Hub wiring tab: hub card with its parts, check button ready', r[0] == 'h-wck' and r[4] and not r[3] and r[6] == 'Hub wiring' and r2[0] >= 1 and r2[1] == '2 parts' and not r2[2] and r2[3] == 4, [r, r2])
+    check('B172 Hub wiring tab: hub card with its parts, check button ready', r[0] == 'h-wck' and r[4] and not r[3] and r[6] == 'Wiring' and r2[0] >= 1 and r2[1] == '2 parts' and not r2[2] and r2[3] == 4, [r, r2])
     await pg.click('#wckStart'); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[document.getElementById('wrChkBox').closest('#wckCard')!==null,!document.getElementById('wrChkBox').hidden,__t.rt.t[0],document.getElementById('wckActs').offsetParent===null,document.getElementById('tsAll').offsetParent===null]")
     check('B172 wiring check runs on the Tests page; the page buttons step aside', r[0] and r[1] and r[2] == 60 and r[3] and r[4], r)
@@ -1373,7 +1438,7 @@ async def t_b172(b):
     for _ in range(2):
         await pg.wait_for_selector('#wrChkBox [data-a="y"]', timeout=4000); await pg.click('#wrChkBox [data-a="y"]')
     await pg.wait_for_selector('#wckNext', timeout=3000); await pg.click('#wckNext'); await pg.wait_for_timeout(400)
-    r = await pg.evaluate("[document.documentElement.dataset.v,!document.getElementById('calRun').hidden,__t.rt.t[0],[...document.querySelectorAll('#tsTabs [aria-selected=true]')].map(b=>b.textContent).join()]")
+    r = await pg.evaluate("[document.documentElement.dataset.v,!document.getElementById('calRun').hidden,__t.rt.t[0],[...document.querySelectorAll('#tsTabs [aria-selected=true] b')].map(b=>b.textContent).join()]")
     check('B172 Run all tests: after the wiring check, calibration starts', r[0] == 'h-cal' and r[1] and r[2] == 60 and r[3] == 'Calibration', r)
     await pg.wait_for_selector('#calCancel', timeout=3000); await pg.click('#calCancel'); await pg.wait_for_timeout(150); await pg.click('#calSave')
     await pg.click('#tsTabs [data-go2="h-bud"]'); await pg.wait_for_timeout(300)
@@ -1755,7 +1820,7 @@ async def t_b155(b):
     r = await pg.evaluate(f"[document.documentElement.getAttribute('data-v'),{vis}('#seqCard'),{vis}('#seqBlocks'),{vis}('#dTools'),document.getElementById('subTitle').textContent]")
     check('155 Sequences opens as a page with its controls', r == ['d-seq', True, True, False, 'Sequences'], r)
     await pg.evaluate("mk6Go('drive');document.getElementById('dtRec').click()"); await pg.wait_for_timeout(300)
-    check('155 Record & replay opens as a page', await pg.evaluate(f"[document.documentElement.getAttribute('data-v'),{vis}('#recBtn')]") == ['d-rec', True], '')
+    check('155 Record & replay opens as a page', await pg.evaluate(f"[document.documentElement.getAttribute('data-v'),{vis}('#recBtn')||{vis}('#v2RecEmpty .rec-big')]") == ['d-rec', True], '')
     # two hubs: tabs
     await pg.evaluate("__t.C.hubs=[0,1,-1];__t.save();__t.switchProfile(__t.store.active);mk6Go('home')"); await pg.wait_for_timeout(900)
     r = await pg.evaluate("[document.getElementById('nhTabs').hidden,document.querySelectorAll('#nhTabs button').length]")
@@ -3441,7 +3506,7 @@ async def t_grpdash(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

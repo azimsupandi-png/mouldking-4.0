@@ -197,6 +197,7 @@
     gpRsPaint();
     for(var s=0;s<3;s++){
       $('#hub'+s).value=String(C.hubs[s]);var hts=$('#hubT'+s);if(hts){hts.value=String(C.hubT[s]);hts.disabled=C.hubs[s]<0}
+      var hcd=$('#hubC'+s);if(hcd) hcd.classList.toggle('off',C.hubs[s]<0);
       var hn=$('#hubN'+s);hn.disabled=C.hubs[s]<0;hn.value=C.hubs[s]>=0?(C.hubNames[C.hubs[s]]||''):'';
     }
     if(window.hAddrPaint) window.hAddrPaint();
@@ -361,14 +362,15 @@
     switchProfile(p.id);
     live.textContent='New model created from the current settings';
   });
+  function pdT(t){var sp=profDel.querySelector('span');(sp||profDel).textContent=t}
   profDel.addEventListener('click',function(){
     if(store.profiles.length<=1)return;
     if(!delArmed){
-      delArmed=setTimeout(function(){delArmed=0;profDel.textContent='Delete';profDel.classList.remove('warn')},3000);
-      profDel.textContent='Confirm delete';profDel.classList.add('warn');
+      delArmed=setTimeout(function(){delArmed=0;pdT('Delete this model');profDel.classList.remove('warn')},3000);
+      pdT('Tap again to delete');profDel.classList.add('warn');
       return;
     }
-    clearTimeout(delArmed);delArmed=0;profDel.textContent='Delete';profDel.classList.remove('warn');
+    clearTimeout(delArmed);delArmed=0;pdT('Delete this model');profDel.classList.remove('warn');
     var id=store.active;
     store.profiles=store.profiles.filter(function(p){return p.id!==id});
     switchProfile(store.profiles[0].id);

@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:199,items:[["new","Home shows a Connect strip when no hub is linked, and each port shows its part (Motor, Servo, Light) instead of a dash"],["better","Drive tools are a 3x2 grid with a Practice tile; Frames sent moved into Link diagnostics"],["better","Hubs & names: one card per hub with its name, module and type"],["better","Gamepad page has four tabs: Sticks, Buttons, Triggers and Feedback"],["better","Models: the menu dot no longer covers the text, Backup links to Settings, and Delete sits in a Danger zone (Duplicate this model stays)"],["better","Record & replay and Quick actions have clear first-time screens with buttons"],["better","Tests tabs are tiles that show each test state; Battery shows a phone gauge"],["better","Link diagnostics opens with three key numbers; all readings fold away"],["better","Limits use tap chips instead of drop-down lists; Display has a Dark / Light / Outdoor theme picker"],["better","Top pill says Tap to connect and shows link bars when a hub is live"]]},
     {b:198,items:[["better","Gamepad › Vibration is tidier: the events are a two-column checklist under Buzz on with short names, the controls fade while vibration is off, and Test vibration has its icon"]]},
     {b:197,items:[["better","Dial selectors show the hub they work on (Hub 1, Hub 2, Hub 3) next to their icon"]]},
     {b:196,items:[["better","Tidier styles: 175 style lines that were always overridden and 10 rules for parts that no longer exist are gone, and half of the forced (!important) rules with them; the app looks exactly the same"]]},
@@ -806,6 +807,42 @@
   function nhIc(d,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
   var NHI={bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17" />',bat:'<path d="M22 14v-4" /><rect x="2" y="6" width="16" height="12" rx="2" />',sig:'<path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V7"/>',
     play:'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />',rev:'<path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" />',pen:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />'};
+  (function(){var b=$('#dtPrac');if(b) b.addEventListener('click',function(){v2Practice(!store.prefs.practice);nhPaint()})})();
+  // Limits: the four pickers show as chips (the select stays for code and screen readers)
+  var SELCH=[];
+  function selChips(id){
+    var s=$('#'+id);if(!s) return;var lb=s.closest('label');if(!lb) return;
+    s.classList.add('sel-hid');var g=document.createElement('div');g.className='sel-chips';g.setAttribute('role','radiogroup');
+    g.setAttribute('aria-label',(lb.firstChild&&lb.firstChild.textContent||'').trim());
+    [].forEach.call(s.options,function(o){var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('data-v',o.value);b.textContent=o.textContent;
+      b.addEventListener('click',function(){if(s.value===o.value) return;s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));paint();feedback('tap')});g.appendChild(b)});
+    function paint(){[].forEach.call(g.children,function(b){var on=b.getAttribute('data-v')===s.value;if(b.getAttribute('aria-checked')!==String(on)) b.setAttribute('aria-checked',String(on))})}
+    s.addEventListener('change',paint);lb.insertAdjacentElement('afterend',g);paint();SELCH.push(paint);
+  }
+  ['zoneSel','sfIdle','sfRun','sfWarn'].forEach(selChips);
+  uiEvery(function(){if(V2.v==='safety') SELCH.forEach(function(f){f()})},700);
+  // Gamepad page: four tabs (Sticks, Buttons, Triggers, Feedback); 'all' shows every section
+  var GPTAB=window.__mk6GpAll?'all':'s';
+  function gpTabApply(){
+    var c=$('#padCard');if(!c) return;var g='s';
+    [].forEach.call(c.children,function(e){
+      if(e.tagName==='H2'||e.id==='gpBox'||e.id==='sGpOn'||e.id==='gpOn'||e.id==='gpTabs') return;
+      if(e.classList.contains('gpx-lbl')&&/Buttons|Shoulders/.test(e.textContent)) g='b';
+      else if(e.classList.contains('gpx-trg')) g='t';
+      else if(e.id==='gpLsBox'||e.id==='gpRsBox') g='s';
+      else if(e.tagName==='DETAILS'&&e.id!=='gpLsBox'&&e.id!=='gpRsBox'&&g==='s') g='b';
+      else if(e.id==='gpExtras') g='f';
+      else if(e.tagName==='P'&&!e.nextElementSibling) g='s';
+      if(e.getAttribute('data-gp')!==g) e.setAttribute('data-gp',g)});
+    if(GPTAB==='all') c.removeAttribute('data-gtab'); else if(c.getAttribute('data-gtab')!==GPTAB) c.setAttribute('data-gtab',GPTAB);
+    [].forEach.call(document.querySelectorAll('#gpTabs button'),function(b){var on=b.getAttribute('data-gt')===GPTAB;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
+    var tb=$('#gpTabs');if(tb&&tb.hidden!==(GPTAB==='all')) tb.hidden=GPTAB==='all';
+  }
+  window.mk6GpTab=function(t){GPTAB=t;gpTabApply()};
+  (function(){var tb=$('#gpTabs');if(tb) tb.addEventListener('click',function(e){var b=e.target.closest('button[data-gt]');if(!b) return;GPTAB=b.getAttribute('data-gt');gpTabApply();var c=$('#padCard');try{if(tb.getBoundingClientRect().top<0) tb.scrollIntoView({block:'start'})}catch(_){}})})();
+  setTimeout(gpTabApply,0);
+  function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
+  (function(){var b=$('#nhConnGo');if(b) b.addEventListener('click',function(){if(S.bt===false){$('#btBtn').click();return}v2Conn()})})();
   function nhVal(i){var c=C.ch[i]||{},o=Math.round(rt.o[i]||0);if(c.kind==='light') return o?'ON':'OFF';return (o>0?'+':o<0?'−':'')+Math.abs(o)+'%'}
   function nhSlots(){var a=activeSlots();return a.length?a:[0]}
   function nhPaint(){
@@ -847,13 +884,17 @@
     v2T($('#dtSeq small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
     var qn=C.seq.filter(function(q){return !q.nq}).length+C.rec.filter(function(q){return q.btn}).length;v2T($('#dtQa small'),qn+(qn===1?' button':' buttons'));
     v2T($('#dtTilt small'),C.tilt&&C.tilt.on?'On':'Off');
+    var gpz=null;try{gpz=[].filter.call((navigator.getGamepads&&navigator.getGamepads())||[],Boolean)[0]}catch(_){}
+    v2T($('#dtPad small'),gpz?'Ready':'Not found');
+    var pr=!!store.prefs.practice,dp=$('#dtPrac');if(dp){dp.setAttribute('aria-pressed',String(pr));v2T(dp.querySelector('small'),pr?'On':'Off')}
   }
   function nhLive(){
-    [].forEach.call(document.querySelectorAll('#nhChips .nh-chip'),function(b){var i=+b.getAttribute('data-i'),v=S.connected?nhVal(i):'—',e=b.querySelector('em');
-      if(e.textContent!==v) e.textContent=v;var o=S.connected?Math.round(rt.o[i]||0):0,idle=!o;if(b.classList.contains('idle')!==idle) b.classList.toggle('idle',idle);var w=Math.min(100,Math.abs(o))+'%',sb=b.querySelector('u s');if(sb.style.width!==w) sb.style.width=w});
+    var cn=$('#nhConn');if(cn&&cn.hidden===!S.connected) cn.hidden=!!S.connected;
+    [].forEach.call(document.querySelectorAll('#nhChips .nh-chip'),function(b){var i=+b.getAttribute('data-i'),v=S.connected?nhVal(i):nhOffTxt(i),e=b.querySelector('em');
+      if(e.textContent!==v) e.textContent=v;if(e.classList.contains('nh-off')===!!S.connected) e.classList.toggle('nh-off',!S.connected);var o=S.connected?Math.round(rt.o[i]||0):0,idle=!o;if(b.classList.contains('idle')!==idle) b.classList.toggle('idle',idle);var w=Math.min(100,Math.abs(o))+'%',sb=b.querySelector('u s');if(sb.style.width!==w) sb.style.width=w});
     if(NH.sh) nhSheetLive();
   }
-  uiEvery(function(){if(V2.v==='home') nhPaint(); else if(V2.v==='drive') nhPaint()},700);
+  uiEvery(function(){if(V2.v==='home') nhPaint(); else if(V2.v==='drive') nhPaint(); else if(V2.v==='m-pad') gpTabApply()},700);
   uiEvery(function(){if(V2.v==='home'||NH.sh) nhLive()},150);
   // quick panel for one port: live power with a bar, Test 1.5 s (with its own progress bar), Reverse, Rename
   function nhSheetClose(){if(!NH.sh) return;nhTestStop();NH.sh.d.remove();NH.sh.p.remove();NH.sh=null}
@@ -1131,6 +1172,11 @@
       document.getElementById('tsAll').disabled=!!busy;document.getElementById('wckCard').classList.toggle('busy',!!busy);
       var ph=document.getElementById('tsPhone'),p=-1;try{if(NB&&NB.battery) p=+NB.battery()}catch(e){}
       if(ph){ph.hidden=!(p>=0);if(p>=0){var b=document.getElementById('tsPhoneV');b.textContent=p+'%';b.className=p<=15?'low':''}}
+      var gg=document.getElementById('tsGauge'),wb=document.getElementById('wrBudget');
+      if(gg){gg.hidden=!(p>=0);if(p>=0){gg.className='ts-gauge'+(p<=15?' low':p<=30?' warn':'');document.getElementById('tsGArc').setAttribute('stroke-dasharray',(p*.75).toFixed(1)+' 100');
+        v2T(document.getElementById('tsGTx'),p+'%');v2T(document.getElementById('tsGB'),p<=15?'Charge soon':p<=30?'Getting low':'Good to drive');v2T(document.getElementById('tsGS'),p<=30?'Plug in before a long session':'Enough for a long session')}}
+      if(wb){wb.classList.toggle('ghas',p>=0);wb.classList.toggle('nohub',!S.connected)}
+      var nh=document.getElementById('tsNoHub');if(nh) nh.hidden=!!S.connected;
     }
     window.mk6TsPaint=tsPaint;
     // all light channels blink together three times (quick check of the light wiring)
@@ -1154,7 +1200,23 @@
     document.getElementById('dWarnX').addEventListener('click',function(){C.tsHide=true;save();dwPaint();feedback('tap')});
     dwPaint();
 
+    // Tests tiles: each tab shows the state of its test
+    function tsTiles(){
+      var tb=document.getElementById('tsTabs');if(!tb) return;var act=activeIdx().length>0;
+      function set(v,st,t){var b=tb.querySelector('[data-go2="'+v+'"]');if(!b) return;if(b.getAttribute('data-st')!==st) b.setAttribute('data-st',st);v2T(b.querySelector('.ts-st'),t)}
+      set('h-cal',!act?'':C.calAt?'ok':'warn',!act?'—':C.calAt?'Done':'Not done');
+      set('h-wck',!act?'':C.wckAt?'ok':'warn',!act?'—':C.wckAt?'Checked':'Not checked');
+      var p=-1;try{if(NB&&NB.battery) p=+NB.battery()}catch(_){}
+      if(!(p>=0)){var hb=$('#hbat'),m=hb&&!hb.hidden?hb.textContent.match(/(\d+)%/):null;if(m) p=+m[1]}
+      set('h-bud',p<0?'':p<=15?'bad':p<=30?'warn':'ok',p<0?'—':p+'%');
+      var r=null;try{r=probRun()}catch(_){}
+      var n=r?r.list.length:0,red=r?r.list.some(function(x){return x.lv==='r'}):false;
+      set('h-prob',!r?'':!n?'ok':red?'bad':'warn',!r?'—':!n?'All good':n+(n===1?' to fix':' to fix'));
+    }
+    uiEvery(function(){if(/^h-(cal|wck|bud|prob)$/.test(V2.v)) tsTiles();if(V2.v==='h-bud') tsPaint()},1000);
+    document.getElementById('tsNoHubGo').addEventListener('click',function(){if(S.bt===false){$('#btBtn').click();return}v2Conn()});
     window.mk6TsShow=function(v){
+      tsTiles();
       [].forEach.call(document.querySelectorAll('#tsTabs [data-go2]'),function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-go2')===v))});
       // the wiring check box lives on the Tests page while it is open, and on Hub wiring otherwise
       if(box&&slot){if(v==='h-wck'){if(box.parentNode!==slot) slot.appendChild(box)}else if(box.parentNode!==home) home.insertBefore(box,next)}

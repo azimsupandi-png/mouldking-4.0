@@ -89,6 +89,14 @@
     var rows=v2DiagData(),dl=$('#diagList');
     if(v2DiagRows.length!==rows.length){dl.innerHTML='';v2DiagRows=rows.map(function(){var t=document.createElement('dt'),v=document.createElement('dd');dl.appendChild(t);dl.appendChild(v);return [t,v]})}
     rows.forEach(function(r,i){v2T(v2DiagRows[i][0],r[0]);v2T(v2DiagRows[i][1],r[1]);if(v2DiagRows[i][1].className!==r[2]) v2DiagRows[i][1].className=r[2]});
+    v2T($('#dgAll summary'),'All '+rows.length+' readings');
+    var d={};try{d=NB&&NB.stats?JSON.parse(NB.stats()||'{}'):{}}catch(_){d={}}
+    var M={off:'Off',connecting:'Connecting',single:'1 hub',parallel:'At once',rotate:'Taking turns'};
+    function tile(k,cls,b,e){var t=document.querySelector('#dgStat [data-k="'+k+'"]');if(!t) return;var c='dg-s '+cls;if(t.className!==c) t.className=c;v2T(t.querySelector('b'),b);v2T(t.querySelector('em'),e)}
+    var on=!!S.connected,f=d.fail||0,has=!!(NB&&NB.stats);
+    tile('a',on?'ok':'bad',on?(RH()?'On':'Practice'):'Off',on&&has&&d.mode&&d.mode!=='off'?v2Dur(d.up):S.bt===false?'Bluetooth off':'Not connected');
+    tile('b',!has?'':f?'warn':'ok',has?String(f):'—',has?(f&&d.errAgo>=0?v2Dur(d.errAgo)+' ago':'None'):'Android only');
+    tile('c','',String(activeSlots().length),has?(M[d.mode]||'—'):'on this model');
   }
   (function(){var dg=$('#hubDiag');if(dg) dg.addEventListener('toggle',function(){v2DiagRows=[];v2Diag(true);var hb=$('#lkHubs');if(hb) hb._k='';lkPaint()})})();
   function v2Copy(t,okMsg){
@@ -283,7 +291,10 @@
       r.appendChild(a);r.appendChild(w);e.appendChild(r);bn.parentNode.insertBefore(e,bn.nextSibling);v2E.bd=e;
     }
     var rc=$('#recCard'),rs=$('#recStat');
-    if(rc&&rs){var e2=v2EmptyBox('v2RecEmpty','rec','No recordings yet','Press Record, drive, then press Record again to stop. Play replays it.',true);rc.insertBefore(e2,rc.querySelector('.rec-row'));v2E.rec=e2}
+    if(rc&&rs){var e2=document.createElement('div');e2.className='v2-empty rec-empty';e2.id='v2RecEmpty';e2.hidden=true;
+      e2.innerHTML='<button class="rec-big" type="button" aria-label="Start recording"><i></i></button><b>Record your first drive</b><p>Tap the red button and drive. Tap Record again to stop, then replay it or turn it into a sequence.</p>';
+      e2.querySelector('.rec-big').addEventListener('click',function(){var r=$('#recBtn');if(r&&!r.disabled) r.click()});
+      rc.insertBefore(e2,rc.querySelector('.rec-row'));v2E.rec=e2}
     var sc=$('#seqCard');
     if(sc){
       var e3=v2EmptyBox('v2SeqEmpty','seq','No sequences yet','A sequence runs steps one after another from one button.',true);
@@ -300,6 +311,7 @@
     if(R2._bar!==lt){R2._bar=lt;try{if(NB&&NB.theme) NB.theme(lt)}catch(_){}}
     var hc=!!store.prefs.hc;if(R2.hasAttribute('data-hc')!==hc){if(hc) R2.setAttribute('data-hc','');else R2.removeAttribute('data-hc')}
     var sh=$('#sHC');if(sh) sh.setAttribute('aria-checked',String(hc));
+    var thv=hc?'hc':lt?'light':'dark';[].forEach.call(document.querySelectorAll('#sTheme [data-th]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-th')===thv))});
     var cb=!!store.prefs.cb;if(R2.hasAttribute('data-cb')!==cb){if(cb) R2.setAttribute('data-cb','');else R2.removeAttribute('data-cb')}
     var sc0=$('#sCB');if(sc0) sc0.setAttribute('aria-checked',String(cb));
     var dm=true;
@@ -307,6 +319,8 @@
     var fs=store.prefs.fs||100;if(R2._fs!==fs){R2._fs=fs;try{if(NB&&NB.textZoom) NB.textZoom(fs)}catch(_){}}
     v2T($('#sTextV'),fs>=130?'Largest':fs>=115?'Large':'Normal');
   }
+  (function(){var t=$('#sTheme');if(t) t.addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(!b) return;var v=b.getAttribute('data-th');
+    store.prefs.hc=v==='hc';store.prefs.ui=v==='light'?'light':'dark';save();v2Theme();feedback('tap')})})();
   v2Click('#sHC',function(){store.prefs.hc=!store.prefs.hc;save();v2Theme();});
   v2Click('#sCB',function(){store.prefs.cb=!store.prefs.cb;save();v2Theme();toast(store.prefs.cb?'Colour-blind colours on: blue, orange and vermillion.':'Normal colours.')});
   v2Click('#sText',function(){var f=store.prefs.fs||100;store.prefs.fs=f>=130?100:f>=115?130:115;save();v2Theme();feedback('ok');

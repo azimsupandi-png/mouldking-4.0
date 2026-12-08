@@ -219,6 +219,16 @@ textarea.txt{padding:8px;font-family:var(--f-mono);font-size:12px;line-height:1.
 .check input{width:18px;height:18px;accent-color:var(--acc)}
 .hubrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hubrow .hubT{margin-top:6px}
+.hubc{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px 10px;align-items:center;padding:12px;margin-top:10px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#1d222b,#14181f)}
+.hubc-n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:800 15px var(--f-body);background:rgba(255,196,0,.14);color:#ffd84a}
+.hubc .txt{width:100%;margin:0}
+.hubc-sel{grid-column:2;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+.hubc-s{display:flex;flex-direction:column;gap:3px;font:700 10.5px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#8a93a0)}
+.hubc-s select{margin:0;text-transform:none;letter-spacing:0}
+.hubc.off{border-style:dashed;background:transparent}.hubc.off .hubc-n{background:#2a303b;color:#8a93a0}.hubc.off .txt,.hubc.off .hubc-s:last-child{opacity:.45}
+[data-ui=light] .hubc{background:#fff}[data-ui=light] .hubc-n{color:#8a5a00;background:#fff1c2}[data-ui=light] .hubc.off .hubc-n{background:#e3e6ea;color:#5d6773}[data-ui=light] .hubc.off{background:transparent}
+.hubcards .note{margin-top:12px}
+
 .rec-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
 .rec-row .btn{flex:1 1 auto}
 .rec-stat{font-family:var(--f-mono);font-size:12px;color:var(--muted);min-height:1.4em;margin:0 0 10px}
@@ -1206,8 +1216,16 @@ html[data-v=home]:not(.dash) main > #scrHome{display:flex!important;flex-directi
 .v2-more{position:absolute;right:4px;bottom:4px;width:40px;height:40px}
 .v2-madd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:1.5px dashed var(--acc);background:none;color:var(--acc);cursor:pointer}
 .v2-madd b{color:var(--fg);font-size:15px}.v2-madd small{color:var(--muted);font-size:12px}
-.v2-bk{margin-top:14px}
-.v2-bk .rec-row .btn{flex:1 1 0}
+.v2-mcard .v2-mst{padding-right:40px}
+.m-bkl{margin-top:14px}
+.m-dup{width:100%;margin-top:12px}
+.m-danger{margin-top:18px;padding:14px;border-radius:16px;border:1px solid rgba(226,75,74,.45);background:rgba(226,75,74,.06)}
+.m-danger h4{margin:0 0 4px;font:800 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#E24B4A}
+.m-danger p{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.m-danger #profDel{width:100%;border-color:#E24B4A;color:#ff8a89;background:transparent}
+.m-danger #profDel.warn{background:#E24B4A;color:#fff}
+.m-danger #profDel:disabled{opacity:.45}
+[data-ui=light] .m-danger #profDel{color:#b3261e}
 /* ---------- 4 · Settings with icons ---------- */
 .v2-grp{margin:16px 4px 8px;font:800 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
 .v2-li{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0 0 8px;padding:0 12px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--fg);font:600 15px var(--f-body);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1311,6 +1329,12 @@ html[data-v] .v2-pill{display:inline-flex}
 .v2-pill .pbat{flex:none;font:600 12px var(--f-mono,monospace);font-style:normal;color:var(--muted);margin-left:2px}
 .v2-pill .pbat:empty{display:none}
 /* phone and controller battery: Lucide icons, stacked so the hub status keeps its room */
+.v2-pill .psig{flex:none;display:inline-flex;align-items:flex-end;gap:2px;height:13px}
+.v2-pill .psig[hidden]{display:none}
+.v2-pill .psig s{width:3px;border-radius:1px;background:#3a414d}.v2-pill .psig s:nth-child(1){height:5px}.v2-pill .psig s:nth-child(2){height:9px}.v2-pill .psig s:nth-child(3){height:13px}
+.v2-pill .psig[data-l=ok] s{background:#1D9E75}
+.v2-pill .psig[data-l=warn] s:nth-child(-n+2){background:#EF9F27}
+.v2-pill .psig[data-l=bad] s:nth-child(1){background:#E24B4A}
 .v2-pill .pbats{flex:none;display:flex;flex-direction:column;justify-content:center;gap:1px;margin-left:4px;padding-left:8px;border-left:1px solid var(--line)}
 .v2-pill .pbats:not(:has(.pbat:not([hidden]))){display:none}
 .v2-pill .pbats .pbat{display:flex;align-items:center;gap:4px;margin:0;font:600 11px/1.15 var(--f-mono,monospace)}
@@ -1670,6 +1694,37 @@ html[data-cb] .sf-fill.warn,html[data-cb] .sf-tip.warn{stroke:#E69F00;color:#E69
 .v2-diag dd.ok{color:var(--ok)}.v2-diag dd.bad{color:var(--danger)}.v2-diag dd.warn{color:var(--acc-t,var(--acc))}
 .v2-diagn{font-size:12px;margin:10px 2px}
 #hubDiag > summary{justify-content:space-between}
+.ts-gauge{display:flex;align-items:center;gap:16px;padding:4px 0 8px}
+.ts-gauge[hidden],.ts-nohub[hidden]{display:none}
+.ts-gauge svg{width:96px;height:96px;flex:none}
+.ts-gauge circle{fill:none;stroke-width:10;stroke-linecap:round}.ts-gauge .g0{stroke:#2a303b}.ts-gauge .g1{stroke:#1D9E75;transition:stroke-dasharray .4s}
+.ts-gauge.warn .g1{stroke:#EF9F27}.ts-gauge.low .g1{stroke:#E24B4A}
+.ts-gauge text{font:800 20px var(--f-body);fill:var(--fg)}
+.ts-gauge small{display:block;font-size:12px;color:var(--muted)}.ts-gauge b{display:block;font:800 20px var(--f-body);color:var(--fg)}.ts-gauge span{font-size:12px;color:var(--muted)}
+.ts-nohub{display:flex;align-items:center;gap:10px;padding:12px;margin-top:8px;border-radius:14px;border:1px dashed var(--line);font-size:12.5px;line-height:1.4;color:var(--muted)}
+.ts-nohub>svg{width:20px;height:20px;flex:none;fill:none;stroke:#3b8fe0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ts-nohub span{flex:1}
+#wrBudget.nohub #wrBud,#wrBudget.nohub .wr-note,#wrBudget.ghas #tsPhone{display:none}
+.v2-thl{margin:4px 4px 8px;font:700 13px var(--f-body);color:var(--fg)}
+.v2-th{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;margin-bottom:10px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.v2-th button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--muted);font:700 12.5px var(--f-body);cursor:pointer}
+.v2-th .sw{position:relative;display:block;width:100%;height:60px;border-radius:12px;border:2px solid var(--line);overflow:hidden}
+.v2-th .sw i{position:absolute;left:9px;right:9px;height:8px;border-radius:4px;top:14px}.v2-th .sw i+i{top:31px}
+.v2-th button[aria-checked="true"]{color:#ffc400}.v2-th button[aria-checked="true"] .sw{border-color:#ffc400}
+[data-ui=light] .v2-th button[aria-checked="true"]{color:#8a5a00}
+.sel-hid{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none;overflow:hidden}
+.sel-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.sel-chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:700 13px var(--f-body);cursor:pointer}
+.sel-chips button[aria-checked="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111;border-color:transparent}
+
+.dg-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.dg-s{padding:10px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);min-width:0}
+.dg-s small{display:block;font:700 10px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dg-s b{display:block;margin-top:4px;font:800 18px var(--f-body);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-s em{display:block;font:500 11px var(--f-body);font-style:normal;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-s.ok b{color:#1D9E75}.dg-s.warn b{color:#EF9F27}.dg-s.bad b{color:#E24B4A}
+[data-ui=light] .dg-s{background:#fff}
+
 .v2-log{margin:6px 0;padding:8px 10px;max-height:220px;overflow:auto;font:11px/1.45 var(--f-mono);color:var(--fg);background:rgba(127,127,127,.12);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .hmrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wz-rows{display:grid;gap:8px;margin:4px 0 10px}
@@ -1717,6 +1772,20 @@ html.v2-nohub:not(.dash) #boardGrid > .bdw:not(.psw):not(.v2-es) > *:not(.bdw-ed
 #boardCard.v2-none #bdNote{display:none}
 #recCard.v2-none #recStat,#recCard.v2-none .rec-label,#recCard.v2-none .rec-label + .rec-row,#recCard.v2-none details.adv{display:none!important}
 #seqCard.v2-none > :not(.v2-foldh):not(.v2-empty){display:none!important}
+#recCard .rec-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:14px 6px 8px}
+#recCard .rec-empty[hidden]{display:none}
+.rec-big{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:radial-gradient(#5a6376,#2a303b 60%,#14181f);border:3px solid #0d1015;box-shadow:0 0 0 3px #6b7280,0 8px 24px rgba(0,0,0,.5)}
+.rec-big i{width:38px;height:38px;border-radius:50%;background:#E24B4A;box-shadow:0 0 18px #E24B4A}
+.rec-big:active i{transform:scale(.9)}
+.rec-empty b,.qa-empty b{font:800 17px var(--f-body);color:var(--fg)}.rec-empty p,.qa-empty p{margin:0;font-size:13px;line-height:1.45;color:var(--muted);max-width:280px}
+#recCard.v2-none #recBtn,#recCard.v2-none #playBtn,#recCard.v2-none label[for=loop],#recCard.v2-none #recToSeq{display:none!important}
+.qa-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:14px 6px 6px}
+.qa-empty[hidden]{display:none}
+.qa-eic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:rgba(255,196,0,.14);color:#ffc400}
+.qa-eic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qa-empty .rec-row{justify-content:center}
+#qaCard:has(#qaNone:not([hidden])) .v2-hint{display:none}
+
 /* ---------- Graphics upgrade 6 · light theme for outdoors (board widgets keep their dark look) ---------- */
 html[data-ui=light]:not(.dash){--bg:#E8EBEF;--panel:#FFFFFF;--well:#EEF1F4;--line:#D3D9E0;--fg:#14181D;--muted:#5D6773;--acc-t:#9A6E00;--ok:#14855F;--danger:#C9302F;color-scheme:light}
 html[data-ui=light]:not(.dash) body{background:#E8EBEF!important;background-image:none!important}
@@ -1805,6 +1874,12 @@ html.wr-fl[data-v=home] main{padding-bottom:calc(var(--nav-h,64px) + 40px + min(
 .gpx-st{flex:1;min-width:0}.gpx-st b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gpx-st .rec-stat{margin:2px 0 0;font-size:12px;font-family:var(--f-body);line-height:1.3}
 .gpx-stat.on .rec-stat{color:#1D9E75}
 .gpx-lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px;font-weight:600}
+.gp-tabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:14px 0 6px;border-radius:999px;background:var(--bg,#0d1014);border:1px solid var(--line)}
+.gp-tabs button{min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:700 13px var(--f-body);cursor:pointer}
+.gp-tabs button[aria-selected="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111}
+#padCard[data-gtab=s] [data-gp]:not([data-gp=s]),#padCard[data-gtab=b] [data-gp]:not([data-gp=b]),#padCard[data-gtab=t] [data-gp]:not([data-gp=t]),#padCard[data-gtab=f] [data-gp]:not([data-gp=f]){display:none!important}
+#padCard[data-gtab] [data-gp]>.gpx-lbl:first-child{margin-top:8px}
+
 .gpx-lbl em{font-style:normal;text-transform:none;letter-spacing:0;color:#59606c;font-weight:400;margin-left:6px}
 .gpx-sticks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gpx-w{padding:6px 6px 8px!important;min-width:0;grid-column:auto!important}.gpx-w .bdw-h{font-size:12px}
@@ -2021,9 +2096,14 @@ html:is([data-v=h-cal],[data-v=h-wck],[data-v=h-bud],[data-v=h-prob]):not(.dash)
 html[data-v=h-prob]:not(.dash) #scrHome > #probCard{display:block!important}
 html[data-v=h-wck]:not(.dash) #scrHome > #wckCard{display:block!important}
 html[data-v=h-cal]:not(.dash) #scrHome{margin-bottom:-6px}
-.ts-tabs{gap:4px;padding:4px;border-radius:999px;background:#12151b;border:1px solid var(--line)}
-.ts-tabs button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;color:var(--muted);font:700 13px var(--f-body);cursor:pointer;white-space:nowrap}
-.ts-tabs button[aria-selected="true"]{background:linear-gradient(#ffd84a,#f0b400);color:#111}
+.ts-tabs{gap:8px}
+.ts-tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#1d222b,#14181f);color:var(--fg);cursor:pointer;--k:var(--muted)}
+.ts-tabs .ts-ic{width:20px;height:20px;fill:none;stroke:var(--k);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ts-tabs b{font:700 12px var(--f-body);white-space:nowrap}
+.ts-tabs .ts-st{font:700 10.5px var(--f-body);color:var(--k);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:13px}
+.ts-tabs button[data-st=ok]{--k:#1D9E75}.ts-tabs button[data-st=warn]{--k:#EF9F27}.ts-tabs button[data-st=bad]{--k:#E24B4A}
+.ts-tabs button[aria-selected="true"]{border-color:#ffc400;box-shadow:0 0 0 1px #ffc400 inset;background:rgba(255,196,0,.08)}
+[data-ui=light] .ts-tabs button{background:#fff}[data-ui=light] .ts-tabs button[aria-selected="true"]{background:#fff6d6}
 .ts-hubs{display:flex;flex-direction:column;gap:8px;margin:12px 0}
 .ts-hub{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .ts-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
@@ -2052,6 +2132,15 @@ html[data-v=h-diag] #hubDiag > summary,html[data-v=h-hubs] #hubAdv > summary{dis
 /* Drive: Record & replay and Sequences as rows under the board, each opens its own page */
 html[data-v]:not([data-v=drive]) #dTools,html.dash #dTools,html.kid #dTools{display:none!important}
 html[data-v=drive]:not(.dash) #cols #dTools{order:5}
+#dTools.dt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#dTools.dt-grid>.nh-grp{grid-column:1/-1}
+#dTools.dt-grid>.nh-li{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:100px;padding:12px 10px;margin:0;border-radius:16px;text-align:left}
+#dTools.dt-grid>.nh-li>span:not(.nh-ib){font:700 13px/1.2 var(--f-body);flex:none}
+#dTools.dt-grid>.nh-li>small{margin:0;max-width:100%;font:600 11.5px/1.25 var(--f-body);text-align:left;white-space:nowrap}
+#dTools.dt-grid>.nh-li>.v2ch{display:none}
+#dtPrac[aria-pressed="true"]{border-color:rgba(29,158,117,.6);background:rgba(29,158,117,.1)}#dtPrac[aria-pressed="true"] small{color:#1D9E75}
+.dg-log{margin-top:10px}
+
 html[data-v=drive]:not(.dash) #cols .stack > :is(#recCard,#seqCard){display:none!important}
 html[data-v=d-rec]:not(.dash) #cols .stack > #recCard,html[data-v=d-seq]:not(.dash) #cols .stack > #seqCard{display:block!important}
 html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
@@ -2079,6 +2168,14 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
 .nh-chip span{display:flex;flex-direction:column;min-width:0;line-height:1.2}
 .nh-chip b{font:600 13px var(--f-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nh-chip em{font:700 12px var(--f-mono);font-style:normal;color:#ffd84a}
+.nh-conn{display:flex;align-items:center;gap:10px;margin:12px 14px 0;padding:8px 8px 8px 12px;border-radius:14px;background:rgba(226,75,74,.08);border:1px solid rgba(226,75,74,.45)}
+.nh-conn[hidden]{display:none}
+.nh-conn>i{width:9px;height:9px;border-radius:50%;background:#E24B4A;box-shadow:0 0 8px #E24B4A;flex:none}
+.nh-conn>span{flex:1;min-width:0;font:600 13px var(--f-body);color:var(--fg)}.nh-conn small{display:block;font:500 11.5px/1.3 var(--f-body);color:var(--mut,#8a93a0)}
+.nh-cbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:linear-gradient(#ffd84a,#f0b400);color:#111;font:700 13px var(--f-body);border:0;cursor:pointer;flex:none}
+.nh-cbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nh-chip em.nh-off{color:var(--mut,#8a93a0);font-family:var(--f-body);font-weight:600}
+
 .nh-chip.idle em{color:var(--muted)}
 .nh-chip u{grid-column:1/3;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none}
 .nh-chip u s{display:block;height:100%;width:0;border-radius:2px;background:var(--c);transition:width .15s}
@@ -2357,10 +2454,10 @@ html.tk-open .toast{z-index:9100}
   <section class="v2-scr" id="scrHome" aria-label="Home">
     <div id="hAlerts"></div>
     <div class="ts-tabs" id="tsTabs" role="tablist" aria-label="Tests">
-      <button type="button" role="tab" data-go2="h-cal" aria-selected="false">Calibration</button>
-      <button type="button" role="tab" data-go2="h-wck" aria-selected="false">Hub wiring</button>
-      <button type="button" role="tab" data-go2="h-bud" aria-selected="false">Battery</button>
-      <button type="button" role="tab" data-go2="h-prob" aria-selected="false">Problems</button>
+      <button type="button" role="tab" data-go2="h-cal" aria-selected="false"><svg class="ts-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg><b>Calibration</b><small class="ts-st"></small></button>
+      <button type="button" role="tab" data-go2="h-wck" aria-selected="false"><svg class="ts-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z"/><path d="M17 21v-2"/><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10"/><path d="M21 21v-2"/><path d="M3 5V3"/><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z"/><path d="M7 5V3"/></svg><b>Wiring</b><small class="ts-st"></small></button>
+      <button type="button" role="tab" data-go2="h-bud" aria-selected="false"><svg class="ts-ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/><line x1="6" x2="6" y1="11" y2="13"/><line x1="10" x2="10" y1="11" y2="13"/></svg><b>Battery</b><small class="ts-st"></small></button>
+      <button type="button" role="tab" data-go2="h-prob" aria-selected="false"><svg class="ts-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg><b>Problems</b><small class="ts-st"></small></button>
     </div>
     <section class="card ts-card" id="probCard">
       <h3 class="pb-h">Check for problems</h3>
@@ -2381,6 +2478,7 @@ html.tk-open .toast{z-index:9100}
     <section class="card nh-hero" id="nhHero" aria-label="Model and hub">
       <div class="nh-pic" id="nhPic"><img id="nhImg" src="img/pf/hubpic.webp" alt=""><button class="nh-sw" type="button" id="nhSwitch" aria-label="Switch model"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg></button>
         <div class="nh-cap"><small>MODEL</small><b id="nhName"></b><em id="nhSub"></em></div></div>
+      <div class="nh-conn" id="nhConn" hidden><i aria-hidden="true"></i><span><b>Hub not connected</b><small>Hold the hub button for 2 s, then tap Connect</small></span><button class="nh-cbtn" id="nhConnGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Connect</button></div>
       <div class="nh-tabs" id="nhTabs" role="tablist" aria-label="Hub" hidden></div>
       <div class="nh-grid" id="nhChips"></div>
     </section>
@@ -2437,6 +2535,8 @@ html.tk-open .toast{z-index:9100}
     <section class="card wr-bud-card" id="wrBudget">
       <h2>Power budget <small class="v2-h2s">estimate</small></h2>
       <div class="ts-phone" id="tsPhone" hidden><span>Phone battery</span><b id="tsPhoneV"></b></div>
+      <div class="ts-gauge" id="tsGauge" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="g0" cx="50" cy="50" r="40" pathLength="100" stroke-dasharray="75 100" transform="rotate(135 50 50)"/><circle class="g1" id="tsGArc" cx="50" cy="50" r="40" pathLength="100" stroke-dasharray="0 100" transform="rotate(135 50 50)"/><text x="50" y="57" text-anchor="middle" id="tsGTx"></text></svg><div><small>Phone battery</small><b id="tsGB"></b><span id="tsGS"></span></div></div>
+      <div class="ts-nohub" id="tsNoHub" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg><span>Hub current and play time show here once a hub is connected.</span><button class="nh-cbtn" id="tsNoHubGo" type="button">Connect</button></div>
       <div id="wrBud"></div>
       <p class="wr-note">Hubs do not report current: these are estimates from each part and its power. Play time assumes a 1500 mAh battery.</p>
     </section>
@@ -2449,7 +2549,8 @@ html.tk-open .toast{z-index:9100}
         <div class="lk-hubs" id="lkHubs"></div>
         <p class="lk-msg" id="lkMsg" role="status"></p>
       </div>
-      <dl class="v2-diag" id="diagList"></dl>
+      <div class="dg-st" id="dgStat"><div class="dg-s" data-k="a"><small>Status</small><b>—</b><em></em></div><div class="dg-s" data-k="b"><small>BT errors</small><b>—</b><em></em></div><div class="dg-s" data-k="c"><small>Hubs</small><b>—</b><em></em></div></div>
+      <details class="v2-subd dg-all" id="dgAll"><summary>All readings</summary><dl class="v2-diag" id="diagList"></dl></details>
       <p class="note v2-diagn">The hub only listens and never answers, so the phone cannot measure signal strength. If a model stutters, hold the phone closer and watch Bluetooth errors.</p>
       <details class="v2-subd" id="logBox"><summary>Connection log</summary>
         <pre class="v2-log" id="connLog" tabindex="0"></pre>
@@ -2466,6 +2567,7 @@ html.tk-open .toast{z-index:9100}
         <ul class="v2-ins" id="insList"></ul>
       </details>
       <div class="rec-row"><button class="btn v2-icbtn" id="diagCopy" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><span>Copy report</span></button></div>
+          <button class="v2-li nh-li dg-log" type="button" id="dtLog" data-go="m-log"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></span><span>Frames sent</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     </details>
     <details class="card v2-adv v2-lk" id="hubAdv"><summary><span>Hub numbers &amp; names</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><div id="hubRows"></div></details>
   </section>
@@ -2498,13 +2600,7 @@ html.tk-open .toast{z-index:9100}
       <button class="btn" type="button" data-wiz="dual"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /><path d="M6 15v-2" /><path d="M12 15V9" /><circle cx="12" cy="6" r="3" /></svg><span>Dual stick</span></button>
       <button class="btn" type="button" data-wiz="four"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg><span>Robot</span></button>
     </div>
-    <section class="card v2-bk">
-      <h2>Backup all models</h2>
-      <div class="rec-row">
-        <button class="btn v2-icbtn" id="tSave" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg><span>Save</span></button>
-        <button class="btn v2-icbtn" id="tLoad" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg><span>Restore</span></button>
-      </div>
-    </section>
+    <button class="v2-li nh-li m-bkl" type="button" id="mBkGo" data-go="backup"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></span><span>Backup &amp; restore</span><small>In Settings</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
   </section>
 
   <!-- 12 · Templates -->
@@ -2531,9 +2627,11 @@ html.tk-open .toast{z-index:9100}
     <button class="v2-li v2-sw" type="button" id="sVoice" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Voice commands</span><i class="tg" aria-hidden="true"></i></button>
     <div class="vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
     <button class="v2-li v2-sw  sg-c" type="button" id="sFb" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2" /><path d="m22 8-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="2" /></svg><span>Vibration &amp; sound</span><i class="tg" aria-hidden="true"></i></button>
-    <button class="v2-li v2-sw sg-d" type="button" id="sLight" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg><span>Light theme (outdoors)</span><i class="tg" aria-hidden="true"></i></button>
+    <div class="v2-thl sg-d">Theme</div>
+    <div class="v2-th sg-d" id="sTheme" role="radiogroup" aria-label="Theme"><button type="button" role="radio" data-th="dark"><span class="sw" style="background:#12151b"><i style="background:#ffc400;width:40%"></i><i style="background:#2a303b"></i></span>Dark</button><button type="button" role="radio" data-th="light"><span class="sw" style="background:#eef0f3"><i style="background:#d9a400;width:40%"></i><i style="background:#c9ced6"></i></span>Light</button><button type="button" role="radio" data-th="hc"><span class="sw" style="background:#000"><i style="background:#ffe600;width:40%"></i><i style="background:#fff"></i></span>Outdoor</button></div>
+    <button class="v2-li v2-sw sg-d sel-hid" type="button" id="sLight" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg><span>Light theme (outdoors)</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li sg-d" type="button" id="sText"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 16 2.536-7.328a1.02 1.02 1 0 1 1.928 0L22 16" /><path d="M15.697 14h5.606" /><path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16" /><path d="M3.304 13h6.392" /></svg><span>Text size</span><small id="sTextV">Normal</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
-    <button class="v2-li v2-sw sg-d" type="button" id="sHC" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 18a6 6 0 0 0 0-12z" /></svg><span>High contrast (outdoor)</span><i class="tg" aria-hidden="true"></i></button>
+    <button class="v2-li v2-sw sg-d sel-hid" type="button" id="sHC" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 18a6 6 0 0 0 0-12z" /></svg><span>High contrast (outdoor)</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li v2-sw sg-d" type="button" id="sCB" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></svg><span>Colour-blind colours</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li sg-c" type="button" id="sBb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M17 12h-2l-2 5-2-10-2 5H7" /></svg><span>E-Stop black box</span><small id="sBbV">None yet</small></button>
     <button class="v2-li v2-sw sg-d" type="button" id="sLframe" role="switch" aria-checked="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" x2="2" y1="6" y2="6" /><line x1="22" x2="2" y1="18" y2="18" /><line x1="6" x2="6" y1="2" y2="22" /><line x1="18" x2="18" y1="2" y2="22" /></svg><span>Live frame</span><i class="tg" aria-hidden="true"></i></button>
@@ -2572,18 +2670,18 @@ html.tk-open .toast{z-index:9100}
         <p class="note">At full throttle the steering turns only this much, so the model does not tip over in fast turns.</p>
       </div>
     </div>
-    <div class="model-row">
-      <button class="btn" id="profNew" type="button">New model</button>
-      <button class="btn del" id="profDel" type="button">Delete</button>
-    </div>
     <div class="rec-row v2-share"><button class="btn v2-icbtn" id="mShare" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg><span>Share this model</span></button></div>
     <p class="note v2-sharen">Sends the model as a file (board, channels, recordings and sequences). Your friend opens it with MK6 Console.</p>
+    <button class="btn v2-icbtn m-dup" id="profNew" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Duplicate this model</span></button>
+    <div class="m-danger"><h4>Danger zone</h4><p>Deletes this model with its board, recordings and sequences.</p>
+      <button class="btn del v2-icbtn" id="profDel" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Delete this model</span></button></div>
   </section>
 
   <section class="card" id="qaCard" aria-label="Quick actions">
     <p class="v2-hint">Pick which sequences and recordings show as a button on the Drive screen.</p>
     <div id="qaList"></div>
-    <p class="note" id="qaNone" hidden>No sequences or recordings yet. Make one in Sequences or Record &amp; replay.</p>
+    <div class="v2-empty qa-empty" id="qaNone" hidden><span class="qa-eic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span><b>No quick buttons yet</b><p>A quick button plays a sequence or a recording from the Drive screen with one tap.</p>
+      <div class="rec-row"><button class="btn pri" id="qaNewSeq" type="button">New sequence</button><button class="btn" id="qaGoRec" type="button">Record a drive</button></div></div>
   </section>
   <section class="card" id="quickCard" aria-label="Quick actions" hidden>
     <h2>Quick actions</h2>
@@ -2780,7 +2878,7 @@ html.tk-open .toast{z-index:9100}
         <p class="note">Touch and hold the joystick with one thumb. Up and down drives. Tilt the phone left or right like a steering wheel to steer. It works with the left joystick, or the first joystick on the Board. Hold the phone upright or sideways, not flat.</p>
       </section>
 
-        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" data-go="d-rec"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record & replay</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq" data-go="d-seq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Sequences</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt" data-go="m-tilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steering</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtLog" data-go="m-log"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></span><span>Frames sent</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
+        <div class="nh-tools dt-grid" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" data-go="d-rec"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq" data-go="d-seq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Sequences</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt" data-go="m-tilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button></div>
       <section class="card" id="seqCard">
         <h2>Sequences</h2>
         <p class="note" style="margin-top:0">Each sequence becomes a quick action button. Open the editor to place blocks on a track for each channel.</p>
@@ -2812,6 +2910,7 @@ html.tk-open .toast{z-index:9100}
         <div class="gpx-stat" id="gpBox"><div class="gpx-ico"><img src="img/ds4-front.webp" alt=""></div><div class="gpx-st"><b id="gpName">No gamepad</b><p class="rec-stat" id="gpStat">No gamepad found. Pair it in Android Bluetooth settings, then press any button.</p></div></div>
         <button class="v2-li v2-sw" type="button" role="switch" aria-checked="true" id="sGpOn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg><span>Use gamepad</span><i class="tg" aria-hidden="true"></i></button>
         <input id="gpOn" type="checkbox" checked hidden>
+        <div class="gp-tabs" id="gpTabs" role="tablist" aria-label="Gamepad sections"><button type="button" role="tab" data-gt="s">Sticks</button><button type="button" role="tab" data-gt="b">Buttons</button><button type="button" role="tab" data-gt="t">Triggers</button><button type="button" role="tab" data-gt="f">Feedback</button></div>
         <div class="gpx-lbl">Sticks <em>live from the gamepad</em></div>
         <div class="gpx-sticks"><div class="bdw padw gpx-w"><div class="bdw-h"><span><i class="bdw-chip">L3</i>Left stick</span></div><div class="gpx-map" id="gpLM" aria-live="off"></div><div class="pad gpx-pad" id="gpL"><i class="gpx-dz"></i><div class="knob rest"></div></div><div class="gpx-val" id="gpLV">0 · 0</div></div><div class="bdw padw gpx-w"><div class="bdw-h"><span><i class="bdw-chip">R3</i>Right stick</span></div><div class="gpx-map" id="gpRM" aria-live="off"></div><div class="pad gpx-pad" id="gpR"><i class="gpx-dz"></i><div class="knob rest"></div></div><div class="gpx-val" id="gpRV">0 · 0</div></div></div>
         <div class="set" style="margin-top:4px">
@@ -2827,8 +2926,8 @@ html.tk-open .toast{z-index:9100}
         <div class="gpx-trg"><b>L2</b><div class="gpx-bar" id="gpL2"></div><output id="gpL2O">0%</output></div>
         <div class="gpx-trg"><b>R2</b><div class="gpx-bar" id="gpR2"></div><output id="gpR2O">0%</output></div>
         <div class="set"><label>Trigger channel (R2 forward, L2 reverse)<select id="gpTrig"></select></label></div>
-        <div class="set"><label for="gpRu">Ramp up (held buttons and sticks) <output id="gpRuO">1.0 s</output></label><input id="gpRu" type="range" min="0" max="30" step="1" value="10"></div>
-        <div class="set"><label for="gpRd">Ramp down (when let go) <output id="gpRdO">Straight to 0</output></label><input id="gpRd" type="range" min="0" max="30" step="1" value="0"></div>
+        <div class="set-row"><label for="gpRu"><span class="set-top"><span>Ramp up (held buttons and sticks)</span><output id="gpRuO">1.0 s</output></span></label><input id="gpRu" type="range" min="0" max="30" step="1" value="10"></div>
+        <div class="set-row"><label for="gpRd"><span class="set-top"><span>Ramp down (when let go)</span><output id="gpRdO">Straight to 0</output></span></label><input id="gpRd" type="range" min="0" max="30" step="1" value="0"></div>
         <details class="adv" id="gpLsBox"><summary>Left stick to channels</summary>
           <div class="set hmrow" style="margin-top:8px"><label>Up / down<select id="gpLsA"></select></label><label>Left / right<select id="gpLsB"></select></label></div>
           <div class="set"><label>Steering<select id="gpLsMx"><option value="0">Separate (up/down and left/right)</option><option value="1">Mixed (tank: left and right track)</option></select></label></div>
@@ -2967,23 +3066,13 @@ html.tk-open .toast{z-index:9100}
           <label>Auto-stop when idle<select id="sfIdle"><option value="0">Off</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="120">2 min</option></select></label>
           <label>Stop a channel after running this long<select id="sfRun"><option value="0">Off</option><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select></label>
           <label>Warn after long full power<select id="sfWarn"><option value="0">Off</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">60 s</option></select></label>
-          <div class="set-row"><span class="set-top"><span>Hubs (module and type of each)</span></span>
-            <div class="hubrow">
-              <label>Hub 1<select id="hub0"><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select><select id="hubT0" class="hubT" aria-label="Hub 1 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label>
-              <label>Hub 2<select id="hub1"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select><select id="hubT1" class="hubT" aria-label="Hub 2 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label>
-              <label>Hub 3<select id="hub2"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select><select id="hubT2" class="hubT" aria-label="Hub 3 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label>
-            </div>
+          <div class="set-row hubcards"><span class="set-top"><span>Hubs on this model</span></span>
+              <div class="hubc" id="hubC0"><span class="hubc-n">1</span><input class="txt" id="hubN0" maxlength="12" placeholder="Hub 1" aria-label="Hub 1 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub0"><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT0" class="hubT" aria-label="Hub 1 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div></div>
+              <div class="hubc" id="hubC1"><span class="hubc-n">2</span><input class="txt" id="hubN1" maxlength="12" placeholder="Hub 2" aria-label="Hub 2 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub1"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT1" class="hubT" aria-label="Hub 2 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div></div>
+              <div class="hubc" id="hubC2"><span class="hubc-n">3</span><input class="txt" id="hubN2" maxlength="12" placeholder="Hub 3" aria-label="Hub 3 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub2"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT2" class="hubT" aria-label="Hub 3 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div></div>
             <p class="note" id="hubTNote">MK 4.0 hubs have 4 ports (A–D) and 7 speed steps each way. Older MK 4.0 on/off boxes only switch each port on or off (full power). H4.0 and H6.0 hubs connect directly, so choose the hub with Find hub (untested on real hubs).</p>
-
             <div id="hAddr" hidden></div>
             <label class="hstall"><input type="checkbox" id="hStall" checked> Stall protection for H4.0 / H6.0 hubs (the hub stops a blocked motor)</label>
-          </div>
-          <div class="set-row"><span class="set-top"><span>Hub names (optional)</span></span>
-            <div class="hubrow hubnames">
-              <input class="txt" id="hubN0" maxlength="12" placeholder="Hub 1" aria-label="Hub 1 name" autocomplete="off">
-              <input class="txt" id="hubN1" maxlength="12" placeholder="Hub 2" aria-label="Hub 2 name" autocomplete="off">
-              <input class="txt" id="hubN2" maxlength="12" placeholder="Hub 3" aria-label="Hub 3 name" autocomplete="off">
-            </div>
           </div>
         </div>
       </section>
