@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:201,items:[["better","Drive tools are a list. Record opens Record & replay and starts recording, Tilt steer opens Tilt steering, Sequences opens Sequences (making the first one if needed)"],["better","Sideways dashboard is always automatic: the checkbox is gone, and Edit board hides while the board is locked"],["better","Connect strip says 2 sec"]]},
     {b:200,items:[["better","Drive tools: Record starts and stops recording right on the Drive screen, Tilt steer turns on in place, and Sequences opens the editor straight away when there are none; a small corner button opens each page"],["better","Templates and New dashboard are one page: pick a name, a template or Copy this model, and switch on Open sideways to arrange; the yellow (+) and New model both open it, and the template strip under Models is gone"],["better","Gamepad and Feedback sections have icons"],["fix","Model thumbnails had a stray frame on their corners"],["fix","Model cards: the ••• button sits on the picture so the text no longer runs under Backup; the Connect strip keeps 2 s on one line"]]},
     {b:199,items:[["new","Home shows a Connect strip when no hub is linked, and each port shows its part (Motor, Servo, Light) instead of a dash"],["better","Drive tools are a 3x2 grid with a Practice tile; Frames sent moved into Link diagnostics"],["better","Hubs & names: one card per hub with its name, module and type"],["better","Gamepad page has four tabs: Sticks, Buttons, Triggers and Feedback"],["better","Models: the menu dot no longer covers the text, Backup links to Settings, and Delete sits in a Danger zone (Duplicate this model stays)"],["better","Record & replay and Quick actions have clear first-time screens with buttons"],["better","Tests tabs are tiles that show each test state; Battery shows a phone gauge"],["better","Link diagnostics opens with three key numbers; all readings fold away"],["better","Limits use tap chips instead of drop-down lists; Display has a Dark / Light / Outdoor theme picker"],["better","Top pill says Tap to connect and shows link bars when a hub is live"]]},
     {b:198,items:[["better","Gamepad › Vibration is tidier: the events are a two-column checklist under Buzz on with short names, the controls fade while vibration is off, and Test vibration has its icon"]]},
@@ -842,11 +843,11 @@
   window.mk6GpTab=function(t){GPTAB=t;gpTabApply()};
   (function(){var tb=$('#gpTabs');if(tb) tb.addEventListener('click',function(e){var b=e.target.closest('button[data-gt]');if(!b) return;GPTAB=b.getAttribute('data-gt');gpTabApply();var c=$('#padCard');try{if(tb.getBoundingClientRect().top<0) tb.scrollIntoView({block:'start'})}catch(_){}})})();
   setTimeout(gpTabApply,0);
-  // Drive tools: Record and Tilt act right here on the Drive screen; the corner button opens their page
+  // Drive tools open their page straight away: Record starts recording, Sequences makes the first sequence if there is none
   (function(){
-    var r=$('#dtRec');if(r) r.addEventListener('click',function(){var b=$('#dbRec');if(b) b.click();else{if(S.rec) stopRecord();else startRecord()}nhPaint()});
-    var t=$('#dtTilt');if(t) t.addEventListener('click',function(){var b=$('#sTlOn');if(b) b.click();setTimeout(nhPaint,50)});
-    var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length&&!(store.prefs.kid&&store.prefs.kid.on)) tkOpen();else v2Go('d-seq')});
+    var r=$('#dtRec');if(r) r.addEventListener('click',function(){v2Go('d-rec');if(!S.rec&&!S.estop&&!S.play){var b=$('#recBtn');if(b&&!b.disabled) b.click()}});
+    var t=$('#dtTilt');if(t) t.addEventListener('click',function(){v2Go('m-tilt')});
+    var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length){var n=$('#seqNew');if(n&&!n.disabled) n.click()}v2Go('d-seq')});
   })();
   setInterval(function(){if(S.rec&&V2.v==='drive') nhPaint()},500);
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
@@ -889,7 +890,7 @@
     v2T($('#nhDiag small'),S.connected&&lk&&!lk.hidden&&lk.textContent?lk.textContent:'—');
     v2T($('#nhHubs small'),sl.length+(sl.length===1?' hub':' hubs'));
     var drc=$('#dtRec'),ron=!!S.rec;if(drc&&drc.getAttribute('aria-pressed')!==String(ron)) drc.setAttribute('aria-pressed',String(ron));
-    if(ron){var el=Math.floor((performance.now()-S.rec.start)/1000);v2T($('#dtRec small'),'● '+Math.floor(el/60)+':'+('0'+el%60).slice(-2)+' · Stop')}
+    if(ron){var el=Math.floor((performance.now()-S.rec.start)/1000);v2T($('#dtRec small'),'● '+Math.floor(el/60)+':'+('0'+el%60).slice(-2))}
     else v2T($('#dtRec small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
     v2T($('#dtSeq small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
     var qn=C.seq.filter(function(q){return !q.nq}).length+C.rec.filter(function(q){return q.btn}).length;v2T($('#dtQa small'),qn+(qn===1?' button':' buttons'));

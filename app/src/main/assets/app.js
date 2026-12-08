@@ -90,7 +90,7 @@ try{
   function baseCfg(names){
     var ch=[];
     for(var i=0;i<NMAX;i++) ch.push({name:(names&&i<names.length)?names[i]:(i<PER?DEF[i]:'Channel '+L[i%PER]),inv:false,max:100,rmax:0,rmp:-1,hm:0,ha:-90,hb:90,hs:50,off:0,cv:[25,50,75],trim:0,kind:'slider',blink:'off',bright:100,stp:5,la:0,ls:0});
-    return {ch:ch,limit:100,ramp:60,zone:100,testPwr:60,dash:false,dgv:2,hubNames:['','',''],spring:true,s1:{mode:'axis',a:0,b:1,hold:false},s2:{mode:'axis',a:2,b:3,hold:false},hubs:[0,-1,-1],hubT:[6,6,6],hubA:[{a:'',n:''},{a:'',n:''},{a:'',n:''}],stall:true,layout:'std',board:[],tilt:{on:false,sens:45,inv:false,all:false,dz:4,ex:0,c0:null},accent:0,accentV:3,pad:{on:true,dead:12,trig:-1,map:{}},safety:{idle:60,warn:30,run:0},seq:[],rec:[]};
+    return {ch:ch,limit:100,ramp:60,zone:100,testPwr:60,dash:true,dgv:2,hubNames:['','',''],spring:true,s1:{mode:'axis',a:0,b:1,hold:false},s2:{mode:'axis',a:2,b:3,hold:false},hubs:[0,-1,-1],hubT:[6,6,6],hubA:[{a:'',n:''},{a:'',n:''},{a:'',n:''}],stall:true,layout:'std',board:[],tilt:{on:false,sens:45,inv:false,all:false,dz:4,ex:0,c0:null},accent:0,accentV:3,pad:{on:true,dead:12,trig:-1,map:{}},safety:{idle:60,warn:30,run:0},seq:[],rec:[]};
   }
   // a hub is its module number plus its type (MK 6.0 or MK 4.0): the same module number may be used once per type
   function cleanHubs(h,ty){
@@ -450,7 +450,7 @@ try{
     d.calAt=(isFinite(+c.calAt)&&+c.calAt>0)?+c.calAt:0;d.wckAt=(isFinite(+c.wckAt)&&+c.wckAt>0)?+c.wckAt:0;d.tsHide=c.tsHide===true;
     // this model's light bar colour on a PS4 / PS5 controller (Gamepad › Light bar › By model)
     d.lbc=(typeof c.lbc==='string'&&/^#[0-9a-fA-F]{6}$/.test(c.lbc))?c.lbc:'';
-    d.dash=c.dash===true;
+    d.dash=true; // the sideways dashboard is always automatic
     d.dgv=2;
     d.hubNames=[0,1,2].map(function(q){var v=Array.isArray(c.hubNames)?c.hubNames[q]:'';return typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''});
     d.spring=true;
@@ -4091,9 +4091,11 @@ try{
       var n={id:uid(),name:String(r.name||'Recording').slice(0,24),loop:false,reps:1,speed:1,delay:0,tk:tk};
       C.seq.push(n);seqCur_=n.id;save();syncSeq();tkOpen();toast(tk.b.length+' blocks made from '+r.name+'.')})})();
   /* ---------- Dashboard: free-position widgets (separate layouts for landscape and portrait) ---------- */
+  var DASH_OFF=false; // Exit leaves the dashboard until the phone is upright again
+  window.addEventListener('resize',function(){if(DASH_OFF&&!dashLand()) DASH_OFF=false});
   function dashOn(){
     if(C.layout!=='board') return false;
-    return dashSetMode()&&!!C.dash;
+    return dashSetMode()&&!DASH_OFF;
   }
   function dashSize(it){
     var k=it.k, wd=it.w===2, L=DG.k==='g';
@@ -4916,7 +4918,6 @@ try{
     bdGrid.classList.toggle('editing',dash&&bdEditing);
     $('#dbEdit').setAttribute('aria-pressed',String(bdEditing));
     $('#dbEdit').textContent=bdEditing?'Done':'Edit';
-    $('#bdDash').checked=!!C.dash;
     var tiltTaken=false;
     C.board.forEach(function(it){
       var el=document.createElement('div');
@@ -6024,6 +6025,7 @@ try{
   var lk=bdEditLocked();bdEditBtn.disabled=lk;
     bdEditBtn.setAttribute('aria-pressed',String(bdEditing));
     bdEditBtn.textContent=bdEditing?'Done editing':lk?(store.prefs.bdlock?'Board locked':'Stop the hub to edit the board'):'Edit board';
+    bdEditBtn.classList.toggle('bd-lockd',!bdEditing&&!!store.prefs.bdlock);
     var on=!!store.prefs.bdlock;document.documentElement.classList.toggle('bdlk',on);
     ['#bdLock','#dbLock'].forEach(function(q){var bl=$(q);if(bl&&bl._on!==on){bl._on=on;bl.setAttribute('aria-pressed',String(on));bl.innerHTML=icoSvg(on?'lock':'unlock','padlock');bl.setAttribute('aria-label',tr2(on?'Board locked':'Board unlocked'))}})
   }
@@ -6346,8 +6348,7 @@ try{
     }
     prof.value=v;switchProfile(v);
   });
-  $('#dbExit').addEventListener('click',function(){C.dash=false;bdEditing=false;dashAdd=false;save();syncLayout()});
-  $('#bdDash').addEventListener('change',function(){C.dash=$('#bdDash').checked;save();syncLayout()});
+  $('#dbExit').addEventListener('click',function(){DASH_OFF=true;bdEditing=false;dashAdd=false;save();syncLayout()});
   var dashLastK=dashLand()?'g':'gp';
   window.addEventListener('resize',function(){
     var k=dashLand()?'g':'gp';
@@ -8259,6 +8260,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:201,items:[["better","Drive tools are a list. Record opens Record & replay and starts recording, Tilt steer opens Tilt steering, Sequences opens Sequences (making the first one if needed)"],["better","Sideways dashboard is always automatic: the checkbox is gone, and Edit board hides while the board is locked"],["better","Connect strip says 2 sec"]]},
     {b:200,items:[["better","Drive tools: Record starts and stops recording right on the Drive screen, Tilt steer turns on in place, and Sequences opens the editor straight away when there are none; a small corner button opens each page"],["better","Templates and New dashboard are one page: pick a name, a template or Copy this model, and switch on Open sideways to arrange; the yellow (+) and New model both open it, and the template strip under Models is gone"],["better","Gamepad and Feedback sections have icons"],["fix","Model thumbnails had a stray frame on their corners"],["fix","Model cards: the ••• button sits on the picture so the text no longer runs under Backup; the Connect strip keeps 2 s on one line"]]},
     {b:199,items:[["new","Home shows a Connect strip when no hub is linked, and each port shows its part (Motor, Servo, Light) instead of a dash"],["better","Drive tools are a 3x2 grid with a Practice tile; Frames sent moved into Link diagnostics"],["better","Hubs & names: one card per hub with its name, module and type"],["better","Gamepad page has four tabs: Sticks, Buttons, Triggers and Feedback"],["better","Models: the menu dot no longer covers the text, Backup links to Settings, and Delete sits in a Danger zone (Duplicate this model stays)"],["better","Record & replay and Quick actions have clear first-time screens with buttons"],["better","Tests tabs are tiles that show each test state; Battery shows a phone gauge"],["better","Link diagnostics opens with three key numbers; all readings fold away"],["better","Limits use tap chips instead of drop-down lists; Display has a Dark / Light / Outdoor theme picker"],["better","Top pill says Tap to connect and shows link bars when a hub is live"]]},
     {b:198,items:[["better","Gamepad › Vibration is tidier: the events are a two-column checklist under Buzz on with short names, the controls fade while vibration is off, and Test vibration has its icon"]]},
@@ -9100,11 +9102,11 @@ return API;
   window.mk6GpTab=function(t){GPTAB=t;gpTabApply()};
   (function(){var tb=$('#gpTabs');if(tb) tb.addEventListener('click',function(e){var b=e.target.closest('button[data-gt]');if(!b) return;GPTAB=b.getAttribute('data-gt');gpTabApply();var c=$('#padCard');try{if(tb.getBoundingClientRect().top<0) tb.scrollIntoView({block:'start'})}catch(_){}})})();
   setTimeout(gpTabApply,0);
-  // Drive tools: Record and Tilt act right here on the Drive screen; the corner button opens their page
+  // Drive tools open their page straight away: Record starts recording, Sequences makes the first sequence if there is none
   (function(){
-    var r=$('#dtRec');if(r) r.addEventListener('click',function(){var b=$('#dbRec');if(b) b.click();else{if(S.rec) stopRecord();else startRecord()}nhPaint()});
-    var t=$('#dtTilt');if(t) t.addEventListener('click',function(){var b=$('#sTlOn');if(b) b.click();setTimeout(nhPaint,50)});
-    var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length&&!(store.prefs.kid&&store.prefs.kid.on)) tkOpen();else v2Go('d-seq')});
+    var r=$('#dtRec');if(r) r.addEventListener('click',function(){v2Go('d-rec');if(!S.rec&&!S.estop&&!S.play){var b=$('#recBtn');if(b&&!b.disabled) b.click()}});
+    var t=$('#dtTilt');if(t) t.addEventListener('click',function(){v2Go('m-tilt')});
+    var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length){var n=$('#seqNew');if(n&&!n.disabled) n.click()}v2Go('d-seq')});
   })();
   setInterval(function(){if(S.rec&&V2.v==='drive') nhPaint()},500);
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
@@ -9147,7 +9149,7 @@ return API;
     v2T($('#nhDiag small'),S.connected&&lk&&!lk.hidden&&lk.textContent?lk.textContent:'—');
     v2T($('#nhHubs small'),sl.length+(sl.length===1?' hub':' hubs'));
     var drc=$('#dtRec'),ron=!!S.rec;if(drc&&drc.getAttribute('aria-pressed')!==String(ron)) drc.setAttribute('aria-pressed',String(ron));
-    if(ron){var el=Math.floor((performance.now()-S.rec.start)/1000);v2T($('#dtRec small'),'● '+Math.floor(el/60)+':'+('0'+el%60).slice(-2)+' · Stop')}
+    if(ron){var el=Math.floor((performance.now()-S.rec.start)/1000);v2T($('#dtRec small'),'● '+Math.floor(el/60)+':'+('0'+el%60).slice(-2))}
     else v2T($('#dtRec small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
     v2T($('#dtSeq small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
     var qn=C.seq.filter(function(q){return !q.nq}).length+C.rec.filter(function(q){return q.btn}).length;v2T($('#dtQa small'),qn+(qn===1?' button':' buttons'));

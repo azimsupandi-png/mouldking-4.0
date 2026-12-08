@@ -1,7 +1,9 @@
   /* ---------- Dashboard: free-position widgets (separate layouts for landscape and portrait) ---------- */
+  var DASH_OFF=false; // Exit leaves the dashboard until the phone is upright again
+  window.addEventListener('resize',function(){if(DASH_OFF&&!dashLand()) DASH_OFF=false});
   function dashOn(){
     if(C.layout!=='board') return false;
-    return dashSetMode()&&!!C.dash;
+    return dashSetMode()&&!DASH_OFF;
   }
   function dashSize(it){
     var k=it.k, wd=it.w===2, L=DG.k==='g';
@@ -824,7 +826,6 @@
     bdGrid.classList.toggle('editing',dash&&bdEditing);
     $('#dbEdit').setAttribute('aria-pressed',String(bdEditing));
     $('#dbEdit').textContent=bdEditing?'Done':'Edit';
-    $('#bdDash').checked=!!C.dash;
     var tiltTaken=false;
     C.board.forEach(function(it){
       var el=document.createElement('div');
@@ -1932,6 +1933,7 @@
   var lk=bdEditLocked();bdEditBtn.disabled=lk;
     bdEditBtn.setAttribute('aria-pressed',String(bdEditing));
     bdEditBtn.textContent=bdEditing?'Done editing':lk?(store.prefs.bdlock?'Board locked':'Stop the hub to edit the board'):'Edit board';
+    bdEditBtn.classList.toggle('bd-lockd',!bdEditing&&!!store.prefs.bdlock);
     var on=!!store.prefs.bdlock;document.documentElement.classList.toggle('bdlk',on);
     ['#bdLock','#dbLock'].forEach(function(q){var bl=$(q);if(bl&&bl._on!==on){bl._on=on;bl.setAttribute('aria-pressed',String(on));bl.innerHTML=icoSvg(on?'lock':'unlock','padlock');bl.setAttribute('aria-label',tr2(on?'Board locked':'Board unlocked'))}})
   }
@@ -2254,8 +2256,7 @@
     }
     prof.value=v;switchProfile(v);
   });
-  $('#dbExit').addEventListener('click',function(){C.dash=false;bdEditing=false;dashAdd=false;save();syncLayout()});
-  $('#bdDash').addEventListener('change',function(){C.dash=$('#bdDash').checked;save();syncLayout()});
+  $('#dbExit').addEventListener('click',function(){DASH_OFF=true;bdEditing=false;dashAdd=false;save();syncLayout()});
   var dashLastK=dashLand()?'g':'gp';
   window.addEventListener('resize',function(){
     var k=dashLand()?'g':'gp';

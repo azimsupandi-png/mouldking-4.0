@@ -90,7 +90,7 @@ try{
   function baseCfg(names){
     var ch=[];
     for(var i=0;i<NMAX;i++) ch.push({name:(names&&i<names.length)?names[i]:(i<PER?DEF[i]:'Channel '+L[i%PER]),inv:false,max:100,rmax:0,rmp:-1,hm:0,ha:-90,hb:90,hs:50,off:0,cv:[25,50,75],trim:0,kind:'slider',blink:'off',bright:100,stp:5,la:0,ls:0});
-    return {ch:ch,limit:100,ramp:60,zone:100,testPwr:60,dash:false,dgv:2,hubNames:['','',''],spring:true,s1:{mode:'axis',a:0,b:1,hold:false},s2:{mode:'axis',a:2,b:3,hold:false},hubs:[0,-1,-1],hubT:[6,6,6],hubA:[{a:'',n:''},{a:'',n:''},{a:'',n:''}],stall:true,layout:'std',board:[],tilt:{on:false,sens:45,inv:false,all:false,dz:4,ex:0,c0:null},accent:0,accentV:3,pad:{on:true,dead:12,trig:-1,map:{}},safety:{idle:60,warn:30,run:0},seq:[],rec:[]};
+    return {ch:ch,limit:100,ramp:60,zone:100,testPwr:60,dash:true,dgv:2,hubNames:['','',''],spring:true,s1:{mode:'axis',a:0,b:1,hold:false},s2:{mode:'axis',a:2,b:3,hold:false},hubs:[0,-1,-1],hubT:[6,6,6],hubA:[{a:'',n:''},{a:'',n:''},{a:'',n:''}],stall:true,layout:'std',board:[],tilt:{on:false,sens:45,inv:false,all:false,dz:4,ex:0,c0:null},accent:0,accentV:3,pad:{on:true,dead:12,trig:-1,map:{}},safety:{idle:60,warn:30,run:0},seq:[],rec:[]};
   }
   // a hub is its module number plus its type (MK 6.0 or MK 4.0): the same module number may be used once per type
   function cleanHubs(h,ty){
@@ -450,7 +450,7 @@ try{
     d.calAt=(isFinite(+c.calAt)&&+c.calAt>0)?+c.calAt:0;d.wckAt=(isFinite(+c.wckAt)&&+c.wckAt>0)?+c.wckAt:0;d.tsHide=c.tsHide===true;
     // this model's light bar colour on a PS4 / PS5 controller (Gamepad › Light bar › By model)
     d.lbc=(typeof c.lbc==='string'&&/^#[0-9a-fA-F]{6}$/.test(c.lbc))?c.lbc:'';
-    d.dash=c.dash===true;
+    d.dash=true; // the sideways dashboard is always automatic
     d.dgv=2;
     d.hubNames=[0,1,2].map(function(q){var v=Array.isArray(c.hubNames)?c.hubNames[q]:'';return typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''});
     d.spring=true;
