@@ -1485,7 +1485,7 @@
             if(trn){if(BD_TILT.cur!==tsl) return}
             if(BD_TILT.cur===tsl){r.value=String(Math.round(tiltVal()*100));return}
             if(it.snap){r.value=String(Math.round(+r.value/it.snap)*it.snap)}
-            setT(c,wOut(it,+r.value),true);
+            var pv0=rt.t[c];setT(c,wOut(it,+r.value),true);detTick(pv0,rt.t[c],it);
           });
           var rel=function(){
             w.drag=false;

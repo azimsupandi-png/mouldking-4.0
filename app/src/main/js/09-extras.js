@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:204,items:[["better","Slider ticks moved into each slider widget's settings (Slider ticks and Tick strength); the Settings rows are gone"],["better","Battery saver row is one line"]]},
     {b:203,items:[["new","Hubs & names: Identify blinks the light ports of one hub 3 times, so you can tell the hubs apart"],["new","Undo for 6 sec after deleting a model, a recording or a sequence"],["new","When the hub link drops, the app tries again up to 5 times with a countdown on Home (motors stay at 0); Stop trying ends it"],["new","Slider ticks: the phone gives a short tick as a control you drag passes 0, 50 and 100 (Settings › Sound & connection)"],["new","Battery saver when idle: after 5 sec with every output at 0 the radio advertises less often; the first touch brings full rate back (off by default)"],["new","Press and hold a widget title on the board to see its port, hub, type, output, curve and max"],["fix","The old lost-link banner showed \\u00b7 instead of a dot"]]},
     {b:202,items:[["better","Record & replay and Sequences no longer have a first-time screen: their controls always show, and opening Sequences with none makes the first one"]]},
     {b:201,items:[["better","Drive tools are a list. Record opens Record & replay and starts recording, Tilt steer opens Tilt steering, Sequences opens Sequences (making the first one if needed)"],["better","Sideways dashboard is always automatic: the checkbox is gone, and Edit board hides while the board is locked"],["better","Connect strip says 2 sec"]]},
@@ -938,19 +939,9 @@
   window.mk6WInfo=wInfo;
   document.addEventListener('pointerdown',function(e){if(WI.el&&!WI.el.contains(e.target)) wInfoClose()},true);
 
-  // ---- build 203 · 6 and 7: slider ticks and battery saver (Settings › Sound & connection) ----
-  function sc2Paint(){
-    [].forEach.call(document.querySelectorAll('#sDet [data-v]'),function(b){b.setAttribute('aria-checked',String(+b.getAttribute('data-v')===store.prefs.det))});
-    [].forEach.call(document.querySelectorAll('#sDetS [data-v]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-v')===store.prefs.detS))});
-    var ds=$('#sDetSRow');if(ds) ds.hidden=!store.prefs.det;
-    var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver));
-  }
-  (function(){
-    var a=$('#sDet');if(a) a.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b) return;store.prefs.det=+b.getAttribute('data-v');save();sc2Paint();detTick(-1,1)});
-    var bb=$('#sDetS');if(bb) bb.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b) return;store.prefs.detS=b.getAttribute('data-v');save();sc2Paint();detTick(-1,1)});
-    var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});
-    sc2Paint();
-  })();
+  // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
+  function sc2Paint(){var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver))}
+  (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();
   uiEvery(function(){if(V2.v==='s-ctl') sc2Paint()},1000);
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
   (function(){var b=$('#nhConnGo');if(b) b.addEventListener('click',function(){if(RC.on){rcStop();toast('Stopped reconnecting.');return}if(S.bt===false){$('#btBtn').click();return}v2Conn()})})();

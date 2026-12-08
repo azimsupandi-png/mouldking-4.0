@@ -399,6 +399,7 @@ try{
         var it0=out[out.length-1], g1=cleanG(x.g,it0.k,48,24,it0.k==='i'?it0.hz:it0.v);
         if(x.h===2&&it0.k!=='d') it0.h=2;
         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
+        if(it0.k==='s'){if([0,1,3].indexOf(x.det)>=0) it0.det=x.det;if(x.dts===0||x.dts===2) it0.dts=x.dts}
         if(g1) it0.g=g1;
         if(['e','z','pv','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
           if(x.inv===1||x.inv===true) it0.inv=1;
@@ -533,7 +534,7 @@ try{
   }
   // Kids mode: every channel capped, no editing or settings; a 4-digit PIN leaves it
   function cleanKid(k){k=(k&&typeof k==='object')?k:{};var pin=(typeof k.pin==='string'&&/^\d{4}$/.test(k.pin))?k.pin:'';return {on:k.on===true&&!!pin,lim:num(k.lim,20,80,40),pin:pin}}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),bkGuide:p.bkGuide===true,full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',tour:p.tour===true,linkOn:p.linkOn===true,focus:p.focus===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,det:pickOf(p.det,[0,1,2,3],2),detS:['drag','dial','drop'].indexOf(p.detS)>=0?p.detS:'dial'}}
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),bkGuide:p.bkGuide===true,full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',tour:p.tour===true,linkOn:p.linkOn===true,focus:p.focus===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true}}
   var store={active:null,profiles:[],prefs:cleanPrefs()};
   try{
     var raw=localStorage.getItem('mk6v2');
@@ -1866,7 +1867,10 @@ try{
     var ex=Math.max(-100,Math.min(100,Math.round(goalOfAt(it.c,75))));
     return tagOf(it.c)+': '+p.join(' \u00b7 ')+'. Example: 75 \u2192 hub '+ex+'.';
   }};
+  var F_DET={k:'det',l:'Slider ticks (a short vibration as you drag past a mark)',ch:[0,1,2,3],lab:['Off','0 only','0 · 50 · 100','Every 25'],only:true,def:2,g:function(it){return detOf(it)},s:function(it,v){if(v===2) delete it.det; else it.det=v},pv:function(o){detTick(0,0,{det:o.det,dts:o.dts},o.det!==0)}};
+  var F_DTS={k:'dts',l:'Tick strength',ch:[0,1,2],lab:['Light','Medium','Strong'],only:true,def:1,g:function(it){return it.dts!=null?it.dts:1},s:function(it,v){if(v===1) delete it.dts; else it.dts=v},pv:function(o){detTick(0,0,{det:o.det,dts:o.dts},o.det!==0)}};
   ['s','st','n'].forEach(function(k){if(WSPEC[k]) WSPEC[k].f=WSPEC[k].f.concat([F_CURVE,F_OFF,F_TRIM,F_TB,F_WHY])});
+  if(WSPEC.s) WSPEC.s.f=WSPEC.s.f.concat([F_DET,F_DTS]);
   function wsEdit(it){
     var sp=WSPEC[it.k];if(sp&&sp.byT) sp=sp.byT[it.t];if(!sp) return;
     var old=document.getElementById('gEdit');if(old) old.remove();
@@ -1919,7 +1923,7 @@ try{
       inp.addEventListener('blur',function(){inp.value=String(vals[f.k])});
       rw.appendChild(mn);rw.appendChild(inp);rw.appendChild(un);rw.appendChild(pl);
       var chips=mk('div','','wsc');
-      f.ch.forEach(function(v){var b=mk('button',f.lab?f.lab[f.ch.indexOf(v)]:(v===0?'Off':String(v)+(f.u==='%'?'%':'')),'btn');b.type='button';b.setAttribute('data-v',String(v));b.addEventListener('click',function(){set(v)});chips.appendChild(b)});
+      f.ch.forEach(function(v){var b=mk('button',f.lab?f.lab[f.ch.indexOf(v)]:(v===0?'Off':String(v)+(f.u==='%'?'%':'')),'btn');b.type='button';b.setAttribute('data-v',String(v));b.addEventListener('click',function(){set(v);if(f.pv) f.pv(vals)});chips.appendChild(b)});
       box.appendChild(rw);box.appendChild(chips);bx.appendChild(box);
       ins[f.k]=inp;boxes[f.k]=box;set(vals[f.k]);
     });
@@ -2005,18 +2009,23 @@ try{
   }
   setInterval(sessTick,500);
   // Slider minimum / maximum only limit the channel's own slider, never other widgets (selector, dial, joystick ...)
-  // slider detents: a short tick when a control you are dragging passes 0, 50 or 100 (Settings › Sound & connection)
+  // slider detents: a short tick when a slider you are dragging passes 0, 50 or 100
   var DETM=[[],[0],[-100,-50,0,50,100],[-100,-75,-50,-25,0,25,50,75,100]];
-  function detTick(a,b){
-    var m=DETM[store.prefs.det]||[];if(!m.length||a===b||Math.abs(b-a)>40||store.prefs.haptic===false) return;
-    for(var k=0;k<m.length;k++){var x=m[k];if((a<x&&b>=x)||(a>x&&b<=x)){if(NB&&NB.haptic){try{NB.haptic(store.prefs.detS)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate({drag:8,dial:15,drop:22}[store.prefs.detS]||15)}catch(_){}}return}}
+  // set per slider widget (its settings: Slider ticks, Tick strength); default 0 · 50 · 100, medium
+  function detOf(it){return it&&it.det!=null?it.det:2}
+  function detTick(a,b,it,force){
+    var m=DETM[detOf(it)]||[],kd=['drag','dial','drop'][it&&it.dts!=null?it.dts:1];
+    if(store.prefs.haptic===false) return;
+    var hit=force;
+    if(!hit){if(!m.length||a===b||Math.abs(b-a)>40) return;for(var k=0;k<m.length;k++){var x=m[k];if((a<x&&b>=x)||(a>x&&b<=x)){hit=true;break}}}
+    if(!hit) return;
+    if(NB&&NB.haptic){try{NB.haptic(kd)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate({drag:8,dial:15,drop:22}[kd]||15)}catch(_){}}
   }
   function setT(i,v,fromUI,force){
     if(runBlk&&runBlk[i]&&!force){ if(v===0||S.estop) runBlk[i]=false; else return }
     if(S.estop) v=0; else if(S.play&&!force) return;
     var nv0=clamp(Math.round(v),-100,100)||0;crzLatch(i,rt.t[i],nv0);
     if(fromUI){var lmv=Math.min(100,C.limit||100),atl=Math.abs(nv0)>=lmv;if(atl&&Math.abs(rt.t[i])<lmv) mk6Hap('limit')}
-    if(fromUI) detTick(rt.t[i],nv0);
     rt.t[i]=nv0;
     if(!refs[i]) return;
     if(!fromUI||S.estop) refs[i].rng.value=rt.t[i];
@@ -5611,7 +5620,7 @@ try{
             if(trn){if(BD_TILT.cur!==tsl) return}
             if(BD_TILT.cur===tsl){r.value=String(Math.round(tiltVal()*100));return}
             if(it.snap){r.value=String(Math.round(+r.value/it.snap)*it.snap)}
-            setT(c,wOut(it,+r.value),true);
+            var pv0=rt.t[c];setT(c,wOut(it,+r.value),true);detTick(pv0,rt.t[c],it);
           });
           var rel=function(){
             w.drag=false;
@@ -8282,6 +8291,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:204,items:[["better","Slider ticks moved into each slider widget's settings (Slider ticks and Tick strength); the Settings rows are gone"],["better","Battery saver row is one line"]]},
     {b:203,items:[["new","Hubs & names: Identify blinks the light ports of one hub 3 times, so you can tell the hubs apart"],["new","Undo for 6 sec after deleting a model, a recording or a sequence"],["new","When the hub link drops, the app tries again up to 5 times with a countdown on Home (motors stay at 0); Stop trying ends it"],["new","Slider ticks: the phone gives a short tick as a control you drag passes 0, 50 and 100 (Settings › Sound & connection)"],["new","Battery saver when idle: after 5 sec with every output at 0 the radio advertises less often; the first touch brings full rate back (off by default)"],["new","Press and hold a widget title on the board to see its port, hub, type, output, curve and max"],["fix","The old lost-link banner showed \\u00b7 instead of a dot"]]},
     {b:202,items:[["better","Record & replay and Sequences no longer have a first-time screen: their controls always show, and opening Sequences with none makes the first one"]]},
     {b:201,items:[["better","Drive tools are a list. Record opens Record & replay and starts recording, Tilt steer opens Tilt steering, Sequences opens Sequences (making the first one if needed)"],["better","Sideways dashboard is always automatic: the checkbox is gone, and Edit board hides while the board is locked"],["better","Connect strip says 2 sec"]]},
@@ -9219,19 +9229,9 @@ return API;
   window.mk6WInfo=wInfo;
   document.addEventListener('pointerdown',function(e){if(WI.el&&!WI.el.contains(e.target)) wInfoClose()},true);
 
-  // ---- build 203 · 6 and 7: slider ticks and battery saver (Settings › Sound & connection) ----
-  function sc2Paint(){
-    [].forEach.call(document.querySelectorAll('#sDet [data-v]'),function(b){b.setAttribute('aria-checked',String(+b.getAttribute('data-v')===store.prefs.det))});
-    [].forEach.call(document.querySelectorAll('#sDetS [data-v]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-v')===store.prefs.detS))});
-    var ds=$('#sDetSRow');if(ds) ds.hidden=!store.prefs.det;
-    var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver));
-  }
-  (function(){
-    var a=$('#sDet');if(a) a.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b) return;store.prefs.det=+b.getAttribute('data-v');save();sc2Paint();detTick(-1,1)});
-    var bb=$('#sDetS');if(bb) bb.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b) return;store.prefs.detS=b.getAttribute('data-v');save();sc2Paint();detTick(-1,1)});
-    var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});
-    sc2Paint();
-  })();
+  // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
+  function sc2Paint(){var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver))}
+  (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();
   uiEvery(function(){if(V2.v==='s-ctl') sc2Paint()},1000);
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
   (function(){var b=$('#nhConnGo');if(b) b.addEventListener('click',function(){if(RC.on){rcStop();toast('Stopped reconnecting.');return}if(S.bt===false){$('#btBtn').click();return}v2Conn()})})();

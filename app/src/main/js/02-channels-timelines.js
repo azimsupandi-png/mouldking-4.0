@@ -1224,7 +1224,10 @@
     var ex=Math.max(-100,Math.min(100,Math.round(goalOfAt(it.c,75))));
     return tagOf(it.c)+': '+p.join(' \u00b7 ')+'. Example: 75 \u2192 hub '+ex+'.';
   }};
+  var F_DET={k:'det',l:'Slider ticks (a short vibration as you drag past a mark)',ch:[0,1,2,3],lab:['Off','0 only','0 · 50 · 100','Every 25'],only:true,def:2,g:function(it){return detOf(it)},s:function(it,v){if(v===2) delete it.det; else it.det=v},pv:function(o){detTick(0,0,{det:o.det,dts:o.dts},o.det!==0)}};
+  var F_DTS={k:'dts',l:'Tick strength',ch:[0,1,2],lab:['Light','Medium','Strong'],only:true,def:1,g:function(it){return it.dts!=null?it.dts:1},s:function(it,v){if(v===1) delete it.dts; else it.dts=v},pv:function(o){detTick(0,0,{det:o.det,dts:o.dts},o.det!==0)}};
   ['s','st','n'].forEach(function(k){if(WSPEC[k]) WSPEC[k].f=WSPEC[k].f.concat([F_CURVE,F_OFF,F_TRIM,F_TB,F_WHY])});
+  if(WSPEC.s) WSPEC.s.f=WSPEC.s.f.concat([F_DET,F_DTS]);
   function wsEdit(it){
     var sp=WSPEC[it.k];if(sp&&sp.byT) sp=sp.byT[it.t];if(!sp) return;
     var old=document.getElementById('gEdit');if(old) old.remove();
@@ -1277,7 +1280,7 @@
       inp.addEventListener('blur',function(){inp.value=String(vals[f.k])});
       rw.appendChild(mn);rw.appendChild(inp);rw.appendChild(un);rw.appendChild(pl);
       var chips=mk('div','','wsc');
-      f.ch.forEach(function(v){var b=mk('button',f.lab?f.lab[f.ch.indexOf(v)]:(v===0?'Off':String(v)+(f.u==='%'?'%':'')),'btn');b.type='button';b.setAttribute('data-v',String(v));b.addEventListener('click',function(){set(v)});chips.appendChild(b)});
+      f.ch.forEach(function(v){var b=mk('button',f.lab?f.lab[f.ch.indexOf(v)]:(v===0?'Off':String(v)+(f.u==='%'?'%':'')),'btn');b.type='button';b.setAttribute('data-v',String(v));b.addEventListener('click',function(){set(v);if(f.pv) f.pv(vals)});chips.appendChild(b)});
       box.appendChild(rw);box.appendChild(chips);bx.appendChild(box);
       ins[f.k]=inp;boxes[f.k]=box;set(vals[f.k]);
     });
@@ -1363,18 +1366,23 @@
   }
   setInterval(sessTick,500);
   // Slider minimum / maximum only limit the channel's own slider, never other widgets (selector, dial, joystick ...)
-  // slider detents: a short tick when a control you are dragging passes 0, 50 or 100 (Settings › Sound & connection)
+  // slider detents: a short tick when a slider you are dragging passes 0, 50 or 100
   var DETM=[[],[0],[-100,-50,0,50,100],[-100,-75,-50,-25,0,25,50,75,100]];
-  function detTick(a,b){
-    var m=DETM[store.prefs.det]||[];if(!m.length||a===b||Math.abs(b-a)>40||store.prefs.haptic===false) return;
-    for(var k=0;k<m.length;k++){var x=m[k];if((a<x&&b>=x)||(a>x&&b<=x)){if(NB&&NB.haptic){try{NB.haptic(store.prefs.detS)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate({drag:8,dial:15,drop:22}[store.prefs.detS]||15)}catch(_){}}return}}
+  // set per slider widget (its settings: Slider ticks, Tick strength); default 0 · 50 · 100, medium
+  function detOf(it){return it&&it.det!=null?it.det:2}
+  function detTick(a,b,it,force){
+    var m=DETM[detOf(it)]||[],kd=['drag','dial','drop'][it&&it.dts!=null?it.dts:1];
+    if(store.prefs.haptic===false) return;
+    var hit=force;
+    if(!hit){if(!m.length||a===b||Math.abs(b-a)>40) return;for(var k=0;k<m.length;k++){var x=m[k];if((a<x&&b>=x)||(a>x&&b<=x)){hit=true;break}}}
+    if(!hit) return;
+    if(NB&&NB.haptic){try{NB.haptic(kd)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate({drag:8,dial:15,drop:22}[kd]||15)}catch(_){}}
   }
   function setT(i,v,fromUI,force){
     if(runBlk&&runBlk[i]&&!force){ if(v===0||S.estop) runBlk[i]=false; else return }
     if(S.estop) v=0; else if(S.play&&!force) return;
     var nv0=clamp(Math.round(v),-100,100)||0;crzLatch(i,rt.t[i],nv0);
     if(fromUI){var lmv=Math.min(100,C.limit||100),atl=Math.abs(nv0)>=lmv;if(atl&&Math.abs(rt.t[i])<lmv) mk6Hap('limit')}
-    if(fromUI) detTick(rt.t[i],nv0);
     rt.t[i]=nv0;
     if(!refs[i]) return;
     if(!fromUI||S.estop) refs[i].rng.value=rt.t[i];
