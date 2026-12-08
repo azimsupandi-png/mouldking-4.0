@@ -12,6 +12,7 @@
     if(v.indexOf('/')>0) v=v.split('/')[0];
     if(v==='hub') v='home'; // the hub cards now live on Home
     if(v==='m-app') v='settings'; // the App options now live under Settings › Experience
+    if(v==='tpl'){var tc=document.getElementById('tpCopy');if(tc) tc.hidden=!(C.board&&C.board.length)}
     if(store.prefs.kid&&store.prefs.kid.on&&(v2Tab(v)==='models'||v2Tab(v)==='settings'||/^[hdm]-/.test(v))){if(window.mk6Kid) window.mk6Kid.exit();return} // kids mode: no settings or model editing without the PIN
     V2.v=v;R2.setAttribute('data-v',v);
     var t=v2Tab(v);
@@ -202,70 +203,32 @@
     four:{name:'Robot (4 motors)',ch:['Motor 1','Motor 2','Motor 3','Motor 4','Channel E','Channel F'],light:[]},
     empty:{name:'My board',ch:null,light:[]}
   };
+  // Templates page = the one place to start a model: name, template or copy, and optionally open it sideways to arrange
   function v2NewTpl(key){
-    var t=V2TPL[key];if(!t) return;
     if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
-    var cfg=baseCfg(t.ch||undefined);t.light.forEach(function(i){cfg.ch[i].kind='light'});
-    cfg.layout='board';cfg.dash=true;cfg.board=[];cfg.hubs=C.hubs.slice();
-    var p={id:uid(),name:t.name,cfg:sanitizeCfg(cfg)};store.profiles.push(p);switchProfile(p.id);
-    if(DTPL[key]) dtplApply(DTPL[key],t.name);
-    v2Go('drive');
-    if(key==='empty'){var e=$('#bdEdit');if(e&&e.getAttribute('aria-pressed')!=='true') e.click()}
+    var t=key==='copy'?null:V2TPL[key];if(key!=='copy'&&!t) return;
+    var ni=$('#tpName'),nm=(ni&&ni.value.trim().slice(0,24))||(key==='copy'?((curName()||'Model')+' copy').slice(0,24):t.name);
+    var side=$('#tpSide')&&$('#tpSide').getAttribute('aria-checked')==='true',cfg;
+    if(key==='copy'){cfg=JSON.parse(JSON.stringify(C));Object.keys(cfg).forEach(function(k){if(k.charAt(0)==='_') delete cfg[k]});delete cfg.st;delete cfg.fav}
+    else{cfg=baseCfg(t.ch||undefined);t.light.forEach(function(i){cfg.ch[i].kind='light'});cfg.board=[];cfg.hubs=C.hubs.slice()}
+    cfg.layout='board';cfg.dash=true;
+    var p={id:uid(),name:nm,cfg:sanitizeCfg(cfg)};store.profiles.push(p);switchProfile(p.id);
+    if(key!=='copy'&&DTPL[key]) dtplApply(DTPL[key],nm);
+    save();if(ni) ni.value='';v2Go('drive');feedback('success');
+    if(side){NDASH=true;if(NB&&NB.orient){try{NB.orient('land');ND_FORCED=true}catch(_){}}toast('"'+nm+'" created. Turn the phone sideways to arrange it.',3500);setTimeout(ndTry,120)}
+    else if(key==='empty'){var e=$('#bdEdit');if(e&&e.getAttribute('aria-pressed')!=='true') e.click()}
   }
+  function curName(){var p=store.profiles.filter(function(x){return x.id===store.active})[0];return p&&p.name}
+  v2Click('#tpSide',function(){var b=$('#tpSide'),on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));feedback('tick')});
   Array.prototype.forEach.call(document.querySelectorAll('[data-wiz]'),function(b){b.addEventListener('click',function(){v2NewTpl(b.dataset.wiz)})});
   // ---- (+) in the tab bar: a new dashboard, opened sideways in edit mode ----
   var NDASH=false, ND_FORCED=false;
-  var NDT=[['empty','Empty','Arrange it yourself'],['exc','Excavator','2 sliders · dual stick'],['car','Car','Throttle · steering · lights'],['copy','Copy this board','Every widget of the current model']];
-  function ndPrev(key){
-    var B={empty:[],exc:[[2,4,14,32,'s'],[20,4,52,32,'j'],[76,4,14,32,'s']],car:[[2,4,22,32,'s'],[28,4,20,15,'l'],[28,21,20,15,'b'],[52,4,20,15,'t'],[76,4,18,15,'e'],[52,21,42,15,'h']]};
-    var L=key==='copy'?(C.board||[]).filter(function(o){return o.g}).slice(0,12).map(function(o){return [o.g[0]/48*96+2,o.g[1]/24*36+2,o.g[2]/48*96-2,o.g[3]/24*36-2,'x']}):B[key]||[];
-    var o='<svg viewBox="0 0 100 40" aria-hidden="true"><rect x=".5" y=".5" width="99" height="39" rx="5" fill="#0b0c0e" stroke="'+(key==='empty'?'#3a3f47':'#262a31')+'"'+(key==='empty'?' stroke-dasharray="3 2"':'')+'/>';
-    if(key==='copy'){var keep=[];L.forEach(function(b){if(!keep.some(function(k){return b[0]<k[0]+k[2]-.5&&k[0]<b[0]+b[2]-.5&&b[1]<k[1]+k[3]-.5&&k[1]<b[1]+b[3]-.5})) keep.push(b)});L=keep} // build 165: no stacked rectangles in the preview
-    L.forEach(function(b){o+='<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'" rx="3" fill="#232831" stroke="#4a505b" stroke-width=".6"/>';
-      var cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;o+=b[4]==='s'||b[4]==='h'?'<rect x="'+(cx-(b[4]==='h'?b[2]/2-4:1.5))+'" y="'+(cy-(b[4]==='h'?1.5:b[3]/2-4))+'" width="'+(b[4]==='h'?b[2]-8:3)+'" height="'+(b[4]==='h'?3:b[3]-8)+'" rx="1.5" fill="#FFC400"/>':b[4]==='e'?'<circle cx="'+cx+'" cy="'+cy+'" r="4.5" fill="#E24B4A"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="'+Math.min(b[2],b[3])*.28+'" fill="#FFC400"/>'});
-    return o+'</svg>';
-  }
-  function ndShow(){
-    if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
-    var old=document.getElementById('ndSheet');if(old) old.remove();
-    var ov=document.createElement('div');ov.id='ndSheet';ov.className='gedit nd';
-    var bx=document.createElement('div');bx.className='gbox ndbox';bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');ov.appendChild(bx);
-    var n=store.profiles.length+1;
-    bx.innerHTML='<h3></h3><p class="note nd-sub"></p><label class="nd-f"><span></span><input class="txt" maxlength="24"></label><div class="nd-l"></div><div class="nd-t"></div><p class="nd-rot"></p><div class="rec-row"><button class="btn" type="button" data-a="x"></button><button class="btn pri" type="button" data-a="go"></button></div>';
-    bx.querySelector('h3').textContent='New dashboard';bx.querySelector('.nd-sub').textContent='A new board of its own, arranged sideways.';
-    bx.querySelector('.nd-f span').textContent='Name';var inp=bx.querySelector('input');inp.value='Board '+n;
-    bx.querySelector('.nd-l').textContent='Start with';
-    bx.querySelector('.nd-rot').textContent='The screen turns sideways and the board opens in edit mode.';
-    bx.querySelector('[data-a=x]').textContent='Cancel';bx.querySelector('[data-a=go]').textContent='Create & arrange';
-    var key='empty',tg=bx.querySelector('.nd-t');
-    NDT.forEach(function(t){if(t[0]==='copy'&&!(C.board&&C.board.length)) return;var b=document.createElement('button');b.type='button';b.className='nd-tp';b.dataset.k=t[0];
-      b.innerHTML=ndPrev(t[0])+'<b></b><small></small>';b.querySelector('b').textContent=t[1];b.querySelector('small').textContent=t[2];
-      b.setAttribute('aria-pressed',String(t[0]===key));b.addEventListener('click',function(){key=t[0];[].forEach.call(tg.children,function(z){z.setAttribute('aria-pressed',String(z===b))});feedback('tick')});tg.appendChild(b)});
-    bx.querySelector('[data-a=x]').addEventListener('click',function(){ov.remove()});
-    ov.addEventListener('click',function(e){if(e.target===ov) ov.remove()});
-    bx.querySelector('[data-a=go]').addEventListener('click',function(){var nm=inp.value.trim().slice(0,24)||('Board '+n);ov.remove();ndCreate(nm,key)});
-    document.body.appendChild(ov);feedback('tap');
-  }
-  function ndCreate(name,key){
-    if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
-    var cfg;
-    if(key==='copy'){cfg=JSON.parse(JSON.stringify(C));Object.keys(cfg).forEach(function(k){if(k.charAt(0)==='_') delete cfg[k]});delete cfg.st;delete cfg.fav}
-    else{var t=V2TPL[key]||V2TPL.empty;cfg=baseCfg(t.ch||undefined);t.light.forEach(function(i){cfg.ch[i].kind='light'});cfg.board=[];cfg.hubs=C.hubs.slice()}
-    cfg.layout='board';cfg.dash=true;
-    var p={id:uid(),name:name,cfg:sanitizeCfg(cfg)};store.profiles.push(p);switchProfile(p.id);
-    if(key!=='copy'&&DTPL[key]) dtplApply(DTPL[key],name);
-    save();v2Go('drive');feedback('success');
-    NDASH=true;if(NB&&NB.orient){try{NB.orient('land');ND_FORCED=true}catch(_){}}
-    toast('"'+name+'" created. Turn the phone sideways to arrange it.',3500);
-    setTimeout(ndTry,120);
-  }
-  // open the editor as soon as the sideways dashboard is showing
   function ndTry(){if(!NDASH||!dashOn()) return;NDASH=false;if(!bdEditing){var e=$('#dbEdit');if(e) e.click()}}
   function ndDone(){if(ND_FORCED){ND_FORCED=false;try{NB.orient('auto')}catch(_){}}}
   window.addEventListener('resize',function(){setTimeout(ndTry,250)});
   $('#dbEdit').addEventListener('click',function(){if(!bdEditing) ndDone()});
   $('#dbExit').addEventListener('click',ndDone);
-  v2Click('#tabPlus',ndShow);
+  v2Click('#tabPlus',function(){if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}v2Go('tpl')});
   v2Click('#tSave',function(){$('#exBtn').click()});
   v2Click('#qaNewSeq',function(){v2Go('d-seq');var x=$('#seqNew');if(x) x.click()});
   v2Click('#qaGoRec',function(){v2Go('d-rec')});

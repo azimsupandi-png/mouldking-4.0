@@ -1216,7 +1216,13 @@ html[data-v=home]:not(.dash) main > #scrHome{display:flex!important;flex-directi
 .v2-more{position:absolute;right:4px;bottom:4px;width:40px;height:40px}
 .v2-madd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:1.5px dashed var(--acc);background:none;color:var(--acc);cursor:pointer}
 .v2-madd b{color:var(--fg);font-size:15px}.v2-madd small{color:var(--muted);font-size:12px}
-.v2-mcard .v2-mst{padding-right:40px}
+.tp-name{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px;font:700 12px var(--f-body);color:var(--muted)}
+.tp-name .txt{margin:0}
+#tpSide small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}
+.tp-side{margin-bottom:14px}.tp-side>span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}.tp-side small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.v2-mcard{container-type:inline-size}
+.v2-mcard .v2-more{top:calc(8px + (100cqw - 18px)/2 - 44px);bottom:auto;right:10px;border-radius:50%;background:rgba(11,13,17,.72)!important;color:#e8e8ea}
+#scrModels .m-bkl{margin-top:16px}
 .m-bkl{margin-top:14px}
 .m-dup{width:100%;margin-top:12px}
 .m-danger{margin-top:18px;padding:14px;border-radius:16px;border:1px solid rgba(226,75,74,.45);background:rgba(226,75,74,.06)}
@@ -1657,7 +1663,6 @@ html[data-cb] .sf-fill.warn,html[data-cb] .sf-tip.warn{stroke:#E69F00;color:#E69
   box-shadow:0 0 0 5px var(--panel),0 8px 18px rgba(255,196,0,.35)}
 .v2-pb .ic{width:28px!important;height:28px!important;stroke:#141414;stroke-width:3}
 .v2-plus:active .v2-pb{transform:scale(.92)}
-.ndbox h3{margin:0 0 2px}.nd-sub{margin:0 0 12px}
 .chpop-ov{position:fixed;inset:0;z-index:85}
 .chpop{position:fixed;width:min(300px,calc(100vw - 16px));background:#232831;border:1px solid #3a414e;border-radius:14px;padding:10px;box-shadow:0 12px 32px rgba(0,0,0,.6);display:grid;gap:8px;color:#e8e8ea;animation:gbIn .22s cubic-bezier(.2,1.3,.4,1)}
 .chp-t{font-size:13px;font-weight:600;color:#c9ced6;padding:0 2px}
@@ -1680,13 +1685,6 @@ html[data-cb] .sf-fill.warn,html[data-cb] .sf-tip.warn{stroke:#E69F00;color:#E69
 .ws-chb{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;text-align:left}.ws-chl{flex:0 0 auto;min-width:7.5em;font-size:12px;opacity:.75}
 .ws-chn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ws-chb em{font-style:normal;opacity:.6}
 .ch-sh h3{color:#EF9F27}.ch-sh .ch-u{font-weight:700}
-.nd-f{display:grid;gap:5px;font-size:12px;color:var(--muted);margin-bottom:12px}
-.nd-l{font-size:12px;color:var(--muted);margin-bottom:6px}
-.nd-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.nd-tp{display:grid;min-width:0;overflow:hidden;gap:3px;text-align:left;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:rgba(0,0,0,.18);color:var(--fg);font:inherit;cursor:pointer}
-.nd-tp svg{width:100%;height:auto;margin-bottom:4px}.nd-tp b{font-size:13px}.nd-tp small{font-size:12px;color:var(--muted)}
-.nd-tp[aria-pressed=true]{border-color:var(--acc,#FFC400);background:rgba(255,196,0,.08)}
-.nd-rot{font-size:12px;color:var(--muted);margin:12px 0 4px}
 /* ---------- Hub link diagnostics ---------- */
 .v2-diag{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:6px 2px 4px;font-size:13px}
 .v2-diag dt{color:var(--muted)}
@@ -1706,12 +1704,12 @@ html[data-cb] .sf-fill.warn,html[data-cb] .sf-tip.warn{stroke:#E69F00;color:#E69
 .ts-nohub span{flex:1}
 #wrBudget.nohub #wrBud,#wrBudget.nohub .wr-note,#wrBudget.ghas #tsPhone{display:none}
 .v2-thl{margin:4px 4px 8px;font:700 13px var(--f-body);color:var(--fg)}
-.v2-th{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;margin-bottom:10px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
-.v2-th button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--muted);font:700 12.5px var(--f-body);cursor:pointer}
-.v2-th .sw{position:relative;display:block;width:100%;height:60px;border-radius:12px;border:2px solid var(--line);overflow:hidden}
-.v2-th .sw i{position:absolute;left:9px;right:9px;height:8px;border-radius:4px;top:14px}.v2-th .sw i+i{top:31px}
-.v2-th button[aria-checked="true"]{color:#ffc400}.v2-th button[aria-checked="true"] .sw{border-color:#ffc400}
-[data-ui=light] .v2-th button[aria-checked="true"]{color:#8a5a00}
+.v2-thm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;margin-bottom:10px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.v2-thm button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--muted);font:700 12.5px var(--f-body);cursor:pointer}
+.v2-thm .sw{position:relative;display:block;width:100%;height:60px;border-radius:12px;border:2px solid var(--line);overflow:hidden}
+.v2-thm .sw i{position:absolute;left:9px;right:9px;height:8px;border-radius:4px;top:14px}.v2-thm .sw i+i{top:31px}
+.v2-thm button[aria-checked="true"]{color:#ffc400}.v2-thm button[aria-checked="true"] .sw{border-color:#ffc400}
+[data-ui=light] .v2-thm button[aria-checked="true"]{color:#8a5a00}
 .sel-hid{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none;overflow:hidden}
 .sel-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .sel-chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:700 13px var(--f-body);cursor:pointer}
@@ -2134,12 +2132,22 @@ html[data-v]:not([data-v=drive]) #dTools,html.dash #dTools,html.kid #dTools{disp
 html[data-v=drive]:not(.dash) #cols #dTools{order:5}
 #dTools.dt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #dTools.dt-grid>.nh-grp{grid-column:1/-1}
-#dTools.dt-grid>.nh-li{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:100px;padding:12px 10px;margin:0;border-radius:16px;text-align:left}
-#dTools.dt-grid>.nh-li>span:not(.nh-ib){font:700 13px/1.2 var(--f-body);flex:none}
-#dTools.dt-grid>.nh-li>small{margin:0;max-width:100%;font:600 11.5px/1.25 var(--f-body);text-align:left;white-space:nowrap}
-#dTools.dt-grid>.nh-li>.v2ch{display:none}
+#dTools.dt-grid .nh-li{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:100px;padding:12px 10px;margin:0;border-radius:16px;text-align:left}
+#dTools.dt-grid .nh-li>span:not(.nh-ib){font:700 13px/1.2 var(--f-body);flex:none}
+#dTools.dt-grid .nh-li>small{margin:0;max-width:100%;font:600 11.5px/1.25 var(--f-body);text-align:left;white-space:nowrap}
+#dTools.dt-grid .nh-li>.v2ch{display:none}
 #dtPrac[aria-pressed="true"]{border-color:rgba(29,158,117,.6);background:rgba(29,158,117,.1)}#dtPrac[aria-pressed="true"] small{color:#1D9E75}
 .dg-log{margin-top:10px}
+.dt-cell{position:relative;display:flex;min-width:0}.dt-cell>.nh-li{flex:1;min-width:0}
+.dt-more{position:absolute;top:4px;right:4px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--muted);cursor:pointer}
+.dt-more .ic{width:18px;height:18px}.dt-more:active{background:rgba(255,255,255,.08)}
+#dtRec[aria-pressed="true"]{border-color:#E24B4A;background:rgba(226,75,74,.12)}#dtRec[aria-pressed="true"] small{color:#ff8a89}
+#dtRec[aria-pressed="true"] .nh-ib{animation:dtPulse 1s ease-in-out infinite}
+@keyframes dtPulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){#dtRec[aria-pressed="true"] .nh-ib{animation:none}}
+#dtTilt[aria-pressed="true"]{border-color:rgba(59,143,224,.6);background:rgba(59,143,224,.1)}#dtTilt[aria-pressed="true"] small{color:#6fb0f0}
+.sm-ic{width:18px;height:18px;flex:none;margin-right:10px;vertical-align:-3px;fill:none;stroke:#ffc400;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
 
 html[data-v=drive]:not(.dash) #cols .stack > :is(#recCard,#seqCard){display:none!important}
 html[data-v=d-rec]:not(.dash) #cols .stack > #recCard,html[data-v=d-seq]:not(.dash) #cols .stack > #seqCard{display:block!important}
@@ -2302,7 +2310,6 @@ html[data-v=s-disp] #scrSet > :not(.sg-d),html[data-v=s-ctl] #scrSet > :not(.sg-
 html.dash .pvx{aspect-ratio:auto;flex:1;min-height:0}
 .pvx canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 .pvx .v2-simhint{pointer-events:none}
-.ndbox{box-sizing:border-box;max-width:calc(100vw - 24px);overflow-x:hidden}.nd-tp b,.nd-tp small{overflow-wrap:anywhere}
 /* ===== Sequence editor (build 166): library · tracks · inspector ===== */
 html.tk-open .toast{z-index:9100}
 .tke{position:fixed;inset:0;z-index:9000;display:grid;grid-template-columns:168px minmax(0,1fr) 220px;grid-template-rows:auto minmax(0,1fr) 38px;gap:6px;
@@ -2478,7 +2485,7 @@ html.tk-open .toast{z-index:9100}
     <section class="card nh-hero" id="nhHero" aria-label="Model and hub">
       <div class="nh-pic" id="nhPic"><img id="nhImg" src="img/pf/hubpic.webp" alt=""><button class="nh-sw" type="button" id="nhSwitch" aria-label="Switch model"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg></button>
         <div class="nh-cap"><small>MODEL</small><b id="nhName"></b><em id="nhSub"></em></div></div>
-      <div class="nh-conn" id="nhConn" hidden><i aria-hidden="true"></i><span><b>Hub not connected</b><small>Hold the hub button for 2 s, then tap Connect</small></span><button class="nh-cbtn" id="nhConnGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Connect</button></div>
+      <div class="nh-conn" id="nhConn" hidden><i aria-hidden="true"></i><span><b>Hub not connected</b><small>Hold the hub button for 2&nbsp;s, then tap Connect</small></span><button class="nh-cbtn" id="nhConnGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Connect</button></div>
       <div class="nh-tabs" id="nhTabs" role="tablist" aria-label="Hub" hidden></div>
       <div class="nh-grid" id="nhChips"></div>
     </section>
@@ -2593,20 +2600,15 @@ html.tk-open .toast{z-index:9100}
     <div class="v2-chips" id="mSort" role="group" aria-label="Sort models"><button class="btn" type="button" data-s="f" aria-pressed="true"><svg class="ico st" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"  fill="currentColor"/></svg><span>Favourites</span></button><button class="btn" type="button" data-s="r" aria-pressed="false">Recent</button><button class="btn" type="button" data-s="a" aria-pressed="false">A–Z</button></div>
     <div class="v2-gal" id="mList"></div>
     <p class="note" id="mNone" hidden>No model matches your search.</p>
-    <div class="v2-grp m-tgrp">Start from a template</div>
-    <div class="m-tpl" id="mTpl">
-      <button class="btn" type="button" data-wiz="car"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg><span>Car / Truck</span></button>
-      <button class="btn" type="button" data-wiz="exc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20" /><path d="M16 18h-5" /><path d="M18 5a1 1 0 0 0-1 1v5.573" /><path d="M3 4h8.129a1 1 0 0 1 .99.863L13 11.246" /><path d="M4 11V4" /><path d="M7 15h.01" /><path d="M8 10.1V4" /><circle cx="18" cy="18" r="2" /><circle cx="7" cy="15" r="5" /></svg><span>Excavator</span></button>
-      <button class="btn" type="button" data-wiz="dual"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /><path d="M6 15v-2" /><path d="M12 15V9" /><circle cx="12" cy="6" r="3" /></svg><span>Dual stick</span></button>
-      <button class="btn" type="button" data-wiz="four"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg><span>Robot</span></button>
-    </div>
     <button class="v2-li nh-li m-bkl" type="button" id="mBkGo" data-go="backup"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></span><span>Backup &amp; restore</span><small>In Settings</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
   </section>
 
   <!-- 12 · Templates -->
   <section class="card v2-scr" id="scrTpl" aria-label="Templates">
-    <h2>Pick a template</h2>
-    <div class="tp-grid"><button class="btn tp-c" type="button" data-wiz="car"><span class="tp-art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span><b>Car / Truck</b><small>Sliders, lights, Turbo, winch</small></button><button class="btn tp-c" type="button" data-wiz="exc"><span class="tp-art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20" /><path d="M16 18h-5" /><path d="M18 5a1 1 0 0 0-1 1v5.573" /><path d="M3 4h8.129a1 1 0 0 1 .99.863L13 11.246" /><path d="M4 11V4" /><path d="M7 15h.01" /><path d="M8 10.1V4" /><circle cx="18" cy="18" r="2" /><circle cx="7" cy="15" r="5" /></svg></span><b>Excavator / crane</b><small>Tracks + double joystick</small></button><button class="btn tp-c" type="button" data-wiz="dual"><span class="tp-art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /><path d="M6 15v-2" /><path d="M12 15V9" /><circle cx="12" cy="6" r="3" /></svg></span><b>Dual stick car</b><small>Two joysticks</small></button><button class="btn tp-c" type="button" data-wiz="four"><span class="tp-art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span><b>Robot (4 motors)</b><small>Four meters + joystick</small></button><button class="btn tp-c tp-empty" type="button" data-wiz="empty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><b>Empty board</b><small>Start from nothing</small></button></div>
+    <h2>New model</h2>
+    <label class="tp-name"><span>Name</span><input class="txt" id="tpName" maxlength="24" placeholder="Uses the template name" autocomplete="off"></label>
+    <button class="v2-li v2-sw tp-side" type="button" role="switch" aria-checked="false" id="tpSide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg><span>Open sideways to arrange<small>The phone turns and the board opens in edit mode</small></span><i class="tg" aria-hidden="true"></i></button>
+    <div class="tp-grid"><button class="btn tp-c" type="button" data-wiz="car"><span class="tp-art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span><b>Car / Truck</b><small>Sliders, lights, Turbo, winch</small></button><button class="btn tp-c" type="button" data-wiz="exc"><span class="tp-art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20" /><path d="M16 18h-5" /><path d="M18 5a1 1 0 0 0-1 1v5.573" /><path d="M3 4h8.129a1 1 0 0 1 .99.863L13 11.246" /><path d="M4 11V4" /><path d="M7 15h.01" /><path d="M8 10.1V4" /><circle cx="18" cy="18" r="2" /><circle cx="7" cy="15" r="5" /></svg></span><b>Excavator / crane</b><small>Tracks + double joystick</small></button><button class="btn tp-c" type="button" data-wiz="dual"><span class="tp-art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /><path d="M6 15v-2" /><path d="M12 15V9" /><circle cx="12" cy="6" r="3" /></svg></span><b>Dual stick car</b><small>Two joysticks</small></button><button class="btn tp-c" type="button" data-wiz="four"><span class="tp-art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span><b>Robot (4 motors)</b><small>Four meters + joystick</small></button><button class="btn tp-c" type="button" data-wiz="copy" id="tpCopy"><span class="tp-art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></span><b>Copy this model</b><small>Every widget of the current model</small></button><button class="btn tp-c tp-empty" type="button" data-wiz="empty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><b>Empty board</b><small>Start from nothing</small></button></div>
   </section>
 
   <!-- 4 · Settings -->
@@ -2628,7 +2630,7 @@ html.tk-open .toast{z-index:9100}
     <div class="vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
     <button class="v2-li v2-sw  sg-c" type="button" id="sFb" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2" /><path d="m22 8-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="2" /></svg><span>Vibration &amp; sound</span><i class="tg" aria-hidden="true"></i></button>
     <div class="v2-thl sg-d">Theme</div>
-    <div class="v2-th sg-d" id="sTheme" role="radiogroup" aria-label="Theme"><button type="button" role="radio" data-th="dark"><span class="sw" style="background:#12151b"><i style="background:#ffc400;width:40%"></i><i style="background:#2a303b"></i></span>Dark</button><button type="button" role="radio" data-th="light"><span class="sw" style="background:#eef0f3"><i style="background:#d9a400;width:40%"></i><i style="background:#c9ced6"></i></span>Light</button><button type="button" role="radio" data-th="hc"><span class="sw" style="background:#000"><i style="background:#ffe600;width:40%"></i><i style="background:#fff"></i></span>Outdoor</button></div>
+    <div class="v2-thm sg-d" id="sTheme" role="radiogroup" aria-label="Theme"><button type="button" role="radio" data-th="dark"><span class="sw" style="background:#12151b"><i style="background:#ffc400;width:40%"></i><i style="background:#2a303b"></i></span>Dark</button><button type="button" role="radio" data-th="light"><span class="sw" style="background:#eef0f3"><i style="background:#d9a400;width:40%"></i><i style="background:#c9ced6"></i></span>Light</button><button type="button" role="radio" data-th="hc"><span class="sw" style="background:#000"><i style="background:#ffe600;width:40%"></i><i style="background:#fff"></i></span>Outdoor</button></div>
     <button class="v2-li v2-sw sg-d sel-hid" type="button" id="sLight" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg><span>Light theme (outdoors)</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li sg-d" type="button" id="sText"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 16 2.536-7.328a1.02 1.02 1 0 1 1.928 0L22 16" /><path d="M15.697 14h5.606" /><path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16" /><path d="M3.304 13h6.392" /></svg><span>Text size</span><small id="sTextV">Normal</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button class="v2-li v2-sw sg-d sel-hid" type="button" id="sHC" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 18a6 6 0 0 0 0-12z" /></svg><span>High contrast (outdoor)</span><i class="tg" aria-hidden="true"></i></button>
@@ -2878,7 +2880,7 @@ html.tk-open .toast{z-index:9100}
         <p class="note">Touch and hold the joystick with one thumb. Up and down drives. Tilt the phone left or right like a steering wheel to steer. It works with the left joystick, or the first joystick on the Board. Hold the phone upright or sideways, not flat.</p>
       </section>
 
-        <div class="nh-tools dt-grid" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" data-go="d-rec"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq" data-go="d-seq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Sequences</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt" data-go="m-tilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button></div>
+        <div class="nh-tools dt-grid" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><div class="dt-cell"><button class="v2-li nh-li" type="button" id="dtRec" aria-pressed="false"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="dt-more" type="button" id="dtRecGo" data-go="d-rec" aria-label="Recordings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></button></div><div class="dt-cell"><button class="v2-li nh-li" type="button" id="dtSeq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Sequences</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="dt-more" type="button" id="dtSeqGo" data-go="d-seq" aria-label="All sequences"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></button></div><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><div class="dt-cell"><button class="v2-li nh-li" type="button" id="dtTilt" aria-pressed="false"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="dt-more" type="button" id="dtTiltGo" data-go="m-tilt" aria-label="Tilt steering settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 17H5" /><path d="M19 7h-9" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg></button></div><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button></div>
       <section class="card" id="seqCard">
         <h2>Sequences</h2>
         <p class="note" style="margin-top:0">Each sequence becomes a quick action button. Open the editor to place blocks on a track for each channel.</p>
@@ -2928,22 +2930,22 @@ html.tk-open .toast{z-index:9100}
         <div class="set"><label>Trigger channel (R2 forward, L2 reverse)<select id="gpTrig"></select></label></div>
         <div class="set-row"><label for="gpRu"><span class="set-top"><span>Ramp up (held buttons and sticks)</span><output id="gpRuO">1.0 s</output></span></label><input id="gpRu" type="range" min="0" max="30" step="1" value="10"></div>
         <div class="set-row"><label for="gpRd"><span class="set-top"><span>Ramp down (when let go)</span><output id="gpRdO">Straight to 0</output></span></label><input id="gpRd" type="range" min="0" max="30" step="1" value="0"></div>
-        <details class="adv" id="gpLsBox"><summary>Left stick to channels</summary>
+        <details class="adv" id="gpLsBox"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /><path d="M6 15v-2" /><path d="M12 15V9" /><circle cx="12" cy="6" r="3" /></svg>Left stick to channels</summary>
           <div class="set hmrow" style="margin-top:8px"><label>Up / down<select id="gpLsA"></select></label><label>Left / right<select id="gpLsB"></select></label></div>
           <div class="set"><label>Steering<select id="gpLsMx"><option value="0">Separate (up/down and left/right)</option><option value="1">Mixed (tank: left and right track)</option></select></label></div>
           <p class="note">When a channel is chosen, the stick drives it directly instead of the board joystick.</p>
         </details>
-        <details class="adv" id="gpRsBox"><summary>Right stick to channels</summary>
+        <details class="adv" id="gpRsBox"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /><path d="M6 15v-2" /><path d="M12 15V9" /><circle cx="12" cy="6" r="3" /></svg>Right stick to channels</summary>
           <div class="set hmrow" style="margin-top:8px"><label>Up / down<select id="gpRsA"></select></label><label>Left / right<select id="gpRsB"></select></label></div>
           <div class="set"><label>Steering<select id="gpRsMx"><option value="0">Separate (up/down and left/right)</option><option value="1">Mixed (tank: left and right track)</option></select></label></div>
           <p class="note">When a channel is chosen, the right stick drives it directly, even if the board has no second joystick.</p>
         </details>
-        <details class="adv"><summary>Button mapping</summary><div class="gpcopy" id="gpCopyBox"><button class="btn pri" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy from another model…</span></button><select id="gpCopy" aria-label="Copy the gamepad setup from another model"></select></div><div class="set" id="gpMap" style="margin-top:8px"></div></details>
-        <details class="adv" id="gpCmbBox"><summary>L1 shortcuts</summary><p class="note">Hold L1 and press another button. Once any shortcut is set, L1 is only the shortcut key.</p><div class="set" id="gpCmb" style="margin-top:8px"></div></details>
-        <details class="adv" id="gpRawBox"><summary>Raw input (for checking a controller)</summary><p class="note">Press a button or move a stick: the numbers the phone reports show here. Tell us what L3 and R3 show if they do not work.</p><pre class="v2-raw" id="gpRaw" aria-live="off">No controller.</pre></details>
+        <details class="adv"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg>Button mapping</summary><div class="gpcopy" id="gpCopyBox"><button class="btn pri" type="button" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy from another model…</span></button><select id="gpCopy" aria-label="Copy the gamepad setup from another model"></select></div><div class="set" id="gpMap" style="margin-top:8px"></div></details>
+        <details class="adv" id="gpCmbBox"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" /></svg>L1 shortcuts</summary><p class="note">Hold L1 and press another button. Once any shortcut is set, L1 is only the shortcut key.</p><div class="set" id="gpCmb" style="margin-top:8px"></div></details>
+        <details class="adv" id="gpRawBox"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg>Raw input (for checking a controller)</summary><p class="note">Press a button or move a stick: the numbers the phone reports show here. Tell us what L3 and R3 show if they do not work.</p><pre class="v2-raw" id="gpRaw" aria-live="off">No controller.</pre></details>
         <div class="gpe" id="gpExtras">
           <div class="gpe-cap" id="gpeCaps"></div>
-          <details class="adv gpe-sec" id="gpeRb"><summary>Vibration</summary>
+          <details class="adv gpe-sec" id="gpeRb"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2" /><path d="m22 8-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="2" /></svg>Vibration</summary>
             <label class="check" for="gpeRbOn"><input id="gpeRbOn" type="checkbox">Vibrate the controller</label>
             <div class="gpe-dep"><div class="set-row"><label for="gpeRbSt"><span class="set-top"><span>Strength</span><output id="gpeRbStO">70%</output></span></label><input id="gpeRbSt" type="range" min="10" max="100" step="5" value="70"></div>
             <label class="check" for="gpeRbSpd"><input id="gpeRbSpd" type="checkbox">Feel the speed (rumble grows with motor power)</label>
@@ -2952,7 +2954,7 @@ html.tk-open .toast{z-index:9100}
             <div class="gpe-evs gpe-evl" id="gpeRbEv"></div>
             <button class="btn gpe-test" id="gpeRbTest" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2"/><path d="m22 8-2 2 2 2-2 2 2 2"/><rect width="8" height="14" x="8" y="5" rx="1"/></svg><span>Test vibration</span></button></div>
           </details>
-          <details class="adv gpe-sec" id="gpeLt"><summary>Light bar</summary>
+          <details class="adv gpe-sec" id="gpeLt"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>Light bar</summary>
             <div class="gpe-evs gpe-lm" id="gpeLtM" role="group" aria-label="Light bar colour"><button type="button" data-m="mode">By drive mode</button><button type="button" data-m="pow">By power</button><button type="button" data-m="model">By model</button><button type="button" data-m="one">One colour</button><button type="button" data-m="off">Off</button></div>
             <div class="gpe-sw" id="gpeLtSw"></div>
             <div class="set-row"><label for="gpeLtBr"><span class="set-top"><span>Brightness</span><output id="gpeLtBrO">60%</output></span></label><input id="gpeLtBr" type="range" min="10" max="100" step="5" value="60"></div>
@@ -2960,14 +2962,14 @@ html.tk-open .toast{z-index:9100}
             <label class="check" for="gpeLtBat"><input id="gpeLtBat" type="checkbox">Yellow when the phone battery is low</label>
             <label class="check" for="gpeLtDs"><input id="gpeLtDs" type="checkbox">Slow yellow blink when the controller battery is low</label>
           </details>
-          <details class="adv gpe-sec" id="gpeTi"><summary>Tilt to steer</summary>
+          <details class="adv gpe-sec" id="gpeTi"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg>Tilt to steer</summary>
             <label class="check" for="gpeTiOn"><input id="gpeTiOn" type="checkbox">Tilt the controller to steer</label>
             <div class="gpe-rows"><label>Channel<select id="gpeTiC"></select></label></div>
             <div class="set-row"><label for="gpeTiDeg"><span class="set-top"><span>Tilt for full turn</span><output id="gpeTiDegO">35°</output></span></label><input id="gpeTiDeg" type="range" min="15" max="60" step="5" value="35"></div>
             <label class="check" for="gpeTiInv"><input id="gpeTiInv" type="checkbox">Swap left and right</label>
             <pre class="v2-raw gpe-raw" id="gpeTiRaw" aria-live="off">Tilt the controller: the angle shows here.</pre>
           </details>
-          <details class="adv gpe-sec" id="gpeTp"><summary>Touchpad click</summary>
+          <details class="adv gpe-sec" id="gpeTp"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8" /><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2" /><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1" /><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10" /><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></svg>Touchpad click</summary>
             <label class="check" for="gpeTpOn"><input id="gpeTpOn" type="checkbox">Use the touchpad click</label>
             <div class="gpe-rows" id="gpeTpRows"></div>
             <pre class="v2-raw gpe-raw" id="gpeTpRaw" aria-live="off">Click the touchpad: it shows here.</pre>
