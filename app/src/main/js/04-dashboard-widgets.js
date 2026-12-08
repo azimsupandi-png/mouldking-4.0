@@ -826,7 +826,7 @@
     }
     bdGrid.classList.toggle('editing',dash&&bdEditing);
     $('#dbEdit').setAttribute('aria-pressed',String(bdEditing));
-    $('#dbEdit').textContent=bdEditing?'Done':'Edit';
+    (function(){var de=$('#dbEdit'),bl=de.querySelector('.db-bl');if(bl) bl.textContent=bdEditing?'Done':'Edit'; else de.textContent=bdEditing?'Done':'Edit';de.classList.toggle('db-txt',!!bdEditing)})();
     var tiltTaken=false;
     C.board.forEach(function(it){
       var el=document.createElement('div');

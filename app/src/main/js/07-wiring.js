@@ -437,7 +437,7 @@ function wrFrame(ts){WR.raf=0;
  if(hl&&lu&&WR.ledK){var K=WR.ledK,u=(((ts-(WR.ledT0||0))/1000)%K.dur)/K.dur,v=0;
   for(var j=1;j<K.kt.length;j++){if(u<=K.kt[j]){var a=K.kt[j-1],b2=K.kt[j];v=K.vs[j-1]+(K.vs[j]-K.vs[j-1])*(b2>a?(u-a)/(b2-a):1);break}}
   var lb=hl.querySelectorAll('.lb');for(var j2=0;j2<lb.length;j2++){var o=(+lb[j2].getAttribute('data-hi')*v).toFixed(2);if(lb[j2]._o!==o){lb[j2]._o=o;lb[j2].style.opacity=o}}}
- var led=WR.root.getElementById('pLed');if(led) led.setAttribute('fill',!S.connected?'#59606c':any?(Math.sin(ts/166)>0?'#3dffb0':'#1D9E75'):'#3b9cff');
+ 
  wrPanelPaint();
  WR.raf=requestAnimationFrame(wrFrame)}
 
@@ -765,7 +765,8 @@ return API;
     if(v2FS) v2T(v2FS.querySelector('small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
     var pl=$('#v2Pill');
     if(pl){
-      var ptx=real?(hubMsg||(S.connected?'Hub active':'Tap to connect')):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
+      var many=real&&activeSlots().length>1;
+      var ptx=real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
       if(st==='on'&&pl._st&&pl._st!=='on'){pl.classList.remove('v2-pulse');void pl.offsetWidth;pl.classList.add('v2-pulse')}
       pl._st=st;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');
@@ -779,7 +780,6 @@ return API;
       pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', phone battery '+bm[1]+'%':'')+(pm[1]?', controller battery '+pm[1]+'%':''));
     }
     // settings values
-    v2T($('#sHubSt'),busy?'…':S.connected?'Active':'Off');
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
     $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
     $('#sFb').setAttribute('aria-checked',String(!!(store.prefs.sound||store.prefs.haptic)));

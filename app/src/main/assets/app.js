@@ -2612,6 +2612,7 @@ try{
     if(recStopB) recStopB.disabled=!S.play;
     if(recResetB) recResetB.disabled=!S.play||!!(S.play.seq||S.play.tl);
     var hint=$('#recHint');if(hint) hint.hidden=!!C.rec.length&&!S.rec;
+    pausePaint();
     ['.rp-name','#recToSeq','.rp-q','#recEd'].forEach(function(q){var e=$('#recCard '+q)||$(q);if(e) e.hidden=!C.rec.length});
     if(hint){var hs=hint.querySelector('span'),ht=S.rec?'Recording on the Drive dashboard. Press the record button there to stop.':'To record, press the record button on the Drive dashboard. Recordings appear here.';if(hs.textContent!==ht) hs.textContent=ht}
     recDel.disabled=!cur||!!S.rec||!!S.play;
@@ -2637,6 +2638,12 @@ try{
     if(bi) bi.style.transform='scaleX('+(dur?(pos/dur).toFixed(4):0)+')';
     if(recDeck){var st=S.play?(S.play.paused?'pause':'play'):'stop';if(recDeck.getAttribute('data-s')!==st) recDeck.setAttribute('data-s',st)}
   }
+  // a paused replay keeps the board locked: say so on Drive, with Resume and Stop
+  function pausePaint(){var d=$('#dPause');if(!d) return;var on=!!(S.play&&S.play.paused);if(d.hidden===on) d.hidden=!on;
+    if(on){var t=(S.play.rec.name||'Recording')+' · '+fmtTime(Math.max(0,S.play.paused-S.play.start)),sp=d.querySelector('.dp-tx');if(sp._t!==t){sp._t=t;sp.innerHTML='';sp.appendChild(document.createTextNode('Replay paused'));var sm=document.createElement('small');sm.textContent=t+' · board locked';sp.appendChild(sm)}}}
+  (function(){var d=$('#dPause');if(!d) return;
+    d.querySelector('.dp-go').addEventListener('click',function(){resumePlay();feedback('tap')});
+    d.querySelector('.dp-x').addEventListener('click',function(){stopPlay(true);feedback('ok')})})();
   // pause: motors go to 0 and the time stands still; resume carries on from the same point
   function pausePlay(){var p=S.play;if(!p||p.paused||p.seq||p.tl) return;p.paused=performance.now();for(var z=0;z<NMAX;z++) setT(z,0,false,true);paintRec()}
   function resumePlay(){var p=S.play;if(!p||!p.paused) return;p.start+=performance.now()-p.paused;p.paused=0;paintRec()}
@@ -2646,6 +2653,14 @@ try{
     var v=rt.t.slice();
     var changed=force||!S.rec.last||v.some(function(x,i){return x!==S.rec.last[i]});
     if(changed){S.rec.pts.push([Math.round(el)].concat(v));S.rec.last=v}
+  }
+  // recording starts only on the Drive dashboard (gamepad, voice and the record buttons all come here)
+  function recToggleDash(){
+    if(S.rec){stopRecord();return true}
+    if(V2.v!=='drive'){toast('Recording starts from the Drive dashboard.');return false}
+    if(S.estop){toast('Release E-Stop first.');return false}
+    if(S.play){toast('Stop the replay first.');return false}
+    startRecord();return true;
   }
   function startRecord(){
     if(S.estop||S.play||S.rec) return;
@@ -3007,7 +3022,8 @@ try{
   }
   var recQBtns=[];
   function runRecBtn(r){
-    if(S.play&&S.play.rid===r.id){stopPlay(true);return}
+    if(S.play&&S.play.rid===r.id&&!S.play.paused){stopPlay(true);return}
+    if(S.play&&S.play.paused) stopPlay(true);
     if(S.play||S.rec||S.estop) return;
     startPlay(r,{rid:r.id});
   }
@@ -4988,7 +5004,7 @@ try{
     }
     bdGrid.classList.toggle('editing',dash&&bdEditing);
     $('#dbEdit').setAttribute('aria-pressed',String(bdEditing));
-    $('#dbEdit').textContent=bdEditing?'Done':'Edit';
+    (function(){var de=$('#dbEdit'),bl=de.querySelector('.db-bl');if(bl) bl.textContent=bdEditing?'Done':'Edit'; else de.textContent=bdEditing?'Done':'Edit';de.classList.toggle('db-txt',!!bdEditing)})();
     var tiltTaken=false;
     C.board.forEach(function(it){
       var el=document.createElement('div');
@@ -6722,7 +6738,7 @@ try{
   function padCombo(a){
     if(a.charAt(0)==='s'){if(!S.estop) runSeq(a.slice(2));return}
     if(a==='z'){if(!S.play&&!S.estop) zeroAll();return}
-    if(a==='R'){if(S.rec) stopRecord(); else startRecord();return}
+    if(a==='R'){recToggleDash();return}
     if(a==='md'){var lm=store.prefs.lim||[],ci=0;for(var i=0;i<lm.length;i++) if(lm[i]&&lm[i].l===C.limit) ci=i;var nb=document.getElementById('limP'+((ci+1)%Math.max(1,lm.length)));if(nb) nb.click();return}
     if(a==='mn'||a==='mp'){var ps=store.profiles||[];if(ps.length<2) return;var k=0;ps.forEach(function(p,i){if(p.id===store.active) k=i});
       var np=ps[(k+(a==='mn'?1:-1)+ps.length)%ps.length];releasePad();switchProfile(np.id);var sel=document.getElementById('prof');if(sel) sel.value=np.id;toast(tr2('Model')+': '+(np.name||''),1500);feedback('ok')}
@@ -6781,7 +6797,7 @@ try{
       }
       else if(a.charAt(0)==='s'){if(down&&!was) runSeq(a.slice(2))}
       else if(a==='z'){if(down&&!was&&!S.play&&!S.estop) zeroAll()}
-      else if(a==='R'){if(down&&!was){if(S.rec) stopRecord(); else startRecord()}}
+      else if(a==='R'){if(down&&!was) recToggleDash()}
       else if(a==='P'){if(down&&!was){if(S.play) stopPlay(true); else startPlay(null,{loop:S.loop})}}
       else if(a.charAt(0)==='l'){
         var lc=+a.slice(1);
@@ -7557,7 +7573,7 @@ function wrFrame(ts){WR.raf=0;
  if(hl&&lu&&WR.ledK){var K=WR.ledK,u=(((ts-(WR.ledT0||0))/1000)%K.dur)/K.dur,v=0;
   for(var j=1;j<K.kt.length;j++){if(u<=K.kt[j]){var a=K.kt[j-1],b2=K.kt[j];v=K.vs[j-1]+(K.vs[j]-K.vs[j-1])*(b2>a?(u-a)/(b2-a):1);break}}
   var lb=hl.querySelectorAll('.lb');for(var j2=0;j2<lb.length;j2++){var o=(+lb[j2].getAttribute('data-hi')*v).toFixed(2);if(lb[j2]._o!==o){lb[j2]._o=o;lb[j2].style.opacity=o}}}
- var led=WR.root.getElementById('pLed');if(led) led.setAttribute('fill',!S.connected?'#59606c':any?(Math.sin(ts/166)>0?'#3dffb0':'#1D9E75'):'#3b9cff');
+ 
  wrPanelPaint();
  WR.raf=requestAnimationFrame(wrFrame)}
 
@@ -7885,7 +7901,8 @@ return API;
     if(v2FS) v2T(v2FS.querySelector('small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
     var pl=$('#v2Pill');
     if(pl){
-      var ptx=real?(hubMsg||(S.connected?'Hub active':'Tap to connect')):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
+      var many=real&&activeSlots().length>1;
+      var ptx=real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
       if(st==='on'&&pl._st&&pl._st!=='on'){pl.classList.remove('v2-pulse');void pl.offsetWidth;pl.classList.add('v2-pulse')}
       pl._st=st;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');
@@ -7899,7 +7916,6 @@ return API;
       pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', phone battery '+bm[1]+'%':'')+(pm[1]?', controller battery '+pm[1]+'%':''));
     }
     // settings values
-    v2T($('#sHubSt'),busy?'…':S.connected?'Active':'Off');
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
     $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
     $('#sFb').setAttribute('aria-checked',String(!!(store.prefs.sound||store.prefs.haptic)));
@@ -8317,6 +8333,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:206,items:[["fix","Landscape dashboard bar: Edit, Blocks, Reset and Back are icons, so the model name and the lock always fit beside the record time"],["fix","A paused replay shows a strip on Drive with Resume and Stop (the board was locked with no reason shown)"],["fix","Model cards: the star and the ⋯ button no longer overlap on small phones"],["fix","Bigger touch targets: drive modes, model colours, Show more, diagnostics sections"],["fix","Hub pill with several hubs says Active instead of a cut-off Hub ..."],["better","Sequences: tidier spacing and a name placeholder"],["fix","A quick button for a recording works while a replay is paused"],["fix","Gamepad and voice start recording only on the Drive dashboard"]]},
     {b:205,items:[["better","The Drive record button in portrait looks and works like the landscape one (ring, red light that pulses, time)"],["better","Recording starts and stops only from the Drive dashboard; Record & replay plays, pauses, stops and rewinds"],["better","Record & replay redone: time and progress bar, round play/pause/stop/rewind/loop buttons, Edit recording in labelled parts"],["better","The Undo bar after a delete counts down (also with phone animations off)"]]},
     {b:204,items:[["better","Slider ticks moved into each slider widget's settings (Slider ticks and Tick strength); the Settings rows are gone"],["better","Battery saver row is one line"]]},
     {b:203,items:[["new","Hubs & names: Identify blinks the light ports of one hub 3 times, so you can tell the hubs apart"],["new","Undo for 6 sec after deleting a model, a recording or a sequence"],["new","When the hub link drops, the app tries again up to 5 times with a countdown on Home (motors stay at 0); Stop trying ends it"],["new","Slider ticks: the phone gives a short tick as a control you drag passes 0, 50 and 100 (Settings › Sound & connection)"],["new","Battery saver when idle: after 5 sec with every output at 0 the radio advertises less often; the first touch brings full rate back (off by default)"],["new","Press and hold a widget title on the board to see its port, hub, type, output, curve and max"],["fix","The old lost-link banner showed \\u00b7 instead of a dot"]]},
@@ -8998,7 +9015,7 @@ return API;
   uiEvery(function(){v2UnCheck();v2UnPaint()},250);
 
   // ---- 12 · Focus mode (landscape): only the controls, E-Stop and a small status ----
-  function v2Focus(){var on=!!store.prefs.focus;v2Tog(R2,'v2-focus',on);var b=$('#dbFocus');if(b&&b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))}
+  function v2Focus(){var on=!!store.prefs.focus;v2Tog(R2,'v2-focus',on);}
   // Focus mode is gone (its button made way for Record); anyone who had it on gets the full bar back
   if(store.prefs.focus){store.prefs.focus=false;save()}
   // landscape bar: Record / stop recording, the running time while it records
@@ -9023,7 +9040,7 @@ return API;
       [/\b(eco|economy)\b/,function(){var b=$('#limP0');if(b) b.click();return 'Eco mode'}],
       [/\b(normal)\b/,function(){var b=$('#limP1');if(b) b.click();return 'Normal mode'}],
       [/\b(sport|turbo mode)\b/,function(){var b=$('#limP2');if(b) b.click();return 'Sport mode'}],
-      [/\b(record|recording)\b/,function(){if(S.rec){stopRecord();return 'Recording stopped'}startRecord();return 'Recording'}],
+      [/\b(record|recording)\b/,function(){var was=!!S.rec;if(!recToggleDash()) return '';return was?'Recording stopped':'Recording'}],
       [/\b(replay|play back|playback)\b/,function(){if(S.play){stopPlay(true);return 'Replay stopped'}startPlay(null,{loop:S.loop});return 'Replay'}],
       [/\brun (.+)$/,function(m){var q=m[1].trim(),sq=(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase()===q})[0]||(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase().indexOf(q)>=0})[0];
         if(!sq) return '';runSeq(sq.id);return 'Run '+sq.name}],
@@ -9064,8 +9081,8 @@ return API;
     var t=on?Math.floor((performance.now()-S.rec.start)/1000):0,tx=on?(Math.floor(t/60)+':'+('0'+t%60).slice(-2)):'';
     ['#dbRec','#dRec'].forEach(function(q){var b=$(q);if(!b) return;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on));v2T(b.querySelector('span'),tx);
       var al=on?tr2('Stop recording')+' '+tx:tr2('Record');if(b.getAttribute('aria-label')!==al){b.setAttribute('aria-label',al);b.title=al}})}
-  v2Click('#dRec',function(){if(S.rec){stopRecord();feedback('ok')}else{if(S.estop){toast(tr2('Release E-Stop first.'));return}if(S.play){toast(tr2('Stop the replay first.'));return}startRecord();feedback('hold')}dbRecPaint()});
-  v2Click('#dbRec',function(){if(S.rec){stopRecord();feedback('ok')}else{if(S.estop){toast(tr2('Release E-Stop first.'));return}if(S.play){toast(tr2('Stop the replay first.'));return}startRecord();feedback('hold')}dbRecPaint()});
+  v2Click('#dRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
+  v2Click('#dbRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
   setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint()},500);
 
   // ---- 4 · Reconnect when the app is opened, if the hub link was on last time ----
@@ -9526,7 +9543,7 @@ return API;
       if(a==='pow'){pow(dir<0?-10:10);return}
       if(a==='seq1'){quick(0);return}if(a==='seq2'){quick(1);return}
       if(a==='seq'){quick(dir<0?1:0);return}
-      if(a==='rec'){if(S.rec) stopRecord();else startRecord();return}}
+      if(a==='rec'){recToggleDash();return}}
     function tpRaw(t){var el=document.getElementById('gpeTpRaw');if(el&&document.getElementById('gpeTp').open) el.textContent=t}
     // touchpad click (Android passes only the click; one click waits a moment in case a second one follows)
     window.onPadTouch=function(k){

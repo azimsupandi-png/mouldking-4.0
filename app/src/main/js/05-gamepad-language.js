@@ -172,7 +172,7 @@
   function padCombo(a){
     if(a.charAt(0)==='s'){if(!S.estop) runSeq(a.slice(2));return}
     if(a==='z'){if(!S.play&&!S.estop) zeroAll();return}
-    if(a==='R'){if(S.rec) stopRecord(); else startRecord();return}
+    if(a==='R'){recToggleDash();return}
     if(a==='md'){var lm=store.prefs.lim||[],ci=0;for(var i=0;i<lm.length;i++) if(lm[i]&&lm[i].l===C.limit) ci=i;var nb=document.getElementById('limP'+((ci+1)%Math.max(1,lm.length)));if(nb) nb.click();return}
     if(a==='mn'||a==='mp'){var ps=store.profiles||[];if(ps.length<2) return;var k=0;ps.forEach(function(p,i){if(p.id===store.active) k=i});
       var np=ps[(k+(a==='mn'?1:-1)+ps.length)%ps.length];releasePad();switchProfile(np.id);var sel=document.getElementById('prof');if(sel) sel.value=np.id;toast(tr2('Model')+': '+(np.name||''),1500);feedback('ok')}
@@ -231,7 +231,7 @@
       }
       else if(a.charAt(0)==='s'){if(down&&!was) runSeq(a.slice(2))}
       else if(a==='z'){if(down&&!was&&!S.play&&!S.estop) zeroAll()}
-      else if(a==='R'){if(down&&!was){if(S.rec) stopRecord(); else startRecord()}}
+      else if(a==='R'){if(down&&!was) recToggleDash()}
       else if(a==='P'){if(down&&!was){if(S.play) stopPlay(true); else startPlay(null,{loop:S.loop})}}
       else if(a.charAt(0)==='l'){
         var lc=+a.slice(1);

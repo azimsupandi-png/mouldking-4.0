@@ -407,6 +407,7 @@
     if(recStopB) recStopB.disabled=!S.play;
     if(recResetB) recResetB.disabled=!S.play||!!(S.play.seq||S.play.tl);
     var hint=$('#recHint');if(hint) hint.hidden=!!C.rec.length&&!S.rec;
+    pausePaint();
     ['.rp-name','#recToSeq','.rp-q','#recEd'].forEach(function(q){var e=$('#recCard '+q)||$(q);if(e) e.hidden=!C.rec.length});
     if(hint){var hs=hint.querySelector('span'),ht=S.rec?'Recording on the Drive dashboard. Press the record button there to stop.':'To record, press the record button on the Drive dashboard. Recordings appear here.';if(hs.textContent!==ht) hs.textContent=ht}
     recDel.disabled=!cur||!!S.rec||!!S.play;
@@ -432,6 +433,12 @@
     if(bi) bi.style.transform='scaleX('+(dur?(pos/dur).toFixed(4):0)+')';
     if(recDeck){var st=S.play?(S.play.paused?'pause':'play'):'stop';if(recDeck.getAttribute('data-s')!==st) recDeck.setAttribute('data-s',st)}
   }
+  // a paused replay keeps the board locked: say so on Drive, with Resume and Stop
+  function pausePaint(){var d=$('#dPause');if(!d) return;var on=!!(S.play&&S.play.paused);if(d.hidden===on) d.hidden=!on;
+    if(on){var t=(S.play.rec.name||'Recording')+' · '+fmtTime(Math.max(0,S.play.paused-S.play.start)),sp=d.querySelector('.dp-tx');if(sp._t!==t){sp._t=t;sp.innerHTML='';sp.appendChild(document.createTextNode('Replay paused'));var sm=document.createElement('small');sm.textContent=t+' · board locked';sp.appendChild(sm)}}}
+  (function(){var d=$('#dPause');if(!d) return;
+    d.querySelector('.dp-go').addEventListener('click',function(){resumePlay();feedback('tap')});
+    d.querySelector('.dp-x').addEventListener('click',function(){stopPlay(true);feedback('ok')})})();
   // pause: motors go to 0 and the time stands still; resume carries on from the same point
   function pausePlay(){var p=S.play;if(!p||p.paused||p.seq||p.tl) return;p.paused=performance.now();for(var z=0;z<NMAX;z++) setT(z,0,false,true);paintRec()}
   function resumePlay(){var p=S.play;if(!p||!p.paused) return;p.start+=performance.now()-p.paused;p.paused=0;paintRec()}
@@ -441,6 +448,14 @@
     var v=rt.t.slice();
     var changed=force||!S.rec.last||v.some(function(x,i){return x!==S.rec.last[i]});
     if(changed){S.rec.pts.push([Math.round(el)].concat(v));S.rec.last=v}
+  }
+  // recording starts only on the Drive dashboard (gamepad, voice and the record buttons all come here)
+  function recToggleDash(){
+    if(S.rec){stopRecord();return true}
+    if(V2.v!=='drive'){toast('Recording starts from the Drive dashboard.');return false}
+    if(S.estop){toast('Release E-Stop first.');return false}
+    if(S.play){toast('Stop the replay first.');return false}
+    startRecord();return true;
   }
   function startRecord(){
     if(S.estop||S.play||S.rec) return;
@@ -802,7 +817,8 @@
   }
   var recQBtns=[];
   function runRecBtn(r){
-    if(S.play&&S.play.rid===r.id){stopPlay(true);return}
+    if(S.play&&S.play.rid===r.id&&!S.play.paused){stopPlay(true);return}
+    if(S.play&&S.play.paused) stopPlay(true);
     if(S.play||S.rec||S.estop) return;
     startPlay(r,{rid:r.id});
   }

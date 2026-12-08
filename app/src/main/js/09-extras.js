@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:206,items:[["fix","Landscape dashboard bar: Edit, Blocks, Reset and Back are icons, so the model name and the lock always fit beside the record time"],["fix","A paused replay shows a strip on Drive with Resume and Stop (the board was locked with no reason shown)"],["fix","Model cards: the star and the ⋯ button no longer overlap on small phones"],["fix","Bigger touch targets: drive modes, model colours, Show more, diagnostics sections"],["fix","Hub pill with several hubs says Active instead of a cut-off Hub ..."],["better","Sequences: tidier spacing and a name placeholder"],["fix","A quick button for a recording works while a replay is paused"],["fix","Gamepad and voice start recording only on the Drive dashboard"]]},
     {b:205,items:[["better","The Drive record button in portrait looks and works like the landscape one (ring, red light that pulses, time)"],["better","Recording starts and stops only from the Drive dashboard; Record & replay plays, pauses, stops and rewinds"],["better","Record & replay redone: time and progress bar, round play/pause/stop/rewind/loop buttons, Edit recording in labelled parts"],["better","The Undo bar after a delete counts down (also with phone animations off)"]]},
     {b:204,items:[["better","Slider ticks moved into each slider widget's settings (Slider ticks and Tick strength); the Settings rows are gone"],["better","Battery saver row is one line"]]},
     {b:203,items:[["new","Hubs & names: Identify blinks the light ports of one hub 3 times, so you can tell the hubs apart"],["new","Undo for 6 sec after deleting a model, a recording or a sequence"],["new","When the hub link drops, the app tries again up to 5 times with a countdown on Home (motors stay at 0); Stop trying ends it"],["new","Slider ticks: the phone gives a short tick as a control you drag passes 0, 50 and 100 (Settings › Sound & connection)"],["new","Battery saver when idle: after 5 sec with every output at 0 the radio advertises less often; the first touch brings full rate back (off by default)"],["new","Press and hold a widget title on the board to see its port, hub, type, output, curve and max"],["fix","The old lost-link banner showed \\u00b7 instead of a dot"]]},
@@ -682,7 +683,7 @@
   uiEvery(function(){v2UnCheck();v2UnPaint()},250);
 
   // ---- 12 · Focus mode (landscape): only the controls, E-Stop and a small status ----
-  function v2Focus(){var on=!!store.prefs.focus;v2Tog(R2,'v2-focus',on);var b=$('#dbFocus');if(b&&b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))}
+  function v2Focus(){var on=!!store.prefs.focus;v2Tog(R2,'v2-focus',on);}
   // Focus mode is gone (its button made way for Record); anyone who had it on gets the full bar back
   if(store.prefs.focus){store.prefs.focus=false;save()}
   // landscape bar: Record / stop recording, the running time while it records
@@ -707,7 +708,7 @@
       [/\b(eco|economy)\b/,function(){var b=$('#limP0');if(b) b.click();return 'Eco mode'}],
       [/\b(normal)\b/,function(){var b=$('#limP1');if(b) b.click();return 'Normal mode'}],
       [/\b(sport|turbo mode)\b/,function(){var b=$('#limP2');if(b) b.click();return 'Sport mode'}],
-      [/\b(record|recording)\b/,function(){if(S.rec){stopRecord();return 'Recording stopped'}startRecord();return 'Recording'}],
+      [/\b(record|recording)\b/,function(){var was=!!S.rec;if(!recToggleDash()) return '';return was?'Recording stopped':'Recording'}],
       [/\b(replay|play back|playback)\b/,function(){if(S.play){stopPlay(true);return 'Replay stopped'}startPlay(null,{loop:S.loop});return 'Replay'}],
       [/\brun (.+)$/,function(m){var q=m[1].trim(),sq=(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase()===q})[0]||(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase().indexOf(q)>=0})[0];
         if(!sq) return '';runSeq(sq.id);return 'Run '+sq.name}],
@@ -748,8 +749,8 @@
     var t=on?Math.floor((performance.now()-S.rec.start)/1000):0,tx=on?(Math.floor(t/60)+':'+('0'+t%60).slice(-2)):'';
     ['#dbRec','#dRec'].forEach(function(q){var b=$(q);if(!b) return;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on));v2T(b.querySelector('span'),tx);
       var al=on?tr2('Stop recording')+' '+tx:tr2('Record');if(b.getAttribute('aria-label')!==al){b.setAttribute('aria-label',al);b.title=al}})}
-  v2Click('#dRec',function(){if(S.rec){stopRecord();feedback('ok')}else{if(S.estop){toast(tr2('Release E-Stop first.'));return}if(S.play){toast(tr2('Stop the replay first.'));return}startRecord();feedback('hold')}dbRecPaint()});
-  v2Click('#dbRec',function(){if(S.rec){stopRecord();feedback('ok')}else{if(S.estop){toast(tr2('Release E-Stop first.'));return}if(S.play){toast(tr2('Stop the replay first.'));return}startRecord();feedback('hold')}dbRecPaint()});
+  v2Click('#dRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
+  v2Click('#dbRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
   setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint()},500);
 
   // ---- 4 · Reconnect when the app is opened, if the hub link was on last time ----
@@ -1210,7 +1211,7 @@
       if(a==='pow'){pow(dir<0?-10:10);return}
       if(a==='seq1'){quick(0);return}if(a==='seq2'){quick(1);return}
       if(a==='seq'){quick(dir<0?1:0);return}
-      if(a==='rec'){if(S.rec) stopRecord();else startRecord();return}}
+      if(a==='rec'){recToggleDash();return}}
     function tpRaw(t){var el=document.getElementById('gpeTpRaw');if(el&&document.getElementById('gpeTp').open) el.textContent=t}
     // touchpad click (Android passes only the click; one click waits a moment in case a second one follows)
     window.onPadTouch=function(k){

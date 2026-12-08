@@ -2483,6 +2483,26 @@ html.tk-open .toast{z-index:9100}
 #recCard.rp > h2{display:none}
 #recCard.rp [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.rp-b,.rp-ed .rp-cd{transition:none}}
+
+/* build 206 · audit fixes */
+html.dash-l #dashBar .db-bi{width:20px;height:20px;flex:none}
+html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbReset,#dbBack) > .db-bl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbReset,#dbBack){width:40px;min-width:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbReset,#dbBack)[hidden]{display:none!important}
+html:not(.dash-l) #dashBar .db-bi{display:none}
+html.dash-l #dashBar > #dbEdit.db-txt{width:auto;padding:0 14px!important}html.dash-l #dashBar > #dbEdit.db-txt > .db-bi{display:none}html.dash-l #dashBar > #dbEdit.db-txt > .db-bl{position:static;width:auto;height:auto;clip:auto}
+html.dash-l #dbModel{min-width:130px!important}
+html[data-v=drive] main > #dPause:not([hidden]){display:flex!important}#dPause{display:none}#dPause[hidden]{display:none!important}
+.dp-strip > .ic{flex:none;width:20px;height:20px;fill:currentColor;stroke:none}
+.dp-strip .dp-tx{flex:1;min-width:0;line-height:1.35;font-weight:600}
+.dp-strip .btn{flex:none;min-height:40px;padding:0 12px}.dp-strip .dp-tx small{display:block;font-weight:500;opacity:.8}
+html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:110;width:min(560px,calc(100% - 24px));margin:0;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.v2-mcard .v2-more{top:4px!important;right:48px!important;bottom:auto}
+.v2-seg3 button{min-height:44px;border-radius:22px}
+.swatches{gap:12px!important}.swatches .sw{position:relative}.swatches .sw::after{content:"";position:absolute;inset:-7px;border-radius:50%}
+.nf-i{width:40px;height:40px;margin:-10px -8px -10px 0}
+.v2-subd>summary{min-height:44px;display:flex;align-items:center;padding:0}
+#seqCard .note{margin-bottom:12px}#seqCard .rec-label{margin-top:4px}
 </style>
 </head>
 <body>
@@ -2641,6 +2661,7 @@ html.tk-open .toast{z-index:9100}
 
   <!-- 2 · Drive header: model chip, edit, quick record -->
   <div class="dw-strip" id="dWarn" hidden role="status"><span class="dw-ic" aria-hidden="true">!</span><span class="dw-tx" id="dWarnTx"></span><button class="btn dw-go" id="dWarnGo" type="button">Run tests ›</button><button class="dw-x" id="dWarnX" type="button" aria-label="Hide this reminder">×</button></div>
+  <div class="dw-strip dp-strip" id="dPause" hidden role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><span class="dp-tx"></span><button class="btn dp-go" type="button">Resume</button><button class="btn dp-x" type="button">Stop</button></div>
   <div class="v2-dhead" id="dHead">
     <label class="v2-mchip"><span class="v2-knob sm" aria-hidden="true"></span><b id="dName"></b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg><select id="dPick" aria-label="Model"></select></label>
     <button class="v2-ib" id="dEdit" type="button" aria-label="Model settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></button>
@@ -2829,13 +2850,13 @@ html.tk-open .toast{z-index:9100}
       <div class="dashbar" id="dashBar">
         <button class="btn v2-dbkeep db-rec" id="dbRec" type="button" aria-pressed="false" aria-label="Record"><svg class="db-ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="db-led" cx="12" cy="12" r="4.5"/></svg><span></span></button>
         <button class="btn v2-dbkeep db-mic" id="dbMic" type="button" aria-pressed="false" aria-label="Voice command" hidden><svg class="db-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
-        <button class="btn" id="dbEdit" type="button" aria-pressed="false">Edit</button>
-        <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (sequences)">Blocks</button>
+        <button class="btn" id="dbEdit" type="button" aria-pressed="false" aria-label="Edit board"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span class="db-bl">Edit</span></button>
+        <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (sequences)"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span class="db-bl">Blocks</span></button>
         <button class="btn" id="dbAdd" type="button" aria-pressed="false" aria-label="Add widget" hidden>+ Add</button>
         <button class="btn" id="dbTpl" type="button" aria-label="Layout templates" hidden>Template</button>
         <button class="btn" id="dbTidy" type="button" aria-label="Tidy up widgets" hidden>Tidy</button>
-        <button class="btn" id="dbReset" type="button" aria-label="Reset layout">Reset</button>
-        <button class="btn" id="dbBack" type="button" aria-label="Put back the last removed widget" hidden>Back</button>
+        <button class="btn" id="dbReset" type="button" aria-label="Reset layout"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="db-bl">Reset</span></button>
+        <button class="btn" id="dbBack" type="button" aria-label="Put back the last removed widget" hidden><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg><span class="db-bl">Back</span></button>
         <select id="dbModel" aria-label="Model"></select>
         <button class="btn v2-dbkeep" id="dbLock" type="button" aria-pressed="false" aria-label="Board unlocked"></button>
         <button class="btn" id="dbExit" type="button" aria-label="Exit dashboard">Exit</button>
@@ -2946,7 +2967,7 @@ html.tk-open .toast{z-index:9100}
         <p class="note" style="margin-top:0">Each sequence becomes a quick action button. Open the editor to place blocks on a track for each channel.</p>
         <label class="rec-label">Sequence<select id="seqSel"></select></label>
         <div class="rec-row">
-          <input class="txt" id="seqName" type="text" maxlength="24" autocomplete="off" aria-label="Sequence name" style="flex:1 1 140px">
+          <input class="txt" id="seqName" type="text" maxlength="24" autocomplete="off" aria-label="Sequence name" placeholder="Name" style="flex:1 1 140px">
           <label class="check" for="seqLoop"><input id="seqLoop" type="checkbox">Loop</label>
         </div>
         <div class="seq-opts">
