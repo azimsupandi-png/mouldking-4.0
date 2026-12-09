@@ -417,6 +417,7 @@
     paintQuick();
   }
   function paintRecStatus(now){
+    if(!(now>0)) now=performance.now();
     var t='';
     if(S.rec) t='Recording '+fmtTime(now-S.rec.start)+' / '+fmtTime(MAX_REC_MS);
     else if(S.play&&S.play.paused) t='Paused';
@@ -452,7 +453,7 @@
     paintRecStatus()}
   window.mk6Seek=seekTo;
   // keep this screen's time, bar and lanes right while it is open (lanes need a size before they can be drawn)
-  setInterval(function(){if(!document.hidden&&typeof V2!=='undefined'&&V2.v==='d-rec') paintRecStatus()},400);
+  setInterval(function(){if(!document.hidden&&!S.play&&!S.rec&&typeof V2!=='undefined'&&V2.v==='d-rec') paintRecStatus(performance.now())},400);
   // one lane per channel that moves in the recording: bars up for forward, down for reverse, the yellow line is "now"
   var LN={key:''};
   function lanesPaint(cur,fr){var box=$('#recLanes');if(!box) return;

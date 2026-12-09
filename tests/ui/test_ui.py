@@ -958,6 +958,8 @@ async def t_b203(b):
     await pg.evaluate("document.getElementById('playBtn').click()"); await pg.wait_for_timeout(150)
     r = await pg.evaluate("Math.round((performance.now()-__t.S.play.start)/(__t.S.play.rec.dur||1)*100)")
     check('208 Play starts from the chosen point', 45 <= r <= 70, r)
+    seen = await pg.evaluate("new Promise(r=>{var bad=[],n=0,t=setInterval(()=>{var a=document.getElementById('recPos').textContent,b=document.getElementById('recStat').textContent;if(/NaN/.test(a+b)) bad.push(a+' '+b);if(++n>=40){clearInterval(t);r(bad)}},25)})")
+    check('209 replay time never shows NaN while playing', seen == [], seen[:3])
     await pg.evaluate("document.getElementById('recStop').click()"); await pg.wait_for_timeout(150)
     # 208: share as a code and read it back
     await pg.evaluate("mk6Go('medit');document.getElementById('mQr').click()"); await pg.wait_for_timeout(1500)

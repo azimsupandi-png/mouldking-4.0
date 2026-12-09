@@ -2622,6 +2622,7 @@ try{
     paintQuick();
   }
   function paintRecStatus(now){
+    if(!(now>0)) now=performance.now();
     var t='';
     if(S.rec) t='Recording '+fmtTime(now-S.rec.start)+' / '+fmtTime(MAX_REC_MS);
     else if(S.play&&S.play.paused) t='Paused';
@@ -2657,7 +2658,7 @@ try{
     paintRecStatus()}
   window.mk6Seek=seekTo;
   // keep this screen's time, bar and lanes right while it is open (lanes need a size before they can be drawn)
-  setInterval(function(){if(!document.hidden&&typeof V2!=='undefined'&&V2.v==='d-rec') paintRecStatus()},400);
+  setInterval(function(){if(!document.hidden&&!S.play&&!S.rec&&typeof V2!=='undefined'&&V2.v==='d-rec') paintRecStatus(performance.now())},400);
   // one lane per channel that moves in the recording: bars up for forward, down for reverse, the yellow line is "now"
   var LN={key:''};
   function lanesPaint(cur,fr){var box=$('#recLanes');if(!box) return;
@@ -8377,6 +8378,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:210,items:[["fix","Record & replay: the time no longer flashes NaN:aN during playback (the jump every half second)"]]},
     {b:209,items:[["fix","Record & replay: the channel lanes are drawn (they stayed empty when the recording was made on Drive)"],["fix","Home setup steps always show (3/3 ticked when done) until you hide them with ×"]]},
     {b:208,items:[["new","Home: setup steps on the model card (Wiring, Tests, Calibrate) with progress; they replace the reminder strip on Drive"],["new","Share a model as a QR code (Model settings) and scan one from another phone (Models › Scan a model code); recordings stay on the phone"],["new","Record & replay: drag the bar to jump anywhere (also before Play or while paused); a lane for each channel shows when it moves"]]},
     {b:207,items:[["fix","Landscape dashboard: camera, XY pad, crossfader, ramp and timeline keep a usable minimum size"],["better","Crossfader and Switch are added full width by default, so their labels fit"],["fix","Sliders show at once after turning the phone (no 1 s blank)"],["fix","Button mapping: Play / stop replay is named correctly; a job for a hub you removed is kept and comes back with the hub"],["better","Faster and lighter: the frame-rate check runs only 10 s after the Dashboard opens; fewer timers; smaller app files in the APK"],["better","Old unused code removed (focus mode, old settings, unused styles)"]]},
