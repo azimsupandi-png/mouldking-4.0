@@ -2488,6 +2488,45 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
 .nf-i{width:40px;height:40px;margin:-10px -8px -10px 0}
 .v2-subd>summary{min-height:44px;display:flex;align-items:center;padding:0}
 #seqCard .note{margin-bottom:12px}#seqCard .rec-label{margin-top:4px}
+
+/* build 208 · setup steps on Home */
+.nh-setup{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.nh-setup[hidden]{display:none!important}
+.nh-ring{position:relative;width:38px;height:38px;flex:none}
+.nh-ring svg{width:38px;height:38px;transform:rotate(-90deg)}
+.nh-ring circle{fill:none;stroke:rgba(150,160,175,.25);stroke-width:4}
+.nh-ring .nh-rf{stroke:#ffc400;stroke-linecap:round;stroke-dasharray:0 94.25;transition:stroke-dasharray .3s}
+.nh-ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 11px var(--f-body);color:#ffd84a}
+.nh-step{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border-radius:18px;border:1px solid #3a414d;background:rgba(0,0,0,.25);color:#8a93a0;font:700 12.5px var(--f-body);cursor:pointer}
+.nh-step[data-st=ok]{border-color:#1D9E75;color:#5fd3a8}.nh-step[data-st=ok]::before{content:"✓"}
+.nh-step[data-st=next]{border-color:#ffc400;color:#ffd84a;box-shadow:0 0 0 3px rgba(255,196,0,.12)}
+.nh-sx{width:36px;height:36px;border:0;background:none;color:#8a93a0;font-size:20px;cursor:pointer;margin-left:-2px}
+/* build 208 · share as a code */
+.m-qr{margin-top:8px}
+.qr-sh{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+.qr-in{width:min(520px,100%);max-height:100%;overflow:auto;padding:16px 18px calc(22px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(180deg,#1d222b,#12151b);border-top:1px solid #3a414d;box-shadow:0 -10px 40px rgba(0,0,0,.7);text-align:center}
+.qr-in .qr-gr{width:40px;height:4px;border-radius:2px;background:#3a414d;margin:0 auto 14px}
+.qr-in h3{margin:0 0 4px;font:800 18px var(--f-body);color:#e8e8ea}
+.qr-in p{margin:0 0 14px;font:500 12.5px/1.45 var(--f-body);color:#8a93a0}
+.qr-box{display:inline-block;padding:12px;border-radius:16px;background:#fff;line-height:0}
+.qr-box svg,.qr-box canvas{width:min(260px,70vw);height:auto;display:block}
+.qr-acts{display:flex;gap:10px;margin-top:16px}.qr-acts .btn{flex:1;min-height:46px}
+.qr-cam{position:relative;margin:0 auto;width:min(320px,80vw);aspect-ratio:1;border-radius:18px;overflow:hidden;background:#000}
+.qr-cam video{width:100%;height:100%;object-fit:cover;display:block}
+.qr-cam i{position:absolute;inset:14%;border:3px solid #ffc400;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.qr-st{margin-top:10px;font:600 13px var(--f-body);color:#c5ccd6;min-height:18px}
+/* build 208 · replay position and channel lanes */
+.rp-bar{overflow:visible!important;cursor:pointer;touch-action:none;height:8px!important}
+.rp-bar::after{content:"";position:absolute;left:0;right:0;top:-14px;bottom:-14px}
+.rp-knob{position:absolute;left:0;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3b0,#ffc400 60%,#c99a00);box-shadow:0 0 10px rgba(255,196,0,.7),0 2px 6px rgba(0,0,0,.6);pointer-events:none}
+.rp-deck[data-s=stop] .rp-knob{box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.rp-lanes{display:grid;gap:5px;margin:-4px 0 14px;touch-action:none;cursor:pointer}
+.rp-lanes[hidden]{display:none}
+.rp-ln{display:flex;align-items:center;gap:8px}
+.rp-ln b{flex:none;width:24px;font:800 11px var(--f-body)}
+.rp-ln span{position:relative;flex:1;height:20px;border-radius:5px;background:rgba(150,160,175,.10);overflow:hidden}
+.rp-ln canvas{position:absolute;inset:0;width:100%;height:100%}
+.rp-ln span i{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:#ffd84a;box-shadow:0 0 6px #ffc400}
 </style>
 </head>
 <body>
@@ -2549,7 +2588,7 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
     </section>
     <section class="card nh-hero" id="nhHero" aria-label="Model and hub">
       <div class="nh-pic" id="nhPic"><img id="nhImg" src="img/pf/hubpic.webp" alt=""><button class="nh-sw" type="button" id="nhSwitch" aria-label="Switch model"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg></button>
-        <div class="nh-cap"><small>MODEL</small><b id="nhName"></b><em id="nhSub"></em></div></div>
+        <div class="nh-cap"><small>MODEL</small><b id="nhName"></b><em id="nhSub"></em><div class="nh-setup" id="nhSetup" hidden><span class="nh-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="nh-rf" cx="18" cy="18" r="15"/></svg><b></b></span><button class="nh-step" type="button" data-go2="h-wire">Wiring</button><button class="nh-step" type="button" data-go2="h-wck">Tests</button><button class="nh-step" type="button" data-go2="h-cal">Calibrate</button><button class="nh-sx" type="button" aria-label="Hide setup steps">×</button></div></div></div>
       <div class="nh-conn" id="nhConn" hidden><i aria-hidden="true"></i><span><b>Hub not connected</b><small>Hold the hub button for 2&nbsp;sec, then tap Connect</small></span><button class="nh-cbtn" id="nhConnGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Connect</button></div>
       <div class="nh-tabs" id="nhTabs" role="tablist" aria-label="Hub" hidden></div>
       <div class="nh-grid" id="nhChips"></div>
@@ -2645,7 +2684,6 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
   </section>
 
   <!-- 2 · Drive header: model chip, edit, quick record -->
-  <div class="dw-strip" id="dWarn" hidden role="status"><span class="dw-ic" aria-hidden="true">!</span><span class="dw-tx" id="dWarnTx"></span><button class="btn dw-go" id="dWarnGo" type="button">Run tests ›</button><button class="dw-x" id="dWarnX" type="button" aria-label="Hide this reminder">×</button></div>
   <div class="dw-strip dp-strip" id="dPause" hidden role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><span class="dp-tx"></span><button class="btn dp-go" type="button">Resume</button><button class="btn dp-x" type="button">Stop</button></div>
   <div class="v2-dhead" id="dHead">
     <label class="v2-mchip"><span class="v2-knob sm" aria-hidden="true"></span><b id="dName"></b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg><select id="dPick" aria-label="Model"></select></label>
@@ -2666,6 +2704,7 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
     <div class="v2-chips" id="mSort" role="group" aria-label="Sort models"><button class="btn" type="button" data-s="f" aria-pressed="true"><svg class="ico st" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"  fill="currentColor"/></svg><span>Favourites</span></button><button class="btn" type="button" data-s="r" aria-pressed="false">Recent</button><button class="btn" type="button" data-s="a" aria-pressed="false">A–Z</button></div>
     <div class="v2-gal" id="mList"></div>
     <p class="note" id="mNone" hidden>No model matches your search.</p>
+    <button class="v2-li nh-li m-bkl" type="button" id="mScan"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12v4a1 1 0 0 1-1 1h-4"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M17 8V7"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M7 17h.01"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="5" height="5" rx="1"/></svg></span><span>Scan a model code</span><small>Camera</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     <button class="v2-li nh-li m-bkl" type="button" id="mBkGo" data-go="backup"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></span><span>Backup &amp; restore</span><small>In Settings</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
   </section>
 
@@ -2740,7 +2779,8 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
       </div>
     </div>
     <div class="rec-row v2-share"><button class="btn v2-icbtn" id="mShare" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg><span>Share this model</span></button></div>
-    <p class="note v2-sharen">Sends the model as a file (board, channels, recordings and sequences). Your friend opens it with MK6 Console.</p>
+    <button class="btn v2-icbtn m-qr" id="mQr" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg><span>Share as a code</span></button>
+    <p class="note v2-sharen">Sends the model as a file (board, channels, recordings and sequences). Your friend opens it with MK6 Console, or scans the code (recordings stay on this phone).</p>
     <button class="btn v2-icbtn m-dup" id="profNew" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Duplicate this model</span></button>
     <div class="m-danger"><h4>Danger zone</h4><p>Deletes this model with its board, recordings and sequences.</p>
       <button class="btn del v2-icbtn" id="profDel" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Delete this model</span></button></div>
@@ -3096,7 +3136,8 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
         <label class="rp-pick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg><select id="recSel" aria-label="Recording"></select><svg class="ic rp-cd" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
         <div class="rp-deck" id="recDeck">
           <div class="rp-time"><b id="recPos">0:00</b><span id="recDur">/ 0:00</span><em class="rp-st" id="recStat">Ready</em></div>
-          <div class="rp-bar" id="recBar" aria-hidden="true"><i></i></div>
+          <div class="rp-bar" id="recBar" role="slider" aria-label="Replay position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i><b class="rp-knob"></b></div>
+          <div class="rp-lanes" id="recLanes" hidden></div>
           <div class="rp-tr">
             <button class="rp-b" id="recReset" type="button" aria-label="Back to the start"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
             <button class="rp-b rp-main" id="playBtn" type="button" aria-pressed="false" aria-label="Play"><svg class="ic rp-pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg><svg class="ic rp-pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>

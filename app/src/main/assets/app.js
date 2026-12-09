@@ -2633,9 +2633,14 @@ try{
     var cur=S.play&&!S.play.seq&&!S.play.tl?S.play.rec:selectedRec(),dur=cur?cur.dur:0,pos=0;
     if(S.play&&S.play.rec===cur){pos=Math.max(0,Math.min(dur,(S.play.paused||now)-S.play.start))}
     var pe=$('#recPos'),de=$('#recDur'),bi=$('#recBar i');
-    if(pe){var a=fmtTime(pos);if(pe.textContent!==a) pe.textContent=a}
     if(de){var d='/ '+fmtTime(dur);if(de.textContent!==d) de.textContent=d}
-    if(bi) bi.style.transform='scaleX('+(dur?(pos/dur).toFixed(4):0)+')';
+    if(!S.play&&cur) pos=Math.min(recFrom,dur);
+    var fr=dur?Math.max(0,Math.min(1,pos/dur)):0;
+    if(pe){var a2=fmtTime(pos);if(pe.textContent!==a2) pe.textContent=a2}
+    if(bi) bi.style.transform='scaleX('+fr.toFixed(4)+')';
+    var kn=$('#recBar .rp-knob');if(kn) kn.style.left=(fr*100).toFixed(2)+'%';
+    var rb=$('#recBar');if(rb){var vn=String(Math.round(fr*100));if(rb.getAttribute('aria-valuenow')!==vn){rb.setAttribute('aria-valuenow',vn);rb.setAttribute('aria-valuetext',fmtTime(pos))}}
+    lanesPaint(cur,fr);
     if(recDeck){var st=S.play?(S.play.paused?'pause':'play'):'stop';if(recDeck.getAttribute('data-s')!==st) recDeck.setAttribute('data-s',st)}
   }
   // a paused replay keeps the board locked: say so on Drive, with Resume and Stop
@@ -2644,6 +2649,43 @@ try{
   (function(){var d=$('#dPause');if(!d) return;
     d.querySelector('.dp-go').addEventListener('click',function(){resumePlay();feedback('tap')});
     d.querySelector('.dp-x').addEventListener('click',function(){stopPlay(true);feedback('ok')})})();
+  // build 208: jump to any point of the recording (drag the bar or tap a lane), playing, paused or before Play
+  var recFrom=0;
+  function seekTo(ms){var cur=S.play&&!S.play.seq&&!S.play.tl?S.play.rec:selectedRec();if(!cur) return;ms=Math.max(0,Math.min(cur.dur,ms));
+    var p=S.play;if(p&&(p.seq||p.tl)) return;
+    if(p){var n=performance.now();p.start=n-ms;p.idx=0;if(p.paused) p.paused=n}else recFrom=ms;
+    paintRecStatus()}
+  window.mk6Seek=seekTo;
+  // one lane per channel that moves in the recording: bars up for forward, down for reverse, the yellow line is "now"
+  var LN={key:''};
+  function lanesPaint(cur,fr){var box=$('#recLanes');if(!box) return;
+    if(cur&&!Array.isArray(cur.pts)) cur=null;
+    var key=cur?cur.id+':'+cur.dur+':'+cur.pts.length:'';
+    if(key!==LN.key){LN.key=key;box.innerHTML='';LN.heads=[];
+      if(cur){var used=[];for(var i=0;i<NMAX;i++){if(!isActive(i)) continue;for(var k=0;k<cur.pts.length;k++){if(cur.pts[k][i+1]){used.push(i);break}}}
+        used.slice(0,6).forEach(function(i){var r=document.createElement('div');r.className='rp-ln';var col=pcolOf(tagOf(i))||'#c5ccd6';
+          r.innerHTML='<b></b><span><canvas></canvas><i></i></span>';r.querySelector('b').textContent=tagOf(i);r.querySelector('b').style.color=col;
+          box.appendChild(r);LN.heads.push(r.querySelector('i'));
+          requestAnimationFrame(function(){lanesDraw(r.querySelector('canvas'),cur,i,col)})})}
+      box.hidden=!box.children.length}
+    for(var h=0;h<(LN.heads||[]).length;h++) LN.heads[h].style.left=(fr*100).toFixed(2)+'%'}
+  function lanesDraw(cv,cur,ch,col){var w=cv.clientWidth,hh=cv.clientHeight;if(!w) return;var dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(hh*dpr);
+    var g=cv.getContext('2d');g.scale(dpr,dpr);var cols=Math.max(24,Math.floor(w/3)),dur=cur.dur||1,pts=cur.pts,k=0,mid=hh/2;
+    g.fillStyle='rgba(150,160,175,.35)';g.fillRect(0,mid-0.5,w,1);g.fillStyle=col;
+    for(var c=0;c<cols;c++){var t0=dur*c/cols,t1=dur*(c+1)/cols,mx=0;
+      while(k+1<pts.length&&pts[k+1][0]<=t0) k++;
+      for(var j=k;j<pts.length&&pts[j][0]<t1+1;j++){var v=pts[j][ch+1]||0;if(Math.abs(v)>Math.abs(mx)) mx=v}
+      if(!mx) continue;var bh=Math.max(1.5,Math.abs(mx)/100*(mid-2)),x=c*w/cols;g.fillRect(x+0.5,mx>0?mid-bh:mid,Math.max(1,w/cols-1),bh)}}
+  (function(){
+    var drag=function(el){var on=false;
+      var at=function(e){var cur=S.play&&!S.play.seq&&!S.play.tl?S.play.rec:selectedRec();if(!cur) return;var r=(el.id==='recBar'?el:el.querySelector('span')||el).getBoundingClientRect();seekTo(cur.dur*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)))};
+      el.addEventListener('pointerdown',function(e){if(S.play&&(S.play.seq||S.play.tl)) return;on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}at(e);feedback('tap')});
+      el.addEventListener('pointermove',function(e){if(on) at(e)});
+      var end=function(){on=false};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)};
+    var b=$('#recBar'),l=$('#recLanes');if(b) drag(b);if(l) drag(l);
+    if(b) b.addEventListener('keydown',function(e){var cur=selectedRec();if(!cur) return;var p=S.play&&S.play.rec===cur?((S.play.paused||performance.now())-S.play.start):recFrom;
+      if(e.key==='ArrowRight'){seekTo(p+1000);e.preventDefault()}else if(e.key==='ArrowLeft'){seekTo(p-1000);e.preventDefault()}});
+  })();
   // pause: motors go to 0 and the time stands still; resume carries on from the same point
   function pausePlay(){var p=S.play;if(!p||p.paused||p.seq||p.tl) return;p.paused=performance.now();for(var z=0;z<NMAX;z++) setT(z,0,false,true);paintRec()}
   function resumePlay(){var p=S.play;if(!p||!p.paused) return;p.start+=performance.now()-p.paused;p.paused=0;paintRec()}
@@ -2686,12 +2728,12 @@ try{
     if(!rec||S.estop||S.rec||S.play) return;
     var pv=!!(RH()&&!S.connected);
     if(pv) toast('Preview on the screen only. The hub is not connected, so nothing moves.',3500);
-    S.play={preview:pv,rec:rec,start:performance.now()+((opts&&opts.delay)||0)*1000,idx:0,seq:(opts&&opts.seq)||null,tl:(opts&&opts.tl)||null,rid:(opts&&opts.rid)||null,loop:opts&&opts.loop!==undefined?!!opts.loop:undefined,reps:(opts&&opts.reps)||1};
+    S.play={preview:pv,rec:rec,start:performance.now()+((opts&&opts.delay)||0)*1000-((opts&&opts.from)||0),idx:0,seq:(opts&&opts.seq)||null,tl:(opts&&opts.tl)||null,rid:(opts&&opts.rid)||null,loop:opts&&opts.loop!==undefined?!!opts.loop:undefined,reps:(opts&&opts.reps)||1};
     paintRec();syncLock();
   }
   function stopPlay(zero){
     if(!S.play) return;
-    S.play=null;
+    S.play=null;recFrom=0;
     if(zero) zeroAll();
     paintRec();syncLock();
   }
@@ -2719,13 +2761,13 @@ try{
     recordSample(el,false);
   }
   playBtn.addEventListener('click',function(){
-    if(!S.play){startPlay();feedback('tap');return}
+    if(!S.play){var f=recFrom;startPlay(null,f>0?{from:f}:undefined);feedback('tap');return}
     if(S.play.seq||S.play.tl){stopPlay(true);return}
     if(S.play.paused) resumePlay(); else pausePlay();feedback('tap');
   });
   if(recStopB) recStopB.addEventListener('click',function(){if(S.play){stopPlay(true);feedback('ok')}});
   if(recResetB) recResetB.addEventListener('click',function(){if(S.play){rewindPlay();feedback('tap')}});
-  recSelEl.addEventListener('change',function(){recSel=recSelEl.value;recNote='';syncRec()});
+  recSelEl.addEventListener('change',function(){recSel=recSelEl.value;recNote='';recFrom=0;syncRec()});
   recName.addEventListener('input',function(){
     var cur=selectedRec();
     if(!cur) return;
@@ -8332,6 +8374,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:208,items:[["new","Home: setup steps on the model card (Wiring, Tests, Calibrate) with progress; they replace the reminder strip on Drive"],["new","Share a model as a QR code (Model settings) and scan one from another phone (Models › Scan a model code); recordings stay on the phone"],["new","Record & replay: drag the bar to jump anywhere (also before Play or while paused); a lane for each channel shows when it moves"]]},
     {b:207,items:[["fix","Landscape dashboard: camera, XY pad, crossfader, ramp and timeline keep a usable minimum size"],["better","Crossfader and Switch are added full width by default, so their labels fit"],["fix","Sliders show at once after turning the phone (no 1 s blank)"],["fix","Button mapping: Play / stop replay is named correctly; a job for a hub you removed is kept and comes back with the hub"],["better","Faster and lighter: the frame-rate check runs only 10 s after the Dashboard opens; fewer timers; smaller app files in the APK"],["better","Old unused code removed (focus mode, old settings, unused styles)"]]},
     {b:206,items:[["fix","Landscape dashboard bar: Edit, Blocks, Reset and Back are icons, so the model name and the lock always fit beside the record time"],["fix","A paused replay shows a strip on Drive with Resume and Stop (the board was locked with no reason shown)"],["fix","Model cards: the star and the ⋯ button no longer overlap on small phones"],["fix","Bigger touch targets: drive modes, model colours, Show more, diagnostics sections"],["fix","Hub pill with several hubs says Active instead of a cut-off Hub ..."],["better","Sequences: tidier spacing and a name placeholder"],["fix","A quick button for a recording works while a replay is paused"],["fix","Gamepad and voice start recording only on the Drive dashboard"]]},
     {b:205,items:[["better","The Drive record button in portrait looks and works like the landscape one (ring, red light that pulses, time)"],["better","Recording starts and stops only from the Drive dashboard; Record & replay plays, pauses, stops and rewinds"],["better","Record & replay redone: time and progress bar, round play/pause/stop/rewind/loop buttons, Edit recording in labelled parts"],["better","The Undo bar after a delete counts down (also with phone animations off)"]]},
@@ -9271,6 +9314,80 @@ return API;
   window.mk6WInfo=wInfo;
   document.addEventListener('pointerdown',function(e){if(WI.el&&!WI.el.contains(e.target)) wInfoClose()},true);
 
+
+  // ---- build 208 · share a model as a QR code, scan one from another phone ----
+  // The code holds the model without its recordings (they are too big for a code), deflated and base64url'd: "MK6M1:<data>".
+  function libLoad(src,name,cb){if(window[name]) return cb(window[name]);var s=document.createElement('script');s.src=src;s.onload=function(){cb(window[name]||null)};s.onerror=function(){cb(null)};document.head.appendChild(s)}
+  function b64u(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function ub64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4) t+='=';var s=atob(t),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++) b[i]=s.charCodeAt(i);return b}
+  function zip(str){if(typeof CompressionStream==='undefined') return Promise.reject(new Error('nozip'));return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()}
+  function unzip(bytes){return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+  var QR_MAX=2900;
+  // leave out whatever equals a fresh model (the other phone fills it back in); kept only if it reads back the same
+  function qrSlim(cfg){var base=baseCfg(),out={},same=function(a,b){return JSON.stringify(a)===JSON.stringify(b)};
+    Object.keys(cfg).forEach(function(k){
+      if(k==='ch'&&Array.isArray(cfg.ch)){out.ch=cfg.ch.map(function(x,i){var o={},b=base.ch[i]||{};if(!x) return 0;Object.keys(x).forEach(function(q){if(!same(x[q],b[q])) o[q]=x[q]});return Object.keys(o).length?o:0});
+        while(out.ch.length&&out.ch[out.ch.length-1]===0) out.ch.pop();return}
+      if(k==='dgv'||!same(cfg[k],base[k])) out[k]=cfg[k]});
+    try{var A=sanitizeCfg(JSON.parse(JSON.stringify(out))),B=sanitizeCfg(JSON.parse(JSON.stringify(cfg))),ok=true;
+      Object.keys(A).concat(Object.keys(B)).forEach(function(k){if(!same(A[k],B[k])) ok=false});if(ok) return out}catch(_){}
+    return cfg}
+  function qrPayload(p){var cfg=JSON.parse(JSON.stringify(p.cfg||{}));cfg.rec=[];
+    (cfg.seq||[]).forEach(function(q){if(q&&q.rec) delete q.rec});
+    cfg=qrSlim(cfg);
+    var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:cfg}]});
+    return zip(json).then(function(b){return 'MK6M1:'+b64u(b)})}
+  function qrSheet(build){var sh=document.createElement('div');sh.className='qr-sh';sh.setAttribute('role','dialog');
+    sh.innerHTML='<div class="qr-in"><div class="qr-gr"></div></div>';var inn=sh.firstChild;
+    var close=function(){if(sh._stop) sh._stop();sh.remove();document.removeEventListener('keydown',esc)};
+    var esc=function(e){if(e.key==='Escape') close()};document.addEventListener('keydown',esc);
+    sh.addEventListener('click',function(e){if(e.target===sh) close()});
+    document.body.appendChild(sh);build(inn,close,sh);return sh}
+  function qrShow(){var p=activeProfile();if(!p) return;
+    qrSheet(function(inn,close){
+      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Hubs, channels, board and sequences come along; recordings stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
+      inn.querySelector('h3').textContent=tr2('Share')+' “'+profLbl(p)+'”';
+      inn.querySelector('[data-a=x]').addEventListener('click',close);
+      inn.querySelector('[data-a=f]').addEventListener('click',function(){close();var b=$('#mShare');if(b) b.click()});
+      var box=inn.querySelector('.qr-box'),st=inn.querySelector('.qr-st');st.textContent='Making the code…';
+      qrPayload(p).then(function(txt){
+        if(txt.length>QR_MAX){box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
+        libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q){st.textContent='Could not make the code.';return}
+          var qr=q(0,'L');qr.addData(txt,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});box.setAttribute('data-len',txt.length);st.textContent='';window.mk6QrText=txt})
+      },function(){box.hidden=true;st.textContent='This phone cannot make codes. Use Share file instead.'})
+    })}
+  window.mk6QrShow=qrShow;
+  v2Click('#mQr',qrShow);
+  function qrAccept(txt){
+    if(!/^MK6M1:[A-Za-z0-9_-]+$/.test(txt||'')) return Promise.reject(new Error('notmk6'));
+    return unzip(ub64(txt.slice(6))).then(function(json){if(window.onSharedModel) window.onSharedModel(json)})}
+  window.mk6QrAccept=qrAccept;
+  function qrScan(){
+    qrSheet(function(inn,close,sh){
+      inn.insertAdjacentHTML('beforeend','<h3>Scan a model code</h3><p>Point the camera at the code on the other phone.</p><div class="qr-cam"><video playsinline muted></video><i></i></div><p class="qr-st">Starting the camera…</p><div class="qr-acts"><button class="btn" type="button">Cancel</button></div>');
+      inn.querySelector('.qr-acts .btn').addEventListener('click',close);
+      var v=inn.querySelector('video'),st=inn.querySelector('.qr-st'),stream=null,tm=0,done=false,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),det=null,jsqr=null;
+      sh._stop=function(){done=true;clearTimeout(tm);if(stream) stream.getTracks().forEach(function(t){t.stop()})};
+      var found=function(txt){if(done) return;
+        if(!/^MK6M1:/.test(txt)){st.textContent='That code is not an MK6 model.';return}
+        done=true;feedback('ok');qrAccept(txt).then(function(){close()},function(){done=false;st.textContent='Could not read that model. Try again.'})};
+      var tick=function(){if(done) return;
+        if(v.readyState>=2&&v.videoWidth){
+          if(det){det.detect(v).then(function(r){if(r&&r[0]) found(r[0].rawValue)},function(){});}
+          else if(jsqr){var w=Math.min(640,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);var r=jsqr(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r&&r.data) found(r.data)}}
+        tm=setTimeout(tick,250)};
+      var go=function(){
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent='This phone cannot use the camera here.';return}
+        navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(s){if(done){s.getTracks().forEach(function(t){t.stop()});return}
+          stream=s;v.srcObject=s;v.play().catch(function(){});st.textContent='Looking for a code…';tick()},
+          function(){st.textContent='Camera not allowed. Allow the camera for MK6 Console and try again.'})};
+      var useJs=function(){libLoad('vendor/jsqr.min.js','jsQR',function(j){if(!j){st.textContent='Could not load the code reader.';return}jsqr=j;go()})};
+      if(window.BarcodeDetector){try{BarcodeDetector.getSupportedFormats().then(function(f){if(f.indexOf('qr_code')>=0){det=new BarcodeDetector({formats:['qr_code']});go()}else useJs()},useJs)}catch(_){useJs()}}
+      else useJs();
+    })}
+  window.mk6QrScan=qrScan;
+  v2Click('#mScan',qrScan);
+
   // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
   function sc2Paint(){var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver))}
   (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();
@@ -9629,12 +9746,18 @@ return API;
     document.getElementById('wckQuiet').addEventListener('click',function(){var cf=C.cal||{};cf.lo=!cf.lo;C.cal=cf;save();if(window.mk6CalPaint) window.mk6CalPaint();tsPaint();feedback('tap')});
     // Drive reminder: until this model has been calibrated (and its ports set), with a way to the tests and a way to hide it
     function hasParts(){return activeIdx().some(function(i){return !!partOfPort(i)})}
-    function dwPaint(){var el=document.getElementById('dWarn');if(!el) return;var parts=hasParts(),msg='';
-      if(!C.calAt&&!parts) msg='Ports not set and not calibrated yet.';else if(!parts) msg='Ports not set yet: set them in Hub wiring.';else if(!C.calAt) msg='Not calibrated yet: run the tests before driving.';
-      el.hidden=!msg||!!C.tsHide;if(msg) document.getElementById('dWarnTx').textContent=tr2(msg)}
+    // build 208: setup steps on the Home model card (Wiring › Tests › Calibrate) instead of a reminder strip on Drive
+    function dwPaint(){var el=document.getElementById('nhSetup');if(!el) return;
+      var act=activeIdx().length>0,st=[hasParts(),!!C.wckAt,!!C.calAt],n=st.filter(Boolean).length;
+      var show=act&&n<3&&!C.tsHide;if(el.hidden===show) el.hidden=!show;if(!show) return;
+      var nx=st.indexOf(false);
+      el.querySelectorAll('.nh-step').forEach(function(b,k){var v=st[k]?'ok':k===nx?'next':'';if(b.getAttribute('data-st')!==v) b.setAttribute('data-st',v)});
+      v2T(el.querySelector('.nh-ring b'),n+'/3');var f=el.querySelector('.nh-rf');f.style.strokeDasharray=(94.25*n/3).toFixed(1)+' 94.25';f.style.opacity=n?1:0}
     window.mk6DwPaint=dwPaint;
-    document.getElementById('dWarnGo').addEventListener('click',function(){v2Go(hasParts()?'h-cal':'h-wire')});
-    document.getElementById('dWarnX').addEventListener('click',function(){C.tsHide=true;save();dwPaint();feedback('tap')});
+    (function(){var el=document.getElementById('nhSetup');if(!el) return;
+      el.querySelectorAll('.nh-step').forEach(function(b){b.addEventListener('click',function(){v2Go(b.getAttribute('data-go2'));feedback('tap')})});
+      el.querySelector('.nh-sx').addEventListener('click',function(){C.tsHide=true;save();dwPaint();feedback('tap')})})();
+    uiEvery(function(){if(V2.v==='home') dwPaint()},1000);
     dwPaint();
 
     // Tests tiles: each tab shows the state of its test

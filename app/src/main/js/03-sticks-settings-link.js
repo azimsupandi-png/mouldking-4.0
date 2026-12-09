@@ -428,9 +428,14 @@
     var cur=S.play&&!S.play.seq&&!S.play.tl?S.play.rec:selectedRec(),dur=cur?cur.dur:0,pos=0;
     if(S.play&&S.play.rec===cur){pos=Math.max(0,Math.min(dur,(S.play.paused||now)-S.play.start))}
     var pe=$('#recPos'),de=$('#recDur'),bi=$('#recBar i');
-    if(pe){var a=fmtTime(pos);if(pe.textContent!==a) pe.textContent=a}
     if(de){var d='/ '+fmtTime(dur);if(de.textContent!==d) de.textContent=d}
-    if(bi) bi.style.transform='scaleX('+(dur?(pos/dur).toFixed(4):0)+')';
+    if(!S.play&&cur) pos=Math.min(recFrom,dur);
+    var fr=dur?Math.max(0,Math.min(1,pos/dur)):0;
+    if(pe){var a2=fmtTime(pos);if(pe.textContent!==a2) pe.textContent=a2}
+    if(bi) bi.style.transform='scaleX('+fr.toFixed(4)+')';
+    var kn=$('#recBar .rp-knob');if(kn) kn.style.left=(fr*100).toFixed(2)+'%';
+    var rb=$('#recBar');if(rb){var vn=String(Math.round(fr*100));if(rb.getAttribute('aria-valuenow')!==vn){rb.setAttribute('aria-valuenow',vn);rb.setAttribute('aria-valuetext',fmtTime(pos))}}
+    lanesPaint(cur,fr);
     if(recDeck){var st=S.play?(S.play.paused?'pause':'play'):'stop';if(recDeck.getAttribute('data-s')!==st) recDeck.setAttribute('data-s',st)}
   }
   // a paused replay keeps the board locked: say so on Drive, with Resume and Stop
@@ -439,6 +444,43 @@
   (function(){var d=$('#dPause');if(!d) return;
     d.querySelector('.dp-go').addEventListener('click',function(){resumePlay();feedback('tap')});
     d.querySelector('.dp-x').addEventListener('click',function(){stopPlay(true);feedback('ok')})})();
+  // build 208: jump to any point of the recording (drag the bar or tap a lane), playing, paused or before Play
+  var recFrom=0;
+  function seekTo(ms){var cur=S.play&&!S.play.seq&&!S.play.tl?S.play.rec:selectedRec();if(!cur) return;ms=Math.max(0,Math.min(cur.dur,ms));
+    var p=S.play;if(p&&(p.seq||p.tl)) return;
+    if(p){var n=performance.now();p.start=n-ms;p.idx=0;if(p.paused) p.paused=n}else recFrom=ms;
+    paintRecStatus()}
+  window.mk6Seek=seekTo;
+  // one lane per channel that moves in the recording: bars up for forward, down for reverse, the yellow line is "now"
+  var LN={key:''};
+  function lanesPaint(cur,fr){var box=$('#recLanes');if(!box) return;
+    if(cur&&!Array.isArray(cur.pts)) cur=null;
+    var key=cur?cur.id+':'+cur.dur+':'+cur.pts.length:'';
+    if(key!==LN.key){LN.key=key;box.innerHTML='';LN.heads=[];
+      if(cur){var used=[];for(var i=0;i<NMAX;i++){if(!isActive(i)) continue;for(var k=0;k<cur.pts.length;k++){if(cur.pts[k][i+1]){used.push(i);break}}}
+        used.slice(0,6).forEach(function(i){var r=document.createElement('div');r.className='rp-ln';var col=pcolOf(tagOf(i))||'#c5ccd6';
+          r.innerHTML='<b></b><span><canvas></canvas><i></i></span>';r.querySelector('b').textContent=tagOf(i);r.querySelector('b').style.color=col;
+          box.appendChild(r);LN.heads.push(r.querySelector('i'));
+          requestAnimationFrame(function(){lanesDraw(r.querySelector('canvas'),cur,i,col)})})}
+      box.hidden=!box.children.length}
+    for(var h=0;h<(LN.heads||[]).length;h++) LN.heads[h].style.left=(fr*100).toFixed(2)+'%'}
+  function lanesDraw(cv,cur,ch,col){var w=cv.clientWidth,hh=cv.clientHeight;if(!w) return;var dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(hh*dpr);
+    var g=cv.getContext('2d');g.scale(dpr,dpr);var cols=Math.max(24,Math.floor(w/3)),dur=cur.dur||1,pts=cur.pts,k=0,mid=hh/2;
+    g.fillStyle='rgba(150,160,175,.35)';g.fillRect(0,mid-0.5,w,1);g.fillStyle=col;
+    for(var c=0;c<cols;c++){var t0=dur*c/cols,t1=dur*(c+1)/cols,mx=0;
+      while(k+1<pts.length&&pts[k+1][0]<=t0) k++;
+      for(var j=k;j<pts.length&&pts[j][0]<t1+1;j++){var v=pts[j][ch+1]||0;if(Math.abs(v)>Math.abs(mx)) mx=v}
+      if(!mx) continue;var bh=Math.max(1.5,Math.abs(mx)/100*(mid-2)),x=c*w/cols;g.fillRect(x+0.5,mx>0?mid-bh:mid,Math.max(1,w/cols-1),bh)}}
+  (function(){
+    var drag=function(el){var on=false;
+      var at=function(e){var cur=S.play&&!S.play.seq&&!S.play.tl?S.play.rec:selectedRec();if(!cur) return;var r=(el.id==='recBar'?el:el.querySelector('span')||el).getBoundingClientRect();seekTo(cur.dur*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)))};
+      el.addEventListener('pointerdown',function(e){if(S.play&&(S.play.seq||S.play.tl)) return;on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}at(e);feedback('tap')});
+      el.addEventListener('pointermove',function(e){if(on) at(e)});
+      var end=function(){on=false};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)};
+    var b=$('#recBar'),l=$('#recLanes');if(b) drag(b);if(l) drag(l);
+    if(b) b.addEventListener('keydown',function(e){var cur=selectedRec();if(!cur) return;var p=S.play&&S.play.rec===cur?((S.play.paused||performance.now())-S.play.start):recFrom;
+      if(e.key==='ArrowRight'){seekTo(p+1000);e.preventDefault()}else if(e.key==='ArrowLeft'){seekTo(p-1000);e.preventDefault()}});
+  })();
   // pause: motors go to 0 and the time stands still; resume carries on from the same point
   function pausePlay(){var p=S.play;if(!p||p.paused||p.seq||p.tl) return;p.paused=performance.now();for(var z=0;z<NMAX;z++) setT(z,0,false,true);paintRec()}
   function resumePlay(){var p=S.play;if(!p||!p.paused) return;p.start+=performance.now()-p.paused;p.paused=0;paintRec()}
@@ -481,12 +523,12 @@
     if(!rec||S.estop||S.rec||S.play) return;
     var pv=!!(RH()&&!S.connected);
     if(pv) toast('Preview on the screen only. The hub is not connected, so nothing moves.',3500);
-    S.play={preview:pv,rec:rec,start:performance.now()+((opts&&opts.delay)||0)*1000,idx:0,seq:(opts&&opts.seq)||null,tl:(opts&&opts.tl)||null,rid:(opts&&opts.rid)||null,loop:opts&&opts.loop!==undefined?!!opts.loop:undefined,reps:(opts&&opts.reps)||1};
+    S.play={preview:pv,rec:rec,start:performance.now()+((opts&&opts.delay)||0)*1000-((opts&&opts.from)||0),idx:0,seq:(opts&&opts.seq)||null,tl:(opts&&opts.tl)||null,rid:(opts&&opts.rid)||null,loop:opts&&opts.loop!==undefined?!!opts.loop:undefined,reps:(opts&&opts.reps)||1};
     paintRec();syncLock();
   }
   function stopPlay(zero){
     if(!S.play) return;
-    S.play=null;
+    S.play=null;recFrom=0;
     if(zero) zeroAll();
     paintRec();syncLock();
   }
@@ -514,13 +556,13 @@
     recordSample(el,false);
   }
   playBtn.addEventListener('click',function(){
-    if(!S.play){startPlay();feedback('tap');return}
+    if(!S.play){var f=recFrom;startPlay(null,f>0?{from:f}:undefined);feedback('tap');return}
     if(S.play.seq||S.play.tl){stopPlay(true);return}
     if(S.play.paused) resumePlay(); else pausePlay();feedback('tap');
   });
   if(recStopB) recStopB.addEventListener('click',function(){if(S.play){stopPlay(true);feedback('ok')}});
   if(recResetB) recResetB.addEventListener('click',function(){if(S.play){rewindPlay();feedback('tap')}});
-  recSelEl.addEventListener('change',function(){recSel=recSelEl.value;recNote='';syncRec()});
+  recSelEl.addEventListener('change',function(){recSel=recSelEl.value;recNote='';recFrom=0;syncRec()});
   recName.addEventListener('input',function(){
     var cur=selectedRec();
     if(!cur) return;
