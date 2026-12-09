@@ -451,6 +451,8 @@
     if(p){var n=performance.now();p.start=n-ms;p.idx=0;if(p.paused) p.paused=n}else recFrom=ms;
     paintRecStatus()}
   window.mk6Seek=seekTo;
+  // keep this screen's time, bar and lanes right while it is open (lanes need a size before they can be drawn)
+  setInterval(function(){if(!document.hidden&&typeof V2!=='undefined'&&V2.v==='d-rec') paintRecStatus()},400);
   // one lane per channel that moves in the recording: bars up for forward, down for reverse, the yellow line is "now"
   var LN={key:''};
   function lanesPaint(cur,fr){var box=$('#recLanes');if(!box) return;
@@ -460,9 +462,10 @@
       if(cur){var used=[];for(var i=0;i<NMAX;i++){if(!isActive(i)) continue;for(var k=0;k<cur.pts.length;k++){if(cur.pts[k][i+1]){used.push(i);break}}}
         used.slice(0,6).forEach(function(i){var r=document.createElement('div');r.className='rp-ln';var col=pcolOf(tagOf(i))||'#c5ccd6';
           r.innerHTML='<b></b><span><canvas></canvas><i></i></span>';r.querySelector('b').textContent=tagOf(i);r.querySelector('b').style.color=col;
-          box.appendChild(r);LN.heads.push(r.querySelector('i'));
-          requestAnimationFrame(function(){lanesDraw(r.querySelector('canvas'),cur,i,col)})})}
+          box.appendChild(r);LN.heads.push(r.querySelector('i'));var cv=r.querySelector('canvas');cv._d=[cur,i,col]})}
       box.hidden=!box.children.length}
+    // draw (again) once the lane has a size: it is built even while this screen is hidden, when it has no width yet
+    if(!box.hidden&&box.offsetParent) box.querySelectorAll('canvas').forEach(function(cv){var w=cv.clientWidth;if(w&&cv._w!==w&&cv._d){cv._w=w;lanesDraw(cv,cv._d[0],cv._d[1],cv._d[2])}});
     for(var h=0;h<(LN.heads||[]).length;h++) LN.heads[h].style.left=(fr*100).toFixed(2)+'%'}
   function lanesDraw(cv,cur,ch,col){var w=cv.clientWidth,hh=cv.clientHeight;if(!w) return;var dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(hh*dpr);
     var g=cv.getContext('2d');g.scale(dpr,dpr);var cols=Math.max(24,Math.floor(w/3)),dur=cur.dur||1,pts=cur.pts,k=0,mid=hh/2;

@@ -949,6 +949,9 @@ async def t_b203(b):
     await pg.evaluate("mk6Go('d-rec')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[document.querySelectorAll('#recLanes .rp-ln').length,document.getElementById('recLanes').hidden]")
     check('208 replay shows a lane for each channel that moved', r[0] >= 1 and r[1] is False, r)
+    await pg.wait_for_timeout(600)
+    r = await pg.evaluate("[...document.querySelectorAll('#recLanes canvas')].map(c=>{var d=c.getContext('2d').getImageData(0,0,c.width||1,c.height||1).data,n=0;for(var i=3;i<d.length;i+=4) if(d[i]) n++;return n})")
+    check('209 lanes are drawn (recording made while this screen was closed)', len(r) >= 1 and all(x > 50 for x in r), r)
     await pg.evaluate("var b=document.getElementById('recBar').getBoundingClientRect();var e=new PointerEvent('pointerdown',{bubbles:true,clientX:b.left+b.width*0.5,clientY:b.top+3,pointerId:1});document.getElementById('recBar').dispatchEvent(e);document.getElementById('recBar').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}))"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[document.getElementById('recBar').getAttribute('aria-valuenow'),!!__t.S.play]")
     check('208 dragging the bar before Play moves the start point', r[0] in ('49','50','51') and r[1] is False, r)
@@ -1530,8 +1533,8 @@ async def t_b172b(b):
     r = await pg.evaluate("__t.C.calAt>0")
     check('B172 saving calibration records when it was done', r, r)
     await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("document.getElementById('nhSetup').hidden")
-    check('208 setup steps go away once all three are done', r, r)
+    r = await pg.evaluate("[document.getElementById('nhSetup').hidden,document.getElementById('nhSetup').classList.contains('nh-done'),document.querySelector('#nhSetup .nh-ring b').textContent]")
+    check('209 setup steps stay on Home when all three are done (3/3, all ticked)', r == [False, True, '3/3'], r)
     # wiring tab: blink all lights, quiet mode shared, run all -> wiring line in the summary
     await pg.evaluate("mk6Go('h-wck')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[document.getElementById('tsLights').hidden,document.getElementById('wckQuiet').getAttribute('aria-pressed')]")
@@ -1556,7 +1559,7 @@ async def t_b172b(b):
     # hiding the reminder
     await pg.evaluate("__t.C.calAt=0;__t.save();mk6Go('home');window.mk6DwPaint()"); await pg.wait_for_timeout(300)
     await pg.click('#nhSetup .nh-sx'); await pg.wait_for_timeout(150)
-    r = await pg.evaluate("[document.getElementById('nhSetup').hidden,__t.C.tsHide]")
+    r = await pg.evaluate("[document.getElementById('nhSetup').hidden,__t.C.setHide]")
     check('208 × hides the setup steps for this model', r[0] and r[1] is True, r)
     check('B172 no JS errors', not pg.errors, pg.errors[:3]) if hasattr(pg, 'errors') else None
     await ctx.close()

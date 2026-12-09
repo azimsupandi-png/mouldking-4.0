@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:209,items:[["fix","Record & replay: the channel lanes are drawn (they stayed empty when the recording was made on Drive)"],["fix","Home setup steps always show (3/3 ticked when done) until you hide them with ×"]]},
     {b:208,items:[["new","Home: setup steps on the model card (Wiring, Tests, Calibrate) with progress; they replace the reminder strip on Drive"],["new","Share a model as a QR code (Model settings) and scan one from another phone (Models › Scan a model code); recordings stay on the phone"],["new","Record & replay: drag the bar to jump anywhere (also before Play or while paused); a lane for each channel shows when it moves"]]},
     {b:207,items:[["fix","Landscape dashboard: camera, XY pad, crossfader, ramp and timeline keep a usable minimum size"],["better","Crossfader and Switch are added full width by default, so their labels fit"],["fix","Sliders show at once after turning the phone (no 1 s blank)"],["fix","Button mapping: Play / stop replay is named correctly; a job for a hub you removed is kept and comes back with the hub"],["better","Faster and lighter: the frame-rate check runs only 10 s after the Dashboard opens; fewer timers; smaller app files in the APK"],["better","Old unused code removed (focus mode, old settings, unused styles)"]]},
     {b:206,items:[["fix","Landscape dashboard bar: Edit, Blocks, Reset and Back are icons, so the model name and the lock always fit beside the record time"],["fix","A paused replay shows a strip on Drive with Resume and Stop (the board was locked with no reason shown)"],["fix","Model cards: the star and the ⋯ button no longer overlap on small phones"],["fix","Bigger touch targets: drive modes, model colours, Show more, diagnostics sections"],["fix","Hub pill with several hubs says Active instead of a cut-off Hub ..."],["better","Sequences: tidier spacing and a name placeholder"],["fix","A quick button for a recording works while a replay is paused"],["fix","Gamepad and voice start recording only on the Drive dashboard"]]},
@@ -1376,14 +1377,15 @@
     // build 208: setup steps on the Home model card (Wiring › Tests › Calibrate) instead of a reminder strip on Drive
     function dwPaint(){var el=document.getElementById('nhSetup');if(!el) return;
       var act=activeIdx().length>0,st=[hasParts(),!!C.wckAt,!!C.calAt],n=st.filter(Boolean).length;
-      var show=act&&n<3&&!C.tsHide;if(el.hidden===show) el.hidden=!show;if(!show) return;
+      // shown until hidden with × (also when all three are done, then all ticked); an older Drive-strip dismissal does not hide it
+      var show=act&&!C.setHide;if(el.hidden===show) el.hidden=!show;if(!show) return;el.classList.toggle('nh-done',n===3);
       var nx=st.indexOf(false);
       el.querySelectorAll('.nh-step').forEach(function(b,k){var v=st[k]?'ok':k===nx?'next':'';if(b.getAttribute('data-st')!==v) b.setAttribute('data-st',v)});
       v2T(el.querySelector('.nh-ring b'),n+'/3');var f=el.querySelector('.nh-rf');f.style.strokeDasharray=(94.25*n/3).toFixed(1)+' 94.25';f.style.opacity=n?1:0}
     window.mk6DwPaint=dwPaint;
     (function(){var el=document.getElementById('nhSetup');if(!el) return;
       el.querySelectorAll('.nh-step').forEach(function(b){b.addEventListener('click',function(){v2Go(b.getAttribute('data-go2'));feedback('tap')})});
-      el.querySelector('.nh-sx').addEventListener('click',function(){C.tsHide=true;save();dwPaint();feedback('tap')})})();
+      el.querySelector('.nh-sx').addEventListener('click',function(){C.setHide=true;save();dwPaint();feedback('tap')})})();
     uiEvery(function(){if(V2.v==='home') dwPaint()},1000);
     dwPaint();
 

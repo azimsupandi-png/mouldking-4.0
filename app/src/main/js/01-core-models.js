@@ -448,7 +448,7 @@ try{
     var cc=(c.cal&&typeof c.cal==='object')?c.cal:{},ci=function(v){v=Math.round(+v);return (isFinite(v)&&v>=0&&v<NMAX)?v:-1};
     d.cal={sel:Array.isArray(cc.sel)?cc.sel.map(ci).filter(function(v,k,a){return v>=0&&a.indexOf(v)===k}):null,ms:pickOf(cc.ms,[1000,1500,3000],1500),st:cc.st===true,rv:cc.rv===true,tr:cc.tr===true,a:ci(cc.a===undefined?-1:cc.a),b:ci(cc.b===undefined?-1:cc.b),lo:cc.lo===true};
     // when this model was last calibrated / wiring-checked (Drive shows a reminder until then), and whether that reminder was dismissed
-    d.calAt=(isFinite(+c.calAt)&&+c.calAt>0)?+c.calAt:0;d.wckAt=(isFinite(+c.wckAt)&&+c.wckAt>0)?+c.wckAt:0;d.tsHide=c.tsHide===true;
+    d.calAt=(isFinite(+c.calAt)&&+c.calAt>0)?+c.calAt:0;d.setHide=c.setHide===true;d.wckAt=(isFinite(+c.wckAt)&&+c.wckAt>0)?+c.wckAt:0;d.tsHide=c.tsHide===true;
     // this model's light bar colour on a PS4 / PS5 controller (Gamepad › Light bar › By model)
     d.lbc=(typeof c.lbc==='string'&&/^#[0-9a-fA-F]{6}$/.test(c.lbc))?c.lbc:'';
     d.dash=true; // the sideways dashboard is always automatic

@@ -448,7 +448,7 @@ try{
     var cc=(c.cal&&typeof c.cal==='object')?c.cal:{},ci=function(v){v=Math.round(+v);return (isFinite(v)&&v>=0&&v<NMAX)?v:-1};
     d.cal={sel:Array.isArray(cc.sel)?cc.sel.map(ci).filter(function(v,k,a){return v>=0&&a.indexOf(v)===k}):null,ms:pickOf(cc.ms,[1000,1500,3000],1500),st:cc.st===true,rv:cc.rv===true,tr:cc.tr===true,a:ci(cc.a===undefined?-1:cc.a),b:ci(cc.b===undefined?-1:cc.b),lo:cc.lo===true};
     // when this model was last calibrated / wiring-checked (Drive shows a reminder until then), and whether that reminder was dismissed
-    d.calAt=(isFinite(+c.calAt)&&+c.calAt>0)?+c.calAt:0;d.wckAt=(isFinite(+c.wckAt)&&+c.wckAt>0)?+c.wckAt:0;d.tsHide=c.tsHide===true;
+    d.calAt=(isFinite(+c.calAt)&&+c.calAt>0)?+c.calAt:0;d.setHide=c.setHide===true;d.wckAt=(isFinite(+c.wckAt)&&+c.wckAt>0)?+c.wckAt:0;d.tsHide=c.tsHide===true;
     // this model's light bar colour on a PS4 / PS5 controller (Gamepad › Light bar › By model)
     d.lbc=(typeof c.lbc==='string'&&/^#[0-9a-fA-F]{6}$/.test(c.lbc))?c.lbc:'';
     d.dash=true; // the sideways dashboard is always automatic
@@ -2656,6 +2656,8 @@ try{
     if(p){var n=performance.now();p.start=n-ms;p.idx=0;if(p.paused) p.paused=n}else recFrom=ms;
     paintRecStatus()}
   window.mk6Seek=seekTo;
+  // keep this screen's time, bar and lanes right while it is open (lanes need a size before they can be drawn)
+  setInterval(function(){if(!document.hidden&&typeof V2!=='undefined'&&V2.v==='d-rec') paintRecStatus()},400);
   // one lane per channel that moves in the recording: bars up for forward, down for reverse, the yellow line is "now"
   var LN={key:''};
   function lanesPaint(cur,fr){var box=$('#recLanes');if(!box) return;
@@ -2665,9 +2667,10 @@ try{
       if(cur){var used=[];for(var i=0;i<NMAX;i++){if(!isActive(i)) continue;for(var k=0;k<cur.pts.length;k++){if(cur.pts[k][i+1]){used.push(i);break}}}
         used.slice(0,6).forEach(function(i){var r=document.createElement('div');r.className='rp-ln';var col=pcolOf(tagOf(i))||'#c5ccd6';
           r.innerHTML='<b></b><span><canvas></canvas><i></i></span>';r.querySelector('b').textContent=tagOf(i);r.querySelector('b').style.color=col;
-          box.appendChild(r);LN.heads.push(r.querySelector('i'));
-          requestAnimationFrame(function(){lanesDraw(r.querySelector('canvas'),cur,i,col)})})}
+          box.appendChild(r);LN.heads.push(r.querySelector('i'));var cv=r.querySelector('canvas');cv._d=[cur,i,col]})}
       box.hidden=!box.children.length}
+    // draw (again) once the lane has a size: it is built even while this screen is hidden, when it has no width yet
+    if(!box.hidden&&box.offsetParent) box.querySelectorAll('canvas').forEach(function(cv){var w=cv.clientWidth;if(w&&cv._w!==w&&cv._d){cv._w=w;lanesDraw(cv,cv._d[0],cv._d[1],cv._d[2])}});
     for(var h=0;h<(LN.heads||[]).length;h++) LN.heads[h].style.left=(fr*100).toFixed(2)+'%'}
   function lanesDraw(cv,cur,ch,col){var w=cv.clientWidth,hh=cv.clientHeight;if(!w) return;var dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(hh*dpr);
     var g=cv.getContext('2d');g.scale(dpr,dpr);var cols=Math.max(24,Math.floor(w/3)),dur=cur.dur||1,pts=cur.pts,k=0,mid=hh/2;
@@ -8374,6 +8377,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:209,items:[["fix","Record & replay: the channel lanes are drawn (they stayed empty when the recording was made on Drive)"],["fix","Home setup steps always show (3/3 ticked when done) until you hide them with ×"]]},
     {b:208,items:[["new","Home: setup steps on the model card (Wiring, Tests, Calibrate) with progress; they replace the reminder strip on Drive"],["new","Share a model as a QR code (Model settings) and scan one from another phone (Models › Scan a model code); recordings stay on the phone"],["new","Record & replay: drag the bar to jump anywhere (also before Play or while paused); a lane for each channel shows when it moves"]]},
     {b:207,items:[["fix","Landscape dashboard: camera, XY pad, crossfader, ramp and timeline keep a usable minimum size"],["better","Crossfader and Switch are added full width by default, so their labels fit"],["fix","Sliders show at once after turning the phone (no 1 s blank)"],["fix","Button mapping: Play / stop replay is named correctly; a job for a hub you removed is kept and comes back with the hub"],["better","Faster and lighter: the frame-rate check runs only 10 s after the Dashboard opens; fewer timers; smaller app files in the APK"],["better","Old unused code removed (focus mode, old settings, unused styles)"]]},
     {b:206,items:[["fix","Landscape dashboard bar: Edit, Blocks, Reset and Back are icons, so the model name and the lock always fit beside the record time"],["fix","A paused replay shows a strip on Drive with Resume and Stop (the board was locked with no reason shown)"],["fix","Model cards: the star and the ⋯ button no longer overlap on small phones"],["fix","Bigger touch targets: drive modes, model colours, Show more, diagnostics sections"],["fix","Hub pill with several hubs says Active instead of a cut-off Hub ..."],["better","Sequences: tidier spacing and a name placeholder"],["fix","A quick button for a recording works while a replay is paused"],["fix","Gamepad and voice start recording only on the Drive dashboard"]]},
@@ -9749,14 +9753,15 @@ return API;
     // build 208: setup steps on the Home model card (Wiring › Tests › Calibrate) instead of a reminder strip on Drive
     function dwPaint(){var el=document.getElementById('nhSetup');if(!el) return;
       var act=activeIdx().length>0,st=[hasParts(),!!C.wckAt,!!C.calAt],n=st.filter(Boolean).length;
-      var show=act&&n<3&&!C.tsHide;if(el.hidden===show) el.hidden=!show;if(!show) return;
+      // shown until hidden with × (also when all three are done, then all ticked); an older Drive-strip dismissal does not hide it
+      var show=act&&!C.setHide;if(el.hidden===show) el.hidden=!show;if(!show) return;el.classList.toggle('nh-done',n===3);
       var nx=st.indexOf(false);
       el.querySelectorAll('.nh-step').forEach(function(b,k){var v=st[k]?'ok':k===nx?'next':'';if(b.getAttribute('data-st')!==v) b.setAttribute('data-st',v)});
       v2T(el.querySelector('.nh-ring b'),n+'/3');var f=el.querySelector('.nh-rf');f.style.strokeDasharray=(94.25*n/3).toFixed(1)+' 94.25';f.style.opacity=n?1:0}
     window.mk6DwPaint=dwPaint;
     (function(){var el=document.getElementById('nhSetup');if(!el) return;
       el.querySelectorAll('.nh-step').forEach(function(b){b.addEventListener('click',function(){v2Go(b.getAttribute('data-go2'));feedback('tap')})});
-      el.querySelector('.nh-sx').addEventListener('click',function(){C.tsHide=true;save();dwPaint();feedback('tap')})})();
+      el.querySelector('.nh-sx').addEventListener('click',function(){C.setHide=true;save();dwPaint();feedback('tap')})})();
     uiEvery(function(){if(V2.v==='home') dwPaint()},1000);
     dwPaint();
 
