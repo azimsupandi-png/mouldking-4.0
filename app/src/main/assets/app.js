@@ -8378,6 +8378,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:211,items:[["better","Port panel: LED bar (green, yellow, red from the centre) instead of the yellow bar; the green test bar is gone (Test lights up while it runs)"],["fix","Port panel and Home cards show the real direction: a reversed port reads −100 … 0 … +100"]]},
     {b:210,items:[["fix","Record & replay: the time no longer flashes NaN:aN during playback (the jump every half second)"]]},
     {b:209,items:[["fix","Record & replay: the channel lanes are drawn (they stayed empty when the recording was made on Drive)"],["fix","Home setup steps always show (3/3 ticked when done) until you hide them with ×"]]},
     {b:208,items:[["new","Home: setup steps on the model card (Wiring, Tests, Calibrate) with progress; they replace the reminder strip on Drive"],["new","Share a model as a QR code (Model settings) and scan one from another phone (Models › Scan a model code); recordings stay on the phone"],["new","Record & replay: drag the bar to jump anywhere (also before Play or while paused); a lane for each channel shows when it moves"]]},
@@ -9400,7 +9401,9 @@ return API;
   uiEvery(function(){if(V2.v==='s-ctl') sc2Paint()},1000);
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
   (function(){var b=$('#nhConnGo');if(b) b.addEventListener('click',function(){if(RC.on){rcStop();toast('Stopped reconnecting.');return}if(S.bt===false){$('#btBtn').click();return}v2Conn()})})();
-  function nhVal(i){var c=C.ch[i]||{},o=Math.round(rt.o[i]||0);if(c.kind==='light') return o?'ON':'OFF';return (o>0?'+':o<0?'−':'')+Math.abs(o)+'%'}
+  // what the port really gets: Reverse flips the sign (−100 … 0 … +100)
+  function nhOut(i){var c=C.ch[i]||{},o=Math.round(rt.o[i]||0);return c.kind!=='light'&&c.inv?-o:o}
+  function nhVal(i){var c=C.ch[i]||{},o=nhOut(i);if(c.kind==='light') return o?'ON':'OFF';return (o>0?'+':o<0?'−':'')+Math.abs(o)+'%'}
   function nhSlots(){var a=activeSlots();return a.length?a:[0]}
   function nhPaint(){
     var hero=$('#nhHero');if(!hero) return;
@@ -9456,18 +9459,17 @@ return API;
   }
   uiEvery(function(){if(V2.v==='home') nhPaint(); else if(V2.v==='drive') nhPaint(); else if(V2.v==='m-pad') gpTabApply()},700);
   uiEvery(function(){if(V2.v==='home'||NH.sh) nhLive()},150);
-  // quick panel for one port: live power with a bar, Test 1.5 s (with its own progress bar), Reverse, Rename
+  // quick panel for one port: live power on an LED bar (green, yellow, red from the centre), Test 1.5 s, Reverse, Rename
   function nhSheetClose(){if(!NH.sh) return;nhTestStop();NH.sh.d.remove();NH.sh.p.remove();NH.sh=null}
-  function nhTestStop(){if(NH.tt){clearTimeout(NH.tt);NH.tt=0;if(NH.sh){setT(NH.sh.i,0,false);var tp=NH.sh.p.querySelector('.nh-tp');tp.classList.remove('on')}}}
+  function nhTestStop(){if(NH.tt){clearTimeout(NH.tt);NH.tt=0;if(NH.sh){setT(NH.sh.i,0,false);NH.sh.p.querySelector('[data-a=test]').setAttribute('aria-pressed','false')}}}
   function nhSheet(i){
     nhSheetClose();
     var c=C.ch[i]||{},d=document.createElement('div');d.className='nh-dim';
     var p=document.createElement('div');p.className='nh-sheet';p.setAttribute('role','dialog');p.setAttribute('aria-label',tagOf(i)+' '+(c.name||''));
     var s=(i/PER)|0,port='ABCDEF'[i%PER],part=nhPart(i),pn=part&&NHPART[part]?NHPART[part]:'';
     p.innerHTML='<div class="nh-grab"></div><div class="nh-sh-h" style="--c:'+(pcolOf(tagOf(i))||'#7c8698')+'"><i></i><div><input type="text" maxlength="24" aria-label="Channel name"><small></small></div></div>'+
-      '<div class="nh-big"></div><div class="nh-pb"><b></b></div><div class="nh-pbl"><span>−100</span><span>0</span><span>+100</span></div>'+
-      '<div class="nh-tp"><b></b></div>'+
-      '<div class="nh-acts"><button type="button" data-a="test">'+nhIc(NHI.play)+'<span>Test 1.5 s</span></button><button type="button" data-a="rev" aria-pressed="'+(!!c.inv)+'">'+nhIc(NHI.rev)+'<span>Reverse</span></button><button type="button" data-a="ren">'+nhIc(NHI.pen)+'<span>Rename</span></button></div>';
+      '<div class="nh-big"></div><div class="nh-led" aria-hidden="true">'+(function(){var h='';for(var k=9;k>=0;k--) h+='<i data-k="-'+k+'"></i>';h+='<em></em>';for(k=0;k<10;k++) h+='<i data-k="'+k+'"></i>';return h})()+'</div><div class="nh-pbl"><span>−100</span><span>0</span><span>+100</span></div>'+
+      '<div class="nh-acts"><button type="button" data-a="test" aria-pressed="false">'+nhIc(NHI.play)+'<span>Test 1.5 s</span></button><button type="button" data-a="rev" aria-pressed="'+(!!c.inv)+'">'+nhIc(NHI.rev)+'<span>Reverse</span></button><button type="button" data-a="ren">'+nhIc(NHI.pen)+'<span>Rename</span></button></div>';
     p.querySelector('.nh-sh-h i').textContent=tagOf(i);var tc2=pcolOf(tagOf(i));if(tc2) p.querySelector('.nh-sh-h i').style.color=pcolInk(tc2);
     var inp=p.querySelector('input');inp.value=c.name||'';
     p.querySelector('.nh-sh-h small').textContent=((C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1)))+' · port '+port+(pn?' · '+pn:'');
@@ -9482,18 +9484,19 @@ return API;
         if(NH.tt) return;
         if(!S.connected){toast('Connect the hub first.');return}
         if(S.estop||S.play||S.rec){toast('Release E-Stop and stop any sequence or recording first.');return}
-        var tp=p.querySelector('.nh-tp');tp.classList.remove('on');void tp.offsetWidth;tp.classList.add('on');
+        b.setAttribute('aria-pressed','true');
         noteInput();setT(i,c.kind==='light'?100:C.testPwr,false);feedback('ok');
-        NH.tt=setTimeout(function(){NH.tt=0;setT(i,0,false);if(NH.sh) NH.sh.p.querySelector('.nh-tp').classList.remove('on')},1500);
+        NH.tt=setTimeout(function(){NH.tt=0;setT(i,0,false);if(NH.sh) NH.sh.p.querySelector('[data-a=test]').setAttribute('aria-pressed','false')},1500);
       }});
     nhSheetLive();
   }
   function nhSheetLive(){
-    var i=NH.sh.i,o=Math.round(rt.o[i]||0),big=NH.sh.p.querySelector('.nh-big'),v=S.connected?nhVal(i):'—';
+    var i=NH.sh.i,o=nhOut(i),big=NH.sh.p.querySelector('.nh-big'),v=S.connected?nhVal(i):'—';
     if(big.textContent!==v) big.textContent=v;big.classList.toggle('idle',!o);
-    var b=NH.sh.p.querySelector('.nh-pb b'),lt=(C.ch[i]||{}).kind==='light';
-    if(lt){b.style.left='0';b.style.width=(o?100:0)+'%'}
-    else{var w=Math.min(50,Math.abs(o)/2);b.style.left=(o<0?50-w:50)+'%';b.style.width=w+'%'}
+    // LED bar: 10 segments each way from the centre; lit up to the power, green to 50, yellow to 80, red above
+    var lt=(C.ch[i]||{}).kind==='light',n=lt?(o?10:0):Math.min(10,Math.round(Math.abs(o)/10)),side=o<0?-1:1;
+    NH.sh.p.querySelectorAll('.nh-led i').forEach(function(e){var k=+e.getAttribute('data-k'),neg=e.getAttribute('data-k').charAt(0)==='-',kk=Math.abs(k);
+      var on=!!o&&(lt?!neg:(neg===(side<0)))&&kk<n,col=on?(kk<5?'g':kk<8?'y':'r'):'';if(e.getAttribute('data-c')!==col) e.setAttribute('data-c',col)})
   }
   // build 159: every button, row and switch gives the same short tap (widgets on the board keep their own feel)
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,.btn,.v2-li,[role=switch],[role=button]');

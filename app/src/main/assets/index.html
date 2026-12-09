@@ -2196,13 +2196,14 @@ html:is([data-v=d-rec],[data-v=d-seq]) #cols .v2-fold > .v2-foldh{display:none}
 .nh-sh-h > div{flex:1;min-width:0}
 .nh-big{font:800 44px var(--f-mono);color:#ffd84a;text-align:center;margin:12px 0 4px}
 .nh-big.idle{color:var(--muted)}
-.nh-pb{position:relative;height:12px;border-radius:6px;background:#2a303a;margin:8px 2px 4px;overflow:hidden}
-.nh-pb b{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(180deg,#ffe27a,#f2b600);box-shadow:0 0 10px rgba(255,196,0,.5)}
-.nh-pb:before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#5d6773;z-index:1}
+.nh-led{display:flex;align-items:center;gap:3px;height:22px;margin:10px 2px 6px}
+.nh-led i{flex:1;height:100%;border-radius:3px;background:rgba(150,160,175,.32);transition:background .08s}
+.nh-led em{flex:none;width:3px;height:30px;border-radius:2px;background:#8a93a0;margin:0 3px}
+.nh-led i[data-c=g]{background:#1D9E75;box-shadow:0 0 8px rgba(29,158,117,.6)}
+.nh-led i[data-c=y]{background:#EF9F27;box-shadow:0 0 8px rgba(239,159,39,.6)}
+.nh-led i[data-c=r]{background:#E24B4A;box-shadow:0 0 8px rgba(226,75,74,.65)}
+.nh-acts button[data-a=test][aria-pressed=true]{border-color:#1D9E75;color:#5fd3a8;box-shadow:0 0 0 3px rgba(29,158,117,.18)}
 .nh-pbl{display:flex;justify-content:space-between;font:600 11px var(--f-mono);color:var(--muted);margin:0 2px 14px}
-.nh-tp{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 2px 12px;visibility:hidden}
-.nh-tp.on{visibility:visible}.nh-tp b{display:block;height:100%;width:0;background:#3fe0a6;border-radius:3px}
-.nh-tp.on b{width:100%;transition:width 1.5s linear}
 .nh-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .nh-acts button{min-height:64px;border-radius:16px;border:1px solid var(--line);background:#1a1f26;color:var(--fg);font:600 12px var(--f-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .nh-acts button[aria-pressed=true]{border-color:#ffc400;color:#ffd84a}
