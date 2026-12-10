@@ -8419,6 +8419,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:216,items:[["better","Home: the dashed ring over the model picture is gone"],["better","Widgets: the value on the right of each widget header is gone, so names have more room"]]},
     {b:215,items:[["better","Home: the hub connection strip sits right under the model picture, which gets a dashed ring while no hub is connected"],["better","Setup steps: tap 1, 2 or 3 (or the step card) to open Wiring, Tests or Calibrate; the Later and Start buttons are gone (× hides the card)"],["new","Drive: while no hub is connected the board shows a Connect card (× hides it); E-Stop and editing still work"]]},
     {b:214,items:[["new","Drive tools and Hub tools: drag a row by its grip (⋮⋮ on the left) to put the tools in your own order; the others slide aside"],["better","Record & replay: the four buttons are the same size with a little more space between them"]]},
     {b:213,items:[["better","Tests: Wiring comes first, then Calibration (also when opened from Home)"],["fix","The model card menu stays on My models: it closes when you leave the page or press Back"],["better","Record & replay: smaller play, stop, rewind and loop buttons in one bar"],["fix","Record & replay: the time no longer shows NaN:aN before Play, and Trim works again after a replay stops"]]},

@@ -3736,7 +3736,7 @@ async def t_b215(b):
     await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("""[!!document.querySelector('#nhSetup .ns-later'),!!document.querySelector('#nhSetup .ns-go'),!!document.querySelector('#nhSetup .ns-act'),
       document.getElementById('nhPic').nextElementSibling.id,getComputedStyle(document.getElementById('nhPic'),'::after').borderTopStyle]""")
-    check('215 Later / Start buttons gone, connect strip right under the picture, dashed ring with no hub', r == [False, False, False, 'nhConn', 'dashed'], r)
+    check('216 Later / Start gone, connect strip under the picture, no ring over the picture', r == [False, False, False, 'nhConn', 'none'], r)
     for i, v in enumerate(['h-wire', 'h-wck', 'h-cal']):
         await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(250)
         await pg.locator('#nhSetup .nh-step').nth(i).click(); await pg.wait_for_timeout(250)

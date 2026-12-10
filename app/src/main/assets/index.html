@@ -2591,9 +2591,6 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
 .nh-step > b{transition:transform .12s ease}.nh-step:active > b{transform:scale(.9)}
 .nh-step:focus-visible,.ns-cur:focus-visible{outline:2px solid #ffc400;outline-offset:3px;border-radius:12px}
 #nhConn{margin-top:12px}
-.nh-pic.off::after{content:"";position:absolute;left:50%;top:36%;width:min(48%,180px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(255,196,0,.5);box-shadow:inset 0 0 40px rgba(255,196,0,.12);pointer-events:none;animation:nhHalo 14s linear infinite}
-@keyframes nhHalo{to{transform:translate(-50%,-50%) rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.nh-pic.off::after{animation:none}}
 /* build 215 · B: Connect card on the board while no hub is connected */
 #boardCard{position:relative}
 .bd-lock{position:absolute;left:0;right:0;top:56px;bottom:0;display:none;justify-content:center;align-items:flex-start;padding-top:60px;pointer-events:none;z-index:8}
@@ -2608,6 +2605,8 @@ html.v2-nohub:not(.v2-editing) #boardCard:not(.v2-none) .bd-lock:not(.gone){disp
 .bl-x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:#8a93a0;font-size:22px;cursor:pointer}
 :root.dash .bd-lock{top:0;align-items:center;padding-top:0}
 :root.dash .bl-c{padding:14px 16px 12px}:root.dash .bl-c p{display:none}:root.dash .bl-ic{width:42px;height:42px;margin-bottom:6px}
+/* build 216 · widget headers show only the channel and name (no value on the right) */
+.bdw-h > output{display:none!important}
 </style>
 </head>
 <body>
