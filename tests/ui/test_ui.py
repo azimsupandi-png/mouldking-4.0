@@ -430,48 +430,20 @@ async def t_led(b):
     await pg.wait_for_timeout(300)
     r2 = await pg.evaluate("document.querySelectorAll('#boardGrid .bdw[data-k=f] .ndl').length")
     check('tachometer: look A-F can be picked in its settings', r and r2 >= 1, [r, r2])
-    # portrait: the undo bar can be dragged too, and portrait keeps its own spot apart from landscape
+    # build 217: no floating undo bar; Undo / Redo sit next to the board lock (portrait) and in the top bar (landscape)
     await pg.evaluate("__ed()")
     await pg.wait_for_timeout(300)
-    r = await pg.evaluate("getComputedStyle(document.querySelector('#v2Undo .v2-ugrip')).display")
-    check('undo bar shows its grip in portrait', r in ('flex', 'inline-flex'), r)
-    r = await pg.evaluate("""(function(){var g=document.querySelector('#v2Undo .v2-ugrip'),r=g.getBoundingClientRect(),x=r.left+5,y=r.top+5,o={bubbles:true,pointerId:2};
-      g.dispatchEvent(new PointerEvent('pointerdown',Object.assign({clientX:x,clientY:y},o)));g.dispatchEvent(new PointerEvent('pointermove',Object.assign({clientX:30,clientY:300},o)));g.dispatchEvent(new PointerEvent('pointerup',Object.assign({clientX:30,clientY:300},o)));
-      var b=document.getElementById('v2Undo').getBoundingClientRect(),st=JSON.parse(localStorage.getItem('mk6UndoPos')||'{}');return [Math.round(b.left),Math.round(b.top),!!st.p,!!st.l]})()""")
-    check('undo bar can be dragged in portrait and its portrait spot is saved', r[0] < 50 and 250 < r[1] < 340 and r[2] and not r[3], r)
-    r = await pg.evaluate("""(function(){var g=document.querySelector('#v2Undo .v2-ugrip'),o={bubbles:true,pointerId:5,clientX:20,clientY:300};
-      for(var k=0;k<2;k++){g.dispatchEvent(new PointerEvent('pointerdown',o));g.dispatchEvent(new PointerEvent('pointerup',o))}
-      return document.getElementById('v2Undo').classList.contains('moved')})()""")
-    check('double-tap on the grip puts the portrait undo bar back', r is False, r)
-    r = await pg.evaluate("""(function(){__t.toast('hello',3000);var t=document.getElementById('toast').getBoundingClientRect(),b=document.getElementById('v2Undo').getBoundingClientRect();return t.bottom<=b.top+1})()""")
-    check('a toast shows above the undo bar in portrait, not behind it', r, r)
+    r = await pg.evaluate("[getComputedStyle(document.getElementById('v2Undo')).display,document.getElementById('unU').parentElement.className,!document.getElementById('unU').hidden,document.getElementById('unU').getBoundingClientRect().width>=40]")
+    check('217 portrait: no floating undo bar; Undo sits in the board header', r == ['none', 'wr-head', True, True], r)
     await pg.evaluate("__ed()")
     await pg.set_viewport_size({'width': 844, 'height': 390})
     await pg.evaluate("__ed()")
     await pg.wait_for_timeout(400)
-    r = await pg.evaluate("[document.documentElement.classList.contains('dash'),getComputedStyle(document.querySelector('#v2Undo .v2-ugrip')).display]")
-    check('landscape dashboard shows the undo grip', r == [True, 'flex'] or r == [True, 'inline-flex'], r)
+    r = await pg.evaluate("[document.documentElement.classList.contains('dash'),document.getElementById('unU').parentElement.id,document.getElementById('unR').parentElement.id,!document.getElementById('unR').hidden,getComputedStyle(document.getElementById('v2Undo')).display]")
+    check('217 landscape: Undo / Redo in the top bar, no floating bar', r == [True, 'dashBar', 'dashBar', True, 'none'], r)
     await pg.evaluate("__ed()")
-    # undo bar: drag it by its grip; the spot is kept; double-tap puts it back
-    await pg.evaluate("__ed()")
-    await pg.wait_for_timeout(400)
-    r = await pg.evaluate("""(function(){var g=document.querySelector('#v2Undo .v2-ugrip'),r=g.getBoundingClientRect(),x=r.left+5,y=r.top+5,o={bubbles:true,pointerId:3};
-      g.dispatchEvent(new PointerEvent('pointerdown',Object.assign({clientX:x,clientY:y},o)));g.dispatchEvent(new PointerEvent('pointermove',Object.assign({clientX:40,clientY:200},o)));g.dispatchEvent(new PointerEvent('pointerup',Object.assign({clientX:40,clientY:200},o)));
-      var b=document.getElementById('v2Undo').getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),!!localStorage.getItem('mk6UndoPos')]})()""")
-    check('undo bar can be dragged on the landscape dashboard and its spot is saved', r[0] < 60 and 150 < r[1] < 230 and r[2], r)
-    r2 = await pg.evaluate("Math.round(document.getElementById('v2Undo').getBoundingClientRect().height)")
-    check('undo bar keeps its size when moved', 40 <= r2 <= 60, r2)
-    await pg.evaluate("__ed()")
-    await pg.wait_for_timeout(300)
-    await pg.evaluate("__ed()")
-    await pg.wait_for_timeout(400)
-    r = await pg.evaluate("var b=document.getElementById('v2Undo').getBoundingClientRect();[Math.round(b.left),Math.round(b.top)]")
-    check('undo bar comes back where it was left', r[0] < 60 and 150 < r[1] < 230, r)
-    r = await pg.evaluate("""(function(){var g=document.querySelector('#v2Undo .v2-ugrip'),o={bubbles:true,pointerId:4,clientX:20,clientY:200};
-      for(var k=0;k<2;k++){g.dispatchEvent(new PointerEvent('pointerdown',o));g.dispatchEvent(new PointerEvent('pointerup',o))}
-      return document.getElementById('v2Undo').classList.contains('moved')})()""")
-    check('double-tap on the grip puts the undo bar back', r is False, r)
-    await pg.evaluate("__ed()")
+    await pg.wait_for_timeout(200)
+    check('217 Undo / Redo hide when editing ends', await pg.evaluate("document.getElementById('unU').hidden") is True, '')
     # widget settings explain the hub value: start power 4 -> 75 becomes 79
     await pg.set_viewport_size({'width': 390, 'height': 844})
     await pg.wait_for_timeout(300)
@@ -513,15 +485,13 @@ async def t_led(b):
     await pg.wait_for_timeout(400)
     n3 = await pg.evaluate("document.querySelectorAll('#boardGrid > .bdw').length")
     check('undo brings a deleted widget back, redo removes it again', n1 == n0 - 1 and n2 == n0 and n3 == n0 - 1, [n0, n1, n2, n3])
-    r = await pg.evaluate("var m=document.querySelector('main');[parseInt(getComputedStyle(m).paddingBottom)]")
-    check('portrait: page gets room under its content while the undo bar shows', r[0] >= 150, r)
     await pg.evaluate("document.getElementById('unU').click()")
     await pg.evaluate("__ed()")
     await pg.set_viewport_size({'width': 844, 'height': 390})
     await pg.evaluate("__ed()")
     await pg.wait_for_timeout(500)
-    r = await pg.evaluate("var b=document.getElementById('v2Undo').getBoundingClientRect();[Math.round(b.width),Math.round(b.height),getComputedStyle(document.querySelector('#unU span')).display]")
-    check('landscape undo bar is compact (icons only)', r[0] < 160 and r[1] <= 52 and r[2] == 'none', r)
+    r = await pg.evaluate("[Math.round(document.getElementById('unU').getBoundingClientRect().width),getComputedStyle(document.querySelector('#unU span')).display]")
+    check('landscape Undo is an icon button', 40 <= r[0] <= 52 and r[1] == 'none', r)
     await pg.evaluate("__ed()")
     await pg.set_viewport_size({'width': 390, 'height': 844})
     await pg.wait_for_timeout(300)
@@ -2314,7 +2284,7 @@ async def t_seven(b):
     await pg.wait_for_timeout(600)
     await pg.evaluate("document.getElementById('unU').click()")
     await pg.wait_for_timeout(300)
-    n2 = await pg.evaluate("[document.querySelectorAll('#boardGrid .bdw').length,!document.getElementById('v2Undo').hidden,document.getElementById('unR').disabled]")
+    n2 = await pg.evaluate("[document.querySelectorAll('#boardGrid .bdw').length,!document.getElementById('unU').hidden,document.getElementById('unR').disabled]")
     check('9 undo brings a removed widget back (redo then available)', n2 == [n0, True, False], [n0, n2])
     await pg.evaluate("__ed()")
     # 8 icon shows on the gallery card and the model chip
@@ -3755,10 +3725,53 @@ async def t_b215(b):
     await ctx.close()
 
 
+async def t_b217(b):
+    """Build 217: edit icons stay bright without a hub; add panel closes; diagnostics windows reorder."""
+    ctx, pg = await page(b, 844, 390)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(400)
+    await pg.evaluate("__ed()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[document.documentElement.classList.contains('v2-nohub'),getComputedStyle(document.querySelector('#boardGrid .bdw .bdw-h')).opacity]")
+    check('217 editing without a hub: widget headers and their edit buttons are not dimmed', r == [True, '1'], r)
+    for how in ['x', 'back', 'tap', 'add']:
+        await pg.evaluate("document.getElementById('dbAdd').click()"); await pg.wait_for_timeout(200)
+        op = await pg.evaluate("!document.getElementById('bdEditor').hidden")
+        if how == 'x': await pg.evaluate("document.getElementById('bdAddX').click()")
+        elif how == 'back': await pg.evaluate("mk6Back()")
+        elif how == 'tap': await pg.mouse.click(120, 90)
+        else: await pg.evaluate("document.getElementById('dbAdd').click()")
+        await pg.wait_for_timeout(250)
+        r = await pg.evaluate("[document.getElementById('bdEditor').hidden,document.documentElement.classList.contains('v2-editing')]")
+        check('217 add panel closes with %s and editing goes on' % how, op and r == [True, True], [op, r])
+    await pg.evaluate("__ed()")
+    await ctx.close()
+    ctx, pg = await page(b, 412, 915)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("mk6Go('h-diag')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[mk6Reorder('diag').join(','),document.querySelectorAll('#dgTools .ro-g').length,getComputedStyle(document.getElementById('dgTools')).display]")
+    check('217 diagnostics: Frames sent then the three windows, each with a grip', r == ['dtLog,logBox,errBox,insBox', 4, 'flex'], r)
+    await pg.locator('#errBox > summary').click(); await pg.wait_for_timeout(200)
+    check('217 a window opens in place', await pg.evaluate("document.getElementById('errBox').open") is True, '')
+    await pg.locator('#errBox > summary').click(); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('insBox').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(150)
+    g = await pg.locator('#insBox .ro-g').bounding_box(); t = await pg.locator('#dtLog').bounding_box()
+    x = g['x'] + g['width'] / 2; y0 = g['y'] + g['height'] / 2; y1 = t['y'] + t['height'] / 2
+    await pg.mouse.move(x, y0); await pg.mouse.down()
+    for k in range(1, 11):
+        await pg.mouse.move(x, y0 + (y1 - y0) * k / 10); await pg.wait_for_timeout(20)
+    await pg.mouse.up(); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[mk6Reorder('diag').join(','),document.getElementById('insBox').open]")
+    check('217 dragging the grip moves a window without opening it', r == ['insBox,dtLog,logBox,errBox', False], r)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true')
+    check('217 window order is kept', await pg.evaluate("mk6Reorder('diag').join(',')") == 'insBox,dtLog,logBox,errBox', '')
+    check('217 no page errors', not pg.errors, pg.errors[:2])
+    await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

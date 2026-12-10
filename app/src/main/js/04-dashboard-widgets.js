@@ -1945,6 +1945,12 @@
   $('#bdLock').addEventListener('click',bdLockTog);$('#dbLock').addEventListener('click',function(){dashAdd=false;bdLockTog()});
   $('#dbEdit').addEventListener('click',function(){if(!bdEditing&&store.prefs.bdlock){toast('Board locked. Tap the lock to unlock.');return}bdEditing=!bdEditing;if(!bdEditing){dashAdd=false;snapBoard()}syncBoard()});
   $('#dbAdd').addEventListener('click',function(){dashAdd=!dashAdd;syncBoard()});
+  // build 217: the add-widget panel closes with ×, Back (see mk6Back), + Add again or a tap outside it
+  function dashAddClose(){if(!dashAdd) return false;dashAdd=false;syncBoard();return true}
+  window.mk6AddClose=dashAddClose;
+  $('#bdAddX').addEventListener('click',function(){dashAddClose();feedback('tap')});
+  document.addEventListener('pointerdown',function(e){if(!dashAdd||!bdEditing||!dashOn()) return;var t=e.target;
+    if(t.closest&&t.closest('#bdEditor,#dashBar,.v2-top,#gEdit,#toast')) return;dashAddClose();e.preventDefault();e.stopPropagation()},true);
   var rstT=0;
   $('#dbReset').addEventListener('click',function(){
     var b=$('#dbReset');

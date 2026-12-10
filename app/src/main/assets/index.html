@@ -1740,7 +1740,7 @@ html.booting body>*{content-visibility:hidden}
 /* ---------- Graphics upgrade 4 · no hub: board widgets dim, with a "No hub" tag (E-Stop and START/STOP stay bright) ---------- */
 html.v2-nohub:not(.dash) #boardGrid > .bdw:not(.psw):not(.v2-es){position:relative;overflow:visible}
 /* build 212: the same dimming in the landscape Dashboard while no hub is linked */
-html.v2-nohub #boardGrid > .bdw:not(.psw):not(.v2-es) > *:not(.bdw-ed){opacity:.45;filter:saturate(.4)}
+html.v2-nohub:not(.v2-editing) #boardGrid > .bdw:not(.psw):not(.v2-es) > *:not(.bdw-ed){opacity:.45;filter:saturate(.4)}
 /* ---------- Graphics upgrade 5 · empty states: line illustration + one yellow main action ---------- */
 .v2-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 10px 8px}
 .v2-empty svg.ill{width:150px;height:84px;color:#4a5260}
@@ -2607,6 +2607,40 @@ html.v2-nohub:not(.v2-editing) #boardCard:not(.v2-none) .bd-lock:not(.gone){disp
 :root.dash .bl-c{padding:14px 16px 12px}:root.dash .bl-c p{display:none}:root.dash .bl-ic{width:42px;height:42px;margin-bottom:6px}
 /* build 216 · widget headers show only the channel and name (no value on the right) */
 .bdw-h > output{display:none!important}
+
+/* build 217 · 1: undo / redo docked in the top bar while editing (no floating bar) */
+.v2-undo{display:none!important}
+html.v2-unon:not(.dash) main{padding-bottom:calc(var(--nav-h,64px) + 28px + env(safe-area-inset-bottom,0px))!important}
+html.v2-unon:not(.dash) .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.un-dk{display:inline-grid;place-items:center;padding:0!important}
+.un-dk[hidden]{display:none!important}
+.un-dk span{display:none}
+.un-dk .ic{width:20px;height:20px}
+.un-dk:disabled{opacity:.35}
+.wr-head .un-dk{width:44px;height:44px;min-height:44px;margin-left:auto;border-radius:50%}
+.wr-head .un-dk + .un-dk{margin-left:6px}
+.wr-head .un-dk ~ #bdLock{margin-left:6px}
+#dashBar .un-dk{width:46px}
+html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!important}
+/* build 217 · 2: the add-widget panel can be closed */
+.bd-addhd{display:none}
+:root.dash .bd-addhd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-12px;z-index:2;margin:-12px -4px 8px;padding:8px 4px;background:var(--panel)}
+.bd-addhd b{font-size:16px;color:#fff}
+.bd-addx{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#1a1e25;color:#c9ced6;font-size:24px;line-height:1;cursor:pointer}
+/* build 217 · 3: Link diagnostics windows (Frames sent, Connection log, Error log, Nearby devices), reorderable */
+.dg-tools{margin-top:12px;padding:0;display:flex;flex-direction:column;gap:10px}
+.dg-tools .dg-log{margin-top:0}
+.dg-win{display:block;border:1px solid #343a43;border-radius:18px;background:#1b1e23;overflow:hidden}
+.dg-tools > .nh-li{margin:0!important}
+.dg-win > summary.v2-li{list-style:none;margin:0;border:0;border-radius:0;background:none}
+.dg-win > summary::-webkit-details-marker{display:none}
+.dg-win > summary .v2ch{transition:transform .2s ease}
+.dg-win[open] > summary .v2ch{transform:rotate(90deg)}
+.dg-win[open] > summary{border-bottom:1px solid var(--line)}
+.dg-wb{padding:12px 14px 14px}
+.dg-wb > .note:first-child{margin-top:0}
+.ro-box summary > .ro-g{flex:0 0 22px;min-width:22px}
+#errBox > summary small:empty{display:none}
 </style>
 </head>
 <body>
@@ -2748,22 +2782,24 @@ html.v2-nohub:not(.v2-editing) #boardCard:not(.v2-none) .bd-lock:not(.gone){disp
       <div class="dg-st" id="dgStat"><div class="dg-s" data-k="a"><small>Status</small><b>—</b><em></em></div><div class="dg-s" data-k="b"><small>BT errors</small><b>—</b><em></em></div><div class="dg-s" data-k="c"><small>Hubs</small><b>—</b><em></em></div></div>
       <details class="v2-subd dg-all" id="dgAll"><summary>All readings</summary><dl class="v2-diag" id="diagList"></dl></details>
       <p class="note v2-diagn">The hub only listens and never answers, so the phone cannot measure signal strength. If a model stutters, hold the phone closer and watch Bluetooth errors.</p>
-      <details class="v2-subd" id="logBox"><summary>Connection log</summary>
+      <div class="rec-row"><button class="btn v2-icbtn" id="diagCopy" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><span>Copy report</span></button></div>
+      <div class="nh-tools dg-tools" id="dgTools">
+        <button class="v2-li nh-li dg-log" type="button" id="dtLog" data-go="m-log"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></span><span>Frames sent</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+      <details class="nh-li dg-win" id="logBox"><summary class="v2-li"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></svg></span><span>Connection log</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></summary><div class="dg-wb">
         <pre class="v2-log" id="connLog" tabindex="0"></pre>
         <div class="rec-row"><button class="btn" id="logCopy" type="button">Copy log</button><button class="btn del" id="logClear" type="button">Clear log</button></div>
-      </details>
-      <details class="v2-subd" id="errBox"><summary>Error log</summary>
+      </div></details>
+      <details class="nh-li dg-win" id="errBox"><summary class="v2-li"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg></span><span>Error log</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></summary><div class="dg-wb">
         <p class="note">Problems the app noticed (Bluetooth, saving, camera, script errors). Copy it and send it with a bug report.</p>
         <pre class="v2-log" id="errLog" tabindex="0"></pre>
         <div class="rec-row"><button class="btn" id="errCopy" type="button">Copy errors</button><button class="btn del" id="errClear" type="button">Clear errors</button></div>
-      </details>
-      <details class="v2-subd" id="insBox"><summary>Nearby Bluetooth devices</summary>
+      </div></details>
+      <details class="nh-li dg-win" id="insBox"><summary class="v2-li"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17" /><path d="M20.83 14.83a4 4 0 0 0 0-5.66" /><path d="M18 12h.01" /></svg></span><span>Nearby Bluetooth devices</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></summary><div class="dg-wb">
         <p class="note">Hubs with a direct Bluetooth connection (H4.0 and H6.0) show a name like YX-01 or YX-02. Classic 4.0 and 6.0 modules only listen, so they may not appear.</p>
         <div class="rec-row"><button class="btn" id="insScan" type="button">Scan for 30 s</button></div>
         <ul class="v2-ins" id="insList"></ul>
-      </details>
-      <div class="rec-row"><button class="btn v2-icbtn" id="diagCopy" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><span>Copy report</span></button></div>
-          <button class="v2-li nh-li dg-log" type="button" id="dtLog" data-go="m-log"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></span><span>Frames sent</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+      </div></details>
+      </div>
     </details>
     <details class="card v2-adv v2-lk" id="hubAdv"><summary><span>Hub numbers &amp; names</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><div id="hubRows"></div></details>
   </section>
@@ -2974,6 +3010,7 @@ html.v2-nohub:not(.v2-editing) #boardCard:not(.v2-none) .bd-lock:not(.gone){disp
       </div>
       <div class="rec-row"><button class="btn" id="bdEdit" type="button" aria-pressed="false">Edit board</button></div>
       <div id="bdEditor" class="bd-panel" hidden>
+        <div class="bd-addhd"><b>Add a widget</b><button class="bd-addx" id="bdAddX" type="button" aria-label="Close">×</button></div>
         <div class="seg bd-types" role="group" aria-label="Control type">
           <button class="btn" id="bdTS" type="button" aria-pressed="true">Slider</button>
           <button class="btn" id="bdTJ" type="button" aria-pressed="false">Joystick</button>

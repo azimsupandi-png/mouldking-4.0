@@ -122,10 +122,10 @@
     clearInterval(v2LogTimer);if(b.open){v2LogPaint();v2LogTimer=setInterval(v2LogPaint,1000)}})})();
   // ---- Error log ----
   function v2ErrPaint(){var pre=$('#errLog');if(!pre) return;var t=mk6ErrText()||tr2('No errors. Good.');if(pre._t!==t){pre._t=t;pre.textContent=t;pre.scrollTop=pre.scrollHeight}
-    var sm=$('#errBox summary');if(sm) sm.setAttribute('data-n',ERRLOG.length?String(ERRLOG.length):'')}
+    var sm=$('#errBox summary small');if(sm&&sm.textContent!==(ERRLOG.length?String(ERRLOG.length):'')) sm.textContent=ERRLOG.length?String(ERRLOG.length):''}
   (function(){var b=$('#errBox');if(!b) return;var tm=0;b.addEventListener('toggle',function(){clearInterval(tm);if(b.open){v2ErrPaint();tm=setInterval(v2ErrPaint,1000)}});
     // build 164: at start only the count; the text (and its scroll, which forces a full layout) waits until the box opens
-    var sm=$('#errBox summary');if(sm) sm.setAttribute('data-n',ERRLOG.length?String(ERRLOG.length):'')})();
+    var sm=$('#errBox summary small');if(sm) sm.textContent=ERRLOG.length?String(ERRLOG.length):''})();
   v2Click('#errCopy',function(){var t=mk6ErrText();if(!t){toast('No errors to copy.');return}v2Copy(t,'Errors copied.')});
   v2Click('#errClear',function(){ERRLOG.length=0;try{localStorage.removeItem('mk6err')}catch(_){}v2ErrPaint();toast('Error log cleared.')});
   v2Click('#logCopy',function(){var t=v2LogText();if(!t){toast('The log is empty.');return}v2Copy(t,'Log copied.')});

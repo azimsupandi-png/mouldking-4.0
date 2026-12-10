@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:217,items:[["better","Board editing: the edit buttons on a widget stay bright while no hub is connected"],["better","Undo and Redo sit in the top bar while editing (landscape) or next to the board lock (portrait); the floating undo bar is gone"],["fix","Add a widget: close the panel with ×, Back, + Add again or a tap on the board"],["new","Link diagnostics: Connection log, Error log and Nearby Bluetooth devices are windows under Frames sent; drag the grip to put them in your own order"]]},
     {b:216,items:[["better","Home: the dashed ring over the model picture is gone"],["better","Widgets: the value on the right of each widget header is gone, so names have more room"]]},
     {b:215,items:[["better","Home: the hub connection strip sits right under the model picture, which gets a dashed ring while no hub is connected"],["better","Setup steps: tap 1, 2 or 3 (or the step card) to open Wiring, Tests or Calibrate; the Later and Start buttons are gone (× hides the card)"],["new","Drive: while no hub is connected the board shows a Connect card (× hides it); E-Stop and editing still work"]]},
     {b:214,items:[["new","Drive tools and Hub tools: drag a row by its grip (⋮⋮ on the left) to put the tools in your own order; the others slide aside"],["better","Record & replay: the four buttons are the same size with a little more space between them"]]},
@@ -644,7 +645,7 @@
   var V2UN={u:[],r:[],cur:null,on:false};
   (function(){
     var bar=document.createElement('div');bar.className='v2-undo';bar.id='v2Undo';bar.hidden=true;
-    bar.innerHTML='<button type="button" class="btn" id="unU" aria-label="Undo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4.5 10.5 9 15"/><path d="M5 10.5h9a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span></button><button type="button" class="btn" id="unR" aria-label="Redo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l4.5 4.5L15 15"/><path d="M19 10.5h-9a5.5 5.5 0 0 0 0 11h3"/></svg><span>Redo</span></button>';
+    bar.innerHTML='<button type="button" class="btn un-dk" id="unU" hidden aria-label="Undo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4.5 10.5 9 15"/><path d="M5 10.5h9a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span></button><button type="button" class="btn un-dk" id="unR" aria-label="Redo" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l4.5 4.5L15 15"/><path d="M19 10.5h-9a5.5 5.5 0 0 0 0 11h3"/></svg><span>Redo</span></button>';
     var grip=document.createElement('button');grip.type='button';grip.className='v2-ugrip';grip.setAttribute('aria-label','Move the undo bar');grip.title='Drag to move \u00b7 double-tap to put back';
     grip.innerHTML='<svg viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.6"/><circle cx="9" cy="4" r="1.6"/><circle cx="3" cy="10" r="1.6"/><circle cx="9" cy="10" r="1.6"/><circle cx="3" cy="16" r="1.6"/><circle cx="9" cy="16" r="1.6"/></g></svg>';
     bar.insertBefore(grip,bar.firstChild);
@@ -686,7 +687,9 @@
   }
   function v2UnPaint(){
     var bar=$('#v2Undo');if(!bar) return;var show=!!bdEditing&&V2.v==='drive';if(bar.hidden===show){bar.hidden=!show;v2Tog(document.documentElement,'v2-unon',show);if(show&&bar.upPlace) bar.upPlace()}
-    var mv=!!document.querySelector('#boardGrid .moving');if(bar.classList.contains('under')!==mv) bar.classList.toggle('under',mv);
+    var u0=$('#unU'),r0=$('#unR');if(u0&&r0){var dk=document.documentElement.classList.contains('dash'),at=dk?$('#dbTidy'):$('#bdLock');
+      if(at&&(u0._dk!==dk||u0.parentNode===bar)){u0._dk=dk;if(dk){at.after(u0);u0.after(r0)}else{at.before(u0);at.before(r0)}}
+      if(u0.hidden!==!show){u0.hidden=r0.hidden=!show}}    var mv=!!document.querySelector('#boardGrid .moving');if(bar.classList.contains('under')!==mv) bar.classList.toggle('under',mv);
     var u=$('#unU'),r=$('#unR');if(u.disabled!==!V2UN.u.length) u.disabled=!V2UN.u.length;if(r.disabled!==!V2UN.r.length) r.disabled=!V2UN.r.length;
   }
   uiEvery(function(){v2UnCheck();v2UnPaint()},250);
@@ -1031,7 +1034,7 @@
     ord.forEach(function(id){if(by[id]){box.appendChild(by[id]);delete by[id]}});rows.forEach(function(r){if(by[r.id]) box.appendChild(r)})}
   function roSave(box,key){store.prefs[key]=roRows(box).map(function(r){return r.id});save()}
   function roInit(box,key){if(!box) return;roApply(box,key);box.classList.add('ro-box');
-    roRows(box).forEach(function(r){if(!r.querySelector('.ro-g')) r.insertAdjacentHTML('afterbegin',GRIP)});
+    roRows(box).forEach(function(r){if(!r.querySelector('.ro-g')) (r.tagName==='DETAILS'?r.querySelector('summary'):r).insertAdjacentHTML('afterbegin',GRIP)});
     var D=null;
     box.addEventListener('pointerdown',function(e){var g=e.target.closest('.ro-g');if(!g||!box.contains(g)) return;e.preventDefault();e.stopPropagation();
       var row=g.closest('.nh-li'),rows=roRows(box).filter(function(r){return r.offsetParent!==null}),from=rows.indexOf(row);if(from<0) return;
@@ -1053,12 +1056,12 @@
       if(d.moved){var stop=function(ev){ev.stopPropagation();ev.preventDefault();box.removeEventListener('click',stop,true)};box.addEventListener('click',stop,true);setTimeout(function(){box.removeEventListener('click',stop,true)},400)}};
     box.addEventListener('pointerup',end,true);box.addEventListener('pointercancel',end,true);
     box.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.ro-g')){e.stopPropagation();e.preventDefault()}},true);
-    box.addEventListener('keydown',function(e){if(!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown')) return;var row=e.target.closest('.nh-li');if(!row||row.parentNode!==box) return;e.preventDefault();
+    box.addEventListener('keydown',function(e){if(!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown')) return;var row=e.target.closest('.nh-li');if(!row||row.parentNode!==box) return;e.preventDefault();var fo=e.target;
       var rows=roRows(box),i=rows.indexOf(row),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=rows.length) return;
-      if(j<i) rows[j].before(row); else rows[j].after(row);row.focus();roSave(box,key);feedback('tick')});
+      if(j<i) rows[j].before(row); else rows[j].after(row);(fo||row).focus();roSave(box,key);feedback('tick')});
   }
-  roInit(document.getElementById('dTools'),'dtOrd');roInit(document.getElementById('nhTools'),'htOrd');
-  window.mk6Reorder=function(which,ids){var box=document.getElementById(which==='hub'?'nhTools':'dTools'),key=which==='hub'?'htOrd':'dtOrd';if(ids){store.prefs[key]=ids;roApply(box,key);save()}return roRows(box).map(function(r){return r.id})};
+  roInit(document.getElementById('dTools'),'dtOrd');roInit(document.getElementById('nhTools'),'htOrd');roInit(document.getElementById('dgTools'),'dgOrd');
+  window.mk6Reorder=function(which,ids){var box=document.getElementById(which==='hub'?'nhTools':which==='diag'?'dgTools':'dTools'),key=which==='hub'?'htOrd':which==='diag'?'dgOrd':'dtOrd';if(ids){store.prefs[key]=ids;roApply(box,key);save()}return roRows(box).map(function(r){return r.id})};
   // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
   function sc2Paint(){var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver))}
   (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();

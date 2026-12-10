@@ -65,6 +65,7 @@
     if(v2QS){v2QuickClose();return true}
     if(window.mk6Nh&&window.mk6Nh.isOpen()){window.mk6Nh.close();return true}
     if(v2Co.el){guideClose();return true}
+    if(bdEditing&&window.mk6AddClose&&window.mk6AddClose()) return true;
     if(bdEditing){var be=$('#bdEdit');if(be) be.click();return true}
     if(V2PARENT[V2.v]){v2Go(V2PARENT[V2.v]);return true}
     if(V2.v!=='home'){v2Go('home');return true}
