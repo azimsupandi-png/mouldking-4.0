@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:222,items:[["better","Calibration: Quiet mode is the same switch as on the Wiring tab"],["better","Settings: Voice commands sits under Experience"],["better","Tests › Wiring: Run all tests already checks the wiring, so the separate Check wiring row is gone; Quiet mode lives on the Calibration tab"]]},
     {b:221,items:[["better","Limits & auto-stop: tap Eco, Normal or Full to use that profile; Save current settings as a profile sits under them"],["better","Tests: Run all tests is the main button at the top; single tests are rows; Quiet mode is a switch"]]},
     {b:220,items:[["better","Backup: a status card says when the last backup ran; Back up now is the main button; automatic backup is a switch; Restore and Export are rows"],["better","Hubs & names: Module and Type are chips, every choice in view"],["better","Record & replay: each recording is a card with its length, date and a mini wave; ⋮ for Rename, Trim and Delete"]]},
     {b:219,items:[["better","Sequences: each sequence is a card with a mini timeline and a ▶ button; Repeat, Speed, Start and Loop are chips; Rename, Copy and Delete sit in the ⋮ menu"],["better","My models: Restore from backup opens the file picker right there"]]},

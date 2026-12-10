@@ -1480,7 +1480,7 @@ async def t_b173(b):
     await pg.evaluate("__t.C.hubs=[1,2,-1];__t.C.hubT=[4,6,6];__t.C.pf=['m','m','m','m','m','lt','xl',null,null,null,null,null];__t.save();__t.switchProfile(__t.store.active);mk6Go('h-wck')"); await pg.wait_for_timeout(500)
     r = await pg.evaluate("[...document.querySelectorAll('#wckHubs .ts-hub')].map(h=>[h.querySelectorAll('.ts-ports span').length,h.querySelector('em').textContent])")
     check('B173 Tests tab: a 4.0 hub shows 4 ports and counts only those', r[0] == [4, '4 parts'] and r[1] == [6, '1 part'], r)
-    await pg.click('#wckStart'); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('wckStart').click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[...document.querySelectorAll('#wrChkBox .wr-ckp i')].map(i=>i.textContent).join(',')")
     check('B173 wiring check skips E/F on the 4.0 hub', len(r.split(',')) == 5 and not r.startswith('E') and 'E' not in r and 'F' not in r, r)
     await pg.click('#wrChkBox [data-a="x"]')
@@ -1530,7 +1530,7 @@ async def t_b172b(b):
     # wiring tab: blink all lights, quiet mode shared, run all -> wiring line in the summary
     await pg.evaluate("mk6Go('h-wck')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[document.getElementById('tsLights').hidden,document.getElementById('wckQuiet').getAttribute('aria-pressed')]")
-    check('B172 wiring tab offers Blink all lights and shows quiet mode on', not r[0] and r[1] == 'true', r)
+    check('B172 wiring tab offers Blink all lights; quiet mode state kept', not r[0] and r[1] == 'true', r)
     await pg.click('#tsLights'); await pg.wait_for_timeout(120)
     r1 = await pg.evaluate("[__t.rt.t[4],document.getElementById('tsLights').textContent]")
     await pg.wait_for_timeout(2200)
@@ -1572,7 +1572,7 @@ async def t_b172(b):
     r = await pg.evaluate(vis)
     r2 = await pg.evaluate("[document.querySelectorAll('#wckHubs .ts-hub').length,document.querySelector('#wckHubs .ts-hh em').textContent,document.getElementById('wckStart').disabled,document.querySelectorAll('#wckHubs .ts-ports span.no').length]")
     check('B172 Hub wiring tab: hub card with its parts, check button ready', r[0] == 'h-wck' and r[4] and not r[3] and r[6] == 'Wiring' and r2[0] >= 1 and r2[1] == '2 parts' and not r2[2] and r2[3] == 4, [r, r2])
-    await pg.click('#wckStart'); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('wckStart').click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[document.getElementById('wrChkBox').closest('#wckCard')!==null,!document.getElementById('wrChkBox').hidden,__t.rt.t[0],document.getElementById('wckActs').offsetParent===null,document.getElementById('tsAll').offsetParent===null]")
     check('B172 wiring check runs on the Tests page; the page buttons step aside', r[0] and r[1] and r[2] == 60 and r[3] and r[4], r)
     await pg.click('#wrChkBox [data-a="x"]'); await pg.wait_for_timeout(200)
@@ -1590,7 +1590,7 @@ async def t_b172(b):
     r = await pg.evaluate(vis)
     check('B172 Battery tab shows the power budget', r[0] == 'h-bud' and r[5] and not r[3] and not r[4] and r[6] == 'Battery', r)
     # leaving during a check stops it; the check box goes back to Hub wiring
-    await pg.click('#tsTabs [data-go2="h-wck"]'); await pg.click('#wckStart'); await pg.wait_for_timeout(150)
+    await pg.click('#tsTabs [data-go2="h-wck"]'); await pg.evaluate("document.getElementById('wckStart').click()"); await pg.wait_for_timeout(150)
     r = await pg.evaluate("document.querySelector('#wckCard .note').textContent.length<110&&!document.querySelector('#wckCard .nf-row')")
     check('B172 the wiring note is short enough not to fold', r, r)
     await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(300)
@@ -3924,20 +3924,36 @@ async def t_b221(b):
     r = await pg.evaluate("[__t.store.prefs.lim[1].l,document.querySelector('#limProf .lp-c[data-i=\"1\"]').getAttribute('aria-pressed')]")
     check('221 limits: saving as Normal stores 55% and it shows in use', r == [55, 'true'], r)
     await pg.evaluate("mk6Go('h-wck')"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[document.getElementById('tsAll').getBoundingClientRect().top<document.getElementById('wckStart').getBoundingClientRect().top,document.getElementById('wckStart').textContent.trim(),document.getElementById('tsLights').textContent.trim(),!!document.querySelector('#wckQuiet .tg')]")
-    check('221 tests: Run all tests sits above the single tests; rows keep their labels; Quiet mode has a switch', r == [True, 'Check wiring', 'Blink all lights', True], r)
-    q0 = await pg.evaluate("document.getElementById('wckQuiet').getAttribute('aria-pressed')")
-    await pg.locator('#wckQuiet').click(); await pg.wait_for_timeout(150)
-    q1 = await pg.evaluate("document.getElementById('wckQuiet').getAttribute('aria-pressed')")
-    check('221 tests: Quiet mode switch toggles', q0 != q1, [q0, q1])
+    r = await pg.evaluate("[document.getElementById('tsAll').getBoundingClientRect().top<document.getElementById('wckEdit').getBoundingClientRect().top,getComputedStyle(document.getElementById('wckStart')).display,getComputedStyle(document.getElementById('wckQuiet')).display,document.getElementById('tsLights').textContent.trim()]")
+    check('222 tests: Run all tests on top; Check wiring and Quiet mode rows gone from Wiring', r == [True, 'none', 'none', 'Blink all lights'], r)
     check('221 no page errors', not pg.errors, pg.errors[:2])
+    await ctx.close()
+
+
+async def t_b222(b):
+    """Build 222: Calibration Quiet mode switch row; Voice under Experience."""
+    ctx, pg = await page(b, 412, 915)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("mk6Go('h-cal')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!document.querySelector('#calQuiet .tg'),document.querySelector('#calQuiet .tl').textContent,document.getElementById('calQuiet').getAttribute('aria-pressed')]")
+    q0 = r[2]
+    check('222 calibration: Quiet mode is a switch row', r[0] and r[1] == 'Quiet mode', r)
+    await pg.locator('#calQuiet').click(); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[document.getElementById('calQuiet').getAttribute('aria-pressed'),String(!!__t.C.cal.lo)]")
+    check('222 calibration: the switch toggles quiet mode', r[0] != q0 and r[0] == r[1], r)
+    r = await pg.evaluate("(()=>{var q=document.getElementById('calQuiet'),i=q.querySelector('.nh-ib').getBoundingClientRect(),b=q.getBoundingClientRect(),t=q.querySelector('.tl');return [i.left-b.left>=8,t.scrollWidth<=t.clientWidth+1]})()")
+    check('222 calibration: Quiet mode icon sits inside the row and the label is not cut', r == [True, True], r)
+    await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("(()=>{var g=[...document.querySelectorAll('main .v2-grp')].filter(x=>x.offsetParent).map(x=>x.textContent.trim());var v=document.getElementById('sVoice');var p=v.previousElementSibling;while(p&&!p.classList.contains('v2-grp')) p=p.previousElementSibling;return [g.indexOf('Voice'),p?p.textContent.trim():'']})()")
+    check('222 settings: no Voice section; Voice commands under Experience', r == [-1, 'Experience'], r)
+    check('222 no page errors', not pg.errors, pg.errors[:2])
     await ctx.close()
 
 
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

@@ -2738,6 +2738,19 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
 .lp-c[aria-pressed="true"] small{color:#ffd84a}
 .lp-c:focus-visible,.lp-sv:focus-visible{outline:2px solid #ffc400;outline-offset:2px}
 .lp-sv{display:inline-block;margin:10px 2px 0;padding:6px 0;border:0;background:none;color:#ffd84a;font:700 13px var(--f-body);cursor:pointer}
+
+/* build 222 · Calibration: Quiet mode is the same switch row as on the Wiring tab */
+#calCard .ts-qr.cal-q,#calCard .ts-qr.cal-q[aria-pressed="true"]{width:100%;min-height:0;border-radius:16px;background:var(--panel2,#1b1e23);border:1px solid #343a43;color:#fff;font:inherit;margin:10px 0 0!important}
+#calCard .ts-qr .tg{margin-left:6px}
+#calCard .ts-qr[aria-pressed="true"] .tg{background:#ffc400}
+#calCard .ts-qr[aria-pressed="true"] .tg::after{transform:translateX(18px);background:#111}
+#calCard .ts-qr:disabled{opacity:.5}
+
+/* build 222 · Quiet mode row: room for the icon, label never squeezed */
+#calCard .ts-qr.cal-q,#wckCard .ts-qr.cal-q{padding:10px 14px!important;gap:12px;display:flex;align-items:center;box-sizing:border-box}
+.ts-qr .tl{flex:1;min-width:0;white-space:nowrap;text-align:left}
+.ts-qr small{flex:none;white-space:nowrap}
+#wckCard #wckStart[hidden],#wckCard #wckQuiet[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -2794,8 +2807,8 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
       <div id="wckSlot"></div>
       <div class="ts-top"><button class="btn pri ts-all" id="tsAll" type="button">Run all tests</button><p class="note ts-allnote">Wiring check first, then calibration.</p></div>
       <div class="ts-lbl" id="tsOne">One at a time</div>
-      <div class="ts-rows" id="wckActs"><button class="v2-li nh-li ts-row" id="wckStart" type="button"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span><span class="tl">Check wiring</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li ts-row" id="wckEdit" type="button" data-go="h-wire"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg></span><span class="tl">Edit ports</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
-      <div class="ts-rows" id="wckMore"><button class="v2-li nh-li ts-row" id="tsLights" type="button"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="tl">Blink all lights</span></button><button class="v2-li nh-li ts-row ts-qr cal-q" id="wckQuiet" type="button" aria-pressed="false"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg></span><span class="tl">Quiet mode</span><small>30% power</small><i class="tg" aria-hidden="true"></i></button></div>
+      <div class="ts-rows" id="wckActs"><button class="v2-li nh-li ts-row" id="wckStart" type="button" hidden><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span><span class="tl">Check wiring</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li ts-row" id="wckEdit" type="button" data-go="h-wire"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg></span><span class="tl">Edit ports</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
+      <div class="ts-rows" id="wckMore"><button class="v2-li nh-li ts-row" id="tsLights" type="button"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="tl">Blink all lights</span></button><button class="v2-li nh-li ts-row ts-qr cal-q" id="wckQuiet" type="button" hidden aria-pressed="false"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg></span><span class="tl">Quiet mode</span><small>30% power</small><i class="tg" aria-hidden="true"></i></button></div>
     </section>
     <section class="card nh-hero" id="nhHero" aria-label="Model and hub">
       <div class="nh-pic" id="nhPic"><img id="nhImg" src="img/pf/hubpic.webp" alt=""><button class="nh-sw" type="button" id="nhSwitch" aria-label="Switch model"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg></button>
@@ -2952,7 +2965,6 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
     <div class="v2-grp">Experience</div>
     <button class="v2-li sg-m" type="button" data-go="s-disp" id="sDisp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg><span>Display</span><small id="sDispV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button class="v2-li sg-m" type="button" data-go="s-ctl" id="sCtl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></svg><span>Sound &amp; connection</span><small id="sCtlV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
-    <div class="v2-grp">Voice</div>
     <button class="v2-li v2-sw" type="button" id="sVoice" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Voice commands</span><i class="tg" aria-hidden="true"></i></button>
     <div class="vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
     <button class="v2-li v2-sw  sg-c" type="button" id="sFb" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2" /><path d="m22 8-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="2" /></svg><span>Vibration &amp; sound</span><i class="tg" aria-hidden="true"></i></button>
@@ -3310,7 +3322,7 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
           <div class="set-row"><label for="calPwr"><span class="set-top"><span>Test power</span><output id="calPwrOut">60%</output></span></label>
             <input id="calPwr" type="range" min="10" max="100" step="5" value="60"></div>
           <p class="note">Used by Calibration and the hub wiring tests. Ignores Limit and Speed, so raise it until the motor just moves.</p>
-          <div class="cal-opts"><button class="cal-opt cal-q" id="calQuiet" type="button" aria-pressed="false">Quiet mode · 30%</button></div>
+          <button class="v2-li nh-li ts-row ts-qr cal-q" id="calQuiet" type="button" aria-pressed="false"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg></span><span class="tl">Quiet mode</span><small>30% power</small><i class="tg" aria-hidden="true"></i></button>
           <div class="cal-lbl"><span>Channels</span></div>
           <button class="cal-pick" id="calPick" type="button"><span class="cal-ptags" id="calPTags"></span><span class="cal-ptx" id="calPTx"></span><b>Change ›</b></button>
           <div class="cal-lbl"><span>Run time</span></div>
