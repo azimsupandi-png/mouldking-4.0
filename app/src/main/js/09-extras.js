@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:215,items:[["better","Home: the hub connection strip sits right under the model picture, which gets a dashed ring while no hub is connected"],["better","Setup steps: tap 1, 2 or 3 (or the step card) to open Wiring, Tests or Calibrate; the Later and Start buttons are gone (× hides the card)"],["new","Drive: while no hub is connected the board shows a Connect card (× hides it); E-Stop and editing still work"]]},
     {b:214,items:[["new","Drive tools and Hub tools: drag a row by its grip (⋮⋮ on the left) to put the tools in your own order; the others slide aside"],["better","Record & replay: the four buttons are the same size with a little more space between them"]]},
     {b:213,items:[["better","Tests: Wiring comes first, then Calibration (also when opened from Home)"],["fix","The model card menu stays on My models: it closes when you leave the page or press Back"],["better","Record & replay: smaller play, stop, rewind and loop buttons in one bar"],["fix","Record & replay: the time no longer shows NaN:aN before Play, and Trim works again after a replay stops"]]},
     {b:212,items:[["fix","Landscape Dashboard is dimmed while no hub is linked, like portrait"],["new","Home: guided setup card (1 Wiring › 2 Tests › 3 Calibrate) with progress and a button for the next step"],["new","Models: long-press a card for Pin, Model settings, Share as a code, Duplicate and Delete (the star and ⋯ buttons are gone)"],["better","Undo after a delete counts down on a ring"]]},
@@ -865,7 +866,7 @@
     var on=RC.on;if(cn.classList.contains('rc')!==on) cn.classList.toggle('rc',on);
     v2T(cn.querySelector('b'),on?'Hub link lost — reconnecting':'Hub not connected');
     v2T(cn.querySelector('small'),on?(RC.left>0?'Next try in '+RC.left+' sec':'Trying now')+' · try '+RC.n+' of 5 · motors are at 0':'Hold the hub button for 2 sec, then tap Connect');
-    var bt=$('#nhConnGo');if(bt){if(bt.classList.contains('rc')!==on) bt.classList.toggle('rc',on);v2T(bt.lastChild,on?'Stop trying':'Connect')}
+    var bt=$('#nhConnGo');if(bt){if(bt.classList.contains('rc')!==on) bt.classList.toggle('rc',on);v2T(bt.lastChild,on?'Stop trying':'Connect')}var bb=$('#bdNoHubGo');if(bb) v2T(bb,on?'Stop trying':'Connect hub');
   }
   function rcStop(){RC.on=false;RC.n=0;clearInterval(RC.iv);RC.iv=0;if(!S.connected&&/^Reconnecting/.test(hubMsg)) hubMsg='';paintLink();rcPaint();nhPaint()}
   function rcNext(){
@@ -1062,6 +1063,9 @@
   (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();
   uiEvery(function(){if(V2.v==='s-ctl') sc2Paint()},1000);
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
+  // build 215 · B: the board's Connect card uses the same action as Home; × hides it until the app restarts
+  (function(){var g=$('#bdNoHubGo'),x=document.querySelector('#bdNoHub .bl-x');if(g) g.addEventListener('click',function(){var b=$('#nhConnGo');if(b) b.click()});
+    if(x) x.addEventListener('click',function(){$('#bdNoHub').classList.add('gone');feedback('tap')})})();
   (function(){var b=$('#nhConnGo');if(b) b.addEventListener('click',function(){if(RC.on){rcStop();toast('Stopped reconnecting.');return}if(S.bt===false){$('#btBtn').click();return}v2Conn()})})();
   // what the port really gets: Reverse flips the sign (−100 … 0 … +100)
   function nhOut(i){var c=C.ch[i]||{},o=Math.round(rt.o[i]||0);return c.kind!=='light'&&c.inv?-o:o}
@@ -1428,13 +1432,13 @@
       var k=nx<0?2:nx;v2T(el.querySelector('.ns-p'),Math.round(n/3*100)+'%');v2T(el.querySelector('.ns-of'),n===3?'ALL DONE':'STEP '+(k+1)+' OF 3');
       var lead=st.indexOf(false);if(lead<0) lead=3;el.querySelector('.ns-ln b').style.width=(Math.max(0,Math.min(lead,3)-1)/2*100)+'%';
       v2T(el.querySelector('.ns-k'),'STEP '+(k+1));v2T(el.querySelector('.ns-t'),NS[k][0]);v2T(el.querySelector('.ns-d'),NS[k][1]);
-      var go=el.querySelector('.ns-go');v2T(go,n===3?'Hide':NS[k][2]+' ›');go.setAttribute('data-go2',n===3?'':['h-wire','h-wck','h-cal'][k])}
+      el.querySelector('.ns-cur').setAttribute('data-go2',n===3?'':['h-wire','h-wck','h-cal'][k])}
     window.mk6DwPaint=dwPaint;
     (function(){var el=document.getElementById('nhSetup');if(!el) return;
       el.querySelectorAll('.nh-step').forEach(function(b){b.addEventListener('click',function(){v2Go(b.getAttribute('data-go2'));feedback('tap')})});
       var hide=function(){C.setHide=true;save();dwPaint();feedback('tap')};
-      el.querySelector('.nh-sx').addEventListener('click',hide);el.querySelector('.ns-later').addEventListener('click',hide);
-      el.querySelector('.ns-go').addEventListener('click',function(){var g=this.getAttribute('data-go2');if(g){v2Go(g);feedback('tap')}else hide()})})();
+      el.querySelector('.nh-sx').addEventListener('click',hide);
+      el.querySelector('.ns-cur').addEventListener('click',function(){var g=this.getAttribute('data-go2');if(g){v2Go(g);feedback('tap')}})})();
     uiEvery(function(){if(V2.v==='home') dwPaint()},1000);
     dwPaint();
 

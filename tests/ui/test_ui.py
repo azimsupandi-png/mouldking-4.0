@@ -3597,6 +3597,7 @@ async def t_swipegrp(b):
           and labs[1] == 'Channels,Drive mode,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid,LED rails', labs)
     # XY pad: axis lock + power limit shape what is sent
     await setf(1, [('Axis lock', 'Left / right')], [('Power limit', 50)])
+    await pg.evaluate("document.getElementById('bdNoHub').classList.add('gone')")  # build 215: hide the no-hub Connect card
     bx = await (await pg.query_selector_all('.bdw svg.xwv'))[0].bounding_box()
     r = await pg.evaluate("[...document.querySelectorAll('.bdw svg.xwv rect')].filter(e=>+e.getAttribute('width')===200)[0].getBoundingClientRect().toJSON()")
     await pg.mouse.move(r['x'] + r['width'] - 2, r['y'] + 2); await pg.mouse.down(); await pg.wait_for_timeout(100)
@@ -3728,10 +3729,36 @@ async def t_b214(b):
     await ctx.close()
 
 
+async def t_b215(b):
+    """Build 215: Home setup steps open their tools; connect strip under the picture; board Connect card without a hub."""
+    ctx, pg = await page(b, 412, 915)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("""[!!document.querySelector('#nhSetup .ns-later'),!!document.querySelector('#nhSetup .ns-go'),!!document.querySelector('#nhSetup .ns-act'),
+      document.getElementById('nhPic').nextElementSibling.id,getComputedStyle(document.getElementById('nhPic'),'::after').borderTopStyle]""")
+    check('215 Later / Start buttons gone, connect strip right under the picture, dashed ring with no hub', r == [False, False, False, 'nhConn', 'dashed'], r)
+    for i, v in enumerate(['h-wire', 'h-wck', 'h-cal']):
+        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(250)
+        await pg.locator('#nhSetup .nh-step').nth(i).click(); await pg.wait_for_timeout(250)
+        check('215 step %d opens %s' % (i + 1, v), await pg.evaluate("document.documentElement.getAttribute('data-v')") == v, await pg.evaluate("document.documentElement.getAttribute('data-v')"))
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(250)
+    await pg.locator('#nhSetup .ns-cur').click(); await pg.wait_for_timeout(250)
+    check('215 the current-step card opens the next step', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'h-wire', await pg.evaluate("document.documentElement.getAttribute('data-v')"))
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[getComputedStyle(document.getElementById('bdNoHub')).display,document.getElementById('bdNoHubGo').textContent]")
+    check('215 the board shows a Connect card while no hub is connected', r == ['flex', 'Connect hub'], r)
+    es = await pg.evaluate("(()=>{var e=document.querySelector('#boardGrid .dw-es');if(!e) return 'none';var r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!(t&&t.closest('.dw-es'))})()")
+    check('215 E-Stop stays reachable under the card', es in (True, 'none'), es)
+    await pg.evaluate("document.querySelector('#bdNoHub .bl-x').click()"); await pg.wait_for_timeout(150)
+    check('215 × hides the Connect card', await pg.evaluate("getComputedStyle(document.getElementById('bdNoHub')).display") == 'none', '')
+    check('215 no page errors', not pg.errors, pg.errors[:2])
+    await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)
