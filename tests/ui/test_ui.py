@@ -1591,7 +1591,7 @@ async def t_b172(b):
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
     await pg.evaluate("__t.C.pf=['m','l',null,null,null,null];__t.C.testPwr=60;__t.C.cal={sel:[0],ms:1000,st:false,rv:false,tr:false,a:-1,b:-1};__t.save();__t.switchProfile(__t.store.active);mk6Go('home')"); await pg.wait_for_timeout(400)
-    r = await pg.evaluate("[!!document.getElementById('nhBud'),document.querySelector('#nhCal span:not(.nh-ib)').textContent]")
+    r = await pg.evaluate("[!!document.getElementById('nhBud'),document.querySelector('#nhCal span:not(.nh-ib):not(.ro-g)').textContent]")
     check('B172 Home lists one Tests entry instead of Power budget + Calibration', not r[0] and r[1] == 'Tests', r)
     await pg.click('#nhCal'); await pg.wait_for_timeout(300)
     vis = "(()=>{var v=id=>{var e=document.getElementById(id);return !!e&&e.offsetParent!==null};return [document.documentElement.dataset.v,document.getElementById('subTitle').textContent,v('tsTabs'),v('calCard'),v('wckCard'),v('wrBudget'),[...document.querySelectorAll('#tsTabs [aria-selected=true] b')].map(b=>b.textContent).join()]})()"
@@ -3695,10 +3695,43 @@ async def t_grpdash(b):
     check('pair: dashboard no page errors', not pg.errors, pg.errors)
     await ctx.close()
 
+async def t_b214(b):
+    """Build 214: Drive tools / Hub tools rows reorder by dragging the grip; order is saved and restored."""
+    ctx, pg = await page(b, 412, 915)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    r = await pg.evaluate("[document.querySelectorAll('#dTools .nh-li .ro-g').length,document.querySelectorAll('#nhTools .nh-li .ro-g').length]")
+    check('214 every tool row has a grip', r == [6, 4], r)
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(400)
+    await pg.evaluate("document.getElementById('dTools').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(150)
+    w = await pg.evaluate("document.querySelector('#dtSeq .ro-g').getBoundingClientRect().width")
+    check('214 the grip stays narrow', 18 <= w <= 26, w)
+    g = await pg.locator('#dtSeq .ro-g').bounding_box(); t = await pg.locator('#dtTilt').bounding_box()
+    x = g['x'] + g['width'] / 2; y0 = g['y'] + g['height'] / 2; y1 = t['y'] + t['height'] / 2
+    await pg.mouse.move(x, y0); await pg.mouse.down()
+    for k in range(1, 11):
+        await pg.mouse.move(x, y0 + (y1 - y0) * k / 10); await pg.wait_for_timeout(20)
+    r = await pg.evaluate("[document.getElementById('dtSeq').classList.contains('ro-drag'),getComputedStyle(document.getElementById('dtQa')).transform!=='none']")
+    check('214 the dragged row lifts and its neighbours make room', r == [True, True], r)
+    await pg.mouse.up(); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[mk6Reorder('drive').join(','),document.documentElement.getAttribute('data-v')]")
+    check('214 dropping reorders without opening the row', r == ['dtRec,dtQa,dtTilt,dtSeq,dtPad,dtPrac', 'drive'], r)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true')
+    r = await pg.evaluate("mk6Reorder('drive').join(',')")
+    check('214 the order is kept after restart', r == 'dtRec,dtQa,dtTilt,dtSeq,dtPad,dtPrac', r)
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300)
+    await pg.focus('#nhHubs'); await pg.keyboard.press('Alt+ArrowUp')
+    r = await pg.evaluate("[mk6Reorder('hub').join(','),document.activeElement.id,__t.store.prefs.htOrd.join(',')]")
+    check('214 Alt+Up moves a row with the keyboard', r == ['nhWire,nhCal,nhHubs,nhDiag', 'nhHubs', 'nhWire,nhCal,nhHubs,nhDiag'], r)
+    await pg.evaluate("document.getElementById('nhWire').click()"); await pg.wait_for_timeout(200)
+    check('214 tapping a row still opens it', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'h-wire', '')
+    check('214 no page errors', not pg.errors, pg.errors[:2])
+    await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

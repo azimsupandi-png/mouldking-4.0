@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:214,items:[["new","Drive tools and Hub tools: drag a row by its grip (⋮⋮ on the left) to put the tools in your own order; the others slide aside"],["better","Record & replay: the four buttons are the same size with a little more space between them"]]},
     {b:213,items:[["better","Tests: Wiring comes first, then Calibration (also when opened from Home)"],["fix","The model card menu stays on My models: it closes when you leave the page or press Back"],["better","Record & replay: smaller play, stop, rewind and loop buttons in one bar"],["fix","Record & replay: the time no longer shows NaN:aN before Play, and Trim works again after a replay stops"]]},
     {b:212,items:[["fix","Landscape Dashboard is dimmed while no hub is linked, like portrait"],["new","Home: guided setup card (1 Wiring › 2 Tests › 3 Calibrate) with progress and a button for the next step"],["new","Models: long-press a card for Pin, Model settings, Share as a code, Duplicate and Delete (the star and ⋯ buttons are gone)"],["better","Undo after a delete counts down on a ring"]]},
     {b:211,items:[["better","Port panel: LED bar (green, yellow, red from the centre) instead of the yellow bar; the green test bar is gone (Test lights up while it runs)"],["fix","Port panel and Home cards show the real direction: a reversed port reads −100 … 0 … +100"]]},
@@ -1020,6 +1021,42 @@
   window.mk6QrScan=qrScan;
   v2Click('#mScan',qrScan);
 
+
+  // ---- build 214 · drag to reorder the Drive tools and Hub tools rows (grip on the left; Alt+↑/↓ with the keyboard) ----
+  var GRIP='<span class="ro-g" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></span>';
+  function roRows(box){return Array.prototype.filter.call(box.children,function(e){return e.classList.contains('nh-li')&&e.id})}
+  function roApply(box,key){var ord=store.prefs[key]||[];if(!ord.length) return;var rows=roRows(box),by={};rows.forEach(function(r){by[r.id]=r});
+    ord.forEach(function(id){if(by[id]){box.appendChild(by[id]);delete by[id]}});rows.forEach(function(r){if(by[r.id]) box.appendChild(r)})}
+  function roSave(box,key){store.prefs[key]=roRows(box).map(function(r){return r.id});save()}
+  function roInit(box,key){if(!box) return;roApply(box,key);box.classList.add('ro-box');
+    roRows(box).forEach(function(r){if(!r.querySelector('.ro-g')) r.insertAdjacentHTML('afterbegin',GRIP)});
+    var D=null;
+    box.addEventListener('pointerdown',function(e){var g=e.target.closest('.ro-g');if(!g||!box.contains(g)) return;e.preventDefault();e.stopPropagation();
+      var row=g.closest('.nh-li'),rows=roRows(box).filter(function(r){return r.offsetParent!==null}),from=rows.indexOf(row);if(from<0) return;
+      var rects=rows.map(function(r){return r.getBoundingClientRect()}),step=rows.length>1?rects[1].top-rects[0].top:rects[0].height+12;
+      D={row:row,rows:rows,from:from,to:from,y0:e.clientY,step:step,moved:false,id:e.pointerId};
+      try{g.setPointerCapture(e.pointerId)}catch(_){}
+      row.classList.add('ro-drag');box.classList.add('ro-on');feedback('tap')},true);
+    box.addEventListener('pointermove',function(e){if(!D||e.pointerId!==D.id) return;e.preventDefault();
+      var dy=e.clientY-D.y0;if(Math.abs(dy)>3) D.moved=true;
+      var lo=-D.from*D.step-8,hi=(D.rows.length-1-D.from)*D.step+8;dy=Math.max(lo,Math.min(hi,dy));
+      D.row.style.transform='translateY('+dy+'px) scale(1.02)';
+      var to=Math.max(0,Math.min(D.rows.length-1,D.from+Math.round(dy/D.step)));
+      if(to!==D.to){D.to=to;feedback('tick');
+        D.rows.forEach(function(r,k){if(r===D.row) return;var sh=0;if(D.from<to&&k>D.from&&k<=to) sh=-D.step;else if(D.from>to&&k<D.from&&k>=to) sh=D.step;r.style.transform=sh?'translateY('+sh+'px)':''})}},true);
+    var end=function(e){if(!D||(e&&e.pointerId!==D.id)) return;var d=D;D=null;
+      box.classList.add('ro-snap');d.rows.forEach(function(r){r.style.transform=''});d.row.classList.remove('ro-drag');box.classList.remove('ro-on');
+      if(d.to!==d.from){var ref=d.rows[d.to];if(d.to>d.from) ref.after(d.row); else ref.before(d.row);roSave(box,key);feedback('ok')}
+      requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.remove('ro-snap')})});
+      if(d.moved){var stop=function(ev){ev.stopPropagation();ev.preventDefault();box.removeEventListener('click',stop,true)};box.addEventListener('click',stop,true);setTimeout(function(){box.removeEventListener('click',stop,true)},400)}};
+    box.addEventListener('pointerup',end,true);box.addEventListener('pointercancel',end,true);
+    box.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.ro-g')){e.stopPropagation();e.preventDefault()}},true);
+    box.addEventListener('keydown',function(e){if(!e.altKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown')) return;var row=e.target.closest('.nh-li');if(!row||row.parentNode!==box) return;e.preventDefault();
+      var rows=roRows(box),i=rows.indexOf(row),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=rows.length) return;
+      if(j<i) rows[j].before(row); else rows[j].after(row);row.focus();roSave(box,key);feedback('tick')});
+  }
+  roInit(document.getElementById('dTools'),'dtOrd');roInit(document.getElementById('nhTools'),'htOrd');
+  window.mk6Reorder=function(which,ids){var box=document.getElementById(which==='hub'?'nhTools':'dTools'),key=which==='hub'?'htOrd':'dtOrd';if(ids){store.prefs[key]=ids;roApply(box,key);save()}return roRows(box).map(function(r){return r.id})};
   // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
   function sc2Paint(){var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver))}
   (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();

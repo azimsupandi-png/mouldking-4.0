@@ -2566,6 +2566,22 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
 .rp-loop:has(input:checked){box-shadow:none;background:rgba(255,196,0,.12)}
 .rp-deck[data-s=stop] .rp-knob{opacity:.9}
 #recCard:has(#recHint:not([hidden])) .rp-knob{display:none}
+
+/* build 214 · the four replay buttons share one size, a little more space between them */
+.rp-tr{gap:16px;padding:6px 10px}
+.rp-b,.rp-b.rp-main{width:48px;height:48px}
+.rp-b .ic,.rp-b.rp-main .ic{width:20px;height:20px}
+#recStop .ic{width:15px;height:15px}
+/* build 214 · drag to reorder (Drive tools, Hub tools) */
+.ro-box .nh-li{position:relative;transition:transform .18s ease,box-shadow .18s ease}
+.ro-box.ro-snap .nh-li{transition:none}
+.ro-box .nh-li > .ro-g{flex:0 0 22px;min-width:22px;overflow:visible;display:grid;place-items:center;width:22px;height:40px;margin:0 -2px 0 -8px;color:#5d6673;cursor:grab;touch-action:none}
+.ro-g svg{width:10px;height:16px;fill:currentColor}
+.ro-g:hover{color:#a7b0bc}
+.ro-box .nh-li.ro-drag,.ro-box .nh-li.ro-drag:active{z-index:5;background:#262c36;transition:box-shadow .18s ease;box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 2px rgba(255,196,0,.55);cursor:grabbing}
+.ro-box .nh-li.ro-drag .ro-g{color:#ffd84a}
+.ro-box.ro-on{user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){.ro-box .nh-li{transition:none}}
 </style>
 </head>
 <body>
