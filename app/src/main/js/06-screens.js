@@ -58,6 +58,7 @@
   window.mk6Back=function(){
     if(MM){mmClose();return true}
     if(window.mk6SqMenuClose&&window.mk6SqMenuClose()) return true;
+    if(window.mk6RcMenuClose&&window.mk6RcMenuClose()) return true;
     if(window.mk6CalSheet&&window.mk6CalSheet()) return true;
     if(TK.el&&!TK.el.hidden){var pp=TK.el.querySelector('.tk-pop');if(pp) pp.remove(); else if(TK.sel){TK.sel=null;tkRender()} else tkClose();return true}
     var dl=['#dashTpl','#jcDlg','#lxDlg'].map(function(q){return $(q)}).filter(function(e){return e&&!e.hidden});

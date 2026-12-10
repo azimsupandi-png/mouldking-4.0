@@ -247,7 +247,7 @@ try{
       if(pts.length<2) return;
       var dur=pts[pts.length-1][0];
       if(dur<=0) return;
-      out.push({id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Take').slice(0,24),dur:Math.min(dur,MAX_REC_MS),pts:pts,btn:x.btn===true});
+      out.push({id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Take').slice(0,24),dur:Math.min(dur,MAX_REC_MS),pts:pts,btn:x.btn===true,at:(+x.at>0&&+x.at<4e12)?Math.round(+x.at):0});
     });
     return out;
   }

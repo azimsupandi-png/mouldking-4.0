@@ -3849,10 +3849,63 @@ async def t_b219(b):
     await ctx.close()
 
 
+async def t_b220(b):
+    """Build 220: Backup page, hub chips, recording cards."""
+    ctx, pg = await page(b, 412, 915)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    # backup
+    await pg.evaluate("MK6Bridge.backupTo=function(){};__t.store.prefs.lastBackup=0;__t.store.prefs.autoBackup=true;mk6Go('backup')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[document.getElementById('bkMsg').textContent,document.getElementById('bkSt').classList.contains('ok'),!document.getElementById('bkNow').hidden,document.getElementById('bkAutoSw').getAttribute('aria-checked'),getComputedStyle(document.getElementById('imBtn')).display]")
+    check('220 backup: status says no backup yet (amber), Back up now shows, switch on, import button hidden', r == ['No backup yet.', False, True, 'true', 'none'], r)
+    await pg.locator('#bkAutoSw').click(); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.store.prefs.autoBackup,document.getElementById('bkAutoSw').getAttribute('aria-checked'),document.getElementById('bkWhere').textContent]")
+    check('220 backup: the switch turns automatic backup off', r == [False, 'false', 'Automatic backup is off'], r)
+    await pg.locator('#bkAutoSw').click(); await pg.wait_for_timeout(100)
+    await pg.evaluate("__t.store.prefs.lastBackup=Date.now();__t.save();document.querySelector('#bkFreq [data-f=w]').click()"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[document.getElementById('bkMsg').textContent.indexOf('Last backup')===0,document.getElementById('bkSt').classList.contains('ok')]")
+    check('220 backup: a recent backup turns the status green', r == [True, True], r)
+    # hubs
+    await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[[...document.querySelectorAll('.hchg[data-for=hub0] button')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join(','),document.querySelectorAll('.hchg[data-for=hubT0] button').length,getComputedStyle(document.getElementById('hub0')).display]")
+    check('220 hubs: module chips mirror the select, five type chips, select hidden', r == ['M1:true,M2:false,M3:false', 5, 'none'], r)
+    await pg.locator('.hchg[data-for=hub1] button[data-v="1"]').click(); await pg.wait_for_timeout(250)
+    r = await pg.evaluate("[__t.C.hubs[1],document.querySelector('.hchg[data-for=hub1] button[data-v=\"1\"]').getAttribute('aria-checked'),getComputedStyle(document.querySelector('#hubC1 .hubc-t')).display!=='none']")
+    check('220 hubs: tapping M2 on hub 2 turns it on and shows Type', r == [1, 'true', True], r)
+    await pg.locator('.hchg[data-for=hubT1] button[data-v="4"]').click(); await pg.wait_for_timeout(250)
+    check('220 hubs: a Type chip sets the hub type', await pg.evaluate("__t.C.hubT[1]") == 4, await pg.evaluate("__t.C.hubT[1]"))
+    await pg.locator('.hchg[data-for=hub1] button[data-v="-1"]').click(); await pg.wait_for_timeout(250)
+    r = await pg.evaluate("[__t.C.hubs[1],getComputedStyle(document.querySelector('#hubC1 .hubc-t')).display,getComputedStyle(document.querySelector('#hubC1 .hubc-hint')).display]")
+    check('220 hubs: Off hides Type and shows the hint', r == [-1, 'none', 'block'], r)
+    # recordings
+    await pg.evaluate("""(()=>{var p=[];for(var i=0;i<20;i++){var row=[i*100];for(var j=0;j<18;j++) row.push(j===0?Math.round(Math.sin(i/3)*80):0);p.push(row)}
+      __t.C.rec=[{id:'r1',name:'Drive',dur:1900,pts:p,btn:false,at:Date.now()},{id:'r2',name:'Dump',dur:1900,pts:p,btn:false,at:0}];__t.save()})()""")
+    await pg.evaluate("mk6Go('home');mk6Go('d-rec')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("document.getElementById('recSel').dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.querySelectorAll('#rcList .sq-it').length,document.querySelector('#rcList .sq-it small').textContent,document.querySelectorAll('#rcList .sq-it')[0].querySelectorAll('.rc-wv i').length,getComputedStyle(document.querySelector('#recCard .rp-pick')).display]")
+    check('220 recordings: one card each with length, date and a wave; old picker hidden', r[0] == 2 and r[1].startswith('0:01 · today') and r[2] == 28 and r[3] == 'none', r)
+    await pg.locator('#rcList .sq-it').nth(1).click(); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[document.querySelectorAll('#rcList .sq-it')[1].getAttribute('aria-current'),document.getElementById('recName').value]")
+    check('220 recordings: tapping a card picks it', r == ['true', 'Dump'], r)
+    await pg.locator('#rcList .sq-mo').nth(1).click(); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[...document.querySelectorAll('.sq-menu button')].map(b=>b.textContent).join(',')")
+    check('220 recordings: ⋮ opens Rename, Trim & edit, Delete', r == 'Rename,Trim & edit,Delete', r)
+    await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(100)
+    check('220 recordings: Back closes the menu first', await pg.evaluate("[!document.querySelector('.sq-menu'),document.documentElement.getAttribute('data-v')]") == [True, 'd-rec'], '')
+    await pg.locator('#rcList .sq-mo').nth(1).click(); await pg.wait_for_timeout(150)
+    await pg.locator('.sq-menu button[data-a=trim]').click(); await pg.wait_for_timeout(300)
+    check('220 recordings: Trim & edit opens the edit panel', await pg.evaluate("document.getElementById('recEd').open") is True, '')
+    await pg.locator('#rcList .sq-mo').nth(1).click(); await pg.wait_for_timeout(150)
+    await pg.locator('.sq-menu button[data-a=del]').click(); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[__t.C.rec.length,document.querySelectorAll('#rcList .sq-it').length]")
+    check('220 recordings: Delete from the menu removes it (with Undo)', r == [1, 1], r)
+    check('220 no page errors', not pg.errors, pg.errors[:2])
+    await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

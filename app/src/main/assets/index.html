@@ -2677,6 +2677,44 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
 .sq-menu button:active{background:rgba(255,255,255,.06)}
 .sq-menu button.warn{color:#ff8a8a}
 .sq-menu button:disabled{opacity:.4}
+
+/* build 220 · Backup: status card, one main button, switch, rows */
+.bk-st{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(239,159,39,.12),#15181d);border:1px solid rgba(239,159,39,.4);margin:4px 0 12px}
+.bk-st.ok{background:linear-gradient(180deg,rgba(29,158,117,.12),#15181d);border-color:rgba(29,158,117,.4)}
+.bk-si{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(239,159,39,.16);flex:none}
+.bk-st.ok .bk-si{background:rgba(29,158,117,.16)}
+.bk-si .ic{width:24px;height:24px;stroke:#EF9F27}.bk-st.ok .bk-si .ic{stroke:#1D9E75}
+.bk-st b{display:block;color:#fff;font-size:16px;margin:0}.bk-st small{display:block;color:#a9b1bd;font-size:12.5px;margin-top:2px;line-height:1.4}
+.bk-big{width:100%;min-height:50px;border-radius:999px;margin:0 0 6px}
+.bk-lbl{display:flex;align-items:center;gap:6px;color:#8a93a0;font-size:11px;letter-spacing:.08em;font-weight:700;margin:16px 2px 8px;text-transform:uppercase}
+.bk-hi .ic{width:14px;height:14px;stroke:#8a93a0}
+#ioCard .bk-sw{margin:0 0 10px}
+#ioCard .bk2-f{margin:0 0 4px}
+#ioCard .bk-row{margin:0 0 10px;width:100%}
+#ioCard #ioMsg{margin:2px 2px 0}
+
+/* build 220 · Hubs & names: Module and Type as chips */
+.hubc-sel{grid-column:1/-1;display:block;margin-top:4px}
+.hubc-s{margin-top:10px}
+.hchg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;text-transform:none;letter-spacing:0}
+.hchg button{min-height:40px;padding:0 14px;border-radius:999px;background:#1d2229;border:1px solid #2c323c;color:#c9ced6;font:700 13px var(--f-body);white-space:nowrap;cursor:pointer}
+.hchg button[aria-checked="true"]{background:#ffc400;border-color:#ffc400;color:#111}
+.hchg button:focus-visible{outline:2px solid #ffc400;outline-offset:2px}
+.hubc-hint{display:none;margin:8px 2px 0;color:#8a93a0;font-size:12px}
+.hubc.off .hubc-t{display:none}.hubc.off .hubc-hint{display:block}
+.hubc.off .hubc-s:last-child{opacity:1}
+.hubc .hubc-id{grid-column:1/-1;justify-self:start;margin-top:12px}
+
+/* build 220 · Record & replay: one card per recording (tap to pick, ⋮ for Rename / Trim / Delete) */
+#recCard .rp-pick{display:none!important}
+#recCard .rp-del{display:none!important}
+.rc-list{margin-bottom:12px}
+.rc-list .sq-ic{background:rgba(226,75,74,.14)}.rc-list .sq-ic svg{stroke:#E24B4A}
+.rc-wv{display:flex;align-items:center;gap:2px;height:16px;margin-top:7px}
+.rc-wv i{flex:1;max-width:4px;min-height:2px;border-radius:2px;background:#E24B4A;opacity:.7}
+.rc-list .sq-it[aria-current="true"] .rc-wv i{opacity:1}
+.rc-list .sq-it.dis{opacity:.55;cursor:default}
+#recCard .rp-name{margin-top:12px}
 </style>
 </head>
 <body>
@@ -3290,7 +3328,9 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
       </div></div>
       <section class="card rp" id="recCard">
         <h2>Record &amp; replay</h2>
-        <label class="rp-pick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg><select id="recSel" aria-label="Recording"></select><svg class="ic rp-cd" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+        <div class="sq-hd rc-hd" id="rcHd"><b>Your recordings</b><small id="rcCount"></small></div>
+        <div class="sq-list rc-list" id="rcList" role="list"></div>
+        <label class="rp-pick" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg><select id="recSel" aria-label="Recording"></select><svg class="ic rp-cd" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
         <div class="rp-deck" id="recDeck">
           <div class="rp-time"><b id="recPos">0:00</b><span id="recDur">/ 0:00</span><em class="rp-st" id="recStat">Ready</em></div>
           <div class="rp-bar" id="recBar" role="slider" aria-label="Replay position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i><b class="rp-knob"></b></div>
@@ -3336,9 +3376,9 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
           <label>Stop a channel after running this long<select id="sfRun"><option value="0">Off</option><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select></label>
           <label>Warn after long full power<select id="sfWarn"><option value="0">Off</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">60 s</option></select></label>
           <div class="set-row hubcards"><span class="set-top"><span>Hubs on this model</span></span>
-              <div class="hubc" id="hubC0"><span class="hubc-n">1</span><input class="txt" id="hubN0" maxlength="12" placeholder="Hub 1" aria-label="Hub 1 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub0"><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT0" class="hubT" aria-label="Hub 1 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div><button class="btn hubc-id" type="button" data-h="0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span>Identify</span></button></div>
-              <div class="hubc" id="hubC1"><span class="hubc-n">2</span><input class="txt" id="hubN1" maxlength="12" placeholder="Hub 2" aria-label="Hub 2 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub1"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT1" class="hubT" aria-label="Hub 2 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div><button class="btn hubc-id" type="button" data-h="1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span>Identify</span></button></div>
-              <div class="hubc" id="hubC2"><span class="hubc-n">3</span><input class="txt" id="hubN2" maxlength="12" placeholder="Hub 3" aria-label="Hub 3 name" autocomplete="off"><div class="hubc-sel"><label class="hubc-s"><span>Module</span><select id="hub2"><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select></label><label class="hubc-s"><span>Type</span><select id="hubT2" class="hubT" aria-label="Hub 3 type"><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select></label></div><button class="btn hubc-id" type="button" data-h="2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span>Identify</span></button></div>
+              <div class="hubc" id="hubC0"><span class="hubc-n">1</span><input class="txt" id="hubN0" maxlength="12" placeholder="Hub 1" aria-label="Hub 1 name" autocomplete="off"><div class="hubc-sel"><div class="hubc-s"><span>Module</span><select id="hub0" aria-label="Hub 1 module" hidden><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select><div class="hchg" role="radiogroup" aria-label="Hub 1 module" data-for="hub0"></div></div><div class="hubc-s hubc-t"><span>Type</span><select id="hubT0" class="hubT" aria-label="Hub 1 type" hidden><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select><div class="hchg" role="radiogroup" aria-label="Hub 1 type" data-for="hubT0"></div></div><p class="hubc-hint">Pick a module to use this hub</p></div><button class="btn hubc-id" type="button" data-h="0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span>Identify</span></button></div>
+              <div class="hubc" id="hubC1"><span class="hubc-n">2</span><input class="txt" id="hubN1" maxlength="12" placeholder="Hub 2" aria-label="Hub 2 name" autocomplete="off"><div class="hubc-sel"><div class="hubc-s"><span>Module</span><select id="hub1" aria-label="Hub 2 module" hidden><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select><div class="hchg" role="radiogroup" aria-label="Hub 2 module" data-for="hub1"></div></div><div class="hubc-s hubc-t"><span>Type</span><select id="hubT1" class="hubT" aria-label="Hub 2 type" hidden><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select><div class="hchg" role="radiogroup" aria-label="Hub 2 type" data-for="hubT1"></div></div><p class="hubc-hint">Pick a module to use this hub</p></div><button class="btn hubc-id" type="button" data-h="1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span>Identify</span></button></div>
+              <div class="hubc" id="hubC2"><span class="hubc-n">3</span><input class="txt" id="hubN2" maxlength="12" placeholder="Hub 3" aria-label="Hub 3 name" autocomplete="off"><div class="hubc-sel"><div class="hubc-s"><span>Module</span><select id="hub2" aria-label="Hub 3 module" hidden><option value="-1">Off</option><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option></select><div class="hchg" role="radiogroup" aria-label="Hub 3 module" data-for="hub2"></div></div><div class="hubc-s hubc-t"><span>Type</span><select id="hubT2" class="hubT" aria-label="Hub 3 type" hidden><option value="6">MK 6.0</option><option value="4">MK 4.0</option><option value="40">MK 4.0 on/off</option><option value="14">H4.0 (direct)</option><option value="16">H6.0 (direct)</option></select><div class="hchg" role="radiogroup" aria-label="Hub 3 type" data-for="hubT2"></div></div><p class="hubc-hint">Pick a module to use this hub</p></div><button class="btn hubc-id" type="button" data-h="2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg><span>Identify</span></button></div>
             <p class="note" id="hubTNote">MK 4.0 hubs have 4 ports (A–D) and 7 speed steps each way. Older MK 4.0 on/off boxes only switch each port on or off (full power). H4.0 and H6.0 hubs connect directly, so choose the hub with Find hub (untested on real hubs).</p>
             <div id="hAddr" hidden></div>
             <label class="hstall"><input type="checkbox" id="hStall" checked> Stall protection for H4.0 / H6.0 hubs (the hub stops a blocked motor)</label>
@@ -3349,24 +3389,23 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
 
       <section class="card" id="ioCard">
         <h2>Backup</h2>
-        <div class="rec-row">
-          <button class="btn" id="exBtn" type="button">Export models</button>
-          <button class="btn" id="imBtn" type="button">Import models</button>
-        </div>
+        <div class="bk-st" id="bkSt"><span class="bk-si"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><span><b id="bkMsg">No backup yet.</b><small id="bkWhere"></small></span></div>
+        <button class="btn pri bk-big" id="bkNow" type="button" hidden>Back up now</button>
+        <div class="bk-lbl">Automatic backup</div>
+        <button class="v2-li v2-sw bk-sw" type="button" role="switch" aria-checked="true" id="bkAutoSw"><span>Back up automatically</span><i class="tg" aria-hidden="true"></i></button>
+        <input id="bkAuto" type="checkbox" checked hidden>
+        <div class="seg bk2-f" id="bkFreq" role="group" aria-label="How often"><button class="btn" type="button" data-f="d" aria-pressed="false">Daily</button><button class="btn" type="button" data-f="w" aria-pressed="true">Weekly</button><button class="btn" type="button" data-f="m" aria-pressed="false">Monthly</button></div>
+        <div class="bk2-list" id="bkList"></div>
+        <div class="bk-lbl">Files</div>
+        <button class="v2-li nh-li bk-row" type="button" id="bkRestore"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><span>Restore from backup</span><small>File</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+        <button class="v2-li nh-li bk-row" type="button" id="exBtn"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></span><span>Export all models</span><small>Share</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+        <button class="btn" id="imBtn" type="button" hidden>Import models</button>
         <textarea class="txt" id="ioText" rows="5" spellcheck="false" hidden aria-label="Model data"></textarea>
         <button class="btn" id="ioApply" type="button" hidden style="margin-top:8px">Apply import</button>
-        <div class="bk2" id="bk2">
-          <label class="check bk2-h" for="bkAuto"><input id="bkAuto" type="checkbox" checked><span>Back up automatically</span></label>
-          <p class="note bk2-w" id="bkWhere"></p>
-          <div class="seg bk2-f" id="bkFreq" role="group" aria-label="How often"><button class="btn" type="button" data-f="d" aria-pressed="false">Daily</button><button class="btn" type="button" data-f="w" aria-pressed="true">Weekly</button><button class="btn" type="button" data-f="m" aria-pressed="false">Monthly</button></div>
-          <div class="bk2-list" id="bkList"></div>
-          <div class="rec-row"><button class="btn" id="bkNow" type="button" hidden>Back up now</button><button class="btn" id="bkRestore" type="button">Restore…</button></div>
-        </div>
-        <div class="rec-label" style="margin-top:12px">Board history (this model, last 3)</div>
+        <p class="note" id="ioMsg">Export saves every model, including recordings, as one file.</p>
+        <div class="bk-lbl"><span class="bk-hi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>Board history · this model, last 3</div>
         <div id="snapList" class="snaplist"></div>
         <p class="note" id="snapNote">A copy of the board is kept every time you finish editing it. Restore one if the layout gets messed up.</p>
-        <p class="note" id="bkMsg"></p>
-        <p class="note" id="ioMsg">Exports every model, including recordings, as one file.</p>
       </section>
 
     </div>

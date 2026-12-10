@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:220,items:[["better","Backup: a status card says when the last backup ran; Back up now is the main button; automatic backup is a switch; Restore and Export are rows"],["better","Hubs & names: Module and Type are chips, every choice in view"],["better","Record & replay: each recording is a card with its length, date and a mini wave; ⋮ for Rename, Trim and Delete"]]},
     {b:219,items:[["better","Sequences: each sequence is a card with a mini timeline and a ▶ button; Repeat, Speed, Start and Loop are chips; Rename, Copy and Delete sit in the ⋮ menu"],["better","My models: Restore from backup opens the file picker right there"]]},
     {b:218,items:[["fix","Link diagnostics: the windows can be dragged by their grip again (also when one is open)"],["better","Frames sent opens in place like the other windows"]]},
     {b:217,items:[["better","Board editing: the edit buttons on a widget stay bright while no hub is connected"],["better","Undo and Redo sit in the top bar while editing (landscape) or next to the board lock (portrait); the floating undo bar is gone"],["fix","Add a widget: close the panel with ×, Back, + Add again or a tap on the board"],["new","Link diagnostics: Connection log, Error log and Nearby Bluetooth devices are windows under Frames sent; drag the grip to put them in your own order"]]},
