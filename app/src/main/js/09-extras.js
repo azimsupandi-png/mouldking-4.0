@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:213,items:[["better","Tests: Wiring comes first, then Calibration (also when opened from Home)"],["fix","The model card menu stays on My models: it closes when you leave the page or press Back"],["better","Record & replay: smaller play, stop, rewind and loop buttons in one bar"],["fix","Record & replay: the time no longer shows NaN:aN before Play, and Trim works again after a replay stops"]]},
     {b:212,items:[["fix","Landscape Dashboard is dimmed while no hub is linked, like portrait"],["new","Home: guided setup card (1 Wiring › 2 Tests › 3 Calibrate) with progress and a button for the next step"],["new","Models: long-press a card for Pin, Model settings, Share as a code, Duplicate and Delete (the star and ⋯ buttons are gone)"],["better","Undo after a delete counts down on a ring"]]},
     {b:211,items:[["better","Port panel: LED bar (green, yellow, red from the centre) instead of the yellow bar; the green test bar is gone (Test lights up while it runs)"],["fix","Port panel and Home cards show the real direction: a reversed port reads −100 … 0 … +100"]]},
     {b:210,items:[["fix","Record & replay: the time no longer flashes NaN:aN during playback (the jump every half second)"]]},

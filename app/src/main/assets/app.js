@@ -2635,7 +2635,7 @@ try{
     if(S.play&&S.play.rec===cur){pos=Math.max(0,Math.min(dur,(S.play.paused||now)-S.play.start))}
     var pe=$('#recPos'),de=$('#recDur'),bi=$('#recBar i');
     if(de){var d='/ '+fmtTime(dur);if(de.textContent!==d) de.textContent=d}
-    if(!S.play&&cur) pos=Math.min(recFrom,dur);
+    if(!S.play&&cur) pos=Math.min(recAt||0,dur);
     var fr=dur?Math.max(0,Math.min(1,pos/dur)):0;
     if(pe){var a2=fmtTime(pos);if(pe.textContent!==a2) pe.textContent=a2}
     if(bi) bi.style.transform='scaleX('+fr.toFixed(4)+')';
@@ -2651,10 +2651,10 @@ try{
     d.querySelector('.dp-go').addEventListener('click',function(){resumePlay();feedback('tap')});
     d.querySelector('.dp-x').addEventListener('click',function(){stopPlay(true);feedback('ok')})})();
   // build 208: jump to any point of the recording (drag the bar or tap a lane), playing, paused or before Play
-  var recFrom=0;
+  var recAt=0;
   function seekTo(ms){var cur=S.play&&!S.play.seq&&!S.play.tl?S.play.rec:selectedRec();if(!cur) return;ms=Math.max(0,Math.min(cur.dur,ms));
     var p=S.play;if(p&&(p.seq||p.tl)) return;
-    if(p){var n=performance.now();p.start=n-ms;p.idx=0;if(p.paused) p.paused=n}else recFrom=ms;
+    if(p){var n=performance.now();p.start=n-ms;p.idx=0;if(p.paused) p.paused=n}else recAt=ms;
     paintRecStatus()}
   window.mk6Seek=seekTo;
   // keep this screen's time, bar and lanes right while it is open (lanes need a size before they can be drawn)
@@ -2687,7 +2687,7 @@ try{
       el.addEventListener('pointermove',function(e){if(on) at(e)});
       var end=function(){on=false};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)};
     var b=$('#recBar'),l=$('#recLanes');if(b) drag(b);if(l) drag(l);
-    if(b) b.addEventListener('keydown',function(e){var cur=selectedRec();if(!cur) return;var p=S.play&&S.play.rec===cur?((S.play.paused||performance.now())-S.play.start):recFrom;
+    if(b) b.addEventListener('keydown',function(e){var cur=selectedRec();if(!cur) return;var p=S.play&&S.play.rec===cur?((S.play.paused||performance.now())-S.play.start):recAt;
       if(e.key==='ArrowRight'){seekTo(p+1000);e.preventDefault()}else if(e.key==='ArrowLeft'){seekTo(p-1000);e.preventDefault()}});
   })();
   // pause: motors go to 0 and the time stands still; resume carries on from the same point
@@ -2737,7 +2737,7 @@ try{
   }
   function stopPlay(zero){
     if(!S.play) return;
-    S.play=null;recFrom=0;
+    S.play=null;recAt=0;
     if(zero) zeroAll();
     paintRec();syncLock();
   }
@@ -2765,13 +2765,13 @@ try{
     recordSample(el,false);
   }
   playBtn.addEventListener('click',function(){
-    if(!S.play){var f=recFrom;startPlay(null,f>0?{from:f}:undefined);feedback('tap');return}
+    if(!S.play){var f=recAt;startPlay(null,f>0?{from:f}:undefined);feedback('tap');return}
     if(S.play.seq||S.play.tl){stopPlay(true);return}
     if(S.play.paused) resumePlay(); else pausePlay();feedback('tap');
   });
   if(recStopB) recStopB.addEventListener('click',function(){if(S.play){stopPlay(true);feedback('ok')}});
   if(recResetB) recResetB.addEventListener('click',function(){if(S.play){rewindPlay();feedback('tap')}});
-  recSelEl.addEventListener('change',function(){recSel=recSelEl.value;recNote='';recFrom=0;syncRec()});
+  recSelEl.addEventListener('change',function(){recSel=recSelEl.value;recNote='';recAt=0;syncRec()});
   recName.addEventListener('input',function(){
     var cur=selectedRec();
     if(!cur) return;
@@ -6939,6 +6939,7 @@ try{
   function v2UiSave(){try{localStorage.setItem('mk6ui',JSON.stringify(V2UI))}catch(_){}}
   function v2Tab(v){if(/^h-/.test(v)) return 'home';if(/^d-/.test(v)||v==='m-tilt'||v==='m-pad'||v==='m-log') return 'drive';return (v==='home'||v==='drive')?v:(v==='models'||v==='medit'||v==='tpl')?'models':'settings'}
   function v2Go(v){
+    if(typeof mmClose==='function') mmClose(); // the model card menu belongs to My models only
     if(v.indexOf('/')>0) v=v.split('/')[0];
     if(v==='hub') v='home'; // the hub cards now live on Home
     if(v==='m-app') v='settings'; // the App options now live under Settings › Experience
@@ -6984,6 +6985,7 @@ try{
   })();
   // Android back button: close an open dialog, then go up one screen, then Home; only then leave the app
   window.mk6Back=function(){
+    if(MM){mmClose();return true}
     if(window.mk6CalSheet&&window.mk6CalSheet()) return true;
     if(TK.el&&!TK.el.hidden){var pp=TK.el.querySelector('.tk-pop');if(pp) pp.remove(); else if(TK.sel){TK.sel=null;tkRender()} else tkClose();return true}
     var dl=['#dashTpl','#jcDlg','#lxDlg'].map(function(q){return $(q)}).filter(function(e){return e&&!e.hidden});
@@ -7132,7 +7134,7 @@ try{
     del:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
   var MM=null;
   function mmClose(){if(!MM) return;MM.card.classList.remove('mm-on');MM.dim.remove();MM.pop.remove();document.removeEventListener('keydown',MM.esc);MM=null}
-  function mmOpen(card,p,kb){mmClose();
+  function mmOpen(card,p,kb){mmClose();if(V2.v!=='models') return;
     var dim=document.createElement('div');dim.className='mm-dim';var pop=document.createElement('div');pop.className='mm-pop';pop.setAttribute('role','menu');pop.setAttribute('aria-label',profLbl(p));
     var fav=!!(p.cfg&&p.cfg.fav),one=store.profiles.length<=1;
     var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share as a code'],['dup','Duplicate'],['del','Delete']];
@@ -7161,6 +7163,7 @@ try{
         undoToast('"'+(p.name||'Model')+'" deleted',function(){if(store.profiles.some(function(q){return q.id===p.id})) return;store.profiles.splice(Math.min(pix,store.profiles.length),0,p);save();v2Models()});
       }});
   }
+  uiEvery(function(){if(MM&&V2.v!=='models') mmClose()},300);
   window.mk6ModelMenu=function(i){var c=document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)')[i||0];var name=c&&c.querySelector('b').textContent;var p=store.profiles.find(function(x){return profLbl(x)===name});if(c&&p) mmOpen(c,p)};
   var V2TPL={
     car:{name:'Car / Truck',ch:['Drive','Steering','Lights','Winch','Rear lights','Channel F'],light:[2,4]},
@@ -8414,6 +8417,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:213,items:[["better","Tests: Wiring comes first, then Calibration (also when opened from Home)"],["fix","The model card menu stays on My models: it closes when you leave the page or press Back"],["better","Record & replay: smaller play, stop, rewind and loop buttons in one bar"],["fix","Record & replay: the time no longer shows NaN:aN before Play, and Trim works again after a replay stops"]]},
     {b:212,items:[["fix","Landscape Dashboard is dimmed while no hub is linked, like portrait"],["new","Home: guided setup card (1 Wiring › 2 Tests › 3 Calibrate) with progress and a button for the next step"],["new","Models: long-press a card for Pin, Model settings, Share as a code, Duplicate and Delete (the star and ⋯ buttons are gone)"],["better","Undo after a delete counts down on a ring"]]},
     {b:211,items:[["better","Port panel: LED bar (green, yellow, red from the centre) instead of the yellow bar; the green test bar is gone (Test lights up while it runs)"],["fix","Port panel and Home cards show the real direction: a reversed port reads −100 … 0 … +100"]]},
     {b:210,items:[["fix","Record & replay: the time no longer flashes NaN:aN during playback (the jump every half second)"]]},
