@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:219,items:[["better","Sequences: each sequence is a card with a mini timeline and a ▶ button; Repeat, Speed, Start and Loop are chips; Rename, Copy and Delete sit in the ⋮ menu"],["better","My models: Restore from backup opens the file picker right there"]]},
     {b:218,items:[["fix","Link diagnostics: the windows can be dragged by their grip again (also when one is open)"],["better","Frames sent opens in place like the other windows"]]},
     {b:217,items:[["better","Board editing: the edit buttons on a widget stay bright while no hub is connected"],["better","Undo and Redo sit in the top bar while editing (landscape) or next to the board lock (portrait); the floating undo bar is gone"],["fix","Add a widget: close the panel with ×, Back, + Add again or a tap on the board"],["new","Link diagnostics: Connection log, Error log and Nearby Bluetooth devices are windows under Frames sent; drag the grip to put them in your own order"]]},
     {b:216,items:[["better","Home: the dashed ring over the model picture is gone"],["better","Widgets: the value on the right of each widget header is gone, so names have more room"]]},
@@ -1063,6 +1064,8 @@
       var rows=roRows(box),i=rows.indexOf(row),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=rows.length) return;
       if(j<i) rows[j].before(row); else rows[j].after(row);(fo||row).focus();roSave(box,key);feedback('tick')});
   }
+  // build 219 · 3b: Models › Restore from backup opens the file picker here (the web page shows the paste box in Backup)
+  (function(){var b=document.getElementById('mBkGo');if(b) b.addEventListener('click',function(){feedback('tap');var im=document.getElementById('imBtn');if(im) im.click();if(!NB) v2Go('backup')})})();
   roInit(document.getElementById('dTools'),'dtOrd');roInit(document.getElementById('nhTools'),'htOrd');roInit(document.getElementById('dgTools'),'dgOrd');
   window.mk6Reorder=function(which,ids){var box=document.getElementById(which==='hub'?'nhTools':which==='diag'?'dgTools':'dTools'),key=which==='hub'?'htOrd':which==='diag'?'dgOrd':'dtOrd';if(ids){store.prefs[key]=ids;roApply(box,key);save()}return roRows(box).map(function(r){return r.id})};
   // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----

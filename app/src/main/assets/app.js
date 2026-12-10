@@ -3122,6 +3122,7 @@ try{
       q.b.textContent=(mine?'\u25A0 ':'\u25B6 ')+q.sq.name;
       q.b.disabled=!mine&&(!!S.rec||!!S.play||S.estop||!q.sq.tk.b.length);
     });
+    sqPlayPaint();
     var cur=seqCur();
     seqRun.textContent=(S.play&&cur&&S.play.seq===cur.id)?'Stop':'Run';
     seqRun.disabled=!cur||!cur.tk.b.length||(!S.play&&(S.estop||!!S.rec))||(!!S.play&&S.play.seq!==cur.id);
@@ -3150,7 +3151,7 @@ try{
     $('#seqDup').disabled=!cur||C.seq.length>=MAX_SEQ;
     $('#seqDel').disabled=!cur;
     $('#seqNew').disabled=C.seq.length>=MAX_SEQ;
-    paintSeqInfo();renderQuick();buildGpMap();if(window.mk6GpCmb) window.mk6GpCmb();if(typeof tkRender==='function') tkRender();
+    paintSeqInfo();sqPaint();renderQuick();buildGpMap();if(window.mk6GpCmb) window.mk6GpCmb();if(typeof tkRender==='function') tkRender();
   }
   seqSel.addEventListener('change',function(){seqCur_=seqSel.value;syncSeq()});
   seqName.addEventListener('input',function(){
@@ -3158,7 +3159,7 @@ try{
     var o=seqSel.options[seqSel.selectedIndex];if(o)o.textContent=c.name||'(unnamed)';
     quickBtns.forEach(function(q){if(q.sq===c)q.b.textContent='\u25B6 '+c.name});
   });
-  seqName.addEventListener('change',function(){save();renderQuick()});
+  seqName.addEventListener('change',function(){save();renderQuick();sqPaint()});
   seqLoop.addEventListener('change',function(){var c=seqCur();if(c){c.loop=seqLoop.checked;seqReps.disabled=!!c.loop;save()}});
   seqReps.addEventListener('change',function(){var c=seqCur();if(c){c.reps=pickOf(seqReps.value,[1,2,3,5,10],1);save()}});
   seqSpeed.addEventListener('change',function(){var c=seqCur();if(c){c.speed=pickOf(seqSpeed.value,[0.5,0.75,1,1.5,2],1);save();paintSeqInfo()}});
@@ -3181,6 +3182,60 @@ try{
     undoToast('"'+(c.name||'Sequence')+'" deleted',function(){if(store.active!==smod||C.seq.indexOf(c)>=0) return;C.seq.splice(Math.min(six,C.seq.length),0,c);seqCur_=c.id;save();syncSeq();renderQuick()});
   });
   seqRun.addEventListener('click',function(){var c=seqCur();if(c) runSeq(c.id)});
+  // ---- build 219 · Sequences page: one card per sequence (▶ runs it, ⋮ for Rename / Copy / Delete), settings as chips ----
+  var SQI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3"/><path d="M10 12H3"/><path d="M10 19H3"/><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z"/></svg>',
+      SQPLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',SQSTOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+      SQMORE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  var SQOPT={reps:[[1,'1×'],[2,'2×'],[3,'3×'],[5,'5×'],[10,'10×']],speed:[[0.5,'0.5×'],[0.75,'0.75×'],[1,'1×'],[1.5,'1.5×'],[2,'2×']],delay:[[0,'Now'],[1,'1 s'],[2,'2 s'],[3,'3 s'],[5,'5 s'],[10,'10 s']]};
+  var SQSEL={reps:seqReps,speed:seqSpeed,delay:seqDelay},sqMenuEl=null;
+  function sqEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function sqMeta(q){var n=q.tk.b.length,run=tkRunLen(q.tk)/(q.speed||1);
+    return n?(n+' block'+(n===1?'':'s')+' · '+run.toFixed(1)+' s'+(q.loop?' · Loop':q.reps>1?' · Repeat '+q.reps+'×':'')):'No blocks yet · open the editor'}
+  function sqTl(q){var e=tkEnd(q.tk);if(!e) return '';var h='';q.tk.b.forEach(function(b){h+='<i style="left:'+(b.t/e*100).toFixed(2)+'%;width:'+Math.max(1.5,b.d/e*100-.8).toFixed(2)+'%;background:'+tkCol(b.c)+'"></i>'});return '<span class="sq-tl" aria-hidden="true">'+h+'</span>'}
+  function sqPaint(){
+    var L=$('#sqList');if(!L||!SQOPT) return;sqMenuClose();var cur=seqCur();
+    var cnt=$('#sqCount');if(cnt) cnt.textContent=C.seq.length?(C.seq.length+' · tap ▶ to run'):'';
+    if(!C.seq.length){L.innerHTML='<div class="sq-none">No sequences yet. Tap + New to make one.</div>'}
+    else L.innerHTML=C.seq.map(function(q){var on=cur&&q.id===cur.id;
+      return '<div class="sq-it" role="listitem" tabindex="0" data-id="'+sqEsc(q.id)+'" aria-current="'+(on?'true':'false')+'"><span class="sq-ic">'+SQI+'</span><span class="sq-tx"><b>'+sqEsc(q.name||'(unnamed)')+'</b><small>'+sqEsc(sqMeta(q))+'</small>'+sqTl(q)+'</span>'+
+        '<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
+    var set=$('#sqSet');if(set) set.hidden=!cur;
+    var st=$('#sqSetT');if(st&&cur) st.textContent=(cur.name||'Sequence')+' · settings';
+    Array.prototype.forEach.call(document.querySelectorAll('#sqSet .sq-chip'),function(ch){var k=ch.getAttribute('data-k'),b=ch.querySelector('b');if(!cur) return;
+      if(k==='loop'){b.textContent=cur.loop?'On':'Off';ch.setAttribute('aria-checked',String(!!cur.loop));return}
+      var v=cur[k],o=SQOPT[k].filter(function(x){return x[0]===v})[0];b.textContent=o?o[1]:String(v);ch.disabled=k==='reps'&&!!cur.loop});
+    sqPlayPaint();
+  }
+  function sqPlayPaint(){if(!SQPLAY) return;Array.prototype.forEach.call(document.querySelectorAll('#sqList .sq-it'),function(it){
+    var q=C.seq.filter(function(x){return x.id===it.getAttribute('data-id')})[0],b=it.querySelector('.sq-pl');if(!q||!b) return;
+    var mine=!!(S.play&&S.play.seq===q.id),d=!mine&&(!!S.rec||!!S.play||S.estop||!q.tk.b.length);
+    if(b.classList.contains('on')!==mine){b.classList.toggle('on',mine);b.innerHTML=mine?SQSTOP:SQPLAY;b.setAttribute('aria-label',(mine?'Stop ':'Run ')+(q.name||'sequence'))}
+    if(b.disabled!==d) b.disabled=d})}
+  function sqPick(id){if(seqCur_===id) return;seqCur_=id;syncSeq()}
+  function sqMenuClose(){if(sqMenuEl){sqMenuEl.remove();sqMenuEl=null;return true}return false}
+  window.mk6SqMenuClose=sqMenuClose;
+  function sqMenu(btn,id){sqMenuClose();sqPick(id);var q=seqCur();if(!q) return;
+    var m=document.createElement('div');m.className='sq-menu';m.setAttribute('role','menu');
+    m.innerHTML='<button type="button" role="menuitem" data-a="ren">Rename</button><button type="button" role="menuitem" data-a="dup"'+(C.seq.length>=MAX_SEQ?' disabled':'')+'>Copy</button><button type="button" role="menuitem" data-a="del" class="warn">Delete</button>';
+    document.body.appendChild(m);sqMenuEl=m;
+    var it=document.querySelector('#sqList .sq-it[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"] .sq-mo')||btn,r=it.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
+    m.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.right-mw))+'px';m.style.top=(r.bottom+mh+8<innerHeight?r.bottom+4:r.top-mh-4)+'px';
+    m.addEventListener('click',function(e){var b=e.target.closest('button');if(!b) return;var a=b.getAttribute('data-a');sqMenuClose();feedback('tap');
+      if(a==='ren'){seqName.focus();seqName.select&&seqName.select()}else if(a==='dup') $('#seqDup').click(); else if(a==='del') $('#seqDel').click()});
+    var fb=m.querySelector('button');if(fb) fb.focus()}
+  (function(){var L=$('#sqList');if(!L) return;
+    L.addEventListener('click',function(e){var it=e.target.closest('.sq-it');if(!it) return;var id=it.getAttribute('data-id');
+      if(e.target.closest('.sq-pl')){noteInput&&noteInput();runSeq(id);paintQuick();return}
+      if(e.target.closest('.sq-mo')){sqMenu(e.target.closest('.sq-mo'),id);return}
+      sqPick(id);feedback('tap')});
+    L.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sq-it')){e.preventDefault();sqPick(e.target.getAttribute('data-id'))}});
+    document.addEventListener('pointerdown',function(e){if(sqMenuEl&&!sqMenuEl.contains(e.target)&&!e.target.closest('.sq-mo')) sqMenuClose()},true);
+    Array.prototype.forEach.call(document.querySelectorAll('#sqSet .sq-chip'),function(ch){ch.addEventListener('click',function(){var c=seqCur();if(!c) return;var k=ch.getAttribute('data-k');
+      if(k==='loop'){seqLoop.checked=!c.loop;seqLoop.dispatchEvent(new Event('change'))}
+      else{var o=SQOPT[k],i=o.map(function(x){return x[0]}).indexOf(c[k]);var nx=o[(i+1)%o.length][0];SQSEL[k].value=String(nx);SQSEL[k].dispatchEvent(new Event('change'))}
+      feedback('tick');sqPaint()})});
+    seqName.addEventListener('input',function(){var c=seqCur();if(!c) return;var it=document.querySelector('#sqList .sq-it[aria-current="true"] .sq-tx b');if(it) it.textContent=c.name||'(unnamed)';var st=$('#sqSetT');if(st) st.textContent=(c.name||'Sequence')+' · settings'});
+  })();
   syncSeq();
   // build 159: one short vibration per kind of action (follows the Vibration setting)
   function mk6Hap(kind){if(store.prefs.haptic===false) return;var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
@@ -6995,6 +7050,7 @@ try{
   // Android back button: close an open dialog, then go up one screen, then Home; only then leave the app
   window.mk6Back=function(){
     if(MM){mmClose();return true}
+    if(window.mk6SqMenuClose&&window.mk6SqMenuClose()) return true;
     if(window.mk6CalSheet&&window.mk6CalSheet()) return true;
     if(TK.el&&!TK.el.hidden){var pp=TK.el.querySelector('.tk-pop');if(pp) pp.remove(); else if(TK.sel){TK.sel=null;tkRender()} else tkClose();return true}
     var dl=['#dashTpl','#jcDlg','#lxDlg'].map(function(q){return $(q)}).filter(function(e){return e&&!e.hidden});
@@ -8427,6 +8483,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:219,items:[["better","Sequences: each sequence is a card with a mini timeline and a ▶ button; Repeat, Speed, Start and Loop are chips; Rename, Copy and Delete sit in the ⋮ menu"],["better","My models: Restore from backup opens the file picker right there"]]},
     {b:218,items:[["fix","Link diagnostics: the windows can be dragged by their grip again (also when one is open)"],["better","Frames sent opens in place like the other windows"]]},
     {b:217,items:[["better","Board editing: the edit buttons on a widget stay bright while no hub is connected"],["better","Undo and Redo sit in the top bar while editing (landscape) or next to the board lock (portrait); the floating undo bar is gone"],["fix","Add a widget: close the panel with ×, Back, + Add again or a tap on the board"],["new","Link diagnostics: Connection log, Error log and Nearby Bluetooth devices are windows under Frames sent; drag the grip to put them in your own order"]]},
     {b:216,items:[["better","Home: the dashed ring over the model picture is gone"],["better","Widgets: the value on the right of each widget header is gone, so names have more room"]]},
@@ -9489,6 +9546,8 @@ return API;
       var rows=roRows(box),i=rows.indexOf(row),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=rows.length) return;
       if(j<i) rows[j].before(row); else rows[j].after(row);(fo||row).focus();roSave(box,key);feedback('tick')});
   }
+  // build 219 · 3b: Models › Restore from backup opens the file picker here (the web page shows the paste box in Backup)
+  (function(){var b=document.getElementById('mBkGo');if(b) b.addEventListener('click',function(){feedback('tap');var im=document.getElementById('imBtn');if(im) im.click();if(!NB) v2Go('backup')})})();
   roInit(document.getElementById('dTools'),'dtOrd');roInit(document.getElementById('nhTools'),'htOrd');roInit(document.getElementById('dgTools'),'dgOrd');
   window.mk6Reorder=function(which,ids){var box=document.getElementById(which==='hub'?'nhTools':which==='diag'?'dgTools':'dTools'),key=which==='hub'?'htOrd':which==='diag'?'dgOrd':'dtOrd';if(ids){store.prefs[key]=ids;roApply(box,key);save()}return roRows(box).map(function(r){return r.id})};
   // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
