@@ -1022,18 +1022,18 @@
   var UNDO={el:null,tm:0};
   function undoToast(msg,fn){
     if(!UNDO.el){var d=document.createElement('div');d.className='undo-t';d.setAttribute('role','status');
-      d.innerHTML='<span></span><button type="button" class="btn pri">Undo<em></em></button><i><b></b></i>';document.body.appendChild(d);UNDO.el=d;
+      d.innerHTML='<span class="ur" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ub" cx="18" cy="18" r="15"/><circle class="uf" cx="18" cy="18" r="15"/></svg><b></b></span><span class="um"></span><button type="button" class="btn pri">Undo</button>';document.body.appendChild(d);UNDO.el=d;
       d.querySelector('button').addEventListener('click',function(){var f=UNDO.fn;undoHide();if(f){f();feedback('ok')}})}
-    var e=UNDO.el;e.querySelector('span').textContent=msg;UNDO.fn=fn;e.hidden=false;
+    var e=UNDO.el;e.querySelector('.um').textContent=msg;UNDO.fn=fn;e.hidden=false;
     // the bar runs down over 6 s (drawn from JS, so it also moves when the phone has animations off)
-    var bar=e.querySelector('i b'),sec=e.querySelector('.btn em'),t0=performance.now(),T=6000;
+    var bar=e.querySelector('.ur .uf'),sec=e.querySelector('.ur b'),t0=performance.now(),T=6000;
     clearTimeout(UNDO.tm);UNDO.tm=setTimeout(undoHide,T);cancelAnimationFrame(UNDO.raf);clearInterval(UNDO.iv);
-    var tick=function(){if(e.hidden) return;var f=Math.max(0,1-(performance.now()-t0)/T);bar.style.transform='scaleX('+f.toFixed(4)+')';var s2=Math.ceil(f*T/1000)+'s';if(sec.textContent!==s2) sec.textContent=s2};
+    var tick=function(){if(e.hidden) return;var f=Math.max(0,1-(performance.now()-t0)/T);bar.style.strokeDasharray=(94.25*f).toFixed(2)+' 94.25';e.setAttribute('data-f',f.toFixed(4));var s2=String(Math.ceil(f*T/1000));if(sec.textContent!==s2) sec.textContent=s2};
     tick();UNDO.iv=setInterval(tick,50);
   }
   function undoHide(){clearTimeout(UNDO.tm);clearInterval(UNDO.iv);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
-  window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('span').textContent:''};
-  window.mk6UndoBar=function(){return UNDO.el?UNDO.el.querySelector('i b').style.transform:''};
+  window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('.um').textContent:''};
+  window.mk6UndoBar=function(){return UNDO.el?UNDO.el.getAttribute('data-f')||'':''};
   function toast(msg,ms){
     if(!toastEl) return;
     toastEl.textContent=msg;toastEl.hidden=false;

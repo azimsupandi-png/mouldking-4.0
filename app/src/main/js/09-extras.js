@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:212,items:[["fix","Landscape Dashboard is dimmed while no hub is linked, like portrait"],["new","Home: guided setup card (1 Wiring › 2 Tests › 3 Calibrate) with progress and a button for the next step"],["new","Models: long-press a card for Pin, Model settings, Share as a code, Duplicate and Delete (the star and ⋯ buttons are gone)"],["better","Undo after a delete counts down on a ring"]]},
     {b:211,items:[["better","Port panel: LED bar (green, yellow, red from the centre) instead of the yellow bar; the green test bar is gone (Test lights up while it runs)"],["fix","Port panel and Home cards show the real direction: a reversed port reads −100 … 0 … +100"]]},
     {b:210,items:[["fix","Record & replay: the time no longer flashes NaN:aN during playback (the jump every half second)"]]},
     {b:209,items:[["fix","Record & replay: the channel lanes are drawn (they stayed empty when the recording was made on Drive)"],["fix","Home setup steps always show (3/3 ticked when done) until you hide them with ×"]]},
@@ -1379,17 +1380,23 @@
     // Drive reminder: until this model has been calibrated (and its ports set), with a way to the tests and a way to hide it
     function hasParts(){return activeIdx().some(function(i){return !!partOfPort(i)})}
     // build 208: setup steps on the Home model card (Wiring › Tests › Calibrate) instead of a reminder strip on Drive
+    var NS=[['Wiring','Tell the app which motor or light sits on each port of each hub.','Start wiring'],['Tests','Spin each port for a moment to check that it turns the right way.','Run the tests'],['Calibrate','Time each motor so speeds and directions match when you drive.','Calibrate now']];
     function dwPaint(){var el=document.getElementById('nhSetup');if(!el) return;
       var act=activeIdx().length>0,st=[hasParts(),!!C.wckAt,!!C.calAt],n=st.filter(Boolean).length;
       // shown until hidden with × (also when all three are done, then all ticked); an older Drive-strip dismissal does not hide it
       var show=act&&!C.setHide;if(el.hidden===show) el.hidden=!show;if(!show) return;el.classList.toggle('nh-done',n===3);
       var nx=st.indexOf(false);
       el.querySelectorAll('.nh-step').forEach(function(b,k){var v=st[k]?'ok':k===nx?'next':'';if(b.getAttribute('data-st')!==v) b.setAttribute('data-st',v)});
-      v2T(el.querySelector('.nh-ring b'),n+'/3');var f=el.querySelector('.nh-rf');f.style.strokeDasharray=(94.25*n/3).toFixed(1)+' 94.25';f.style.opacity=n?1:0}
+      var k=nx<0?2:nx;v2T(el.querySelector('.ns-p'),Math.round(n/3*100)+'%');v2T(el.querySelector('.ns-of'),n===3?'ALL DONE':'STEP '+(k+1)+' OF 3');
+      var lead=st.indexOf(false);if(lead<0) lead=3;el.querySelector('.ns-ln b').style.width=(Math.max(0,Math.min(lead,3)-1)/2*100)+'%';
+      v2T(el.querySelector('.ns-k'),'STEP '+(k+1));v2T(el.querySelector('.ns-t'),NS[k][0]);v2T(el.querySelector('.ns-d'),NS[k][1]);
+      var go=el.querySelector('.ns-go');v2T(go,n===3?'Hide':NS[k][2]+' ›');go.setAttribute('data-go2',n===3?'':['h-wire','h-wck','h-cal'][k])}
     window.mk6DwPaint=dwPaint;
     (function(){var el=document.getElementById('nhSetup');if(!el) return;
       el.querySelectorAll('.nh-step').forEach(function(b){b.addEventListener('click',function(){v2Go(b.getAttribute('data-go2'));feedback('tap')})});
-      el.querySelector('.nh-sx').addEventListener('click',function(){C.setHide=true;save();dwPaint();feedback('tap')})})();
+      var hide=function(){C.setHide=true;save();dwPaint();feedback('tap')};
+      el.querySelector('.nh-sx').addEventListener('click',hide);el.querySelector('.ns-later').addEventListener('click',hide);
+      el.querySelector('.ns-go').addEventListener('click',function(){var g=this.getAttribute('data-go2');if(g){v2Go(g);feedback('tap')}else hide()})})();
     uiEvery(function(){if(V2.v==='home') dwPaint()},1000);
     dwPaint();
 

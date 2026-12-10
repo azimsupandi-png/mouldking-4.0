@@ -3227,18 +3227,18 @@ try{
   var UNDO={el:null,tm:0};
   function undoToast(msg,fn){
     if(!UNDO.el){var d=document.createElement('div');d.className='undo-t';d.setAttribute('role','status');
-      d.innerHTML='<span></span><button type="button" class="btn pri">Undo<em></em></button><i><b></b></i>';document.body.appendChild(d);UNDO.el=d;
+      d.innerHTML='<span class="ur" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ub" cx="18" cy="18" r="15"/><circle class="uf" cx="18" cy="18" r="15"/></svg><b></b></span><span class="um"></span><button type="button" class="btn pri">Undo</button>';document.body.appendChild(d);UNDO.el=d;
       d.querySelector('button').addEventListener('click',function(){var f=UNDO.fn;undoHide();if(f){f();feedback('ok')}})}
-    var e=UNDO.el;e.querySelector('span').textContent=msg;UNDO.fn=fn;e.hidden=false;
+    var e=UNDO.el;e.querySelector('.um').textContent=msg;UNDO.fn=fn;e.hidden=false;
     // the bar runs down over 6 s (drawn from JS, so it also moves when the phone has animations off)
-    var bar=e.querySelector('i b'),sec=e.querySelector('.btn em'),t0=performance.now(),T=6000;
+    var bar=e.querySelector('.ur .uf'),sec=e.querySelector('.ur b'),t0=performance.now(),T=6000;
     clearTimeout(UNDO.tm);UNDO.tm=setTimeout(undoHide,T);cancelAnimationFrame(UNDO.raf);clearInterval(UNDO.iv);
-    var tick=function(){if(e.hidden) return;var f=Math.max(0,1-(performance.now()-t0)/T);bar.style.transform='scaleX('+f.toFixed(4)+')';var s2=Math.ceil(f*T/1000)+'s';if(sec.textContent!==s2) sec.textContent=s2};
+    var tick=function(){if(e.hidden) return;var f=Math.max(0,1-(performance.now()-t0)/T);bar.style.strokeDasharray=(94.25*f).toFixed(2)+' 94.25';e.setAttribute('data-f',f.toFixed(4));var s2=String(Math.ceil(f*T/1000));if(sec.textContent!==s2) sec.textContent=s2};
     tick();UNDO.iv=setInterval(tick,50);
   }
   function undoHide(){clearTimeout(UNDO.tm);clearInterval(UNDO.iv);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
-  window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('span').textContent:''};
-  window.mk6UndoBar=function(){return UNDO.el?UNDO.el.querySelector('i b').style.transform:''};
+  window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('.um').textContent:''};
+  window.mk6UndoBar=function(){return UNDO.el?UNDO.el.getAttribute('data-f')||'':''};
   function toast(msg,ms){
     if(!toastEl) return;
     toastEl.textContent=msg;toastEl.hidden=false;
@@ -7105,18 +7105,15 @@ try{
       main.innerHTML='<span class="v2-thw">'+(p.cfg&&p.cfg.photo?'<img class="v2-mph" alt="" src="'+p.cfg.photo+'">':v2Thumb(p.cfg||{}))+(p.cfg&&p.cfg.icon&&!p.cfg.photo?'<span class="v2-mbadge">'+v2MiSvg(p.cfg.icon)+'</span>':'')+'</span><b></b><small></small>';
       main.querySelector('b').textContent=name;main.querySelector('small').textContent=v2Sub(p);
       var lp=0,lpFired=false;
-      main.addEventListener('pointerdown',function(){lpFired=false;clearTimeout(lp);lp=setTimeout(function(){lpFired=true;feedback('hold');if(p.id!==store.active) switchProfile(p.id);v2Go('medit')},600)});
+      main.addEventListener('pointerdown',function(){lpFired=false;clearTimeout(lp);lp=setTimeout(function(){lpFired=true;feedback('hold');mmOpen(card,p)},500)});
       ['pointerup','pointercancel','pointerleave'].forEach(function(ev){main.addEventListener(ev,function(){clearTimeout(lp)})});
-      main.addEventListener('contextmenu',function(e){e.preventDefault()});
+      main.addEventListener('contextmenu',function(e){e.preventDefault();if(!lpFired){lpFired=true;mmOpen(card,p)}});
       main.addEventListener('click',function(){if(lpFired){lpFired=false;return}if(p.id!==store.active) switchProfile(p.id);v2Go('drive')});
-      var more=document.createElement('button');more.type='button';more.className='v2-ib v2-more';more.innerHTML=v2Ic('more');more.setAttribute('aria-label','Model settings');
-      more.addEventListener('click',function(){if(p.id!==store.active) switchProfile(p.id);v2Go('medit')});
-      var fav=document.createElement('button');fav.type='button';fav.className='v2-ib v2-fav'+(p.cfg&&p.cfg.fav?' on':'');fav.textContent=p.cfg&&p.cfg.fav?'\u2605':'\u2606';
-      fav.setAttribute('aria-label',p.cfg&&p.cfg.fav?'Remove from favourites':'Add to favourites');fav.setAttribute('aria-pressed',String(!!(p.cfg&&p.cfg.fav)));
-      fav.addEventListener('click',function(e){e.stopPropagation();if(!p.cfg) return;p.cfg.fav=!p.cfg.fav;save();feedback('tick');v2Models()});
+      // build 212: long-press (or right-click / Shift+F10) opens the card menu; a pinned model shows a small star
+      main.setAttribute('aria-haspopup','menu');main.addEventListener('keydown',function(e){if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();mmOpen(card,p,true)}});
       var stl=document.createElement('span');stl.className='v2-mst';stl.textContent=v2Stat(p);
       main.appendChild(stl);
-      card.appendChild(main);card.appendChild(fav);card.appendChild(more);box.appendChild(card);
+      card.appendChild(main);if(p.cfg&&p.cfg.fav){var pin=document.createElement('span');pin.className='v2-pin';pin.textContent='\u2605';pin.setAttribute('aria-label','Pinned');card.appendChild(pin)}box.appendChild(card);
     });
     var add=document.createElement('button');add.type='button';add.className='v2-mcard v2-madd';
     add.innerHTML=v2Ic('plus','ic big')+'<b></b><small></small>';add.querySelector('b').textContent='New model';add.querySelector('small').textContent='Template or empty';
@@ -7126,6 +7123,45 @@ try{
   }
   (function(){var s=$('#mSearch');if(s) s.addEventListener('input',v2Models);
     var sb=$('#mSort');if(sb) sb.addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b) return;store.prefs.msort=b.dataset.s;save();feedback('tick');v2Models()})})();
+
+  // ---- build 212 · model card menu (long-press): Pin, Model settings, Share as a code, Duplicate, Delete ----
+  var MMI={pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+    set:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+    qr:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M16 12h1"/><path d="M12 21v-1"/>',
+    dup:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    del:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
+  var MM=null;
+  function mmClose(){if(!MM) return;MM.card.classList.remove('mm-on');MM.dim.remove();MM.pop.remove();document.removeEventListener('keydown',MM.esc);MM=null}
+  function mmOpen(card,p,kb){mmClose();
+    var dim=document.createElement('div');dim.className='mm-dim';var pop=document.createElement('div');pop.className='mm-pop';pop.setAttribute('role','menu');pop.setAttribute('aria-label',profLbl(p));
+    var fav=!!(p.cfg&&p.cfg.fav),one=store.profiles.length<=1;
+    var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share as a code'],['dup','Duplicate'],['del','Delete']];
+    pop.innerHTML=it.map(function(x){return '<button type="button" role="menuitem" data-a="'+x[0]+'"'+(x[0]==='del'?' class="del"':'')+(x[0]==='del'&&one?' disabled':'')+'><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+MMI[x[0]]+'</svg><span></span></button>'}).join('');
+    Array.prototype.forEach.call(pop.children,function(b,k){b.querySelector('span').textContent=it[k][1]});
+    document.body.appendChild(dim);document.body.appendChild(pop);card.classList.add('mm-on');
+    var r=card.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight,W=innerWidth,Hh=innerHeight;
+    var x=r.right-14;if(x+pw>W-8) x=Math.max(8,r.left+14-pw);if(x<8) x=8;var y=r.top+16;if(y+ph>Hh-8) y=Math.max(8,Hh-8-ph);
+    pop.style.left=x+'px';pop.style.top=y+'px';
+    var esc=function(e){if(e.key==='Escape') mmClose()};document.addEventListener('keydown',esc);
+    MM={card:card,pop:pop,dim:dim,esc:esc};dim.addEventListener('click',mmClose);
+    var f=pop.querySelector('button');if(f&&kb) try{f.focus({preventScroll:true})}catch(_){}
+    var armed=0;
+    pop.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');
+      if(a==='pin'){if(p.cfg){p.cfg.fav=!p.cfg.fav;save();feedback('tick')}mmClose();v2Models();return}
+      if(a==='set'){mmClose();if(p.id!==store.active) switchProfile(p.id);v2Go('medit');return}
+      if(a==='qr'){mmClose();if(p.id!==store.active) switchProfile(p.id);if(window.mk6QrShow) window.mk6QrShow();return}
+      if(a==='dup'){mmClose();if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
+        var cp={id:uid(),name:(p.name||'Model')+' copy',cfg:sanitizeCfg(JSON.parse(JSON.stringify(p.cfg||{})))};if(cp.cfg) cp.cfg.fav=false;
+        store.profiles.splice(store.profiles.indexOf(p)+1,0,cp);save();feedback('ok');toast('Copied: '+cp.name);v2Models();return}
+      if(a==='del'){
+        if(!armed){armed=1;b.querySelector('span').textContent='Tap again to delete';b.classList.add('warn');return}
+        mmClose();var pix=store.profiles.indexOf(p);store.profiles=store.profiles.filter(function(q){return q.id!==p.id});
+        if(p.id===store.active) switchProfile(store.profiles[0].id); else save();
+        v2Models();
+        undoToast('"'+(p.name||'Model')+'" deleted',function(){if(store.profiles.some(function(q){return q.id===p.id})) return;store.profiles.splice(Math.min(pix,store.profiles.length),0,p);save();v2Models()});
+      }});
+  }
+  window.mk6ModelMenu=function(i){var c=document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)')[i||0];var name=c&&c.querySelector('b').textContent;var p=store.profiles.find(function(x){return profLbl(x)===name});if(c&&p) mmOpen(c,p)};
   var V2TPL={
     car:{name:'Car / Truck',ch:['Drive','Steering','Lights','Winch','Rear lights','Channel F'],light:[2,4]},
     exc:{name:'Excavator / crane',ch:['Left track','Right track','Boom','Bucket','Swing','Arm'],light:[]},
@@ -8378,6 +8414,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:212,items:[["fix","Landscape Dashboard is dimmed while no hub is linked, like portrait"],["new","Home: guided setup card (1 Wiring › 2 Tests › 3 Calibrate) with progress and a button for the next step"],["new","Models: long-press a card for Pin, Model settings, Share as a code, Duplicate and Delete (the star and ⋯ buttons are gone)"],["better","Undo after a delete counts down on a ring"]]},
     {b:211,items:[["better","Port panel: LED bar (green, yellow, red from the centre) instead of the yellow bar; the green test bar is gone (Test lights up while it runs)"],["fix","Port panel and Home cards show the real direction: a reversed port reads −100 … 0 … +100"]]},
     {b:210,items:[["fix","Record & replay: the time no longer flashes NaN:aN during playback (the jump every half second)"]]},
     {b:209,items:[["fix","Record & replay: the channel lanes are drawn (they stayed empty when the recording was made on Drive)"],["fix","Home setup steps always show (3/3 ticked when done) until you hide them with ×"]]},
@@ -9756,17 +9793,23 @@ return API;
     // Drive reminder: until this model has been calibrated (and its ports set), with a way to the tests and a way to hide it
     function hasParts(){return activeIdx().some(function(i){return !!partOfPort(i)})}
     // build 208: setup steps on the Home model card (Wiring › Tests › Calibrate) instead of a reminder strip on Drive
+    var NS=[['Wiring','Tell the app which motor or light sits on each port of each hub.','Start wiring'],['Tests','Spin each port for a moment to check that it turns the right way.','Run the tests'],['Calibrate','Time each motor so speeds and directions match when you drive.','Calibrate now']];
     function dwPaint(){var el=document.getElementById('nhSetup');if(!el) return;
       var act=activeIdx().length>0,st=[hasParts(),!!C.wckAt,!!C.calAt],n=st.filter(Boolean).length;
       // shown until hidden with × (also when all three are done, then all ticked); an older Drive-strip dismissal does not hide it
       var show=act&&!C.setHide;if(el.hidden===show) el.hidden=!show;if(!show) return;el.classList.toggle('nh-done',n===3);
       var nx=st.indexOf(false);
       el.querySelectorAll('.nh-step').forEach(function(b,k){var v=st[k]?'ok':k===nx?'next':'';if(b.getAttribute('data-st')!==v) b.setAttribute('data-st',v)});
-      v2T(el.querySelector('.nh-ring b'),n+'/3');var f=el.querySelector('.nh-rf');f.style.strokeDasharray=(94.25*n/3).toFixed(1)+' 94.25';f.style.opacity=n?1:0}
+      var k=nx<0?2:nx;v2T(el.querySelector('.ns-p'),Math.round(n/3*100)+'%');v2T(el.querySelector('.ns-of'),n===3?'ALL DONE':'STEP '+(k+1)+' OF 3');
+      var lead=st.indexOf(false);if(lead<0) lead=3;el.querySelector('.ns-ln b').style.width=(Math.max(0,Math.min(lead,3)-1)/2*100)+'%';
+      v2T(el.querySelector('.ns-k'),'STEP '+(k+1));v2T(el.querySelector('.ns-t'),NS[k][0]);v2T(el.querySelector('.ns-d'),NS[k][1]);
+      var go=el.querySelector('.ns-go');v2T(go,n===3?'Hide':NS[k][2]+' ›');go.setAttribute('data-go2',n===3?'':['h-wire','h-wck','h-cal'][k])}
     window.mk6DwPaint=dwPaint;
     (function(){var el=document.getElementById('nhSetup');if(!el) return;
       el.querySelectorAll('.nh-step').forEach(function(b){b.addEventListener('click',function(){v2Go(b.getAttribute('data-go2'));feedback('tap')})});
-      el.querySelector('.nh-sx').addEventListener('click',function(){C.setHide=true;save();dwPaint();feedback('tap')})})();
+      var hide=function(){C.setHide=true;save();dwPaint();feedback('tap')};
+      el.querySelector('.nh-sx').addEventListener('click',hide);el.querySelector('.ns-later').addEventListener('click',hide);
+      el.querySelector('.ns-go').addEventListener('click',function(){var g=this.getAttribute('data-go2');if(g){v2Go(g);feedback('tap')}else hide()})})();
     uiEvery(function(){if(V2.v==='home') dwPaint()},1000);
     dwPaint();
 

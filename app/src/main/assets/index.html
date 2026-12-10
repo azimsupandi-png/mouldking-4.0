@@ -620,7 +620,6 @@ textarea.txt{padding:8px;font-family:var(--f-mono);font-size:12px;line-height:1.
 svg.ico{width:1.15em!important;height:1.15em!important;vertical-align:-.2em;flex:none;padding:0!important;border:0!important;background:none!important}svg.ico.padlock{width:24px!important;height:24px!important;vertical-align:middle}svg.ico.st{color:#ffc400;margin-right:5px}[aria-pressed="true"]>svg.ico.st{color:currentColor}.ch-warn{color:#ffc400;margin-right:4px}
 #dashBar > #dbLock,#dashBar > #dbLock[aria-pressed]{min-width:44px;font-size:24px;padding:0 4px!important;background:none!important;border:0!important;box-shadow:none!important}
 :root.dash .bdw{transition:opacity .25s}
-:root.dash.nolink .bdw{opacity:.5}
 :root.dash main>*:not(.cols),:root.dash .cols>*:not(#boardCard),:root.dash #boardCard>h2,:root.dash #boardCard>.wr-head,:root.dash #bdNote,:root.dash #boardCard>.rec-row{display:none}
 :root.dash .cols{display:block}
 :root.dash #boardCard{padding:0;border:0;background:none;box-shadow:none;margin:0}
@@ -1740,7 +1739,8 @@ html.booting body>*{content-visibility:hidden}
 @media (prefers-reduced-motion:reduce){.v2-pill.v2-pulse,.v2-pill.v2-pulse .pdot{animation:none}}
 /* ---------- Graphics upgrade 4 · no hub: board widgets dim, with a "No hub" tag (E-Stop and START/STOP stay bright) ---------- */
 html.v2-nohub:not(.dash) #boardGrid > .bdw:not(.psw):not(.v2-es){position:relative;overflow:visible}
-html.v2-nohub:not(.dash) #boardGrid > .bdw:not(.psw):not(.v2-es) > *:not(.bdw-ed){opacity:.45;filter:saturate(.4)}
+/* build 212: the same dimming in the landscape Dashboard while no hub is linked */
+html.v2-nohub #boardGrid > .bdw:not(.psw):not(.v2-es) > *:not(.bdw-ed){opacity:.45;filter:saturate(.4)}
 /* ---------- Graphics upgrade 5 · empty states: line illustration + one yellow main action ---------- */
 .v2-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 10px 8px}
 .v2-empty svg.ill{width:150px;height:84px;color:#4a5260}
@@ -2117,10 +2117,9 @@ html[data-v=drive]:not(.dash) #cols #dTools{order:5}
 #hubAdv .hubc.idf .hubc-id{background:linear-gradient(#ffd84a,#f0b400)!important;color:#111!important;border-color:transparent!important;opacity:1!important}
 .nh-conn.rc{border-color:rgba(239,159,39,.55);background:rgba(239,159,39,.08)}.nh-conn.rc>i{background:#EF9F27;box-shadow:0 0 8px #EF9F27}
 .nh-cbtn.rc{background:#1d222b;color:var(--fg);border:1px solid var(--line)}.nh-cbtn.rc svg{display:none}
-.undo-t{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;align-items:center;gap:12px;padding:10px 10px 14px 16px;border-radius:16px;background:#1d222b;border:1px solid #3a414d;box-shadow:0 10px 30px rgba(0,0,0,.6);color:var(--fg);font:600 14px var(--f-body);overflow:hidden}
+.undo-t{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:16px;background:#1d222b;border:1px solid #3a414d;box-shadow:0 10px 30px rgba(0,0,0,.6);color:var(--fg);font:600 14px var(--f-body);overflow:hidden}
 .undo-t[hidden]{display:none}.undo-t span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .undo-t .btn{min-height:40px;padding:0 18px}
-.undo-t i{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)}.undo-t i b{position:absolute;inset:0;background:linear-gradient(90deg,#ffb000,#ffd84a);transform-origin:left;box-shadow:0 0 8px rgba(255,196,0,.7);border-radius:0 2px 2px 0}.undo-t .btn em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.7;margin-left:6px}
 
 .winfo{position:fixed;z-index:130;padding:12px 14px;border-radius:16px;background:#1d222b;border:1px solid #3a414d;box-shadow:0 14px 40px rgba(0,0,0,.7);color:var(--fg);font-family:var(--f-body)}
 .winfo .wi-h{display:flex;align-items:center;gap:8px}.winfo .wi-h b{flex:1;font-size:15px}
@@ -2483,26 +2482,12 @@ html[data-v=drive] main > #dPause:not([hidden]){display:flex!important}#dPause{d
 .dp-strip .dp-tx{flex:1;min-width:0;line-height:1.35;font-weight:600}
 .dp-strip .btn{flex:none;min-height:40px;padding:0 12px}.dp-strip .dp-tx small{display:block;font-weight:500;opacity:.8}
 html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:110;width:min(560px,calc(100% - 24px));margin:0;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-.v2-mcard .v2-more{top:4px!important;right:48px!important;bottom:auto}
 .v2-seg3 button{min-height:44px;border-radius:22px}
 .swatches{gap:12px!important}.swatches .sw{position:relative}.swatches .sw::after{content:"";position:absolute;inset:-7px;border-radius:50%}
 .nf-i{width:40px;height:40px;margin:-10px -8px -10px 0}
 .v2-subd>summary{min-height:44px;display:flex;align-items:center;padding:0}
 #seqCard .note{margin-bottom:12px}#seqCard .rec-label{margin-top:4px}
 
-/* build 208 · setup steps on Home */
-.nh-setup{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.nh-setup[hidden]{display:none!important}
-.nh-ring{position:relative;width:38px;height:38px;flex:none}
-.nh-ring svg{width:38px;height:38px;transform:rotate(-90deg)}
-.nh-ring circle{fill:none;stroke:rgba(150,160,175,.25);stroke-width:4}
-.nh-ring .nh-rf{stroke:#ffc400;stroke-linecap:round;stroke-dasharray:0 94.25;transition:stroke-dasharray .3s}
-.nh-ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 11px var(--f-body);color:#ffd84a}
-.nh-step{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border-radius:18px;border:1px solid #3a414d;background:rgba(0,0,0,.25);color:#8a93a0;font:700 12.5px var(--f-body);cursor:pointer}
-.nh-step[data-st=ok]{border-color:#1D9E75;color:#5fd3a8}.nh-step[data-st=ok]::before{content:"✓"}
-.nh-step[data-st=next]{border-color:#ffc400;color:#ffd84a;box-shadow:0 0 0 3px rgba(255,196,0,.12)}
-.nh-setup.nh-done .nh-rf{stroke:#1D9E75}.nh-setup.nh-done .nh-ring b{color:#5fd3a8}
-.nh-sx{width:36px;height:36px;border:0;background:none;color:#8a93a0;font-size:20px;cursor:pointer;margin-left:-2px}
 /* build 208 · share as a code */
 .m-qr{margin-top:8px}
 .qr-sh{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
@@ -2529,6 +2514,46 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
 .rp-ln span{position:relative;flex:1;height:20px;border-radius:5px;background:rgba(150,160,175,.10);overflow:hidden}
 .rp-ln canvas{position:absolute;inset:0;width:100%;height:100%}
 .rp-ln span i{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:#ffd84a;box-shadow:0 0 6px #ffc400}
+
+/* build 212 · guided setup card on Home (Wiring › Tests › Calibrate) */
+.nh-setup{margin:12px 14px 0;padding:14px;border-radius:18px;background:rgba(0,0,0,.3);border:1px solid #2c323c}
+.nh-setup[hidden]{display:none!important}
+.ns-hd{display:flex;align-items:flex-start;gap:8px}
+.ns-hd > b{flex:1;font:800 15px var(--f-body);color:var(--fg);padding-top:2px}
+.ns-pc{text-align:right;line-height:1.15}.ns-p{font:800 15px var(--f-body);color:#ffd84a}
+.ns-pc small{display:block;font:700 10px var(--f-body);letter-spacing:.08em;color:var(--muted);margin-top:3px}
+.nh-sx{flex:none;width:32px;height:32px;margin:-4px -6px 0 0;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer}
+.ns-st{position:relative;display:flex;justify-content:space-between;margin:12px 0 6px}
+.ns-ln{position:absolute;left:36px;right:36px;top:17px;height:2px;background:#3a414d}
+.ns-ln b{position:absolute;left:0;top:0;bottom:0;width:0;background:#1D9E75;transition:width .3s}
+.nh-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:72px;min-height:56px;padding:0;border:0;background:none;cursor:pointer;color:var(--muted);font:700 12px var(--f-body)}
+.nh-step > b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#14181e;border:2px solid #3a414d;font:800 13px var(--f-body);color:#8a93a0}
+.nh-step[data-st=next]{color:var(--fg)}.nh-step[data-st=next] > b{background:#2a2412;border-color:#ffc400;color:#ffd84a;box-shadow:0 0 0 4px rgba(255,196,0,.15)}
+.nh-step[data-st=ok]{color:#5fd3a8}.nh-step[data-st=ok] > b{background:#1D9E75;border-color:#1D9E75;color:#0d1014;font-size:0}.nh-step[data-st=ok] > b::before{content:"✓";font-size:15px}
+.ns-cur{display:flex;gap:12px;margin-top:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid #2c323c}
+.ns-ic{flex:none;width:40px;height:40px;border-radius:12px;background:#ffc400;display:grid;place-items:center}.ns-ic .ic{width:22px;height:22px;stroke:#1b1b1b}
+.ns-k{display:block;font:800 10px var(--f-body);letter-spacing:.08em;color:#ffd84a}.ns-t{display:block;font:800 14px var(--f-body);color:var(--fg);margin:1px 0 2px}
+.ns-d{display:block;font:500 12.5px/1.4 var(--f-body);color:#a7b0bc}
+.ns-act{display:flex;justify-content:space-between;gap:10px;margin-top:12px}.ns-act .btn{min-height:44px}
+.nh-setup.nh-done .ns-cur,.nh-setup.nh-done .ns-later{display:none}.nh-setup.nh-done .ns-p{color:#5fd3a8}
+/* build 212 · long-press menu on model cards */
+.mm-dim{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.45)}
+.mm-pop{position:fixed;z-index:9502;min-width:190px;padding:6px;border-radius:18px;background:linear-gradient(180deg,#252b35,#171b22);border:1px solid #3a414d;box-shadow:0 18px 40px rgba(0,0,0,.7);animation:mmIn .16s ease-out}
+@keyframes mmIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.mm-pop button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--fg);font:700 14px var(--f-body);text-align:left;cursor:pointer}
+.mm-pop button:hover,.mm-pop button:focus-visible{background:rgba(255,196,0,.12);color:#ffd84a}
+.mm-pop button .ic{width:18px;height:18px;flex:none}
+.mm-pop button.del{color:#ff8a8a}
+.v2-mcard.mm-on{transform:scale(.95);box-shadow:0 0 0 3px rgba(255,196,0,.6),0 14px 30px rgba(0,0,0,.6);position:relative;z-index:9501;transition:transform .15s}
+.mm-pop button.warn{background:rgba(226,75,74,.18);color:#ff8a8a}
+.v2-mcard .v2-pin{position:absolute;top:8px;right:8px;z-index:2;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.6);color:#ffd84a;font-size:13px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.mm-pop{animation:none}}
+/* build 212 · Undo countdown ring */
+.undo-t .ur{position:relative;flex:none;width:40px;height:40px;margin-right:4px}
+.undo-t .ur svg{width:40px;height:40px;transform:rotate(-90deg)}
+.undo-t .ur circle{fill:none;stroke-width:3.5}.undo-t .ur .ub{stroke:rgba(255,255,255,.12)}
+.undo-t .ur .uf{stroke:#ffc400;stroke-linecap:round;stroke-dasharray:94.25 94.25;filter:drop-shadow(0 0 4px rgba(255,196,0,.7))}
+.undo-t .ur b{position:absolute;inset:0;display:grid;place-items:center;font:800 14px var(--f-body);color:#ffd84a}
 </style>
 </head>
 <body>
@@ -2590,7 +2615,13 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
     </section>
     <section class="card nh-hero" id="nhHero" aria-label="Model and hub">
       <div class="nh-pic" id="nhPic"><img id="nhImg" src="img/pf/hubpic.webp" alt=""><button class="nh-sw" type="button" id="nhSwitch" aria-label="Switch model"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg></button>
-        <div class="nh-cap"><small>MODEL</small><b id="nhName"></b><em id="nhSub"></em><div class="nh-setup" id="nhSetup" hidden><span class="nh-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="nh-rf" cx="18" cy="18" r="15"/></svg><b></b></span><button class="nh-step" type="button" data-go2="h-wire">Wiring</button><button class="nh-step" type="button" data-go2="h-wck">Tests</button><button class="nh-step" type="button" data-go2="h-cal">Calibrate</button><button class="nh-sx" type="button" aria-label="Hide setup steps">×</button></div></div></div>
+        <div class="nh-cap"><small>MODEL</small><b id="nhName"></b><em id="nhSub"></em></div></div>
+      <div class="nh-setup" id="nhSetup" hidden>
+        <div class="ns-hd"><b>Set up this model</b><span class="ns-pc"><b class="ns-p">0%</b><small class="ns-of">STEP 1 OF 3</small></span><button class="nh-sx" type="button" aria-label="Hide setup steps">×</button></div>
+        <div class="ns-st"><i class="ns-ln"><b></b></i><button class="nh-step" type="button" data-go2="h-wire"><b>1</b><small>Wiring</small></button><button class="nh-step" type="button" data-go2="h-wck"><b>2</b><small>Tests</small></button><button class="nh-step" type="button" data-go2="h-cal"><b>3</b><small>Calibrate</small></button></div>
+        <div class="ns-cur"><span class="ns-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span><span><small class="ns-k"></small><b class="ns-t"></b><span class="ns-d"></span></span></div>
+        <div class="ns-act"><button class="btn ns-later" type="button">Later</button><button class="btn pri ns-go" type="button"></button></div>
+      </div>
       <div class="nh-conn" id="nhConn" hidden><i aria-hidden="true"></i><span><b>Hub not connected</b><small>Hold the hub button for 2&nbsp;sec, then tap Connect</small></span><button class="nh-cbtn" id="nhConnGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Connect</button></div>
       <div class="nh-tabs" id="nhTabs" role="tablist" aria-label="Hub" hidden></div>
       <div class="nh-grid" id="nhChips"></div>
