@@ -45,7 +45,7 @@ W = "new Promise(r=>setTimeout(()=>r(%s),400))"
 async def t_click_everything(b):
     errs = []
     total = 0
-    for v in ['home', 'drive', 'models', 'medit', 'tpl', 'settings', 'h-wire', 'safety', 'backup', 'm-tilt', 'm-pad', 'm-log']:
+    for v in ['home', 'drive', 'models', 'medit', 'tpl', 'settings', 'h-wire', 'safety', 'backup', 'm-tilt', 'm-pad', 'h-diag']:
         ctx, pg = await page(b)
         await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')")
         for _ in range(2):
@@ -3768,10 +3768,39 @@ async def t_b217(b):
     await ctx.close()
 
 
+async def t_b218(b):
+    """Build 218: diagnostics windows drag by touch (grip blocks scrolling), also with an open window; Frames sent opens in place."""
+    ctx, pg = await page(b, 412, 915)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("mk6Go('h-diag')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[...document.querySelectorAll('#dgTools .ro-g')].map(g=>getComputedStyle(g).touchAction+':'+Math.round(g.getBoundingClientRect().width))")
+    check('218 every window grip blocks scrolling and stays narrow', r == ['none:22'] * 4, r)
+    await pg.locator('#dtLog > summary').click(); await pg.wait_for_timeout(250)
+    r = await pg.evaluate("[document.documentElement.getAttribute('data-v'),document.getElementById('dtLog').open,document.getElementById('log').getBoundingClientRect().height>100]")
+    check('218 Frames sent opens in place', r == ['h-diag', True, True], r)
+    await pg.evaluate("document.getElementById('logBox').open=true"); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('dtLog').scrollIntoView({block:'start'})"); await pg.wait_for_timeout(150)
+    g = await pg.locator('#dtLog .ro-g').bounding_box(); t = await pg.locator('#logBox > summary').bounding_box()
+    lb = await pg.locator('#logBox').bounding_box()
+    x = g['x'] + g['width'] / 2; y0 = g['y'] + g['height'] / 2; y1 = y0 + lb['height'] + 20
+    await pg.mouse.move(x, y0); await pg.mouse.down()
+    for k in range(1, 13):
+        await pg.mouse.move(x, y0 + (y1 - y0) * k / 12); await pg.wait_for_timeout(20)
+    await pg.mouse.up(); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("mk6Reorder('diag').join(',')")
+    check('218 an open window drags past another open window', r == 'logBox,dtLog,errBox,insBox', r)
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('dtLog').open=false;mk6Go('m-log')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[document.documentElement.getAttribute('data-v'),document.getElementById('dtLog').open]")
+    check('218 the old Frames sent page leads to the window', r == ['h-diag', True], r)
+    check('218 no page errors', not pg.errors, pg.errors[:2])
+    await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

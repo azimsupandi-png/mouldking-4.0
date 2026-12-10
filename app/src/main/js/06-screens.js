@@ -11,6 +11,7 @@
   function v2Go(v){
     if(typeof mmClose==='function') mmClose(); // the model card menu belongs to My models only
     if(v.indexOf('/')>0) v=v.split('/')[0];
+    if(v==='m-log'){v='h-diag';setTimeout(function(){var d=document.getElementById('dtLog');if(d){d.open=true;d.scrollIntoView({block:'start'})}},60)} // build 218: Frames sent is a window in Link diagnostics
     if(v==='hub') v='home'; // the hub cards now live on Home
     if(v==='m-app') v='settings'; // the App options now live under Settings › Experience
     if(v==='tpl'){var tc=document.getElementById('tpCopy');if(tc) tc.hidden=!(C.board&&C.board.length)}

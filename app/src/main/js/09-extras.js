@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:218,items:[["fix","Link diagnostics: the windows can be dragged by their grip again (also when one is open)"],["better","Frames sent opens in place like the other windows"]]},
     {b:217,items:[["better","Board editing: the edit buttons on a widget stay bright while no hub is connected"],["better","Undo and Redo sit in the top bar while editing (landscape) or next to the board lock (portrait); the floating undo bar is gone"],["fix","Add a widget: close the panel with ×, Back, + Add again or a tap on the board"],["new","Link diagnostics: Connection log, Error log and Nearby Bluetooth devices are windows under Frames sent; drag the grip to put them in your own order"]]},
     {b:216,items:[["better","Home: the dashed ring over the model picture is gone"],["better","Widgets: the value on the right of each widget header is gone, so names have more room"]]},
     {b:215,items:[["better","Home: the hub connection strip sits right under the model picture, which gets a dashed ring while no hub is connected"],["better","Setup steps: tap 1, 2 or 3 (or the step card) to open Wiring, Tests or Calibrate; the Later and Start buttons are gone (× hides the card)"],["new","Drive: while no hub is connected the board shows a Connect card (× hides it); E-Stop and editing still work"]]},
@@ -1038,15 +1039,17 @@
     var D=null;
     box.addEventListener('pointerdown',function(e){var g=e.target.closest('.ro-g');if(!g||!box.contains(g)) return;e.preventDefault();e.stopPropagation();
       var row=g.closest('.nh-li'),rows=roRows(box).filter(function(r){return r.offsetParent!==null}),from=rows.indexOf(row);if(from<0) return;
-      var rects=rows.map(function(r){return r.getBoundingClientRect()}),step=rows.length>1?rects[1].top-rects[0].top:rects[0].height+12;
-      D={row:row,rows:rows,from:from,to:from,y0:e.clientY,step:step,moved:false,id:e.pointerId};
+      var rects=rows.map(function(r){return r.getBoundingClientRect()}),gap=rows.length>1?Math.max(0,rects[1].top-rects[0].bottom):10;
+      D={row:row,rows:rows,rects:rects,from:from,to:from,y0:e.clientY,step:rects[from].height+gap,moved:false,id:e.pointerId};
       try{g.setPointerCapture(e.pointerId)}catch(_){}
       row.classList.add('ro-drag');box.classList.add('ro-on');feedback('tap')},true);
     box.addEventListener('pointermove',function(e){if(!D||e.pointerId!==D.id) return;e.preventDefault();
       var dy=e.clientY-D.y0;if(Math.abs(dy)>3) D.moved=true;
-      var lo=-D.from*D.step-8,hi=(D.rows.length-1-D.from)*D.step+8;dy=Math.max(lo,Math.min(hi,dy));
+      var R=D.rects,f=D.from,n=R.length,lo=R[0].top-R[f].top-8,hi=R[n-1].bottom-R[f].bottom+8;dy=Math.max(lo,Math.min(hi,dy));
       D.row.style.transform='translateY('+dy+'px) scale(1.02)';
-      var to=Math.max(0,Math.min(D.rows.length-1,D.from+Math.round(dy/D.step)));
+      var top=R[f].top+dy,bot=R[f].bottom+dy,to=f;
+      for(var k=f+1;k<n;k++) if(bot>R[k].top+R[k].height/2) to=k;
+      for(k=f-1;k>=0;k--) if(top<R[k].top+R[k].height/2) to=k;
       if(to!==D.to){D.to=to;feedback('tick');
         D.rows.forEach(function(r,k){if(r===D.row) return;var sh=0;if(D.from<to&&k>D.from&&k<=to) sh=-D.step;else if(D.from>to&&k<D.from&&k>=to) sh=D.step;r.style.transform=sh?'translateY('+sh+'px)':''})}},true);
     var end=function(e){if(!D||(e&&e.pointerId!==D.id)) return;var d=D;D=null;
