@@ -3902,10 +3902,42 @@ async def t_b220(b):
     await ctx.close()
 
 
+async def t_b221(b):
+    """Build 221: Limits profile cards; Tests layout."""
+    ctx, pg = await page(b, 412, 915)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("mk6Go('safety')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[...document.querySelectorAll('#limProf .lp-c')].map(b=>b.querySelector('b').textContent+':'+b.querySelector('small').textContent+':'+b.getAttribute('aria-pressed')).join('|')")
+    check('221 limits: three profile cards show their power', r.startswith('Eco:40%') and 'Normal:85%' in r and 'Full:100%' in r, r)
+    await pg.locator('#limProf .lp-c[data-i="0"]').click(); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.C.limit,document.querySelector('#limProf .lp-c[data-i=\"0\"]').getAttribute('aria-pressed'),document.querySelector('#limProf .lp-c[data-i=\"0\"] small').textContent,document.getElementById('limit').value]")
+    check('221 limits: tapping Eco uses it and marks it in use', r == [40, 'true', '40% · in use', '40'], r)
+    await pg.evaluate("var l=document.getElementById('limit');l.value=55;l.dispatchEvent(new Event('input'))"); await pg.wait_for_timeout(100)
+    check('221 limits: moving the slider clears the in-use mark', await pg.evaluate("document.querySelectorAll('#limProf .lp-c[aria-pressed=true]').length") == 0, '')
+    await pg.locator('#limSaveGo').click(); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[...document.querySelectorAll('.sq-menu button')].map(b=>b.textContent).join(',')")
+    check('221 limits: Save opens a menu of the three profiles', r == 'Save as Eco,Save as Normal,Save as Full', r)
+    await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(100)
+    check('221 limits: Back closes the save menu first', await pg.evaluate("[!document.querySelector('.sq-menu'),document.documentElement.getAttribute('data-v')]") == [True, 'safety'], '')
+    await pg.locator('#limSaveGo').click(); await pg.wait_for_timeout(150)
+    await pg.locator('.sq-menu button[data-i="1"]').click(); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.store.prefs.lim[1].l,document.querySelector('#limProf .lp-c[data-i=\"1\"]').getAttribute('aria-pressed')]")
+    check('221 limits: saving as Normal stores 55% and it shows in use', r == [55, 'true'], r)
+    await pg.evaluate("mk6Go('h-wck')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[document.getElementById('tsAll').getBoundingClientRect().top<document.getElementById('wckStart').getBoundingClientRect().top,document.getElementById('wckStart').textContent.trim(),document.getElementById('tsLights').textContent.trim(),!!document.querySelector('#wckQuiet .tg')]")
+    check('221 tests: Run all tests sits above the single tests; rows keep their labels; Quiet mode has a switch', r == [True, 'Check wiring', 'Blink all lights', True], r)
+    q0 = await pg.evaluate("document.getElementById('wckQuiet').getAttribute('aria-pressed')")
+    await pg.locator('#wckQuiet').click(); await pg.wait_for_timeout(150)
+    q1 = await pg.evaluate("document.getElementById('wckQuiet').getAttribute('aria-pressed')")
+    check('221 tests: Quiet mode switch toggles', q0 != q1, [q0, q1])
+    check('221 no page errors', not pg.errors, pg.errors[:2])
+    await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

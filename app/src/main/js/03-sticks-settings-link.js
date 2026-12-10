@@ -206,7 +206,10 @@
     $('#calPwr').value=C.testPwr;$('#calPwrOut').textContent=C.testPwr+'%';if(!cal) calSetPaint();
     syncLimSeg();
   }
-  function syncLimSeg(){
+  // build 221: profile cards on Limits (tap to use) mirror the dashboard profile buttons
+  function lpPaint(){var lm=store.prefs.lim;Array.prototype.forEach.call(document.querySelectorAll('#limProf .lp-c'),function(b){var i=+b.getAttribute('data-i'),p=lm[i];if(!p) return;
+    var on=C.limit===p.l&&C.ramp===p.r;b.setAttribute('aria-pressed',String(on));b.querySelector('small').textContent=p.l+'%'+(on?' · in use':'');b.title=p.l+'% power, smoothing '+p.r})}
+  function syncLimSeg(){lpPaint();
     var lm=store.prefs.lim;
     [0,1,2].forEach(function(i){
       $('#limV'+i).textContent=lm[i].l+'%';
@@ -218,9 +221,19 @@
       var p=store.prefs.lim[i];C.limit=p.l;C.ramp=p.r;save();syncSettings();feedback('ok');
     });
   });
+  Array.prototype.forEach.call(document.querySelectorAll('#limProf .lp-c'),function(b){b.addEventListener('click',function(){var p=store.prefs.lim[+b.getAttribute('data-i')];if(!p) return;
+    C.limit=p.l;C.ramp=p.r;save();syncSettings();feedback('ok');toast(b.querySelector('b').textContent+' profile in use.')})});
+  var lpMenuEl=null;function lpMenuClose(){if(lpMenuEl){lpMenuEl.remove();lpMenuEl=null;return true}return false}
+  window.mk6LpMenuClose=lpMenuClose;
+  (function(){var g=$('#limSaveGo');if(!g) return;g.addEventListener('click',function(){if(lpMenuClose()) return;var m=document.createElement('div');m.className='sq-menu';m.setAttribute('role','menu');
+    m.innerHTML='<button type="button" role="menuitem" data-i="0">Save as Eco</button><button type="button" role="menuitem" data-i="1">Save as Normal</button><button type="button" role="menuitem" data-i="2">Save as Full</button>';
+    document.body.appendChild(m);lpMenuEl=m;var r=g.getBoundingClientRect(),mh=m.offsetHeight;m.style.left=Math.max(8,r.left)+'px';m.style.top=(r.bottom+mh+8<innerHeight?r.bottom+4:r.top-mh-4)+'px';
+    m.addEventListener('click',function(e){var b=e.target.closest('button');if(!b) return;lpMenuClose();$('#limS'+b.getAttribute('data-i')).click();feedback('ok')});
+    var fb=m.querySelector('button');if(fb) fb.focus()});
+    document.addEventListener('pointerdown',function(e){if(lpMenuEl&&!lpMenuEl.contains(e.target)&&e.target!==g) lpMenuClose()},true)})();
   [0,1,2].forEach(function(i){
     $('#limS'+i).addEventListener('click',function(){
-      store.prefs.lim[i]={l:C.limit,r:C.ramp};save();syncLimSeg();toast('Profile saved.');
+      store.prefs.lim[i]={l:C.limit,r:C.ramp};save();syncLimSeg();toast(['Eco','Normal','Full'][i]+' profile saved: '+C.limit+'%.');
     });
   });
   $('#calPwr').addEventListener('input',function(){C.testPwr=+$('#calPwr').value;$('#calPwrOut').textContent=C.testPwr+'%'});

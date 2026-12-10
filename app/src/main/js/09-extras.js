@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:221,items:[["better","Limits & auto-stop: tap Eco, Normal or Full to use that profile; Save current settings as a profile sits under them"],["better","Tests: Run all tests is the main button at the top; single tests are rows; Quiet mode is a switch"]]},
     {b:220,items:[["better","Backup: a status card says when the last backup ran; Back up now is the main button; automatic backup is a switch; Restore and Export are rows"],["better","Hubs & names: Module and Type are chips, every choice in view"],["better","Record & replay: each recording is a card with its length, date and a mini wave; ⋮ for Rename, Trim and Delete"]]},
     {b:219,items:[["better","Sequences: each sequence is a card with a mini timeline and a ▶ button; Repeat, Speed, Start and Loop are chips; Rename, Copy and Delete sit in the ⋮ menu"],["better","My models: Restore from backup opens the file picker right there"]]},
     {b:218,items:[["fix","Link diagnostics: the windows can be dragged by their grip again (also when one is open)"],["better","Frames sent opens in place like the other windows"]]},
@@ -1406,8 +1407,8 @@
         h+='<div class="ts-hub"><div class="ts-hh"><span>'+tkEsc((C.hubNames&&C.hubNames[sn])||(tr2('Hub')+' '+(sn+1)))+'</span><em class="'+(n?'ok':'warn')+'">'+(n?n+' '+tr2(n===1?'part':'parts'):tr2('No parts set'))+'</em></div><div class="ts-ports">'+row+'</div></div>'});
       hubs.innerHTML=h;
       var busy=window.mk6WrChk&&window.mk6WrChk.busy(),any=window.mk6WrChk&&window.mk6WrChk.ports().length>0;
-      var st=document.getElementById('wckStart');st.textContent=tr2(busy?'Stop check':'Check wiring');st.disabled=!busy&&!any;
-      var lb=document.getElementById('tsLights');lb.hidden=!lightsOf().length;lb.textContent=tr2(LB?'Stop blinking':'Blink all lights');
+      var st=document.getElementById('wckStart');(st.querySelector('.tl')||st).textContent=tr2(busy?'Stop check':'Check wiring');st.disabled=!busy&&!any;
+      var lb=document.getElementById('tsLights');lb.hidden=!lightsOf().length;(lb.querySelector('.tl')||lb).textContent=tr2(LB?'Stop blinking':'Blink all lights');
       document.getElementById('wckQuiet').setAttribute('aria-pressed',String(!!(C.cal&&C.cal.lo)));
       document.getElementById('tsAll').disabled=!!busy;document.getElementById('wckCard').classList.toggle('busy',!!busy);
       var ph=document.getElementById('tsPhone'),p=-1;try{if(NB&&NB.battery) p=+NB.battery()}catch(e){}

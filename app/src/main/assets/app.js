@@ -2413,7 +2413,10 @@ try{
     $('#calPwr').value=C.testPwr;$('#calPwrOut').textContent=C.testPwr+'%';if(!cal) calSetPaint();
     syncLimSeg();
   }
-  function syncLimSeg(){
+  // build 221: profile cards on Limits (tap to use) mirror the dashboard profile buttons
+  function lpPaint(){var lm=store.prefs.lim;Array.prototype.forEach.call(document.querySelectorAll('#limProf .lp-c'),function(b){var i=+b.getAttribute('data-i'),p=lm[i];if(!p) return;
+    var on=C.limit===p.l&&C.ramp===p.r;b.setAttribute('aria-pressed',String(on));b.querySelector('small').textContent=p.l+'%'+(on?' · in use':'');b.title=p.l+'% power, smoothing '+p.r})}
+  function syncLimSeg(){lpPaint();
     var lm=store.prefs.lim;
     [0,1,2].forEach(function(i){
       $('#limV'+i).textContent=lm[i].l+'%';
@@ -2425,9 +2428,19 @@ try{
       var p=store.prefs.lim[i];C.limit=p.l;C.ramp=p.r;save();syncSettings();feedback('ok');
     });
   });
+  Array.prototype.forEach.call(document.querySelectorAll('#limProf .lp-c'),function(b){b.addEventListener('click',function(){var p=store.prefs.lim[+b.getAttribute('data-i')];if(!p) return;
+    C.limit=p.l;C.ramp=p.r;save();syncSettings();feedback('ok');toast(b.querySelector('b').textContent+' profile in use.')})});
+  var lpMenuEl=null;function lpMenuClose(){if(lpMenuEl){lpMenuEl.remove();lpMenuEl=null;return true}return false}
+  window.mk6LpMenuClose=lpMenuClose;
+  (function(){var g=$('#limSaveGo');if(!g) return;g.addEventListener('click',function(){if(lpMenuClose()) return;var m=document.createElement('div');m.className='sq-menu';m.setAttribute('role','menu');
+    m.innerHTML='<button type="button" role="menuitem" data-i="0">Save as Eco</button><button type="button" role="menuitem" data-i="1">Save as Normal</button><button type="button" role="menuitem" data-i="2">Save as Full</button>';
+    document.body.appendChild(m);lpMenuEl=m;var r=g.getBoundingClientRect(),mh=m.offsetHeight;m.style.left=Math.max(8,r.left)+'px';m.style.top=(r.bottom+mh+8<innerHeight?r.bottom+4:r.top-mh-4)+'px';
+    m.addEventListener('click',function(e){var b=e.target.closest('button');if(!b) return;lpMenuClose();$('#limS'+b.getAttribute('data-i')).click();feedback('ok')});
+    var fb=m.querySelector('button');if(fb) fb.focus()});
+    document.addEventListener('pointerdown',function(e){if(lpMenuEl&&!lpMenuEl.contains(e.target)&&e.target!==g) lpMenuClose()},true)})();
   [0,1,2].forEach(function(i){
     $('#limS'+i).addEventListener('click',function(){
-      store.prefs.lim[i]={l:C.limit,r:C.ramp};save();syncLimSeg();toast('Profile saved.');
+      store.prefs.lim[i]={l:C.limit,r:C.ramp};save();syncLimSeg();toast(['Eco','Normal','Full'][i]+' profile saved: '+C.limit+'%.');
     });
   });
   $('#calPwr').addEventListener('input',function(){C.testPwr=+$('#calPwr').value;$('#calPwrOut').textContent=C.testPwr+'%'});
@@ -7108,6 +7121,7 @@ try{
     if(MM){mmClose();return true}
     if(window.mk6SqMenuClose&&window.mk6SqMenuClose()) return true;
     if(window.mk6RcMenuClose&&window.mk6RcMenuClose()) return true;
+    if(window.mk6LpMenuClose&&window.mk6LpMenuClose()) return true;
     if(window.mk6CalSheet&&window.mk6CalSheet()) return true;
     if(TK.el&&!TK.el.hidden){var pp=TK.el.querySelector('.tk-pop');if(pp) pp.remove(); else if(TK.sel){TK.sel=null;tkRender()} else tkClose();return true}
     var dl=['#dashTpl','#jcDlg','#lxDlg'].map(function(q){return $(q)}).filter(function(e){return e&&!e.hidden});
@@ -8540,6 +8554,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:221,items:[["better","Limits & auto-stop: tap Eco, Normal or Full to use that profile; Save current settings as a profile sits under them"],["better","Tests: Run all tests is the main button at the top; single tests are rows; Quiet mode is a switch"]]},
     {b:220,items:[["better","Backup: a status card says when the last backup ran; Back up now is the main button; automatic backup is a switch; Restore and Export are rows"],["better","Hubs & names: Module and Type are chips, every choice in view"],["better","Record & replay: each recording is a card with its length, date and a mini wave; ⋮ for Rename, Trim and Delete"]]},
     {b:219,items:[["better","Sequences: each sequence is a card with a mini timeline and a ▶ button; Repeat, Speed, Start and Loop are chips; Rename, Copy and Delete sit in the ⋮ menu"],["better","My models: Restore from backup opens the file picker right there"]]},
     {b:218,items:[["fix","Link diagnostics: the windows can be dragged by their grip again (also when one is open)"],["better","Frames sent opens in place like the other windows"]]},
@@ -9945,8 +9960,8 @@ return API;
         h+='<div class="ts-hub"><div class="ts-hh"><span>'+tkEsc((C.hubNames&&C.hubNames[sn])||(tr2('Hub')+' '+(sn+1)))+'</span><em class="'+(n?'ok':'warn')+'">'+(n?n+' '+tr2(n===1?'part':'parts'):tr2('No parts set'))+'</em></div><div class="ts-ports">'+row+'</div></div>'});
       hubs.innerHTML=h;
       var busy=window.mk6WrChk&&window.mk6WrChk.busy(),any=window.mk6WrChk&&window.mk6WrChk.ports().length>0;
-      var st=document.getElementById('wckStart');st.textContent=tr2(busy?'Stop check':'Check wiring');st.disabled=!busy&&!any;
-      var lb=document.getElementById('tsLights');lb.hidden=!lightsOf().length;lb.textContent=tr2(LB?'Stop blinking':'Blink all lights');
+      var st=document.getElementById('wckStart');(st.querySelector('.tl')||st).textContent=tr2(busy?'Stop check':'Check wiring');st.disabled=!busy&&!any;
+      var lb=document.getElementById('tsLights');lb.hidden=!lightsOf().length;(lb.querySelector('.tl')||lb).textContent=tr2(LB?'Stop blinking':'Blink all lights');
       document.getElementById('wckQuiet').setAttribute('aria-pressed',String(!!(C.cal&&C.cal.lo)));
       document.getElementById('tsAll').disabled=!!busy;document.getElementById('wckCard').classList.toggle('busy',!!busy);
       var ph=document.getElementById('tsPhone'),p=-1;try{if(NB&&NB.battery) p=+NB.battery()}catch(e){}
