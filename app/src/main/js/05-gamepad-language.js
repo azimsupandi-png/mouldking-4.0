@@ -170,7 +170,7 @@
       :(C.pad.on?'● '+tr2('Active')+' · '+tr2('connected'):'Connected but switched off');
     if(t!==GP.stat){GP.stat=t;gpStat.textContent=t;
       var nm=$('#gpName'),bx=$('#gpBox');if(nm) nm.textContent=!g?tr2('No gamepad'):(/054c|sony|wireless controller|dualshock/i.test(g.id)?tr2('PS4 gamepad'):String(g.id).replace(/\s*\(.*$/,'').slice(0,32)||tr2('Gamepad'));
-      if(bx) bx.classList.toggle('on',!!g&&C.pad.on)}
+      if(bx) bx.classList.toggle('on',!!g&&C.pad.on);var hw=$('#gpHow');if(hw) hw.hidden=!!g}
   }
   function padCombo(a){
     if(a.charAt(0)==='s'){if(!S.estop) runSeq(a.slice(2));return}

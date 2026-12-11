@@ -2820,6 +2820,34 @@ button.v2-li > span,summary.v2-li > span,a.v2-li > span{white-space:normal;overf
 .ts-qr small{flex:0 1 auto;white-space:normal;text-align:right;line-height:1.25}
 .pk-btn{padding-top:6px;padding-bottom:6px}
 .pk-btn .pk-l,.pk-btn .pk-l span{white-space:normal;overflow-wrap:break-word;text-overflow:clip;line-height:1.25}
+
+/* build 226 · error badge, drive tool pills, gamepad pair guide */
+#nhDiag.err-new{border-color:rgba(226,75,74,.55)}
+#nhDiag.err-new small{color:#ff8a88;max-width:60%;display:inline-flex;align-items:center;gap:6px}
+.err-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#E24B4A;color:#fff;font:800 12px var(--f-body);box-sizing:border-box}
+#tabbar [data-tab=home]{position:relative}
+#tabbar [data-tab=home].err-dot::after{content:"";position:absolute;top:6px;left:calc(50% + 6px);width:10px;height:10px;border-radius:50%;background:#E24B4A;box-shadow:0 0 0 2px #14171c}
+.dt-new small{max-width:none!important;color:#ffd84a!important;border:1.5px solid rgba(255,196,0,.55);border-radius:999px;padding:5px 12px;font-weight:700;background:rgba(255,196,0,.08)}
+.gp-how{margin:10px 0 0;border:1px solid #343a43;border-radius:16px;padding:14px;background:#1b1e23;display:grid;gap:12px}
+.gp-how[hidden]{display:none}
+.gp-how ol{margin:0;padding:0;list-style:none;counter-reset:gh;display:grid;gap:10px}
+.gp-how li{counter-increment:gh;display:flex;gap:10px;align-items:flex-start;line-height:1.35;font-size:14px;color:var(--fg)}
+.gp-how li::before{content:counter(gh);flex:none;width:24px;height:24px;border-radius:50%;background:#ffc400;color:#111;display:grid;place-items:center;font:800 12px var(--f-body)}
+.gp-how .btn{width:100%;min-height:44px}
+[data-ui=light] .dt-new small{color:#7a4f00!important;border-color:#c99400;background:#fff3c4}
+[data-ui=light] .gp-how{background:#f6f7f9;border-color:#d6dbe3}
+
+/* build 226 · empty frame log, Duplicate like Share, bigger touch targets */
+#log:empty{display:grid;place-items:center;min-height:120px}
+#log:empty::before{content:"No frames yet\A Connect a hub and move a control";white-space:pre;text-align:center;color:#8a93a0;font:600 13px/1.5 var(--f-body)}
+html body #profNew{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:48px!important;min-height:48px;padding:0 12px;border-radius:18px!important;border:1px solid rgba(201,206,214,.45)!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;color:var(--fg)!important;font:700 13px var(--f-body)!important;letter-spacing:0!important;transform:none}
+html body #profNew:active{background:var(--well)!important}
+html.kid body #profNew{display:none!important}
+#swatches{display:grid!important;grid-template-columns:repeat(auto-fill,40px);justify-content:space-between;row-gap:8px!important}
+#swatches>:not(.sw){grid-column:1/-1}
+#swatches .sw{width:40px!important;height:40px!important}
+#limSaveGo{width:100%!important;min-height:44px!important;border:1px dashed #5b6573!important;border-radius:14px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+[data-ui=light] #limSaveGo{border-color:#9aa3b0!important}
 </style>
 </head>
 <body>
@@ -3315,6 +3343,7 @@ button.v2-li > span,summary.v2-li > span,a.v2-li > span{white-space:normal;overf
       <section class="card" id="padCard">
         <h2>Gamepad</h2>
         <div class="gpx-stat" id="gpBox"><div class="gpx-ico"><img src="img/ds4-front.webp" alt=""></div><div class="gpx-st"><b id="gpName">No gamepad</b><p class="rec-stat" id="gpStat">No gamepad found. Pair it in Android Bluetooth settings, then press any button.</p></div></div>
+        <div class="gp-how" id="gpHow"><ol><li><span>Hold <b>PS + Share</b> (or the pair button) until the light flashes</span></li><li><span>Phone: <b>Settings › Bluetooth › Pair new device</b></span></li><li><span>Back here, press any button on the gamepad</span></li></ol><button class="btn pri" type="button" id="gpBtGo">Open Bluetooth settings</button></div>
         <button class="v2-li v2-sw" type="button" role="switch" aria-checked="true" id="sGpOn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg><span>Use gamepad</span><i class="tg" aria-hidden="true"></i></button>
         <input id="gpOn" type="checkbox" checked hidden>
         <div class="gp-tabs" id="gpTabs" role="tablist" aria-label="Gamepad sections"><button type="button" role="tab" data-gt="s">Sticks</button><button type="button" role="tab" data-gt="b">Buttons</button><button type="button" role="tab" data-gt="t">Triggers</button><button type="button" role="tab" data-gt="f">Feedback</button></div>

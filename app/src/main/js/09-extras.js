@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:226,items:[["new","Home: new errors show on Link diagnostics with a count and a red dot on Home, until Error log is opened"],["new","Drive tools: an empty Record, Sequences or Quick actions shows a yellow ● Record, + New or + Add"],["new","Gamepad: with no gamepad, a 3-step pairing guide with Open Bluetooth settings"],["better","Frames sent says No frames yet instead of an empty black box"],["better","Duplicate this model looks like the Share buttons"],["better","Bigger model colour dots (40 px) and a full-width Save current settings as a profile button"]]},
     {b:225,items:[["fix","Gamepad: a tab tap that does not switch the page (seen on one phone) now still switches, and Error log says what took the tap"]]},
     {b:224,items:[["fix","Gamepad: stick pickers no longer run past the card on narrow phones; long names wrap"],["fix","Gamepad › Button mapping: no empty box or bulb over the picker; Copy from another model shows once"],["fix","Widget settings › Channels: has the ×, and Back closes the list before the settings"],["better","Pickers show the channel colour tag (A1, B1…) on the button too"],["fix","Long row titles (Quiet mode, Restore from backup, Steering eases at speed) wrap instead of being cut off; model colours wrap on small screens"]]},
     {b:223,items:[["fix","Kids mode, Share code and Scan code: Back closes the window instead of changing the page behind it"],["better","Every window has the same × at the top right; tapping outside or Back closes it"],["better","Gamepad, the sequence editor and the Drive model chip: choices open as a list from the bottom with channel colours (search for long lists)"]]},
@@ -890,7 +891,7 @@
   function gpTabApply0(){
     var c=$('#padCard');if(!c) return;var g='s';
     [].forEach.call(c.children,function(e){
-      if(e.tagName==='H2'||e.id==='gpBox'||e.id==='sGpOn'||e.id==='gpOn'||e.id==='gpTabs') return;
+      if(e.tagName==='H2'||e.id==='gpBox'||e.id==='gpHow'||e.id==='sGpOn'||e.id==='gpOn'||e.id==='gpTabs') return;
       if(e.classList.contains('gpx-lbl')&&/Buttons|Shoulders/.test(e.textContent)) g='b';
       else if(e.classList.contains('gpx-trg')) g='t';
       else if(e.id==='gpLsBox'||e.id==='gpRsBox') g='s';
@@ -906,6 +907,7 @@
   (function(){var tb=$('#gpTabs');if(tb) tb.addEventListener('click',function(e){var b=e.target.closest('button[data-gt]');if(!b) return;GPTAB=b.getAttribute('data-gt');gpTabApply();var c=$('#padCard');try{if(tb.getBoundingClientRect().top<0) tb.scrollIntoView({block:'start'})}catch(_){}})})();
   // build 225: a tab tap that did not switch (seen on one phone in build 224) is logged in Error log with what took the tap, and the tab is switched anyway
   var GPSEQ=0;
+  (function(){var b=$('#gpBtGo');if(b) b.addEventListener('click',function(){if(NB&&NB.btSettings){try{NB.btSettings()}catch(_){}}else toast('Open your phone\'s Bluetooth settings and pair the gamepad.')})})();
   (function(){var tb=$('#gpTabs');if(!tb) return;function nm(e){return e?(e.tagName||'').toLowerCase()+(e.id?'#'+e.id:'')+(e.classList&&e.classList.length?'.'+[].slice.call(e.classList,0,2).join('.'):''):'none'}
     document.addEventListener('pointerup',function(e){if(tb.hidden||!tb.offsetParent) return;var r=tb.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) return;
       var bs=[].slice.call(tb.querySelectorAll('button[data-gt]')),b=bs.filter(function(x){var q=x.getBoundingClientRect();return e.clientX>=q.left&&e.clientX<=q.right})[0];if(!b) return;
@@ -1158,6 +1160,11 @@
   function nhOut(i){var c=C.ch[i]||{},o=Math.round(rt.o[i]||0);return c.kind!=='light'&&c.inv?-o:o}
   function nhVal(i){var c=C.ch[i]||{},o=nhOut(i);if(c.kind==='light') return o?'ON':'OFF';return (o>0?'+':o<0?'−':'')+Math.abs(o)+'%'}
   function nhSlots(){var a=activeSlots();return a.length?a:[0]}
+  function errNew(){var t=0;for(var k=0;k<ERRLOG.length;k++) t+=ERRLOG[k].n||1;var sn=0;try{sn=+localStorage.getItem('mk6errSeen')||0}catch(_){}if(sn>t){sn=t;try{localStorage.setItem('mk6errSeen',String(t))}catch(_){}}return t-sn}
+  window.mk6ErrNew=errNew;
+  function errSeen(){var t=0;for(var k=0;k<ERRLOG.length;k++) t+=ERRLOG[k].n||1;try{localStorage.setItem('mk6errSeen',String(t))}catch(_){}}
+  (function(){var b=$('#errBox');if(b) b.addEventListener('toggle',function(){if(b.open) errSeen()})})();
+  setInterval(function(){var b=$('#errBox');if(b&&b.open&&b.offsetParent&&errNew()>0) errSeen()},1000);
   function nhPaint(){
     var hero=$('#nhHero');if(!hero) return;
     var sl=nhSlots();if(sl.indexOf(NH.slot)<0) NH.slot=sl[0];
@@ -1191,13 +1198,20 @@
     var bt=($('#wrBud')||{}).textContent||'',am=bt.match(/([\d.]+)\s*A(?![A-Za-z])/),pc=bt.match(/(\d+)%\s*of/);
     v2T($('#nhBud small'),am?(am[1]+' A'+(pc?' · '+pc[1]+'%':'')):'—');
     v2T($('#nhCal small'),tr2('3 tests'));
-    v2T($('#nhDiag small'),S.connected&&lk&&!lk.hidden&&lk.textContent?lk.textContent:'—');
+    // build 226 · 1: new errors show on Link diagnostics and as a dot on Home, until Error log is opened
+    var en=errNew(),dg=$('#nhDiag'),ds=$('#nhDiag small');
+    if(dg&&dg.classList.contains('err-new')!==(en>0)) dg.classList.toggle('err-new',en>0);
+    if(ds){if(en>0){var ek='e'+en;if(ds._ek!==ek){ds._ek=ek;ds.innerHTML='<b class="err-n"></b>new';ds.firstChild.textContent=en>99?'99+':String(en)}}
+      else{var dv=S.connected&&lk&&!lk.hidden&&lk.textContent?lk.textContent:'—';if(ds._ek){ds._ek='';ds.textContent=dv}v2T(ds,dv)}}
+    var ht=document.querySelector('#tabbar [data-tab=home]');if(ht&&ht.classList.contains('err-dot')!==(en>0)) ht.classList.toggle('err-dot',en>0);
     v2T($('#nhHubs small'),sl.length+(sl.length===1?' hub':' hubs'));
     var drc=$('#dtRec'),ron=!!S.rec;if(drc&&drc.getAttribute('aria-pressed')!==String(ron)) drc.setAttribute('aria-pressed',String(ron));
     if(ron){var el=Math.floor((performance.now()-S.rec.start)/1000);v2T($('#dtRec small'),'● '+Math.floor(el/60)+':'+('0'+el%60).slice(-2))}
-    else v2T($('#dtRec small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
-    v2T($('#dtSeq small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
-    var qn=C.seq.filter(function(q){return !q.nq}).length+C.rec.filter(function(q){return q.btn}).length;v2T($('#dtQa small'),qn+(qn===1?' button':' buttons'));
+    else v2T($('#dtRec small'),C.rec.length?C.rec.length+(C.rec.length===1?' recording':' recordings'):'● Record');
+    v2T($('#dtSeq small'),C.seq.length?C.seq.length+(C.seq.length===1?' sequence':' sequences'):'+ New');
+    var qn=C.seq.filter(function(q){return !q.nq}).length+C.rec.filter(function(q){return q.btn}).length;v2T($('#dtQa small'),qn?qn+(qn===1?' button':' buttons'):'+ Add');
+    // build 226 · 2: an empty tool shows a yellow pill to start straight away
+    [['#dtRec',!ron&&!C.rec.length],['#dtSeq',!C.seq.length],['#dtQa',!qn]].forEach(function(q){var e=$(q[0]);if(e&&e.classList.contains('dt-new')!==q[1]) e.classList.toggle('dt-new',q[1])});
     v2T($('#dtTilt small'),C.tilt&&C.tilt.on?'On':'Off');
     var dtl=$('#dtTilt'),ton=!!(C.tilt&&C.tilt.on);if(dtl&&dtl.getAttribute('aria-pressed')!==String(ton)) dtl.setAttribute('aria-pressed',String(ton));
     var gpz=null;try{gpz=[].filter.call((navigator.getGamepads&&navigator.getGamepads())||[],Boolean)[0]}catch(_){}
