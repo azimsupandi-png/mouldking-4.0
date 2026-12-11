@@ -1242,7 +1242,7 @@
       CR.forEach(function(r){
         var v=chGet(it,r.k),b=mk('button','','btn ws-chb');b.type='button';
         if(CR.length>1) b.appendChild(mk('span',r.l,'ws-chl'));
-        b.appendChild(mk('i',v>=0?tagOf(v):'\u2013','bdw-chip'));b.appendChild(mk('span',v>=0?C.ch[v].name:'None','ws-chn'));b.appendChild(mk('em','\u25BE'));
+        b.appendChild(mk('i',v>=0?tagOf(v):'\u2013','bdw-chip'));b.appendChild(mk('span',v>=0?C.ch[v].name:'None','ws-chn'));var ce=mk('em','','ws-chv');ce.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';b.appendChild(ce);
         b.addEventListener('click',function(){chList(it,r.k,function(nv){chApply(it,r.k,nv,function(){ov.remove();wsEdit(it)})})});
         cbx.appendChild(b);
       });

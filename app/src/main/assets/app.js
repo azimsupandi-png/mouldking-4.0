@@ -1887,7 +1887,7 @@ try{
       CR.forEach(function(r){
         var v=chGet(it,r.k),b=mk('button','','btn ws-chb');b.type='button';
         if(CR.length>1) b.appendChild(mk('span',r.l,'ws-chl'));
-        b.appendChild(mk('i',v>=0?tagOf(v):'\u2013','bdw-chip'));b.appendChild(mk('span',v>=0?C.ch[v].name:'None','ws-chn'));b.appendChild(mk('em','\u25BE'));
+        b.appendChild(mk('i',v>=0?tagOf(v):'\u2013','bdw-chip'));b.appendChild(mk('span',v>=0?C.ch[v].name:'None','ws-chn'));var ce=mk('em','','ws-chv');ce.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';b.appendChild(ce);
         b.addEventListener('click',function(){chList(it,r.k,function(nv){chApply(it,r.k,nv,function(){ov.remove();wsEdit(it)})})});
         cbx.appendChild(b);
       });
@@ -8555,6 +8555,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:224,items:[["fix","Gamepad: stick pickers no longer run past the card on narrow phones; long names wrap"],["fix","Gamepad › Button mapping: no empty box or bulb over the picker; Copy from another model shows once"],["fix","Widget settings › Channels: has the ×, and Back closes the list before the settings"],["better","Pickers show the channel colour tag (A1, B1…) on the button too"],["fix","Long row titles (Quiet mode, Restore from backup, Steering eases at speed) wrap instead of being cut off; model colours wrap on small screens"]]},
     {b:223,items:[["fix","Kids mode, Share code and Scan code: Back closes the window instead of changing the page behind it"],["better","Every window has the same × at the top right; tapping outside or Back closes it"],["better","Gamepad, the sequence editor and the Drive model chip: choices open as a list from the bottom with channel colours (search for long lists)"]]},
     {b:222,items:[["better","Calibration: Quiet mode is the same switch as on the Wiring tab"],["better","Settings: Voice commands sits under Experience"],["better","Tests › Wiring: Run all tests already checks the wiring, so the separate Check wiring row is gone; Quiet mode lives on the Calibration tab"]]},
     {b:221,items:[["better","Limits & auto-stop: tap Eco, Normal or Full to use that profile; Save current settings as a profile sits under them"],["better","Tests: Run all tests is the main button at the top; single tests are rows; Quiet mode is a switch"]]},
@@ -9397,12 +9398,12 @@ return API;
   }
   ['zoneSel','sfIdle','sfRun','sfWarn'].forEach(selChips);
   // ---- build 223 · picker sheet: the native dropdowns on Gamepad, the sequence editor and the Drive model chip open a list from the bottom ----
-  var PK_SCOPE='#padCard select,#tkEd select,.tke select,#dPick',pkOpenEl=null;
+  var PK_SCOPE='#padCard select:not(#gpCopy),#tkEd select,.tke select,#dPick',pkOpenEl=null;
   function pkTitle(s){var t=s.getAttribute('aria-label');if(t) return t;var lb=s.closest('label');if(lb){var c=lb.cloneNode(true);[].forEach.call(c.querySelectorAll('select,option,button'),function(x){x.remove()});t=c.textContent.trim();if(t) return t}
     var p=s.previousElementSibling;return p&&p.textContent.trim()?p.textContent.trim().slice(0,60):'Choose'}
   function pkTag(txt){var m=/^([A-F])(\d)?\+?\s*[·:\-]\s*(.+)$/.exec(txt);return m?{tag:m[1]+(m[2]||''),name:m[3],col:pcolOf(m[1])}:null}
   function pkLabel(s){var o=s.options[s.selectedIndex];return o?o.textContent:''}
-  function pkSync(b){var s=b._sel;if(!s||!s.isConnected){b.remove();return}var t=pkLabel(s),l=b.querySelector('.pk-l');if(l.textContent!==t) l.textContent=t;if(b.disabled!==s.disabled) b.disabled=s.disabled}
+  function pkSync(b){var s=b._sel;if(!s||!s.isConnected){b.remove();return}var t=pkLabel(s),l=b.querySelector('.pk-l');if(l._t!==t){l._t=t;b.dataset.t=t;var tg=pkTag(t);l.textContent='';if(tg){var i=document.createElement('i');i.className='pk-tg';i.textContent=tg.tag;i.style.background=tg.col||'#3a414c';if(tg.col===PCOL.D) i.style.color='#141414';var sp=document.createElement('span');sp.textContent=tg.name;l.appendChild(i);l.appendChild(sp)}else l.textContent=t}if(b.disabled!==s.disabled) b.disabled=s.disabled;var hd=!!s.hidden;if(b.hidden!==hd) b.hidden=hd;b.classList.toggle('pk-lb',s.classList.contains('haslb'))}
   function pkClose(){if(pkOpenEl){pkOpenEl.remove();pkOpenEl=null;return true}return false}
   function pkOpen(s){if(s.disabled) return;pkClose();
     var ov=document.createElement('div');ov.className='pk-ov';var sh=document.createElement('div');sh.className='pk-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
@@ -9426,7 +9427,7 @@ return API;
     if(s.id==='dPick'){s.classList.add('pk-sel-ov');var lb=s.closest('label');if(lb) lb.addEventListener('click',function(e){e.preventDefault();pkOpen(s)});return}
     var b=document.createElement('button');b.type='button';b.className='pk-btn';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',pkTitle(s));
     b.innerHTML='<span class="pk-l"></span><svg class="pk-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';b._sel=s;
-    s.classList.add('pk-sel');s.tabIndex=-1;s.insertAdjacentElement('afterend',b);
+    s.classList.add('pk-sel');s.tabIndex=-1;if(s.parentElement) s.parentElement.classList.add('pk-host');if(s.classList.contains('pmt')) b.classList.add('pk-pmt');s.insertAdjacentElement('afterend',b);
     b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();pkOpen(s)});
     s.addEventListener('change',function(){pkSync(b)});pkSync(b)}
   function pkAll(){[].forEach.call(document.querySelectorAll(PK_SCOPE),pkMake);[].forEach.call(document.querySelectorAll('.pk-btn'),pkSync)}
@@ -9560,6 +9561,14 @@ return API;
   function winX(box,close,attr){if(!box) return null;var o=box.querySelector(':scope > .win-x');if(o) return o;var b=document.createElement('button');b.type='button';b.className='win-x';b.setAttribute('aria-label','Close');if(attr) b.setAttribute('data-a',attr);
     b.innerHTML=WINX;b.addEventListener('click',function(e){e.stopPropagation();feedback('tap');close()});box.insertBefore(b,box.firstChild);box.classList.add('has-x');return b}
   window.mk6WinX=winX;
+  // build 224: every pop-up window (.gedit) gets the × and closes on Back, with or without its own code
+  function winAuto(ov){if(ov._wa) return;ov._wa=1;var bx=ov.querySelector('.gbox')||ov.firstElementChild;if(!bx) return;
+    var cn=[].filter.call(bx.querySelectorAll('button'),function(b){return /^(Cancel|Close)$/i.test(b.textContent.trim())&&!b.classList.contains('pri')})[0];
+    var close=function(){if(cn&&cn.isConnected) cn.click(); else ov.remove()};
+    if(cn) cn.classList.add('win-old');
+    if(!bx.querySelector('.win-x')) winX(bx,close);winOpen(ov,close)}
+  window.mk6WinAuto=winAuto;
+  new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('gedit')) winAuto(n)})})}).observe(document.body,{childList:true});
   // the fixed dialogs on the board get the × too; their old Cancel / Close / Done buttons go
   [['#jcDlg','#jcDone'],['#lxDlg','#lxX'],['#dashTpl','#dbTplX']].forEach(function(q){var d=$(q[0]),c=$(q[1]);if(!d||!c) return;c.classList.add('win-old');winX(d.querySelector('.dtpl-in'),function(){c.click()})});
   (function(){var cs=$('#calSheet');if(cs) winX(cs.querySelector('.cal-sh'),function(){window.mk6CalSheet&&window.mk6CalSheet()})})();

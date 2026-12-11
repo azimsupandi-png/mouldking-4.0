@@ -1669,6 +1669,11 @@ html[data-cb] .sf-fill.warn,html[data-cb] .sf-tip.warn{stroke:#E69F00;color:#E69
 .chl-u{position:relative;font-style:normal;font-size:12px;color:#8a93a0}.chl-u.used{color:#EF9F27}.chl-u.used::before{position:static;display:inline-block;margin-right:5px;vertical-align:1px}.chl-u.me{color:#ffd84a;font-weight:700}
 .ws-chb{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;text-align:left}.ws-chl{flex:0 0 auto;min-width:7.5em;font-size:12px;opacity:.75}
 .ws-chn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ws-chb em{font-style:normal;opacity:.6}
+.ws-chb{min-height:44px;border-radius:14px;background:#1d2229;border:1px solid #343a43;color:#fff;font-weight:600}
+.ws-chb .ws-chn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-chb .ws-chv{opacity:1;display:grid;margin-left:auto}
+.ws-chb .ws-chv svg{width:18px;height:18px;fill:none;stroke:#8a93a0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+[data-ui=light] .ws-chb{background:#f1f3f6;border-color:#d6dbe3;color:#14181d}
 .ch-sh h3{color:#EF9F27}.ch-sh .ch-u{font-weight:700}
 /* ---------- Hub link diagnostics ---------- */
 .v2-diag{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:6px 2px 4px;font-size:13px}
@@ -1710,6 +1715,7 @@ html[data-cb] .sf-fill.warn,html[data-cb] .sf-tip.warn{stroke:#E69F00;color:#E69
 
 .v2-log{margin:6px 0;padding:8px 10px;max-height:220px;overflow:auto;font:11px/1.45 var(--f-mono);color:var(--fg);background:rgba(127,127,127,.12);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .hmrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hmrow:has(.pk-btn){grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .wz-rows{display:grid;gap:8px;margin:4px 0 10px}
 .gpx-map{font:800 12px/1.3 ui-monospace,monospace;color:#ffd84a;text-align:center;margin:2px 0 6px;min-height:16px}
 .gpx-map.off{color:var(--muted,#8a93a0);font-weight:600}
@@ -2768,9 +2774,23 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
 
 /* build 223 · picker sheet in place of native dropdowns */
 .pk-sel{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden}
+.pk-sel{padding:0!important;margin:0!important;border:0!important;min-width:0!important;max-width:1px!important;clip-path:inset(50%)}
+.pk-host{min-width:0;max-width:100%}
+.pk-btn{max-width:100%;min-width:0}
+.pk-btn[hidden]{display:none!important}
+.pm .pk-btn span{font-family:inherit;font-size:inherit;color:inherit}
+.pms .pk-btn,.pmw>.pk-btn{flex:1}
+.pmw:has(>.pk-btn){flex-wrap:wrap}
+.pms:has(.pk-btn){flex:1 1 11em}
+.pmw>.pk-btn.pk-pmt{flex:1 0 7.6em;color:#ffd84a}
+.pms .pk-btn.pk-lb{padding-left:36px}
+.pms .pmlb{z-index:1}
 .pk-sel-ov{pointer-events:none!important}
 .pk-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 12px 0 14px;border-radius:14px;background:#1d2229;border:1px solid #343a43;color:#fff;font:600 14px var(--f-body);text-align:left;cursor:pointer;box-sizing:border-box}
 .pk-btn .pk-l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-btn .pk-l:has(.pk-tg){display:flex;align-items:center;gap:8px;text-overflow:clip}
+.pk-btn .pk-l .pk-tg{min-width:26px;height:22px;font-size:11.5px}
+.pk-btn .pk-l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk-btn .pk-ch{flex:none;width:18px;height:18px;fill:none;stroke:#8a93a0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pk-btn:disabled{opacity:.5}.pk-btn:focus-visible{outline:2px solid #ffc400;outline-offset:2px}
 .pk-ov{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:geIn .18s ease-out}
@@ -2790,6 +2810,16 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
 [data-ui=light] .pk-sh{background:#fff;border-color:#d6dbe3}[data-ui=light] .pk-sh h3,[data-ui=light] .pk-it{color:#14181d}
 [data-ui=light] .pk-btn{background:#f1f3f6;border-color:#d6dbe3;color:#14181d}
 .qr-sh .qr-acts .btn.pri{background:linear-gradient(180deg,#ffd84a,#ffc400)!important;color:#111!important;border-color:transparent!important;font-weight:800}
+
+/* build 224 · audit fixes: long titles wrap instead of '…', swatches wrap, Share as a code full width */
+button.v2-li > span,summary.v2-li > span,a.v2-li > span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;overflow-wrap:break-word;padding:6px 0}
+.v2-li small{flex:0 1 auto;max-width:40%}
+.swatches{flex-wrap:wrap!important;row-gap:8px!important}
+#mQr.m-qr{width:100%;justify-content:center}
+.ts-qr .tl{white-space:normal;overflow-wrap:break-word;line-height:1.25}
+.ts-qr small{flex:0 1 auto;white-space:normal;text-align:right;line-height:1.25}
+.pk-btn{padding-top:6px;padding-bottom:6px}
+.pk-btn .pk-l,.pk-btn .pk-l span{white-space:normal;overflow-wrap:break-word;text-overflow:clip;line-height:1.25}
 </style>
 </head>
 <body>
