@@ -1302,8 +1302,8 @@
       if(it.k==='i'&&hz0!==!!it.hz&&dashOn()) dashRefit(it);
       save();ov.remove();syncBoard();
     });
-    cn.addEventListener('click',function(){ov.remove()});
-    act.appendChild(sv);act.appendChild(cn);bx.appendChild(act);
+    cn.addEventListener('click',function(){ov.remove()});cn.classList.add('win-old');
+    act.appendChild(sv);act.appendChild(cn);bx.appendChild(act);winX(bx,function(){ov.remove()});
     ov.addEventListener('click',function(e){if(e.target===ov) ov.remove()});
     document.body.appendChild(ov);
   }

@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:223,items:[["fix","Kids mode, Share code and Scan code: Back closes the window instead of changing the page behind it"],["better","Every window has the same × at the top right; tapping outside or Back closes it"],["better","Gamepad, the sequence editor and the Drive model chip: choices open as a list from the bottom with channel colours (search for long lists)"]]},
     {b:222,items:[["better","Calibration: Quiet mode is the same switch as on the Wiring tab"],["better","Settings: Voice commands sits under Experience"],["better","Tests › Wiring: Run all tests already checks the wiring, so the separate Check wiring row is gone; Quiet mode lives on the Calibration tab"]]},
     {b:221,items:[["better","Limits & auto-stop: tap Eco, Normal or Full to use that profile; Save current settings as a profile sits under them"],["better","Tests: Run all tests is the main button at the top; single tests are rows; Quiet mode is a switch"]]},
     {b:220,items:[["better","Backup: a status card says when the last backup ran; Back up now is the main button; automatic backup is a switch; Restore and Export are rows"],["better","Hubs & names: Module and Type are chips, every choice in view"],["better","Record & replay: each recording is a card with its length, date and a mini wave; ⋮ for Rename, Trim and Delete"]]},
@@ -77,7 +78,8 @@
     if(upd&&upd.notes&&!/^Build \d+\. Open MK6 Console/.test(upd.notes)){var nt=mk('p',upd.notes.slice(0,600),'note');nt.style.whiteSpace='pre-line';bx.appendChild(nt)}
     var row=mk('div',null,'rec-row');
     if(upd){var dl=mk('button','Download','btn pri');dl.type='button';dl.addEventListener('click',function(){try{NB.openUrl(upd.apk||upd.page)}catch(_){}ov.remove()});row.appendChild(dl)}
-    var ok=mk('button',upd?'Later':'OK',upd?'btn':'btn pri');ok.type='button';ok.addEventListener('click',function(){ov.remove()});row.appendChild(ok);
+    if(upd){var ok=mk('button','Later','btn');ok.type='button';ok.addEventListener('click',function(){ov.remove()});row.appendChild(ok)}
+    winX(bx,function(){ov.remove()});
     bx.appendChild(row);
     ov.addEventListener('click',function(e){if(e.target===ov) ov.remove()});
     document.body.appendChild(ov);try{ok.focus()}catch(_){}
@@ -840,6 +842,44 @@
     s.addEventListener('change',paint);lb.insertAdjacentElement('afterend',g);paint();SELCH.push(paint);
   }
   ['zoneSel','sfIdle','sfRun','sfWarn'].forEach(selChips);
+  // ---- build 223 · picker sheet: the native dropdowns on Gamepad, the sequence editor and the Drive model chip open a list from the bottom ----
+  var PK_SCOPE='#padCard select,#tkEd select,.tke select,#dPick',pkOpenEl=null;
+  function pkTitle(s){var t=s.getAttribute('aria-label');if(t) return t;var lb=s.closest('label');if(lb){var c=lb.cloneNode(true);[].forEach.call(c.querySelectorAll('select,option,button'),function(x){x.remove()});t=c.textContent.trim();if(t) return t}
+    var p=s.previousElementSibling;return p&&p.textContent.trim()?p.textContent.trim().slice(0,60):'Choose'}
+  function pkTag(txt){var m=/^([A-F])(\d)?\+?\s*[·:\-]\s*(.+)$/.exec(txt);return m?{tag:m[1]+(m[2]||''),name:m[3],col:pcolOf(m[1])}:null}
+  function pkLabel(s){var o=s.options[s.selectedIndex];return o?o.textContent:''}
+  function pkSync(b){var s=b._sel;if(!s||!s.isConnected){b.remove();return}var t=pkLabel(s),l=b.querySelector('.pk-l');if(l.textContent!==t) l.textContent=t;if(b.disabled!==s.disabled) b.disabled=s.disabled}
+  function pkClose(){if(pkOpenEl){pkOpenEl.remove();pkOpenEl=null;return true}return false}
+  function pkOpen(s){if(s.disabled) return;pkClose();
+    var ov=document.createElement('div');ov.className='pk-ov';var sh=document.createElement('div');sh.className='pk-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+    var title=pkTitle(s);sh.setAttribute('aria-label',title);
+    sh.innerHTML='<div class="pk-gr" aria-hidden="true"></div><h3></h3>'+(s.options.length>10?'<input class="txt pk-q" type="search" placeholder="Search" aria-label="Search the list">':'')+'<div class="pk-list" role="listbox"></div>';
+    sh.querySelector('h3').textContent=title;ov.appendChild(sh);document.body.appendChild(ov);pkOpenEl=ov;
+    var list=sh.querySelector('.pk-list');
+    function row(o){var b=document.createElement('button');b.type='button';b.className='pk-it';b.setAttribute('role','option');b.setAttribute('data-v',o.value);var on=o.value===s.value;b.setAttribute('aria-selected',String(on));b.disabled=o.disabled;
+      var tg=pkTag(o.textContent);if(tg){b.innerHTML='<i class="pk-tg"></i><span></span>';b.querySelector('i').textContent=tg.tag;b.querySelector('i').style.background=tg.col||'#3a414c';b.querySelector('span').textContent=tg.name}
+      else{b.innerHTML='<i class="pk-tg pk-none"></i><span></span>';b.querySelector('span').textContent=o.textContent;b.querySelector('i').textContent=/^(none|off|—|-)/i.test(o.textContent.trim())?'–':'';if(!b.querySelector('i').textContent) b.querySelector('i').remove()}
+      if(on) b.insertAdjacentHTML('beforeend','<svg class="pk-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>');return b}
+    [].forEach.call(s.children,function(c){if(c.tagName==='OPTGROUP'){var h=document.createElement('div');h.className='pk-gh';h.textContent=c.label;list.appendChild(h);[].forEach.call(c.children,function(o){list.appendChild(row(o))})}else if(c.tagName==='OPTION') list.appendChild(row(c))});
+    list.addEventListener('click',function(e){var b=e.target.closest('.pk-it');if(!b||b.disabled) return;var v=b.getAttribute('data-v');pkClose();feedback('tap');
+      if(s.value!==v){s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}pkAll()});
+    var q=sh.querySelector('.pk-q');if(q) q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();[].forEach.call(list.children,function(x){if(x.classList.contains('pk-gh')){x.hidden=!!t;return}x.hidden=!!t&&x.textContent.toLowerCase().indexOf(t)<0})});
+    ov.addEventListener('click',function(e){if(e.target===ov) pkClose()});
+    winX(sh,pkClose);winOpen(ov,pkClose);
+    var cur=list.querySelector('[aria-selected="true"]');if(cur){cur.scrollIntoView({block:'center'});cur.focus()}}
+  window.mk6PickClose=pkClose;
+  function pkMake(s){if(s._pk||s.hidden||s.classList.contains('sel-hid')) return;s._pk=1;
+    if(s.id==='dPick'){s.classList.add('pk-sel-ov');var lb=s.closest('label');if(lb) lb.addEventListener('click',function(e){e.preventDefault();pkOpen(s)});return}
+    var b=document.createElement('button');b.type='button';b.className='pk-btn';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',pkTitle(s));
+    b.innerHTML='<span class="pk-l"></span><svg class="pk-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';b._sel=s;
+    s.classList.add('pk-sel');s.tabIndex=-1;s.insertAdjacentElement('afterend',b);
+    b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();pkOpen(s)});
+    s.addEventListener('change',function(){pkSync(b)});pkSync(b)}
+  function pkAll(){[].forEach.call(document.querySelectorAll(PK_SCOPE),pkMake);[].forEach.call(document.querySelectorAll('.pk-btn'),pkSync)}
+  window.mk6Pick=pkAll;
+  (function(){var raf=0,seen=[];var mo=new MutationObserver(function(){if(raf) return;raf=requestAnimationFrame(function(){raf=0;pkAll()})});
+    function watch(){['#padCard','.tke'].forEach(function(q){var e=document.querySelector(q);if(e&&seen.indexOf(e)<0){seen.push(e);mo.observe(e,{childList:true,subtree:true})}})}
+    watch();pkAll();uiEvery(function(){watch();pkAll()},400)})();
   uiEvery(function(){if(V2.v==='safety') SELCH.forEach(function(f){f()})},700);
   // Gamepad page: four tabs (Sticks, Buttons, Triggers, Feedback); 'all' shows every section
   var GPTAB=window.__mk6GpAll?'all':'s';
@@ -958,6 +998,17 @@
   document.addEventListener('pointerdown',function(e){if(WI.el&&!WI.el.contains(e.target)) wInfoClose()},true);
 
 
+  // ---- build 223 · windows: the same × at the top right; Back closes the window on top first ----
+  var WINS=[];
+  function winOpen(el,close){WINS.push({el:el,close:close})}
+  window.mk6WinClose=function(){while(WINS.length){var w=WINS.pop();if(w.el&&w.el.isConnected&&!w.el.hidden){w.close();return true}}return false};
+  var WINX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  function winX(box,close,attr){if(!box) return null;var o=box.querySelector(':scope > .win-x');if(o) return o;var b=document.createElement('button');b.type='button';b.className='win-x';b.setAttribute('aria-label','Close');if(attr) b.setAttribute('data-a',attr);
+    b.innerHTML=WINX;b.addEventListener('click',function(e){e.stopPropagation();feedback('tap');close()});box.insertBefore(b,box.firstChild);box.classList.add('has-x');return b}
+  window.mk6WinX=winX;
+  // the fixed dialogs on the board get the × too; their old Cancel / Close / Done buttons go
+  [['#jcDlg','#jcDone'],['#lxDlg','#lxX'],['#dashTpl','#dbTplX']].forEach(function(q){var d=$(q[0]),c=$(q[1]);if(!d||!c) return;c.classList.add('win-old');winX(d.querySelector('.dtpl-in'),function(){c.click()})});
+  (function(){var cs=$('#calSheet');if(cs) winX(cs.querySelector('.cal-sh'),function(){window.mk6CalSheet&&window.mk6CalSheet()})})();
   // ---- build 208 · share a model as a QR code, scan one from another phone ----
   // The code holds the model without its recordings (they are too big for a code), deflated and base64url'd: "MK6M1:<data>".
   function libLoad(src,name,cb){if(window[name]) return cb(window[name]);var s=document.createElement('script');s.src=src;s.onload=function(){cb(window[name]||null)};s.onerror=function(){cb(null)};document.head.appendChild(s)}
@@ -985,7 +1036,10 @@
     var close=function(){if(sh._stop) sh._stop();sh.remove();document.removeEventListener('keydown',esc)};
     var esc=function(e){if(e.key==='Escape') close()};document.addEventListener('keydown',esc);
     sh.addEventListener('click',function(e){if(e.target===sh) close()});
-    document.body.appendChild(sh);build(inn,close,sh);return sh}
+    document.body.appendChild(sh);build(inn,close,sh);
+    Array.prototype.forEach.call(inn.querySelectorAll('.qr-acts .btn'),function(b){var t=b.textContent.trim();if(t==='Close'||t==='Cancel') b.remove();else if(b.getAttribute('data-a')==='f') b.classList.add('pri')});
+    var qa=inn.querySelector('.qr-acts');if(qa&&!qa.children.length) qa.hidden=true;
+    winX(inn,close,'x');winOpen(sh,close);return sh}
   function qrShow(){var p=activeProfile();if(!p) return;
     qrSheet(function(inn,close){
       inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Hubs, channels, board and sequences come along; recordings stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
@@ -1153,7 +1207,7 @@
     var inp=p.querySelector('input');inp.value=c.name||'';
     p.querySelector('.nh-sh-h small').textContent=((C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1)))+' · port '+port+(pn?' · '+pn:'');
     if(c.kind==='light'){p.querySelector('[data-a=rev]').disabled=true;p.querySelector('.nh-pbl').innerHTML='<span>OFF</span><span></span><span>ON</span>'}
-    document.body.appendChild(d);document.body.appendChild(p);NH.sh={i:i,d:d,p:p};
+    document.body.appendChild(d);document.body.appendChild(p);NH.sh={i:i,d:d,p:p};winX(p,nhSheetClose);
     d.addEventListener('click',nhSheetClose);
     inp.addEventListener('change',function(){var v=inp.value.trim();if(!v){inp.value=C.ch[i].name;return}C.ch[i].name=v;syncChannel(i);syncSticks();save();nhPaint();toast('Renamed: '+tagOf(i)+' '+v)});
     p.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b) return;var a=b.getAttribute('data-a');
@@ -1210,9 +1264,10 @@
         :'<div class="kid-h"><b>Leave kids mode</b></div><div class="kid-lab kid-fg" role="button" tabindex="0">Enter the PIN · forgot it? Hold here 10 s</div>')+
       '<div class="kid-dots"><i></i><i></i><i></i><i></i></div>'+
       '<div class="kid-pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button type="button" data-n="'+n+'">'+n+'</button>'}).join('')+
-      '<button type="button" data-x="c" class="kid-c">Cancel</button><button type="button" data-n="0">0</button><button type="button" data-x="b" aria-label="Delete digit">⌫</button></div>'+
+      '<span class="kid-sp" aria-hidden="true"></span><button type="button" data-n="0">0</button><button type="button" data-x="b" aria-label="Delete digit">⌫</button></div>'+
       (setup?'<button type="button" class="kid-go" disabled>Start kids mode</button>':'')+'</div>';
     document.body.appendChild(d);KIDD.el=d;
+    winX(d.querySelector('.kid-in'),kidClose);winOpen(d,kidClose);d.addEventListener('click',function(e){if(e.target===d) kidClose()});
     var rng=d.querySelector('input[type=range]'),out=d.querySelector('output');
     function paint(){[].forEach.call(d.querySelectorAll('.kid-dots i'),function(x,n){x.classList.toggle('on',n<pin.length)});
       if(rng){rng.value=lim;out.textContent=lim+'%';rng.style.setProperty('--f',((lim-20)/60*100)+'%')}
