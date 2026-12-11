@@ -2896,6 +2896,68 @@ html.kid body #profNew{display:none!important}
 .toast .t-ok svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .toast .t-tx{flex:1;text-align:left}
 .toast .t-undo{flex:none;border:0;border-radius:10px;padding:8px 10px;background:rgba(255,196,0,.25);color:#7a4f00;font:800 14px var(--f-body);cursor:pointer;pointer-events:auto}
+
+/* build 228 */
+#scrSet.srch > :not(.v2-search):not(#setRes):not(.v2-big){display:none!important}
+.m-none{display:grid;justify-items:center;gap:8px;padding:22px 12px;margin:8px 0;border:1px dashed var(--line);border-radius:18px;text-align:center}
+.m-none[hidden]{display:none}
+.m-none svg{width:34px;height:34px;fill:none;stroke:#5b6573;stroke-width:2}
+.m-none b{font-size:15px;color:var(--fg)}
+.m-none .btn{min-height:40px;padding:0 18px;border-radius:999px}
+.hint1{position:absolute;z-index:30;background:#ffd84a;color:#111;font:700 12px var(--f-body);padding:7px 10px;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.5);pointer-events:none}
+.hint1.hint-card{left:8px;right:8px;bottom:-12px;text-align:center}
+.hint1.hint-plus{left:50%;transform:translateX(-50%);bottom:calc(100% + 14px);white-space:nowrap}
+.hint1.hint-plus::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#ffd84a;transform:translateX(-50%) rotate(45deg)}
+.v2-mcard{overflow:visible}
+#nhWire.wire-0{border-color:rgba(239,159,39,.55)}
+#nhWire.wire-0 small{background:#EF9F27;color:#111!important;border-radius:999px;padding:3px 10px;font-weight:800;max-width:none}
+.pn-cnt{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font:600 12px var(--f-body);pointer-events:none}
+label:has(> #profName){position:relative;display:block}
+#profName{padding-right:62px}
+#diagCopy,#diagShare{flex:1}
+.qs-hubs{display:grid;gap:6px;margin:0 0 12px}
+.qs-hub{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:14px}
+.qs-hub i{width:32px;height:32px;border-radius:50%;border:2px solid #5b6573;display:grid;place-items:center;font:800 10px var(--f-body);font-style:normal;color:var(--fg);flex:none}
+.qs-hub b{flex:1;color:var(--fg)}
+.qs-hub span{font-weight:700;font-size:13px}
+.qs-on span{color:#3fe0a6}.qs-on i{border-color:#1D9E75}
+.qs-lost span{color:#ff8a88}.qs-lost i{border-color:#E24B4A}
+.qs-off span{color:var(--muted)}
+.v2-seg3 [data-lp]{line-height:1.1}
+.v2-seg3 .dm-p{display:block;font-size:10px;font-weight:600;opacity:.75;margin-top:1px}
+.sw.sw-auto{background:linear-gradient(135deg,#12151b 50%,#eef0f3 50%)!important}
+#errLog:has(+ #errCards){display:none}
+.err-cards{display:grid;gap:8px;margin:6px 0 10px}
+.err-day{color:var(--muted);font:700 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+.err-card{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--well)}
+.err-i{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(239,159,39,.18);color:#EF9F27;font-weight:800}
+.err-r .err-i{background:rgba(226,75,74,.18);color:#E24B4A}
+.err-t{flex:1;min-width:0;font-size:13px;line-height:1.35;color:var(--fg);overflow-wrap:anywhere}
+.err-t small{display:block;color:var(--muted)}
+.err-ok{color:var(--muted);margin:4px 0}
+.sf-it small.sf-to{background:#ffc400;color:#111;border-radius:999px;padding:3px 9px;font-weight:800;white-space:nowrap}
+.ts-noparts{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1px solid rgba(239,159,39,.5);background:rgba(239,159,39,.1);color:#ffcf8a;font-size:13px;font-weight:600}
+.ts-noparts[hidden]{display:none}
+.ts-noparts button{border:0;background:none;color:#ffd84a;font:800 13px var(--f-body);min-height:36px;cursor:pointer}
+[data-ui=light] .ts-noparts{color:#7a4f00}[data-ui=light] .ts-noparts button{color:#7a4f00}
+.sq-tpl{order:10;flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.sq-tpl small{color:var(--muted);font-size:12px;margin-right:2px}
+.sq-tpl button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 12px var(--f-body);cursor:pointer}
+.sq-find{margin:0 0 10px}
+.sq-find[hidden]{display:none}
+.sq-it[hidden]{display:none}
+.nh-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.nh-sum[hidden]{display:none}
+.nh-sum > div{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel)}
+.nh-sum small{color:var(--muted);font:700 10px var(--f-body);letter-spacing:.08em}
+.nh-sum b{display:block;color:var(--fg);font-size:17px;font-weight:800;margin-top:2px;white-space:nowrap}
+.hub-cols{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:8px 0 4px;flex-wrap:wrap;grid-column:1/-1;width:100%}
+.hub-cols small{flex-basis:auto}
+.hub-cols small{color:var(--muted);font:700 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;margin-right:2px}
+.hub-cols button{width:32px;height:32px;border-radius:50%;border:0;background:var(--hc);cursor:pointer;padding:0}
+.hub-cols button[aria-checked=true]{box-shadow:0 0 0 2px var(--bg,#171a20),0 0 0 4px var(--hc)}
+.tp-n{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:999px;background:rgba(255,196,0,.12);color:#ffd84a;font:700 11px var(--f-body);font-style:normal}
+[data-ui=light] .tp-n{color:#7a4f00;background:#fff3c4}
 </style>
 </head>
 <body>
@@ -2950,7 +3012,7 @@ html.kid body #profNew{display:none!important}
       <p class="note" style="margin-top:0">Each port runs briefly. Say if the right part moved; swapped plugs are fixed for you.</p>
       <div class="ts-hubs" id="wckHubs"></div>
       <div id="wckSlot"></div>
-      <div class="ts-top"><button class="btn pri ts-all" id="tsAll" type="button">Run all tests</button><p class="note ts-allnote">Wiring check first, then calibration.</p></div>
+      <div class="ts-top"><button class="btn pri ts-all" id="tsAll" type="button">Run all tests</button><div class="ts-noparts" id="tsNoParts" hidden><span>Set the parts on each port first</span><button type="button" id="tsNoPartsGo">Edit ports ›</button></div><p class="note ts-allnote">Wiring check first, then calibration.</p></div>
       <div class="ts-lbl" id="tsOne">One at a time</div>
       <div class="ts-rows" id="wckActs"><button class="v2-li nh-li ts-row" id="wckStart" type="button" hidden><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span><span class="tl">Check wiring</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li ts-row" id="wckEdit" type="button" data-go="h-wire"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg></span><span class="tl">Edit ports</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
       <div class="ts-rows" id="wckMore"><button class="v2-li nh-li ts-row" id="tsLights" type="button"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="tl">Blink all lights</span></button><button class="v2-li nh-li ts-row ts-qr cal-q" id="wckQuiet" type="button" hidden aria-pressed="false"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg></span><span class="tl">Quiet mode</span><small>30% power</small><i class="tg" aria-hidden="true"></i></button></div>
@@ -2967,6 +3029,7 @@ html.kid body #profNew{display:none!important}
       <div class="nh-tabs" id="nhTabs" role="tablist" aria-label="Hub" hidden></div>
       <div class="nh-grid" id="nhChips"></div>
     </section>
+    <div class="nh-sum" id="nhSum" hidden><div><small>LAST DRIVE</small><b id="nhSumL">—</b></div><div><small>TODAY</small><b id="nhSumT">—</b></div><div><small>E-STOPS</small><b id="nhSumE">0</b></div></div>
     <div class="nh-tools" id="nhTools">
       <div class="v2-grp nh-grp">Hub tools</div>
       <button class="v2-li nh-li" type="button" id="nhWire" data-go="h-wire"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" /><path d="M17 21v-2" /><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" /><path d="M21 21v-2" /><path d="M3 5V3" /><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" /><path d="M7 5V3" /></svg></span><span>Hub wiring</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhCal" data-go="h-wck"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" /></svg></span><span>Tests</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhDiag" data-go="h-diag"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></span><span>Link diagnostics</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhHubs" data-go="h-hubs"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg></span><span>Hubs & names</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
@@ -3037,7 +3100,7 @@ html.kid body #profNew{display:none!important}
       <div class="dg-st" id="dgStat"><div class="dg-s" data-k="a"><small>Status</small><b>—</b><em></em></div><div class="dg-s" data-k="b"><small>BT errors</small><b>—</b><em></em></div><div class="dg-s" data-k="c"><small>Hubs</small><b>—</b><em></em></div></div>
       <details class="v2-subd dg-all" id="dgAll"><summary>All readings</summary><dl class="v2-diag" id="diagList"></dl></details>
       <p class="note v2-diagn">The hub only listens and never answers, so the phone cannot measure signal strength. If a model stutters, hold the phone closer and watch Bluetooth errors.</p>
-      <div class="rec-row"><button class="btn v2-icbtn" id="diagCopy" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><span>Copy report</span></button></div>
+      <div class="rec-row"><button class="btn v2-icbtn" id="diagCopy" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><span>Copy report</span></button><button class="btn v2-icbtn" id="diagShare" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg><span>Share report</span></button></div>
       <div class="nh-tools dg-tools" id="dgTools">
       <details class="nh-li dg-win" id="dtLog"><summary class="v2-li"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></span><span>Frames sent</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></summary><div class="dg-wb">
           <pre class="log" id="log" aria-label="Frame log"></pre>
@@ -3050,7 +3113,7 @@ html.kid body #profNew{display:none!important}
       </div></details>
       <details class="nh-li dg-win" id="errBox"><summary class="v2-li"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg></span><span>Error log</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></summary><div class="dg-wb">
         <p class="note">Problems the app noticed (Bluetooth, saving, camera, script errors). Copy it and send it with a bug report.</p>
-        <pre class="v2-log" id="errLog" tabindex="0"></pre>
+        <pre class="v2-log" id="errLog" tabindex="0"></pre><div class="err-cards" id="errCards"></div>
         <div class="rec-row"><button class="btn" id="errCopy" type="button">Copy errors</button><button class="btn del" id="errClear" type="button">Clear errors</button></div>
       </div></details>
       <details class="nh-li dg-win" id="insBox"><summary class="v2-li"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17" /><path d="M20.83 14.83a4 4 0 0 0 0-5.66" /><path d="M18 12h.01" /></svg></span><span>Nearby Bluetooth devices</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></summary><div class="dg-wb">
@@ -3071,7 +3134,7 @@ html.kid body #profNew{display:none!important}
     <button class="v2-ib v2-recb db-rec" id="dRec" type="button" aria-label="Record" aria-pressed="false"><svg class="db-ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="db-led" cx="12" cy="12" r="4.5"/></svg><span></span></button>
   </div>
   <div class="v2-dmode" id="dMode">
-    <div class="v2-seg3" role="group" aria-label="Drive mode"><button type="button" data-lp="0" aria-pressed="false">Eco</button><button type="button" data-lp="1" aria-pressed="false">Normal</button><button type="button" data-lp="2" aria-pressed="false">Sport</button></div>
+    <div class="v2-seg3" role="group" aria-label="Drive mode"><button type="button" data-lp="0" aria-pressed="false">Eco<small class="dm-p"></small></button><button type="button" data-lp="1" aria-pressed="false">Normal<small class="dm-p"></small></button><button type="button" data-lp="2" aria-pressed="false">Sport<small class="dm-p"></small></button></div>
     <button class="v2-cruise" id="dCruise" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg><span>Cruise</span></button>
     <span class="v2-ptime" id="dPlay" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg><b></b></span>
   </div>
@@ -3083,7 +3146,7 @@ html.kid body #profNew{display:none!important}
     <label class="v2-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><input id="mSearch" type="search" placeholder="Search models…" autocomplete="off" aria-label="Search models"></label>
     <div class="v2-chips" id="mSort" role="group" aria-label="Sort models"><button class="btn" type="button" data-s="f" aria-pressed="true"><svg class="ico st" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"  fill="currentColor"/></svg><span>Favourites</span></button><button class="btn" type="button" data-s="r" aria-pressed="false">Recent</button><button class="btn" type="button" data-s="a" aria-pressed="false">A–Z</button></div>
     <div class="v2-gal" id="mList"></div>
-    <p class="note" id="mNone" hidden>No model matches your search.</p>
+    <div class="m-none" id="mNone" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><b id="mNoneT">No model matches your search</b><button type="button" class="btn" id="mNoneX">Clear search</button></div>
     <button class="v2-li nh-li m-bkl" type="button" id="mScan"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12v4a1 1 0 0 1-1 1h-4"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M17 8V7"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M7 17h.01"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="5" height="5" rx="1"/></svg></span><span>Scan a model code</span><small>Camera</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     <button class="v2-li nh-li m-bkl" type="button" id="mBkGo"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><span>Restore from backup</span><small>File</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
   </section>
@@ -3113,9 +3176,10 @@ html.kid body #profNew{display:none!important}
     <button class="v2-li sg-m" type="button" data-go="s-ctl" id="sCtl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></svg><span>Sound &amp; connection</span><small id="sCtlV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button class="v2-li v2-sw" type="button" id="sVoice" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Voice commands</span><i class="tg" aria-hidden="true"></i></button>
     <div class="vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
-    <button class="v2-li v2-sw  sg-c" type="button" id="sFb" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2" /><path d="m22 8-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="2" /></svg><span>Vibration &amp; sound</span><i class="tg" aria-hidden="true"></i></button>
+    <button class="v2-li v2-sw  sg-c" type="button" id="sFb" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2" /><path d="m22 8-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="2" /></svg><span>Vibration</span><i class="tg" aria-hidden="true"></i></button>
+    <button class="v2-li v2-sw  sg-c" type="button" id="sSnd" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg><span>Click sound</span><i class="tg" aria-hidden="true"></i></button>
     <div class="v2-thl sg-d">Theme</div>
-    <div class="v2-thm sg-d" id="sTheme" role="radiogroup" aria-label="Theme"><button type="button" role="radio" data-th="dark"><span class="sw" style="background:#12151b"><i style="background:#ffc400;width:40%"></i><i style="background:#2a303b"></i></span>Dark</button><button type="button" role="radio" data-th="light"><span class="sw" style="background:#eef0f3"><i style="background:#d9a400;width:40%"></i><i style="background:#c9ced6"></i></span>Light</button><button type="button" role="radio" data-th="hc"><span class="sw" style="background:#000"><i style="background:#ffe600;width:40%"></i><i style="background:#fff"></i></span>Outdoor</button></div>
+    <div class="v2-thm sg-d" id="sTheme" role="radiogroup" aria-label="Theme"><button type="button" role="radio" data-th="dark"><span class="sw" style="background:#12151b"><i style="background:#ffc400;width:40%"></i><i style="background:#2a303b"></i></span>Dark</button><button type="button" role="radio" data-th="light"><span class="sw" style="background:#eef0f3"><i style="background:#d9a400;width:40%"></i><i style="background:#c9ced6"></i></span>Light</button><button type="button" role="radio" data-th="hc"><span class="sw" style="background:#000"><i style="background:#ffe600;width:40%"></i><i style="background:#fff"></i></span>Outdoor</button><button type="button" role="radio" data-th="auto"><span class="sw sw-auto"><i style="background:#ffc400;width:40%"></i><i style="background:#8a93a0"></i></span>Auto</button></div>
     <button class="v2-li v2-sw sg-d sel-hid" type="button" id="sLight" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg><span>Light theme (outdoors)</span><i class="tg" aria-hidden="true"></i></button>
     <button class="v2-li sg-d" type="button" id="sText"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 16 2.536-7.328a1.02 1.02 1 0 1 1.928 0L22 16" /><path d="M15.697 14h5.606" /><path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16" /><path d="M3.304 13h6.392" /></svg><span>Text size</span><small id="sTextV">Normal</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button class="v2-li v2-sw sg-d sel-hid" type="button" id="sHC" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 18a6 6 0 0 0 0-12z" /></svg><span>High contrast (outdoor)</span><i class="tg" aria-hidden="true"></i></button>
@@ -3139,7 +3203,7 @@ html.kid body #profNew{display:none!important}
   <section class="card model" aria-label="Model">
     <div class="model-row">
       <label>Model<span class="prof-wrap"><select id="prof"></select><input class="txt" id="profLabel" type="text" maxlength="24" autocomplete="off" hidden><button class="btn" id="profRen" type="button" aria-label="Rename model in the list"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></button></span></label>
-      <label>Model name<input class="txt" id="profName" type="text" maxlength="24" autocomplete="off"></label>
+      <label>Model name<input class="txt" id="profName" type="text" maxlength="24" autocomplete="off"><span class="pn-cnt" id="profNameN" aria-hidden="true"></span></label>
     </div>
     <div class="swatches" id="swatches" role="group" aria-label="Model colour"><span>Model colour</span></div>
     <div class="v2-mico"><span class="seglbl">Icon &amp; photo</span><div class="v2-icons" id="mIcons" role="group" aria-label="Model icon"></div>

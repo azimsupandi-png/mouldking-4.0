@@ -1050,13 +1050,25 @@
   function sqMeta(q){var n=q.tk.b.length,run=tkRunLen(q.tk)/(q.speed||1);
     return n?(n+' block'+(n===1?'':'s')+' · '+run.toFixed(1)+' s'+(q.loop?' · Loop':q.reps>1?' · Repeat '+q.reps+'×':'')):'Empty · 0 blocks'}
   function sqTl(q){var e=tkEnd(q.tk);if(!e) return '';var h='';q.tk.b.forEach(function(b){h+='<i style="left:'+(b.t/e*100).toFixed(2)+'%;width:'+Math.max(1.5,b.d/e*100-.8).toFixed(2)+'%;background:'+tkCol(b.c)+'"></i>'});return '<span class="sq-tl" aria-hidden="true">'+h+'</span>'}
+  // build 228: start an empty sequence from a ready pattern
+  function sqTpl(q,t){var act=activeIdx(),mot=act.filter(function(i){return C.ch[i].kind!=='light'}),lit=act.filter(function(i){return C.ch[i].kind==='light'});
+    var m=mot.length?mot[0]:act[0],l=lit.length?lit[0]:(act[2]!=null?act[2]:act[0]),b=[],nm='';
+    if(m==null){toast('Turn on a channel first.');return}
+    if(t==='bf'){nm='Back and forth';b=[{c:m,t:0,d:2,p:60,e:0,m:0},{c:m,t:2.5,d:2,p:-60,e:0,m:0}]}
+    else if(t==='bl'){nm='Blink lights';for(var k=0;k<5;k++) b.push({c:l,t:k,d:0.5,p:100,e:0,m:0})}
+    else{nm='Crane lift';b=[{c:m,t:0,d:2,p:60,e:0,m:0},{c:m,t:3,d:2,p:-60,e:0,m:0}]}
+    q.tk.b=b;q.name=nm;var u=[];b.forEach(function(x){if(u.indexOf(x.c)<0) u.push(x.c)});q.tk.l=u.concat(act.filter(function(i){return u.indexOf(i)<0})).slice(0,Math.max(4,u.length));
+    save();syncSeq();feedback('ok');toast(nm+' added. Open the editor to change it.')}
   function sqPaint(){
     var L=$('#sqList');if(!L||!SQOPT) return;sqMenuClose();var cur=seqCur();
     var cnt=$('#sqCount');if(cnt) cnt.textContent=C.seq.length?(C.seq.length+' · tap ▶ to run'):'';
     if(!C.seq.length){L.innerHTML='<div class="sq-none">No sequences yet. Tap + New to make one.</div>'}
     else L.innerHTML=C.seq.map(function(q){var on=cur&&q.id===cur.id;
       return '<div class="sq-it" role="listitem" tabindex="0" data-id="'+sqEsc(q.id)+'" aria-current="'+(on?'true':'false')+'"><span class="sq-ic">'+SQI+'</span><span class="sq-tx"><b>'+sqEsc(q.name||'(unnamed)')+'</b><small>'+sqEsc(sqMeta(q))+'</small>'+sqTl(q)+'</span>'+
-        (q.tk.b.length?'':'<button class="sq-add" type="button">+ Add blocks</button>')+'<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
+        (q.tk.b.length?'':'<button class="sq-add" type="button">+ Add blocks</button><span class="sq-tpl"><small>or start from</small><button type="button" data-t="bf">Back and forth</button><button type="button" data-t="bl">Blink lights</button><button type="button" data-t="cl">Crane lift</button></span>')+'<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
+    var sf=$('#sqFind');if(!sf&&L.parentNode){sf=document.createElement('label');sf.className='v2-search sq-find';sf.id='sqFind';sf.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input type="search" autocomplete="off" aria-label="Search sequences">';L.parentNode.insertBefore(sf,L);
+      sf.querySelector('input').addEventListener('input',function(){var v=this.value.trim().toLowerCase();[].forEach.call(document.querySelectorAll('#sqList .sq-it'),function(it){var n=(it.querySelector('.sq-tx b')||{}).textContent||'';it.hidden=!!v&&n.toLowerCase().indexOf(v)<0})})}
+    if(sf){var many=C.seq.length>=6;sf.hidden=!many;var si=sf.querySelector('input');si.placeholder='Search '+C.seq.length+' sequences…';if(!many&&si.value){si.value=''}else if(si.value) si.dispatchEvent(new Event('input'))}
     var set=$('#sqSet');if(set) set.hidden=!cur;
     var st=$('#sqSetT');if(st&&cur) st.textContent=(cur.name||'Sequence')+' · settings';
     Array.prototype.forEach.call(document.querySelectorAll('#sqSet .sq-chip'),function(ch){var k=ch.getAttribute('data-k'),b=ch.querySelector('b');if(!cur) return;
@@ -1085,6 +1097,7 @@
     L.addEventListener('click',function(e){var it=e.target.closest('.sq-it');if(!it) return;var id=it.getAttribute('data-id');
       if(e.target.closest('.sq-pl')){noteInput&&noteInput();runSeq(id);paintQuick();return}
       if(e.target.closest('.sq-mo')){sqMenu(e.target.closest('.sq-mo'),id);return}
+      var tb=e.target.closest('.sq-tpl [data-t]');if(tb){var q0=C.seq.filter(function(x){return x.id===id})[0];if(q0) sqTpl(q0,tb.getAttribute('data-t'));return}
       if(e.target.closest('.sq-add')){sqPick(id);feedback('tap');var sb=$('#seqBlocks');if(sb) sb.click();return}
       sqPick(id);feedback('tap')});
     L.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sq-it')){e.preventDefault();sqPick(e.target.getAttribute('data-id'))}});

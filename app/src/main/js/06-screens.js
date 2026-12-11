@@ -197,7 +197,7 @@
     add.innerHTML=v2Ic('plus','ic big')+'<b></b><small></small>';add.querySelector('b').textContent='New model';add.querySelector('small').textContent='Template or empty';
     add.addEventListener('click',function(){v2Go('tpl')});
     if(!q) box.appendChild(add);
-    $('#mNone').hidden=n>0;
+    $('#mNone').hidden=n>0;var mnt=$('#mNoneT');if(mnt&&!n) mnt.textContent=q?'No model called \u201c'+(($('#mSearch')||{}).value||'').trim()+'\u201d':'No model matches your search';
   }
   (function(){var s=$('#mSearch');if(s) s.addEventListener('input',v2Models);
     var sb=$('#mSort');if(sb) sb.addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b) return;store.prefs.msort=b.dataset.s;save();feedback('tick');v2Models()})})();
@@ -289,10 +289,14 @@
   }
   function v2Fire(el){if(!el) return;try{el.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}}
   v2Click('#sPrac',function(){v2Practice(!store.prefs.practice)});
+  // build 228: Vibration and Click sound are two switches
   v2Click('#sFb',function(){
-    var on=!(store.prefs.sound||store.prefs.haptic);
-    ['#optSound','#optHaptic'].forEach(function(q){var c=$(q);if(c&&c.checked!==on){c.checked=on;v2Fire(c)}});
-    store.prefs.sound=on;store.prefs.haptic=on;save();v2Paint();if(on) feedback('ok');
+    var on=!store.prefs.haptic,c=$('#optHaptic');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
+    store.prefs.haptic=on;save();v2Paint();if(on) feedback('ok');
+  });
+  v2Click('#sSnd',function(){
+    var on=!store.prefs.sound,c=$('#optSound');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
+    store.prefs.sound=on;save();v2Paint();if(on) feedback('ok');
   });
   // reconnect and full screen switches drive the stored checkboxes, so the old handlers keep doing the work
   [['#sRelink','#optRelink'],['#sFull','#optFull']].forEach(function(q){v2Click(q[0],function(){var c=$(q[1]);c.checked=!c.checked;v2Fire(c);v2Paint()})});

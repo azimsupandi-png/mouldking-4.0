@@ -454,6 +454,7 @@ try{
     d.dash=true; // the sideways dashboard is always automatic
     d.dgv=2;
     d.hubNames=[0,1,2].map(function(q){var v=Array.isArray(c.hubNames)?c.hubNames[q]:'';return typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''});
+    d.hubCol=[0,1,2].map(function(q){var v=Array.isArray(c.hubCol)?c.hubCol[q]:'';return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:''});
     d.spring=true;
     var s1=c.s1||{mode:c.mode,a:c.a,b:c.b}, s2=c.s2||{};
     var gh=c.stickHold===true;
@@ -536,7 +537,7 @@ try{
   function cleanKid(k){k=(k&&typeof k==='object')?k:{};var pin=(typeof k.pin==='string'&&/^\d{4}$/.test(k.pin))?k.pin:'';return {on:k.on===true&&!!pin,lim:num(k.lim,20,80,40),pin:pin}}
   // build 214: saved order of the Drive tools / Hub tools rows (element ids)
   function ordOf(v){return Array.isArray(v)?v.filter(function(x){return typeof x==='string'&&/^[a-zA-Z]{2,20}$/.test(x)}).slice(0,16):[]}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd)}}
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd)}}
   var store={active:null,profiles:[],prefs:cleanPrefs()};
   try{
     var raw=localStorage.getItem('mk6v2');
@@ -3257,13 +3258,25 @@ try{
   function sqMeta(q){var n=q.tk.b.length,run=tkRunLen(q.tk)/(q.speed||1);
     return n?(n+' block'+(n===1?'':'s')+' · '+run.toFixed(1)+' s'+(q.loop?' · Loop':q.reps>1?' · Repeat '+q.reps+'×':'')):'Empty · 0 blocks'}
   function sqTl(q){var e=tkEnd(q.tk);if(!e) return '';var h='';q.tk.b.forEach(function(b){h+='<i style="left:'+(b.t/e*100).toFixed(2)+'%;width:'+Math.max(1.5,b.d/e*100-.8).toFixed(2)+'%;background:'+tkCol(b.c)+'"></i>'});return '<span class="sq-tl" aria-hidden="true">'+h+'</span>'}
+  // build 228: start an empty sequence from a ready pattern
+  function sqTpl(q,t){var act=activeIdx(),mot=act.filter(function(i){return C.ch[i].kind!=='light'}),lit=act.filter(function(i){return C.ch[i].kind==='light'});
+    var m=mot.length?mot[0]:act[0],l=lit.length?lit[0]:(act[2]!=null?act[2]:act[0]),b=[],nm='';
+    if(m==null){toast('Turn on a channel first.');return}
+    if(t==='bf'){nm='Back and forth';b=[{c:m,t:0,d:2,p:60,e:0,m:0},{c:m,t:2.5,d:2,p:-60,e:0,m:0}]}
+    else if(t==='bl'){nm='Blink lights';for(var k=0;k<5;k++) b.push({c:l,t:k,d:0.5,p:100,e:0,m:0})}
+    else{nm='Crane lift';b=[{c:m,t:0,d:2,p:60,e:0,m:0},{c:m,t:3,d:2,p:-60,e:0,m:0}]}
+    q.tk.b=b;q.name=nm;var u=[];b.forEach(function(x){if(u.indexOf(x.c)<0) u.push(x.c)});q.tk.l=u.concat(act.filter(function(i){return u.indexOf(i)<0})).slice(0,Math.max(4,u.length));
+    save();syncSeq();feedback('ok');toast(nm+' added. Open the editor to change it.')}
   function sqPaint(){
     var L=$('#sqList');if(!L||!SQOPT) return;sqMenuClose();var cur=seqCur();
     var cnt=$('#sqCount');if(cnt) cnt.textContent=C.seq.length?(C.seq.length+' · tap ▶ to run'):'';
     if(!C.seq.length){L.innerHTML='<div class="sq-none">No sequences yet. Tap + New to make one.</div>'}
     else L.innerHTML=C.seq.map(function(q){var on=cur&&q.id===cur.id;
       return '<div class="sq-it" role="listitem" tabindex="0" data-id="'+sqEsc(q.id)+'" aria-current="'+(on?'true':'false')+'"><span class="sq-ic">'+SQI+'</span><span class="sq-tx"><b>'+sqEsc(q.name||'(unnamed)')+'</b><small>'+sqEsc(sqMeta(q))+'</small>'+sqTl(q)+'</span>'+
-        (q.tk.b.length?'':'<button class="sq-add" type="button">+ Add blocks</button>')+'<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
+        (q.tk.b.length?'':'<button class="sq-add" type="button">+ Add blocks</button><span class="sq-tpl"><small>or start from</small><button type="button" data-t="bf">Back and forth</button><button type="button" data-t="bl">Blink lights</button><button type="button" data-t="cl">Crane lift</button></span>')+'<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
+    var sf=$('#sqFind');if(!sf&&L.parentNode){sf=document.createElement('label');sf.className='v2-search sq-find';sf.id='sqFind';sf.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input type="search" autocomplete="off" aria-label="Search sequences">';L.parentNode.insertBefore(sf,L);
+      sf.querySelector('input').addEventListener('input',function(){var v=this.value.trim().toLowerCase();[].forEach.call(document.querySelectorAll('#sqList .sq-it'),function(it){var n=(it.querySelector('.sq-tx b')||{}).textContent||'';it.hidden=!!v&&n.toLowerCase().indexOf(v)<0})})}
+    if(sf){var many=C.seq.length>=6;sf.hidden=!many;var si=sf.querySelector('input');si.placeholder='Search '+C.seq.length+' sequences…';if(!many&&si.value){si.value=''}else if(si.value) si.dispatchEvent(new Event('input'))}
     var set=$('#sqSet');if(set) set.hidden=!cur;
     var st=$('#sqSetT');if(st&&cur) st.textContent=(cur.name||'Sequence')+' · settings';
     Array.prototype.forEach.call(document.querySelectorAll('#sqSet .sq-chip'),function(ch){var k=ch.getAttribute('data-k'),b=ch.querySelector('b');if(!cur) return;
@@ -3292,6 +3305,7 @@ try{
     L.addEventListener('click',function(e){var it=e.target.closest('.sq-it');if(!it) return;var id=it.getAttribute('data-id');
       if(e.target.closest('.sq-pl')){noteInput&&noteInput();runSeq(id);paintQuick();return}
       if(e.target.closest('.sq-mo')){sqMenu(e.target.closest('.sq-mo'),id);return}
+      var tb=e.target.closest('.sq-tpl [data-t]');if(tb){var q0=C.seq.filter(function(x){return x.id===id})[0];if(q0) sqTpl(q0,tb.getAttribute('data-t'));return}
       if(e.target.closest('.sq-add')){sqPick(id);feedback('tap');var sb=$('#seqBlocks');if(sb) sb.click();return}
       sqPick(id);feedback('tap')});
     L.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sq-it')){e.preventDefault();sqPick(e.target.getAttribute('data-id'))}});
@@ -7267,7 +7281,7 @@ try{
     add.innerHTML=v2Ic('plus','ic big')+'<b></b><small></small>';add.querySelector('b').textContent='New model';add.querySelector('small').textContent='Template or empty';
     add.addEventListener('click',function(){v2Go('tpl')});
     if(!q) box.appendChild(add);
-    $('#mNone').hidden=n>0;
+    $('#mNone').hidden=n>0;var mnt=$('#mNoneT');if(mnt&&!n) mnt.textContent=q?'No model called \u201c'+(($('#mSearch')||{}).value||'').trim()+'\u201d':'No model matches your search';
   }
   (function(){var s=$('#mSearch');if(s) s.addEventListener('input',v2Models);
     var sb=$('#mSort');if(sb) sb.addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b) return;store.prefs.msort=b.dataset.s;save();feedback('tick');v2Models()})})();
@@ -7359,10 +7373,14 @@ try{
   }
   function v2Fire(el){if(!el) return;try{el.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}}
   v2Click('#sPrac',function(){v2Practice(!store.prefs.practice)});
+  // build 228: Vibration and Click sound are two switches
   v2Click('#sFb',function(){
-    var on=!(store.prefs.sound||store.prefs.haptic);
-    ['#optSound','#optHaptic'].forEach(function(q){var c=$(q);if(c&&c.checked!==on){c.checked=on;v2Fire(c)}});
-    store.prefs.sound=on;store.prefs.haptic=on;save();v2Paint();if(on) feedback('ok');
+    var on=!store.prefs.haptic,c=$('#optHaptic');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
+    store.prefs.haptic=on;save();v2Paint();if(on) feedback('ok');
+  });
+  v2Click('#sSnd',function(){
+    var on=!store.prefs.sound,c=$('#optSound');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
+    store.prefs.sound=on;save();v2Paint();if(on) feedback('ok');
   });
   // reconnect and full screen switches drive the stored checkboxes, so the old handlers keep doing the work
   [['#sRelink','#optRelink'],['#sFull','#optFull']].forEach(function(q){v2Click(q[0],function(){var c=$(q[1]);c.checked=!c.checked;v2Fire(c);v2Paint()})});
@@ -8150,7 +8168,7 @@ return API;
     // settings values
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
     $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
-    $('#sFb').setAttribute('aria-checked',String(!!(store.prefs.sound||store.prefs.haptic)));
+    $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));var ssn=$('#sSnd');if(ssn) ssn.setAttribute('aria-checked',String(!!store.prefs.sound));
     $('#sPrac').setAttribute('aria-checked',String(!!store.prefs.practice));
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
@@ -8276,6 +8294,13 @@ return API;
     toast(ok?okMsg:'Could not copy.');
   }
   function v2LogText(){var t='';try{t=NB&&NB.log?String(NB.log()||''):''}catch(_){}return t}
+  function v2Report(){var t='MK6 Console diagnostics\n'+v2DiagData().map(function(r){return r[0]+': '+r[1]}).join('\n')+'\nApp: '+navigator.userAgent.replace(/.*(Android [0-9.]+).*?(Chrome\/[0-9]+).*/,'$1 · $2');
+    var lg=v2LogText();if(lg) t+='\n\nConnection log:\n'+lg;var er=mk6ErrText();if(er) t+='\n\nError log:\n'+er;return t}
+  // build 228: Share report sends the same text with WhatsApp, e-mail and so on
+  v2Click('#diagShare',function(){var t=v2Report();
+    if(NB&&NB.shareFile){try{NB.shareFile('mk6-report.txt',t,'Share report');return}catch(_){}}
+    if(navigator.share){navigator.share({title:'MK6 Console report',text:t}).catch(function(){});return}
+    v2Copy(t,'Sharing is not available here, so the report was copied.')});
   v2Click('#diagCopy',function(){
     var t='MK6 Console diagnostics\n'+v2DiagData().map(function(r){return r[0]+': '+r[1]}).join('\n')+'\nApp: '+navigator.userAgent.replace(/.*(Android [0-9.]+).*?(Chrome\/[0-9]+).*/,'$1 · $2');
     var lg=v2LogText();if(lg) t+='\n\nConnection log:\n'+lg;var er=mk6ErrText();if(er) t+='\n\nError log:\n'+er;
@@ -8293,7 +8318,14 @@ return API;
   (function(){var b=$('#logBox');if(!b) return;b.addEventListener('toggle',function(){
     clearInterval(v2LogTimer);if(b.open){v2LogPaint();v2LogTimer=setInterval(v2LogPaint,1000)}})})();
   // ---- Error log ----
-  function v2ErrPaint(){var pre=$('#errLog');if(!pre) return;var t=mk6ErrText()||tr2('No errors. Good.');if(pre._t!==t){pre._t=t;pre.textContent=t;pre.scrollTop=pre.scrollHeight}
+  function v2ErrCards(){var bx=$('#errCards');if(!bx) return;var k=ERRLOG.length+':'+(ERRLOG.length?ERRLOG[ERRLOG.length-1].t+ERRLOG[ERRLOG.length-1].n:'');if(bx._k===k) return;bx._k=k;bx.innerHTML='';
+    if(!ERRLOG.length){var e=document.createElement('p');e.className='err-ok';e.textContent='No errors. Good.';bx.appendChild(e);return}
+    var td=new Date(),pad=function(n){return (n<10?'0':'')+n},ds=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},T=ds(td),Y=ds(new Date(td.getTime()-864e5)),last='';
+    ERRLOG.slice().reverse().forEach(function(x){var day=String(x.t||'').slice(0,10),lab=day===T?'Today':day===Y?'Yesterday':day;
+      if(lab!==last){last=lab;var h=document.createElement('small');h.className='err-day';h.textContent=lab;bx.appendChild(h)}
+      var c=document.createElement('div');c.className='err-card'+(/bluetooth|hub|link|gatt/i.test(x.w)?' err-r':'');c.innerHTML='<span class="err-i" aria-hidden="true">!</span><span class="err-t"><b></b> · <span></span><small></small></span>';
+      c.querySelector('b').textContent=x.w;c.querySelector('.err-t > span').textContent=x.m;c.querySelector('small').textContent=String(x.t||'').slice(11,16)+(x.n>1?' · ×'+x.n:'');bx.appendChild(c)})}
+  function v2ErrPaint(){v2ErrCards();var pre=$('#errLog');if(!pre) return;var t=mk6ErrText()||tr2('No errors. Good.');if(pre._t!==t){pre._t=t;pre.textContent=t;pre.scrollTop=pre.scrollHeight}
     var sm=$('#errBox summary small');if(sm&&sm.textContent!==(ERRLOG.length?String(ERRLOG.length):'')) sm.textContent=ERRLOG.length?String(ERRLOG.length):''}
   (function(){var b=$('#errBox');if(!b) return;var tm=0;b.addEventListener('toggle',function(){clearInterval(tm);if(b.open){v2ErrPaint();tm=setInterval(v2ErrPaint,1000)}});
     // build 164: at start only the count; the text (and its scroll, which forces a full layout) waits until the box opens
@@ -8462,13 +8494,13 @@ return API;
     }
   })();
   function v2Theme(){
-    var lt=store.prefs.ui==='light';if((R2.getAttribute('data-ui')==='light')!==lt) R2.setAttribute('data-ui',lt?'light':'dark');
+    var au=store.prefs.ui==='auto',lt=store.prefs.ui==='light'||(au&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches));if((R2.getAttribute('data-ui')==='light')!==lt) R2.setAttribute('data-ui',lt?'light':'dark');
     var sl=$('#sLight');if(sl) sl.setAttribute('aria-checked',String(lt));
     // Android status / navigation bars follow the theme
     if(R2._bar!==lt){R2._bar=lt;try{if(NB&&NB.theme) NB.theme(lt)}catch(_){}}
     var hc=!!store.prefs.hc;if(R2.hasAttribute('data-hc')!==hc){if(hc) R2.setAttribute('data-hc','');else R2.removeAttribute('data-hc')}
     var sh=$('#sHC');if(sh) sh.setAttribute('aria-checked',String(hc));
-    var thv=hc?'hc':lt?'light':'dark';[].forEach.call(document.querySelectorAll('#sTheme [data-th]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-th')===thv))});
+    var thv=hc?'hc':au?'auto':lt?'light':'dark';[].forEach.call(document.querySelectorAll('#sTheme [data-th]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-th')===thv))});
     var cb=!!store.prefs.cb;if(R2.hasAttribute('data-cb')!==cb){if(cb) R2.setAttribute('data-cb','');else R2.removeAttribute('data-cb')}
     var sc0=$('#sCB');if(sc0) sc0.setAttribute('aria-checked',String(cb));
     var dm=true;
@@ -8477,7 +8509,8 @@ return API;
     v2T($('#sTextV'),fs>=130?'Largest':fs>=115?'Large':'Normal');
   }
   (function(){var t=$('#sTheme');if(t) t.addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(!b) return;var v=b.getAttribute('data-th');
-    store.prefs.hc=v==='hc';store.prefs.ui=v==='light'?'light':'dark';save();v2Theme();feedback('tap')})})();
+    store.prefs.hc=v==='hc';store.prefs.ui=v==='light'?'light':v==='auto'?'auto':'dark';save();v2Theme();feedback('tap')})})();
+  try{var mqL=matchMedia('(prefers-color-scheme: light)'),mqF=function(){if(store.prefs.ui==='auto') v2Theme()};if(mqL.addEventListener) mqL.addEventListener('change',mqF);else if(mqL.addListener) mqL.addListener(mqF)}catch(_){}
   v2Click('#sHC',function(){store.prefs.hc=!store.prefs.hc;save();v2Theme();});
   v2Click('#sCB',function(){store.prefs.cb=!store.prefs.cb;save();v2Theme();toast(store.prefs.cb?'Colour-blind colours on: blue, orange and vermillion.':'Normal colours.')});
   v2Click('#sText',function(){var f=store.prefs.fs||100;store.prefs.fs=f>=130?100:f>=115?130:115;save();v2Theme();feedback('ok');
@@ -8502,7 +8535,7 @@ return API;
     var tip=box.querySelector('.sf-tip');tip.textContent=sc>=80?'High protection':'Next: '+(miss?miss.t:'')+' (+'+(miss?miss.p:0)+')';tip.className='sf-tip '+cl;
     var ul=box.querySelector('.sf-list');ul.innerHTML='';
     SFI.forEach(function(x){var on=x.on(),b=document.createElement('button');b.type='button';b.className='sf-it'+(on?' on':'');b.disabled=!x.go;
-      b.innerHTML='<i aria-hidden="true">'+(on?'✓':'○')+'</i><span></span><small>+'+x.p+'</small>';b.querySelector('span').textContent=x.t;
+      b.innerHTML='<i aria-hidden="true">'+(on?'✓':'○')+'</i><span></span><small'+(!on&&x.go?' class="sf-to"':'')+'>'+(!on&&x.go?'Turn on ':'')+'+'+x.p+'</small>';b.querySelector('span').textContent=x.t;
       b.setAttribute('aria-label',x.t+(on?', on':', off')+', '+x.p+' points');
       if(x.go) b.addEventListener('click',function(){
         if(x.go==='#sPlay'){v2Go('settings');setTimeout(function(){var e=$('#sPlay');if(e){try{e.scrollIntoView({block:'center'})}catch(_){}srHit(e)}toast('Hold for 2 seconds to change (parents).',3000)},60);return}
@@ -8543,7 +8576,7 @@ return API;
   }
   function srDraw(){
     var inp=$('#setSearch'),box=$('#setRes');if(!inp||!box) return;
-    var q=srNorm(inp.value);box.innerHTML='';box.hidden=!q;if(!q) return;
+    var q=srNorm(inp.value);box.innerHTML='';box.hidden=!q;var sc=$('#scrSet');if(sc&&sc.classList.contains('srch')!==!!q) sc.classList.toggle('srch',!!q);if(!q) return;
     var L=srIndex().map(function(r){return [srScore(q,r.n),r]}).filter(function(x){return x[0]>0}).sort(function(a,b){return b[0]-a[0]||a[1].t.length-b[1].t.length}).slice(0,8);
     if(!L.length){var e=document.createElement('p');e.className='note';e.textContent='No setting matches.';box.appendChild(e);return}
     L.forEach(function(x){var r=x[1],b=document.createElement('button');b.type='button';b.className='sr-it';
@@ -8564,6 +8597,8 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:228,items:[["better","Settings search shows only the results while you type"],["better","Models: a search with no result has Clear search"],["new","Models: a one-time tip says to hold a model for its menu"],["better","Home: Hub wiring says Set up when no port has a part"],["new","Model name shows how many letters are used"],["new","Link diagnostics: Share report"],["new","Hold the top bar: the panel lists each hub as Active or Not found"],["new","A one-time tip for the + button"],["better","Drive: Eco, Normal and Sport show their power"],["new","Theme: Auto follows the phone"],["better","Error log shows each error as a card, by day"],["better","Limits: protections that are off say Turn on"],["new","Tests: a note to set the parts first, with Edit ports"],["better","Tests: Wiring and Calibration say when they were last done"],["new","Sequences: start an empty one from Back and forth, Blink lights or Crane lift"],["new","Sequences: search when there are 6 or more"],["new","Home: last drive, today and E-Stops today"],["better","Cruise shows the held power"],["better","Vibration and Click sound are two switches"],["new","Hubs & names: a colour for each hub"],["better","Templates show how many widgets they add"]]},
+
     {b:227,items:[["new","Record & replay: with no recordings, a Start recording button opens Drive and starts recording"],["better","Settings rows have coloured icons like Home and Drive"],["better","Phone battery at 20% or less turns red with Low in the top bar"],["fix","Link diagnostics: Status says No link instead of a cut-off Not connected"],["new","Settings: Backup & restore shows when the last backup was made (orange after 7 days)"],["better","Model cards show the model colour as a dot and a strip"],["new","Sequences: an empty sequence has + Add blocks to open the editor"],["new","Settings: quick search chips under the search box"],["new","Pickers: the last channels you picked come first under Recent"],["better","Top bar: Connecting · 1/3 with a spinner while hubs pair"],["better","Bottom bar: a soft pill behind the open tab"],["new","Settings: What's new shows New after an update"],["new","Gamepad › Copy from another model: the message has UNDO"],["better","Drive tools: Gamepad shows PS4 and its battery when connected"],["better","Home › Tests shows how many of the 3 tests are done"]]},
     {b:226,items:[["new","Home: new errors show on Link diagnostics with a count and a red dot on Home, until Error log is opened"],["new","Drive tools: an empty Record, Sequences or Quick actions shows a yellow ● Record, + New or + Add"],["new","Gamepad: with no gamepad, a 3-step pairing guide with Open Bluetooth settings"],["better","Frames sent says No frames yet instead of an empty black box"],["better","Duplicate this model looks like the Share buttons"],["better","Bigger model colour dots (40 px) and a full-width Save current settings as a profile button"]]},
     {b:225,items:[["fix","Gamepad: a tab tap that does not switch the page (seen on one phone) now still switches, and Error log says what took the tap"]]},
@@ -8731,7 +8766,7 @@ return API;
   function v2Mode(force){
     var lm=store.prefs.lim,row=$('#dMode');if(!row) return;
     if(v2Mode.last!==undefined&&v2Mode.last!==C.limit&&window.mk6PadEv) window.mk6PadEv('mode');v2Mode.last=C.limit;
-    Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){var i=+b.getAttribute('data-lp');var on=C.limit===lm[i].l;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
+    Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){var i=+b.getAttribute('data-lp');var on=C.limit===lm[i].l;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on));var sm=b.querySelector('.dm-p');if(sm) v2T(sm,lm[i].l+'%')});
   }
 
   // build 163: hold Eco / Normal / Sport (Drive row or Model settings) to change that mode's power and smoothing
@@ -8771,7 +8806,7 @@ return API;
     var on=function(id){var b=$('#'+id);return b&&b.getAttribute('aria-checked')==='true'};
     var d=[on('sLight')?'Light theme':'Dark theme'];var tx=$('#sText small');if(tx&&tx.textContent) d.push(tx.textContent);
     v2T($('#sDispV'),d.join(' · '));
-    v2T($('#sCtlV'),on('sFb')?'On':'Off');
+    v2T($('#sCtlV'),on('sFb')||on('sSnd')?'On':'Off');
     // build 227: last backup age, and a New badge on What's new after an update
     var bv=$('#sBkV');if(bv){var lb=store.prefs.lastBackup,dy=lb?Math.floor((Date.now()-lb)/864e5):-1;v2T(bv,lb?(dy<1?'Today':dy===1?'Yesterday':dy+' days ago'):'No backup yet');var bw=!lb||dy>7;if(bv.classList.contains('warn')!==bw) bv.classList.toggle('warn',bw)}
     var nv=$('#sNewV'),cb=CHANGES[0].b,sn=0;try{sn=+localStorage.getItem('mk6wnSeen')||0;if(!sn){sn=cb;localStorage.setItem('mk6wnSeen',String(cb))}}catch(_){}
@@ -9019,6 +9054,13 @@ return API;
       if(hold) v2PlayHold(b,function(){fn();v2QuickClose()});else b.addEventListener('click',function(){fn();v2QuickClose()});
       g.appendChild(b);
     }
+    // build 228: the state of each hub of this model
+    (function(){var sl=activeSlots();if(!sl.length) return;var d={};try{d=(LK&&LK.d)||{}}catch(_){}
+      var w=document.createElement('div');w.className='qs-hubs';var hc=(C.hubCol||[]);
+      sl.forEach(function(s,k){var st=!S.connected?'off':(!d.alive||d.alive[k]!==0)?'on':'lost',r=document.createElement('div');r.className='qs-hub qs-'+st;
+        r.innerHTML='<i></i><b></b><span></span>';var ty=C.hubT&&C.hubT[s]===4?'4.0':'6.0';r.querySelector('i').textContent=ty;if(hc[s]) r.querySelector('i').style.borderColor=hc[s];
+        r.querySelector('b').textContent='Hub '+(s+1);r.querySelector('span').textContent=st==='on'?'Active':st==='lost'?'Not found':'Off';w.appendChild(r)});
+      ov.querySelector('.qs-in').insertBefore(w,g)})();
     tile('bt','Bluetooth',S.bt!==false,function(){$('#btBtn').click()});
     tile('cap','Practice',!!store.prefs.practice,function(){v2Practice(!store.prefs.practice)});
     tile('sync',S.connected?'Disconnect':'Connect hub',!!S.connected,function(){v2Conn()});
@@ -9101,7 +9143,7 @@ return API;
     toast('Cruise on: a control you let go of keeps its value. Bring it back to the middle to stop it. Steering and lights still return.',5000);v2CrzPaint();
   }
   function v2CrzPaint(){
-    var ks=Object.keys(CRZ.v),lab=CRZ.on?(ks.length?'Cruise \u00b7 '+ks.length:'Cruise on'):'Cruise';
+    var ks=Object.keys(CRZ.v),lab=CRZ.on?(ks.length===1?'Cruise '+Math.abs(Math.round(CRZ.v[ks[0]]))+'%':ks.length?'Cruise \u00b7 '+ks.length:'Cruise on'):'Cruise';
     ['#dCruise'].forEach(function(q){var b=$(q);if(!b) return;if(b.getAttribute('aria-pressed')!==String(CRZ.on)) b.setAttribute('aria-pressed',String(CRZ.on));var sp=b.querySelector('span')||b;v2T(sp,lab)});
     // widgets whose channel is being held by cruise show the held value
     var bg=$('#boardGrid');if(!bg) return;
@@ -9490,6 +9532,45 @@ return API;
   window.mk6GpTab=function(t){GPTAB=t;gpTabApply()};
   (function(){var tb=$('#gpTabs');if(tb) tb.addEventListener('click',function(e){var b=e.target.closest('button[data-gt]');if(!b) return;GPTAB=b.getAttribute('data-gt');gpTabApply();var c=$('#padCard');try{if(tb.getBoundingClientRect().top<0) tb.scrollIntoView({block:'start'})}catch(_){}})})();
   // build 225: a tab tap that did not switch (seen on one phone in build 224) is logged in Error log with what took the tap, and the tab is switched anyway
+  // build 228: Clear search on Models, a letter count on Model name, one-time hints
+  (function(){var x=$('#mNoneX');if(x) x.addEventListener('click',function(){var m=$('#mSearch');if(m){m.value='';m.dispatchEvent(new Event('input',{bubbles:true}))}feedback('tap')})})();
+  (function(){var i=$('#profName'),n=$('#profNameN');if(!i||!n) return;function f(){var t=i.value.length+' / '+(i.maxLength>0?i.maxLength:24);if(n.textContent!==t) n.textContent=t}i.addEventListener('input',f);uiEvery(function(){if(V2.v==='medit') f()},800);f()})();
+  function hintOnce(key,host,text,cls){var k='mk6hint_'+key;try{if(localStorage.getItem(k)) return}catch(_){return}if(!host||host.querySelector('.hint1')) return;
+    var h=document.createElement('div');h.className='hint1 '+(cls||'');h.setAttribute('role','note');h.textContent=text;host.appendChild(h);
+    var done=function(){try{localStorage.setItem(k,'1')}catch(_){}h.remove();document.removeEventListener('pointerdown',done,true)};setTimeout(function(){document.addEventListener('pointerdown',done,true)},300)}
+  window.mk6HintOnce=hintOnce;
+  uiEvery(function(){if(V2.v==='models'){var c=document.querySelector('#mList .v2-mcard:not(.v2-madd)');if(c) hintOnce('mhold',c,'Hold a model for Pin, Share, Duplicate','hint-card')}
+    if(V2.v==='home'||V2.v==='drive'){var tb=$('#tabbar');if(tb&&store.profiles.length<2) hintOnce('plus',tb,'Tap + to make a new model','hint-plus')}},1200);
+  // build 228: widget count on each template
+  (function(){[].forEach.call(document.querySelectorAll('.tp-c[data-wiz]'),function(b){var k=b.getAttribute('data-wiz'),t=DTPL&&DTPL[k];if(!t||!t.length||b.querySelector('.tp-n')) return;var e=document.createElement('em');e.className='tp-n';e.textContent=t.length+' widgets';b.appendChild(e)})})();
+  // build 228: a colour for each hub (Hubs & names, and the top-bar panel)
+  var HCOL=['#ffc400','#E24B4A','#3A9BDC','#1D9E75','#9B5DE5'];
+  function hubColPaint(){[0,1,2].forEach(function(s){var inp=$('#hubN'+s),card=inp&&inp.closest('.hubc');if(!card) return;var hs=C.hubs[s];if(hs==null||hs<0) hs=s;var c=(C.hubCol||[])[hs]||'';
+    var n=card.querySelector('.hubc-n');if(n){var bg=c||'',fg=c?(c==='#ffc400'?'#111':'#fff'):'';if(n.style.background!==bg) n.style.background=bg;if(n.style.color!==fg) n.style.color=fg}
+    [].forEach.call(card.querySelectorAll('.hub-cols [data-c]'),function(b){var on=b.getAttribute('data-c')===c;if(b.getAttribute('aria-checked')!==String(on)) b.setAttribute('aria-checked',String(on))})})}
+  (function(){[0,1,2].forEach(function(s){var inp=$('#hubN'+s),card=inp&&inp.closest('.hubc');if(!card||card.querySelector('.hub-cols')) return;
+      var w=document.createElement('div');w.className='hub-cols';w.setAttribute('role','radiogroup');w.setAttribute('aria-label','Hub '+(s+1)+' colour');w.innerHTML='<small>Colour</small>'+HCOL.map(function(c){return '<button type="button" role="radio" data-c="'+c+'" style="--hc:'+c+'" aria-label="Colour '+c+'"></button>'}).join('');
+      inp.insertAdjacentElement('afterend',w);
+      w.addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b) return;var hs=C.hubs[s];if(hs==null||hs<0) hs=s;C.hubCol=C.hubCol||['','',''];C.hubCol[hs]=b.getAttribute('data-c');save();hubColPaint();feedback('tap')})});
+    hubColPaint()})();
+  uiEvery(function(){if(V2.v==='h-hubs') hubColPaint()},1000);
+  // build 228: Home drive summary (last drive, today, E-Stops today)
+  var DRV={d:'',today:0,last:0,cur:0,seen:0,es:0};
+  (function(){try{var o=JSON.parse(localStorage.getItem('mk6drv')||'null');if(o) DRV=Object.assign(DRV,o)}catch(_){}})();
+  function drvSave(){try{localStorage.setItem('mk6drv',JSON.stringify(DRV))}catch(_){}}
+  var DRVT=Date.now(),DRVS=0;
+  setInterval(function(){var now=Date.now(),dt=Math.min(2000,now-DRVT);DRVT=now;var td=v2Today();if(DRV.d!==td){DRV.d=td;DRV.today=0;DRV.es=0}
+    var live=!!S.connected&&!document.hidden&&!store.prefs.practice;
+    if(live){DRV.cur+=dt;DRV.today+=dt;DRV.seen=now}else if(DRV.cur&&now-DRV.seen>60000){DRV.last=DRV.cur;DRV.cur=0;drvSave()}
+    if(live&&now-DRVS>10000){DRVS=now;drvSave()}
+    if(V2.v==='home') drvPaint()},1000);
+  function drvMin(ms){var m=Math.round(ms/60000);return !ms?'—':m<1?'<1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
+  function drvPaint(){var b=$('#nhSum');if(!b) return;var any=DRV.today>0||DRV.last>0||DRV.cur>0||DRV.es>0;if(b.hidden===any) b.hidden=!any;if(!any) return;
+    v2T($('#nhSumL'),drvMin(DRV.cur||DRV.last));v2T($('#nhSumT'),drvMin(DRV.today));v2T($('#nhSumE'),String(DRV.es||0))}
+  window.mk6Drv=function(){return DRV};window.mk6DrvPaint=drvPaint;
+  (function(){var _se=setEstop;setEstop=function(on){if(on&&!S.estop){var td=v2Today();if(DRV.d!==td){DRV.d=td;DRV.today=0;DRV.es=0}DRV.es=(DRV.es||0)+1;drvSave()}return _se.apply(this,arguments)}})();
+  // build 228: Tests › Edit ports from the "set the parts first" note
+  (function(){var g=$('#tsNoPartsGo');if(g) g.addEventListener('click',function(){var e=$('#wckEdit');if(e) e.click();feedback('tap')})})();
   var GPSEQ=0;
   (function(){var b=$('#gpBtGo');if(b) b.addEventListener('click',function(){if(NB&&NB.btSettings){try{NB.btSettings()}catch(_){}}else toast('Open your phone\'s Bluetooth settings and pair the gamepad.')})})();
   (function(){var tb=$('#gpTabs');if(!tb) return;function nm(e){return e?(e.tagName||'').toLowerCase()+(e.id?'#'+e.id:'')+(e.classList&&e.classList.length?'.'+[].slice.call(e.classList,0,2).join('.'):''):'none'}
@@ -9778,7 +9859,7 @@ return API;
     // hub tool summaries
     var lk=$('#lkChip');
     var used=activeIdx().filter(function(i){return !!nhPart(i)}).length;
-    v2T($('#nhWire small'),used+' / '+activeIdx().length+' ports');
+    v2T($('#nhWire small'),used?used+' / '+activeIdx().length+' ports':'Set up');var nwr=$('#nhWire');if(nwr&&nwr.classList.contains('wire-0')!==!used) nwr.classList.toggle('wire-0',!used);
     var bt=($('#wrBud')||{}).textContent||'',am=bt.match(/([\d.]+)\s*A(?![A-Za-z])/),pc=bt.match(/(\d+)%\s*of/);
     v2T($('#nhBud small'),am?(am[1]+' A'+(pc?' · '+pc[1]+'%':'')):'—');
     if(!nhPaint._tt||Date.now()-nhPaint._tt>2000){nhPaint._tt=Date.now();var tdn=(C.wckAt?1:0)+(C.calAt?1:0),pr=null;try{pr=window.mk6Problems&&window.mk6Problems()}catch(_){}if(pr&&!pr.list.length) tdn++;nhPaint._td=tdn}
@@ -10087,6 +10168,7 @@ return API;
       var st=document.getElementById('wckStart');(st.querySelector('.tl')||st).textContent=tr2(busy?'Stop check':'Check wiring');st.disabled=!busy&&!any;
       var lb=document.getElementById('tsLights');lb.hidden=!lightsOf().length;(lb.querySelector('.tl')||lb).textContent=tr2(LB?'Stop blinking':'Blink all lights');
       document.getElementById('wckQuiet').setAttribute('aria-pressed',String(!!(C.cal&&C.cal.lo)));
+      var tnp=document.getElementById('tsNoParts');if(tnp&&tnp.hidden!==(any||!!busy)) tnp.hidden=any||!!busy;
       document.getElementById('tsAll').disabled=!!busy;document.getElementById('wckCard').classList.toggle('busy',!!busy);
       var ph=document.getElementById('tsPhone'),p=-1;try{if(NB&&NB.battery) p=+NB.battery()}catch(e){}
       if(ph){ph.hidden=!(p>=0);if(p>=0){var b=document.getElementById('tsPhoneV');b.textContent=p+'%';b.className=p<=15?'low':''}}
@@ -10135,8 +10217,9 @@ return API;
     function tsTiles(){
       var tb=document.getElementById('tsTabs');if(!tb) return;var act=activeIdx().length>0;
       function set(v,st,t){var b=tb.querySelector('[data-go2="'+v+'"]');if(!b) return;if(b.getAttribute('data-st')!==st) b.setAttribute('data-st',st);v2T(b.querySelector('.ts-st'),t)}
-      set('h-cal',!act?'':C.calAt?'ok':'warn',!act?'—':C.calAt?'Done':'Not done');
-      set('h-wck',!act?'':C.wckAt?'ok':'warn',!act?'—':C.wckAt?'Checked':'Not checked');
+      var ago=function(t){var d=Math.floor((Date.now()-t)/864e5);return d<1?'Today':d===1?'Yesterday':d+' d ago'};
+      set('h-cal',!act?'':C.calAt?'ok':'warn',!act?'—':C.calAt?ago(C.calAt):'Not done');
+      set('h-wck',!act?'':C.wckAt?'ok':'warn',!act?'—':C.wckAt?ago(C.wckAt):'Not checked');
       var p=-1;try{if(NB&&NB.battery) p=+NB.battery()}catch(_){}
       if(!(p>=0)){var hb=$('#hbat'),m=hb&&!hb.hidden?hb.textContent.match(/(\d+)%/):null;if(m) p=+m[1]}
       set('h-bud',p<0?'':p<=15?'bad':p<=30?'warn':'ok',p<0?'—':p+'%');
