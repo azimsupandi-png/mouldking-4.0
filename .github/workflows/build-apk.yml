@@ -39,7 +39,16 @@ jobs:
       - name: Install Playwright (Chromium)
         run: |
           pip install playwright
-          python -m playwright install --with-deps chromium
+          # Some hosted runners (seen on AWS-hosted ubuntu-26.04 images) start with no
+          # Ubuntu archive in apt, only the Microsoft repo, so --with-deps cannot find
+          # the font packages. If the first try fails, add the Ubuntu archive and retry.
+          if ! python -m playwright install --with-deps chromium; then
+            CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nSuites: %s %s-updates %s-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' \
+              "$CODENAME" "$CODENAME" "$CODENAME" | sudo tee /etc/apt/sources.list.d/ubuntu-fallback.sources
+            sudo apt-get update
+            python -m playwright install --with-deps chromium
+          fi
 
       - name: UI tests (fake Android bridge - clicks, hold, idle, graphics, sharing, 360 px)
         run: python tests/ui/test_ui.py
