@@ -122,8 +122,14 @@ async def t_screens(b):
     ctx, pg = await page(b, 360, 740)
     over = {}
     for v in ['home', 'drive', 'models', 'settings', 'h-wire', 'tpl', 'medit']:
-        r = await pg.evaluate(f"mk6Go('{v}');new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('body *')].filter(e=>{{const q=e.getBoundingClientRect();return e.offsetParent&&q.width>0&&q.right>document.documentElement.clientWidth+1}}).length),300))")
-        if r: over[v] = r
+        # list what sticks out (tag#id.class +px), and look again after animations settle so a passing slide-in is not reported
+        OV = "[...document.querySelectorAll('body *')].filter(e=>{const q=e.getBoundingClientRect();return e.offsetParent&&q.width>0&&q.right>document.documentElement.clientWidth+1}).map(e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.classList.length?'.'+[...e.classList].slice(0,2).join('.'):'')+' +'+Math.round(e.getBoundingClientRect().right-document.documentElement.clientWidth)+'px').slice(0,6)"
+        r = await pg.evaluate(f"mk6Go('{v}');new Promise(r=>setTimeout(()=>r({OV}),300))")
+        if r:
+            await pg.wait_for_timeout(700)
+            r2 = await pg.evaluate(OV)
+            if r2: over[v] = r2
+            else: print('  note: %s had a passing overflow during its animation: %s' % (v, r))
     check('no horizontal overflow at 360 px', not over, over)
     await ctx.close()
 
@@ -4048,10 +4054,26 @@ async def t_b224(b):
     check('224 model colours wrap inside the card', r, r)
     await ctx.close()
 
+async def t_b225(b):
+    """Build 225: Gamepad tabs switch by touch in tab mode; a lost or covered tap is logged and still switches."""
+    ctx, pg = await page(b, 384, 854, True)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("__t.C.hubs=[1,2,3];__t.C.hubT=[6,4,6];__t.save();__t.switchProfile(__t.store.active);mk6GpTab('t');mk6Go('m-pad')"); await pg.wait_for_timeout(500)
+    got = []
+    for t in 'sbft':
+        await pg.locator('#gpTabs [data-gt=%s]' % t).tap(); await pg.wait_for_timeout(150)
+        got.append(await pg.evaluate("document.getElementById('padCard').getAttribute('data-gtab')"))
+    check('225 gamepad tabs switch by touch (from Triggers, 3 hubs)', got == list('sbft'), got)
+    await pg.evaluate("(()=>{var r=document.querySelector('#gpTabs [data-gt=s]').getBoundingClientRect();var d=document.createElement('div');d.id='cover';d.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;z-index:99999';document.body.appendChild(d)})()")
+    await pg.locator('#cover').tap(); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[document.getElementById('padCard').getAttribute('data-gtab'),/Gamepad tab: tap covered by div#cover on s/.test(mk6ErrText())]")
+    check('225 a covered tab tap still switches and names the cover in Error log', r == ['s', True], r)
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

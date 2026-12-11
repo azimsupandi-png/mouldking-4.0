@@ -8555,6 +8555,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:225,items:[["fix","Gamepad: a tab tap that does not switch the page (seen on one phone) now still switches, and Error log says what took the tap"]]},
     {b:224,items:[["fix","Gamepad: stick pickers no longer run past the card on narrow phones; long names wrap"],["fix","Gamepad › Button mapping: no empty box or bulb over the picker; Copy from another model shows once"],["fix","Widget settings › Channels: has the ×, and Back closes the list before the settings"],["better","Pickers show the channel colour tag (A1, B1…) on the button too"],["fix","Long row titles (Quiet mode, Restore from backup, Steering eases at speed) wrap instead of being cut off; model colours wrap on small screens"]]},
     {b:223,items:[["fix","Kids mode, Share code and Scan code: Back closes the window instead of changing the page behind it"],["better","Every window has the same × at the top right; tapping outside or Back closes it"],["better","Gamepad, the sequence editor and the Drive model chip: choices open as a list from the bottom with channel colours (search for long lists)"]]},
     {b:222,items:[["better","Calibration: Quiet mode is the same switch as on the Wiring tab"],["better","Settings: Voice commands sits under Experience"],["better","Tests › Wiring: Run all tests already checks the wiring, so the separate Check wiring row is gone; Quiet mode lives on the Calibration tab"]]},
@@ -9430,7 +9431,8 @@ return API;
     s.classList.add('pk-sel');s.tabIndex=-1;if(s.parentElement) s.parentElement.classList.add('pk-host');if(s.classList.contains('pmt')) b.classList.add('pk-pmt');s.insertAdjacentElement('afterend',b);
     b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();pkOpen(s)});
     s.addEventListener('change',function(){pkSync(b)});pkSync(b)}
-  function pkAll(){[].forEach.call(document.querySelectorAll(PK_SCOPE),pkMake);[].forEach.call(document.querySelectorAll('.pk-btn'),pkSync)}
+  var PKN=0,PKT=0,PKW=0;
+  function pkAll(){var nw=Date.now();if(nw-PKT>1000){if(PKN>40&&!PKW){PKW=1;try{mk6Err('Picker','refreshed '+PKN+' times in 1 s')}catch(_){}}PKN=0;PKT=nw}PKN++;[].forEach.call(document.querySelectorAll(PK_SCOPE),pkMake);[].forEach.call(document.querySelectorAll('.pk-btn'),pkSync)}
   window.mk6Pick=pkAll;
   (function(){var raf=0,seen=[];var mo=new MutationObserver(function(){if(raf) return;raf=requestAnimationFrame(function(){raf=0;pkAll()})});
     function watch(){['#padCard','.tke'].forEach(function(q){var e=document.querySelector(q);if(e&&seen.indexOf(e)<0){seen.push(e);mo.observe(e,{childList:true,subtree:true})}})}
@@ -9438,7 +9440,8 @@ return API;
   uiEvery(function(){if(V2.v==='safety') SELCH.forEach(function(f){f()})},700);
   // Gamepad page: four tabs (Sticks, Buttons, Triggers, Feedback); 'all' shows every section
   var GPTAB=window.__mk6GpAll?'all':'s';
-  function gpTabApply(){
+  function gpTabApply(){try{gpTabApply0()}catch(x){try{mk6Err('Gamepad tab',x)}catch(_){}}}
+  function gpTabApply0(){
     var c=$('#padCard');if(!c) return;var g='s';
     [].forEach.call(c.children,function(e){
       if(e.tagName==='H2'||e.id==='gpBox'||e.id==='sGpOn'||e.id==='gpOn'||e.id==='gpTabs') return;
@@ -9455,6 +9458,14 @@ return API;
   }
   window.mk6GpTab=function(t){GPTAB=t;gpTabApply()};
   (function(){var tb=$('#gpTabs');if(tb) tb.addEventListener('click',function(e){var b=e.target.closest('button[data-gt]');if(!b) return;GPTAB=b.getAttribute('data-gt');gpTabApply();var c=$('#padCard');try{if(tb.getBoundingClientRect().top<0) tb.scrollIntoView({block:'start'})}catch(_){}})})();
+  // build 225: a tab tap that did not switch (seen on one phone in build 224) is logged in Error log with what took the tap, and the tab is switched anyway
+  var GPSEQ=0;
+  (function(){var tb=$('#gpTabs');if(!tb) return;function nm(e){return e?(e.tagName||'').toLowerCase()+(e.id?'#'+e.id:'')+(e.classList&&e.classList.length?'.'+[].slice.call(e.classList,0,2).join('.'):''):'none'}
+    document.addEventListener('pointerup',function(e){if(tb.hidden||!tb.offsetParent) return;var r=tb.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) return;
+      var bs=[].slice.call(tb.querySelectorAll('button[data-gt]')),b=bs.filter(function(x){var q=x.getBoundingClientRect();return e.clientX>=q.left&&e.clientX<=q.right})[0];if(!b) return;
+      var t=b.getAttribute('data-gt'),tg=nm(e.target),inTb=tb.contains(e.target),my=++GPSEQ;
+      setTimeout(function(){if(my!==GPSEQ||GPTAB===t) return;try{mk6Err('Gamepad tab',(inTb?'tap on ':'tap covered by '+tg+' on ')+t+' did not switch (still '+GPTAB+')')}catch(_){}
+        GPTAB=t;try{gpTabApply()}catch(x){try{mk6Err('Gamepad tab',x)}catch(_){}}},350)},true)})();
   setTimeout(gpTabApply,0);
   // Drive tools open their page straight away: Record starts recording, Sequences makes the first sequence if there is none
   (function(){
