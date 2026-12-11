@@ -1504,6 +1504,8 @@ async def t_b172b(b):
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
     await pg.evaluate("__t.C.pf=['m','m','sv',null,'lt',null];__t.C.ch[4].kind='light';__t.C.ch[2].kind='motor';__t.C.testPwr=60;__t.C.calAt=0;__t.C.tsHide=false;__t.C.cal={sel:[2],ms:1000,st:false,rv:false,tr:false,a:-1,b:-1};__t.C.wckAt=Date.now();__t.save();__t.switchProfile(__t.store.active);mk6Go('home')"); await pg.wait_for_timeout(400)
+    try: await pg.wait_for_function("document.querySelector('#nhSetup .ns-p').textContent==='67%'", timeout=4000)
+    except Exception: pass
     r = await pg.evaluate("[document.getElementById('nhSetup').offsetParent!==null,document.querySelector('#nhSetup .ns-p').textContent+' '+document.querySelector('#nhSetup .ns-of').textContent,document.querySelector('#nhSetup [data-go2=h-cal]').getAttribute('data-st')]")
     check('212 Home setup card: 67% STEP 3 OF 3 with Calibrate next', r == [True, '67% STEP 3 OF 3', 'next'], r)
     await pg.click('#nhSetup [data-go2=h-cal]'); await pg.wait_for_timeout(300)
@@ -4048,7 +4050,7 @@ async def t_b224(b):
     check('224 widget settings closes with ×', await pg.evaluate("!document.getElementById('gEdit')"))
     # long titles wrap, never overlap the small text
     await pg.evaluate("mk6Go('h-cal')"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("(()=>{var b=document.getElementById('calQuiet');var a=b.querySelector('.tl').getBoundingClientRect(),s=b.querySelector('small').getBoundingClientRect();return [a.right<=s.left+1,b.querySelector('.tl').scrollWidth<=b.querySelector('.tl').clientWidth+1]})()")
+    r = await pg.evaluate("(()=>{var b=document.getElementById('calQuiet');var a=b.querySelector('.tl').getBoundingClientRect(),s=b.querySelector('small').getBoundingClientRect();return [!b.querySelector('small').offsetParent||a.right<=s.left+1,b.querySelector('.tl').scrollWidth<=b.querySelector('.tl').clientWidth+1]})()")
     check('224 Quiet mode row: title and power never overlap', r == [True, True], r)
     await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("(()=>{var c=document.getElementById('swatches').getBoundingClientRect();return [...document.querySelectorAll('#swatches .sw')].every(e=>e.getBoundingClientRect().right<=c.right+1)})()")
@@ -4243,7 +4245,7 @@ async def t_b229(b):
     check('229 sequence patterns fit in one row', r == 1, r)
     await pg.evaluate("mk6Err('Bluetooth','x');mk6Go('h-diag');document.getElementById('errBox').open=true"); await pg.wait_for_timeout(1300)
     check('229 error card says how long ago', await pg.evaluate("/^(just now|\\d+ min ago) · \\d\\d:\\d\\d/.test(document.querySelector('#errCards .err-card small').textContent)"))
-    await pg.evaluate("(()=>{var D=mk6Drv();D.d=new Date().toISOString().slice(0,10);D.today=20*60000;D.last=5*60000;D.pmd=D.d;D.pm={};D.pm[__t.store.active]=20*60000})();mk6Go('home')"); await pg.wait_for_timeout(1300)
+    await pg.evaluate("(()=>{var D=mk6Drv();D.d=(t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))(new Date());D.today=20*60000;D.last=5*60000;D.pmd=D.d;D.pm={};D.pm[__t.store.active]=20*60000})();mk6Go('home')"); await pg.wait_for_timeout(1300)
     await pg.locator('#nhSum').tap(); await pg.wait_for_timeout(1300)
     r = await pg.evaluate("[!document.getElementById('nhWeek').hidden,document.querySelectorAll('#nhWeek .nh-wkb > div').length,document.querySelector('#nhWeek .nh-wkb > div:last-child small').textContent]")
     check('229 tap the drive summary for this week', r == [True, 7, 'Today'], r)
@@ -4287,10 +4289,33 @@ async def t_b230(b):
     check('230 no script errors', not pg.errors, pg.errors)
     await ctx.close()
 
+async def t_b231(b):
+    """Build 231: narrow-screen fixes (330 px)."""
+    ctx, pg = await page(b, 330, 760, True)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("mk6Go('h-cal')"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(()=>{var t=document.querySelector('#calQuiet .tl');var rg=document.createRange();rg.selectNodeContents(t);return rg.getClientRects().length})()")
+    check('231 Quiet mode title stays on one line at 330 px', r == 1, r)
+    r = await pg.evaluate("[...document.querySelectorAll('#tsTabs .ts-st')].every(e=>e.scrollWidth<=e.clientWidth+1)")
+    check('231 Tests tiles show the whole status', r, r)
+    r = await pg.evaluate("(()=>{var r=document.getElementById('calQuiet');return r.scrollWidth<=r.clientWidth+1&&r.querySelector('.tg').getBoundingClientRect().right<=r.getBoundingClientRect().right})()")
+    check('231 Quiet mode switch stays inside its row at 330 px', r, r)
+    await pg.evaluate("mk6GpTab('t');mk6Go('m-pad')"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(()=>{var o=document.getElementById('gpRdO'),l=o.previousElementSibling;return o.getBoundingClientRect().left-l.getBoundingClientRect().right})()")
+    check('231 slider value keeps a gap from its label', r >= 8, r)
+    r = await pg.evaluate("(()=>{var t=document.getElementById('gpTabs');return t.scrollWidth<=t.clientWidth+1&&[...t.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)})()")
+    check('231 gamepad tabs fit at 330 px', r, r)
+    r = await pg.evaluate("(()=>{var D=mk6Drv();D.days={};var y=new Date(Date.now()-864e5);D.days[y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate()]=25*60000;mk6Go('home');var w=document.getElementById('nhWeek');w.hidden=false;w._k='';return 1})()")
+    await pg.wait_for_timeout(1300)
+    r = await pg.evaluate("parseFloat(document.querySelectorAll('#nhWeek .nh-wkb span')[5].style.height)")
+    check('231 week chart reads yesterday (no zero-padded key mismatch)', r > 3, r)
+    check('231 no script errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)
