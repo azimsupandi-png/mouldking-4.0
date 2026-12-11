@@ -269,8 +269,8 @@
       ot.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=p.name;s.appendChild(o)})}s.value=''}
   (function(){var s=$('#gpCopy');if(!s) return;s.addEventListener('focus',gpCopyPaint);s.addEventListener('pointerdown',gpCopyPaint);
     s.addEventListener('change',function(){var p=store.profiles.filter(function(x){return x.id===s.value})[0];s.value='';if(!p||!p.cfg||!p.cfg.pad) return;
-      releasePad();var on=C.pad.on;var nc=sanitizeCfg(Object.assign({},C,{pad:JSON.parse(JSON.stringify(p.cfg.pad))}));C.pad=nc.pad;C.pad.on=on;save();
-      buildGpMap();try{buildGpCmb()}catch(_){}syncSettings();try{v2GpDraw()}catch(_){}toast(tr2('Copied from')+' '+p.name)})})();
+      releasePad();var on=C.pad.on,prev=JSON.parse(JSON.stringify(C.pad));var nc=sanitizeCfg(Object.assign({},C,{pad:JSON.parse(JSON.stringify(p.cfg.pad))}));C.pad=nc.pad;C.pad.on=on;save();
+      buildGpMap();try{buildGpCmb()}catch(_){}syncSettings();try{v2GpDraw()}catch(_){}toast(tr2('Copied from')+' '+p.name,6000,function(){releasePad();var o=C.pad.on;C.pad=prev;C.pad.on=o;save();buildGpMap();try{buildGpCmb()}catch(_){}syncSettings();try{v2GpDraw()}catch(_){}toast('Gamepad setup put back.')})})})();
   // Right stick straight to channels (Gamepad page): used instead of the board's second joystick
   // (the left stick has the same choices: #gpLsA / #gpLsB / #gpLsMx -> C.pad.ls)
   function gpRsPaint(){['rs','ls'].forEach(gpStickPaint);stickLabelsPaint()}
@@ -430,6 +430,7 @@
     if(recStopB) recStopB.disabled=!S.play;
     if(recResetB) recResetB.disabled=!S.play||!!(S.play.seq||S.play.tl);
     var hint=$('#recHint');if(hint) hint.hidden=!!C.rec.length&&!S.rec;
+    var rcc=$('#recCard'),rce=!C.rec.length&&!S.rec;if(rcc&&rcc.classList.contains('rc-empty')!==rce) rcc.classList.toggle('rc-empty',rce);
     pausePaint();
     ['.rp-name','#recToSeq','.rp-q','#recEd'].forEach(function(q){var e=$('#recCard '+q)||$(q);if(e) e.hidden=!C.rec.length});
     if(hint){var hs=hint.querySelector('span'),ht=S.rec?'Recording on the Drive dashboard. Press the record button there to stop.':'To record, press the record button on the Drive dashboard. Recordings appear here.';if(hs.textContent!==ht) hs.textContent=ht}
@@ -527,6 +528,7 @@
     if(S.play){toast('Stop the replay first.');return false}
     startRecord();return true;
   }
+  (function(){var b=$('#rcStartGo');if(b) b.addEventListener('click',function(){feedback('tap');v2Go('drive');setTimeout(function(){if(S.estop){toast('Release E-Stop first.');return}startRecord();toast('Recording… press Stop on the board when done.')},250)})})();
   function startRecord(){
     if(S.estop||S.play||S.rec) return;
     recNote='';
@@ -1046,7 +1048,7 @@
   var SQSEL={reps:seqReps,speed:seqSpeed,delay:seqDelay},sqMenuEl=null;
   function sqEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function sqMeta(q){var n=q.tk.b.length,run=tkRunLen(q.tk)/(q.speed||1);
-    return n?(n+' block'+(n===1?'':'s')+' · '+run.toFixed(1)+' s'+(q.loop?' · Loop':q.reps>1?' · Repeat '+q.reps+'×':'')):'No blocks yet · open the editor'}
+    return n?(n+' block'+(n===1?'':'s')+' · '+run.toFixed(1)+' s'+(q.loop?' · Loop':q.reps>1?' · Repeat '+q.reps+'×':'')):'Empty · 0 blocks'}
   function sqTl(q){var e=tkEnd(q.tk);if(!e) return '';var h='';q.tk.b.forEach(function(b){h+='<i style="left:'+(b.t/e*100).toFixed(2)+'%;width:'+Math.max(1.5,b.d/e*100-.8).toFixed(2)+'%;background:'+tkCol(b.c)+'"></i>'});return '<span class="sq-tl" aria-hidden="true">'+h+'</span>'}
   function sqPaint(){
     var L=$('#sqList');if(!L||!SQOPT) return;sqMenuClose();var cur=seqCur();
@@ -1054,7 +1056,7 @@
     if(!C.seq.length){L.innerHTML='<div class="sq-none">No sequences yet. Tap + New to make one.</div>'}
     else L.innerHTML=C.seq.map(function(q){var on=cur&&q.id===cur.id;
       return '<div class="sq-it" role="listitem" tabindex="0" data-id="'+sqEsc(q.id)+'" aria-current="'+(on?'true':'false')+'"><span class="sq-ic">'+SQI+'</span><span class="sq-tx"><b>'+sqEsc(q.name||'(unnamed)')+'</b><small>'+sqEsc(sqMeta(q))+'</small>'+sqTl(q)+'</span>'+
-        '<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
+        (q.tk.b.length?'':'<button class="sq-add" type="button">+ Add blocks</button>')+'<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
     var set=$('#sqSet');if(set) set.hidden=!cur;
     var st=$('#sqSetT');if(st&&cur) st.textContent=(cur.name||'Sequence')+' · settings';
     Array.prototype.forEach.call(document.querySelectorAll('#sqSet .sq-chip'),function(ch){var k=ch.getAttribute('data-k'),b=ch.querySelector('b');if(!cur) return;
@@ -1083,6 +1085,7 @@
     L.addEventListener('click',function(e){var it=e.target.closest('.sq-it');if(!it) return;var id=it.getAttribute('data-id');
       if(e.target.closest('.sq-pl')){noteInput&&noteInput();runSeq(id);paintQuick();return}
       if(e.target.closest('.sq-mo')){sqMenu(e.target.closest('.sq-mo'),id);return}
+      if(e.target.closest('.sq-add')){sqPick(id);feedback('tap');var sb=$('#seqBlocks');if(sb) sb.click();return}
       sqPick(id);feedback('tap')});
     L.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sq-it')){e.preventDefault();sqPick(e.target.getAttribute('data-id'))}});
     document.addEventListener('pointerdown',function(e){if(sqMenuEl&&!sqMenuEl.contains(e.target)&&!e.target.closest('.sq-mo')) sqMenuClose()},true);
@@ -1152,9 +1155,14 @@
   function undoHide(){clearTimeout(UNDO.tm);clearInterval(UNDO.iv);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
   window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('.um').textContent:''};
   window.mk6UndoBar=function(){return UNDO.el?UNDO.el.getAttribute('data-f')||'':''};
-  function toast(msg,ms){
+  function toast(msg,ms,undo){
     if(!toastEl) return;
-    toastEl.textContent=msg;toastEl.hidden=false;
+    if(typeof undo==='function'){toastEl.innerHTML='<span class="t-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span class="t-tx"></span><button type="button" class="t-undo">UNDO</button>';
+      toastEl.querySelector('.t-tx').textContent=msg;toastEl.classList.add('t-has');
+      toastEl.querySelector('.t-undo').addEventListener('click',function(e){e.stopPropagation();clearTimeout(toastTimer);toastEl.hidden=true;try{undo()}catch(x){try{mk6Err('Undo',x)}catch(_){}}});
+      ms=ms||6000}
+    else{toastEl.textContent=msg;toastEl.classList.remove('t-has')}
+    toastEl.hidden=false;
     clearTimeout(toastTimer);
     toastTimer=setTimeout(function(){toastEl.hidden=true},ms||4500);
   }
@@ -1421,8 +1429,8 @@
     if(!batEl||!NB||!NB.battery) return;
     var p=-1;try{p=+NB.battery()}catch(e){}
     if(!(p>=0&&p<=100)){batEl.hidden=true;return}
-    batEl.hidden=false;batEl.textContent='Phone '+p+'%';batEl.classList.toggle('low',p<=15);
-    var hb=$('#hbat');if(hb){hb.hidden=false;hb.textContent='\u00b7 \ud83d\udd0b '+p+'%';hb.classList.toggle('low',p<=15)}
+    batEl.hidden=false;batEl.textContent='Phone '+p+'%';batEl.classList.toggle('low',p<=20);
+    var hb=$('#hbat');if(hb){hb.hidden=false;hb.textContent='\u00b7 \ud83d\udd0b '+p+'%';hb.classList.toggle('low',p<=20)}
     if(p<=15&&!batWarned){batWarned=true;toast('Phone battery is low ('+p+'%). Charge it before driving.',6000);feedback('warn')}
     if(p>20) batWarned=false;
   }

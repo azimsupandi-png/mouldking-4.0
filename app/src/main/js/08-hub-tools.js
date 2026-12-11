@@ -93,7 +93,7 @@
     var M={off:'Off',connecting:'Connecting',single:'1 hub',parallel:'At once',rotate:'Taking turns'};
     function tile(k,cls,b,e){var t=document.querySelector('#dgStat [data-k="'+k+'"]');if(!t) return;var c='dg-s '+cls;if(t.className!==c) t.className=c;v2T(t.querySelector('b'),b);v2T(t.querySelector('em'),e)}
     var on=!!S.connected,f=d.fail||0,has=!!(NB&&NB.stats);
-    tile('a',on?'ok':'bad',on?(RH()?'On':'Practice'):'Off',on&&has&&d.mode&&d.mode!=='off'?v2Dur(d.up):S.bt===false?'Bluetooth off':'Not connected');
+    tile('a',on?'ok':'bad',on?(RH()?'On':'Practice'):'Off',on&&has&&d.mode&&d.mode!=='off'?v2Dur(d.up):S.bt===false?'Bluetooth off':'No link');
     tile('b',!has?'':f?'warn':'ok',has?String(f):'—',has?(f&&d.errAgo>=0?v2Dur(d.errAgo)+' ago':'None'):'Android only');
     tile('c','',String(activeSlots().length),has?(M[d.mode]||'—'):'on this model');
   }

@@ -2476,8 +2476,8 @@ try{
       ot.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=p.name;s.appendChild(o)})}s.value=''}
   (function(){var s=$('#gpCopy');if(!s) return;s.addEventListener('focus',gpCopyPaint);s.addEventListener('pointerdown',gpCopyPaint);
     s.addEventListener('change',function(){var p=store.profiles.filter(function(x){return x.id===s.value})[0];s.value='';if(!p||!p.cfg||!p.cfg.pad) return;
-      releasePad();var on=C.pad.on;var nc=sanitizeCfg(Object.assign({},C,{pad:JSON.parse(JSON.stringify(p.cfg.pad))}));C.pad=nc.pad;C.pad.on=on;save();
-      buildGpMap();try{buildGpCmb()}catch(_){}syncSettings();try{v2GpDraw()}catch(_){}toast(tr2('Copied from')+' '+p.name)})})();
+      releasePad();var on=C.pad.on,prev=JSON.parse(JSON.stringify(C.pad));var nc=sanitizeCfg(Object.assign({},C,{pad:JSON.parse(JSON.stringify(p.cfg.pad))}));C.pad=nc.pad;C.pad.on=on;save();
+      buildGpMap();try{buildGpCmb()}catch(_){}syncSettings();try{v2GpDraw()}catch(_){}toast(tr2('Copied from')+' '+p.name,6000,function(){releasePad();var o=C.pad.on;C.pad=prev;C.pad.on=o;save();buildGpMap();try{buildGpCmb()}catch(_){}syncSettings();try{v2GpDraw()}catch(_){}toast('Gamepad setup put back.')})})})();
   // Right stick straight to channels (Gamepad page): used instead of the board's second joystick
   // (the left stick has the same choices: #gpLsA / #gpLsB / #gpLsMx -> C.pad.ls)
   function gpRsPaint(){['rs','ls'].forEach(gpStickPaint);stickLabelsPaint()}
@@ -2637,6 +2637,7 @@ try{
     if(recStopB) recStopB.disabled=!S.play;
     if(recResetB) recResetB.disabled=!S.play||!!(S.play.seq||S.play.tl);
     var hint=$('#recHint');if(hint) hint.hidden=!!C.rec.length&&!S.rec;
+    var rcc=$('#recCard'),rce=!C.rec.length&&!S.rec;if(rcc&&rcc.classList.contains('rc-empty')!==rce) rcc.classList.toggle('rc-empty',rce);
     pausePaint();
     ['.rp-name','#recToSeq','.rp-q','#recEd'].forEach(function(q){var e=$('#recCard '+q)||$(q);if(e) e.hidden=!C.rec.length});
     if(hint){var hs=hint.querySelector('span'),ht=S.rec?'Recording on the Drive dashboard. Press the record button there to stop.':'To record, press the record button on the Drive dashboard. Recordings appear here.';if(hs.textContent!==ht) hs.textContent=ht}
@@ -2734,6 +2735,7 @@ try{
     if(S.play){toast('Stop the replay first.');return false}
     startRecord();return true;
   }
+  (function(){var b=$('#rcStartGo');if(b) b.addEventListener('click',function(){feedback('tap');v2Go('drive');setTimeout(function(){if(S.estop){toast('Release E-Stop first.');return}startRecord();toast('Recording… press Stop on the board when done.')},250)})})();
   function startRecord(){
     if(S.estop||S.play||S.rec) return;
     recNote='';
@@ -3253,7 +3255,7 @@ try{
   var SQSEL={reps:seqReps,speed:seqSpeed,delay:seqDelay},sqMenuEl=null;
   function sqEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function sqMeta(q){var n=q.tk.b.length,run=tkRunLen(q.tk)/(q.speed||1);
-    return n?(n+' block'+(n===1?'':'s')+' · '+run.toFixed(1)+' s'+(q.loop?' · Loop':q.reps>1?' · Repeat '+q.reps+'×':'')):'No blocks yet · open the editor'}
+    return n?(n+' block'+(n===1?'':'s')+' · '+run.toFixed(1)+' s'+(q.loop?' · Loop':q.reps>1?' · Repeat '+q.reps+'×':'')):'Empty · 0 blocks'}
   function sqTl(q){var e=tkEnd(q.tk);if(!e) return '';var h='';q.tk.b.forEach(function(b){h+='<i style="left:'+(b.t/e*100).toFixed(2)+'%;width:'+Math.max(1.5,b.d/e*100-.8).toFixed(2)+'%;background:'+tkCol(b.c)+'"></i>'});return '<span class="sq-tl" aria-hidden="true">'+h+'</span>'}
   function sqPaint(){
     var L=$('#sqList');if(!L||!SQOPT) return;sqMenuClose();var cur=seqCur();
@@ -3261,7 +3263,7 @@ try{
     if(!C.seq.length){L.innerHTML='<div class="sq-none">No sequences yet. Tap + New to make one.</div>'}
     else L.innerHTML=C.seq.map(function(q){var on=cur&&q.id===cur.id;
       return '<div class="sq-it" role="listitem" tabindex="0" data-id="'+sqEsc(q.id)+'" aria-current="'+(on?'true':'false')+'"><span class="sq-ic">'+SQI+'</span><span class="sq-tx"><b>'+sqEsc(q.name||'(unnamed)')+'</b><small>'+sqEsc(sqMeta(q))+'</small>'+sqTl(q)+'</span>'+
-        '<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
+        (q.tk.b.length?'':'<button class="sq-add" type="button">+ Add blocks</button>')+'<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
     var set=$('#sqSet');if(set) set.hidden=!cur;
     var st=$('#sqSetT');if(st&&cur) st.textContent=(cur.name||'Sequence')+' · settings';
     Array.prototype.forEach.call(document.querySelectorAll('#sqSet .sq-chip'),function(ch){var k=ch.getAttribute('data-k'),b=ch.querySelector('b');if(!cur) return;
@@ -3290,6 +3292,7 @@ try{
     L.addEventListener('click',function(e){var it=e.target.closest('.sq-it');if(!it) return;var id=it.getAttribute('data-id');
       if(e.target.closest('.sq-pl')){noteInput&&noteInput();runSeq(id);paintQuick();return}
       if(e.target.closest('.sq-mo')){sqMenu(e.target.closest('.sq-mo'),id);return}
+      if(e.target.closest('.sq-add')){sqPick(id);feedback('tap');var sb=$('#seqBlocks');if(sb) sb.click();return}
       sqPick(id);feedback('tap')});
     L.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sq-it')){e.preventDefault();sqPick(e.target.getAttribute('data-id'))}});
     document.addEventListener('pointerdown',function(e){if(sqMenuEl&&!sqMenuEl.contains(e.target)&&!e.target.closest('.sq-mo')) sqMenuClose()},true);
@@ -3359,9 +3362,14 @@ try{
   function undoHide(){clearTimeout(UNDO.tm);clearInterval(UNDO.iv);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
   window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('.um').textContent:''};
   window.mk6UndoBar=function(){return UNDO.el?UNDO.el.getAttribute('data-f')||'':''};
-  function toast(msg,ms){
+  function toast(msg,ms,undo){
     if(!toastEl) return;
-    toastEl.textContent=msg;toastEl.hidden=false;
+    if(typeof undo==='function'){toastEl.innerHTML='<span class="t-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span class="t-tx"></span><button type="button" class="t-undo">UNDO</button>';
+      toastEl.querySelector('.t-tx').textContent=msg;toastEl.classList.add('t-has');
+      toastEl.querySelector('.t-undo').addEventListener('click',function(e){e.stopPropagation();clearTimeout(toastTimer);toastEl.hidden=true;try{undo()}catch(x){try{mk6Err('Undo',x)}catch(_){}}});
+      ms=ms||6000}
+    else{toastEl.textContent=msg;toastEl.classList.remove('t-has')}
+    toastEl.hidden=false;
     clearTimeout(toastTimer);
     toastTimer=setTimeout(function(){toastEl.hidden=true},ms||4500);
   }
@@ -3628,8 +3636,8 @@ try{
     if(!batEl||!NB||!NB.battery) return;
     var p=-1;try{p=+NB.battery()}catch(e){}
     if(!(p>=0&&p<=100)){batEl.hidden=true;return}
-    batEl.hidden=false;batEl.textContent='Phone '+p+'%';batEl.classList.toggle('low',p<=15);
-    var hb=$('#hbat');if(hb){hb.hidden=false;hb.textContent='\u00b7 \ud83d\udd0b '+p+'%';hb.classList.toggle('low',p<=15)}
+    batEl.hidden=false;batEl.textContent='Phone '+p+'%';batEl.classList.toggle('low',p<=20);
+    var hb=$('#hbat');if(hb){hb.hidden=false;hb.textContent='\u00b7 \ud83d\udd0b '+p+'%';hb.classList.toggle('low',p<=20)}
     if(p<=15&&!batWarned){batWarned=true;toast('Phone battery is low ('+p+'%). Charge it before driving.',6000);feedback('warn')}
     if(p>20) batWarned=false;
   }
@@ -8125,7 +8133,8 @@ return API;
     var pl=$('#v2Pill');
     if(pl){
       var many=real&&activeSlots().length>1;
-      var ptx=real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
+      var cn=0;if(st==='busy'){var dd=(typeof LK!=='undefined'&&LK.d)||{};if(dd.alive) cn=dd.alive.filter(function(x){return x===1||x===true}).length}
+      var ptx=st==='busy'&&real?('Connecting'+(activeSlots().length>1?' · '+cn+'/'+activeSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
       if(st==='on'&&pl._st&&pl._st!=='on'){pl.classList.remove('v2-pulse');void pl.offsetWidth;pl.classList.add('v2-pulse')}
       pl._st=st;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');
@@ -8256,7 +8265,7 @@ return API;
     var M={off:'Off',connecting:'Connecting',single:'1 hub',parallel:'At once',rotate:'Taking turns'};
     function tile(k,cls,b,e){var t=document.querySelector('#dgStat [data-k="'+k+'"]');if(!t) return;var c='dg-s '+cls;if(t.className!==c) t.className=c;v2T(t.querySelector('b'),b);v2T(t.querySelector('em'),e)}
     var on=!!S.connected,f=d.fail||0,has=!!(NB&&NB.stats);
-    tile('a',on?'ok':'bad',on?(RH()?'On':'Practice'):'Off',on&&has&&d.mode&&d.mode!=='off'?v2Dur(d.up):S.bt===false?'Bluetooth off':'Not connected');
+    tile('a',on?'ok':'bad',on?(RH()?'On':'Practice'):'Off',on&&has&&d.mode&&d.mode!=='off'?v2Dur(d.up):S.bt===false?'Bluetooth off':'No link');
     tile('b',!has?'':f?'warn':'ok',has?String(f):'—',has?(f&&d.errAgo>=0?v2Dur(d.errAgo)+' ago':'None'):'Android only');
     tile('c','',String(activeSlots().length),has?(M[d.mode]||'—'):'on this model');
   }
@@ -8555,6 +8564,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:227,items:[["new","Record & replay: with no recordings, a Start recording button opens Drive and starts recording"],["better","Settings rows have coloured icons like Home and Drive"],["better","Phone battery at 20% or less turns red with Low in the top bar"],["fix","Link diagnostics: Status says No link instead of a cut-off Not connected"],["new","Settings: Backup & restore shows when the last backup was made (orange after 7 days)"],["better","Model cards show the model colour as a dot and a strip"],["new","Sequences: an empty sequence has + Add blocks to open the editor"],["new","Settings: quick search chips under the search box"],["new","Pickers: the last channels you picked come first under Recent"],["better","Top bar: Connecting · 1/3 with a spinner while hubs pair"],["better","Bottom bar: a soft pill behind the open tab"],["new","Settings: What's new shows New after an update"],["new","Gamepad › Copy from another model: the message has UNDO"],["better","Drive tools: Gamepad shows PS4 and its battery when connected"],["better","Home › Tests shows how many of the 3 tests are done"]]},
     {b:226,items:[["new","Home: new errors show on Link diagnostics with a count and a red dot on Home, until Error log is opened"],["new","Drive tools: an empty Record, Sequences or Quick actions shows a yellow ● Record, + New or + Add"],["new","Gamepad: with no gamepad, a 3-step pairing guide with Open Bluetooth settings"],["better","Frames sent says No frames yet instead of an empty black box"],["better","Duplicate this model looks like the Share buttons"],["better","Bigger model colour dots (40 px) and a full-width Save current settings as a profile button"]]},
     {b:225,items:[["fix","Gamepad: a tab tap that does not switch the page (seen on one phone) now still switches, and Error log says what took the tap"]]},
     {b:224,items:[["fix","Gamepad: stick pickers no longer run past the card on narrow phones; long names wrap"],["fix","Gamepad › Button mapping: no empty box or bulb over the picker; Copy from another model shows once"],["fix","Widget settings › Channels: has the ×, and Back closes the list before the settings"],["better","Pickers show the channel colour tag (A1, B1…) on the button too"],["fix","Long row titles (Quiet mode, Restore from backup, Steering eases at speed) wrap instead of being cut off; model colours wrap on small screens"]]},
@@ -8621,6 +8631,7 @@ return API;
     if(!o||!(o.build>0)) o={name:'1.3',build:CHANGES[0].b,date:'',web:!NB||!NB.appInfo};return o}
   var WN_TAG={new:'NEW',better:'IMPROVED',fix:'FIXED'};
   function wnShow(upd){
+    try{localStorage.setItem('mk6wnSeen',String(CHANGES[0].b))}catch(_){}if(window.mk6SetSum) setTimeout(window.mk6SetSum,0);
     var old=document.getElementById('wnSheet');if(old) old.remove();
     var ai=appInfo(), ov=document.createElement('div');ov.id='wnSheet';ov.className='gedit';
     var bx=document.createElement('div');bx.className='gbox wn';bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');ov.appendChild(bx);
@@ -8761,7 +8772,19 @@ return API;
     var d=[on('sLight')?'Light theme':'Dark theme'];var tx=$('#sText small');if(tx&&tx.textContent) d.push(tx.textContent);
     v2T($('#sDispV'),d.join(' · '));
     v2T($('#sCtlV'),on('sFb')?'On':'Off');
+    // build 227: last backup age, and a New badge on What's new after an update
+    var bv=$('#sBkV');if(bv){var lb=store.prefs.lastBackup,dy=lb?Math.floor((Date.now()-lb)/864e5):-1;v2T(bv,lb?(dy<1?'Today':dy===1?'Yesterday':dy+' days ago'):'No backup yet');var bw=!lb||dy>7;if(bv.classList.contains('warn')!==bw) bv.classList.toggle('warn',bw)}
+    var nv=$('#sNewV'),cb=CHANGES[0].b,sn=0;try{sn=+localStorage.getItem('mk6wnSeen')||0;if(!sn){sn=cb;localStorage.setItem('mk6wnSeen',String(cb))}}catch(_){}
+    if(nv){var nw=sn<cb,ht=nw?'New · '+cb:'';if(nv.textContent!==ht) nv.textContent=ht;if(nv.classList.contains('wn-new')!==nw) nv.classList.toggle('wn-new',nw)}
   };
+  // build 227: quick searches under the Settings search box
+  (function(){var q=$('#setQuick'),inp=$('#setSearch');if(!q||!inp) return;
+    q.addEventListener('click',function(e){var b=e.target.closest('button[data-q]');if(!b) return;inp.value=b.getAttribute('data-q');inp.dispatchEvent(new Event('input',{bubbles:true}));feedback('tap')});
+    inp.addEventListener('input',function(){var h=!!inp.value.trim();if(q.hidden!==h) q.hidden=h})})();
+  // build 227: Settings rows get coloured icon tiles like Home and Drive
+  (function(){var K=['#EF9F27','#3b8fe0','#9b6cf0','#3fe0a6','#7c8698','#1D9E75','#E24B4A','#ffc400','#5aa9ff','#c78bff'],i=0;
+    [].forEach.call(document.querySelectorAll('#scrSet .v2-li'),function(li){var ic=li.firstElementChild;if(!ic||ic.tagName.toLowerCase()!=='svg'||!ic.classList.contains('ic')) return;
+      li.classList.add('ic-tile');li.style.setProperty('--k',K[i++%K.length])})})();
   [0,1,2].forEach(function(i){var b=$('#limP'+i);if(b) mdHold(b,i)});
   (function(){var row=$('#dMode');if(row) Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){mdHold(b,+b.getAttribute('data-lp'))})})();
 
@@ -9418,9 +9441,16 @@ return API;
       else{b.innerHTML='<i class="pk-tg pk-none"></i><span></span>';b.querySelector('span').textContent=o.textContent;b.querySelector('i').textContent=/^(none|off|—|-)/i.test(o.textContent.trim())?'–':'';if(!b.querySelector('i').textContent) b.querySelector('i').remove()}
       if(on) b.insertAdjacentHTML('beforeend','<svg class="pk-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>');return b}
     [].forEach.call(s.children,function(c){if(c.tagName==='OPTGROUP'){var h=document.createElement('div');h.className='pk-gh';h.textContent=c.label;list.appendChild(h);[].forEach.call(c.children,function(o){list.appendChild(row(o))})}else if(c.tagName==='OPTION') list.appendChild(row(c))});
+    // build 227: the last channels picked come first under Recent
+    var rec=[];try{rec=JSON.parse(localStorage.getItem('mk6pkRec')||'[]')}catch(_){rec=[]}
+    var opts=[].slice.call(s.options),tg=opts.filter(function(o){return pkTag(o.textContent)});
+    if(tg.length>=5&&rec.length){var ro=[];rec.forEach(function(t){var o=tg.filter(function(x){return pkTag(x.textContent).tag===t})[0];if(o&&o.value!==s.value&&ro.indexOf(o)<0) ro.push(o)});
+      if(ro.length){var hd=function(t,c){var h=document.createElement('div');h.className='pk-gh'+(c?' '+c:'');h.textContent=t;return h};var fr=document.createDocumentFragment();fr.appendChild(hd('Recent','pk-rc'));
+        ro.slice(0,3).forEach(function(o){var r=row(o);r.classList.add('pk-rc');var ck=r.querySelector('.pk-ck');if(ck) ck.remove();r.setAttribute('aria-selected','false');fr.appendChild(r)});fr.appendChild(hd('All','pk-rc'));list.insertBefore(fr,list.firstChild)}}
     list.addEventListener('click',function(e){var b=e.target.closest('.pk-it');if(!b||b.disabled) return;var v=b.getAttribute('data-v');pkClose();feedback('tap');
+      try{var so=[].filter.call(s.options,function(o){return o.value===v})[0],st=so&&pkTag(so.textContent);if(st){rec=rec.filter(function(t){return t!==st.tag});rec.unshift(st.tag);localStorage.setItem('mk6pkRec',JSON.stringify(rec.slice(0,3)))}}catch(_){}
       if(s.value!==v){s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}pkAll()});
-    var q=sh.querySelector('.pk-q');if(q) q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();[].forEach.call(list.children,function(x){if(x.classList.contains('pk-gh')){x.hidden=!!t;return}x.hidden=!!t&&x.textContent.toLowerCase().indexOf(t)<0})});
+    var q=sh.querySelector('.pk-q');if(q) q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();[].forEach.call(list.children,function(x){if(x.classList.contains('pk-gh')||x.classList.contains('pk-rc')){x.hidden=!!t;return}x.hidden=!!t&&x.textContent.toLowerCase().indexOf(t)<0})});
     ov.addEventListener('click',function(e){if(e.target===ov) pkClose()});
     winX(sh,pkClose);winOpen(ov,pkClose);
     var cur=list.querySelector('[aria-selected="true"]');if(cur){cur.scrollIntoView({block:'center'});cur.focus()}}
@@ -9751,7 +9781,8 @@ return API;
     v2T($('#nhWire small'),used+' / '+activeIdx().length+' ports');
     var bt=($('#wrBud')||{}).textContent||'',am=bt.match(/([\d.]+)\s*A(?![A-Za-z])/),pc=bt.match(/(\d+)%\s*of/);
     v2T($('#nhBud small'),am?(am[1]+' A'+(pc?' · '+pc[1]+'%':'')):'—');
-    v2T($('#nhCal small'),tr2('3 tests'));
+    if(!nhPaint._tt||Date.now()-nhPaint._tt>2000){nhPaint._tt=Date.now();var tdn=(C.wckAt?1:0)+(C.calAt?1:0),pr=null;try{pr=window.mk6Problems&&window.mk6Problems()}catch(_){}if(pr&&!pr.list.length) tdn++;nhPaint._td=tdn}
+    var tdv=nhPaint._td||0,cs=$('#nhCal small');if(cs&&cs._td!==tdv){cs._td=tdv;cs.innerHTML='<svg class="ts-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="ts-rf" cx="18" cy="18" r="15" stroke-dasharray="'+(tdv*31.4).toFixed(1)+' 94.2"/></svg>'+tdv+' of 3 done'}
     // build 226 · 1: new errors show on Link diagnostics and as a dot on Home, until Error log is opened
     var en=errNew(),dg=$('#nhDiag'),ds=$('#nhDiag small');
     if(dg&&dg.classList.contains('err-new')!==(en>0)) dg.classList.toggle('err-new',en>0);
@@ -9769,7 +9800,9 @@ return API;
     v2T($('#dtTilt small'),C.tilt&&C.tilt.on?'On':'Off');
     var dtl=$('#dtTilt'),ton=!!(C.tilt&&C.tilt.on);if(dtl&&dtl.getAttribute('aria-pressed')!==String(ton)) dtl.setAttribute('aria-pressed',String(ton));
     var gpz=null;try{gpz=[].filter.call((navigator.getGamepads&&navigator.getGamepads())||[],Boolean)[0]}catch(_){}
-    v2T($('#dtPad small'),gpz?'Ready':'Not found');
+    var hpd=$('#hpad'),hpm=hpd&&!hpd.hidden?(hpd.textContent.match(/(\d+)%/)||[]):[];
+    v2T($('#dtPad small'),gpz?((/054c|sony|wireless controller|dualshock/i.test(gpz.id)?'PS4':'Ready')+(hpm[1]?' · '+hpm[1]+'%':'')):'Not found');
+    var dpd=$('#dtPad');if(dpd&&dpd.classList.contains('pad-on')!==!!gpz) dpd.classList.toggle('pad-on',!!gpz);
     var pr=!!store.prefs.practice,dp=$('#dtPrac');if(dp){dp.setAttribute('aria-pressed',String(pr));v2T(dp.querySelector('small'),pr?'On':'Off')}
   }
   function nhLive(){

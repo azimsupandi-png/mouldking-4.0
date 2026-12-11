@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:227,items:[["new","Record & replay: with no recordings, a Start recording button opens Drive and starts recording"],["better","Settings rows have coloured icons like Home and Drive"],["better","Phone battery at 20% or less turns red with Low in the top bar"],["fix","Link diagnostics: Status says No link instead of a cut-off Not connected"],["new","Settings: Backup & restore shows when the last backup was made (orange after 7 days)"],["better","Model cards show the model colour as a dot and a strip"],["new","Sequences: an empty sequence has + Add blocks to open the editor"],["new","Settings: quick search chips under the search box"],["new","Pickers: the last channels you picked come first under Recent"],["better","Top bar: Connecting · 1/3 with a spinner while hubs pair"],["better","Bottom bar: a soft pill behind the open tab"],["new","Settings: What's new shows New after an update"],["new","Gamepad › Copy from another model: the message has UNDO"],["better","Drive tools: Gamepad shows PS4 and its battery when connected"],["better","Home › Tests shows how many of the 3 tests are done"]]},
     {b:226,items:[["new","Home: new errors show on Link diagnostics with a count and a red dot on Home, until Error log is opened"],["new","Drive tools: an empty Record, Sequences or Quick actions shows a yellow ● Record, + New or + Add"],["new","Gamepad: with no gamepad, a 3-step pairing guide with Open Bluetooth settings"],["better","Frames sent says No frames yet instead of an empty black box"],["better","Duplicate this model looks like the Share buttons"],["better","Bigger model colour dots (40 px) and a full-width Save current settings as a profile button"]]},
     {b:225,items:[["fix","Gamepad: a tab tap that does not switch the page (seen on one phone) now still switches, and Error log says what took the tap"]]},
     {b:224,items:[["fix","Gamepad: stick pickers no longer run past the card on narrow phones; long names wrap"],["fix","Gamepad › Button mapping: no empty box or bulb over the picker; Copy from another model shows once"],["fix","Widget settings › Channels: has the ×, and Back closes the list before the settings"],["better","Pickers show the channel colour tag (A1, B1…) on the button too"],["fix","Long row titles (Quiet mode, Restore from backup, Steering eases at speed) wrap instead of being cut off; model colours wrap on small screens"]]},
@@ -67,6 +68,7 @@
     if(!o||!(o.build>0)) o={name:'1.3',build:CHANGES[0].b,date:'',web:!NB||!NB.appInfo};return o}
   var WN_TAG={new:'NEW',better:'IMPROVED',fix:'FIXED'};
   function wnShow(upd){
+    try{localStorage.setItem('mk6wnSeen',String(CHANGES[0].b))}catch(_){}if(window.mk6SetSum) setTimeout(window.mk6SetSum,0);
     var old=document.getElementById('wnSheet');if(old) old.remove();
     var ai=appInfo(), ov=document.createElement('div');ov.id='wnSheet';ov.className='gedit';
     var bx=document.createElement('div');bx.className='gbox wn';bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');ov.appendChild(bx);
@@ -207,7 +209,19 @@
     var d=[on('sLight')?'Light theme':'Dark theme'];var tx=$('#sText small');if(tx&&tx.textContent) d.push(tx.textContent);
     v2T($('#sDispV'),d.join(' · '));
     v2T($('#sCtlV'),on('sFb')?'On':'Off');
+    // build 227: last backup age, and a New badge on What's new after an update
+    var bv=$('#sBkV');if(bv){var lb=store.prefs.lastBackup,dy=lb?Math.floor((Date.now()-lb)/864e5):-1;v2T(bv,lb?(dy<1?'Today':dy===1?'Yesterday':dy+' days ago'):'No backup yet');var bw=!lb||dy>7;if(bv.classList.contains('warn')!==bw) bv.classList.toggle('warn',bw)}
+    var nv=$('#sNewV'),cb=CHANGES[0].b,sn=0;try{sn=+localStorage.getItem('mk6wnSeen')||0;if(!sn){sn=cb;localStorage.setItem('mk6wnSeen',String(cb))}}catch(_){}
+    if(nv){var nw=sn<cb,ht=nw?'New · '+cb:'';if(nv.textContent!==ht) nv.textContent=ht;if(nv.classList.contains('wn-new')!==nw) nv.classList.toggle('wn-new',nw)}
   };
+  // build 227: quick searches under the Settings search box
+  (function(){var q=$('#setQuick'),inp=$('#setSearch');if(!q||!inp) return;
+    q.addEventListener('click',function(e){var b=e.target.closest('button[data-q]');if(!b) return;inp.value=b.getAttribute('data-q');inp.dispatchEvent(new Event('input',{bubbles:true}));feedback('tap')});
+    inp.addEventListener('input',function(){var h=!!inp.value.trim();if(q.hidden!==h) q.hidden=h})})();
+  // build 227: Settings rows get coloured icon tiles like Home and Drive
+  (function(){var K=['#EF9F27','#3b8fe0','#9b6cf0','#3fe0a6','#7c8698','#1D9E75','#E24B4A','#ffc400','#5aa9ff','#c78bff'],i=0;
+    [].forEach.call(document.querySelectorAll('#scrSet .v2-li'),function(li){var ic=li.firstElementChild;if(!ic||ic.tagName.toLowerCase()!=='svg'||!ic.classList.contains('ic')) return;
+      li.classList.add('ic-tile');li.style.setProperty('--k',K[i++%K.length])})})();
   [0,1,2].forEach(function(i){var b=$('#limP'+i);if(b) mdHold(b,i)});
   (function(){var row=$('#dMode');if(row) Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){mdHold(b,+b.getAttribute('data-lp'))})})();
 
@@ -864,9 +878,16 @@
       else{b.innerHTML='<i class="pk-tg pk-none"></i><span></span>';b.querySelector('span').textContent=o.textContent;b.querySelector('i').textContent=/^(none|off|—|-)/i.test(o.textContent.trim())?'–':'';if(!b.querySelector('i').textContent) b.querySelector('i').remove()}
       if(on) b.insertAdjacentHTML('beforeend','<svg class="pk-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>');return b}
     [].forEach.call(s.children,function(c){if(c.tagName==='OPTGROUP'){var h=document.createElement('div');h.className='pk-gh';h.textContent=c.label;list.appendChild(h);[].forEach.call(c.children,function(o){list.appendChild(row(o))})}else if(c.tagName==='OPTION') list.appendChild(row(c))});
+    // build 227: the last channels picked come first under Recent
+    var rec=[];try{rec=JSON.parse(localStorage.getItem('mk6pkRec')||'[]')}catch(_){rec=[]}
+    var opts=[].slice.call(s.options),tg=opts.filter(function(o){return pkTag(o.textContent)});
+    if(tg.length>=5&&rec.length){var ro=[];rec.forEach(function(t){var o=tg.filter(function(x){return pkTag(x.textContent).tag===t})[0];if(o&&o.value!==s.value&&ro.indexOf(o)<0) ro.push(o)});
+      if(ro.length){var hd=function(t,c){var h=document.createElement('div');h.className='pk-gh'+(c?' '+c:'');h.textContent=t;return h};var fr=document.createDocumentFragment();fr.appendChild(hd('Recent','pk-rc'));
+        ro.slice(0,3).forEach(function(o){var r=row(o);r.classList.add('pk-rc');var ck=r.querySelector('.pk-ck');if(ck) ck.remove();r.setAttribute('aria-selected','false');fr.appendChild(r)});fr.appendChild(hd('All','pk-rc'));list.insertBefore(fr,list.firstChild)}}
     list.addEventListener('click',function(e){var b=e.target.closest('.pk-it');if(!b||b.disabled) return;var v=b.getAttribute('data-v');pkClose();feedback('tap');
+      try{var so=[].filter.call(s.options,function(o){return o.value===v})[0],st=so&&pkTag(so.textContent);if(st){rec=rec.filter(function(t){return t!==st.tag});rec.unshift(st.tag);localStorage.setItem('mk6pkRec',JSON.stringify(rec.slice(0,3)))}}catch(_){}
       if(s.value!==v){s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}pkAll()});
-    var q=sh.querySelector('.pk-q');if(q) q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();[].forEach.call(list.children,function(x){if(x.classList.contains('pk-gh')){x.hidden=!!t;return}x.hidden=!!t&&x.textContent.toLowerCase().indexOf(t)<0})});
+    var q=sh.querySelector('.pk-q');if(q) q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();[].forEach.call(list.children,function(x){if(x.classList.contains('pk-gh')||x.classList.contains('pk-rc')){x.hidden=!!t;return}x.hidden=!!t&&x.textContent.toLowerCase().indexOf(t)<0})});
     ov.addEventListener('click',function(e){if(e.target===ov) pkClose()});
     winX(sh,pkClose);winOpen(ov,pkClose);
     var cur=list.querySelector('[aria-selected="true"]');if(cur){cur.scrollIntoView({block:'center'});cur.focus()}}
@@ -1197,7 +1218,8 @@
     v2T($('#nhWire small'),used+' / '+activeIdx().length+' ports');
     var bt=($('#wrBud')||{}).textContent||'',am=bt.match(/([\d.]+)\s*A(?![A-Za-z])/),pc=bt.match(/(\d+)%\s*of/);
     v2T($('#nhBud small'),am?(am[1]+' A'+(pc?' · '+pc[1]+'%':'')):'—');
-    v2T($('#nhCal small'),tr2('3 tests'));
+    if(!nhPaint._tt||Date.now()-nhPaint._tt>2000){nhPaint._tt=Date.now();var tdn=(C.wckAt?1:0)+(C.calAt?1:0),pr=null;try{pr=window.mk6Problems&&window.mk6Problems()}catch(_){}if(pr&&!pr.list.length) tdn++;nhPaint._td=tdn}
+    var tdv=nhPaint._td||0,cs=$('#nhCal small');if(cs&&cs._td!==tdv){cs._td=tdv;cs.innerHTML='<svg class="ts-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="ts-rf" cx="18" cy="18" r="15" stroke-dasharray="'+(tdv*31.4).toFixed(1)+' 94.2"/></svg>'+tdv+' of 3 done'}
     // build 226 · 1: new errors show on Link diagnostics and as a dot on Home, until Error log is opened
     var en=errNew(),dg=$('#nhDiag'),ds=$('#nhDiag small');
     if(dg&&dg.classList.contains('err-new')!==(en>0)) dg.classList.toggle('err-new',en>0);
@@ -1215,7 +1237,9 @@
     v2T($('#dtTilt small'),C.tilt&&C.tilt.on?'On':'Off');
     var dtl=$('#dtTilt'),ton=!!(C.tilt&&C.tilt.on);if(dtl&&dtl.getAttribute('aria-pressed')!==String(ton)) dtl.setAttribute('aria-pressed',String(ton));
     var gpz=null;try{gpz=[].filter.call((navigator.getGamepads&&navigator.getGamepads())||[],Boolean)[0]}catch(_){}
-    v2T($('#dtPad small'),gpz?'Ready':'Not found');
+    var hpd=$('#hpad'),hpm=hpd&&!hpd.hidden?(hpd.textContent.match(/(\d+)%/)||[]):[];
+    v2T($('#dtPad small'),gpz?((/054c|sony|wireless controller|dualshock/i.test(gpz.id)?'PS4':'Ready')+(hpm[1]?' · '+hpm[1]+'%':'')):'Not found');
+    var dpd=$('#dtPad');if(dpd&&dpd.classList.contains('pad-on')!==!!gpz) dpd.classList.toggle('pad-on',!!gpz);
     var pr=!!store.prefs.practice,dp=$('#dtPrac');if(dp){dp.setAttribute('aria-pressed',String(pr));v2T(dp.querySelector('small'),pr?'On':'Off')}
   }
   function nhLive(){

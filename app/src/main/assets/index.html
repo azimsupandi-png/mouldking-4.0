@@ -2848,6 +2848,54 @@ html.kid body #profNew{display:none!important}
 #swatches .sw{width:40px!important;height:40px!important}
 #limSaveGo{width:100%!important;min-height:44px!important;border:1px dashed #5b6573!important;border-radius:14px!important;display:flex!important;align-items:center!important;justify-content:center!important}
 [data-ui=light] #limSaveGo{border-color:#9aa3b0!important}
+
+/* build 227 */
+#recCard:not(.rc-empty) #rcEmpty{display:none}
+#recCard.rc-empty #recDeck,#recCard.rc-empty #recHint{display:none!important}
+.rc-empty-box{display:grid;justify-items:center;gap:10px;padding:18px 10px 6px;text-align:center}
+.rc-empty-box .rc-eic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:rgba(226,75,74,.15);border:1px solid rgba(226,75,74,.45)}
+.rc-empty-box .rc-eic svg{width:28px;height:28px;fill:none;stroke:#E24B4A;stroke-width:2}
+.rc-empty-box .rc-eic .rc-dot{fill:#E24B4A}
+.rc-empty-box b{font-size:17px;color:var(--fg)}
+.rc-empty-box p{margin:0;color:var(--muted);font-size:14px;line-height:1.4;max-width:290px}
+.rc-empty-box .rc-go{margin-top:6px;min-height:46px;padding:0 22px;border-radius:999px;border:0!important;background:linear-gradient(#ff6b6a,#E24B4A)!important;color:#fff!important;font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
+.rc-empty-box .rc-go i{width:10px;height:10px;border-radius:50%;background:#fff}
+.rc-empty-box small{color:var(--muted);font-size:12px}
+.v2-pill .pbat.low{background:rgba(226,75,74,.14);border-radius:999px;padding:1px 6px}
+.v2-pill .pbat.low::after{content:"Low";margin-left:3px;font:800 10px var(--f-body);color:#fff;background:#E24B4A;border-radius:5px;padding:0 4px}
+#dgStat .dg-s em,#dgStat .dg-s b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.v2-mcard{position:relative}
+.v2-mcard:not(.v2-madd)::before{content:"";position:absolute;left:12px;right:12px;top:0;height:4px;border-radius:0 0 4px 4px;background:var(--mc);z-index:1;pointer-events:none}
+.v2-mcard:not(.v2-madd) .v2-mmain > b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mc);margin-right:6px;vertical-align:1px}
+.sq-it:has(.sq-add){flex-wrap:wrap}
+.sq-add{order:9;flex:1 0 100%;margin-top:10px;min-height:42px;border-radius:12px;border:1.5px dashed rgba(255,196,0,.6);background:rgba(255,196,0,.06);color:#ffd84a;font-weight:700;font-size:14px;cursor:pointer}
+[data-ui=light] .sq-add{color:#7a4f00;border-color:#c99400;background:#fff3c4}
+.set-qk{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.set-qk::-webkit-scrollbar{display:none}
+.set-qk[hidden]{display:none}
+.set-qk button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 13px var(--f-body);cursor:pointer}
+#sBkV.warn{color:#EF9F27}
+#sBkV.warn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#EF9F27;margin-right:6px;vertical-align:1px}
+[data-ui=light] #sBkV.warn{color:#9a5a00}
+#sNewV.wn-new{background:#ffc400;color:#111;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px;max-width:none}
+#scrSet .v2-li.ic-tile > svg.ic:first-child{width:19px;height:19px;padding:7px;margin-left:-4px;border-radius:11px;box-sizing:content-box;flex:none;color:var(--k)!important;background:color-mix(in srgb,var(--k) 15%,transparent);border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}
+.v2-pill[data-st=busy] .ptx::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid rgba(255,196,0,.3);border-top-color:#ffc400;border-radius:50%;vertical-align:-2px;margin-right:6px;animation:pkSpin .8s linear infinite}
+@keyframes pkSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.v2-pill[data-st=busy] .ptx::before{animation:none}}
+#tabbar button[aria-pressed=true] svg{background:rgba(255,196,0,.16);border-radius:999px;padding:4px 14px;box-sizing:content-box;margin:-4px -14px}
+#dtPad.pad-on small{color:#3fe0a6}
+#dtPad.pad-on small::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#1D9E75;margin-right:6px;vertical-align:1px}
+[data-ui=light] #dtPad.pad-on small{color:#0d7a58}
+.ts-ring{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
+.ts-ring circle{fill:none;stroke:rgba(150,160,175,.32);stroke-width:5}
+.ts-ring .ts-rf{stroke:#1D9E75;transform:rotate(-90deg);transform-origin:50% 50%;stroke-linecap:round}
+#nhCal small{max-width:none}
+.toast.t-has{display:flex;align-items:center;gap:10px;pointer-events:auto}
+.toast.t-has[hidden]{display:none}
+.toast .t-ok{flex:none;width:26px;height:26px;border-radius:50%;background:#1D9E75;display:grid;place-items:center}
+.toast .t-ok svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.toast .t-tx{flex:1;text-align:left}
+.toast .t-undo{flex:none;border:0;border-radius:10px;padding:8px 10px;background:rgba(255,196,0,.25);color:#7a4f00;font:800 14px var(--f-body);cursor:pointer;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -3052,13 +3100,14 @@ html.kid body #profNew{display:none!important}
   <section class="v2-scr" id="scrSet" aria-label="Settings">
     <h2 class="v2-big">Settings</h2>
     <label class="v2-search sr-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><input id="setSearch" type="search" placeholder="Search settings… (power, lock, lights)" autocomplete="off" aria-label="Search settings"></label>
+    <div class="set-qk" id="setQuick" role="group" aria-label="Quick searches"><button type="button" data-q="power">Power limit</button><button type="button" data-q="kids">Kids mode</button><button type="button" data-q="backup">Backup</button><button type="button" data-q="theme">Theme</button><button type="button" data-q="lock">Lock board</button><button type="button" data-q="vibration">Vibration</button></div>
     <div class="sr-res" id="setRes" hidden></div>
     <div class="v2-grp v2-lk">Safety</div>
     <button class="v2-li" type="button" data-go="safety"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg><span>Limits &amp; auto-stop</span><small id="sLimV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button class="v2-li v2-lk" type="button" id="sPlay"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg><span>Play time limit (a day)</span><small id="sPlayV">Off</small></button>
     <button class="v2-li v2-lk" type="button" id="sKid"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /><path d="M15 12h.01" /><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /><path d="M9 12h.01" /></svg><span>Kids mode</span><small id="sKidV">Off</small></button>
     <div class="v2-grp">Data</div>
-    <button class="v2-li" type="button" data-go="backup"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 12a9 3 0 0 0 5 2.69" /><path d="M21 9.3V5" /><path d="M3 5v14a9 3 0 0 0 6.47 2.88" /><path d="M12 12v4h4" /><path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16" /></svg><span>Backup &amp; restore</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    <button class="v2-li" type="button" data-go="backup"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 12a9 3 0 0 0 5 2.69" /><path d="M21 9.3V5" /><path d="M3 5v14a9 3 0 0 0 6.47 2.88" /><path d="M12 12v4h4" /><path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16" /></svg><span>Backup &amp; restore</span><small id="sBkV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <div class="v2-grp">Experience</div>
     <button class="v2-li sg-m" type="button" data-go="s-disp" id="sDisp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg><span>Display</span><small id="sDispV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button class="v2-li sg-m" type="button" data-go="s-ctl" id="sCtl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></svg><span>Sound &amp; connection</span><small id="sCtlV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
@@ -3081,7 +3130,7 @@ html.kid body #profNew{display:none!important}
     <div hidden><select id="lang"><option value="en">English</option></select><input id="optSound" type="checkbox" checked><input id="optHaptic" type="checkbox" checked><input id="optRelink" type="checkbox" checked><input id="optFull" type="checkbox" checked></div>
     <div class="v2-grp">About</div>
     <button class="v2-li" type="button" id="sTour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></svg><span>Guided tour</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
-    <button class="v2-li" type="button" id="sNew"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span>What's new</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    <button class="v2-li" type="button" id="sNew"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span>What's new</span><small id="sNewV"></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button class="v2-li" type="button" id="sUpd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg><span>Check for updates</span><small id="sUpdV"></small></button>
     <div class="v2-ver" id="sVer"></div>
   </section>
@@ -3464,6 +3513,7 @@ html.kid body #profNew{display:none!important}
         <div class="sq-hd rc-hd" id="rcHd"><b>Your recordings</b><small id="rcCount"></small></div>
         <div class="sq-list rc-list" id="rcList" role="list"></div>
         <label class="rp-pick" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg><select id="recSel" aria-label="Recording"></select><svg class="ic rp-cd" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+        <div class="rc-empty-box" id="rcEmpty"><span class="rc-eic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" class="rc-dot"/></svg></span><b>No recordings yet</b><p>Drive the model and the app remembers every move, so you can replay it or turn it into a quick button.</p><button class="btn rc-go" type="button" id="rcStartGo"><i aria-hidden="true"></i>Start recording</button><small>Opens Drive and records until you press Stop</small></div>
         <div class="rp-deck" id="recDeck">
           <div class="rp-time"><b id="recPos">0:00</b><span id="recDur">/ 0:00</span><em class="rp-st" id="recStat">Ready</em></div>
           <div class="rp-bar" id="recBar" role="slider" aria-label="Replay position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i><b class="rp-knob"></b></div>
