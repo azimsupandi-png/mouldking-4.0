@@ -77,7 +77,7 @@ try{
   // Value text for widget heads; with direction marks on, +40 shows as ▲40 and -40 as ▼40
   var DIRMK=true; // values show ▲/▼ for direction
   function fmtV(n){n=Math.round(+n||0);return DIRMK?(n>0?'\u25B2'+n:n<0?'\u25BC'+(-n):'0'):fmt(n)}
-  function fmtTime(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+  function fmtTime(ms){ms=+ms;if(!isFinite(ms)||ms<0) ms=0;var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
   function num(v,lo,hi,d){v=+v;return (v>=lo&&v<=hi)?v:d}
   function uid(){return 'p'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36)}
 
@@ -454,7 +454,6 @@ try{
     d.dash=true; // the sideways dashboard is always automatic
     d.dgv=2;
     d.hubNames=[0,1,2].map(function(q){var v=Array.isArray(c.hubNames)?c.hubNames[q]:'';return typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''});
-    d.hubCol=[0,1,2].map(function(q){var v=Array.isArray(c.hubCol)?c.hubCol[q]:'';return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:''});
     d.spring=true;
     var s1=c.s1||{mode:c.mode,a:c.a,b:c.b}, s2=c.s2||{};
     var gh=c.stickHold===true;
@@ -7372,7 +7371,6 @@ try{
     toast(on?'Practice mode: no hub is used, outputs are only shown.':'Practice mode off.');
   }
   function v2Fire(el){if(!el) return;try{el.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}}
-  v2Click('#sPrac',function(){v2Practice(!store.prefs.practice)});
   // build 228: Vibration and Click sound are two switches
   v2Click('#sFb',function(){
     var on=!store.prefs.haptic,c=$('#optHaptic');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
@@ -8169,7 +8167,7 @@ return API;
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
     $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
     $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));var ssn=$('#sSnd');if(ssn) ssn.setAttribute('aria-checked',String(!!store.prefs.sound));
-    $('#sPrac').setAttribute('aria-checked',String(!!store.prefs.practice));
+
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
     v2T($('#hubSub'),'● '+txt+(n>1?' · '+n+' hubs':''));
@@ -8185,7 +8183,7 @@ return API;
     var pl0=store.prefs.playLim||0;v2T($('#sPlayV'),pl0?pl0+' min':'Off');
     var dp=$('#dPlay');if(dp){var lf=v2PlayLeft();if(dp.hidden===!!pl0) dp.hidden=!pl0;if(pl0){v2T(dp.querySelector('b'),v2Clock(lf));v2Tog(dp,'low',lf<=120000)}}
     $('#sLframe').setAttribute('aria-checked',String(store.prefs.lframe!==false));
-    var bbl=bbLoad();v2T($('#sBbV'),bbl.length?new Date(bbl[0].at).toTimeString().slice(0,5):'None yet');
+    var bbl=bbLoad();v2T($('#sBbV'),bbl.length?new Date(bbl[0].at).toTimeString().slice(0,5):'—');
   }
 
   // ---- Hub link diagnostics (numbers from the native Bluetooth side) ----
@@ -8599,8 +8597,9 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:229,items:[["better","Home: hub tabs show each hub's colour"],["better","Sequences: the three patterns fit in one row"],["better","Error log: each error says how long ago"],["new","Home: tap the drive summary for this week's chart"],["new","A reminder to back up after 7 days without one (once a day)"],["new","Model cards show today's play time"],["fix","The hold-a-model tip no longer covers the card text"]]},
-    {b:228,items:[["better","Settings search shows only the results while you type"],["better","Models: a search with no result has Clear search"],["new","Models: a one-time tip says to hold a model for its menu"],["better","Home: Hub wiring says Set up when no port has a part"],["new","Model name shows how many letters are used"],["new","Link diagnostics: Share report"],["new","Hold the top bar: the panel lists each hub as Active or Not found"],["new","A one-time tip for the + button"],["better","Drive: Eco, Normal and Sport show their power"],["new","Theme: Auto follows the phone"],["better","Error log shows each error as a card, by day"],["better","Limits: protections that are off say Turn on"],["new","Tests: a note to set the parts first, with Edit ports"],["better","Tests: Wiring and Calibration say when they were last done"],["new","Sequences: start an empty one from Back and forth, Blink lights or Crane lift"],["new","Sequences: search when there are 6 or more"],["new","Home: last drive, today and E-Stops today"],["better","Cruise shows the held power"],["better","Vibration and Click sound are two switches"],["new","Hubs & names: a colour for each hub"],["better","Templates show how many widgets they add"]]},
+    {b:230,items:[["fix","Hub colours removed from Home and Hubs & names"],["fix","Practice mode is only in Drive tools (removed from Sound & connection)"],["better","E-Stop black box moved to Link diagnostics"],["fix","A recording with no length shows 0:00 instead of NaN:aN"]]},
+    {b:229,items:[["better","Sequences: the three patterns fit in one row"],["better","Error log: each error says how long ago"],["new","Home: tap the drive summary for this week's chart"],["new","A reminder to back up after 7 days without one (once a day)"],["new","Model cards show today's play time"],["fix","The hold-a-model tip no longer covers the card text"]]},
+    {b:228,items:[["better","Settings search shows only the results while you type"],["better","Models: a search with no result has Clear search"],["new","Models: a one-time tip says to hold a model for its menu"],["better","Home: Hub wiring says Set up when no port has a part"],["new","Model name shows how many letters are used"],["new","Link diagnostics: Share report"],["new","Hold the top bar: the panel lists each hub as Active or Not found"],["new","A one-time tip for the + button"],["better","Drive: Eco, Normal and Sport show their power"],["new","Theme: Auto follows the phone"],["better","Error log shows each error as a card, by day"],["better","Limits: protections that are off say Turn on"],["new","Tests: a note to set the parts first, with Edit ports"],["better","Tests: Wiring and Calibration say when they were last done"],["new","Sequences: start an empty one from Back and forth, Blink lights or Crane lift"],["new","Sequences: search when there are 6 or more"],["new","Home: last drive, today and E-Stops today"],["better","Cruise shows the held power"],["better","Vibration and Click sound are two switches"],["better","Templates show how many widgets they add"]]},
 
     {b:227,items:[["new","Record & replay: with no recordings, a Start recording button opens Drive and starts recording"],["better","Settings rows have coloured icons like Home and Drive"],["better","Phone battery at 20% or less turns red with Low in the top bar"],["fix","Link diagnostics: Status says No link instead of a cut-off Not connected"],["new","Settings: Backup & restore shows when the last backup was made (orange after 7 days)"],["better","Model cards show the model colour as a dot and a strip"],["new","Sequences: an empty sequence has + Add blocks to open the editor"],["new","Settings: quick search chips under the search box"],["new","Pickers: the last channels you picked come first under Recent"],["better","Top bar: Connecting · 1/3 with a spinner while hubs pair"],["better","Bottom bar: a soft pill behind the open tab"],["new","Settings: What's new shows New after an update"],["new","Gamepad › Copy from another model: the message has UNDO"],["better","Drive tools: Gamepad shows PS4 and its battery when connected"],["better","Home › Tests shows how many of the 3 tests are done"]]},
     {b:226,items:[["new","Home: new errors show on Link diagnostics with a count and a red dot on Home, until Error log is opened"],["new","Drive tools: an empty Record, Sequences or Quick actions shows a yellow ● Record, + New or + Add"],["new","Gamepad: with no gamepad, a 3-step pairing guide with Open Bluetooth settings"],["better","Frames sent says No frames yet instead of an empty black box"],["better","Duplicate this model looks like the Share buttons"],["better","Bigger model colour dots (40 px) and a full-width Save current settings as a profile button"]]},
@@ -9059,9 +9058,9 @@ return API;
     }
     // build 228: the state of each hub of this model
     (function(){var sl=activeSlots();if(!sl.length) return;var d={};try{d=(LK&&LK.d)||{}}catch(_){}
-      var w=document.createElement('div');w.className='qs-hubs';var hc=(C.hubCol||[]);
+      var w=document.createElement('div');w.className='qs-hubs';
       sl.forEach(function(s,k){var st=!S.connected?'off':(!d.alive||d.alive[k]!==0)?'on':'lost',r=document.createElement('div');r.className='qs-hub qs-'+st;
-        r.innerHTML='<i></i><b></b><span></span>';var ty=C.hubT&&C.hubT[s]===4?'4.0':'6.0';r.querySelector('i').textContent=ty;if(hc[s]) r.querySelector('i').style.borderColor=hc[s];
+        r.innerHTML='<i></i><b></b><span></span>';var ty=C.hubT&&C.hubT[s]===4?'4.0':'6.0';r.querySelector('i').textContent=ty;
         r.querySelector('b').textContent='Hub '+(s+1);r.querySelector('span').textContent=st==='on'?'Active':st==='lost'?'Not found':'Off';w.appendChild(r)});
       ov.querySelector('.qs-in').insertBefore(w,g)})();
     tile('bt','Bluetooth',S.bt!==false,function(){$('#btBtn').click()});
@@ -9546,17 +9545,6 @@ return API;
     if(V2.v==='home'||V2.v==='drive'){var tb=$('#tabbar');if(tb&&store.profiles.length<2) hintOnce('plus',tb,'Tap + to make a new model','hint-plus')}},1200);
   // build 228: widget count on each template
   (function(){[].forEach.call(document.querySelectorAll('.tp-c[data-wiz]'),function(b){var k=b.getAttribute('data-wiz'),t=DTPL&&DTPL[k];if(!t||!t.length||b.querySelector('.tp-n')) return;var e=document.createElement('em');e.className='tp-n';e.textContent=t.length+' widgets';b.appendChild(e)})})();
-  // build 228: a colour for each hub (Hubs & names, and the top-bar panel)
-  var HCOL=['#ffc400','#E24B4A','#3A9BDC','#1D9E75','#9B5DE5'];
-  function hubColPaint(){[0,1,2].forEach(function(s){var inp=$('#hubN'+s),card=inp&&inp.closest('.hubc');if(!card) return;var hs=C.hubs[s];if(hs==null||hs<0) hs=s;var c=(C.hubCol||[])[hs]||'';
-    var n=card.querySelector('.hubc-n');if(n){var bg=c||'',fg=c?(c==='#ffc400'?'#111':'#fff'):'';if(n.style.background!==bg) n.style.background=bg;if(n.style.color!==fg) n.style.color=fg}
-    [].forEach.call(card.querySelectorAll('.hub-cols [data-c]'),function(b){var on=b.getAttribute('data-c')===c;if(b.getAttribute('aria-checked')!==String(on)) b.setAttribute('aria-checked',String(on))})})}
-  (function(){[0,1,2].forEach(function(s){var inp=$('#hubN'+s),card=inp&&inp.closest('.hubc');if(!card||card.querySelector('.hub-cols')) return;
-      var w=document.createElement('div');w.className='hub-cols';w.setAttribute('role','radiogroup');w.setAttribute('aria-label','Hub '+(s+1)+' colour');w.innerHTML='<small>Colour</small>'+HCOL.map(function(c){return '<button type="button" role="radio" data-c="'+c+'" style="--hc:'+c+'" aria-label="Colour '+c+'"></button>'}).join('');
-      inp.insertAdjacentElement('afterend',w);
-      w.addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b) return;var hs=C.hubs[s];if(hs==null||hs<0) hs=s;C.hubCol=C.hubCol||['','',''];C.hubCol[hs]=b.getAttribute('data-c');save();hubColPaint();feedback('tap')})});
-    hubColPaint()})();
-  uiEvery(function(){if(V2.v==='h-hubs') hubColPaint()},1000);
   // build 228: Home drive summary (last drive, today, E-Stops today)
   var DRV={d:'',today:0,last:0,cur:0,seen:0,es:0};
   (function(){try{var o=JSON.parse(localStorage.getItem('mk6drv')||'null');if(o) DRV=Object.assign(DRV,o)}catch(_){}var cut=Date.now()-8*864e5;Object.keys(DRV.days||{}).forEach(function(k){if(new Date(k).getTime()<cut) delete DRV.days[k]})})();
@@ -9853,10 +9841,10 @@ return API;
     var md=document.querySelector('#dMode [aria-pressed=true]'),nCh=activeIdx().length;
     v2T($('#nhSub'),sl.length+(sl.length===1?' hub':' hubs')+' · '+nCh+(nCh===1?' channel':' channels')+(md?' · '+md.textContent.trim():''));
     // hub tabs (two or three hubs)
-    var tb=$('#nhTabs'),tk=sl.join(',')+'|'+NH.slot+'|'+(S.connected?1:0)+'|'+(C.hubCol||[]).join();
+    var tb=$('#nhTabs'),tk=sl.join(',')+'|'+NH.slot+'|'+(S.connected?1:0);
     tb.hidden=sl.length<2;
     if(!tb.hidden&&tb._k!==tk){tb._k=tk;tb.innerHTML='';sl.forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(s===NH.slot));
-      var nm=(C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1));var hcl=(C.hubCol||[])[C.hubs[s]];b.innerHTML=(hcl?'<em class="nh-hc" style="background:'+hcl+'"></em>':'')+'<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
+      var nm=(C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1));b.innerHTML='<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
       b.addEventListener('click',function(){NH.slot=s;nhPaint()});tb.appendChild(b)})}
     // picture: the model's photo, else the hub
     var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||'img/pf/hubpic.webp';

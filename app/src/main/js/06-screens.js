@@ -288,7 +288,6 @@
     toast(on?'Practice mode: no hub is used, outputs are only shown.':'Practice mode off.');
   }
   function v2Fire(el){if(!el) return;try{el.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}}
-  v2Click('#sPrac',function(){v2Practice(!store.prefs.practice)});
   // build 228: Vibration and Click sound are two switches
   v2Click('#sFb',function(){
     var on=!store.prefs.haptic,c=$('#optHaptic');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}

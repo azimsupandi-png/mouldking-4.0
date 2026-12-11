@@ -77,7 +77,7 @@ try{
   // Value text for widget heads; with direction marks on, +40 shows as ▲40 and -40 as ▼40
   var DIRMK=true; // values show ▲/▼ for direction
   function fmtV(n){n=Math.round(+n||0);return DIRMK?(n>0?'\u25B2'+n:n<0?'\u25BC'+(-n):'0'):fmt(n)}
-  function fmtTime(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+  function fmtTime(ms){ms=+ms;if(!isFinite(ms)||ms<0) ms=0;var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
   function num(v,lo,hi,d){v=+v;return (v>=lo&&v<=hi)?v:d}
   function uid(){return 'p'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36)}
 
@@ -454,7 +454,6 @@ try{
     d.dash=true; // the sideways dashboard is always automatic
     d.dgv=2;
     d.hubNames=[0,1,2].map(function(q){var v=Array.isArray(c.hubNames)?c.hubNames[q]:'';return typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''});
-    d.hubCol=[0,1,2].map(function(q){var v=Array.isArray(c.hubCol)?c.hubCol[q]:'';return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:''});
     d.spring=true;
     var s1=c.s1||{mode:c.mode,a:c.a,b:c.b}, s2=c.s2||{};
     var gh=c.stickHold===true;
