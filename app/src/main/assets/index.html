@@ -2958,6 +2958,24 @@ label:has(> #profName){position:relative;display:block}
 .hub-cols button[aria-checked=true]{box-shadow:0 0 0 2px var(--bg,#171a20),0 0 0 4px var(--hc)}
 .tp-n{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:999px;background:rgba(255,196,0,.12);color:#ffd84a;font:700 11px var(--f-body);font-style:normal}
 [data-ui=light] .tp-n{color:#7a4f00;background:#fff3c4}
+
+/* build 229 */
+.nh-hc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;flex:none;vertical-align:0}
+.sq-tpll{order:10;flex:1 0 100%;color:var(--muted);font-size:12px;margin-top:8px}
+.sq-tpl{order:11;flex-wrap:nowrap!important;margin-top:6px!important}
+.sq-tpl button{flex:1;padding:0 6px!important;white-space:nowrap}
+.nh-sum{cursor:pointer}
+.nh-wk{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel)}
+.nh-wk[hidden]{display:none}
+.nh-wkh{display:flex;justify-content:space-between;font:700 12px var(--f-body);color:var(--muted);margin-bottom:8px;letter-spacing:.06em}
+.nh-wkh b{color:var(--fg);font-size:12px;margin:0;display:inline}
+.nh-wkb{display:flex;align-items:flex-end;gap:8px;height:74px}
+.nh-wkb > div{flex:1;display:grid;gap:4px;justify-items:center;align-content:end;border:0;padding:0;background:none}
+.nh-wkb span{width:100%;border-radius:5px;background:#3a414c}
+.nh-wkb span.on{background:#ffc400}
+.nh-wkb small{font:600 10px var(--f-body);color:var(--muted);letter-spacing:0}
+.toast .t-warn{background:#EF9F27;color:#111;font-weight:800}
+.hint1.hint-card{top:-12px;bottom:auto}
 </style>
 </head>
 <body>
@@ -3029,7 +3047,7 @@ label:has(> #profName){position:relative;display:block}
       <div class="nh-tabs" id="nhTabs" role="tablist" aria-label="Hub" hidden></div>
       <div class="nh-grid" id="nhChips"></div>
     </section>
-    <div class="nh-sum" id="nhSum" hidden><div><small>LAST DRIVE</small><b id="nhSumL">—</b></div><div><small>TODAY</small><b id="nhSumT">—</b></div><div><small>E-STOPS</small><b id="nhSumE">0</b></div></div>
+    <div class="nh-sum" id="nhSum" hidden><div><small>LAST DRIVE</small><b id="nhSumL">—</b></div><div><small>TODAY</small><b id="nhSumT">—</b></div><div><small>E-STOPS</small><b id="nhSumE">0</b></div><div class="nh-wk" id="nhWeek" hidden></div></div>
     <div class="nh-tools" id="nhTools">
       <div class="v2-grp nh-grp">Hub tools</div>
       <button class="v2-li nh-li" type="button" id="nhWire" data-go="h-wire"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" /><path d="M17 21v-2" /><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" /><path d="M21 21v-2" /><path d="M3 5V3" /><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" /><path d="M7 5V3" /></svg></span><span>Hub wiring</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhCal" data-go="h-wck"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" /></svg></span><span>Tests</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhDiag" data-go="h-diag"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></span><span>Link diagnostics</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="nhHubs" data-go="h-hubs"><span class="nh-ib" style="--k:#7c8698"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg></span><span>Hubs & names</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>

@@ -128,13 +128,15 @@
   (function(){var b=$('#logBox');if(!b) return;b.addEventListener('toggle',function(){
     clearInterval(v2LogTimer);if(b.open){v2LogPaint();v2LogTimer=setInterval(v2LogPaint,1000)}})})();
   // ---- Error log ----
-  function v2ErrCards(){var bx=$('#errCards');if(!bx) return;var k=ERRLOG.length+':'+(ERRLOG.length?ERRLOG[ERRLOG.length-1].t+ERRLOG[ERRLOG.length-1].n:'');if(bx._k===k) return;bx._k=k;bx.innerHTML='';
+  function errRel(t){var m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(t||''));if(!m) return '';var d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime(),mn=Math.floor((Date.now()-d)/60000);
+    if(mn<0||mn>=24*60) return '';return (mn<1?'just now':mn<60?mn+' min ago':Math.floor(mn/60)+' h ago')+' · '}
+  function v2ErrCards(){var bx=$('#errCards');if(!bx) return;var k=ERRLOG.length+':'+(ERRLOG.length?ERRLOG[ERRLOG.length-1].t+ERRLOG[ERRLOG.length-1].n:'')+':'+Math.floor(Date.now()/60000);if(bx._k===k) return;bx._k=k;bx.innerHTML='';
     if(!ERRLOG.length){var e=document.createElement('p');e.className='err-ok';e.textContent='No errors. Good.';bx.appendChild(e);return}
     var td=new Date(),pad=function(n){return (n<10?'0':'')+n},ds=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},T=ds(td),Y=ds(new Date(td.getTime()-864e5)),last='';
     ERRLOG.slice().reverse().forEach(function(x){var day=String(x.t||'').slice(0,10),lab=day===T?'Today':day===Y?'Yesterday':day;
       if(lab!==last){last=lab;var h=document.createElement('small');h.className='err-day';h.textContent=lab;bx.appendChild(h)}
       var c=document.createElement('div');c.className='err-card'+(/bluetooth|hub|link|gatt/i.test(x.w)?' err-r':'');c.innerHTML='<span class="err-i" aria-hidden="true">!</span><span class="err-t"><b></b> · <span></span><small></small></span>';
-      c.querySelector('b').textContent=x.w;c.querySelector('.err-t > span').textContent=x.m;c.querySelector('small').textContent=String(x.t||'').slice(11,16)+(x.n>1?' · ×'+x.n:'');bx.appendChild(c)})}
+      c.querySelector('b').textContent=x.w;c.querySelector('.err-t > span').textContent=x.m;c.querySelector('small').textContent=errRel(x.t)+String(x.t||'').slice(11,16)+(x.n>1?' · ×'+x.n:'');bx.appendChild(c)})}
   function v2ErrPaint(){v2ErrCards();var pre=$('#errLog');if(!pre) return;var t=mk6ErrText()||tr2('No errors. Good.');if(pre._t!==t){pre._t=t;pre.textContent=t;pre.scrollTop=pre.scrollHeight}
     var sm=$('#errBox summary small');if(sm&&sm.textContent!==(ERRLOG.length?String(ERRLOG.length):'')) sm.textContent=ERRLOG.length?String(ERRLOG.length):''}
   (function(){var b=$('#errBox');if(!b) return;var tm=0;b.addEventListener('toggle',function(){clearInterval(tm);if(b.open){v2ErrPaint();tm=setInterval(v2ErrPaint,1000)}});

@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:229,items:[["better","Home: hub tabs show each hub's colour"],["better","Sequences: the three patterns fit in one row"],["better","Error log: each error says how long ago"],["new","Home: tap the drive summary for this week's chart"],["new","A reminder to back up after 7 days without one (once a day)"],["new","Model cards show today's play time"],["fix","The hold-a-model tip no longer covers the card text"]]},
     {b:228,items:[["better","Settings search shows only the results while you type"],["better","Models: a search with no result has Clear search"],["new","Models: a one-time tip says to hold a model for its menu"],["better","Home: Hub wiring says Set up when no port has a part"],["new","Model name shows how many letters are used"],["new","Link diagnostics: Share report"],["new","Hold the top bar: the panel lists each hub as Active or Not found"],["new","A one-time tip for the + button"],["better","Drive: Eco, Normal and Sport show their power"],["new","Theme: Auto follows the phone"],["better","Error log shows each error as a card, by day"],["better","Limits: protections that are off say Turn on"],["new","Tests: a note to set the parts first, with Edit ports"],["better","Tests: Wiring and Calibration say when they were last done"],["new","Sequences: start an empty one from Back and forth, Blink lights or Crane lift"],["new","Sequences: search when there are 6 or more"],["new","Home: last drive, today and E-Stops today"],["better","Cruise shows the held power"],["better","Vibration and Click sound are two switches"],["new","Hubs & names: a colour for each hub"],["better","Templates show how many widgets they add"]]},
 
     {b:227,items:[["new","Record & replay: with no recordings, a Start recording button opens Drive and starts recording"],["better","Settings rows have coloured icons like Home and Drive"],["better","Phone battery at 20% or less turns red with Low in the top bar"],["fix","Link diagnostics: Status says No link instead of a cut-off Not connected"],["new","Settings: Backup & restore shows when the last backup was made (orange after 7 days)"],["better","Model cards show the model colour as a dot and a strip"],["new","Sequences: an empty sequence has + Add blocks to open the editor"],["new","Settings: quick search chips under the search box"],["new","Pickers: the last channels you picked come first under Recent"],["better","Top bar: Connecting · 1/3 with a spinner while hubs pair"],["better","Bottom bar: a soft pill behind the open tab"],["new","Settings: What's new shows New after an update"],["new","Gamepad › Copy from another model: the message has UNDO"],["better","Drive tools: Gamepad shows PS4 and its battery when connected"],["better","Home › Tests shows how many of the 3 tests are done"]]},
@@ -960,18 +961,30 @@
   uiEvery(function(){if(V2.v==='h-hubs') hubColPaint()},1000);
   // build 228: Home drive summary (last drive, today, E-Stops today)
   var DRV={d:'',today:0,last:0,cur:0,seen:0,es:0};
-  (function(){try{var o=JSON.parse(localStorage.getItem('mk6drv')||'null');if(o) DRV=Object.assign(DRV,o)}catch(_){}})();
+  (function(){try{var o=JSON.parse(localStorage.getItem('mk6drv')||'null');if(o) DRV=Object.assign(DRV,o)}catch(_){}var cut=Date.now()-8*864e5;Object.keys(DRV.days||{}).forEach(function(k){if(new Date(k).getTime()<cut) delete DRV.days[k]})})();
   function drvSave(){try{localStorage.setItem('mk6drv',JSON.stringify(DRV))}catch(_){}}
   var DRVT=Date.now(),DRVS=0;
   setInterval(function(){var now=Date.now(),dt=Math.min(2000,now-DRVT);DRVT=now;var td=v2Today();if(DRV.d!==td){DRV.d=td;DRV.today=0;DRV.es=0}
     var live=!!S.connected&&!document.hidden&&!store.prefs.practice;
-    if(live){DRV.cur+=dt;DRV.today+=dt;DRV.seen=now}else if(DRV.cur&&now-DRV.seen>60000){DRV.last=DRV.cur;DRV.cur=0;drvSave()}
+    if(live){DRV.cur+=dt;DRV.today+=dt;DRV.seen=now;DRV.days=DRV.days||{};DRV.days[td]=DRV.today;DRV.pm=DRV.pm||{};if(DRV.pmd!==td){DRV.pmd=td;DRV.pm={}}DRV.pm[store.active]=(DRV.pm[store.active]||0)+dt}else if(DRV.cur&&now-DRV.seen>60000){DRV.last=DRV.cur;DRV.cur=0;drvSave()}
     if(live&&now-DRVS>10000){DRVS=now;drvSave()}
-    if(V2.v==='home') drvPaint()},1000);
+    if(V2.v==='home'){drvPaint();wkPaint()}},1000);
   function drvMin(ms){var m=Math.round(ms/60000);return !ms?'—':m<1?'<1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
   function drvPaint(){var b=$('#nhSum');if(!b) return;var any=DRV.today>0||DRV.last>0||DRV.cur>0||DRV.es>0;if(b.hidden===any) b.hidden=!any;if(!any) return;
     v2T($('#nhSumL'),drvMin(DRV.cur||DRV.last));v2T($('#nhSumT'),drvMin(DRV.today));v2T($('#nhSumE'),String(DRV.es||0))}
-  window.mk6Drv=function(){return DRV};window.mk6DrvPaint=drvPaint;
+  function wkPaint(){var w=$('#nhWeek');if(!w||w.hidden) return;var days=DRV.days||{},a=[],tot=0,mx=1,nm=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    for(var k=6;k>=0;k--){var d=new Date(Date.now()-k*864e5),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),v=k===0?DRV.today:(days[key]||0);a.push([k===0?'Today':nm[d.getDay()],v]);tot+=v;if(v>mx) mx=v}
+    var key2=a.map(function(x){return Math.round(x[1]/60000)}).join();if(w._k===key2) return;w._k=key2;
+    w.innerHTML='<div class="nh-wkh"><span>THIS WEEK</span><b></b></div><div class="nh-wkb">'+a.map(function(x,i){return '<div><span style="height:'+Math.max(3,Math.round(x[1]/mx*56))+'px"'+(i===6?' class="on"':'')+'></span><small>'+x[0]+'</small></div>'}).join('')+'</div>';
+    w.querySelector('b').textContent=drvMin(tot)}
+  (function(){var b=$('#nhSum');if(b){b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','Drive time. Tap for this week.');b.addEventListener('click',function(){var w=$('#nhWeek');w.hidden=!w.hidden;wkPaint();feedback('tap')})}})();
+  // build 229: a backup reminder once a day after 7 days without one
+  function bkNag(){var lb=store.prefs.lastBackup,td=v2Today(),first=0;try{if(localStorage.getItem('mk6bkNag')===td) return;first=+localStorage.getItem('mk6first')||0;if(!first){first=Date.now();localStorage.setItem('mk6first',String(first))}}catch(_){return}
+    var base=lb||first,dy=Math.floor((Date.now()-base)/864e5);if(dy<7) return;
+    try{localStorage.setItem('mk6bkNag',td)}catch(_){}
+    toast(lb?'No backup for '+dy+' days':'You have never made a backup',8000,function(){v2Go('backup')},'BACK UP')}
+  window.mk6BkNag=bkNag;setTimeout(bkNag,4000);
+  window.mk6Drv=function(){return DRV};window.mk6DrvPaint=drvPaint;window.mk6DrvToday=function(id){return DRV.pmd===v2Today()&&DRV.pm?(DRV.pm[id]||0):0};
   (function(){var _se=setEstop;setEstop=function(on){if(on&&!S.estop){var td=v2Today();if(DRV.d!==td){DRV.d=td;DRV.today=0;DRV.es=0}DRV.es=(DRV.es||0)+1;drvSave()}return _se.apply(this,arguments)}})();
   // build 228: Tests › Edit ports from the "set the parts first" note
   (function(){var g=$('#tsNoPartsGo');if(g) g.addEventListener('click',function(){var e=$('#wckEdit');if(e) e.click();feedback('tap')})})();
@@ -1242,10 +1255,10 @@
     var md=document.querySelector('#dMode [aria-pressed=true]'),nCh=activeIdx().length;
     v2T($('#nhSub'),sl.length+(sl.length===1?' hub':' hubs')+' · '+nCh+(nCh===1?' channel':' channels')+(md?' · '+md.textContent.trim():''));
     // hub tabs (two or three hubs)
-    var tb=$('#nhTabs'),tk=sl.join(',')+'|'+NH.slot+'|'+(S.connected?1:0);
+    var tb=$('#nhTabs'),tk=sl.join(',')+'|'+NH.slot+'|'+(S.connected?1:0)+'|'+(C.hubCol||[]).join();
     tb.hidden=sl.length<2;
     if(!tb.hidden&&tb._k!==tk){tb._k=tk;tb.innerHTML='';sl.forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(s===NH.slot));
-      var nm=(C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1));b.innerHTML='<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
+      var nm=(C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1));var hcl=(C.hubCol||[])[C.hubs[s]];b.innerHTML=(hcl?'<em class="nh-hc" style="background:'+hcl+'"></em>':'')+'<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
       b.addEventListener('click',function(){NH.slot=s;nhPaint()});tb.appendChild(b)})}
     // picture: the model's photo, else the hub
     var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||'img/pf/hubpic.webp';

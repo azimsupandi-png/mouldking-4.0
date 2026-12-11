@@ -3273,7 +3273,7 @@ try{
     if(!C.seq.length){L.innerHTML='<div class="sq-none">No sequences yet. Tap + New to make one.</div>'}
     else L.innerHTML=C.seq.map(function(q){var on=cur&&q.id===cur.id;
       return '<div class="sq-it" role="listitem" tabindex="0" data-id="'+sqEsc(q.id)+'" aria-current="'+(on?'true':'false')+'"><span class="sq-ic">'+SQI+'</span><span class="sq-tx"><b>'+sqEsc(q.name||'(unnamed)')+'</b><small>'+sqEsc(sqMeta(q))+'</small>'+sqTl(q)+'</span>'+
-        (q.tk.b.length?'':'<button class="sq-add" type="button">+ Add blocks</button><span class="sq-tpl"><small>or start from</small><button type="button" data-t="bf">Back and forth</button><button type="button" data-t="bl">Blink lights</button><button type="button" data-t="cl">Crane lift</button></span>')+'<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
+        (q.tk.b.length?'':'<button class="sq-add" type="button">+ Add blocks</button><small class="sq-tpll">Or start from a pattern</small><span class="sq-tpl"><button type="button" data-t="bf">Back &amp; forth</button><button type="button" data-t="bl">Blink lights</button><button type="button" data-t="cl">Crane lift</button></span>')+'<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'sequence')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'sequence')+'">'+SQMORE+'</button></div>'}).join('');
     var sf=$('#sqFind');if(!sf&&L.parentNode){sf=document.createElement('label');sf.className='v2-search sq-find';sf.id='sqFind';sf.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input type="search" autocomplete="off" aria-label="Search sequences">';L.parentNode.insertBefore(sf,L);
       sf.querySelector('input').addEventListener('input',function(){var v=this.value.trim().toLowerCase();[].forEach.call(document.querySelectorAll('#sqList .sq-it'),function(it){var n=(it.querySelector('.sq-tx b')||{}).textContent||'';it.hidden=!!v&&n.toLowerCase().indexOf(v)<0})})}
     if(sf){var many=C.seq.length>=6;sf.hidden=!many;var si=sf.querySelector('input');si.placeholder='Search '+C.seq.length+' sequences…';if(!many&&si.value){si.value=''}else if(si.value) si.dispatchEvent(new Event('input'))}
@@ -3376,9 +3376,9 @@ try{
   function undoHide(){clearTimeout(UNDO.tm);clearInterval(UNDO.iv);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
   window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('.um').textContent:''};
   window.mk6UndoBar=function(){return UNDO.el?UNDO.el.getAttribute('data-f')||'':''};
-  function toast(msg,ms,undo){
+  function toast(msg,ms,undo,act){
     if(!toastEl) return;
-    if(typeof undo==='function'){toastEl.innerHTML='<span class="t-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span class="t-tx"></span><button type="button" class="t-undo">UNDO</button>';
+    if(typeof undo==='function'){toastEl.innerHTML=(act?'<span class="t-ok t-warn" aria-hidden="true">!</span>':'<span class="t-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>')+'<span class="t-tx"></span><button type="button" class="t-undo"></button>';toastEl.querySelector('.t-undo').textContent=act||'UNDO';
       toastEl.querySelector('.t-tx').textContent=msg;toastEl.classList.add('t-has');
       toastEl.querySelector('.t-undo').addEventListener('click',function(e){e.stopPropagation();clearTimeout(toastTimer);toastEl.hidden=true;try{undo()}catch(x){try{mk6Err('Undo',x)}catch(_){}}});
       ms=ms||6000}
@@ -7265,7 +7265,7 @@ try{
       var card=document.createElement('div');card.className='v2-mcard'+(p.id===store.active?' v2on':'');card.style.setProperty('--mc',ACC[(p.cfg&&p.cfg.accent)||0]);
       var main=document.createElement('button');main.type='button';main.className='v2-mmain';
       main.innerHTML='<span class="v2-thw">'+(p.cfg&&p.cfg.photo?'<img class="v2-mph" alt="" src="'+p.cfg.photo+'">':v2Thumb(p.cfg||{}))+(p.cfg&&p.cfg.icon&&!p.cfg.photo?'<span class="v2-mbadge">'+v2MiSvg(p.cfg.icon)+'</span>':'')+'</span><b></b><small></small>';
-      main.querySelector('b').textContent=name;main.querySelector('small').textContent=v2Sub(p);
+      main.querySelector('b').textContent=name;var pmt=window.mk6DrvToday?window.mk6DrvToday(p.id):0;main.querySelector('small').textContent=v2Sub(p)+(pmt>=60000?' · '+Math.round(pmt/60000)+' min today':'');
       var lp=0,lpFired=false;
       main.addEventListener('pointerdown',function(){lpFired=false;clearTimeout(lp);lp=setTimeout(function(){lpFired=true;feedback('hold');mmOpen(card,p)},500)});
       ['pointerup','pointercancel','pointerleave'].forEach(function(ev){main.addEventListener(ev,function(){clearTimeout(lp)})});
@@ -8318,13 +8318,15 @@ return API;
   (function(){var b=$('#logBox');if(!b) return;b.addEventListener('toggle',function(){
     clearInterval(v2LogTimer);if(b.open){v2LogPaint();v2LogTimer=setInterval(v2LogPaint,1000)}})})();
   // ---- Error log ----
-  function v2ErrCards(){var bx=$('#errCards');if(!bx) return;var k=ERRLOG.length+':'+(ERRLOG.length?ERRLOG[ERRLOG.length-1].t+ERRLOG[ERRLOG.length-1].n:'');if(bx._k===k) return;bx._k=k;bx.innerHTML='';
+  function errRel(t){var m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(t||''));if(!m) return '';var d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime(),mn=Math.floor((Date.now()-d)/60000);
+    if(mn<0||mn>=24*60) return '';return (mn<1?'just now':mn<60?mn+' min ago':Math.floor(mn/60)+' h ago')+' · '}
+  function v2ErrCards(){var bx=$('#errCards');if(!bx) return;var k=ERRLOG.length+':'+(ERRLOG.length?ERRLOG[ERRLOG.length-1].t+ERRLOG[ERRLOG.length-1].n:'')+':'+Math.floor(Date.now()/60000);if(bx._k===k) return;bx._k=k;bx.innerHTML='';
     if(!ERRLOG.length){var e=document.createElement('p');e.className='err-ok';e.textContent='No errors. Good.';bx.appendChild(e);return}
     var td=new Date(),pad=function(n){return (n<10?'0':'')+n},ds=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},T=ds(td),Y=ds(new Date(td.getTime()-864e5)),last='';
     ERRLOG.slice().reverse().forEach(function(x){var day=String(x.t||'').slice(0,10),lab=day===T?'Today':day===Y?'Yesterday':day;
       if(lab!==last){last=lab;var h=document.createElement('small');h.className='err-day';h.textContent=lab;bx.appendChild(h)}
       var c=document.createElement('div');c.className='err-card'+(/bluetooth|hub|link|gatt/i.test(x.w)?' err-r':'');c.innerHTML='<span class="err-i" aria-hidden="true">!</span><span class="err-t"><b></b> · <span></span><small></small></span>';
-      c.querySelector('b').textContent=x.w;c.querySelector('.err-t > span').textContent=x.m;c.querySelector('small').textContent=String(x.t||'').slice(11,16)+(x.n>1?' · ×'+x.n:'');bx.appendChild(c)})}
+      c.querySelector('b').textContent=x.w;c.querySelector('.err-t > span').textContent=x.m;c.querySelector('small').textContent=errRel(x.t)+String(x.t||'').slice(11,16)+(x.n>1?' · ×'+x.n:'');bx.appendChild(c)})}
   function v2ErrPaint(){v2ErrCards();var pre=$('#errLog');if(!pre) return;var t=mk6ErrText()||tr2('No errors. Good.');if(pre._t!==t){pre._t=t;pre.textContent=t;pre.scrollTop=pre.scrollHeight}
     var sm=$('#errBox summary small');if(sm&&sm.textContent!==(ERRLOG.length?String(ERRLOG.length):'')) sm.textContent=ERRLOG.length?String(ERRLOG.length):''}
   (function(){var b=$('#errBox');if(!b) return;var tm=0;b.addEventListener('toggle',function(){clearInterval(tm);if(b.open){v2ErrPaint();tm=setInterval(v2ErrPaint,1000)}});
@@ -8597,6 +8599,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:229,items:[["better","Home: hub tabs show each hub's colour"],["better","Sequences: the three patterns fit in one row"],["better","Error log: each error says how long ago"],["new","Home: tap the drive summary for this week's chart"],["new","A reminder to back up after 7 days without one (once a day)"],["new","Model cards show today's play time"],["fix","The hold-a-model tip no longer covers the card text"]]},
     {b:228,items:[["better","Settings search shows only the results while you type"],["better","Models: a search with no result has Clear search"],["new","Models: a one-time tip says to hold a model for its menu"],["better","Home: Hub wiring says Set up when no port has a part"],["new","Model name shows how many letters are used"],["new","Link diagnostics: Share report"],["new","Hold the top bar: the panel lists each hub as Active or Not found"],["new","A one-time tip for the + button"],["better","Drive: Eco, Normal and Sport show their power"],["new","Theme: Auto follows the phone"],["better","Error log shows each error as a card, by day"],["better","Limits: protections that are off say Turn on"],["new","Tests: a note to set the parts first, with Edit ports"],["better","Tests: Wiring and Calibration say when they were last done"],["new","Sequences: start an empty one from Back and forth, Blink lights or Crane lift"],["new","Sequences: search when there are 6 or more"],["new","Home: last drive, today and E-Stops today"],["better","Cruise shows the held power"],["better","Vibration and Click sound are two switches"],["new","Hubs & names: a colour for each hub"],["better","Templates show how many widgets they add"]]},
 
     {b:227,items:[["new","Record & replay: with no recordings, a Start recording button opens Drive and starts recording"],["better","Settings rows have coloured icons like Home and Drive"],["better","Phone battery at 20% or less turns red with Low in the top bar"],["fix","Link diagnostics: Status says No link instead of a cut-off Not connected"],["new","Settings: Backup & restore shows when the last backup was made (orange after 7 days)"],["better","Model cards show the model colour as a dot and a strip"],["new","Sequences: an empty sequence has + Add blocks to open the editor"],["new","Settings: quick search chips under the search box"],["new","Pickers: the last channels you picked come first under Recent"],["better","Top bar: Connecting · 1/3 with a spinner while hubs pair"],["better","Bottom bar: a soft pill behind the open tab"],["new","Settings: What's new shows New after an update"],["new","Gamepad › Copy from another model: the message has UNDO"],["better","Drive tools: Gamepad shows PS4 and its battery when connected"],["better","Home › Tests shows how many of the 3 tests are done"]]},
@@ -9556,18 +9559,30 @@ return API;
   uiEvery(function(){if(V2.v==='h-hubs') hubColPaint()},1000);
   // build 228: Home drive summary (last drive, today, E-Stops today)
   var DRV={d:'',today:0,last:0,cur:0,seen:0,es:0};
-  (function(){try{var o=JSON.parse(localStorage.getItem('mk6drv')||'null');if(o) DRV=Object.assign(DRV,o)}catch(_){}})();
+  (function(){try{var o=JSON.parse(localStorage.getItem('mk6drv')||'null');if(o) DRV=Object.assign(DRV,o)}catch(_){}var cut=Date.now()-8*864e5;Object.keys(DRV.days||{}).forEach(function(k){if(new Date(k).getTime()<cut) delete DRV.days[k]})})();
   function drvSave(){try{localStorage.setItem('mk6drv',JSON.stringify(DRV))}catch(_){}}
   var DRVT=Date.now(),DRVS=0;
   setInterval(function(){var now=Date.now(),dt=Math.min(2000,now-DRVT);DRVT=now;var td=v2Today();if(DRV.d!==td){DRV.d=td;DRV.today=0;DRV.es=0}
     var live=!!S.connected&&!document.hidden&&!store.prefs.practice;
-    if(live){DRV.cur+=dt;DRV.today+=dt;DRV.seen=now}else if(DRV.cur&&now-DRV.seen>60000){DRV.last=DRV.cur;DRV.cur=0;drvSave()}
+    if(live){DRV.cur+=dt;DRV.today+=dt;DRV.seen=now;DRV.days=DRV.days||{};DRV.days[td]=DRV.today;DRV.pm=DRV.pm||{};if(DRV.pmd!==td){DRV.pmd=td;DRV.pm={}}DRV.pm[store.active]=(DRV.pm[store.active]||0)+dt}else if(DRV.cur&&now-DRV.seen>60000){DRV.last=DRV.cur;DRV.cur=0;drvSave()}
     if(live&&now-DRVS>10000){DRVS=now;drvSave()}
-    if(V2.v==='home') drvPaint()},1000);
+    if(V2.v==='home'){drvPaint();wkPaint()}},1000);
   function drvMin(ms){var m=Math.round(ms/60000);return !ms?'—':m<1?'<1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
   function drvPaint(){var b=$('#nhSum');if(!b) return;var any=DRV.today>0||DRV.last>0||DRV.cur>0||DRV.es>0;if(b.hidden===any) b.hidden=!any;if(!any) return;
     v2T($('#nhSumL'),drvMin(DRV.cur||DRV.last));v2T($('#nhSumT'),drvMin(DRV.today));v2T($('#nhSumE'),String(DRV.es||0))}
-  window.mk6Drv=function(){return DRV};window.mk6DrvPaint=drvPaint;
+  function wkPaint(){var w=$('#nhWeek');if(!w||w.hidden) return;var days=DRV.days||{},a=[],tot=0,mx=1,nm=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    for(var k=6;k>=0;k--){var d=new Date(Date.now()-k*864e5),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),v=k===0?DRV.today:(days[key]||0);a.push([k===0?'Today':nm[d.getDay()],v]);tot+=v;if(v>mx) mx=v}
+    var key2=a.map(function(x){return Math.round(x[1]/60000)}).join();if(w._k===key2) return;w._k=key2;
+    w.innerHTML='<div class="nh-wkh"><span>THIS WEEK</span><b></b></div><div class="nh-wkb">'+a.map(function(x,i){return '<div><span style="height:'+Math.max(3,Math.round(x[1]/mx*56))+'px"'+(i===6?' class="on"':'')+'></span><small>'+x[0]+'</small></div>'}).join('')+'</div>';
+    w.querySelector('b').textContent=drvMin(tot)}
+  (function(){var b=$('#nhSum');if(b){b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','Drive time. Tap for this week.');b.addEventListener('click',function(){var w=$('#nhWeek');w.hidden=!w.hidden;wkPaint();feedback('tap')})}})();
+  // build 229: a backup reminder once a day after 7 days without one
+  function bkNag(){var lb=store.prefs.lastBackup,td=v2Today(),first=0;try{if(localStorage.getItem('mk6bkNag')===td) return;first=+localStorage.getItem('mk6first')||0;if(!first){first=Date.now();localStorage.setItem('mk6first',String(first))}}catch(_){return}
+    var base=lb||first,dy=Math.floor((Date.now()-base)/864e5);if(dy<7) return;
+    try{localStorage.setItem('mk6bkNag',td)}catch(_){}
+    toast(lb?'No backup for '+dy+' days':'You have never made a backup',8000,function(){v2Go('backup')},'BACK UP')}
+  window.mk6BkNag=bkNag;setTimeout(bkNag,4000);
+  window.mk6Drv=function(){return DRV};window.mk6DrvPaint=drvPaint;window.mk6DrvToday=function(id){return DRV.pmd===v2Today()&&DRV.pm?(DRV.pm[id]||0):0};
   (function(){var _se=setEstop;setEstop=function(on){if(on&&!S.estop){var td=v2Today();if(DRV.d!==td){DRV.d=td;DRV.today=0;DRV.es=0}DRV.es=(DRV.es||0)+1;drvSave()}return _se.apply(this,arguments)}})();
   // build 228: Tests › Edit ports from the "set the parts first" note
   (function(){var g=$('#tsNoPartsGo');if(g) g.addEventListener('click',function(){var e=$('#wckEdit');if(e) e.click();feedback('tap')})})();
@@ -9838,10 +9853,10 @@ return API;
     var md=document.querySelector('#dMode [aria-pressed=true]'),nCh=activeIdx().length;
     v2T($('#nhSub'),sl.length+(sl.length===1?' hub':' hubs')+' · '+nCh+(nCh===1?' channel':' channels')+(md?' · '+md.textContent.trim():''));
     // hub tabs (two or three hubs)
-    var tb=$('#nhTabs'),tk=sl.join(',')+'|'+NH.slot+'|'+(S.connected?1:0);
+    var tb=$('#nhTabs'),tk=sl.join(',')+'|'+NH.slot+'|'+(S.connected?1:0)+'|'+(C.hubCol||[]).join();
     tb.hidden=sl.length<2;
     if(!tb.hidden&&tb._k!==tk){tb._k=tk;tb.innerHTML='';sl.forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(s===NH.slot));
-      var nm=(C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1));b.innerHTML='<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
+      var nm=(C.hubNames&&C.hubNames[C.hubs[s]])||('Hub '+(s+1));var hcl=(C.hubCol||[])[C.hubs[s]];b.innerHTML=(hcl?'<em class="nh-hc" style="background:'+hcl+'"></em>':'')+'<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
       b.addEventListener('click',function(){NH.slot=s;nhPaint()});tb.appendChild(b)})}
     // picture: the model's photo, else the hub
     var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||'img/pf/hubpic.webp';
