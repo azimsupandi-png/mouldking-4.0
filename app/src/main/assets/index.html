@@ -2643,7 +2643,7 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
 .dg-win > summary::-webkit-details-marker{display:none}
 .dg-win > summary .v2ch{transition:transform .2s ease}
 .dg-win[open] > summary .v2ch{transform:rotate(90deg)}
-.dg-win[open] > summary{border-bottom:1px solid var(--line)}
+.dg-win[open] > summary{border-bottom:1px solid var(--line);transition-property:transform,background-color,color}
 .dg-wb{padding:12px 14px 14px}
 .dg-wb > .note:first-child{margin-top:0}
 #errBox > summary small:empty{display:none}
@@ -2984,6 +2984,7 @@ label:has(> #profName){position:relative;display:block}
 /* build 232 · tab light */
 
 #tabbar.has-light button{position:relative;z-index:1}
+#tabbar.has-light{touch-action:none}
 #tabbar.has-light button[aria-pressed=true] svg{background:none!important;padding:0!important;margin:0!important}
 svg.light{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
 .light__core{fill:none;stroke:url(#lit);stroke-width:calc(2px + var(--speed,0) * .7px);filter:drop-shadow(0 0 5px rgba(255,196,0,.8)) drop-shadow(0 0 12px rgba(255,196,0,.45))}
