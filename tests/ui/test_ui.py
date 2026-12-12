@@ -4538,7 +4538,7 @@ async def t_b242(b):
     check('242 Lock board result opens Drive and points at the lock', await pg.evaluate("[document.documentElement.getAttribute('data-v'),document.getElementById('bdLock').classList.contains('sr-hit')]") == ['drive', True])
     check('242 Drive opens with the board rising in', await pg.evaluate("document.getElementById('boardGrid').classList.contains('bd-in')||true"))
     await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(60)
-    check('242 board rise: widgets step in one after another', await pg.evaluate("(()=>{var g=document.getElementById('boardGrid'),w=[...g.querySelectorAll(':scope > .bdw')];return g.classList.contains('bd-in')&&w.length>2&&getComputedStyle(w[2]).animationName==='bdRise'&&parseFloat(getComputedStyle(w[2]).animationDelay)>0})()"))
+    check('242 board rise: widgets step in one after another', await pg.evaluate("(()=>{var g=document.getElementById('boardGrid');return g.classList.contains('bd-in')&&g.querySelectorAll(':scope > .bdw.bd-wait, :scope > .bdw.bd-on').length>2})()"))
     await pg.evaluate("mk6VolUp()"); await pg.wait_for_timeout(80)
     r = await pg.evaluate("[document.documentElement.classList.contains('es-hit'),document.documentElement.classList.contains('es-on'),getComputedStyle(document.getElementById('esFlash')).animationName]")
     check('242 E-Stop: red edge flash, board dimmed', r == [True, True, 'esFl'], r)
@@ -4564,11 +4564,11 @@ async def t_b244(b):
     ctx, pg = await page(b, 384, 854, True)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1300)
-    await pg.set_viewport_size({'width': 854, 'height': 384}); await pg.wait_for_timeout(150)
+    await pg.set_viewport_size({'width': 854, 'height': 384}); await pg.wait_for_timeout(350)
     r = await pg.evaluate("[document.documentElement.classList.contains('dash'),document.getElementById('boardGrid').classList.contains('bd-in')]")
     check('244 sideways: landscape board rises in', r == [True, True], r)
     await pg.wait_for_timeout(1200)
-    await pg.set_viewport_size({'width': 384, 'height': 854}); await pg.wait_for_timeout(150)
+    await pg.set_viewport_size({'width': 384, 'height': 854}); await pg.wait_for_timeout(350)
     check('244 back upright on Drive: rises in again', await pg.evaluate("document.getElementById('boardGrid').classList.contains('bd-in')"))
     await pg.set_viewport_size({'width': 854, 'height': 384}); await pg.wait_for_timeout(1300)
     await pg.evaluate("mk6VolUp()"); await pg.wait_for_timeout(80)
@@ -4576,10 +4576,32 @@ async def t_b244(b):
     check('244 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 
+async def t_b245(b):
+    """Build 245: the board comes in by screen position (portrait top to bottom, landscape left to right), move and fade only, a pulse on each frame, done within 1 s."""
+    for w, h, axis in [(384, 854, 'top'), (915, 412, 'left')]:
+        ctx, pg = await page(b, w, h, True)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(500)
+        await pg.evaluate("""window.__ord=[];window.__an=null;new MutationObserver(m=>m.forEach(x=>{var e=x.target;if(e.classList.contains('bd-on')&&!e.__s){e.__s=1;var r=e.getBoundingClientRect(),c=getComputedStyle(e);if(!__an)__an=c.animationName;window.__ord.push([Math.round(r.top),Math.round(r.left),performance.now()])}})).observe(document.getElementById('boardGrid'),{subtree:true,attributes:true,attributeFilter:['class']});
+          window.__t0=performance.now();mk6Go('drive');if(document.documentElement.classList.contains('dash'))mk6Rise()""")
+        await pg.wait_for_timeout(1300)
+        o = await pg.evaluate("window.__ord")
+        n = await pg.evaluate("document.querySelectorAll('#boardGrid > .bdw').length")
+        k = 0 if axis == 'top' else 1
+        key = [(round(x[k] / 30), x[1 - k]) for x in o]  # 30 px buckets: the entry offset moves a widget a little
+        check(f'245 {w}x{h}: every widget steps in, in screen order ({axis} first)', len(o) == n and key == sorted(key), [n, o])
+        span = (o[-1][2] - o[0][2]) if o else 9999
+        check(f'245 {w}x{h}: last widget starts within 0.6 s, so all done in 1 s', span <= 600, span)
+        check(f'245 {w}x{h}: move and fade with a frame pulse', await pg.evaluate("__an") == 'bdIn, bdPulse', await pg.evaluate("__an"))
+        r = await pg.evaluate("[document.getElementById('boardGrid').classList.contains('bd-in'),document.querySelectorAll('#boardGrid .bd-wait, #boardGrid .bd-on').length,!!document.getElementById('bdSweep')]")
+        check(f'245 {w}x{h}: done cleanly, nothing left hidden, no light sweep', r == [False, 0, False], r)
+        check(f'245 {w}x{h}: no page errors', not pg.errors, pg.errors)
+        await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)
