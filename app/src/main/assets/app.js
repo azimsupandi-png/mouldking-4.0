@@ -536,7 +536,7 @@ try{
   function cleanKid(k){k=(k&&typeof k==='object')?k:{};var pin=(typeof k.pin==='string'&&/^\d{4}$/.test(k.pin))?k.pin:'';return {on:k.on===true&&!!pin,lim:num(k.lim,20,80,40),pin:pin}}
   // build 214: saved order of the Drive tools / Hub tools rows (element ids)
   function ordOf(v){return Array.isArray(v)?v.filter(function(x){return typeof x==='string'&&/^[a-zA-Z]{2,20}$/.test(x)}).slice(0,16):[]}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd)}}
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd)}}
   var store={active:null,profiles:[],prefs:cleanPrefs()};
   try{
     var raw=localStorage.getItem('mk6v2');
@@ -7173,7 +7173,7 @@ try{
     var m=document.querySelector('main');if(!m) return;
     var dir=(V2ORD[t]||0)>=(V2ORD[v2LastTab]||0)?'r':'l';v2LastTab=t;
     // Web Animations restart the slide without forcing a full layout of the new screen first (that made tab switches slow)
-    if(m.animate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){try{if(m._v2a) m._v2a.cancel();m._v2a=m.animate([{opacity:.4,transform:'translateX('+(dir==='r'?14:-14)+'px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'})}catch(_){}}
+    if(m.animate&&!rmOn()){try{if(m._v2a) m._v2a.cancel();m._v2a=m.animate([{opacity:.4,transform:'translateX('+(dir==='r'?14:-14)+'px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'})}catch(_){}}
   }
   function v2Tick(){if(store.prefs.haptic&&NB&&NB.haptic){try{NB.haptic('dial')}catch(_){}}}
   Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'),function(b){b.addEventListener('click',function(){
@@ -8493,7 +8493,14 @@ return API;
       r.appendChild(a);r.appendChild(w);e.appendChild(r);bn.parentNode.insertBefore(e,bn.nextSibling);v2E.bd=e;
     }
   })();
-  function v2Theme(){
+  // build 233: Animations setting. On = always animate, Off = never, Auto = follow the phone.
+  // The CSS motion rules sit in @media (prefers-reduced-motion:…) blocks; we switch those blocks on or off.
+  function rmOn(){var a=store.prefs.anim;if(a==='on') return false;if(a==='off') return true;return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+  function animApply(){var a=store.prefs.anim||'on';document.documentElement.setAttribute('data-anim',a);
+    [].forEach.call(document.styleSheets,function(sh){var rs;try{rs=sh.cssRules}catch(_){return}
+      [].forEach.call(rs||[],function(r){if(!r.media||r.type!==4) return;if(r._mk6o==null) r._mk6o=r.media.mediaText;var o=r._mk6o,m=/^\(prefers-reduced-motion:\s*(reduce|no-preference)\)$/.exec(o.replace(/\s+/g,' ').trim());if(!m) return;
+        var t=a==='auto'?o:((m[1]==='reduce')===(a==='off')?'all':'not all');if(r.media.mediaText!==t) r.media.mediaText=t})})}
+  function v2Theme(){animApply();
     var au=store.prefs.ui==='auto',lt=store.prefs.ui==='light'||(au&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches));if((R2.getAttribute('data-ui')==='light')!==lt) R2.setAttribute('data-ui',lt?'light':'dark');
     var sl=$('#sLight');if(sl) sl.setAttribute('aria-checked',String(lt));
     // Android status / navigation bars follow the theme
@@ -8506,6 +8513,7 @@ return API;
     var dm=true;
     if(PAL.g!==(cb?PALCB.g:PAL0.g)||DIRMK!==dm){palSet(cb);DIRMK=dm;if(typeof syncBoard==='function'&&R2._pal!==undefined) syncBoard()}R2._pal=1;
     var fs=store.prefs.fs||100;if(R2._fs!==fs){R2._fs=fs;try{if(NB&&NB.textZoom) NB.textZoom(fs)}catch(_){}}
+    v2T($('#sAnimV'),{on:'On',off:'Off',auto:'Follow phone'}[store.prefs.anim||'on']);
     v2T($('#sTextV'),fs>=130?'Largest':fs>=115?'Large':'Normal');
   }
   (function(){var t=$('#sTheme');if(t) t.addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(!b) return;var v=b.getAttribute('data-th');
@@ -8513,6 +8521,7 @@ return API;
   try{var mqL=matchMedia('(prefers-color-scheme: light)'),mqF=function(){if(store.prefs.ui==='auto') v2Theme()};if(mqL.addEventListener) mqL.addEventListener('change',mqF);else if(mqL.addListener) mqL.addListener(mqF)}catch(_){}
   v2Click('#sHC',function(){store.prefs.hc=!store.prefs.hc;save();v2Theme();});
   v2Click('#sCB',function(){store.prefs.cb=!store.prefs.cb;save();v2Theme();toast(store.prefs.cb?'Colour-blind colours on: blue, orange and vermillion.':'Normal colours.')});
+  v2Click('#sAnim',function(){var a=store.prefs.anim||'on';store.prefs.anim=a==='on'?'off':a==='off'?'auto':'on';save();v2Theme();feedback('tap')});
   v2Click('#sText',function(){var f=store.prefs.fs||100;store.prefs.fs=f>=130?100:f>=115?130:115;save();v2Theme();feedback('ok');
     if(!(NB&&NB.textZoom)) toast('Text size works in the Android app.')});
 
@@ -9476,7 +9485,7 @@ return API;
   function pkLabel(s){var o=s.options[s.selectedIndex];return o?o.textContent:''}
   function pkSync(b){var s=b._sel;if(!s||!s.isConnected){b.remove();return}var t=pkLabel(s),l=b.querySelector('.pk-l');if(l._t!==t){l._t=t;b.dataset.t=t;var tg=pkTag(t);l.textContent='';if(tg){var i=document.createElement('i');i.className='pk-tg';i.textContent=tg.tag;i.style.background=tg.col||'#3a414c';if(tg.col===PCOL.D) i.style.color='#141414';var sp=document.createElement('span');sp.textContent=tg.name;l.appendChild(i);l.appendChild(sp)}else l.textContent=t}if(b.disabled!==s.disabled) b.disabled=s.disabled;var hd=!!s.hidden;if(b.hidden!==hd) b.hidden=hd;b.classList.toggle('pk-lb',s.classList.contains('haslb'))}
   function pkClose(){if(pkOpenEl){var o=pkOpenEl;pkOpenEl=null;exitGhost(o);o.remove();return true}return false}
-  function exitGhost(o){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;var g=document.createElement('div');g.className='ex-ghost';g.setAttribute('aria-hidden','true');g.innerHTML=o.outerHTML.replace(/\bpk-(ov|sh)\b/g,'pkx-$1').replace(/\bid="[^"]*"/g,'');document.body.appendChild(g);setTimeout(function(){g.remove()},220)}catch(_){}}
+  function exitGhost(o){try{if(rmOn()) return;var g=document.createElement('div');g.className='ex-ghost';g.setAttribute('aria-hidden','true');g.innerHTML=o.outerHTML.replace(/\bpk-(ov|sh)\b/g,'pkx-$1').replace(/\bid="[^"]*"/g,'');document.body.appendChild(g);setTimeout(function(){g.remove()},220)}catch(_){}}
   function pkOpen(s){if(s.disabled) return;pkClose();
     var ov=document.createElement('div');ov.className='pk-ov';var sh=document.createElement('div');sh.className='pk-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
     var title=pkTitle(s);sh.setAttribute('aria-label',title);
@@ -9586,7 +9595,7 @@ return API;
     tb.insertBefore(sv,tb.firstChild);tb.classList.add('has-light');
     var core=sv.querySelector('.light__core'),halo=sv.querySelector('.light__halo');
     var R=21,ax=0,bx=0,av=0,bv=0,to=0,from=0,cy=0,vert=false,run=false,last=0,ready=false,drag=null,noClick=0;
-    var RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+    var RM={get matches(){return rmOn()}};
     function tabs(){return [].filter.call(tb.querySelectorAll('button[data-tab]'),function(b){return b.offsetParent&&/^(home|drive|models|settings)$/.test(b.getAttribute('data-tab'))})}
     function ctr(b){var i=b.querySelector('svg')||b,r=i.getBoundingClientRect(),t=tb.getBoundingClientRect();return {x:r.left-t.left+r.width/2,y:r.top-t.top+r.height/2}}
     function ease(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
@@ -9625,7 +9634,7 @@ return API;
     tb.addEventListener('click',function(e){if(Date.now()-noClick<400&&!e.__mk6){e.stopPropagation();e.preventDefault()}},true);
   })();
   // build 232: motion for pages, sheets, windows and menus (all off with reduced motion)
-  (function(){var R=document.documentElement,RMQ=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+  (function(){var R=document.documentElement,RMQ={get matches(){return rmOn()}};
     var TABS={home:1,drive:1,models:1,settings:1},prev=R.getAttribute('data-v'),backAt=0;
     var bk=window.mk6Back;if(bk) window.mk6Back=function(){backAt=Date.now();return bk.apply(this,arguments)};
     document.addEventListener('click',function(e){if(e.target.closest('.v2-back,[data-back],.sub-back,.v2-hd > button:first-child')) backAt=Date.now()},true);

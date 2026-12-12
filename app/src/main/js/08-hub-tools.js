@@ -305,7 +305,14 @@
       r.appendChild(a);r.appendChild(w);e.appendChild(r);bn.parentNode.insertBefore(e,bn.nextSibling);v2E.bd=e;
     }
   })();
-  function v2Theme(){
+  // build 233: Animations setting. On = always animate, Off = never, Auto = follow the phone.
+  // The CSS motion rules sit in @media (prefers-reduced-motion:…) blocks; we switch those blocks on or off.
+  function rmOn(){var a=store.prefs.anim;if(a==='on') return false;if(a==='off') return true;return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+  function animApply(){var a=store.prefs.anim||'on';document.documentElement.setAttribute('data-anim',a);
+    [].forEach.call(document.styleSheets,function(sh){var rs;try{rs=sh.cssRules}catch(_){return}
+      [].forEach.call(rs||[],function(r){if(!r.media||r.type!==4) return;if(r._mk6o==null) r._mk6o=r.media.mediaText;var o=r._mk6o,m=/^\(prefers-reduced-motion:\s*(reduce|no-preference)\)$/.exec(o.replace(/\s+/g,' ').trim());if(!m) return;
+        var t=a==='auto'?o:((m[1]==='reduce')===(a==='off')?'all':'not all');if(r.media.mediaText!==t) r.media.mediaText=t})})}
+  function v2Theme(){animApply();
     var au=store.prefs.ui==='auto',lt=store.prefs.ui==='light'||(au&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches));if((R2.getAttribute('data-ui')==='light')!==lt) R2.setAttribute('data-ui',lt?'light':'dark');
     var sl=$('#sLight');if(sl) sl.setAttribute('aria-checked',String(lt));
     // Android status / navigation bars follow the theme
@@ -318,6 +325,7 @@
     var dm=true;
     if(PAL.g!==(cb?PALCB.g:PAL0.g)||DIRMK!==dm){palSet(cb);DIRMK=dm;if(typeof syncBoard==='function'&&R2._pal!==undefined) syncBoard()}R2._pal=1;
     var fs=store.prefs.fs||100;if(R2._fs!==fs){R2._fs=fs;try{if(NB&&NB.textZoom) NB.textZoom(fs)}catch(_){}}
+    v2T($('#sAnimV'),{on:'On',off:'Off',auto:'Follow phone'}[store.prefs.anim||'on']);
     v2T($('#sTextV'),fs>=130?'Largest':fs>=115?'Large':'Normal');
   }
   (function(){var t=$('#sTheme');if(t) t.addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(!b) return;var v=b.getAttribute('data-th');
@@ -325,6 +333,7 @@
   try{var mqL=matchMedia('(prefers-color-scheme: light)'),mqF=function(){if(store.prefs.ui==='auto') v2Theme()};if(mqL.addEventListener) mqL.addEventListener('change',mqF);else if(mqL.addListener) mqL.addListener(mqF)}catch(_){}
   v2Click('#sHC',function(){store.prefs.hc=!store.prefs.hc;save();v2Theme();});
   v2Click('#sCB',function(){store.prefs.cb=!store.prefs.cb;save();v2Theme();toast(store.prefs.cb?'Colour-blind colours on: blue, orange and vermillion.':'Normal colours.')});
+  v2Click('#sAnim',function(){var a=store.prefs.anim||'on';store.prefs.anim=a==='on'?'off':a==='off'?'auto':'on';save();v2Theme();feedback('tap')});
   v2Click('#sText',function(){var f=store.prefs.fs||100;store.prefs.fs=f>=130?100:f>=115?130:115;save();v2Theme();feedback('ok');
     if(!(NB&&NB.textZoom)) toast('Text size works in the Android app.')});
 

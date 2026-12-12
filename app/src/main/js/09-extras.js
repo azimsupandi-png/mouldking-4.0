@@ -880,7 +880,7 @@
   function pkLabel(s){var o=s.options[s.selectedIndex];return o?o.textContent:''}
   function pkSync(b){var s=b._sel;if(!s||!s.isConnected){b.remove();return}var t=pkLabel(s),l=b.querySelector('.pk-l');if(l._t!==t){l._t=t;b.dataset.t=t;var tg=pkTag(t);l.textContent='';if(tg){var i=document.createElement('i');i.className='pk-tg';i.textContent=tg.tag;i.style.background=tg.col||'#3a414c';if(tg.col===PCOL.D) i.style.color='#141414';var sp=document.createElement('span');sp.textContent=tg.name;l.appendChild(i);l.appendChild(sp)}else l.textContent=t}if(b.disabled!==s.disabled) b.disabled=s.disabled;var hd=!!s.hidden;if(b.hidden!==hd) b.hidden=hd;b.classList.toggle('pk-lb',s.classList.contains('haslb'))}
   function pkClose(){if(pkOpenEl){var o=pkOpenEl;pkOpenEl=null;exitGhost(o);o.remove();return true}return false}
-  function exitGhost(o){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;var g=document.createElement('div');g.className='ex-ghost';g.setAttribute('aria-hidden','true');g.innerHTML=o.outerHTML.replace(/\bpk-(ov|sh)\b/g,'pkx-$1').replace(/\bid="[^"]*"/g,'');document.body.appendChild(g);setTimeout(function(){g.remove()},220)}catch(_){}}
+  function exitGhost(o){try{if(rmOn()) return;var g=document.createElement('div');g.className='ex-ghost';g.setAttribute('aria-hidden','true');g.innerHTML=o.outerHTML.replace(/\bpk-(ov|sh)\b/g,'pkx-$1').replace(/\bid="[^"]*"/g,'');document.body.appendChild(g);setTimeout(function(){g.remove()},220)}catch(_){}}
   function pkOpen(s){if(s.disabled) return;pkClose();
     var ov=document.createElement('div');ov.className='pk-ov';var sh=document.createElement('div');sh.className='pk-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
     var title=pkTitle(s);sh.setAttribute('aria-label',title);
@@ -990,7 +990,7 @@
     tb.insertBefore(sv,tb.firstChild);tb.classList.add('has-light');
     var core=sv.querySelector('.light__core'),halo=sv.querySelector('.light__halo');
     var R=21,ax=0,bx=0,av=0,bv=0,to=0,from=0,cy=0,vert=false,run=false,last=0,ready=false,drag=null,noClick=0;
-    var RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+    var RM={get matches(){return rmOn()}};
     function tabs(){return [].filter.call(tb.querySelectorAll('button[data-tab]'),function(b){return b.offsetParent&&/^(home|drive|models|settings)$/.test(b.getAttribute('data-tab'))})}
     function ctr(b){var i=b.querySelector('svg')||b,r=i.getBoundingClientRect(),t=tb.getBoundingClientRect();return {x:r.left-t.left+r.width/2,y:r.top-t.top+r.height/2}}
     function ease(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
@@ -1029,7 +1029,7 @@
     tb.addEventListener('click',function(e){if(Date.now()-noClick<400&&!e.__mk6){e.stopPropagation();e.preventDefault()}},true);
   })();
   // build 232: motion for pages, sheets, windows and menus (all off with reduced motion)
-  (function(){var R=document.documentElement,RMQ=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+  (function(){var R=document.documentElement,RMQ={get matches(){return rmOn()}};
     var TABS={home:1,drive:1,models:1,settings:1},prev=R.getAttribute('data-v'),backAt=0;
     var bk=window.mk6Back;if(bk) window.mk6Back=function(){backAt=Date.now();return bk.apply(this,arguments)};
     document.addEventListener('click',function(e){if(e.target.closest('.v2-back,[data-back],.sub-back,.v2-hd > button:first-child')) backAt=Date.now()},true);
