@@ -8566,7 +8566,8 @@ return API;
   }
   // ---- Search every setting by name ----
   var SR_SCR=[['#scrSet','settings'],['#wrCard','h-wire'],['#wrBudget','h-bud'],['#hubDiag','h-diag'],['#hubAdv','h-hubs'],['#hubCard','h-hubs'],['#scrHome','home'],['#calCard','h-cal'],['#wckCard','h-wck'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
-  var SR_WHERE={settings:'Settings','s-disp':'Settings › Display','s-ctl':'Settings › Sound & connection',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-ctl':'Settings › Sound & connection',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_EXTRA=[['Lock board','Stop changes to the board layout','drive','#bdLock','locked layout'],['Lock hub wiring','Stop changes to the wiring picture','h-wire','#wrLock','locked']];
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};
@@ -8577,10 +8578,12 @@ return API;
         else t=n.textContent;
         t=t.replace(/\s+/g,' ').trim();if(t.length<3||t.length>70) continue;
         var tg=n.closest('.v2-li, .set-row, label, details, .rec-row, .card')||n;
-        var k=sv[1]+'|'+t;if(seen[k]) continue;seen[k]=1;
+        var k=srNorm(t);if(seen[k]) continue;seen[k]=1; // build 242: one result per setting, even when it sits on two pages
         var vv=sv[1];if(vv==='settings'&&tg.closest){if(tg.closest('.sg-d')) vv='s-disp';else if(tg.closest('.sg-c')) vv='s-ctl'}
         out.push({t:t,v:vv,el:tg,n:srNorm(t)});
       }});
+    // build 242: settings that live on other pages (the board lock is on Drive)
+    SR_EXTRA.forEach(function(x){var el=document.querySelector(x[3]);if(el&&!seen[srNorm(x[0])]){seen[srNorm(x[0])]=1;out.push({t:x[0],s:x[1],v:x[2],el:el,n:srNorm(x[0]+' '+(x[4]||''))})}});
     return out;
   }
   function srScore(q,n){if(!q) return 0;var p=n.indexOf(q);if(p===0) return 4;if(p>0) return n.charAt(p-1)===' '?3.5:3;
@@ -8600,9 +8603,13 @@ return API;
     var q=srNorm(inp.value);box.innerHTML='';box.hidden=!q;var sc=$('#scrSet');if(sc&&sc.classList.contains('srch')!==!!q) sc.classList.toggle('srch',!!q);if(!q) return;
     var L=srIndex().map(function(r){return [srScore(q,r.n),r]}).filter(function(x){return x[0]>0}).sort(function(a,b){return b[0]-a[0]||a[1].t.length-b[1].t.length}).slice(0,8);
     if(!L.length){var e=document.createElement('p');e.className='note';e.textContent='No setting matches.';box.appendChild(e);return}
+    var best=L.some(function(x){return x[0]>=3.5})&&L.some(function(x){return x[0]<3.5}),hd=0;
+    function srHd(t){var h=document.createElement('p');h.className='sr-hd';h.textContent=t;box.appendChild(h)}
     L.forEach(function(x){var r=x[1],b=document.createElement('button');b.type='button';b.className='sr-it';
+      if(best&&hd===0&&x[0]>=3.5){srHd('Best match');hd=1}else if(best&&hd<2&&x[0]<3.5){srHd('Also mentions \u201c'+inp.value.trim()+'\u201d');hd=2}
       var nm=document.createElement('span'),p=srNorm(r.t).indexOf(q);
       if(p>=0&&r.t.length===srNorm(r.t).length){nm.appendChild(document.createTextNode(r.t.slice(0,p)));var m=document.createElement('mark');m.textContent=r.t.slice(p,p+q.length);nm.appendChild(m);nm.appendChild(document.createTextNode(r.t.slice(p+q.length)))}else nm.textContent=r.t;
+      if(r.s){var sub=document.createElement('em');sub.textContent=r.s;nm.appendChild(sub)}
       var w=document.createElement('small');w.textContent=SR_WHERE[r.v]||'';b.appendChild(nm);b.appendChild(w);
       b.addEventListener('click',function(){srGo(r)});box.appendChild(b)});
   }
@@ -9226,10 +9233,16 @@ return API;
       b.innerHTML=k?v2MiSvg(k):'<span class="v2-noic">—</span>';
       b.addEventListener('click',function(){C.icon=k;save();v2MiPaint();feedback('ok')});box.appendChild(b);
     });
+    // build 242: the photo is the 8th tile of the grid (tap to choose, x to remove)
+    var t=document.createElement('button');t.type='button';t.className='v2-icb v2-pht';t.id='mPhotoT';t.setAttribute('aria-label','Choose photo');
+    t.innerHTML='<span class="v2-phc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg><small>Photo</small></span><span class="v2-phx" role="button" aria-label="Remove photo">\u00d7</span>';
+    t.addEventListener('click',function(e){if(e.target.closest('.v2-phx')){var x=$('#mPhotoX');if(x) x.click();return}var p=$('#mPhoto');if(p) p.click()});
+    box.appendChild(t);
   })();
   function v2MiPaint(){
     Array.prototype.forEach.call(document.querySelectorAll('#mIcons .v2-icb'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ic')===(C.icon||'')))});
     var px=$('#mPhotoX');if(px) px.hidden=!C.photo;
+    var pt=$('#mPhotoT');if(pt){pt.classList.toggle('has-ph',!!C.photo);pt.style.backgroundImage=C.photo?'url("'+C.photo+'")':'';pt.setAttribute('aria-pressed',String(!!C.photo));pt.setAttribute('aria-label',C.photo?'Change photo':'Choose photo')}
     // the knob next to the model name shows the photo or icon
     var sig=(C.photo?C.photo.length:0)+'|'+(C.icon||'')+'|'+store.active+'|'+profLbl(activeProfile()||{});
     Array.prototype.forEach.call(document.querySelectorAll('.v2-mchip .v2-knob, #scrHome .v2-knob'),function(kn){
@@ -10396,6 +10409,17 @@ return API;
     document.getElementById('tsAll').addEventListener('click',function(){if(!window.mk6WrChk.ports().length){window.mk6TsCal();return}window.mk6WrChk.start(true,true)});
   })();
 
+  // build 242: the board rises in, one widget after another, when Drive opens
+  (function(){var R=document.documentElement,g=$('#boardGrid'),was=R.getAttribute('data-v'),tm=0;if(!g) return;
+    function rise(){if(rmOn()||R.classList.contains('dash')&&false) return;var k=0;[].forEach.call(g.children,function(w){if(w.classList&&w.classList.contains('bdw')) w.style.setProperty('--bi',Math.min(k++,10))});
+      g.classList.remove('bd-in');void g.offsetWidth;g.classList.add('bd-in');clearTimeout(tm);tm=setTimeout(function(){g.classList.remove('bd-in')},1100)}
+    new MutationObserver(function(){var v=R.getAttribute('data-v');if(v==='drive'&&was!=='drive') rise();was=v}).observe(R,{attributes:true,attributeFilter:['data-v']});
+    window.mk6Rise=rise})();
+  // build 242: E-Stop hits hard: the screen edge flashes red, the widgets shake and then dim
+  (function(){var fl=document.createElement('div');fl.id='esFlash';fl.setAttribute('aria-hidden','true');document.body.appendChild(fl);var R=document.documentElement,tm=0;
+    var bn=$('#esBanner');if(bn) new MutationObserver(function(){R.classList.toggle('es-on',!bn.hidden)}).observe(bn,{attributes:true,attributeFilter:['hidden']});
+    var _se=setEstop;setEstop=function(on){var hit=on&&!S.estop;var r=_se.apply(this,arguments);
+      if(hit&&!rmOn()){R.classList.remove('es-hit');void fl.offsetWidth;R.classList.add('es-hit');clearTimeout(tm);tm=setTimeout(function(){R.classList.remove('es-hit')},1000)}return r}})();
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 

@@ -366,7 +366,8 @@
   }
   // ---- Search every setting by name ----
   var SR_SCR=[['#scrSet','settings'],['#wrCard','h-wire'],['#wrBudget','h-bud'],['#hubDiag','h-diag'],['#hubAdv','h-hubs'],['#hubCard','h-hubs'],['#scrHome','home'],['#calCard','h-cal'],['#wckCard','h-wck'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
-  var SR_WHERE={settings:'Settings','s-disp':'Settings › Display','s-ctl':'Settings › Sound & connection',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-ctl':'Settings › Sound & connection',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_EXTRA=[['Lock board','Stop changes to the board layout','drive','#bdLock','locked layout'],['Lock hub wiring','Stop changes to the wiring picture','h-wire','#wrLock','locked']];
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};
@@ -377,10 +378,12 @@
         else t=n.textContent;
         t=t.replace(/\s+/g,' ').trim();if(t.length<3||t.length>70) continue;
         var tg=n.closest('.v2-li, .set-row, label, details, .rec-row, .card')||n;
-        var k=sv[1]+'|'+t;if(seen[k]) continue;seen[k]=1;
+        var k=srNorm(t);if(seen[k]) continue;seen[k]=1; // build 242: one result per setting, even when it sits on two pages
         var vv=sv[1];if(vv==='settings'&&tg.closest){if(tg.closest('.sg-d')) vv='s-disp';else if(tg.closest('.sg-c')) vv='s-ctl'}
         out.push({t:t,v:vv,el:tg,n:srNorm(t)});
       }});
+    // build 242: settings that live on other pages (the board lock is on Drive)
+    SR_EXTRA.forEach(function(x){var el=document.querySelector(x[3]);if(el&&!seen[srNorm(x[0])]){seen[srNorm(x[0])]=1;out.push({t:x[0],s:x[1],v:x[2],el:el,n:srNorm(x[0]+' '+(x[4]||''))})}});
     return out;
   }
   function srScore(q,n){if(!q) return 0;var p=n.indexOf(q);if(p===0) return 4;if(p>0) return n.charAt(p-1)===' '?3.5:3;
@@ -400,9 +403,13 @@
     var q=srNorm(inp.value);box.innerHTML='';box.hidden=!q;var sc=$('#scrSet');if(sc&&sc.classList.contains('srch')!==!!q) sc.classList.toggle('srch',!!q);if(!q) return;
     var L=srIndex().map(function(r){return [srScore(q,r.n),r]}).filter(function(x){return x[0]>0}).sort(function(a,b){return b[0]-a[0]||a[1].t.length-b[1].t.length}).slice(0,8);
     if(!L.length){var e=document.createElement('p');e.className='note';e.textContent='No setting matches.';box.appendChild(e);return}
+    var best=L.some(function(x){return x[0]>=3.5})&&L.some(function(x){return x[0]<3.5}),hd=0;
+    function srHd(t){var h=document.createElement('p');h.className='sr-hd';h.textContent=t;box.appendChild(h)}
     L.forEach(function(x){var r=x[1],b=document.createElement('button');b.type='button';b.className='sr-it';
+      if(best&&hd===0&&x[0]>=3.5){srHd('Best match');hd=1}else if(best&&hd<2&&x[0]<3.5){srHd('Also mentions \u201c'+inp.value.trim()+'\u201d');hd=2}
       var nm=document.createElement('span'),p=srNorm(r.t).indexOf(q);
       if(p>=0&&r.t.length===srNorm(r.t).length){nm.appendChild(document.createTextNode(r.t.slice(0,p)));var m=document.createElement('mark');m.textContent=r.t.slice(p,p+q.length);nm.appendChild(m);nm.appendChild(document.createTextNode(r.t.slice(p+q.length)))}else nm.textContent=r.t;
+      if(r.s){var sub=document.createElement('em');sub.textContent=r.s;nm.appendChild(sub)}
       var w=document.createElement('small');w.textContent=SR_WHERE[r.v]||'';b.appendChild(nm);b.appendChild(w);
       b.addEventListener('click',function(){srGo(r)});box.appendChild(b)});
   }

@@ -609,10 +609,16 @@
       b.innerHTML=k?v2MiSvg(k):'<span class="v2-noic">—</span>';
       b.addEventListener('click',function(){C.icon=k;save();v2MiPaint();feedback('ok')});box.appendChild(b);
     });
+    // build 242: the photo is the 8th tile of the grid (tap to choose, x to remove)
+    var t=document.createElement('button');t.type='button';t.className='v2-icb v2-pht';t.id='mPhotoT';t.setAttribute('aria-label','Choose photo');
+    t.innerHTML='<span class="v2-phc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg><small>Photo</small></span><span class="v2-phx" role="button" aria-label="Remove photo">\u00d7</span>';
+    t.addEventListener('click',function(e){if(e.target.closest('.v2-phx')){var x=$('#mPhotoX');if(x) x.click();return}var p=$('#mPhoto');if(p) p.click()});
+    box.appendChild(t);
   })();
   function v2MiPaint(){
     Array.prototype.forEach.call(document.querySelectorAll('#mIcons .v2-icb'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ic')===(C.icon||'')))});
     var px=$('#mPhotoX');if(px) px.hidden=!C.photo;
+    var pt=$('#mPhotoT');if(pt){pt.classList.toggle('has-ph',!!C.photo);pt.style.backgroundImage=C.photo?'url("'+C.photo+'")':'';pt.setAttribute('aria-pressed',String(!!C.photo));pt.setAttribute('aria-label',C.photo?'Change photo':'Choose photo')}
     // the knob next to the model name shows the photo or icon
     var sig=(C.photo?C.photo.length:0)+'|'+(C.icon||'')+'|'+store.active+'|'+profLbl(activeProfile()||{});
     Array.prototype.forEach.call(document.querySelectorAll('.v2-mchip .v2-knob, #scrHome .v2-knob'),function(kn){
@@ -1779,6 +1785,17 @@
     document.getElementById('tsAll').addEventListener('click',function(){if(!window.mk6WrChk.ports().length){window.mk6TsCal();return}window.mk6WrChk.start(true,true)});
   })();
 
+  // build 242: the board rises in, one widget after another, when Drive opens
+  (function(){var R=document.documentElement,g=$('#boardGrid'),was=R.getAttribute('data-v'),tm=0;if(!g) return;
+    function rise(){if(rmOn()||R.classList.contains('dash')&&false) return;var k=0;[].forEach.call(g.children,function(w){if(w.classList&&w.classList.contains('bdw')) w.style.setProperty('--bi',Math.min(k++,10))});
+      g.classList.remove('bd-in');void g.offsetWidth;g.classList.add('bd-in');clearTimeout(tm);tm=setTimeout(function(){g.classList.remove('bd-in')},1100)}
+    new MutationObserver(function(){var v=R.getAttribute('data-v');if(v==='drive'&&was!=='drive') rise();was=v}).observe(R,{attributes:true,attributeFilter:['data-v']});
+    window.mk6Rise=rise})();
+  // build 242: E-Stop hits hard: the screen edge flashes red, the widgets shake and then dim
+  (function(){var fl=document.createElement('div');fl.id='esFlash';fl.setAttribute('aria-hidden','true');document.body.appendChild(fl);var R=document.documentElement,tm=0;
+    var bn=$('#esBanner');if(bn) new MutationObserver(function(){R.classList.toggle('es-on',!bn.hidden)}).observe(bn,{attributes:true,attributeFilter:['hidden']});
+    var _se=setEstop;setEstop=function(on){var hit=on&&!S.estop;var r=_se.apply(this,arguments);
+      if(hit&&!rmOn()){R.classList.remove('es-hit');void fl.offsetWidth;R.classList.add('es-hit');clearTimeout(tm);tm=setTimeout(function(){R.classList.remove('es-hit')},1000)}return r}})();
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 
