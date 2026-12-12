@@ -1787,9 +1787,12 @@
 
   // build 242: the board rises in, one widget after another, when Drive opens
   (function(){var R=document.documentElement,g=$('#boardGrid'),was=R.getAttribute('data-v'),tm=0;if(!g) return;
-    function rise(){if(rmOn()||R.classList.contains('dash')&&false) return;var k=0;[].forEach.call(g.children,function(w){if(w.classList&&w.classList.contains('bdw')) w.style.setProperty('--bi',Math.min(k++,10))});
+    function rise(){if(rmOn()) return;var k=0;[].forEach.call(g.children,function(w){if(w.classList&&w.classList.contains('bdw')) w.style.setProperty('--bi',Math.min(k++,10))});
       g.classList.remove('bd-in');void g.offsetWidth;g.classList.add('bd-in');clearTimeout(tm);tm=setTimeout(function(){g.classList.remove('bd-in')},1100)}
-    new MutationObserver(function(){var v=R.getAttribute('data-v');if(v==='drive'&&was!=='drive') rise();was=v}).observe(R,{attributes:true,attributeFilter:['data-v']});
+    var dsh=R.classList.contains('dash');
+    new MutationObserver(function(){var v=R.getAttribute('data-v'),d=R.classList.contains('dash');
+      // build 244: turning the phone sideways (or back) also brings the board in
+      if((v==='drive'&&was!=='drive')||(d!==dsh&&(d||v==='drive'))) setTimeout(rise,30);was=v;dsh=d}).observe(R,{attributes:true,attributeFilter:['data-v','class']});
     window.mk6Rise=rise})();
   // build 242: E-Stop hits hard: the screen edge flashes red, the widgets shake and then dim
   (function(){var fl=document.createElement('div');fl.id='esFlash';fl.setAttribute('aria-hidden','true');document.body.appendChild(fl);var R=document.documentElement,tm=0;
