@@ -3097,12 +3097,14 @@ html[data-ui=light]:not(.dash) #setRes .sr-hd:first-child{color:#8a5a00}
 html.es-on #boardGrid > .bdw:not(.v2-es){filter:saturate(.35) brightness(.72);transition:filter .5s}
 #esFlash{position:fixed;inset:0;pointer-events:none;z-index:9000;opacity:0}
 @media (prefers-reduced-motion:no-preference){
-#boardGrid.bd-in > .bdw.bd-wait{opacity:0}
-#boardGrid.bd-in > .bdw.bd-on{animation:bdIn .42s cubic-bezier(.22,.8,.3,1) both,bdPulse .44s ease-out both}
+#boardGrid.bd-pre > .bdw,#boardGrid.bd-in > .bdw.bd-wait{opacity:0}
+#boardGrid.bd-in > .bdw{will-change:transform,opacity}
+#boardGrid.bd-in > .bdw.bd-on::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 2px rgba(235,240,248,.7),0 0 16px 2px rgba(235,240,248,.28);opacity:0;animation:bdPulse .5s ease-out both;will-change:opacity}
+#boardGrid.bd-in > .bdw.bd-on{animation:bdIn .42s cubic-bezier(.22,.8,.3,1) both}
 html:not(.dash) #boardGrid.bd-in > .bdw.bd-on{--bdx:0px;--bdy:-16px}
 html.dash #boardGrid.bd-in > .bdw.bd-on{--bdx:-26px;--bdy:0px}
 @keyframes bdIn{from{opacity:0;transform:translate(var(--bdx),var(--bdy))}to{opacity:1;transform:none}}
-@keyframes bdPulse{0%{box-shadow:0 0 0 0 rgba(235,240,248,0)}30%{box-shadow:0 0 0 2px rgba(235,240,248,.7),0 0 18px 2px rgba(235,240,248,.28)}100%{box-shadow:0 0 0 9px rgba(235,240,248,0),0 0 0 0 rgba(235,240,248,0)}}
+@keyframes bdPulse{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 html.es-hit #esFlash{animation:esFl .95s ease-out both}
 @keyframes esFl{0%{opacity:0;box-shadow:inset 0 0 0 0 rgba(226,75,74,0)}12%{opacity:1;box-shadow:inset 0 0 120px 30px rgba(226,75,74,.85);background:rgba(226,75,74,.16)}100%{opacity:0;box-shadow:inset 0 0 40px 6px rgba(226,75,74,.3);background:rgba(226,75,74,0)}}
 html.es-hit #boardGrid > .bdw:not(.v2-es){animation:esShk .5s ease-out}

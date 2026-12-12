@@ -10414,7 +10414,8 @@ return API;
     // build 245: widgets step in by their place on screen: portrait top to bottom (from above), landscape left to right (from the left).
     // Only movement and fade (no size change), a pulse on each frame, all done within one second; a new start (turning the phone) begins clean.
     var W=[],tms=[],clr=0,gen=0;
-    function stop(){tms.forEach(clearTimeout);tms=[];clearTimeout(clr);W.forEach(function(x){x.classList.remove('bd-on','bd-wait')});W=[]}
+    function stop(){tms.forEach(clearTimeout);tms=[];clearTimeout(clr);clearTimeout(settle);W.forEach(function(x){x.classList.remove('bd-on','bd-wait')});W=[]}
+    var settle=0,pre=0;
     function rise(tries){if(rmOn()) return;stop();tries=tries|0;var me=++gen;
       var ws=[].filter.call(g.children,function(w){return w.classList&&w.classList.contains('bdw')&&w.getClientRects().length});
       var box=g.getBoundingClientRect();if(!ws.length||box.width<10||box.height<10){g.classList.remove('bd-in');if(tries<8) tms.push(setTimeout(function(){rise(tries+1)},60));return}
@@ -10422,14 +10423,18 @@ return API;
       W=ws.map(function(w){var r=w.getBoundingClientRect();return {w:w,e:Math.round(vert?r.top:r.left),o:Math.round(vert?r.left:r.top)}})
         .sort(function(p,q){return (p.e-q.e)||(p.o-q.o)}).map(function(x){return x.w});
       W.forEach(function(w){w.classList.remove('bd-on');w.classList.add('bd-wait')});
-      g.classList.add('bd-in');
+      g.classList.add('bd-in');g.classList.remove('bd-pre');clearTimeout(pre);
       var n=W.length,step=n>1?Math.min(70,560/(n-1)):0; // last widget starts by 0.56 s and ends by 1 s
       W.forEach(function(w,i){tms.push(setTimeout(function(){if(me!==gen) return;w.classList.remove('bd-wait');void w.offsetWidth;w.classList.add('bd-on')},Math.round(i*step)))});
       clr=setTimeout(function(){if(me!==gen) return;g.classList.remove('bd-in');W.forEach(function(w){w.classList.remove('bd-on','bd-wait')});W=[]},Math.round((n-1)*step)+480)}
     var dsh=R.classList.contains('dash');
     new MutationObserver(function(){var v=R.getAttribute('data-v'),d=R.classList.contains('dash');
       // build 244: turning the phone sideways (or back) also brings the board in
-      if((v==='drive'&&was!=='drive')||(d!==dsh&&(d||v==='drive'))) setTimeout(rise,30);was=v;dsh=d}).observe(R,{attributes:true,attributeFilter:['data-v','class']});
+      // build 246: hide the board in the same frame (no flash of the finished board), then start once the new size has settled
+      if((v==='drive'&&was!=='drive')||(d!==dsh&&(d||v==='drive'))) hold();was=v;dsh=d}).observe(R,{attributes:true,attributeFilter:['data-v','class']});
+    function hold(){if(rmOn()) return;stop();g.classList.add('bd-pre');clearTimeout(pre);pre=setTimeout(function(){g.classList.remove('bd-pre')},1500);wait()}
+    function wait(){clearTimeout(settle);settle=setTimeout(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){rise()})})},90)}
+    window.addEventListener('resize',function(){if(g.classList.contains('bd-pre')) wait()});
     window.mk6Rise=rise})();
   // build 242: E-Stop hits hard: the screen edge flashes red, the widgets shake and then dim
   (function(){var fl=document.createElement('div');fl.id='esFlash';fl.setAttribute('aria-hidden','true');document.body.appendChild(fl);var R=document.documentElement,tm=0;
