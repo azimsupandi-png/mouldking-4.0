@@ -4428,10 +4428,27 @@ async def t_b234(b):
     check('234 window opens with its line already dim (no white flash)', c == want, [c, want])
     await ctx.close()
 
+async def t_b235(b):
+    """Build 235: (+) opens Templates and the tab light goes to (+) as a bigger ring, not to Models."""
+    ctx, pg = await page(b, 384, 854, True)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("localStorage.setItem('mk6hint_plus','1');document.querySelectorAll('.hint1').forEach(h=>h.remove());mk6Go('home')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("document.getElementById('tabPlus').click()"); await pg.wait_for_timeout(120)
+    check('235 (+): the light is on its way', await pg.evaluate("mk6Light().run"))
+    await pg.wait_for_timeout(1500)
+    px = await pg.evaluate("(()=>{var t=document.getElementById('tabbar').getBoundingClientRect(),r=document.querySelector('#tabPlus svg').getBoundingClientRect();return r.left-t.left+r.width/2})()")
+    r = await pg.evaluate("[document.documentElement.getAttribute('data-v'),document.getElementById('tabPlus').getAttribute('aria-pressed'),document.querySelector('#tabbar [data-tab=models]').getAttribute('aria-pressed'),mk6Light().ring,Math.round(mk6Light().r),mk6Light().ax]")
+    check('235 Templates: (+) lit, Models not, ring 36 round (+)', r[:5] == ['tpl', 'true', 'false', True, 36] and abs(r[5] - px) < 1, [r, px])
+    await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(1600)
+    r = await pg.evaluate("[document.getElementById('tabPlus').getAttribute('aria-pressed'),document.querySelector('#tabbar [aria-pressed=true]').getAttribute('data-tab'),Math.round(mk6Light().r),mk6Light().ring]")
+    check('235 Back: the light goes back to a tab as a small ring', r[0] == 'false' and r[2:] == [21, True], r)
+    check('235 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

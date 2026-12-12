@@ -22,7 +22,7 @@
     if(v!=='drive') CAM.tapOn=false;
     if(v!=='drive'&&CAM.st&&!CAM.rec) camStop(); // the phone's camera is never left on behind another page
     if(t!==v2LastTab) v2Motion(t);
-    Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.tab===t))});
+    Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.tab===t&&v!=='tpl'))});var tpP=$('#tabPlus');if(tpP) tpP.setAttribute('aria-pressed',String(v==='tpl'));
     var sub=!!V2PARENT[v];$('#subHead').hidden=!sub;if(sub) $('#subTitle').textContent=V2TITLE[v];
     $('#subDone').hidden=v!=='medit';
     try{window.scrollTo(0,0)}catch(_){}

@@ -989,7 +989,7 @@
     sv.innerHTML='<defs><linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#e0a000" stop-opacity=".7"/></linearGradient></defs><path class="light__halo"/><path class="light__core rim__lit"/>';
     tb.insertBefore(sv,tb.firstChild);tb.classList.add('has-light');
     var core=sv.querySelector('.light__core'),halo=sv.querySelector('.light__halo');
-    var R=21,ax=0,bx=0,av=0,bv=0,to=0,from=0,cy=0,vert=false,run=false,last=0,ready=false,drag=null,noClick=0;
+    var R=21,TR=21,ax=0,bx=0,av=0,bv=0,to=0,from=0,cy=0,vert=false,run=false,last=0,ready=false,drag=null,noClick=0;
     var RM={get matches(){return rmOn()}};
     function tabs(){return [].filter.call(tb.querySelectorAll('button[data-tab]'),function(b){return b.offsetParent&&/^(home|drive|models|settings)$/.test(b.getAttribute('data-tab'))})}
     function ctr(b){var i=b.querySelector('svg')||b,r=i.getBoundingClientRect(),t=tb.getBoundingClientRect();return {x:r.left-t.left+r.width/2,y:r.top-t.top+r.height/2}}
@@ -1001,16 +1001,16 @@
     function step(h){var trip=Math.abs(to-from)||1;
       av+=(-235*(ax-to)-22*av)*h;ax+=av*h;
       var home=1-ease(Math.abs(bx-to)/trip),KB=62+155*home,CB=2*Math.sqrt(KB)*0.95;
-      bv+=(-KB*(bx-to)-CB*bv)*h;bx+=bv*h}
+      bv+=(-KB*(bx-to)-CB*bv)*h;bx+=bv*h;R+=(TR-R)*Math.min(1,h*12)}
     function loop(t){var dt=Math.min(0.05,(t-last)/1000||0.016);last=t;var n=Math.max(1,Math.ceil(dt/(1/120)));for(var i=0;i<n;i++) step(dt/n);draw();
-      if(!drag&&Math.abs(ax-to)<0.3&&Math.abs(bx-to)<0.3&&Math.abs(av)<2&&Math.abs(bv)<2){ax=bx=to;av=bv=0;draw();run=false;return}
+      if(!drag&&Math.abs(ax-to)<0.3&&Math.abs(bx-to)<0.3&&Math.abs(av)<2&&Math.abs(bv)<2&&Math.abs(R-TR)<0.3){ax=bx=to;R=TR;av=bv=0;draw();run=false;return}
       requestAnimationFrame(loop)}
     function kick(){if(run) return;run=true;last=performance.now();requestAnimationFrame(loop)}
-    function aim(b,jump){var p=ctr(b);vert=tb.clientHeight>tb.clientWidth*1.2;var a=vert?p.y:p.x;cy=vert?p.x:p.y;
-      if(jump||!ready||RM.matches){ax=bx=to=from=a;av=bv=0;ready=true;draw();return}
-      if(a===to) return;from=bx;to=a;kick()}
-    function sync(jump){var on=tb.querySelector('button[data-tab][aria-pressed="true"]');sv.style.display=on&&on.offsetParent?'':'none';if(on&&on.offsetParent&&!drag) aim(on,jump)}
-    window.mk6Light=function(){return {ax:ax,bx:bx,to:to,run:run,ring:Math.abs(ax-bx)<0.5}};
+    function aim(b,jump){var p=ctr(b),tr=b.id==='tabPlus'?36:21;vert=tb.clientHeight>tb.clientWidth*1.2;var a=vert?p.y:p.x;cy=vert?p.x:p.y;
+      if(jump||!ready||RM.matches){R=TR=tr;ax=bx=to=from=a;av=bv=0;ready=true;draw();return}
+      if(a===to&&tr===TR) return;TR=tr;from=bx;to=a;kick()}
+    function sync(jump){var on=tb.querySelector('button[data-tab][aria-pressed="true"],#tabPlus[aria-pressed="true"]');sv.style.display=on&&on.offsetParent?'':'none';if(on&&on.offsetParent&&!drag) aim(on,jump)}
+    window.mk6Light=function(){return {ax:ax,bx:bx,to:to,run:run,ring:Math.abs(ax-bx)<0.5,r:R}};
     new MutationObserver(function(){sync(false)}).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
     var lw=0;window.addEventListener('resize',function(){var w=tb.clientWidth+'x'+tb.clientHeight;if(w===lw) return;lw=w;if(!run) sync(true)});
     setTimeout(function(){sync(true)},0);uiEvery(function(){if(!run&&!drag) sync(true)},2000);
