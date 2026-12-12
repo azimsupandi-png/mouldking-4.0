@@ -986,11 +986,11 @@
   // Drag it along the bar to change tab. Yellow only.
   (function(){var tb=$('#tabbar');if(!tb||!window.requestAnimationFrame) return;
     var NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','light');sv.setAttribute('aria-hidden','true');
-    sv.innerHTML='<defs><linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#e0a000" stop-opacity=".7"/></linearGradient></defs><path class="light__halo"/><path class="light__core rim__lit"/><circle class="light__pulse" r="17"/>';
+    sv.innerHTML='<defs><linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#f0b400"/></linearGradient></defs><path class="light__halo"/><path class="light__core rim__lit"/><circle class="light__pulse" r="17"/>';
     tb.insertBefore(sv,tb.firstChild);tb.classList.add('has-light');
     var core=sv.querySelector('.light__core'),halo=sv.querySelector('.light__halo'),pul=sv.querySelector('.light__pulse'),due=false,np=0;
     // build 236: a pulse of light the moment the ring closes on its new tab
-    function pulse(){if(RM.matches||!pul.animate) return;np++;pul.setAttribute('cx',vert?cy:to);pul.setAttribute('cy',vert?to:cy);pul.setAttribute('r',TR);
+    function pulse(){if(RM.matches||!pul.animate) return;np++;var on=tb.querySelector('button[data-tab][aria-pressed="true"],#tabPlus[aria-pressed="true"]');if(on&&on.dataset.tab){on.classList.remove('lit-pop');void on.offsetWidth;on.classList.add('lit-pop');setTimeout(function(){on.classList.remove('lit-pop')},500)}pul.setAttribute('cx',vert?cy:to);pul.setAttribute('cy',vert?to:cy);pul.setAttribute('r',TR);
       try{pul.animate([{transform:'scale(1)',opacity:.7},{transform:'scale(1.75)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});
         halo.animate([{opacity:.12},{opacity:.42,offset:.25},{opacity:.12}],{duration:480,easing:'ease-out'})}catch(_){}}
     var R=17,TR=17,ax=0,bx=0,av=0,bv=0,to=0,from=0,cy=0,vert=false,run=false,last=0,ready=false,drag=null,noClick=0;

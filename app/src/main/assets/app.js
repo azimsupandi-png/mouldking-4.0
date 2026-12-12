@@ -3154,39 +3154,51 @@ try{
     $('#qaNone').hidden=!!(C.seq.length||C.rec.length);
   }
   window.mk6QaPaint=qaPaint;
+  // build 239: Quick actions as tiles: kind icon, name, what it does (blocks, length, loop, channels), a play key and a progress line
+  var QCH=['#E24B4A','#1D9E75','#378ADD','#EF9F27','#9B6BD8','#9C6B3F'];
+  function qaTile(kind,o,meta,chs){
+    var b=document.createElement('button');b.type='button';b.className='qa-t'+(kind==='rec'?' qrec':'');
+    b.innerHTML='<span class="qg" aria-hidden="true"></span><i class="qi" style="--k:'+(kind==='seq'?'#EF9F27':'#E24B4A')+'">'+QAI[kind]+'</i><span class="qt"><b></b><small></small><span class="qcs"></span></span><span class="qbar" aria-hidden="true"></span>';
+    b.querySelector('b').textContent=o.name||'';var sm=b.querySelector('small'),cs=b.querySelector('.qcs');
+    meta.forEach(function(m){var e=document.createElement('span');e.textContent=m;sm.appendChild(e)});
+    (chs||[]).slice(0,6).forEach(function(c){var e=document.createElement('em');e.className='qc';e.style.setProperty('--cc',QCH[c%6]);e.textContent='ABCDEF'[c%6]+(c>=6?Math.floor(c/6)+1:'');cs.appendChild(e)});
+    if(chs&&chs.length>6){var e=document.createElement('em');e.className='qc qc-more';e.textContent='+'+(chs.length-6);cs.appendChild(e)}
+    return b}
   function renderQuick(){
-    quickEl.innerHTML='';quickBtns=[];recQBtns=[];
+    quickEl.innerHTML='';quickBtns=[];recQBtns=[];seqFix();
     var rq=C.rec.filter(function(r){return r.btn});
     quickCard.hidden=!C.seq.some(function(q){return !q.nq})&&!rq.length;
     C.seq.forEach(function(sq){
       if(sq.nq) return; // build 159: hidden on the Quick actions page
-      var b=document.createElement('button');b.type='button';b.className='qbtn';b.textContent='\u25B6 '+sq.name;
+      var n=sq.tk.b.length,run=tkRunLen(sq.tk)/(sq.speed||1),chs=[];sq.tk.b.forEach(function(q){if(chs.indexOf(q.c)<0) chs.push(q.c)});chs.sort(function(a,c){return a-c});
+      var meta=[n?(n+' block'+(n===1?'':'s')):'Empty',n?(run<60?run.toFixed(1)+' s':fmtTime(run*1000)):''];if(sq.loop) meta.push('Loop');else if(sq.reps>1) meta.push('\u00d7'+sq.reps);
+      var b=qaTile('seq',sq,meta.filter(Boolean),chs);
       b.addEventListener('click',function(){runSeq(sq.id)});
       quickEl.appendChild(b);quickBtns.push({b:b,sq:sq});
     });
     // recordings ticked "Show as a quick button" replay with one tap
     rq.forEach(function(r){
-      var b=document.createElement('button');b.type='button';b.className='qbtn qrec';b.textContent='\u25CF '+r.name;
+      var b=qaTile('rec',r,['Recording',fmtTime(r.dur||0)]);
       b.addEventListener('click',function(){noteInput();runRecBtn(r)});
       quickEl.appendChild(b);recQBtns.push({b:b,r:r});
     });
+    var qn=$('#qaCount');if(qn) qn.textContent=String(quickBtns.length+recQBtns.length);
     paintQuick();
   }
+  var qaEd=$('#qaEdit');if(qaEd) qaEd.addEventListener('click',function(){if(typeof v2Go==='function') v2Go('d-qa');else mk6Go('d-qa')});
+  var qaRaf=0;
+  function qaProg(){qaRaf=0;var any=false,now=performance.now();
+    quickBtns.concat(recQBtns).forEach(function(q){if(!q.b.classList.contains('on')||!S.play){q.b.style.removeProperty('--p');return}any=true;
+      var d=S.play.rec&&S.play.rec.dur||1,t=((S.play.paused||now)-S.play.start)%(d||1);q.b.style.setProperty('--p',Math.max(0,Math.min(1,t/d)).toFixed(3))});
+    if(any) qaRaf=requestAnimationFrame(qaProg)}
+  function qaKey(b,on,dis){if(b.classList.contains('on')!==on) b.classList.toggle('on',on);var g=b.querySelector('.qg'),t=on?'\u25A0':'\u25B6';if(g.textContent!==t) g.textContent=t;
+    if(b.disabled!==dis) b.disabled=dis;b.setAttribute('aria-label',(on?'Stop ':'Play ')+b.querySelector('b').textContent)}
   function paintQuick(){
     seqFix();
     if(!quickBtns) return;
-    recQBtns.forEach(function(q){
-      var mine=!!(S.play&&S.play.rid===q.r.id);
-      if(q.b.classList.contains('on')!==mine) q.b.classList.toggle('on',mine);
-      var t=(mine?'\u25A0 ':'\u25CF ')+q.r.name;if(q.b.textContent!==t) q.b.textContent=t;
-      var d=!mine&&(!!S.rec||!!S.play||S.estop);if(q.b.disabled!==d) q.b.disabled=d;
-    });
-    quickBtns.forEach(function(q){
-      var mine=!!(S.play&&S.play.seq===q.sq.id);
-      q.b.classList.toggle('on',mine);
-      q.b.textContent=(mine?'\u25A0 ':'\u25B6 ')+q.sq.name;
-      q.b.disabled=!mine&&(!!S.rec||!!S.play||S.estop||!q.sq.tk.b.length);
-    });
+    recQBtns.forEach(function(q){var mine=!!(S.play&&S.play.rid===q.r.id);qaKey(q.b,mine,!mine&&(!!S.rec||!!S.play||S.estop))});
+    quickBtns.forEach(function(q){var mine=!!(S.play&&S.play.seq===q.sq.id);qaKey(q.b,mine,!mine&&(!!S.rec||!!S.play||S.estop||!q.sq.tk.b.length))});
+    if(!qaRaf&&S.play) qaRaf=requestAnimationFrame(qaProg);else if(!S.play) quickBtns.concat(recQBtns).forEach(function(q){q.b.style.removeProperty('--p')});
     sqPlayPaint();
     var cur=seqCur();
     seqRun.textContent=(S.play&&cur&&S.play.seq===cur.id)?'Stop':'Run';
@@ -9591,11 +9603,11 @@ return API;
   // Drag it along the bar to change tab. Yellow only.
   (function(){var tb=$('#tabbar');if(!tb||!window.requestAnimationFrame) return;
     var NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','light');sv.setAttribute('aria-hidden','true');
-    sv.innerHTML='<defs><linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#e0a000" stop-opacity=".7"/></linearGradient></defs><path class="light__halo"/><path class="light__core rim__lit"/><circle class="light__pulse" r="17"/>';
+    sv.innerHTML='<defs><linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#f0b400"/></linearGradient></defs><path class="light__halo"/><path class="light__core rim__lit"/><circle class="light__pulse" r="17"/>';
     tb.insertBefore(sv,tb.firstChild);tb.classList.add('has-light');
     var core=sv.querySelector('.light__core'),halo=sv.querySelector('.light__halo'),pul=sv.querySelector('.light__pulse'),due=false,np=0;
     // build 236: a pulse of light the moment the ring closes on its new tab
-    function pulse(){if(RM.matches||!pul.animate) return;np++;pul.setAttribute('cx',vert?cy:to);pul.setAttribute('cy',vert?to:cy);pul.setAttribute('r',TR);
+    function pulse(){if(RM.matches||!pul.animate) return;np++;var on=tb.querySelector('button[data-tab][aria-pressed="true"],#tabPlus[aria-pressed="true"]');if(on&&on.dataset.tab){on.classList.remove('lit-pop');void on.offsetWidth;on.classList.add('lit-pop');setTimeout(function(){on.classList.remove('lit-pop')},500)}pul.setAttribute('cx',vert?cy:to);pul.setAttribute('cy',vert?to:cy);pul.setAttribute('r',TR);
       try{pul.animate([{transform:'scale(1)',opacity:.7},{transform:'scale(1.75)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});
         halo.animate([{opacity:.12},{opacity:.42,offset:.25},{opacity:.12}],{duration:480,easing:'ease-out'})}catch(_){}}
     var R=17,TR=17,ax=0,bx=0,av=0,bv=0,to=0,from=0,cy=0,vert=false,run=false,last=0,ready=false,drag=null,noClick=0;

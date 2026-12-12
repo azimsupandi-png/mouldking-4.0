@@ -1899,7 +1899,7 @@ async def t_b159(b):
     r = await pg.evaluate("[document.documentElement.getAttribute('data-v'),document.querySelectorAll('#qaList .qa-row').length,[...document.querySelectorAll('#qaList .qa-sw')].map(x=>x.getAttribute('aria-checked')).join()]")
     check('159 Quick actions page lists sequences and recordings with switches', r == ['d-qa', 2, 'true,false'], r)
     await pg.click('#qaList .qa-row:nth-child(1) .qa-sw'); await pg.click('#qaList .qa-row:nth-child(2) .qa-sw'); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[!!__t.C.seq[0].nq,!!__t.C.rec[0].btn,[...document.querySelectorAll('#quick .qbtn')].map(x=>x.textContent).join('|')]")
+    r = await pg.evaluate("[!!__t.C.seq[0].nq,!!__t.C.rec[0].btn,[...document.querySelectorAll('#quick .qa-t')].map(x=>x.textContent).join('|')]")
     check('159 switches hide the sequence and show the recording as quick buttons', r[0] and r[1] and 'Dig' not in r[2] and 'Park' in r[2], r)
     r = await pg.evaluate("[...document.querySelectorAll('#calStart.pri,#playBtn.rp-main,#recDel.del,#seqDel.del')].length")
     check('159 button hierarchy: Start/Play primary, Delete red', r == 4, r)
@@ -4477,10 +4477,35 @@ async def t_b238(b):
     check('238 thin halo (no dark disc round the icon)', await pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#tabbar .light__halo')).strokeWidth)") <= 4)
     await ctx.close()
 
+async def t_b239(b):
+    """Build 239: Quick actions tiles (kind, blocks, length, loop, channels, play key, progress) and the rebuilt bottom bar."""
+    ctx, pg = await page(b, 384, 854, True)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("""localStorage.setItem('mk6hint_plus','1');document.querySelectorAll('.hint1').forEach(h=>h.remove());var C=__t.C;
+      C.seq=[{id:'s1',name:'Blink lights',tk:{b:[{c:2,t:0,d:0.5,p:100},{c:3,t:0.5,d:0.5,p:100}],l:[],mk:[]},loop:true},{id:'s2',name:'Dig',tk:{b:[{c:0,t:0,d:2,p:60},{c:1,t:2,d:1.5,p:-50}],l:[],mk:[]},reps:2}];
+      __t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"""); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("[...document.querySelectorAll('#quick .qa-t')].map(t=>[t.querySelector('b').textContent,[...t.querySelectorAll('small span')].map(x=>x.textContent).join('/'),[...t.querySelectorAll('.qc')].map(x=>x.textContent).join(''),t.querySelector('.qg').textContent])")
+    check('239 tiles: name, blocks, length, loop or repeats, channels, play key', r == [['Blink lights', '2 blocks/1.0 s/Loop', 'CD', '\u25b6'], ['Dig', '2 blocks/3.5 s/\u00d72', 'AB', '\u25b6']], r)
+    check('239 count beside the title', await pg.evaluate("document.getElementById('qaCount').textContent") == '2')
+    await pg.evaluate("document.querySelector('#quick .qa-t').click()"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(()=>{var t=document.querySelectorAll('#quick .qa-t');return [t[0].classList.contains('on'),t[0].querySelector('.qg').textContent,+getComputedStyle(t[0]).getPropertyValue('--p')>0,t[1].disabled]})()")
+    check('239 playing: tile lit, stop key, progress line moves, others wait', r == [True, '\u25a0', True, True], r)
+    await pg.evaluate("document.querySelector('#quick .qa-t').click()"); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('qaEdit').click()"); await pg.wait_for_timeout(500)
+    check('239 Edit opens Drive tools > Quick actions', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'd-qa')
+    bad = []
+    for k in ['home', 'drive', 'models', 'settings']:
+        await pg.evaluate(f"document.querySelector('#tabbar [data-tab={k}]').click()"); await pg.wait_for_timeout(1400)
+        r = await pg.evaluate("(()=>{var tb=document.getElementById('tabbar'),c=tb.querySelector('.light__core').getBoundingClientRect(),on=tb.querySelector('[aria-pressed=true]'),w=on.querySelector('span').getBoundingClientRect(),ys=[...tb.querySelectorAll('button[data-tab] span')].map(s=>Math.round(s.getBoundingClientRect().top)),ic=[...tb.querySelectorAll('button[data-tab] svg')].map(s=>Math.round(s.getBoundingClientRect().top)),ov=getComputedStyle(on.querySelector('svg')).overflow;return [w.top-c.bottom,new Set(ys).size,new Set(ic).size,ov]})()")
+        if not (r[0] >= 3 and r[1] == 1 and r[2] == 1 and r[3] == 'visible'): bad.append([k, r])
+    check('239 every tab: ring clear of the word, icons and words on one line, icons never clipped', not bad, bad)
+    check('239 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

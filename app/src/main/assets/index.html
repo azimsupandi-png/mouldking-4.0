@@ -1117,7 +1117,7 @@ html,body{overflow-anchor:none}
    Home cockpit · focused Drive · model gallery · icon settings · hub test · landscape for driving.
    Icons: minimalist style 1 (thin 1.4px outline, one colour; yellow = active, red = E-Stop only).
    Cards, buttons, knobs and LED rings reuse the app's own widget graphics and theme variables. */
-:root{--nav-h:64px}
+:root{--nav-h:68px}
 /* ---------- which section shows on which screen ---------- */
 html[data-v]:not(.dash) main{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom,0px))}
 html[data-v]:not(.dash) main > *{display:none!important}
@@ -2985,7 +2985,7 @@ label:has(> #profName){position:relative;display:block}
 
 #tabbar.has-light button{position:relative;z-index:1}
 #tabbar.has-light{touch-action:none}
-#tabbar.has-light button[aria-pressed=true] svg{background:none!important;padding:0!important;margin:0!important}
+#tabbar.has-light button[aria-pressed=true] svg{background:none!important;padding:0!important;margin:5px 0!important}
 svg.light{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
 .light__core{fill:none;stroke:url(#lit);stroke-width:calc(2px + var(--speed,0) * .7px);filter:drop-shadow(0 0 5px rgba(255,196,0,.8)) drop-shadow(0 0 12px rgba(255,196,0,.45))}
 .light__halo{fill:none;stroke:#ffc400;stroke-width:4px;opacity:.16} /* build 238: thin, so no dark disc that seems to cut the icon */
@@ -3018,6 +3018,50 @@ details.nh-li.d-in > :not(summary){animation:dIn .26s cubic-bezier(.2,.8,.2,1) b
 .pkx-sh h3{margin:2px 50px 12px 2px;color:#fff;font-size:17px}
 [data-ui=light] .pkx-sh{background:#fff;border-color:#d6dbe3}
 [data-ui=light] .pkx-sh h3,[data-ui=light] .pk-it{color:#14181d}
+
+/* build 239: Quick actions tiles */
+#quickCard .qa-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#quickCard .qa-hd h2{margin:0}
+#quickCard .qa-n{min-width:22px;height:22px;padding:0 7px;border-radius:11px;display:inline-grid;place-items:center;background:rgba(255,196,0,.14);color:#ffd84a;font:700 12px var(--f-mono)}
+#quickCard .qa-n:empty{display:none}
+#quickCard .qa-ed{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--muted,#a3a8ae);font:600 13px var(--f-body);cursor:pointer}
+#quickCard .qa-ed .ic{width:16px;height:16px}
+#quickCard #qNote:empty{display:none}
+#quick.quick{display:grid;grid-template-columns:1fr;gap:8px}
+.qa-t{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) 46px;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 10px 10px 12px;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0)),#15191f;color:var(--fg,#f3f1ea);text-align:left;font:inherit;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:border-color .18s,box-shadow .18s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.qa-t:active{transform:scale(.98)}
+.qa-t .qi{grid-column:1;grid-row:1;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--k);background:color-mix(in srgb,var(--k) 16%,transparent);border:1px solid color-mix(in srgb,var(--k) 38%,transparent)}
+.qa-t .qi .ic{width:21px;height:21px}
+.qa-t .qt{grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.qa-t .qt b{font:700 15.5px/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa-t .qt small{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font:600 12px/1.2 var(--f-body);color:var(--muted,#a3a8ae)}
+.qa-t .qt small span+span::before{content:"\00b7";margin-right:6px;opacity:.6}
+.qa-t .qc{font-style:normal;min-width:18px;height:18px;padding:0 4px;border-radius:5px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--cc,#6b7280) 22%,transparent);color:var(--cc,#c9ced6);border:1px solid color-mix(in srgb,var(--cc,#6b7280) 45%,transparent);font:700 10.5px var(--f-mono)}
+.qa-t .qcs{display:flex;flex-wrap:wrap;gap:4px}
+.qa-t .qcs:empty{display:none}
+.qa-t .qg{grid-column:3;grid-row:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#141414;padding-left:2px;
+  background:radial-gradient(circle at 35% 30%,#ffe27a,#ffc400 55%,#c99700);box-shadow:0 4px 12px rgba(255,196,0,.28),inset 0 1px 0 rgba(255,255,255,.5)}
+.qa-t .qbar{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0) * 100%);background:linear-gradient(90deg,#ffc400,#ffe27a);box-shadow:0 0 8px rgba(255,196,0,.8);border-radius:0 2px 2px 0}
+.qa-t.on{border-color:rgba(255,196,0,.55);box-shadow:0 0 0 1px rgba(255,196,0,.2),0 0 20px rgba(255,196,0,.12)}
+.qa-t.on .qg{padding-left:0;background:#2a2f38;color:#ffd84a;box-shadow:0 0 0 2px rgba(255,196,0,.55),0 0 14px rgba(255,196,0,.35)}
+.qa-t:disabled{opacity:.45;cursor:default}
+html[data-ui=light]:not(.dash) .qa-t{background:#fff;border-color:#D3D9E0;color:#14181D}
+html[data-ui=light]:not(.dash) .qa-t.on .qg{background:#fff4cc;color:#8a5a00}
+html[data-ui=light]:not(.dash) #quickCard .qa-n{color:#8a5a00}
+@media (prefers-reduced-motion:no-preference){.qa-t.on .qg{animation:qaBeat 1.6s ease-in-out infinite}@keyframes qaBeat{50%{box-shadow:0 0 0 4px rgba(255,196,0,.25),0 0 18px rgba(255,196,0,.45)}}}
+
+/* build 239: bottom bar rebuilt: fixed slots so the ring never meets the word; icon pops when the light lands */
+.v2-nav button[data-tab]{justify-content:flex-start;gap:0;padding:8px 0 0;min-height:var(--nav-h)}
+.v2-nav button[data-tab] .ic{width:24px;height:24px;margin:5px 0;overflow:visible;flex:none;stroke-width:1.8;transition:transform .2s,stroke-width .2s}
+.v2-nav button[data-tab] span{margin-top:7px;font:600 11.5px/14px var(--f-body);letter-spacing:.01em;white-space:nowrap;transition:color .2s}
+.v2-nav button[data-tab][aria-pressed=true] .ic{stroke-width:2.1}
+.v2-nav button[data-tab][aria-pressed=true] span{font-weight:700}
+#tabbar button[data-tab]:active{transform:none}
+#tabbar button[data-tab]:active .ic{transform:scale(.9)}
+.v2-nav .v2-plus{margin-top:-20px}
+#tabbar [data-tab=home].err-dot::after{top:9px}
+@media (prefers-reduced-motion:no-preference){#tabbar button.lit-pop .ic{animation:litPop .42s cubic-bezier(.3,1.7,.5,1)}@keyframes litPop{0%{transform:scale(.86)}55%{transform:scale(1.14)}100%{transform:scale(1)}}}
 </style>
 </head>
 <body>
@@ -3298,7 +3342,7 @@ details.nh-li.d-in > :not(summary){animation:dIn .26s cubic-bezier(.2,.8,.2,1) b
       <div class="rec-row"><button class="btn pri" id="qaNewSeq" type="button">New sequence</button><button class="btn" id="qaGoRec" type="button">Record a drive</button></div></div>
   </section>
   <section class="card" id="quickCard" aria-label="Quick actions" hidden>
-    <h2>Quick actions</h2>
+    <div class="qa-hd"><h2>Quick actions</h2><span class="qa-n" id="qaCount"></span><button type="button" class="qa-ed" id="qaEdit" aria-label="Choose quick actions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>Edit</button></div>
     <div class="quick" id="quick"></div>
     <p class="rec-stat" id="qNote"></p>
   </section>
