@@ -2535,7 +2535,7 @@ try{
     refs.forEach(function(r,i){syncChannel(i)});
     syncSticks();syncSettings();syncLayout();syncProfiles();syncRec();paintAccent();paintLamps();syncSeq();syncSafety();syncApp();buildGpMap();if(window.mk6GpCmb) window.mk6GpCmb();syncRecTools();bkPaint();syncBoard();syncTiltUi();
   }
-  // Model colour: tints the model's widgets (knobs, LED rings) and its card; UI accent, E-Stop and meters keep their colours
+  // Model colour: marks the model's card (Models, Home); the board keeps the standard colours (build 241)
   var ACC=['#FFC400','#E24B4A','#4DA3E0','#1D9E75','#B57EDC','#E8E8EA'], ACCN=['Yellow','Red','Blue','Green','Purple','White'];
   var swBox=$('#swatches'),swBtns=ACC.map(function(c,n){
     var b=document.createElement('button');b.type='button';b.className='sw';b.style.setProperty('--c',c);b.setAttribute('aria-label',ACCN[n]);

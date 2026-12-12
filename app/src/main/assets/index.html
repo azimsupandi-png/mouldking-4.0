@@ -1380,8 +1380,7 @@ html[data-v=drive]:not(.dash) main > #dMode{display:flex!important}
 .bdw-trim .trb:active{background:#2a303b}
 .bdw-trim b{min-width:30px;text-align:center;font:800 12px var(--f-mono,monospace);color:#8a93a0;cursor:pointer}.bdw-trim b.on{color:#ffd84a}
 /* ---------- 8 · model colour (widgets of this model; E-Stop, START/STOP, lights and meters keep their colours) ---------- */
-html[data-macc="1"]{--mhue:-45deg}html[data-macc="2"]{--mhue:160deg}html[data-macc="3"]{--mhue:112deg}html[data-macc="4"]{--mhue:232deg}html[data-macc="5"]{--mhue:0deg;--msat:0}
-html[data-macc] #boardGrid > .bdw:not(.v2-es):not([data-k=i]):not([data-k=f]):not([data-k=k]):not([data-k=l]):not([data-k=ps]):not([data-k=e]) > :not(.bdw-ed){filter:hue-rotate(var(--mhue)) saturate(var(--msat,1))}
+/* build 241: the model colour no longer turns the board widgets (it shifted channel tags and meters too); it shows on the model card only */
 html[data-macc] .v2-mchip .v2-knob.sm,html[data-macc] #scrHome .v2-mrow .v2-knob{box-shadow:0 0 0 2px var(--macc),0 3px 6px rgba(0,0,0,.5)}
 .v2-mcard.v2on{border-color:var(--mc,var(--acc));box-shadow:0 0 0 1px var(--mc,var(--acc))}
 .swatches{margin-top:4px;gap:8px!important;flex-wrap:nowrap!important}.swatches .sw{width:28px;height:28px;flex:none}
