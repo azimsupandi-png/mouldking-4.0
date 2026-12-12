@@ -8597,6 +8597,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:232,items:[["new","The tab light: a ring that stretches into a rod and springs to the new tab. Drag it along the bar to change tab"],["fix","Gamepad tabs fit on narrow phones with any font"],["new","Pages slide in when you go in and slide back on Back"],["new","Bottom sheets spring up, slide down when closed, and can be swiped down"],["better","Menus grow from where you held; windows on a page ease open"]]},
     {b:231,items:[["fix","Narrow screens: Quiet mode no longer breaks into letters, Tests tiles show the whole status, and slider values keep a gap from their label"],["fix","This week chart now finds days 1–9 of a month"]]},
     {b:230,items:[["fix","Hub colours removed from Home and Hubs & names"],["fix","Practice mode is only in Drive tools (removed from Sound & connection)"],["better","E-Stop black box moved to Link diagnostics"],["fix","A recording with no length shows 0:00 instead of NaN:aN"]]},
     {b:229,items:[["better","Sequences: the three patterns fit in one row"],["better","Error log: each error says how long ago"],["new","Home: tap the drive summary for this week's chart"],["new","A reminder to back up after 7 days without one (once a day)"],["new","Model cards show today's play time"],["fix","The hold-a-model tip no longer covers the card text"]]},
@@ -9474,7 +9475,8 @@ return API;
   function pkTag(txt){var m=/^([A-F])(\d)?\+?\s*[·:\-]\s*(.+)$/.exec(txt);return m?{tag:m[1]+(m[2]||''),name:m[3],col:pcolOf(m[1])}:null}
   function pkLabel(s){var o=s.options[s.selectedIndex];return o?o.textContent:''}
   function pkSync(b){var s=b._sel;if(!s||!s.isConnected){b.remove();return}var t=pkLabel(s),l=b.querySelector('.pk-l');if(l._t!==t){l._t=t;b.dataset.t=t;var tg=pkTag(t);l.textContent='';if(tg){var i=document.createElement('i');i.className='pk-tg';i.textContent=tg.tag;i.style.background=tg.col||'#3a414c';if(tg.col===PCOL.D) i.style.color='#141414';var sp=document.createElement('span');sp.textContent=tg.name;l.appendChild(i);l.appendChild(sp)}else l.textContent=t}if(b.disabled!==s.disabled) b.disabled=s.disabled;var hd=!!s.hidden;if(b.hidden!==hd) b.hidden=hd;b.classList.toggle('pk-lb',s.classList.contains('haslb'))}
-  function pkClose(){if(pkOpenEl){pkOpenEl.remove();pkOpenEl=null;return true}return false}
+  function pkClose(){if(pkOpenEl){var o=pkOpenEl;pkOpenEl=null;exitGhost(o);o.remove();return true}return false}
+  function exitGhost(o){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;var g=document.createElement('div');g.className='ex-ghost';g.setAttribute('aria-hidden','true');g.innerHTML=o.outerHTML.replace(/\bpk-(ov|sh)\b/g,'pkx-$1').replace(/\bid="[^"]*"/g,'');document.body.appendChild(g);setTimeout(function(){g.remove()},220)}catch(_){}}
   function pkOpen(s){if(s.disabled) return;pkClose();
     var ov=document.createElement('div');ov.className='pk-ov';var sh=document.createElement('div');sh.className='pk-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
     var title=pkTitle(s);sh.setAttribute('aria-label',title);
@@ -9575,6 +9577,77 @@ return API;
   (function(){var _se=setEstop;setEstop=function(on){if(on&&!S.estop){var td=v2Today();if(DRV.d!==td){DRV.d=td;DRV.today=0;DRV.es=0}DRV.es=(DRV.es||0)+1;drvSave()}return _se.apply(this,arguments)}})();
   // build 228: Tests › Edit ports from the "set the parts first" note
   (function(){var g=$('#tsNoPartsGo');if(g) g.addEventListener('click',function(){var e=$('#wckEdit');if(e) e.click();feedback('tap')})})();
+  // build 232: the tab light. A RING on one tab, or a straight ROD between two: never a curve,
+  // never an end left in mid-air. One spring per end; the gap between them is the animation.
+  // Drag it along the bar to change tab. Yellow only.
+  (function(){var tb=$('#tabbar');if(!tb||!window.requestAnimationFrame) return;
+    var NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','light');sv.setAttribute('aria-hidden','true');
+    sv.innerHTML='<defs><linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#e0a000" stop-opacity=".7"/></linearGradient></defs><path class="light__halo"/><path class="light__core rim__lit"/>';
+    tb.insertBefore(sv,tb.firstChild);tb.classList.add('has-light');
+    var core=sv.querySelector('.light__core'),halo=sv.querySelector('.light__halo');
+    var R=21,ax=0,bx=0,av=0,bv=0,to=0,from=0,cy=0,vert=false,run=false,last=0,ready=false,drag=null,noClick=0;
+    var RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+    function tabs(){return [].filter.call(tb.querySelectorAll('button[data-tab]'),function(b){return b.offsetParent&&/^(home|drive|models|settings)$/.test(b.getAttribute('data-tab'))})}
+    function ctr(b){var i=b.querySelector('svg')||b,r=i.getBoundingClientRect(),t=tb.getBoundingClientRect();return {x:r.left-t.left+r.width/2,y:r.top-t.top+r.height/2}}
+    function ease(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
+    function draw(){var l=Math.min(ax,bx),r=Math.max(ax,bx),g=r-l,d;
+      if(!vert) d='M'+l+','+(cy-R)+'H'+r+'A'+R+','+R+' 0 0 1 '+r+','+(cy+R)+'H'+l+'A'+R+','+R+' 0 0 1 '+l+','+(cy-R)+'Z';
+      else d='M'+(cy-R)+','+l+'V'+r+'A'+R+','+R+' 0 0 0 '+(cy+R)+','+r+'V'+l+'A'+R+','+R+' 0 0 0 '+(cy-R)+','+l+'Z';
+      core.setAttribute('d',d);halo.setAttribute('d',d);sv.style.setProperty('--speed',Math.min(6,g/22).toFixed(2))}
+    function step(h){var trip=Math.abs(to-from)||1;
+      av+=(-235*(ax-to)-22*av)*h;ax+=av*h;
+      var home=1-ease(Math.abs(bx-to)/trip),KB=62+155*home,CB=2*Math.sqrt(KB)*0.95;
+      bv+=(-KB*(bx-to)-CB*bv)*h;bx+=bv*h}
+    function loop(t){var dt=Math.min(0.05,(t-last)/1000||0.016);last=t;var n=Math.max(1,Math.ceil(dt/(1/120)));for(var i=0;i<n;i++) step(dt/n);draw();
+      if(!drag&&Math.abs(ax-to)<0.3&&Math.abs(bx-to)<0.3&&Math.abs(av)<2&&Math.abs(bv)<2){ax=bx=to;av=bv=0;draw();run=false;return}
+      requestAnimationFrame(loop)}
+    function kick(){if(run) return;run=true;last=performance.now();requestAnimationFrame(loop)}
+    function aim(b,jump){var p=ctr(b);vert=tb.clientHeight>tb.clientWidth*1.2;var a=vert?p.y:p.x;cy=vert?p.x:p.y;
+      if(jump||!ready||RM.matches){ax=bx=to=from=a;av=bv=0;ready=true;draw();return}
+      if(a===to) return;from=bx;to=a;kick()}
+    function sync(jump){var on=tb.querySelector('button[data-tab][aria-pressed="true"]');sv.style.display=on&&on.offsetParent?'':'none';if(on&&on.offsetParent&&!drag) aim(on,jump)}
+    window.mk6Light=function(){return {ax:ax,bx:bx,to:to,run:run,ring:Math.abs(ax-bx)<0.5}};
+    new MutationObserver(function(){sync(false)}).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+    var lw=0;window.addEventListener('resize',function(){var w=tb.clientWidth+'x'+tb.clientHeight;if(w===lw) return;lw=w;if(!run) sync(true)});
+    setTimeout(function(){sync(true)},0);uiEvery(function(){if(!run&&!drag) sync(true)},2000);
+    // drag the light along the bar
+    tb.addEventListener('pointerdown',function(e){var b=e.target.closest('button[data-tab]');if(!b||b.getAttribute('aria-pressed')!=='true') return;
+      drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,b:b}},true);
+    tb.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id) return;var t=tb.getBoundingClientRect(),dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+      if(!drag.on){if(Math.abs(vert?dy:dx)<10) return;drag.on=true;try{tb.setPointerCapture(e.pointerId)}catch(_){}feedback('tap')}
+      e.preventDefault();var a=vert?e.clientY-t.top:e.clientX-t.left,ts=tabs().map(function(x){var p=ctr(x);return vert?p.y:p.x});
+      a=Math.max(Math.min.apply(null,ts),Math.min(Math.max.apply(null,ts),a));from=bx;to=a;if(RM.matches){ax=bx=a;draw()}else kick()},true);
+    function end(e){if(!drag||e.pointerId!==drag.id) return;var d=drag;drag=null;if(!d.on) return;
+      var t=tb.getBoundingClientRect(),a=vert?e.clientY-t.top:e.clientX-t.left,best=null,bd=1e9;
+      tabs().forEach(function(x){var p=ctr(x),q=Math.abs((vert?p.y:p.x)-a);if(q<bd){bd=q;best=x}});
+      if(best&&best.getAttribute('aria-pressed')!=='true'){best.click();feedback('ok')}else sync(false);noClick=Date.now()}
+    tb.addEventListener('pointerup',end,true);tb.addEventListener('pointercancel',function(e){if(drag&&e.pointerId===drag.id){drag=null;sync(false)}},true);
+    tb.addEventListener('click',function(e){if(Date.now()-noClick<400&&!e.__mk6){e.stopPropagation();e.preventDefault()}},true);
+  })();
+  // build 232: motion for pages, sheets, windows and menus (all off with reduced motion)
+  (function(){var R=document.documentElement,RMQ=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+    var TABS={home:1,drive:1,models:1,settings:1},prev=R.getAttribute('data-v'),backAt=0;
+    var bk=window.mk6Back;if(bk) window.mk6Back=function(){backAt=Date.now();return bk.apply(this,arguments)};
+    document.addEventListener('click',function(e){if(e.target.closest('.v2-back,[data-back],.sub-back,.v2-hd > button:first-child')) backAt=Date.now()},true);
+    function play(c){if(RMQ.matches) return;var m=document.querySelector('main');if(!m) return;m.classList.remove('pg-fwd','pg-back');void m.offsetWidth;m.classList.add(c);
+      clearTimeout(play._t);play._t=setTimeout(function(){m.classList.remove('pg-fwd','pg-back')},400)}
+    new MutationObserver(function(){var v=R.getAttribute('data-v');if(v===prev) return;var p=prev;prev=v;
+      if(TABS[v]&&TABS[p]) return;
+      if(Date.now()-backAt<400||(TABS[v]&&!TABS[p])) play('pg-back');else play('pg-fwd')}).observe(R,{attributes:true,attributeFilter:['data-v']});
+    // new windows and menus get their entrance
+    new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&n.classList&&/(^| )(pk-ov|nh-sheet|mm-pop|sq-menu|lpmenu|md-pop)( |$)/.test(n.className)) n.classList.add('pop-in')})})}).observe(document.body,{childList:true,subtree:false});
+    // windows on the pages open with their content easing in
+    document.addEventListener('toggle',function(e){var d=e.target;if(!d||!d.classList||!d.classList.contains('nh-li')||!d.open||RMQ.matches) return;d.classList.remove('d-in');void d.offsetWidth;d.classList.add('d-in')},true);
+    // swipe a bottom sheet down to close it
+    document.addEventListener('pointerdown',function(e){var sh=e.target.closest('.pk-sh,.nh-sheet');if(!sh||e.target.closest('button,input,.pk-list,select,a')&&!e.target.closest('.pk-gr')) return;
+      var r=sh.getBoundingClientRect();if(e.clientY-r.top>64) return;var y0=e.clientY,t0=Date.now(),dy=0,id=e.pointerId,on=false;
+      function mv(ev){if(ev.pointerId!==id) return;dy=Math.max(0,ev.clientY-y0);if(!on&&dy>6){on=true;sh.style.transition='none'}if(on){sh.style.transform='translateY('+dy+'px)';ev.preventDefault()}}
+      function up(ev){if(ev.pointerId!==id) return;document.removeEventListener('pointermove',mv,true);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',up,true);if(!on) return;
+        var fast=dy/Math.max(1,Date.now()-t0)>0.6;sh.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';
+        if(dy>90||fast&&dy>30){sh.style.transform='translateY(110%)';setTimeout(function(){if(window.mk6WinClose&&!window.mk6WinClose()){var o=sh.closest('.pk-ov');(o||sh).remove()}},180);feedback('tap')}
+        else{sh.style.transform='';setTimeout(function(){sh.style.transition=''},220)}}
+      document.addEventListener('pointermove',mv,{capture:true,passive:false});document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true)},true);
+  })();
   var GPSEQ=0;
   (function(){var b=$('#gpBtGo');if(b) b.addEventListener('click',function(){if(NB&&NB.btSettings){try{NB.btSettings()}catch(_){}}else toast('Open your phone\'s Bluetooth settings and pair the gamepad.')})})();
   (function(){var tb=$('#gpTabs');if(!tb) return;function nm(e){return e?(e.tagName||'').toLowerCase()+(e.id?'#'+e.id:'')+(e.classList&&e.classList.length?'.'+[].slice.call(e.classList,0,2).join('.'):''):'none'}
