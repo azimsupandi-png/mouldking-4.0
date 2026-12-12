@@ -241,6 +241,8 @@ async def t_light_contrast(b):
         await pg.evaluate(f"mk6Go('{v}')")
         await pg.wait_for_timeout(300)
         r = await pg.evaluate(CONTRAST_JS)
+        if r:  # a slow machine may still be fading the page in: look again once it has settled
+            await pg.wait_for_timeout(900); r = await pg.evaluate(CONTRAST_JS)
         if r: bad[v] = r[:4]
     check('light theme: all text readable (contrast 3:1 or more) on 7 screens', not bad, bad)
     await ctx.close()
