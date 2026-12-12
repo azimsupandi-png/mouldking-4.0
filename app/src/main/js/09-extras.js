@@ -1,6 +1,18 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:247,items:[["fix","Turning the phone no longer shows the finished board for a moment before it steps in"],["better","Version is now 1.4, and this list covers every build since 232"]]},
+    {b:246,items:[["better","Board entry after turning the phone waits for the new size, then runs smoothly; the frame pulse is lighter for the phone to draw"]]},
+    {b:245,items:[["better","Board widgets step in by their place on screen: top to bottom upright, left to right sideways, each with a pulse on its frame, all within 1 second"]]},
+    {b:244,items:[["fix","The board also steps in when you turn the phone sideways or back"]]},
+    {b:243,items:[["better","Settings search shows the best match first, never lists a setting twice, and finds Lock board"],["better","Icon and photo sit in one 4 by 2 grid; the Photo tile shows your photo with a mark to remove it"],["new","E-Stop flashes the screen edge red, gives the board a shake and keeps it dimmed until released"]]},
+    {b:241,items:[["fix","The model colour no longer changes board widgets: channel tags and meters keep their real colours"]]},
+    {b:240,items:[["new","Quick actions as tiles: kind, blocks, length, loop, channels, a play key, a progress line and Edit"],["better","Bottom bar rebuilt: icons never clipped, the ring stays clear of the word, the icon pops when the ring lands"],["fix","Home setup card is readable in the light theme"]]},
+    {b:238,items:[["fix","The old yellow bar before titles is gone; titles line up with their card"],["fix","Tab icons sit fully inside the ring"]]},
+    {b:237,items:[["better","The tab ring is smaller, round the icon only, with a pulse of light when it lands"]]},
+    {b:235,items:[["fix","(+) lights up while Templates is open, instead of Models"]]},
+    {b:234,items:[["fix","The tab light can be dragged with a finger"],["fix","No white line flash when a window opens"]]},
+    {b:233,items:[["new","Settings > Display > Animations: On, Off or Follow phone (On by default)"]]},
     {b:232,items:[["new","The tab light: a ring that stretches into a rod and springs to the new tab. Drag it along the bar to change tab"],["fix","Gamepad tabs fit on narrow phones with any font"],["new","Pages slide in when you go in and slide back on Back"],["new","Bottom sheets spring up, slide down when closed, and can be swiped down"],["better","Menus grow from where you held; windows on a page ease open"]]},
     {b:231,items:[["fix","Narrow screens: Quiet mode no longer breaks into letters, Tests tiles show the whole status, and slider values keep a gap from their label"],["fix","This week chart now finds days 1–9 of a month"]]},
     {b:230,items:[["fix","Hub colours removed from Home and Hubs & names"],["fix","Practice mode is only in Drive tools (removed from Sound & connection)"],["better","E-Stop black box moved to Link diagnostics"],["fix","A recording with no length shows 0:00 instead of NaN:aN"]]},
@@ -71,7 +83,7 @@
     {b:163,items:[["better","Drive modes: hold Eco, Normal or Sport (on Drive or in Model settings) to change its power and smoothing right there"],["better","The first profile button in Limits now says Eco (was Kid); new installs start with Normal at 85%"],["better","Camera: no more \"undefined\" label when the camera widget has no channel; \"No camera found\" has an icon"],["better","Light theme: disabled buttons and Hub tools icons are darker and easier to see"],["better","Board lock, camera buttons and widget edit buttons use Lucide icons too"]]}
   ];
   function appInfo(){var o=null;try{o=NB&&NB.appInfo?JSON.parse(NB.appInfo()||'{}'):null}catch(_){o=null}
-    if(!o||!(o.build>0)) o={name:'1.3',build:CHANGES[0].b,date:'',web:!NB||!NB.appInfo};return o}
+    if(!o||!(o.build>0)) o={name:'1.4',build:CHANGES[0].b,date:'',web:!NB||!NB.appInfo};return o}
   var WN_TAG={new:'NEW',better:'IMPROVED',fix:'FIXED'};
   function wnShow(upd){
     try{localStorage.setItem('mk6wnSeen',String(CHANGES[0].b))}catch(_){}if(window.mk6SetSum) setTimeout(window.mk6SetSum,0);
@@ -1792,7 +1804,12 @@
     var W=[],tms=[],clr=0,gen=0;
     function stop(){tms.forEach(clearTimeout);tms=[];clearTimeout(clr);clearTimeout(settle);W.forEach(function(x){x.classList.remove('bd-on','bd-wait')});W=[]}
     var settle=0,pre=0;
-    function rise(tries){if(rmOn()) return;stop();tries=tries|0;var me=++gen;
+    // build 247: the browser itself hides the board the moment the phone turns (CSS by orientation, no script timing);
+    // the entry then reveals it and marks this orientation as shown (bd-okv portrait, bd-okh landscape)
+    function okNow(){var l=innerWidth>innerHeight;g.classList.add(l?'bd-okh':'bd-okv');g.classList.remove(l?'bd-okv':'bd-okh')}
+    function okAll(){g.classList.add('bd-okh','bd-okv')}
+    if(rmOn()) okAll();else okNow();
+    function rise(tries){if(rmOn()){okAll();g.classList.remove('bd-pre');return}stop();tries=tries|0;var me=++gen;
       var ws=[].filter.call(g.children,function(w){return w.classList&&w.classList.contains('bdw')&&w.getClientRects().length});
       var box=g.getBoundingClientRect();if(!ws.length||box.width<10||box.height<10){g.classList.remove('bd-in');if(tries<8) tms.push(setTimeout(function(){rise(tries+1)},60));return}
       var vert=!R.classList.contains('dash');
@@ -1802,13 +1819,14 @@
       g.classList.add('bd-in');g.classList.remove('bd-pre');clearTimeout(pre);
       var n=W.length,step=n>1?Math.min(70,560/(n-1)):0; // last widget starts by 0.56 s and ends by 1 s
       W.forEach(function(w,i){tms.push(setTimeout(function(){if(me!==gen) return;w.classList.remove('bd-wait');void w.offsetWidth;w.classList.add('bd-on')},Math.round(i*step)))});
-      clr=setTimeout(function(){if(me!==gen) return;g.classList.remove('bd-in');W.forEach(function(w){w.classList.remove('bd-on','bd-wait')});W=[]},Math.round((n-1)*step)+480)}
+      clr=setTimeout(function(){if(me!==gen) return;okNow();g.classList.remove('bd-in');W.forEach(function(w){w.classList.remove('bd-on','bd-wait')});W=[]},Math.round((n-1)*step)+480)}
     var dsh=R.classList.contains('dash');
     new MutationObserver(function(){var v=R.getAttribute('data-v'),d=R.classList.contains('dash');
       // build 244: turning the phone sideways (or back) also brings the board in
       // build 246: hide the board in the same frame (no flash of the finished board), then start once the new size has settled
       if((v==='drive'&&was!=='drive')||(d!==dsh&&(d||v==='drive'))) hold();was=v;dsh=d}).observe(R,{attributes:true,attributeFilter:['data-v','class']});
-    function hold(){if(rmOn()) return;stop();g.classList.add('bd-pre');clearTimeout(pre);pre=setTimeout(function(){g.classList.remove('bd-pre')},1500);wait()}
+    function hold(){if(rmOn()){okAll();return}stop();g.classList.add('bd-pre');clearTimeout(pre);pre=setTimeout(function(){g.classList.remove('bd-pre');if(!g.classList.contains('bd-in')) okNow()},1500);wait()}
+    var lastL=innerWidth>innerHeight;window.addEventListener('resize',function(){var l=innerWidth>innerHeight;if(l!==lastL){lastL=l;if(R.getAttribute('data-v')==='drive'||R.classList.contains('dash')) hold();else okNow()}});
     function wait(){clearTimeout(settle);settle=setTimeout(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){rise()})})},90)}
     window.addEventListener('resize',function(){if(g.classList.contains('bd-pre')) wait()});
     window.mk6Rise=rise})();

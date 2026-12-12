@@ -3098,6 +3098,8 @@ html.es-on #boardGrid > .bdw:not(.v2-es){filter:saturate(.35) brightness(.72);tr
 #esFlash{position:fixed;inset:0;pointer-events:none;z-index:9000;opacity:0}
 @media (prefers-reduced-motion:no-preference){
 #boardGrid.bd-pre > .bdw,#boardGrid.bd-in > .bdw.bd-wait{opacity:0}
+@media (orientation:landscape){#boardGrid:not(.bd-okh):not(.bd-in) > .bdw{opacity:0}}
+@media (orientation:portrait){#boardGrid:not(.bd-okv):not(.bd-in) > .bdw{opacity:0}}
 #boardGrid.bd-in > .bdw{will-change:transform,opacity}
 #boardGrid.bd-in > .bdw.bd-on::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 2px rgba(235,240,248,.7),0 0 16px 2px rgba(235,240,248,.28);opacity:0;animation:bdPulse .5s ease-out both;will-change:opacity}
 #boardGrid.bd-in > .bdw.bd-on{animation:bdIn .42s cubic-bezier(.22,.8,.3,1) both}
