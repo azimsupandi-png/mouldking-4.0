@@ -3127,6 +3127,22 @@ main .wr-head #unU,main .wr-head #unR,.wr-head .un-dk{width:36px!important;heigh
 :root:not(.dash) #boardGrid > .bdw.ed-wide .bdw-ed{grid-template-columns:repeat(4,36px);gap:6px;top:10px;right:10px}
 :root:not(.dash) #boardGrid > .bdw.ed-wide .bdw-ed .btn{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
 :root:not(.dash) #boardGrid > .bdw.ed-wide .bdw-ed .btn:last-child{grid-column:4}
+
+/* build 250: sliding mode pill, Home count-up bars, Models card entry */
+.sg-pill{position:absolute;z-index:0;display:none;pointer-events:none;transition:left .42s cubic-bezier(.3,1.45,.5,1),top .42s,width .42s cubic-bezier(.3,1.45,.5,1),height .42s}
+.v2-seg3 .sg-pill{border-radius:22px;background:var(--acc);box-shadow:0 4px 14px rgba(255,196,0,.35)}
+#limSeg .sg-pill{border-radius:999px;background:radial-gradient(ellipse 70% 55% at 50% 8%,rgba(255,255,255,.7),rgba(255,255,255,0) 60%),linear-gradient(#ffe066,#ffc400 55%,#d99a00);border:1px solid #6b4600}
+.pl-run .sg-pill{display:block}
+.pl-run > button,.pl-run > .btn{position:relative;z-index:1}
+.v2-seg3.pl-run button[aria-pressed=true],#limSeg.pl-run .btn[aria-pressed=true]{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+#mList .v2-mcard.mc-wait{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+#nhWeek.wk-grow .nh-wkb span{transform-origin:bottom;animation:wkGrow .6s cubic-bezier(.25,1.35,.5,1) both}
+@keyframes wkGrow{from{transform:scaleY(0)}to{transform:none}}
+#mList .v2-mcard.mc-on{animation:mcIn .42s cubic-bezier(.22,.8,.3,1) both}
+#mList .v2-mcard.mc-on::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 2px rgba(235,240,248,.75),inset 0 0 18px 2px rgba(235,240,248,.22);opacity:0;animation:bdPulse .5s ease-out both}
+@keyframes mcIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+}
 </style>
 </head>
 <body>

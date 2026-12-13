@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:250,items:[["new","Drive mode: the yellow pill slides to your choice with a small spring (Drive and Model settings)"],["new","Home: drive-time numbers count up and the week bars grow in"],["new","Models: cards step in by their place on screen, with a pulse on each"]]},
     {b:249,items:[["better","Model photos are kept at 1080 px (was 512), so the Home picture is sharp. Choose the photo again to get the sharper copy"]]},
     {b:248,items:[["fix","Board editing upright: a widget's tools sit in two neat columns inside its frame; Undo and Redo are smaller and clear of the widgets"],["fix","The chosen photo now shows in its tile in Model settings"],["better","Templates: 'Open sideways' (sideways is now the default) is replaced by Add to Favourites"]]},
     {b:247,items:[["fix","Turning the phone no longer shows the finished board for a moment before it steps in"],["better","Version is now 1.4, and this list covers every build since 232"]]},
@@ -987,7 +988,7 @@
     if(live&&now-DRVS>10000){DRVS=now;drvSave()}
     if(V2.v==='home'){drvPaint();wkPaint()}},1000);
   function drvMin(ms){var m=Math.round(ms/60000);return !ms?'—':m<1?'<1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
-  function drvPaint(){var b=$('#nhSum');if(!b) return;var any=DRV.today>0||DRV.last>0||DRV.cur>0||DRV.es>0;if(b.hidden===any) b.hidden=!any;if(!any) return;
+  function drvPaint(){var b=$('#nhSum');if(!b||Date.now()<DRVANIM) return;var any=DRV.today>0||DRV.last>0||DRV.cur>0||DRV.es>0;if(b.hidden===any) b.hidden=!any;if(!any) return;
     v2T($('#nhSumL'),drvMin(DRV.cur||DRV.last));v2T($('#nhSumT'),drvMin(DRV.today));v2T($('#nhSumE'),String(DRV.es||0))}
   function wkPaint(){var w=$('#nhWeek');if(!w||w.hidden) return;var days=DRV.days||{},a=[],tot=0,mx=1,nm=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     for(var k=6;k>=0;k--){var d=new Date(Date.now()-k*864e5),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),v=k===0?DRV.today:(days[key]||0);a.push([k===0?'Today':nm[d.getDay()],v]);tot+=v;if(v>mx) mx=v}
@@ -1808,6 +1809,40 @@
     function fit(){q=0;[].forEach.call(g.querySelectorAll(':scope > .bdw.psel'),function(w){var e=w.querySelector('.bdw-ed');if(!e) return;
       var n=e.querySelectorAll('.btn').length,h=w.clientHeight-24,two=Math.ceil(n/2)*44-6;w.classList.toggle('ed-wide',two>h)})}
     new MutationObserver(function(){if(!q) q=requestAnimationFrame(fit)}).observe(g,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})})();
+  // build 250: the drive-mode pill slides to the new choice (Drive page and Model settings), with a small spring
+  (function(){function setup(seg){if(!seg||seg._pl) return;seg._pl=1;if(getComputedStyle(seg).position==='static') seg.style.position='relative';
+      var pill=document.createElement('i');pill.className='sg-pill';pill.setAttribute('aria-hidden','true');seg.insertBefore(pill,seg.firstChild);
+      var cur=seg.querySelector('button[aria-pressed=true]'),tm=0;
+      function put(b){pill.style.left=b.offsetLeft+'px';pill.style.top=b.offsetTop+'px';pill.style.width=b.offsetWidth+'px';pill.style.height=b.offsetHeight+'px'}
+      new MutationObserver(function(){var nb=seg.querySelector('button[aria-pressed=true]');if(!nb||nb===cur){cur=nb;return}var ob=cur;cur=nb;
+        if(!ob||rmOn()||!seg.getClientRects().length||!ob.offsetWidth) return;
+        clearTimeout(tm);seg.classList.remove('pl-run');pill.style.transition='none';put(ob);void pill.offsetWidth;seg.classList.add('pl-run');pill.style.transition='';put(nb);
+        tm=setTimeout(function(){seg.classList.remove('pl-run')},460)}).observe(seg,{subtree:true,attributes:true,attributeFilter:['aria-pressed']})}
+    [].forEach.call(document.querySelectorAll('.v2-seg3'),setup);setup($('#limSeg'))})();
+  var DRVANIM=0;
+  // build 250: Home: the drive-time numbers count up and the week bars grow in when Home opens
+  (function(){var R=document.documentElement,was=R.getAttribute('data-v');
+    function fmt(m){return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
+    function count(el,to,isMin){if(!el||!(to>0)) return;var t0=performance.now(),d=700;(function f(t){var k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3),v=Math.round(to*e);
+      el.textContent=isMin?(v<1?'<1 min':fmt(v)):String(v);if(k<1) requestAnimationFrame(f)})(t0)}
+    function grow(){var w=$('#nhWeek');if(!w||w.hidden||rmOn()) return;[].forEach.call(w.querySelectorAll('.nh-wkb span'),function(s,i){s.style.animationDelay=(i*60)+'ms'});
+      w.classList.remove('wk-grow');void w.offsetWidth;w.classList.add('wk-grow');setTimeout(function(){w.classList.remove('wk-grow')},1200)}
+    function play(){if(rmOn()) return;DRVANIM=0;drvPaint();wkPaint();DRVANIM=Date.now()+800;var L=Math.round((DRV.cur||DRV.last||0)/60000),T=Math.round((DRV.today||0)/60000);
+      if(L>=1) count($('#nhSumL'),L,1);if(T>=1) count($('#nhSumT'),T,1);count($('#nhSumE'),DRV.es||0,0);grow()}
+    new MutationObserver(function(){var v=R.getAttribute('data-v');if(v==='home'&&was!=='home') setTimeout(play,60);was=v}).observe(R,{attributes:true,attributeFilter:['data-v']});
+    var sb=$('#nhSum');if(sb) sb.addEventListener('click',function(){setTimeout(grow,0)});
+    window.mk6HomePlay=play})();
+  // build 250: Models: the cards step in by their place on screen (top to bottom, left to right), with a pulse on each
+  (function(){var R=document.documentElement,was=R.getAttribute('data-v'),tms=[];
+    function play(){var l=$('#mList');if(!l||rmOn()) return;tms.forEach(clearTimeout);tms=[];
+      var cs=[].filter.call(l.querySelectorAll('.v2-mcard'),function(c){return c.getClientRects().length}).map(function(c){var r=c.getBoundingClientRect();return [c,Math.round(r.top/20),r.left]})
+        .filter(function(x){return x[1]*20<innerHeight+40}).sort(function(a,b){return (a[1]-b[1])||(a[2]-b[2])});
+      var n=cs.length,st=n>1?Math.min(80,560/(n-1)):0;
+      cs.forEach(function(x){x[0].classList.remove('mc-on');x[0].classList.add('mc-wait')});
+      cs.forEach(function(x,i){tms.push(setTimeout(function(){x[0].classList.remove('mc-wait');void x[0].offsetWidth;x[0].classList.add('mc-on');tms.push(setTimeout(function(){x[0].classList.remove('mc-on')},560))},Math.round(i*st)))});
+      tms.push(setTimeout(function(){cs.forEach(function(x){x[0].classList.remove('mc-wait')})},1400))}
+    new MutationObserver(function(){var v=R.getAttribute('data-v');if(v==='models'&&was!=='models') requestAnimationFrame(play);was=v}).observe(R,{attributes:true,attributeFilter:['data-v']});
+    window.mk6ModelsPlay=play})();
   // build 242: the board rises in, one widget after another, when Drive opens
   (function(){var R=document.documentElement,g=$('#boardGrid'),was=R.getAttribute('data-v'),tm=0;if(!g) return;
     // build 245: widgets step in by their place on screen: portrait top to bottom (from above), landscape left to right (from the left).
