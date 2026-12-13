@@ -7348,18 +7348,17 @@ try{
     if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
     var t=key==='copy'?null:V2TPL[key];if(key!=='copy'&&!t) return;
     var ni=$('#tpName'),nm=(ni&&ni.value.trim().slice(0,24))||(key==='copy'?((curName()||'Model')+' copy').slice(0,24):t.name);
-    var side=$('#tpSide')&&$('#tpSide').getAttribute('aria-checked')==='true',cfg;
+    var fav=$('#tpFav')&&$('#tpFav').getAttribute('aria-checked')==='true',cfg; // build 248: replaces 'Open sideways' (sideways is the default now)
     if(key==='copy'){cfg=JSON.parse(JSON.stringify(C));Object.keys(cfg).forEach(function(k){if(k.charAt(0)==='_') delete cfg[k]});delete cfg.st;delete cfg.fav}
     else{cfg=baseCfg(t.ch||undefined);t.light.forEach(function(i){cfg.ch[i].kind='light'});cfg.board=[];cfg.hubs=C.hubs.slice()}
-    cfg.layout='board';cfg.dash=true;
+    cfg.layout='board';cfg.dash=true;if(fav) cfg.fav=true;
     var p={id:uid(),name:nm,cfg:sanitizeCfg(cfg)};store.profiles.push(p);switchProfile(p.id);
     if(key!=='copy'&&DTPL[key]) dtplApply(DTPL[key],nm);
     save();if(ni) ni.value='';v2Go('drive');feedback('success');
-    if(side){NDASH=true;if(NB&&NB.orient){try{NB.orient('land');ND_FORCED=true}catch(_){}}toast('"'+nm+'" created. Turn the phone sideways to arrange it.',3500);setTimeout(ndTry,120)}
-    else if(key==='empty'){var e=$('#bdEdit');if(e&&e.getAttribute('aria-pressed')!=='true') e.click()}
+    if(key==='empty'){var e=$('#bdEdit');if(e&&e.getAttribute('aria-pressed')!=='true') e.click()}
   }
   function curName(){var p=store.profiles.filter(function(x){return x.id===store.active})[0];return p&&p.name}
-  v2Click('#tpSide',function(){var b=$('#tpSide'),on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));feedback('tick')});
+  v2Click('#tpFav',function(){var b=$('#tpFav'),on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));feedback('tick')});
   Array.prototype.forEach.call(document.querySelectorAll('[data-wiz]'),function(b){b.addEventListener('click',function(){v2NewTpl(b.dataset.wiz)})});
   // ---- (+) in the tab bar: a new dashboard, opened sideways in edit mode ----
   var NDASH=false, ND_FORCED=false;
@@ -8625,6 +8624,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:248,items:[["fix","Board editing upright: a widget's tools sit in two neat columns inside its frame; Undo and Redo are smaller and clear of the widgets"],["fix","The chosen photo now shows in its tile in Model settings"],["better","Templates: 'Open sideways' (sideways is now the default) is replaced by Add to Favourites"]]},
     {b:247,items:[["fix","Turning the phone no longer shows the finished board for a moment before it steps in"],["better","Version is now 1.4, and this list covers every build since 232"]]},
     {b:246,items:[["better","Board entry after turning the phone waits for the new size, then runs smoothly; the frame pulse is lighter for the phone to draw"]]},
     {b:245,items:[["better","Board widgets step in by their place on screen: top to bottom upright, left to right sideways, each with a pulse on its frame, all within 1 second"]]},
@@ -9254,7 +9254,7 @@ return API;
   function v2MiPaint(){
     Array.prototype.forEach.call(document.querySelectorAll('#mIcons .v2-icb'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ic')===(C.icon||'')))});
     var px=$('#mPhotoX');if(px) px.hidden=!C.photo;
-    var pt=$('#mPhotoT');if(pt){pt.classList.toggle('has-ph',!!C.photo);pt.style.backgroundImage=C.photo?'url("'+C.photo+'")':'';pt.setAttribute('aria-pressed',String(!!C.photo));pt.setAttribute('aria-label',C.photo?'Change photo':'Choose photo')}
+    var pt=$('#mPhotoT');if(pt){pt.classList.toggle('has-ph',!!C.photo);var im=pt.querySelector('.v2-phi');if(C.photo){if(!im){im=document.createElement('img');im.className='v2-phi';im.alt='';pt.insertBefore(im,pt.firstChild)}if(im.getAttribute('src')!==C.photo) im.src=C.photo}else if(im) im.remove();pt.setAttribute('aria-pressed',String(!!C.photo));pt.setAttribute('aria-label',C.photo?'Change photo':'Choose photo')}
     // the knob next to the model name shows the photo or icon
     var sig=(C.photo?C.photo.length:0)+'|'+(C.icon||'')+'|'+store.active+'|'+profLbl(activeProfile()||{});
     Array.prototype.forEach.call(document.querySelectorAll('.v2-mchip .v2-knob, #scrHome .v2-knob'),function(kn){
@@ -10421,6 +10421,11 @@ return API;
     document.getElementById('tsAll').addEventListener('click',function(){if(!window.mk6WrChk.ports().length){window.mk6TsCal();return}window.mk6WrChk.start(true,true)});
   })();
 
+  // build 250: the tools of a tapped widget sit in two columns; a short widget gets four columns so they stay inside it
+  (function(){var g=$('#boardGrid');if(!g) return;var q=0;
+    function fit(){q=0;[].forEach.call(g.querySelectorAll(':scope > .bdw.psel'),function(w){var e=w.querySelector('.bdw-ed');if(!e) return;
+      var n=e.querySelectorAll('.btn').length,h=w.clientHeight-24,two=Math.ceil(n/2)*44-6;w.classList.toggle('ed-wide',two>h)})}
+    new MutationObserver(function(){if(!q) q=requestAnimationFrame(fit)}).observe(g,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})})();
   // build 242: the board rises in, one widget after another, when Drive opens
   (function(){var R=document.documentElement,g=$('#boardGrid'),was=R.getAttribute('data-v'),tm=0;if(!g) return;
     // build 245: widgets step in by their place on screen: portrait top to bottom (from above), landscape left to right (from the left).

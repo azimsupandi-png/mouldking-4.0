@@ -441,7 +441,7 @@ async def t_led(b):
     # build 217: no floating undo bar; Undo / Redo sit next to the board lock (portrait) and in the top bar (landscape)
     await pg.evaluate("__ed()")
     await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[getComputedStyle(document.getElementById('v2Undo')).display,document.getElementById('unU').parentElement.className,!document.getElementById('unU').hidden,document.getElementById('unU').getBoundingClientRect().width>=40]")
+    r = await pg.evaluate("[getComputedStyle(document.getElementById('v2Undo')).display,document.getElementById('unU').parentElement.className,!document.getElementById('unU').hidden,document.getElementById('unU').getBoundingClientRect().width>=36]")  # build 249: 36 px
     check('217 portrait: no floating undo bar; Undo sits in the board header', r == ['none', 'wr-head', True, True], r)
     await pg.evaluate("__ed()")
     await pg.set_viewport_size({'width': 844, 'height': 390})
@@ -2939,19 +2939,15 @@ async def t_newdash(b):
     await pg.evaluate("document.getElementById('tabPlus').click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("document.documentElement.getAttribute('data-v')")
     check('(+): opens the Templates page', r == 'tpl', r)
-    r = await pg.evaluate("[!!document.getElementById('tpName'),!!document.getElementById('tpSide'),[...document.querySelectorAll('#scrTpl [data-wiz]')].filter(b=>!b.hidden).map(b=>b.dataset.wiz).join()]")
-    check('(+): Templates has a name, the sideways switch and all starts', r[0] and r[1] and r[2] in ('car,exc,dual,four,copy,empty', 'car,exc,dual,four,empty'), r)
-    await pg.evaluate("document.getElementById('tpName').value='Gali';document.getElementById('tpSide').click();document.querySelector('#scrTpl [data-wiz=exc]').click()")
+    r = await pg.evaluate("[!!document.getElementById('tpName'),!!document.getElementById('tpFav'),!document.getElementById('tpSide'),[...document.querySelectorAll('#scrTpl [data-wiz]')].filter(b=>!b.hidden).map(b=>b.dataset.wiz).join()]")
+    check('(+): Templates has a name, the Favourites switch (no sideways switch) and all starts', r[0] and r[1] and r[2] and r[3] in ('car,exc,dual,four,copy,empty', 'car,exc,dual,four,empty'), r)
+    await pg.evaluate("document.getElementById('tpName').value='Gali';document.getElementById('tpFav').click();document.querySelector('#scrTpl [data-wiz=exc]').click()")
     await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[__t.store.profiles.length,__t.store.profiles[1].name,__t.store.active===__t.store.profiles[1].id,__t.store.profiles[1].cfg.dash,__t.store.profiles[1].cfg.board.length>0,__calls.indexOf('orient:land')>=0,document.documentElement.getAttribute('data-v')]")
-    check('(+): creates a sideways board from the template and asks for landscape', r == [2, 'Gali', True, True, True, True, 'drive'], r)
-    await pg.set_viewport_size({'width': 844, 'height': 390})
-    await pg.wait_for_timeout(700)
-    r = await pg.evaluate("[document.documentElement.classList.contains('dash'),document.querySelectorAll('#boardGrid .dw-ed').length>0]")
-    check('(+): once sideways, the board opens in edit mode', r == [True, True], r)
-    await pg.evaluate("document.getElementById('dbEdit').click()")
-    r = await pg.evaluate("__calls.filter(c=>c.indexOf('orient:')===0)")
-    check('(+): Done gives rotation back to the phone', r == ['orient:land', 'orient:auto'], r)
+    r = await pg.evaluate("[__t.store.profiles.length,__t.store.profiles[1].name,__t.store.active===__t.store.profiles[1].id,__t.store.profiles[1].cfg.board.length>0,__t.store.profiles[1].cfg.fav,__calls.indexOf('orient:land')<0,document.documentElement.getAttribute('data-v')]")
+    check('(+): creates the model from the template as a Favourite, no forced turn', r == [2, 'Gali', True, True, True, True, 'drive'], r)
+    await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[...document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)')].map(c=>c.textContent.indexOf('Gali')>=0&&!!c.querySelector('.v2-pin')).indexOf(true)")
+    check('(+): the Favourite shows with its star', r >= 0, r)
     check('(+): no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
@@ -3191,7 +3187,7 @@ async def t_ped(b):
     check('upright edit: no tools shown until a widget is tapped', r == 0, r)
     await pg.evaluate("document.querySelectorAll('#boardGrid>.bdw')[1].click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("["+vis+",(function(){var e=document.querySelectorAll('#boardGrid>.bdw')[1].querySelector('.bdw-ed'),cs=getComputedStyle(e),b=e.querySelector('.btn').getBoundingClientRect();return [cs.position,Math.round(b.width),Math.round(b.height)]})(),document.querySelectorAll('#boardGrid>.bdw')[1].classList.contains('psel')]")
-    check('upright edit: the tapped widget shows round 40 px tools over its corner', r[0] == 1 and r[1] == ['absolute', 40, 40] and r[2], r)
+    check('upright edit: the tapped widget shows its tools in two columns (build 250)', r[0] == 1 and r[1] == ['absolute', 38, 38] and r[2], r)
     await pg.evaluate("document.querySelectorAll('#boardGrid>.bdw')[1].click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate(vis)
     check('upright edit: tapping it again hides the tools', r == 0, r)
@@ -4642,10 +4638,50 @@ async def t_b247(b):
     check("247 What's new starts at build 247 with version 1.4", 'Build 247' in t and '1.4' in t, t[:200])
     await ctx.close()
 
+async def t_b248(b):
+    """Build 248: smaller widget tools in portrait, photo shows in its tile."""
+    ctx, pg = await page(b, 384, 854, True)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("__t.C.board=[{k:'f',c:0,w:1},{k:'f',c:2,w:1}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(1400)
+    await pg.evaluate("document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("document.querySelectorAll('#boardGrid > .bdw')[1].click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("(()=>{var w=document.querySelectorAll('#boardGrid > .bdw')[1],bs=[...w.querySelectorAll('.bdw-ed .btn')].map(b=>b.getBoundingClientRect());var ov=0;for(var i=0;i<bs.length;i++)for(var j=i+1;j<bs.length;j++){var a=bs[i],c=bs[j];if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)ov++}var wr=w.getBoundingClientRect(),box=w.querySelector('.bdw-ed').getBoundingClientRect();return [bs.length,Math.round(bs[0].width),ov,Math.round(box.width/wr.width*100)]})()")
+    check('248 widget tools: none on top of another (build 249 moved them to a bar)', r[0] >= 6 and r[2] == 0, r)
+    png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
+    await pg.evaluate(f"__t.C.photo='{png}';__t.save();__t.switchProfile(__t.store.active);mk6Go('medit')"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(()=>{var im=document.querySelector('#mPhotoT .v2-phi');if(!im)return null;var r=im.getBoundingClientRect();return [im.getAttribute('src').slice(0,10),im.complete&&im.naturalWidth>0,Math.round(r.width)>40,getComputedStyle(im).display]})()")
+    check('248 the chosen photo is drawn in the Photo tile', r == ['data:image', True, True, 'block'], r)
+    await pg.evaluate("document.querySelector('#mPhotoT .v2-phx').click()"); await pg.wait_for_timeout(200)
+    check('248 removing the photo clears the tile', await pg.evaluate("!document.querySelector('#mPhotoT .v2-phi')"))
+    check('248 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
+async def t_b249(b):
+    """Build 249/250: upright editing: Undo / Redo 36 px in the header, 20 px clear; the tapped widget's tools in two columns inside its silver frame."""
+    ctx, pg = await page(b, 384, 854, True)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("__t.C.board=[{k:'f',c:0,w:1},{k:'f',c:2,w:1},{k:'i',c:1,w:1},{k:'i',c:3,w:1}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(1400)
+    await pg.evaluate("document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("(()=>{var u=document.getElementById('unU').getBoundingClientRect(),g=document.querySelector('#boardGrid > .bdw').getBoundingClientRect();return [Math.round(u.height),Math.round(g.top-u.bottom)]})()")
+    check('249 Undo/Redo 36 px and clear of the widgets (at least 10 px above)', r[0] == 36 and r[1] >= 10, r)
+    for i in [1, 3]:
+        await pg.evaluate(f"document.querySelectorAll('#boardGrid > .bdw')[{i}].click()"); await pg.wait_for_timeout(300)
+        r = await pg.evaluate(f"""(()=>{{var ws=[...document.querySelectorAll('#boardGrid > .bdw')],w=ws[{i}],r=w.getBoundingClientRect(),bs=[...w.querySelectorAll('.bdw-ed .btn')].map(b=>b.getBoundingClientRect());
+          var ov=0;bs.forEach((a,x)=>bs.forEach((c,y)=>{{if(y>x&&a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)ov++}}));
+          var cols=new Set(bs.map(b=>Math.round(b.left))).size,other=ws.filter((x,k)=>k!=={i}).every(x=>getComputedStyle(x.querySelector('.bdw-ed')||document.body).display==='none'||!x.querySelector('.bdw-ed'));
+          return [bs.length,ov,bs.every(b=>b.left>=r.left+8&&b.right<=r.right-8&&b.top>=r.top+8&&b.bottom<=r.bottom-8),cols,other]}})()""")
+        check(f'250 widget {i}: 7 tools, none on another, all inside the silver frame, only on the tapped widget', r[0] == 7 and r[1] == 0 and r[2] and r[4], r)
+        if i == 1: check('250 a tall widget gets two neat columns', r[3] == 2, r)
+    await pg.evaluate("document.querySelectorAll('#boardGrid > .bdw')[1].click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("document.querySelector('#boardGrid > .bdw.psel .bdw-ed .btn:last-child').click()"); await pg.wait_for_timeout(300)
+    check('250 tools still work (remove)', await pg.evaluate("__t.C.board.length") == 3)
+    check('250 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

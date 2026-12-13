@@ -253,18 +253,17 @@
     if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
     var t=key==='copy'?null:V2TPL[key];if(key!=='copy'&&!t) return;
     var ni=$('#tpName'),nm=(ni&&ni.value.trim().slice(0,24))||(key==='copy'?((curName()||'Model')+' copy').slice(0,24):t.name);
-    var side=$('#tpSide')&&$('#tpSide').getAttribute('aria-checked')==='true',cfg;
+    var fav=$('#tpFav')&&$('#tpFav').getAttribute('aria-checked')==='true',cfg; // build 248: replaces 'Open sideways' (sideways is the default now)
     if(key==='copy'){cfg=JSON.parse(JSON.stringify(C));Object.keys(cfg).forEach(function(k){if(k.charAt(0)==='_') delete cfg[k]});delete cfg.st;delete cfg.fav}
     else{cfg=baseCfg(t.ch||undefined);t.light.forEach(function(i){cfg.ch[i].kind='light'});cfg.board=[];cfg.hubs=C.hubs.slice()}
-    cfg.layout='board';cfg.dash=true;
+    cfg.layout='board';cfg.dash=true;if(fav) cfg.fav=true;
     var p={id:uid(),name:nm,cfg:sanitizeCfg(cfg)};store.profiles.push(p);switchProfile(p.id);
     if(key!=='copy'&&DTPL[key]) dtplApply(DTPL[key],nm);
     save();if(ni) ni.value='';v2Go('drive');feedback('success');
-    if(side){NDASH=true;if(NB&&NB.orient){try{NB.orient('land');ND_FORCED=true}catch(_){}}toast('"'+nm+'" created. Turn the phone sideways to arrange it.',3500);setTimeout(ndTry,120)}
-    else if(key==='empty'){var e=$('#bdEdit');if(e&&e.getAttribute('aria-pressed')!=='true') e.click()}
+    if(key==='empty'){var e=$('#bdEdit');if(e&&e.getAttribute('aria-pressed')!=='true') e.click()}
   }
   function curName(){var p=store.profiles.filter(function(x){return x.id===store.active})[0];return p&&p.name}
-  v2Click('#tpSide',function(){var b=$('#tpSide'),on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));feedback('tick')});
+  v2Click('#tpFav',function(){var b=$('#tpFav'),on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));feedback('tick')});
   Array.prototype.forEach.call(document.querySelectorAll('[data-wiz]'),function(b){b.addEventListener('click',function(){v2NewTpl(b.dataset.wiz)})});
   // ---- (+) in the tab bar: a new dashboard, opened sideways in edit mode ----
   var NDASH=false, ND_FORCED=false;
