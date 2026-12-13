@@ -483,7 +483,7 @@ try{
     d.icon=['car','dig','crane','truck','tractor','boat'].indexOf(c.icon)>=0?c.icon:'';
     d.fav=c.fav===true;
     var st0=(c.st&&typeof c.st==='object')?c.st:{};d.st={ms:Math.max(0,Math.min(36e8*1e3,+st0.ms||0)),last:Math.max(0,+st0.last||0)};
-    d.photo=(typeof c.photo==='string'&&c.photo.length<420000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c.photo))?c.photo:'';
+    d.photo=(typeof c.photo==='string'&&c.photo.length<640000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c.photo))?c.photo:'';
     // steering eases at speed: steering channel output shrinks as the throttle channel output grows
     var ss0=(c.ss&&typeof c.ss==='object')?c.ss:{};
     d.ss={on:ss0.on===true,st:Math.round(num(ss0.st,0,17,1)),th:Math.round(num(ss0.th,0,17,0)),min:pickOf(ss0.min,[40,55,70],55)};

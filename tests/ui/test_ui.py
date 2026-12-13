@@ -4635,7 +4635,9 @@ async def t_b247(b):
     await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(300)
     await pg.evaluate("document.getElementById('sNew').click()"); await pg.wait_for_timeout(500)
     t = await pg.evaluate("document.querySelector('.wn-sh, #wnSheet, [id^=wn]') ? (document.querySelector('.wn-sh, #wnSheet, [id^=wn]').closest('.nh-sheet,.pk-sh,section,div')||document.body).innerText.slice(0,400) : document.body.innerText.slice(0,0)")
-    check("247 What's new starts at build 247 with version 1.4", 'Build 247' in t and '1.4' in t, t[:200])
+    import re as _re
+    m = _re.search(r'build (\d+)', t); m2 = _re.search(r'Build (\d+)', t)
+    check("247 What's new starts at the current build, version 1.4", 'Version 1.4' in t and m and m2 and m.group(1) == m2.group(1) and int(m.group(1)) >= 247, t[:200])
     await ctx.close()
 
 async def t_b248(b):
@@ -4678,10 +4680,25 @@ async def t_b249(b):
     check('250 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 
+async def t_b249p(b):
+    """Build 249: model photos are kept at 1080 px (was 512) so the Home picture is sharp; kept after reload."""
+    ctx, pg = await page(b, 384, 854, True)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("""(()=>{var c=document.createElement('canvas');c.width=2000;c.height=1500;var x=c.getContext('2d');for(var i=0;i<400;i++){x.fillStyle='hsl('+(i*37%360)+',70%,50%)';x.fillRect(Math.random()*2000,Math.random()*1500,120,90)}
+      window.__src=c.toDataURL('image/jpeg',.9);window.onWallpaper('m',window.__src)})()""")
+    await pg.wait_for_function("__t.C.photo&&__t.C.photo.length>1000", timeout=5000)
+    r = await pg.evaluate("new Promise(res=>{var i=new Image();i.onload=()=>res([i.naturalWidth,i.naturalHeight,__t.C.photo.length]);i.src=__t.C.photo})")
+    check('249 model photo kept at 1080 x 1080 and under the size cap', r[0] == 1080 and r[1] == 1080 and r[2] < 640000, r)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true')
+    r2 = await pg.evaluate("new Promise(res=>{var i=new Image();i.onload=()=>res(i.naturalWidth);i.onerror=()=>res(0);i.src=__t.C.photo||''})")
+    check('249 the sharp photo is still there after reopening the app', r2 == 1080, r2)
+    check('249 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

@@ -483,7 +483,7 @@ try{
     d.icon=['car','dig','crane','truck','tractor','boat'].indexOf(c.icon)>=0?c.icon:'';
     d.fav=c.fav===true;
     var st0=(c.st&&typeof c.st==='object')?c.st:{};d.st={ms:Math.max(0,Math.min(36e8*1e3,+st0.ms||0)),last:Math.max(0,+st0.last||0)};
-    d.photo=(typeof c.photo==='string'&&c.photo.length<420000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c.photo))?c.photo:'';
+    d.photo=(typeof c.photo==='string'&&c.photo.length<640000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c.photo))?c.photo:'';
     // steering eases at speed: steering channel output shrinks as the throttle channel output grows
     var ss0=(c.ss&&typeof c.ss==='object')?c.ss:{};
     d.ss={on:ss0.on===true,st:Math.round(num(ss0.st,0,17,1)),th:Math.round(num(ss0.th,0,17,0)),min:pickOf(ss0.min,[40,55,70],55)};
@@ -8624,6 +8624,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:249,items:[["better","Model photos are kept at 1080 px (was 512), so the Home picture is sharp. Choose the photo again to get the sharper copy"]]},
     {b:248,items:[["fix","Board editing upright: a widget's tools sit in two neat columns inside its frame; Undo and Redo are smaller and clear of the widgets"],["fix","The chosen photo now shows in its tile in Model settings"],["better","Templates: 'Open sideways' (sideways is now the default) is replaced by Add to Favourites"]]},
     {b:247,items:[["fix","Turning the phone no longer shows the finished board for a moment before it steps in"],["better","Version is now 1.4, and this list covers every build since 232"]]},
     {b:246,items:[["better","Board entry after turning the phone waits for the new size, then runs smoothly; the frame pulse is lighter for the phone to draw"]]},
@@ -9264,13 +9265,17 @@ return API;
   function v2PhotoSet(url){
     if(!url){toast('No image was chosen.');return}
     var img=new Image();img.onload=function(){
-      // 512 px square, scaled down in halves for a sharp result (one big jump makes it soft)
-      var S0=512,side=Math.min(img.width,img.height),sx=(img.width-side)/2,sy=(img.height-side)/2;
-      var src=document.createElement('canvas');src.width=src.height=side;src.getContext('2d').drawImage(img,sx,sy,side,side,0,0,side,side);
-      while(src.width/2>=S0){var h2=document.createElement('canvas');h2.width=h2.height=Math.round(src.width/2);var g2=h2.getContext('2d');g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality='high';g2.drawImage(src,0,0,h2.width,h2.height);src=h2}
-      var c=document.createElement('canvas'),n0=Math.min(S0,src.width);c.width=c.height=n0;var g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,0,0,n0,n0);
-      var q=.88,du=c.toDataURL('image/jpeg',q);while(du.length>400000&&q>.5){q-=.08;du=c.toDataURL('image/jpeg',q)}
-      C.photo=du;save();v2MiPaint();v2Models();toast('Photo set for this model.');
+      // build 249: 1080 px square (was 512): the Home photo is about 1000 px wide on a phone, so 512 looked soft.
+      // Scaled down in halves for a sharp result; if app storage is too full for it, falls back to 720 px.
+      function make(S0){var side=Math.min(img.width,img.height),sx=(img.width-side)/2,sy=(img.height-side)/2;
+        var src=document.createElement('canvas');src.width=src.height=side;src.getContext('2d').drawImage(img,sx,sy,side,side,0,0,side,side);
+        while(src.width/2>=S0){var h2=document.createElement('canvas');h2.width=h2.height=Math.round(src.width/2);var g2=h2.getContext('2d');g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality='high';g2.drawImage(src,0,0,h2.width,h2.height);src=h2}
+        var c=document.createElement('canvas'),n0=Math.min(S0,src.width);c.width=c.height=n0;var g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,0,0,n0,n0);
+        var q=.86,du=c.toDataURL('image/jpeg',q);while(du.length>600000&&q>.55){q-=.06;du=c.toDataURL('image/jpeg',q)}return du}
+      function kept(du){try{return (localStorage.getItem('mk6v2')||'').indexOf(du.slice(-60))>=0}catch(_){return false}}
+      var old=C.photo,du=make(1080);C.photo=du;save();
+      if(!kept(du)){du=make(720);C.photo=du;save();if(!kept(du)){C.photo=old;save();toast('App storage is full: remove another photo or a wallpaper first.');v2MiPaint();return}}
+      v2MiPaint();v2Models();toast('Photo set for this model.');
     };img.onerror=function(){toast('That image could not be read.')};img.src=url;
   }
   (function(){var ow=window.onWallpaper;window.onWallpaper=function(slot,url){if(slot==='m'||v2PhotoWant){v2PhotoWant=false;v2PhotoSet(url);return}return ow.apply(this,arguments)}})();
