@@ -8614,7 +8614,7 @@ var POS={},POS0={},SLOT={},SXS=[40,470,900];
 //   4.0: B and A leave toward the A/B end (left), C and D toward the C/D end (right)
 function slotsFor(kind){SLOT={};
  if(kind==='24'){SLOT.C={x:60,y:20,w:420,h:330,top:true};SLOT.A={x:520,y:20,w:420,h:330,top:true};SLOT.D={x:300,y:1130,w:420,h:330,top:false};SLOT.B={x:760,y:1130,w:420,h:330,top:false}}   // LEGO Control+ (Technic hub): D B face the front (parts below), C A the back (parts above)
- else if(kind==='22'){SLOT.A={x:40,y:20,w:420,h:330,top:true};SLOT.B={x:40,y:1130,w:420,h:330,top:false}}   // LEGO PoweredUp (City hub): both ports on the far short end, near the top
+ else if(kind==='22'){SLOT.A={x:800,y:20,w:420,h:330,top:true};SLOT.B={x:800,y:1130,w:420,h:330,top:false}}   // LEGO PoweredUp (City hub): both ports on the far short end, near the top, so the motors start on that side (short cables)
  else if(kind==='4'){SLOT.B={x:120,y:20,w:420,h:330,top:true};SLOT.C={x:820,y:20,w:420,h:330,top:true};SLOT.A={x:120,y:1130,w:420,h:330,top:false};SLOT.D={x:820,y:1130,w:420,h:330,top:false}}   // closer to the smaller true-scale 4.0 hub
  else{['B','D','F'].forEach(function(k,j){SLOT[k]={x:SXS[j],y:20,w:420,h:330,top:true}});['A','C','E'].forEach(function(k,j){SLOT[k]={x:SXS[j],y:1130,w:420,h:330,top:false}})}
  POS0={};Object.keys(SLOT).forEach(function(k){var sl=SLOT[k];POS0[k]=[sl.x+sl.w/2,sl.y+sl.h/2+(sl.top?-20:20)]})}
@@ -8780,11 +8780,14 @@ function lgPlug(k){var B=lgBox(k),w=B.w,h=B.h,L=B.L,P=B.P,Lb=L*.74,sw=(HK*3.2).t
   fs.forEach(function(F){if(ar(F[0])*sg>0) o+=poly(F[0],F[1])});
   var E=S1.map(function(c){return P(c[0],c[1],c[2])});if(ar(E)*sg>0) o+=poly(E,col[4]);
   return o}
- var cB=['rgba(70,76,86,.82)','rgba(58,63,72,.82)','rgba(40,44,51,.84)','rgba(24,27,32,.86)','rgba(48,53,61,.84)'],cT=['rgba(52,57,65,.85)','rgba(46,50,58,.85)','rgba(34,38,44,.87)','rgba(22,25,29,.88)','rgba(40,44,51,.87)'];
+ // smoky see-through plastic, like the real plug: what is behind it shows through a little
+ var cB=['rgba(62,70,82,.62)','rgba(52,58,68,.64)','rgba(34,38,46,.68)','rgba(20,23,28,.72)','rgba(42,47,56,.68)'],cT=['rgba(48,54,63,.72)','rgba(42,47,55,.72)','rgba(30,34,40,.76)','rgba(18,21,25,.8)','rgba(36,40,47,.76)'];
  var main=body(0,Lb,w,h,w*.96,h*.94,h*.32,cB),boot=body(Lb-2,L,w*.62,h*.5,w*.5,h*.3,h*.14,cT),endVis=ar([P(-w,Lb,-h),P(-w,Lb,h),P(w,Lb,h),P(w,Lb,-h)])*sg>0;
  var o='<g class="sock" data-p="'+k+'" style="cursor:pointer">'+(endVis?main+boot:boot+main);
  // the notch on each side, where the socket's spring latch clicks in
  [1,-1].forEach(function(sd){var x=sd*w,q=[P(x,Lb*.16,h*.32),P(x,Lb*.42,h*.32),P(x,Lb*.42,-h*.28),P(x,Lb*.16,-h*.28)];if(ar(sd>0?q:q.slice().reverse())*sg<0) o+=poly(q,'#1d2024',0)});
+ // a glossy line along the plug's top edges (clear plastic catches the light)
+ o+='<path d="M'+pt(P(-w*.8,Lb*.04,h*.98))+' L'+pt(P(w*.8,Lb*.04,h*.98))+'" stroke="rgba(225,235,248,.55)" stroke-width="'+(HK*3).toFixed(1)+'" stroke-linecap="round"/>';
  // grip: a raised pad with ribs across it on the top
  var t=h*.99,pad=[P(-w*.62,Lb*.3,t),P(w*.62,Lb*.3,t),P(w*.6,Lb*.92,t),P(-w*.6,Lb*.92,t)];o+=poly(pad,'rgba(110,118,130,.55)',0);
  for(var g=0;g<5;g++){var bb=Lb*(.36+g*.12),a1=P(-w*.55,bb,t),c1=P(w*.55,bb,t),a2=P(-w*.55,bb+Lb*.035,t),c2=P(w*.55,bb+Lb*.035,t);
