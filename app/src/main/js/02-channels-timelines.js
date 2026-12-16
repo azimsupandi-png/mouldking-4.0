@@ -1130,7 +1130,7 @@
     if(!store.prefs.haptic) return;
     var nw=Date.now();if(nw-DBZ<45) return;DBZ=nw;
     if(NB&&NB.haptic){try{NB.haptic('dial')}catch(e){}}
-    else if(navigator.vibrate){try{navigator.vibrate(15)}catch(e){}}
+    else if(navigator.vibrate){try{navigator.vibrate(hapMs(15))}catch(e){}}
   }
   function wOut(it,v){return Math.round((it.inv?-v:v)*(it.cap||100)/100)}
   function wIn(it,t){return Math.max(-100,Math.min(100,Math.round((it.inv?-t:t)*100/(it.cap||100))))}
@@ -1429,7 +1429,7 @@
     var hit=force;
     if(!hit){if(!m.length||a===b||Math.abs(b-a)>40) return;for(var k=0;k<m.length;k++){var x=m[k];if((a<x&&b>=x)||(a>x&&b<=x)){hit=true;break}}}
     if(!hit) return;
-    if(NB&&NB.haptic){try{NB.haptic(kd)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate({drag:8,dial:15,drop:22}[kd]||15)}catch(_){}}
+    if(NB&&NB.haptic){try{NB.haptic(kd)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(hapMs({drag:8,dial:15,drop:22}[kd]||15))}catch(_){}}
   }
   function setT(i,v,fromUI,force){
     if(runBlk&&runBlk[i]&&!force){ if(v===0||S.estop) runBlk[i]=false; else return }

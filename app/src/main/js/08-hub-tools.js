@@ -455,4 +455,8 @@
     if(!b||b.disabled||b.closest('#boardGrid')) return;feedback('tap');
   },true);
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.v2-sw');if(b) setTimeout(function(){feedback('tick')},0)},true);
+  // build 273: every animated control outside the board gives a vibration with its movement:
+  // other switches as their knob slides, folding cards and folding rows as they open or close, the theme picker
+  document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest||t.closest('#boardGrid,.v2-sw')) return;
+    var b=t.closest('.qa-sw,.alk-sw,[role=switch],.v2-foldh,summary,#sTheme [data-th]');if(!b||b.disabled) return;setTimeout(function(){feedback('tick')},0)},true);
 
