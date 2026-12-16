@@ -9795,6 +9795,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:276,items:[["fix","Vibration feels the same on every page: every button, switch, tab, pill, slider step and long press gives the same buzz, set only by Vibration strength (Light, Normal or Strong). Warnings, a lost hub and E-Stop keep their own patterns"]]},
     {b:274,items:[["fix","Vibration: one buzz per touch. In build 273 a tap could start two or three vibrations at once (the press, the button and the switch), which felt doubled"],["better","Sliding pills give one firm click instead of two; switches and slider steps give one short buzz"],["better","Vibration strength plays its sample at the strength just chosen"]]},
     {b:273,items:[["better","Vibration is stronger, with a new Vibration strength in Settings › Sound & connection: Light (as before), Normal or Strong"],["better","Sliding pills (Hub 1/2/3 on Home, Pad 1/2 and the Gamepad tabs) vibrate as they move"],["better","More animated controls vibrate: the other switches, folding cards and rows, and the theme picker"]]},
     {b:272,items:[["better","Home: the yellow pill slides to the chosen hub (Hub 1, Hub 2, Hub 3), like the Gamepad and drive mode pills"]]},
