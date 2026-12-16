@@ -5928,7 +5928,7 @@ async def t_b268_oc(b):
     await pg.evaluate("window.MK6Bridge.licence=function(n){return n==='opencrown.txt'?'MIT License\\nCopyright (c) 2026 matakobrynky':''};document.getElementById('sLic').click()"); await pg.wait_for_timeout(200)
     await pg.evaluate("document.querySelector('.lic-list button').click()"); await pg.wait_for_timeout(100)
     r = await pg.evaluate("[document.querySelectorAll('.lic-list button').length, document.querySelector('.lic-txt').textContent]")
-    check('268 Open-source licences lists Open Crown first with its MIT text', r[0] == 5 and 'matakobrynky' in r[1], r)
+    check('268 Open-source licences lists Open Crown first with its MIT text', r[0] == 6 and 'matakobrynky' in r[1], r)
     check('268 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 
@@ -6212,10 +6212,57 @@ async def t_b259_winch_pos(b):
     check('259 winch positions: no page errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b274_lego(b):
+    """Build 274: LEGO Powered Up / Control+ hubs: Find hub, the hub list sent to Android, Hub wiring with the LEGO motors."""
+    ctx, pg = await page(b, 390, 844)
+    devs = "[{a:'90:84:2B:00:00:01',n:'Technic Hub',r:-48,c:6,ago:40,m:'0397: 00 80 06 00 41 00',u:''},{a:'90:84:2B:00:00:02',n:'HUB NO.4',r:-55,c:4,ago:60,m:'0397: 00 41 07 00 41 00',u:''},{a:'11:22:33:44:55:66',n:'Other',r:-60,c:2,ago:90,m:'004C: 02 15',u:''}]"
+    await pg.evaluate("window.__devs=" + devs + ";document.getElementById('hubT0').value='24';document.getElementById('hubT0').dispatchEvent(new Event('change',{bubbles:true}))")
+    await pg.wait_for_timeout(300)
+    await pg.evaluate("document.querySelector('#hAddr button').click()"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate("[...document.querySelectorAll('#hFindList li')].map(l=>l.textContent)")
+    check('274 Find hub lists the LEGO Technic and City hubs, not other devices', len(r) == 2 and 'Technic Hub' in r[0] and 'LEGO Technic hub' in r[0] and 'LEGO City hub' in r[1], r)
+    await pg.evaluate("document.querySelector('#hFindList li').click()"); await pg.wait_for_timeout(400)
+    await pg.evaluate("__calls.length=0;document.getElementById('hubConn').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[document.getElementById('hubT0').value,__calls.filter(c=>c.startsWith('start:'))]")
+    check('274 the LEGO Technic hub connects directly as L4=address', r == ['24', ['start:L4=90:84:2B:00:00:01']], r)
+    await pg.evaluate("onHubState('stopped')"); await pg.wait_for_timeout(200)
+    await ctx.close()
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+    pg = await ctx.new_page(); pg.errors = []
+    pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+    E = ",'','','','','','','','','','','',''"
+    seed = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+            "{id:'m1',name:'LT',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[24,6,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},null,null],pf:['lg_m','lg_l','lg_xl','lg_m','',''" + E + "],board:[{k:'s',c:0,w:1}]}},"
+            "{id:'m2',name:'LC',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[22,6,6],hubA:[{a:'90:84:2B:00:00:02',n:'HUB NO.4'},null,null],pf:['lg_l','','','','',''" + E + "],board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
+    await pg.add_init_script(STUB + seed)
+    await pg.goto(HTML + '?mk6test')
+    await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(700)
+    R = "(function(){var R=document.getElementById('wrHost').shadowRoot;return [R.querySelector('.hubg').getAttribute('href'),R.querySelectorAll('image[href*=plug_]').length,[...R.querySelectorAll('.pt image')].map(i=>i.getAttribute('href').replace('img/pf/','').replace('.webp','')).sort().join(','),[...R.querySelectorAll('.sock')].map(g=>g.getAttribute('data-p')).sort().join(','),[...R.querySelectorAll('.slot')].map(g=>g.getAttribute('data-p')).sort().join(',')]})()"
+    r = await pg.evaluate(R)
+    check('274 Technic wiring: LEGO Technic hub picture, LEGO plugs on A to D, the four LEGO motors', r[0].endswith('lg_hubT.webp') and r[1] == 0 and r[2] == 'lg_l,lg_m,lg_m,lg_xl' and r[3] == 'A,B,C,D' and r[4] == '', r)
+    await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=D]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(300)
+    names = []
+    for _ in range(5):
+        await pg.evaluate("document.querySelector('#wrPanel .wr-grid button[data-p=D]').click()"); await pg.wait_for_timeout(120)
+        names.append(await pg.evaluate("document.querySelector('#wrPanel .wr-grid button[data-p=D] b').textContent"))
+    check('274 a LEGO port steps through the LEGO motors only', set(names) == {'LEGO Motor M', 'LEGO Motor L', 'LEGO Motor XL', 'Nothing'}, names)
+    r = await pg.evaluate("document.querySelectorAll('#wrPanel .wr-grid .wr-add').length")
+    check('274 no stacked plugs on a LEGO hub', r == 0, r)
+    await pg.evaluate("window.MK6Bridge.send=function(){};document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("(function(){var h=document.getElementById('wrHost').shadowRoot.querySelector('.hubled');return h?[getComputedStyle(h).display,h.querySelectorAll('ellipse')[1].getAttribute('fill')]:null})()")
+    check('274 the LEGO hub button glows blue for hub 1 while connected', r and r[0] != 'none' and r[1] == '#2f7bff', r)
+    await pg.evaluate("document.getElementById('hubConn').click()"); await pg.wait_for_timeout(400)
+    await pg.evaluate("__t.switchProfile('m2');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
+    r = await pg.evaluate(R)
+    check('274 City wiring: LEGO City hub picture, ports A and B only', r[0].endswith('lg_hubC.webp') and r[2] == 'lg_l' and r[3] == 'A,B' and r[4] == 'B', r)
+    check('274 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

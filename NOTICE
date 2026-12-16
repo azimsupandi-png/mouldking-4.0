@@ -23,6 +23,12 @@ bluetooth-protocols (https://github.com/J0EK3R/bluetooth-protocols)
   MK 5.0 tank module and other-sender detection (Mk6Advertiser.java, OtherSenderCheck.java).
   -> licenses/bluetooth-protocols.txt
 
+node-poweredup (https://github.com/nathankellenicki/node-poweredup)
+  MIT License, Copyright (c) 2018 Nathan Kellenicki
+  LEGO Powered Up / Control+ hub protocol (LWP3): message layout, hub kinds, port and motor types, motor
+  power and go-to-angle commands, position reports (LegoProtocol.java, LegoHub.java).
+  -> licenses/node-poweredup.txt
+
 Lucide (https://lucide.dev)
   ISC License. Interface and model icons.
   -> licenses/lucide.txt

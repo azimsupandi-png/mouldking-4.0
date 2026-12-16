@@ -8713,7 +8713,7 @@ function hub3d(){var c=[HP[0]+HWH[0]*HK*.5,HP[1]+HWH[1]*HK*.93];
   '<image class="hubg" href="'+HIMG+'" x="'+HP[0].toFixed(1)+'" y="'+HP[1].toFixed(1)+'" width="'+(HWH[0]*HK)+'" height="'+(HWH[1]*HK)+'"/>'+(isLg()?lgLed():HKIND==='4'?'':hubLed())}
 // LEGO hub: the push button glows steadily in the colour the app gives this hub (hub 1 blue, hub 2 green, hub 3 yellow) while the link is up
 var LGCOL=['#2f7bff','#22c55e','#ffd02e'];
-function lgLed(){var h=HUBS[HKIND],b=h.btn;WR.ledK=null;var hm=(C.hubs&&C.hubs[WR.slot|0]>=0)?C.hubs[WR.slot|0]:(WR.slot|0),col=LGCOL[Math.max(0,Math.min(2,hm))],
+function lgLed(){var h=HUBS[HKIND],b=h.btn;WR.ledK=null;var hm=Math.max(0,activeSlots().indexOf(WR.slot|0)),col=LGCOL[Math.max(0,Math.min(2,hm))],
   cx=(HP[0]+HK*b[0]).toFixed(1),cy=(HP[1]+HK*b[1]).toFixed(1),rx=HK*b[2],ry=HK*b[3];
  return '<g class="hubled" data-slot="'+(WR.slot|0)+'" pointer-events="none" style="display:'+(hubLinkUp()?'':'none')+'"><defs><radialGradient id="lgh'+HKIND+'"><stop offset="0" stop-color="'+col+'" stop-opacity=".85"/><stop offset=".5" stop-color="'+col+'" stop-opacity=".35"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></radialGradient></defs>'+
   '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(rx*3.2).toFixed(1)+'" ry="'+(ry*3.2).toFixed(1)+'" fill="url(#lgh'+HKIND+')"/>'+
@@ -9863,6 +9863,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:274,items:[["new","LEGO Powered Up and Control+ hubs: the LEGO Technic hub (4 ports, A to D) and the LEGO City hub (2 ports, A and B) connect directly. Choose LEGO Technic or LEGO City as the hub type, or find the hub with Find hub"],["new","LEGO Motor M, L and XL: speed, servo with end stops and Zero here, using the motor's own position (untested on real LEGO hubs)"],["new","The LEGO hub's button lights in its hub colour: Hub 1 blue, Hub 2 green, Hub 3 yellow"],["new","Hub wiring for the LEGO Technic and City hubs, with the LEGO motors M, L and XL. A tap on a port steps through the LEGO motors"]]},
     {b:273,items:[["better","Vibration is stronger, with a new Vibration strength in Settings › Sound & connection: Light (as before), Normal or Strong"],["better","Sliding pills (Hub 1/2/3 on Home, Pad 1/2 and the Gamepad tabs) give a click as they move and a light tick as they land"],["better","More animated controls vibrate: the other switches, folding cards and rows, and the theme picker"]]},
     {b:272,items:[["better","Home: the yellow pill slides to the chosen hub (Hub 1, Hub 2, Hub 3), like the Gamepad and drive mode pills"]]},
     {b:271,items:[["new","Smart motor servo box laid out like Open Crown: Setup, Position & limits, and Speed & test. Set the Centre and the Travel each way (or tick Same travel both ways), and a bar under it shows the travel"],["new","Test slider: move the servo while your finger is on it; let go and it goes back to the centre (hub connected)"],["new","Motor M / L or XL right in the servo box, so the turns are measured right"],["better","End stops show one sentence: where the motor stops, whatever the control asks"],["fix","H4.0 / H6.0: a position answer only goes to the port that was asked, so two smart motors can no longer swap their positions"]]},
@@ -11575,7 +11576,7 @@ return API;
   function alkUnlock(){alkClose();ALK_ON=false;R2.classList.remove('alk');ALK.away=0;try{if(window.mk6ArmLock) window.mk6ArmLock()}catch(_){}try{v2Paint()}catch(_){}feedback('ok')}
   // ---- Build 268: Settings › About › Open-source licences (the texts in assets/licenses, read through the Android app) ----
   var LICS=[['opencrown.txt','Open Crown','MIT · matakobrynky · H-hub protocol, servo, stall'],['mkconnect-python.txt','mkconnect-python','MIT · J0EK3R · MK 6.0 / 4.0 advertising'],
-    ['bluetooth-protocols.txt','bluetooth-protocols','MIT · J0EK3R · MK 5.0 tank module'],['lucide.txt','Lucide','ISC · icons'],['material-symbols.txt','Material Symbols','Apache 2.0 · model icons']];
+    ['bluetooth-protocols.txt','bluetooth-protocols','MIT · J0EK3R · MK 5.0 tank module'],['node-poweredup.txt','node-poweredup','MIT · Nathan Kellenicki · LEGO Powered Up protocol'],['lucide.txt','Lucide','ISC · icons'],['material-symbols.txt','Material Symbols','Apache 2.0 · model icons']];
   function licSheet(){var o=document.querySelector('.lic-dlg');if(o) o.remove();
     var d=document.createElement('div');d.className='kid-dlg lic-dlg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Open-source licences');
     d.innerHTML='<div class="kid-in"><div class="kid-h"><b>Open-source licences</b></div><p class="note">MK6 Console is its own code, written with these projects as references. Their licences in full:</p><div class="lic-list"></div><pre class="lic-txt" hidden></pre></div>';

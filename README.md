@@ -28,6 +28,8 @@ Every push runs the tests first; the APK is built and published only if they pas
   while moving), idle, stop, two hubs in rotation mode, and the link diagnostics.
 * `tests/jvm/.../ProtocolTest.java` – the 6.0 connect telegram against the published capture, channel and
   nibble mapping, 6.0 and 4.0 telegram layout, and the connection log.
+* `tests/jvm/.../LegoTest.java` – LEGO Powered Up (LWP3) messages: motor power, go to angle, preset, position
+  reports, battery, hub kinds from the advert, end-stop limits, hub light colours and the `L4=` / `L2=` hub list.
 * `tests/ui/test_ui.py` – headless Chromium with a fake `MK6Bridge`: hub paths, practice
   mode, hold-to-start/stop with real touch events, idle DOM writes and update rate,
   no overflow at 360 px, gallery/hub/lock/back, no-hub widgets, empty states, light

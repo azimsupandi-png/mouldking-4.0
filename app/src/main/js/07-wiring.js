@@ -173,7 +173,7 @@ function hub3d(){var c=[HP[0]+HWH[0]*HK*.5,HP[1]+HWH[1]*HK*.93];
   '<image class="hubg" href="'+HIMG+'" x="'+HP[0].toFixed(1)+'" y="'+HP[1].toFixed(1)+'" width="'+(HWH[0]*HK)+'" height="'+(HWH[1]*HK)+'"/>'+(isLg()?lgLed():HKIND==='4'?'':hubLed())}
 // LEGO hub: the push button glows steadily in the colour the app gives this hub (hub 1 blue, hub 2 green, hub 3 yellow) while the link is up
 var LGCOL=['#2f7bff','#22c55e','#ffd02e'];
-function lgLed(){var h=HUBS[HKIND],b=h.btn;WR.ledK=null;var hm=(C.hubs&&C.hubs[WR.slot|0]>=0)?C.hubs[WR.slot|0]:(WR.slot|0),col=LGCOL[Math.max(0,Math.min(2,hm))],
+function lgLed(){var h=HUBS[HKIND],b=h.btn;WR.ledK=null;var hm=Math.max(0,activeSlots().indexOf(WR.slot|0)),col=LGCOL[Math.max(0,Math.min(2,hm))],
   cx=(HP[0]+HK*b[0]).toFixed(1),cy=(HP[1]+HK*b[1]).toFixed(1),rx=HK*b[2],ry=HK*b[3];
  return '<g class="hubled" data-slot="'+(WR.slot|0)+'" pointer-events="none" style="display:'+(hubLinkUp()?'':'none')+'"><defs><radialGradient id="lgh'+HKIND+'"><stop offset="0" stop-color="'+col+'" stop-opacity=".85"/><stop offset=".5" stop-color="'+col+'" stop-opacity=".35"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></radialGradient></defs>'+
   '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(rx*3.2).toFixed(1)+'" ry="'+(ry*3.2).toFixed(1)+'" fill="url(#lgh'+HKIND+')"/>'+
