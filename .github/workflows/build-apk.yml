@@ -5,8 +5,8 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      ui_tests:
-        description: 'Also run the UI tests (about 12 minutes of Actions time)'
+      skip_tests:
+        description: 'Skip the UI tests (only for a commit already tested on its branch)'
         type: boolean
         default: false
 
@@ -14,10 +14,10 @@ permissions:
   contents: write
 
 jobs:
-  # The UI tests run on the computer before every push, so on push they are skipped here to save Actions minutes.
-  # Run them in CI from Actions > Build APK > Run workflow with "Also run the UI tests" ticked.
+  # This repo is public, so Actions minutes are free: the UI tests run once before every build.
+  # Run workflow can skip them for a commit already tested on its branch.
   test:
-    if: github.event_name == 'workflow_dispatch' && inputs.ui_tests
+    if: github.event_name == 'push' || !inputs.skip_tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -36,13 +36,14 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
 
-      - name: UI tests (fake Android bridge - clicks, hold, idle, graphics, sharing, 360 px)
-        run: python tests/ui/test_ui.py
+      - name: app.js matches its parts (app/src/main/js)
+        run: python3 tools/join_js.py --check
 
       - name: Page memory-leak test (switch screens 30 rounds; heap, DOM nodes, listeners, timers stay level)
         run: python tests/ui/test_leak.py
 
-      - name: UI tests again on the minified app.js (what the APK ships)
+      # Once, on the minified app.js (what the APK ships); the plain run found nothing the minified run missed.
+      - name: UI tests on the minified app.js (fake Android bridge - clicks, hold, idle, graphics, sharing, 360 px)
         run: |
           npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
           MK6_MIN=1 python tests/ui/test_ui.py
