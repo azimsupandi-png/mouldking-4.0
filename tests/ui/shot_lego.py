@@ -1,4 +1,4 @@
-"""Pictures of the real app (Playwright, fake Android bridge): LEGO Powered Up / Control+ hubs of build 274.
+"""Pictures of the real app (Playwright, fake Android bridge): LEGO Powered Up / Control+ hubs of build 275.
 Saves PNGs in tests/ui/shots/. Run by .github/workflows/ui-shots.yml, not part of the tests."""
 import asyncio, os
 HERE = os.path.dirname(os.path.abspath(__file__))
