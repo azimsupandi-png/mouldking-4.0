@@ -6,6 +6,7 @@ public class HubTest {
         if (!String.valueOf(a).equals(String.valueOf(b))) { fails++; System.out.println("FAIL " + n + ": got " + a + " want " + b); }
     }
     public static void main(String[] x) {
+        hapticGate();
         eq("connect", HallProtocol.connect(), "T041AABBW");
         eq("disconnect", HallProtocol.disconnect(), "T002W");
         eq("heartbeat", HallProtocol.heartbeat(), "T00CW");
@@ -112,5 +113,26 @@ public class HubTest {
 
         System.out.println(fails == 0 ? "HubTest ALL PASS" : "HubTest FAILURES " + fails);
         if (fails > 0) System.exit(1);
+    }
+
+    /** Build 274: one vibration per touch. */
+    static void hapticGate() {
+        HapticGate g = new HapticGate();
+        eq("gate first tap plays", g.allow("tap", 1000), true);
+        eq("gate click 'tap' 90 ms later dropped", g.allow("tap", 1090), false);
+        eq("gate button 'ok' 150 ms later dropped", g.allow("ok", 1150), false);
+        eq("gate switch 'tick' 200 ms later dropped", g.allow("tick", 1200), false);
+        eq("gate 'slide' 300 ms later dropped", g.allow("slide", 1300), false);
+        eq("gate next touch 400 ms after the first plays", g.allow("tap", 1400), true);
+        eq("gate success right after a tap plays", g.allow("success", 1450), true);
+        eq("gate warn after success plays", g.allow("warn", 1460), true);
+        eq("gate estop always plays", g.allow("estop", 1470), true);
+        eq("gate tap during estop dropped", g.allow("tap", 1600), false);
+        HapticGate d = new HapticGate();
+        eq("gate dial step plays", d.allow("dial", 5000), true);
+        eq("gate dial step 30 ms later dropped", d.allow("dial", 5030), false);
+        eq("gate dial step 70 ms later plays", d.allow("dial", 5070), true);
+        eq("gate tick 140 ms later plays", d.allow("tick", 5140), true);
+        eq("gate hold after a long press plays", d.allow("hold", 5800), true);
     }
 }

@@ -120,8 +120,8 @@ final class Haptics {
                 if (thud < 0) return null;
                 p = new int[]{thud, thud}; s = new float[]{1f, 1f}; d = new int[]{0, 60};
                 break;
-            case "slide": // build 273: a sliding pill: a click as it leaves, a light tick as its spring lands
-                p = new int[]{click, tick}; s = new float[]{0.7f, 0.8f}; d = new int[]{0, 250};
+            case "slide": // build 274: a sliding pill: one firm click as it moves (build 273's second tick felt doubled)
+                p = new int[]{click}; s = new float[]{0.85f}; d = new int[]{0};
                 break;
             default: // "ok" and anything new
                 p = new int[]{click}; s = new float[]{0.7f}; d = new int[]{0};

@@ -449,7 +449,7 @@
   // ---- Motion & haptics: a light tap on app buttons (not on the driving widgets) ----
   document.addEventListener('pointerdown',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('.v2-li:not(.v2-sw), .v2-scr .btn, #cols .card .btn, .gbox .btn, .v2-mmain, .v2-ib, #tabbar button');
-    if(!b||b.disabled||b.closest('#boardGrid')) return;feedback('tap');
+    if(!b||b.disabled||b.closest('#boardGrid')||b.id==='sFbS') return;feedback('tap');
   },true);
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.v2-sw');if(b) setTimeout(function(){feedback('tick')},0)},true);
   // build 273: every animated control outside the board gives a vibration with its movement:

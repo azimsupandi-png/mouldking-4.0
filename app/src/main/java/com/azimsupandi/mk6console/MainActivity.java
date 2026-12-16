@@ -115,6 +115,8 @@ public class MainActivity extends Activity {
     private Vibrator vibrator;
     /** Build 273: vibration strength from Settings (1 Light, 2 Normal, 3 Strong); set by the page. */
     private volatile int hapLevel = 2;
+    /** Build 274: one vibration per touch (see HapticGate). */
+    private final HapticGate hapGate = new HapticGate();
     private PadExtras padX;
     private boolean padTouchOn;
     private SensorManager sm;
@@ -1516,6 +1518,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void haptic(String kind) {
+            if (!hapGate.allow(kind, android.os.SystemClock.uptimeMillis())) return;
             long[] pattern;
             if ("estop".equals(kind)) pattern = new long[]{0, 90, 70, 90};
             else if ("warn".equals(kind)) pattern = new long[]{0, 200, 100, 200, 100, 200};
@@ -1527,9 +1530,9 @@ public class MainActivity extends Activity {
             else if ("drag".equals(kind)) pattern = new long[]{0, 8};
             else if ("drop".equals(kind)) pattern = new long[]{0, 20};
             else if ("limit".equals(kind)) pattern = new long[]{0, 15};
-            else if ("tick".equals(kind)) pattern = new long[]{0, 6, 40, 6};
+            else if ("tick".equals(kind)) pattern = new long[]{0, 8};
             else if ("success".equals(kind)) pattern = new long[]{0, 10, 30, 25};
-            else if ("slide".equals(kind)) pattern = new long[]{0, 14, 240, 8};
+            else if ("slide".equals(kind)) pattern = new long[]{0, 16};
             else pattern = new long[]{0, 13};
             final int lv = hapLevel;
             // Android 11+: crisper composed primitives where the phone supports them, else the timing pattern
