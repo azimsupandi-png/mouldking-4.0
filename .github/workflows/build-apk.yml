@@ -1,0 +1,133 @@
+name: Build APK
+
+# Saves Actions minutes (Azim's pick, Dec 16): main no longer builds on every push.
+# Run it by hand: Actions > Build APK > Run workflow (branch main).
+on:
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: 'Run the tests first (untick when this commit was already tested on its work branch)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    # Saves minutes: a commit already tested on its work branch need not be tested twice
+    if: inputs.run_tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Safety watchdog, BLE advertiser and protocol tests (JVM, stubbed Android)
+        run: |
+          mkdir -p build/jvmtest
+          javac -d build/jvmtest $(find tests/jvm -name '*.java') \
+            app/src/main/java/com/azimsupandi/mk6console/Mk6Advertiser.java \
+            app/src/main/java/com/azimsupandi/mk6console/Mk6Crypt.java \
+            app/src/main/java/com/azimsupandi/mk6console/ConnLog.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallProtocol.java \
+            app/src/main/java/com/azimsupandi/mk6console/HubSpec.java \
+            app/src/main/java/com/azimsupandi/mk6console/CrashGuard.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallQueue.java \
+            app/src/main/java/com/azimsupandi/mk6console/OtherSenderCheck.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallRetry.java
+          java -cp build/jvmtest com.azimsupandi.mk6console.Mk6AdvertiserTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.ProtocolTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.HubTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.SafetyTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.OtherSenderCheckTest
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Page memory-leak test (switch screens 30 rounds; heap, DOM nodes, listeners, timers stay level)
+        run: python tests/ui/test_leak.py
+
+      # Saves minutes: the UI tests run once, on the minified app.js the APK ships (they used to run twice)
+      - name: app.js matches its parts in app/src/main/js (the minified run below skips this check)
+        run: python3 tools/join_js.py --check
+
+      - name: UI tests on the minified app.js (fake Android bridge - clicks, hold, idle, graphics, sharing, 360 px)
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py
+
+  build:
+    needs: test
+    # runs after the tests pass, or straight away when the tests were skipped
+    if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    # build 264: no MK6_UPDATE_CHECK, so Check for updates is off. The app's update feed (mk6-console-releases)
+    # belongs to MK6 Console; MK6 Widgets reading it could offer the MK6 Console APK.
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Build number must not go down (file BUILD; the app's version is 300 + build)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          B=$(tr -d '[:space:]' < BUILD)
+          echo "B=$B" >> "$GITHUB_ENV"
+          PREV=$(gh release view latest --json name -q .name 2>/dev/null | grep -o 'build [0-9]*' | grep -o '[0-9]*' || true)
+          echo "build $B, the latest release is build ${PREV:-none}"
+          if [ -n "$PREV" ] && [ "$B" -lt "$PREV" ]; then
+            echo "::error::BUILD is $B but the latest release is build $PREV. Raise the number in BUILD, or phones can't install this build over the old one."
+            exit 1
+          fi
+
+      - name: Minify app.js (smaller, faster start)
+        run: npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+
+      - name: Shrink index.html (CSS and markup whitespace)
+        run: python3 tools/min_html.py
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/MK6-Widgets.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: MK6-Widgets-apk
+          path: out/MK6-Widgets.apk
+
+      - name: Publish to "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest out/MK6-Widgets.apk \
+            --title "MK6 Widgets (build $B)" \
+            --notes "Automatic build from ${{ github.sha }}" \
+            --target ${{ github.sha }}

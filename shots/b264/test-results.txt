@@ -1,0 +1,9 @@
+PASS 263 the build number lives in BUILD and sets the app version
+PASS 263 What's new has an entry for the build in BUILD
+PASS 264 builds from main no longer check for updates (the feed is MK6 Console's), are named by build number and never go down
+PASS 263 Check for updates finds build 264 and says so in Settings
+PASS no JS errors (263 found)
+PASS 263 with no update feed, Check for updates opens the builds page
+PASS no JS errors (263 nofeed)
+--- leak ---
+--- minified ---

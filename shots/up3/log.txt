@@ -1,0 +1,6 @@
+saved g1-butang-kerja-now.png errors []
+saved g1-butang-kerja-new.png errors []
+saved g2-jenis-step-now.png errors []
+saved g2-jenis-step-new.png errors []
+saved g3-dua-gamepad-now.png errors []
+saved g3-dua-gamepad-new.png errors []

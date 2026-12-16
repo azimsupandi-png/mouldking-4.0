@@ -1,0 +1,10 @@
+PASS APK installs
+PASS app is running 15 s after start
+PASS no script error while the page loads
+PASS still running in landscape
+PASS comes back from the background
+PASS 300 random taps: no crash or freeze
+PASS app still running at the end
+PASS no crash in the log
+PASS no uncaught script error in the whole run
+0 failed

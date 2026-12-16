@@ -1,0 +1,122 @@
+name: Silver pulse check (work branch)
+
+# Tests, real screenshots and an installable APK for the landscape silver pulse fix. Runs only on this
+# work branch. It never touches main or the "latest" release: the APK is kept on this branch (apk/) and
+# on its own pre-release, tag silver-pulse-fix.
+on:
+  push:
+    branches: [claude/project-thread-icxfbe]
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-shots:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          if ! python -m playwright install --with-deps chromium; then
+            CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nSuites: %s %s-updates %s-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' \
+              "$CODENAME" "$CODENAME" "$CODENAME" | sudo tee /etc/apt/sources.list.d/ubuntu-fallback.sources
+            sudo apt-get update
+            python -m playwright install --with-deps chromium
+          fi
+
+      - name: Screenshots (before and after, real app)
+        run: |
+          git show db08255:app/src/main/assets/index.html > app/src/main/assets/_before_fix.html
+          python tests/ui/shot_silver_pulse.py shots/silver-pulse
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: silver-pulse-shots
+          path: shots/silver-pulse
+
+      - name: Full UI tests
+        run: python tests/ui/test_ui.py
+
+      - name: UI tests again on the minified app.js
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py
+
+      - name: Keep the screenshots on the branch
+        if: always()
+        run: |
+          git checkout app/src/main/assets/app.js || true
+          [ -d shots/silver-pulse ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add shots/silver-pulse
+          git commit -m "Silver pulse: screenshots from run ${{ github.run_number }} [skip ci]" || exit 0
+          git push
+
+  apk:
+    needs: test-and-shots
+    runs-on: ubuntu-latest
+    env:
+      # its own app id (MK6 Fix) installs beside MK6 Console; 550 so the app shows build 250, the base of this fix
+      MK6_VERSION_CODE: '550'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Minify app.js and shrink index.html (as the real build does)
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          python3 tools/min_html.py
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/MK6-Fix-build250-silver-pulse.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: MK6-Console-silver-pulse-fix-apk
+          path: out/MK6-Fix-build250-silver-pulse.apk
+
+      - name: Pre-release silver-pulse-fix (not Latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete silver-pulse-fix --yes --cleanup-tag || true
+          gh release create silver-pulse-fix out/MK6-Fix-build250-silver-pulse.apk \
+            --prerelease --latest=false --target ${{ github.sha }} \
+            --title "MK6 Fix: build 250 + silver pulse fix (installs beside MK6 Console)" \
+            --notes "Build 250 with the landscape Dashboard silver pulse fix, from branch ${{ github.ref_name }} at ${{ github.sha }}. Not merged. Own app ID com.azimsupandi.mk6console.fix, launcher name MK6 Fix: installs beside MK6 Console without replacing it (its own settings and models)."
+
+      - name: Keep the APK on the branch
+        run: |
+          git checkout -- app/src/main/assets
+          mkdir -p apk && cp out/MK6-Fix-build250-silver-pulse.apk apk/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add apk
+          git commit -m "Silver pulse fix: APK from run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Build 251: the WiFi camera widget shows the picture from an old phone on the same WiFi.
+     Camera server apps such as IP Webcam serve plain http on a local address (192.168.x.x:8080),
+     so plain http is allowed. Everything the app fetches from the internet stays on https. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

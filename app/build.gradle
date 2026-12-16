@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing: CI secrets if present, otherwise the project keystore in /keystore.
+def ksFile = file(System.getenv('MK6_KEYSTORE') ?: "${rootDir}/keystore/mk6-release.jks")
+def ksPass = System.getenv('MK6_KEYSTORE_PASSWORD') ?: 'mk6console'
+def ksAlias = System.getenv('MK6_KEY_ALIAS') ?: 'mk6'
+def ksKeyPass = System.getenv('MK6_KEY_PASSWORD') ?: ksPass
+
+// Build number (build 263): kept in the file BUILD at the top of the repo and raised by one for every new build.
+// versionCode = 300 + build, so every build installs over the one before and keeps the models.
+// (Before build 263 a build from main took the workflow run number, about 306, lower than the test builds' 562.)
+def mk6Build = file("${rootDir}/BUILD").text.trim().toInteger()
+
+android {
+    namespace 'com.azimsupandi.mk6console'
+    compileSdk 35
+
+    defaultConfig {
+        // own id so this test build of a fix installs beside MK6 Console (and MK6 Duet) instead of replacing it
+        applicationId 'com.azimsupandi.mk6console.widgets'
+        minSdk 26
+        targetSdk 35
+        versionCode(System.getenv('MK6_VERSION_CODE') ? System.getenv('MK6_VERSION_CODE').toInteger() : 300 + mk6Build)
+        versionName '1.4'
+        // Check for updates is on only in builds from main (MK6_UPDATE_CHECK=1 in build-apk.yml), which publish to the update feed;
+        // a test build from a work branch has no feed, so its button opens the builds page
+        buildConfigField 'boolean', 'UPDATE_CHECK', System.getenv('MK6_UPDATE_CHECK') == '1' ? 'true' : 'false'
+        buildConfigField 'String', 'BUILD_DATE', "\"${java.time.LocalDate.now()}\""
+    }
+
+    signingConfigs {
+        release {
+            storeFile ksFile
+            storePassword ksPass
+            keyAlias ksAlias
+            keyPassword ksKeyPass
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+// app.js is built from the parts in src/main/js (one closure split into readable pieces)
+tasks.register('joinAppJs') {
+    def parts = fileTree('src/main/js') { include '*.js' }
+    def out = file('src/main/assets/app.js')
+    inputs.files(parts)
+    outputs.file(out)
+    doLast {
+        // a release build may ship a minified app.js made from the same parts; MK6_KEEP_APPJS=1 keeps it
+        if (System.getenv('MK6_KEEP_APPJS') == '1') { println 'joinAppJs: keeping the minified app.js'; return }
+        def text = parts.files.sort { it.name }.collect { it.getText('UTF-8') }.join('')
+        if (!out.exists() || out.getText('UTF-8') != text) out.write(text, 'UTF-8')
+    }
+}
+preBuild.dependsOn('joinAppJs')

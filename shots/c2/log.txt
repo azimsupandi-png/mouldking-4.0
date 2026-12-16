@@ -1,0 +1,54 @@
+saved u1-landskap-now.png errors []
+saved u1-landskap-new.png errors []
+saved u2-tetapan-now.png errors []
+saved u2-tetapan-new.png errors []
+saved u3-sunting-now.png errors []
+saved u3-sunting-new.png errors []
+saved w1-win-now.png errors []
+saved w1-win-new.png errors []
+saved w2-tajuk-now.png errors []
+saved w2-tajuk-new.png errors []
+saved f1-salin-now.png errors []
+saved f1-salin-new.png errors []
+saved f2-batal-now.png errors []
+saved f2-batal-new.png errors []
+timings {"holes_now": 23, "holes_new": 1, "tab_ms_4x": {"home": [39, 91], "drive": [57, 112], "models": [72, 51], "settings": [58, 147], "h-wire": [64], "h-help": [55], "m-pad": [122], "safety": [103]}, "touch_to_frame_ms_4x": [null, null, null]}
+{
+ "holes_now": 23,
+ "holes_new": 1,
+ "tab_ms_4x": {
+  "home": [
+   39,
+   91
+  ],
+  "drive": [
+   57,
+   112
+  ],
+  "models": [
+   72,
+   51
+  ],
+  "settings": [
+   58,
+   147
+  ],
+  "h-wire": [
+   64
+  ],
+  "h-help": [
+   55
+  ],
+  "m-pad": [
+   122
+  ],
+  "safety": [
+   103
+  ]
+ },
+ "touch_to_frame_ms_4x": [
+  null,
+  null,
+  null
+ ]
+}

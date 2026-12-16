@@ -1,0 +1,154 @@
+name: MK6 Widgets build 259 (overall review picks)
+
+# Tests, real before/after screenshots and an installable APK for builds 257-259 (Azim's picks from the overall review).
+# Runs only on this work branch. It never touches main or the "latest" release:
+# the APK is kept on this branch (apk/) and on its own pre-release, tag mk6-widgets-259.
+on:
+  push:
+    branches: [claude/project-thread-24v895]
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-shots:
+    if: "!contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.head_commit.message, '[sketch]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Safety, advertiser and protocol tests (JVM, stubbed Android)
+        run: |
+          mkdir -p build/jvmtest
+          J=app/src/main/java/com/azimsupandi/mk6console
+          javac -d build/jvmtest $(find tests/jvm -name '*.java') $J/Mk6Advertiser.java $J/Mk6Crypt.java $J/ConnLog.java \
+            $J/HallProtocol.java $J/HubSpec.java $J/CrashGuard.java $J/HallQueue.java $J/OtherSenderCheck.java $J/HallRetry.java
+          for t in Mk6AdvertiserTest ProtocolTest HubTest SafetyTest OtherSenderCheckTest; do
+            java -cp build/jvmtest com.azimsupandi.mk6console.$t || exit 1
+          done
+          rm -rf build/jvmtest
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          if ! python -m playwright install --with-deps chromium; then
+            CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nSuites: %s %s-updates %s-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' \
+              "$CODENAME" "$CODENAME" "$CODENAME" | sudo tee /etc/apt/sources.list.d/ubuntu-fallback.sources
+            sudo apt-get update
+            python -m playwright install --with-deps chromium
+          fi
+
+      - name: app.js matches its parts (app/src/main/js)
+        run: |
+          cp app/src/main/assets/app.js /tmp/app-committed.js
+          python3 tools/join_js.py
+          cmp app/src/main/assets/app.js /tmp/app-committed.js
+
+      - name: Screenshots (before = build 258 at 95ced17, after = this branch; CSS check = old styles vs new, same app.js)
+        run: |
+          pip install pillow
+          git show 95ced17:app/src/main/assets/index.html | sed "s/s.src='app.js'/s.src='_before_app.js'/" > app/src/main/assets/_before.html
+          git show 95ced17:app/src/main/assets/app.js > app/src/main/assets/_before_app.js
+          python3 tools/overall/css_before.py 95ced17
+          python tests/ui/shot_b259.py shots/b259 || echo "shot_b259 failed"
+          rm -f app/src/main/assets/_before.html app/src/main/assets/_before_app.js app/src/main/assets/_cssbefore.html
+
+      - name: Full UI tests
+        run: python tests/ui/test_ui.py 2>&1 | tee test-log.txt; exit ${PIPESTATUS[0]}
+
+      - name: Leak test
+        run: python tests/ui/test_leak.py 2>&1 | tee leak-log.txt; exit ${PIPESTATUS[0]}
+
+      - name: UI tests again on the minified app.js
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py 2>&1 | tee test-log-min.txt; exit ${PIPESTATUS[0]}
+
+      - name: Keep the screenshots and test results on the branch
+        if: always()
+        run: |
+          git checkout app/src/main/assets/app.js || true
+          mkdir -p shots/b259
+          grep -h "^FAIL\|259\|passed\|failed" test-log.txt > shots/b259/test-results.txt 2>/dev/null || true
+          echo "--- leak ---" >> shots/b259/test-results.txt; tail -5 leak-log.txt >> shots/b259/test-results.txt 2>/dev/null || true
+          echo "--- minified ---" >> shots/b259/test-results.txt
+          grep -h "^FAIL\|passed\|failed" test-log-min.txt >> shots/b259/test-results.txt 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add shots/b259
+          git commit -m "Build 259: screenshots and test results from run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+  apk:
+    needs: test-and-shots
+    runs-on: ubuntu-latest
+    env:
+      # its own app id (MK6 Widgets) installs beside MK6 Console; 559 so the app shows build 259
+      MK6_VERSION_CODE: '559'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Minify app.js and shrink index.html (as the real build does)
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          python3 tools/min_html.py
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          # build 259: keep the minified app.js (before, Gradle joined the parts again and undid the terser step)
+          MK6_KEEP_APPJS=1 ./gradlew --no-daemon assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/MK6-Widgets-build259.apk
+          ls -la out
+
+      - name: The APK carries the minified app.js
+        run: |
+          SRC=$(git show HEAD:app/src/main/assets/app.js | wc -c)
+          IN=$(unzip -l out/MK6-Widgets-build259.apk assets/app.js | awk '/assets\/app.js/{print $1}')
+          echo "app.js source $SRC bytes, in the APK $IN bytes; APK $(stat -c %s out/MK6-Widgets-build259.apk) bytes"
+          [ -n "$IN" ] && [ "$IN" -lt $((SRC * 85 / 100)) ]
+
+      - name: Pre-release mk6-widgets-259 (not Latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete mk6-widgets-259 --yes --cleanup-tag || true
+          gh release create mk6-widgets-259 out/MK6-Widgets-build259.apk \
+            --prerelease --latest=false --target ${{ github.sha }} \
+            --title "MK6 Widgets: build 259, winch P1-P3 and a smaller app (installs beside MK6 Console)" \
+            --notes "Build 259 (Azim's picks 1, 2 and 6 from the second overall review): the winch can save up to 3 rope lengths (P1-P3) and a tap winds in or lets out to one, slowing for the last 10 cm, with the player's own Wind in or Let out stopping the trip and the safety button respected; the installed app now carries the minified app.js (Gradle no longer joins the parts again after the minify step); unused and overridden style rules were removed; a duplicate hub picture was removed. Build 258 = every page starts close under the top bar. Build 257 = build 256 (widgets) + MK6 Duet suggestions 1-15 + the first overall review picks. From branch ${{ github.ref_name }} at ${{ github.sha }}. Not merged. Own app ID com.azimsupandi.mk6console.widgets, launcher name MK6 Widgets: installs beside MK6 Console without replacing it."
+
+      - name: Keep the APK on the branch
+        run: |
+          git checkout -- app/src/main/assets
+          git pull -q || true
+          mkdir -p apk && cp out/MK6-Widgets-build259.apk apk/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add -A apk
+          git commit -m "Build 259 widgets: APK from run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

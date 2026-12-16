@@ -1,0 +1,25 @@
+PASS 263 the build number lives in BUILD and sets the app version
+PASS 263 What's new has an entry for the build in BUILD
+PASS 263 builds from main check for updates, are named by build number and never go down
+PASS 262 a saved 6-hub model keeps hubs 1-3 (O/O M1, 6.0 M2, 4.0 M3) and 18 channels
+PASS 263 Check for updates finds build 264 and says so in Settings
+PASS no JS errors (263 found)
+PASS 262 the app starts 3 hubs
+PASS 262 18 values go to the app, hub 3 port A carries its value
+PASS 262 Settings has 3 hub cards and offers no 4th hub
+PASS no JS errors (262 three hubs)
+PASS 263 with no update feed, Check for updates opens the builds page
+PASS no JS errors (263 nofeed)
+PASS 262 top bar with 3 hubs: rings in one row, status and battery stay inside
+PASS 262 Home hub tabs with 3 hubs: one row, every name shows whole
+PASS 262 hub 3 (4.0 M1) has its own name, hub 1 (6.0 M1) keeps its own
+PASS no JS errors (262 names)
+1207/1207 passed
+--- leak ---
+PASS event listeners do not keep growing per round (+0.40/round)
+PASS live setInterval timers do not grow (32 -> 32)
+PASS no JS errors while switching screens
+
+5/5 passed
+--- minified ---
+1207/1207 passed

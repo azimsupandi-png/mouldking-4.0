@@ -1,0 +1,35 @@
+PASS 251 Winch, Pedals, Fine step and Swing angle are on the board
+PASS 251 Winch: Let out drives forward, the rope count goes up, letting go stops
+PASS 251 Safety hold: not held, motors stay at 0 (lights keep working)
+PASS 251 Winch: winding in stops at 0 cm (output 0 while still held)
+PASS 251 Winch: the reset button sets the rope to 0
+PASS 251 Safety hold: held, the motor runs
+PASS 251 Pedals: gas pressed lower gives more power, letting go goes to 0
+PASS 251 Safety hold: letting go stops the motor and clears its power
+PASS 251 Safety hold: a button taken off the screen while held counts as let go
+PASS 251 Safety hold: a fine step does nothing while the button is not held
+PASS 251 Pedals: brake stops, held at a stop it reverses, letting go goes to 0
+PASS 251 WiFi camera: the old phone picture shows (address becomes http://.../video)
+PASS 251 WiFi camera: no record/photo buttons and no phone camera
+PASS 251 the picker adds Winch, Safety hold, Pedals and Fine step (one safety hold only)
+PASS 251 Safety hold: no JS errors (before 253)
+PASS 251 the new widgets show with a real size
+PASS 251 picker: no JS errors
+PASS 251 Fine step: a step is a short 40% pulse and the count shows the steps
+PASS 251 Swing: tapping an empty P1 saves the angle there
+PASS 251 WiFi camera: off away from Drive, on again on Drive
+PASS 251 WiFi camera: no picture shows a message to check the WiFi and the camera app
+PASS 251 WiFi camera settings: address and setup shown, phone camera, quality and record hidden
+PASS 251 WiFi camera settings: Test shows the full address and that a picture arrived
+PASS 251 Camera settings: This phone shows the phone camera options again
+PASS 251 Camera settings: saving This phone keeps the old address for later
+PASS 251 WiFi camera: no JS errors
+PASS 251 Swing: tapping P1 turns back to the saved angle and stops there
+PASS 251 Swing: moving the turret yourself stops the trip to a saved position
+PASS 251 cleanBoard keeps the new widgets and their settings
+PASS 251 no JS errors (winch, pedals, fine step, swing positions)
+PASS 251 Safety hold has its settings
+PASS 251 Safety hold: no JS errors
+1059/1059 passed
+--- minified ---
+1059/1059 passed

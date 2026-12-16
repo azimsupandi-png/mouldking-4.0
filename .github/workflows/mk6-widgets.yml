@@ -1,0 +1,132 @@
+name: MK6 Widgets build 256 (work branch)
+
+# Tests, real before/after screenshots and an installable APK for the six new widgets (build 251).
+# Runs only on this work branch. It never touches main, the "latest" release or the silver-pulse-fix release:
+# the APK is kept on this branch (apk/) and on its own pre-release, tag mk6-widgets-256.
+on:
+  push:
+    branches: [claude/project-thread-nhhj1b]
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-shots:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          if ! python -m playwright install --with-deps chromium; then
+            CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nSuites: %s %s-updates %s-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' \
+              "$CODENAME" "$CODENAME" "$CODENAME" | sudo tee /etc/apt/sources.list.d/ubuntu-fallback.sources
+            sudo apt-get update
+            python -m playwright install --with-deps chromium
+          fi
+
+      - name: Screenshots (before = build 250 at 03e0d97, after = this branch)
+        run: |
+          git show 03e0d97:app/src/main/assets/index.html | sed "s/s.src='app.js'/s.src='_before_app.js'/" > app/src/main/assets/_before.html
+          git show 03e0d97:app/src/main/assets/app.js > app/src/main/assets/_before_app.js
+          python tests/ui/shot_b251.py shots/b251
+          python tests/ui/shot_b252.py shots/b252 || echo "shot_b252 failed"
+          python tests/ui/shot_b254.py shots/b254 || echo "shot_b254 failed"
+          python tests/ui/shot_b255.py shots/b255 || echo "shot_b255 failed"
+          python tests/ui/shot_b256.py shots/b256 || echo "shot_b256 failed"
+          rm -f app/src/main/assets/_before.html app/src/main/assets/_before_app.js
+
+      - name: Keep the screenshots on the branch
+        if: always()
+        run: |
+          [ -d shots/b251 ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add shots/b251 shots/b252 shots/b254 shots/b255 shots/b256 || git add shots/b251 shots/b252
+          git commit -m "Build 251 widgets: screenshots from run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+      - name: Full UI tests
+        run: python tests/ui/test_ui.py 2>&1 | tee test-log.txt; exit ${PIPESTATUS[0]}
+
+      - name: UI tests again on the minified app.js
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py 2>&1 | tee test-log-min.txt; exit ${PIPESTATUS[0]}
+
+      - name: Keep the test results on the branch
+        if: always()
+        run: |
+          git checkout app/src/main/assets/app.js || true
+          mkdir -p shots/b251
+          grep -h "^FAIL\|^PASS 251\|passed\|failed" test-log.txt > shots/b251/test-results.txt 2>/dev/null || true
+          echo "--- minified ---" >> shots/b251/test-results.txt
+          grep -h "^FAIL\|passed\|failed" test-log-min.txt >> shots/b251/test-results.txt 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add shots/b251/test-results.txt
+          git commit -m "Build 251 widgets: test results from run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+  apk:
+    needs: test-and-shots
+    runs-on: ubuntu-latest
+    env:
+      # its own app id (MK6 Widgets) installs beside MK6 Console and MK6 Fix; 556 so the app shows build 256
+      MK6_VERSION_CODE: '556'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Minify app.js and shrink index.html (as the real build does)
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          python3 tools/min_html.py
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/MK6-Widgets-build256.apk
+          ls -la out
+
+      - name: Pre-release mk6-widgets-256 (not Latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete mk6-widgets-256 --yes --cleanup-tag || true
+          gh release create mk6-widgets-256 out/MK6-Widgets-build256.apk \
+            --prerelease --latest=false --target ${{ github.sha }} \
+            --title "MK6 Widgets: build 256, camera buttons no longer cut off in landscape (installs beside MK6 Console)" \
+            --notes "Build 256: the camera widget side buttons (full screen, camera off, zoom, record, photo) size themselves to the picture and are no longer cut off in landscape. Build 255: the pedals look like real pedals and their value (%, R %, BRAKE) sits at the top right, so the pedals keep their size. Build 254: widget pictures glide on every screen frame, a new crane winch picture, smooth BRAKE and GAS pedals, and the turret dial no longer shrinks and grows when P1-P3 is tapped. Build 253: a winch and a swing angle on the same channel no longer block it both ways (their limits turn off there). Build 252: the new widgets fit small sizes and saved Swing positions wait for the safety hold. Build 250 + silver pulse fix + six new widgets: Winch with rope meter, Safety hold button, Gas and brake pedals, Fine step, saved Swing positions (P1-P3), Camera from an old phone over WiFi. From branch ${{ github.ref_name }} at ${{ github.sha }}. Not merged. Own app ID com.azimsupandi.mk6console.widgets, launcher name MK6 Widgets: installs beside MK6 Console and MK6 Fix without replacing them (its own settings and models)."
+
+      - name: Keep the APK on the branch
+        run: |
+          git checkout -- app/src/main/assets
+          git pull -q || true
+          mkdir -p apk && cp out/MK6-Widgets-build256.apk apk/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add -A apk
+          git commit -m "Build 256 widgets: APK from run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

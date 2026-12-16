@@ -1,0 +1,147 @@
+  bash arg: -p
+  bash arg: com.azimsupandi.mk6console.widgets
+  bash arg: -s
+  bash arg: 260
+  bash arg: --throttle
+  bash arg: 250
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --pct-anyevent
+  bash arg: 0
+  bash arg: --ignore-security-exceptions
+  bash arg: -v
+  bash arg: 300
+args: [-p, com.azimsupandi.mk6console.widgets, -s, 260, --throttle, 250, --pct-syskeys, 0, --pct-appswitch, 0, --pct-anyevent, 0, --ignore-security-exceptions, -v, 300]
+ arg: "-p"
+ arg: "com.azimsupandi.mk6console.widgets"
+ arg: "-s"
+ arg: "260"
+ arg: "--throttle"
+ arg: "250"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--pct-anyevent"
+ arg: "0"
+ arg: "--ignore-security-exceptions"
+ arg: "-v"
+ arg: "300"
+data="com.azimsupandi.mk6console.widgets"
+data="260"
+arg="--throttle" mCurArgData="null" mNextArg=5 argwas="--throttle" nextarg="250"
+data="250"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=7 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=9 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--pct-anyevent" mCurArgData="null" mNextArg=11 argwas="--pct-anyevent" nextarg="0"
+data="0"
+arg="--ignore-security-exceptions" mCurArgData="null" mNextArg=13 argwas="--ignore-security-exceptions" nextarg="-v"
+:Monkey: seed=260 count=300
+:AllowPackage: com.azimsupandi.mk6console.widgets
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 18.07229%
+//   1: 12.048193%
+//   2: 2.4096386%
+//   3: 18.07229%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 30.120483%
+//   7: 18.07229%
+//   8: -0.0%
+//   9: -0.0%
+//   10: 1.2048193%
+//   11: -0.0%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.azimsupandi.mk6console.widgets/com.azimsupandi.mk6console.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.azimsupandi.mk6console.widgets/com.azimsupandi.mk6console.MainActivity } in package com.azimsupandi.mk6console.widgets
+:Sending Touch (ACTION_DOWN): 0:(202.0,182.0)
+:Sending Touch (ACTION_UP): 0:(210.78452,169.45793)
+:Sending Touch (ACTION_DOWN): 0:(179.0,135.0)
+:Sending Touch (ACTION_UP): 0:(169.19159,166.61339)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(160.0,536.0)
+:Sending Touch (ACTION_UP): 0:(185.84175,550.1948)
+:Sending Touch (ACTION_DOWN): 0:(100.0,375.0)
+:Sending Touch (ACTION_UP): 0:(108.64527,366.59677)
+:Sending Touch (ACTION_DOWN): 0:(266.0,323.0)
+:Sending Touch (ACTION_UP): 0:(268.5438,322.83533)
+:Sending Touch (ACTION_DOWN): 0:(207.0,394.0)
+:Sending Touch (ACTION_UP): 0:(203.89682,393.94186)
+:Sending Touch (ACTION_DOWN): 0:(158.0,90.0)
+:Sending Touch (ACTION_UP): 0:(179.48944,83.032715)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(181.0,351.0)
+:Sending Touch (ACTION_UP): 0:(235.90805,382.8639)
+:Sending Touch (ACTION_DOWN): 0:(239.0,105.0)
+:Sending Touch (ACTION_UP): 0:(253.23077,95.17316)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-4.0)
+    //[calendar_time:2026-12-14 16:18:19.571  system_uptime:87041]
+    // Sending event #100
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(154.0,13.0)
+:Sending Touch (ACTION_UP): 0:(155.22131,8.525544)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(292.0,474.0)
+:Sending Touch (ACTION_UP): 0:(302.54474,463.3294)
+:Sending Touch (ACTION_DOWN): 0:(271.0,573.0)
+:Sending Touch (ACTION_UP): 0:(280.02942,574.6491)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(150.0,324.0)
+:Sending Touch (ACTION_UP): 0:(137.34027,324.8265)
+:Sending Touch (ACTION_DOWN): 0:(252.0,101.0)
+:Sending Touch (ACTION_UP): 0:(287.70993,96.15955)
+:Sending Touch (ACTION_DOWN): 0:(188.0,269.0)
+:Sending Touch (ACTION_UP): 0:(201.66052,269.73984)
+:Sending Touch (ACTION_DOWN): 0:(152.0,279.0)
+:Sending Touch (ACTION_UP): 0:(173.87459,279.96695)
+:Sending Touch (ACTION_DOWN): 0:(190.0,306.0)
+:Sending Touch (ACTION_UP): 0:(201.14209,295.38458)
+:Sending Touch (ACTION_DOWN): 0:(5.0,495.0)
+:Sending Touch (ACTION_UP): 0:(21.189854,495.36)
+:Sending Touch (ACTION_DOWN): 0:(44.0,355.0)
+:Sending Touch (ACTION_UP): 0:(42.398445,351.3847)
+:Sending Touch (ACTION_DOWN): 0:(123.0,280.0)
+:Sending Touch (ACTION_UP): 0:(110.37703,276.1286)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(252.0,120.0)
+:Sending Touch (ACTION_UP): 0:(237.42284,133.96176)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(186.0,614.0)
+    //[calendar_time:2026-12-14 16:18:25.358  system_uptime:92827]
+    // Sending event #200
+:Sending Touch (ACTION_UP): 0:(162.01929,640.0)
+:Sending Touch (ACTION_DOWN): 0:(38.0,108.0)
+:Sending Touch (ACTION_UP): 0:(44.31803,99.38119)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(186.0,7.0)
+:Sending Touch (ACTION_UP): 0:(207.03828,30.902557)
+:Sending Touch (ACTION_DOWN): 0:(312.0,423.0)
+:Sending Touch (ACTION_UP): 0:(311.8887,421.5321)
+:Sending Touch (ACTION_DOWN): 0:(307.0,624.0)
+:Sending Touch (ACTION_UP): 0:(291.73923,616.6831)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(111.0,215.0)
+:Sending Touch (ACTION_UP): 0:(116.462814,280.73425)
+:Sending Touch (ACTION_DOWN): 0:(315.0,112.0)
+:Sending Touch (ACTION_UP): 0:(301.10892,188.89203)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-1.0)
+Events injected: 300
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=2 rotations=0
+## Network stats: elapsed time=18035ms (0ms mobile, 0ms wifi, 18035ms not connected)
+// Monkey finished

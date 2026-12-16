@@ -1,0 +1,9 @@
+1152/1152 passed
+--- leak ---
+PASS event listeners do not keep growing per round (+0.05/round)
+PASS live setInterval timers do not grow (32 -> 32)
+PASS no JS errors while switching screens
+
+5/5 passed
+--- minified ---
+1152/1152 passed

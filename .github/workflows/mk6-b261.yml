@@ -1,0 +1,204 @@
+name: MK6 Widgets build 261 (fixes after Azim tried build 260)
+
+# Tests, real screenshots, an Android emulator check and an installable APK for build 261 (fixes Azim found in build 260).
+# Runs only on this work branch. It never touches main or the "latest" release:
+# the APK is kept on this branch (apk/) and on its own pre-release, tag mk6-widgets-261.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-shots:
+    if: "!contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.head_commit.message, '[sketch]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Safety, advertiser and protocol tests (JVM, stubbed Android)
+        run: |
+          mkdir -p build/jvmtest
+          J=app/src/main/java/com/azimsupandi/mk6console
+          javac -d build/jvmtest $(find tests/jvm -name '*.java') $J/Mk6Advertiser.java $J/Mk6Crypt.java $J/ConnLog.java \
+            $J/HallProtocol.java $J/HubSpec.java $J/CrashGuard.java $J/HallQueue.java $J/OtherSenderCheck.java $J/HallRetry.java
+          for t in Mk6AdvertiserTest ProtocolTest HubTest SafetyTest OtherSenderCheckTest; do
+            java -cp build/jvmtest com.azimsupandi.mk6console.$t || exit 1
+          done
+          rm -rf build/jvmtest
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          if ! python -m playwright install --with-deps chromium; then
+            CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nSuites: %s %s-updates %s-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' \
+              "$CODENAME" "$CODENAME" "$CODENAME" | sudo tee /etc/apt/sources.list.d/ubuntu-fallback.sources
+            sudo apt-get update
+            python -m playwright install --with-deps chromium
+          fi
+
+      - name: app.js matches its parts (app/src/main/js)
+        run: |
+          cp app/src/main/assets/app.js /tmp/app-committed.js
+          python3 tools/join_js.py
+          cmp app/src/main/assets/app.js /tmp/app-committed.js
+
+      - name: Screenshots (before = build 260 at c5da9ab, after = this branch)
+        run: |
+          pip install pillow
+          git show c5da9ab:app/src/main/assets/index.html | sed "s/s.src='app.js'/s.src='_before_app.js'/" > app/src/main/assets/_before.html
+          git show c5da9ab:app/src/main/assets/app.js > app/src/main/assets/_before_app.js
+          python tests/ui/shot_b261.py shots/b261 || echo "shot_b261 failed"
+          rm -f app/src/main/assets/_before.html app/src/main/assets/_before_app.js
+
+      - name: Full UI tests
+        run: python tests/ui/test_ui.py 2>&1 | tee test-log.txt; exit ${PIPESTATUS[0]}
+
+      - name: Leak test
+        run: python tests/ui/test_leak.py 2>&1 | tee leak-log.txt; exit ${PIPESTATUS[0]}
+
+      - name: UI tests again on the minified app.js
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py 2>&1 | tee test-log-min.txt; exit ${PIPESTATUS[0]}
+
+      - name: Keep the screenshots and test results on the branch
+        if: always()
+        run: |
+          git checkout app/src/main/assets/app.js || true
+          mkdir -p shots/b261
+          grep -h "^FAIL\|261\|260\|passed\|failed" test-log.txt > shots/b261/test-results.txt 2>/dev/null || true
+          echo "--- leak ---" >> shots/b261/test-results.txt; tail -5 leak-log.txt >> shots/b261/test-results.txt 2>/dev/null || true
+          echo "--- minified ---" >> shots/b261/test-results.txt
+          grep -h "^FAIL\|passed\|failed" test-log-min.txt >> shots/b261/test-results.txt 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add shots/b261
+          git commit -m "Build 261: screenshots and test results from run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+  apk:
+    needs: test-and-shots
+    runs-on: ubuntu-latest
+    env:
+      # its own app id (MK6 Widgets) installs beside MK6 Console; 561 so the app shows build 261
+      MK6_VERSION_CODE: '561'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Minify app.js and shrink index.html (as the real build does)
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          python3 tools/min_html.py
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          # build 259: keep the minified app.js (before, Gradle joined the parts again and undid the terser step)
+          MK6_KEEP_APPJS=1 ./gradlew --no-daemon assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/MK6-Widgets-build261.apk
+          ls -la out
+
+      - name: The APK carries the minified app.js
+        run: |
+          SRC=$(git show HEAD:app/src/main/assets/app.js | wc -c)
+          IN=$(unzip -l out/MK6-Widgets-build261.apk assets/app.js | awk '/assets\/app.js/{print $1}')
+          echo "app.js source $SRC bytes, in the APK $IN bytes; APK $(stat -c %s out/MK6-Widgets-build261.apk) bytes"
+          [ -n "$IN" ] && [ "$IN" -lt $((SRC * 85 / 100)) ]
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MK6-Widgets-apk
+          path: out/MK6-Widgets-build261.apk
+
+  emulator:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: MK6-Widgets-apk
+          path: out
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open the app on an Android emulator (start, turn, background, random taps)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash tests/android/emulator_smoke.sh out/MK6-Widgets-build261.apk shots/b261/emulator
+
+      - name: Keep the emulator results on the branch
+        if: always()
+        run: |
+          [ -d shots/b261/emulator ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add shots/b261/emulator
+          git commit -m "Build 261: Android emulator results from run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+  release:
+    needs: emulator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: MK6-Widgets-apk
+          path: out
+
+      - name: Pre-release mk6-widgets-261 (not Latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete mk6-widgets-261 --yes --cleanup-tag || true
+          gh release create mk6-widgets-261 out/MK6-Widgets-build261.apk \
+            --prerelease --latest=false --target ${{ github.sha }} \
+            --title "MK6 Widgets: build 261, fixes after trying build 260 (installs beside MK6 Console)" \
+            --notes "Build 261 fixes what Azim found trying build 260 on his phone: the top bar keeps its status and battery with 4 to 6 hubs (rings in two rows); the Home hub tabs sit in two rows so each hub name shows; no stray (i) or x button on the Gamepad page after Pad 2; a closing picker slides away again instead of a see-through flash (its styles were removed by mistake in build 259); Gamepad tabs switch as the finger lifts, so a busy phone no longer logs a tab error. Everything from build 260 is kept. Not yet tried on real hubs. From branch ${{ github.ref_name }} at ${{ github.sha }}. Not merged. Own app ID com.azimsupandi.mk6console.widgets, launcher name MK6 Widgets: installs beside MK6 Console without replacing it."
+
+      - name: Keep the APK on the branch
+        run: |
+          git pull -q || true
+          mkdir -p apk && cp out/MK6-Widgets-build261.apk apk/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add -A apk
+          git commit -m "Build 261 widgets: APK from run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

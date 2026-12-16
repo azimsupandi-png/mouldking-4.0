@@ -1,0 +1,49 @@
+name: MK6 Widgets build 264 (publish the tested APK)
+
+# The release job of run 49476970890 got HTTP 403 when it created the pre-release (tests, APK and emulator had passed).
+# This takes that run's tested APK, keeps it on the branch (apk/) and tries the pre-release again, printing what GitHub says.
+on:
+  push:
+    branches: [claude/project-thread-7h6ffk]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    if: contains(github.event.head_commit.message, '[release264]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: MK6-Widgets-apk
+          path: out
+          run-id: 49476970890
+          github-token: ${{ github.token }}
+
+      - name: Keep the APK on the branch
+        run: |
+          ls -l out
+          mkdir -p apk && cp out/MK6-Widgets-build264.apk apk/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apk/MK6-Widgets-build264.apk
+          git commit -m "Build 264 widgets: tested APK from run 49476970890 [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+      - name: Pre-release mk6-widgets-264 (not Latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git pull -q --rebase || true
+          T=$(git rev-parse HEAD); echo "tag target $T"; git show --stat --format=%s $T | head -5
+          gh release create mk6-widgets-264 out/MK6-Widgets-build264.apk \
+            --prerelease --latest=false --target $T \
+            --title "MK6 Widgets: build 264, Check for updates off" \
+            --notes "Build 264: Check for updates is off in every build. MK6 Widgets used to read the update feed of MK6 Console, so it could offer the MK6 Console APK by mistake. The button now opens the MK6-duet builds page. App version 564, app id com.azimsupandi.mk6console.widgets, the same as build 263, so it installs over it and keeps your models." \
+            || { echo "--- try 2: tag first, then the release ---"; git tag mk6-widgets-264 $T && git push origin mk6-widgets-264 && gh release create mk6-widgets-264 out/MK6-Widgets-build264.apk --prerelease --latest=false --verify-tag --title "MK6 Widgets: build 264, Check for updates off" --notes "Build 264: Check for updates is off in every build. The button opens the MK6-duet builds page instead. Installs over build 263 and keeps your models."; }

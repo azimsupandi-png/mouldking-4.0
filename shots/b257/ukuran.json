@@ -1,0 +1,28 @@
+{
+ "before": {
+  "gap_px": 37,
+  "board_changes_on_home_1_2s": 8,
+  "save_ms_median": 0.8,
+  "main_store_kb": 321,
+  "errors": [],
+  "p1p3": [
+   "0\u00b0",
+   "+91\u00b0",
+   "\u2212150\u00b0"
+  ],
+  "pill": "Hub active"
+ },
+ "after": {
+  "gap_px": 9,
+  "board_changes_on_home_1_2s": 8,
+  "save_ms_median": 0.2,
+  "main_store_kb": 15,
+  "errors": [],
+  "p1p3": [
+   "0\u00b0",
+   "+91\u00b0",
+   "\u2212150\u00b0"
+  ],
+  "pill": "Let go to start"
+ }
+}

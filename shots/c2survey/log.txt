@@ -1,0 +1,220 @@
+coverage {"js_startup": {"total": 1037286, "unused_fn_bytes": 569627}, "js_tour": {"total": 3537, "unused_fn_bytes": 5965}, "css": [{"len": 308, "rule_bytes": 224, "used_bytes": 224, "rules": 6, "rules_used": 6}, {"len": 345045, "rule_bytes": 125922, "used_bytes": 125922, "rules": 1190, "rules_used": 1190}]}
+startup full [1217, 1213, 1210]
+startup min [1250, 1215, 1231]
+{
+ "small": {
+  "home": {
+   "n": 1,
+   "list": [
+    "\u00d7 32x32"
+   ],
+   "h": 1271
+  },
+  "drive": {
+   "n": 12,
+   "list": [
+    "A 22x16",
+    "D 23x16",
+    "\u2302 0 24x13",
+    "P10\u00b0 39x48",
+    "P2+91\u00b0 39x48",
+    "P3\u2013 39x48",
+    "B 22x16",
+    "C 22x16",
+    "E 21x16",
+    "F 21x16",
+    "C 22x16",
+    "E+ 32x16"
+   ],
+   "h": 2651
+  },
+  "models": {
+   "n": 1,
+   "list": [
+    "Search models 302x23"
+   ],
+   "h": 844
+  },
+  "settings": {
+   "n": 7,
+   "list": [
+    "Search settings 302x23",
+    "Power limit 113x38",
+    "Kids mode 107x38",
+    "Backup 84x38",
+    "Theme 79x38",
+    "Lock board 111x38",
+    "Vibration 98x38"
+   ],
+   "h": 1149
+  },
+  "tpl": {
+   "n": 0,
+   "list": [],
+   "h": 1090
+  },
+  "medit": {
+   "n": 0,
+   "list": [],
+   "h": 1091
+  },
+  "safety": {
+   "n": 6,
+   "list": [
+    "\u2713Auto-stop when idle+30 294x38",
+    "\u2713Warn after long full po 294x38",
+    "100%75%50%25% 20x48",
+    "Off10 s30 s60 s2 min 20x48",
+    "Off10 s20 s30 s60 s 20x48",
+    "Off15 s30 s60 s 20x48"
+   ],
+   "h": 1465
+  },
+  "backup": {
+   "n": 0,
+   "list": [],
+   "h": 943
+  },
+  "h-prob": {
+   "n": 0,
+   "list": [],
+   "h": 844
+  },
+  "h-help": {
+   "n": 0,
+   "list": [],
+   "h": 1681
+  },
+  "h-wire": {
+   "n": 0,
+   "list": [],
+   "h": 844
+  },
+  "h-bud": {
+   "n": 0,
+   "list": [],
+   "h": 844
+  },
+  "h-cal": {
+   "n": 0,
+   "list": [],
+   "h": 916
+  },
+  "h-wck": {
+   "n": 1,
+   "list": [
+    "Edit ports \u203a 84x36"
+   ],
+   "h": 844
+  },
+  "h-diag": {
+   "n": 0,
+   "list": [],
+   "h": 966
+  },
+  "h-hubs": {
+   "n": 1,
+   "list": [
+    "hStall 13x13"
+   ],
+   "h": 1582
+  },
+  "d-rec": {
+   "n": 0,
+   "list": [],
+   "h": 844
+  },
+  "d-seq": {
+   "n": 3,
+   "list": [
+    "Back & forth 99x34",
+    "Blink lights 92x34",
+    "Crane lift 92x34"
+   ],
+   "h": 853
+  },
+  "d-qa": {
+   "n": 1,
+   "list": [
+    "Sequence 1 52x32"
+   ],
+   "h": 844
+  },
+  "s-disp": {
+   "n": 2,
+   "list": [
+    "Light theme (outdoors) 28x52",
+    "High contrast (outdoor) 28x52"
+   ],
+   "h": 844
+  },
+  "s-ctl": {
+   "n": 0,
+   "list": [],
+   "h": 844
+  },
+  "m-tilt": {
+   "n": 0,
+   "list": [],
+   "h": 844
+  },
+  "m-pad": {
+   "n": 15,
+   "list": [
+    "range 16",
+    "range 16",
+    "gpeRbOn 18x18",
+    "gpeRbSpd 18x18",
+    "By drive mode 132x38",
+    "By power 94x38",
+    "By model 94x38",
+    "One colour 105x38",
+    "Off 48x38",
+    "gpeLtStop 18x18",
+    "gpeLtBat 18x18",
+    "gpeLtDs 18x18"
+   ],
+   "h": 2410
+  }
+ },
+ "draws": {
+  "home": 6,
+  "settings": 5,
+  "drive": 4
+ },
+ "errors": [],
+ "js_startup": {
+  "total": 1037286,
+  "unused_fn_bytes": 569627
+ },
+ "js_tour": {
+  "total": 3537,
+  "unused_fn_bytes": 5965
+ },
+ "css": [
+  {
+   "len": 308,
+   "rule_bytes": 224,
+   "used_bytes": 224,
+   "rules": 6,
+   "rules_used": 6
+  },
+  {
+   "len": 345045,
+   "rule_bytes": 125922,
+   "used_bytes": 125922,
+   "rules": 1190,
+   "rules_used": 1190
+  }
+ ],
+ "startup_full": [
+  1217,
+  1213,
+  1210
+ ],
+ "startup_min": [
+  1250,
+  1215,
+  1231
+ ]
+}

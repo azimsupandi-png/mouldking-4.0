@@ -1,0 +1,31 @@
+PASS 260 Settings shows MK6 Widgets and its builds page
+PASS 262 a saved 6-hub model keeps hubs 1-3 (O/O M1, 6.0 M2, 4.0 M3) and 18 channels
+PASS 260 Check for updates opens the MK6 Duet builds page
+PASS no JS errors (260 settings)
+PASS 262 the app starts 3 hubs
+PASS 262 18 values go to the app, hub 3 port A carries its value
+PASS 260 gamepad jobs: Cruise and Next drive mode are offered
+PASS 262 Settings has 3 hub cards and offers no 4th hub
+PASS no JS errors (262 three hubs)
+PASS 262 top bar with 3 hubs: rings in one row, status and battery stay inside
+PASS 262 Home hub tabs with 3 hubs: one row, every name shows whole
+PASS 260 Step 25%: two presses move the channel to 50 and it stays
+PASS 262 hub 3 (4.0 M1) has its own name, hub 1 (6.0 M1) keeps its own
+PASS no JS errors (262 names)
+PASS 260 Next drive mode button changes the power limit profile
+PASS 260 Cruise button switches Cruise on
+PASS 260 Pad 2 tab shows Pad 2 settings
+PASS 260 Pad 1 keeps its own buttons, Pad 2 has its own
+PASS 260 Pad 2 button drives its own channel only
+PASS 260 Pad 2 let go puts its channel back to 0
+PASS 260 Pad 2 settings are saved with the model (pad 1 stays pad 1)
+PASS no JS errors (260 gamepad)
+1200/1200 passed
+--- leak ---
+PASS event listeners do not keep growing per round (+0.35/round)
+PASS live setInterval timers do not grow (32 -> 32)
+PASS no JS errors while switching screens
+
+5/5 passed
+--- minified ---
+1200/1200 passed

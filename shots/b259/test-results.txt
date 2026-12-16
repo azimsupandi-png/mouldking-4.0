@@ -1,0 +1,21 @@
+PASS 259 Winch shows P1, P2 and P3 buttons
+PASS 259 Winch: tapping an empty P2 saves the rope length there
+PASS 259 Winch: tapping P2 winds in to the saved length and stops there
+PASS 259 Winch: P2 lets out when the rope is shorter, and your own Wind in stops the trip
+PASS 259 Winch: holding P2 clears it
+PASS 259 cleanBoard keeps saved winch lengths and drops bad ones
+PASS 259 Safety hold: a winch P waits for the safety button, goes while held, stops when let go
+PASS 259 winch positions: no page errors
+1160/1160 passed
+--- leak ---
+PASS event listeners do not keep growing per round (+1.20/round)
+PASS live setInterval timers do not grow (32 -> 32)
+PASS no JS errors while switching screens
+
+5/5 passed
+--- minified ---
+FAIL 242 board rise: widgets step in one after another  -> ''
+FAIL P3: Select several starts a group  -> 'nobtn'
+FAIL P3: tapping another widget adds it to the group  -> 0
+FAIL P3: the group moves together, others stay  -> [[[0, 0, 16, 6], [16, 0, 16, 6], [32, 0, 16, 6]], [[0, 8, 16, 6], [16, 0, 16, 6], [32, 0, 16, 6]], 1]
+1156/1160 passed

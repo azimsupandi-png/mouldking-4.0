@@ -1,0 +1,83 @@
+rule: .rec-label   [.rec-label]
+rule: .seq-opts   [.seq-opts]
+rule: .seq-opts label   [.seq-opts]
+keyframes: esIdle
+keyframes: esAlarm
+keyframes: esAlarm2
+invalid selector: rgba(0,0,0,.4) 0 2px,rgba(255,255,255,.22) 2px 4px) border-box
+invalid selector: rgba(0,0,0,.4) 0 2px,rgba(255,255,255,.22) 2px 4px) border-box
+selector: html[data-v=m-log]:not(.dash) #cols .stack > #logCard   [#logCard]
+rule: .v2-more   [.v2-more]
+rule: .v2-mcard .v2-more   [.v2-more]
+keyframes: v2inR
+keyframes: v2inL
+rule: .v2-fav   [.v2-fav]
+rule: .v2-fav.on   [.v2-fav]
+keyframes: pinShake
+selector: .bdw .nw-b   [.nw-b]
+rule: #logCard   [#logCard]
+rule: .bk2 .bk2-h   [.bk2-h]
+rule: .bk2 .bk2-w   [.bk2-w]
+rule: .kid-pad .kid-c   [.kid-c]
+rule: .dw-tx   [.dw-tx]
+rule: .dw-go   [.dw-go]
+rule: .dw-x   [.dw-x]
+rule: html[data-v=drive]:not(.dash):not(.kid) main > #dWarn:not([hidden])   [#dWarn]
+rule: #dWarn   [#dWarn]
+rule: .ts-acts .btn   [.ts-acts]
+rule: .dg-log   [.dg-log]
+rule: #seqCard .rec-label   [.rec-label]
+rule: .ns-act   [.ns-act]
+rule: .ns-act .btn   [.ns-act]
+rule: .dg-tools .dg-log   [.dg-log]
+selector: .dtpl-in.has-x > .dtpl-h   [.dtpl-h]
+rule: .ex-ghost .pkx-ov   [.pkx-ov]
+rule: .ex-ghost .pkx-sh   [.pkx-sh]
+rule: .pkx-ov   [.pkx-ov]
+rule: .pkx-sh   [.pkx-sh]
+rule: .pkx-sh h3   [.pkx-sh]
+rule: [data-ui=light] .pkx-sh   [.pkx-sh]
+selector: [data-ui=light] .pkx-sh h3   [.pkx-sh]
+overridden later: .swatches  {gap,flex-wrap}
+overridden later: .hubc-sel  {grid-column,display}
+overridden later: :root .cols .stack  {display}
+overridden later: .v2-mcard  {position,overflow}
+overridden later: .v2-li small  {flex,max-width}
+overridden later: .v2-seg3 button  {min-height,border-radius}
+overridden later: .v2-undo  {display}
+overridden later: .v2-nav .v2-plus  {margin-top}
+overridden later: .ws-chb  {min-height}
+overridden later: .v2-subd>summary  {padding}
+overridden later: .wch-row  {display,gap}  (whole rule)
+overridden later: .pd-row  {gap}
+overridden later: .pd-p  {gap,padding,border-radius,border,background}
+overridden later: .pd-p .pd-f  {display,width}
+overridden later: .pd-p b  {font-size,letter-spacing}
+overridden later: .pd-p.brk  {border-color}  (whole rule)
+overridden later: .pd-p.gas  {border-color}  (whole rule)
+overridden later: .pd-p.brk.on  {box-shadow}  (whole rule)
+overridden later: .pd-p.gas.on  {box-shadow}  (whole rule)
+overridden later: .pd-m  {gap,width}
+overridden later: .pd-m i  {min-height,border-radius,background}
+overridden later: .pd-p  {padding}  (whole rule)
+overridden later: .pd-m  {width}  (whole rule)
+overridden later: .nf-i  {width,height,margin}
+overridden later: #dtPrac[aria-pressed="true"] small  {color}
+overridden later: #dtRec[aria-pressed="true"] small  {color}
+overridden later: .rp-bar  {height,overflow}
+overridden later: .rp-tr  {gap}
+overridden later: .rp-tr  {gap,padding}
+overridden later: .rp-b  {width,height,background}
+overridden later: .rp-b .ic  {width,height}  (whole rule)
+overridden later: .rp-main .ic  {width,height}
+overridden later: #recStop .ic  {width,height}
+overridden later: #recStop .ic  {width,height}  (whole rule)
+overridden later: .rp-loop:has(input:checked)  {box-shadow}
+overridden later: .ts-qr .tl  {flex,min-width,white-space}
+overridden later: .ts-qr .tl  {overflow-wrap}
+overridden later: .ts-qr small  {flex,white-space}  (whole rule)
+overridden later: .ts-qr small  {flex,white-space,text-align,line-height}  (whole rule)
+overridden later: #tabbar [data-tab=home].err-dot::after  {top}
+overridden later: .hint1.hint-card  {bottom}
+overridden later: .sq-tpl  {order,flex-wrap,margin-top}
+overridden later: .sq-tpl button  {padding}

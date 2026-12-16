@@ -1,0 +1,45 @@
+PASS hub ID: 7B A7 by default, shown for a 6.0 hub
+PASS 260 Settings shows MK6 Widgets and its builds page
+PASS hub ID: 7B A7 is sent before start
+PASS 260 six hubs load (three 6.0, three 4.0)
+PASS 260 Check for updates opens the MK6 Duet builds page
+PASS no JS errors (260 settings)
+PASS 260 six hubs: the app starts all six
+PASS hub ID: changing it while connected says to connect again
+PASS hub ID: AE 18 is saved with the model
+PASS 260 gamepad jobs: Cruise and Next drive mode are offered
+PASS 260 six hubs: 36 values go to the app, hub 6 port A carries its value
+PASS hub ID: the next connect sends AE 18 before start
+PASS 260 Settings shows six hub cards, all on
+PASS 260 hub 4 (4.0 M1) has its own name, hub 1 (6.0 M1) keeps its own
+PASS hub ID: hidden when the only hub is an older 4.0 on/off box (no ID there)
+PASS no JS errors (260 six hubs)
+PASS hub ID: shown again for a 4.0 hub, still AE 18
+PASS hub ID: chips like the hub type, AE 18 selected
+PASS hub ID: tapping the 7B A7 chip switches back
+PASS no JS errors (hub ID)
+PASS 260 Step 25%: two presses move the channel to 50 and it stays
+PASS 260 Hubs page offers a 4th hub after three
+PASS 260 Next drive mode button changes the power limit profile
+PASS hub ID: a saved model with 'ae18' loads as ae18
+PASS no JS errors (hub ID ae18)
+PASS 260 the 4th hub is added as an MK 4.0 hub on M1
+PASS no JS errors (260 add hub)
+PASS 260 Cruise button switches Cruise on
+PASS hub ID: a saved model with 'zz' loads as 7ba7
+PASS no JS errors (hub ID zz)
+PASS 260 Pad 2 tab shows Pad 2 settings
+PASS 260 Pad 1 keeps its own buttons, Pad 2 has its own
+PASS 260 Pad 2 button drives its own channel only
+PASS 260 Pad 2 let go puts its channel back to 0
+PASS 260 Pad 2 settings are saved with the model (pad 1 stays pad 1)
+PASS no JS errors (260 gamepad)
+1196/1196 passed
+--- leak ---
+PASS event listeners do not keep growing per round (+0.80/round)
+PASS live setInterval timers do not grow (32 -> 32)
+PASS no JS errors while switching screens
+
+5/5 passed
+--- minified ---
+1196/1196 passed

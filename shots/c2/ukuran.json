@@ -1,0 +1,39 @@
+{
+ "holes_now": 23,
+ "holes_new": 1,
+ "tab_ms_4x": {
+  "home": [
+   39,
+   91
+  ],
+  "drive": [
+   57,
+   112
+  ],
+  "models": [
+   72,
+   51
+  ],
+  "settings": [
+   58,
+   147
+  ],
+  "h-wire": [
+   64
+  ],
+  "h-help": [
+   55
+  ],
+  "m-pad": [
+   122
+  ],
+  "safety": [
+   103
+  ]
+ },
+ "touch_to_frame_ms_4x": [
+  null,
+  null,
+  null
+ ]
+}

@@ -1,0 +1,33 @@
+PASS 260 Settings shows MK6 Widgets and its builds page
+PASS 260 Check for updates opens the MK6 Duet builds page
+PASS no JS errors (260 settings)
+PASS 260 six hubs load (three 6.0, three 4.0)
+PASS 260 six hubs: the app starts all six
+PASS 260 gamepad jobs: Cruise and Next drive mode are offered
+PASS 260 six hubs: 36 values go to the app, hub 6 port A carries its value
+PASS 260 Settings shows six hub cards, all on
+PASS 260 hub 4 (4.0 M1) has its own name, hub 1 (6.0 M1) keeps its own
+PASS no JS errors (260 six hubs)
+PASS 260 Step 25%: two presses move the channel to 50 and it stays
+PASS 261 top bar with 6 hubs: rings in two rows, status and battery stay inside
+PASS 261 Home hub tabs with 6 hubs: two rows, every name shows whole
+PASS 260 Next drive mode button changes the power limit profile
+PASS 260 Hubs page offers a 4th hub after three
+PASS 260 Cruise button switches Cruise on
+PASS 260 the 4th hub is added as an MK 4.0 hub on M1
+PASS no JS errors (260 add hub)
+PASS 260 Pad 2 tab shows Pad 2 settings
+PASS 261 Gamepad page: no stray (i) or x above the gamepad after Pad 2
+PASS 260 Pad 1 keeps its own buttons, Pad 2 has its own
+PASS 261 a closing picker keeps its look and its place (no flash)
+PASS 260 Pad 2 button drives its own channel only
+PASS 260 Pad 2 let go puts its channel back to 0
+PASS 261 Gamepad tab switches on the finger lifting, nothing in Error log
+PASS 261 no script errors
+PASS 260 Pad 2 settings are saved with the model (pad 1 stays pad 1)
+PASS no JS errors (260 gamepad)
+FAIL 244 sideways: landscape board rises in  -> [True, False]
+PASS 225/261 a covered tab tap still switches, with nothing in Error log
+1201/1202 passed
+--- leak ---
+--- minified ---
