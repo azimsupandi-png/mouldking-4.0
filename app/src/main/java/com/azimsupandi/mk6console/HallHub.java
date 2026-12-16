@@ -91,7 +91,7 @@ final class HallHub {
     /** Build 271: one position question open at a time, so each answer goes to the port it belongs to. */
     private final HallPosAsk posAsk;
     // per port: servo mode (position target in ticks from a -1..1 value) and end stops (hub stops the port itself)
-    private final double[][] servo = new double[6][];      // {loTicks, hiTicks, speedPct}
+    private final double[][] servo = new double[6][];      // {loTicks, hiTicks, speedPct, centreTicks}
     private final int[][] ends = new int[6][];             // {hiTicks, loTicks}
     private final int[][] sentEnds = new int[6][];
     private final boolean[] servoSeen = new boolean[6];
@@ -270,8 +270,7 @@ final class HallHub {
             float sval = i < v0.length ? v0[i] : 0f;
             // the first value only sets the starting point, so the servo does not jump when the link comes up
             if (!servoSeen[i]) { servoSeen[i] = true; if (sval == 0f) { values[i] = 0f; continue; } }
-            double f = (Math.max(-1f, Math.min(1f, sval)) + 1.0) / 2.0;
-            targets[i] = (int) Math.round(sv[0] + f * (sv[1] - sv[0]));
+            targets[i] = HallProtocol.servoTarget(sv[0], sv[1], sv.length > 3 ? sv[3] : (sv[0] + sv[1]) / 2, sval);
             servoSpeeds[i] = HallProtocol.servoSpeed((int) sv[2]);
             values[i] = 0f;
         }

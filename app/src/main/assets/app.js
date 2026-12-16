@@ -482,6 +482,8 @@ try{
       var hcl=function(v,d){v=typeof v==='number'||(typeof v==='string'&&v.trim()!=='')?+v:NaN;return isFinite(v)?Math.max(-360000,Math.min(360000,v)):d},ha0=hcl(x.ha,-90),hb0=hcl(x.hb,90);
       o.hr=x.hr===1||(x.hr==null&&(Math.abs(ha0)>1080||Math.abs(hb0)>1080))?1:0;
       var hl=o.hr?360000:1080;o.ha=Math.max(-hl,Math.min(hl,o.hr?Math.round(ha0*10)/10:Math.round(ha0)));o.hb=Math.max(-hl,Math.min(hl,o.hr?Math.round(hb0*10)/10:Math.round(hb0)));
+      // build 271: the servo centre (degrees), kept apart from the ends so Travel − and Travel + can differ; none = the middle
+      var hc0=+x.hcen,hlo=Math.min(o.ha,o.hb),hhi=Math.max(o.ha,o.hb);if(x.hcen!=null&&isFinite(hc0)&&hc0>=hlo&&hc0<=hhi) o.hcen=o.hr?Math.round(hc0*10)/10:Math.round(hc0);
       o.off=num(x.off,0,50,0);
       if(Array.isArray(x.cv)&&x.cv.length===3){var lo=0;o.cv=x.cv.map(function(v){lo=Math.max(lo,Math.round(num(v,0,100,50)));return lo})}
       else{var ex=num(x.expo,0,100,0)/100;if(ex>0) o.cv=[.25,.5,.75].map(function(q){return Math.round(100*((1-ex)*q+ex*q*q*q))})}
@@ -722,7 +724,7 @@ try{
       if(!isHall(s)) return;
       for(var p=0;p<(C.hubT[s]===14?4:6);p++){
         var c=C.ch[s*PER+p],u=partOf(s*PER+p)==='xl'?590000:395000;
-        if(c.hm===1) o.servo.push({h:h,p:p,lo:Math.min(c.ha,c.hb),hi:Math.max(c.ha,c.hb),sp:c.hs,u:u});
+        if(c.hm===1){var slo=Math.min(c.ha,c.hb),shi=Math.max(c.ha,c.hb),sc=c.hcen!=null&&c.hcen>=slo&&c.hcen<=shi?c.hcen:(slo+shi)/2;o.servo.push({h:h,p:p,lo:slo,hi:shi,c:sc,sp:c.hs,u:u})}
         else if(c.hm===2) o.ends.push({h:h,p:p,a:c.ha,b:c.hb,u:u});
       }
     });
@@ -2354,8 +2356,9 @@ try{
     // the ends are always kept in degrees. Live motor position with Zero / Centre / − end / + end here.
     function hmLim(c){return c.hr===1?360000:1080}
     function hmU(c){return c.hr===1?360:1}
+    function hmC(c){var lo=Math.min(c.ha,c.hb),hi=Math.max(c.ha,c.hb);return c.hcen!=null&&c.hcen>=lo&&c.hcen<=hi?c.hcen:(lo+hi)/2}
     function hmFmt(c,deg,sign){var hi=c.hr===1,v=hi?+(deg/360).toFixed(2):Math.round(deg),t=(sign&&v>0?'+':'')+String(v).replace('-','−');return hi?t+(Math.abs(v)===1?' turn':' turns'):t+'°'}
-    function hmShow(c){var hi=c.hr===1,u=hmU(c),lo=Math.min(c.ha,c.hb),hb=Math.max(c.ha,c.hb),cen=(lo+hb)/2,q=function(v){return String(+(v/u).toFixed(hi?2:0))};
+    function hmShow(c){var hi=c.hr===1,u=hmU(c),lo=Math.min(c.ha,c.hb),hb=Math.max(c.ha,c.hb),cen=hmC(c),q=function(v){return String(+(v/u).toFixed(hi?2:0))};
       r.ha.value=q(c.ha);r.hb.value=q(c.hb);
       [r.ha,r.hb,r.hcv].forEach(function(x){x.min=String(-hmLim(c)/u);x.max=String(hmLim(c)/u);x.step=hi?'0.5':'5'});
       [r.htm,r.htp].forEach(function(x){x.max=String(2*hmLim(c)/u);x.step=hi?'0.5':'5'});
@@ -2369,7 +2372,7 @@ try{
       r.hmbox.querySelector('.hmb0').style.left=pc(0);var bc=r.hmbox.querySelector('.hmbc');bc.style.left=pc(cen);bc.hidden=c.hm!==1;
       r.hmbox.querySelector('.hmsT').textContent=c.hm===2?'The motor stops at '+hmFmt(c,lo,true)+' and '+hmFmt(c,hb,true)+' from zero, whatever the control asks.':
         hmFmt(c,lo,true)+' … '+hmFmt(c,hb,true)+' · Full travel '+hmFmt(c,hb-lo,false)+' · centre '+hmFmt(c,cen,true)}
-    function hmSet(k,deg){var c=C.ch[i],L=hmLim(c);c[k]=Math.max(-L,Math.min(L,c.hr===1?Math.round(deg*10)/10:Math.round(deg)))}
+    function hmSet(k,deg){var c=C.ch[i],L=hmLim(c);c[k]=Math.max(-L,Math.min(L,c.hr===1?Math.round(deg*10)/10:Math.round(deg)));if(c.hcen!=null&&(c.hcen<Math.min(c.ha,c.hb)||c.hcen>Math.max(c.ha,c.hb))) delete c.hcen}
     function hmSync(){var c=C.ch[i],q=function(k){return r.hmbox.querySelector(k)};r.hsOut.textContent=c.hs+'%';
       q('.hmset').hidden=c.hm===0;q('.hmlim').hidden=c.hm===0;q('.hmspd').hidden=c.hm!==1;
       q('.hmsv').hidden=c.hm!==1;q('.hmends').hidden=c.hm!==2;q('.hc').hidden=c.hm!==1;
@@ -2386,20 +2389,20 @@ try{
     function hmCur(){var d=hallPosDeg(i);if(d==null){toast(S.connected?'Waiting for the motor position…':'Connect the hub first.');return null}return d}
     r.hmbox.querySelector('.hz').addEventListener('click',function(){var h=hallIdx(i);if(h<0||!S.connected){toast('Connect the hub first.');return}
       try{NB.hallZero(h,i%PER)}catch(_){}HPOS[h+':'+(i%PER)]=0;hallPosPaint(i,r);feedback('ok');toast('This spot is now 0.')});
-    r.hmbox.querySelector('.hc').addEventListener('click',function(){var d=hmCur();if(d==null) return;var c=C.ch[i],w=(Math.max(c.ha,c.hb)-Math.min(c.ha,c.hb))/2,up=c.hb>=c.ha;
-      hmSet(up?'ha':'hb',d-w);hmSet(up?'hb':'ha',d+w);hmShow(c);hmSend();feedback('ok')});
+    r.hmbox.querySelector('.hc').addEventListener('click',function(){var d=hmCur();if(d==null) return;hmCen(d);feedback('ok')});
     r.hmbox.querySelector('.hlo').addEventListener('click',function(){var d=hmCur();if(d==null) return;var c=C.ch[i];hmSet(c.ha<=c.hb?'ha':'hb',d);hmShow(c);hmSend();feedback('ok')});
     r.hmbox.querySelector('.hhi').addEventListener('click',function(){var d=hmCur();if(d==null) return;var c=C.ch[i];hmSet(c.ha<=c.hb?'hb':'ha',d);hmShow(c);hmSend();feedback('ok')});
     // build 271: Centre, Travel − and Travel + (Open Crown's servo card); the ends are still kept as ha / hb in degrees
-    function hmEnds(lo,hi){var c=C.ch[i];hmSet('ha',Math.min(lo,hi));hmSet('hb',Math.max(lo,hi));hmShow(c);hmSend()}
-    function hmNow(){var c=C.ch[i],lo=Math.min(c.ha,c.hb),hi=Math.max(c.ha,c.hb),cen=(lo+hi)/2;return {c:c,u:hmU(c),cen:cen,tm:cen-lo,tp:hi-cen}}
-    function hmCen(cen){var n=hmNow();hmEnds(cen-n.tm,cen+n.tp)}
+    function hmEnds(lo,hi,cen){var c=C.ch[i];delete c.hcen;hmSet('ha',Math.min(lo,hi));hmSet('hb',Math.max(lo,hi));
+      if(cen!=null){var a=Math.min(c.ha,c.hb),z=Math.max(c.ha,c.hb),k=Math.max(a,Math.min(z,cen));c.hcen=c.hr===1?Math.round(k*10)/10:Math.round(k)}hmShow(c);hmSend()}
+    function hmNow(){var c=C.ch[i],lo=Math.min(c.ha,c.hb),hi=Math.max(c.ha,c.hb),cen=hmC(c);return {c:c,u:hmU(c),cen:cen,tm:cen-lo,tp:hi-cen}}
+    function hmCen(cen){var n=hmNow();hmEnds(cen-n.tm,cen+n.tp,cen)}
     r.hcv.addEventListener('change',function(){var n=hmNow();hmCen((+r.hcv.value||0)*n.u)});
     r.hmbox.querySelector('.hcm').addEventListener('click',function(){var n=hmNow();hmCen(n.cen-(n.c.hr===1?180:5));feedback('tick')});
     r.hmbox.querySelector('.hcp').addEventListener('click',function(){var n=hmNow();hmCen(n.cen+(n.c.hr===1?180:5));feedback('tick')});
-    r.htm.addEventListener('change',function(){var n=hmNow(),t=Math.max(0,(+r.htm.value||0)*n.u);hmEnds(n.cen-t,n.cen+(n.c.hsym?t:n.tp))});
-    r.htp.addEventListener('change',function(){var n=hmNow(),t=Math.max(0,(+r.htp.value||0)*n.u);hmEnds(n.cen-(n.c.hsym?t:n.tm),n.cen+t)});
-    r.hsym.addEventListener('change',function(){var n=hmNow();n.c.hsym=r.hsym.checked;if(n.c.hsym){var t=(n.tm+n.tp)/2;hmEnds(n.cen-t,n.cen+t)}else{hmShow(n.c);save()}});
+    r.htm.addEventListener('change',function(){var n=hmNow(),t=Math.max(0,(+r.htm.value||0)*n.u);hmEnds(n.cen-t,n.cen+(n.c.hsym?t:n.tp),n.cen)});
+    r.htp.addEventListener('change',function(){var n=hmNow(),t=Math.max(0,(+r.htp.value||0)*n.u);hmEnds(n.cen-(n.c.hsym?t:n.tm),n.cen+t,n.cen)});
+    r.hsym.addEventListener('change',function(){var n=hmNow();n.c.hsym=r.hsym.checked;if(n.c.hsym){var t=(n.tm+n.tp)/2;hmEnds(n.cen-t,n.cen+t,n.cen)}else{hmShow(n.c);save()}});
     r.hmbox.querySelector('.hmm').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b) return;var m=b.getAttribute('data-m'),cur=partOf(i);
       if((m==='xl')===(cur==='xl')) return;if(!Array.isArray(C.pf)) C.pf=[];while(C.pf.length<NMAX) C.pf.push('');C.pf[i]=m==='xl'?'xl':'l';
       toast(m==='xl'?'XL motor: 590000 steps a turn. Hub wiring shows it too.':'M / L motor: 395000 steps a turn. Hub wiring shows it too.');hmSync();hmSend()});
@@ -2445,8 +2448,11 @@ try{
   function hallPfPaint(i,r){var c=C.ch[i],row=HSMART[hallIdx(i)],pf=Array.isArray(row)&&row[i%PER]===0;r.hmbox.querySelector('.hmpf').hidden=!(c.hm>0&&pf)}
   window.mk6HallSmart=function(sm){if(!Array.isArray(sm)) return;HSMART=sm;if(refs) refs.forEach(function(r,i){if(r&&r.hmbox&&!r.hmbox.hidden) hallPfPaint(i,r)})};
   uiEvery(function(){
-    if(!S.connected||!(NB&&NB.hallPos)||!refs) return;
-    refs.forEach(function(r,i){if(!r||!r.hmbox||r.hmbox.hidden||C.ch[i].hm===0||!r.hmbox.offsetParent) return;var h=hallIdx(i);if(h>=0) try{NB.hallPos(h,i%PER)}catch(_){}});
+    if(!refs) return;
+    refs.forEach(function(r,i){if(!r||!r.hmbox||r.hmbox.hidden||C.ch[i].hm===0||!r.hmbox.offsetParent) return;
+      // build 271: the box follows the link (status, motor buttons, Test) as soon as the hub connects or drops
+      var con=!!S.connected;if(r.hmCon!==con){r.hmCon=con;hallPosPaint(i,r)}
+      if(!con||!(NB&&NB.hallPos)) return;var h=hallIdx(i);if(h>=0) try{NB.hallPos(h,i%PER)}catch(_){}});
   },400);
   // build 268: Model settings › Channels & motors, Hub wiring › Channel settings and the settings search open a channel's settings
   function chOpen(i){v2Go('m-ch');setTimeout(function(){var r=refs[i];if(!r||!r.el) return;var d=r.el.querySelector('details.adv');if(d) d.open=true;

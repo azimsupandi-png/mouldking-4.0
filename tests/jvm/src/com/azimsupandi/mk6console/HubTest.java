@@ -62,6 +62,15 @@ public class HubTest {
         int xl1000 = (int) Math.round(1000 * 360.0 * (590000 / 360.0));
         eq("1000 turns XL raw", xl1000, 590000000);
         eq("1000 turns XL end points", HallProtocol.endPoints(0, xl1000, -xl1000), "T149" + "01+232AAF80-232AAF80" + "W");
+        // build 271: the servo centre can sit off the middle; 0 goes to the centre, -1 / +1 to the ends
+        eq("servo 0 goes to the centre", HallProtocol.servoTarget(-100, 300, 50, 0f), 50);
+        eq("servo -1 goes to lo", HallProtocol.servoTarget(-100, 300, 50, -1f), -100);
+        eq("servo +1 goes to hi", HallProtocol.servoTarget(-100, 300, 50, 1f), 300);
+        eq("servo -0.5 is half way to lo", HallProtocol.servoTarget(-100, 300, 50, -0.5f), -25);
+        eq("servo +0.5 is half way to hi", HallProtocol.servoTarget(-100, 300, 50, 0.5f), 175);
+        eq("servo middle centre is the old straight line", HallProtocol.servoTarget(-90, 90, 0, 0.5f), 45);
+        eq("servo value past 1 is held at the end", HallProtocol.servoTarget(-90, 90, 0, 2f), 90);
+        eq("servo centre outside the ends is brought in", HallProtocol.servoTarget(-90, 90, 500, 0f), 90);
         eq("1000 turns XL angle +", HallProtocol.angleField(xl1000, HallProtocol.servoSpeed(50)), "C000232AAF80");
         eq("1000 turns XL angle -", HallProtocol.angleField(-xl1000, HallProtocol.servoSpeed(50)), "4000232AAF80");
         eq("1000 turns XL fits int", (long) xl1000 <= Integer.MAX_VALUE, true);

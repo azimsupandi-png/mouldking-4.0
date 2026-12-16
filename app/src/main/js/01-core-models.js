@@ -482,6 +482,8 @@ try{
       var hcl=function(v,d){v=typeof v==='number'||(typeof v==='string'&&v.trim()!=='')?+v:NaN;return isFinite(v)?Math.max(-360000,Math.min(360000,v)):d},ha0=hcl(x.ha,-90),hb0=hcl(x.hb,90);
       o.hr=x.hr===1||(x.hr==null&&(Math.abs(ha0)>1080||Math.abs(hb0)>1080))?1:0;
       var hl=o.hr?360000:1080;o.ha=Math.max(-hl,Math.min(hl,o.hr?Math.round(ha0*10)/10:Math.round(ha0)));o.hb=Math.max(-hl,Math.min(hl,o.hr?Math.round(hb0*10)/10:Math.round(hb0)));
+      // build 271: the servo centre (degrees), kept apart from the ends so Travel − and Travel + can differ; none = the middle
+      var hc0=+x.hcen,hlo=Math.min(o.ha,o.hb),hhi=Math.max(o.ha,o.hb);if(x.hcen!=null&&isFinite(hc0)&&hc0>=hlo&&hc0<=hhi) o.hcen=o.hr?Math.round(hc0*10)/10:Math.round(hc0);
       o.off=num(x.off,0,50,0);
       if(Array.isArray(x.cv)&&x.cv.length===3){var lo=0;o.cv=x.cv.map(function(v){lo=Math.max(lo,Math.round(num(v,0,100,50)));return lo})}
       else{var ex=num(x.expo,0,100,0)/100;if(ex>0) o.cv=[.25,.5,.75].map(function(q){return Math.round(100*((1-ex)*q+ex*q*q*q))})}
@@ -722,7 +724,7 @@ try{
       if(!isHall(s)) return;
       for(var p=0;p<(C.hubT[s]===14?4:6);p++){
         var c=C.ch[s*PER+p],u=partOf(s*PER+p)==='xl'?590000:395000;
-        if(c.hm===1) o.servo.push({h:h,p:p,lo:Math.min(c.ha,c.hb),hi:Math.max(c.ha,c.hb),sp:c.hs,u:u});
+        if(c.hm===1){var slo=Math.min(c.ha,c.hb),shi=Math.max(c.ha,c.hb),sc=c.hcen!=null&&c.hcen>=slo&&c.hcen<=shi?c.hcen:(slo+shi)/2;o.servo.push({h:h,p:p,lo:slo,hi:shi,c:sc,sp:c.hs,u:u})}
         else if(c.hm===2) o.ends.push({h:h,p:p,a:c.ha,b:c.hb,u:u});
       }
     });

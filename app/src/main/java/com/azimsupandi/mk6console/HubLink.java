@@ -244,7 +244,7 @@ final class HubLink {
 
     /**
      * Options for the H-hubs from the page, as JSON:
-     * {"stalls":["off","on","keep"],"servo":[{"h":0,"p":2,"lo":-90,"hi":90,"sp":50,"u":395000}],"ends":[{"h":0,"p":1,"a":0,"b":720,"u":395000}]}
+     * {"stalls":["off","on","keep"],"servo":[{"h":0,"p":2,"lo":-90,"hi":90,"c":0,"sp":50,"u":395000}],"ends":[{"h":0,"p":1,"a":0,"b":720,"u":395000}]}
      * h = position of the hub in the hub list, p = port 0.., angles in degrees, u = ticks per turn.
      */
     void configure(String json) {
@@ -293,7 +293,8 @@ final class HubLink {
                     int p = q == null ? -1 : q.optInt("p", -1);
                     if (q == null || q.optInt("h", -1) != i || p < 0 || p > 5) continue;
                     double u = q.optDouble("u", 395000) / 360.0;
-                    sc[p] = new double[]{q.optDouble("lo", -90) * u, q.optDouble("hi", 90) * u, q.optDouble("sp", 50)};
+                    double lo = q.optDouble("lo", -90), hi = q.optDouble("hi", 90);
+                    sc[p] = new double[]{lo * u, hi * u, q.optDouble("sp", 50), q.optDouble("c", (lo + hi) / 2) * u};
                 }
                 for (int k = 0; en != null && k < en.length(); k++) {
                     JSONObject q = en.optJSONObject(k);

@@ -5723,8 +5723,8 @@ async def t_b271_servo(b):
     await setv('.hcv', '10'); r1 = await ends()
     await pg.evaluate("document.querySelector('.hmbox .hcp').click()"); await pg.wait_for_timeout(120); r2 = await ends()
     check('271 Centre moves both ends and keeps the travel; the + button steps 5°', r1 == [-80, 100] and r2 == [-75, 105], [r1, r2])
-    await setv('.htm', '30'); r = await ends()
-    check('271 Travel − changes only the − side', r == [-15, 105], r)
+    await setv('.htm', '30'); r = [await ends(), await pg.evaluate("[document.querySelector('.hmbox .hcv').value, JSON.parse(mk6HallCfg()).servo[0].c]")]
+    check('271 Travel − changes only the − side; the centre stays at 15° and is sent to the hub', r == [[-15, 105], ['15', 15]], r)
     await pg.evaluate("var x=document.querySelector('.hmbox .hsym');x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(120)
     r = [await ends(), await pg.evaluate("[__t.C.ch[0].hsym, document.querySelector('.hmbox .htp').disabled]")]
     check('271 Same travel both ways evens the travel out (60° each side) and locks Travel +', r == [[-45, 75], [True, True]], r)

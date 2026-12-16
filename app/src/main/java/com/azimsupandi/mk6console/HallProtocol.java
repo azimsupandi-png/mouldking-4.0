@@ -114,6 +114,14 @@ final class HallProtocol {
     static String readPosition(int port) { return frame("A", String.format(Locale.US, "%02X", mask(port))); }
 
     /** Servo speed in percent to hub speed units. */
+    /** Servo target in ticks for a control value -1..1: 0 goes to the centre, -1 to lo and +1 to hi,
+     *  so the travel each side of the centre can differ (build 271). */
+    static int servoTarget(double lo, double hi, double centre, float v) {
+        double c = Math.max(Math.min(lo, hi), Math.min(Math.max(lo, hi), centre));
+        double x = Math.max(-1.0, Math.min(1.0, v));
+        return (int) Math.round(x < 0 ? c + x * (c - lo) : c + x * (hi - c));
+    }
+
     static int servoSpeed(int pct) { return (Math.max(1, Math.min(100, pct)) * 32767 + 99) / 100; }
 
     /** Position of a "read position" reply: {port digit, position}, or null. */

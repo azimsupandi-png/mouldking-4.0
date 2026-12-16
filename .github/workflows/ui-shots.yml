@@ -1,0 +1,33 @@
+name: UI pictures (by hand)
+
+# Pictures of the real app page (Playwright with the fake Android bridge), for checking a new screen before trying the APK.
+on:
+  push:
+    branches: [claude/project-thread-sdbq6g]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Take the pictures
+        run: python tests/ui/shot_servo.py
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ui-shots
+          path: tests/ui/shots/*.png
