@@ -58,9 +58,10 @@ async def main():
         # Channels & motors: the longer power slider
         await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(300)
         await pg.evaluate("document.getElementById('mCh').click()"); await pg.wait_for_timeout(600)
-        await shot(pg, '#chCard .ch', 'lego-5-channel-slider.png', '#chCard')
+        await shot(pg, '#chCard', 'lego-5-channel-slider.png', '#chCard')
         # Models: the model in use wears the red metal ring
         await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(700)
+        await pg.evaluate("[...document.querySelectorAll('body *')].forEach(e=>{if(!e.children.length&&/Hold a model for Pin/.test(e.textContent)){var p=e;while(p.parentElement&&p.parentElement.id!=='mList'&&getComputedStyle(p).position==='static') p=p.parentElement;p.style.display='none'}})")
         await shot(pg, '#mList', 'lego-6-models-red-ring.png', '#mList')
         print('errors:', pg.errors)
         await ctx.close(); await b.close()
