@@ -27,10 +27,6 @@ jobs:
       - name: Take the pictures
         run: python tests/ui/shot_servo.py
 
-      - name: Find what adds listeners (temporary)
-        run: python tests/ui/dbg_leak.py
-        continue-on-error: true
-
       - name: Take the LEGO hub pictures (build 274)
         run: python tests/ui/shot_lego.py
 

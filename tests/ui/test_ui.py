@@ -4297,7 +4297,7 @@ async def t_b220(b):
     # hubs
     await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[[...document.querySelectorAll('.hchg[data-for=hub0] button')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join(','),document.querySelectorAll('.hchg[data-for=hubT0] button').length,getComputedStyle(document.getElementById('hub0')).display]")
-    check('220 hubs: module chips mirror the select, six type chips, select hidden', r == ['M1:true,M2:false,M3:false', 6, 'none'], r)
+    check('220 hubs: module chips mirror the select, eight type chips (with LEGO Technic and City), select hidden', r == ['M1:true,M2:false,M3:false', 8, 'none'], r)
     await pg.locator('.hchg[data-for=hub1] button[data-v="1"]').click(); await pg.wait_for_timeout(250)
     r = await pg.evaluate("[__t.C.hubs[1],document.querySelector('.hchg[data-for=hub1] button[data-v=\"1\"]').getAttribute('aria-checked'),getComputedStyle(document.querySelector('#hubC1 .hubc-t')).display!=='none']")
     check('220 hubs: tapping M2 on hub 2 turns it on and shows Type', r == [1, 'true', True], r)

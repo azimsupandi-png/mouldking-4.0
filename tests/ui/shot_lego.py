@@ -46,9 +46,9 @@ async def main():
         await pg.evaluate("document.getElementById('hubConn').click()"); await pg.wait_for_timeout(400)
         # Settings, Hubs: hub types and Find hub with LEGO hubs nearby
         await pg.evaluate("window.__devs=[{a:'90:84:2B:00:00:01',n:'Technic Hub',r:-48,c:6,ago:40,m:'0397: 00 80 06 00 41 00',u:''},{a:'90:84:2B:00:00:02',n:'HUB NO.4',r:-55,c:4,ago:60,m:'0397: 00 41 07 00 41 00',u:''}]")
-        await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(400)
+        await pg.evaluate("mk6Go('h-hubs');document.getElementById('hubAdv').open=true"); await pg.wait_for_timeout(400)
         await pg.evaluate("document.querySelector('#hAddr button').click()"); await pg.wait_for_timeout(1500)
-        await shot(pg, '#hubCard', 'lego-3-settings-find-hub.png', '#hubCard')
+        await shot(pg, '#hubAdv .hubcards', 'lego-3-settings-find-hub.png', '#hubAdv')
         await pg.evaluate("document.querySelector('#hAddr button').click()"); await pg.wait_for_timeout(300)
         # Connect sheet with the hub type list
         await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300)
