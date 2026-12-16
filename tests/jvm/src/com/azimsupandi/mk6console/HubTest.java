@@ -67,6 +67,40 @@ public class HubTest {
         eq("1000 turns XL fits int", (long) xl1000 <= Integer.MAX_VALUE, true);
         int m1000 = (int) Math.round(1000 * 360.0 * (395000 / 360.0));
         eq("1000 turns M end points", HallProtocol.endPoints(1, m1000, 0), "T149" + "02+178B38C0+00000000" + "W");
+        // build 271: position answers go to the port that was asked, never to a neighbour
+        HallPosAsk q = new HallPosAsk(4);
+        eq("ask first port", q.want(0, 0), 0);
+        eq("second waits while one is open", q.want(1, 10), -1);
+        eq("answer as index 0", q.answer(0), 0);
+        eq("hub uses index", q.style(), HallPosAsk.STYLE_INDEX);
+        eq("then port B is asked", q.next(20), 1);
+        eq("bit-style 2 not taken once index is known", q.answer(2), -1);
+        eq("index 1 taken", q.answer(1), 1);
+        q.want(2, 30);
+        eq("late answer for B ignored while C is open", q.answer(1), -1);
+        eq("C answered", q.answer(2), 2);
+        HallPosAsk b = new HallPosAsk(4);
+        b.want(2, 0);
+        eq("bit 4 is port C", b.answer(4), 2);
+        eq("hub uses bits", b.style(), HallPosAsk.STYLE_BIT);
+        b.want(3, 0);
+        eq("index 3 not taken once bits are known", b.answer(3), -1);
+        eq("no new question before the timeout", b.next(500), -1);
+        b.want(0, 600);
+        eq("after the timeout the next port is asked", b.next(1200), 0);
+        eq("bit 1 is port A", b.answer(1), 0);
+        eq("timed-out port is not asked again by itself", b.next(1300), -1);
+        HallPosAsk t = new HallPosAsk(4);
+        t.want(0, 0); t.want(1, 0);
+        eq("two boxes take turns: A answered", t.answer(1), 0);
+        eq("then B", t.next(50), 1);
+        t.want(0, 60);
+        eq("B answered (1 teaches nothing)", t.answer(1), 1);
+        eq("style still unknown", t.style(), HallPosAsk.STYLE_UNKNOWN);
+        eq("then A again", t.next(70), 0);
+        eq("out of range port ignored", t.want(7, 80), -1);
+        eq("nothing open, answer ignored", new HallPosAsk(4).answer(0), -1);
+
         System.out.println(fails == 0 ? "HubTest ALL PASS" : "HubTest FAILURES " + fails);
         if (fails > 0) System.exit(1);
     }

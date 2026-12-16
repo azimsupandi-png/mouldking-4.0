@@ -88,8 +88,8 @@ final class HallHub {
     private String lastHeartbeat;
     private long statSent;
     private int stallMode = STALL_OFF;
-    /** Ports asked for their position, oldest first (the hub answers one at a time). */
-    private final ArrayDeque<Integer> pendingPos = new ArrayDeque<>();
+    /** Build 271: one position question open at a time, so each answer goes to the port it belongs to. */
+    private final HallPosAsk posAsk;
     // per port: servo mode (position target in ticks from a -1..1 value) and end stops (hub stops the port itself)
     private final double[][] servo = new double[6][];      // {loTicks, hiTicks, speedPct}
     private final int[][] ends = new int[6][];             // {hiTicks, loTicks}
@@ -103,6 +103,7 @@ final class HallHub {
         this.context = context;
         this.address = address;
         this.ports = ports;
+        this.posAsk = new HallPosAsk(ports);
         this.listener = listener;
         this.values = new float[ports];
     }
@@ -166,10 +167,12 @@ final class HallHub {
         if (port < 0 || port >= ports) return;
         main.post(() -> {
             if (!linked || closed) return;
-            while (pendingPos.size() >= 4) pendingPos.pollFirst(); // never answered
-            pendingPos.addLast(port);
-            enqueue(HallProtocol.readPosition(port));
+            askPosition(posAsk.want(port, SystemClock.uptimeMillis()));
         });
+    }
+
+    private void askPosition(int port) {
+        if (port >= 0) enqueue(HallProtocol.readPosition(port));
     }
 
     /** Servo and end stop settings for the ports, from the page. Arrays have one entry per port, null = off. */
@@ -539,11 +542,12 @@ final class HallHub {
         if (r.cmd == 'A') {
             long[] pos = HallProtocol.parsePosition(r.data);
             if (pos != null) {
-                // the hub names the port as an index or as a bit; only one question is open at a time
-                Integer asked = pendingPos.pollFirst();
-                int port = asked != null ? asked : (pos[0] < ports ? (int) pos[0] : -1);
+                // build 271: the answer must fit the one open question (port as index or as bit)
+                int port = posAsk.answer((int) pos[0]);
                 if (port >= 0) listener.onPosition(this, port, pos[1]);
+                else ConnLog.add("H-hub " + address + ": position answer T" + r.cmd + r.data + "W ignored (it fits no open question)");
             }
+            askPosition(posAsk.next(SystemClock.uptimeMillis()));
         }
         if (!linked) becomeLinked("hub replied");
     }
