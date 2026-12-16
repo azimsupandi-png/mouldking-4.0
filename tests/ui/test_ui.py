@@ -5908,6 +5908,16 @@ async def t_b268_oc(b):
     r = await pg.evaluate("(()=>{var b=document.querySelector('#wrPanel .wr-chset');if(!b||document.getElementById('wrPanel').hidden) return 'no panel';b.click();return 'ok'})()")
     await pg.wait_for_timeout(300)
     check('268 Hub wiring › Channel settings opens that channel on Channels & motors', r == 'ok' and await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'm-ch', r)
+    check('279 no yellow flash on the channel card it opens', await pg.evaluate("document.querySelectorAll('#chCard .sr-hit').length") == 0)
+    await pg.evaluate("document.getElementById('subBack').click()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[document.documentElement.getAttribute('data-v'),!document.getElementById('wrPanel').hidden,!!document.querySelector('#wrPanel .wr-chset')]")
+    check('279 Back from Channels & motors returns to Hub wiring with the port still open', r == ['h-wire', True, True], r)
+    await pg.evaluate("document.querySelector('#wrPanel .wr-chset').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(400)
+    check('279 the phone Back button also returns to Hub wiring', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'h-wire')
+    await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('m-ch')"); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('subBack').click()"); await pg.wait_for_timeout(300)
+    check('279 Channels & motors opened from Model settings still goes Back to Model settings', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'medit')
     # settings search finds them
     await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(200)
     found = []

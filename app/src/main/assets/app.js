@@ -2474,8 +2474,9 @@ try{
       if(!con||!(NB&&NB.hallPos)) return;var h=hallIdx(i);if(h>=0) try{NB.hallPos(h,i%PER)}catch(_){}});
   },400);
   // build 268: Model settings › Channels & motors, Hub wiring › Channel settings and the settings search open a channel's settings
-  function chOpen(i){v2Go('m-ch');setTimeout(function(){var r=refs[i];if(!r||!r.el) return;var d=r.el.querySelector('details.adv');if(d) d.open=true;
-    try{r.el.scrollIntoView({block:'start'})}catch(_){}r.el.classList.remove('sr-hit');void r.el.offsetWidth;r.el.classList.add('sr-hit');setTimeout(function(){r.el.classList.remove('sr-hit')},1800)},90)}
+  // build 279 (Azim, Dec 17): no yellow flash on the channel card, and Back returns to the page that opened it (Hub wiring)
+  function chOpen(i){var from=V2.v;v2Go('m-ch');if(from&&from!=='m-ch'&&from!=='medit') V2BACK={v:'m-ch',to:from};setTimeout(function(){var r=refs[i];if(!r||!r.el) return;var d=r.el.querySelector('details.adv');if(d) d.open=true;
+    try{r.el.scrollIntoView({block:'start'})}catch(_){}},90)}
   window.mk6ChOpen=chOpen;
   function syncChannel(i){
     var c=C.ch[i], r=refs[i], hold=c.kind==='hold', light=c.kind==='light';
@@ -8213,7 +8214,11 @@ try{
   var V2UI={};try{V2UI=JSON.parse(localStorage.getItem('mk6ui')||'{}')||{}}catch(_){V2UI={}}
   function v2UiSave(){try{localStorage.setItem('mk6ui',JSON.stringify(V2UI))}catch(_){}}
   function v2Tab(v){if(/^h-/.test(v)) return 'home';if(/^d-/.test(v)||v==='m-tilt'||v==='m-pad'||v==='m-log') return 'drive';return (v==='home'||v==='drive')?v:(v==='models'||v==='medit'||v==='tpl'||v==='m-ch')?'models':'settings'}
+  // build 279: a page opened from elsewhere (Hub wiring › Channel settings) goes Back to where it was opened, not to its usual parent
+  var V2BACK=null;
+  function v2Up(){var b=V2BACK;V2BACK=null;return (b&&b.v===V2.v&&b.to)?b.to:V2PARENT[V2.v]}
   function v2Go(v){
+    if(V2BACK&&V2BACK.v!==v) V2BACK=null;
     if(typeof mmClose==='function') mmClose(); // the model card menu belongs to My models only
     if(v.indexOf('/')>0) v=v.split('/')[0];
     if(v==='m-log'){v='h-diag';setTimeout(function(){var d=document.getElementById('dtLog');if(d){d.open=true;d.scrollIntoView({block:'start'})}},60)} // build 218: Frames sent is a window in Link diagnostics
@@ -8308,7 +8313,7 @@ try{
     if(v2Co.el){guideClose();return true}
     if(bdEditing&&window.mk6AddClose&&window.mk6AddClose()) return true;
     if(bdEditing){var be=$('#bdEdit');if(be) be.click();return true}
-    if(V2PARENT[V2.v]){v2Go(V2PARENT[V2.v]);return true}
+    if(V2PARENT[V2.v]){v2Go(v2Up());return true}
     if(V2.v!=='home'){v2Go('home');return true}
     return false;
   };
@@ -8332,7 +8337,7 @@ try{
   Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'),function(b){b.addEventListener('click',function(){
     if(V2.v!==b.dataset.tab) v2Tick();v2Go(b.dataset.tab)})});
   Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){v2Go(b.dataset.go)})});
-  v2Click('#subBack',function(){v2Go(V2PARENT[V2.v]||'home')});
+  v2Click('#subBack',function(){v2Go(v2Up()||'home')});
   v2Click('#subDone',function(){v2Go('drive')});
   v2Click('#dEdit',function(){v2Go('medit')});
   v2Click('#hubConn',v2Conn);
@@ -9886,6 +9891,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:279,items:[["fix","Hub wiring \u203a Channel settings: Back on Channels & motors now returns to Hub wiring with the same port open, not to Model settings"],["fix","Channels & motors: no yellow flash on the channel card when it opens"]]},
     {b:278,items:[["fix","Hub wiring, LEGO PoweredUp: the cables come out of the top of the far end of the hub"],["fix","Hub wiring, LEGO hubs: the power button stays green and the light strip beside it blinks blue while connected"],["fix","Hub wiring, LEGO hubs: dark see-through plugs on the Mould King cable, and no letter tags on the hub (the motor labels show the port)"]]},
     {b:277,items:[["new","LEGO hubs are now called LEGO Control+ (the Technic hub) and LEGO PoweredUp (the City hub)"],["fix","Hub wiring: the Control+ port letters match the real hub, C and A at the back, D and B at the front"],["new","Hub wiring: the LEGO plug is drawn like the real Powered Up plug (grip ribs, side notches, a boot and a flat black cable), and the cable leaves the middle of the motor's back end"],["new","Hub wiring: a connected LEGO hub's button light blinks blue"],["new","Models: the model in use wears a red ring in the metal style"],["new","Channels: the power slider is longer, so each step is easier to set"],["fix","Includes build 276: the same vibration on every page"]]},
     {b:276,items:[["fix","Vibration feels the same on every page: every button, switch, tab, pill, slider step and long press gives the same buzz, set only by Vibration strength (Light, Normal or Strong). Warnings, a lost hub and E-Stop keep their own patterns"]]},

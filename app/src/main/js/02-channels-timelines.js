@@ -1682,8 +1682,9 @@
       if(!con||!(NB&&NB.hallPos)) return;var h=hallIdx(i);if(h>=0) try{NB.hallPos(h,i%PER)}catch(_){}});
   },400);
   // build 268: Model settings › Channels & motors, Hub wiring › Channel settings and the settings search open a channel's settings
-  function chOpen(i){v2Go('m-ch');setTimeout(function(){var r=refs[i];if(!r||!r.el) return;var d=r.el.querySelector('details.adv');if(d) d.open=true;
-    try{r.el.scrollIntoView({block:'start'})}catch(_){}r.el.classList.remove('sr-hit');void r.el.offsetWidth;r.el.classList.add('sr-hit');setTimeout(function(){r.el.classList.remove('sr-hit')},1800)},90)}
+  // build 279 (Azim, Dec 17): no yellow flash on the channel card, and Back returns to the page that opened it (Hub wiring)
+  function chOpen(i){var from=V2.v;v2Go('m-ch');if(from&&from!=='m-ch'&&from!=='medit') V2BACK={v:'m-ch',to:from};setTimeout(function(){var r=refs[i];if(!r||!r.el) return;var d=r.el.querySelector('details.adv');if(d) d.open=true;
+    try{r.el.scrollIntoView({block:'start'})}catch(_){}},90)}
   window.mk6ChOpen=chOpen;
   function syncChannel(i){
     var c=C.ch[i], r=refs[i], hold=c.kind==='hold', light=c.kind==='light';

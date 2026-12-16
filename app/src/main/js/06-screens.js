@@ -8,7 +8,11 @@
   var V2UI={};try{V2UI=JSON.parse(localStorage.getItem('mk6ui')||'{}')||{}}catch(_){V2UI={}}
   function v2UiSave(){try{localStorage.setItem('mk6ui',JSON.stringify(V2UI))}catch(_){}}
   function v2Tab(v){if(/^h-/.test(v)) return 'home';if(/^d-/.test(v)||v==='m-tilt'||v==='m-pad'||v==='m-log') return 'drive';return (v==='home'||v==='drive')?v:(v==='models'||v==='medit'||v==='tpl'||v==='m-ch')?'models':'settings'}
+  // build 279: a page opened from elsewhere (Hub wiring › Channel settings) goes Back to where it was opened, not to its usual parent
+  var V2BACK=null;
+  function v2Up(){var b=V2BACK;V2BACK=null;return (b&&b.v===V2.v&&b.to)?b.to:V2PARENT[V2.v]}
   function v2Go(v){
+    if(V2BACK&&V2BACK.v!==v) V2BACK=null;
     if(typeof mmClose==='function') mmClose(); // the model card menu belongs to My models only
     if(v.indexOf('/')>0) v=v.split('/')[0];
     if(v==='m-log'){v='h-diag';setTimeout(function(){var d=document.getElementById('dtLog');if(d){d.open=true;d.scrollIntoView({block:'start'})}},60)} // build 218: Frames sent is a window in Link diagnostics
@@ -103,7 +107,7 @@
     if(v2Co.el){guideClose();return true}
     if(bdEditing&&window.mk6AddClose&&window.mk6AddClose()) return true;
     if(bdEditing){var be=$('#bdEdit');if(be) be.click();return true}
-    if(V2PARENT[V2.v]){v2Go(V2PARENT[V2.v]);return true}
+    if(V2PARENT[V2.v]){v2Go(v2Up());return true}
     if(V2.v!=='home'){v2Go('home');return true}
     return false;
   };
@@ -127,7 +131,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'),function(b){b.addEventListener('click',function(){
     if(V2.v!==b.dataset.tab) v2Tick();v2Go(b.dataset.tab)})});
   Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){v2Go(b.dataset.go)})});
-  v2Click('#subBack',function(){v2Go(V2PARENT[V2.v]||'home')});
+  v2Click('#subBack',function(){v2Go(v2Up()||'home')});
   v2Click('#subDone',function(){v2Go('drive')});
   v2Click('#dEdit',function(){v2Go('medit')});
   v2Click('#hubConn',v2Conn);
