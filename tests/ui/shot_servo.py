@@ -19,6 +19,9 @@ async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
         ctx, pg = await g['page'](b, 390, 844)
+        await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        await pg.evaluate("__t.C.hubs=[0,1,2];__t.save();__t.switchProfile(__t.store.active)"); await pg.wait_for_timeout(300)
         await pg.evaluate("window.MK6Bridge.hallPos=function(){};window.MK6Bridge.hallZero=function(){}")
         await pg.evaluate("document.getElementById('hubT0').value='16';document.getElementById('hubT0').dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(300)
         await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200)
@@ -40,6 +43,13 @@ async def main():
         await pg.evaluate(set_, ['.hm', '1'])
         await pg.evaluate("document.querySelector('.hmbox .hmr [data-r=\"1\"]').click()")
         await box(pg, '4-servo-high-range.png')
+        # build 272: Home with three hubs, Hub 2 chosen (the yellow pill slid there)
+        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300)
+        await pg.evaluate("document.querySelectorAll('#nhTabs button')[1]&&document.querySelectorAll('#nhTabs button')[1].click()"); await pg.wait_for_timeout(700)
+        await pg.evaluate("[...document.querySelectorAll('body *')].forEach(e=>{var p=getComputedStyle(e).position;if((p==='fixed'||p==='sticky')) e.style.visibility='hidden'})")
+        el = await pg.query_selector('#nhTabs')
+        if el:
+            await el.screenshot(path=os.path.join(OUT, '5-home-hub-tabs.png'))
         print('errors:', pg.errors)
         await ctx.close(); await b.close()
     print(sorted(os.listdir(OUT)))

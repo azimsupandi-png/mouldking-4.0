@@ -5694,6 +5694,33 @@ async def t_b260_pad(b):
     check('no JS errors (260 gamepad)', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b272_hubpill(b):
+    """Build 272: Home hub tabs: the yellow pill slides to the chosen hub; the tabs are not rebuilt on a tap."""
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("var g=document.getElementById('gSkip');g&&g.click()")
+    await pg.evaluate("__t.C.hubs=[0,1,2];__t.save();__t.switchProfile(__t.store.active);mk6Go('home')"); await pg.wait_for_timeout(900)
+    PILL = """(()=>{var t=document.getElementById('nhTabs'),b=[...t.querySelectorAll('button')],cs=getComputedStyle(t,'::before'),m=new DOMMatrix(cs.transform==='none'?undefined:cs.transform);
+      var r0=b[0].getBoundingClientRect(),k=+t.getAttribute('data-gi'),rk=b[k].getBoundingClientRect();
+      return [b.length,t.getAttribute('data-gi'),b.map(x=>x.getAttribute('aria-selected')),Math.abs(m.e-(rk.left-r0.left))<=1.5,Math.abs(parseFloat(cs.width)-r0.width)<=1.5,cs.display!=='none',getComputedStyle(b[k]).backgroundImage]})()"""
+    r = await pg.evaluate(PILL)
+    check('272 three hubs: the pill sits under Hub 1 and is as wide as a tab', r[:6] == [3, '0', ['true', 'false', 'false'], True, True, True] and r[6] == 'none', r)
+    await pg.evaluate("window.__b1=document.querySelectorAll('#nhTabs button')[1];__b1.click()"); await pg.wait_for_timeout(560)
+    r = await pg.evaluate(PILL)
+    same = await pg.evaluate("__b1===document.querySelectorAll('#nhTabs button')[1]&&__b1.isConnected")
+    chip = await pg.evaluate("document.querySelector('#nhChips .nh-chip i').textContent")
+    check('272 tapping Hub 2: the same tabs stay, the pill slides under Hub 2 and the ports switch', r[:6] == [3, '1', ['false', 'true', 'false'], True, True, True] and same and chip == 'A2', [r, same, chip])
+    await pg.evaluate("document.querySelectorAll('#nhTabs button')[2].click()"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate(PILL)
+    check('272 tapping Hub 3: the pill sits under Hub 3', r[:6] == [3, '2', ['false', 'false', 'true'], True, True, True], r)
+    await pg.evaluate("__t.C.hubs=[0,1,-1];__t.save();__t.switchProfile(__t.store.active);mk6Go('home')"); await pg.wait_for_timeout(900)
+    await pg.evaluate("var t=getComputedStyle(document.getElementById('nhTabs'),'::before').transitionDuration;window.__td=t"); 
+    check('272 the pill slides (a transition on its move)', await pg.evaluate("__td") not in ('0s', ''), await pg.evaluate("__td"))
+    r = await pg.evaluate(PILL)
+    check('272 two hubs: two tabs, the pill fits one of them', r[0] == 2 and r[3] and r[4] and r[5], r)
+    check('272 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def t_b271_servo(b):
     """Build 271: the smart motor box laid out like Open Crown: Setup, Position & limits, Speed & test; Centre and Travel,
     Same travel both ways, a summary bar; Motor M / L or XL; a Test slider; end stops in one sentence."""
@@ -6142,7 +6169,7 @@ async def t_b259_winch_pos(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

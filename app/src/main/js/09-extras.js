@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:272,items:[["better","Home: the yellow pill slides to the chosen hub (Hub 1, Hub 2, Hub 3), like the Gamepad and drive mode pills"]]},
     {b:271,items:[["new","Smart motor servo box laid out like Open Crown: Setup, Position & limits, and Speed & test. Set the Centre and the Travel each way (or tick Same travel both ways), and a bar under it shows the travel"],["new","Test slider: move the servo while your finger is on it; let go and it goes back to the centre (hub connected)"],["new","Motor M / L or XL right in the servo box, so the turns are measured right"],["better","End stops show one sentence: where the motor stops, whatever the control asks"],["fix","H4.0 / H6.0: a position answer only goes to the port that was asked, so two smart motors can no longer swap their positions"]]},
     {b:270,items:[["better","Gamepad page: the yellow pill slides to the chosen pad (Pad 1 / Pad 2) and to the chosen tab (Sticks, Buttons, Triggers, Feedback)"]]},
     {b:269,items:[["better","Channels & motors: the slider knob is the same gold knob as the board widgets"]]},
@@ -1402,11 +1403,14 @@
     var md=document.querySelector('#dMode [aria-pressed=true]'),nCh=activeIdx().length;
     v2T($('#nhSub'),sl.length+(sl.length===1?' hub':' hubs')+' · '+nCh+(nCh===1?' channel':' channels')+(md?' · '+md.textContent.trim():''));
     // hub tabs (two or three hubs)
-    var tb=$('#nhTabs'),tk=sl.join(',')+'|'+NH.slot+'|'+(S.connected?1:0);
+    // build 272: the tabs stay put when another hub is chosen, so the yellow pill can slide to it (index in --gi)
+    var tb=$('#nhTabs'),tk=sl.join(',')+'|'+(S.connected?1:0)+'|'+sl.map(function(s){return (C.hubNames&&C.hubNames[hubNk(s)])||''}).join('|');
     tb.hidden=sl.length<2;
-    if(!tb.hidden&&tb._k!==tk){tb._k=tk;tb.innerHTML='';sl.forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(s===NH.slot));
+    if(!tb.hidden&&tb._k!==tk){tb._k=tk;tb.innerHTML='';tb.style.setProperty('--gn',String(sl.length));sl.forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('data-s',String(s));
       var nm=(C.hubNames&&C.hubNames[hubNk(s)])||('Hub '+(s+1));b.innerHTML='<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
-      b.addEventListener('click',function(){NH.slot=s;nhPaint()});tb.appendChild(b)})}
+      b.addEventListener('click',function(){if(NH.slot!==s) feedback('tap');NH.slot=s;nhPaint()});tb.appendChild(b)})}
+    if(!tb.hidden){var gi=-1;[].forEach.call(tb.querySelectorAll('button'),function(b,j){var on=+b.getAttribute('data-s')===NH.slot;if(on) gi=j;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
+      if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
     // picture: the model's photo, else the hub
     var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||'img/pf/hubpic.webp';
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
