@@ -6256,6 +6256,9 @@ async def t_b274_lego(b):
     await pg.evaluate("__t.switchProfile('m2');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     r = await pg.evaluate(R)
     check('274 City wiring: LEGO City hub picture, ports A and B only', r[0].endswith('lg_hubC.webp') and r[2] == 'lg_l' and r[3] == 'A,B' and r[4] == 'B', r)
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("document.getElementById('nhImg').getAttribute('src')")
+    check('274 Home shows the LEGO City hub picture for a LEGO City hub', r == 'img/pf/lg_hubC.webp', r)
     check('274 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 

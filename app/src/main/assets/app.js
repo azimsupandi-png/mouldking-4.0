@@ -9852,7 +9852,7 @@ return API;
   // ---- Motion & haptics: a light tap on app buttons (not on the driving widgets) ----
   document.addEventListener('pointerdown',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('.v2-li:not(.v2-sw), .v2-scr .btn, #cols .card .btn, .gbox .btn, .v2-mmain, .v2-ib, #tabbar button');
-    if(!b||b.disabled||b.closest('#boardGrid')) return;feedback('tap');
+    if(!b||b.disabled||b.closest('#boardGrid')||b.id==='sFbS') return;feedback('tap');
   },true);
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.v2-sw');if(b) setTimeout(function(){feedback('tick')},0)},true);
   // build 273: every animated control outside the board gives a vibration with its movement:
@@ -9863,8 +9863,9 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:274,items:[["new","LEGO Powered Up and Control+ hubs: the LEGO Technic hub (4 ports, A to D) and the LEGO City hub (2 ports, A and B) connect directly. Choose LEGO Technic or LEGO City as the hub type, or find the hub with Find hub"],["new","LEGO Motor M, L and XL: speed, servo with end stops and Zero here, using the motor's own position (untested on real LEGO hubs)"],["new","The LEGO hub's button lights in its hub colour: Hub 1 blue, Hub 2 green, Hub 3 yellow"],["new","Hub wiring for the LEGO Technic and City hubs, with the LEGO motors M, L and XL. A tap on a port steps through the LEGO motors"]]},
-    {b:273,items:[["better","Vibration is stronger, with a new Vibration strength in Settings › Sound & connection: Light (as before), Normal or Strong"],["better","Sliding pills (Hub 1/2/3 on Home, Pad 1/2 and the Gamepad tabs) give a click as they move and a light tick as they land"],["better","More animated controls vibrate: the other switches, folding cards and rows, and the theme picker"]]},
+    {b:275,items:[["new","LEGO Powered Up and Control+ hubs: the LEGO Technic hub (4 ports, A to D) and the LEGO City hub (2 ports, A and B) connect directly. Choose LEGO Technic or LEGO City as the hub type, or find the hub with Find hub"],["new","LEGO Motor M, L and XL: speed, servo with end stops and Zero here, using the motor's own position (untested on real LEGO hubs)"],["new","The LEGO hub's button lights in its hub colour: Hub 1 blue, Hub 2 green, Hub 3 yellow"],["new","Hub wiring for the LEGO Technic and City hubs, with the LEGO motors M, L and XL. A tap on a port steps through the LEGO motors"]]},
+    {b:274,items:[["fix","Vibration: one buzz per touch. In build 273 a tap could start two or three vibrations at once (the press, the button and the switch), which felt doubled"],["better","Sliding pills give one firm click instead of two; switches and slider steps give one short buzz"],["better","Vibration strength plays its sample at the strength just chosen"]]},
+    {b:273,items:[["better","Vibration is stronger, with a new Vibration strength in Settings › Sound & connection: Light (as before), Normal or Strong"],["better","Sliding pills (Hub 1/2/3 on Home, Pad 1/2 and the Gamepad tabs) vibrate as they move"],["better","More animated controls vibrate: the other switches, folding cards and rows, and the theme picker"]]},
     {b:272,items:[["better","Home: the yellow pill slides to the chosen hub (Hub 1, Hub 2, Hub 3), like the Gamepad and drive mode pills"]]},
     {b:271,items:[["new","Smart motor servo box laid out like Open Crown: Setup, Position & limits, and Speed & test. Set the Centre and the Travel each way (or tick Same travel both ways), and a bar under it shows the travel"],["new","Test slider: move the servo while your finger is on it; let go and it goes back to the centre (hub connected)"],["new","Motor M / L or XL right in the servo box, so the turns are measured right"],["better","End stops show one sentence: where the motor stops, whatever the control asks"],["fix","H4.0 / H6.0: a position answer only goes to the port that was asked, so two smart motors can no longer swap their positions"]]},
     {b:270,items:[["better","Gamepad page: the yellow pill slides to the chosen pad (Pad 1 / Pad 2) and to the chosen tab (Sticks, Buttons, Triggers, Feedback)"]]},
@@ -11278,7 +11279,8 @@ return API;
     if(!tb.hidden){var gi=-1;[].forEach.call(tb.querySelectorAll('button'),function(b,j){var on=+b.getAttribute('data-s')===NH.slot;if(on) gi=j;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
       if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){pillHap(tb);tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
     // picture: the model's photo, else the hub
-    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||'img/pf/hubpic.webp';
+    // build 274: a LEGO hub shows its own picture (Technic or City)
+    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
     pic.classList.toggle('ph',!!C.photo);pic.classList.toggle('off',!S.connected);
     // ports round the picture
@@ -11369,7 +11371,7 @@ return API;
   }
   // build 159: every button, row and switch gives the same short tap (widgets on the board keep their own feel)
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,.btn,.v2-li,[role=switch],[role=button]');
-    if(!b||b.disabled||b.closest('.bdw,.bk-cv,.nh-tabs,.gp-tabs,.gp-pads')) return;mk6Hap('tap')},true); // build 273: the sliding pills give their own 'slide'
+    if(!b||b.disabled||b.closest('.bdw,.bk-cv,.nh-tabs,.gp-tabs,.gp-pads,#sFbS')) return;mk6Hap('tap')},true); // build 273: the sliding pills give their own 'slide'
   v2Click('#nhSwitch',function(){v2Go('models')});
   window.mk6Nh={paint:nhPaint,close:nhSheetClose,open:nhSheet,isOpen:function(){return !!NH.sh}};
   nhPaint();
