@@ -41,5 +41,11 @@ async def main():
         print('errors:', pg.errors)
         await ctx.close(); await b.close()
     print(sorted(os.listdir(OUT)))
+    # the pictures also go into the log as base64 lines (SHOT name:part:text), for readers who can't open the artifact
+    import base64
+    for n in sorted(os.listdir(OUT)):
+        t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
+        for k in range(0, len(t), 4000):
+            print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))
 
 asyncio.run(main())

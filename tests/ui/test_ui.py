@@ -3762,7 +3762,7 @@ async def t_ctrl3(b):
     await pg.evaluate("hAddrPaint();var s=document.querySelector('#hStallBox select');s.value='keep';s.dispatchEvent(new Event('change',{bubbles:true}))")
     await pg.wait_for_timeout(300)
     r = await pg.evaluate("mk6HallCfg()")
-    check('servo and stall settings are sent to the app', '"stalls":["off"' in r0 and '"stalls":["keep"' in r and '"servo":[{"h":0,"p":0,"lo":-90,"hi":90,"sp":50' in r, [r0, r])
+    check('servo and stall settings are sent to the app', '"stalls":["off"' in r0 and '"stalls":["keep"' in r and '"servo":[{"h":0,"p":0,"lo":-90,"hi":90,"c":0,"sp":50' in r, [r0, r])
     check('no JS errors (stage 3 controls)', not pg.errors, pg.errors[:3])
     await ctx.close()
 
