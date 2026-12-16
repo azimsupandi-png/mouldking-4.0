@@ -792,7 +792,8 @@ return API;
     // settings values
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
     $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
-    $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));var ssn=$('#sSnd');if(ssn) ssn.setAttribute('aria-checked',String(!!store.prefs.sound));
+    $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));
+    var fbs=$('#sFbS');if(fbs){if(fbs.hidden!==!store.prefs.haptic) fbs.hidden=!store.prefs.haptic;v2T($('#sFbSV'),['','Light','Normal','Strong'][hapLvl()])}hapSend();var ssn=$('#sSnd');if(ssn) ssn.setAttribute('aria-checked',String(!!store.prefs.sound));
 
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;

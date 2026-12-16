@@ -612,7 +612,7 @@ try{
         if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
       if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
       if(n) r[k]={b:b,a:a}});return r}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock)}}
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock)}}
   function cleanAlk(a){a=(a&&typeof a==='object')?a:{};var h=function(x){return (typeof x==='string'&&/^[0-9a-f]{64}$/.test(x))?x:''};
     var o={m:['pin','pat'].indexOf(a.m)>=0?a.m:'off',pin:h(a.pin),pat:h(a.pat),salt:(typeof a.salt==='string'&&/^[0-9a-f]{4,40}$/.test(a.salt))?a.salt:'',bio:a.bio===true,after:pickOf(a.after,[-1,1,5,15],1)};
     if(!o.salt||!o.pin||(o.m==='pat'&&!o.pat)){o.m='off';o.bio=false}return o}
@@ -1905,7 +1905,7 @@ try{
     if(!store.prefs.haptic) return;
     var nw=Date.now();if(nw-DBZ<45) return;DBZ=nw;
     if(NB&&NB.haptic){try{NB.haptic('dial')}catch(e){}}
-    else if(navigator.vibrate){try{navigator.vibrate(15)}catch(e){}}
+    else if(navigator.vibrate){try{navigator.vibrate(hapMs(15))}catch(e){}}
   }
   function wOut(it,v){return Math.round((it.inv?-v:v)*(it.cap||100)/100)}
   function wIn(it,t){return Math.max(-100,Math.min(100,Math.round((it.inv?-t:t)*100/(it.cap||100))))}
@@ -2204,7 +2204,7 @@ try{
     var hit=force;
     if(!hit){if(!m.length||a===b||Math.abs(b-a)>40) return;for(var k=0;k<m.length;k++){var x=m[k];if((a<x&&b>=x)||(a>x&&b<=x)){hit=true;break}}}
     if(!hit) return;
-    if(NB&&NB.haptic){try{NB.haptic(kd)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate({drag:8,dial:15,drop:22}[kd]||15)}catch(_){}}
+    if(NB&&NB.haptic){try{NB.haptic(kd)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(hapMs({drag:8,dial:15,drop:22}[kd]||15))}catch(_){}}
   }
   function setT(i,v,fromUI,force){
     if(runBlk&&runBlk[i]&&!force){ if(v===0||S.estop) runBlk[i]=false; else return }
@@ -3628,8 +3628,13 @@ try{
   })();
   syncSeq();
   // build 159: one short vibration per kind of action (follows the Vibration setting)
-  function mk6Hap(kind){if(store.prefs.haptic===false) return;var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
-    if(NB&&NB.haptic){try{NB.haptic(kind)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(ms)}catch(_){}}}
+  function mk6Hap(kind){if(store.prefs.haptic===false) return;hapSend();var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
+    if(NB&&NB.haptic){try{NB.haptic(kind)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(hapMs(ms))}catch(_){}}}
+  // build 273: Vibration strength (Light 1, Normal 2, Strong 3); the app passes it to the phone, a browser makes each buzz longer
+  function hapLvl(){var v=store&&store.prefs?+store.prefs.hapS:2;return v>=1&&v<=3?v:2}
+  function hapMs(ms){return Math.round(ms*[1,1,1.5,2.2][hapLvl()])}
+  var HAPLV=0;function hapSend(){var v=hapLvl();if(v===HAPLV) return;HAPLV=v;if(NB&&NB.hapticLevel){try{NB.hapticLevel(v)}catch(_){}}}
+  window.mk6HapMs=hapMs;
   $('#seqBlocks').addEventListener('click',function(){tkOpen()});
   // landscape dashboard: ••• > Blocks opens the same editor
   $('#dbBlocks').addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();tkOpen()});
@@ -3650,7 +3655,7 @@ try{
       });
     }catch(e){}
   }
-  var FB={estop:[[440,440],0.12,'estop'],release:[[600,800],0.1,'ok'],ok:[[700,900],0.09,'ok'],lost:[[500,300],0.2,'lost'],warn:[[880,880,880],0.16,'warn'],idle:[[700,500,350],0.14,'warn'],hold:[[700,900],0.09,'hold'],tap:[[],0,'tap'],tick:[[],0,'tick'],success:[[660,990],0.08,'success']};
+  var FB={estop:[[440,440],0.12,'estop'],release:[[600,800],0.1,'ok'],ok:[[700,900],0.09,'ok'],lost:[[500,300],0.2,'lost'],warn:[[880,880,880],0.16,'warn'],idle:[[700,500,350],0.14,'warn'],hold:[[700,900],0.09,'hold'],tap:[[],0,'tap'],tick:[[],0,'tick'],slide:[[],0,'slide'],success:[[660,990],0.08,'success']};
   var FBLAST={};
   // a short click, used by the dial selector for each position (follows the Sound setting)
   function clickSnd(){
@@ -3668,7 +3673,7 @@ try{
     var f=FB[kind];if(!f) return;
     if(kind==='warn'||kind==='idle'){var nw=Date.now();if(nw-(FBLAST.w||0)<2500) return;FBLAST.w=nw}
     if(f[0].length) beep(f[0],f[1]);
-    if(store.prefs.haptic&&NB&&NB.haptic){try{NB.haptic(f[2])}catch(e){}}
+    if(store.prefs.haptic&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
   }
   // a toast with Undo for 6 s after something is deleted
   var UNDO={el:null,tm:0};
@@ -6594,7 +6599,7 @@ try{
           pv.tm=setTimeout(function(){
             if(!pv.dn) return;
             // held long enough: one vibration (feedback() already vibrates in the app), then the LEDs change colour one by one
-            if(store.prefs.haptic!==false&&!NB&&navigator.vibrate){try{navigator.vibrate(45)}catch(_){}}
+            if(store.prefs.haptic!==false&&!NB&&navigator.vibrate){try{navigator.vibrate(hapMs(45))}catch(_){}}
             feedback('ok');
             pv.fired=true;if(it.md) toggleOut(it); else link.click();paintBoard();
           },it.hd||500);
@@ -7630,7 +7635,7 @@ try{
     wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
   bdSetKind('s');
-  if(/[?&]mk6test\b/.test(location.search)) window.__t={toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()}};
+  if(/[?&]mk6test\b/.test(location.search)) window.__t={toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
   var sfIdle=$('#sfIdle'), sfWarn=$('#sfWarn');
   function syncSafety(){if(!sfIdle) return;sfIdle.value=String(C.safety.idle);sfWarn.value=String(C.safety.warn);if(sfRun)sfRun.value=String(C.safety.run)}
   sfIdle.addEventListener('change',function(){C.safety.idle=pickOf(sfIdle.value,[0,10,30,60,120],60);save()});
@@ -8504,6 +8509,8 @@ try{
     var on=!store.prefs.haptic,c=$('#optHaptic');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
     store.prefs.haptic=on;save();v2Paint();if(on) feedback('ok');
   });
+  // build 273: Vibration strength: Light (the old feel), Normal, Strong; each tap plays the new strength
+  v2Click('#sFbS',function(){var v=hapLvl();store.prefs.hapS=v>=3?1:v+1;save();hapSend();v2Paint();feedback('ok')});
   v2Click('#sSnd',function(){
     var on=!store.prefs.sound,c=$('#optSound');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
     store.prefs.sound=on;save();v2Paint();if(on) feedback('ok');
@@ -9305,7 +9312,8 @@ return API;
     // settings values
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
     $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
-    $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));var ssn=$('#sSnd');if(ssn) ssn.setAttribute('aria-checked',String(!!store.prefs.sound));
+    $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));
+    var fbs=$('#sFbS');if(fbs){if(fbs.hidden!==!store.prefs.haptic) fbs.hidden=!store.prefs.haptic;v2T($('#sFbSV'),['','Light','Normal','Strong'][hapLvl()])}hapSend();var ssn=$('#sSnd');if(ssn) ssn.setAttribute('aria-checked',String(!!store.prefs.sound));
 
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
@@ -9779,10 +9787,15 @@ return API;
     if(!b||b.disabled||b.closest('#boardGrid')) return;feedback('tap');
   },true);
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.v2-sw');if(b) setTimeout(function(){feedback('tick')},0)},true);
+  // build 273: every animated control outside the board gives a vibration with its movement:
+  // other switches as their knob slides, folding cards and folding rows as they open or close, the theme picker
+  document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest||t.closest('#boardGrid,.v2-sw')) return;
+    var b=t.closest('.qa-sw,.alk-sw,[role=switch],.v2-foldh,summary,#sTheme [data-th]');if(!b||b.disabled) return;setTimeout(function(){feedback('tick')},0)},true);
 
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:273,items:[["better","Vibration is stronger, with a new Vibration strength in Settings › Sound & connection: Light (as before), Normal or Strong"],["better","Sliding pills (Hub 1/2/3 on Home, Pad 1/2 and the Gamepad tabs) give a click as they move and a light tick as they land"],["better","More animated controls vibrate: the other switches, folding cards and rows, and the theme picker"]]},
     {b:272,items:[["better","Home: the yellow pill slides to the chosen hub (Hub 1, Hub 2, Hub 3), like the Gamepad and drive mode pills"]]},
     {b:271,items:[["new","Smart motor servo box laid out like Open Crown: Setup, Position & limits, and Speed & test. Set the Centre and the Travel each way (or tick Same travel both ways), and a bar under it shows the travel"],["new","Test slider: move the servo while your finger is on it; let go and it goes back to the centre (hub connected)"],["new","Motor M / L or XL right in the servo box, so the turns are measured right"],["better","End stops show one sentence: where the motor stops, whatever the control asks"],["fix","H4.0 / H6.0: a position answer only goes to the port that was asked, so two smart motors can no longer swap their positions"]]},
     {b:270,items:[["better","Gamepad page: the yellow pill slides to the chosen pad (Pad 1 / Pad 2) and to the chosen tab (Sticks, Buttons, Triggers, Feedback)"]]},
@@ -10775,12 +10788,14 @@ return API;
   // build 270: the sliding pill sits under the chosen tab (index in --gi)
   function gpSegI(el){if(!el) return;var bs=el.querySelectorAll('button'),i=-1;for(var j=0;j<bs.length;j++) if(bs[j].getAttribute('aria-selected')==='true') i=j;
     if(i<0){if(el.hasAttribute('data-gi')) el.removeAttribute('data-gi');return}
-    if(el.getAttribute('data-gi')!==String(i)){el.setAttribute('data-gi',String(i));el.style.setProperty('--gi',String(i))}}
+    if(el.getAttribute('data-gi')!==String(i)){pillHap(el);el.setAttribute('data-gi',String(i));el.style.setProperty('--gi',String(i))}}
+  // build 273: a sliding pill gives a click as it leaves and a light tick as it lands (only when it moves, not when it first shows)
+  function pillHap(el){if(!el||!el.hasAttribute('data-gi')||!el.offsetParent) return;var nw=Date.now();if(nw-(el._ph||0)<120) return;el._ph=nw;feedback('slide')}
   function gpPadsPaint(){var k=window.mk6PadEditSlot?window.mk6PadEditSlot():0;
     [].forEach.call(document.querySelectorAll('#gpPads button'),function(b){var on=+b.getAttribute('data-pk')===k;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
     var n=$('#gpPadsN');if(n&&n.hidden!==!k) n.hidden=!k;gpSegI($('#gpPads'));
     var sw=$('#sGpOn'),sp=sw&&sw.querySelector('span');if(sp) v2T(sp,k?tr2('Use a second gamepad'):tr2('Use gamepad'))}
-  [].forEach.call(document.querySelectorAll('#gpPads button'),function(b){b.addEventListener('click',function(){if(!window.mk6PadEdit) return;window.mk6PadEdit(+b.getAttribute('data-pk'));feedback('tap');gpPadsPaint();gpTabApply()})});
+  [].forEach.call(document.querySelectorAll('#gpPads button'),function(b){b.addEventListener('click',function(){if(!window.mk6PadEdit) return;window.mk6PadEdit(+b.getAttribute('data-pk'));gpPadsPaint();gpTabApply()})});
   function gpTabApply0(){
     var c=$('#padCard');if(!c) return;var g='s';
     [].forEach.call(c.children,function(e){
@@ -11190,9 +11205,9 @@ return API;
     tb.hidden=sl.length<2;
     if(!tb.hidden&&tb._k!==tk){tb._k=tk;tb.innerHTML='';tb.style.setProperty('--gn',String(sl.length));sl.forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('data-s',String(s));
       var nm=(C.hubNames&&C.hubNames[hubNk(s)])||('Hub '+(s+1));b.innerHTML='<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
-      b.addEventListener('click',function(){if(NH.slot!==s) feedback('tap');NH.slot=s;nhPaint()});tb.appendChild(b)})}
+      b.addEventListener('click',function(){NH.slot=s;nhPaint()});tb.appendChild(b)})}
     if(!tb.hidden){var gi=-1;[].forEach.call(tb.querySelectorAll('button'),function(b,j){var on=+b.getAttribute('data-s')===NH.slot;if(on) gi=j;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
-      if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
+      if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){pillHap(tb);tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
     // picture: the model's photo, else the hub
     var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||'img/pf/hubpic.webp';
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
@@ -12027,7 +12042,7 @@ try{
     var hp=window.mk6Pref?window.mk6Pref('haptic')!==false:true; // build 257: was a parse of the whole saved store on every tick
     if(!hp) return;
     var nb=window.MK6Bridge;
-    if(nb&&nb.haptic){try{nb.haptic('tick')}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(13)}catch(_){}}
+    if(nb&&nb.haptic){try{nb.haptic('tick')}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(window.mk6HapMs?window.mk6HapMs(13):13)}catch(_){}}
   }
   document.addEventListener('input',function(e){
     var t=e.target;if(!(t&&t.matches&&t.matches(SEL))) return;

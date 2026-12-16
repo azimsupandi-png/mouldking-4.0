@@ -5694,6 +5694,51 @@ async def t_b260_pad(b):
     check('no JS errors (260 gamepad)', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b273_haptic(b):
+    """Build 273: Vibration strength (Light / Normal / Strong) reaches the phone; sliding pills give a 'slide'
+    vibration only when they move; other animated controls (folding rows) vibrate too."""
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("var g=document.getElementById('gSkip');g&&g.click()")
+    await pg.evaluate("window.__hap=[];window.__lv=[];window.MK6Bridge.haptic=function(k){__hap.push(k)};window.MK6Bridge.hapticLevel=function(n){__lv.push(n)}")
+    await pg.evaluate("__t.C.hubs=[0,1,2];__t.save();__t.switchProfile(__t.store.active);mk6Go('home')"); await pg.wait_for_timeout(900)
+    await pg.evaluate("__hap=[];document.querySelectorAll('#nhTabs button')[1].click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("__hap.slice()")
+    check('273 Hub 2 tap: one slide vibration as the pill moves (no extra tap)', r == ['slide'], r)
+    await pg.evaluate("__hap=[];document.querySelectorAll('#nhTabs button')[1].click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("__hap.slice()")
+    check('273 tapping the hub already chosen: no slide', 'slide' not in r, r)
+    r = await pg.evaluate("[__t.store.prefs.hapS,__lv.length?__lv[__lv.length-1]:null]")
+    check('273 Vibration strength starts at Normal (2) and the phone is told', r == [2, 2], r)
+    await pg.evaluate("mk6Go('s-ctl')"); await pg.wait_for_timeout(400)
+    V = "(()=>{var e=document.getElementById('sFbS');return [!!e&&!e.hidden&&!!e.offsetParent,document.getElementById('sFbSV').textContent,__t.store.prefs.hapS,__lv[__lv.length-1]]})()"
+    r = await pg.evaluate(V)
+    check('273 Settings › Sound & connection shows Vibration strength: Normal', r[:3] == [True, 'Normal', 2], r)
+    seen = []
+    for want in (['Strong', 3], ['Light', 1], ['Normal', 2]):
+        await pg.evaluate("__hap=[];document.getElementById('sFbS').click()"); await pg.wait_for_timeout(200)
+        r = await pg.evaluate(V); h = await pg.evaluate("__hap.slice()")
+        seen.append([r[1], r[2], r[3], 'ok' in h])
+    check('273 each tap: Strong, Light, Normal; the phone gets the level and a sample vibration', seen == [['Strong', 3, 3, True], ['Light', 1, 1, True], ['Normal', 2, 2, True]], seen)
+    await pg.evaluate("document.getElementById('sFb').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("document.getElementById('sFbS').hidden")
+    await pg.evaluate("document.getElementById('sFb').click()"); await pg.wait_for_timeout(200)
+    r2 = await pg.evaluate("document.getElementById('sFbS').hidden")
+    check('273 Vibration off hides the strength row; on shows it again', r is True and r2 is False, [r, r2])
+    await pg.evaluate("__t.store.prefs.hapS=9;__t.save()")
+    r = await pg.evaluate("__t.cleanPrefs?__t.cleanPrefs({hapS:9}).hapS:2")
+    check('273 a wrong saved strength falls back to Normal', r == 2, r)
+    await pg.evaluate("__t.store.prefs.hapS=2;__t.save();mk6Go('m-pad')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("__hap=[];var b=document.querySelector('#gpTabs button[data-gt=b]');b&&b.click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[__hap.slice(),document.getElementById('gpTabs').getAttribute('data-gi')]")
+    check('273 Gamepad tab Buttons: the pill slides with a slide vibration', 'slide' in r[0] and r[1] == '1', r)
+    await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(400)
+    await pg.evaluate("__hap=[];var s=document.querySelector('#hubAdv > summary');s&&s.click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("__hap.slice()")
+    check('273 opening a folding row vibrates (tick)', 'tick' in r, r)
+    check('273 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def t_b272_hubpill(b):
     """Build 272: Home hub tabs: the yellow pill slides to the chosen hub; the tabs are not rebuilt on a tap."""
     ctx, pg = await page(b, 390, 844)
@@ -6169,7 +6214,7 @@ async def t_b259_winch_pos(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

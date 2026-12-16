@@ -1140,8 +1140,13 @@
   })();
   syncSeq();
   // build 159: one short vibration per kind of action (follows the Vibration setting)
-  function mk6Hap(kind){if(store.prefs.haptic===false) return;var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
-    if(NB&&NB.haptic){try{NB.haptic(kind)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(ms)}catch(_){}}}
+  function mk6Hap(kind){if(store.prefs.haptic===false) return;hapSend();var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
+    if(NB&&NB.haptic){try{NB.haptic(kind)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(hapMs(ms))}catch(_){}}}
+  // build 273: Vibration strength (Light 1, Normal 2, Strong 3); the app passes it to the phone, a browser makes each buzz longer
+  function hapLvl(){var v=store&&store.prefs?+store.prefs.hapS:2;return v>=1&&v<=3?v:2}
+  function hapMs(ms){return Math.round(ms*[1,1,1.5,2.2][hapLvl()])}
+  var HAPLV=0;function hapSend(){var v=hapLvl();if(v===HAPLV) return;HAPLV=v;if(NB&&NB.hapticLevel){try{NB.hapticLevel(v)}catch(_){}}}
+  window.mk6HapMs=hapMs;
   $('#seqBlocks').addEventListener('click',function(){tkOpen()});
   // landscape dashboard: ••• > Blocks opens the same editor
   $('#dbBlocks').addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();tkOpen()});
@@ -1162,7 +1167,7 @@
       });
     }catch(e){}
   }
-  var FB={estop:[[440,440],0.12,'estop'],release:[[600,800],0.1,'ok'],ok:[[700,900],0.09,'ok'],lost:[[500,300],0.2,'lost'],warn:[[880,880,880],0.16,'warn'],idle:[[700,500,350],0.14,'warn'],hold:[[700,900],0.09,'hold'],tap:[[],0,'tap'],tick:[[],0,'tick'],success:[[660,990],0.08,'success']};
+  var FB={estop:[[440,440],0.12,'estop'],release:[[600,800],0.1,'ok'],ok:[[700,900],0.09,'ok'],lost:[[500,300],0.2,'lost'],warn:[[880,880,880],0.16,'warn'],idle:[[700,500,350],0.14,'warn'],hold:[[700,900],0.09,'hold'],tap:[[],0,'tap'],tick:[[],0,'tick'],slide:[[],0,'slide'],success:[[660,990],0.08,'success']};
   var FBLAST={};
   // a short click, used by the dial selector for each position (follows the Sound setting)
   function clickSnd(){
@@ -1180,7 +1185,7 @@
     var f=FB[kind];if(!f) return;
     if(kind==='warn'||kind==='idle'){var nw=Date.now();if(nw-(FBLAST.w||0)<2500) return;FBLAST.w=nw}
     if(f[0].length) beep(f[0],f[1]);
-    if(store.prefs.haptic&&NB&&NB.haptic){try{NB.haptic(f[2])}catch(e){}}
+    if(store.prefs.haptic&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
   }
   // a toast with Undo for 6 s after something is deleted
   var UNDO={el:null,tm:0};

@@ -23,16 +23,26 @@ final class Haptics {
 
     /** @return true if a composed effect was played; false = use the old pattern */
     static boolean play(Vibrator v, String kind) {
-        if (Build.VERSION.SDK_INT < 30 || v == null || kind == null) return false;
+        return play(v, kind, 1);
+    }
+
+    /**
+     * Build 273: strength 1 = Light (the old feel), 2 = Normal (about half as strong again), 3 = Strong.
+     * Strong always returns false, so the caller plays the longer full-power pattern of {@link #scale}.
+     */
+    static boolean play(Vibrator v, String kind, int level) {
+        if (Build.VERSION.SDK_INT < 30 || v == null || kind == null || level >= 3) return false;
+        final int lv = level <= 1 ? 1 : 2;
+        final String key = kind + "#" + lv;
         try {
             if (!v.hasVibrator()) return false;
             VibrationEffect e;
             synchronized (CACHE) {
-                if (CACHE.containsKey(kind)) {
-                    e = CACHE.get(kind);
+                if (CACHE.containsKey(key)) {
+                    e = CACHE.get(key);
                 } else {
-                    e = build(v, kind);
-                    CACHE.put(kind, e);
+                    e = build(v, kind, lv == 2 ? 1.5f : 1f);
+                    CACHE.put(key, e);
                 }
             }
             if (e == null) return false;
@@ -43,7 +53,24 @@ final class Haptics {
         }
     }
 
-    private static VibrationEffect build(Vibrator v, String kind) {
+    /** Strength of one primitive: the old value times k, never above 1. */
+    static float str(float s, float k) {
+        return Math.min(1f, s * k);
+    }
+
+    /**
+     * The timing pattern for a strength level: the "on" parts (odd places) last longer,
+     * 1.5 times for Normal and 2.2 times for Strong; Light keeps the old pattern.
+     */
+    static long[] scale(long[] pattern, int level) {
+        if (pattern == null || level <= 1) return pattern;
+        double k = level == 2 ? 1.5 : 2.2;
+        long[] out = pattern.clone();
+        for (int i = 1; i < out.length; i += 2) out[i] = Math.max(1, Math.round(out[i] * k));
+        return out;
+    }
+
+    private static VibrationEffect build(Vibrator v, String kind, float k) {
         if (Build.VERSION.SDK_INT < 30) return null;
         final int click = VibrationEffect.Composition.PRIMITIVE_CLICK;
         final int tick = VibrationEffect.Composition.PRIMITIVE_TICK;
@@ -93,13 +120,16 @@ final class Haptics {
                 if (thud < 0) return null;
                 p = new int[]{thud, thud}; s = new float[]{1f, 1f}; d = new int[]{0, 60};
                 break;
+            case "slide": // build 273: a sliding pill: a click as it leaves, a light tick as its spring lands
+                p = new int[]{click, tick}; s = new float[]{0.7f, 0.8f}; d = new int[]{0, 250};
+                break;
             default: // "ok" and anything new
                 p = new int[]{click}; s = new float[]{0.7f}; d = new int[]{0};
                 break;
         }
         if (!v.areAllPrimitivesSupported(p)) return null;
         VibrationEffect.Composition c = VibrationEffect.startComposition();
-        for (int i = 0; i < p.length; i++) c.addPrimitive(p[i], s[i], d[i]);
+        for (int i = 0; i < p.length; i++) c.addPrimitive(p[i], str(s[i], k), d[i]);
         return c.compose();
     }
 }

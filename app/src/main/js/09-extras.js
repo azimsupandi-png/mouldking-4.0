@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:273,items:[["better","Vibration is stronger, with a new Vibration strength in Settings › Sound & connection: Light (as before), Normal or Strong"],["better","Sliding pills (Hub 1/2/3 on Home, Pad 1/2 and the Gamepad tabs) give a click as they move and a light tick as they land"],["better","More animated controls vibrate: the other switches, folding cards and rows, and the theme picker"]]},
     {b:272,items:[["better","Home: the yellow pill slides to the chosen hub (Hub 1, Hub 2, Hub 3), like the Gamepad and drive mode pills"]]},
     {b:271,items:[["new","Smart motor servo box laid out like Open Crown: Setup, Position & limits, and Speed & test. Set the Centre and the Travel each way (or tick Same travel both ways), and a bar under it shows the travel"],["new","Test slider: move the servo while your finger is on it; let go and it goes back to the centre (hub connected)"],["new","Motor M / L or XL right in the servo box, so the turns are measured right"],["better","End stops show one sentence: where the motor stops, whatever the control asks"],["fix","H4.0 / H6.0: a position answer only goes to the port that was asked, so two smart motors can no longer swap their positions"]]},
     {b:270,items:[["better","Gamepad page: the yellow pill slides to the chosen pad (Pad 1 / Pad 2) and to the chosen tab (Sticks, Buttons, Triggers, Feedback)"]]},
@@ -993,12 +994,14 @@
   // build 270: the sliding pill sits under the chosen tab (index in --gi)
   function gpSegI(el){if(!el) return;var bs=el.querySelectorAll('button'),i=-1;for(var j=0;j<bs.length;j++) if(bs[j].getAttribute('aria-selected')==='true') i=j;
     if(i<0){if(el.hasAttribute('data-gi')) el.removeAttribute('data-gi');return}
-    if(el.getAttribute('data-gi')!==String(i)){el.setAttribute('data-gi',String(i));el.style.setProperty('--gi',String(i))}}
+    if(el.getAttribute('data-gi')!==String(i)){pillHap(el);el.setAttribute('data-gi',String(i));el.style.setProperty('--gi',String(i))}}
+  // build 273: a sliding pill gives a click as it leaves and a light tick as it lands (only when it moves, not when it first shows)
+  function pillHap(el){if(!el||!el.hasAttribute('data-gi')||!el.offsetParent) return;var nw=Date.now();if(nw-(el._ph||0)<120) return;el._ph=nw;feedback('slide')}
   function gpPadsPaint(){var k=window.mk6PadEditSlot?window.mk6PadEditSlot():0;
     [].forEach.call(document.querySelectorAll('#gpPads button'),function(b){var on=+b.getAttribute('data-pk')===k;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
     var n=$('#gpPadsN');if(n&&n.hidden!==!k) n.hidden=!k;gpSegI($('#gpPads'));
     var sw=$('#sGpOn'),sp=sw&&sw.querySelector('span');if(sp) v2T(sp,k?tr2('Use a second gamepad'):tr2('Use gamepad'))}
-  [].forEach.call(document.querySelectorAll('#gpPads button'),function(b){b.addEventListener('click',function(){if(!window.mk6PadEdit) return;window.mk6PadEdit(+b.getAttribute('data-pk'));feedback('tap');gpPadsPaint();gpTabApply()})});
+  [].forEach.call(document.querySelectorAll('#gpPads button'),function(b){b.addEventListener('click',function(){if(!window.mk6PadEdit) return;window.mk6PadEdit(+b.getAttribute('data-pk'));gpPadsPaint();gpTabApply()})});
   function gpTabApply0(){
     var c=$('#padCard');if(!c) return;var g='s';
     [].forEach.call(c.children,function(e){
@@ -1408,9 +1411,9 @@
     tb.hidden=sl.length<2;
     if(!tb.hidden&&tb._k!==tk){tb._k=tk;tb.innerHTML='';tb.style.setProperty('--gn',String(sl.length));sl.forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('data-s',String(s));
       var nm=(C.hubNames&&C.hubNames[hubNk(s)])||('Hub '+(s+1));b.innerHTML='<span></span><i'+(S.connected?' class="on"':'')+'></i>';b.querySelector('span').textContent=nm;
-      b.addEventListener('click',function(){if(NH.slot!==s) feedback('tap');NH.slot=s;nhPaint()});tb.appendChild(b)})}
+      b.addEventListener('click',function(){NH.slot=s;nhPaint()});tb.appendChild(b)})}
     if(!tb.hidden){var gi=-1;[].forEach.call(tb.querySelectorAll('button'),function(b,j){var on=+b.getAttribute('data-s')===NH.slot;if(on) gi=j;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
-      if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
+      if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){pillHap(tb);tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
     // picture: the model's photo, else the hub
     var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||'img/pf/hubpic.webp';
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
@@ -2245,7 +2248,7 @@ try{
     var hp=window.mk6Pref?window.mk6Pref('haptic')!==false:true; // build 257: was a parse of the whole saved store on every tick
     if(!hp) return;
     var nb=window.MK6Bridge;
-    if(nb&&nb.haptic){try{nb.haptic('tick')}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(13)}catch(_){}}
+    if(nb&&nb.haptic){try{nb.haptic('tick')}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(window.mk6HapMs?window.mk6HapMs(13):13)}catch(_){}}
   }
   document.addEventListener('input',function(e){
     var t=e.target;if(!(t&&t.matches&&t.matches(SEL))) return;

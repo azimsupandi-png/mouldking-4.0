@@ -324,6 +324,8 @@
     var on=!store.prefs.haptic,c=$('#optHaptic');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
     store.prefs.haptic=on;save();v2Paint();if(on) feedback('ok');
   });
+  // build 273: Vibration strength: Light (the old feel), Normal, Strong; each tap plays the new strength
+  v2Click('#sFbS',function(){var v=hapLvl();store.prefs.hapS=v>=3?1:v+1;save();hapSend();v2Paint();feedback('ok')});
   v2Click('#sSnd',function(){
     var on=!store.prefs.sound,c=$('#optSound');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
     store.prefs.sound=on;save();v2Paint();if(on) feedback('ok');

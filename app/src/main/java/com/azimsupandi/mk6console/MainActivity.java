@@ -113,6 +113,8 @@ public class MainActivity extends Activity {
     private HubLink mk6;
     private BleInspector inspector;
     private Vibrator vibrator;
+    /** Build 273: vibration strength from Settings (1 Light, 2 Normal, 3 Strong); set by the page. */
+    private volatile int hapLevel = 2;
     private PadExtras padX;
     private boolean padTouchOn;
     private SensorManager sm;
@@ -847,9 +849,20 @@ public class MainActivity extends Activity {
     }
 
     private void buzz(long[] pattern) {
+        buzz(pattern, false);
+    }
+
+    /** full: play the "on" parts at full power where the phone can set the power (Strong vibration). */
+    private void buzz(long[] pattern, boolean full) {
         if (vibrator == null || !vibrator.hasVibrator()) return;
         try {
-            vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
+            if (full && vibrator.hasAmplitudeControl()) {
+                int[] amp = new int[pattern.length];
+                for (int i = 1; i < amp.length; i += 2) amp[i] = 255;
+                vibrator.vibrate(VibrationEffect.createWaveform(pattern, amp, -1));
+            } else {
+                vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
+            }
         } catch (RuntimeException ignored) {
         }
     }
@@ -1516,11 +1529,19 @@ public class MainActivity extends Activity {
             else if ("limit".equals(kind)) pattern = new long[]{0, 15};
             else if ("tick".equals(kind)) pattern = new long[]{0, 6, 40, 6};
             else if ("success".equals(kind)) pattern = new long[]{0, 10, 30, 25};
+            else if ("slide".equals(kind)) pattern = new long[]{0, 14, 240, 8};
             else pattern = new long[]{0, 13};
+            final int lv = hapLevel;
             // Android 11+: crisper composed primitives where the phone supports them, else the timing pattern
             runOnUiThread(() -> {
-                if (!Haptics.play(vibrator, kind)) buzz(pattern);
+                if (!Haptics.play(vibrator, kind, lv)) buzz(Haptics.scale(pattern, lv), lv >= 3);
             });
+        }
+
+        /** Build 273: vibration strength from Settings (1 Light, 2 Normal, 3 Strong). */
+        @JavascriptInterface
+        public void hapticLevel(int n) {
+            hapLevel = Math.max(1, Math.min(3, n));
         }
 
         @JavascriptInterface
