@@ -331,7 +331,7 @@ function cableCm(k){var P=ROUTES[k];if(!P) return 0;var L=0;for(var i=1;i<P.leng
 function cableMax(k){var i=ST[k].i;return (Array.isArray(C.pcl)&&C.pcl[i]===50)?50:20}
 function cabSvg(k){if(!ST[k].t||!ROUTES[k]) return '';var g=cableGeom(k),lng=cableCm(k)>cableMax(k),lg=isLg(),core=lng?['#4a1214','#5e171a','#4a1214','#5e171a']:lg?['#16181b','#1c1f23','#1c1f23','#16181b']:['#13233a','#172a45','#13233a','#172a45'],s='';
  s+='<path d="'+g.d+'" stroke="#03060a" stroke-width="'+(CW+5)+'" fill="none" stroke-linecap="butt" stroke-linejoin="round" opacity=".6" transform="translate(3 5)"/>'+
-  '<path d="'+g.d+'" stroke="#05080d" stroke-width="'+(CW+4)+'" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>';
+  '<path d="'+g.d+'" stroke="'+(lg&&!lng?'#4a5059':'#05080d')+'" stroke-width="'+(CW+4)+'" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>'+(lg&&!lng?'<path d="'+g.d+'" stroke="#111316" stroke-width="'+(CW+1)+'" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>':'');
  g.cores.forEach(function(c,n){s+='<path d="'+c+'" stroke="'+core[n]+'" stroke-width="'+(CW/4-.4)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'});
  // LEGO: a flat black ribbon cable, one soft sheen along its face instead of four round cores
  g.hi.forEach(function(c,n){if(lg&&!lng&&n!==1) return;s+='<path d="'+c+'" stroke="'+(lng?'#ff8a88':lg?'#3d424a':'#5f86b8')+'" stroke-width="'+(lg?CW*.18:1.3)+'" fill="none" opacity=".8"/>'});
