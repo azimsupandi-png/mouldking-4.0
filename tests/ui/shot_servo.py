@@ -11,6 +11,8 @@ async def box(pg, name):
     await pg.wait_for_timeout(400)
     el = await pg.query_selector('#chCard details.adv')
     await el.scroll_into_view_if_needed()
+    # bars and toasts that float over the page would cover the box in a tall picture
+    await pg.evaluate("[...document.querySelectorAll('body *')].forEach(e=>{var p=getComputedStyle(e).position;if((p==='fixed'||p==='sticky')&&!e.closest('#chCard')) e.style.visibility='hidden'})")
     await el.screenshot(path=os.path.join(OUT, name))
 
 async def main():

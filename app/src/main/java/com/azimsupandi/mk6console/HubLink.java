@@ -293,8 +293,8 @@ final class HubLink {
                     int p = q == null ? -1 : q.optInt("p", -1);
                     if (q == null || q.optInt("h", -1) != i || p < 0 || p > 5) continue;
                     double u = q.optDouble("u", 395000) / 360.0;
-                    double lo = q.optDouble("lo", -90), hi = q.optDouble("hi", 90);
-                    sc[p] = new double[]{lo * u, hi * u, q.optDouble("sp", 50), q.optDouble("c", (lo + hi) / 2) * u};
+                    double sLo = q.optDouble("lo", -90), sHi = q.optDouble("hi", 90);
+                    sc[p] = new double[]{sLo * u, sHi * u, q.optDouble("sp", 50), q.optDouble("c", (sLo + sHi) / 2) * u};
                 }
                 for (int k = 0; en != null && k < en.length(); k++) {
                     JSONObject q = en.optJSONObject(k);
