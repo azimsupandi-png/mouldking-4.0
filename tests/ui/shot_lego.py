@@ -17,9 +17,14 @@ async def shot(pg, sel, name, keep):
     el = await pg.query_selector(sel)
     if not el:
         print('missing', sel); return
-    await el.scroll_into_view_if_needed()
+    # the page has live parts (Find hub list), so take the picture of the area without waiting for the element to keep still
+    await pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'start'})", sel); await pg.wait_for_timeout(300)
     await pg.evaluate(HIDE % repr(keep))
-    await el.screenshot(path=os.path.join(OUT, name))
+    bx = await pg.evaluate("s=>{var r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height,innerWidth,innerHeight]}", sel)
+    print(name, 'box', [round(v) for v in bx])
+    x, y = max(0, bx[0]), max(0, bx[1])
+    w, h = min(bx[2], bx[4] - x), min(bx[3], bx[5] - y)
+    await pg.screenshot(path=os.path.join(OUT, name), clip={'x': x, 'y': y, 'width': w, 'height': h}, animations='disabled')
     await pg.evaluate("[...document.querySelectorAll('body *')].forEach(e=>{if(e.style.visibility==='hidden') e.style.visibility=''})")
 
 async def main():
