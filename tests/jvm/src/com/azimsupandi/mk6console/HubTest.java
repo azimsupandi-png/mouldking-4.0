@@ -134,5 +134,12 @@ public class HubTest {
         eq("gate dial step 70 ms later plays", d.allow("dial", 5070), true);
         eq("gate tick 140 ms later plays", d.allow("tick", 5140), true);
         eq("gate hold after a long press plays", d.allow("hold", 5800), true);
+        // build 276: every ordinary kind has the same pattern, whatever page asks for it
+        String one = java.util.Arrays.toString(HapticGate.pattern("tap"));
+        for (String k : new String[]{"ok", "tick", "dial", "drag", "drop", "limit", "hold", "slide", "release", "idle", "x"})
+            eq("press pattern same for " + k, java.util.Arrays.toString(HapticGate.pattern(k)), one);
+        eq("press pattern is one pulse", HapticGate.pattern("tap").length, 2);
+        eq("warn keeps three pulses", HapticGate.pattern("warn").length, 6);
+        eq("estop keeps its own", java.util.Arrays.toString(HapticGate.pattern("estop")), "[0, 90, 70, 90]");
     }
 }

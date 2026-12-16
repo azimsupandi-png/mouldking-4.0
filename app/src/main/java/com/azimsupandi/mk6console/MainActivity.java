@@ -1519,21 +1519,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void haptic(String kind) {
             if (!hapGate.allow(kind, android.os.SystemClock.uptimeMillis())) return;
-            long[] pattern;
-            if ("estop".equals(kind)) pattern = new long[]{0, 90, 70, 90};
-            else if ("warn".equals(kind)) pattern = new long[]{0, 200, 100, 200, 100, 200};
-            else if ("lost".equals(kind)) pattern = new long[]{0, 300};
-            else if ("ok".equals(kind)) pattern = new long[]{0, 13};
-            else if ("dial".equals(kind)) pattern = new long[]{0, 15};
-            else if ("hold".equals(kind)) pattern = new long[]{0, 35};
-            else if ("tap".equals(kind)) pattern = new long[]{0, 10};
-            else if ("drag".equals(kind)) pattern = new long[]{0, 8};
-            else if ("drop".equals(kind)) pattern = new long[]{0, 20};
-            else if ("limit".equals(kind)) pattern = new long[]{0, 15};
-            else if ("tick".equals(kind)) pattern = new long[]{0, 8};
-            else if ("success".equals(kind)) pattern = new long[]{0, 10, 30, 25};
-            else if ("slide".equals(kind)) pattern = new long[]{0, 16};
-            else pattern = new long[]{0, 13};
+            final long[] pattern = HapticGate.pattern(kind);
             final int lv = hapLevel;
             // Android 11+: crisper composed primitives where the phone supports them, else the timing pattern
             runOnUiThread(() -> {

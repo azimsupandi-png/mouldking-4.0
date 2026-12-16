@@ -28,6 +28,21 @@ final class HapticGate {
         }
     }
 
+    /**
+     * Build 276: the timing pattern (used where the phone has no crisp click, and for Strong). Alerts keep their own;
+     * every other vibration (press, tick, step, pill, hold) is the same one pulse, so it feels the same on every page
+     * and only Settings > Vibration strength changes it.
+     */
+    static long[] pattern(String kind) {
+        if ("estop".equals(kind)) return new long[]{0, 90, 70, 90};
+        if ("warn".equals(kind)) return new long[]{0, 200, 100, 200, 100, 200};
+        if ("lost".equals(kind)) return new long[]{0, 300};
+        if ("success".equals(kind)) return new long[]{0, 10, 30, 25};
+        return new long[]{0, PRESS_MS};
+    }
+
+    static final long PRESS_MS = 14;
+
     /** Steps that come one after another while a finger moves. */
     static boolean step(String kind) {
         return "dial".equals(kind) || "drag".equals(kind) || "tick".equals(kind) || "limit".equals(kind);
