@@ -8614,7 +8614,7 @@ var POS={},POS0={},SLOT={},SXS=[40,470,900];
 //   4.0: B and A leave toward the A/B end (left), C and D toward the C/D end (right)
 function slotsFor(kind){SLOT={};
  if(kind==='24'){SLOT.C={x:60,y:20,w:420,h:330,top:true};SLOT.A={x:520,y:20,w:420,h:330,top:true};SLOT.D={x:300,y:1130,w:420,h:330,top:false};SLOT.B={x:760,y:1130,w:420,h:330,top:false}}   // LEGO Control+ (Technic hub): D B face the front (parts below), C A the back (parts above)
- else if(kind==='22'){SLOT.A={x:40,y:20,w:420,h:330,top:true};SLOT.B={x:40,y:1130,w:420,h:330,top:false}}   // LEGO City: both ports on one short end
+ else if(kind==='22'){SLOT.A={x:40,y:20,w:420,h:330,top:true};SLOT.B={x:40,y:1130,w:420,h:330,top:false}}   // LEGO PoweredUp (City hub): both ports on the far short end, near the top
  else if(kind==='4'){SLOT.B={x:120,y:20,w:420,h:330,top:true};SLOT.C={x:820,y:20,w:420,h:330,top:true};SLOT.A={x:120,y:1130,w:420,h:330,top:false};SLOT.D={x:820,y:1130,w:420,h:330,top:false}}   // closer to the smaller true-scale 4.0 hub
  else{['B','D','F'].forEach(function(k,j){SLOT[k]={x:SXS[j],y:20,w:420,h:330,top:true}});['A','C','E'].forEach(function(k,j){SLOT[k]={x:SXS[j],y:1130,w:420,h:330,top:false}})}
  POS0={};Object.keys(SLOT).forEach(function(k){var sl=SLOT[k];POS0[k]=[sl.x+sl.w/2,sl.y+sl.h/2+(sl.top?-20:20)]})}
@@ -8675,10 +8675,11 @@ var HUBS={
  // sticks out (picture direction), 'lg', and 'back' for a socket on the hidden back face (its plug is drawn behind the hub).
  // lg: plug box: f = socket's long axis (picture direction), w = width along f, h = height, L = how far it sticks out (picture px).
  // Port letters as Azim marked them on the real Control+ (Technic) hub (Dec 17): back side C, A; front side D, B.
- '24':{lego:1,btn:[352,297,30,22],img:'img/pf/lg_hubT.webp',WH:[1000,839],M:[[1,0,0],[0,1,0]],K:42/80,AZ:80,lg:{f:[.965,-.262],w:118,h:62,L:84},
+ '24':{lego:1,btn:[352,297,30,22],pipe:{d:['M',172,428,'L',177,370,'Q',182,330,225,322,'L',270,312],w:16},img:'img/pf/lg_hubT.webp',WH:[1000,839],M:[[1,0,0],[0,1,0]],K:42/80,AZ:80,lg:{f:[.965,-.262],w:118,h:62,L:84},
   P:{D:[386,462,.69,.72,'lg'],B:[532,414,.69,.72,'lg'],C:[198,262,-.69,-.72,'lg','back'],A:[344,226,-.69,-.72,'lg','back']}},
  '22':{lego:1,btn:[305,300,34,24],img:'img/pf/lg_hubC.webp',WH:[1000,918],M:[[1,0,0],[0,1,0]],K:42/95,AZ:95,lg:{f:[.727,.687],w:104,h:62,L:96},
-  P:{A:[70,575,-.957,.29,'lg'],B:[160,660,-.957,.29,'lg']}}};
+  // Azim (Dec 17): the cables come out of the top of the far short end (the end away from the button), A nearer the back, B nearer the front
+  P:{A:[838,150,.957,-.29,'lg','back'],B:[930,250,.957,-.29,'lg','back']},pipe:{d:['M',113,440,'L',113,362,'L',208,336],w:14}}};
 // the user's connectors, cut straight from his drawings of a connector on the hub (6.0: his close-ups of a connector on B and on C; 4.0: on C) and from
 // his motor drawing (4.0 A/B). Each drawing is laid over the hub picture with one straight transform found from the hub
 // itself, so the connector sits exactly where he drew it; the other ports get the same picture moved by the port spacing.
@@ -8711,15 +8712,16 @@ function cross(c,e1,r){var M='matrix('+e1[0]+' '+e1[1]+' '+AZ[0]+' '+AZ[1]+' '+c
 function hub3d(){var c=[HP[0]+HWH[0]*HK*.5,HP[1]+HWH[1]*HK*.93];
  return '<ellipse cx="'+c[0]+'" cy="'+c[1]+'" rx="'+(HWH[0]*HK*.46)+'" ry="'+(HWH[1]*HK*.09)+'" fill="#000" opacity=".55" filter="url(#soft)"/>'+
   '<image class="hubg" href="'+HIMG+'" x="'+HP[0].toFixed(1)+'" y="'+HP[1].toFixed(1)+'" width="'+(HWH[0]*HK)+'" height="'+(HWH[1]*HK)+'"/>'+(isLg()?lgLed():HKIND==='4'?'':hubLed())}
-// LEGO hub: the push button blinks blue while the Bluetooth link is up (Azim, build 277: every LEGO hub, hub 1 2 and 3 alike);
-// the frame loop drives the blink from WR.ledK, the same way as the Mould King status LED
+// LEGO hub: the power button stays green (as on the real hub) and the light strip beside it blinks blue while the Bluetooth link
+// is up (Azim, Dec 17, marked on both hubs); the frame loop drives the blink from WR.ledK, the same way as the Mould King status LED
 var LGBLUE='#2f7bff';
-function lgLed(){var h=HUBS[HKIND],b=h.btn,col=LGBLUE;WR.ledK={kt:[0,.1,.5,.6,1],vs:[.12,1,1,.12,.12],dur:1};
-  var cx=(HP[0]+HK*b[0]).toFixed(1),cy=(HP[1]+HK*b[1]).toFixed(1),rx=HK*b[2],ry=HK*b[3];
- return '<g class="hubled" data-slot="'+(WR.slot|0)+'" pointer-events="none" style="display:'+(hubLinkUp()?'':'none')+'"><defs><radialGradient id="lgh'+HKIND+'"><stop offset="0" stop-color="'+col+'" stop-opacity=".85"/><stop offset=".5" stop-color="'+col+'" stop-opacity=".35"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></radialGradient></defs>'+
-  '<ellipse class="lb" data-hi=".95" cx="'+cx+'" cy="'+cy+'" rx="'+(rx*3.2).toFixed(1)+'" ry="'+(ry*3.2).toFixed(1)+'" fill="url(#lgh'+HKIND+')"/>'+
-  '<ellipse class="lb" data-hi=".95" cx="'+cx+'" cy="'+cy+'" rx="'+rx.toFixed(1)+'" ry="'+ry.toFixed(1)+'" fill="'+col+'"/>'+
-  '<ellipse class="lb" data-hi=".5" cx="'+(+cx-rx*.3).toFixed(1)+'" cy="'+(+cy-ry*.35).toFixed(1)+'" rx="'+(rx*.35).toFixed(1)+'" ry="'+(ry*.3).toFixed(1)+'" fill="#ffffff"/></g>'}
+function lgLed(){var h=HUBS[HKIND],q=h.pipe,col=LGBLUE;WR.ledK={kt:[0,.1,.5,.6,1],vs:[.12,1,1,.12,.12],dur:1};
+ var d='',n=0;q.d.forEach(function(v){if(typeof v==='string'){d+=v;n=0}else{d+=(n%2?(HP[1]+HK*v):(HP[0]+HK*v)).toFixed(1)+(n%2?' ':',');n++}});
+ var w=HK*q.w;
+ return '<g class="hubled" data-slot="'+(WR.slot|0)+'" pointer-events="none" style="display:'+(hubLinkUp()?'':'none')+'"><defs><filter id="lgb'+HKIND+'" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="'+(w*.9).toFixed(1)+'"/></filter></defs>'+
+  '<path class="lb" data-hi=".9" d="'+d+'" stroke="'+col+'" stroke-width="'+(w*3).toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#lgb'+HKIND+')"/>'+
+  '<path class="lb lgpipe" data-hi="1" d="'+d+'" stroke="'+col+'" stroke-width="'+w.toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<path class="lb" data-hi=".7" d="'+d+'" stroke="#bfe0ff" stroke-width="'+(w*.3).toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'}
 // blue status LED next to the USB port (6.0) or inside the middle push button (4.0): it blinks the hub's number (hub 1 once, hub 2 twice, hub 3 three times,
 // quickly) and pauses, with a blue glow pulse on every blink
 function hubLed(){var h=HUBS[HKIND];if(!h||!h.led) return '';var hm=(C.hubs&&C.hubs[WR.slot|0]>=0)?C.hubs[WR.slot|0]:(WR.slot|0),n=Math.max(1,Math.min(3,hm+1)),c=[HP[0]+HK*h.led[0],HP[1]+HK*h.led[1]],rx=HK*h.led[2],ry=HK*h.led[3];
@@ -8778,20 +8780,17 @@ function lgPlug(k){var B=lgBox(k),w=B.w,h=B.h,L=B.L,P=B.P,Lb=L*.74,sw=(HK*3.2).t
   fs.forEach(function(F){if(ar(F[0])*sg>0) o+=poly(F[0],F[1])});
   var E=S1.map(function(c){return P(c[0],c[1],c[2])});if(ar(E)*sg>0) o+=poly(E,col[4]);
   return o}
- var cB=['#636a72','#575d65','#43484f','#2d3136','#4b5158'],cT=['#4a4f56','#42474d','#34383d','#25282c','#3a3e44'];
+ var cB=['rgba(70,76,86,.82)','rgba(58,63,72,.82)','rgba(40,44,51,.84)','rgba(24,27,32,.86)','rgba(48,53,61,.84)'],cT=['rgba(52,57,65,.85)','rgba(46,50,58,.85)','rgba(34,38,44,.87)','rgba(22,25,29,.88)','rgba(40,44,51,.87)'];
  var main=body(0,Lb,w,h,w*.96,h*.94,h*.32,cB),boot=body(Lb-2,L,w*.62,h*.5,w*.5,h*.3,h*.14,cT),endVis=ar([P(-w,Lb,-h),P(-w,Lb,h),P(w,Lb,h),P(w,Lb,-h)])*sg>0;
  var o='<g class="sock" data-p="'+k+'" style="cursor:pointer">'+(endVis?main+boot:boot+main);
  // the notch on each side, where the socket's spring latch clicks in
  [1,-1].forEach(function(sd){var x=sd*w,q=[P(x,Lb*.16,h*.32),P(x,Lb*.42,h*.32),P(x,Lb*.42,-h*.28),P(x,Lb*.16,-h*.28)];if(ar(sd>0?q:q.slice().reverse())*sg<0) o+=poly(q,'#1d2024',0)});
  // grip: a raised pad with ribs across it on the top
- var t=h*.99,pad=[P(-w*.62,Lb*.3,t),P(w*.62,Lb*.3,t),P(w*.6,Lb*.92,t),P(-w*.6,Lb*.92,t)];o+=poly(pad,'#6d747c',0);
+ var t=h*.99,pad=[P(-w*.62,Lb*.3,t),P(w*.62,Lb*.3,t),P(w*.6,Lb*.92,t),P(-w*.6,Lb*.92,t)];o+=poly(pad,'rgba(110,118,130,.55)',0);
  for(var g=0;g<5;g++){var bb=Lb*(.36+g*.12),a1=P(-w*.55,bb,t),c1=P(w*.55,bb,t),a2=P(-w*.55,bb+Lb*.035,t),c2=P(w*.55,bb+Lb*.035,t);
-  o+='<path d="M'+pt(a1)+' L'+pt(c1)+'" stroke="#9aa1aa" stroke-width="'+(HK*3).toFixed(1)+'" stroke-linecap="round"/><path d="M'+pt(a2)+' L'+pt(c2)+'" stroke="#2a2e33" stroke-width="'+(HK*2.6).toFixed(1)+'" stroke-linecap="round"/>'}
- // the port letter tag sits on the socket end of the top, clear of the ribs (back plugs: lgTag draws it over the hub)
- if(PORTS[k][5]!=='back') o+=lgTag(k);
+  o+='<path d="M'+pt(a1)+' L'+pt(c1)+'" stroke="rgba(200,210,222,.7)" stroke-width="'+(HK*3).toFixed(1)+'" stroke-linecap="round"/><path d="M'+pt(a2)+' L'+pt(c2)+'" stroke="rgba(10,12,15,.8)" stroke-width="'+(HK*2.6).toFixed(1)+'" stroke-linecap="round"/>'}
+ // no port letter on the plug: the motor's label already says which port it is (Azim, Dec 17)
  return o+'</g>'}
-function lgTag(k){var B=lgBox(k),h=B.h,L=B.L,Lb=L*.74,P=B.P,bk=PORTS[k][5]==='back',col=PCOL[baseOf(k)],tc=bk?P(0,L*.95,h*2.4):P(0,Lb*.12,h*1.6);if(!col) return '';
- return '<g pointer-events="none"><circle cx="'+tc[0].toFixed(1)+'" cy="'+tc[1].toFixed(1)+'" r="'+(HK*26).toFixed(1)+'" fill="'+col+'" stroke="#111" stroke-width="'+(HK*3).toFixed(1)+'"/><text x="'+tc[0].toFixed(1)+'" y="'+(tc[1]+HK*11).toFixed(1)+'" text-anchor="middle" font-size="'+(HK*32).toFixed(1)+'" font-weight="800" fill="'+pcolInk(col)+'" font-family="Inter,Arial">'+baseOf(k)+'</text></g>'}
 function plugExit(k){if(isLg()) return lgExit(k);var g=plg(k),c=LP(g,0,PLO),z=HZ+PZ*.32,p=W(c[0],c[1],z),q=W(c[0]+g.o[0]*100,c[1]+g.o[1]*100,z),dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1;
  var T=plugT(k);if(T.P.ex) p=plugPt(T,T.P.ex[0],T.P.ex[1]);
  return {x:p[0],y:p[1],ox:dx/l,oy:dy/l,top:!!(SLOT[k]&&SLOT[k].top)}}
@@ -8869,12 +8868,11 @@ var GR3='<linearGradient id="hTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" 
 
 function cableCm(k){var P=ROUTES[k];if(!P) return 0;var L=0;for(var i=1;i<P.length;i++) L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return L/SU*.8}
 function cableMax(k){var i=ST[k].i;return (Array.isArray(C.pcl)&&C.pcl[i]===50)?50:20}
-function cabSvg(k){if(!ST[k].t||!ROUTES[k]) return '';var g=cableGeom(k),lng=cableCm(k)>cableMax(k),lg=isLg(),core=lng?['#4a1214','#5e171a','#4a1214','#5e171a']:lg?['#16181b','#1c1f23','#1c1f23','#16181b']:['#13233a','#172a45','#13233a','#172a45'],s='';
+function cabSvg(k){if(!ST[k].t||!ROUTES[k]) return '';var g=cableGeom(k),lng=cableCm(k)>cableMax(k),core=lng?['#4a1214','#5e171a','#4a1214','#5e171a']:['#13233a','#172a45','#13233a','#172a45'],s='';
  s+='<path d="'+g.d+'" stroke="#03060a" stroke-width="'+(CW+5)+'" fill="none" stroke-linecap="butt" stroke-linejoin="round" opacity=".6" transform="translate(3 5)"/>'+
-  '<path d="'+g.d+'" stroke="'+(lg&&!lng?'#4a5059':'#05080d')+'" stroke-width="'+(CW+4)+'" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>'+(lg&&!lng?'<path d="'+g.d+'" stroke="#111316" stroke-width="'+(CW+1)+'" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>':'');
+  '<path d="'+g.d+'" stroke="#05080d" stroke-width="'+(CW+4)+'" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>';
  g.cores.forEach(function(c,n){s+='<path d="'+c+'" stroke="'+core[n]+'" stroke-width="'+(CW/4-.4)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'});
- // LEGO: a flat black ribbon cable, one soft sheen along its face instead of four round cores
- g.hi.forEach(function(c,n){if(lg&&!lng&&n!==1) return;s+='<path d="'+c+'" stroke="'+(lng?'#ff8a88':lg?'#3d424a':'#5f86b8')+'" stroke-width="'+(lg?CW*.18:1.3)+'" fill="none" opacity=".8"/>'});
+ g.hi.forEach(function(c){s+='<path d="'+c+'" stroke="'+(lng?'#ff8a88':'#5f86b8')+'" stroke-width="1.3" fill="none" opacity=".8"/>'});
  // live cable: pulses of light run from the hub to the part (back to the hub in reverse), faster with more power
  return s+'<path id="cf'+k+'" d="'+g.d+'" stroke="#1D9E75" stroke-width="'+(CW*.62)+'" fill="none" stroke-linecap="round" stroke-dasharray="12 30" opacity="0"/>'+
   '<path id="cg'+k+'" d="'+g.d+'" stroke="#fff6c2" stroke-width="'+(CW*.2)+'" fill="none" stroke-linecap="round" stroke-dasharray="12 30" opacity="0"/>'}
@@ -8906,8 +8904,6 @@ function render(){hubKind();layout();var s='<defs>'+DEFS.replace(/^<defs>|<\/def
  cabSides();
  if(lgB.length){s+='<g id="cabB" pointer-events="none">';CABB.forEach(function(k){cab(k)});s+='</g>';lgB.forEach(plugOf)}
  s+=hub3d();
- // the back plugs hide behind the hub, so their letter tags go on top of it
- lgB.forEach(function(k){if(ST[k].t) s+=lgTag(k)});
  // back row first (cables leave behind the plugs), then the front row with its cables on top
  if(!lgB.length){s+='<g id="cabB" pointer-events="none">';CABB.forEach(function(k){cab(k)});s+='</g>'}
  // plugs back to front, so a nearer plug overlaps the one behind it
@@ -9887,6 +9883,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:278,items:[["fix","Hub wiring, LEGO PoweredUp: the cables come out of the top of the far end of the hub"],["fix","Hub wiring, LEGO hubs: the power button stays green and the light strip beside it blinks blue while connected"],["fix","Hub wiring, LEGO hubs: dark see-through plugs on the Mould King cable, and no letter tags on the hub (the motor labels show the port)"]]},
     {b:277,items:[["new","LEGO hubs are now called LEGO Control+ (the Technic hub) and LEGO PoweredUp (the City hub)"],["fix","Hub wiring: the Control+ port letters match the real hub, C and A at the back, D and B at the front"],["new","Hub wiring: the LEGO plug is drawn like the real Powered Up plug (grip ribs, side notches, a boot and a flat black cable), and the cable leaves the middle of the motor's back end"],["new","Hub wiring: a connected LEGO hub's button light blinks blue"],["new","Models: the model in use wears a red ring in the metal style"],["new","Channels: the power slider is longer, so each step is easier to set"],["fix","Includes build 276: the same vibration on every page"]]},
     {b:276,items:[["fix","Vibration feels the same on every page: every button, switch, tab, pill, slider step and long press gives the same buzz, set only by Vibration strength (Light, Normal or Strong). Warnings, a lost hub and E-Stop keep their own patterns"]]},
     {b:275,items:[["new","LEGO Powered Up and Control+ hubs: the LEGO Technic hub (4 ports, A to D) and the LEGO City hub (2 ports, A and B) connect directly. Choose LEGO Technic or LEGO City as the hub type, or find the hub with Find hub"],["new","LEGO Motor M, L and XL: speed, servo with end stops and Zero here, using the motor's own position (untested on real LEGO hubs)"],["new","The LEGO hub's button lights in its hub colour: Hub 1 blue, Hub 2 green, Hub 3 yellow"],["new","Hub wiring for the LEGO Technic and City hubs, with the LEGO motors M, L and XL. A tap on a port steps through the LEGO motors"]]},
