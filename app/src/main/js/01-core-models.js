@@ -476,7 +476,7 @@ try{
       o.msc=x.msc===true;
       o.rmax=x.rmax>=10&&x.rmax<=100?Math.round(+x.rmax):0;
       o.rmp=x.rmp>=0&&x.rmp<=100?Math.round(+x.rmp):-1;
-      o.hm=x.hm===1||x.hm===2?x.hm:0;o.hs=Math.round(num(x.hs,5,100,50));
+      o.hm=x.hm===1||x.hm===2?x.hm:0;o.hs=Math.round(num(x.hs,5,100,50));o.hsym=x.hsym===true;
       // build 268: range Low (degrees, up to 3 turns) or High (up to 1000 turns, kept in degrees, 0.1° steps);
       // an older model with an end past 3 turns becomes High, so nothing changes without being asked
       var hcl=function(v,d){v=typeof v==='number'||(typeof v==='string'&&v.trim()!=='')?+v:NaN;return isFinite(v)?Math.max(-360000,Math.min(360000,v)):d},ha0=hcl(x.ha,-90),hb0=hcl(x.hb,90);

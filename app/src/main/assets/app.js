@@ -476,7 +476,7 @@ try{
       o.msc=x.msc===true;
       o.rmax=x.rmax>=10&&x.rmax<=100?Math.round(+x.rmax):0;
       o.rmp=x.rmp>=0&&x.rmp<=100?Math.round(+x.rmp):-1;
-      o.hm=x.hm===1||x.hm===2?x.hm:0;o.hs=Math.round(num(x.hs,5,100,50));
+      o.hm=x.hm===1||x.hm===2?x.hm:0;o.hs=Math.round(num(x.hs,5,100,50));o.hsym=x.hsym===true;
       // build 268: range Low (degrees, up to 3 turns) or High (up to 1000 turns, kept in degrees, 0.1° steps);
       // an older model with an end past 3 turns becomes High, so nothing changes without being asked
       var hcl=function(v,d){v=typeof v==='number'||(typeof v==='string'&&v.trim()!=='')?+v:NaN;return isFinite(v)?Math.max(-360000,Math.min(360000,v)):d},ha0=hcl(x.ha,-90),hb0=hcl(x.hb,90);
@@ -2242,13 +2242,25 @@ try{
         '<label><span class="set-top"><span>Acceleration smoothing</span><output class="rmpOut"></output></span><input class="rmp" type="range" min="0" max="105" step="5"></label>'+
         '<div class="hmbox" hidden><label><span class="set-top"><span>Smart motor mode (H-hub)</span></span><select class="hm"><option value="0">Normal (speed)</option><option value="1">Servo (position)</option><option value="2">End stops</option></select></label>'+
         '<p class="note hmpf" hidden>PF motors do not move in servo mode or with end stops. Use Normal (speed).</p>'+
-        '<div class="hmrng"><span class="set-top"><span>Range</span></span><div class="seg hmr" role="radiogroup" aria-label="Range"><button type="button" role="radio" data-r="0">Low <small>steering · up to 3 turns</small></button><button type="button" role="radio" data-r="1">High <small>actuators, winches · up to 1000 turns</small></button></div></div>'+
-        '<div class="hmrow"><label><span class="set-top"><span class="hmal">From (°)</span></span><input class="ha txt" type="number" min="-1080" max="1080" step="5" inputmode="decimal"></label>'+
-        '<label><span class="set-top"><span class="hmbl">To (°)</span></span><input class="hb txt" type="number" min="-1080" max="1080" step="5" inputmode="decimal"></label></div>'+
+        // build 271: the box in three parts like Open Crown's servo and end stop cards (Setup, Position and limits, Speed and test)
+        '<div class="hmsec hmset"><div class="hmh">Setup</div>'+
+        '<div class="hmmot"><span class="set-top"><span>Motor</span></span><div class="seg hmm" role="radiogroup" aria-label="Motor"><button type="button" role="radio" data-m="l">M / L motor</button><button type="button" role="radio" data-m="xl">XL motor</button></div></div>'+
+        '<div class="hmrng"><span class="set-top"><span>Range</span></span><div class="seg hmr" role="radiogroup" aria-label="Range"><button type="button" role="radio" data-r="0">Low <small>steering · up to 3 turns</small></button><button type="button" role="radio" data-r="1">High <small>actuators, winches · up to 1000 turns</small></button></div></div></div>'+
+        '<div class="hmsec hmlim"><div class="hmh"><span class="hmht">Position &amp; limits</span><span class="hmst"></span></div>'+
         '<div class="hmpos"><div class="hmpv"><span>Motor position</span><b class="hmpN">\u2014</b></div>'+
         '<div class="hmpb"><button type="button" class="btn hz">Zero here</button><button type="button" class="btn hc">Centre here</button><button type="button" class="btn hlo">\u2212 end here</button><button type="button" class="btn hhi">+ end here</button></div>'+
-        '<p class="note hmpn" hidden>Connect the hub to set these points from where the motor is.</p></div>'+
-        '<label class="hsl"><span class="set-top"><span>Servo speed</span><output class="hsOut"></output></span><input class="hs" type="range" min="5" max="100" step="5"></label></div>'+
+        '<p class="note hmpn" hidden>Connect the hub to set these from the motor\u2019s real position, or set the values below.</p></div>'+
+        '<div class="hmsv"><div class="hmcen"><span class="set-top"><span class="hmcl">Centre (\u00b0)</span></span><div class="hmstep"><button type="button" class="btn hcm" aria-label="Move the centre down">\u2212</button><input class="hcv txt" type="number" inputmode="decimal" aria-label="Centre"><button type="button" class="btn hcp" aria-label="Move the centre up">+</button></div></div>'+
+        '<label class="msc-row"><input class="hsym" type="checkbox"><span>Same travel both ways</span></label>'+
+        '<div class="hmrow hmtr"><label><span class="set-top"><span class="html">Travel \u2212 (\u00b0)</span></span><input class="htm txt" type="number" min="0" inputmode="decimal"></label>'+
+        '<label><span class="set-top"><span class="htpl">Travel + (\u00b0)</span></span><input class="htp txt" type="number" min="0" inputmode="decimal"></label></div></div>'+
+        '<div class="hmrow hmends"><label><span class="set-top"><span class="hmal">\u2212 end (\u00b0)</span></span><input class="ha txt" type="number" min="-1080" max="1080" step="5" inputmode="decimal"></label>'+
+        '<label><span class="set-top"><span class="hmbl">+ end (\u00b0)</span></span><input class="hb txt" type="number" min="-1080" max="1080" step="5" inputmode="decimal"></label></div>'+
+        '<div class="hmsum"><div class="hmbar" aria-hidden="true"><i class="hmbf"></i><i class="hmb0"></i><i class="hmbc"></i></div><p class="hmsT"></p></div></div>'+
+        '<div class="hmsec hmspd"><div class="hmh">Speed &amp; test</div>'+
+        '<label class="hsl"><span class="set-top"><span>Servo speed</span><output class="hsOut"></output></span><input class="hs" type="range" min="5" max="100" step="5"></label>'+
+        '<label class="htst"><span class="set-top"><span>Test</span><output class="htOut">0</output></span><input class="ht" type="range" min="-100" max="100" step="1" value="0"></label>'+
+        '<p class="note htn"></p></div></div>'+
         '<label><span class="set-top"><span>Start power</span><output class="offOut"></output></span><input class="off" type="range" min="0" max="50" step="5"></label>'+
 
         '<div class="seg stpseg" role="group" aria-label="Step size of the arrows"><button class="btn st1" type="button" aria-pressed="false">Step 1</button><button class="btn st5" type="button" aria-pressed="true">Step 5</button><button class="btn st10" type="button" aria-pressed="false">Step 10</button></div>'+
@@ -2258,7 +2270,7 @@ try{
     wrap.insertBefore(el,groups[((i/PER)|0)+1]||null);
     var r={el:el,tag:$('.tag',el),name:$('.name',el),inv:$('.inv',el),track:$('.track',el),fill:$('.fill',el),rng:$('.pwr',el),
       holds:$('.holds',el),hRev:$('.hold.rev',el),hFwd:$('.hold.fwd',el),val:$('.val',el),mw:$('.meter-wrap',el),meter:$('.meter',el),sent:$('.sent',el),
-      lock:$('.lock',el),max:$('.max',el),maxOut:$('.maxOut',el),msc:$('.msc',el),rmax:$('.rmax',el),rmaxOut:$('.rmaxOut',el),rmp:$('.rmp',el),rmpOut:$('.rmpOut',el),hmbox:$('.hmbox',el),hm:$('.hm',el),ha:$('.ha',el),hb:$('.hb',el),hs:$('.hs',el),hsOut:$('.hsOut',el),off:$('.off',el),offOut:$('.offOut',el),cvslot:$('.cvslot',el),
+      lock:$('.lock',el),max:$('.max',el),maxOut:$('.maxOut',el),msc:$('.msc',el),rmax:$('.rmax',el),rmaxOut:$('.rmaxOut',el),rmp:$('.rmp',el),rmpOut:$('.rmpOut',el),hmbox:$('.hmbox',el),hm:$('.hm',el),ha:$('.ha',el),hcv:$('.hcv',el),htm:$('.htm',el),htp:$('.htp',el),hsym:$('.hsym',el),ht:$('.ht',el),htOut:$('.htOut',el),hb:$('.hb',el),hs:$('.hs',el),hsOut:$('.hsOut',el),off:$('.off',el),offOut:$('.offOut',el),cvslot:$('.cvslot',el),
       pre:$('.pre',el),preB:[].slice.call(el.querySelectorAll('.pre .btn')),st1:$('.st1',el),st5:$('.st5',el),st10:$('.st10',el),
       kS:$('.kS',el),kH:$('.kH',el),kL:$('.kL',el),lights:$('.lights',el),ltOn:$('.lt-on',el),ltB:$('.lt-bright',el),ltOut:$('.ltOut',el),ltBl:$('.lt-blink',el)};
     refs[i]=r;
@@ -2341,14 +2353,28 @@ try{
     // build 268 (ideas from Open Crown, MIT): Low range in degrees (up to 3 turns), High in turns (up to 1000);
     // the ends are always kept in degrees. Live motor position with Zero / Centre / − end / + end here.
     function hmLim(c){return c.hr===1?360000:1080}
-    function hmShow(c){var hi=c.hr===1,u=hi?360:1;
-      r.ha.value=String(+(c.ha/u).toFixed(hi?2:0));r.hb.value=String(+(c.hb/u).toFixed(hi?2:0));
-      [r.ha,r.hb].forEach(function(x){x.min=String(-hmLim(c)/u);x.max=String(hmLim(c)/u);x.step=hi?'0.5':'5'});
-      r.hmbox.querySelector('.hmal').textContent=hi?'From (turns)':'From (°)';r.hmbox.querySelector('.hmbl').textContent=hi?'To (turns)':'To (°)'}
+    function hmU(c){return c.hr===1?360:1}
+    function hmFmt(c,deg,sign){var hi=c.hr===1,v=hi?+(deg/360).toFixed(2):Math.round(deg),t=(sign&&v>0?'+':'')+String(v).replace('-','−');return hi?t+(Math.abs(v)===1?' turn':' turns'):t+'°'}
+    function hmShow(c){var hi=c.hr===1,u=hmU(c),lo=Math.min(c.ha,c.hb),hb=Math.max(c.ha,c.hb),cen=(lo+hb)/2,q=function(v){return String(+(v/u).toFixed(hi?2:0))};
+      r.ha.value=q(c.ha);r.hb.value=q(c.hb);
+      [r.ha,r.hb,r.hcv].forEach(function(x){x.min=String(-hmLim(c)/u);x.max=String(hmLim(c)/u);x.step=hi?'0.5':'5'});
+      [r.htm,r.htp].forEach(function(x){x.max=String(2*hmLim(c)/u);x.step=hi?'0.5':'5'});
+      r.hcv.value=q(cen);r.htm.value=q(cen-lo);r.htp.value=q(hb-cen);r.hsym.checked=c.hsym===true;r.htp.disabled=c.hsym===true;
+      var un=hi?'(turns)':'(°)';
+      r.hmbox.querySelector('.hmal').textContent='− end '+un;r.hmbox.querySelector('.hmbl').textContent='+ end '+un;
+      r.hmbox.querySelector('.hmcl').textContent='Centre '+un;r.hmbox.querySelector('.html').textContent='Travel − '+un;r.hmbox.querySelector('.htpl').textContent='Travel + '+un;
+      // summary bar: the travel from end to end, with marks at zero and at the centre
+      var SP=Math.max(Math.abs(lo),Math.abs(hb),hi?720:45)*1.15,pc=function(v){return ((v+SP)/(2*SP)*100).toFixed(1)+'%'};
+      var bf=r.hmbox.querySelector('.hmbf');bf.style.left=pc(lo);bf.style.width=((hb-lo)/(2*SP)*100).toFixed(1)+'%';
+      r.hmbox.querySelector('.hmb0').style.left=pc(0);var bc=r.hmbox.querySelector('.hmbc');bc.style.left=pc(cen);bc.hidden=c.hm!==1;
+      r.hmbox.querySelector('.hmsT').textContent=c.hm===2?'The motor stops at '+hmFmt(c,lo,true)+' and '+hmFmt(c,hb,true)+' from zero, whatever the control asks.':
+        hmFmt(c,lo,true)+' … '+hmFmt(c,hb,true)+' · Full travel '+hmFmt(c,hb-lo,false)+' · centre '+hmFmt(c,cen,true)}
     function hmSet(k,deg){var c=C.ch[i],L=hmLim(c);c[k]=Math.max(-L,Math.min(L,c.hr===1?Math.round(deg*10)/10:Math.round(deg)))}
-    function hmSync(){var c=C.ch[i];r.hmbox.querySelector('.hmrow').hidden=c.hm===0;r.hmbox.querySelector('.hsl').hidden=c.hm!==1;r.hsOut.textContent=c.hs+'%';
-      r.hmbox.querySelector('.hmrng').hidden=c.hm===0;r.hmbox.querySelector('.hmpos').hidden=c.hm===0;
+    function hmSync(){var c=C.ch[i],q=function(k){return r.hmbox.querySelector(k)};r.hsOut.textContent=c.hs+'%';
+      q('.hmset').hidden=c.hm===0;q('.hmlim').hidden=c.hm===0;q('.hmspd').hidden=c.hm!==1;
+      q('.hmsv').hidden=c.hm!==1;q('.hmends').hidden=c.hm!==2;q('.hc').hidden=c.hm!==1;
       [].forEach.call(r.hmbox.querySelectorAll('.hmr [data-r]'),function(b){b.setAttribute('aria-checked',String(+b.getAttribute('data-r')===(c.hr===1?1:0)))});
+      var xl=partOf(i)==='xl';[].forEach.call(r.hmbox.querySelectorAll('.hmm [data-m]'),function(b){b.setAttribute('aria-checked',String((b.getAttribute('data-m')==='xl')===xl))});
       hmShow(c);hallPosPaint(i,r);hallPfPaint(i,r)}
     function hmSend(){save();if(S.connected) sendHallCfg()}
     r.hm.addEventListener('change',function(){C.ch[i].hm=+r.hm.value;hmSync();hmSend()});
@@ -2364,6 +2390,25 @@ try{
       hmSet(up?'ha':'hb',d-w);hmSet(up?'hb':'ha',d+w);hmShow(c);hmSend();feedback('ok')});
     r.hmbox.querySelector('.hlo').addEventListener('click',function(){var d=hmCur();if(d==null) return;var c=C.ch[i];hmSet(c.ha<=c.hb?'ha':'hb',d);hmShow(c);hmSend();feedback('ok')});
     r.hmbox.querySelector('.hhi').addEventListener('click',function(){var d=hmCur();if(d==null) return;var c=C.ch[i];hmSet(c.ha<=c.hb?'hb':'ha',d);hmShow(c);hmSend();feedback('ok')});
+    // build 271: Centre, Travel − and Travel + (Open Crown's servo card); the ends are still kept as ha / hb in degrees
+    function hmEnds(lo,hi){var c=C.ch[i];hmSet('ha',Math.min(lo,hi));hmSet('hb',Math.max(lo,hi));hmShow(c);hmSend()}
+    function hmNow(){var c=C.ch[i],lo=Math.min(c.ha,c.hb),hi=Math.max(c.ha,c.hb),cen=(lo+hi)/2;return {c:c,u:hmU(c),cen:cen,tm:cen-lo,tp:hi-cen}}
+    function hmCen(cen){var n=hmNow();hmEnds(cen-n.tm,cen+n.tp)}
+    r.hcv.addEventListener('change',function(){var n=hmNow();hmCen((+r.hcv.value||0)*n.u)});
+    r.hmbox.querySelector('.hcm').addEventListener('click',function(){var n=hmNow();hmCen(n.cen-(n.c.hr===1?180:5));feedback('tick')});
+    r.hmbox.querySelector('.hcp').addEventListener('click',function(){var n=hmNow();hmCen(n.cen+(n.c.hr===1?180:5));feedback('tick')});
+    r.htm.addEventListener('change',function(){var n=hmNow(),t=Math.max(0,(+r.htm.value||0)*n.u);hmEnds(n.cen-t,n.cen+(n.c.hsym?t:n.tp))});
+    r.htp.addEventListener('change',function(){var n=hmNow(),t=Math.max(0,(+r.htp.value||0)*n.u);hmEnds(n.cen-(n.c.hsym?t:n.tm),n.cen+t)});
+    r.hsym.addEventListener('change',function(){var n=hmNow();n.c.hsym=r.hsym.checked;if(n.c.hsym){var t=(n.tm+n.tp)/2;hmEnds(n.cen-t,n.cen+t)}else{hmShow(n.c);save()}});
+    r.hmbox.querySelector('.hmm').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b) return;var m=b.getAttribute('data-m'),cur=partOf(i);
+      if((m==='xl')===(cur==='xl')) return;if(!Array.isArray(C.pf)) C.pf=[];while(C.pf.length<NMAX) C.pf.push('');C.pf[i]=m==='xl'?'xl':'l';
+      toast(m==='xl'?'XL motor: 590000 steps a turn. Hub wiring shows it too.':'M / L motor: 395000 steps a turn. Hub wiring shows it too.');hmSync();hmSend()});
+    // Test: moves the servo while the finger is on it; letting go sends it back to the centre
+    function htPaint(){var c=C.ch[i],on=S.connected&&c.hm===1;r.ht.disabled=!on;r.hmbox.querySelector('.htn').textContent=on?'Slide to move the motor. Let go and it goes back to the centre.':'Connect the hub to test.'}
+    r.ht.addEventListener('input',function(){if(!S.connected){r.ht.value='0';return}var v=+r.ht.value;r.htOut.textContent=v>0?'+'+v:String(v).replace('-','−');setT(i,v,true)});
+    function htBack(){if(+r.ht.value===0&&!rt.t[i]) return;r.ht.value='0';r.htOut.textContent='0';setT(i,0,true)}
+    r.ht.addEventListener('change',htBack);r.ht.addEventListener('pointerup',htBack);r.ht.addEventListener('pointercancel',htBack);r.ht.addEventListener('blur',htBack);
+    r.htP=htPaint;
     r.hs.addEventListener('input',function(){C.ch[i].hs=+r.hs.value;hmSync()});
     r.hs.addEventListener('change',save);
     r.hmS=hmSync;
@@ -2394,7 +2439,8 @@ try{
   window.onHallPos=function(h,p,ticks){HPOS[h+':'+p]=+ticks||0;var s=activeSlots()[h];if(s==null) return;var i=s*PER+p,r=refs&&refs[i];if(r) hallPosPaint(i,r)};
   function hallPosPaint(i,r){var c=C.ch[i],d=hallPosDeg(i),on=S.connected&&!!(NB&&NB.hallPos);
     var n=r.hmbox.querySelector('.hmpN');n.textContent=d==null?'\u2014':(c.hr===1?(d/360).toFixed(2)+' turns':Math.round(d)+'\u00b0');
-    r.hmbox.querySelector('.hmpn').hidden=on;[].forEach.call(r.hmbox.querySelectorAll('.hmpb .btn'),function(b){b.disabled=!on})}
+    r.hmbox.querySelector('.hmpn').hidden=on;[].forEach.call(r.hmbox.querySelectorAll('.hmpb .btn'),function(b){b.disabled=!on});
+    var st=r.hmbox.querySelector('.hmst');st.textContent=S.connected?'hub connected':'hub not connected';st.classList.toggle('on',!!S.connected);if(r.htP) r.htP()}
   // a port the hub says has no smart motor (a PF motor): servo mode and end stops do nothing there
   function hallPfPaint(i,r){var c=C.ch[i],row=HSMART[hallIdx(i)],pf=Array.isArray(row)&&row[i%PER]===0;r.hmbox.querySelector('.hmpf').hidden=!(c.hm>0&&pf)}
   window.mk6HallSmart=function(sm){if(!Array.isArray(sm)) return;HSMART=sm;if(refs) refs.forEach(function(r,i){if(r&&r.hmbox&&!r.hmbox.hidden) hallPfPaint(i,r)})};
@@ -9731,6 +9777,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:271,items:[["new","Smart motor servo box laid out like Open Crown: Setup, Position & limits, and Speed & test. Set the Centre and the Travel each way (or tick Same travel both ways), and a bar under it shows the travel"],["new","Test slider: move the servo while your finger is on it; let go and it goes back to the centre (hub connected)"],["new","Motor M / L or XL right in the servo box, so the turns are measured right"],["better","End stops show one sentence: where the motor stops, whatever the control asks"],["fix","H4.0 / H6.0: a position answer only goes to the port that was asked, so two smart motors can no longer swap their positions"]]},
     {b:270,items:[["better","Gamepad page: the yellow pill slides to the chosen pad (Pad 1 / Pad 2) and to the chosen tab (Sticks, Buttons, Triggers, Feedback)"]]},
     {b:269,items:[["better","Channels & motors: the slider knob is the same gold knob as the board widgets"]]},
     {b:268,items:[["new","H4.0 / H6.0 smart motors: the channel's motor box shows where the motor is (while the hub is connected) with Zero here, Centre here, \u2212 end here and + end here, for servo and end stops"],["new","Stall protection is set per H-hub: Off (recommended, it could make PF motors jerk), On, or Don't change. Older models keep their setting"],["new","Servo range per channel: Low (steering, up to 3 turns, in degrees) or High (actuators and winches, up to 1000 turns)"],["better","A slider whose reverse top speed differs from forward rests where stop really is, so the same push changes the speed by the same amount both ways"],["new","A warning when servo or end stops are chosen on a port with a PF motor (no smart motor)"],["new","Settings \u203a About \u203a Open-source licences, with Open Crown (MIT) and mkconnect-python (MIT)"],["fix","Channels & motors: the selected quick value (\u2212100 \u2026 +100) is yellow again instead of dark on dark"],["better","Channels & motors: a slim rail with a big gold knob, and the fill shows how much power the channel gets"],["new","Model settings \u203a Channels & motors: every channel's Channel settings (reverse top speed, smoothing, smart motor mode). Also from Hub wiring (Channel settings on the open port) and the settings search"]]},

@@ -5694,6 +5694,70 @@ async def t_b260_pad(b):
     check('no JS errors (260 gamepad)', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b271_servo(b):
+    """Build 271: the smart motor box laid out like Open Crown: Setup, Position & limits, Speed & test; Centre and Travel,
+    Same travel both ways, a summary bar; Motor M / L or XL; a Test slider; end stops in one sentence."""
+    ctx, pg = await page(b, 390, 844)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
+    await pg.evaluate("var g=document.getElementById('gSkip');g&&g.click()")
+    await pg.evaluate("window.__hp=[];window.MK6Bridge.hallPos=function(h,p){__hp.push(h+':'+p)};window.MK6Bridge.hallZero=function(){}")
+    await pg.evaluate("document.getElementById('hubT0').value='16';document.getElementById('hubT0').dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('mCh').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6ChOpen(0)"); await pg.wait_for_timeout(400)
+    S = "(()=>{var b=document.querySelector('.hmbox'),q=k=>b.querySelector(k);return %s})()"
+    r = await pg.evaluate(S % "[q('.hmset').hidden,q('.hmlim').hidden,q('.hmspd').hidden]")
+    check('271 Normal (speed): the three servo sections stay hidden', r == [True, True, True], r)
+    await pg.evaluate("var m=document.querySelector('.hmbox .hm');m.value='1';m.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate(S % "[q('.hmset').hidden,q('.hmlim').hidden,q('.hmspd').hidden,q('.hmsv').hidden,q('.hmends').hidden,q('.hmset .hmh').textContent,q('.hmht').textContent,q('.hmspd .hmh').textContent,q('.hmst').textContent]")
+    check('271 Servo: Setup, Position & limits and Speed & test show, the − end / + end boxes give way to Centre and Travel', r == [False, False, False, False, True, 'Setup', 'Position & limits', 'Speed & test', 'hub not connected'], r)
+    r = await pg.evaluate(S % "[q('.ht').disabled,q('.htn').textContent]")
+    check('271 Test slider is off until the hub is connected', r == [True, 'Connect the hub to test.'], r)
+    async def setv(cls, v):
+        await pg.evaluate("([c,v])=>{var x=document.querySelector('.hmbox '+c);x.value=v;x.dispatchEvent(new Event('change',{bubbles:true}))}", [cls, v]); await pg.wait_for_timeout(120)
+    async def ends():
+        return await pg.evaluate("[__t.C.ch[0].ha,__t.C.ch[0].hb]")
+    await setv('.ha', '-90'); await setv('.hb', '90')
+    r = await pg.evaluate(S % "[q('.hcv').value,q('.htm').value,q('.htp').value]")
+    check('271 ends −90 / +90 read as centre 0 and 90 travel each way', r == ['0', '90', '90'], r)
+    await setv('.hcv', '10'); r1 = await ends()
+    await pg.evaluate("document.querySelector('.hmbox .hcp').click()"); await pg.wait_for_timeout(120); r2 = await ends()
+    check('271 Centre moves both ends and keeps the travel; the + button steps 5°', r1 == [-80, 100] and r2 == [-75, 105], [r1, r2])
+    await setv('.htm', '30'); r = await ends()
+    check('271 Travel − changes only the − side', r == [-15, 105], r)
+    await pg.evaluate("var x=document.querySelector('.hmbox .hsym');x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(120)
+    r = [await ends(), await pg.evaluate("[__t.C.ch[0].hsym, document.querySelector('.hmbox .htp').disabled]")]
+    check('271 Same travel both ways evens the travel out (60° each side) and locks Travel +', r == [[-45, 75], [True, True]], r)
+    await setv('.htm', '40'); r = await ends()
+    check('271 with Same travel both ways, Travel − sets both sides', r == [-25, 55], r)
+    r = await pg.evaluate(S % "[q('.hmsT').textContent, q('.hmbf').style.width!=='' , !q('.hmbc').hidden]")
+    check('271 the summary gives the ends, the full travel and the centre, with a bar', r[0] == '−25° … +55° · Full travel 80° · centre +15°' and r[1] and r[2], r)
+    check('271 Same travel both ways is kept with the model', await pg.evaluate("mk6San({ch:[{hsym:true}]}).ch[0].hsym===true && mk6San({ch:[{}]}).ch[0].hsym===false"))
+    # Motor M / L or XL in the servo box (the same setting as Hub wiring)
+    await pg.evaluate("document.querySelector('.hmbox .hmm [data-m=\"xl\"]').click()"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.C.pf[0], document.querySelector('.hmbox .hmm [data-m=\"xl\"]').getAttribute('aria-checked'), JSON.parse(mk6HallCfg()).servo[0].u]")
+    check('271 Motor XL: the channel becomes an XL motor and the hub gets 590000 steps a turn', r == ['xl', 'true', 590000], r)
+    await pg.evaluate("document.querySelector('.hmbox .hmm [data-m=\"l\"]').click()"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.C.pf[0], JSON.parse(mk6HallCfg()).servo[0].u]")
+    check('271 Motor M / L: back to 395000 steps a turn', r == ['l', 395000], r)
+    # end stops: no centre, no test, one sentence
+    await pg.evaluate("var m=document.querySelector('.hmbox .hm');m.value='2';m.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate(S % "[q('.hmspd').hidden,q('.hmsv').hidden,q('.hmends').hidden,q('.hc').hidden,q('.hmsT').textContent]")
+    check('271 End stops: − end / + end show, the summary is one sentence', r == [True, True, False, True, 'The motor stops at −25° and +55° from zero, whatever the control asks.'], r)
+    # connected: the Test slider moves the channel and goes back to 0 when let go
+    await pg.evaluate("var m=document.querySelector('.hmbox .hm');m.value='1';m.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(150)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(600)
+    await pg.evaluate("mk6ChOpen(0)"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate(S % "[q('.hmst').textContent,q('.ht').disabled]")
+    check('271 connected: the status says so and the Test slider is on', r == ['hub connected', False], r)
+    await pg.evaluate("var x=document.querySelector('.hmbox .ht');x.value='60';x.dispatchEvent(new Event('input',{bubbles:true}))"); await pg.wait_for_timeout(120)
+    r1 = await pg.evaluate("[__t.rt.t[0], document.querySelector('.hmbox .htOut').textContent]")
+    await pg.evaluate("var x=document.querySelector('.hmbox .ht');x.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(120)
+    r2 = await pg.evaluate("[__t.rt.t[0], document.querySelector('.hmbox .ht').value]")
+    check('271 Test moves the servo while held and sends it back to the centre on let go', r1 == [60, '+60'] and r2 == [0, '0'], [r1, r2])
+    check('271 no page errors', not pg.errors, pg.errors)
+    await ctx.close()
+
 async def t_b268_oc(b):
     """Build 268 (Open Crown features): stall per H-hub, servo range Low / High, live motor position with Zero / Centre /
     end here, PF warning, balanced reverse slider, Open-source licences."""
@@ -5718,11 +5782,11 @@ async def t_b268_oc(b):
     check('268 opening channel A unfolds its Channel settings with the smart motor box', await pg.evaluate("!!document.querySelector('.hmbox').offsetParent&&document.querySelector('#chCard details.adv').open"))
     await pg.evaluate("var m=document.querySelector('.hmbox .hm');m.value='1';m.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("(()=>{var b=document.querySelector('.hmbox');return [!b.querySelector('.hmrng').hidden, b.querySelector('.hmal').textContent, b.querySelector('.ha').max, !b.querySelector('.hmpn').hidden, b.querySelector('.hz').disabled]})()")
-    check('268 servo box: Low range in degrees (up to 1080), and a note to connect for the motor buttons', r == [True, 'From (°)', '1080', True, True], r)
+    check('268 servo box: Low range in degrees (up to 1080), and a note to connect for the motor buttons', r == [True, '− end (°)', '1080', True, True], r)
     await pg.evaluate("document.querySelector('.hmbox .hmr [data-r=\"1\"]').click()"); await pg.wait_for_timeout(150)
     await pg.evaluate("var x=document.querySelector('.hmbox .hb');x.value='1000';x.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(150)
     r = await pg.evaluate("[__t.C.ch[0].hr, __t.C.ch[0].hb, document.querySelector('.hmbox .hmbl').textContent, JSON.parse(mk6HallCfg()).servo[0]]")
-    check('268 High range: ends in turns, 1000 turns kept as 360000 degrees and sent', r[0] == 1 and r[1] == 360000 and r[2] == 'To (turns)' and r[3]['hi'] == 360000 and r[3]['u'] == 395000, r)
+    check('268 High range: ends in turns, 1000 turns kept as 360000 degrees and sent', r[0] == 1 and r[1] == 360000 and r[2] == '+ end (turns)' and r[3]['hi'] == 360000 and r[3]['u'] == 395000, r)
     await pg.evaluate("document.querySelector('.hmbox .hmr [data-r=\"0\"]').click()"); await pg.wait_for_timeout(150)
     check('268 back to Low brings the ends in to 3 turns', await pg.evaluate("[__t.C.ch[0].hr,__t.C.ch[0].hb]") == [0, 1080])
     # connected: the position is asked every 400 ms only while the box is shown
@@ -6078,7 +6142,7 @@ async def t_b259_winch_pos(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)
