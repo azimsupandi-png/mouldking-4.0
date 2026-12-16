@@ -1416,7 +1416,8 @@
     if(!tb.hidden){var gi=-1;[].forEach.call(tb.querySelectorAll('button'),function(b,j){var on=+b.getAttribute('data-s')===NH.slot;if(on) gi=j;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
       if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){pillHap(tb);tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
     // picture: the model's photo, else the hub
-    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||'img/pf/hubpic.webp';
+    // build 274: a LEGO hub shows its own picture (Technic or City)
+    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
     pic.classList.toggle('ph',!!C.photo);pic.classList.toggle('off',!S.connected);
     // ports round the picture
