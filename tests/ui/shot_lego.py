@@ -1,4 +1,4 @@
-"""Pictures of the real app (Playwright, fake Android bridge): LEGO Powered Up / Control+ hubs of build 275.
+"""Pictures of the real app (Playwright, fake Android bridge): LEGO Powered Up / Control+ hubs of build 277.
 Saves PNGs in tests/ui/shots/. Run by .github/workflows/ui-shots.yml, not part of the tests."""
 import asyncio, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,7 @@ HIDE = "[...document.querySelectorAll('body *')].forEach(e=>{var p=getComputedSt
 PF = "['lg_l','lg_xl','lg_m','lg_xl','','','lg_m','lg_l','','','','','','','','','','']"
 SEED = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
         "{id:'m1',name:'Technic car',cfg:{layout:'board',hubs:[0,1,-1],hubT:[24,22,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},{a:'90:84:2B:00:00:02',n:'HUB NO.4'},null],"
-        "pf:" + PF + ",board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
+        "pf:" + PF + ",board:[{k:'s',c:0,w:1}]}},{id:'m2',name:'City train',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[22,6,6],board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
 
 async def shot(pg, sel, name, keep):
     await pg.wait_for_timeout(500)
@@ -54,6 +54,14 @@ async def main():
         await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300)
         await pg.evaluate("var h=document.getElementById('hubGo');h&&!h.hidden&&h.click()"); await pg.wait_for_timeout(600)
         await shot(pg, '#wizSheet', 'lego-4-connect-sheet.png', '#wizSheet')
+        await pg.evaluate("var x=document.getElementById('wizSheet');x&&x.close&&x.open&&x.close()"); await pg.wait_for_timeout(300)
+        # Channels & motors: the longer power slider
+        await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(300)
+        await pg.evaluate("document.getElementById('mCh').click()"); await pg.wait_for_timeout(600)
+        await shot(pg, '#chCard .ch', 'lego-5-channel-slider.png', '#chCard')
+        # Models: the model in use wears the red metal ring
+        await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(700)
+        await shot(pg, '#mList', 'lego-6-models-red-ring.png', '#mList')
         print('errors:', pg.errors)
         await ctx.close(); await b.close()
     print(sorted(os.listdir(OUT)))

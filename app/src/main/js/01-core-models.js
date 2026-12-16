@@ -719,14 +719,14 @@ try{
   function isOnOff(s){return !!C.hubT&&C.hubT[s]===40}
   // Mould King MK 5.0 tank module (type 5): A drive, B turret, C fire, D turn on the spot, E turret lock; no F
   function isMk5(s){return !!C.hubT&&C.hubT[s]===5}
-  function typeTag(s,mk){return isLego(s)?(C.hubT[s]===24?' · LEGO Technic':' · LEGO City'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
+  function typeTag(s,mk){return isLego(s)?(C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
   // build 273: hub type of a device from a Bluetooth scan: 16 H6.0 / 14 H4.0 (name YX-..), 24 LEGO Technic or Move Hub,
   // 22 LEGO City or Technic Small Hub (LEGO's manufacturer id 0397, then the hub kind in its second byte), else 0
   function scanHubType(r){var n=String(r&&r.n||'');if(/^YX-0[26]/i.test(n)) return 16;if(/^YX-\d/i.test(n)) return 14;
     var m=/0397:\s*[0-9A-F]{2}\s+([0-9A-F]{2})/i.exec(String(r&&r.m||''));
     if(m){var k=parseInt(m[1],16);return k===0x80||k===0x40?24:k===0x41||k===0x83?22:0}
     return /00001623-1212-efde-1623-785feabcd123/i.test(String(r&&r.u||''))?24:0}
-  function hubTypeName(t){return t===24?'LEGO Technic hub':t===22?'LEGO City hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
+  function hubTypeName(t){return t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
   function hubAddr(s){return C.hubA&&C.hubA[s]?C.hubA[s].a:''}
   // a Mould King 4.0 hub has ports A-D only, so its E and F channels do not exist
   function isActive(i){var s=(i/PER)|0;return slotOn(s)&&i%PER<hubPorts(s)}

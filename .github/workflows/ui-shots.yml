@@ -27,7 +27,7 @@ jobs:
       - name: Take the pictures
         run: python tests/ui/shot_servo.py
 
-      - name: Take the LEGO hub pictures (build 275)
+      - name: Take the LEGO hub pictures (build 277)
         run: python tests/ui/shot_lego.py
 
       - uses: actions/upload-artifact@v5
