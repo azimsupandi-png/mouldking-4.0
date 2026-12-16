@@ -1506,7 +1506,7 @@
   }
   // build 159: every button, row and switch gives the same short tap (widgets on the board keep their own feel)
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,.btn,.v2-li,[role=switch],[role=button]');
-    if(!b||b.disabled||b.closest('.bdw,.bk-cv')) return;mk6Hap('tap')},true);
+    if(!b||b.disabled||b.closest('.bdw,.bk-cv,.nh-tabs,.gp-tabs,.gp-pads')) return;mk6Hap('tap')},true); // build 273: the sliding pills give their own 'slide'
   v2Click('#nhSwitch',function(){v2Go('models')});
   window.mk6Nh={paint:nhPaint,close:nhSheetClose,open:nhSheet,isOpen:function(){return !!NH.sh}};
   nhPaint();
