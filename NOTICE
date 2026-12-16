@@ -1,0 +1,32 @@
+MK6 Console
+Copyright (c) 2026 azimsupandi
+
+MK6 Console's code is its own. It was written with these open-source projects as references, and some
+icons are drawn from icon sets. Their licences are kept in full in app/src/main/assets/licenses/ and are
+shown in the app under Settings > About > Open-source licences.
+
+Open Crown (https://github.com/matakobrynky/OpenCrown)
+  MIT License, Copyright (c) 2026 matakobrynky
+  H4.0 / H6.0 hub protocol (HallProtocol.java, HallHub.java), MK 4.0 on/off codes (Mk6Advertiser.java),
+  per-hub stall protection, servo and end points from the motor's real position, long-range servo,
+  balanced reverse slider.
+  -> licenses/opencrown.txt
+
+mkconnect-python (https://github.com/J0EK3R/mkconnect-python)
+  MIT License, Copyright (c) 2024 J0EK3R
+  MK 6.0 / 4.0 advertising: payload layout, CRC16, BLE whitening, default hub ID 7B A7
+  (Mk6Crypt.java, Mk6Advertiser.java).
+  -> licenses/mkconnect-python.txt
+
+bluetooth-protocols (https://github.com/J0EK3R/bluetooth-protocols)
+  MIT License, Copyright (c) 2026 J0EK3R
+  MK 5.0 tank module and other-sender detection (Mk6Advertiser.java, OtherSenderCheck.java).
+  -> licenses/bluetooth-protocols.txt
+
+Lucide (https://lucide.dev)
+  ISC License. Interface and model icons.
+  -> licenses/lucide.txt
+
+Google Material Symbols (https://fonts.google.com/icons)
+  Apache License 2.0. Model icons.
+  -> licenses/material-symbols.txt

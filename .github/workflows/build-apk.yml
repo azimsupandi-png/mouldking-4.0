@@ -1,0 +1,154 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ui_tests:
+        description: 'Also run the UI tests (about 12 minutes of Actions time)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  # The UI tests run on the computer before every push, so on push they are skipped here to save Actions minutes.
+  # Run them in CI from Actions > Build APK > Run workflow with "Also run the UI tests" ticked.
+  test:
+    if: github.event_name == 'workflow_dispatch' && inputs.ui_tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: UI tests (fake Android bridge - clicks, hold, idle, graphics, sharing, 360 px)
+        run: python tests/ui/test_ui.py
+
+      - name: Page memory-leak test (switch screens 30 rounds; heap, DOM nodes, listeners, timers stay level)
+        run: python tests/ui/test_leak.py
+
+      - name: UI tests again on the minified app.js (what the APK ships)
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py
+
+  build:
+    needs: test
+    if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    env:
+      RT: ${{ secrets.RELEASES_TOKEN }}
+      # builds from main look for updates (the feed is the public releases repo below)
+      MK6_UPDATE_CHECK: '1'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Safety watchdog, BLE advertiser and protocol tests (JVM, stubbed Android)
+        run: |
+          mkdir -p build/jvmtest
+          javac -d build/jvmtest $(find tests/jvm -name '*.java') \
+            app/src/main/java/com/azimsupandi/mk6console/Mk6Advertiser.java \
+            app/src/main/java/com/azimsupandi/mk6console/Mk6Crypt.java \
+            app/src/main/java/com/azimsupandi/mk6console/ConnLog.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallProtocol.java \
+            app/src/main/java/com/azimsupandi/mk6console/HubSpec.java \
+            app/src/main/java/com/azimsupandi/mk6console/CrashGuard.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallQueue.java \
+            app/src/main/java/com/azimsupandi/mk6console/OtherSenderCheck.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallRetry.java
+          java -cp build/jvmtest com.azimsupandi.mk6console.Mk6AdvertiserTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.ProtocolTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.HubTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.SafetyTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.OtherSenderCheckTest
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Build number must not go down (file BUILD; the app's version is 300 + build)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          B=$(tr -d '[:space:]' < BUILD)
+          echo "B=$B" >> "$GITHUB_ENV"
+          PREV=$(gh release view latest --json name -q .name 2>/dev/null | grep -o 'build [0-9]*' | grep -o '[0-9]*' || true)
+          echo "build $B, the latest release is build ${PREV:-none}"
+          if [ -n "$PREV" ] && [ "$B" -lt "$PREV" ]; then
+            echo "::error::BUILD is $B but the latest release is build $PREV. Raise the number in BUILD, or phones can't install this build over the old one."
+            exit 1
+          fi
+
+      - name: Minify app.js (smaller, faster start)
+        run: npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+
+      - name: Shrink index.html (CSS and markup whitespace)
+        run: python3 tools/min_html.py
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/MK6-Console.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: MK6-Console-apk
+          path: out/MK6-Console.apk
+
+      - name: Publish to "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest out/MK6-Console.apk \
+            --title "MK6 Console (build $B)" \
+            --notes "Automatic build from ${{ github.sha }}" \
+            --target ${{ github.sha }}
+
+      # The code repo is private, so the app checks for updates in a public repo that only holds the APK.
+      # Needs the secret RELEASES_TOKEN (fine-grained token, Contents: read and write on mk6-console-releases).
+      - name: Publish to the public releases repo
+        if: env.RT != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          R: azimsupandi-png/mk6-console-releases
+        run: |
+          # an empty repo has no commit to tag, so give it a README first
+          if ! gh api repos/$R/contents/README.md >/dev/null 2>&1; then
+            printf '# MK6 Console releases\n\nAPK builds of MK6 Console. Download the newest from Releases.\n' | base64 -w0 > readme.b64
+            gh api -X PUT repos/$R/contents/README.md -f message="Add README" -f content="$(cat readme.b64)"
+          fi
+          # release notes = this commit's message without the attribution lines
+          git log -1 --format=%B | grep -v -E '^(Co-Authored-By|Claude-Session):' > notes.txt
+          gh release delete latest -R $R --yes --cleanup-tag || true
+          gh release create latest out/MK6-Console.apk -R $R \
+            --title "MK6 Console (build $B)" \
+            --notes-file notes.txt
