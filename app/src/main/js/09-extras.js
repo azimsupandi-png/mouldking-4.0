@@ -913,7 +913,7 @@
 
   // ---- Home: model card with the hub's ports around its picture (tap a port for a quick panel) + hub tools as rows ----
   var NH={slot:0,sh:null,tt:0};
-  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo'};
+  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'};
   function nhPart(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
   function nhIc(d,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
   var NHI={bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17" />',bat:'<path d="M22 14v-4" /><rect x="2" y="6" width="16" height="12" rx="2" />',sig:'<path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V7"/>',

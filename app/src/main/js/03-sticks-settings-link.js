@@ -300,7 +300,8 @@
     var was=C.hubT[s];
     var h=C.hubs.slice();h[s]=v;if(ty) C.hubT[s]=ty;
     if(C.hubT[s]===5&&was!==5) mk5Names(s);
-    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]) h[t]=-1;
+    // build 273: LEGO hubs are told apart by their Bluetooth address, so two can share a module number
+    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&C.hubT[s]!==22&&C.hubT[s]!==24) h[t]=-1;
     C.hubs=cleanHubs(h,C.hubT);
     stopPlay(true);
     for(var i=0;i<NMAX;i++) if(!isActive(i)){rt.t[i]=0;rt.o[i]=0;if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}}
@@ -317,7 +318,7 @@
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.hchg button');if(!b) return;var g=b.parentNode,sel=document.getElementById(g.getAttribute('data-for'));
     if(!sel||sel.disabled||sel.value===b.getAttribute('data-v')) return;sel.value=b.getAttribute('data-v');sel.dispatchEvent(new Event('change'));hubChips()});
   HSLOTS.forEach(function(s){var sel=$('#hub'+s);sel.addEventListener('change',function(){onHubChange(s,+sel.value)});
-    var ty=$('#hubT'+s);if(ty) ty.addEventListener('change',function(){var tv=+ty.value;onHubChange(s,C.hubs[s],tv===4||tv===5||tv===40||tv===14||tv===16?tv:6)})});
+    var ty=$('#hubT'+s);if(ty) ty.addEventListener('change',function(){var tv=+ty.value;onHubChange(s,C.hubs[s],HUB_TYPES.indexOf(tv)>0?tv:6)})});
   if(NB){
     $('#note').textContent='Frames are broadcast over Bluetooth straight to the Mould King hubs. Put each hub in Bluetooth mode, tap Connect hub and wait until it says Hub active. With several hubs each one is updated in turn, so expect slightly slower response.';
   }

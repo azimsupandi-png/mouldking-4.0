@@ -1467,7 +1467,7 @@
         '<label class="msc-row"><input class="msc" type="checkbox"><span>Scale to Max <small>(the full travel reaches Max power; off = cut off at Max)</small></span></label>'+
         '<label><span class="set-top"><span>Reverse top speed</span><output class="rmaxOut"></output></span><input class="rmax" type="range" min="10" max="105" step="5"></label>'+
         '<label><span class="set-top"><span>Acceleration smoothing</span><output class="rmpOut"></output></span><input class="rmp" type="range" min="0" max="105" step="5"></label>'+
-        '<div class="hmbox" hidden><label><span class="set-top"><span>Smart motor mode (H-hub)</span></span><select class="hm"><option value="0">Normal (speed)</option><option value="1">Servo (position)</option><option value="2">End stops</option></select></label>'+
+        '<div class="hmbox" hidden><label><span class="set-top"><span>Smart motor mode (H-hub or LEGO)</span></span><select class="hm"><option value="0">Normal (speed)</option><option value="1">Servo (position)</option><option value="2">End stops</option></select></label>'+
         '<p class="note hmpf" hidden>PF motors do not move in servo mode or with end stops. Use Normal (speed).</p>'+
         // build 271: the box in three parts like Open Crown's servo and end stop cards (Setup, Position and limits, Speed and test)
         '<div class="hmsec hmset"><div class="hmh">Setup</div>'+
@@ -1602,6 +1602,8 @@
       q('.hmset').hidden=c.hm===0;q('.hmlim').hidden=c.hm===0;q('.hmspd').hidden=c.hm!==1;
       q('.hmsv').hidden=c.hm!==1;q('.hmends').hidden=c.hm!==2;q('.hc').hidden=c.hm!==1;
       [].forEach.call(r.hmbox.querySelectorAll('.hmr [data-r]'),function(b){b.setAttribute('aria-checked',String(+b.getAttribute('data-r')===(c.hr===1?1:0)))});
+      // build 273: LEGO motors report whole degrees, so the M / L or XL choice (Mould King steps a turn) is not needed
+      var hmo=r.hmbox.querySelector('.hmmot');if(hmo) hmo.hidden=isLego((i/PER)|0);
       var xl=partOf(i)==='xl';[].forEach.call(r.hmbox.querySelectorAll('.hmm [data-m]'),function(b){b.setAttribute('aria-checked',String((b.getAttribute('data-m')==='xl')===xl))});
       hmShow(c);hallPosPaint(i,r);hallPfPaint(i,r)}
     function hmSend(){save();if(S.connected) sendHallCfg()}
@@ -1662,7 +1664,7 @@
   function drawCurve(i){if(refs[i]&&refs[i].cve) refs[i].cve.redraw()}
   // ---- build 268: smart motor position (H-hubs), asked every 400 ms only while a channel's motor box is open ----
   function hallIdx(i){return activeSlots().indexOf((i/PER)|0)}
-  function hallU(i){return partOf(i)==='xl'?590000:395000}
+  function hallU(i){return isLego((i/PER)|0)?360:partOf(i)==='xl'?590000:395000}
   function hallPosDeg(i){var h=hallIdx(i),t=HPOS[h+':'+(i%PER)];return t==null||!S.connected?null:t*360/hallU(i)}
   window.onHallPos=function(h,p,ticks){HPOS[h+':'+p]=+ticks||0;var s=activeSlots()[h];if(s==null) return;var i=s*PER+p,r=refs&&refs[i];if(r) hallPosPaint(i,r)};
   function hallPosPaint(i,r){var c=C.ch[i],d=hallPosDeg(i),on=S.connected&&!!(NB&&NB.hallPos);

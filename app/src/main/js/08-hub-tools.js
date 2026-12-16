@@ -152,7 +152,7 @@
   // build 268 (from Open Crown, MIT): stall protection per H-hub. Off is recommended: the hub's protection cut PF motors
   // so they jerked. Don't change sends nothing, so the hub keeps what it remembers. Older models keep their single switch.
   var HSTV=[['off','Off (recommended)'],['on','On'],['keep','Don\u2019t change']];
-  function hStallPaint(){var bx=$('#hStallBox');if(!bx) return;var sl=activeSlots().filter(function(s){return isHall(s)});
+  function hStallPaint(){var bx=$('#hStallBox');if(!bx) return;var sl=activeSlots().filter(function(s){return isHH(s)});
     bx.hidden=!sl.length;if(!sl.length){bx.innerHTML='';bx._k='';return}
     var key=sl.map(function(s){return s+':'+C.hubT[s]+':'+((C.hst&&C.hst[s])||'off')}).join();if(bx._k===key) return;bx._k=key;
     bx.innerHTML='<p class="hst-h">Stall protection (H4.0 / H6.0 hubs)</p>';
@@ -192,14 +192,15 @@
     var ul=$('#hFindList');if(!ul) return;ul.textContent='';
     if(hFindSlot<0) return;
     var d={list:[]};try{d=NB&&NB.scanResults?JSON.parse(NB.scanResults()||'{}'):d}catch(_){}
-    var hubs=(d.list||[]).filter(function(r){return /^YX-\d/i.test(r.n||'')});
-    if(!hubs.length){var e=document.createElement('li');e.textContent=d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0 hub found. Switch it on, close the Mould King app and try again.';ul.appendChild(e)}
+    var hubs=(d.list||[]).filter(function(r){return scanHubType(r)>0});
+    if(!hubs.length){var e=document.createElement('li');e.textContent=d.scanning?'Looking for hubs. Switch the hub on (press a LEGO hub\u2019s button so its light blinks) and hold the phone close.':'No H4.0 / H6.0 or LEGO hub found. Switch it on, close the Mould King or LEGO app and try again.';ul.appendChild(e)}
     hubs.forEach(function(r){var li=document.createElement('li');li.className='hub';li.tabIndex=0;li.setAttribute('role','button');
-      var b=document.createElement('b');b.textContent=r.n+' · '+r.a;li.appendChild(b);
-      var sm=document.createElement('small');sm.textContent=r.r+' dBm · tap to use for hub '+(hFindSlot+1);li.appendChild(sm);
-      var pick=function(){var s=hFindSlot;C.hubA[s]={a:String(r.a).toUpperCase(),n:r.n};
-        var ports=/^YX-0[26]/i.test(r.n)?16:14;if(C.hubT[s]!==ports){C.hubT[s]=ports;onHubChange(s,C.hubs[s],ports)}
-        hFindStop();save();window.hAddrPaint();syncAll();toast('Hub '+(s+1)+': '+r.n)};
+      var ty=scanHubType(r),nm=r.n||hubTypeName(ty);
+      var b=document.createElement('b');b.textContent=nm+' · '+r.a;li.appendChild(b);
+      var sm=document.createElement('small');sm.textContent=(ty>=22?hubTypeName(ty)+' · ':'')+r.r+' dBm · tap to use for hub '+(hFindSlot+1);li.appendChild(sm);
+      var pick=function(){var s=hFindSlot;C.hubA[s]={a:String(r.a).toUpperCase(),n:nm};
+        var ports=ty;if(C.hubT[s]!==ports){C.hubT[s]=ports;onHubChange(s,C.hubs[s],ports)}
+        hFindStop();save();window.hAddrPaint();syncAll();toast('Hub '+(s+1)+': '+nm)};
       li.addEventListener('click',pick);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});ul.appendChild(li)});
   }
   function hFindStop(){hFindSlot=-1;clearInterval(hFindTimer);try{NB&&NB.scanStop&&NB.scanStop()}catch(_){}}
@@ -211,7 +212,7 @@
     window.hAddrPaint();
   }
   // ---- Connect sheet (Home › Connect): set up to three hubs (type and module), find H4.0 / H6.0 hubs, then connect ----
-  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)']];
+  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Technic'],[22,'LEGO City']];
   function wizOpen(){
     var old=document.getElementById('wizSheet');if(old) old.remove();
     var ov=document.createElement('div');ov.id='wizSheet';ov.className='gedit';
@@ -239,13 +240,13 @@
         sm.addEventListener('change',function(){onHubChange(s,+sm.value);paintRows()});
         st.addEventListener('change',function(){onHubChange(s,C.hubs[s],+st.value);paintRows()});
         r.appendChild(sm);r.appendChild(st);
-        if(C.hubs[s]>=0&&isHall(s)){var a=hubAddr(s),n=mk('small',null,'wz-addr');n.textContent=a?((C.hubA[s].n||'hub')+' · '+a):tr2('Not found yet: tap Find H4.0 / H6.0 hubs');if(!a) n.classList.add('warn');r.appendChild(n)}
+        if(C.hubs[s]>=0&&isHall(s)){var a=hubAddr(s),n=mk('small',null,'wz-addr');n.textContent=a?((C.hubA[s].n||'hub')+' · '+a):tr2('Not found yet: tap Find H4.0 / H6.0 / LEGO hubs');if(!a) n.classList.add('warn');r.appendChild(n)}
         rows.appendChild(r)});
       cb.disabled=!hubsReadyQuiet();
     }
     function hubsReadyQuiet(){return activeSlots().every(function(s){return !isHall(s)||!!hubAddr(s)})}
     var ul=mk('ul',null,'v2-ins');ul.hidden=true;
-    var sb=btn('Find H4.0 / H6.0 hubs',scan);
+    var sb=btn('Find H4.0 / H6.0 / LEGO hubs',scan);
     bx.appendChild(sb);bx.appendChild(ul);
     // a found H hub goes to the H hub row still waiting for an address, else to a free row, else to Hub 1
     function slotFor(){
@@ -254,20 +255,21 @@
     }
     function paint(){
       var d={list:[]};try{d=NB&&NB.scanResults?JSON.parse(NB.scanResults()||'{}'):d}catch(_){}
-      var hubs=(d.list||[]).filter(function(r){return /^YX-\d/i.test(r.n||'')});
+      var hubs=(d.list||[]).filter(function(r){return scanHubType(r)>0});
       ul.textContent='';ul.hidden=false;
       hubs.forEach(function(r){var li=document.createElement('li');li.className='hub';li.tabIndex=0;li.setAttribute('role','button');
-        var b=document.createElement('b');b.textContent=r.n+' · '+r.a;li.appendChild(b);
-        var sm=document.createElement('small');sm.textContent=r.r+' dBm';li.appendChild(sm);
-        var pick=function(){var s=slotFor(),ty=/^YX-0[26]/i.test(r.n)?16:14;
-          C.hubA[s]={a:String(r.a).toUpperCase(),n:r.n||''};onHubChange(s,C.hubs[s]>=0?C.hubs[s]:0,ty);
-          stopScan();sb.textContent=tr2('Find H4.0 / H6.0 hubs');ul.hidden=true;paintRows();toast('Hub '+(s+1)+': '+r.n)};
+        var ty=scanHubType(r),nm=r.n||hubTypeName(ty);
+        var b=document.createElement('b');b.textContent=nm+' · '+r.a;li.appendChild(b);
+        var sm=document.createElement('small');sm.textContent=(ty>=22?hubTypeName(ty)+' · ':'')+r.r+' dBm';li.appendChild(sm);
+        var pick=function(){var s=slotFor();
+          C.hubA[s]={a:String(r.a).toUpperCase(),n:nm};onHubChange(s,C.hubs[s]>=0?C.hubs[s]:0,ty);
+          stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');ul.hidden=true;paintRows();toast('Hub '+(s+1)+': '+nm)};
         li.addEventListener('click',pick);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});ul.appendChild(li)});
-      if(!hubs.length){var e=document.createElement('li');e.textContent=tr2(d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0 hub found. Switch it on, close the Mould King app and try again.');ul.appendChild(e)}
-      if(!d.scanning&&timer){clearInterval(timer);timer=0;sb.textContent=tr2('Find H4.0 / H6.0 hubs')}
+      if(!hubs.length){var e=document.createElement('li');e.textContent=tr2(d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0 or LEGO hub found. Switch it on, close the Mould King or LEGO app and try again.');ul.appendChild(e)}
+      if(!d.scanning&&timer){clearInterval(timer);timer=0;sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs')}
     }
     function scan(){
-      if(timer){stopScan();sb.textContent=tr2('Find H4.0 / H6.0 hubs');ul.hidden=true;return}
+      if(timer){stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');ul.hidden=true;return}
       if(!(NB&&NB.scanStart)){toast('Finding a hub works in the Android app.');return}
       try{NB.scanStart()}catch(_){}
       sb.textContent=tr2('Stop');timer=setInterval(paint,800);setTimeout(paint,300);
@@ -290,9 +292,9 @@
     if(d.err){var e=document.createElement('li');e.textContent='The scan failed (code '+d.err+'). Turn Bluetooth off and on, then try again.';ul.appendChild(e)}
     else if(!(d.list||[]).length){var e2=document.createElement('li');e2.textContent=d.scanning?'Looking for devices…':'No devices yet. Turn the hub on, hold the phone close and scan.';ul.appendChild(e2)}
     (d.list||[]).forEach(function(r){
-      var li=document.createElement('li'),isHub=/^YX-\d/i.test(r.n||'');
+      var li=document.createElement('li'),ht=scanHubType(r),isHub=ht>0;
       if(isHub) li.className='hub';
-      var b=document.createElement('b');b.textContent=(r.n||'(no name)')+(isHub?'  · Mould King hub':'');li.appendChild(b);
+      var b=document.createElement('b');b.textContent=(r.n||'(no name)')+(isHub?(ht>=22?'  · '+hubTypeName(ht):'  · Mould King hub'):'');li.appendChild(b);
       var s1=document.createElement('small');s1.textContent=r.r+' dBm · '+r.a;li.appendChild(s1);
       if(r.m){var s2=document.createElement('small');s2.textContent='Manufacturer data '+r.m;li.appendChild(s2)}
       if(r.u){var s3=document.createElement('small');s3.textContent='Services '+r.u;li.appendChild(s3)}
@@ -398,7 +400,8 @@
     // build 268: the channel cards (Channel settings) and the H-hub options
     ['Reverse top speed','Channels & motors \u203a a channel \u203a Channel settings','m-ch','#chCard','channel settings reverse smoothing curve max power start power'],
     ['Smart motor mode','Servo, end stops, range, motor position (H-hubs)','m-ch','#chCard','servo end stops position zero centre range turns'],
-    ['Stall protection','Per H4.0 / H6.0 hub: Off, On or Don\u2019t change','h-hubs','#hStallBox','stall blocked motor jerk']];
+    ['Stall protection','Per H4.0 / H6.0 hub: Off, On or Don\u2019t change','h-hubs','#hStallBox','stall blocked motor jerk'],
+    ['LEGO hubs','LEGO Technic and City hubs: hub type, Find hub, M, L and XL motors','h-hubs','#hubCard','lego powered up control plus technic city 88012 88009 88008 88013 88014']];
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};

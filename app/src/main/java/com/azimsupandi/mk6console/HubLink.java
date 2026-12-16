@@ -41,7 +41,7 @@ final class HubLink {
 
     private HubSpec spec;
     private Mk6Advertiser adv;
-    private final List<HallHub> halls = new ArrayList<>();
+    private final List<DirectHub> halls = new ArrayList<>();
     private boolean[][] smart;
     private boolean running;
     private boolean stopping;
@@ -90,7 +90,7 @@ final class HubLink {
         StringBuilder d = new StringBuilder();
         for (HubSpec.Hub h : s.hubs) {
             if (d.length() > 0) d.append(", ");
-            d.append(h.isHall() ? "H" + h.ports + " " + h.addr : (Mk6Advertiser.isMk5Mod(h.adv) ? "5.0 tank" : Mk6Advertiser.isOnOffMod(h.adv) ? "4.0 on/off M" + (h.adv - 19) : h.adv >= Mk6Advertiser.MK4 ? "4.0 M" + (h.adv - 9) : "6.0 M" + (h.adv + 1)));
+            d.append(h.isLego() ? "LEGO " + h.ports + "-port " + h.addr : h.isHall() ? "H" + h.ports + " " + h.addr : (Mk6Advertiser.isMk5Mod(h.adv) ? "5.0 tank" : Mk6Advertiser.isOnOffMod(h.adv) ? "4.0 on/off M" + (h.adv - 19) : h.adv >= Mk6Advertiser.MK4 ? "4.0 M" + (h.adv - 9) : "6.0 M" + (h.adv + 1)));
         }
         ConnLog.add("Link start: " + d);
         listener.onState("connecting");
@@ -99,22 +99,24 @@ final class HubLink {
             HubSpec.Hub h = s.hubs.get(i);
             if (!h.isHall()) continue;
             final int pos = i;
-            HallHub hh = new HallHub(context, h.addr, h.ports, new HallHub.Listener() {
+            DirectHub.Listener dl = new DirectHub.Listener() {
                 @Override
-                public void onState(HallHub hub, int state, String msg) {
+                public void onState(DirectHub hub, int state, String msg) {
                     hallState(hub, state, msg);
                 }
 
                 @Override
-                public void onSmartPorts(HallHub hub, boolean[] sm) {
+                public void onSmartPorts(DirectHub hub, boolean[] sm) {
                     smart[pos] = sm;
                 }
 
                 @Override
-                public void onPosition(HallHub hub, int port, long ticks) {
+                public void onPosition(DirectHub hub, int port, long ticks) {
                     if (posListener != null) posListener.onPosition(pos, port, ticks);
                 }
-            });
+            };
+            // build 273: a LEGO hub's light shows its place in the model (Hub 1 blue, 2 green, 3 yellow)
+            DirectHub hh = h.isLego() ? new LegoHub(context, h.addr, h.ports, i, dl) : new HallHub(context, h.addr, h.ports, dl);
             hallOf[i] = halls.size();
             halls.add(hh);
         }
@@ -127,7 +129,7 @@ final class HubLink {
         }
         if (silent) return;
         applyConfig();
-        for (HallHub hh : halls) hh.connect();
+        for (DirectHub hh : halls) hh.connect();
         if (am.length == 0 && halls.isEmpty()) problem("error");
     }
 
@@ -166,11 +168,11 @@ final class HubLink {
         }
     }
 
-    private void hallState(HallHub hub, int state, String msg) {
-        if (state == HallHub.ACTIVE) {
+    private void hallState(DirectHub hub, int state, String msg) {
+        if (state == DirectHub.ACTIVE) {
             hallReady++;
             checkReady();
-        } else if (state == HallHub.CLOSED) {
+        } else if (state == DirectHub.CLOSED) {
             hallDone++;
             if (msg != null && !stopping) problem("error");
             else checkStopped();
@@ -187,7 +189,7 @@ final class HubLink {
 
     private void teardown() {
         if (adv != null && adv.isActive()) adv.stop();
-        for (HallHub hh : halls) hh.close();
+        for (DirectHub hh : halls) hh.close();
         if ((adv == null || !adv.isActive()) && hallDone >= halls.size()) finish();
     }
 
@@ -204,7 +206,7 @@ final class HubLink {
         ConnLog.add("Link stop requested");
         if (adv != null && adv.isActive()) adv.stop();
         else advDone = true;
-        for (HallHub hh : halls) hh.close();
+        for (DirectHub hh : halls) hh.close();
         checkStopped();
     }
 
@@ -225,7 +227,7 @@ final class HubLink {
      */
     void panic(java.util.function.LongConsumer sleep) {
         try {
-            for (HallHub hh : new ArrayList<>(halls)) hh.panic(sleep);
+            for (DirectHub hh : new ArrayList<>(halls)) hh.panic(sleep);
         } catch (RuntimeException ignored) {
         }
         try {
@@ -237,7 +239,7 @@ final class HubLink {
 
     void destroy() {
         if (adv != null) adv.destroy();
-        for (HallHub hh : halls) hh.close();
+        for (DirectHub hh : halls) hh.close();
         running = false;
         stopping = false;
     }
@@ -262,17 +264,17 @@ final class HubLink {
 
     /** Build 268: zero a smart motor here (h = position of the hub in the hub list). */
     void zero(int h, int port) {
-        HallHub hh = hallAt(h);
+        DirectHub hh = hallAt(h);
         if (hh != null) hh.zero(port);
     }
 
     /** Build 268: ask where a smart motor is; the answer goes to the PosListener. */
     void requestPosition(int h, int port) {
-        HallHub hh = hallAt(h);
+        DirectHub hh = hallAt(h);
         if (hh != null) hh.requestPosition(port);
     }
 
-    private HallHub hallAt(int h) {
+    private DirectHub hallAt(int h) {
         if (h < 0 || h >= hallOf.length) return null;
         int k = hallOf[h];
         return k >= 0 && k < halls.size() ? halls.get(k) : null;
@@ -321,14 +323,14 @@ final class HubLink {
      */
     boolean quietForPad(long ms) {
         if (!running || stopping || silent || adv == null) return false;
-        for (HallHub hh : halls) if (hh.isMoving()) return false;
+        for (DirectHub hh : halls) if (hh.isMoving()) return false;
         return adv.quiet(ms);
     }
 
     /** Flat frame: hub i channel j at index i*6+j in the order of the hubs given to start(), -100..100. */
     void setIdle(boolean on) {
         if (adv != null) adv.setIdle(on);
-        for (HallHub hh : halls) hh.setIdle(on);
+        for (DirectHub hh : halls) hh.setIdle(on);
     }
 
     void setFrame(int[] frame) {
@@ -366,7 +368,7 @@ final class HubLink {
                     o.put("ok", 0).put("fail", 0).put("watchdog", 0).put("tx", JSONObject.NULL).put("err", 0).put("errAgo", -1);
                 }
                 long ok = o.optLong("ok", 0);
-                for (HallHub hh : halls) ok += hh.sent();
+                for (DirectHub hh : halls) ok += hh.sent();
                 o.put("ok", ok);
                 o.put("frames", statFrames);
                 o.put("hubs", n);

@@ -31,21 +31,7 @@ import java.util.UUID;
  * watchdog: if the page stops sending frames while something moves, every port is set to 0.
  */
 @SuppressLint("MissingPermission")
-final class HallHub {
-    static final int CONNECTING = 0;
-    static final int ACTIVE = 1;
-    static final int CLOSED = 2;
-
-    interface Listener {
-        /** @param msg short reason when the state is CLOSED because of a problem, else null */
-        void onState(HallHub hub, int state, String msg);
-
-        /** Which ports have a smart motor, from a heartbeat reply. */
-        void onSmartPorts(HallHub hub, boolean[] smart);
-
-        /** Build 268: where a port's smart motor is, in raw position units (answer to requestPosition). */
-        void onPosition(HallHub hub, int port, long ticks);
-    }
+final class HallHub implements DirectHub {
 
     /** Stall protection: KEEP sends nothing (the hub remembers its own setting). */
     static final int STALL_KEEP = -1, STALL_OFF = 0, STALL_ON = 1;
@@ -57,7 +43,7 @@ final class HallHub {
     final String address;
     final int ports;
     private final Context context;
-    private final Listener listener;
+    private final DirectHub.Listener listener;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     private BluetoothGatt gatt;
@@ -99,7 +85,7 @@ final class HallHub {
     private final int[] servoSpeeds = new int[6];
     private String lastAngleSent;
 
-    HallHub(Context context, String address, int ports, Listener listener) {
+    HallHub(Context context, String address, int ports, DirectHub.Listener listener) {
         this.context = context;
         this.address = address;
         this.ports = ports;
@@ -108,13 +94,13 @@ final class HallHub {
         this.values = new float[ports];
     }
 
-    boolean isLinked() { return linked && !closed; }
+    public boolean isLinked() { return linked && !closed; }
     /** True while the last frame had a port not at 0. */
-    boolean isMoving() { return liveNonZero; }
-    long sent() { return statSent; }
+    public boolean isMoving() { return liveNonZero; }
+    public long sent() { return statSent; }
 
     /** Battery saver idle (all outputs 0 for a while): a slower connection interval; any movement ends it. */
-    void setIdle(boolean on) {
+    public void setIdle(boolean on) {
         if (on && liveNonZero) return;
         if (on == lowPower) return;
         lowPower = on;
@@ -135,7 +121,7 @@ final class HallHub {
     }
 
     /** Build 268: per hub, Off (recommended: it cut PF motors), On, or KEEP (send nothing). */
-    void setStallMode(int mode) {
+    public void setStallMode(int mode) {
         boolean changed = mode != stallMode;
         stallMode = mode;
         if (linked && !closed && changed) sendStall();
@@ -152,7 +138,7 @@ final class HallHub {
     }
 
     /** Build 268: makes where the port's motor is now the hub's zero (command 8). */
-    void zero(int port) {
+    public void zero(int port) {
         if (port < 0 || port >= ports) return;
         main.post(() -> {
             if (!linked || closed) return;
@@ -163,7 +149,7 @@ final class HallHub {
     }
 
     /** Build 268: asks where the port's motor is (command A); the answer comes through Listener.onPosition. */
-    void requestPosition(int port) {
+    public void requestPosition(int port) {
         if (port < 0 || port >= ports) return;
         main.post(() -> {
             if (!linked || closed) return;
@@ -176,7 +162,7 @@ final class HallHub {
     }
 
     /** Servo and end stop settings for the ports, from the page. Arrays have one entry per port, null = off. */
-    void configure(double[][] servoCfg, int[][] endCfg) {
+    public void configure(double[][] servoCfg, int[][] endCfg) {
         for (int i = 0; i < 6; i++) {
             double[] sv = i < servoCfg.length ? servoCfg[i] : null;
             int[] en = i < endCfg.length ? endCfg[i] : null;
@@ -188,7 +174,7 @@ final class HallHub {
         flush(false);
     }
 
-    void connect() {
+    public void connect() {
         BluetoothDevice dev = null;
         try {
             android.bluetooth.BluetoothManager bm = context.getSystemService(android.bluetooth.BluetoothManager.class);
@@ -254,7 +240,7 @@ final class HallHub {
     };
 
     /** New values for every port, -1..1. Called often; only changes go on air. */
-    void update(float[] v0) {
+    public void update(float[] v0) {
         float[] v = v0;
         lastFrameAt = SystemClock.uptimeMillis();
         boolean nz = false;
@@ -277,7 +263,7 @@ final class HallHub {
         flush(false);
     }
 
-    void close() {
+    public void close() {
         if (closed) return;
         closed = true;
         main.removeCallbacks(timeout);
@@ -300,7 +286,7 @@ final class HallHub {
      * The app is dying (see {@link CrashGuard}): write the all-zero speed message straight to the hub,
      * without the queue or the main-thread handler (it may be dead). Best effort; never throws.
      */
-    void panic(java.util.function.LongConsumer sleep) {
+    public void panic(java.util.function.LongConsumer sleep) {
         liveNonZero = false;
         if (closed || !linked || gatt == null) return;
         try {
