@@ -24,216 +24,257 @@ CSS = ("<style>.mk{display:flex;flex-direction:column;align-items:stretch;justif
        ".bdw-h.mkh{font-weight:600}</style>")
 
 P = lambda cx, cy, r, t: (cx + r * math.sin(math.radians(t)), cy - r * math.cos(math.radians(t)))
+GR, GR2, AX, TX, CY = '#1f252e', '#2b323d', '#6b7480', '#aab3bf', '#4fc3f7'
+
+def T(x, y, s, sz=9, col=TX, a='start', w=500):
+    return '<text x="%.1f" y="%.1f" font-size="%s" fill="%s" text-anchor="%s" font-weight="%d">%s</text>' % (x, y, sz, col, a, w, s)
+
+def grid(x, y, w, h, s, big=0):
+    o = ''
+    for i in range(int(w // s) + 1):
+        o += '<path d="M%.1f %.1fV%.1f" stroke="%s" stroke-width=".6"/>' % (x + i * s, y, y + h, GR2 if big and i % big == 0 else GR)
+    for j in range(int(h // s) + 1):
+        o += '<path d="M%.1f %.1fH%.1f" stroke="%s" stroke-width=".6"/>' % (x, y + j * s, x + w, GR2 if big and j % big == 0 else GR)
+    return o
 
 def defs(p):
-    # shared look: soft glow, metal bezel, knob, panel
-    return ('<defs><filter id="%sg" x="-50%%" y="-50%%" width="200%%" height="200%%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-            '<filter id="%ss" x="-30%%" y="-30%%" width="160%%" height="160%%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".55"/></filter>'
-            '<linearGradient id="%sm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e9ef"/><stop offset=".4" stop-color="#6b7280"/><stop offset=".7" stop-color="#2b303a"/><stop offset="1" stop-color="#9aa3b0"/></linearGradient>'
-            '<radialGradient id="%sk" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#5a6376"/><stop offset=".55" stop-color="#2a303b"/><stop offset="1" stop-color="#14181f"/></radialGradient>'
-            '<radialGradient id="%sf" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#20252e"/><stop offset="1" stop-color="#0d1014"/></radialGradient>'
-            '<linearGradient id="%sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1f27"/><stop offset="1" stop-color="#10131a"/></linearGradient>'
-            '<linearGradient id="%sy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#c98a00"/></linearGradient>'
-            % ((p,) * 7))
+    return ('<defs><marker id="%sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>'
+            '<pattern id="%sh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="%s" stroke-width="1.4"/></pattern></defs>' % (p, p, AMB))
 
-def leds(cx, cy, r, a0, a1, n, val, cols, w, glow):
-    # LED ring segments from a0 to a1 (degrees, 0 = up, clockwise), lit up to val (0..1); lit ones glow
-    on = off = ''
-    for i in range(n):
-        t0 = a0 + (a1 - a0) * (i + .14) / n; t1 = a0 + (a1 - a0) * (i + .86) / n
-        x0, y0 = P(cx, cy, r, t0); x1, y1 = P(cx, cy, r, t1); f = (i + .5) / n
-        d = '<path d="M%.1f %.1f A%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="%d" fill="none" stroke-linecap="round"/>'
-        if f <= val: on += d % (x0, y0, r, r, x1, y1, cols(f), w)
-        else: off += d % (x0, y0, r, r, x1, y1, 'rgba(150,160,175,.26)', w)
-    return off + '<g filter="url(#%s)">' % glow + on + '</g>'
+def arrow(p, x0, y0, x1, y1, col, w=1.8, dash=''):
+    return '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="%s" marker-end="url(#%sa)" %s/>' % (x0, y0, x1, y1, col, w, p, dash)
 
-def bezel(p, cx, cy, r):
-    return ('<circle cx="%d" cy="%d" r="%d" fill="url(#%sm)" filter="url(#%ss)"/><circle cx="%d" cy="%d" r="%d" fill="url(#%sf)"/>'
-            '' % (cx, cy, r, p, p, cx, cy, r - 4, p))
+def lead(x0, y0, x1, y1, x2, col=TX):
+    # leader line from a point to a label shelf
+    return '<path d="M%.1f %.1fL%.1f %.1fH%.1f" stroke="%s" stroke-width=".8" fill="none"/><circle cx="%.1f" cy="%.1f" r="1.6" fill="%s"/>' % (x0, y0, x1, y1, x2, col, x0, y0, col)
 
-def lock(x, y, p):
-    return ('<g transform="translate(%.1f %.1f)" filter="url(#%sg)"><circle r="10.5" fill="%s" stroke="#d8fff0" stroke-width="1.4"/>'
-            '<rect x="-4.5" y="-1.5" width="9" height="7" rx="1.6" fill="#fff"/><path d="M-2.8 -1.5v-2.6a2.8 2.8 0 0 1 5.6 0v2.6" stroke="#fff" stroke-width="1.6" fill="none"/></g>' % (x, y, p, GRN))
+def dial(cx, cy, r, a0, a1, v0, v1, major, minor, lab, fmt):
+    # instrument scale: angles a0..a1 (0 = up, clockwise) for values v0..v1
+    o = '<path d="M%.1f %.1fA%d %d 0 %d 1 %.1f %.1f" stroke="%s" stroke-width="1" fill="none"/>' % (P(cx, cy, r, a0) + (r, r, 1 if a1 - a0 > 180 else 0) + P(cx, cy, r, a1) + (AX,))
+    n = int(round((v1 - v0) / minor))
+    for i in range(n + 1):
+        v = v0 + i * minor; t = a0 + (a1 - a0) * (v - v0) / (v1 - v0); big = abs((v - v0) / major - round((v - v0) / major)) < 1e-6
+        x0, y0 = P(cx, cy, r, t); x1, y1 = P(cx, cy, r - (8 if big else 4), t)
+        o += '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="%s"/>' % (x0, y0, x1, y1, '#cfd5de' if big else AX, 1.2 if big else .7)
+        if big and lab:
+            lx, ly = P(cx, cy, r - 16, t); o += T(lx, ly + 3, fmt(v), 8, TX, 'middle')
+    return o
 
-# 1. Slope hold: the model on a 12 degree slope, wheels locked, hold power per motor
+CSS2 = CSS + '<style>.mk svg{font-family:var(--f-mono),ui-monospace,monospace}</style>'
+
+# 1. Slope hold: free-body diagram of the model on the slope, and the hold readout per motor
 def m1():
-    p = 's1'
-    car = ('<ellipse cx="0" cy="4" rx="70" ry="6" fill="#000" opacity=".45"/>'
-           '<rect x="-66" y="-28" width="132" height="30" rx="15" fill="#23272e" stroke="#0b0d10" stroke-width="2"/>'
-           '<path d="M-58 -27 h116" stroke="#454c58" stroke-width="3" stroke-dasharray="5 4"/>'
-           + ''.join('<circle cx="%d" cy="-13" r="%d" fill="url(#%sk)" stroke="#9aa3b0" stroke-width="1.3"/><circle cx="%d" cy="-13" r="2.5" fill="#9aa3b0"/>' % (x, rr, p, x) for x, rr in [(-50, 10), (-22, 7), (6, 7), (50, 10)]) +
-           '<rect x="-52" y="-64" width="96" height="36" rx="6" fill="url(#%sy)" stroke="#5a4200" stroke-width="1.5"/>' % p +
-           '<rect x="-46" y="-60" width="84" height="6" rx="3" fill="#fff" opacity=".35"/><path d="M-40 -38 h70" stroke="#5a4200" stroke-width="2" opacity=".5"/>'
-           '<rect x="12" y="-90" width="32" height="28" rx="5" fill="url(#%sy)" stroke="#5a4200" stroke-width="1.5"/>' % p +
-           '<rect x="17" y="-85" width="22" height="13" rx="3" fill="url(#%sw)"/><path d="M19 -84 l8 0 l-6 10 h-2z" fill="#fff" opacity=".45"/>' % p +
-           lock(-50, -13, p) + lock(50, -13, p))
-    hold = ''
-    for j, (n, v) in enumerate([('A', 4), ('B', 3)]):
-        y = 18 + j * 18
-        hold += '<text x="216" y="%d" fill="#cfd5de" font-size="11" font-weight="800">%s</text>' % (y + 9, n)
-        for k in range(5):
-            hold += '<rect x="%d" y="%d" width="13" height="10" rx="2.5" fill="%s" %s/>' % (230 + k * 16, y, GRN if k < v else 'rgba(150,160,175,.26)', 'filter="url(#s1g)"' if k < v else '')
-    return (CSS + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) +
-      '<linearGradient id="s1a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22344a"/><stop offset="1" stop-color="#121820"/></linearGradient>'
-      '<linearGradient id="s1d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2c"/><stop offset=".25" stop-color="#5a3a1c"/><stop offset="1" stop-color="#24160a"/></linearGradient>'
-      '<linearGradient id="s1w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#3d8fd1"/></linearGradient>'
-      '<clipPath id="s1c"><rect x="0" y="0" width="320" height="200" rx="14"/></clipPath></defs>'
-      '<g clip-path="url(#s1c)"><rect width="320" height="200" fill="url(#s1a)"/>'
-      '<g fill="#fff" opacity=".5"><circle cx="40" cy="62" r="1"/><circle cx="120" cy="40" r="1.2"/><circle cx="182" cy="70" r=".9"/><circle cx="292" cy="78" r="1"/></g>'
-      '<path d="M0 200 L0 190 L320 122 L320 200Z" fill="url(#s1d)"/><path d="M0 190 L320 122" stroke="#c08a50" stroke-width="3"/>'
-      '<path d="M250 137 H318" stroke="#e9edf3" stroke-opacity=".45" stroke-dasharray="3 4"/>'
-      '<path d="M300 137 A50 50 0 0 0 298.9 126.6" stroke="' + Y + '" stroke-width="3" fill="none"/>'
-      '<text x="296" y="156" text-anchor="middle" fill="' + Y + '" font-size="15" font-weight="800">12\u00b0</text>'
-      '<g transform="rotate(-12.0 176 156) translate(176 156)">' + car + '</g>'
-      '</g>'
-      '<g transform="translate(12 12)" filter="url(#s1g)"><rect width="104" height="28" rx="14" fill="#0f3328" stroke="' + GRN + '" stroke-width="1.5"/>'
-      '<circle cx="15" cy="14" r="5.5" fill="#3ff0b0"/><text x="27" y="19" fill="#9ff3d2" font-size="12.5" font-weight="800">HOLDING</text></g>'
-      '<rect x="206" y="10" width="106" height="50" rx="10" fill="#0d1117" fill-opacity=".72" stroke="#2e3542"/>' + hold +
-      '<text x="259" y="72" text-anchor="middle" fill="' + MUT + '" font-size="10">hold power</text>'
+    p = 'e1'; th = 12; c, s = math.cos(math.radians(th)), math.sin(math.radians(th))
+    ox, oy = 12, 178; L = 222
+    px, py = ox + 132 * c, oy - 132 * s
+    car = ('<rect x="-42" y="-34" width="84" height="25" rx="2" fill="none" stroke="' + Y + '" stroke-width="1.4"/>'
+           '<rect x="14" y="-48" width="24" height="14" rx="1.5" fill="none" stroke="' + Y + '" stroke-width="1.2"/>'
+           '<circle cx="-28" cy="-7" r="7" fill="none" stroke="#cfd5de" stroke-width="1.2"/><circle cx="28" cy="-7" r="7" fill="none" stroke="#cfd5de" stroke-width="1.2"/>'
+           '<circle cx="-28" cy="-7" r="1.5" fill="#cfd5de"/><circle cx="28" cy="-7" r="1.5" fill="#cfd5de"/>'
+           '<text x="-28" y="-20" font-size="8" fill="' + GRN + '" text-anchor="middle" font-weight="700">A</text><text x="28" y="-20" font-size="8" fill="' + GRN + '" text-anchor="middle" font-weight="700">B</text>')
+    gx, gy = px + 21 * s, py - 21 * c   # centre of mass, 21 units above the slope
+    cg = ('<circle cx="%.1f" cy="%.1f" r="4.5" fill="none" stroke="#e8e8ea"/><path d="M%.1f %.1fh4.5a4.5 4.5 0 0 0 -4.5 -4.5zM%.1f %.1fh-4.5a4.5 4.5 0 0 0 4.5 4.5z" fill="#e8e8ea"/>'
+          % (gx, gy, gx, gy, gx, gy))
+    rows = ''
+    for j, (m, tq, d) in enumerate([('A', '38 %', '0.0'), ('B', '31 %', '0.1')]):
+        y = 58 + j * 14
+        rows += T(242, y, m, 9, GRN, 'start', 700) + T(254, y, tq, 9, '#e8e8ea') + T(312, y, d + '\u00b0', 9, '#e8e8ea', 'end')
+    return (CSS2 + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) + grid(0, 0, 230, 200, 10, 5) +
+      '<path d="M%d %dL%.1f %.1fL%.1f %dZ" fill="#2a2016" stroke="none"/>' % (ox, oy, ox + L * c, oy - L * s, ox + L * c, oy) +
+      '<path d="M%d %dL%.1f %.1f" stroke="#c08a50" stroke-width="1.6"/>' % (ox, oy, ox + L * c, oy - L * s) +
+      '<path d="M%d %dH%d" stroke="%s" stroke-width=".8" stroke-dasharray="4 3"/>' % (ox, oy, ox + 226, AX) +
+      '<path d="M%d %dA70 70 0 0 0 %.1f %.1f" stroke="%s" stroke-width="1" fill="none"/>' % (ox + 70, oy, ox + 70 * c, oy - 70 * s, Y) +
+      T(ox + 76, oy - 4, '\u03b8 = 12.0\u00b0', 9, Y, 'start', 700) +
+      '<g transform="translate(%.1f %.1f) rotate(-12)">' % (px, py) + car + '</g>' + cg +
+      arrow(p, gx, gy, gx, gy + 40, '#cfd5de', 1.4) + T(gx + 4, gy + 40, 'mg', 8.5, '#cfd5de') +
+      arrow(p, gx, gy, gx - 38 * c, gy + 38 * s, RED, 1.8) + T(gx - 38 * c - 2, gy + 38 * s + 12, 'mg\u00b7sin\u03b8', 8.5, RED, 'middle', 700) +
+      arrow(p, gx, gy, gx + 38 * c, gy - 38 * s, GRN, 1.8) + T(gx + 38 * c + 2, gy - 38 * s - 6, 'F hold', 8.5, GRN, 'start', 700) +
+      T(6, 12, 'FREE-BODY \u00b7 SLOPE HOLD', 8, AX, 'start', 700) +
+      '<rect x="236" y="4" width="80" height="150" rx="4" fill="#0d1117" stroke="' + GR2 + '"/>'
+      + T(242, 18, 'STATE', 7.5, AX) + T(242, 31, 'HOLDING', 10, GRN, 'start', 800) +
+      '<path d="M240 38H312" stroke="' + GR2 + '"/>' + rows +
+      T(242, 46, 'port', 7.5, AX) + T(254, 46, '\u03c4 hold', 7.5, AX) + T(312, 46, '\u0394\u03c6', 7.5, AX, 'end') +
+      '<path d="M240 80H312" stroke="' + GR2 + '"/>' +
+      T(242, 93, 'slope', 7.5, AX) + T(312, 93, '12.0\u00b0', 9, Y, 'end', 700) +
+      T(242, 108, 'drift', 7.5, AX) + T(312, 108, '0 mm', 9, '#e8e8ea', 'end') +
+      T(242, 123, 'release', 7.5, AX) + T(312, 123, '>5 %', 9, '#e8e8ea', 'end') +
+      T(242, 146, 'stick input', 7, AX) +
       '</svg><div class="row"><span class="chip y">Hold on slopes: On</span><span class="chip g">Lets go when you drive</span></div></div>')
 M1 = m1()
 
-# 2. Bump guard: g meter with the limit, and the last seconds with the bump spike
+# 2. Bump guard: g gauge with scale and trip zone, and a(t) over the last 8 s
 def m2():
-    p = 's2'; cx, cy, r = 84, 112, 72
-    cols = lambda f: GRN if f < .55 else (AMB if f < .63 else RED)
-    nx, ny = P(cx, cy, 50, 70); lx, ly = P(cx, cy, 70, 12.5)
-    spike = [0.3, .35, .25, .4, .3, .5, .35, .3, .45, .4, 3.2, 1.1, .6, .4, .3, .35]
-    pts = ' '.join('%.1f,%.1f' % (178 + i * 8.6, 160 - min(v, 3.4) / 3.4 * 82) for i, v in enumerate(spike))
-    ty = 160 - 2.5 / 3.4 * 82
-    return (CSS + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) +
-      '<linearGradient id="s2a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + Y + '" stop-opacity=".35"/><stop offset="1" stop-color="' + Y + '" stop-opacity="0"/></linearGradient></defs>'
-      + bezel(p, cx, cy, r + 10) + leds(cx, cy, r - 6, -125, 125, 22, .8, cols, 9, p + 'g') +
-      '<g transform="rotate(12.5 %d %d)"><path d="M%d %d l-6 -11 h12z" fill="%s" stroke="#fff" stroke-width="1.3"/></g>' % (cx, cy, cx, cy - r - 2, RED) +
-      '<g filter="url(#s2s)"><path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f Z" fill="%s"/></g>' % (cx - 4 * math.cos(math.radians(70)), cy - 4 * math.sin(math.radians(70)), nx, ny, cx + 4 * math.cos(math.radians(70)), cy + 4 * math.sin(math.radians(70)), Y) +
-      '<circle cx="%d" cy="%d" r="13" fill="url(#s2k)" stroke="#0d1015" stroke-width="2"/><circle cx="%d" cy="%d" r="4" fill="%s"/>' % (cx, cy, cx, cy, Y) +
-      '<text x="%d" y="%d" text-anchor="middle" fill="#e8e8ea" font-size="24" font-weight="800">3.2<tspan font-size="14" fill="%s"> g</tspan></text>' % (cx, cy + 46, MUT) +
-      '<text x="%d" y="%d" text-anchor="middle" fill="%s" font-size="9">limit 2.5 g</text>' % (cx, cy + 60, '#ff8a88') +
-      '<rect x="170" y="56" width="146" height="112" rx="10" fill="url(#s2p)" stroke="#2b303a"/>'
-      '<g stroke="#2b303a"><path d="M174 87 H312 M174 118 H312 M174 149 H312"/></g>'
-      '<path d="M174 %.1f H312" stroke="%s" stroke-width="1.3" stroke-dasharray="4 3"/>' % (ty, RED) +
-      '<text x="310" y="%.1f" text-anchor="end" fill="%s" font-size="9">2.5 g</text>' % (ty - 4, RED) +
-      '<polygon points="178,160 ' + pts + ' 307,160" fill="url(#s2a)"/>'
-      '<polyline points="' + pts + '" fill="none" stroke="' + Y + '" stroke-width="2.2" stroke-linejoin="round" filter="url(#s2g)"/>'
-      '<circle cx="264" cy="%.1f" r="5" fill="%s" stroke="#fff" stroke-width="1.5" filter="url(#s2g)"/>' % (160 - 3.2 / 3.4 * 82, RED) +
-      '<text x="244" y="182" text-anchor="middle" fill="' + MUT + '" font-size="9.5">last 8 seconds</text>'
-      '<g transform="translate(170 12)" filter="url(#s2g)"><rect width="146" height="30" rx="15" fill="#3a1214" stroke="' + RED + '" stroke-width="1.5"/>'
-      '<path d="M16 8 l4 7 h-6 l4 7" stroke="#ff8a88" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-      '<text x="30" y="19.5" fill="#ffb1af" font-size="12" font-weight="800">BUMP! STOPPED</text></g>'
+    p = 'e2'; cx, cy, r = 70, 104, 62
+    vt = lambda v: -120 + 240 * v / 4.0
+    zone = '<path d="M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="5" fill="none" opacity=".85"/>' % (P(cx, cy, r + 4, vt(2.5)) + (r + 4, r + 4) + P(cx, cy, r + 4, vt(4)) + (RED,))
+    nx, ny = P(cx, cy, r - 12, vt(3.2))
+    X0, Y0, W, H = 172, 18, 140, 118
+    tx = lambda t: X0 + (t + 8) / 8 * W; ay = lambda a: Y0 + H - a / 4 * H
+    sig = [.3, .32, .28, .4, .35, .3, .45, .38, .33, .42, .36, .5, .4, .35, .3, .38, .9, 3.21, 1.4, .6, .45, .4, .35, .38, .32, .36, .3, .33, .35, .31, .3, .34, .32]
+    pts = ' '.join('%.1f,%.1f' % (tx(-8 + i * 8 / (len(sig) - 1)), ay(v)) for i, v in enumerate(sig))
+    pk = (tx(-8 + 17 * 8 / (len(sig) - 1)), ay(3.21))
+    ax = ''
+    for t in range(-8, 1, 2): ax += '<path d="M%.1f %dv3" stroke="%s"/>' % (tx(t), Y0 + H, AX) + T(tx(t), Y0 + H + 12, str(t), 7.5, TX, 'middle')
+    for a in range(0, 5): ax += '<path d="M%d %.1fh-3" stroke="%s"/>' % (X0, ay(a), AX) + T(X0 - 5, ay(a) + 3, str(a), 7.5, TX, 'end')
+    return (CSS2 + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) +
+      '<circle cx="%d" cy="%d" r="%d" fill="#0d1117" stroke="%s"/>' % (cx, cy, r + 10, GR2) + zone +
+      dial(cx, cy, r, -120, 120, 0, 4, 1, .2, True, lambda v: '%d' % v) +
+      '<path d="M%d %dL%.1f %.1f" stroke="%s" stroke-width="2" stroke-linecap="round"/><circle cx="%d" cy="%d" r="4" fill="#e8e8ea"/>' % (cx, cy, nx, ny, Y, cx, cy) +
+      T(cx, cy + 26, '3.21', 15, '#e8e8ea', 'middle', 800) + T(cx, cy + 37, 'g', 8, AX, 'middle') +
+      T(cx, cy - 22, 'a [g]', 7.5, AX, 'middle') +
+      T(cx + 34, cy - 66, 'trip 2.50', 7.5, RED, 'start', 700) +
+      T(8, 190, 'x 0.42  y 3.14  z 0.88', 8, TX) +
+      grid(X0, Y0, W, H, H / 8) + '<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="%s"/>' % (X0, Y0, W, H, AX) + ax +
+      '<path d="M%d %.1fH%d" stroke="%s" stroke-dasharray="4 3"/>' % (X0, ay(2.5), X0 + W, RED) + T(X0 + W - 2, ay(2.5) - 3, 'trip', 7.5, RED, 'end') +
+      '<polyline points="' + pts + '" fill="none" stroke="' + Y + '" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<circle cx="%.1f" cy="%.1f" r="2.5" fill="none" stroke="%s" stroke-width="1.4"/>' % (pk[0], pk[1], RED) +
+      lead(pk[0] + 2, pk[1] + 2, pk[0] + 14, pk[1] + 18, pk[0] + 50, RED) + T(pk[0] + 16, pk[1] + 15, 'peak 3.21 g', 7.5, RED, 'start', 700) +
+      T(pk[0] + 16, pk[1] + 27, 't = \u22123.8 s', 7.5, TX) +
+      T(X0 + W / 2, Y0 + H + 24, 't [s]', 7.5, AX, 'middle') + T(X0, Y0 - 6, 'a [g]', 7.5, AX, 'middle') +
+      '<rect x="206" y="166" width="110" height="18" rx="3" fill="#3a1214" stroke="' + RED + '"/>' + T(261, 178.5, 'E-STOP \u00b7 BUMP', 8.5, '#ff8a88', 'middle', 800) +
       '</svg><div class="row"><span class="chip">Bumps today: 3</span><span class="chip y">Tap: drive again</span></div></div>')
 M2 = m2()
 
-# 3. Hub power: battery and voltage, current over time, load per port
+# 3. Hub power: I(t) and U(t) on two axes, and a table per port
 def m3():
-    p = 's3'; pts = []
-    for i in range(46):
-        v = .5 + .14 * math.sin(i / 3.0) + (1.2 * math.exp(-((i - 31) / 2.4) ** 2))
-        pts.append((14 + i * 4.6, 178 - v * 56))
-    line = ' '.join('%.1f,%.1f' % q for q in pts); pk = max(pts, key=lambda q: -q[1])
-    bars = ''
-    for j, (n, a) in enumerate([('A', .9), ('B', 1.6), ('C', .2), ('D', 0)]):
-        x = 240 + j * 19; lit = int(round(a / 2.0 * 8))
-        for k in range(8):
-            c = (RED if k >= 6 else (AMB if k >= 4 else GRN)) if k < lit else 'rgba(150,160,175,.22)'
-            bars += '<rect x="%d" y="%d" width="13" height="10" rx="2.5" fill="%s" %s/>' % (x, 166 - k * 13, c, 'filter="url(#s3g)"' if k < lit else '')
-        bars += '<text x="%.1f" y="190" text-anchor="middle" fill="#cfd5de" font-size="11" font-weight="800">%s</text>' % (x + 6.5, n)
-    return (CSS + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) +
-      '<linearGradient id="s3a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + Y + '" stop-opacity=".45"/><stop offset="1" stop-color="' + Y + '" stop-opacity="0"/></linearGradient>'
-      '<linearGradient id="s3b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff0c4"/><stop offset="1" stop-color="' + GRN + '"/></linearGradient></defs>'
-      '<g transform="translate(10 6)" filter="url(#s3s)"><rect width="58" height="30" rx="7" fill="url(#s3k)" stroke="#9aa3b0" stroke-width="1.5"/><rect x="58" y="10" width="5" height="10" rx="1.5" fill="#9aa3b0"/>'
-      '<rect x="4" y="4" width="31" height="22" rx="4" fill="url(#s3b)" filter="url(#s3g)"/><rect x="6" y="6" width="27" height="6" rx="3" fill="#fff" opacity=".35"/>'
-      '<text x="47" y="20" text-anchor="middle" fill="#e8e8ea" font-size="10" font-weight="800">62%</text></g>'
-      '<text x="80" y="30" fill="#e8e8ea" font-size="26" font-weight="800">7.4<tspan font-size="15" fill="' + MUT + '"> V</tspan></text>'
-      '<text x="153" y="20" fill="' + MUT + '" font-size="10">current</text><text x="153" y="33" fill="' + Y + '" font-size="13" font-weight="800">1.7 A now</text>'
-      '<rect x="8" y="48" width="222" height="136" rx="10" fill="url(#s3p)" stroke="#2b303a"/>'
-      '<g stroke="#232933"><path d="M12 80 H226 M12 112 H226 M12 144 H226 M60 52 V180 M110 52 V180 M160 52 V180"/></g>'
-      '<path d="M12 66 H226" stroke="' + RED + '" stroke-width="1.3" stroke-dasharray="4 3"/><text x="222" y="62" text-anchor="end" fill="' + RED + '" font-size="9.5">2 A</text>'
-      '<polygon points="14,178 ' + line + ' %.1f,178" fill="url(#s3a)"/>' % pts[-1][0] +
-      '<polyline points="' + line + '" fill="none" stroke="' + Y + '" stroke-width="2.4" stroke-linejoin="round" filter="url(#s3g)"/>'
-      '<circle cx="%.1f" cy="%.1f" r="4.5" fill="#fff" stroke="%s" stroke-width="2" filter="url(#s3g)"/>' % (pk[0], pk[1], Y) +
-      '<g transform="translate(%.1f %.1f)"><rect x="-74" y="-12" width="62" height="20" rx="10" fill="#2b2a1d" stroke="%s"/><text x="-43" y="2" text-anchor="middle" fill="#ffd84a" font-size="10.5" font-weight="800">peak 1.7 A</text></g>' % (pk[0], pk[1] + 4, Y) +
-      '<text x="18" y="176" fill="' + MUT + '" font-size="9">20 s ago</text><text x="222" y="176" text-anchor="end" fill="' + MUT + '" font-size="9">now</text>'
-      + bars + '<text x="275" y="62" text-anchor="middle" fill="' + MUT + '" font-size="10">per port</text>'
-      '</svg><div class="row"><span class="chip r">Motor B working hard</span><span class="chip">About 40 min left</span></div></div>')
+    p = 'e3'; X0, Y0, W, H = 28, 14, 258, 96
+    tx = lambda i: X0 + i / 59 * W; iy = lambda a: Y0 + H - a / 2.5 * H; uy = lambda u: Y0 + H - (u - 6.5) / 1.5 * H
+    I = [.62 + .12 * math.sin(i / 3.2) + 1.0 * math.exp(-((i - 41) / 3.0) ** 2) for i in range(60)]
+    U = [7.42 - .19 * (a - .6) for a in I]
+    pi = max(range(60), key=lambda i: I[i])
+    ip = ' '.join('%.1f,%.1f' % (tx(i), iy(a)) for i, a in enumerate(I)); up = ' '.join('%.1f,%.1f' % (tx(i), uy(u)) for i, u in enumerate(U))
+    ax = ''
+    for k in range(6):
+        a = k * .5; ax += '<path d="M%d %.1fh-3" stroke="%s"/>' % (X0, iy(a), AX) + T(X0 - 5, iy(a) + 3, '%.1f' % a, 7, Y, 'end')
+    for u in (6.5, 7.0, 7.5, 8.0):
+        ax += '<path d="M%d %.1fh3" stroke="%s"/>' % (X0 + W, uy(u), AX) + T(X0 + W + 5, uy(u) + 3, '%.1f' % u, 7, CY)
+    for s in range(-20, 1, 5):
+        ax += '<path d="M%.1f %dv3" stroke="%s"/>' % (tx((s + 20) / 20 * 59), Y0 + H, AX) + T(tx((s + 20) / 20 * 59), Y0 + H + 11, str(s), 7, TX, 'middle')
+    rows = ''
+    for j, (pt, a) in enumerate([('A', .90), ('B', 1.62), ('C', .18), ('D', 0)]):
+        y = 146 + j * 13; col = RED if a > 1.5 else (AMB if a > 1.1 else GRN)
+        rows += (T(8, y, pt, 8.5, '#e8e8ea', 'start', 700) + T(58, y, '%.2f' % a, 8.5, '#e8e8ea', 'end') + T(100, y, '%.1f' % (a * 7.4), 8.5, '#e8e8ea', 'end') +
+                 '<rect x="112" y="%d" width="160" height="6" fill="%s"/><rect x="112" y="%d" width="%.1f" height="6" fill="%s"/>' % (y - 6, GR2, y - 6, a / 2.0 * 160, col) +
+                 T(312, y, '%d %%' % round(a / 2.0 * 100), 8.5, col, 'end', 700))
+    return (CSS2 + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) + grid(X0, Y0, W, H, H / 5) +
+      '<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="%s"/>' % (X0, Y0, W, H, AX) + ax +
+      '<path d="M%d %.1fH%d" stroke="%s" stroke-dasharray="4 3"/>' % (X0, iy(2.0), X0 + W, RED) + T(X0 + 4, iy(2.0) - 3, 'I limit 2.0 A', 7, RED) +
+      '<polyline points="' + up + '" fill="none" stroke="' + CY + '" stroke-width="1.3"/>' +
+      '<polyline points="' + ip + '" fill="none" stroke="' + Y + '" stroke-width="1.6"/>' +
+      lead(tx(pi), iy(I[pi]), tx(pi) - 14, iy(I[pi]) - 10, tx(pi) - 74, Y) + T(tx(pi) - 74, iy(I[pi]) - 13, 'Imax 1.72 A', 7.5, Y, 'start', 700) +
+      lead(tx(pi), uy(U[pi]), tx(pi) + 14, uy(U[pi]) + 12, tx(pi) + 64, CY) + T(tx(pi) + 16, uy(U[pi]) + 22, 'Umin 7.20 V', 7.5, CY, 'start', 700) +
+      T(X0, Y0 - 4, 'I [A]', 7.5, Y, 'middle') + T(X0 + W, Y0 - 4, 'U [V]', 7.5, CY, 'middle') + T(X0 + W / 2, Y0 + H + 21, 't [s]', 7, AX, 'middle') +
+      '<path d="M4 135H316" stroke="' + GR2 + '"/>' +
+      T(8, 132, 'port', 7, AX) + T(58, 132, 'I [A]', 7, AX, 'end') + T(100, 132, 'P [W]', 7, AX, 'end') + T(112, 132, 'load vs 2.0 A', 7, AX) + rows +
+      '</svg><div class="row"><span class="chip">U 7.40 V \u00b7 62 %</span><span class="chip r">Motor B at 81 %</span></div></div>')
 M3 = m3()
 
-# 4. Trips: this week at a glance, the route of the last trip, the last trips
+# 4. Trips: route plot in metres, summary, and the trip table
 def m4():
-    p = 's4'
-    tiles = ''
-    for j, (v, u, t) in enumerate([('4.3', 'km', 'this week'), ('4.1', 'km/h', 'top speed'), ('1 h 12', 'min', 'driving')]):
-        x = 4 + j * 106
-        tiles += ('<rect x="%d" y="2" width="100" height="42" rx="9" fill="url(#s4p)" stroke="%s"/>' % (x, Y if j == 0 else '#2b303a') +
-                  '<text x="%d" y="23" fill="%s" font-size="17" font-weight="800">%s<tspan font-size="10" fill="%s"> %s</tspan></text>' % (x + 9, Y if j == 0 else '#e8e8ea', v, MUT, u) +
-                  '<text x="%d" y="37" fill="%s" font-size="9.5">%s</text>' % (x + 9, MUT, t))
-    route = 'M24 118 C40 88 70 70 96 84 S130 122 150 104 S170 66 196 72'
-    days = [(.4, 'F'), (0, 'S'), (1.1, 'S'), (.7, 'M'), (0, 'T'), (.9, 'W'), (1.2, 'T')]
-    b = ''
-    for i, (d, n) in enumerate(days):
-        x = 222 + i * 13.4; h = d / 1.2 * 54
-        b += '<rect x="%.1f" y="%.1f" width="9" height="%.1f" rx="3" fill="%s" %s/>' % (x, 120 - h, max(h, 2), 'url(#s4y)' if i == 6 else '#4a5160', 'filter="url(#s4g)"' if i == 6 else '')
-        b += '<text x="%.1f" y="132" text-anchor="middle" fill="%s" font-size="8.5">%s</text>' % (x + 4.5, '#e9edf3' if i == 6 else MUT, n)
-    rows = ''
-    for j, (w, km, top, ln, bad) in enumerate([('Today 12:30', '1.2 km', '4.1 km/h', '18\u00b0', 0), ('Wed 20:45', '0.9 km', '3.9 km/h', '36\u00b0 stop', 1)]):
-        y = 144 + j * 28
-        rows += ('<rect x="4" y="%d" width="312" height="24" rx="8" fill="url(#s4p)" stroke="#2b303a"/>' % y +
-                 '<text x="14" y="%d" fill="#e8e8ea" font-size="11.5" font-weight="800">%s</text>' % (y + 16, w) +
-                 '<text x="118" y="%d" fill="#cfd5de" font-size="11">%s</text><text x="178" y="%d" fill="#cfd5de" font-size="11">%s</text>' % (y + 16, km, y + 16, top) +
-                 '<text x="306" y="%d" text-anchor="end" fill="%s" font-size="11" font-weight="%s">%s</text>' % (y + 16, RED if bad else '#cfd5de', 800 if bad else 400, ln))
-    return (CSS + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) + '</defs>' + tiles +
-      '<rect x="4" y="52" width="206" height="84" rx="10" fill="#101820" stroke="#2b303a"/>'
-      '<g stroke="#1b2733"><path d="M4 73 H210 M4 94 H210 M4 115 H210 M45 52 V136 M86 52 V136 M127 52 V136 M168 52 V136"/></g>'
-      '<path d="' + route + '" stroke="' + Y + '" stroke-opacity=".25" stroke-width="9" fill="none" stroke-linecap="round"/>'
-      '<path d="' + route + '" stroke="' + Y + '" stroke-width="3" fill="none" stroke-linecap="round" filter="url(#s4g)"/>'
-      '<circle cx="24" cy="118" r="6" fill="' + GRN + '" stroke="#fff" stroke-width="1.5"/>'
-      '<g transform="translate(196 72)"><path d="M0 0 V-20" stroke="#e8e8ea" stroke-width="2"/><path d="M0 -20 h12 l-3 5 l3 5 h-12z" fill="' + Y + '"/></g>'
-      '<g transform="translate(150 104)" filter="url(#s4g)"><circle r="6" fill="' + RED + '" stroke="#fff" stroke-width="1.5"/></g>'
-      '<text x="12" y="66" fill="' + MUT + '" font-size="9">last trip route</text>'
-      '<rect x="216" y="52" width="100" height="84" rx="10" fill="url(#s4p)" stroke="#2b303a"/>' + b +
-      '<text x="266" y="64" text-anchor="middle" fill="' + MUT + '" font-size="9">km per day</text>' + rows +
-      '</svg><div class="row"><span class="chip y">Tap a trip: full graph</span><span class="chip">Red dot: tip-over stop</span></div></div>')
+    p = 'e4'; X0, Y0, W, H = 24, 14, 176, 96
+    mx = lambda x: X0 + x / 22 * W; my = lambda y: Y0 + H - y / 12 * H
+    route = [(1, 2), (2.5, 5), (4.5, 8), (7, 9.5), (9.5, 9), (11, 6.5), (12.5, 4), (14.5, 3.5), (16.5, 5.5), (18.5, 8.5), (20.5, 10)]
+    d = 'M%.1f %.1f' % (mx(route[0][0]), my(route[0][1]))
+    for i in range(1, len(route)):
+        x0, y0 = route[i - 1]; x1, y1 = route[i]
+        d += ' Q%.1f %.1f %.1f %.1f' % (mx(x0 + (x1 - x0) * .5), my(y0 + (y1 - y0) * .9), mx(x1), my(y1))
+    ax = ''
+    for x in range(0, 23, 4): ax += '<path d="M%.1f %dv3" stroke="%s"/>' % (mx(x), Y0 + H, AX) + T(mx(x), Y0 + H + 10, str(x), 7, TX, 'middle')
+    for y in range(0, 13, 4): ax += '<path d="M%d %.1fh-3" stroke="%s"/>' % (X0, my(y), AX) + T(X0 - 5, my(y) + 3, str(y), 7, TX, 'end')
+    ex, ey = mx(12.5), my(4)
+    stats = [('dist', '24.6 m'), ('v max', '4.1 km/h'), ('v avg', '1.9 km/h'), ('time', '46 s'), ('\u03b8 max', '36\u00b0')]
+    st = ''.join(T(210, 24 + k * 17, a, 7.5, AX) + T(316, 24 + k * 17, b, 9, RED if a == '\u03b8 max' else '#e8e8ea', 'end', 700) for k, (a, b) in enumerate(stats))
+    rows = T(6, 146, 'start', 7, AX) + T(120, 146, 'd [m]', 7, AX, 'end') + T(190, 146, 'v max [km/h]', 7, AX, 'end') + T(246, 146, '\u03b8 max', 7, AX, 'end') + T(316, 146, 'end', 7, AX, 'end')
+    for j, (w, dd, v, t, e, bad) in enumerate([('Thu 12:30', '24.6', '4.1', '36\u00b0', 'E-STOP', 1), ('Thu 09:10', '61.2', '3.4', '11\u00b0', 'user', 0), ('Wed 20:45', '38.0', '3.9', '18\u00b0', 'user', 0)]):
+        y = 160 + j * 13
+        rows += (T(6, y, w, 8.5, '#e8e8ea', 'start', 700) + T(120, y, dd, 8.5, '#e8e8ea', 'end') + T(190, y, v, 8.5, '#e8e8ea', 'end') +
+                 T(246, y, t, 8.5, RED if bad else '#e8e8ea', 'end') + T(316, y, e, 8.5, RED if bad else TX, 'end', 700 if bad else 400))
+    return (CSS2 + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) + grid(X0, Y0, W, H, W / 22 * 2) +
+      '<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="%s"/>' % (X0, Y0, W, H, AX) + ax +
+      '<path d="' + d + '" fill="none" stroke="' + Y + '" stroke-width="1.6"/>' +
+      '<circle cx="%.1f" cy="%.1f" r="3" fill="%s"/>' % (mx(1), my(2), GRN) + T(mx(1) + 5, my(2) + 3, 'S', 8, GRN, 'start', 700) +
+      '<path d="M%.1f %.1fl4 -4m-4 0l4 4" stroke="%s" stroke-width="1.6" transform="translate(-2 2)"/>' % (ex, ey, RED) +
+      lead(ex, ey, ex + 10, ey + 14, ex + 52, RED) + T(ex + 12, ey + 11, '\u03b8 36\u00b0 stop', 7.5, RED, 'start', 700) +
+      T(X0 + W / 2, Y0 + H + 20, 'x [m]', 7, AX, 'middle') + T(X0 - 2, Y0 - 4, 'y [m]', 7, AX, 'middle') +
+      T(X0 + W, Y0 - 4, 'last trip', 7, AX, 'end') + st +
+      '<path d="M4 136H316" stroke="' + GR2 + '"/>' + rows +
+      '</svg><div class="row"><span class="chip y">Tap a trip: full graph</span><span class="chip">This week: 124 m</span></div></div>')
 M4 = m4()
 
-# 5. Servo limits found by the hub: the motor turns slowly each way until it stalls
+# 5. Servo limits found by the hub: angle scale, limits with leaders, and I(theta) showing the stall
 def m5():
-    p = 's5'; cx, cy, r = 102, 106, 70
-    lx, ly = P(cx, cy, r - 8, -92); sx, sy = P(cx, cy, 24, 64)
-    cols = lambda f: GRN
-    ring = leds(cx, cy, r - 8, -135, 135, 27, 0, cols, 8, p + 'g')
-    lit = ''
-    for i in range(27):
-        t0 = -135 + 270 * (i + .14) / 27; t1 = -135 + 270 * (i + .86) / 27; tm = (t0 + t1) / 2
-        if -92 <= tm <= 64: c = GRN
-        elif 64 < tm <= 84: c = Y
-        else: continue
-        x0, y0 = P(cx, cy, r - 8, t0); x1, y1 = P(cx, cy, r - 8, t1)
-        lit += '<path d="M%.1f %.1f A%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="8" fill="none" stroke-linecap="round" %s/>' % (x0, y0, r - 8, r - 8, x1, y1, c, 'opacity=".55"' if c == Y else '')
-    steps = [('ok', '\u2713', 'Left end', 'found at \u221292\u00b0'), ('go', '\u27f3', 'Right end', 'turning\u2026 +64\u00b0'), ('no', '3', 'Middle', 'set when done')]
-    st = ''
-    for k, ic, t, s in steps:
-        col = {'ok': GRN, 'go': Y, 'no': '#4a5160'}[k]
-        st += ('<div style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:10px;background:linear-gradient(180deg,#1a1f27,#10131a);border:1px solid %s">' % ('#5a4a12' if k == 'go' else '#2b303a') +
-               '<b style="flex:none;width:22px;height:22px;border-radius:50%%;display:grid;place-items:center;font-size:12px;background:%s;color:%s;box-shadow:0 0 8px %s">%s</b>' % (col, '#111' if k != 'no' else '#cfd5de', col if k != 'no' else 'transparent', ic) +
-               '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-size:12px;font-weight:700;color:%s">%s</span><span style="font-size:11px;color:%s">%s</span></span></div>' % ('#e9edf3' if k != 'no' else MUT, t, Y if k == 'go' else MUT, s))
-    return (CSS + '<div class="mk" style="flex-direction:row;align-items:center;gap:8px"><svg viewBox="22 26 160 160" style="width:52%;flex:none;height:100%">' + defs(p) + '</defs>'
-      + bezel(p, cx, cy, r + 6) + ring + '<g filter="url(#s5g)">' + lit + '</g>' +
-      '<g filter="url(#s5g)"><circle cx="%.1f" cy="%.1f" r="7.5" fill="%s" stroke="#fff" stroke-width="1.6"/></g><path d="M%.1f %.1f l2.5 2.5 l4.5 -5" stroke="#fff" stroke-width="1.8" fill="none"/>' % (lx, ly, RED, lx - 3.5, ly) +
-      '<text x="%.1f" y="%.1f" fill="#e9edf3" font-size="9.5" font-weight="800" text-anchor="start">\u221292\u00b0</text>' % (lx + 10, ly + 3.5) +
-      '<circle cx="%d" cy="%d" r="27" fill="url(#s5k)" stroke="#0d1015" stroke-width="2" filter="url(#s5s)"/><ellipse cx="%d" cy="%d" rx="15" ry="6" fill="#fff" opacity=".08"/>' % (cx, cy, cx, cy - 13) +
-      '<line x1="%d" y1="%d" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="5" stroke-linecap="round" filter="url(#s5g)"/>' % (cx, cy, sx, sy, Y) +
-      '<text x="%d" y="%d" text-anchor="middle" fill="#e8e8ea" font-size="12" font-weight="800">+64\u00b0</text>' % (cx, cy + 19) +
-      '<text x="%d" y="%d" text-anchor="middle" fill="%s" font-size="9">Port C</text>' % (cx, cy + 56, MUT) +
-      '</svg><div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0">' + st +
-      '<div class="row" style="justify-content:flex-start;margin-top:2px"><span class="chip y">Use these</span><span class="chip r">Stop</span></div></div></div>')
+    p = 'e5'; cx, cy, r = 80, 104, 66
+    o = ('<circle cx="%d" cy="%d" r="%d" fill="#0d1117" stroke="%s"/>' % (cx, cy, r + 10, GR2) +
+         dial(cx, cy, r, -135, 135, -135, 135, 45, 15, True, lambda v: ('%+d' % v) if v else '0'))
+    a0 = P(cx, cy, r - 22, -92); a1 = P(cx, cy, r - 22, 64)
+    o += '<path d="M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="3" fill="none"/>' % (a0 + (r - 22, r - 22) + a1 + (GRN,))
+    b1 = P(cx, cy, r - 22, 84)
+    o += '<path d="M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="3" fill="none" stroke-dasharray="3 3"/>' % (a1 + (r - 22, r - 22) + b1 + (Y,))
+    lx0, ly0 = P(cx, cy, r, -92); lx1, ly1 = P(cx, cy, r + 10, -92)
+    o += '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="2"/>' % (P(cx, cy, r - 26, -92) + (lx1, ly1, RED))
+    sx, sy = P(cx, cy, r - 12, 64)
+    o += '<path d="M%d %dL%.1f %.1f" stroke="%s" stroke-width="2" stroke-linecap="round"/><circle cx="%d" cy="%d" r="4" fill="#e8e8ea"/>' % (cx, cy, sx, sy, Y, cx, cy)
+    o += T(cx, cy + 26, '+64.0\u00b0', 11, Y, 'middle', 800) + T(cx, cy + 37, '\u03c6 port C', 7, AX, 'middle')
+    o += lead(lx1, ly1, lx1 - 2, ly1 + 60, lx1 + 40, RED) + T(lx1, ly1 + 57, 'L stall', 7.5, RED, 'start', 700)
+    X0, Y0, W, H = 186, 96, 124, 70
+    gx = lambda t: X0 + (t + 135) / 270 * W; gy = lambda a: Y0 + H - a / .6 * H
+    cur = []
+    for t in range(-92, 65, 4):
+        a = .09 + .02 * math.sin(t / 9.0) + (.42 * math.exp(-((t + 92) / 6.0) ** 2))
+        cur.append('%.1f,%.1f' % (gx(t), gy(a)))
+    ax = ''
+    for t in (-135, -90, -45, 0, 45, 90, 135): ax += '<path d="M%.1f %dv3" stroke="%s"/>' % (gx(t), Y0 + H, AX) + (T(gx(t), Y0 + H + 10, str(t), 6.5, TX, 'middle') if t % 90 == 0 or abs(t) == 135 else '')
+    for a in (0, .2, .4, .6): ax += '<path d="M%d %.1fh-3" stroke="%s"/>' % (X0, gy(a), AX) + T(X0 - 4, gy(a) + 2.5, '%.1f' % a, 6.5, TX, 'end')
+    rows = T(186, 14, 'limit', 7, AX) + T(262, 14, '\u03c6', 7, AX, 'end') + T(314, 14, 'state', 7, AX, 'end')
+    for j, (n, v, s_, col) in enumerate([('L', '\u221292.0\u00b0', 'stall', GRN), ('R', '+64.0\u00b0', 'seek \u2192', Y), ('C', '\u2014', 'pending', AX), ('span', '\u2014', '', AX)]):
+        y = 28 + j * 13
+        rows += T(186, y, n, 8.5, '#e8e8ea', 'start', 700) + T(262, y, v, 8.5, '#e8e8ea' if col != AX else AX, 'end') + T(314, y, s_, 8, col, 'end', 700)
+    return (CSS2 + '<div class="mk" style="justify-content:flex-start"><svg viewBox="0 0 320 200">' + defs(p) + o +
+      '<path d="M184 18H316" stroke="' + GR2 + '"/>' + rows +
+      grid(X0, Y0, W, H, H / 3) + '<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="%s"/>' % (X0, Y0, W, H, AX) + ax +
+      '<path d="M%d %.1fH%d" stroke="%s" stroke-dasharray="3 3"/>' % (X0, gy(.35), X0 + W, RED) + T(X0 + W - 2, gy(.35) - 3, 'stall 0.35 A', 6.5, RED, 'end') +
+      '<polyline points="' + ' '.join(cur) + '" fill="none" stroke="' + Y + '" stroke-width="1.4"/>' +
+      T(X0 + W / 2, Y0 + H + 20, '\u03c6 [\u00b0]', 7, AX, 'middle') + T(X0 - 4, Y0 - 5, 'I [A]', 7, AX, 'middle') +
+      '</svg><div class="row" style="justify-content:flex-start"><span class="chip y">Use these</span><span class="chip r">Stop</span><span class="chip">speed 10 %</span></div></div>')
 M5 = m5()
 
-VIB = ('<div class="mkvib"><svg width="26" height="18" viewBox="0 0 26 18" style="width:20px;height:14px;max-width:none;aspect-ratio:auto;flex:none;margin:0"><rect x="9" y="1" width="8" height="16" rx="2" fill="none" stroke="#ffd84a" stroke-width="1.6"/>'
-       '<path d="M5 4.5v9M1.5 6.5v5M21 4.5v9M24.5 6.5v5" stroke="#ffd84a" stroke-width="1.6" stroke-linecap="round"/></svg>Buzzes at 27\u00b0</div>')
-# amber warning band on the real tilt meter, from 27 to 35 degrees (2.2 px per degree)
-BAND = ("(function(){var s=document.querySelector('#boardGrid .hlw svg'),ns='http://www.w3.org/2000/svg',k=s.querySelector('.hl-stop');"
-        "var d=document.createElementNS(ns,'path');d.setAttribute('d','M160 31A77 77 0 1 1 159.9 31ZM160 48.6A59.4 59.4 0 1 0 160.1 48.6Z');"
-        "d.setAttribute('fill','" + AMB + "');d.setAttribute('fill-opacity','.28');d.setAttribute('fill-rule','evenodd');s.insertBefore(d,k);"
-        "})()")
+# 6. Tilt warning: polar plot with the warning zone, and buzz strength against lean
+def m6():
+    p = 'e6'; cx, cy, K = 82, 100, 2.2
+    o = '<circle cx="%d" cy="%d" r="%.1f" fill="#0d1117" stroke="%s"/>' % (cx, cy, 40 * K + 4, GR2)
+    o += '<path d="M%d %.1fA%.1f %.1f 0 1 1 %d %.1fA%.1f %.1f 0 1 1 %d %.1fZM%d %.1fA%.1f %.1f 0 1 0 %d %.1fA%.1f %.1f 0 1 0 %d %.1fZ" fill="url(#%sh)" fill-rule="evenodd" opacity=".9"/>' % (
+        cx, cy - 35 * K, 35 * K, 35 * K, cx, cy + 35 * K, 35 * K, 35 * K, cx, cy - 35 * K, cx, cy - 27 * K, 27 * K, 27 * K, cx, cy + 27 * K, 27 * K, 27 * K, cx, cy - 27 * K, p)
+    for d in (10, 20, 30, 40):
+        o += '<circle cx="%d" cy="%d" r="%.1f" fill="none" stroke="%s" stroke-width=".8"/>' % (cx, cy, d * K, GR2 if d != 40 else AX)
+        o += T(cx + 2, cy - d * K + 8, '%d\u00b0' % d, 6.5, TX)
+    for t in range(0, 360, 30):
+        x0, y0 = P(cx, cy, 4, t); x1, y1 = P(cx, cy, 40 * K, t)
+        o += '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="%s"/>' % (x0, y0, x1, y1, AX if t % 90 == 0 else GR2, .8 if t % 90 == 0 else .5)
+    o += '<circle cx="%d" cy="%d" r="%.1f" fill="none" stroke="%s" stroke-width="1.4" stroke-dasharray="4 3"/>' % (cx, cy, 35 * K, RED)
+    o += '<circle cx="%d" cy="%d" r="%.1f" fill="none" stroke="%s" stroke-width="1"/>' % (cx, cy, 27 * K, AMB)
+    o += T(cx + 40 * K + 2, cy + 3, 'side', 7, AX) + T(cx, cy - 40 * K - 7, 'front', 7, AX, 'middle')
+    bx, by = cx + 27 * K, cy - 8 * K
+    o += '<path d="M%.1f %.1fh-7m14 0h-7m0 -7v14" stroke="#e8e8ea" stroke-width="1.2"/><circle cx="%.1f" cy="%.1f" r="4" fill="none" stroke="%s" stroke-width="1.6"/>' % (bx, by, bx, by, Y)
+    X0, Y0, W, H = 196, 30, 118, 92
+    gx = lambda d: X0 + (d - 20) / 20 * W; gy = lambda v: Y0 + H - v / 100 * H
+    ax = ''
+    for d in (20, 25, 30, 35, 40): ax += '<path d="M%.1f %dv3" stroke="%s"/>' % (gx(d), Y0 + H, AX) + T(gx(d), Y0 + H + 10, str(d), 6.5, TX, 'middle')
+    for v in (0, 50, 100): ax += '<path d="M%d %.1fh-3" stroke="%s"/>' % (X0, gy(v), AX) + T(X0 - 4, gy(v) + 2.5, str(v), 6.5, TX, 'end')
+    cur = '%.1f,%.1f %.1f,%.1f %.1f,%.1f' % (gx(20), gy(0), gx(27), gy(0), gx(35), gy(100))
+    now = 28.2; nv = (now - 27) / 8 * 100
+    return (CSS2 + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) + o +
+      lead(bx + 4, by - 3, bx + 18, by - 26, bx + 60, Y) + T(bx + 20, by - 29, '|\u03b8| 28.2\u00b0', 8, Y, 'start', 700) +
+      T(8, 196, 'side 27.0\u00b0  front 8.0\u00b0', 7.5, TX) +
+      grid(X0, Y0, W, H, H / 4) + '<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="%s"/>' % (X0, Y0, W, H, AX) + ax +
+      '<rect x="%.1f" y="%d" width="%.1f" height="%d" fill="url(#%sh)" opacity=".35"/>' % (gx(27), Y0, gx(35) - gx(27), H, p) +
+      '<path d="M%.1f %dV%d" stroke="%s" stroke-dasharray="3 3"/>' % (gx(35), Y0, Y0 + H, RED) + T(gx(35) + 2, Y0 + 8, 'stop', 6.5, RED) +
+      '<polyline points="' + cur + '" fill="none" stroke="' + AMB + '" stroke-width="1.6"/>' +
+      '<circle cx="%.1f" cy="%.1f" r="2.8" fill="%s"/>' % (gx(now), gy(nv), Y) +
+      lead(gx(now), gy(nv), gx(now) - 6, gy(nv) - 34, gx(now) - 50, Y) + T(gx(now) - 50, gy(nv) - 37, 'now 15 %', 7.5, Y, 'start', 700) +
+      T(X0 + W / 2, Y0 + H + 20, '|\u03b8| [\u00b0]', 7, AX, 'middle') + T(X0 + 6, Y0 - 6, 'buzz [%]', 7, AX, 'middle') +
+      T(X0, Y0 + H + 34, 'warn 27\u00b0 \u2192 stop 35\u00b0', 7.5, AMB, 'start', 700) +
+      '</svg><div class="row"><span class="chip y">Buzz from 27\u00b0</span><span class="chip">Stronger near 35\u00b0</span></div></div>')
+M6 = m6()
 CARD = "document.querySelector('#boardGrid .hlw, #boardGrid .mk').closest('.bdw')"
 
 async def snap(pg, sel, name):
@@ -271,13 +312,9 @@ async def main():
         await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1000)
         await tilt(pg, 12, -4)
         await snap(pg, CARD, 's284-now-tilt.png')
-        # 6: the real tilt meter near the stop, with the buzz note
-        await tilt(pg, 27, 8)
-        await pg.evaluate("(function(h){var i=document.querySelector('#boardGrid .hlw .hl-info');i.insertAdjacentHTML('beforeend',h)})", CSS + VIB)
-        await pg.evaluate(BAND)
-        await snap(pg, CARD, 's284-6-buzz.png')
         for t, h, n in [('Slope hold', M1, 's284-1-slope-hold.png'), ('Bump guard', M2, 's284-2-bump.png'), ('Hub power', M3, 's284-3-power.png'),
-                        ('Trips', M4, 's284-4-trips.png'), ('Servo limits \u00b7 Port C', M5, 's284-5-servo-find.png')]:
+                        ('Trips', M4, 's284-4-trips.png'), ('Servo limits \u00b7 Port C', M5, 's284-5-servo-find.png'),
+                        ('Tilt warning', M6, 's284-6-buzz.png')]:
             await mock(pg, t, h, n)
         print('errors:', errs)
         await ctx.close(); await b.close()
