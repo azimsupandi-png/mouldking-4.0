@@ -1755,6 +1755,8 @@
       // build 271: the box follows the link (status, motor buttons, Test) as soon as the hub connects or drops
       var con=!!S.connected;if(r.hmCon!==con){r.hmCon=con;hallPosPaint(i,r)}
       if(r.feTick) r.feTick();
+      // build 292: "from the mark" follows the hub's answer even while the motor stands still
+      var ab=r.hmbox.querySelector('.hmabsT'),abOn=!!(window.mk6LgAbs&&window.mk6LgAbs(i));if(ab&&ab.hidden===abOn) ab.hidden=!abOn;
       if(!con||!(NB&&NB.hallPos)) return;var h=hallIdx(i);if(h>=0) try{NB.hallPos(h,i%PER)}catch(_){}});
   },400);
   // build 268: Model settings › Channels & motors, Hub wiring › Channel settings and the settings search open a channel's settings

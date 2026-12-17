@@ -12,7 +12,7 @@ SHOW = "[...document.querySelectorAll('body *')].forEach(e=>{if(e.style.visibili
 PF = "['lg_xl','lg_l','lg_xl','lg_cd','','','lg_m','','','','','','','','','','','']"
 SEED = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
         "{id:'m1',name:'Excavator',cfg:{layout:'board',hubs:[0,1,-1],hubT:[24,22,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},{a:'90:84:2B:00:00:02',n:'HUB NO.4'},null],"
-        "pf:" + PF + ",ch:[{name:'Left track'},{name:'Swing'},{name:'Right track'},{name:'Sensor'},{name:''},{name:''},{name:'Boom'}],board:[{k:'hl',w:1},{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
+        "pf:" + PF + ",lg:{ds:1,mk:[{c:3,a:'wait'},{c:7,a:'slow'},{c:9,a:'rev'}]},ch:[{name:'Left track',lra:600,lrd:400,lend:2},{name:'Swing',labs:true},{name:'Right track'},{name:'Sensor'},{name:''},{name:''},{name:'Boom'}],board:[{k:'hl',w:1},{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
 HI = ("window.__hi=[{lego:1,bat:78,rssi:-60,dev:[47,46,47,37],spd:[0,0,0,0],pos:[0,12,0,null],stall:[0,0,0,0],btn:0,tilt:[3,-2],tip:0,sen:[null,null,null,[3,120]],"
       "al:[1,0,0,0],mv:8300,ma:860,tc:310,abs:[0,1,0,0],hd:0,ds:[1,3,1],fe:null},"
       "{lego:1,bat:70,rssi:-62,dev:[38,0],spd:[0,0],pos:[0,null],stall:[0,0],btn:0,al:[0,0,0,0],mv:8120,ma:120,tc:null,abs:[0,0]}];"
