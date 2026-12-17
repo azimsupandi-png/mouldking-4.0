@@ -227,7 +227,7 @@ def m5():
       '<div class="row" style="justify-content:flex-start;margin-top:2px"><span class="chip y">Use these</span><span class="chip r">Stop</span></div></div></div>')
 M5 = m5()
 
-VIB = ('<div class="mkvib"><svg width="26" height="18" viewBox="0 0 26 18"><rect x="9" y="1" width="8" height="16" rx="2" fill="none" stroke="#ffd84a" stroke-width="1.6"/>'
+VIB = ('<div class="mkvib"><svg width="26" height="18" viewBox="0 0 26 18" style="width:26px;height:18px;max-width:none;aspect-ratio:auto;flex:none;margin:0"><rect x="9" y="1" width="8" height="16" rx="2" fill="none" stroke="#ffd84a" stroke-width="1.6"/>'
        '<path d="M5 4.5v9M1.5 6.5v5M21 4.5v9M24.5 6.5v5" stroke="#ffd84a" stroke-width="1.6" stroke-linecap="round"/></svg>Buzz: 8\u00b0 to the stop</div>')
 # amber warning band on the real tilt meter, from 27 to 35 degrees (2.2 px per degree)
 BAND = ("(function(){var s=document.querySelector('#boardGrid .hlw svg'),ns='http://www.w3.org/2000/svg',k=s.querySelector('.hl-stop');"
