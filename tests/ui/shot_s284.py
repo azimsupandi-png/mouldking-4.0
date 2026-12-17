@@ -88,11 +88,11 @@ def m1():
       '<path d="M%d %dL%.1f %.1fL%.1f %dZ" fill="#2a2016" stroke="none"/>' % (ox, oy, ox + L * c, oy - L * s, ox + L * c, oy) +
       '<path d="M%d %dL%.1f %.1f" stroke="#c08a50" stroke-width="1.6"/>' % (ox, oy, ox + L * c, oy - L * s) +
       '<path d="M%d %dH%d" stroke="%s" stroke-width=".8" stroke-dasharray="4 3"/>' % (ox, oy, ox + 226, AX) +
-      '<path d="M%d %dA70 70 0 0 0 %.1f %.1f" stroke="%s" stroke-width="1" fill="none"/>' % (ox + 70, oy, ox + 70 * c, oy - 70 * s, Y) +
-      T(ox + 76, oy - 4, '\u03b8 = 12.0\u00b0', 9, Y, 'start', 700) +
+      '<path d="M%d %dA52 52 0 0 0 %.1f %.1f" stroke="%s" stroke-width="1" fill="none"/>' % (ox + 52, oy, ox + 52 * c, oy - 52 * s, Y) +
+      T(ox + 57, oy - 3, '\u03b8 = 12.0\u00b0', 9, Y, 'start', 700) +
       '<g transform="translate(%.1f %.1f) rotate(-12) scale(1.4)">' % (px, py) + car + '</g>' + cg +
       arrow(p, gx, gy, gx, gy + 48, '#cfd5de', 1.4) + box(gx + 6, gy + 50, 18, 'mg', '#cfd5de') +
-      arrow(p, gx, gy, gx - 50 * c, gy + 50 * s, RED, 1.8) + box(gx - 50 * c - 4, gy + 50 * s - 10, 50, 'mg\u00b7sin\u03b8', RED, 7.5, 'end') +
+      arrow(p, gx, gy, gx - 50 * c, gy + 50 * s, RED, 1.8) + box(gx - 50 * c - 4, gy + 50 * s - 10, 38, 'mg\u00b7sin\u03b8', RED, 7.5, 'end') +
       arrow(p, gx, gy, gx + 50 * c, gy - 50 * s, GRN, 1.8) + box(gx + 50 * c + 6, gy - 50 * s - 8, 36, 'F hold', GRN) +
       T(6, 12, 'FREE-BODY \u00b7 SLOPE HOLD', 8, AX, 'start', 700) +
       '<rect x="236" y="4" width="80" height="128" rx="4" fill="#0d1117" stroke="' + GR2 + '"/>'
@@ -216,7 +216,6 @@ def m5():
     o += '<path d="M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="3" fill="none" stroke-dasharray="3 3"/>' % (a1 + (r - 22, r - 22) + b1 + (Y,))
     lx0, ly0 = P(cx, cy, r, -92); lx1, ly1 = P(cx, cy, r + 10, -92)
     o += '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="2.4"/>' % (P(cx, cy, r + 1, -92) + (lx1, ly1, RED))
-    o += '<circle cx="%.1f" cy="%.1f" r="3" fill="%s"/>' % (a0 + (RED,))
     o += T(*(P(cx, cy, r - 34, -92) + ('L',)), sz=8.5, col=RED, a='middle', w=800).replace('y="%.1f"' % P(cx, cy, r - 34, -92)[1], 'y="%.1f"' % (P(cx, cy, r - 34, -92)[1] + 3))
     sx, sy = P(cx, cy, r - 12, 64)
     o += '<path d="M%d %dL%.1f %.1f" stroke="%s" stroke-width="2" stroke-linecap="round"/><circle cx="%d" cy="%d" r="4" fill="#e8e8ea"/>' % (cx, cy, sx, sy, Y, cx, cy)
