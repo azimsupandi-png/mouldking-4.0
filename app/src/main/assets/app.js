@@ -10034,23 +10034,28 @@ return API;
     var b=document.createElement('div');b.className='hlw hlb';
     var rings='';[10,20,30,40].forEach(function(d){rings+='<circle class="hl-ring" cx="160" cy="108" r="'+(d*HL_K)+'"/><text class="hl-rt" x="'+(162+d*HL_K)+'" y="105">'+d+'</text>'});
     var trail='';for(var i=0;i<8;i++) trail+='<circle class="hl-tr" r="'+(2.5+i*.35)+'" cx="160" cy="108" opacity="0"/>';
-    b.innerHTML='<svg viewBox="0 0 320 216" aria-hidden="true"><defs><radialGradient id="hlGl" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#2d5a3a"/><stop offset=".8" stop-color="#16301f"/><stop offset="1" stop-color="#0c1a11"/></radialGradient>'+
+    b.innerHTML='<svg viewBox="55 3 210 210" aria-hidden="true"><defs><radialGradient id="hlGl" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#2d5a3a"/><stop offset=".8" stop-color="#16301f"/><stop offset="1" stop-color="#0c1a11"/></radialGradient>'+
       '<radialGradient id="hlBu" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e8fff0"/><stop offset="1" stop-color="#9fd8b0"/></radialGradient></defs>'+
       '<circle cx="160" cy="108" r="98" fill="#121418" stroke="#3a3f48" stroke-width="2"/><circle class="hl-gl" cx="160" cy="108" r="'+HL_R+'" fill="url(#hlGl)"/>'+rings+
       '<path class="hl-x" d="M72 108H248M160 20V196"/><circle class="hl-stop" cx="160" cy="108" r="77"/>'+trail+
       '<g class="hl-bub"><circle r="15" fill="url(#hlBu)" stroke="#fff" stroke-opacity=".8"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".9"/></g>'+
-      '<g class="hl-knob" role="slider" aria-label="Tip-over stop"><circle r="22" fill="transparent"/><circle class="hl-kd" r="8"/></g><text class="hl-kt" x="0" y="0"></text>'+
-      '<text class="hl-big" x="14" y="28">\u2014</text><text class="hl-bigs" x="14" y="43">lean</text></svg>'+
-      '<b>\u2014</b><div class="hl-row"><small></small><button type="button" class="hl-lv">Level here</button><button type="button" class="hl-clr" hidden>Clear level</button></div>';
+      '<g class="hl-knob" role="slider" aria-label="Tip-over stop"><circle r="22" fill="transparent"/><circle class="hl-kd" r="8"/></g><text class="hl-kt" x="0" y="0"></text></svg>'+
+      // build 283: the readings sit beside the level (under it on a tall, narrow card) so the level fills the card
+      '<div class="hl-info"><span class="hl-big">\u2014</span><span class="hl-bigs">lean</span><b><span>\u2014</span><i></i><span></span></b><small></small>'+
+      '<div class="hl-row"><button type="button" class="hl-lv">Level here</button><button type="button" class="hl-clr" hidden>Clear level</button></div></div>';
     el.appendChild(b);
+    // too narrow for the readings beside the level: put them under it
+    function fit(){var w=b.clientWidth,h=b.clientHeight;if(w&&h) b.classList.toggle('col',w<h+100)}
+    if(window.ResizeObserver) new ResizeObserver(fit).observe(b);fit();
     var sv=b.querySelector('svg'),bub=b.querySelector('.hl-bub'),tr=[].slice.call(b.querySelectorAll('.hl-tr')),ring=b.querySelector('.hl-stop'),kn=b.querySelector('.hl-knob'),kt=b.querySelector('.hl-kt'),
       big=b.querySelector('.hl-big'),tx=b.querySelector('b'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),k0='',hist=[],drag=null;
+    function txs(a,c){tx.children[0].textContent=a;tx.children[1].textContent=c?' \u00b7 ':'';tx.children[2].textContent=c}
     function stopAt(lim){var r=lim?lim*HL_K:HL_R+4,a=-Math.PI/4,x=160+r*Math.cos(a),y=108+r*Math.sin(a);
       ring.setAttribute('r',r.toFixed(1));ring.classList.toggle('off',!lim);kn.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');kn.classList.toggle('off',!lim);
       kn.setAttribute('aria-valuenow',lim||0);kt.setAttribute('x',(x+12).toFixed(1));kt.setAttribute('y',(y-8).toFixed(1));kt.textContent=lim?lim+'\u00b0':'Off'}
     function setTip(v,quiet){var g=lgO();if(g.tip===v) return;g.tip=v;save();if(S.connected) sendHallCfg();k0='';if(!quiet) toast(v?'Every motor stops if the model leans past '+v+'\u00b0.':'Tip-over stop off.',3000)}
     // drag the knob: its distance from the centre is the stop angle, in 5 degree steps
-    function ptDeg(e){var r=sv.getBoundingClientRect(),s=320/r.width,x=(e.clientX-r.left)*s-160,y=(e.clientY-r.top)*s-108,d=Math.hypot(x,y)/HL_K;
+    function ptDeg(e){var m=sv.getScreenCTM();if(!m) return lgO().tip||0;var p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(m.inverse());var d=Math.hypot(p.x-160,p.y-108)/HL_K;
       return d>47?0:Math.max(15,Math.min(45,Math.round(d/5)*5))}
     kn.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();drag={id:e.pointerId,v:lgO().tip||0};try{kn.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('drag')});
     kn.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id) return;e.stopPropagation();var v=ptDeg(e);if(v!==drag.v){drag.v=v;stopAt(v);feedback('tick')}});
@@ -10063,7 +10068,7 @@ return API;
       if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag;
         if(k!==k0){k0=k;clr.hidden=!z;lv.textContent=z?'Level again':'Level here';if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
-            big.textContent='\u2014';tx.textContent='\u2014';sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
+            big.textContent='\u2014';txs('\u2014','');sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
           else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);
             if(dd>HL_R-15){bx=160+(bx-160)*(HL_R-15)/dd;by=108+(by-108)*(HL_R-15)/dd}
             hist.push([bx,by]);if(hist.length>9) hist.shift();
@@ -10071,7 +10076,7 @@ return API;
             bub.setAttribute('transform','translate('+bx.toFixed(1)+' '+by.toFixed(1)+')');
             var worst=Math.max(Math.abs(q.x),Math.abs(q.y));b.classList.remove('idle');b.classList.toggle('stop',!!LG.tip||(lim&&worst>=lim));b.classList.toggle('warn',!!lim&&worst>=lim-10);
             big.textContent=Math.round(Math.hypot(q.x,q.y))+'\u00b0';
-            tx.textContent='Side '+Math.round(q.x)+'\u00b0 \u00b7 Front '+Math.round(q.y)+'\u00b0';
+            txs('Side '+Math.round(q.x)+'\u00b0','Front '+Math.round(q.y)+'\u00b0');
             sm.textContent=LG.tip?'Stopped: tipped over':lim?'Stops at '+lim+'\u00b0':'Tip-over stop off'}}}
       requestAnimationFrame(loop)};
     requestAnimationFrame(loop)};
@@ -10190,6 +10195,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:283,items:[["fix","Tilt meter: the bubble level now fills its card, with the readings beside it (or under it on a narrow card), so it is easy to read on a normal-size card"]]},
     {b:282,items:[["new","Tilt meter is now a bubble level: the bubble shows side and front lean together and leaves a short trail"],["new","Tilt meter: drag the red ring's knob to set the tip-over stop (15 to 45°, past the edge turns it off)"],["new","Tilt meter: Level here makes the model's present lean read 0°; the tip-over stop counts from there too"],["better","Tip-over stop has 5° steps from 15° to 45° in Settings, Hubs"]]},
     {b:281,items:[["fix","LEGO hubs: in Hub wiring the blue light now sits exactly on the hub's L-shaped light strip and follows its bend (Technic and City hubs)"]]},
     {b:280,items:[["new","LEGO hubs: the hub battery % shows on the top bar and on the Home hub card, with an alert at 20% or less"],["new","Hub wiring fills itself in from the motors the LEGO hub reports, and a note names each port and motor (or says which port differs from your wiring)"],["new","Stuck motor guard: a LEGO motor that has power but cannot turn for about 1 second is stopped, with a note and an alert (untested on real LEGO hubs)"],["new","Settings \u203a Hubs \u203a LEGO hubs: tap a motor for constant speed, so it holds its speed uphill or under load (untested on real LEGO hubs)"],["new","The LEGO hub's green button can run a job: E-Stop (default), Stop all, Next drive mode, a quick sequence or Record. Holding it 3 s still switches the hub off"],["new","Real km/h and trip distance from the LEGO motor's turns: set Wheel size in Settings \u203a Hubs \u203a LEGO hubs. km/h meters show KM/H when real and KM/H \u2248 when estimated"],["new","LEGO Technic hub tilt: Tip-over stop stops every motor when the model leans past 25, 35 or 45\u00b0, and the new Tilt meter widget shows the lean (untested on real LEGO hubs)"],["new","Rename hub: store a new name inside the LEGO hub, which other apps then show (untested on real LEGO hubs)"],["new","Gamepad \u203a LEGO remote (88010): + and \u2212 drive a channel while held, red stops it, green runs a job (untested with a real remote)"],["new","Hub wiring: the LEGO motor's axle turns with the motor's real position"],["new","Weak signal alert for H and LEGO hubs after 3 s below -85 dBm, with the signal bars on the Home hub card (untested on real hubs)"]]},

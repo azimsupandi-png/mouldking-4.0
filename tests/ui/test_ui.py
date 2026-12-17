@@ -6374,8 +6374,8 @@ async def t_b280_lego(b):
     r = await pg.evaluate("[__t.C.lg.zero,JSON.parse(window.__hc||'{}').zx,JSON.parse(window.__hc||'{}').zy]")
     r2 = await pg.evaluate(HLQ)
     check('282 Level here: the present lean reads 0 and the hub counts the tip-over stop from there', r == [[12, -5], 12, -5] and r2[3] == 'Side 0\u00b0 \u00b7 Front 0\u00b0' and abs(r2[0] - 160) < 1 and r2[4] is False, [r, r2])
-    DRAG = ("(function(d){var w=document.querySelector('#boardGrid .hlw'),k=w.querySelector('.hl-knob'),sv=w.querySelector('svg').getBoundingClientRect(),s=sv.width/320,a=-Math.PI/4;"
-            "function ev(t,deg){var x=sv.left+(160+deg*2.2*Math.cos(a))*s,y=sv.top+(108+deg*2.2*Math.sin(a))*s;k.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:y,pointerId:7}))}"
+    DRAG = ("(function(d){var w=document.querySelector('#boardGrid .hlw'),k=w.querySelector('.hl-knob'),m=w.querySelector('svg').getScreenCTM(),a=-Math.PI/4;"
+            "function ev(t,deg){var X=160+deg*2.2*Math.cos(a),Y=108+deg*2.2*Math.sin(a);k.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:m.a*X+m.e,clientY:m.d*Y+m.f,pointerId:7}))}"
             "ev('pointerdown',35);ev('pointermove',30);ev('pointermove',d);ev('pointerup',d)})")
     await pg.evaluate(DRAG + "(26)"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[__t.C.lg.tip,JSON.parse(window.__hc||'{}').tip,document.querySelector('#boardGrid .hlw .hl-stop').getAttribute('r')]")
@@ -6388,6 +6388,15 @@ async def t_b280_lego(b):
     r = await pg.evaluate("[__t.C.lg.zero,JSON.parse(window.__hc||'{}').zx,__t.C.lg.tip]")
     r2 = await pg.evaluate(HLQ)
     check('282 Clear level goes back to the hub level', r == [None, 0, 35] and r2[3] == 'Side 12\u00b0 \u00b7 Front -5\u00b0', [r, r2])
+    # build 283: the level fills the card: readings beside it on a wide card, under it on a narrow one
+    SZ = ("(function(){var w=document.querySelector('#boardGrid .hlw'),c=w.parentElement.getBoundingClientRect(),g=w.querySelector('.hl-gl').getBoundingClientRect(),i=w.querySelector('.hl-info').getBoundingClientRect(),"
+          "l=w.querySelector('.hl-lv').getBoundingClientRect();return [w.classList.contains('col'),Math.round(g.height),Math.round(c.height),Math.round(c.width),i.left>=g.right-2,l.bottom<=c.bottom+1,l.right<=c.right+1]})()")
+    r = await pg.evaluate(SZ)
+    check('283 portrait: the level is big and the readings sit beside or under it inside the card', r and r[1] >= 150 and r[5] and r[6] and (r[0] or r[4]), r)
+    await pg.set_viewport_size({'width': 915, 'height': 412}); await pg.wait_for_timeout(900)
+    r = await pg.evaluate(SZ)
+    check('283 landscape dashboard: the level fills most of the card height, readings beside it, button inside the card', r and not r[0] and r[1] >= 0.55 * r[2] and r[4] and r[5] and r[6], r)
+    await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(900)
     # wiring axle follows the real angle
     await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(1200)
     r = await pg.evaluate("mk6LgDeg(0)")

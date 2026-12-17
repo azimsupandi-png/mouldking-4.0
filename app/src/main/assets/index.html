@@ -3431,22 +3431,29 @@ html.alk body>*:not(#alk){visibility:hidden!important}
 .lg-rn{display:flex;gap:8px;align-items:center}.lg-rn input{flex:1 1 auto;min-width:0;min-height:40px}
 .lg-trip span{font:600 13px var(--f-mono,monospace)}
 .v2-hrow .v2-hb{flex:none;font:600 11px var(--f-mono,monospace);font-style:normal;color:var(--muted);white-space:nowrap}.v2-hrow .v2-hb.low{color:#E24B4A}.v2-hrow .v2-hb[hidden]{display:none}
-.hlw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:100%;padding:2px 6px 6px}
-.hlw svg{width:100%;flex:1;min-height:0;overflow:visible;touch-action:none}
+.hlw{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;height:clamp(170px,48vw,240px);padding:2px 4px 4px;min-height:0;box-sizing:border-box}
+:root.dash .dw>.hlw.hlb{flex:1 1 0;height:auto;margin:0;padding:0 2px 2px}
+.hlw .hl-info{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;min-width:0;flex:0 1 auto}
+.hlw .hl-big{font-size:30px;font-weight:800;line-height:1;color:var(--text,#e9edf3)}.hlw .hl-bigs{font-size:11px;color:var(--muted);margin:-1px 0 3px}
+.hlw b span{display:block}.hlw b i{display:none}
+.hlw svg{flex:0 1 auto;height:100%;width:auto;aspect-ratio:1/1;max-width:66%;min-width:0;overflow:visible;touch-action:none}
 .hlw .hl-ring{fill:none;stroke:#9fe3b0;stroke-opacity:.32;stroke-width:1}.hlw .hl-rt{fill:#9fe3b0;fill-opacity:.6;font-size:8px}
 .hlw .hl-x{stroke:#9fe3b0;stroke-opacity:.32}.hlw .hl-tr{fill:#e8fff0}
 .hlw .hl-bub{transition:transform .12s linear}.hlw.drag .hl-bub{transition:none}
 .hlw .hl-stop{fill:none;stroke:#E24B4A;stroke-width:3;stroke-dasharray:6 4;transition:r .12s}.hlw .hl-stop.off{stroke:#5a6270;stroke-width:1.5}
 .hlw .hl-knob{cursor:grab;touch-action:none}.hlw .hl-kd{fill:#E24B4A;stroke:#fff;stroke-width:2}.hlw .hl-knob.off .hl-kd{fill:#5a6270}
 .hlw.drag .hl-kd{r:10px}.hlw .hl-kt{fill:#E24B4A;font-size:11px;font-weight:700}.hlw .hl-knob.off+.hl-kt{fill:var(--muted)}
-.hlw .hl-big{fill:var(--text,#e9edf3);font-size:20px;font-weight:800}.hlw .hl-bigs{fill:var(--muted);font-size:10px}
-.hlw b{font:700 13px var(--f-mono,monospace)}.hlw small{font-size:11px;color:var(--muted)}
-.hlw .hl-row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
-.hlw .hl-row button{font-size:11px;font-weight:700;font-family:inherit;border-radius:999px;padding:4px 10px;border:1px solid #ffc400;background:#ffc400;color:#111}
+
+.hlw b{font:700 14px var(--f-mono,monospace);line-height:1.25}.hlw small{font-size:11px;color:var(--muted)}
+.hlw .hl-row{display:flex;flex-direction:column;gap:5px;align-items:stretch;margin-top:4px}
+.hlw .hl-row button{font-size:12px;font-weight:700;font-family:inherit;border-radius:999px;padding:6px 12px;white-space:nowrap;border:1px solid #ffc400;background:#ffc400;color:#111}
 .hlw .hl-row .hl-clr{background:transparent;color:var(--text,#e9edf3);border-color:#3a404a;font-weight:500}
 .hlw.idle .hl-bub{opacity:.35}.hlw.idle .hl-gl{opacity:.55}
 .hlw.warn .hl-bub circle:first-child{fill:#ffd86b}.hlw.warn b{color:#ffc400}
 .hlw.stop .hl-bub circle:first-child{fill:#E24B4A}.hlw.stop b,.hlw.stop small{color:#E24B4A}
+:root.dash .dw>.hlw .hl-big{font-size:clamp(18px,15cqh,44px)}:root.dash .dw>.hlw b{font-size:clamp(11px,7.5cqh,18px)}:root.dash .dw>.hlw small{font-size:clamp(10px,6cqh,14px)}:root.dash .dw>.hlw .hl-row button{font-size:clamp(11px,6.5cqh,15px);padding:.45em 1em}
+/* narrow card (set from JS): readings go under the level */
+.hlw.col{flex-direction:column;gap:4px}.hlw.col svg{flex:1 1 0;height:auto;width:auto;max-width:100%;min-height:0}.hlw.col .hl-info{align-items:center;text-align:center;flex:none}.hlw.col .hl-big,.hlw.col .hl-bigs{display:none}.hlw.col b span{display:inline}.hlw.col b i{display:inline;font-style:normal}.hlw.col .hl-row{flex-direction:row;margin-top:2px}
 .hmrng{margin:8px 0}.hmr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .hmr button{min-height:48px;border-radius:12px;border:1px solid var(--line,#2b303a);background:none;color:inherit;font:600 13px var(--f-body,sans-serif);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
 .hmr button small{font-weight:400;font-size:10.5px;opacity:.7}
