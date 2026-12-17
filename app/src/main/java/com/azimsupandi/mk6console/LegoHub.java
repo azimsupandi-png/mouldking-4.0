@@ -194,6 +194,8 @@ final class LegoHub implements DirectHub {
 
     /** Tilt sensor value: stop every motor when the model tips past the limit; start again once upright and let go. */
     private void onTilt(int[] t) {
+        // build 291: Link diagnostics shows when the first tilt reading arrives
+        if (tilt == null && t != null) ConnLog.add("LEGO hub " + address + ": tilt reading " + t[0] + ", " + t[1]);
         tilt = t;
         if (tipLimit <= 0 || t == null) return;
         int worst = lean(t);

@@ -137,9 +137,44 @@ async def main():
         await pg.evaluate("(function(){var a=[...document.querySelectorAll('article.ch')].find(x=>x.querySelector('.tag').textContent==='D1');if(a) a.id='shotD1'})()")
         await shot(pg, '#shotD1', 'b290-3-channel-card-sensor.png', '#shotD1')
         print('errors 290:', errs)
+        await ctx.close()
+        # build 291: Azim's one-hub model, not connected (as in his picture): set 5 cm in Hub wiring after the channel cards
+        # were built, then the D card in Channels & motors; then the tilt meter not connected and connected
+        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+        pg = await ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        PF4 = "['lg_xl','','lg_xl','lg_cd','','','','','','','','','','','','','','']"
+        seed4 = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+                 "{id:'m1',name:'Excavator',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[24,6,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},null,null],"
+                 "pf:" + PF4 + ",ch:[{name:'Left track'},{name:'Right track'},{name:'Boom'},{name:'Bucket'}],board:[{k:'hl',w:1},{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
+        hi4 = ("window.__hi=[{lego:1,bat:99,rssi:-60,dev:[47,0,47,37],spd:[0,0,0,0],pos:[0,null,0,null],stall:[0,0,0,0],btn:0,tilt:[14,-6],tip:0,sen:[null,null,null,[255,180]]}];"
+               "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(){};")
+        await pg.add_init_script(g['STUB'] + seed4 + hi4)
+        await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        await pg.evaluate("window.MK6Bridge.send=function(){};(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove()})()")
+        await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('m-ch')"); await pg.wait_for_timeout(1000)
+        await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(1400)
+        await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=D]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(700)
+        await pg.evaluate("(function(){var s=[...document.querySelectorAll('#wrPanel .wr-sen select')].find(x=>x.getAttribute('aria-label')==='Stop when closer than');s.value='50';s.dispatchEvent(new Event('change'));s.blur()})()"); await pg.wait_for_timeout(600)
+        await shot(pg, '#wrPanel', 'b291-1-wiring-D-5cm.png', '#wrPanel')
+        await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('m-ch')"); await pg.wait_for_timeout(900)
+        await pg.evaluate("(function(){var a=[...document.querySelectorAll('article.ch')].find(x=>x.querySelector('.tag').textContent==='D');if(a) a.id='shotD'})()")
+        print('D card', await pg.evaluate("(function(){var a=document.getElementById('shotD');return a?[...a.querySelectorAll('.ch-sen select')].map(x=>x.value):null})()"))
+        await shot(pg, '#shotD', 'b291-2-channels-D-5cm.png', '#shotD')
+        await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1200)
+        await pg.evaluate("(function(){var w=document.querySelector('#boardGrid .hlw');if(w) w.parentElement.id='shotHL'})()")
+        await pg.evaluate("document.querySelector('#boardGrid .hlw svg').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); await pg.wait_for_timeout(300)
+        print('tilt off', await pg.evaluate("[document.querySelector('#boardGrid .hlw small').textContent,document.getElementById('toast').textContent]"))
+        await shot(pg, None, 'b291-3-tilt-not-connected.png', None, True)
+        await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2400)
+        await pg.evaluate("(function(){var w=document.querySelector('#boardGrid .hlw');if(w) w.parentElement.id='shotHL'})()")
+        print('tilt on', await pg.evaluate("[document.querySelector('#boardGrid .hlw small').textContent,document.querySelector('#boardGrid .hlw b').textContent]"))
+        await shot(pg, '#shotHL', 'b291-4-tilt-connected.png', '#shotHL')
+        print('errors 291:', errs)
         await ctx.close(); await b.close()
     for n in sorted(os.listdir(OUT)):
-        if not n.startswith(('b289', 'b290')): continue
+        if not n.startswith('b291'): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):
             print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))

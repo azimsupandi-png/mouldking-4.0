@@ -10116,11 +10116,15 @@ return API;
     window.mk6PadAct(g.sa,0,'sensor on '+tagOf(i)+': '+why);feedback('warn');LG.senLast=Date.now();
     toast('Sensor on '+tagOf(i)+': '+why+'. '+lgActName(g.sa)+'.',4000)}
   // the three settings, used in Settings, Hubs (LEGO box) and on the sensor's port in Hub wiring
-  function lgSenRows(box,after){var g=lgO();
-    box.appendChild(lgSel('Stop when closer than',LG_SDS,g.sd,function(v){g.sd=+v||0;save();lgSenAgain();toast(g.sd?'When something comes closer than '+(g.sd/10)+' cm: '+lgActName(g.sa)+'.':'Distance stop off.',3500);after&&after()}));
-    box.appendChild(lgSel('Stop on colour',[[-1,'Off']].concat(LG_COL.map(function(c,k){return [k,c]})),g.sc,function(v){g.sc=+v;if(!(g.sc>=0)) g.sc=-1;save();lgSenAgain();toast(g.sc>=0?'When the sensor sees '+LG_COL[g.sc]+': '+lgActName(g.sa)+'.':'Colour stop off.',3500);after&&after()}));
-    box.appendChild(lgSel('Then',(window.mk6PadActs||[['estop','E-Stop']]).filter(function(a){return a[0]}),g.sa,function(v){g.sa=v;save();after&&after()}));
+  // build 291: every copy of these rows (Settings › Hubs, Hub wiring, Channels & motors) reads and writes the same model setting, and all copies follow a change at once
+  function lgSenRows(box,after){var g=lgO(),r;
+    r=lgSel('Stop when closer than',LG_SDS,g.sd,function(v){var g=lgO();g.sd=+v||0;save();lgSenAgain();lgSenSync();toast(g.sd?'When something comes closer than '+(g.sd/10)+' cm: '+lgActName(g.sa)+'.':'Distance stop off.',3500);after&&after()});r.querySelector('select').setAttribute('data-lgk','sd');box.appendChild(r);
+    r=lgSel('Stop on colour',[[-1,'Off']].concat(LG_COL.map(function(c,k){return [k,c]})),g.sc,function(v){var g=lgO();g.sc=+v;if(!(g.sc>=0)) g.sc=-1;save();lgSenAgain();lgSenSync();toast(g.sc>=0?'When the sensor sees '+LG_COL[g.sc]+': '+lgActName(g.sa)+'.':'Colour stop off.',3500);after&&after()});r.querySelector('select').setAttribute('data-lgk','sc');box.appendChild(r);
+    r=lgSel('Then',(window.mk6PadActs||[['estop','E-Stop']]).filter(function(a){return a[0]}),g.sa,function(v){var g=lgO();g.sa=v;save();lgSenSync();after&&after()});r.querySelector('select').setAttribute('data-lgk','sa');box.appendChild(r);
     var n=document.createElement('p');n.className='note';n.textContent='The sensor reads colour up to about 2 cm away and distance up to about 25 cm. It acts once when the reading crosses in, and again only after it has gone away.';box.appendChild(n)}
+  function lgSenSync(){var g=lgO(),fa=document.activeElement;
+    [].forEach.call(document.querySelectorAll('select[data-lgk]'),function(se){if(se===fa) return;var v=String(g[se.getAttribute('data-lgk')]);if(se.value!==v) se.value=v})}
+  window.mk6LgSenSync=lgSenSync;
   function lgSenAgain(){LG.senHit={};var b=$('#lgBox');if(b) b._k=''}
   // build 290: the same sensor settings on the port's card in Model settings, Channels & motors
   window.mk6IsSenCh=function(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_SENS.indexOf(d.dev[i%PER])>=0||C.pf&&C.pf[i]==='lg_cd')};
@@ -10130,7 +10134,8 @@ return API;
   function lgChSen(){var sig=activeIdx().filter(window.mk6IsSenCh).join(',');
     if(sig!==LG.chSig){var old=(LG.chSig||'').split(',').filter(Boolean).map(Number);LG.chSig=sig;
       activeIdx().filter(function(i){return old.indexOf(i)>=0||sig.split(',').indexOf(String(i))>=0}).forEach(function(i){if(window.mk6SyncCh) window.mk6SyncCh(i)})}
-    [].forEach.call(document.querySelectorAll('.ch-sen'),function(sb){if(!sb.hidden&&sb.offsetParent!==null) window.mk6SenPaint(sb,+sb.getAttribute('data-i'))})}
+    [].forEach.call(document.querySelectorAll('.ch-sen'),function(sb){if(!sb.hidden&&sb.offsetParent!==null) window.mk6SenPaint(sb,+sb.getAttribute('data-i'))});
+    lgSenSync()}
   window.mk6LgSenRows=lgSenRows;
   window.mk6LgDeg=function(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.pos)) return null;var v=d.pos[i%PER];return typeof v==='number'?v:null};
 
@@ -10140,6 +10145,13 @@ return API;
   // past the edge is off); "Level here" makes the model's present lean read 0 (the tip-over stop counts from there too).
   var HL_K=2.2,HL_R=88,HL_C=[160,108];
   function hlLean(t){var z=lgO().zero||[0,0];return {x:t.x-z[0],y:t.y-z[1]}}
+  // build 291: why the tilt meter has no reading (long: the toast on a tap)
+  function hlWhy(long){var sl=activeSlots(),tl=sl.some(function(s){return C.hubT[s]===24||C.hubT[s]===25});
+    if(!tl) return long?'Only a LEGO Technic Hub or Move Hub has a tilt sensor. Add one to this model in Hubs & names.':'No Technic Hub or Move Hub in this model';
+    if(!S.connected){LG.tiltWait=0;return long?'Not connected. Tap Connect at the top, and the bubble follows the hub as it leans.':'Not connected: tap Connect'}
+    if(!LG.tiltWait) LG.tiltWait=Date.now();
+    if(Date.now()-LG.tiltWait<4000) return long?'Connected. Waiting for the hub\u2019s first tilt reading.':'Waiting for the tilt reading';
+    return long?'Connected, but the hub has sent no tilt reading. Turn the hub off and on, then connect again. Link diagnostics shows what the hub reported.':'The hub sent no tilt reading'}
   window.mk6TiltBuild=function(el){
     var b=document.createElement('div');b.className='hlw hlb';
     var rings='';[10,20,30,40].forEach(function(d){rings+='<circle class="hl-ring" cx="160" cy="108" r="'+(d*HL_K)+'"/><text class="hl-rt" x="'+(162+d*HL_K)+'" y="105">'+d+'</text>'});
@@ -10174,11 +10186,13 @@ return API;
     lv.addEventListener('click',function(e){e.stopPropagation();var t=LG.tilt;if(!t){toast('Connect a LEGO Technic hub or Move Hub first.',2500);return}
       lgO().zero=[Math.round(t.x),Math.round(t.y)];save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level set: the model reads 0\u00b0 as it stands now.',3000)});
     clr.addEventListener('click',function(e){e.stopPropagation();lgO().zero=null;save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level cleared: the hub\u2019s own level is used again.',3000)});
+    // build 291: with no reading the meter says why (not connected, no hub with a tilt sensor, or the hub has sent none yet), and a tap says it too
+    sv.addEventListener('click',function(e){if(LG.tilt||drag) return;e.stopPropagation();toast(hlWhy(true),4000);feedback('tap')});
     var loop=function(){if(!el.isConnected) return;
-      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
+      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?(LG.tiltWait=0,t.x+'|'+t.y):'none|'+hlWhy())+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
         if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
-            big.textContent='\u2014';txs('\u2014','');sm.textContent=S.connected?'No LEGO hub tilt sensor':'Connect a LEGO Technic hub or Move Hub'}
+            big.textContent='\u2014';txs('\u2014','');sm.textContent=hlWhy()}
           else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);
             if(dd>HL_R-15){bx=160+(bx-160)*(HL_R-15)/dd;by=108+(by-108)*(HL_R-15)/dd}
             hist.push([bx,by]);if(hist.length>9) hist.shift();
@@ -10307,6 +10321,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:291,items:[["fix","Sensor settings now stay the same everywhere: a change in Hub wiring shows at once on the port's card in Channels & motors and in Settings, Hubs, and the other way round. Before, a card already open kept the old setting."],["better","Tilt meter: with no reading it says why (not connected, no Technic Hub or Move Hub in the model, or the hub has sent no tilt reading yet), and a tap on it says what to do. Link diagnostics notes the hub's first tilt reading."]]},
     {b:290,items:[["new","Model settings, Channels & motors: a port with the colour & distance sensor now shows the sensor's reading and its settings (stop when closer than, stop on colour, then), not motor controls."],["fix","Hub wiring: the cable now goes into the back of the LEGO Motor M, the LEGO Motor L and the colour & distance sensor, where the real cable comes out."]]},
     {b:289,items:[["fix","The red E-Stop banner now says what turned E-Stop on, for example \"sensor on B1: something 4 cm away\", Volume Up, the gamepad, a LEGO hub button or the LEGO remote. Before, it always said Volume Up."]]},
     {b:288,items:[["new","Colour & distance sensor settings: stop when something comes closer than a set distance, or when the sensor sees a set colour. Then pick what happens: E-Stop, stop the motors, next mode, a quick sequence or record. In Hub wiring (tap the sensor) and in Settings, Hubs"],["better","The sensor works on every LEGO hub: Technic hub, City hub and Move Hub. Two LEGO hubs in one model now both fill in Hub wiring by themselves. Its port card in Hub wiring shows the reading and the sensor settings in place of motor buttons (untested on a real sensor)"]]},
