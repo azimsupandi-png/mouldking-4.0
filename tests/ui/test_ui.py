@@ -6588,10 +6588,106 @@ async def t_b288_sensor(b):
     check('288 no page errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b292_lego(b):
+    """Build 292 (Azim's picks 1-6, 9, 10 from the sketches in sketch/b292): hub warnings, readings, hub ramp, brake / hold / coast,
+    find ends, the motor's own mark, drive straight with the gyro, and track markers."""
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+    pg = await ctx.new_page(); pg.errors = []
+    pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+    seed = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+            "{id:'m1',name:'EX',cfg:{layout:'board',hubs:[0,1,-1],hubT:[24,22,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},{a:'90:84:2B:00:00:02',n:'HUB NO.4'},null],"
+            "pf:['lg_xl','lg_l','lg_xl','lg_cd','','','lg_m','','','','','','','','','','',''],board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
+    hi = ("window.__hi=[{lego:1,bat:78,rssi:-60,dev:[47,46,47,37],spd:[0,0,0,0],pos:[0,12,0,null],stall:[0,0,0,0],btn:0,tilt:[3,-2],tip:0,sen:[null,null,null,[9,120]],"
+          "al:[1,0,0,0],mv:8138,ma:856,tc:312,abs:[0,0,0,0],hd:10,ds:null,fe:null},"
+          "{lego:1,bat:70,rssi:-62,dev:[38,0],spd:[0,0],pos:[0,null],stall:[0,0],btn:0,al:[0,0,0,0],mv:7698,ma:120,tc:null,abs:[0,0]}];"
+          "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallPos=function(){};"
+          "window.MK6Bridge.hubFindEnds=function(h,p){window.__fe=[h,p]};"
+          "window.MK6Bridge.hallConfig=function(j){window.__hc=j;__calls.push('hallConfig')};")
+    await pg.add_init_script(STUB + seed + hi)
+    await pg.goto(HTML + '?mk6test')
+    await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    await pg.evaluate("['Left track','Swing','Right track','Sensor'].forEach(function(n,k){__t.C.ch[k].name=n});__t.save()")
+    await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
+    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1500)
+    BOX = ("(function(){var b=document.getElementById('lgBox');return {chips:[...b.querySelectorAll('.lg-al')].map(c=>[...c.querySelectorAll('.lg-alc')].map(x=>x.textContent+(x.classList.length>1?'*':''))),"
+           "vi:[...b.querySelectorAll('.lg-vi')].map(c=>[...c.querySelectorAll('b')].map(x=>x.textContent)),rows:[...b.querySelectorAll('.hst-row span')].map(x=>x.textContent),"
+           "heads:[...b.querySelectorAll('.hst-h')].map(x=>x.textContent),hd:b.querySelector('.lg-hd')?b.querySelector('.lg-hd').textContent:null,"
+           "sel:Object.fromEntries([...b.querySelectorAll('select')].map(x=>[x.getAttribute('aria-label'),x.value]))}})()")
+    r = await pg.evaluate(BOX)
+    check('292 Settings, Hubs: four warning chips per hub, Low voltage lit on hub 1',
+          r['chips'] == [['Low voltage*', 'High current', 'Weak signal', 'Over power'], ['Low voltage', 'High current', 'Weak signal', 'Over power']], r['chips'])
+    check('292 Settings, Hubs: voltage, current and temperature (Technic Hub only)', r['vi'] == [['8.14 V', '0.86 A', '31 \u00b0C'], ['7.70 V', '0.12 A', '\u2014']], r['vi'])
+    check('292 Settings, Hubs: When a hub warns after Stuck motor guard, drive straight rows after the tip-over stop',
+          r['rows'][r['rows'].index('Stuck motor guard') + 1] == 'When a hub warns' and 'Drive straight (Technic Hub gyro)' in r['heads']
+          and r['rows'].index('Drive straight') > r['rows'].index('Tip-over stop (Technic hub)') and all(k in r['rows'] for k in ['Left track', 'Right track', 'Correction']), r['rows'])
+    check('292 drive straight picks the tracks by name: A1 left, C1 right; off at first', r['sel'].get('Left track') == '0' and r['sel'].get('Right track') == '2' and r['sel'].get('Drive straight') == '0', r['sel'])
+    # drive straight on: the hub gets both tracks; the compass says where the model points
+    await pg.evaluate("(function(){var s=[...document.querySelectorAll('#lgBox select')].find(x=>x.getAttribute('aria-label')==='Drive straight');s.value='1';s.dispatchEvent(new Event('change'))})()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("JSON.parse(mk6HallCfg()).ds")
+    check('292 drive straight on: the Technic Hub gets left A, right C, normal correction', r == {'h': 0, 'l': 0, 'r': 2, 'ls': 1, 'rs': 1, 'k': 2}, r)
+    await pg.evaluate("window.__hi[0].ds=[1,3,1]"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate(BOX)
+    check('292 drive straight: 3 degrees right of the start, right track faster', r['hd'] == '3\u00b0 right of the start' + 'Correcting: right track a little faster', r['hd'])
+    # the warning banner: shows on the hub's word, goes when the hub says it is fine again
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500)
+    await pg.evaluate("onHubEvent(0,'alert',1)"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("(function(){var b=document.getElementById('hwBanner');return [b.hidden,b.textContent,b.getBoundingClientRect().height>0]})()")
+    check('292 low voltage: an orange message names the hub and says what to do', r[0] is False and r[1].startswith('Hub 1 \u00b7 Technic Hub: low voltage. Change the batteries soon') and r[2], r)
+    await pg.evaluate("window.__hi[0].al=[0,0,0,0]"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate("document.getElementById('hwBanner').hidden")
+    check('292 the message goes when the hub says it is fine again', r is True, r)
+    # hub ramp and brake / hold / coast on A1 (Motor XL)
+    await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('m-ch')"); await pg.wait_for_timeout(1200)
+    await pg.evaluate("[...document.querySelectorAll('article.ch')].forEach(function(a){a.id='c292'+a.querySelector('.tag').textContent;var d=a.querySelector('details.adv');if(d) d.open=true})"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("['A1','B1','A2'].map(t=>{var a=document.getElementById('c292'+t);return a?[!a.querySelector('.hm-ramp').hidden,!a.querySelector('.hm-brk').hidden,[...a.querySelectorAll('.hm-brk [data-e]')].map(b=>b.getAttribute('aria-pressed')).join()]:null})")
+    check('292 LEGO channels show Hub ramp and When you let go (Coast, as before)', r[0] == [True, True, 'false,false,true'] and r[1][:2] == [True, True], r)
+    await pg.evaluate("(function(){var a=document.getElementById('c292A1');[['.hra',600],['.hrd',400]].forEach(function(q){var x=a.querySelector(q[0]);x.value=q[1];x.dispatchEvent(new Event('input'));x.dispatchEvent(new Event('change'))});a.querySelector('.hm-brk [data-e=\"2\"]').click()})()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("(function(){var a=document.getElementById('c292A1'),j=JSON.parse(mk6HallCfg());return [a.querySelector('.hraO').textContent,a.querySelector('.hrdO').textContent,j.ramp,j.end,__t.C.ch[0].lend,a.querySelector('.hrsv').textContent]})()")
+    check('292 hub ramp 0.6 s / 0.4 s and Hold go to the hub for port A', r[0] == '0.6 s' and r[1] == '0.4 s' and r[2] == [{'h': 0, 'p': 0, 'a': 600, 'd': 400}] and r[3] == [{'h': 0, 'p': 0, 'e': 2}] and r[4] == 2 and '0.6 s' in r[5], r)
+    # find ends and the motor's own mark on B1 (Motor L) in servo mode
+    await pg.evaluate("(function(){var m=document.querySelector('#c292B1 .hmbox .hm');m.value='1';m.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(400)
+    await pg.evaluate("onHallPos(0,1,12)"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(function(){var a=document.getElementById('c292B1');return [a.querySelector('.hm-ramp').hidden,a.querySelector('.hfe').hidden,a.querySelector('.hfe').disabled,a.querySelector('.hm-abs').hidden]})()")
+    check('292 servo on a LEGO hub: Find ends and Count the angle from show; no hub ramp', r == [True, False, False, False], r)
+    await pg.evaluate("document.querySelector('#c292B1 .hfe').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("window.__hi[0].fe=[1,2,-92,0]"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate("[window.__fe,document.querySelector('#c292B1 .hfeT').textContent,document.querySelector('#c292B1 .hfeX').hidden]")
+    check('292 Find ends asks the hub for port B and shows it is turning', r[0] == [0, 1] and 'Finding the ends' in r[1] and '+ end' in r[1] and r[2] is False, r)
+    await pg.evaluate("window.__hi[0].fe=[1,3,-92,88]"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate("[document.querySelector('#c292B1 .hfeT').textContent,document.querySelector('#c292B1 .hfeU').hidden,document.querySelector('#c292B1 .hfeS').textContent]")
+    check('292 Find ends: found both ends, as in the sketch', r[0] == 'Found both ends. \u2212 end \u221292\u00b0, + end +88\u00b0, centre \u22122\u00b0.' and r[1] is False and 'stalled' in r[2], r)
+    await pg.evaluate("document.querySelector('#c292B1 .hfeU').click()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[__t.C.ch[1].ha,__t.C.ch[1].hb,__t.C.ch[1].hcen,document.querySelector('#c292B1 .hm-fe').hidden,JSON.parse(mk6HallCfg()).servo.filter(q=>q.p===1)[0]]")
+    check('292 Use these sets the ends and the centre', r[0] == -92 and r[1] == 88 and r[2] == -2 and r[3] is True and r[4]['lo'] == -92 and r[4]['hi'] == 88 and r[4]['c'] == -2, r)
+    await pg.evaluate("document.querySelector('#c292B1 .hm-abs [data-a=\"1\"]').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("window.__hi[0].abs=[0,1,0,0];onHallPos(0,1,12)"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate("[__t.C.ch[1].labs,JSON.parse(mk6HallCfg()).abs,document.querySelector('#c292B1 .hmabsT').hidden,[...document.querySelectorAll('#c292B1 .hm-abs [data-a]')].map(b=>b.getAttribute('aria-pressed')).join()]")
+    check('292 Motor\u2019s own mark: kept, sent to the hub, and the position says from the mark', r[0] is True and r[1] == [{'h': 0, 'p': 1}] and r[2] is False and r[3] == 'true,false', r)
+    # track markers on the sensor's card (D1)
+    await pg.evaluate("document.querySelector('#c292D1 .lg-mk .btn.add').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[__t.C.lg.mk,[...document.querySelectorAll('#c292D1 .lg-mkr select')].map(x=>x.value),document.querySelector('#c292D1 .lg-mk .hst-h').textContent]")
+    check('292 + Add a marker: Blue, Wait 3 s', r == [[{'c': 3, 'a': 'wait'}], ['3', 'wait'], 'Track markers'], r)
+    await pg.evaluate("__t.rt.t[0]=60;(function(){var s=document.querySelectorAll('#c292D1 .lg-mkr select')[1];s.value='slow';s.dispatchEvent(new Event('change'))})()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("window.__hi[0].sen=[null,null,null,[3,10]]"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("[mk6MkF(0),mk6MkF(1),document.getElementById('toast').textContent]")
+    check('292 the sensor sees the Blue tile: motors slow to 40% until let go', r[0] == 0.4 and 'Marker Blue: slow to 40%' in r[2], r)
+    await pg.evaluate("__t.rt.t[0]=0"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("mk6MkF(0)")
+    check('292 let go: the marker no longer slows the motors', r == 1, r)
+    r = await pg.evaluate("JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg")
+    check('292 settings kept with the model', r['lg'].get('ds') == 1 and r['lg'].get('mk') == [{'c': 3, 'a': 'slow'}] and r['ch'][0].get('lra') == 600 and r['ch'][0].get('lend') == 2 and r['ch'][1].get('labs') is True, [r['lg'], r['ch'][:2]])
+    # a warning can stop every motor, and E-Stop tells the hubs (no slow-down ramp)
+    await pg.evaluate("__t.C.lg.al='estop';onHubEvent(0,'alert',2)"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[__t.S.estop,JSON.parse(window.__hc||'{}').es,document.getElementById('hwBanner').textContent]")
+    check('292 When a hub warns = E-Stop: high current stops every motor and the hubs hear of it', r[0] is True and r[1] is True and 'high current' in r[2], r)
+    check('292 no page errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

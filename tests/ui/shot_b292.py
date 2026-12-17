@@ -1,6 +1,5 @@
-"""Build 292 sketches: the 10 LEGO hub suggestions drawn inside the real app (Playwright, fake Android bridge).
-For each suggestion: the screen as it is now, then the same screen with sketch/b292/sk292.js injected.
-Prints the PNGs as SHOT lines for the thread to put side by side. Not part of the tests."""
+"""Build 292: the 8 built features in the real app (Playwright, fake Android bridge), cropped like the sketch pictures
+(sketch/b292/sk292.js) so the two can be put side by side. Prints the PNGs as SHOT lines. Not part of the tests."""
 import asyncio, os, base64
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'test_ui.py'), encoding='utf-8').read().rsplit('asyncio.run(main())', 1)[0]
@@ -14,9 +13,10 @@ PF = "['lg_xl','lg_l','lg_xl','lg_cd','','','lg_m','','','','','','','','','',''
 SEED = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
         "{id:'m1',name:'Excavator',cfg:{layout:'board',hubs:[0,1,-1],hubT:[24,22,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},{a:'90:84:2B:00:00:02',n:'HUB NO.4'},null],"
         "pf:" + PF + ",ch:[{name:'Left track'},{name:'Swing'},{name:'Right track'},{name:'Sensor'},{name:''},{name:''},{name:'Boom'}],board:[{k:'hl',w:1},{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
-HI = ("window.__hi=[{lego:1,bat:78,rssi:-60,dev:[47,46,47,37],spd:[0,0,0,0],pos:[0,12,0,null],stall:[0,0,0,0],btn:0,tilt:[3,-2],tip:0,sen:[null,null,null,[3,120]]},"
-      "{lego:1,bat:70,rssi:-62,dev:[38,0],spd:[0,0],pos:[0,null],stall:[0,0],btn:0}];"
-      "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallPos=function(){};window.MK6Bridge.hallConfig=function(){};")
+HI = ("window.__hi=[{lego:1,bat:78,rssi:-60,dev:[47,46,47,37],spd:[0,0,0,0],pos:[0,12,0,null],stall:[0,0,0,0],btn:0,tilt:[3,-2],tip:0,sen:[null,null,null,[3,120]],"
+      "al:[1,0,0,0],mv:8300,ma:860,tc:310,abs:[0,1,0,0],hd:0,ds:[1,3,1],fe:null},"
+      "{lego:1,bat:70,rssi:-62,dev:[38,0],spd:[0,0],pos:[0,null],stall:[0,0],btn:0,al:[0,0,0,0],mv:8120,ma:120,tc:null,abs:[0,0]}];"
+      "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallPos=function(){};window.MK6Bridge.hallConfig=function(){};window.MK6Bridge.hubFindEnds=function(){};")
 TAP = "document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=%s]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"
 ERRS = []
 
@@ -26,9 +26,13 @@ async def fresh(ctx):
     await pg.add_init_script(g['STUB'] + SEED + HI)
     await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    # the settings shown in the sketches: hub ramp 0.6 s / 0.4 s and Hold on A1, the motor's own mark on B1,
+    # drive straight on, and three track markers (Blue wait, Yellow slow, Red reverse)
+    await pg.evaluate("(function(){var C=__t.C;['Left track','Swing','Right track','Sensor'].forEach(function(n,k){C.ch[k].name=n});"
+                      "C.ch[0].lra=600;C.ch[0].lrd=400;C.ch[0].lend=2;C.ch[1].labs=true;C.lg=C.lg||{};C.lg.ds=1;"
+                      "C.lg.mk=[{c:3,a:'wait'},{c:7,a:'slow'},{c:9,a:'rev'}];__t.save()})()")
     await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
     await pg.evaluate("(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove()})()")
-    await pg.add_script_tag(content=SK)
     return pg
 
 async def eshot(pg, sel, name):
@@ -70,56 +74,27 @@ async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
-        # 1 hub warnings (Settings › Hubs, and Drive), 5 voltage and current, 6 drive straight
+        # 1 hub warnings, 5 readings, 6 drive straight: Settings, Hubs; then the warning message on Drive
         pg = await fresh(ctx); await hubs(pg)
-        await eshot(pg, '#lgBox', 'b292-01a-now.png')
-        await pg.evaluate("SK292.s1box()"); await eshot(pg, '#lgBox', 'b292-01a-new.png')
+        await eshot(pg, '#lgBox', 'b292-01a-real.png')
         await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1200)
-        await eshot(pg, None, 'b292-01b-now.png')
-        await pg.evaluate("SK292.s1drive()"); await eshot(pg, None, 'b292-01b-new.png')
+        await pg.evaluate("onHubEvent(0,'alert',1)"); await pg.wait_for_timeout(300)
+        await eshot(pg, None, 'b292-01b-real.png')
         await pg.close()
-        pg = await fresh(ctx); await hubs(pg)
-        await pg.evaluate("SK292.s5()"); await eshot(pg, '#lgBox', 'b292-05-new.png')
-        await pg.close()
-        pg = await fresh(ctx); await hubs(pg)
-        await pg.evaluate("SK292.s6()"); await eshot(pg, '#lgBox', 'b292-06-new.png')
-        await pg.close()
-        # 2 soft start and stop, 10 brake / hold / coast (channel settings of A1, Motor XL)
+        # 2 hub ramp and 10 when you let go (A1, Motor XL)
         pg = await fresh(ctx); await channels(pg)
-        await eshot(pg, '#skA1 .adv-grid', 'b292-02-now.png')
-        await pg.evaluate("SK292.s2('A1')"); await eshot(pg, '#skA1 .adv-grid', 'b292-02-new.png')
+        await eshot(pg, '#skA1 .adv-grid', 'b292-02-real.png')
         await pg.close()
-        pg = await fresh(ctx); await channels(pg)
-        await pg.evaluate("SK292.s10('A1')"); await eshot(pg, '#skA1 .adv-grid', 'b292-10-new.png')
-        await pg.close()
-        # 3 find ends, 4 centre kept (B1, Motor L in servo mode)
+        # 3 find ends (found both ends) and 4 the motor's own mark (B1, Motor L in servo mode)
         pg = await fresh(ctx); await channels(pg, True)
-        await eshot(pg, '#skB1 .hmlim', 'b292-03-now.png')
-        await eshot(pg, '#skB1 .hmbox', 'b292-04-now.png')
-        await pg.evaluate("SK292.s3('B1')"); await eshot(pg, '#skB1 .hmlim', 'b292-03-new.png')
-        await pg.close()
-        pg = await fresh(ctx); await channels(pg, True)
-        await pg.evaluate("SK292.s4('B1')"); await eshot(pg, '#skB1 .hmbox', 'b292-04-new.png')
+        await pg.evaluate("document.querySelector('#skB1 .hfe').click()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("window.__hi[0].fe=[1,3,-92,88]"); await pg.wait_for_timeout(1600)
+        await eshot(pg, '#skB1 .hmlim', 'b292-03-real.png')
+        await eshot(pg, '#skB1 .hmbox', 'b292-04-real.png')
         await pg.close()
         # 9 track markers (D1, the colour & distance sensor)
         pg = await fresh(ctx); await channels(pg)
-        await eshot(pg, '#skD1', 'b292-09-now.png')
-        await pg.evaluate("SK292.s9('D1')"); await eshot(pg, '#skD1', 'b292-09-new.png')
-        await pg.close()
-        # 7 train motor and lights on the City hub, 8 angular motor on the Technic hub and the Technic Small Hub type
-        pg = await fresh(ctx)
-        await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(800)
-        await pg.evaluate("var t=document.querySelectorAll('#wrTabs button');t[1]&&t[1].click()"); await pg.wait_for_timeout(1400)
-        await pg.evaluate(TAP % 'A'); await pg.wait_for_timeout(700)
-        await eshot(pg, '#wrPanel', 'b292-07-now.png')
-        await pg.evaluate("SK292.s7()"); await eshot(pg, '#wrPanel', 'b292-07-new.png')
-        await pg.evaluate("var t=document.querySelectorAll('#wrTabs button');t[0]&&t[0].click()"); await pg.wait_for_timeout(1400)
-        await pg.evaluate(TAP % 'B'); await pg.wait_for_timeout(700)
-        await eshot(pg, '#wrPanel', 'b292-08b-now.png')
-        await pg.evaluate("SK292.s8wire()"); await eshot(pg, '#wrPanel', 'b292-08b-new.png')
-        await hubs(pg)
-        await eshot(pg, '#hubC1', 'b292-08a-now.png')
-        await pg.evaluate("SK292.s8type()"); await eshot(pg, '#hubC1', 'b292-08a-new.png')
+        await eshot(pg, '#skD1', 'b292-09-real.png')
         await pg.close()
         print('errors:', ERRS)
         await ctx.close(); await b.close()

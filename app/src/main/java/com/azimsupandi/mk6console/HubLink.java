@@ -305,6 +305,12 @@ final class HubLink {
         if (hh != null) hh.zero(port);
     }
 
+    /** Build 292: find the ends of a LEGO motor (h = position of the hub in the hub list; port -1 stops it). */
+    void findEnds(int h, int port) {
+        DirectHub hh = hallAt(h);
+        if (hh != null) hh.findEnds(port);
+    }
+
     /** Build 268: ask where a smart motor is; the answer goes to the PosListener. */
     void requestPosition(int h, int port) {
         DirectHub hh = hallAt(h);

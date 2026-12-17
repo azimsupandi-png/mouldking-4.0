@@ -1529,6 +1529,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> mk6.requestPosition(h, port));
         }
 
+        /** Build 292: LEGO hubs: find a motor's ends (turn slowly each way until it stops); port -1 stops it. */
+        @JavascriptInterface
+        public void hubFindEnds(int h, int port) {
+            if (port < -1 || port > 5) return;
+            runOnUiThread(() -> mk6.findEnds(h, port));
+        }
+
         /** Build 268: make where the smart motor is now its zero (command 8). */
         @JavascriptInterface
         public void hallZero(int h, int port) {

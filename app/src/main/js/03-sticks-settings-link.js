@@ -818,6 +818,8 @@
     banner.hidden=!S.estop;
     // build 289: the banner names what turned E-Stop on (Volume Up, the gamepad, the colour & distance sensor...)
     if(S.estop) banner.textContent='E-Stop is on ('+(S.esWhy||'Volume Up')+'). Every channel is locked at 0. Tap here to release.';
+    // build 292: the LEGO hubs hear of E-Stop too, so a motor stops at once without its slow-down ramp
+    if(paintEstop.was!==!!S.estop){paintEstop.was=!!S.estop;if(S.connected) sendHallCfg()}
     paintLamps();
     syncLock();paintRec();
   }
