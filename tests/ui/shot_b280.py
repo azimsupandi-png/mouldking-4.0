@@ -52,7 +52,8 @@ async def main():
         await pg.wait_for_timeout(2500)
         # 3: alerts after 3 s of weak signal, a stuck motor and a tip-over
         await pg.evaluate("window.__hi[0].stall=[0,1,0,0];onHubEvent(0,'stall',1)"); await pg.wait_for_timeout(1300)
-        await shot(pg, '#hAlerts', 'b280-2-alerts.png', '#hAlerts')
+        await pg.evaluate("mk6Go('home');window.scrollTo(0,0)")
+        await full(pg, 'b280-2-alerts.png')
         await pg.evaluate("window.__hi[0].stall=[0,0,0,0];window.__hi[0].tip=1;onHubEvent(0,'tip',-1)"); await pg.wait_for_timeout(1300)
         await full(pg, 'b280-3-tip-over.png')
         await pg.evaluate("window.__hi[0].tip=0;onHubEvent(0,'tipok',-1)"); await pg.wait_for_timeout(300)
