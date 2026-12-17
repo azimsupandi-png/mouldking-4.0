@@ -3485,6 +3485,14 @@ html.alk body>*:not(#alk){visibility:hidden!important}
 .l5bu .bu-lb{fill:#8a93a0;font-size:10px;text-anchor:middle}.l5bu .bu-lim{stroke:#E24B4A;stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 3px #E24B4A)}.l5bu .bu-pk{stroke:#ffd84a;stroke-width:2.5;stroke-linecap:round}
 .l5bu .bu-v{fill:#e8e8ea;font-size:21px;font-weight:800;text-anchor:middle}.l5bu .bu-u{fill:#8a93a0;font-size:10px;text-anchor:middle}
 .l5bu .l5-chips{display:flex;flex-wrap:wrap;gap:4px;max-width:150px}
+/* build 285: slope hold and bump stop are narrow cards on a phone: picture on top, numbers and choices under it */
+.l5w.l5sh,.l5w.l5bu{flex-direction:column;gap:6px;justify-content:flex-start}
+.l5sh .l5-tog{width:min(100%,156px);aspect-ratio:5/4;flex:0 0 auto}
+.l5bu svg{width:min(100%,156px);height:auto;max-width:none;flex:0 0 auto}
+.l5sh .l5-info,.l5bu .l5-info{align-items:center;text-align:center;width:100%}
+.l5sh .l5-big,.l5bu .l5-big{font-size:24px}
+.l5sh .l5-ports,.l5bu .l5-chips{justify-content:center;max-width:none}
+.l5bu .l5-chip{padding:3px 6px}
 .l5-chip{border:1px solid #2b303a;background:#1b2028;color:#c9ced6;border-radius:8px;padding:3px 8px;font:600 11.5px var(--f-body,sans-serif);cursor:pointer}
 .l5-chip[aria-checked="true"]{background:#ffc400;border-color:#ffc400;color:#1a1400}
 .l5bu.stop .bu-v,.l5bu.stop small{fill:#E24B4A;color:#E24B4A}.l5bu.stop svg>circle:first-of-type{stroke:#E24B4A}
