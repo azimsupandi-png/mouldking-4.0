@@ -3342,6 +3342,8 @@ try{
     es.setAttribute('aria-pressed',String(S.estop));
     es.textContent=S.estop?'Release':'E-Stop';es.setAttribute('aria-label',S.estop?'Release emergency stop':'Emergency stop');
     banner.hidden=!S.estop;
+    // build 289: the banner names what turned E-Stop on (Volume Up, the gamepad, the colour & distance sensor...)
+    if(S.estop) banner.textContent='E-Stop is on ('+(S.esWhy||'Volume Up')+'). Every channel is locked at 0. Tap here to release.';
     paintLamps();
     syncLock();paintRec();
   }
@@ -3371,8 +3373,9 @@ try{
     var a=bbLoad();a.unshift(rec);a=a.slice(0,3);try{localStorage.setItem(BBK,JSON.stringify(a))}catch(e){}
     BBX.buf=[];
   }
-  function setEstop(on){
+  function setEstop(on,why){
     if(S.estop===on) return;
+    if(on) S.esWhy=why||'';
     setTimeout(function(){if(window.mk6PadEv) window.mk6PadEv(on?'estop':'estopoff')},0);
     if(on) bbSave();
     S.estop=on;
@@ -3382,10 +3385,10 @@ try{
     live.textContent=S.estop?'E-Stop is on: every channel is locked at 0':'E-Stop released';
     feedback(S.estop?'estop':'release');
   }
-  es.addEventListener('click',function(){setEstop(!S.estop)});
+  es.addEventListener('click',function(){setEstop(!S.estop,'E-Stop button')});
   // The on-screen E-Stop button is gone: Volume Up turns E-Stop on (MainActivity sends the key here),
   // and only a tap on the red banner releases it, so a second panic press never restarts the motors.
-  window.mk6VolUp=function(){if(!S.estop) setEstop(true);else toast('E-Stop is on. Tap the red banner to release it.')};
+  window.mk6VolUp=function(){if(!S.estop) setEstop(true,'Volume Up');else toast('E-Stop is on. Tap the red banner to release it.')};
   banner.setAttribute('tabindex','0');
   banner.addEventListener('click',function(){if(S.estop){setEstop(false);feedback('ok')}});
   banner.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&S.estop){e.preventDefault();setEstop(false)}});
@@ -7964,7 +7967,7 @@ try{
     // every mapping button moves the highlight on the Gamepad page when pressed (not only the D-pad)
     GP.hl=GP.hl||{};
     if(window.v2GpPress&&ed) PAD_BTNS.forEach(function(b){var x=g.buttons[b],dn=!!(x&&(x.pressed||x.value>.5));if(dn&&!GP.hl[b]) try{window.v2GpPress(b)}catch(_){}GP.hl[b]=dn});
-    if(padEdge(g,8)) setEstop(true);
+    if(padEdge(g,8)) setEstop(true,'gamepad');
     if(padEdge(g,9)) setEstop(false);
     var m=C.pad.map||{};
     // L1 + button shortcuts: while L1 is held those buttons do their shortcut, not their own job; with any shortcut set, L1 is the shortcut key only
@@ -10047,7 +10050,7 @@ return API;
   // ---- 3 / 7 / 11 · stuck motor, tip-over, weak signal and low hub battery ----
   window.onHubEvent=function(h,kind,port){
     var s=activeSlots()[h];if(s==null) return;
-    if(kind==='button'){var j=lgO().btn;if(j&&window.mk6PadAct){window.mk6PadAct(j);toast('Hub '+(s+1)+' button: '+lgActName(j)+'.',2000)}return}
+    if(kind==='button'){var j=lgO().btn;if(j&&window.mk6PadAct){window.mk6PadAct(j,0,'LEGO hub '+(s+1)+' button');toast('Hub '+(s+1)+' button: '+lgActName(j)+'.',2000)}return}
     if(kind==='tip'){LG.tip=true;feedback('estop');if(window.mk6PadEv) window.mk6PadEv('estop');toast('Hub '+(s+1)+' tipped over. Every motor stopped. Let go of the controls and stand the model up.',7000);v2AlKey='';v2Alerts();return}
     if(kind==='tipok'){LG.tip=false;toast('Model is upright again.',2500);v2AlKey='';v2Alerts();return}
     if(kind==='stall'&&port>=0&&port<PER){var i=s*PER+port;LG.stallAt[i]=Date.now();feedback('warn');
@@ -10099,7 +10102,7 @@ return API;
       if(col&&!hn.c&&!near) lgSenFire(i,'it sees '+LG_COL[g.sc]);
       hn.n=near;hn.c=col})}
   function lgSenFire(i,why){var g=lgO();if(!S.connected||(g.sa==='estop'&&S.estop)||!window.mk6PadAct) return;
-    window.mk6PadAct(g.sa);feedback('warn');LG.senLast=Date.now();
+    window.mk6PadAct(g.sa,0,'sensor on '+tagOf(i)+': '+why);feedback('warn');LG.senLast=Date.now();
     toast('Sensor on '+tagOf(i)+': '+why+'. '+lgActName(g.sa)+'.',4000)}
   // the three settings, used in Settings, Hubs (LEGO box) and on the sensor's port in Hub wiring
   function lgSenRows(box,after){var g=lgO();
@@ -10232,7 +10235,7 @@ return API;
   function lgrCh(port){var r=lgrO(),c=port===0?r.l:r.r;if(c>=0&&isActive(c)) return c;var a=activeIdx();return a.length>port?a[port]:-1}
   window.onLegoRemote=function(kind,port){
     if(kind==='state'){LGR.st=+port;if(LGR.st===2) lgrRelease();lgrPaint();if(LGR.st===1){toast('LEGO remote connected.',2000);feedback('ok')}return}
-    if(kind==='button'){var j=lgrO().g;if(j&&window.mk6PadAct) window.mk6PadAct(j);return}
+    if(kind==='button'){var j=lgrO().g;if(j&&window.mk6PadAct) window.mk6PadAct(j,0,'LEGO remote');return}
     var c=lgrCh(port);if(c<0) return;
     if(kind==='kup'||kind==='kdown'){if(!S.connected||S.estop) return;noteInput();LGR.held[c]=1;setT(c,kind==='kup'?100:-100,true)}
     else if(kind==='kstop'||kind==='krel'){if(LGR.held[c]){delete LGR.held[c];setT(c,0,true)}}
@@ -10284,6 +10287,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:289,items:[["fix","The red E-Stop banner now says what turned E-Stop on, for example \"sensor on B1: something 4 cm away\", Volume Up, the gamepad, a LEGO hub button or the LEGO remote. Before, it always said Volume Up."]]},
     {b:288,items:[["new","Colour & distance sensor settings: stop when something comes closer than a set distance, or when the sensor sees a set colour. Then pick what happens: E-Stop, stop the motors, next mode, a quick sequence or record. In Hub wiring (tap the sensor) and in Settings, Hubs"],["better","The sensor works on every LEGO hub: Technic hub, City hub and Move Hub. Two LEGO hubs in one model now both fill in Hub wiring by themselves. Its port card in Hub wiring shows the reading and the sensor settings in place of motor buttons (untested on a real sensor)"]]},
     {b:287,items:[["new","LEGO Move Hub (BOOST 88006): its own hub type. Find hub knows it, Hub wiring shows the Move Hub picture with the built-in motors A and B and the C and D sockets, and Home shows the Move Hub"],["new","LEGO colour & distance sensor (BOOST 88007) on a LEGO hub port: Hub wiring draws it, its eyes glow in the colour it sees, and its label shows the colour and the distance in mm; Settings \u203a Hubs shows the reading too"],["new","Move Hub: battery, signal, green button, hub light, tilt meter and tip-over stop work as on the Technic hub (untested on a real Move Hub)"]]},
     {b:286,items:[["better","Back to build 283: the machine icons (284) and the six LEGO widgets of 285 (slope hold, bump stop, current and voltage, trip log, Find ends, tilt buzz) are taken out; everything else is as in build 283"]]},
@@ -10820,7 +10824,7 @@ return API;
     tile('vibe',store.prefs.ui==='light'?'Dark theme':'Light theme',false,function(){$('#sLight').click()});
     var es=ov.querySelector('.qs-es');
     if(S.estop){es.textContent='Release E-Stop (hold 1 s)';var t=0;es.addEventListener('pointerdown',function(){t=setTimeout(function(){setEstop(false);feedback('ok');v2QuickClose()},1000)});['pointerup','pointercancel','pointerleave'].forEach(function(ev){es.addEventListener(ev,function(){clearTimeout(t)})})}
-    else{es.textContent='E-Stop';es.addEventListener('click',function(){setEstop(true);v2QuickClose()})}
+    else{es.textContent='E-Stop';es.addEventListener('click',function(){setEstop(true,'E-Stop button');v2QuickClose()})}
     ov.addEventListener('click',function(e){if(e.target===ov) v2QuickClose()});
     var sy=0;ov.querySelector('.qs-h').addEventListener('pointerdown',function(e){sy=e.clientY});
     ov.addEventListener('pointerup',function(e){if(sy&&e.clientY-sy<-30) v2QuickClose();sy=0});
@@ -11103,7 +11107,7 @@ return API;
       var n=a.filter(function(i){return /steer|servo/i.test(C.ch[i].name||'')||/servo/i.test(String((C.pf&&C.pf[i])||''))})[0];return n!==undefined?n:-1}
     // the words: the first alternative that matches wins
     var CMDS=[
-      [/\b(stop|halt|emergency|freeze)\b/,function(){setEstop(true);return 'E-Stop'}],
+      [/\b(stop|halt|emergency|freeze)\b/,function(){setEstop(true,'voice command');return 'E-Stop'}],
       [/\brelease\b/,function(){if(S.estop){setEstop(false);return 'E-Stop released'}return ''}],
       [/\blights? (on)\b|\bturn on( the)? lights?\b/,function(){var n=0;activeIdx().forEach(function(i){if(isLight(i)){setT(i,C.ch[i].bright||100,false);n++}});return n?'Lights on':''}],
       [/\blights? (off)\b|\bturn off( the)? lights?\b/,function(){var n=0;activeIdx().forEach(function(i){if(isLight(i)){setT(i,0,false);n++}});return n?'Lights off':''}],
@@ -12170,8 +12174,8 @@ return API;
       if(!S.connected){toast(tr2('Connect the hub first.'));return}if(typeof runSeq==='function') runSeq(q.id)}
     function nextMode(d){var lm=store.prefs.lim||[];if(!lm.length) return;var i=(modeIdx()+(d||1)+lm.length)%lm.length,b=document.getElementById('limP'+i);if(b){b.click();v2Mode(true);toast(tr2(MDN[i]||'Mode'),1200)}}
     function pow(d){C.limit=Math.max(10,Math.min(100,(C.limit||100)+d));save();if(typeof syncSettings==='function') syncSettings();v2Mode(true);toast(tr2('Power')+' '+C.limit+'%',1200)}
-    function act(a,dir){noteInput();
-      if(a==='estop'){if(!S.estop) setEstop(true);return}
+    function act(a,dir,src){noteInput();
+      if(a==='estop'){if(!S.estop) setEstop(true,src||'gamepad');return}
       if(a==='stop'){zeroAll();return}
       if(a==='mode'){nextMode(dir||1);return}
       if(a==='pow'){pow(dir<0?-10:10);return}

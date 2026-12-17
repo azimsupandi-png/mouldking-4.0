@@ -61,7 +61,7 @@
   // ---- 3 / 7 / 11 · stuck motor, tip-over, weak signal and low hub battery ----
   window.onHubEvent=function(h,kind,port){
     var s=activeSlots()[h];if(s==null) return;
-    if(kind==='button'){var j=lgO().btn;if(j&&window.mk6PadAct){window.mk6PadAct(j);toast('Hub '+(s+1)+' button: '+lgActName(j)+'.',2000)}return}
+    if(kind==='button'){var j=lgO().btn;if(j&&window.mk6PadAct){window.mk6PadAct(j,0,'LEGO hub '+(s+1)+' button');toast('Hub '+(s+1)+' button: '+lgActName(j)+'.',2000)}return}
     if(kind==='tip'){LG.tip=true;feedback('estop');if(window.mk6PadEv) window.mk6PadEv('estop');toast('Hub '+(s+1)+' tipped over. Every motor stopped. Let go of the controls and stand the model up.',7000);v2AlKey='';v2Alerts();return}
     if(kind==='tipok'){LG.tip=false;toast('Model is upright again.',2500);v2AlKey='';v2Alerts();return}
     if(kind==='stall'&&port>=0&&port<PER){var i=s*PER+port;LG.stallAt[i]=Date.now();feedback('warn');
@@ -113,7 +113,7 @@
       if(col&&!hn.c&&!near) lgSenFire(i,'it sees '+LG_COL[g.sc]);
       hn.n=near;hn.c=col})}
   function lgSenFire(i,why){var g=lgO();if(!S.connected||(g.sa==='estop'&&S.estop)||!window.mk6PadAct) return;
-    window.mk6PadAct(g.sa);feedback('warn');LG.senLast=Date.now();
+    window.mk6PadAct(g.sa,0,'sensor on '+tagOf(i)+': '+why);feedback('warn');LG.senLast=Date.now();
     toast('Sensor on '+tagOf(i)+': '+why+'. '+lgActName(g.sa)+'.',4000)}
   // the three settings, used in Settings, Hubs (LEGO box) and on the sensor's port in Hub wiring
   function lgSenRows(box,after){var g=lgO();
@@ -246,7 +246,7 @@
   function lgrCh(port){var r=lgrO(),c=port===0?r.l:r.r;if(c>=0&&isActive(c)) return c;var a=activeIdx();return a.length>port?a[port]:-1}
   window.onLegoRemote=function(kind,port){
     if(kind==='state'){LGR.st=+port;if(LGR.st===2) lgrRelease();lgrPaint();if(LGR.st===1){toast('LEGO remote connected.',2000);feedback('ok')}return}
-    if(kind==='button'){var j=lgrO().g;if(j&&window.mk6PadAct) window.mk6PadAct(j);return}
+    if(kind==='button'){var j=lgrO().g;if(j&&window.mk6PadAct) window.mk6PadAct(j,0,'LEGO remote');return}
     var c=lgrCh(port);if(c<0) return;
     if(kind==='kup'||kind==='kdown'){if(!S.connected||S.estop) return;noteInput();LGR.held[c]=1;setT(c,kind==='kup'?100:-100,true)}
     else if(kind==='kstop'||kind==='krel'){if(LGR.held[c]){delete LGR.held[c];setT(c,0,true)}}

@@ -816,6 +816,8 @@
     es.setAttribute('aria-pressed',String(S.estop));
     es.textContent=S.estop?'Release':'E-Stop';es.setAttribute('aria-label',S.estop?'Release emergency stop':'Emergency stop');
     banner.hidden=!S.estop;
+    // build 289: the banner names what turned E-Stop on (Volume Up, the gamepad, the colour & distance sensor...)
+    if(S.estop) banner.textContent='E-Stop is on ('+(S.esWhy||'Volume Up')+'). Every channel is locked at 0. Tap here to release.';
     paintLamps();
     syncLock();paintRec();
   }
@@ -845,8 +847,9 @@
     var a=bbLoad();a.unshift(rec);a=a.slice(0,3);try{localStorage.setItem(BBK,JSON.stringify(a))}catch(e){}
     BBX.buf=[];
   }
-  function setEstop(on){
+  function setEstop(on,why){
     if(S.estop===on) return;
+    if(on) S.esWhy=why||'';
     setTimeout(function(){if(window.mk6PadEv) window.mk6PadEv(on?'estop':'estopoff')},0);
     if(on) bbSave();
     S.estop=on;
@@ -856,10 +859,10 @@
     live.textContent=S.estop?'E-Stop is on: every channel is locked at 0':'E-Stop released';
     feedback(S.estop?'estop':'release');
   }
-  es.addEventListener('click',function(){setEstop(!S.estop)});
+  es.addEventListener('click',function(){setEstop(!S.estop,'E-Stop button')});
   // The on-screen E-Stop button is gone: Volume Up turns E-Stop on (MainActivity sends the key here),
   // and only a tap on the red banner releases it, so a second panic press never restarts the motors.
-  window.mk6VolUp=function(){if(!S.estop) setEstop(true);else toast('E-Stop is on. Tap the red banner to release it.')};
+  window.mk6VolUp=function(){if(!S.estop) setEstop(true,'Volume Up');else toast('E-Stop is on. Tap the red banner to release it.')};
   banner.setAttribute('tabindex','0');
   banner.addEventListener('click',function(){if(S.estop){setEstop(false);feedback('ok')}});
   banner.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&S.estop){e.preventDefault();setEstop(false)}});

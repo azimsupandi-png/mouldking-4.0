@@ -106,7 +106,7 @@ async def main():
         await shot(pg, '#lgBox', 'b288-4-settings-lego-box.png', '#lgBox')
         # something comes 4 cm close to the Technic hub's sensor: E-Stop and a note
         await pg.evaluate("mk6Go('drive');window.__hi[0].sen=[null,[3,40],null,null]"); await pg.wait_for_timeout(1500)
-        await shot(pg, None, 'b288-5-distance-stop.png', None, True)
+        await shot(pg, None, 'b289-1-estop-banner-sensor.png', None, True)
         print('estop', await pg.evaluate("__t.S.estop"), await pg.evaluate("document.getElementById('toast').textContent"))
         print('errors 288:', errs)
         await ctx.close(); await b.close()
