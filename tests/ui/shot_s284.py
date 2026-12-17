@@ -89,7 +89,7 @@ def m3():
       '<line x1="16" y1="56" x2="232" y2="56" stroke="' + RED + '" stroke-dasharray="4 3" stroke-width="1.2" transform="translate(0 20)"/>'
       '<text x="228" y="72" text-anchor="end" fill="' + RED + '" font-size="10">2 A</text>'
       '<polyline points="' + ' '.join(pts) + '" fill="none" stroke="' + Y + '" stroke-width="2.4" stroke-linejoin="round"/>'
-      '<text x="160" y="96" fill="' + Y + '" font-size="12" font-weight="800">1.7 A</text>'
+      '<text x="96" y="88" fill="' + Y + '" font-size="12" font-weight="800">peak 1.7 A</text>'
       + bars + '<text x="281" y="56" text-anchor="middle" fill="' + MUT + '" font-size="10">per port</text>'
       '</svg><div class="row"><span class="chip r">Motor B working hard</span><span class="chip y">Total now 1.7 A</span></div></div>')
 M3 = m3()
@@ -102,12 +102,12 @@ def m4():
         b += '<rect x="%d" y="%.1f" width="26" height="%.1f" rx="4" fill="%s"/>' % (x, 64 - h, max(h, 2), Y if i == 6 else '#4a5160')
         b += '<text x="%d" y="78" text-anchor="middle" fill="%s" font-size="10">%s</text>' % (x + 13, '#e9edf3' if i == 6 else MUT, n)
     return (CSS + '<div class="mk" style="justify-content:flex-start"><svg viewBox="0 0 320 84" style="flex:none;height:74px">' + b +
-      '<text x="306" y="14" text-anchor="end" fill="' + MUT + '" font-size="10">km per day</text></svg>'
+      '</svg>'
       '<table><tr><td class="m">when</td><td class="m">km</td><td class="m">top</td><td class="m">lean</td></tr>'
       '<tr><td><b>Today 12:30</b></td><td>1.2</td><td>4.1 km/h</td><td>18\u00b0</td></tr>'
       '<tr><td><b>Today 09:10</b></td><td>0.6</td><td>3.4 km/h</td><td>11\u00b0</td></tr>'
       '<tr><td><b>Wed 20:45</b></td><td>0.9</td><td>3.9 km/h</td><td style="color:' + RED + '">36\u00b0 stop</td></tr></table>'
-      '<div class="row"><span class="chip y">Week: 4.3 km</span><span class="chip">Tap a trip: graph</span></div></div>')
+      '<div class="row"><span class="chip y">This week: 4.3 km</span><span class="chip">Tap a trip: graph</span></div></div>')
 M4 = m4()
 
 def m5():
