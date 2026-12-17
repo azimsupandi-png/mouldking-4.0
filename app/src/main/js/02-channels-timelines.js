@@ -1063,7 +1063,7 @@
         if(m.swT){var se=(nnow-m.swT)/1000;if(se<1.4){nv=se<.6?se/.6*100:100*(1-(se-.6)/.8)}else m.swT=0}
         var nk=String(Math.round(nv));
         if(m.nk!==nk){m.nk=nk;m.ng.style.transform='rotate('+(90-AGu(nv)).toFixed(1)+'deg)'}
-        var ntx=it.km?kmTx(it,out):TVu.unit==='%'||TVu.num[0]>.3?(it.ow?String(Math.round(out)):mSgn(out)):(it.ow?String(Math.round(out)):mSgn(out))+'%';if(m.val.textContent!==ntx) m.val.textContent=ntx;kmUnit(m,it,TVu.unit);
+        var ntx=it.km?kmTx(it,out,c):TVu.unit==='%'||TVu.num[0]>.3?(it.ow?String(Math.round(out)):mSgn(out)):(it.ow?String(Math.round(out)):mSgn(out))+'%';if(m.val.textContent!==ntx) m.val.textContent=ntx;kmUnit(m,it,c,TVu.unit);
         m.val.setAttribute('fill',Math.abs(out)>80?'#ff6b6a':'#f2f3f5');
         
         if(m.sl.length){var an=Math.abs(nv),fl=an>95&&Math.floor(nnow/110)%2;m.sl.forEach(function(q){var on=an>=q[2]-4,cl=on?(fl?'#ffffff':q[1]):'rgba(150,160,175,.16)';if(q[0].getAttribute('fill')!==cl){q[0].setAttribute('fill',cl);q[0].style.filter=on?'drop-shadow(0 0 3px '+q[1]+')':''}})}
@@ -1085,7 +1085,7 @@
         var nsb=MUTE[c]?tr2('muted'):diff?((it.sh?'of ':'hub ')+(oth<0?'−':'')+Math.abs(Math.round(oth))):'';if(m.sub.textContent!==nsb) m.sub.textContent=nsb;
       }else if(k==='f'){
         if(it.ow){out=Math.max(0,out);oth=Math.max(0,oth)}
-        var tx2=it.km?kmTx(it,out):m.R2>=40?String(Math.abs(Math.round(out))):(it.ow?String(Math.round(out)):mSgn(out));if(m.val.textContent!==tx2) m.val.textContent=tx2;kmUnit(m,it,'% POWER');
+        var tx2=it.km?kmTx(it,out,c):m.R2>=40?String(Math.abs(Math.round(out))):(it.ow?String(Math.round(out)):mSgn(out));if(m.val.textContent!==tx2) m.val.textContent=tx2;kmUnit(m,it,c,'% POWER');
         m.val.setAttribute('fill',Math.abs(out)>80?'#ff6b6a':TXT);
         var aw=out>2?'\u25B2':out<-2?'\u25BC':'\u25CF';if(m.arw.textContent!==aw){m.arw.textContent=aw;m.arw.setAttribute('fill',out<-2?PAL.b:out>2?PAL.g:'#5a626e')}
         var sb=MUTE[c]?tr2('muted'):it.km?(m.R2>=40?'':'km/h'):diff?((it.sh?'of ':'hub ')+(oth<0?'\u2212':'')+Math.abs(Math.round(oth))):(m.R2>=40?'':'%');if(m.sub.textContent!==sb) m.sub.textContent=sb;
@@ -1105,8 +1105,10 @@
     return m;
   }
   // build 257: an arc meter can show an estimated speed: % power x the speed set for full power
-  function kmTx(it,out){var v=Math.abs(out)/100*it.km;return v<10?v.toFixed(1):String(Math.round(v))}
-  function kmUnit(m,it,def){if(!m.unit) return;var u=it.km?'KM/H \u2248':def;if(m.unit.textContent!==u) m.unit.textContent=u}
+  // build 280: a LEGO motor that counts its turns gives the real speed (wheel size in Settings › Hubs); others show the estimate
+  function kmReal(c){return c!=null&&window.mk6LgKmh?window.mk6LgKmh(c):null}
+  function kmTx(it,out,c){var r=kmReal(c),v=r!=null?r:Math.abs(out)/100*it.km;return v<10?v.toFixed(1):String(Math.round(v))}
+  function kmUnit(m,it,c,def){if(!m.unit) return;var u=it.km?(kmReal(c)!=null?'KM/H':'KM/H \u2248'):def;if(m.unit.textContent!==u) m.unit.textContent=u}
   function dirRow(el,w,it,act){
     var row=document.createElement('div');row.className='tgdir';
     var bs=[];

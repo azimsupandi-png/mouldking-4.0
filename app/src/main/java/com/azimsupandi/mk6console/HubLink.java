@@ -29,6 +29,38 @@ final class HubLink {
         void onPosition(int h, int port, long ticks);
     }
 
+    /** Build 280: a hub's own news (h = position of the hub in the hub list): button, tip, tipok, stall. */
+    interface EventListener {
+        void onEvent(int h, String kind, int port);
+    }
+
+    private EventListener eventListener;
+
+    void setEventListener(EventListener l) { eventListener = l; }
+
+    /** Build 280: what each hub reports about itself, in hub-list order (null for the advertising 6.0 / 4.0 hubs). */
+    String info() {
+        JSONArray a = new JSONArray();
+        int n = spec != null ? spec.hubs.size() : 0;
+        for (int i = 0; i < n; i++) {
+            int hi = i < hallOf.length ? hallOf[i] : -1;
+            if (hi < 0 || hi >= halls.size() || !halls.get(hi).isLinked()) { a.put(JSONObject.NULL); continue; }
+            try {
+                a.put(new JSONObject(halls.get(hi).info()));
+            } catch (JSONException e) {
+                a.put(JSONObject.NULL);
+            }
+        }
+        return a.toString();
+    }
+
+    /** Build 280: store a new name in a LEGO hub (h = position in the hub list). */
+    boolean rename(int h, String name) {
+        int hi = h >= 0 && h < hallOf.length ? hallOf[h] : -1;
+        if (hi < 0 || hi >= halls.size() || !halls.get(hi).isLinked()) return false;
+        return halls.get(hi).rename(name);
+    }
+
     private PosListener posListener;
     /** hall index for each hub of the list (-1 for a 6.0 / 4.0 hub) */
     private int[] hallOf = new int[0];
@@ -113,6 +145,11 @@ final class HubLink {
                 @Override
                 public void onPosition(DirectHub hub, int port, long ticks) {
                     if (posListener != null) posListener.onPosition(pos, port, ticks);
+                }
+
+                @Override
+                public void onEvent(DirectHub hub, String kind, int port) {
+                    if (eventListener != null) eventListener.onEvent(pos, kind, port);
                 }
             };
             // build 273: a LEGO hub's light shows its place in the model (Hub 1 blue, 2 green, 3 yellow)
@@ -309,6 +346,7 @@ final class HubLink {
                 if (hi < halls.size()) {
                     halls.get(hi).setStallMode(stallOf(o, i));
                     halls.get(hi).configure(sc, ec);
+                    halls.get(hi).options(o, i);
                 }
                 hi++;
             }
@@ -402,6 +440,7 @@ final class HubLink {
                 }
             }
             o.put("smart", sm);
+            o.put("info", new JSONArray(info()));
             return o.toString();
         } catch (JSONException e) {
             return "{}";

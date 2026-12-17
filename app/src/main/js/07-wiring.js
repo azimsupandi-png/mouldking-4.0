@@ -470,9 +470,12 @@ function wrLockPaint(){var b=document.getElementById('wrLock'),on=!!store.prefs.
 function hubGets(i){return Math.max(-100,Math.min(100,liveO(i)*(C.ch[i]&&C.ch[i].inv?-1:1)))}
 function animPort(k,x,dt){var t=x.t,d=IMG[t],R=WR.root;
  var tgt=hubGets(x.i);x.v+=(tgt-x.v)*Math.min(1,dt*(t==='lt'?14:10));if(Math.abs(x.v)<.3&&!tgt) x.v=0;
- var f=Math.abs(x.v)/100,idle=!x.v&&!x.w&&(!isSvT(t)||Math.abs(x.ang)<.05);if(idle&&x.idle) return f;x.idle=idle;
+ // build 280: a LEGO motor that counts its turns shows its real axle angle (it also turns when moved by hand)
+ var rp=t.indexOf('lg_')===0&&window.mk6LgDeg?window.mk6LgDeg(x.i):null,rpn=rp!=null&&rp!==x.rp;
+ var f=Math.abs(x.v)/100,idle=!x.v&&!x.w&&!rpn&&(!isSvT(t)||Math.abs(x.ang)<.05);if(idle&&x.idle) return f;x.idle=idle;
  var trav=0;
- if(isSvT(t)){var step=Math.max(-300*dt,Math.min(300*dt,x.v*.9-x.ang));x.ang+=step;trav=step}
+ if(rp!=null){var dd=((rp-x.ang)%360+540)%360-180;trav=Math.max(-30,Math.min(30,dd));x.ang=(((x.ang+trav)%360)+360)%360;x.rp=Math.abs(dd)<=30?rp:null;x.w=0}
+ else if(isSvT(t)){var step=Math.max(-300*dt,Math.min(300*dt,x.v*.9-x.ang));x.ang+=step;trav=step}
  else if(t!=='lt'){var wt=RPM[t]*6*x.v/100*VSPD;x.w+=(wt-x.w)*Math.min(1,dt/TAU[t]);if(Math.abs(x.w)<12&&!wt) x.w=0;var st=x.w*(WR.fdt||dt);
   // never turn more than 30 degrees between two pictures: the cross looks the same every 90 degrees, so bigger jumps
   // (a slow phone drawing three hubs) make every speed look alike; the frame's real time is used, not the capped one
@@ -777,7 +780,7 @@ return API;
     var lost=!$('#lostBanner').hidden, bat=$('#bat'), low=!!(bat&&!bat.hidden&&bat.classList.contains('low'));
     var pct=low?(bat.textContent.match(/\d+/)||[''])[0]:'';
     var bad=!S.connected&&RH()&&hubMsg&&hubMsg!=='Pairing…'?hubMsg:'';
-    var key=[S.estop,lost,S.bt,low,pct,bad,store.prefs.lang,v2Inbox?v2Inbox.name:'',store.prefs.playLim&&v2PlayLeft()<=0,PLAY.extra].join('|');if(key===v2AlKey) return;v2AlKey=key;
+    var lga=lgAlertList(),key=[S.estop,lost,S.bt,low,pct,bad,lga.map(function(a){return a[0]}).join('/'),store.prefs.lang,v2Inbox?v2Inbox.name:'',store.prefs.playLim&&v2PlayLeft()<=0,PLAY.extra].join('|');if(key===v2AlKey) return;v2AlKey=key;
     box.innerHTML='';
     if(store.prefs.playLim&&v2PlayLeft()<=0){v2Alert(box,'Play time is up','Come back tomorrow, or a parent can add 5 minutes',PLAY.extra?null:'+5 min (hold 2 s)',function(){});
       var pb5=box.lastChild&&box.lastChild.querySelector('button');if(pb5){var nb5=pb5.cloneNode(true);pb5.parentNode.replaceChild(nb5,pb5);v2PlayHold(nb5,v2PlayExtra)}}
@@ -791,6 +794,7 @@ return API;
     if(lost) v2Alert(box,'Connection lost','Outputs were stopped automatically','Reconnect',function(){$('#lostBanner').hidden=true;if(!S.connected) v2Conn();v2Paint()});
     if(S.bt===false) v2Alert(box,'Bluetooth is off','Turn it on to reach the hub','Open',function(){$('#btBtn').click()});
     else if(bad&&!lost) v2Alert(box,bad,'Check Bluetooth and the permission, then try again','Try again',v2Conn);
+    lga.forEach(function(a){v2Alert(box,a[0],a[1],a[2]||null,a[3]||function(){})});
     if(low) v2Alert(box,'Phone battery low · '+pct+'%','Charge it before driving','OK',function(){bat.classList.remove('low');v2AlKey='';v2Alerts()});
   }
 
@@ -799,12 +803,13 @@ return API;
   function v2HubRows(){
     var box=$('#hubList');if(!box||!S.connected) return;
     var sl=HSLOTS.filter(function(q){return C.hubs[q]>=0}),key=sl.map(function(q){return C.hubs[q]}).join();
-    if(box._k!==key){box._k=key;box.innerHTML='';sl.forEach(function(q){var r=document.createElement('div');r.className='v2-hrow';r.innerHTML='<em></em><b></b><span class="v2-leds"></span><strong></strong><small></small>';var L=r.querySelector('.v2-leds');for(var j=0;j<14;j++) L.appendChild(document.createElement('i'));r._q=q;box.appendChild(r)})}
+    if(box._k!==key){box._k=key;box.innerHTML='';sl.forEach(function(q){var r=document.createElement('div');r.className='v2-hrow';r.innerHTML='<em></em><b></b><span class="v2-leds"></span><strong></strong><small></small><i class="v2-hb" hidden></i>';var L=r.querySelector('.v2-leds');for(var j=0;j<14;j++) L.appendChild(document.createElement('i'));r._q=q;box.appendChild(r)})}
     var d=LK.d||{},has=!!(NB&&NB.stats),rate=has&&LK.lvl?Math.round((LK.r||0)/(d.mode==='rotate'?Math.max(1,sl.length):1)):-1;
     [].forEach.call(box.children,function(r,ix){var q=r._q,m=C.hubs[q],mx=0;
       for(var i=q*PER;i<q*PER+PER;i++) if(activeIdx().indexOf(i)>=0) mx=Math.max(mx,Math.abs(rt.o[i]||0));mx=Math.round(mx);
       v2T(r.querySelector('em'),'M'+(m+1));v2T(r.querySelector('b'),(C.hubNames&&C.hubNames[hubNk(q)])||tr2('Hub')+' '+(q+1));v2T(r.querySelector('strong'),mx+'%');
       var al=!d.alive||d.alive[ix]!==0,sm=r.querySelector('small');v2T(sm,rate<0?'—':al?rate+'/s':tr2('off air'));if(sm.className!==(al?'':'off')) sm.className=al?'':'off';
+      lgRowPaint(r.querySelector('.v2-hb'),ix);
       var L=r.querySelector('.v2-leds').children;for(var j=0;j<L.length;j++){var f=(j+.5)/L.length,lc=f*100<=mx?(f<=.55?'g':f<=.8?'o':'r'):'';if(L[j].className!==lc) L[j].className=lc}});
   }
   function v2T(el,t){if(el&&el._v2t!==t){el._v2t=t;el.textContent=t}}
@@ -855,7 +860,9 @@ return API;
       // the controller's own battery next to the phone's (Gamepad › DS4 battery)
       var hp=$('#hpad'),pm=hp&&!hp.hidden?(hp.textContent.match(/(\d+)%/)||[]):[],pd=pl.querySelector('.pdbat');
       if(pd){pd.hidden=!pm[1];v2T(pd.querySelector('b'),pm[1]?pm[1]+'%'+(/\u26a1/.test(hp.textContent)?'\u26a1':''):'');pd.classList.toggle('low',!!(hp&&hp.classList.contains('low')))}
-      pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', phone battery '+bm[1]+'%':'')+(pm[1]?', controller battery '+pm[1]+'%':''));
+      // build 280: the emptiest LEGO hub battery
+      var hbx=pl.querySelector('.phbat'),hbl=lgBatLow();if(hbx){if(hbx.hidden!==(hbl<0)) hbx.hidden=hbl<0;v2T(hbx.querySelector('b'),hbl>=0?hbl+'%':'');hbx.classList.toggle('low',hbl>=0&&hbl<=20)}
+      pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', phone battery '+bm[1]+'%':'')+(pm[1]?', controller battery '+pm[1]+'%':'')+(hbl>=0?', hub battery '+hbl+'%':''));
     }
     // settings values
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');

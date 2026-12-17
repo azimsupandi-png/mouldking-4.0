@@ -95,6 +95,30 @@ final class HallHub implements DirectHub {
     }
 
     public boolean isLinked() { return linked && !closed; }
+
+    // build 280: signal strength, read every 2 s only while nothing waits to be sent (one Bluetooth job at a time)
+    private Integer rssi;
+    private int rssiTick;
+
+    @Override
+    public String info() {
+        return "{\"rssi\":" + (rssi == null ? "null" : String.valueOf(rssi)) + "}";
+    }
+
+    private void readRssi() {
+        BluetoothGatt g = gatt;
+        if (g == null || writing || !ready || closed || !parts.isEmpty() || !queue.isEmpty()) return;
+        try {
+            writing = true;
+            if (!g.readRemoteRssi()) writing = false;
+            else {
+                main.removeCallbacks(writeWatchdog);
+                main.postDelayed(writeWatchdog, 300L);
+            }
+        } catch (RuntimeException e) {
+            writing = false;
+        }
+    }
     /** True while the last frame had a port not at 0. */
     public boolean isMoving() { return liveNonZero; }
     public long sent() { return statSent; }
@@ -421,6 +445,10 @@ final class HallHub implements DirectHub {
                 flush(true);
                 ConnLog.add("H-hub " + address + ": safety stop, no frame for " + WATCHDOG_MS + " ms");
             }
+            if (linked && ++rssiTick >= 20) {
+                rssiTick = 0;
+                readRssi();
+            }
             main.postDelayed(this, 100L);
         }
     };
@@ -652,6 +680,17 @@ final class HallHub implements DirectHub {
         @Override
         public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic c, int status) {
             main.post(() -> {
+                writing = false;
+                main.removeCallbacks(writeWatchdog);
+                pump();
+            });
+        }
+
+        @Override
+        public void onReadRemoteRssi(BluetoothGatt g, int value, int status) {
+            main.post(() -> {
+                if (g != gatt) return;
+                if (status == BluetoothGatt.GATT_SUCCESS) rssi = value;
                 writing = false;
                 main.removeCallbacks(writeWatchdog);
                 pump();

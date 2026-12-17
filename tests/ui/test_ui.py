@@ -6289,10 +6289,96 @@ async def t_b274_lego(b):
     check('274 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 
+async def t_b280_lego(b):
+    """Build 280: LEGO hub news (battery, signal, motors found, stuck motor, tip-over, button, rename), constant speed,
+    real km/h, tilt meter, LEGO remote and the axle that follows the real motor angle."""
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+    pg = await ctx.new_page(); pg.errors = []
+    pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+    E = ",'','','','','','','','','','','',''"
+    seed = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+            "{id:'m1',name:'LT',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[24,6,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},null,null],pf:['','','','','',''" + E + "],"
+            "board:[{k:'s',c:0,w:1},{k:'hl',w:1},{k:'k',c:0,w:2,km:30}]}}],prefs:{seen:true}}))})();")
+    hi = ("window.__hi=[{lego:1,bat:15,rssi:-91,dev:[46,47,48,0],spd:[720,0,0,0],pos:[100,0,0,null],stall:[0,0,0,0],btn:0,tilt:[12,-5],tip:0}];"
+          "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};"
+          "window.MK6Bridge.hubRename=function(h,n){__calls.push('rename:'+h+':'+n);return true};"
+          "window.MK6Bridge.hallConfig=function(j){window.__hc=j;__calls.push('hallConfig')};"
+          "window.MK6Bridge.remoteConnect=function(a){__calls.push('remote:'+a)};window.MK6Bridge.remoteState=function(){return JSON.stringify({st:window.__rst==null?2:window.__rst,bat:70})};")
+    await pg.add_init_script(STUB + seed + hi)
+    await pg.goto(HTML + '?mk6test')
+    await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
+    r = await pg.evaluate("__t.C.pf.slice(0,4)")
+    check('280 Hub wiring fills empty ports from the motors the LEGO hub reports', r == ['lg_l', 'lg_xl', 'lg_m', ''], r)
+    r = await pg.evaluate("document.getElementById('toast').textContent")
+    check('280 a note names the ports and motors found', 'A Motor L' in r and 'B Motor XL' in r, r)
+    r = await pg.evaluate("(function(){var e=document.querySelector('#v2Pill .phbat');return e?[e.hidden,e.textContent,e.classList.contains('low')]:null})()")
+    check('280 top bar shows the LEGO hub battery, red when low', r and r[0] is False and '15%' in r[1] and r[2], r)
+    r = await pg.evaluate("(function(){var e=document.querySelector('#hubList .v2-hb');return e?[e.hidden,e.textContent]:null})()")
+    check('280 Home hub card shows the hub battery', r and r[0] is False and '15%' in r[1], r)
+    await pg.wait_for_timeout(3300)
+    r = await pg.evaluate("[...document.querySelectorAll('#hAlerts *')].map(e=>e.textContent).join('|')")
+    check('280 alerts: weak signal after 3 s and low hub battery', 'Weak signal' in r and 'battery low' in r, r[:300])
+    # stuck motor and tip-over come from the hub
+    await pg.evaluate("window.__hi[0].stall=[1,0,0,0];onHubEvent(0,'stall',0)"); await pg.wait_for_timeout(1300)
+    r = await pg.evaluate("[document.getElementById('toast').textContent,[...document.querySelectorAll('#hAlerts *')].map(e=>e.textContent).join('|')]")
+    check('280 a stuck motor is named in a note and an alert', 'port A' in r[0] and 'stuck' in r[0] and 'Motor stuck' in r[1], r)
+    await pg.evaluate("window.__hi[0].stall=[0,0,0,0];window.__hi[0].tip=1;onHubEvent(0,'tip',-1)"); await pg.wait_for_timeout(1300)
+    r = await pg.evaluate("[document.getElementById('toast').textContent,[...document.querySelectorAll('#hAlerts *')].map(e=>e.textContent).join('|')]")
+    check('280 tip-over: note and alert', 'tipped over' in r[0] and 'Model tipped over' in r[1], r)
+    await pg.evaluate("window.__hi[0].tip=0;onHubEvent(0,'tipok',-1)"); await pg.wait_for_timeout(1300)
+    r = await pg.evaluate("[...document.querySelectorAll('#hAlerts *')].map(e=>e.textContent).join('|')")
+    check('280 the tip-over alert goes when the model is upright', 'tipped over' not in r, r[:200])
+    # the green hub button runs the chosen job (E-Stop by default)
+    await pg.evaluate("onHubEvent(0,'button',-1)"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("__t.S.estop")
+    check('280 the hub green button sets E-Stop', r is True, r)
+    await pg.evaluate("document.getElementById('estop').click()"); await pg.wait_for_timeout(300)
+    # Settings: LEGO hubs box
+    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
+    r = await pg.evaluate("(function(){var b=document.getElementById('lgBox');return b?[b.hidden,b.querySelector('.lg-st').textContent,[...b.querySelectorAll('.lg-port span')].map(e=>e.textContent)]:null})()")
+    check('280 LEGO box shows battery, signal and each port motor', r and r[0] is False and '15%' in r[1] and '-91 dBm' in r[1] and r[2][:3] == ['Motor L', 'Motor XL', 'Angular motor M'], r)
+    await pg.evaluate("__calls.length=0;document.querySelector('#lgBox .lg-port').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[__t.C.ch[0].lsp,JSON.parse(window.__hc||'{}').speed,__calls.indexOf('hallConfig')>=0]")
+    check('280 tap a motor: constant speed, sent to the hub', r[0] is True and r[1] == [{'h': 0, 'p': 0}] and r[2], r)
+    await pg.evaluate("var i=document.querySelector('#lgBox .lg-rn input');i.value='Crane 1';document.querySelector('#lgBox .lg-rn button').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("__calls.filter(c=>c.startsWith('rename'))")
+    check('280 Rename hub stores the name in the hub', r == ['rename:0:Crane 1'], r)
+    r = await pg.evaluate("[...document.querySelectorAll('#lgBox .hst-row span')].map(e=>e.textContent)")
+    check('280 LEGO options: green button, stuck guard, tip-over stop, wheel size', 'Green hub button' in r and 'Stuck motor guard' in r and 'Tip-over stop (Technic hub)' in r and 'Wheel size' in r, r)
+    await pg.evaluate("var s=[...document.querySelectorAll('#lgBox select')];var t=s.find(e=>e.getAttribute('aria-label')==='Tip-over stop (Technic hub)');t.value='35';t.dispatchEvent(new Event('change'));"
+                      "var w=[...document.querySelectorAll('#lgBox select')].find(e=>e.getAttribute('aria-label')==='Wheel size');w.value='56';w.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(1400)
+    r = await pg.evaluate("[JSON.parse(window.__hc||'{}').tip,__t.C.lg.wheel,Math.round(mk6LgKmh(0)*10)/10]")
+    check('280 tip-over stop sent; wheel 56 mm and 720 deg/s = 1.3 km/h', r[0] == 35 and r[1] == 56 and r[2] == 1.3, r)
+    r = await pg.evaluate("document.querySelector('#lgBox .lg-trip span').textContent")
+    check('280 trip distance counts up', r.startswith('Trip ') and 'km/h' in r, r)
+    # board: km/h meter shows the real speed; tilt meter shows the hub tilt
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("(function(){var t=document.querySelector('#boardGrid .hlw');return t?[t.querySelector('b').textContent,t.querySelector('small').textContent]:null})()")
+    check('280 tilt meter widget shows side and front tilt and the stop angle', r and r[0] == 'Side 12\u00b0 \u00b7 Front -5\u00b0' and r[1] == 'Stops at 35\u00b0', r)
+    # wiring axle follows the real angle
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(1200)
+    r = await pg.evaluate("mk6LgDeg(0)")
+    check('280 the wiring axle reads the real motor angle', r == 100, r)
+    # LEGO remote: + drives the left channel while held, release stops it, green = E-Stop
+    await pg.evaluate("onLegoRemote('state',1);onLegoRemote('kup',0)"); await pg.wait_for_timeout(200)
+    r1 = await pg.evaluate("__t.rt.t[0]")
+    await pg.evaluate("onLegoRemote('krel',0)"); await pg.wait_for_timeout(200)
+    r2 = await pg.evaluate("__t.rt.t[0]")
+    await pg.evaluate("onLegoRemote('kdown',1)"); await pg.wait_for_timeout(200)
+    r3 = await pg.evaluate("[__t.rt.t[1],(onLegoRemote('kstop',1),__t.rt.t[1])]")
+    check('280 LEGO remote: + / release / - / red on left and right channels', r1 == 100 and r2 == 0 and r3 == [-100, 0], [r1, r2, r3])
+    await pg.evaluate("mk6Go('m-pad')"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(function(){var b=document.getElementById('lgRemBox');return b?b.textContent:''})()")
+    check('280 Gamepad screen has the LEGO remote section', 'LEGO remote (88010)' in r and 'Find remote' in r, r[:200])
+    check('280 no page errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

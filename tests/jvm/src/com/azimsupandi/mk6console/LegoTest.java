@@ -70,6 +70,40 @@ public final class LegoTest {
         eq("no position yet", LegoProtocol.limit(60, null, ends), 60);
         eq("slot colours", LegoProtocol.colourForSlot(0) + "," + LegoProtocol.colourForSlot(1) + "," + LegoProtocol.colourForSlot(2), "3,6,7");
 
+        // build 280: hub properties, constant speed, name, tilt, speed
+        eq("button updates", LegoProtocol.hex(LegoProtocol.propertyUpdates(LegoProtocol.PROP_BUTTON)), "05 00 01 02 02");
+        eq("rssi updates", LegoProtocol.hex(LegoProtocol.propertyUpdates(LegoProtocol.PROP_RSSI)), "05 00 01 05 02");
+        LegoProtocol.In btn = LegoProtocol.parse(b(0x06, 0x00, 0x01, 0x02, 0x06, 0x01));
+        eq("button pressed", btn.event + "/" + btn.value, "2/1");
+        LegoProtocol.In rs = LegoProtocol.parse(b(0x06, 0x00, 0x01, 0x05, 0x06, 0xC4));
+        eq("rssi -60", rs.event + "/" + rs.value, "5/-60");
+        eq("battery is property 6", bat.event, 6);
+        eq("other property ignored", LegoProtocol.parse(b(0x06, 0x00, 0x01, 0x03, 0x06, 0x01)) == null, true);
+        eq("speed +50 port B", LegoProtocol.hex(LegoProtocol.speed(1, 50, 100)), "09 00 81 01 11 07 32 64 00");
+        eq("speed -100 clamps", LegoProtocol.hex(LegoProtocol.speed(0, -300, 100)), "09 00 81 00 11 07 9C 64 00");
+        eq("rename Kren", LegoProtocol.hex(LegoProtocol.rename("Kren")), "09 00 01 01 01 4B 72 65 6E");
+        eq("name cleaned", LegoProtocol.cleanName("  Trak  Besar!!*  "), "Trak  Besar");
+        eq("name 14 max", LegoProtocol.cleanName("ABCDEFGHIJKLMNOPQRS"), "ABCDEFGHIJKLMN");
+        eq("empty name refused", LegoProtocol.rename("!!") == null, true);
+        // tilt sensor on port 0x63: z=5, y=-20, x=30 degrees
+        LegoProtocol.In tv = LegoProtocol.parse(b(0x0A, 0x00, 0x45, 0x63, 0x05, 0x00, 0xEC, 0xFF, 0x1E, 0x00));
+        int[] t = LegoProtocol.tiltOf(tv.raw);
+        eq("tilt x/y", t[0] + "/" + t[1], "30/-20");
+        eq("tilt needs 6 bytes", LegoProtocol.tiltOf(b(1, 2, 3)) == null, true);
+        eq("position raw kept", pv.raw.length, 4);
+        eq("deg per sec", LegoProtocol.degPerSec(0, 180, 500), 360);
+        eq("deg per sec back", LegoProtocol.degPerSec(90, 0, 250), -360);
+        eq("deg per sec no time", LegoProtocol.degPerSec(0, 90, 0), 0);
+        // LEGO remote 88010: one-byte button reports on port 0 (left) and 1 (right)
+        LegoProtocol.In rk = LegoProtocol.parse(b(0x05, 0x00, 0x45, 0x01, 0xFF));
+        eq("remote report parsed", rk != null && rk.port == 1 && rk.raw.length == 1, true);
+        eq("remote down", LegoProtocol.remoteKey(rk.raw), "kdown");
+        eq("remote up", LegoProtocol.remoteKey(b(0x01)), "kup");
+        eq("remote stop", LegoProtocol.remoteKey(b(0x7F)), "kstop");
+        eq("remote released", LegoProtocol.remoteKey(b(0x00)), "krel");
+        eq("remote other", LegoProtocol.remoteKey(b(0x33)), null);
+        eq("port value too short", LegoProtocol.parse(b(0x04, 0x00, 0x45, 0x01)), null);
+
         // hub list text
         HubSpec s = HubSpec.parse("L4=90:84:2b:00:00:01,L2=90:84:2B:00:00:02,0");
         eq("lego spec parses", s != null, true);

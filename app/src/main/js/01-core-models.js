@@ -435,6 +435,8 @@ try{
         }
       }else if(x.k==='pv'){
         out.push({k:'pv',w:2});
+      }else if(x.k==='hl'){
+        out.push({k:'hl',w:w});
       }else if(x.k==='z'){
         var za=Math.round(+x.a);
         out.push({k:'z',w:w,a:(za>=0&&za<=240)?za:15});
@@ -449,7 +451,7 @@ try{
         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
         if(it0.k==='s'){if([0,1,3].indexOf(x.det)>=0) it0.det=x.det;if(x.dts===0||x.dts===2) it0.dts=x.dts}
         if(g1) it0.g=g1;
-        if(['e','z','pv','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
+        if(['e','z','pv','hl','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
           if(x.inv===1||x.inv===true) it0.inv=1;
           var cp0=Math.round(+x.cap);if(cp0>=10&&cp0<100) it0.cap=cp0;
           if(it0.k==='s'){var sn0=Math.round(+x.snap);if([5,10,25].indexOf(sn0)>=0) it0.snap=sn0}
@@ -479,6 +481,8 @@ try{
       o.rmax=x.rmax>=10&&x.rmax<=100?Math.round(+x.rmax):0;
       o.rmp=x.rmp>=0&&x.rmp<=100?Math.round(+x.rmp):-1;
       o.hm=x.hm===1||x.hm===2?x.hm:0;o.hs=Math.round(num(x.hs,5,100,50));o.hsym=x.hsym===true;
+      // build 280: constant speed (LEGO motors that count turns hold their speed under load)
+      if(x.lsp===true) o.lsp=true;
       // build 268: range Low (degrees, up to 3 turns) or High (up to 1000 turns, kept in degrees, 0.1° steps);
       // an older model with an end past 3 turns becomes High, so nothing changes without being asked
       var hcl=function(v,d){v=typeof v==='number'||(typeof v==='string'&&v.trim()!=='')?+v:NaN;return isFinite(v)?Math.max(-360000,Math.min(360000,v)):d},ha0=hcl(x.ha,-90),hb0=hcl(x.hb,90);
@@ -521,6 +525,10 @@ try{
     d.hst=HSLOTS.map(function(k){var v=Array.isArray(c.hst)?c.hst[k]:(c.stall===false?'off':'on');return v==='on'||v==='keep'?v:'off'});
     // build 260: hub ID for MK 6.0 / 4.0 hubs: 7B A7 (default) or AE 18 (newer hubs that never bind with 7B A7)
     d.hubId=c.hubId==='ae18'?'ae18':'7ba7';
+    // build 280: LEGO hub options: stuck-motor guard, tip-over stop (degrees, 0 off), green button job, wheel size (mm, 0 off), drive motor
+    var lg0=(c.lg&&typeof c.lg==='object')?c.lg:{};
+    d.lg={guard:lg0.guard!==false,tip:pickOf(lg0.tip,[0,25,35,45],0),btn:['','estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.btn)>=0?lg0.btn:'estop',
+      wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true)};
     d.hubA=HSLOTS.map(function(k){var q=Array.isArray(c.hubA)&&c.hubA[k]||{};var a=typeof q.a==='string'&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(q.a)?q.a.toUpperCase():'';return {a:a,n:a&&typeof q.n==='string'?q.n.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''}});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
@@ -734,13 +742,14 @@ try{
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
-    var o={stalls:[],servo:[],ends:[]},sl=activeSlots();
+    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],guard:lg.guard!==false,tip:lg.tip||0},sl=activeSlots();
     sl.forEach(function(s,h){
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
       for(var p=0;p<hubPorts(s);p++){
         // position units per turn: LEGO motors report whole degrees (build 273)
         var c=C.ch[s*PER+p],u=isLego(s)?360:partOf(s*PER+p)==='xl'?590000:395000;
+        if(isLego(s)&&c.lsp&&c.hm!==1) o.speed.push({h:h,p:p});
         if(c.hm===1){var slo=Math.min(c.ha,c.hb),shi=Math.max(c.ha,c.hb),sc=c.hcen!=null&&c.hcen>=slo&&c.hcen<=shi?c.hcen:(slo+shi)/2;o.servo.push({h:h,p:p,lo:slo,hi:shi,c:sc,sp:c.hs,u:u})}
         else if(c.hm===2) o.ends.push({h:h,p:p,a:c.ha,b:c.hb,u:u});
       }

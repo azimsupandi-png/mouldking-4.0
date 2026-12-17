@@ -28,6 +28,13 @@ final class LegoProtocol {
             DEV_MEDIUM_LINEAR = 38, DEV_MOVE_HUB_MOTOR = 39, DEV_TECHNIC_LARGE = 46, DEV_TECHNIC_XL = 47,
             DEV_SPIKE_MEDIUM = 48, DEV_SPIKE_LARGE = 49, DEV_SPIKE_SMALL = 65, DEV_TECHNIC_MEDIUM_ANGULAR = 75,
             DEV_TECHNIC_LARGE_ANGULAR = 76;
+    /** Build 280: the Technic hub's own tilt sensor (an internal port, 0x63 on the hubs seen so far). */
+    static final int DEV_TECHNIC_HUB_TILT = 59;
+
+    /** Build 280: hub properties: name, button, signal strength (RSSI), battery. */
+    static final int PROP_NAME = 0x01, PROP_BUTTON = 0x02, PROP_RSSI = 0x05, PROP_BATTERY = 0x06;
+    /** Longest hub name the hub keeps (LWP3: 14 characters). */
+    static final int NAME_MAX = 14;
 
     /** Hub LED colours (LWP3 colour numbers). */
     static final int LED_BLUE = 3, LED_GREEN = 6, LED_YELLOW = 7, LED_WHITE = 10;
@@ -146,6 +153,74 @@ final class LegoProtocol {
         return msg(HUB_PROPERTY, 0x06, 0x02);
     }
 
+    /** Build 280: asks the hub to report a property each time it changes (button, RSSI, battery). */
+    static byte[] propertyUpdates(int prop) {
+        return msg(HUB_PROPERTY, prop, 0x02);
+    }
+
+    /**
+     * Build 280: keeps a speed (-100..100 % of the motor's top speed) with the motor's own speed control, so it
+     * slows less up a hill or under load. Only for motors that know their position (tacho motors).
+     */
+    static byte[] speed(int port, int speedPct, int maxPower) {
+        int sp = Math.max(-100, Math.min(100, speedPct));
+        int mp = Math.max(1, Math.min(100, maxPower));
+        return msg(OUTPUT, port, 0x11, 0x07, sp & 0xFF, mp, 0x00);
+    }
+
+    /** Build 280: a name the hub may keep: plain letters, digits, space and - _ . only, 1..14 long, or null. */
+    static String cleanName(String name) {
+        if (name == null) return null;
+        StringBuilder o = new StringBuilder();
+        for (char c : name.trim().toCharArray()) {
+            if (o.length() >= NAME_MAX) break;
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == ' ' || c == '-' || c == '_' || c == '.') o.append(c);
+        }
+        String r = o.toString().trim();
+        return r.isEmpty() ? null : r;
+    }
+
+    /** Build 280: stores a new name in the hub (hub property 1, operation Set). */
+    static byte[] rename(String name) {
+        String n = cleanName(name);
+        if (n == null) return null;
+        int[] body = new int[3 + n.length()];
+        body[0] = HUB_PROPERTY;
+        body[1] = PROP_NAME;
+        body[2] = 0x01;
+        for (int i = 0; i < n.length(); i++) body[3 + i] = n.charAt(i);
+        return msg(body);
+    }
+
+    /** Build 280: the tilt sensor's mode 0 value (z, y, x as 16-bit degrees) as {x, y}: sideways and forward tilt. */
+    static int[] tiltOf(byte[] raw) {
+        if (raw == null || raw.length < 6) return null;
+        int y = (short) ((raw[2] & 0xFF) | ((raw[3] & 0xFF) << 8));
+        int x = (short) ((raw[4] & 0xFF) | ((raw[5] & 0xFF) << 8));
+        return new int[]{x, y};
+    }
+
+    /** Build 280: speed in degrees a second from two positions and the milliseconds between them. */
+    static int degPerSec(int fromDeg, int toDeg, long ms) {
+        if (ms <= 0) return 0;
+        return (int) Math.round((toDeg - fromDeg) * 1000.0 / ms);
+    }
+
+    /** Build 280: the LEGO remote 88010 (hub kind 0x42): one button device on port 0 (left) and port 1 (right). */
+    static final int HUB_REMOTE = 0x42, DEV_REMOTE_BUTTON = 55;
+
+    /** Build 280: a remote button report (mode 0) as an event name: kup, kdown, kstop or krel; null if unknown. */
+    static String remoteKey(byte[] raw) {
+        if (raw == null || raw.length < 1) return null;
+        switch (raw[0] & 0xFF) {
+            case 0x01: return "kup";
+            case 0xFF: return "kdown";
+            case 0x7F: return "kstop";
+            case 0x00: return "krel";
+            default: return null;
+        }
+    }
+
     /** Asks the hub to drop the connection (it stays on). */
     static byte[] disconnect() {
         return msg(HUB_ACTION, 0x02);
@@ -163,14 +238,21 @@ final class LegoProtocol {
         final int port;
         /** Attached I/O: 0 detached, 1 attached, 2 virtual port. */
         final int event;
-        /** Attached I/O: device type; port value: position; hub property: battery percent. */
+        /** Attached I/O: device type; port value: position; hub property: its value (RSSI in dBm, signed). */
         final int value;
+        /** Build 280: port value: the bytes after the port (for the tilt sensor's three values). */
+        final byte[] raw;
 
         In(int type, int port, int event, int value) {
+            this(type, port, event, value, null);
+        }
+
+        In(int type, int port, int event, int value, byte[] raw) {
             this.type = type;
             this.port = port;
             this.event = event;
             this.value = value;
+            this.raw = raw;
         }
     }
 
@@ -194,15 +276,21 @@ final class LegoProtocol {
                 return new In(type, port, ev, dev);
             }
             case PORT_VALUE: {
-                if (m.length < b + 5) return null;
+                // build 280: a remote's button value is one byte; a motor position is four
+                if (m.length < b + 2) return null;
                 int port = m[b] & 0xFF;
-                int v = (m[b + 1] & 0xFF) | ((m[b + 2] & 0xFF) << 8) | ((m[b + 3] & 0xFF) << 16) | ((m[b + 4] & 0xFF) << 24);
-                return new In(type, port, 0, v);
+                int v = m.length >= b + 5
+                        ? (m[b + 1] & 0xFF) | ((m[b + 2] & 0xFF) << 8) | ((m[b + 3] & 0xFF) << 16) | ((m[b + 4] & 0xFF) << 24)
+                        : m[b + 1];
+                return new In(type, port, 0, v, java.util.Arrays.copyOfRange(m, b + 1, m.length));
             }
             case HUB_PROPERTY: {
-                // battery: [0x01, 0x06, 0x06, percent]
-                if (m.length < b + 3 || (m[b] & 0xFF) != 0x06 || (m[b + 1] & 0xFF) != 0x06) return null;
-                return new In(type, -1, 0, m[b + 2] & 0xFF);
+                // update: [property, 0x06, value]; battery and button unsigned, RSSI signed dBm
+                if (m.length < b + 3 || (m[b + 1] & 0xFF) != 0x06) return null;
+                int prop = m[b] & 0xFF;
+                if (prop != PROP_BATTERY && prop != PROP_BUTTON && prop != PROP_RSSI) return null;
+                int v = prop == PROP_RSSI ? m[b + 2] : m[b + 2] & 0xFF;
+                return new In(type, -1, prop, v);
             }
             case ERROR: {
                 if (m.length < b + 2) return null;

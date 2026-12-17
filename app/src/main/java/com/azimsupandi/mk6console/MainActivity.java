@@ -111,6 +111,9 @@ public class MainActivity extends Activity {
     private int barColor = 0xFF1B1E23;
     private String pendingShared;
     private HubLink mk6;
+    /** Build 280: a LEGO remote 88010 used as a controller (no outputs; only its buttons). */
+    private LegoHub legoRemote;
+    private int legoRemoteState = DirectHub.CLOSED;
     private BleInspector inspector;
     private Vibrator vibrator;
     /** Build 273: vibration strength from Settings (1 Light, 2 Normal, 3 Strong); set by the page. */
@@ -272,6 +275,12 @@ public class MainActivity extends Activity {
         mk6.setPosListener((h, port, ticks) -> {
             if (web == null) return;
             String js = "window.onHallPos&&window.onHallPos(" + h + "," + port + "," + ticks + ")";
+            web.post(() -> web.evaluateJavascript(js, null));
+        });
+        // build 280: the hub's own news (its button, a tip-over, a stuck motor)
+        mk6.setEventListener((h, kind, port) -> {
+            if (web == null || kind == null || !kind.matches("[a-z]{1,10}")) return;
+            String js = "window.onHubEvent&&window.onHubEvent(" + h + ",'" + kind + "'," + port + ")";
             web.post(() -> web.evaluateJavascript(js, null));
         });
 
@@ -494,6 +503,12 @@ public class MainActivity extends Activity {
         super.onPause();
     }
 
+    private void remoteJs(String kind, int port) {
+        if (web == null) return;
+        String js = "window.onLegoRemote&&window.onLegoRemote('" + kind + "'," + port + ")";
+        web.post(() -> web.evaluateJavascript(js, null));
+    }
+
     @Override
     protected void onDestroy() {
         if (btReceiverOn) {
@@ -504,6 +519,10 @@ public class MainActivity extends Activity {
             btReceiverOn = false;
         }
         setTilt(false);
+        if (legoRemote != null) {
+            legoRemote.close();
+            legoRemote = null;
+        }
         if (inputMgr != null) {
             try {
                 inputMgr.unregisterInputDeviceListener(padL);
@@ -1383,6 +1402,103 @@ public class MainActivity extends Activity {
             });
             try {
                 done.await(300, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            return out[0];
+        }
+
+        /** Build 280: what each hub reports about itself (JSON array in hub-list order; null for 6.0 / 4.0 hubs). */
+        @JavascriptInterface
+        public String hubInfo() {
+            final String[] out = {"[]"};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    out[0] = mk6.info();
+                } finally {
+                    done.countDown();
+                }
+            });
+            try {
+                done.await(200, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            return out[0];
+        }
+
+        /** Build 280: connect the LEGO remote 88010 at this address (empty: disconnect). Its buttons come as window.onLegoRemote. */
+        @JavascriptInterface
+        public void remoteConnect(String address) {
+            final String a = address == null ? "" : address.trim().toUpperCase(java.util.Locale.ROOT);
+            if (!a.isEmpty() && !a.matches("([0-9A-F]{2}:){5}[0-9A-F]{2}")) return;
+            runOnUiThread(() -> {
+                if (legoRemote != null) {
+                    legoRemote.close();
+                    legoRemote = null;
+                }
+                legoRemoteState = DirectHub.CLOSED;
+                if (a.isEmpty()) {
+                    remoteJs("state", 2);
+                    return;
+                }
+                legoRemote = new LegoHub(MainActivity.this, a, 0, 0, new DirectHub.Listener() {
+                    @Override
+                    public void onState(DirectHub hub, int state, String msg) {
+                        if (hub != legoRemote) return;
+                        legoRemoteState = state;
+                        if (state == DirectHub.CLOSED) ConnLog.add("LEGO remote " + a + ": closed" + (msg != null ? " (" + msg + ")" : ""));
+                        remoteJs("state", state);
+                    }
+
+                    @Override
+                    public void onSmartPorts(DirectHub hub, boolean[] smart) {
+                    }
+
+                    @Override
+                    public void onPosition(DirectHub hub, int port, long ticks) {
+                    }
+
+                    @Override
+                    public void onEvent(DirectHub hub, String kind, int port) {
+                        if (hub != legoRemote || kind == null || !kind.matches("[a-z]{1,10}")) return;
+                        remoteJs(kind, port);
+                    }
+                });
+                legoRemote.connect();
+            });
+        }
+
+        /** Build 280: the remote's state: {"st":0 connecting / 1 on / 2 off, "bat":%} */
+        @JavascriptInterface
+        public String remoteState() {
+            LegoHub r = legoRemote;
+            int bat = -1;
+            if (r != null && legoRemoteState == DirectHub.ACTIVE) {
+                try {
+                    bat = new org.json.JSONObject(r.info()).optInt("bat", -1);
+                } catch (org.json.JSONException ignored) {
+                }
+            }
+            return "{\"st\":" + (r == null ? DirectHub.CLOSED : legoRemoteState) + ",\"bat\":" + bat + "}";
+        }
+
+        /** Build 280: store a new name in a connected LEGO hub (h = position in the hub list). */
+        @JavascriptInterface
+        public boolean hubRename(int h, String name) {
+            if (name == null || name.length() > 40) return false;
+            final boolean[] out = {false};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    out[0] = mk6.rename(h, name);
+                } finally {
+                    done.countDown();
+                }
+            });
+            try {
+                done.await(200, java.util.concurrent.TimeUnit.MILLISECONDS);
             } catch (InterruptedException ignored) {
                 Thread.currentThread().interrupt();
             }

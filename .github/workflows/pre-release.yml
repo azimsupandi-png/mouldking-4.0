@@ -4,7 +4,7 @@ name: Pre-release APK (work branch)
 # It does not touch the "latest" release or the public update feed (mk6-console-releases), so phones are not offered it.
 on:
   push:
-    branches: [widgets-263, opencrown-268, claude/project-thread-sdbq6g, claude/project-thread-j1ezmv]
+    branches: [widgets-263, opencrown-268, claude/project-thread-sdbq6g, claude/project-thread-j1ezmv, claude/project-thread-l2g8pw]
   workflow_dispatch:
 
 permissions:

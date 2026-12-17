@@ -3,7 +3,7 @@ name: UI pictures (by hand)
 # Pictures of the real app page (Playwright with the fake Android bridge), for checking a new screen before trying the APK.
 on:
   push:
-    branches: [claude/project-thread-sdbq6g, claude/project-thread-j1ezmv]
+    branches: [claude/project-thread-sdbq6g, claude/project-thread-j1ezmv, claude/project-thread-l2g8pw]
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,9 @@ jobs:
 
       - name: Take the LEGO hub pictures (build 279)
         run: python tests/ui/shot_lego.py
+
+      - name: Take the build 280 LEGO live pictures
+        run: python tests/ui/shot_b280.py
 
       - uses: actions/upload-artifact@v5
         with:

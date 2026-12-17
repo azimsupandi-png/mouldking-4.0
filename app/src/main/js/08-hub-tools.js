@@ -32,7 +32,8 @@
     sl.forEach(function(s,h){
       var row=d.smart[h];if(!isHall(s)||!Array.isArray(row)) return;
       row.forEach(function(v,p){
-        var i=s*PER+p;if(v!==1||!isActive(i)||C.pf[i]) return;
+        // build 280: LEGO hubs name each motor exactly (lgFill), so only the H-hubs get Motor M here
+        var i=s*PER+p;if(v!==1||isLego(s)||!isActive(i)||C.pf[i]) return;
         C.pf[i]='m';found.push('Hub '+(s+1)+' '+L[p])});
     });
     if(found.length){save();syncAll();toast('Smart motor found on '+found.join(', ')+'. Set to Motor M.',5000)}
@@ -58,6 +59,8 @@
       else if(d.lastFrameAgo>1400){lvl='warn';msg='Send rate dropped: no new frame for '+v2Dur(d.lastFrameAgo)+'. Keep the app open and the screen on.'}
       else if(d.mode==='rotate'){lvl='warn';msg='Hubs take turns, so each hub gets news about every '+(d.lat||0)+' ms.'}
     }
+    // build 280: a hub that reports a weak signal (LEGO, H4.0 / H6.0) warns before the link drops
+    var wk=lgWeakMsg();if(on&&wk&&lvl==='ok'){lvl='warn';msg=wk}
     if(lvl==='bad'&&LK.lvl!=='bad'&&window.mk6PadEv) window.mk6PadEv('weak');
     LK.lvl=lvl;LK.msg=msg;LK.d=d;LK.r=r;
     var chip=$('#lkChip');if(chip){chip.hidden=!lvl;if(lvl){v2T(chip,lvl==='ok'?'Steady':lvl==='warn'?'Check':'Problem');if(chip.className!=='lk-chip '+lvl) chip.className='lk-chip '+lvl}}
@@ -169,7 +172,7 @@
   var hid=$('#hubIdSel');if(hid){hid.addEventListener('change',function(){C.hubId=hid.value==='ae18'?'ae18':'7ba7';save();
     var nm=C.hubId==='ae18'?'AE 18':'7B A7';toast(S.connected?'Hub ID '+nm+'. Disconnect and connect again to use it.':'Hub ID '+nm+'. It is used the next time you connect.',5000)})}
   window.hAddrPaint=function(){
-    hStallPaint();
+    hStallPaint();lgBoxPaint();
     var hi0=$('#hubIdSel');if(hi0) hi0.value=C.hubId==='ae18'?'ae18':'7ba7';
     if(window.mk6HubChips) window.mk6HubChips();
     // only MK 6.0 / 4.0 hubs use the ID (not the H-hubs, the older on/off boxes or the MK5.0 tank module)

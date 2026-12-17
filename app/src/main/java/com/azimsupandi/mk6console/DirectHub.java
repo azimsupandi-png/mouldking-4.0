@@ -18,6 +18,13 @@ interface DirectHub {
 
         /** Where a port's smart motor is, in the hub's position units (answer to requestPosition). */
         void onPosition(DirectHub hub, int port, long ticks);
+
+        /**
+         * Build 280: something the hub reports by itself: "button" (the hub's own button was pressed),
+         * "tip" (the model tipped past the tilt limit, motors stopped), "tipok" (upright again),
+         * "stall" (a motor on port is stuck, that port was stopped).
+         */
+        default void onEvent(DirectHub hub, String kind, int port) {}
     }
 
     void connect();
@@ -34,4 +41,13 @@ interface DirectHub {
     /** Servo {lo, hi, speed %, centre} and end stops {hi, lo} per port in position units, null = off. */
     void configure(double[][] servoCfg, int[][] endCfg);
     void setStallMode(int mode);
+
+    /** Build 280: what the hub reports about itself (battery, signal, motors found, speed, tilt...) as JSON text. */
+    default String info() { return "{}"; }
+
+    /** Build 280: options from the app (LEGO: constant-speed ports, stall guard, tip-over limit). */
+    default void options(org.json.JSONObject o, int hubIndex) {}
+
+    /** Build 280: store a new name in the hub itself (LEGO hubs), shown when the phone looks for hubs. */
+    default boolean rename(String name) { return false; }
 }

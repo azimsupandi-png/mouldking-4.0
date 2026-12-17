@@ -3417,6 +3417,25 @@ html.alk body>*:not(#alk){visibility:hidden!important}
 .hst-h{font-size:13px;font-weight:700;margin:10px 0 6px}
 .hst-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:13px}
 .hst-row select{min-height:40px;border-radius:10px;padding:0 8px;max-width:58%}
+/* build 280: LEGO hubs (battery, signal, motors found, name, options), LEGO remote, tilt meter */
+.lg-hub{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0 10px;background:var(--well)}
+.lg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.lg-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-st{flex:none;font:600 12px var(--f-mono,monospace);color:var(--muted)}.lg-st.low{color:#E24B4A}
+.lg-ports{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:8px 0}
+.lg-port{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;min-height:48px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--fg);font:600 12px var(--f-body);cursor:pointer}
+.lg-port em{grid-row:1/3;font:800 12px var(--f-body);font-style:normal;color:#14181f;background:linear-gradient(180deg,#ffe27a,#e9b81d);border-radius:6px;padding:2px 7px}
+.lg-port span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-port small{font-weight:500;color:var(--muted);font-size:11px}
+.lg-port[aria-pressed="true"]{border-color:#ffc400;box-shadow:inset 0 0 0 1px #ffc400}.lg-port[aria-pressed="true"] small{color:#ffc400}
+.lg-port:disabled{cursor:default;opacity:.75}.lg-port.stk{border-color:#E24B4A}.lg-port.stk small{color:#ff8a8a}
+.lg-rn{display:flex;gap:8px;align-items:center}.lg-rn input{flex:1 1 auto;min-width:0;min-height:40px}
+.lg-trip span{font:600 13px var(--f-mono,monospace)}
+.v2-hrow .v2-hb{flex:none;font:600 11px var(--f-mono,monospace);font-style:normal;color:var(--muted);white-space:nowrap}.v2-hrow .v2-hb.low{color:#E24B4A}.v2-hrow .v2-hb[hidden]{display:none}
+.hlw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%;padding:4px}
+.hlw svg{width:100%;max-height:60%;overflow:visible}.hlw .hl-g{stroke:#5a6270;stroke-width:1.5;stroke-dasharray:3 3}
+.hlw .hl-m{stroke:#ffc400;stroke-width:4;stroke-linecap:round}.hlw .hl-b{fill:#ffc400}.hlw .hl-r{transition:transform .15s linear}
+.hlw b{font:700 13px var(--f-mono,monospace)}.hlw small{font-size:11px;color:var(--muted)}
+.hlw.warn .hl-m,.hlw.warn .hl-b{stroke:#E24B4A;fill:#E24B4A}.hlw.warn b{color:#E24B4A}
 .hmrng{margin:8px 0}.hmr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .hmr button{min-height:48px;border-radius:12px;border:1px solid var(--line,#2b303a);background:none;color:inherit;font:600 13px var(--f-body,sans-serif);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
 .hmr button small{font-weight:400;font-size:10.5px;opacity:.7}
@@ -3920,6 +3939,7 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
           <button class="btn" id="bdTTL" type="button" aria-pressed="false">Timeline</button>
           <button class="btn" id="bdTZ" type="button" aria-pressed="false">Session timer</button>
           <button class="btn" id="bdTPV" type="button" aria-pressed="false">Practice view</button>
+          <button class="btn" id="bdTHL" type="button" aria-pressed="false">Tilt meter</button>
           <button class="btn" id="bdTE" type="button" aria-pressed="false">E-Stop</button>
           <button class="btn" id="bdTDM" type="button" aria-pressed="false">Safety hold</button>
           <button class="btn" id="bdTPS" type="button" aria-pressed="false">Start / stop</button>
@@ -4062,6 +4082,7 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
           </div>
           <div class="gpcal-b" id="gpTchBtns"><button class="btn pri" type="button" id="gpTchGo">Teach this pad</button><button class="btn" type="button" id="gpTchDel" hidden>Delete taught layout</button></div>
         </details>
+        <div class="gpe" id="lgRemBox"></div>
         <div class="gpe" id="gpExtras">
           <div class="gpe-cap" id="gpeCaps"></div>
           <details class="adv gpe-sec" id="gpeRb"><summary><svg class="sm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 2 2-2 2 2 2-2 2" /><path d="m22 8-2 2 2 2-2 2 2 2" /><rect x="8" y="5" width="8" height="14" rx="2" /></svg>Vibration</summary>
@@ -4203,6 +4224,7 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
             <p class="note" id="hubTNote">MK 4.0 hubs have 4 ports (A–D) and 7 speed steps each way. Older MK 4.0 on/off boxes only switch each port on or off (full power). H4.0 and H6.0 hubs connect directly, so choose the hub with Find hub (untested on real hubs). The MK 5.0 tank module is one module only (M1): A drives the tracks, B turns the turret, C fires, D turns on the spot and E locks the turret. It can't be used with an MK 4.0 hub (untested on a real MK 5.0 module). LEGO Control+ hubs (Technic hub, 4 ports, A–D) and LEGO PoweredUp hubs (City hub, 2 ports, A–B) also connect directly: choose the hub with Find hub. The hub's light shows its place: Hub 1 blue, Hub 2 green, Hub 3 yellow (untested on real LEGO hubs).</p>
             <div id="hAddr" hidden></div>
             <div class="hstall" id="hStallBox" hidden></div>
+            <div class="hstall lgbox" id="lgBox" hidden></div>
             <div class="hid-row" id="hubIdRow"><div class="hubc-s"><span>Hub ID (MK 6.0 and 4.0 hubs)</span><select id="hubIdSel" aria-label="Hub ID" hidden><option value="7ba7">7B A7 (default)</option><option value="ae18">AE 18 (newer hubs)</option></select><div class="hchg" role="radiogroup" aria-label="Hub ID" data-for="hubIdSel"></div></div>
               <p class="note" id="hubIdNote">If a hub keeps blinking and never pairs, try AE 18. Newer hubs and the official app use it. The new ID is used the next time you connect (untested on real hubs).</p></div>
           </div>

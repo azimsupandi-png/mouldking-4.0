@@ -68,6 +68,30 @@ final class LegoHub implements DirectHub {
     private final Integer[] targets = new Integer[6];
     private final Integer[] sentTargets = new Integer[6];
 
+    // build 280: what the hub tells about itself, and the new safety options
+    private int battery = -1;
+    private Integer rssi;
+    private boolean button;
+    private int tiltPort = -1;
+    private int[] tilt;
+    private int tipLimit;
+    private boolean tipped;
+    private boolean guard = true;
+    private final boolean[] speedMode = new boolean[6];
+    private final boolean[] stalled;
+    private final long[] powerSince;
+    private final long[] lastMoveAt;
+    private final Integer[] moveAnchor;
+    private final int[] degPerSec;
+    private final Integer[] spdDeg;
+    private final long[] spdAt;
+    private final long[] posAt;
+    /** Stall guard: a running motor that turns less than this in STALL_MS is stuck. */
+    static final int STALL_DEG = 4;
+    static final long STALL_MS = 900L;
+    /** Below this power a motor may stand still on purpose (holding, creeping). */
+    static final int STALL_MIN_POWER = 25;
+
     LegoHub(Context context, String address, int ports, int slot, DirectHub.Listener listener) {
         this.context = context;
         this.address = address;
@@ -78,6 +102,111 @@ final class LegoHub implements DirectHub {
         this.sentPower = new int[ports];
         this.pos = new Integer[ports];
         this.posWanted = new boolean[ports];
+        this.stalled = new boolean[ports];
+        this.powerSince = new long[ports];
+        this.lastMoveAt = new long[ports];
+        this.moveAnchor = new Integer[ports];
+        this.degPerSec = new int[ports];
+        this.spdDeg = new Integer[ports];
+        this.spdAt = new long[ports];
+        this.posAt = new long[ports];
+    }
+
+    // ---------- build 280: hub information, options and name ----------
+
+    @Override
+    public String info() {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("lego", 1);
+            o.put("bat", battery);
+            o.put("rssi", rssi == null ? org.json.JSONObject.NULL : rssi);
+            org.json.JSONArray dev = new org.json.JSONArray(), spd = new org.json.JSONArray(), ps = new org.json.JSONArray(), st = new org.json.JSONArray();
+            long now = SystemClock.uptimeMillis();
+            for (int i = 0; i < ports; i++) {
+                dev.put(types[i]);
+                spd.put(now - posAt[i] > 400L ? 0 : degPerSec[i]);
+                ps.put(pos[i] == null ? org.json.JSONObject.NULL : pos[i]);
+                st.put(stalled[i] ? 1 : 0);
+            }
+            o.put("dev", dev).put("spd", spd).put("pos", ps).put("stall", st);
+            o.put("btn", button ? 1 : 0);
+            o.put("tilt", tilt == null ? org.json.JSONObject.NULL : new org.json.JSONArray().put(tilt[0]).put(tilt[1]));
+            o.put("tip", tipped ? 1 : 0);
+            return o.toString();
+        } catch (org.json.JSONException e) {
+            return "{}";
+        }
+    }
+
+    @Override
+    public void options(org.json.JSONObject o, int hubIndex) {
+        boolean[] sm = new boolean[6];
+        org.json.JSONArray sp = o.optJSONArray("speed");
+        for (int k = 0; sp != null && k < sp.length(); k++) {
+            org.json.JSONObject q = sp.optJSONObject(k);
+            if (q == null || q.optInt("h", -1) != hubIndex) continue;
+            int p = q.optInt("p", -1);
+            if (p >= 0 && p < 6) sm[p] = true;
+        }
+        boolean g = o.optBoolean("guard", true);
+        int tl = Math.max(0, Math.min(85, o.optInt("tip", 0)));
+        main.post(() -> {
+            System.arraycopy(sm, 0, speedMode, 0, 6);
+            guard = g;
+            if (!g) java.util.Arrays.fill(stalled, false);
+            tipLimit = tl;
+            if (tl == 0) tipped = false;
+            java.util.Arrays.fill(sentPower, Integer.MIN_VALUE);
+            flush(false);
+        });
+    }
+
+    @Override
+    public boolean rename(String name) {
+        byte[] m = LegoProtocol.rename(name);
+        if (m == null) return false;
+        main.post(() -> {
+            if (!linked || closed) return;
+            enqueue("N", m);
+            ConnLog.add("LEGO hub " + address + ": new name '" + LegoProtocol.cleanName(name) + "' saved in the hub");
+        });
+        return true;
+    }
+
+    /** Tilt sensor value: stop every motor when the model tips past the limit; start again once upright and let go. */
+    private void onTilt(int[] t) {
+        tilt = t;
+        if (tipLimit <= 0 || t == null) return;
+        int worst = Math.max(Math.abs(t[0]), Math.abs(t[1]));
+        if (!tipped && worst >= tipLimit) {
+            tipped = true;
+            java.util.Arrays.fill(values, 0f);
+            liveNonZero = false;
+            flush(true);
+            ConnLog.add("LEGO hub " + address + ": tipped over (" + worst + " deg), motors stopped");
+            listener.onEvent(this, "tip", -1);
+        }
+    }
+
+    /** Stall guard: a motor with power that has not turned for a while is stopped until its control is let go. */
+    private void checkStall(long now) {
+        if (!guard) return;
+        for (int i = 0; i < ports; i++) {
+            if (stalled[i] || servo[i] != null || !LegoProtocol.isTacho(types[i])) continue;
+            int p = sentPower[i];
+            boolean running = p != LegoProtocol.BRAKE && p != Integer.MIN_VALUE && Math.abs(p) >= STALL_MIN_POWER;
+            if (!running) { powerSince[i] = 0; continue; }
+            if (powerSince[i] == 0) { powerSince[i] = now; lastMoveAt[i] = now; moveAnchor[i] = pos[i]; continue; }
+            if (now - powerSince[i] < STALL_MS || now - lastMoveAt[i] < STALL_MS) continue;
+            stalled[i] = true;
+            powerSince[i] = 0;
+            values[i] = 0f;
+            sentPower[i] = 0;
+            enqueue("P" + i, LegoProtocol.power(i, 0));
+            ConnLog.add("LEGO hub " + address + ": motor on port " + (char) ('A' + i) + " is stuck, stopped it");
+            listener.onEvent(this, "stall", i);
+        }
     }
 
     @Override public boolean isLinked() { return linked && !closed; }
@@ -203,6 +332,23 @@ final class LegoHub implements DirectHub {
             values[i] = i < v.length ? v[i] : 0f;
             if (values[i] != 0f) nz = true;
         }
+        // build 280: after a tip-over everything waits for the model to be upright and every control let go
+        if (tipped) {
+            int worst = tilt == null ? 0 : Math.max(Math.abs(tilt[0]), Math.abs(tilt[1]));
+            if (!nz && worst < tipLimit - 10) {
+                tipped = false;
+                listener.onEvent(this, "tipok", -1);
+            } else {
+                java.util.Arrays.fill(values, 0f);
+                nz = false;
+            }
+        }
+        // a stuck motor stays off until its control goes back to 0
+        for (int i = 0; i < ports; i++) {
+            if (!stalled[i]) continue;
+            if (values[i] == 0f) stalled[i] = false; else values[i] = 0f;
+        }
+        if (nz) { nz = false; for (int i = 0; i < ports; i++) if (values[i] != 0f) nz = true; }
         liveNonZero = nz;
         if (nz && lowPower) setIdle(false);
         for (int i = 0; i < ports; i++) {
@@ -316,7 +462,9 @@ final class LegoHub implements DirectHub {
             if (want != 0 && want != LegoProtocol.BRAKE) allZero = false;
             if (force || want != sentPower[i]) {
                 sentPower[i] = want;
-                enqueue("P" + i, LegoProtocol.power(i, want));
+                // build 280: constant speed for a motor that knows its position (the hub keeps the speed under load)
+                boolean spd = speedMode[i] && LegoProtocol.isTacho(types[i]) && want != 0 && want != LegoProtocol.BRAKE;
+                enqueue("P" + i, spd ? LegoProtocol.speed(i, want, 100) : LegoProtocol.power(i, want));
                 any = true;
             }
         }
@@ -349,6 +497,7 @@ final class LegoHub implements DirectHub {
                 flush(true);
                 ConnLog.add("LEGO hub " + address + ": safety stop, no frame for " + WATCHDOG_MS + " ms");
             }
+            if (linked) checkStall(SystemClock.uptimeMillis());
             main.postDelayed(this, 100L);
         }
     };
@@ -408,6 +557,8 @@ final class LegoHub implements DirectHub {
         main.removeCallbacks(timeout);
         ConnLog.add("LEGO hub " + address + ": linked, " + ports + " ports");
         enqueue("B", LegoProtocol.batteryUpdates());
+        enqueue("BT", LegoProtocol.propertyUpdates(LegoProtocol.PROP_BUTTON));
+        enqueue("RS", LegoProtocol.propertyUpdates(LegoProtocol.PROP_RSSI));
         // the hub LED reports itself as a device; if it has not yet, use the usual port after a moment
         main.postDelayed(() -> { if (ledPort < 0) setLed(DEFAULT_LED_PORT); }, 800L);
         listener.onState(this, ACTIVE, null);
@@ -434,10 +585,27 @@ final class LegoHub implements DirectHub {
                     onAttached(m);
                     break;
                 case LegoProtocol.PORT_VALUE:
-                    onPosition(m.port, m.value);
+                    if (m.port == tiltPort) onTilt(LegoProtocol.tiltOf(m.raw));
+                    else if (m.port >= 0 && m.port < types.length && types[m.port] == LegoProtocol.DEV_REMOTE_BUTTON) {
+                        // build 280: the LEGO remote's + / red / - buttons
+                        String k = LegoProtocol.remoteKey(m.raw);
+                        if (k != null) listener.onEvent(this, k, m.port);
+                    } else onPosition(m.port, m.value);
                     break;
                 case LegoProtocol.HUB_PROPERTY:
-                    ConnLog.add("LEGO hub " + address + ": battery " + m.value + "%");
+                    if (m.event == LegoProtocol.PROP_BATTERY) {
+                        if (battery < 0 || Math.abs(battery - m.value) >= 5) ConnLog.add("LEGO hub " + address + ": battery " + m.value + "%");
+                        battery = m.value;
+                    } else if (m.event == LegoProtocol.PROP_RSSI) {
+                        rssi = m.value;
+                    } else if (m.event == LegoProtocol.PROP_BUTTON) {
+                        boolean down = m.value != 0;
+                        if (down && !button) {
+                            ConnLog.add("LEGO hub " + address + ": button pressed");
+                            listener.onEvent(this, "button", -1);
+                        }
+                        button = down;
+                    }
                     break;
                 case LegoProtocol.ERROR:
                     ConnLog.add("LEGO hub " + address + ": hub error " + m.value + " for message " + Integer.toHexString(m.event));
@@ -453,6 +621,15 @@ final class LegoHub implements DirectHub {
         types[m.port] = m.event == 0 ? 0 : m.value;
         ConnLog.add("LEGO hub " + address + ": port " + m.port + (m.event == 0 ? " empty" : " " + LegoProtocol.deviceName(m.value)));
         if (m.event != 0 && m.value == LegoProtocol.DEV_HUB_LED) setLed(m.port);
+        if (m.event != 0 && m.value == LegoProtocol.DEV_TECHNIC_HUB_TILT) {
+            tiltPort = m.port;
+            // build 280: tilt reports (mode 0) for the tip-over stop and the tilt widget
+            enqueue("T", LegoProtocol.inputFormat(m.port, 0x00, 1, true));
+        }
+        if (m.event != 0 && m.value == LegoProtocol.DEV_REMOTE_BUTTON) {
+            // build 280: button reports from the LEGO remote 88010 (mode 0: up, stop, down, released)
+            enqueue("K" + m.port, LegoProtocol.inputFormat(m.port, 0x00, 1, true));
+        }
         if (m.port < ports) {
             pos[m.port] = null;
             if (m.event != 0 && LegoProtocol.isTacho(m.value)) {
@@ -467,6 +644,16 @@ final class LegoHub implements DirectHub {
 
     private void onPosition(int port, int deg) {
         if (port < 0 || port >= ports) return;
+        long now = SystemClock.uptimeMillis();
+        // build 280: speed from the last positions (at least 150 ms apart), and when it last really moved
+        if (spdDeg[port] == null || now - spdAt[port] > 1000L) { spdDeg[port] = deg; spdAt[port] = now; degPerSec[port] = 0; }
+        else if (now - spdAt[port] >= 150L) {
+            degPerSec[port] = LegoProtocol.degPerSec(spdDeg[port], deg, now - spdAt[port]);
+            spdDeg[port] = deg;
+            spdAt[port] = now;
+        }
+        posAt[port] = now;
+        if (moveAnchor[port] == null || Math.abs(deg - moveAnchor[port]) >= STALL_DEG) { moveAnchor[port] = deg; lastMoveAt[port] = now; }
         pos[port] = deg;
         if (posWanted[port]) {
             posWanted[port] = false;
