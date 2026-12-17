@@ -167,6 +167,8 @@ async def main():
         await pg.evaluate("document.querySelector('#boardGrid .hlw svg').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); await pg.wait_for_timeout(300)
         print('tilt off', await pg.evaluate("[document.querySelector('#boardGrid .hlw small').textContent,document.getElementById('toast').textContent]"))
         await shot(pg, None, 'b291-3-tilt-not-connected.png', None, True)
+        await pg.evaluate("document.querySelector('#bdNoHub .bl-x').click();document.querySelector('#boardGrid .hlw svg').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); await pg.wait_for_timeout(400)
+        await shot(pg, None, 'b291-3b-tilt-not-connected-closed.png', None, True)
         await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2400)
         await pg.evaluate("(function(){var w=document.querySelector('#boardGrid .hlw');if(w) w.parentElement.id='shotHL'})()")
         print('tilt on', await pg.evaluate("[document.querySelector('#boardGrid .hlw small').textContent,document.querySelector('#boardGrid .hlw b').textContent]"))
