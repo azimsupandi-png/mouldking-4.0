@@ -12,7 +12,7 @@ var CSS=
 '.lg-alc.bad{color:#ffb4b3;border-color:#E24B4A;background:rgba(226,75,74,.12)}.lg-alc.bad i{background:#E24B4A;box-shadow:0 0 8px #E24B4A}'+
 '.bar-banner.warn{background:#EF9F27;color:#1a1204}'+
 /* 5 voltage, current, temperature */
-'.lg-vi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 2px}'+
+'.lg-vi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}'+
 '.lg-vi div{display:flex;flex-direction:column;gap:2px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#101216;min-width:0}'+
 '.lg-vi span{font-size:11px;color:#8a93a0;white-space:nowrap}.lg-vi b{font:800 15px var(--f-mono,monospace);color:#e8e8ea;white-space:nowrap}'+
 '.lg-vi u{display:block;height:4px;border-radius:2px;background:rgba(150,160,175,.32);overflow:hidden;text-decoration:none}.lg-vi u i{display:block;height:100%;border-radius:2px;background:#1D9E75}'+
@@ -34,13 +34,13 @@ var CSS=
 '.hmpv em{font-style:normal;font-size:11px;color:#8a93a0;margin-left:6px}'+
 /* 6 drive straight */
 '.lg-hd{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#101216;margin:6px 0}'+
-'.lg-hd svg{flex:none;width:64px;height:64px}.lg-hd b{display:block;font-size:13px}.lg-hd small{display:block;font-size:12px;color:#8a93a0}'+
+'.lg-hd svg{flex:none;width:76px;height:76px}.lg-hd b{display:block;font-size:13px}.lg-hd small{display:block;font-size:12px;color:#8a93a0}'+
 /* 7, 8 new parts in Hub wiring */
 '.wr-grid .sk-ph{display:flex;align-items:center;justify-content:center;width:100%;height:40px;border:1.5px dashed #59606c;border-radius:8px;font:700 10px var(--f-body);color:#8a93a0;font-style:normal;line-height:1.1}'+
 '.wr-grid button.sk-new{border-color:#1D9E75}'+
 /* 9 track markers */
 '.lg-mk{margin:8px 0 4px}.lg-mk .hst-h{margin:10px 0 4px}'+
-'.lg-mkr{display:grid;grid-template-columns:26px 1fr 1fr 30px;align-items:center;gap:6px;margin:6px 0}'+
+'.lg-mkr{display:grid;grid-template-columns:22px .8fr 1.25fr 30px;align-items:center;gap:6px;margin:6px 0}'+
 '.lg-mkr i{width:22px;height:22px;border-radius:6px;border:1px solid #3a3f48}'+
 '.lg-mkr select{min-height:40px;border-radius:10px;padding:0 6px;min-width:0;width:100%}'+
 '.lg-mkr button{min-height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:#8a93a0;font:700 16px var(--f-body)}'+
@@ -65,15 +65,15 @@ SK.s1drive=function(){css();var es=document.getElementById('esBanner');
 
 /* 2 · soft start and stop done by the hub (LWP3 SetAccTime / SetDecTime), for LEGO motors that report speed */
 SK.s2=function(tag){css();var a=card(tag);a.querySelector('details.adv').open=true;
-  var n=el('<div class="hm-ramp"><span class="set-top"><span>Soft start &amp; stop <small>(the LEGO hub does it)</small></span></span>'+
-   '<svg viewBox="0 0 300 92" aria-hidden="true"><line x1="10" y1="76" x2="292" y2="76" stroke="#3a3f48"/><line x1="10" y1="8" x2="10" y2="76" stroke="#3a3f48"/>'+
+  var n=el('<div class="hm-ramp"><span class="set-top"><span>Hub ramp <small>(smooth start &amp; stop, done by the LEGO hub)</small></span></span>'+
+   '<svg viewBox="0 0 300 96" aria-hidden="true"><line x1="10" y1="76" x2="292" y2="76" stroke="#3a3f48"/><line x1="10" y1="8" x2="10" y2="76" stroke="#3a3f48"/>'+
    '<path d="M10 76 L40 76 L40 14 L250 14 L250 76 L292 76" fill="none" stroke="rgba(150,160,175,.45)" stroke-width="2" stroke-dasharray="5 4"/>'+
    '<path d="M10 76 L40 76 L100 14 L250 14 L290 76" fill="rgba(29,158,117,.14)" stroke="#1D9E75" stroke-width="3" stroke-linejoin="round"/>'+
-   '<text x="70" y="62" fill="#8a93a0" font-size="11" text-anchor="middle">0.6 s</text><text x="270" y="62" fill="#8a93a0" font-size="11" text-anchor="middle">0.4 s</text>'+
-   '<text x="146" y="30" fill="#e8e8ea" font-size="11" text-anchor="middle">stick held</text><text x="292" y="90" fill="#59606c" font-size="10" text-anchor="end">time</text><text x="14" y="10" fill="#59606c" font-size="10">speed</text></svg>'+
+   '<text x="70" y="91" fill="#1D9E75" font-size="11" font-weight="700" text-anchor="middle">0.6 s</text><text x="270" y="91" fill="#1D9E75" font-size="11" font-weight="700" text-anchor="middle">0.4 s</text>'+
+   '<text x="146" y="30" fill="#e8e8ea" font-size="11" text-anchor="middle">stick held</text><text x="14" y="10" fill="#59606c" font-size="10">speed</text></svg>'+
    '<label><span class="set-top"><span>Speed up over</span><output>0.6 s</output></span><input type="range" min="0" max="3000" step="100" value="600"></label>'+
    '<label><span class="set-top"><span>Slow down over</span><output>0.4 s</output></span><input type="range" min="0" max="3000" step="100" value="400"></label>'+
-   '<p class="note">Green: the motor with soft start and stop. Dashed: as it is now. 0 s = off. The hub counts the time, so it stays smooth even when the phone is slow.</p></div>');
+   '<p class="note">Green: the motor with the hub ramp. Dashed: as it is now. 0 s = off. Acceleration smoothing above is done by the phone; the hub ramp is done in the hub, so it stays smooth even when Bluetooth is slow.</p></div>');
   afterLabel(a,'Acceleration smoothing',n);return a.querySelector('.adv-grid')};
 
 /* 3 · find the servo's ends: turn slowly each way until the motor stalls, then set the ends and the centre */
@@ -102,8 +102,8 @@ SK.s4=function(tag){css();var a=card(tag);a.querySelector('details.adv').open=tr
 /* 5 · voltage, current and temperature read from the hub */
 SK.s5=function(){css();var bx=document.getElementById('lgBox');
   [].forEach.call(bx.querySelectorAll('.lg-hub'),function(c,n){var t=c.querySelector('.lg-top');
-    var v=n?['70%','8.34 V','0.12 A',6,'']:['78%','7.62 V','0.86 A',29,'31 \u00b0C'];
-    var h='<div class="lg-vi"><div><span>Battery</span><b>'+v[0]+'</b></div><div><span>Voltage</span><b>'+v[1]+'</b></div><div><span>Current</span><b>'+v[2]+'</b><u><i style="width:'+v[3]+'%"></i></u></div>'+(v[4]?'<div><span>Hub temp</span><b>'+v[4]+'</b></div>':'<div><span>Hub temp</span><b>\u2014</b></div>')+'</div>';
+    var v=n?['70%','8.12 V','0.12 A',4,'']:['78%','8.30 V','0.86 A',29,'31 \u00b0C'];
+    var h='<div class="lg-vi"><div><span>Voltage</span><b>'+v[1]+'</b></div><div><span>Current</span><b>'+v[2]+'</b><u><i style="width:'+v[3]+'%"></i></u></div>'+(v[4]?'<div><span>Hub temp</span><b>'+v[4]+'</b></div>':'<div><span>Hub temp</span><b>\u2014</b></div>')+'</div>';
     t.parentNode.insertBefore(el(h),t.nextSibling)});
   var g=[].filter.call(bx.querySelectorAll('.lg-hub'),function(){return 1}).pop();
   g.parentNode.insertBefore(el('<p class="note">Current is for the whole hub, all motors together; the bar is full at 3 A. Only the Technic Hub reports its temperature.</p>'),g.nextSibling)};
@@ -112,7 +112,7 @@ SK.s5=function(){css();var bx=document.getElementById('lgBox');
 SK.s6=function(){css();var bx=document.getElementById('lgBox');
   var tip=[].filter.call(bx.querySelectorAll('.hst-row'),function(r){return r.textContent.indexOf('Tip-over stop')>=0})[0];
   var h=el('<div><p class="hst-h">Drive straight (Technic Hub gyro)</p>'+
-   row('Drive straight',[['0','Off'],['1','On while both tracks go the same way']],'1')+
+   row('Drive straight',[['0','Off'],['1','On']],'1')+
    row('Left track',[['0','A1 \u00b7 Left track'],['2','C1 \u00b7 Right track']],'0')+
    row('Right track',[['2','C1 \u00b7 Right track'],['0','A1 \u00b7 Left track']],'2')+
    row('Correction',[['1','Gentle'],['2','Normal'],['3','Strong']],'2')+
@@ -126,19 +126,20 @@ SK.s6=function(){css();var bx=document.getElementById('lgBox');
 /* 7 · train motor 88011 and lights 88005 as parts in Hub wiring (City hub) */
 SK.s7=function(){css();var g=document.querySelector('#wrPanel .wr-grid');var bs=g.querySelectorAll('button');
   var n=[['LEGO Train motor','88011'],['LEGO Lights','88005']];
-  [].forEach.call(bs,function(b,k){if(!n[k]) return;b.classList.add('sk-new');var im=b.querySelector('img,.wr-none');im.outerHTML='<i class="sk-ph">photo of<br>'+n[k][1]+'</i>';b.querySelector('b').textContent=n[k][0]});
+  [].forEach.call(bs,function(b,k){if(!n[k]) return;b.classList.add('sk-new');var im=b.querySelector('img,.wr-none');im.outerHTML='<i class="sk-ph">photo of<br>'+n[k][1]+'</i>';b.querySelector('b').textContent=n[k][0];b.querySelector('small').textContent=['Train','Lights'][k]});
+  var pn=document.querySelector('#wrPanel .wr-pn');if(pn) pn.value='Train';
   return document.getElementById('wrPanel')};
 
 /* 8 · SPIKE / angular motors and the Technic Small Hub */
 SK.s8type=function(){css();var s=document.getElementById('hubT1');var o=document.createElement('option');o.value='26';o.text='LEGO Technic Small Hub';s.appendChild(o);if(window.mk6HubChips) window.mk6HubChips();
   return document.getElementById('hubC1')};
 SK.s8wire=function(){css();var g=document.querySelector('#wrPanel .wr-grid');var b=g.querySelectorAll('button')[1];
-  b.classList.add('sk-new');var im=b.querySelector('img,.wr-none');im.outerHTML='<i class="sk-ph">photo of<br>angular L</i>';b.querySelector('b').textContent='LEGO Angular motor L';
+  b.classList.add('sk-new');var im=b.querySelector('img,.wr-none');im.outerHTML='<i class="sk-ph">photo of<br>angular L</i>';b.querySelector('b').textContent='Angular motor L';
   return document.getElementById('wrPanel')};
 
 /* 9 · colour markers on the track (Brickrail): a coloured tile under the sensor slows, stops or turns the model */
 SK.s9=function(tag){css();var a=card(tag);var sb=a.querySelector('.ch-sen');
-  var C=[['#1e6fd9','Blue'],['#f2c12e','Yellow'],['#d92c2c','Red']],A=[['wait','Stop, wait 3 s, go on'],['slow','Slow to 40%'],['rev','Reverse'],['stop','Stop'],['estop','E-Stop']];
+  var C=[['#1e6fd9','Blue'],['#f2c12e','Yellow'],['#d92c2c','Red']],A=[['wait','Wait 3 s, go'],['slow','Slow to 40%'],['rev','Reverse'],['stop','Stop'],['estop','E-Stop']];
   var rows=[['Blue','wait'],['Yellow','slow'],['Red','rev']].map(function(r,k){return '<div class="lg-mkr"><i style="background:'+C[k][0]+'"></i>'+
     '<select aria-label="Marker colour">'+C.map(function(c){return '<option'+(c[1]===r[0]?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select>'+
     '<select aria-label="Marker action">'+A.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===r[1]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button type="button" aria-label="Remove marker">\u00d7</button></div>'}).join('');

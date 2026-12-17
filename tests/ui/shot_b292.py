@@ -16,7 +16,7 @@ SEED = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',pr
         "pf:" + PF + ",ch:[{name:'Left track'},{name:'Swing'},{name:'Right track'},{name:'Sensor'},{name:''},{name:''},{name:'Boom'}],board:[{k:'hl',w:1},{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
 HI = ("window.__hi=[{lego:1,bat:78,rssi:-60,dev:[47,46,47,37],spd:[0,0,0,0],pos:[0,12,0,null],stall:[0,0,0,0],btn:0,tilt:[3,-2],tip:0,sen:[null,null,null,[3,120]]},"
       "{lego:1,bat:70,rssi:-62,dev:[38,0],spd:[0,0],pos:[0,null],stall:[0,0],btn:0}];"
-      "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(){};")
+      "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallPos=function(){};window.MK6Bridge.hallConfig=function(){};")
 TAP = "document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=%s]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"
 ERRS = []
 
@@ -57,7 +57,10 @@ async def channels(pg, servo=False):
     for t in ['A1', 'B1']:
         await pg.evaluate("t=>{var a=document.getElementById('sk'+t);if(a) a.querySelector('details.adv').open=true}", t)
     if servo:
-        await pg.evaluate("(function(){var m=document.querySelector('#skB1 .hmbox .hm');m.value='1';m.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(500)
+        await pg.evaluate("(function(){var m=document.querySelector('#skB1 .hmbox .hm');m.value='1';m.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("onHallPos(0,1,12)"); await pg.wait_for_timeout(500)
+    # the A1 pictures end at Smart motor mode (the rest of the settings are the same before and after)
+    await pg.evaluate("(function(){var h=document.querySelector('#skA1 .hmbox'),n=h&&h.nextElementSibling;while(n){n.style.display='none';n=n.nextElementSibling}})()")
     print('cards', await pg.evaluate("[...document.querySelectorAll('article.ch')].map(a=>a.id+':'+!a.querySelector('.hmbox').hidden)"))
 
 async def hubs(pg):
