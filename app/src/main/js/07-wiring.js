@@ -575,8 +575,15 @@ function wrPanel(){var box=document.getElementById('wrPanel');if(!box||WCUR!==AP
  box.querySelector('.chip').textContent=tagOf(i);
  var nm=box.querySelector('.wr-pn');if(document.activeElement!==nm) nm.value=C.ch[i].name;nm._i=i;
  wrGrid(box,k);box.querySelector('.wr-holds').hidden=false;
- wrPanelMore(box,i,x.t,x.t?cableCm(k):0);wrPanelPaint()}
+ wrPanelMore(box,i,x.t,x.t?cableCm(k):0);wrSenPanel(box,x);wrPanelPaint()}
+// build 288: a sensor port has no power to test, so its card shows the reading and the sensor settings instead
+function wrSenPanel(box,x){var sen=isSen(x.t);['.wr-holds','.wr-chset','.wr-tst','.wr-more','.wr-lb'].forEach(function(q){var e=box.querySelector(q);if(e&&sen) e.hidden=true;else if(e&&q==='.wr-chset') e.hidden=false});
+ var sb=box.querySelector('.wr-sen');if(!sen){if(sb) sb.hidden=true;return}
+ if(!sb){sb=document.createElement('div');sb.className='wr-sen';var lb=box.querySelector('.wr-lb');lb.parentNode.insertBefore(sb,lb.nextSibling)}
+ sb.hidden=false;sb.innerHTML='<div class="wr-senv"><i></i><b></b></div>';if(window.mk6LgSenRows) window.mk6LgSenRows(sb)}
+
 function wrPanelPaint(){var box=document.getElementById('wrPanel');if(!box||box.hidden||WCUR!==API||!WR.cur||!ST[WR.cur]) return;var x=ST[WR.cur];
+ if(isSen(x.t)){v2T(box.querySelector('.wr-pv'),'');var sv=box.querySelector('.wr-senv');if(sv){var r=window.mk6LgSen?window.mk6LgSen(x.i):null;v2T(sv.querySelector('b'),r?r.tx:(S.connected?tr2('Waiting for a reading'):tr2('Connect to read')));sv.querySelector('i').style.background=r&&r.hex?r.hex:'transparent'}return}
  wrLiveBar(box,x.i);v2T(box.querySelector('.wr-pv'),isSvT(x.t)?Math.round(x.ang)+'°':Math.round(hubGets(x.i))+'%')}
 // six cards, one per port of this hub: letter, picture, part and channel name
 function wrGrid(box,cur){var g=box.querySelector('.wr-grid');if(!g) return;var o='';

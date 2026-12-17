@@ -78,9 +78,40 @@ async def main():
         await pg.evaluate("mk6Go('h-hubs');document.getElementById('hubAdv').open=true;var t=document.getElementById('hubT0');t.value='25';t.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(400)
         await pg.evaluate("document.querySelector('#hAddr button').click()"); await pg.wait_for_timeout(1500)
         await shot(pg, '#hubAdv .hubcards', 'b287-8-find-hub.png', '#hubAdv')
+        await ctx.close()
+        # build 288: the sensor on a Technic hub and a City hub, and the sensor settings
+        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+        pg = await ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        PF2 = "['lg_m','lg_cd','','','','','lg_cd','lg_m','','','','','','','','','','']"
+        seed2 = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+                 "{id:'m1',name:'Sensor test',cfg:{layout:'board',hubs:[0,1,-1],hubT:[24,22,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},{a:'90:84:2B:00:00:02',n:'HUB NO.4'},null],"
+                 "pf:" + PF2 + ",lg:{guard:true,tip:0,sd:50,sc:9,sa:'estop'},board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
+        hi2 = ("window.__hi=[{lego:1,bat:80,rssi:-60,dev:[38,37,0,0],spd:[0,0,0,0],pos:[0,null,0,0],stall:[0,0,0,0],btn:0,tilt:[0,0],tip:0,sen:[null,[3,120],null,null]},"
+               "{lego:1,bat:70,rssi:-62,dev:[37,38],spd:[0,0],pos:[null,0],stall:[0,0],btn:0,sen:[[6,null],null]}];"
+               "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(){};")
+        await pg.add_init_script(g['STUB'] + seed2 + hi2)
+        await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
+        await pg.evaluate("(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove()})()")
+        await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(800)
+        await pg.evaluate("var t=document.querySelectorAll('#wrTabs button');t[0]&&t[0].click()"); await pg.wait_for_timeout(1400)
+        await shot(pg, '#wrHost', 'b288-1-wiring-technic-sensor.png', '#wrHost')
+        await pg.evaluate("var t=document.querySelectorAll('#wrTabs button');t[1]&&t[1].click()"); await pg.wait_for_timeout(1400)
+        await shot(pg, '#wrHost', 'b288-2-wiring-city-sensor.png', '#wrHost')
+        await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=A]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(800)
+        await shot(pg, '#wrPanel', 'b288-3-sensor-port-settings.png', '#wrPanel')
+        await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1500)
+        await shot(pg, '#lgBox', 'b288-4-settings-lego-box.png', '#lgBox')
+        # something comes 4 cm close to the Technic hub's sensor: E-Stop and a note
+        await pg.evaluate("mk6Go('drive');window.__hi[0].sen=[null,[3,40],null,null]"); await pg.wait_for_timeout(1500)
+        await shot(pg, None, 'b288-5-distance-stop.png', None, True)
+        print('estop', await pg.evaluate("__t.S.estop"), await pg.evaluate("document.getElementById('toast').textContent"))
+        print('errors 288:', errs)
         await ctx.close(); await b.close()
     for n in sorted(os.listdir(OUT)):
-        if not n.startswith('b287'): continue
+        if not n.startswith('b287') and not n.startswith('b288'): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):
             print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))

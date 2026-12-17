@@ -24,7 +24,7 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
 
-      - name: Take the build 287 pictures (LEGO Move Hub and colour & distance sensor)
+      - name: Take the build 287/288 pictures (LEGO Move Hub, colour & distance sensor and its settings)
         run: python tests/ui/shot_b287.py
 
       - uses: actions/upload-artifact@v5

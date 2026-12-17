@@ -529,7 +529,9 @@ try{
     var lg0=(c.lg&&typeof c.lg==='object')?c.lg:{};
     d.lg={guard:lg0.guard!==false,tip:pickOf(lg0.tip,[0,15,20,25,30,35,40,45],0),
       zero:Array.isArray(lg0.zero)&&isFinite(lg0.zero[0])&&isFinite(lg0.zero[1])?[Math.max(-45,Math.min(45,Math.round(+lg0.zero[0]))),Math.max(-45,Math.min(45,Math.round(+lg0.zero[1])))]:null,btn:['','estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.btn)>=0?lg0.btn:'estop',
-      wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true)};
+      wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true),
+      // build 288: colour & distance sensor jobs: stop closer than sd mm (0 off), stop on colour sc (-1 off), what to do (sa)
+      sd:pickOf(lg0.sd,[0,30,50,80,100,150,200],0),sc:pickOf(lg0.sc,[-1,0,1,2,3,4,5,6,7,8,9,10],-1),sa:['estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.sa)>=0?lg0.sa:'estop'};
     d.hubA=HSLOTS.map(function(k){var q=Array.isArray(c.hubA)&&c.hubA[k]||{};var a=typeof q.a==='string'&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(q.a)?q.a.toUpperCase():'';return {a:a,n:a&&typeof q.n==='string'?q.n.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''}});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});

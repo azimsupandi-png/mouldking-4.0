@@ -529,7 +529,9 @@ try{
     var lg0=(c.lg&&typeof c.lg==='object')?c.lg:{};
     d.lg={guard:lg0.guard!==false,tip:pickOf(lg0.tip,[0,15,20,25,30,35,40,45],0),
       zero:Array.isArray(lg0.zero)&&isFinite(lg0.zero[0])&&isFinite(lg0.zero[1])?[Math.max(-45,Math.min(45,Math.round(+lg0.zero[0]))),Math.max(-45,Math.min(45,Math.round(+lg0.zero[1])))]:null,btn:['','estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.btn)>=0?lg0.btn:'estop',
-      wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true)};
+      wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true),
+      // build 288: colour & distance sensor jobs: stop closer than sd mm (0 off), stop on colour sc (-1 off), what to do (sa)
+      sd:pickOf(lg0.sd,[0,30,50,80,100,150,200],0),sc:pickOf(lg0.sc,[-1,0,1,2,3,4,5,6,7,8,9,10],-1),sa:['estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.sa)>=0?lg0.sa:'estop'};
     d.hubA=HSLOTS.map(function(k){var q=Array.isArray(c.hubA)&&c.hubA[k]||{};var a=typeof q.a==='string'&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(q.a)?q.a.toUpperCase():'';return {a:a,n:a&&typeof q.n==='string'?q.n.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''}});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
@@ -9142,8 +9144,15 @@ function wrPanel(){var box=document.getElementById('wrPanel');if(!box||WCUR!==AP
  box.querySelector('.chip').textContent=tagOf(i);
  var nm=box.querySelector('.wr-pn');if(document.activeElement!==nm) nm.value=C.ch[i].name;nm._i=i;
  wrGrid(box,k);box.querySelector('.wr-holds').hidden=false;
- wrPanelMore(box,i,x.t,x.t?cableCm(k):0);wrPanelPaint()}
+ wrPanelMore(box,i,x.t,x.t?cableCm(k):0);wrSenPanel(box,x);wrPanelPaint()}
+// build 288: a sensor port has no power to test, so its card shows the reading and the sensor settings instead
+function wrSenPanel(box,x){var sen=isSen(x.t);['.wr-holds','.wr-chset','.wr-tst','.wr-more','.wr-lb'].forEach(function(q){var e=box.querySelector(q);if(e&&sen) e.hidden=true;else if(e&&q==='.wr-chset') e.hidden=false});
+ var sb=box.querySelector('.wr-sen');if(!sen){if(sb) sb.hidden=true;return}
+ if(!sb){sb=document.createElement('div');sb.className='wr-sen';var lb=box.querySelector('.wr-lb');lb.parentNode.insertBefore(sb,lb.nextSibling)}
+ sb.hidden=false;sb.innerHTML='<div class="wr-senv"><i></i><b></b></div>';if(window.mk6LgSenRows) window.mk6LgSenRows(sb)}
+
 function wrPanelPaint(){var box=document.getElementById('wrPanel');if(!box||box.hidden||WCUR!==API||!WR.cur||!ST[WR.cur]) return;var x=ST[WR.cur];
+ if(isSen(x.t)){v2T(box.querySelector('.wr-pv'),'');var sv=box.querySelector('.wr-senv');if(sv){var r=window.mk6LgSen?window.mk6LgSen(x.i):null;v2T(sv.querySelector('b'),r?r.tx:(S.connected?tr2('Waiting for a reading'):tr2('Connect to read')));sv.querySelector('i').style.background=r&&r.hex?r.hex:'transparent'}return}
  wrLiveBar(box,x.i);v2T(box.querySelector('.wr-pv'),isSvT(x.t)?Math.round(x.ang)+'°':Math.round(hubGets(x.i))+'%')}
 // six cards, one per port of this hub: letter, picture, part and channel name
 function wrGrid(box,cur){var g=box.querySelector('.wr-grid');if(!g) return;var o='';
@@ -9987,13 +9996,13 @@ return API;
   var LG_PNAME={lg_m:'Motor M',lg_l:'Motor L',lg_xl:'Motor XL',lg_cd:'Colour & distance sensor'};
   var LG_DEV={1:'Simple motor',2:'Train motor',8:'Lights',37:'Colour & distance sensor',39:'Built-in motor',61:'Colour sensor',62:'Distance sensor',38:'Motor M',46:'Motor L',47:'Motor XL',48:'Angular motor M',49:'Angular motor L',65:'Small angular motor',75:'Angular motor M',76:'Angular motor L'};
   var LG_WHEELS=[0,30,43,49,56,62,68,81,94,107];
-  function lgO(){if(!C.lg||typeof C.lg!=='object') C.lg={guard:true,tip:0,btn:'estop',wheel:0,drv:-1};return C.lg}
+  function lgO(){if(!C.lg||typeof C.lg!=='object') C.lg={guard:true,tip:0,btn:'estop',wheel:0,drv:-1,sd:0,sc:-1,sa:'estop'};var g=C.lg;if(g.sd==null) g.sd=0;if(g.sc==null) g.sc=-1;if(!g.sa) g.sa='estop';return g}
   function lgInf(h){var a=LG.info[h];return a&&typeof a==='object'?a:null}
   function lgOf(i){var s=(i/PER)|0,h=activeSlots().indexOf(s);return h<0?null:lgInf(h)}
   function lgTacho(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_TACHO.indexOf(d.dev[i%PER])>=0)}
   function lgOn(){return !!(NB&&NB.hubInfo)&&S.connected&&RH()&&activeSlots().some(function(s){return isHall(s)})}
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
-  function lgFast(){return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')}
+  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0}
   function lgPoll(){
     // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
     var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
@@ -10001,7 +10010,7 @@ return API;
     if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;return}
     var a=[];try{a=JSON.parse(NB.hubInfo()||'[]')}catch(_){a=[]}if(!Array.isArray(a)) a=[];
     LG.info=a;
-    lgFill();lgTrip(now);lgWatch(now);
+    lgFill();lgTrip(now);lgWatch(now);lgSenWatch();
     LG.tilt=null;a.some(function(d,h){if(d&&Array.isArray(d.tilt)){LG.tilt={x:+d.tilt[0]||0,y:+d.tilt[1]||0,h:h};return true}return false});
     [].forEach.call(document.querySelectorAll('#hubList .v2-hb'),function(el,ix){lgRowPaint(el,ix)});
     var lb=$('#lgBox');if(lb&&lb.offsetParent!==null) lgBoxPaint();
@@ -10077,6 +10086,27 @@ return API;
   function lgSen(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.sen)) return null;var v=d.sen[i%PER];return Array.isArray(v)?{c:v[0]|0,d:v[1]==null?-1:+v[1]}:null}
   function lgSenTx(v){if(!v) return '';var c=v.c>=0&&v.c<LG_COL.length?LG_COL[v.c]:'No colour';return c+' \u00b7 '+(v.d>=0?v.d+' mm':'far')}
   window.mk6LgSen=function(i){var v=lgSen(i);return v?{c:v.c,d:v.d,hex:v.c>=0&&v.c<LG_HEX.length?LG_HEX[v.c]:'',tx:lgSenTx(v)}:null};
+  // build 288 (Azim asked for sensor settings): the sensor can stop the model when something comes closer than a set distance,
+  // or when it sees a set colour. It acts once as the reading crosses in, and again only after the reading has left.
+  var LG_SDS=[[0,'Off'],[30,'3 cm'],[50,'5 cm'],[80,'8 cm'],[100,'10 cm'],[150,'15 cm'],[200,'20 cm']];
+  function lgSenPorts(){return activeIdx().filter(function(i){var d=lgOf(i);return d&&d.lego&&Array.isArray(d.dev)&&LG_SENS.indexOf(d.dev[i%PER])>=0||C.pf&&C.pf[i]==='lg_cd'})}
+  function lgSenWatch(){var g=lgO();if(!LG.senHit) LG.senHit={};
+    lgSenPorts().forEach(function(i){var v=lgSen(i),hn=LG.senHit[i]||(LG.senHit[i]={n:false,c:false});
+      var near=!!(v&&g.sd>0&&v.d>=0&&v.d<=g.sd),col=!!(v&&g.sc>=0&&v.c===g.sc);
+      if(near&&!hn.n) lgSenFire(i,'something '+(v.d/10).toFixed(v.d%10?1:0)+' cm away');
+      if(col&&!hn.c&&!near) lgSenFire(i,'it sees '+LG_COL[g.sc]);
+      hn.n=near;hn.c=col})}
+  function lgSenFire(i,why){var g=lgO();if(!S.connected||(g.sa==='estop'&&S.estop)||!window.mk6PadAct) return;
+    window.mk6PadAct(g.sa);feedback('warn');LG.senLast=Date.now();
+    toast('Sensor on '+tagOf(i)+': '+why+'. '+lgActName(g.sa)+'.',4000)}
+  // the three settings, used in Settings, Hubs (LEGO box) and on the sensor's port in Hub wiring
+  function lgSenRows(box,after){var g=lgO();
+    box.appendChild(lgSel('Stop when closer than',LG_SDS,g.sd,function(v){g.sd=+v||0;save();lgSenAgain();toast(g.sd?'When something comes closer than '+(g.sd/10)+' cm: '+lgActName(g.sa)+'.':'Distance stop off.',3500);after&&after()}));
+    box.appendChild(lgSel('Stop on colour',[[-1,'Off']].concat(LG_COL.map(function(c,k){return [k,c]})),g.sc,function(v){g.sc=+v;if(!(g.sc>=0)) g.sc=-1;save();lgSenAgain();toast(g.sc>=0?'When the sensor sees '+LG_COL[g.sc]+': '+lgActName(g.sa)+'.':'Colour stop off.',3500);after&&after()}));
+    box.appendChild(lgSel('Then',(window.mk6PadActs||[['estop','E-Stop']]).filter(function(a){return a[0]}),g.sa,function(v){g.sa=v;save();after&&after()}));
+    var n=document.createElement('p');n.className='note';n.textContent='The sensor reads colour up to about 2 cm away and distance up to about 25 cm. It acts once when the reading crosses in, and again only after it has gone away.';box.appendChild(n)}
+  function lgSenAgain(){LG.senHit={};var b=$('#lgBox');if(b) b._k=''}
+  window.mk6LgSenRows=lgSenRows;
   window.mk6LgDeg=function(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.pos)) return null;var v=d.pos[i%PER];return typeof v==='number'?v:null};
 
   // ---- 7 · tilt meter widget (board) ----
@@ -10146,8 +10176,8 @@ return API;
     var bx=$('#lgBox');if(!bx||!LG) return;var sl=activeSlots().filter(function(s){return isLego(s)});
     bx.hidden=!sl.length;if(!sl.length){bx.innerHTML='';bx._k='';return}
     var g=lgO(),live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d?[d.bat,d.rssi,(d.dev||[]).join('.'),(d.stall||[]).join(''),JSON.stringify(d.sen||'')].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),Math.round(LG.trip*100),(C.hubNames||[]).join('/')].join('#');
-    if(bx._k===key||bx.contains(document.activeElement)&&document.activeElement.tagName==='INPUT') return;bx._k=key;
+    var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,g.sd,g.sc,g.sa,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),Math.round(LG.trip*100),(C.hubNames||[]).join('/')].join('#');
+    if(bx._k===key||bx.contains(document.activeElement)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;bx._k=key;
     bx.innerHTML='<p class="hst-h">LEGO hubs</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),card=document.createElement('div');card.className='lg-hub';
       var top=document.createElement('div');top.className='lg-top';
@@ -10183,6 +10213,7 @@ return API;
     bx.appendChild(lgSel('Green hub button',(window.mk6PadActs||[['','Nothing'],['estop','E-Stop']]),g.btn,function(v){g.btn=v;save();toast(v?'The hub\u2019s green button now does: '+lgActName(v)+'. Hold it 3 s to switch the hub off as usual.':'The hub\u2019s green button does nothing here.',4000)}));
     bx.appendChild(lgSel('Stuck motor guard',[['1','On (recommended)'],['0','Off']],g.guard?'1':'0',function(v){g.guard=v==='1';save();if(S.connected) sendHallCfg()}));
     if(lim) bx.appendChild(lgSel(limN,LG_TIPS,g.tip,function(v){g.tip=+v||0;save();if(S.connected) sendHallCfg();toast(g.tip?'Every motor stops if the model leans past '+g.tip+'\u00b0.':'Tip-over stop off.',3500)}));
+    if(lgSenPorts().length){var sh=document.createElement('p');sh.className='hst-h';sh.textContent='Colour & distance sensor';bx.appendChild(sh);lgSenRows(bx)}
     bx.appendChild(lgSel('Wheel size',LG_WHEELS.map(function(w){return [w,w?w+' mm':'Off (estimate km/h)']}),g.wheel,function(v){g.wheel=+v||0;save();bx._k='';lgBoxPaint()}));
     if(g.wheel){var dr=activeIdx().filter(function(i){return isLego((i/PER)|0)&&!isLight(i)});
       bx.appendChild(lgSel('Drive motor (for distance)',[[-1,'First LEGO motor']].concat(dr.map(function(i){return [i,tagOf(i)+' \u00b7 '+C.ch[i].name]})),g.drv,function(v){g.drv=+v;save()}));
@@ -10251,6 +10282,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:288,items:[["new","Colour & distance sensor settings: stop when something comes closer than a set distance, or when the sensor sees a set colour. Then pick what happens: E-Stop, stop the motors, next mode, a quick sequence or record. In Hub wiring (tap the sensor) and in Settings, Hubs"],["better","The sensor works on every LEGO hub: Technic hub, City hub and Move Hub. Its port card in Hub wiring shows the reading and the sensor settings in place of motor buttons (untested on a real sensor)"]]},
     {b:287,items:[["new","LEGO Move Hub (BOOST 88006): its own hub type. Find hub knows it, Hub wiring shows the Move Hub picture with the built-in motors A and B and the C and D sockets, and Home shows the Move Hub"],["new","LEGO colour & distance sensor (BOOST 88007) on a LEGO hub port: Hub wiring draws it, its eyes glow in the colour it sees, and its label shows the colour and the distance in mm; Settings \u203a Hubs shows the reading too"],["new","Move Hub: battery, signal, green button, hub light, tilt meter and tip-over stop work as on the Technic hub (untested on a real Move Hub)"]]},
     {b:286,items:[["better","Back to build 283: the machine icons (284) and the six LEGO widgets of 285 (slope hold, bump stop, current and voltage, trip log, Find ends, tilt buzz) are taken out; everything else is as in build 283"]]},
     {b:283,items:[["fix","Tilt meter: the bubble level now fills its card, with the readings beside it on a wide card; on a normal-size card the readings take one line under it and Level moves up next to the title"]]},

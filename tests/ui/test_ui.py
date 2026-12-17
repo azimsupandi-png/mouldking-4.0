@@ -6473,10 +6473,66 @@ async def t_b287_move(b):
     check('287 no page errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b288_sensor(b):
+    """Build 288: the colour & distance sensor on every LEGO hub (Technic, City, Move Hub) and its settings (distance stop, colour stop)."""
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+    pg = await ctx.new_page(); pg.errors = []
+    pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+    E = ",'','','','','',''"
+    seed = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+            "{id:'m1',name:'SN',cfg:{layout:'board',hubs:[0,1,-1],hubT:[24,22,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},{a:'90:84:2B:00:00:02',n:'HUB NO.4'},null],"
+            "pf:['','','','','','','','','','','',''" + E + "],board:[{k:'s',c:1,w:1}]}}],prefs:{seen:true}}))})();")
+    hi = ("window.__hi=[{lego:1,bat:80,rssi:-60,dev:[38,37,0,0],spd:[0,0,0,0],pos:[0,null,0,0],stall:[0,0,0,0],btn:0,tilt:[0,0],tip:0,sen:[null,[9,40],null,null]},"
+          "{lego:1,bat:70,rssi:-62,dev:[37,38],spd:[0,0],pos:[null,0],stall:[0,0],btn:0,sen:[[6,null],null]}];"
+          "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};"
+          "window.MK6Bridge.hallConfig=function(j){window.__hc=j;__calls.push('hallConfig')};")
+    await pg.add_init_script(STUB + seed + hi)
+    await pg.goto(HTML + '?mk6test')
+    await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
+    r = await pg.evaluate("[__t.C.pf.slice(0,2),__t.C.pf.slice(6,8)]")
+    check('288 the sensor fills in on a Technic hub (port B) and a City hub (port A)', r == [['lg_m', 'lg_cd'], ['lg_cd', 'lg_m']], r)
+    await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(1400)
+    R = "(function(k){var R=document.getElementById('wrHost').shadowRoot,t=R.getElementById('sv'+k);return t?t.textContent:null})"
+    await pg.evaluate("var t=document.querySelectorAll('#wrTabs button');t[0]&&t[0].click()"); await pg.wait_for_timeout(1200)
+    r1 = await pg.evaluate(R + "('B')")
+    await pg.evaluate("var t=document.querySelectorAll('#wrTabs button');t[1]&&t[1].click()"); await pg.wait_for_timeout(1200)
+    r2 = await pg.evaluate(R + "('A')")
+    check('288 Hub wiring reads the sensor on the Technic hub and on the City hub', r1 == 'Red \u00b7 40 mm' and r2 == 'Green \u00b7 far', [r1, r2])
+    await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=A]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(function(){var b=document.getElementById('wrPanel');return [b.querySelector('.wr-holds').hidden,b.querySelector('.wr-more').hidden,b.querySelector('.wr-senv b').textContent,[...b.querySelectorAll('.wr-sen .hst-row span')].map(e=>e.textContent)]})()")
+    check('288 the sensor port card shows the reading and the sensor settings, not motor buttons', r[0] and r[1] and r[2] == 'Green \u00b7 far' and r[3] == ['Stop when closer than', 'Stop on colour', 'Then'], r)
+    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
+    r = await pg.evaluate("(function(){var b=document.getElementById('lgBox');return [b.hidden,[...b.querySelectorAll('.hst-h')].map(e=>e.textContent),[...b.querySelectorAll('.lg-port small')].map(e=>e.textContent)]})()")
+    check('288 Settings, Hubs: both hubs show the sensor reading and the sensor settings', r[0] is False and 'Colour & distance sensor' in r[1] and 'Red \u00b7 40 mm' in r[2] and 'Green \u00b7 far' in r[2], r)
+    # distance stop: 5 cm; the Technic sensor sees 40 mm, so E-Stop goes on
+    await pg.evaluate("(function(){var s=[...document.querySelectorAll('#lgBox select')].find(x=>x.getAttribute('aria-label')==='Stop when closer than');s.value='50';s.dispatchEvent(new Event('change'))})()"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("[__t.S.estop,document.getElementById('toast').textContent,__t.C.lg.sd]")
+    check('288 something closer than 5 cm: E-Stop and a note', r[0] is True and 'Sensor on' in r[1] and '4 cm away' in r[1] and r[2] == 50, r)
+    await pg.evaluate("__t.S.estop=false"); await pg.wait_for_timeout(600)
+    r = await pg.evaluate("__t.S.estop")
+    check('288 it acts once, not again while the thing stays close', r is False, r)
+    await pg.evaluate("window.__hi[0].sen=[null,[9,200],null,null]"); await pg.wait_for_timeout(700)
+    await pg.evaluate("window.__hi[0].sen=[null,[9,30],null,null]"); await pg.wait_for_timeout(700)
+    r = await pg.evaluate("__t.S.estop")
+    check('288 it acts again once the thing went away and came back', r is True, r)
+    await pg.evaluate("__t.S.estop=false"); await pg.wait_for_timeout(200)
+    # colour stop: Green on the City hub, action Stop motors
+    await pg.evaluate("(function(){var b=document.getElementById('lgBox');b._k='';mk6LgBox();var f=l=>[...b.querySelectorAll('select')].find(x=>x.getAttribute('aria-label')===l);var a=f('Stop when closer than');a.value='0';a.dispatchEvent(new Event('change'));var c=f('Stop on colour');c.value='6';c.dispatchEvent(new Event('change'));var t=f('Then');t.value='stop';t.dispatchEvent(new Event('change'))})()"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("[__t.C.lg.sd,__t.C.lg.sc,__t.C.lg.sa,document.getElementById('toast').textContent,__t.S.estop]")
+    check('288 colour stop: sees Green, stops the motors (no E-Stop)', r[:3] == [0, 6, 'stop'] and 'sees Green' in r[3] and r[4] is False, r)
+    r = await pg.evaluate("JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.lg")
+    check('288 sensor settings are kept with the model', r.get('sd') == 0 and r.get('sc') == 6 and r.get('sa') == 'stop', r)
+    r = await pg.evaluate("JSON.parse(mk6HallCfg()).speed")
+    check('288 no constant speed asked for any sensor port', isinstance(r, list) and not any((q.get('h'), q['p']) in [(0, 1), (1, 0)] for q in r), r)
+    check('288 no page errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)
