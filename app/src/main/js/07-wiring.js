@@ -927,6 +927,7 @@ return API;
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
     v2T($('#hubSub'),'● '+txt+(n>1?' · '+n+' hubs':''));
+    var hsl=activeSlots(),hlg=hsl.length&&hsl.every(function(s){return isLego(s)});v2T($('.v2-hch h2'),hlg?(hsl.length===1?hubTypeName(C.hubT[hsl[0]]):'LEGO hubs'):'Mould King 6.0'); // build 287: a LEGO hub is not called Mould King 6.0
     if(V2.v==='home'||V2.v==='h-hubs') v2HubRows();
     if(V2.v==='home'||V2.v==='h-wire'||V2.v==='h-bud') WIRE.tick();
     v2Alerts();

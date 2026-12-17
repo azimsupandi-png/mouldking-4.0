@@ -9494,6 +9494,7 @@ return API;
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
     v2T($('#hubSub'),'● '+txt+(n>1?' · '+n+' hubs':''));
+    var hsl=activeSlots(),hlg=hsl.length&&hsl.every(function(s){return isLego(s)});v2T($('.v2-hch h2'),hlg?(hsl.length===1?hubTypeName(C.hubT[hsl[0]]):'LEGO hubs'):'Mould King 6.0'); // build 287: a LEGO hub is not called Mould King 6.0
     if(V2.v==='home'||V2.v==='h-hubs') v2HubRows();
     if(V2.v==='home'||V2.v==='h-wire'||V2.v==='h-bud') WIRE.tick();
     v2Alerts();
@@ -9994,6 +9995,8 @@ return API;
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
   function lgFast(){return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')}
   function lgPoll(){
+    // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
+    var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
     var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(lgFast()?200:1000);
     if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;return}
     var a=[];try{a=JSON.parse(NB.hubInfo()||'[]')}catch(_){a=[]}if(!Array.isArray(a)) a=[];

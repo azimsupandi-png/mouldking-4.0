@@ -6462,6 +6462,8 @@ async def t_b287_move(b):
     check('287 port cards: A and B built-in (cannot be changed), C the sensor, D the motor', r == ['A:true:Built-in motor', 'B:true:Built-in motor', 'C:false:Colour & distance sensor', 'D:false:LEGO Motor M'], r)
     await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
     r = await pg.evaluate("(function(){var b=document.getElementById('lgBox');return b?[[...b.querySelectorAll('.lg-port span')].map(e=>e.textContent),[...b.querySelectorAll('.lg-port small')].map(e=>e.textContent),[...b.querySelectorAll('.hst-row span')].map(e=>e.textContent).join('|'),b.querySelector('.lg-top b').textContent]:null})()")
+    r2 = await pg.evaluate("[document.querySelector('.v2-hch h2').textContent,document.getElementById('lgBox').hidden]")
+    check('287 Settings, Hubs: the hub card is called LEGO Move Hub (not Mould King 6.0) and the LEGO box shows', r2 == ['LEGO Move Hub', False], r2)
     check('287 LEGO box: built-in motors, the sensor reading, Move Hub tip-over stop', r and r[0] == ['Built-in motor', 'Built-in motor', 'Colour & distance sensor', 'Motor M'] and r[1][2] == 'No colour \u00b7 234 mm' and 'Tip-over stop (Move Hub)' in r[2] and 'LEGO Move Hub' in r[3], r)
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(900)
     r = await pg.evaluate("(function(){var t=document.querySelector('#boardGrid .hlw');return t?t.querySelector('b').textContent:null})()")

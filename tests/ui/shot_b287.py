@@ -44,7 +44,7 @@ async def main():
         await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
         await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
         await pg.evaluate("(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove()})()")
-        await shot(pg, None, 'b287-1-home-move-hub.png', None, True)
+        await shot(pg, None, 'b287-1-drive-after-connect.png', None, True)
         # Hub wiring: Move Hub, sensor on C seeing blue, motor M on D, built-in motors A and B spinning
         await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(1600)
         await shot(pg, '#wrHost', 'b287-2-wiring-blue.png', '#wrHost')
@@ -57,10 +57,15 @@ async def main():
         await shot(pg, '#wrPanel', 'b287-5-port-cards.png', '#wrPanel')
         # Settings, Hubs: the LEGO box with battery, ports, sensor reading and Move Hub tip-over stop
         await pg.evaluate("window.__hi[0].sen=[null,null,[3,68],null];mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1500)
+        print('lgBox', await pg.evaluate("(function(){var b=document.getElementById('lgBox');return [b.hidden,b.innerHTML.length,document.documentElement.dataset.v]})()"))
         await shot(pg, '#lgBox', 'b287-6-settings-lego-box.png', '#lgBox')
+        print('hub card title', await pg.evaluate("document.querySelector('.v2-hch h2').textContent"))
         # Drive: tilt meter reads the Move Hub
         await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1200)
         await shot(pg, None, 'b287-7-drive-tilt.png', None, True)
+        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(1200)
+        print('view', await pg.evaluate("document.documentElement.dataset.v"))
+        await shot(pg, None, 'b287-9-home.png', None, True)
         print('errors:', errs)
         await ctx.close()
         # Find hub list and hub type chips with a Move Hub nearby (no model hub connected)
