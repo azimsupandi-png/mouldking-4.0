@@ -24,10 +24,6 @@
     if(k==='xy') return L?[12,14]:[16,16];
     if(k==='cam') return L?[22,14]:[24,14];
     if(k==='hl') return L?[10,12]:[14,12]; // build 280: tilt meter (LEGO Technic hub)
-    // build 285: slope hold, bump stop, current and voltage graph, trip log
-    if(k==='sh'||k==='bu') return L?[10,12]:[14,12];
-    if(k==='pw') return L?[16,12]:[24,12];
-    if(k==='tp') return L?[14,14]:[24,15];
     if(k==='pv') return L?[22,14]:[24,14]; // build 164: practice view, same size as the camera
     if(k==='xf') return L?[16,12]:[20,12];
     if(k==='ro') return L?[10,12]:[14,12];
@@ -1410,10 +1406,6 @@
         // build 280: tilt meter from the LEGO Technic hub's own tilt sensor
         bdHead(el,'Tilt meter',it,false);
         if(window.mk6TiltBuild) window.mk6TiltBuild(el);
-      }else if(it.k==='sh'||it.k==='bu'||it.k==='pw'||it.k==='tp'){
-        // build 285: LEGO widgets (slope hold, bump stop, current and voltage, trip log)
-        bdHead(el,{sh:'Slope hold',bu:'Bump stop',pw:'Current & voltage',tp:'Trip log'}[it.k],it,false);
-        var l5f={sh:window.mk6SlopeBuild,bu:window.mk6BumpBuild,pw:window.mk6PowerBuild,tp:window.mk6TripBuild}[it.k];if(l5f) l5f(el);
       }else if(it.k==='pv'){
         // build 164: practice view on the board, the same virtual model as the Practice card
         bdHead(el,'Practice view',it,false);
@@ -2323,7 +2315,7 @@
   $('#bdAdd').addEventListener('click',function(){
     if(C.board.length>=16){bdNote.textContent='The board is full (16 controls).';return}
     var v=bdSel.map(function(s){return s.value});
-    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='sh'&&bdK!=='bu'&&bdK!=='pw'&&bdK!=='tp'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
+    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
     var ww=bdWideChk.checked?2:1, m=bdMode.value==='tank'?'tank':'axis', n=v.map(function(x){return Math.round(+x)});
     var hd=!bdSpring.checked;
     if(bdK==='w'){
@@ -2368,7 +2360,6 @@
     else if(bdK==='z') C.board.push({k:'z',w:ww,a:15});
     else if(bdK==='pv') C.board.push({k:'pv',w:2});
     else if(bdK==='hl') C.board.push({k:'hl',w:ww});
-    else if(bdK==='sh'||bdK==='bu'||bdK==='pw'||bdK==='tp'){if(C.board.some(function(o){return o.k===bdK})){bdNote.textContent='The board already has this widget.';return}C.board.push({k:bdK,w:ww})}
     else if(bdK==='ps') C.board.push({k:'ps',w:ww,hd:500,md:0,o0:1,o1:1,o2:1,o3:1,o4:1,o5:1});
     else if(bdK==='rs') C.board.push({k:'rs',w:ww,p:100,ns:6,s:0});
     else if(bdK==='t'){

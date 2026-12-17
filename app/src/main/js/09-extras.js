@@ -1,8 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:285,items:[["new","Slope hold: a LEGO motor you let go keeps holding its place, so the model does not roll down a slope (Slope hold widget, or Settings, Hubs)"],["new","Bump stop: on a crash or a fall harder than the limit you pick (2 to 5 g) the Technic hub stops every motor; the Bump stop widget shows the push live and the last peak"],["new","Current & voltage widget: a 60 second graph of the LEGO hub's current and battery voltage, with amps, volts and watts"],["new","Trip log widget: every drive is kept with distance, top speed, biggest lean and drive time, with a chart of the last 10 drives"],["new","Find ends: a LEGO smart motor finds its own two ends (servo and end stop modes), and the ends are set a little inside them"],["new","Tilt buzz: the phone vibrates when the model leans close to the tip-over stop, faster the closer it gets; an amber band on the tilt meter shows where"],["better","The five machine pictures are no longer model icons; the tilt meter keeps the backhoe"]]},
-    {b:284,items:[["new","Five machine pictures as model icons: dump truck, backhoe, bulldozer, excavator and road roller (Model settings, Icon & photo); they show on the model card and next to the model name"],["new","Tilt meter: the model's machine moves on the level in place of the bubble and tips with the front lean (a backhoe when the model has no machine icon)"]]},
+    {b:286,items:[["better","Back to build 283: the machine icons (284) and the six LEGO widgets of 285 (slope hold, bump stop, current and voltage, trip log, Find ends, tilt buzz) are taken out; everything else is as in build 283"]]},
     {b:283,items:[["fix","Tilt meter: the bubble level now fills its card, with the readings beside it on a wide card; on a normal-size card the readings take one line under it and Level moves up next to the title"]]},
     {b:282,items:[["new","Tilt meter is now a bubble level: the bubble shows side and front lean together and leaves a short trail"],["new","Tilt meter: drag the red ring's knob to set the tip-over stop (15 to 45°, past the edge turns it off)"],["new","Tilt meter: Level here makes the model's present lean read 0°; the tip-over stop counts from there too"],["better","Tip-over stop has 5° steps from 15° to 45° in Settings, Hubs"]]},
     {b:281,items:[["fix","LEGO hubs: in Hub wiring the blue light now sits exactly on the hub's L-shaped light strip and follows its bend (Technic and City hubs)"]]},
@@ -328,8 +327,8 @@
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTPV:'pv',bdTHL:'hl',bdTSH:'sh',bdTBU:'bu',bdTPW:'pw',bdTTP:'tp',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTW:'w',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','w'],meter:['cam','pv','hl','pw','tp','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a','sh','bu']};
+    var K={bdTPV:'pv',bdTHL:'hl',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTW:'w',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','w'],meter:['cam','pv','hl','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -387,7 +386,6 @@
       case 'sw': o=ring(24,12,10,.35,Y)+'<rect x="20.5" y="9" width="7" height="8" rx="1.5" fill="'+Y+'"/><rect x="23" y="2.5" width="2" height="8" rx=".8" fill="'+Y+'" transform="rotate(35 24 13)"/>';break;
       case 'ax': o='<circle cx="24" cy="10.5" r="8.5" fill="#4a4e54" stroke="#0b0b0b" stroke-width=".7"/>';[[0,-4],[4,0],[0,4],[-4,0]].forEach(function(q){o+='<circle cx="'+(24+q[0])+'" cy="'+(10.5+q[1])+'" r="1.6" fill="#16181b" stroke="#c9ced6" stroke-width=".5"/>'});o+='<circle cx="24" cy="10.5" r="1.9" fill="#95571E"/><rect x="23.5" y="9.2" width="1" height="2.6" fill="#1b1208"/><rect x="22.7" y="10" width="2.6" height="1" fill="#1b1208"/>';for(var ax=0;ax<8;ax++) o+='<rect x="'+(14.4+ax*2.5+(ax>3?.6:0))+'" y="20.4" width="1.8" height="2.4" rx=".4" fill="'+(ax>3&&ax<7?(ax>5?PAL.o:PAL.g):'#2e3540')+'"/>';break;
       case 'ro': o='<circle cx="24" cy="12" r="10.5" fill="'+D+'" stroke="'+S+'" stroke-width=".6"/>';[0,120,240].forEach(function(a){o+='<path d="M24 12 L22.6 3.5 Q24 2.4 25.4 3.5Z" fill="#c9ced6" transform="rotate('+a+' 24 12)"/>'});o+='<circle cx="24" cy="12" r="2" fill="'+Y+'"/>';break;
-      case 'sh': case 'bu': case 'pw': case 'tp': o=l5Icon(k);break;
       case 'hl': o='<rect x="10" y="3" width="28" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 16h20" stroke="#5a6270" stroke-width=".8"/><path d="M15 14l18 -4" stroke="#ffc400" stroke-width="1.4"/><circle cx="24" cy="12" r="2" fill="#ffc400"/>';break;
       case 'pv': o='<rect x="6" y="3" width="36" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 17q6-10 14-6" fill="none" stroke="#ffd84a" stroke-width="1" stroke-dasharray="1.5 2"/><rect x="27" y="7" width="9" height="5" rx="1.5" fill="#ffc400" transform="rotate(-20 31 9)"/>';break;
       case 'z': o='<text x="24" y="15.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#e8e8ea">12:30</text>';break;
@@ -651,16 +649,10 @@
   // ---- 8 · Model icon & photo ----
   // model icons: Lucide (ISC licence), drawn gold (build 162)
   var V2MI={"car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" />", "dig": "<path d=\"M21.56 4.56a1.5 1.5 0 0 1 0 2.122l-.47.47a3 3 0 0 1-4.212-.03 3 3 0 0 1 0-4.243l.44-.44a1.5 1.5 0 0 1 2.121 0z\" /><path d=\"M3 22a1 1 0 0 1-1-1v-3.586a1 1 0 0 1 .293-.707l3.355-3.355a1.205 1.205 0 0 1 1.704 0l3.296 3.296a1.205 1.205 0 0 1 0 1.704l-3.355 3.355a1 1 0 0 1-.707.293z\" /><path d=\"m9 15 7.879-7.878\" />", "crane": "<path d=\"M12 12H5a2 2 0 0 0-2 2v5\" /><path d=\"M15 19h7\" /><path d=\"M16 19V2\" /><path d=\"M6 12V7a2 2 0 0 1 2-2h2.172a2 2 0 0 1 1.414.586l3.828 3.828A2 2 0 0 1 16 10.828\" /><path d=\"M7 19h4\" /><circle cx=\"13\" cy=\"19\" r=\"2\" /><circle cx=\"5\" cy=\"19\" r=\"2\" />", "truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M15 18H9\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" />", "tractor": "<path d=\"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20\" /><path d=\"M16 18h-5\" /><path d=\"M18 5a1 1 0 0 0-1 1v5.573\" /><path d=\"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246\" /><path d=\"M4 11V4\" /><path d=\"M7 15h.01\" /><path d=\"M8 10.1V4\" /><circle cx=\"18\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"15\" r=\"5\" />", "boat": "<path d=\"M10 2v15\" /><path d=\"M7 22a4 4 0 0 1-4-4 1 1 0 0 1 1-1h16a1 1 0 0 1 1 1 4 4 0 0 1-4 4z\" /><path d=\"M9.159 2.46a1 1 0 0 1 1.521-.193l9.977 8.98A1 1 0 0 1 20 13H4a1 1 0 0 1-.824-1.567z\" />"};
-  var V2MIN={car:'Car',dig:'Loader',crane:'Forklift',truck:'Truck',tractor:'Tractor',boat:'Sailboat',dump:'Dump truck',backhoe:'Backhoe',dozer:'Bulldozer',exc:'Excavator',roller:'Road roller'};
-  // build 284 (Azim's pictures): machine icons are pictures in img/mach, side view, see-through background
-  var V2MX={dump:'dump-truck',backhoe:'backhoe',dozer:'bulldozer',exc:'excavator',roller:'roller'};
-  function v2MxSrc(k){return 'img/mach/'+(V2MX[k]||'backhoe')+'.webp'}
-  // build 285: the machine icons left the icon picker (Azim), so the tilt meter keeps the backhoe
-  window.mk6MachSrc=function(){return v2MxSrc('backhoe')};
-  function v2MiSvg(k){if(V2MX[k]) return '<img class="mi mx" alt="" src="'+v2MxSrc(k)+'">';return '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">'+V2MI[k]+'</svg>'}
+  var V2MIN={car:'Car',dig:'Loader',crane:'Forklift',truck:'Truck',tractor:'Tractor',boat:'Sailboat'};
+  function v2MiSvg(k){return '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">'+V2MI[k]+'</svg>'}
   function v2Avatar(cfg,big){
     if(cfg&&cfg.photo) return '<span class="v2-av'+(big?' big':'')+'"><img alt="" src="'+cfg.photo+'"></span>';
-    if(cfg&&cfg.icon&&V2MX[cfg.icon]) return '<span class="v2-av ic mxa'+(big?' big':'')+'">'+v2MiSvg(cfg.icon)+'</span>';
     if(cfg&&cfg.icon&&V2MI[cfg.icon]) return '<span class="v2-av ic'+(big?' big':'')+'">'+v2MiSvg(cfg.icon)+'</span>';
     // no photo or icon: the model's initials
     var ini=v2Ini(profLbl(activeProfile()||{}));
@@ -692,7 +684,7 @@
     // the knob next to the model name shows the photo or icon
     var sig=(C.photo?C.photo.length:0)+'|'+(C.icon||'')+'|'+store.active+'|'+profLbl(activeProfile()||{});
     Array.prototype.forEach.call(document.querySelectorAll('.v2-mchip .v2-knob, #scrHome .v2-knob'),function(kn){
-      if(kn._sig===sig) return;kn._sig=sig;var av=v2Avatar(C,!kn.classList.contains('sm'));kn.innerHTML=av?av:'';kn.classList.toggle('has-av',!!av);kn.classList.toggle('has-mx',!C.photo&&!!V2MX[C.icon])});
+      if(kn._sig===sig) return;kn._sig=sig;var av=v2Avatar(C,!kn.classList.contains('sm'));kn.innerHTML=av?av:'';kn.classList.toggle('has-av',!!av)});
   }
   var v2PhotoWant=false;
   function v2PhotoSet(url){
@@ -739,12 +731,12 @@
     c.fillStyle='rgba(255,216,74,.35)';st.tr.forEach(function(p,n){if(n%3) return;c.beginPath();c.arc(p[0]*W,p[1]*H,1.4,0,7);c.fill()});
     var lit=false;if(on) for(var li=0;li<C.ch.length;li++) if(C.ch[li]&&C.ch[li].kind==='light'&&Math.abs(rt.o[li]||0)>1) lit=true;
     c.save();c.translate(st.x*W,st.y*H);c.rotate(st.a);
-    var big=C.icon==='truck'||C.icon==='crane'||C.icon==='dump',L=big?40:30,Wd=big?18:16,col=ACC[C.accent||0];
+    var big=C.icon==='truck'||C.icon==='crane',L=big?40:30,Wd=big?18:16,col=ACC[C.accent||0];
     if(lit){var lg=c.createRadialGradient(L/2+16,0,2,L/2+16,0,30);lg.addColorStop(0,'rgba(255,240,180,.55)');lg.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=lg;c.beginPath();c.moveTo(L/2,-6);c.lineTo(L/2+44,-20);c.lineTo(L/2+44,20);c.lineTo(L/2,6);c.fill()}
     c.fillStyle='#111';[[-L/2+4,-Wd/2-3],[L/2-11,-Wd/2-3],[-L/2+4,Wd/2-1],[L/2-11,Wd/2-1]].forEach(function(p){c.fillRect(p[0],p[1],8,4)});
     c.fillStyle=col;c.beginPath();if(c.roundRect) c.roundRect(-L/2,-Wd/2,L,Wd,4);else c.rect(-L/2,-Wd/2,L,Wd);c.fill();
     c.fillStyle='rgba(0,0,0,.55)';c.fillRect(L/2-12,-Wd/2+3,7,Wd-6);
-    if(C.icon==='dig'||C.icon==='crane'||C.icon==='backhoe'||C.icon==='exc'){c.strokeStyle='#e8e8ea';c.lineWidth=2.4;c.beginPath();c.moveTo(0,0);c.lineTo(L/2+10,-6);c.stroke()}
+    if(C.icon==='dig'||C.icon==='crane'){c.strokeStyle='#e8e8ea';c.lineWidth=2.4;c.beginPath();c.moveTo(0,0);c.lineTo(L/2+10,-6);c.stroke()}
     c.restore();
   }
   window.mk6SimNew=simNew;window.mk6SimStep=simStep;

@@ -94,18 +94,6 @@ public final class LegoTest {
         eq("deg per sec", LegoProtocol.degPerSec(0, 180, 500), 360);
         eq("deg per sec back", LegoProtocol.degPerSec(90, 0, 250), -360);
         eq("deg per sec no time", LegoProtocol.degPerSec(0, 90, 0), 0);
-        // build 285: slope hold, accelerometer, voltage and current
-        eq("hold at 45 with 60%", LegoProtocol.hex(LegoProtocol.holdAt(1, 45, 60)), "0E 00 81 01 11 0D 2D 00 00 00 14 3C 7E 00");
-        eq("hold power at least 10", LegoProtocol.hex(LegoProtocol.holdAt(0, -1, 0)), "0E 00 81 00 11 0D FF FF FF FF 14 0A 7E 00");
-        eq("accel 1 g down", LegoProtocol.accelCentiG(b(0, 0, 0, 0, 0x00, 0x10)), 100);
-        eq("accel 3 g sideways", LegoProtocol.accelCentiG(b(0x00, 0x30, 0, 0, 0, 0)), 300);
-        eq("accel -2 g", LegoProtocol.accelCentiG(b(0, 0, 0x00, 0xE0, 0, 0)), 200);
-        eq("accel needs 6 bytes", LegoProtocol.accelCentiG(b(1, 2)), -1);
-        eq("voltage 3893 raw", LegoProtocol.milliVolts(3893), 9615);
-        eq("voltage of raw bytes", LegoProtocol.milliVolts(LegoProtocol.u16(b(0x35, 0x0F))), 9615);
-        eq("current technic full", LegoProtocol.milliAmps(4095, true), 4175);
-        eq("current city 1000 raw", LegoProtocol.milliAmps(1000, false), 597);
-        eq("no reading", LegoProtocol.milliAmps(LegoProtocol.u16(null), true), -1);
         // LEGO remote 88010: one-byte button reports on port 0 (left) and 1 (right)
         LegoProtocol.In rk = LegoProtocol.parse(b(0x05, 0x00, 0x45, 0x01, 0xFF));
         eq("remote report parsed", rk != null && rk.port == 1 && rk.raw.length == 1, true);

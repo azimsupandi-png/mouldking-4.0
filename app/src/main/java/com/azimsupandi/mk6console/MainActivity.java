@@ -1505,26 +1505,6 @@ public class MainActivity extends Activity {
             return out[0];
         }
 
-        /** Build 285: find the ends of a LEGO smart motor by itself (h = position in the hub list, port 0 = A). */
-        @JavascriptInterface
-        public boolean hubFindEnds(int h, int port) {
-            final boolean[] out = {false};
-            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
-            runOnUiThread(() -> {
-                try {
-                    out[0] = mk6.findEnds(h, port);
-                } finally {
-                    done.countDown();
-                }
-            });
-            try {
-                done.await(200, java.util.concurrent.TimeUnit.MILLISECONDS);
-            } catch (InterruptedException ignored) {
-                Thread.currentThread().interrupt();
-            }
-            return out[0];
-        }
-
         @JavascriptInterface
         public void stop() {
             runOnUiThread(() -> mk6.stop());
