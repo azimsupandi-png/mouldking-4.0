@@ -45,8 +45,8 @@ def grid(x, y, w, h, s, big=0):
 def defs(p):
     d = ('<defs><marker id="{p}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>'
          '<pattern id="{p}h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="AMB" stroke-width="1.4"/></pattern>'
-         '<filter id="{p}g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-         '<filter id="{p}w" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4.5"/></filter>'
+         '<filter id="{p}g" filterUnits="userSpaceOnUse" x="-30" y="-30" width="380" height="260"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+         '<filter id="{p}w" filterUnits="userSpaceOnUse" x="-30" y="-30" width="380" height="260"><feGaussianBlur stdDeviation="4.5"/></filter>'
          '<linearGradient id="{p}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e9ef"/><stop offset=".4" stop-color="#6b7280"/><stop offset=".7" stop-color="#2b303a"/><stop offset="1" stop-color="#9aa3b0"/></linearGradient>'
          '<radialGradient id="{p}f" cx=".5" cy=".38" r=".65"><stop offset="0" stop-color="#252c38"/><stop offset=".75" stop-color="#11151c"/><stop offset="1" stop-color="#090b0f"/></radialGradient>'
          '<linearGradient id="{p}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c222c"/><stop offset="1" stop-color="#0e1117"/></linearGradient>'
@@ -165,7 +165,7 @@ def m2():
       glow(p, '<path d="M%d %dL%.1f %.1f" stroke="%s" stroke-width="2.2" stroke-linecap="round"/>' % (cx, cy, nx, ny, Y)) + knob(p, cx, cy, 6.5) +
       T(cx, cy + 26, '3.21', 15, '#e8e8ea', 'middle', 800) + T(cx, cy + 37, 'g', 8, AX, 'middle') +
       T(cx, cy - 22, 'a [g]', 7.5, AX, 'middle') +
-      T(cx + 46, cy - 70, 'trip 2.50', 7.5, RED, 'start', 700) +
+      T(cx + 52, cy - 68, 'trip 2.50', 7.5, RED, 'start', 700) +
       T(8, 190, 'x 0.42  y 3.14  z 0.88', 8, TX) +
       panel(p, X0, Y0, W, H, 3) + grid(X0, Y0, W, H, H / 8) + '<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="%s"/>' % (X0, Y0, W, H, AX) + ax +
       area(p, pts, Y0 + H, 'y') +
@@ -252,13 +252,13 @@ def m5():
     p = 'e5'; cx, cy, r = 80, 104, 66
     o = (bezel(p, cx, cy, r + 10) +
          dial(cx, cy, r, -135, 135, -135, 135, 45, 15, True, lambda v: ('%+d' % v) if v else '0'))
-    a0 = P(cx, cy, r - 22, -92); a1 = P(cx, cy, r - 22, 64)
-    o += glow(p, '<path d="M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="3.2" stroke-linecap="round" fill="none"/>' % (a0 + (r - 22, r - 22) + a1 + (GRN,)))
-    b1 = P(cx, cy, r - 22, 84)
-    o += '<path d="M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="3" fill="none" stroke-dasharray="3 3"/>' % (a1 + (r - 22, r - 22) + b1 + (Y,))
+    a0 = P(cx, cy, r - 30, -92); a1 = P(cx, cy, r - 30, 64)
+    o += glow(p, '<path d="M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="3.2" stroke-linecap="round" fill="none"/>' % (a0 + (r - 30, r - 30) + a1 + (GRN,)))
+    b1 = P(cx, cy, r - 30, 84)
+    o += '<path d="M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="3" fill="none" stroke-dasharray="3 3"/>' % (a1 + (r - 30, r - 30) + b1 + (Y,))
     lx0, ly0 = P(cx, cy, r, -92); lx1, ly1 = P(cx, cy, r + 10, -92)
     o += glow(p, '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="2.4"/>' % (P(cx, cy, r + 1, -92) + (lx1, ly1, RED)))
-    o += T(*(P(cx, cy, r - 34, -92) + ('L',)), sz=8.5, col=RED, a='middle', w=800).replace('y="%.1f"' % P(cx, cy, r - 34, -92)[1], 'y="%.1f"' % (P(cx, cy, r - 34, -92)[1] + 3))
+    o += T(*(P(cx, cy, r - 42, -92) + ('L',)), sz=8.5, col=RED, a='middle', w=800).replace('y="%.1f"' % P(cx, cy, r - 42, -92)[1], 'y="%.1f"' % (P(cx, cy, r - 42, -92)[1] + 3))
     sx, sy = P(cx, cy, r - 12, 64)
     o += glow(p, '<path d="M%d %dL%.1f %.1f" stroke="%s" stroke-width="2.2" stroke-linecap="round"/>' % (cx, cy, sx, sy, Y)) + knob(p, cx, cy, 6.5)
     o += T(cx, cy + 26, '+64.0\u00b0', 11, Y, 'middle', 800) + T(cx, cy + 37, '\u03c6 port C', 7, AX, 'middle')
@@ -298,7 +298,7 @@ def m6():
         o += '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="%s"/>' % (x0, y0, x1, y1, AX if t % 90 == 0 else GR2, .8 if t % 90 == 0 else .5)
     o += glow(p, '<circle cx="%d" cy="%d" r="%.1f" fill="none" stroke="%s" stroke-width="1.4" stroke-dasharray="4 3"/>' % (cx, cy, 35 * K, RED))
     o += glow(p, '<circle cx="%d" cy="%d" r="%.1f" fill="none" stroke="%s" stroke-width="1.1"/>' % (cx, cy, 27 * K, AMB))
-    o += T(cx + 40 * K - 3, cy - 3, 'side', 7, AX, 'end') + T(cx - 3, cy - 40 * K + 9, 'front', 7, AX, 'end')
+    o += T(cx + 40 * K + 11, cy + 3, 'side', 7, AX) + T(cx, cy - 40 * K - 10, 'front', 7, AX, 'middle')
     bx, by = cx + 27 * K, cy - 8 * K
     o += '<path d="M%.1f %.1fh-7m14 0h-7m0 -7v14" stroke="#e8e8ea" stroke-width="1.2"/>' % (bx, by) + glow(p, '<circle cx="%.1f" cy="%.1f" r="4.2" fill="none" stroke="%s" stroke-width="1.8"/>' % (bx, by, Y))
     X0, Y0, W, H = 214, 30, 100, 92
@@ -309,7 +309,7 @@ def m6():
     cur = '%.1f,%.1f %.1f,%.1f %.1f,%.1f' % (gx(20), gy(0), gx(27), gy(0), gx(35), gy(100))
     now = 28.2; nv = (now - 27) / 8 * 100
     return (CSS2 + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) + o +
-      lead(bx + 3, by - 3, bx + 12, by - 30, bx + 14, Y) + box(bx + 16, by - 27, 58, '|\u03b8| 28.2\u00b0', Y, 8) +
+      lead(bx - 3, by + 3, bx - 14, cy + 26, cx + 28, Y) + box(cx + 26, cy + 29, 58, '|\u03b8| 28.2\u00b0', Y, 8, 'end') +
       T(8, 196, 'side 27.0\u00b0  front 8.0\u00b0', 7.5, TX) +
       panel(p, X0, Y0, W, H, 3) + grid(X0, Y0, W, H, H / 4) + '<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="%s"/>' % (X0, Y0, W, H, AX) + ax +
       '<rect x="%.1f" y="%d" width="%.1f" height="%d" fill="url(#%sh)" opacity=".35"/>' % (gx(27), Y0, gx(35) - gx(27), H, p) +
