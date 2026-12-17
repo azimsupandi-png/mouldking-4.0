@@ -111,7 +111,7 @@ async def main():
         print('errors 288:', errs)
         await ctx.close(); await b.close()
     for n in sorted(os.listdir(OUT)):
-        if not n.startswith('b287') and not n.startswith('b288'): continue
+        if not n.startswith(('b287', 'b288', 'b289')): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):
             print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))
