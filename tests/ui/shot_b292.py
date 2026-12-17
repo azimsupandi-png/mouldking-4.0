@@ -40,7 +40,14 @@ async def eshot(pg, sel, name):
         print('missing', name, sel); return
     await pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'start'})", sel); await pg.wait_for_timeout(200)
     await pg.evaluate(HIDE % repr(sel))
-    await pg.locator(sel).first.screenshot(path=os.path.join(OUT, name), animations='disabled')
+    try:
+        await pg.locator(sel).first.screenshot(path=os.path.join(OUT, name), animations='disabled', timeout=8000)
+    except Exception as e:
+        bx = await pg.evaluate("s=>{var r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height,innerWidth,innerHeight]}", sel)
+        print(name, 'element shot failed, clip', [round(v) for v in bx], str(e)[:80])
+        x, y = max(0, bx[0]), max(0, bx[1]); w, h = min(bx[2], bx[4] - x), min(bx[3], bx[5] - y)
+        if w > 0 and h > 0: await pg.screenshot(path=os.path.join(OUT, name), clip={'x': x, 'y': y, 'width': w, 'height': h}, animations='disabled')
+        else: await pg.screenshot(path=os.path.join(OUT, name), animations='disabled')
     await pg.evaluate(SHOW)
     print(name, 'ok')
 
@@ -101,12 +108,12 @@ async def main():
         await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(800)
         await pg.evaluate("var t=document.querySelectorAll('#wrTabs button');t[1]&&t[1].click()"); await pg.wait_for_timeout(1400)
         await pg.evaluate(TAP % 'A'); await pg.wait_for_timeout(700)
-        await eshot(pg, '#wrPanel .wr-body', 'b292-07-now.png')
-        await pg.evaluate("SK292.s7()"); await eshot(pg, '#wrPanel .wr-body', 'b292-07-new.png')
+        await eshot(pg, '#wrPanel', 'b292-07-now.png')
+        await pg.evaluate("SK292.s7()"); await eshot(pg, '#wrPanel', 'b292-07-new.png')
         await pg.evaluate("var t=document.querySelectorAll('#wrTabs button');t[0]&&t[0].click()"); await pg.wait_for_timeout(1400)
         await pg.evaluate(TAP % 'B'); await pg.wait_for_timeout(700)
-        await eshot(pg, '#wrPanel .wr-body', 'b292-08b-now.png')
-        await pg.evaluate("SK292.s8wire()"); await eshot(pg, '#wrPanel .wr-body', 'b292-08b-new.png')
+        await eshot(pg, '#wrPanel', 'b292-08b-now.png')
+        await pg.evaluate("SK292.s8wire()"); await eshot(pg, '#wrPanel', 'b292-08b-new.png')
         await hubs(pg)
         await eshot(pg, '#hubC1', 'b292-08a-now.png')
         await pg.evaluate("SK292.s8type()"); await eshot(pg, '#hubC1', 'b292-08a-new.png')
