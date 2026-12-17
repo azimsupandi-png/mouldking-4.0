@@ -16,9 +16,9 @@ HI = ("window.__hi=[{lego:1,bat:62,rssi:-60,dev:[46,47,48,0],spd:[0,0,0,0],pos:[
 Y, RED, MUT, GRN, AMB = '#ffc400', '#E24B4A', '#8a93a0', '#1D9E75', '#EF9F27'
 CSS = ("<style>.mk{display:flex;flex-direction:column;align-items:stretch;justify-content:center;height:236px;padding:2px 6px 6px;gap:6px;font-family:inherit}"
        ".mk svg{width:100%;flex:1;min-height:0;overflow:visible}.mk .row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}"
-       ".mk .chip{font-size:11px;color:#cfd5de;border:1px solid #3a404a;border-radius:999px;padding:3px 9px;background:#1b1e24}"
+       ".mk .chip{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;flex:none;font-size:11px;color:#cfd5de;border:1px solid #3a404a;border-radius:999px;padding:3px 9px;background:#1b1e24}"
        ".mk .chip.y{color:#111;background:" + Y + ";border-color:" + Y + ";font-weight:700}.mk .chip.r{color:" + RED + ";border-color:#5a2a2a}.mk .chip.g{color:#7fe0b8;border-color:#1f5a48}"
-       ".mk table{width:100%;border-collapse:collapse;font-size:12px;color:#e9edf3}.mk td{padding:5px 4px;border-bottom:1px solid #2b303a}.mk td.m{color:" + MUT + ";font-size:11px}"
+       ".mk table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;color:#e9edf3}.mk td{padding:5px 4px;border-bottom:1px solid #2b303a}.mk td.m{color:" + MUT + ";font-size:11px}"
        ".mk .st{display:flex;gap:8px;align-items:center;font-size:12px;color:#e9edf3}.mk .st b{width:16px;text-align:center}.mk .st.ok b{color:" + GRN + "}.mk .st.go b{color:" + Y + "}.mk .st.no{color:" + MUT + "}"
        ".mkvib{display:flex;align-items:center;gap:6px;margin-top:4px;padding:4px 9px;border-radius:999px;background:#2b2a1d;border:1px solid " + Y + ";color:#ffd84a;font-size:11px;font-weight:700;white-space:nowrap}"
        ".bdw-h.mkh{font-weight:600}</style>")
@@ -62,12 +62,12 @@ M2 = (CSS + '<div class="mk"><svg viewBox="0 0 320 200">'
   '<line x1="160" y1="118" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="4" stroke-linecap="round"/>' % (160 + 64 * math.sin(math.radians(75)), 118 - 64 * math.cos(math.radians(75)), Y) +
   '<circle cx="160" cy="118" r="9" fill="url(#none)" style="fill:#3a404a" stroke="' + Y + '" stroke-width="2"/>'
   '<g transform="rotate(31.25 160 118)"><path d="M160 30 l-6 -10 h12z" fill="' + RED + '" stroke="#fff" stroke-width="1.5"/></g>'
-  '<text x="%.1f" y="%.1f" fill="%s" font-size="11" font-weight="800">2.5 g</text>' % (160 + 98 * math.sin(math.radians(31)) - 4, 118 - 98 * math.cos(math.radians(31)) - 4, RED) +
+  '<text x="%.1f" y="%.1f" fill="%s" font-size="11" font-weight="800">2.5 g</text>' % (160 + 100 * math.sin(math.radians(31)) + 8, 118 - 100 * math.cos(math.radians(31)) + 8, RED) +
   '<g font-size="10" fill="' + MUT + '"><text x="78" y="186">0</text><text x="230" y="186">4 g</text></g>'
   '<text x="160" y="160" text-anchor="middle" fill="#e8e8ea" font-size="30" font-weight="800">3.2 g</text>'
   '<g transform="translate(14 8)"><rect width="122" height="26" rx="13" fill="#3a1416" stroke="' + RED + '"/><text x="61" y="17.5" text-anchor="middle" fill="#ff8a88" font-size="12" font-weight="800">BUMP! STOPPED</text></g>'
   '<text x="306" y="22" fill="#e9edf3" font-size="12" text-anchor="end">Bumps today</text><text x="306" y="40" fill="' + Y + '" font-size="16" font-weight="800" text-anchor="end">3</text>'
-  '</svg><div class="row"><span class="chip r">Drag red mark: stop above 2.5 g</span><span class="chip y">Tap: drive again</span></div></div>')
+  '</svg><div class="row"><span class="chip r">Stops above 2.5 g</span><span class="chip y">Tap: drive again</span></div></div>')
 
 def m3():
     pts = []
@@ -103,10 +103,11 @@ def m4():
         b += '<text x="%d" y="78" text-anchor="middle" fill="%s" font-size="10">%s</text>' % (x + 13, '#e9edf3' if i == 6 else MUT, n)
     return (CSS + '<div class="mk" style="justify-content:flex-start"><svg viewBox="0 0 320 84" style="flex:none;height:74px">' + b +
       '<text x="306" y="14" text-anchor="end" fill="' + MUT + '" font-size="10">km per day</text></svg>'
-      '<table><tr><td><b>Today 12:30</b></td><td>1.2 km</td><td>4.1 km/h</td><td>18\u00b0</td><td class="m">14 min</td></tr>'
-      '<tr><td><b>Today 09:10</b></td><td>0.6 km</td><td>3.4 km/h</td><td>11\u00b0</td><td class="m">8 min</td></tr>'
-      '<tr><td><b>Wed 20:45</b></td><td>0.9 km</td><td>3.9 km/h</td><td style="color:' + RED + '">36\u00b0 stop</td><td class="m">12 min</td></tr></table>'
-      '<div class="row"><span class="chip y">Week: 4.3 km</span><span class="chip">Tap a trip for its graph</span></div></div>')
+      '<table><tr><td class="m">when</td><td class="m">km</td><td class="m">top</td><td class="m">lean</td></tr>'
+      '<tr><td><b>Today 12:30</b></td><td>1.2</td><td>4.1 km/h</td><td>18\u00b0</td></tr>'
+      '<tr><td><b>Today 09:10</b></td><td>0.6</td><td>3.4 km/h</td><td>11\u00b0</td></tr>'
+      '<tr><td><b>Wed 20:45</b></td><td>0.9</td><td>3.9 km/h</td><td style="color:' + RED + '">36\u00b0 stop</td></tr></table>'
+      '<div class="row"><span class="chip y">Week: 4.3 km</span><span class="chip">Tap a trip: graph</span></div></div>')
 M4 = m4()
 
 def m5():
@@ -130,7 +131,7 @@ def m5():
       '</svg><div style="display:flex;flex-direction:column;gap:9px;flex:1;min-width:0">'
       '<div class="st ok"><b>\u2713</b>Left end found: \u221292\u00b0</div><div class="st go"><b>\u27f3</b>Turning right\u2026</div>'
       '<div class="st no"><b>\u25cb</b>Middle set between them</div>'
-      '<div class="row" style="justify-content:flex-start;margin-top:6px"><span class="chip y">Use these limits</span><span class="chip r">Stop</span></div></div></div>')
+      '<div class="row" style="justify-content:flex-start;margin-top:6px"><span class="chip y">Use these</span><span class="chip r">Stop</span></div></div></div>')
 M5 = m5()
 
 VIB = ('<div class="mkvib"><svg width="22" height="16" viewBox="0 0 22 16"><rect x="7" y="1" width="8" height="14" rx="2" fill="none" stroke="#ffd84a" stroke-width="1.6"/>'
@@ -145,7 +146,7 @@ async def snap(pg, sel, name):
     print(name, [round(v) for v in r])
 
 async def mock(pg, title, html, name):
-    await pg.evaluate("(function(t,h){var c=" + CARD + ";c.innerHTML='<div class=\"bdw-h mkh\"><span>'+t+'</span></div>'+h})", [title, html])
+    await pg.evaluate("(function(a){var c=" + CARD + ";c.innerHTML='<div class=\"bdw-h mkh\"><span>'+a[0]+'</span></div>'+a[1]})", [title, html])
     await pg.wait_for_timeout(400)
     await snap(pg, CARD, name)
 
@@ -175,7 +176,7 @@ async def main():
         await snap(pg, CARD, 's284-now-tilt.png')
         # 6: the real tilt meter near the stop, with the buzz note
         await tilt(pg, 27, 8)
-        await pg.evaluate("(function(h){var i=document.querySelector('#boardGrid .hlw .hl-info');i.insertAdjacentHTML('beforeend',h)})", VIB)
+        await pg.evaluate("(function(h){var i=document.querySelector('#boardGrid .hlw .hl-info');i.insertAdjacentHTML('beforeend',h)})", CSS + VIB)
         await snap(pg, CARD, 's284-6-buzz.png')
         for t, h, n in [('Slope hold', M1, 's284-1-slope-hold.png'), ('Bump guard', M2, 's284-2-bump.png'), ('Hub power', M3, 's284-3-power.png'),
                         ('Trips', M4, 's284-4-trips.png'), ('Servo limits \u00b7 Port C', M5, 's284-5-servo-find.png')]:
