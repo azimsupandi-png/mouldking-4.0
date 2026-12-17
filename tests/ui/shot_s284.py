@@ -49,7 +49,7 @@ def leds(cx, cy, r, a0, a1, n, val, cols, w, glow):
 
 def bezel(p, cx, cy, r):
     return ('<circle cx="%d" cy="%d" r="%d" fill="url(#%sm)" filter="url(#%ss)"/><circle cx="%d" cy="%d" r="%d" fill="url(#%sf)"/>'
-            '<ellipse cx="%d" cy="%d" rx="%d" ry="%d" fill="#fff" opacity=".05"/>' % (cx, cy, r, p, p, cx, cy, r - 4, p, cx, cy - r * .45, r * .62, r * .3))
+            '' % (cx, cy, r, p, p, cx, cy, r - 4, p))
 
 def lock(x, y, p):
     return ('<g transform="translate(%.1f %.1f)" filter="url(#%sg)"><circle r="10.5" fill="%s" stroke="#d8fff0" stroke-width="1.4"/>'
@@ -81,12 +81,11 @@ def m1():
       '<g clip-path="url(#s1c)"><rect width="320" height="200" fill="url(#s1a)"/>'
       '<g fill="#fff" opacity=".5"><circle cx="40" cy="62" r="1"/><circle cx="120" cy="40" r="1.2"/><circle cx="182" cy="70" r=".9"/><circle cx="292" cy="78" r="1"/></g>'
       '<path d="M0 200 L0 190 L320 122 L320 200Z" fill="url(#s1d)"/><path d="M0 190 L320 122" stroke="#c08a50" stroke-width="3"/>'
-      '<path d="M14 192 H300" stroke="#e9edf3" stroke-opacity=".28" stroke-dasharray="3 4"/>'
-      '<path d="M68 192 A44 44 0 0 0 67 182.8" stroke="' + Y + '" stroke-width="3" fill="none" transform="translate(-6 0)"/>'
-      '<text x="70" y="184" fill="' + Y + '" font-size="15" font-weight="800">12\u00b0</text>'
+      '<path d="M250 137 H318" stroke="#e9edf3" stroke-opacity=".45" stroke-dasharray="3 4"/>'
+      '<path d="M300 137 A50 50 0 0 0 298.9 126.6" stroke="' + Y + '" stroke-width="3" fill="none"/>'
+      '<text x="296" y="156" text-anchor="middle" fill="' + Y + '" font-size="15" font-weight="800">12\u00b0</text>'
       '<g transform="rotate(-12.0 176 156) translate(176 156)">' + car + '</g>'
-      '<g opacity=".9"><path d="M108 182 l-26 5.5" stroke="' + RED + '" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M80 187.8 l7 -6 l1 8z" fill="' + RED + '"/>'
-      '<path d="M96 176 l8 12 M104 176 l-8 12" stroke="#ff8a88" stroke-width="2.6" stroke-linecap="round"/></g></g>'
+      '</g>'
       '<g transform="translate(12 12)" filter="url(#s1g)"><rect width="104" height="28" rx="14" fill="#0f3328" stroke="' + GRN + '" stroke-width="1.5"/>'
       '<circle cx="15" cy="14" r="5.5" fill="#3ff0b0"/><text x="27" y="19" fill="#9ff3d2" font-size="12.5" font-weight="800">HOLDING</text></g>'
       '<rect x="206" y="10" width="106" height="50" rx="10" fill="#0d1117" fill-opacity=".72" stroke="#2e3542"/>' + hold +
@@ -120,7 +119,7 @@ def m2():
       '<text x="244" y="182" text-anchor="middle" fill="' + MUT + '" font-size="9.5">last 8 seconds</text>'
       '<g transform="translate(170 12)" filter="url(#s2g)"><rect width="146" height="30" rx="15" fill="#3a1214" stroke="' + RED + '" stroke-width="1.5"/>'
       '<path d="M16 8 l4 7 h-6 l4 7" stroke="#ff8a88" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-      '<text x="30" y="19.5" fill="#ffb1af" font-size="12" font-weight="800">BUMP! ALL STOPPED</text></g>'
+      '<text x="30" y="19.5" fill="#ffb1af" font-size="12" font-weight="800">BUMP! STOPPED</text></g>'
       '</svg><div class="row"><span class="chip">Bumps today: 3</span><span class="chip y">Tap: drive again</span></div></div>')
 M2 = m2()
 
@@ -155,7 +154,7 @@ def m3():
       '<g transform="translate(%.1f %.1f)"><rect x="-74" y="-12" width="62" height="20" rx="10" fill="#2b2a1d" stroke="%s"/><text x="-43" y="2" text-anchor="middle" fill="#ffd84a" font-size="10.5" font-weight="800">peak 1.7 A</text></g>' % (pk[0], pk[1] + 4, Y) +
       '<text x="18" y="176" fill="' + MUT + '" font-size="9">20 s ago</text><text x="222" y="176" text-anchor="end" fill="' + MUT + '" font-size="9">now</text>'
       + bars + '<text x="275" y="62" text-anchor="middle" fill="' + MUT + '" font-size="10">per port</text>'
-      '</svg><div class="row"><span class="chip r">Motor B is working hard</span><span class="chip">Battery lasts about 40 min</span></div></div>')
+      '</svg><div class="row"><span class="chip r">Motor B working hard</span><span class="chip">About 40 min left</span></div></div>')
 M3 = m3()
 
 # 4. Trips: this week at a glance, the route of the last trip, the last trips
@@ -198,7 +197,7 @@ M4 = m4()
 # 5. Servo limits found by the hub: the motor turns slowly each way until it stalls
 def m5():
     p = 's5'; cx, cy, r = 102, 106, 70
-    lx, ly = P(cx, cy, r - 8, -92); sx, sy = P(cx, cy, 30, 64)
+    lx, ly = P(cx, cy, r - 8, -92); sx, sy = P(cx, cy, 24, 64)
     cols = lambda f: GRN
     ring = leds(cx, cy, r - 8, -135, 135, 27, 0, cols, 8, p + 'g')
     lit = ''
@@ -209,7 +208,7 @@ def m5():
         else: continue
         x0, y0 = P(cx, cy, r - 8, t0); x1, y1 = P(cx, cy, r - 8, t1)
         lit += '<path d="M%.1f %.1f A%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="8" fill="none" stroke-linecap="round" %s/>' % (x0, y0, r - 8, r - 8, x1, y1, c, 'opacity=".55"' if c == Y else '')
-    steps = [('ok', '\u2713', 'Left end found', '\u221292\u00b0'), ('go', '\u27f3', 'Turning right', '+64\u00b0 so far'), ('no', '3', 'Middle set', 'between the two')]
+    steps = [('ok', '\u2713', 'Left end', 'found at \u221292\u00b0'), ('go', '\u27f3', 'Right end', 'turning\u2026 +64\u00b0'), ('no', '3', 'Middle', 'set when done')]
     st = ''
     for k, ic, t, s in steps:
         col = {'ok': GRN, 'go': Y, 'no': '#4a5160'}[k]
@@ -219,10 +218,10 @@ def m5():
     return (CSS + '<div class="mk" style="flex-direction:row;align-items:center;gap:8px"><svg viewBox="22 26 160 160" style="width:52%;flex:none;height:100%">' + defs(p) + '</defs>'
       + bezel(p, cx, cy, r + 6) + ring + '<g filter="url(#s5g)">' + lit + '</g>' +
       '<g filter="url(#s5g)"><circle cx="%.1f" cy="%.1f" r="7.5" fill="%s" stroke="#fff" stroke-width="1.6"/></g><path d="M%.1f %.1f l2.5 2.5 l4.5 -5" stroke="#fff" stroke-width="1.8" fill="none"/>' % (lx, ly, RED, lx - 3.5, ly) +
-      '<text x="%.1f" y="%.1f" fill="#e9edf3" font-size="10" font-weight="800" text-anchor="start">\u221292\u00b0</text>' % (lx + 11, ly + 4) +
-      '<circle cx="%d" cy="%d" r="34" fill="url(#s5k)" stroke="#0d1015" stroke-width="2" filter="url(#s5s)"/><ellipse cx="%d" cy="%d" rx="20" ry="9" fill="#fff" opacity=".08"/>' % (cx, cy, cx, cy - 16) +
+      '<text x="%.1f" y="%.1f" fill="#e9edf3" font-size="9.5" font-weight="800" text-anchor="start">\u221292\u00b0</text>' % (lx + 10, ly + 3.5) +
+      '<circle cx="%d" cy="%d" r="27" fill="url(#s5k)" stroke="#0d1015" stroke-width="2" filter="url(#s5s)"/><ellipse cx="%d" cy="%d" rx="15" ry="6" fill="#fff" opacity=".08"/>' % (cx, cy, cx, cy - 13) +
       '<line x1="%d" y1="%d" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="5" stroke-linecap="round" filter="url(#s5g)"/>' % (cx, cy, sx, sy, Y) +
-      '<text x="%d" y="%d" text-anchor="middle" fill="#e8e8ea" font-size="13" font-weight="800">+64\u00b0</text>' % (cx, cy + 22) +
+      '<text x="%d" y="%d" text-anchor="middle" fill="#e8e8ea" font-size="12" font-weight="800">+64\u00b0</text>' % (cx, cy + 19) +
       '<text x="%d" y="%d" text-anchor="middle" fill="%s" font-size="9">Port C</text>' % (cx, cy + 56, MUT) +
       '</svg><div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0">' + st +
       '<div class="row" style="justify-content:flex-start;margin-top:2px"><span class="chip y">Use these</span><span class="chip r">Stop</span></div></div></div>')
