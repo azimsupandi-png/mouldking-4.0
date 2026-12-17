@@ -29,6 +29,11 @@ GR, GR2, AX, TX, CY = '#1f252e', '#2b323d', '#6b7480', '#aab3bf', '#4fc3f7'
 def T(x, y, s, sz=9, col=TX, a='start', w=500):
     return '<text x="%.1f" y="%.1f" font-size="%s" fill="%s" text-anchor="%s" font-weight="%d">%s</text>' % (x, y, sz, col, a, w, s)
 
+def box(x, y, w, s, col, sz=7.5, a='start'):
+    # label on a dark plate so lines behind it don't cross the text
+    bx = x - 2 if a == 'start' else x - w + 2
+    return '<rect x="%.1f" y="%.1f" width="%d" height="%.1f" rx="2" fill="#0d1117" stroke="%s" stroke-width=".6"/>' % (bx, y - sz - 1.5, w, sz + 5, col) + T(x, y, s, sz, col, a, 700)
+
 def grid(x, y, w, h, s, big=0):
     o = ''
     for i in range(int(w // s) + 1):
@@ -66,39 +71,38 @@ CSS2 = CSS + '<style>.mk svg{font-family:var(--f-mono),ui-monospace,monospace}</
 def m1():
     p = 'e1'; th = 12; c, s = math.cos(math.radians(th)), math.sin(math.radians(th))
     ox, oy = 12, 178; L = 222
-    px, py = ox + 132 * c, oy - 132 * s
-    car = ('<rect x="-42" y="-34" width="84" height="25" rx="2" fill="none" stroke="' + Y + '" stroke-width="1.4"/>'
+    px, py = ox + 120 * c, oy - 120 * s; S = 1.4
+    car = ('<rect x="-42" y="-34" width="84" height="25" rx="2" fill="none" stroke="' + Y + '" stroke-width="1"/>'
            '<rect x="14" y="-48" width="24" height="14" rx="1.5" fill="none" stroke="' + Y + '" stroke-width="1.2"/>'
            '<circle cx="-28" cy="-7" r="7" fill="none" stroke="#cfd5de" stroke-width="1.2"/><circle cx="28" cy="-7" r="7" fill="none" stroke="#cfd5de" stroke-width="1.2"/>'
            '<circle cx="-28" cy="-7" r="1.5" fill="#cfd5de"/><circle cx="28" cy="-7" r="1.5" fill="#cfd5de"/>'
-           '<text x="-28" y="-20" font-size="8" fill="' + GRN + '" text-anchor="middle" font-weight="700">A</text><text x="28" y="-20" font-size="8" fill="' + GRN + '" text-anchor="middle" font-weight="700">B</text>')
-    gx, gy = px + 21 * s, py - 21 * c   # centre of mass, 21 units above the slope
+           )
+    gx, gy = px + 21 * S * s, py - 21 * S * c   # centre of mass, 21 units above the slope
     cg = ('<circle cx="%.1f" cy="%.1f" r="4.5" fill="none" stroke="#e8e8ea"/><path d="M%.1f %.1fh4.5a4.5 4.5 0 0 0 -4.5 -4.5zM%.1f %.1fh-4.5a4.5 4.5 0 0 0 4.5 4.5z" fill="#e8e8ea"/>'
           % (gx, gy, gx, gy, gx, gy))
     rows = ''
     for j, (m, tq, d) in enumerate([('A', '38 %', '0.0'), ('B', '31 %', '0.1')]):
         y = 58 + j * 14
-        rows += T(242, y, m, 9, GRN, 'start', 700) + T(254, y, tq, 9, '#e8e8ea') + T(312, y, d + '\u00b0', 9, '#e8e8ea', 'end')
+        rows += T(242, y, m, 9, GRN, 'start', 700) + T(282, y, tq, 9, '#e8e8ea', 'end') + T(312, y, d + '\u00b0', 9, '#e8e8ea', 'end')
     return (CSS2 + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) + grid(0, 0, 230, 200, 10, 5) +
       '<path d="M%d %dL%.1f %.1fL%.1f %dZ" fill="#2a2016" stroke="none"/>' % (ox, oy, ox + L * c, oy - L * s, ox + L * c, oy) +
       '<path d="M%d %dL%.1f %.1f" stroke="#c08a50" stroke-width="1.6"/>' % (ox, oy, ox + L * c, oy - L * s) +
       '<path d="M%d %dH%d" stroke="%s" stroke-width=".8" stroke-dasharray="4 3"/>' % (ox, oy, ox + 226, AX) +
       '<path d="M%d %dA70 70 0 0 0 %.1f %.1f" stroke="%s" stroke-width="1" fill="none"/>' % (ox + 70, oy, ox + 70 * c, oy - 70 * s, Y) +
       T(ox + 76, oy - 4, '\u03b8 = 12.0\u00b0', 9, Y, 'start', 700) +
-      '<g transform="translate(%.1f %.1f) rotate(-12)">' % (px, py) + car + '</g>' + cg +
-      arrow(p, gx, gy, gx, gy + 40, '#cfd5de', 1.4) + T(gx + 4, gy + 40, 'mg', 8.5, '#cfd5de') +
-      arrow(p, gx, gy, gx - 38 * c, gy + 38 * s, RED, 1.8) + T(gx - 38 * c - 2, gy + 38 * s + 12, 'mg\u00b7sin\u03b8', 8.5, RED, 'middle', 700) +
-      arrow(p, gx, gy, gx + 38 * c, gy - 38 * s, GRN, 1.8) + T(gx + 38 * c + 2, gy - 38 * s - 6, 'F hold', 8.5, GRN, 'start', 700) +
+      '<g transform="translate(%.1f %.1f) rotate(-12) scale(1.4)">' % (px, py) + car + '</g>' + cg +
+      arrow(p, gx, gy, gx, gy + 48, '#cfd5de', 1.4) + box(gx + 6, gy + 50, 18, 'mg', '#cfd5de') +
+      arrow(p, gx, gy, gx - 50 * c, gy + 50 * s, RED, 1.8) + box(gx - 50 * c - 4, gy + 50 * s - 10, 50, 'mg\u00b7sin\u03b8', RED, 7.5, 'end') +
+      arrow(p, gx, gy, gx + 50 * c, gy - 50 * s, GRN, 1.8) + box(gx + 50 * c + 6, gy - 50 * s - 8, 36, 'F hold', GRN) +
       T(6, 12, 'FREE-BODY \u00b7 SLOPE HOLD', 8, AX, 'start', 700) +
-      '<rect x="236" y="4" width="80" height="150" rx="4" fill="#0d1117" stroke="' + GR2 + '"/>'
+      '<rect x="236" y="4" width="80" height="128" rx="4" fill="#0d1117" stroke="' + GR2 + '"/>'
       + T(242, 18, 'STATE', 7.5, AX) + T(242, 31, 'HOLDING', 10, GRN, 'start', 800) +
       '<path d="M240 38H312" stroke="' + GR2 + '"/>' + rows +
-      T(242, 46, 'port', 7.5, AX) + T(254, 46, '\u03c4 hold', 7.5, AX) + T(312, 46, '\u0394\u03c6', 7.5, AX, 'end') +
+      T(242, 46, 'm', 7.5, AX) + T(282, 46, '\u03c4', 7.5, AX, 'end') + T(312, 46, '\u0394\u03c6', 7.5, AX, 'end') +
       '<path d="M240 80H312" stroke="' + GR2 + '"/>' +
       T(242, 93, 'slope', 7.5, AX) + T(312, 93, '12.0\u00b0', 9, Y, 'end', 700) +
       T(242, 108, 'drift', 7.5, AX) + T(312, 108, '0 mm', 9, '#e8e8ea', 'end') +
       T(242, 123, 'release', 7.5, AX) + T(312, 123, '>5 %', 9, '#e8e8ea', 'end') +
-      T(242, 146, 'stick input', 7, AX) +
       '</svg><div class="row"><span class="chip y">Hold on slopes: On</span><span class="chip g">Lets go when you drive</span></div></div>')
 M1 = m1()
 
@@ -128,8 +132,8 @@ def m2():
       '<path d="M%d %.1fH%d" stroke="%s" stroke-dasharray="4 3"/>' % (X0, ay(2.5), X0 + W, RED) + T(X0 + W - 2, ay(2.5) - 3, 'trip', 7.5, RED, 'end') +
       '<polyline points="' + pts + '" fill="none" stroke="' + Y + '" stroke-width="1.5" stroke-linejoin="round"/>' +
       '<circle cx="%.1f" cy="%.1f" r="2.5" fill="none" stroke="%s" stroke-width="1.4"/>' % (pk[0], pk[1], RED) +
-      lead(pk[0] + 2, pk[1] + 2, pk[0] + 14, pk[1] + 18, pk[0] + 50, RED) + T(pk[0] + 16, pk[1] + 15, 'peak 3.21 g', 7.5, RED, 'start', 700) +
-      T(pk[0] + 16, pk[1] + 27, 't = \u22123.8 s', 7.5, TX) +
+      lead(pk[0] - 2, pk[1] + 2, pk[0] - 12, ay(1.75), pk[0] - 20, RED) + box(pk[0] - 22, ay(1.75) + 3, 56, 'peak 3.21 g', RED, 7.5, 'end') +
+      T(pk[0] - 22, ay(1.75) + 15, 't = \u22123.8 s', 7.5, TX, 'end') +
       T(X0 + W / 2, Y0 + H + 24, 't [s]', 7.5, AX, 'middle') + T(X0, Y0 - 6, 'a [g]', 7.5, AX, 'middle') +
       '<rect x="206" y="166" width="110" height="18" rx="3" fill="#3a1214" stroke="' + RED + '"/>' + T(261, 178.5, 'E-STOP \u00b7 BUMP', 8.5, '#ff8a88', 'middle', 800) +
       '</svg><div class="row"><span class="chip">Bumps today: 3</span><span class="chip y">Tap: drive again</span></div></div>')
@@ -152,7 +156,7 @@ def m3():
         ax += '<path d="M%.1f %dv3" stroke="%s"/>' % (tx((s + 20) / 20 * 59), Y0 + H, AX) + T(tx((s + 20) / 20 * 59), Y0 + H + 11, str(s), 7, TX, 'middle')
     rows = ''
     for j, (pt, a) in enumerate([('A', .90), ('B', 1.62), ('C', .18), ('D', 0)]):
-        y = 146 + j * 13; col = RED if a > 1.5 else (AMB if a > 1.1 else GRN)
+        y = 155 + j * 12; col = RED if a > 1.5 else (AMB if a > 1.1 else GRN)
         rows += (T(8, y, pt, 8.5, '#e8e8ea', 'start', 700) + T(58, y, '%.2f' % a, 8.5, '#e8e8ea', 'end') + T(100, y, '%.1f' % (a * 7.4), 8.5, '#e8e8ea', 'end') +
                  '<rect x="112" y="%d" width="160" height="6" fill="%s"/><rect x="112" y="%d" width="%.1f" height="6" fill="%s"/>' % (y - 6, GR2, y - 6, a / 2.0 * 160, col) +
                  T(312, y, '%d %%' % round(a / 2.0 * 100), 8.5, col, 'end', 700))
@@ -161,11 +165,11 @@ def m3():
       '<path d="M%d %.1fH%d" stroke="%s" stroke-dasharray="4 3"/>' % (X0, iy(2.0), X0 + W, RED) + T(X0 + 4, iy(2.0) - 3, 'I limit 2.0 A', 7, RED) +
       '<polyline points="' + up + '" fill="none" stroke="' + CY + '" stroke-width="1.3"/>' +
       '<polyline points="' + ip + '" fill="none" stroke="' + Y + '" stroke-width="1.6"/>' +
-      lead(tx(pi), iy(I[pi]), tx(pi) - 14, iy(I[pi]) - 10, tx(pi) - 74, Y) + T(tx(pi) - 74, iy(I[pi]) - 13, 'Imax 1.72 A', 7.5, Y, 'start', 700) +
-      lead(tx(pi), uy(U[pi]), tx(pi) + 14, uy(U[pi]) + 12, tx(pi) + 64, CY) + T(tx(pi) + 16, uy(U[pi]) + 22, 'Umin 7.20 V', 7.5, CY, 'start', 700) +
-      T(X0, Y0 - 4, 'I [A]', 7.5, Y, 'middle') + T(X0 + W, Y0 - 4, 'U [V]', 7.5, CY, 'middle') + T(X0 + W / 2, Y0 + H + 21, 't [s]', 7, AX, 'middle') +
-      '<path d="M4 135H316" stroke="' + GR2 + '"/>' +
-      T(8, 132, 'port', 7, AX) + T(58, 132, 'I [A]', 7, AX, 'end') + T(100, 132, 'P [W]', 7, AX, 'end') + T(112, 132, 'load vs 2.0 A', 7, AX) + rows +
+      lead(tx(pi), iy(I[pi]), tx(pi) - 16, iy(1.45), tx(pi) - 24, Y) + box(tx(pi) - 26, iy(1.45) + 3, 56, 'Imax 1.72 A', Y, 7.5, 'end') +
+      lead(tx(pi), uy(U[pi]), tx(pi) + 14, uy(U[pi]) + 14, tx(pi) + 22, CY) + box(tx(pi) + 24, uy(U[pi]) + 17, 56, 'Umin 7.20 V', CY) +
+      T(X0, Y0 - 4, 'I [A]', 7.5, Y, 'middle') + T(X0 + W, Y0 - 4, 'U [V]', 7.5, CY, 'middle') + T(X0 + W + 14, Y0 + H + 11, 't [s]', 7, AX, 'start') +
+      '<path d="M4 143H316" stroke="' + GR2 + '"/>' +
+      T(8, 139, 'port', 7, AX) + T(58, 139, 'I [A]', 7, AX, 'end') + T(100, 139, 'P [W]', 7, AX, 'end') + T(112, 139, 'load vs 2.0 A', 7, AX) + rows +
       '</svg><div class="row"><span class="chip">U 7.40 V \u00b7 62 %</span><span class="chip r">Motor B at 81 %</span></div></div>')
 M3 = m3()
 
@@ -211,11 +215,12 @@ def m5():
     b1 = P(cx, cy, r - 22, 84)
     o += '<path d="M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" stroke="%s" stroke-width="3" fill="none" stroke-dasharray="3 3"/>' % (a1 + (r - 22, r - 22) + b1 + (Y,))
     lx0, ly0 = P(cx, cy, r, -92); lx1, ly1 = P(cx, cy, r + 10, -92)
-    o += '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="2"/>' % (P(cx, cy, r - 26, -92) + (lx1, ly1, RED))
+    o += '<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-width="2.4"/>' % (P(cx, cy, r + 1, -92) + (lx1, ly1, RED))
+    o += '<circle cx="%.1f" cy="%.1f" r="3" fill="%s"/>' % (a0 + (RED,))
+    o += T(*(P(cx, cy, r - 34, -92) + ('L',)), sz=8.5, col=RED, a='middle', w=800).replace('y="%.1f"' % P(cx, cy, r - 34, -92)[1], 'y="%.1f"' % (P(cx, cy, r - 34, -92)[1] + 3))
     sx, sy = P(cx, cy, r - 12, 64)
     o += '<path d="M%d %dL%.1f %.1f" stroke="%s" stroke-width="2" stroke-linecap="round"/><circle cx="%d" cy="%d" r="4" fill="#e8e8ea"/>' % (cx, cy, sx, sy, Y, cx, cy)
     o += T(cx, cy + 26, '+64.0\u00b0', 11, Y, 'middle', 800) + T(cx, cy + 37, '\u03c6 port C', 7, AX, 'middle')
-    o += lead(lx1, ly1, lx1 - 2, ly1 + 60, lx1 + 40, RED) + T(lx1, ly1 + 57, 'L stall', 7.5, RED, 'start', 700)
     X0, Y0, W, H = 186, 96, 124, 70
     gx = lambda t: X0 + (t + 135) / 270 * W; gy = lambda a: Y0 + H - a / .6 * H
     cur = []
@@ -255,7 +260,7 @@ def m6():
     o += T(cx + 40 * K + 2, cy + 3, 'side', 7, AX) + T(cx, cy - 40 * K - 7, 'front', 7, AX, 'middle')
     bx, by = cx + 27 * K, cy - 8 * K
     o += '<path d="M%.1f %.1fh-7m14 0h-7m0 -7v14" stroke="#e8e8ea" stroke-width="1.2"/><circle cx="%.1f" cy="%.1f" r="4" fill="none" stroke="%s" stroke-width="1.6"/>' % (bx, by, bx, by, Y)
-    X0, Y0, W, H = 196, 30, 118, 92
+    X0, Y0, W, H = 214, 30, 100, 92
     gx = lambda d: X0 + (d - 20) / 20 * W; gy = lambda v: Y0 + H - v / 100 * H
     ax = ''
     for d in (20, 25, 30, 35, 40): ax += '<path d="M%.1f %dv3" stroke="%s"/>' % (gx(d), Y0 + H, AX) + T(gx(d), Y0 + H + 10, str(d), 6.5, TX, 'middle')
@@ -263,14 +268,14 @@ def m6():
     cur = '%.1f,%.1f %.1f,%.1f %.1f,%.1f' % (gx(20), gy(0), gx(27), gy(0), gx(35), gy(100))
     now = 28.2; nv = (now - 27) / 8 * 100
     return (CSS2 + '<div class="mk"><svg viewBox="0 0 320 200">' + defs(p) + o +
-      lead(bx + 4, by - 3, bx + 18, by - 26, bx + 60, Y) + T(bx + 20, by - 29, '|\u03b8| 28.2\u00b0', 8, Y, 'start', 700) +
+      lead(bx + 3, by - 3, bx + 12, by - 30, bx + 14, Y) + box(bx + 16, by - 27, 58, '|\u03b8| 28.2\u00b0', Y, 8) +
       T(8, 196, 'side 27.0\u00b0  front 8.0\u00b0', 7.5, TX) +
       grid(X0, Y0, W, H, H / 4) + '<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="%s"/>' % (X0, Y0, W, H, AX) + ax +
       '<rect x="%.1f" y="%d" width="%.1f" height="%d" fill="url(#%sh)" opacity=".35"/>' % (gx(27), Y0, gx(35) - gx(27), H, p) +
       '<path d="M%.1f %dV%d" stroke="%s" stroke-dasharray="3 3"/>' % (gx(35), Y0, Y0 + H, RED) + T(gx(35) + 2, Y0 + 8, 'stop', 6.5, RED) +
       '<polyline points="' + cur + '" fill="none" stroke="' + AMB + '" stroke-width="1.6"/>' +
       '<circle cx="%.1f" cy="%.1f" r="2.8" fill="%s"/>' % (gx(now), gy(nv), Y) +
-      lead(gx(now), gy(nv), gx(now) - 6, gy(nv) - 34, gx(now) - 50, Y) + T(gx(now) - 50, gy(nv) - 37, 'now 15 %', 7.5, Y, 'start', 700) +
+      lead(gx(now), gy(nv), gx(now) - 6, gy(nv) - 34, gx(now) - 12, Y) + box(gx(now) - 14, gy(nv) - 31, 44, 'now 15 %', Y, 7.5, 'end') +
       T(X0 + W / 2, Y0 + H + 20, '|\u03b8| [\u00b0]', 7, AX, 'middle') + T(X0 + 6, Y0 - 6, 'buzz [%]', 7, AX, 'middle') +
       T(X0, Y0 + H + 34, 'warn 27\u00b0 \u2192 stop 35\u00b0', 7.5, AMB, 'start', 700) +
       '</svg><div class="row"><span class="chip y">Buzz from 27\u00b0</span><span class="chip">Stronger near 35\u00b0</span></div></div>')
