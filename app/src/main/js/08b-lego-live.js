@@ -20,6 +20,7 @@
   function lgPoll(){
     // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
     var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
+    lgChSen();
     var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(lgFast()?200:1000);
     if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;return}
     var a=[];try{a=JSON.parse(NB.hubInfo()||'[]')}catch(_){a=[]}if(!Array.isArray(a)) a=[];
@@ -122,6 +123,15 @@
     box.appendChild(lgSel('Then',(window.mk6PadActs||[['estop','E-Stop']]).filter(function(a){return a[0]}),g.sa,function(v){g.sa=v;save();after&&after()}));
     var n=document.createElement('p');n.className='note';n.textContent='The sensor reads colour up to about 2 cm away and distance up to about 25 cm. It acts once when the reading crosses in, and again only after it has gone away.';box.appendChild(n)}
   function lgSenAgain(){LG.senHit={};var b=$('#lgBox');if(b) b._k=''}
+  // build 290: the same sensor settings on the port's card in Model settings, Channels & motors
+  window.mk6IsSenCh=function(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_SENS.indexOf(d.dev[i%PER])>=0||C.pf&&C.pf[i]==='lg_cd')};
+  window.mk6SenPaint=function(sb,i){var sv=sb.querySelector('.wr-senv');if(!sv) return;var v=lgSen(i);
+    v2T(sv.querySelector('b'),v?lgSenTx(v):(S.connected?'Waiting for a reading':'Connect to read'));
+    sv.querySelector('i').style.background=v&&v.c>=0&&v.c<LG_HEX.length?LG_HEX[v.c]:'transparent'};
+  function lgChSen(){var sig=activeIdx().filter(window.mk6IsSenCh).join(',');
+    if(sig!==LG.chSig){var old=(LG.chSig||'').split(',').filter(Boolean).map(Number);LG.chSig=sig;
+      activeIdx().filter(function(i){return old.indexOf(i)>=0||sig.split(',').indexOf(String(i))>=0}).forEach(function(i){if(window.mk6SyncCh) window.mk6SyncCh(i)})}
+    [].forEach.call(document.querySelectorAll('.ch-sen'),function(sb){if(!sb.hidden&&sb.offsetParent!==null) window.mk6SenPaint(sb,+sb.getAttribute('data-i'))})}
   window.mk6LgSenRows=lgSenRows;
   window.mk6LgDeg=function(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.pos)) return null;var v=d.pos[i%PER];return typeof v==='number'?v:null};
 

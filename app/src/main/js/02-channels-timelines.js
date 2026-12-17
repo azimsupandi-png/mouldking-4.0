@@ -1714,5 +1714,15 @@
     [[r.max,!light],[r.msc,!light],[r.off,sl]].forEach(function(q){var lb=q[0].closest('label');if(lb) lb.hidden=!q[1]});
     r.st1.parentNode.hidden=!sl;
     r.cvslot.hidden=!sl;
+    // build 290 (Azim): a port with the colour & distance sensor shows the sensor's reading and its settings here, not motor controls
+    var sen=!!(window.mk6IsSenCh&&window.mk6IsSenCh(i)),sb=$('.ch-sen',r.el);r.el.classList.toggle('ch-is-sen',sen);
+    if(sen){r.track.hidden=true;r.pre.hidden=true;r.holds.hidden=true;r.lights.hidden=true;r.inv.hidden=true}
+    $('.ch-foot',r.el).hidden=sen;$('.adv',r.el).hidden=sen;
+    if(!sen){if(sb) sb.hidden=true;return}
+    if(!sb){sb=document.createElement('div');sb.className='wr-sen ch-sen';sb.setAttribute('data-i',String(i));var hd=$('.ch-head',r.el);hd.parentNode.insertBefore(sb,hd.nextSibling)}
+    sb.hidden=false;var fa=document.activeElement;
+    if(!(fa&&sb.contains(fa))){sb.innerHTML='<div class="wr-senv"><i></i><b></b></div>';if(window.mk6LgSenRows) window.mk6LgSenRows(sb)}
+    if(window.mk6SenPaint) window.mk6SenPaint(sb,i);
   }
+  window.mk6SyncCh=function(i){if(refs&&refs[i]) syncChannel(i)};
 

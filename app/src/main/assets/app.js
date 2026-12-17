@@ -2522,7 +2522,17 @@ try{
     [[r.max,!light],[r.msc,!light],[r.off,sl]].forEach(function(q){var lb=q[0].closest('label');if(lb) lb.hidden=!q[1]});
     r.st1.parentNode.hidden=!sl;
     r.cvslot.hidden=!sl;
+    // build 290 (Azim): a port with the colour & distance sensor shows the sensor's reading and its settings here, not motor controls
+    var sen=!!(window.mk6IsSenCh&&window.mk6IsSenCh(i)),sb=$('.ch-sen',r.el);r.el.classList.toggle('ch-is-sen',sen);
+    if(sen){r.track.hidden=true;r.pre.hidden=true;r.holds.hidden=true;r.lights.hidden=true;r.inv.hidden=true}
+    $('.ch-foot',r.el).hidden=sen;$('.adv',r.el).hidden=sen;
+    if(!sen){if(sb) sb.hidden=true;return}
+    if(!sb){sb=document.createElement('div');sb.className='wr-sen ch-sen';sb.setAttribute('data-i',String(i));var hd=$('.ch-head',r.el);hd.parentNode.insertBefore(sb,hd.nextSibling)}
+    sb.hidden=false;var fa=document.activeElement;
+    if(!(fa&&sb.contains(fa))){sb.innerHTML='<div class="wr-senv"><i></i><b></b></div>';if(window.mk6LgSenRows) window.mk6LgSenRows(sb)}
+    if(window.mk6SenPaint) window.mk6SenPaint(sb,i);
   }
+  window.mk6SyncCh=function(i){if(refs&&refs[i]) syncChannel(i)};
 
   /* ---------- Sticks ---------- */
   var TILT={g:[0,0],has:false,zero:null,ang:null,deg:0}, BD_TILT={cur:null};
@@ -8635,12 +8645,12 @@ IMG.mk_l={e:[70.78, 317.57, 15.57, 30.15, 153.65],W:556,H:449};HIT.mk_l="M551,11
 IMG.mk_xl={e:[118.8, 322.53, 16.21, 33.75, 153.98],W:613,H:495};HIT.mk_xl="M455,15 442,11 432,18 427,8 407,1 374,0 54,146 18,176 0,222 13,297 23,302 39,349 78,415 78,427 116,476 139,479 170,494 217,487 538,340 554,321 598,291 612,258 602,200 558,165 505,68 462,40 468,32Z";TAU.mk_xl=0.35;RPM.mk_xl=220;EXIT.mk_xl=[0.7284, 0.1134];LEN.mk_xl=6.6;
 IMG.mk_sv={e:[79.63, 433.36, 17.02, 37.1, 151.52],W:618,H:542};HIT.mk_sv="M536,19 524,15 514,22 488,0 464,3 42,187 22,201 0,241 9,266 8,295 1,304 8,343 1,381 11,396 26,452 75,531 145,541 324,460 341,432 344,369 373,355 382,355 432,393 465,387 486,358 487,305 511,295 567,335 585,333 606,319 617,294 617,241 607,210 602,131 578,72 567,57 543,43 549,36Z";TAU.mk_sv=0.15;RPM.mk_sv=0;EXIT.mk_sv=[0.8706, 0.1276];LEN.mk_sv=7.7;
 // LEGO Powered Up / Control+ motors (pictures from the user's drawings): red output centre, about 0.84 stud across (ds = its half, in studs)
-IMG.lg_m={e:[92.59,450.47,21.03,55.5,162.09],red:1,ds:.42,W:900,H:688};HIT.lg_m="M850,108 829,81 820,83 776,39 775,29 749,3 731,0 399,110 391,124 381,117 296,145 292,154 271,154 248,166 219,167 199,183 181,184 130,205 105,205 79,223 31,234 26,243 27,276 18,281 13,296 21,298 10,319 26,330 41,313 53,312 35,324 30,346 10,331 0,347 9,401 35,434 31,448 27,435 12,424 27,476 27,550 80,604 63,553 62,528 54,516 70,518 68,547 75,576 91,604 105,615 118,604 118,573 126,570 131,591 124,612 113,617 115,623 101,625 168,687 874,452 875,420 899,391 899,242 874,159Z";TAU.lg_m=.12;RPM.lg_m=380;EXIT.lg_m=[.93,.44];LEN.lg_m=6;
-IMG.lg_l={e:[75.36,441.61,16.34,42.8,161.59],red:1,ds:.42,W:900,H:638};HIT.lg_l="M897,178 886,165 863,168 866,159 882,158 834,111 793,111 790,75 786,81 779,69 787,66 724,3 706,0 661,19 630,19 255,143 228,164 24,228 0,267 1,370 8,397 0,399 0,457 55,512 61,541 76,569 92,575 99,547 105,552 100,567 112,572 159,621 161,601 171,602 166,612 173,624 166,626 183,637 196,637 209,627 337,587 359,589 735,464 753,449 836,422 840,416 851,421 856,413 863,417 875,409 899,374 893,367 899,360Z";TAU.lg_l=.2;RPM.lg_l=315;EXIT.lg_l=[.95,.45];LEN.lg_l=7;
+IMG.lg_m={e:[92.59,450.47,21.03,55.5,162.09],red:1,ds:.42,W:900,H:688};HIT.lg_m="M850,108 829,81 820,83 776,39 775,29 749,3 731,0 399,110 391,124 381,117 296,145 292,154 271,154 248,166 219,167 199,183 181,184 130,205 105,205 79,223 31,234 26,243 27,276 18,281 13,296 21,298 10,319 26,330 41,313 53,312 35,324 30,346 10,331 0,347 9,401 35,434 31,448 27,435 12,424 27,476 27,550 80,604 63,553 62,528 54,516 70,518 68,547 75,576 91,604 105,615 118,604 118,573 126,570 131,591 124,612 113,617 115,623 101,625 168,687 874,452 875,420 899,391 899,242 874,159Z";TAU.lg_m=.12;RPM.lg_m=380;EXIT.lg_m=[.86,.07];LEN.lg_m=6;
+IMG.lg_l={e:[75.36,441.61,16.34,42.8,161.59],red:1,ds:.42,W:900,H:638};HIT.lg_l="M897,178 886,165 863,168 866,159 882,158 834,111 793,111 790,75 786,81 779,69 787,66 724,3 706,0 661,19 630,19 255,143 228,164 24,228 0,267 1,370 8,397 0,399 0,457 55,512 61,541 76,569 92,575 99,547 105,552 100,567 112,572 159,621 161,601 171,602 166,612 173,624 166,626 183,637 196,637 209,627 337,587 359,589 735,464 753,449 836,422 840,416 851,421 856,413 863,417 875,409 899,374 893,367 899,360Z";TAU.lg_l=.2;RPM.lg_l=315;EXIT.lg_l=[.95,.31];LEN.lg_l=7;
 IMG.lg_xl={e:[75.94,498.92,16.44,43.53,161.89],red:1,ds:.42,W:900,H:722};HIT.lg_xl="M899,241 888,238 886,232 894,231 885,222 862,226 867,217 881,215 832,167 808,164 798,170 788,162 791,135 788,130 782,134 778,126 785,122 757,112 775,109 732,66 713,57 691,62 636,7 612,0 279,114 229,125 208,137 190,161 84,190 63,201 40,236 40,275 14,295 0,324 0,401 7,451 0,455 0,514 49,568 55,567 72,617 94,631 99,592 105,608 101,625 112,628 176,691 193,688 203,693 275,668 306,699 312,695 312,703 323,713 342,711 347,716 354,711 373,721 391,719 411,706 741,596 763,596 767,587 772,592 801,562 838,549 860,514 860,475 893,445 888,441 899,432 893,426 899,417 899,254 893,246Z";TAU.lg_xl=.35;RPM.lg_xl=220;EXIT.lg_xl=[.95,.48];LEN.lg_xl=7;
 // build 287: LEGO BOOST colour & distance sensor (88007), cut from Azim's picture (Dec 17). No axle: its two eyes glow in the colour
 // it sees (eyes: centre as a share of the picture, radius in picture px); the reading shows under its label
-IMG.lg_cd={W:600,H:548,eyes:[[.064,.56,24],[.128,.70,30]]};HIT.lg_cd="M1,158 72,125 308,47 423,9 461,1 594,128 597,181 366,264 365,472 234,516 146,545 129,544 2,417 1,343Z";TAU.lg_cd=.1;RPM.lg_cd=0;EXIT.lg_cd=[.5,.91];LEN.lg_cd=4.2;
+IMG.lg_cd={W:600,H:548,eyes:[[.064,.56,24],[.128,.70,30]]};HIT.lg_cd="M1,158 72,125 308,47 423,9 461,1 594,128 597,181 366,264 365,472 234,516 146,545 129,544 2,417 1,343Z";TAU.lg_cd=.1;RPM.lg_cd=0;EXIT.lg_cd=[.98,.2];LEN.lg_cd=4.2;
 function isSen(t){return t==='lg_cd'}
 function hx(x){return HX+x*HS}function hy(y){return HY+y*HS}
 
@@ -10009,6 +10019,7 @@ return API;
   function lgPoll(){
     // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
     var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
+    lgChSen();
     var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(lgFast()?200:1000);
     if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;return}
     var a=[];try{a=JSON.parse(NB.hubInfo()||'[]')}catch(_){a=[]}if(!Array.isArray(a)) a=[];
@@ -10111,6 +10122,15 @@ return API;
     box.appendChild(lgSel('Then',(window.mk6PadActs||[['estop','E-Stop']]).filter(function(a){return a[0]}),g.sa,function(v){g.sa=v;save();after&&after()}));
     var n=document.createElement('p');n.className='note';n.textContent='The sensor reads colour up to about 2 cm away and distance up to about 25 cm. It acts once when the reading crosses in, and again only after it has gone away.';box.appendChild(n)}
   function lgSenAgain(){LG.senHit={};var b=$('#lgBox');if(b) b._k=''}
+  // build 290: the same sensor settings on the port's card in Model settings, Channels & motors
+  window.mk6IsSenCh=function(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_SENS.indexOf(d.dev[i%PER])>=0||C.pf&&C.pf[i]==='lg_cd')};
+  window.mk6SenPaint=function(sb,i){var sv=sb.querySelector('.wr-senv');if(!sv) return;var v=lgSen(i);
+    v2T(sv.querySelector('b'),v?lgSenTx(v):(S.connected?'Waiting for a reading':'Connect to read'));
+    sv.querySelector('i').style.background=v&&v.c>=0&&v.c<LG_HEX.length?LG_HEX[v.c]:'transparent'};
+  function lgChSen(){var sig=activeIdx().filter(window.mk6IsSenCh).join(',');
+    if(sig!==LG.chSig){var old=(LG.chSig||'').split(',').filter(Boolean).map(Number);LG.chSig=sig;
+      activeIdx().filter(function(i){return old.indexOf(i)>=0||sig.split(',').indexOf(String(i))>=0}).forEach(function(i){if(window.mk6SyncCh) window.mk6SyncCh(i)})}
+    [].forEach.call(document.querySelectorAll('.ch-sen'),function(sb){if(!sb.hidden&&sb.offsetParent!==null) window.mk6SenPaint(sb,+sb.getAttribute('data-i'))})}
   window.mk6LgSenRows=lgSenRows;
   window.mk6LgDeg=function(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.pos)) return null;var v=d.pos[i%PER];return typeof v==='number'?v:null};
 
@@ -10287,6 +10307,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:290,items:[["new","Model settings, Channels & motors: a port with the colour & distance sensor now shows the sensor's reading and its settings (stop when closer than, stop on colour, then), not motor controls."],["fix","Hub wiring: the cable now goes into the back of the LEGO Motor M, the LEGO Motor L and the colour & distance sensor, where the real cable comes out."]]},
     {b:289,items:[["fix","The red E-Stop banner now says what turned E-Stop on, for example \"sensor on B1: something 4 cm away\", Volume Up, the gamepad, a LEGO hub button or the LEGO remote. Before, it always said Volume Up."]]},
     {b:288,items:[["new","Colour & distance sensor settings: stop when something comes closer than a set distance, or when the sensor sees a set colour. Then pick what happens: E-Stop, stop the motors, next mode, a quick sequence or record. In Hub wiring (tap the sensor) and in Settings, Hubs"],["better","The sensor works on every LEGO hub: Technic hub, City hub and Move Hub. Two LEGO hubs in one model now both fill in Hub wiring by themselves. Its port card in Hub wiring shows the reading and the sensor settings in place of motor buttons (untested on a real sensor)"]]},
     {b:287,items:[["new","LEGO Move Hub (BOOST 88006): its own hub type. Find hub knows it, Hub wiring shows the Move Hub picture with the built-in motors A and B and the C and D sockets, and Home shows the Move Hub"],["new","LEGO colour & distance sensor (BOOST 88007) on a LEGO hub port: Hub wiring draws it, its eyes glow in the colour it sees, and its label shows the colour and the distance in mm; Settings \u203a Hubs shows the reading too"],["new","Move Hub: battery, signal, green button, hub light, tilt meter and tip-over stop work as on the Technic hub (untested on a real Move Hub)"]]},

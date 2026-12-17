@@ -6506,6 +6506,23 @@ async def t_b288_sensor(b):
     await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
     r = await pg.evaluate("(function(){var b=document.getElementById('lgBox');return [b.hidden,[...b.querySelectorAll('.hst-h')].map(e=>e.textContent),[...b.querySelectorAll('.lg-port small')].map(e=>e.textContent)]})()")
     check('288 Settings, Hubs: both hubs show the sensor reading and the sensor settings', r[0] is False and 'Colour & distance sensor' in r[1] and 'Red \u00b7 40 mm' in r[2] and 'Green \u00b7 far' in r[2], r)
+    # build 290 (Azim): Channels & motors shows the sensor's reading and settings on its port's card, not motor controls
+    await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('m-ch')"); await pg.wait_for_timeout(900)
+    C = ("(function(){return [...document.querySelectorAll('article.ch')].map(function(a){var s=a.querySelector('.ch-sen');return [a.querySelector('.tag').textContent,"
+         "!!(s&&!s.hidden&&s.offsetParent!==null),s?s.querySelector('.wr-senv b').textContent:'',s?[...s.querySelectorAll('.hst-row span')].map(e=>e.textContent):[],"
+         "a.querySelector('.track').hidden,a.querySelector('.adv').hidden,a.querySelector('.ch-foot').hidden,a.querySelector('.inv').hidden]}).filter(function(x){return ['A1','B1','A2','B2'].indexOf(x[0])>=0})})()")
+    r = await pg.evaluate(C)
+    d = {x[0]: x for x in r}
+    check('290 Channels & motors: the sensor ports (B1, A2) show the reading and the sensor settings, no motor controls',
+          all(k in d for k in ['B1', 'A2']) and d['B1'][1] and d['B1'][2] == 'Red \u00b7 40 mm' and d['A2'][2] == 'Green \u00b7 far'
+          and d['B1'][3] == ['Stop when closer than', 'Stop on colour', 'Then'] and d['B1'][4:] == [True, True, True, True] and d['A2'][4:] == [True, True, True, True], r)
+    check('290 Channels & motors: the motor ports (A1, B2) keep their motor controls',
+          all(k in d for k in ['A1', 'B2']) and not d['A1'][1] and d['A1'][4:] == [False, False, False, False] and d['B2'][4:] == [False, False, False, False], r)
+    await pg.evaluate("(function(){var a=[...document.querySelectorAll('article.ch')].find(x=>x.querySelector('.tag').textContent==='B1');var s=[...a.querySelectorAll('.ch-sen select')].find(x=>x.getAttribute('aria-label')==='Stop on colour');s.value='3';s.dispatchEvent(new Event('change'))})()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("__t.C.lg.sc")
+    check('290 a setting changed on the channel card is the same sensor setting', r == 3, r)
+    await pg.evaluate("__t.C.lg.sc=-1;__t.save()"); await pg.wait_for_timeout(200)
+    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
     # distance stop: 5 cm; the Technic sensor sees 40 mm, so E-Stop goes on
     await pg.evaluate("(function(){var s=[...document.querySelectorAll('#lgBox select')].find(x=>x.getAttribute('aria-label')==='Stop when closer than');s.value='50';s.dispatchEvent(new Event('change'))})()"); await pg.wait_for_timeout(900)
     r = await pg.evaluate("[__t.S.estop,document.getElementById('toast').textContent,__t.C.lg.sd]")
