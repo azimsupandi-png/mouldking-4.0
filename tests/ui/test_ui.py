@@ -326,7 +326,7 @@ async def t_twelve(b):
     check('9 size: a widget can be made 2x1', 'w2' in r, r)
     # 10 gallery: picture cards and category tabs
     r = await pg.evaluate("var t=[...document.querySelectorAll('.v2-gtabs .btn')].find(b=>b.textContent==='Meters');t.click();[document.querySelectorAll('.bd-types .gt svg').length,[...document.querySelectorAll('.bd-types > .btn')].filter(b=>!b.hidden).length]")
-    check('10 gallery: 41 picture cards (build 251 adds Winch, Safety hold, Pedals, Fine step), Meters tab shows 9', r == [41, 9], r)
+    check('10 gallery: 42 picture cards (build 251 adds Winch, Safety hold, Pedals, Fine step; 280 adds Tilt meter), Meters tab shows 10', r == [42, 10], r)
     await pg.evaluate("__ed()")
     # 8 model colour persists and tints the board
     await pg.evaluate("mk6Go('medit');document.querySelectorAll('#swatches .sw')[2].click()")
@@ -6315,8 +6315,8 @@ async def t_b280_lego(b):
     check('280 a note names the ports and motors found', 'A Motor L' in r and 'B Motor XL' in r, r)
     r = await pg.evaluate("(function(){var e=document.querySelector('#v2Pill .phbat');return e?[e.hidden,e.textContent,e.classList.contains('low')]:null})()")
     check('280 top bar shows the LEGO hub battery, red when low', r and r[0] is False and '15%' in r[1] and r[2], r)
-    r = await pg.evaluate("(function(){var e=document.querySelector('#hubList .v2-hb');return e?[e.hidden,e.textContent]:null})()")
-    check('280 Home hub card shows the hub battery', r and r[0] is False and '15%' in r[1], r)
+    r = await pg.evaluate("(function(){var e=document.querySelector('#hubList .v2-hb');return e?[e.hidden,e.textContent,document.querySelectorAll('#hubList .v2-hrow').length]:null})()")
+    check('280 Home hub card shows the hub battery', r and r[0] is False and '15%' in r[1] and r[2] == 1, r)
     await pg.wait_for_timeout(3300)
     r = await pg.evaluate("[...document.querySelectorAll('#hAlerts *')].map(e=>e.textContent).join('|')")
     check('280 alerts: weak signal after 3 s and low hub battery', 'Weak signal' in r and 'battery low' in r, r[:300])

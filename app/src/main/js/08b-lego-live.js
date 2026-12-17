@@ -22,6 +22,7 @@
     LG.info=a;
     lgFill();lgTrip(now);lgWatch(now);
     LG.tilt=null;a.some(function(d,h){if(d&&Array.isArray(d.tilt)){LG.tilt={x:+d.tilt[0]||0,y:+d.tilt[1]||0,h:h};return true}return false});
+    [].forEach.call(document.querySelectorAll('#hubList .v2-hb'),function(el,ix){lgRowPaint(el,ix)});
     var lb=$('#lgBox');if(lb&&lb.offsetParent!==null) lgBoxPaint();
   }
   setInterval(function(){if(!document.hidden) lgPoll()},100);
