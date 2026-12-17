@@ -36,7 +36,7 @@ FREEZE = ("(function(on){var R=document.getElementById('wrHost').shadowRoot,s=R.
           ":'.hubled{display:none!important}'})")
 
 async def led_shots(b, url, tag, kind, box):
-    ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=4)
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=8)
     pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.add_init_script(g['STUB'] + seed(kind, "[{k:'s',c:0,w:1}]") + HI)
     await pg.goto(url + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
@@ -106,7 +106,7 @@ M2 = (CSS + '<div class="mk"><svg viewBox="0 0 320 214">'
   '<g transform="translate(18 18)"><rect width="66" height="24" rx="12" fill="#1b1e24" stroke="#3a404a"/><rect x="2" y="2" width="31" height="20" rx="10" fill="' + Y + '"/>'
   '<text x="17.5" y="16" font-size="10" font-weight="700" text-anchor="middle" fill="#111">Side</text><text x="49.5" y="16" font-size="10" text-anchor="middle" fill="#cfd5de">Front</text></g>'
   '<text x="302" y="34" text-anchor="end" fill="' + MUT + '" font-size="10">front \u22126\u00b0</text>'
-  '</svg><div class="row"><span class="v">Side 14\u00b0 <i>\u00b7 the hub itself leans as it does on the model</i></span></div>'
+  '</svg>'
   '<div class="row"><span class="chip y">Tap: level here</span><span class="chip">Tap picture: side / front</span></div></div>')
 
 def rings():
@@ -184,7 +184,7 @@ MOCKS = [('1-horizon', M1), ('2-live-hub', M2), ('3-bubble-level', M3), ('4-twin
 async def tilt_shots(b):
     ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
     pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    await pg.add_init_script(g['STUB'] + seed('24', "[{k:'hl',w:1}]") + HI)
+    await pg.add_init_script(g['STUB'] + seed('24', "[{k:'hl',w:2}]") + HI)
     await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
     await pg.evaluate("window.MK6Bridge.send=function(){};document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')")
