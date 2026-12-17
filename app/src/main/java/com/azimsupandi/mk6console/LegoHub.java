@@ -76,6 +76,8 @@ final class LegoHub implements DirectHub {
     private int[] tilt;
     private int tipLimit;
     private boolean tipped;
+    /** build 282: "level here" from the tilt meter: the reading the user set as level (side, front, degrees) */
+    private int zeroX, zeroY;
     private boolean guard = true;
     private final boolean[] speedMode = new boolean[6];
     private final boolean[] stalled;
@@ -151,7 +153,10 @@ final class LegoHub implements DirectHub {
         }
         boolean g = o.optBoolean("guard", true);
         int tl = Math.max(0, Math.min(85, o.optInt("tip", 0)));
+        int zx = Math.max(-45, Math.min(45, o.optInt("zx", 0))), zy = Math.max(-45, Math.min(45, o.optInt("zy", 0)));
         main.post(() -> {
+            zeroX = zx;
+            zeroY = zy;
             System.arraycopy(sm, 0, speedMode, 0, 6);
             guard = g;
             if (!g) java.util.Arrays.fill(stalled, false);
@@ -174,11 +179,16 @@ final class LegoHub implements DirectHub {
         return true;
     }
 
+    /** How far the model leans from the level the user set (the larger of side and front, degrees). */
+    private int lean(int[] t) {
+        return Math.max(Math.abs(t[0] - zeroX), Math.abs(t[1] - zeroY));
+    }
+
     /** Tilt sensor value: stop every motor when the model tips past the limit; start again once upright and let go. */
     private void onTilt(int[] t) {
         tilt = t;
         if (tipLimit <= 0 || t == null) return;
-        int worst = Math.max(Math.abs(t[0]), Math.abs(t[1]));
+        int worst = lean(t);
         if (!tipped && worst >= tipLimit) {
             tipped = true;
             java.util.Arrays.fill(values, 0f);
@@ -334,7 +344,7 @@ final class LegoHub implements DirectHub {
         }
         // build 280: after a tip-over everything waits for the model to be upright and every control let go
         if (tipped) {
-            int worst = tilt == null ? 0 : Math.max(Math.abs(tilt[0]), Math.abs(tilt[1]));
+            int worst = tilt == null ? 0 : lean(tilt);
             if (!nz && worst < tipLimit - 10) {
                 tipped = false;
                 listener.onEvent(this, "tipok", -1);

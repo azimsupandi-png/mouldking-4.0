@@ -94,23 +94,59 @@
   window.mk6LgDeg=function(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.pos)) return null;var v=d.pos[i%PER];return typeof v==='number'?v:null};
 
   // ---- 7 · tilt meter widget (board) ----
+  // build 282 (Azim's pick, design 3): the tilt meter is a bubble level. The bubble moves both ways (side across, front up and down)
+  // and leaves a short fading trail; the red dashed ring is the tip-over stop, its knob dragged in or out to change it (15 to 45 deg,
+  // past the edge is off); "Level here" makes the model's present lean read 0 (the tip-over stop counts from there too).
+  var HL_K=2.2,HL_R=88,HL_C=[160,108];
+  function hlLean(t){var z=lgO().zero||[0,0];return {x:t.x-z[0],y:t.y-z[1]}}
   window.mk6TiltBuild=function(el){
-    var b=document.createElement('div');b.className='hlw';
-    b.innerHTML='<svg viewBox="0 0 100 64" aria-hidden="true"><path class="hl-g" d="M10 50h80"/><g class="hl-r"><path class="hl-m" d="M18 50h64"/><circle class="hl-b" cx="50" cy="50" r="5"/></g></svg><b>\u2014</b><small></small>';
-    el.appendChild(b);var r=b.querySelector('.hl-r'),tx=b.querySelector('b'),sm=b.querySelector('small'),k0='';
+    var b=document.createElement('div');b.className='hlw hlb';
+    var rings='';[10,20,30,40].forEach(function(d){rings+='<circle class="hl-ring" cx="160" cy="108" r="'+(d*HL_K)+'"/><text class="hl-rt" x="'+(162+d*HL_K)+'" y="105">'+d+'</text>'});
+    var trail='';for(var i=0;i<8;i++) trail+='<circle class="hl-tr" r="'+(2.5+i*.35)+'" cx="160" cy="108" opacity="0"/>';
+    b.innerHTML='<svg viewBox="0 0 320 216" aria-hidden="true"><defs><radialGradient id="hlGl" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#2d5a3a"/><stop offset=".8" stop-color="#16301f"/><stop offset="1" stop-color="#0c1a11"/></radialGradient>'+
+      '<radialGradient id="hlBu" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e8fff0"/><stop offset="1" stop-color="#9fd8b0"/></radialGradient></defs>'+
+      '<circle cx="160" cy="108" r="98" fill="#121418" stroke="#3a3f48" stroke-width="2"/><circle class="hl-gl" cx="160" cy="108" r="'+HL_R+'" fill="url(#hlGl)"/>'+rings+
+      '<path class="hl-x" d="M72 108H248M160 20V196"/><circle class="hl-stop" cx="160" cy="108" r="77"/>'+trail+
+      '<g class="hl-bub"><circle r="15" fill="url(#hlBu)" stroke="#fff" stroke-opacity=".8"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".9"/></g>'+
+      '<g class="hl-knob" role="slider" aria-label="Tip-over stop"><circle r="22" fill="transparent"/><circle class="hl-kd" r="8"/></g><text class="hl-kt" x="0" y="0"></text>'+
+      '<text class="hl-big" x="14" y="28">\u2014</text><text class="hl-bigs" x="14" y="43">lean</text></svg>'+
+      '<b>\u2014</b><div class="hl-row"><small></small><button type="button" class="hl-lv">Level here</button><button type="button" class="hl-clr" hidden>Clear level</button></div>';
+    el.appendChild(b);
+    var sv=b.querySelector('svg'),bub=b.querySelector('.hl-bub'),tr=[].slice.call(b.querySelectorAll('.hl-tr')),ring=b.querySelector('.hl-stop'),kn=b.querySelector('.hl-knob'),kt=b.querySelector('.hl-kt'),
+      big=b.querySelector('.hl-big'),tx=b.querySelector('b'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),k0='',hist=[],drag=null;
+    function stopAt(lim){var r=lim?lim*HL_K:HL_R+4,a=-Math.PI/4,x=160+r*Math.cos(a),y=108+r*Math.sin(a);
+      ring.setAttribute('r',r.toFixed(1));ring.classList.toggle('off',!lim);kn.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');kn.classList.toggle('off',!lim);
+      kn.setAttribute('aria-valuenow',lim||0);kt.setAttribute('x',(x+12).toFixed(1));kt.setAttribute('y',(y-8).toFixed(1));kt.textContent=lim?lim+'\u00b0':'Off'}
+    function setTip(v,quiet){var g=lgO();if(g.tip===v) return;g.tip=v;save();if(S.connected) sendHallCfg();k0='';if(!quiet) toast(v?'Every motor stops if the model leans past '+v+'\u00b0.':'Tip-over stop off.',3000)}
+    // drag the knob: its distance from the centre is the stop angle, in 5 degree steps
+    function ptDeg(e){var r=sv.getBoundingClientRect(),s=320/r.width,x=(e.clientX-r.left)*s-160,y=(e.clientY-r.top)*s-108,d=Math.hypot(x,y)/HL_K;
+      return d>47?0:Math.max(15,Math.min(45,Math.round(d/5)*5))}
+    kn.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();drag={id:e.pointerId,v:lgO().tip||0};try{kn.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('drag')});
+    kn.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id) return;e.stopPropagation();var v=ptDeg(e);if(v!==drag.v){drag.v=v;stopAt(v);feedback('tick')}});
+    function end(e){if(!drag||e.pointerId!==drag.id) return;e.stopPropagation();var v=drag.v;drag=null;b.classList.remove('drag');setTip(v)}
+    kn.addEventListener('pointerup',end);kn.addEventListener('pointercancel',end);
+    lv.addEventListener('click',function(e){e.stopPropagation();var t=LG.tilt;if(!t){toast('Connect a LEGO Technic hub first.',2500);return}
+      lgO().zero=[Math.round(t.x),Math.round(t.y)];save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level set: the model reads 0\u00b0 as it stands now.',3000)});
+    clr.addEventListener('click',function(e){e.stopPropagation();lgO().zero=null;save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level cleared: the hub\u2019s own level is used again.',3000)});
     var loop=function(){if(!el.isConnected) return;
-      if(!document.hidden&&el.offsetParent!==null){var t=LG.tilt,lim=lgO().tip||0,k=t?t.x+'|'+t.y+'|'+lim:'none|'+S.connected;
-        if(k!==k0){k0=k;
-          if(!t){r.setAttribute('transform','');tx.textContent='\u2014';sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
-          else{var roll=Math.max(-60,Math.min(60,t.x)),warn=lim&&Math.max(Math.abs(t.x),Math.abs(t.y))>=lim-10;
-            r.setAttribute('transform','rotate('+(-roll)+' 50 50)');
-            tx.textContent='Side '+Math.round(t.x)+'\u00b0 \u00b7 Front '+Math.round(t.y)+'\u00b0';
-            sm.textContent=lim?'Stops at '+lim+'\u00b0':'Tip-over stop off';b.classList.toggle('warn',!!warn)}}}
+      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag;
+        if(k!==k0){k0=k;clr.hidden=!z;lv.textContent=z?'Level again':'Level here';if(!drag) stopAt(lim);
+          if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
+            big.textContent='\u2014';tx.textContent='\u2014';sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
+          else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);
+            if(dd>HL_R-15){bx=160+(bx-160)*(HL_R-15)/dd;by=108+(by-108)*(HL_R-15)/dd}
+            hist.push([bx,by]);if(hist.length>9) hist.shift();
+            tr.forEach(function(c,j){var p=hist[hist.length-2-(tr.length-1-j)];if(!p){c.setAttribute('opacity',0);return}c.setAttribute('cx',p[0].toFixed(1));c.setAttribute('cy',p[1].toFixed(1));c.setAttribute('opacity',(.08+j*.07).toFixed(2))});
+            bub.setAttribute('transform','translate('+bx.toFixed(1)+' '+by.toFixed(1)+')');
+            var worst=Math.max(Math.abs(q.x),Math.abs(q.y));b.classList.remove('idle');b.classList.toggle('stop',!!LG.tip||(lim&&worst>=lim));b.classList.toggle('warn',!!lim&&worst>=lim-10);
+            big.textContent=Math.round(Math.hypot(q.x,q.y))+'\u00b0';
+            tx.textContent='Side '+Math.round(q.x)+'\u00b0 \u00b7 Front '+Math.round(q.y)+'\u00b0';
+            sm.textContent=LG.tip?'Stopped: tipped over':lim?'Stops at '+lim+'\u00b0':'Tip-over stop off'}}}
       requestAnimationFrame(loop)};
     requestAnimationFrame(loop)};
 
   // ---- Settings › Hubs: one box for LEGO hubs (battery, signal, motors, name) and the options ----
-  var LG_TIPS=[[0,'Off'],[25,'25\u00b0'],[35,'35\u00b0'],[45,'45\u00b0']];
+  var LG_TIPS=[[0,'Off'],[15,'15\u00b0'],[20,'20\u00b0'],[25,'25\u00b0'],[30,'30\u00b0'],[35,'35\u00b0'],[40,'40\u00b0'],[45,'45\u00b0']];
   function lgActName(j){var a=(window.mk6PadActs||[]).filter(function(q){return q[0]===j})[0];return a?a[1]:j}
   function lgSel(lbl,opts,val,fn){var row=document.createElement('label');row.className='hst-row';row.innerHTML='<span></span><select></select>';row.querySelector('span').textContent=lbl;
     var se=row.querySelector('select');se.setAttribute('aria-label',lbl);opts.forEach(function(o){var op=document.createElement('option');op.value=String(o[0]);op.textContent=o[1];se.appendChild(op)});se.value=String(val);

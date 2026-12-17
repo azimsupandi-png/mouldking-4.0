@@ -6365,6 +6365,29 @@ async def t_b280_lego(b):
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(900)
     r = await pg.evaluate("(function(){var t=document.querySelector('#boardGrid .hlw');return t?[t.querySelector('b').textContent,t.querySelector('small').textContent]:null})()")
     check('280 tilt meter widget shows side and front tilt and the stop angle', r and r[0] == 'Side 12\u00b0 \u00b7 Front -5\u00b0' and r[1] == 'Stops at 35\u00b0', r)
+    # build 282: the tilt meter is a bubble level: bubble both ways, red stop ring with a knob to drag, Level here
+    HLQ = ("(function(){var w=document.querySelector('#boardGrid .hlw');if(!w) return null;var m=/translate\\(([-\\d.]+) ([-\\d.]+)\\)/.exec(w.querySelector('.hl-bub').getAttribute('transform'))||[0,0,0];"
+           "return [+m[1],+m[2],+w.querySelector('.hl-stop').getAttribute('r'),w.querySelector('b').textContent,w.querySelector('.hl-clr').hidden,w.querySelector('.hl-kt').textContent,w.querySelector('.hl-big').textContent]})()")
+    r = await pg.evaluate(HLQ)
+    check('282 bubble level: bubble right for side, down for front back, stop ring at 35, overall lean 13', r and r[0] > 180 and r[1] > 115 and abs(r[2] - 77) < 0.5 and r[5] == '35\u00b0' and r[6] == '13\u00b0' and r[4] is True, r)
+    await pg.evaluate("__calls.length=0;document.querySelector('#boardGrid .hlw .hl-lv').click()"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[__t.C.lg.zero,JSON.parse(window.__hc||'{}').zx,JSON.parse(window.__hc||'{}').zy]")
+    r2 = await pg.evaluate(HLQ)
+    check('282 Level here: the present lean reads 0 and the hub counts the tip-over stop from there', r == [[12, -5], 12, -5] and r2[3] == 'Side 0\u00b0 \u00b7 Front 0\u00b0' and abs(r2[0] - 160) < 1 and r2[4] is False, [r, r2])
+    DRAG = ("(function(d){var w=document.querySelector('#boardGrid .hlw'),k=w.querySelector('.hl-knob'),sv=w.querySelector('svg').getBoundingClientRect(),s=sv.width/320,a=-Math.PI/4;"
+            "function ev(t,deg){var x=sv.left+(160+deg*2.2*Math.cos(a))*s,y=sv.top+(108+deg*2.2*Math.sin(a))*s;k.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:y,pointerId:7}))}"
+            "ev('pointerdown',35);ev('pointermove',30);ev('pointermove',d);ev('pointerup',d)})")
+    await pg.evaluate(DRAG + "(26)"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[__t.C.lg.tip,JSON.parse(window.__hc||'{}').tip,document.querySelector('#boardGrid .hlw .hl-stop').getAttribute('r')]")
+    check('282 drag the red knob in: the stop angle snaps to 25 and goes to the hub', r[0] == 25 and r[1] == 25 and abs(float(r[2]) - 55) < 0.5, r)
+    await pg.evaluate(DRAG + "(60)"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[__t.C.lg.tip,document.querySelector('#boardGrid .hlw .hl-kt').textContent,document.querySelector('#boardGrid .hlw small').textContent]")
+    check('282 drag the knob past the edge: tip-over stop off', r == [0, 'Off', 'Tip-over stop off'], r)
+    await pg.evaluate(DRAG + "(35)"); await pg.wait_for_timeout(300)
+    await pg.evaluate("document.querySelector('#boardGrid .hlw .hl-clr').click()"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[__t.C.lg.zero,JSON.parse(window.__hc||'{}').zx,__t.C.lg.tip]")
+    r2 = await pg.evaluate(HLQ)
+    check('282 Clear level goes back to the hub level', r == [None, 0, 35] and r2[3] == 'Side 12\u00b0 \u00b7 Front -5\u00b0', [r, r2])
     # wiring axle follows the real angle
     await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(1200)
     r = await pg.evaluate("mk6LgDeg(0)")
