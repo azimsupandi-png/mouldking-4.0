@@ -20,7 +20,7 @@ CSS = ("<style>.mk{display:flex;flex-direction:column;align-items:stretch;justif
        ".mk .chip.y{color:#111;background:" + Y + ";border-color:" + Y + ";font-weight:700}.mk .chip.r{color:" + RED + ";border-color:#5a2a2a}.mk .chip.g{color:#7fe0b8;border-color:#1f5a48}"
        ".mk table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;color:#e9edf3}.mk td{padding:5px 4px;border-bottom:1px solid #2b303a}.mk td.m{color:" + MUT + ";font-size:11px}"
        ".mk .st{display:flex;gap:8px;align-items:center;font-size:12px;color:#e9edf3}.mk .st b{width:16px;text-align:center}.mk .st.ok b{color:" + GRN + "}.mk .st.go b{color:" + Y + "}.mk .st.no{color:" + MUT + "}"
-       ".mkvib{display:flex;align-items:center;gap:6px;margin-top:4px;padding:4px 9px;border-radius:999px;background:#2b2a1d;border:1px solid " + Y + ";color:#ffd84a;font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 0 14px rgba(255,196,0,.35)}"
+       ".mkvib{display:flex;align-items:center;gap:4px;margin-top:4px;padding:3px 8px;align-self:flex-start;border-radius:999px;background:#2b2a1d;border:1px solid " + Y + ";color:#ffd84a;font-size:10.5px;font-weight:700;white-space:nowrap;box-shadow:0 0 14px rgba(255,196,0,.35)}"
        ".bdw-h.mkh{font-weight:600}</style>")
 
 P = lambda cx, cy, r, t: (cx + r * math.sin(math.radians(t)), cy - r * math.cos(math.radians(t)))
@@ -227,7 +227,7 @@ def m5():
       '<div class="row" style="justify-content:flex-start;margin-top:2px"><span class="chip y">Use these</span><span class="chip r">Stop</span></div></div></div>')
 M5 = m5()
 
-VIB = ('<div class="mkvib"><svg width="26" height="18" viewBox="0 0 26 18" style="width:26px;height:18px;max-width:none;aspect-ratio:auto;flex:none;margin:0"><rect x="9" y="1" width="8" height="16" rx="2" fill="none" stroke="#ffd84a" stroke-width="1.6"/>'
+VIB = ('<div class="mkvib"><svg width="26" height="18" viewBox="0 0 26 18" style="width:20px;height:14px;max-width:none;aspect-ratio:auto;flex:none;margin:0"><rect x="9" y="1" width="8" height="16" rx="2" fill="none" stroke="#ffd84a" stroke-width="1.6"/>'
        '<path d="M5 4.5v9M1.5 6.5v5M21 4.5v9M24.5 6.5v5" stroke="#ffd84a" stroke-width="1.6" stroke-linecap="round"/></svg>Buzzes at 27\u00b0</div>')
 # amber warning band on the real tilt meter, from 27 to 35 degrees (2.2 px per degree)
 BAND = ("(function(){var s=document.querySelector('#boardGrid .hlw svg'),ns='http://www.w3.org/2000/svg',k=s.querySelector('.hl-stop');"
