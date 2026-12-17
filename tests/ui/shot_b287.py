@@ -27,6 +27,9 @@ async def shot(pg, sel, name, keep, full=False):
     print(name, 'box', [round(v) for v in bx])
     x, y = max(0, bx[0]), max(0, bx[1])
     w, h = min(bx[2], bx[4] - x), min(bx[3], bx[5] - y)
+    if w <= 0 or h <= 0:
+        await pg.screenshot(path=os.path.join(OUT, name), animations='disabled'); print(name, 'hidden, took the screen')
+        await pg.evaluate("[...document.querySelectorAll('body *')].forEach(e=>{if(e.style.visibility==='hidden') e.style.visibility=''})"); return
     await pg.screenshot(path=os.path.join(OUT, name), clip={'x': x, 'y': y, 'width': w, 'height': h}, animations='disabled')
     await pg.evaluate("[...document.querySelectorAll('body *')].forEach(e=>{if(e.style.visibility==='hidden') e.style.visibility=''})")
 
@@ -41,7 +44,7 @@ async def main():
         await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
         await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
         await pg.evaluate("(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove()})()")
-        await shot(pg, '#nhHero', 'b287-1-home-move-hub.png', '#nhHero')
+        await shot(pg, None, 'b287-1-home-move-hub.png', None, True)
         # Hub wiring: Move Hub, sensor on C seeing blue, motor M on D, built-in motors A and B spinning
         await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(1600)
         await shot(pg, '#wrHost', 'b287-2-wiring-blue.png', '#wrHost')

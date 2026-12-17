@@ -679,7 +679,7 @@ async def t_mk4oo(b):
       s('hubT0','40');s('hub1','1');s('hubT1','40');s('hub2','0');s('hubT2','4');return [__t.C.hubs.slice(),__t.C.hubT.slice()]})()""")
     check('MK4OO two on/off boxes and a 4.0 speed hub M1 can be used together', r == [[0, 1, 0], [40, 40, 4]], r)
     r = await pg.evaluate("[...document.getElementById('hubT0').options].map(o=>o.value)")
-    check('MK4OO hub type list offers MK 4.0 on/off', r == ['6', '4', '40', '5', '14', '16', '24', '22'], r)
+    check('MK4OO hub type list offers MK 4.0 on/off', r == ['6', '4', '40', '5', '14', '16', '24', '22', '25'], r)
     await pg.evaluate("document.getElementById('hubConn').click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("__calls.filter(c=>c.startsWith('start:'))")
     check('MK4OO connect sends 20+module for an on/off box', r[-1:] == ['start:20,21,10'], r)
