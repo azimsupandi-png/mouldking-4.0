@@ -2491,7 +2491,7 @@ try{
   window.onHallPos=function(h,p,ticks){HPOS[h+':'+p]=+ticks||0;var s=activeSlots()[h];if(s==null) return;var i=s*PER+p,r=refs&&refs[i];if(r) hallPosPaint(i,r)};
   function hallPosPaint(i,r){var c=C.ch[i],d=hallPosDeg(i),on=S.connected&&!!(NB&&NB.hallPos);
     var n=r.hmbox.querySelector('.hmpN');n.textContent=d==null?'\u2014':(c.hr===1?(d/360).toFixed(2)+' turns':Math.round(d)+'\u00b0');
-    r.hmbox.querySelector('.hmpn').hidden=on;[].forEach.call(r.hmbox.querySelectorAll('.hmpb .btn'),function(b){b.disabled=!on});
+    r.hmbox.querySelector('.hmpn').hidden=on;[].forEach.call(r.hmbox.querySelectorAll('.hmpb .btn'),function(b){b.disabled=b.classList.contains('hfe')?!S.connected:!on});
     var st=r.hmbox.querySelector('.hmst');st.textContent=S.connected?'hub connected':'hub not connected';st.classList.toggle('on',!!S.connected);if(r.htP) r.htP()}
   // a port the hub says has no smart motor (a PF motor): servo mode and end stops do nothing there
   function hallPfPaint(i,r){var c=C.ch[i],row=HSMART[hallIdx(i)],pf=Array.isArray(row)&&row[i%PER]===0;r.hmbox.querySelector('.hmpf').hidden=!(c.hm>0&&pf)}
@@ -10308,7 +10308,7 @@ return API;
       tg.setAttribute('aria-checked',String(on));b.classList.toggle('on',on);st.textContent=on?'Holding':'Off';
       sl.setAttribute('transform',slope==null?'':'rotate('+(-Math.max(-25,Math.min(25,slope))*.6).toFixed(1)+' 60 52)');
       big.textContent=slope==null?'\u2014':(slope>0?'+':slope<0?'\u2212':'')+Math.abs(slope)+'\u00b0';
-      ps.innerHTML='';ports.forEach(function(x){var c=l5El('span','l5-pt'+(on&&x[1]?' hold':on?' run':''));c.innerHTML='<b></b><i></i>';c.querySelector('b').textContent=L[x[0]];
+      ps.innerHTML='';ports.forEach(function(x){var c=l5El('span','l5-pt'+(on&&x[1]?' l5-ph':on?' l5-pr':''));c.innerHTML='<b></b><i></i>';c.querySelector('b').textContent=L[x[0]];
         c.querySelector('i').textContent=on?(x[1]?'hold':'drive'):'coast';ps.appendChild(c)});
       sm.textContent=!S.connected?'Connect a LEGO hub':!hb?'Waiting for the hub\u2026':!ports.length?'No LEGO smart motor found':on?'Let go and the motors hold':'Tap to hold on slopes'});
   };
@@ -10321,7 +10321,7 @@ return API;
     for(var k=0;k<36;k++){var g0=k/36*BU_MAX,p1=buXY(80,g0+.04),p2=buXY(80,g0+BU_MAX/36-.04),p3=buXY(66,g0+BU_MAX/36-.04),p4=buXY(66,g0+.04);
       seg+='<path class="bu-sg" data-g="'+g0.toFixed(3)+'" d="M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+'A80 80 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+'L'+p3[0].toFixed(1)+' '+p3[1].toFixed(1)+'A66 66 0 0 0 '+p4[0].toFixed(1)+' '+p4[1].toFixed(1)+'Z"/>'}
     var lab='';[0,1,2,3,4,5,6].forEach(function(v){var p=buXY(54,v);lab+='<text class="bu-lb" x="'+p[0].toFixed(1)+'" y="'+(p[1]+3.5).toFixed(1)+'">'+v+'</text>'});
-    b.innerHTML='<svg viewBox="12 14 176 168" aria-hidden="true"><defs><radialGradient id="buKn" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a6376"/><stop offset=".6" stop-color="#2a303b"/><stop offset="1" stop-color="#14181f"/></radialGradient></defs>'+
+    b.innerHTML='<svg viewBox="8 8 184 184" aria-hidden="true"><defs><radialGradient id="buKn" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a6376"/><stop offset=".6" stop-color="#2a303b"/><stop offset="1" stop-color="#14181f"/></radialGradient></defs>'+
       '<circle cx="100" cy="100" r="88" fill="#121418" stroke="#3a3f48" stroke-width="2"/>'+seg+lab+
       '<path class="bu-lim" d=""/><path class="bu-pk" d=""/><circle cx="100" cy="100" r="34" fill="url(#buKn)" stroke="#0d1015" stroke-width="2"/>'+
       '<text class="bu-v" x="100" y="104">\u2014</text><text class="bu-u" x="100" y="120">g</text></svg>'+
@@ -10389,7 +10389,7 @@ return API;
       L5.clr=0;var old=a.slice();a.length=0;save();k0='';clr.textContent='Clear log';undoToast('Trip log cleared.',function(){var z=l5Trips();Array.prototype.push.apply(z,old);save();k0=''})});
     l5Loop(el,function(){var a=l5Trips(),c=L5.cur,w=lgO().wheel,m=c?Math.max(0,(LG.trip-c.d0)*1000):0;
       var k=[a.length,a[0]&&a[0].t,c?[Math.round(m),c.v.toFixed(1),c.l,Math.round(c.s)].join(','):'',w].join('|');if(k===k0) return;k0=k;
-      b.classList.toggle('live',!!c);em.textContent=c?'since '+l5When(c.t).replace('Today ',''):'not driving';
+      b.classList.toggle('l5on',!!c);em.textContent=c?'since '+l5When(c.t).replace('Today ',''):'not driving';
       q('.tp-d').textContent=c?(w?l5Dist(m):'\u2014'):'\u2014';q('.tp-v').textContent=c&&w?c.v.toFixed(1)+' km/h':'\u2014';
       q('.tp-l').textContent=c&&LG.tilt?Math.round(c.l)+'\u00b0':'\u2014';q('.tp-s').textContent=c?l5Dur(c.s):'\u2014';
       // bar chart: distance of the last 10 drives (oldest left), the top speed as a dot above each bar

@@ -6445,7 +6445,7 @@ async def t_b285_lego(b):
     r = await pg.evaluate("[__t.C.lg.hold,JSON.parse(window.__hc||'{}').hold,document.querySelector('#boardGrid .l5sh .l5-st').textContent,document.querySelector('#boardGrid .l5sh .l5-tog').getAttribute('aria-checked')]")
     check('285 slope hold: tap turns it on and tells the hub', r == [True, True, 'Holding', 'true'], r)
     r = await pg.evaluate("[...document.querySelectorAll('#boardGrid .l5sh .l5-pt')].map(e=>e.className+':'+e.textContent)")
-    check('285 slope hold lists the LEGO motors: A drives, B holds', len(r) == 2 and 'run' in r[0] and 'hold' in r[1], r)
+    check('285 slope hold lists the LEGO motors: A drives, B holds', len(r) == 2 and 'l5-pr' in r[0] and 'Adrive' in r[0] and 'l5-ph' in r[1] and 'Bhold' in r[1], r)
     # 2 bump stop
     r = await pg.evaluate("[document.querySelector('#boardGrid .l5bu .bu-v').textContent,document.querySelector('#boardGrid .l5bu .l5-big').textContent,document.querySelectorAll('#boardGrid .l5bu .bu-sg.g').length]")
     check('285 bump widget shows the push (1.2 g), the peak (1.8 g) and lit segments', r[0] == '1.2' and r[1] == '1.8 g' and r[2] >= 6, r)
@@ -6470,7 +6470,7 @@ async def t_b285_lego(b):
     check('285 tilt buzz stops when the model is level again', r == 0, r)
     # 4 trip log: a live drive, saved when the hub disconnects
     await pg.wait_for_timeout(2500)
-    r = await pg.evaluate("[document.querySelector('#boardGrid .l5tp').classList.contains('live'),document.querySelector('#boardGrid .tp-v').textContent,document.querySelector('#boardGrid .tp-l').textContent]")
+    r = await pg.evaluate("[document.querySelector('#boardGrid .l5tp').classList.contains('l5on'),document.querySelector('#boardGrid .tp-v').textContent,document.querySelector('#boardGrid .tp-l').textContent]")
     check('285 trip log shows this drive live: top speed 1.3 km/h and biggest lean 30 deg', r[0] is True and r[1] == '1.3 km/h' and r[2] == '30\u00b0', r)
     await pg.evaluate("onHubState('stopped')"); await pg.wait_for_timeout(1500)
     r = await pg.evaluate("[(__t.store.prefs.trips||[]).length,(__t.store.prefs.trips||[])[0],document.querySelectorAll('#boardGrid .tp-ls li').length,document.querySelectorAll('#boardGrid .tp-b').length]")

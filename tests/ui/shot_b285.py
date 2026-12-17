@@ -61,14 +61,14 @@ async def main():
         # Find ends in the motor box
         await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(300)
         await pg.evaluate("document.getElementById('mCh').click()"); await pg.wait_for_timeout(300)
-        await pg.evaluate("mk6ChOpen(1)"); await pg.wait_for_timeout(500)
+        await pg.evaluate("mk6ChOpen(0)"); await pg.wait_for_timeout(500)
         await pg.evaluate("var m=([...document.querySelectorAll('.hmbox')].find(b=>b.offsetParent)).querySelector('.hm');m.value='1';m.dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(300)
         await pg.evaluate("[...document.querySelectorAll('.hmbox')].find(b=>b.offsetParent).id='hmVis'")
-        await shot(pg, '#hmVis .hmpb', 'b285-8-find-ends.png')
+        await shot(pg, '#hmVis', 'b285-8-find-ends.png')
         print('FE', await pg.evaluate("[__t.S.connected,document.getElementById('toast').textContent]"))
         await pg.evaluate("([...document.querySelectorAll('.hmbox')].find(b=>b.offsetParent)).querySelector('.hfe').click()"); await pg.wait_for_timeout(300)
-        await pg.evaluate("window.__hi[0].fnd=[null,[-118,124],null,null];onHubEvent(0,'ends',1)"); await pg.wait_for_timeout(500)
-        print('FE2', await pg.evaluate("[document.getElementById('toast').textContent,__t.C.ch[1].ha,__t.C.ch[1].hb]"))
+        await pg.evaluate("window.__hi[0].fnd=[[-118,124],null,null,null];onHubEvent(0,'ends',0)"); await pg.wait_for_timeout(500)
+        print('FE2', await pg.evaluate("[document.getElementById('toast').textContent,__t.C.ch[0].ha,__t.C.ch[0].hb]"))
         await shot(pg, '#hmVis', 'b285-9-ends-found.png')
         # Settings, Hubs: the new LEGO options
         await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
@@ -76,11 +76,6 @@ async def main():
         # model icon picker without the machines
         await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(900)
         await shot(pg, '#mIcons', 'b285-11-icon-picker.png')
-        # widget gallery
-        await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(600)
-        await pg.evaluate("var e=document.getElementById('bdEdit')||document.querySelector('[data-act=bdEdit]');e&&e.click()"); await pg.wait_for_timeout(600)
-        await pg.evaluate("var t=[...document.querySelectorAll('.v2-gtabs button')].find(b=>/safe/i.test(b.textContent));t&&t.click()"); await pg.wait_for_timeout(400)
-        await shot(pg, '#bdEditor .bd-types', 'b285-12-gallery.png')
         print('errors:', pg.errors)
         await ctx.close(); await b.close()
     for n in sorted(os.listdir(OUT)):
