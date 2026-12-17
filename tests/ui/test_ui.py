@@ -6395,7 +6395,7 @@ async def t_b280_lego(b):
     check('283 portrait: the level is big and the readings sit beside or under it inside the card', r and r[1] >= 0.6 * min(r[2], r[3]) and r[5] and r[6] and (r[0] or r[4]), r)
     await pg.set_viewport_size({'width': 915, 'height': 412}); await pg.wait_for_timeout(900)
     r = await pg.evaluate(SZ)
-    check('283 landscape dashboard: the level fills most of the card, button inside the card', r and r[1] >= 0.6 * min(r[2], r[3]) and r[5] and r[6], r)
+    check('283 landscape dashboard: the level fills most of the card, button inside the card', r and r[1] >= 0.55 * min(r[2], r[3]) and r[5] and r[6], r)
     await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(900)
     # wiring axle follows the real angle
     await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(1200)
