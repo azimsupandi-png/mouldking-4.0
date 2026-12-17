@@ -1477,7 +1477,7 @@
         '<div class="hmrng"><span class="set-top"><span>Range</span></span><div class="seg hmr" role="radiogroup" aria-label="Range"><button type="button" role="radio" data-r="0">Low <small>steering · up to 3 turns</small></button><button type="button" role="radio" data-r="1">High <small>actuators, winches · up to 1000 turns</small></button></div></div></div>'+
         '<div class="hmsec hmlim"><div class="hmh"><span class="hmht">Position &amp; limits</span><span class="hmst"></span></div>'+
         '<div class="hmpos"><div class="hmpv"><span>Motor position</span><b class="hmpN">\u2014</b></div>'+
-        '<div class="hmpb"><button type="button" class="btn hz">Zero here</button><button type="button" class="btn hc">Centre here</button><button type="button" class="btn hlo">\u2212 end here</button><button type="button" class="btn hhi">+ end here</button></div>'+
+        '<div class="hmpb"><button type="button" class="btn hz">Zero here</button><button type="button" class="btn hc">Centre here</button><button type="button" class="btn hlo">\u2212 end here</button><button type="button" class="btn hhi">+ end here</button><button type="button" class="btn hfe" hidden>Find ends</button></div>'+
         '<p class="note hmpn" hidden>Connect the hub to set these from the motor\u2019s real position, or set the values below.</p></div>'+
         '<div class="hmsv"><div class="hmcen"><span class="set-top"><span class="hmcl">Centre (\u00b0)</span></span><div class="hmstep"><button type="button" class="btn hcm" aria-label="Move the centre down">\u2212</button><input class="hcv txt" type="number" inputmode="decimal" aria-label="Centre"><button type="button" class="btn hcp" aria-label="Move the centre up">+</button></div></div>'+
         '<label class="msc-row"><input class="hsym" type="checkbox"><span>Same travel both ways</span></label>'+
@@ -1606,6 +1606,8 @@
       [].forEach.call(r.hmbox.querySelectorAll('.hmr [data-r]'),function(b){b.setAttribute('aria-checked',String(+b.getAttribute('data-r')===(c.hr===1?1:0)))});
       // build 273: LEGO motors report whole degrees, so the M / L or XL choice (Mould King steps a turn) is not needed
       var hmo=r.hmbox.querySelector('.hmmot');if(hmo) hmo.hidden=isLego((i/PER)|0);
+      // build 285: a LEGO smart motor can find its own ends
+      r.hmbox.querySelector('.hfe').hidden=!isLego((i/PER)|0);
       var xl=partOf(i)==='xl';[].forEach.call(r.hmbox.querySelectorAll('.hmm [data-m]'),function(b){b.setAttribute('aria-checked',String((b.getAttribute('data-m')==='xl')===xl))});
       hmShow(c);hallPosPaint(i,r);hallPfPaint(i,r)}
     function hmSend(){save();if(S.connected) sendHallCfg()}
@@ -1624,6 +1626,18 @@
     // build 271: Centre, Travel − and Travel + (Open Crown's servo card); the ends are still kept as ha / hb in degrees
     function hmEnds(lo,hi,cen){var c=C.ch[i];delete c.hcen;hmSet('ha',Math.min(lo,hi));hmSet('hb',Math.max(lo,hi));
       if(cen!=null){var a=Math.min(c.ha,c.hb),z=Math.max(c.ha,c.hb),k=Math.max(a,Math.min(z,cen));c.hcen=c.hr===1?Math.round(k*10)/10:Math.round(k)}hmShow(c);hmSend()}
+    // build 285: Find ends: the LEGO hub runs the motor slowly one way until it stops, then the other way; the ends are
+    // set a little inside the hard stops (4% of the travel, at most 8 degrees) so the motor never presses on them
+    var hfe=r.hmbox.querySelector('.hfe');
+    hfe.addEventListener('click',function(){var h=hallIdx(i);if(h<0||!S.connected){toast('Connect the hub first.');return}
+      if(LGF[i]) return;var ok=false;try{ok=!!(NB&&NB.hubFindEnds&&NB.hubFindEnds(h,i%PER))}catch(_){ok=false}
+      if(!ok){toast('Find ends works with a LEGO smart motor on a connected hub.',3500);return}
+      hfe.textContent='Finding\u2026';hfe.classList.add('busy');feedback('tap');toast('The motor turns slowly one way, then the other, until it stops at each end. Keep hands clear.',5000);
+      LGF[i]=function(lo,hi){hfe.textContent='Find ends';hfe.classList.remove('busy');
+        if(lo==null){feedback('warn');toast('The ends were not found: the motor turned freely, stalled at once or its control was moved.',5000);return}
+        var c=C.ch[i],m=Math.min(8,Math.round((hi-lo)*.04));if(c.hr!==1&&(Math.abs(lo)>1080||Math.abs(hi)>1080)){c.hr=1}
+        hmEnds(lo+m,hi-m,c.hm===1?(lo+hi)/2:null);hmSync();feedback('success');
+        toast('Ends found: '+hmFmt(c,Math.min(c.ha,c.hb),true)+' and '+hmFmt(c,Math.max(c.ha,c.hb),true)+'.',4500)}});
     function hmNow(){var c=C.ch[i],lo=Math.min(c.ha,c.hb),hi=Math.max(c.ha,c.hb),cen=hmC(c);return {c:c,u:hmU(c),cen:cen,tm:cen-lo,tp:hi-cen}}
     function hmCen(cen){var n=hmNow();hmEnds(cen-n.tm,cen+n.tp,cen)}
     r.hcv.addEventListener('change',function(){var n=hmNow();hmCen((+r.hcv.value||0)*n.u)});

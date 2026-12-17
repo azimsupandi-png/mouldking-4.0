@@ -31,6 +31,12 @@ final class LegoProtocol {
     /** Build 280: the Technic hub's own tilt sensor (an internal port, 0x63 on the hubs seen so far). */
     static final int DEV_TECHNIC_HUB_TILT = 59;
 
+    /**
+     * Build 285: the Technic hub's other inside sensors (node-poweredup's device numbers): the accelerometer (bump
+     * detector), and on every LEGO hub the battery voltage and the current the hub draws (the current and voltage graph).
+     */
+    static final int DEV_VOLTAGE = 20, DEV_CURRENT = 21, DEV_TECHNIC_HUB_ACCEL = 57;
+
     /** Build 280: hub properties: name, button, signal strength (RSSI), battery. */
     static final int PROP_NAME = 0x01, PROP_BUTTON = 0x02, PROP_RSSI = 0x05, PROP_BATTERY = 0x06;
     /** Longest hub name the hub keeps (LWP3: 14 characters). */
@@ -130,6 +136,18 @@ final class LegoProtocol {
         return msg(withInt32(new int[]{OUTPUT, port, 0x11, 0x0D}, degrees, new int[]{sp, 100, END_HOLD, 0x00}));
     }
 
+    /** Build 285: end state of a position move that keeps pushing back to the place (slope hold), not only braking. */
+    static final int END_HOLD_ACTIVE = 0x7E;
+
+    /**
+     * Build 285 (slope hold): goes to (stays at) an angle and keeps holding it with up to maxPower %, so a model
+     * on a slope does not roll down once the control is let go.
+     */
+    static byte[] holdAt(int port, int degrees, int maxPower) {
+        int mp = Math.max(10, Math.min(100, maxPower));
+        return msg(withInt32(new int[]{OUTPUT, port, 0x11, 0x0D}, degrees, new int[]{20, mp, END_HOLD_ACTIVE, 0x00}));
+    }
+
     /** Makes where the motor is now its zero (preset encoder). */
     static byte[] presetZero(int port) {
         return msg(withInt32(new int[]{OUTPUT, port, 0x11, 0x51, 0x02}, 0, new int[0]));
@@ -198,6 +216,34 @@ final class LegoProtocol {
         int y = (short) ((raw[2] & 0xFF) | ((raw[3] & 0xFF) << 8));
         int x = (short) ((raw[4] & 0xFF) | ((raw[5] & 0xFF) << 8));
         return new int[]{x, y};
+    }
+
+    /**
+     * Build 285: the accelerometer's mode 0 value (x, y, z as 16-bit, 4096 = 1 g) as the size of the push in
+     * hundredths of a g (100 when the model stands still), or -1.
+     */
+    static int accelCentiG(byte[] raw) {
+        if (raw == null || raw.length < 6) return -1;
+        double x = (short) ((raw[0] & 0xFF) | ((raw[1] & 0xFF) << 8));
+        double y = (short) ((raw[2] & 0xFF) | ((raw[3] & 0xFF) << 8));
+        double z = (short) ((raw[4] & 0xFF) | ((raw[5] & 0xFF) << 8));
+        return (int) Math.round(Math.sqrt(x * x + y * y + z * z) / 40.96);
+    }
+
+    /** Build 285: a two-byte sensor value (voltage, current) or -1. */
+    static int u16(byte[] raw) {
+        if (raw == null || raw.length < 2) return -1;
+        return (raw[0] & 0xFF) | ((raw[1] & 0xFF) << 8);
+    }
+
+    /** Build 285: battery voltage in millivolts from the voltage sensor's raw value (node-poweredup: 9.615 V at 3893). */
+    static int milliVolts(int raw) {
+        return raw < 0 ? -1 : (int) Math.round(raw * 9615.0 / 3893.0);
+    }
+
+    /** Build 285: current in milliamps from the current sensor's raw value (Technic hub: 4175 mA at 4095, others 2444). */
+    static int milliAmps(int raw, boolean technic) {
+        return raw < 0 ? -1 : (int) Math.round(raw * (technic ? 4175.0 : 2444.0) / 4095.0);
     }
 
     /** Build 280: speed in degrees a second from two positions and the milliseconds between them. */

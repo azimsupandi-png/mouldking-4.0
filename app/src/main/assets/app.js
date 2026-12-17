@@ -437,6 +437,8 @@ try{
         out.push({k:'pv',w:2});
       }else if(x.k==='hl'){
         out.push({k:'hl',w:w});
+      }else if(x.k==='sh'||x.k==='bu'||x.k==='pw'||x.k==='tp'){
+        out.push({k:x.k,w:w});
       }else if(x.k==='z'){
         var za=Math.round(+x.a);
         out.push({k:'z',w:w,a:(za>=0&&za<=240)?za:15});
@@ -451,7 +453,7 @@ try{
         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
         if(it0.k==='s'){if([0,1,3].indexOf(x.det)>=0) it0.det=x.det;if(x.dts===0||x.dts===2) it0.dts=x.dts}
         if(g1) it0.g=g1;
-        if(['e','z','pv','hl','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
+        if(['e','z','pv','hl','sh','bu','pw','tp','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
           if(x.inv===1||x.inv===true) it0.inv=1;
           var cp0=Math.round(+x.cap);if(cp0>=10&&cp0<100) it0.cap=cp0;
           if(it0.k==='s'){var sn0=Math.round(+x.snap);if([5,10,25].indexOf(sn0)>=0) it0.snap=sn0}
@@ -529,7 +531,9 @@ try{
     var lg0=(c.lg&&typeof c.lg==='object')?c.lg:{};
     d.lg={guard:lg0.guard!==false,tip:pickOf(lg0.tip,[0,15,20,25,30,35,40,45],0),
       zero:Array.isArray(lg0.zero)&&isFinite(lg0.zero[0])&&isFinite(lg0.zero[1])?[Math.max(-45,Math.min(45,Math.round(+lg0.zero[0]))),Math.max(-45,Math.min(45,Math.round(+lg0.zero[1])))]:null,btn:['','estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.btn)>=0?lg0.btn:'estop',
-      wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true)};
+      wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true),
+      // build 285: slope hold, bump stop (hundredths of a g, 0 off), tilt buzz (degrees before the stop, 0 off)
+      hold:lg0.hold===true,bump:pickOf(lg0.bump,[0,200,300,400,500],0),buzz:pickOf(lg0.buzz,[0,5,10],10)};
     d.hubA=HSLOTS.map(function(k){var q=Array.isArray(c.hubA)&&c.hubA[k]||{};var a=typeof q.a==='string'&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(q.a)?q.a.toUpperCase():'';return {a:a,n:a&&typeof q.n==='string'?q.n.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''}});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
@@ -549,7 +553,7 @@ try{
     // Colour choices are now orange(0), red(1), yellow(2). Older saves used six: pink maps to red, yellow to yellow, the rest to orange.
     d.accent=c.accentV===3?Math.round(num(c.accent,0,5,0)):0;
     // model icon / photo (photo: small JPEG data URL)
-    d.icon=['car','dig','crane','truck','tractor','boat','dump','backhoe','dozer','exc','roller'].indexOf(c.icon)>=0?c.icon:'';   // build 284: five machine pictures too
+    d.icon=['car','dig','crane','truck','tractor','boat'].indexOf(c.icon)>=0?c.icon:'';   // build 285 (Azim): the five machine pictures of build 284 are no longer model icons
     d.fav=c.fav===true;
     var st0=(c.st&&typeof c.st==='object')?c.st:{};d.st={ms:Math.max(0,Math.min(36e8*1e3,+st0.ms||0)),last:Math.max(0,+st0.last||0)};
     // build 257: channels where a winch and a swing share on purpose (Keep on the board's note)
@@ -743,7 +747,7 @@ try{
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
-    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],guard:lg.guard!==false,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
+    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],guard:lg.guard!==false,tip:lg.tip||0,hold:lg.hold===true,bump:lg.bump||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
     sl.forEach(function(s,h){
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
@@ -2279,7 +2283,7 @@ try{
         '<div class="hmrng"><span class="set-top"><span>Range</span></span><div class="seg hmr" role="radiogroup" aria-label="Range"><button type="button" role="radio" data-r="0">Low <small>steering · up to 3 turns</small></button><button type="button" role="radio" data-r="1">High <small>actuators, winches · up to 1000 turns</small></button></div></div></div>'+
         '<div class="hmsec hmlim"><div class="hmh"><span class="hmht">Position &amp; limits</span><span class="hmst"></span></div>'+
         '<div class="hmpos"><div class="hmpv"><span>Motor position</span><b class="hmpN">\u2014</b></div>'+
-        '<div class="hmpb"><button type="button" class="btn hz">Zero here</button><button type="button" class="btn hc">Centre here</button><button type="button" class="btn hlo">\u2212 end here</button><button type="button" class="btn hhi">+ end here</button></div>'+
+        '<div class="hmpb"><button type="button" class="btn hz">Zero here</button><button type="button" class="btn hc">Centre here</button><button type="button" class="btn hlo">\u2212 end here</button><button type="button" class="btn hhi">+ end here</button><button type="button" class="btn hfe" hidden>Find ends</button></div>'+
         '<p class="note hmpn" hidden>Connect the hub to set these from the motor\u2019s real position, or set the values below.</p></div>'+
         '<div class="hmsv"><div class="hmcen"><span class="set-top"><span class="hmcl">Centre (\u00b0)</span></span><div class="hmstep"><button type="button" class="btn hcm" aria-label="Move the centre down">\u2212</button><input class="hcv txt" type="number" inputmode="decimal" aria-label="Centre"><button type="button" class="btn hcp" aria-label="Move the centre up">+</button></div></div>'+
         '<label class="msc-row"><input class="hsym" type="checkbox"><span>Same travel both ways</span></label>'+
@@ -2408,6 +2412,8 @@ try{
       [].forEach.call(r.hmbox.querySelectorAll('.hmr [data-r]'),function(b){b.setAttribute('aria-checked',String(+b.getAttribute('data-r')===(c.hr===1?1:0)))});
       // build 273: LEGO motors report whole degrees, so the M / L or XL choice (Mould King steps a turn) is not needed
       var hmo=r.hmbox.querySelector('.hmmot');if(hmo) hmo.hidden=isLego((i/PER)|0);
+      // build 285: a LEGO smart motor can find its own ends
+      r.hmbox.querySelector('.hfe').hidden=!isLego((i/PER)|0);
       var xl=partOf(i)==='xl';[].forEach.call(r.hmbox.querySelectorAll('.hmm [data-m]'),function(b){b.setAttribute('aria-checked',String((b.getAttribute('data-m')==='xl')===xl))});
       hmShow(c);hallPosPaint(i,r);hallPfPaint(i,r)}
     function hmSend(){save();if(S.connected) sendHallCfg()}
@@ -2426,6 +2432,18 @@ try{
     // build 271: Centre, Travel − and Travel + (Open Crown's servo card); the ends are still kept as ha / hb in degrees
     function hmEnds(lo,hi,cen){var c=C.ch[i];delete c.hcen;hmSet('ha',Math.min(lo,hi));hmSet('hb',Math.max(lo,hi));
       if(cen!=null){var a=Math.min(c.ha,c.hb),z=Math.max(c.ha,c.hb),k=Math.max(a,Math.min(z,cen));c.hcen=c.hr===1?Math.round(k*10)/10:Math.round(k)}hmShow(c);hmSend()}
+    // build 285: Find ends: the LEGO hub runs the motor slowly one way until it stops, then the other way; the ends are
+    // set a little inside the hard stops (4% of the travel, at most 8 degrees) so the motor never presses on them
+    var hfe=r.hmbox.querySelector('.hfe');
+    hfe.addEventListener('click',function(){var h=hallIdx(i);if(h<0||!S.connected){toast('Connect the hub first.');return}
+      if(LGF[i]) return;var ok=false;try{ok=!!(NB&&NB.hubFindEnds&&NB.hubFindEnds(h,i%PER))}catch(_){ok=false}
+      if(!ok){toast('Find ends works with a LEGO smart motor on a connected hub.',3500);return}
+      hfe.textContent='Finding\u2026';hfe.classList.add('busy');feedback('tap');toast('The motor turns slowly one way, then the other, until it stops at each end. Keep hands clear.',5000);
+      LGF[i]=function(lo,hi){hfe.textContent='Find ends';hfe.classList.remove('busy');
+        if(lo==null){feedback('warn');toast('The ends were not found: the motor turned freely, stalled at once or its control was moved.',5000);return}
+        var c=C.ch[i],m=Math.min(8,Math.round((hi-lo)*.04));if(c.hr!==1&&(Math.abs(lo)>1080||Math.abs(hi)>1080)){c.hr=1}
+        hmEnds(lo+m,hi-m,c.hm===1?(lo+hi)/2:null);hmSync();feedback('success');
+        toast('Ends found: '+hmFmt(c,Math.min(c.ha,c.hb),true)+' and '+hmFmt(c,Math.max(c.ha,c.hb),true)+'.',4500)}});
     function hmNow(){var c=C.ch[i],lo=Math.min(c.ha,c.hb),hi=Math.max(c.ha,c.hb),cen=hmC(c);return {c:c,u:hmU(c),cen:cen,tm:cen-lo,tp:hi-cen}}
     function hmCen(cen){var n=hmNow();hmEnds(cen-n.tm,cen+n.tp,cen)}
     r.hcv.addEventListener('change',function(){var n=hmNow();hmCen((+r.hcv.value||0)*n.u)});
@@ -4159,7 +4177,7 @@ try{
   var bdSel=[$('#bdTarget'),$('#bdTarget2'),$('#bdTarget3'),$('#bdTarget4')];
   var bdFields=[$('#bdF1'),$('#bdF2'),$('#bdF3'),$('#bdF4')], bdLbl=[$('#bdL1'),$('#bdL2'),$('#bdL3'),$('#bdL4')];
   var bdModeF=$('#bdFM'), bdMode=$('#bdMode'), bdWideChk=$('#bdWideChk'), bdSpring=$('#bdSpring'), bdSpringL=$('#bdSpringL');
-  var bdTypes=[['cam',$('#bdTCAM')],['pv',$('#bdTPV')],['hl',$('#bdTHL')],['sw',$('#bdTSW')],['wn',$('#bdTWN')],['dm',$('#bdTDM')],['pd',$('#bdTPD')],['jg',$('#bdTJG')],['tl',$('#bdTTL')],['s',$('#bdTS')],['j',$('#bdTJ')],['d',$('#bdTD')],['m',$('#bdTM')],['l',$('#bdTL')],['t',$('#bdTT')],['b',$('#bdTB')],['w',$('#bdTW')],['a',$('#bdTA')],['y',$('#bdTY')],['f',$('#bdTF')],['f',$('#bdTFN')],['lx',$('#bdTXmx')],['lx',$('#bdTXeq')],['lx',$('#bdTXts')],['lx',$('#bdTXgi')],['lx',$('#bdTXlp')],['lx',$('#bdTXtk')],['i',$('#bdTI')],['k',$('#bdTK')],['n',$('#bdTN')],['rs',$('#bdTRS')],['g',$('#bdTG')],['st',$('#bdTST')],['lv',$('#bdTLV')],['dp',$('#bdTDP')],['xy',$('#bdTXY')],['xf',$('#bdTXF')],['ro',$('#bdTRO')],['ax',$('#bdTAX')],['z',$('#bdTZ')],['e',$('#bdTE')],['ps',$('#bdTPS')]];
+  var bdTypes=[['cam',$('#bdTCAM')],['pv',$('#bdTPV')],['hl',$('#bdTHL')],['sh',$('#bdTSH')],['bu',$('#bdTBU')],['pw',$('#bdTPW')],['tp',$('#bdTTP')],['sw',$('#bdTSW')],['wn',$('#bdTWN')],['dm',$('#bdTDM')],['pd',$('#bdTPD')],['jg',$('#bdTJG')],['tl',$('#bdTTL')],['s',$('#bdTS')],['j',$('#bdTJ')],['d',$('#bdTD')],['m',$('#bdTM')],['l',$('#bdTL')],['t',$('#bdTT')],['b',$('#bdTB')],['w',$('#bdTW')],['a',$('#bdTA')],['y',$('#bdTY')],['f',$('#bdTF')],['f',$('#bdTFN')],['lx',$('#bdTXmx')],['lx',$('#bdTXeq')],['lx',$('#bdTXts')],['lx',$('#bdTXgi')],['lx',$('#bdTXlp')],['lx',$('#bdTXtk')],['i',$('#bdTI')],['k',$('#bdTK')],['n',$('#bdTN')],['rs',$('#bdTRS')],['g',$('#bdTG')],['st',$('#bdTST')],['lv',$('#bdTLV')],['dp',$('#bdTDP')],['xy',$('#bdTXY')],['xf',$('#bdTXF')],['ro',$('#bdTRO')],['ax',$('#bdTAX')],['z',$('#bdTZ')],['e',$('#bdTE')],['ps',$('#bdTPS')]];
   var bdRat=(typeof document.querySelectorAll==='function')?[].slice.call(document.querySelectorAll('.bdRat')):[$('.bdRat'),$('.bdRat'),$('.bdRat'),$('.bdRat')], bdMixRow=$('#bdMixRow');
   bdRat.forEach(function(sel){[100,75,50,25,-25,-50,-75,-100].forEach(function(v){bdOpt(sel,String(v),(v>0?'+':'')+v+'%')});sel.value='100'});
   var BPRE={bdTFN:{nd:1},bdTXmx:{t:'mx'},bdTXeq:{t:'eq'},bdTXts:{t:'ts'},bdTXgi:{t:'gi'},bdTXlp:{t:'lp'},bdTXtk:{t:'tk'}}, bdBtn=null, bdK='s', bdEditing=false, bdPick=null, bdPickAt=0, bdW=[], dashAdd=false;
@@ -4167,7 +4185,7 @@ try{
   function bdFill(){
     if(!bdSel[0]) return;
     var chans=activeIdx(), tank=bdMode.value==='tank';
-    var n=(bdK==='e'||bdK==='dm'||bdK==='z'||bdK==='pv'||bdK==='hl'||bdK==='rs'||bdK==='ps'||bdK==='tl')?0:(bdK==='j'||bdK==='w'||bdK==='dp'||bdK==='xy'||bdK==='xf'||bdK==='cam')?2:(bdK==='d'||bdK==='m'?4:1);
+    var n=(bdK==='e'||bdK==='dm'||bdK==='z'||bdK==='pv'||bdK==='hl'||bdK==='sh'||bdK==='bu'||bdK==='pw'||bdK==='tp'||bdK==='rs'||bdK==='ps'||bdK==='tl')?0:(bdK==='j'||bdK==='w'||bdK==='dp'||bdK==='xy'||bdK==='xf'||bdK==='cam')?2:(bdK==='d'||bdK==='m'?4:1);
     var L=bdK==='w'?['Output A','Output B']:bdK==='cam'?['Speed (bar & number)','Steering (path lines)']:bdK==='xy'?['X (left / right)','Y (up / down)']:bdK==='xf'?['Left side','Right side']:bdK==='ro'||bdK==='ax'?['Channel']:bdK==='sw'?['Swing channel']:bdK==='wn'?['Winch channel']:bdK==='pd'?['Drive channel']:bdK==='jg'?['Channel']:(bdK==='l'||bdK==='t'||bdK==='b'||bdK==='g'||bdK==='st'||bdK==='lv'||bdK==='n'||bdK==='a'||bdK==='y'||bdK==='f'||bdK==='i'||bdK==='k')?[bdK==='l'?'Light channel':'Channel']:bdK==='m'?['Channel 1','Channel 2','Channel 3','Channel 4']:((bdK==='s')?['Channel']:
       (bdK==='dp'?(tank?['Left motor','Right motor']:['Drive','Steer']):
       (bdK==='j'?(tank?['Left motor','Right motor']:['Drive','Steer']):
@@ -5286,6 +5304,10 @@ try{
     if(k==='xy') return L?[12,14]:[16,16];
     if(k==='cam') return L?[22,14]:[24,14];
     if(k==='hl') return L?[10,12]:[14,12]; // build 280: tilt meter (LEGO Technic hub)
+    // build 285: slope hold, bump stop, current and voltage graph, trip log
+    if(k==='sh'||k==='bu') return L?[10,12]:[14,12];
+    if(k==='pw') return L?[16,12]:[24,12];
+    if(k==='tp') return L?[14,14]:[24,15];
     if(k==='pv') return L?[22,14]:[24,14]; // build 164: practice view, same size as the camera
     if(k==='xf') return L?[16,12]:[20,12];
     if(k==='ro') return L?[10,12]:[14,12];
@@ -6668,6 +6690,10 @@ try{
         // build 280: tilt meter from the LEGO Technic hub's own tilt sensor
         bdHead(el,'Tilt meter',it,false);
         if(window.mk6TiltBuild) window.mk6TiltBuild(el);
+      }else if(it.k==='sh'||it.k==='bu'||it.k==='pw'||it.k==='tp'){
+        // build 285: LEGO widgets (slope hold, bump stop, current and voltage, trip log)
+        bdHead(el,{sh:'Slope hold',bu:'Bump stop',pw:'Current & voltage',tp:'Trip log'}[it.k],it,false);
+        var l5f={sh:window.mk6SlopeBuild,bu:window.mk6BumpBuild,pw:window.mk6PowerBuild,tp:window.mk6TripBuild}[it.k];if(l5f) l5f(el);
       }else if(it.k==='pv'){
         // build 164: practice view on the board, the same virtual model as the Practice card
         bdHead(el,'Practice view',it,false);
@@ -7577,7 +7603,7 @@ try{
   $('#bdAdd').addEventListener('click',function(){
     if(C.board.length>=16){bdNote.textContent='The board is full (16 controls).';return}
     var v=bdSel.map(function(s){return s.value});
-    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
+    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='sh'&&bdK!=='bu'&&bdK!=='pw'&&bdK!=='tp'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
     var ww=bdWideChk.checked?2:1, m=bdMode.value==='tank'?'tank':'axis', n=v.map(function(x){return Math.round(+x)});
     var hd=!bdSpring.checked;
     if(bdK==='w'){
@@ -7622,6 +7648,7 @@ try{
     else if(bdK==='z') C.board.push({k:'z',w:ww,a:15});
     else if(bdK==='pv') C.board.push({k:'pv',w:2});
     else if(bdK==='hl') C.board.push({k:'hl',w:ww});
+    else if(bdK==='sh'||bdK==='bu'||bdK==='pw'||bdK==='tp'){if(C.board.some(function(o){return o.k===bdK})){bdNote.textContent='The board already has this widget.';return}C.board.push({k:bdK,w:ww})}
     else if(bdK==='ps') C.board.push({k:'ps',w:ww,hd:500,md:0,o0:1,o1:1,o2:1,o3:1,o4:1,o5:1});
     else if(bdK==='rs') C.board.push({k:'rs',w:ww,p:100,ns:6,s:0});
     else if(bdK==='t'){
@@ -9939,13 +9966,13 @@ return API;
   var LG_PNAME={lg_m:'Motor M',lg_l:'Motor L',lg_xl:'Motor XL'};
   var LG_DEV={1:'Simple motor',2:'Train motor',8:'Lights',38:'Motor M',46:'Motor L',47:'Motor XL',48:'Angular motor M',49:'Angular motor L',65:'Small angular motor',75:'Angular motor M',76:'Angular motor L'};
   var LG_WHEELS=[0,30,43,49,56,62,68,81,94,107];
-  function lgO(){if(!C.lg||typeof C.lg!=='object') C.lg={guard:true,tip:0,btn:'estop',wheel:0,drv:-1};return C.lg}
+  function lgO(){if(!C.lg||typeof C.lg!=='object') C.lg={guard:true,tip:0,btn:'estop',wheel:0,drv:-1,hold:false,bump:0,buzz:10};return C.lg}
   function lgInf(h){var a=LG.info[h];return a&&typeof a==='object'?a:null}
   function lgOf(i){var s=(i/PER)|0,h=activeSlots().indexOf(s);return h<0?null:lgInf(h)}
   function lgTacho(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_TACHO.indexOf(d.dev[i%PER])>=0)}
   function lgOn(){return !!(NB&&NB.hubInfo)&&S.connected&&RH()&&activeSlots().some(function(s){return isHall(s)})}
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
-  function lgFast(){return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')}
+  function lgFast(){return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw,#boardGrid .l5w')}
   function lgPoll(){
     var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(lgFast()?200:1000);
     if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;return}
@@ -9986,6 +10013,7 @@ return API;
   // ---- 3 / 7 / 11 · stuck motor, tip-over, weak signal and low hub battery ----
   window.onHubEvent=function(h,kind,port){
     var s=activeSlots()[h];if(s==null) return;
+    if(l5Event(h,s,kind,port)) return;
     if(kind==='button'){var j=lgO().btn;if(j&&window.mk6PadAct){window.mk6PadAct(j);toast('Hub '+(s+1)+' button: '+lgActName(j)+'.',2000)}return}
     if(kind==='tip'){LG.tip=true;feedback('estop');if(window.mk6PadEv) window.mk6PadEv('estop');toast('Hub '+(s+1)+' tipped over. Every motor stopped. Let go of the controls and stand the model up.',7000);v2AlKey='';v2Alerts();return}
     if(kind==='tipok'){LG.tip=false;toast('Model is upright again.',2500);v2AlKey='';v2Alerts();return}
@@ -9993,18 +10021,20 @@ return API;
       toast('Motor on Hub '+(s+1)+' port '+L[port]+(C.ch[i]&&C.ch[i].name?' ('+C.ch[i].name+')':'')+' is stuck, so it stopped. Let go of the control to try again.',6000);v2AlKey='';v2Alerts()}
   };
   function lgWatch(now){
-    var tip=false,any=false;
-    activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;if(d.lego){any=true;if(d.tip===1) tip=true}
+    var tip=false,any=false,bump=false;
+    activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;if(d.lego){any=true;if(d.tip===1) tip=true;if(d.bump===1) bump=true}
       if(d.rssi!=null&&d.rssi<-85){if(!LG.weakAt[h]) LG.weakAt[h]=now;
         if(now-LG.weakAt[h]>3000&&!LG.weak[h]){LG.weak[h]=true;feedback('warn');if(window.mk6PadEv) window.mk6PadEv('weak');toast('Weak signal to Hub '+(s+1)+' ('+d.rssi+' dBm). Move closer before the link drops.',5000);v2AlKey=''}}
       else if(d.rssi==null||d.rssi>=-80){LG.weakAt[h]=0;if(LG.weak[h]){LG.weak[h]=false;v2AlKey=''}}
       if(d.lego&&d.bat>=0){if(d.bat<=20&&!LG.batWarned[h]){LG.batWarned[h]=true;toast('Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%. Change the batteries soon.',6000);v2AlKey=''}
         if(d.bat>=30) LG.batWarned[h]=false}});
     if(any&&tip!==LG.tip){LG.tip=tip;v2AlKey=''}
+    if(any&&bump!==L5.bump){L5.bump=bump;v2AlKey=''}
   }
   function lgWeakMsg(){var o='';if(!LG) return o;activeSlots().forEach(function(s,h){if(!o&&LG.weak[h]){var d=lgInf(h);o='Weak signal to Hub '+(s+1)+(d&&d.rssi!=null?' ('+d.rssi+' dBm)':'')+'. Hold the phone closer to the model.'}});return o}
   function lgAlertList(){var o=[];if(!LG||!S.connected) return o;
     if(LG.tip) o.push(['Model tipped over','Every motor stopped. Stand it up and let go of the controls']);
+    l5Alerts(o);
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;
       if(Array.isArray(d.stall)) d.stall.forEach(function(v,p){if(v===1) o.push(['Motor stuck \u00b7 Hub '+(s+1)+' port '+L[p],'It stopped. Let go of the control to try again'])});
       if(LG.weak[h]) o.push(['Weak signal \u00b7 Hub '+(s+1),(d.rssi!=null?d.rssi+' dBm. ':'')+'Hold the phone closer before the link drops']);
@@ -10037,7 +10067,7 @@ return API;
     b.innerHTML='<svg viewBox="55 3 210 210" aria-hidden="true"><defs><radialGradient id="hlGl" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#2d5a3a"/><stop offset=".8" stop-color="#16301f"/><stop offset="1" stop-color="#0c1a11"/></radialGradient>'+
       '<radialGradient id="hlBu" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e8fff0"/><stop offset="1" stop-color="#9fd8b0"/></radialGradient></defs>'+
       '<circle cx="160" cy="108" r="98" fill="#121418" stroke="#3a3f48" stroke-width="2"/><circle class="hl-gl" cx="160" cy="108" r="'+HL_R+'" fill="url(#hlGl)"/>'+rings+
-      '<path class="hl-x" d="M72 108H248M160 20V196"/><circle class="hl-stop" cx="160" cy="108" r="77"/>'+trail+
+      '<path class="hl-x" d="M72 108H248M160 20V196"/><circle class="hl-band" cx="160" cy="108" r="66"/><circle class="hl-stop" cx="160" cy="108" r="77"/>'+trail+
       '<g class="hl-bub"><circle class="hl-halo" r="19"/><g class="hl-mach"><image class="hl-mi" x="-26" y="-14" width="52" height="26.4" preserveAspectRatio="xMidYMid meet"/></g></g>'+
       '<g class="hl-knob" role="slider" aria-label="Tip-over stop"><circle r="22" fill="transparent"/><circle class="hl-kd" r="8"/></g><text class="hl-kt" x="0" y="0"></text></svg>'+
       // build 283: the readings sit beside the level (under it on a tall, narrow card) so the level fills the card
@@ -10047,11 +10077,13 @@ return API;
     // too narrow for the readings beside the level: put them under it
     function fit(){var w=b.clientWidth,h=b.clientHeight;if(w&&h) b.classList.toggle('col',w<h+100)}
     if(window.ResizeObserver) new ResizeObserver(fit).observe(b);fit();
-    var sv=b.querySelector('svg'),bub=b.querySelector('.hl-bub'),tr=[].slice.call(b.querySelectorAll('.hl-tr')),ring=b.querySelector('.hl-stop'),kn=b.querySelector('.hl-knob'),kt=b.querySelector('.hl-kt'),
+    var sv=b.querySelector('svg'),bub=b.querySelector('.hl-bub'),tr=[].slice.call(b.querySelectorAll('.hl-tr')),ring=b.querySelector('.hl-stop'),band=b.querySelector('.hl-band'),kn=b.querySelector('.hl-knob'),kt=b.querySelector('.hl-kt'),
       mi=b.querySelector('.hl-mi'),mch=b.querySelector('.hl-mach'),big=b.querySelector('.hl-big'),tx=b.querySelector('b'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),k0='',hist=[],drag=null;
     function txs(a,c){tx.children[0].textContent=a;tx.children[1].textContent=c?' \u00b7 ':'';tx.children[2].textContent=c}
     function stopAt(lim){var r=lim?lim*HL_K:HL_R+4,a=-Math.PI/4,x=160+r*Math.cos(a),y=108+r*Math.sin(a);
-      ring.setAttribute('r',r.toFixed(1));ring.classList.toggle('off',!lim);kn.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');kn.classList.toggle('off',!lim);
+      ring.setAttribute('r',r.toFixed(1));ring.classList.toggle('off',!lim);
+      // build 285: the amber band is where the phone buzzes before the stop (Tilt buzz)
+      var bz=lim?Math.min(lgO().buzz||0,lim):0;band.classList.toggle('off',!bz);if(bz){band.setAttribute('r',((lim-bz/2)*HL_K).toFixed(1));band.setAttribute('stroke-width',(bz*HL_K).toFixed(1))}kn.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');kn.classList.toggle('off',!lim);
       kn.setAttribute('aria-valuenow',lim||0);kt.setAttribute('x',(x+12).toFixed(1));kt.setAttribute('y',(y-8).toFixed(1));kt.textContent=lim?lim+'\u00b0':'Off'}
     function setTip(v,quiet){var g=lgO();if(g.tip===v) return;g.tip=v;save();if(S.connected) sendHallCfg();k0='';if(!quiet) toast(v?'Every motor stops if the model leans past '+v+'\u00b0.':'Tip-over stop off.',3000)}
     // drag the knob: its distance from the centre is the stop angle, in 5 degree steps
@@ -10067,7 +10099,7 @@ return API;
     // build 284 (Azim): the model's machine picture rides on the level in place of the bubble (backhoe when it has none)
     var loop=function(){if(!el.isConnected) return;
       var ms=window.mk6MachSrc?window.mk6MachSrc():'img/mach/backhoe.webp';if(mi.getAttribute('href')!==ms) mi.setAttribute('href',ms);
-      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
+      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(g.buzz||0)+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
         if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');mch.setAttribute('transform','');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
             big.textContent='\u2014';txs('\u2014','');sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
@@ -10093,7 +10125,7 @@ return API;
     var bx=$('#lgBox');if(!bx||!LG) return;var sl=activeSlots().filter(function(s){return isLego(s)});
     bx.hidden=!sl.length;if(!sl.length){bx.innerHTML='';bx._k='';return}
     var g=lgO(),live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d?[d.bat,d.rssi,(d.dev||[]).join('.'),(d.stall||[]).join('')].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),Math.round(LG.trip*100),(C.hubNames||[]).join('/')].join('#');
+    var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,g.hold,g.bump,g.buzz,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),Math.round(LG.trip*100),(C.hubNames||[]).join('/')].join('#');
     if(bx._k===key||bx.contains(document.activeElement)&&document.activeElement.tagName==='INPUT') return;bx._k=key;
     bx.innerHTML='<p class="hst-h">LEGO hubs</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),card=document.createElement('div');card.className='lg-hub';
@@ -10129,13 +10161,17 @@ return API;
     bx.appendChild(lgSel('Green hub button',(window.mk6PadActs||[['','Nothing'],['estop','E-Stop']]),g.btn,function(v){g.btn=v;save();toast(v?'The hub\u2019s green button now does: '+lgActName(v)+'. Hold it 3 s to switch the hub off as usual.':'The hub\u2019s green button does nothing here.',4000)}));
     bx.appendChild(lgSel('Stuck motor guard',[['1','On (recommended)'],['0','Off']],g.guard?'1':'0',function(v){g.guard=v==='1';save();if(S.connected) sendHallCfg()}));
     if(lim) bx.appendChild(lgSel('Tip-over stop (Technic hub)',LG_TIPS,g.tip,function(v){g.tip=+v||0;save();if(S.connected) sendHallCfg();toast(g.tip?'Every motor stops if the model leans past '+g.tip+'\u00b0.':'Tip-over stop off.',3500)}));
+    // build 285: slope hold, bump stop and tilt buzz
+    bx.appendChild(lgSel('Slope hold',[['0','Off'],['1','On (let-go motors hold)']],g.hold?'1':'0',function(v){g.hold=v==='1';save();if(S.connected) sendHallCfg();toast(g.hold?'Slope hold on: a LEGO motor you let go keeps holding its place.':'Slope hold off.',3500)}));
+    if(lim) bx.appendChild(lgSel('Bump stop (Technic hub)',L5_BUMPS,g.bump||0,function(v){g.bump=+v||0;save();if(S.connected) sendHallCfg();toast(g.bump?'Every motor stops on a bump harder than '+(g.bump/100)+' g.':'Bump stop off.',3500)}));
+    if(lim) bx.appendChild(lgSel('Tilt buzz',L5_BUZZ,g.buzz||0,function(v){g.buzz=+v||0;save();toast(g.buzz?'The phone buzzes '+g.buzz+'\u00b0 before the tip-over stop.':'Tilt buzz off.',3500)}));
     bx.appendChild(lgSel('Wheel size',LG_WHEELS.map(function(w){return [w,w?w+' mm':'Off (estimate km/h)']}),g.wheel,function(v){g.wheel=+v||0;save();bx._k='';lgBoxPaint()}));
     if(g.wheel){var dr=activeIdx().filter(function(i){return isLego((i/PER)|0)&&!isLight(i)});
       bx.appendChild(lgSel('Drive motor (for distance)',[[-1,'First LEGO motor']].concat(dr.map(function(i){return [i,tagOf(i)+' \u00b7 '+C.ch[i].name]})),g.drv,function(v){g.drv=+v;save()}));
       var tr=document.createElement('div');tr.className='hst-row lg-trip';var di=lgDrv(),km=di>=0?window.mk6LgKmh(di):null;
       tr.innerHTML='<span></span><button class="btn" type="button">Reset</button>';tr.querySelector('span').textContent='Trip '+lgTripTx()+(km!=null?' \u00b7 now '+km.toFixed(1)+' km/h':'');
       tr.querySelector('button').addEventListener('click',function(){LG.trip=0;bx._k='';lgBoxPaint()});bx.appendChild(tr)}
-    var n=document.createElement('p');n.className='note';n.textContent='Battery, signal and motors come from the hub itself. Tap a motor to make it hold its speed (constant speed). The stuck motor guard stops a motor that has power but cannot turn for about 1 second. Wheel size turns motor turns into real km/h on km/h meters.';bx.appendChild(n);
+    var n=document.createElement('p');n.className='note';n.textContent='Battery, signal and motors come from the hub itself. Tap a motor to make it hold its speed (constant speed). The stuck motor guard stops a motor that has power but cannot turn for about 1 second. Wheel size turns motor turns into real km/h on km/h meters. Slope hold keeps a let-go motor in its place. Bump stop stops every motor on a crash or a fall.';bx.appendChild(n);
   }
   window.mk6LgBox=lgBoxPaint;
 
@@ -10194,9 +10230,194 @@ return API;
   // reconnect a chosen remote when the app starts, and keep its panel fresh while the Gamepad screen is open
   setTimeout(function(){var r=lgrO();if(r.on&&r.a) lgrConnect(true);else lgrPaint()},1500);
   setInterval(function(){if(!document.hidden&&$('#lgRemBox')&&$('#lgRemBox').offsetParent!==null) lgrPaint()},3000);
+  // ---- Build 285 (Azim's pick of the six sketches): slope hold, bump stop, current and voltage graph, trip log,
+  // find a motor's ends by itself and a tilt buzz before the tip-over stop. The hub does the safety part (LegoHub.java);
+  // these are the widgets, the settings and the trip log. All four widgets read the first LEGO hub of the model.
+  var L5={pw:[],pwAt:0,bump:false,buzzAt:0,cur:null,clr:0};
+  // pending "Find ends" answers, by channel
+  var LGF={};
+  var L5_BUMPS=[[0,'Off'],[200,'2 g'],[300,'3 g'],[400,'4 g'],[500,'5 g']];
+  var L5_BUZZ=[[0,'Off'],[5,'5\u00b0 before the stop'],[10,'10\u00b0 before the stop']];
+  function l5Hub(){var sl=activeSlots();for(var h=0;h<sl.length;h++){var d=lgInf(h);if(d&&d.lego) return {d:d,h:h,s:sl[h]}}return null}
+  function l5El(tag,cls,txt){var e=document.createElement(tag);if(cls) e.className=cls;if(txt!==undefined) e.textContent=txt;return e}
+  function l5Loop(el,fn,ms){var t=setInterval(function(){if(!el.isConnected){clearInterval(t);return}if(!document.hidden&&el.offsetParent!==null) fn()},ms||200);fn()}
+  function l5Cfg(){var g=lgO();save();if(S.connected) sendHallCfg();return g}
+
+  // hub events: hard bump, every control let go after it, and the answer to Find ends
+  function l5Event(h,s,kind,port){
+    if(kind==='bump'){L5.bump=true;feedback('estop');if(window.mk6PadEv) window.mk6PadEv('estop');
+      toast('Hard bump on Hub '+(s+1)+'. Every motor stopped. Let go of the controls to drive again.',7000);v2AlKey='';v2Alerts();return true}
+    if(kind==='bumpok'){L5.bump=false;toast('Controls let go. You can drive again.',2500);v2AlKey='';v2Alerts();return true}
+    if(kind==='ends'||kind==='endsfail'){var i=s*PER+port,f=LGF[i];delete LGF[i];if(!f) return true;
+      if(kind==='endsfail'){f(null,null);return true}
+      var d=null;try{var a=JSON.parse(NB.hubInfo()||'[]');d=a[h]}catch(_){d=lgInf(h)}
+      var q=d&&Array.isArray(d.fnd)?d.fnd[port]:null;if(Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])) f(+q[0],+q[1]);else f(null,null);return true}
+    return false}
+  function l5Alerts(o){if(L5.bump) o.push(['Hard bump','Every motor stopped. Let go of the controls to drive again'])}
+
+  // ---- 6 · tilt buzz: the phone vibrates when the model leans close to the red stop angle, faster the closer it gets ----
+  setInterval(function(){
+    var g=lgO(),t=LG.tilt,lim=g.tip||0,bz=g.buzz||0;if(!t||!lim||!bz||!S.connected||LG.tip||document.hidden) return;
+    var q=hlLean(t),w=Math.max(Math.abs(q.x),Math.abs(q.y));if(w<lim-bz) return;
+    var now=Date.now(),gap=w>=lim-bz/2?700:1300;if(now-L5.buzzAt<gap) return;L5.buzzAt=now;
+    try{if(NB&&NB.haptic) NB.haptic('warn');else if(navigator.vibrate) navigator.vibrate([120,80,120])}catch(_){}
+  },150);
+
+  // ---- 4 · trip log: each drive (connect to disconnect) is kept with distance, top speed, biggest lean and drive time ----
+  function l5Trips(){var a=store.prefs.trips;if(!Array.isArray(a)) a=store.prefs.trips=[];return a}
+  function l5Name(){var p=activeProfile();return p&&p.name?String(p.name).slice(0,24):'Model'}
+  setInterval(function(){
+    var now=Date.now(),hb=S.connected?l5Hub():null,c=L5.cur;
+    if(hb){
+      if(!c) c=L5.cur={t:now,n:l5Name(),d0:LG.trip,v:0,l:0,s:0,at:now};
+      var dt=Math.min(2,(now-c.at)/1000);c.at=now;
+      var di=lgDrv(),k=di>=0?window.mk6LgKmh(di):null;if(k!=null&&k>c.v) c.v=k;
+      if(LG.tilt){var q=hlLean(LG.tilt),ln=Math.max(Math.abs(q.x),Math.abs(q.y));if(ln>c.l) c.l=ln}
+      var mv=Array.isArray(hb.d.spd)&&hb.d.spd.some(function(v,p){return Math.abs(+v||0)>=20&&LG_TACHO.indexOf((hb.d.dev||[])[p])>=0});
+      if(mv) c.s+=dt;
+      // the sim / a model without wheel size still counts drive time and lean
+    }else if(c){
+      L5.cur=null;var m=Math.max(0,(LG.trip-c.d0)*1000);
+      if(c.s>=3||m>=1){var a=l5Trips();a.unshift({t:c.t,n:c.n,m:Math.round(m),v:Math.round(c.v*10)/10,l:Math.round(c.l),s:Math.round(c.s)});if(a.length>30) a.length=30;save()}
+    }
+  },500);
+  function l5Dist(m){return m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km'}
+  function l5Dur(s){s=Math.round(s);return s<60?s+' s':Math.floor(s/60)+' min '+(s%60<10?'0':'')+(s%60)+' s'}
+  function l5When(t){var d=new Date(t),n=new Date(),p=function(v){return (v<10?'0':'')+v};
+    return (d.toDateString()===n.toDateString()?'Today':d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()])+' '+p(d.getHours())+':'+p(d.getMinutes())}
+
+  // ---- 1 · Slope hold widget (sh): a let-go motor keeps holding its place so the model does not roll down ----
+  window.mk6SlopeBuild=function(el){
+    var b=l5El('div','l5w l5sh');
+    b.innerHTML='<button type="button" class="l5-tog" role="switch" aria-checked="false" aria-label="Slope hold">'+
+      '<svg viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="l5Gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4350"/><stop offset="1" stop-color="#1b2028"/></linearGradient></defs>'+
+      '<g class="l5-sl"><path d="M4 70 L116 70 L116 34 Z" fill="url(#l5Gr)" stroke="#5a6270"/>'+
+      '<g transform="translate(64 50) rotate(-17.8)"><rect x="-17" y="-15" width="34" height="13" rx="3" class="l5-car"/><rect x="-9" y="-22" width="16" height="8" rx="2" class="l5-car"/>'+
+      '<circle cx="-10" cy="0" r="5" class="l5-wh"/><circle cx="10" cy="0" r="5" class="l5-wh"/></g></g>'+
+      '<g class="l5-lk" transform="translate(22 14)"><rect x="-8" y="-1" width="16" height="12" rx="2.5"/><path d="M-5 -1 v-4 a5 5 0 0 1 10 0 v4" fill="none" stroke-width="2.4"/></g></svg>'+
+      '<span class="l5-st">Off</span></button>'+
+      '<div class="l5-info"><span class="l5-big">\u2014</span><span class="l5-sub">slope</span><div class="l5-ports"></div><small></small></div>';
+    el.appendChild(b);
+    var tg=b.querySelector('.l5-tog'),st=b.querySelector('.l5-st'),big=b.querySelector('.l5-big'),ps=b.querySelector('.l5-ports'),sm=b.querySelector('small'),sl=b.querySelector('.l5-sl'),k0='';
+    tg.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;var g=lgO();g.hold=!g.hold;l5Cfg();feedback(g.hold?'ok':'tap');k0='';
+      toast(g.hold?'Slope hold on: a LEGO motor you let go keeps holding its place.':'Slope hold off: let-go motors coast as before.',3500)});
+    l5Loop(el,function(){var g=lgO(),hb=S.connected?l5Hub():null,t=LG.tilt,on=!!g.hold;
+      var q=t?hlLean(t):null,slope=q?Math.round(q.y):null;
+      var ports=[];if(hb&&Array.isArray(hb.d.dev)) hb.d.dev.forEach(function(ty,p){if(LG_TACHO.indexOf(ty)>=0&&p<hubPorts(hb.s)) ports.push([p,Math.abs(+(hb.d.spd||[])[p]||0)<20])});
+      var k=[on,!!hb,slope,ports.map(function(x){return x.join(':')}).join(','),hb&&hb.d.hold].join('|');if(k===k0) return;k0=k;
+      tg.setAttribute('aria-checked',String(on));b.classList.toggle('on',on);st.textContent=on?'Holding':'Off';
+      sl.setAttribute('transform',slope==null?'':'rotate('+(-Math.max(-25,Math.min(25,slope))*.6).toFixed(1)+' 60 52)');
+      big.textContent=slope==null?'\u2014':(slope>0?'+':slope<0?'\u2212':'')+Math.abs(slope)+'\u00b0';
+      ps.innerHTML='';ports.forEach(function(x){var c=l5El('span','l5-pt'+(on&&x[1]?' hold':on?' run':''));c.innerHTML='<b></b><i></i>';c.querySelector('b').textContent=L[x[0]];
+        c.querySelector('i').textContent=on?(x[1]?'hold':'drive'):'coast';ps.appendChild(c)});
+      sm.textContent=!S.connected?'Connect a LEGO hub':!hb?'Waiting for the hub\u2026':!ports.length?'No LEGO smart motor found':on?'Let go and the motors hold':'Tap to hold on slopes'});
+  };
+
+  // ---- 2 · Bump stop widget (bu): the push the hub feels (g), the last peak, and the limit that stops every motor ----
+  var BU_MAX=6,BU_A0=135,BU_SW=270;
+  function buXY(r,g){var a=(BU_A0+BU_SW*Math.max(0,Math.min(BU_MAX,g))/BU_MAX)*Math.PI/180;return [100+r*Math.cos(a),100+r*Math.sin(a)]}
+  window.mk6BumpBuild=function(el){
+    var b=l5El('div','l5w l5bu'),seg='';
+    for(var k=0;k<36;k++){var g0=k/36*BU_MAX,p1=buXY(80,g0+.04),p2=buXY(80,g0+BU_MAX/36-.04),p3=buXY(66,g0+BU_MAX/36-.04),p4=buXY(66,g0+.04);
+      seg+='<path class="bu-sg" data-g="'+g0.toFixed(3)+'" d="M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+'A80 80 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+'L'+p3[0].toFixed(1)+' '+p3[1].toFixed(1)+'A66 66 0 0 0 '+p4[0].toFixed(1)+' '+p4[1].toFixed(1)+'Z"/>'}
+    var lab='';[0,1,2,3,4,5,6].forEach(function(v){var p=buXY(54,v);lab+='<text class="bu-lb" x="'+p[0].toFixed(1)+'" y="'+(p[1]+3.5).toFixed(1)+'">'+v+'</text>'});
+    b.innerHTML='<svg viewBox="12 14 176 168" aria-hidden="true"><defs><radialGradient id="buKn" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a6376"/><stop offset=".6" stop-color="#2a303b"/><stop offset="1" stop-color="#14181f"/></radialGradient></defs>'+
+      '<circle cx="100" cy="100" r="88" fill="#121418" stroke="#3a3f48" stroke-width="2"/>'+seg+lab+
+      '<path class="bu-lim" d=""/><path class="bu-pk" d=""/><circle cx="100" cy="100" r="34" fill="url(#buKn)" stroke="#0d1015" stroke-width="2"/>'+
+      '<text class="bu-v" x="100" y="104">\u2014</text><text class="bu-u" x="100" y="120">g</text></svg>'+
+      '<div class="l5-info"><span class="l5-big">\u2014</span><span class="l5-sub">peak, 2 s</span><div class="l5-chips" role="radiogroup" aria-label="Bump stop limit"></div><small></small></div>';
+    el.appendChild(b);
+    var sgs=[].slice.call(b.querySelectorAll('.bu-sg')),v=b.querySelector('.bu-v'),lim=b.querySelector('.bu-lim'),pk=b.querySelector('.bu-pk'),big=b.querySelector('.l5-big'),ch=b.querySelector('.l5-chips'),sm=b.querySelector('small'),k0='';
+    L5_BUMPS.forEach(function(o){var c=l5El('button','l5-chip',o[1]);c.type='button';c.setAttribute('role','radio');c.setAttribute('data-v',o[0]);
+      c.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;var g=lgO();g.bump=o[0];l5Cfg();feedback('tick');k0='';
+        toast(o[0]?'Every motor stops on a bump harder than '+o[1]+'.':'Bump stop off.',3000)});ch.appendChild(c)});
+    function tick(g,r0,r1){var a=buXY(r0,g),z=buXY(r1,g);return 'M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'L'+z[0].toFixed(1)+' '+z[1].toFixed(1)}
+    l5Loop(el,function(){var g=lgO(),hb=S.connected?l5Hub():null,acc=hb&&hb.d.acc>=0?hb.d.acc/100:null,p=hb&&hb.d.pk>=0?hb.d.pk/100:null,lm=(g.bump||0)/100;
+      var k=[acc,p,lm,L5.bump,!!hb].join('|');if(k===k0) return;k0=k;
+      sgs.forEach(function(s){var g0=+s.getAttribute('data-g'),on=acc!=null&&g0<acc;s.setAttribute('class','bu-sg'+(on?(lm&&g0>=lm?' r':lm&&g0>=lm*.75?' y':' g'):'')+(p!=null&&g0<p&&!on?' pk':''))});
+      lim.setAttribute('d',lm?tick(lm,62,86):'');pk.setAttribute('d',p!=null&&p>.05?tick(p,64,84):'');
+      v.textContent=acc==null?'\u2014':acc.toFixed(1);big.textContent=p==null?'\u2014':p.toFixed(1)+' g';
+      [].forEach.call(ch.children,function(c){c.setAttribute('aria-checked',String(+c.getAttribute('data-v')===(g.bump||0)))});
+      b.classList.toggle('stop',!!L5.bump);
+      sm.textContent=L5.bump?'Stopped: hard bump. Let go of the controls':!S.connected?'Connect a LEGO Technic hub':!hb?'Waiting for the hub\u2026':acc==null?'No Technic hub motion sensor':lm?'Stops above '+lm+' g':'Bump stop off'});
+  };
+
+  // ---- 3 · Current and voltage graph (pw): the last minute of the hub's current (A) and battery voltage (V) ----
+  var PW_N=240,PW_MS=250;
+  setInterval(function(){var hb=S.connected?l5Hub():null;if(!hb){if(L5.pw.length&&!S.connected) L5.pwAt=0;return}
+    var now=Date.now();if(now-L5.pwAt<PW_MS-20) return;L5.pwAt=now;
+    var a=hb.d.ma>=0?hb.d.ma:null,mv=hb.d.mv>=0?hb.d.mv:null;if(a==null&&mv==null) return;
+    L5.pw.push([now,a,mv]);while(L5.pw.length>PW_N) L5.pw.shift()},PW_MS);
+  window.mk6PowerBuild=function(el){
+    var b=l5El('div','l5w l5pw'),W=300,H=132,X0=34,X1=W-34,Y0=10,Y1=H-20,grid='';
+    for(var k=0;k<=4;k++){var y=Y0+(Y1-Y0)*k/4;grid+='<path class="pw-gd" d="M'+X0+' '+y+'H'+X1+'"/>'}
+    for(var j=0;j<=6;j++){var x=X0+(X1-X0)*j/6;grid+='<path class="pw-gd v" d="M'+x+' '+Y0+'V'+Y1+'"/><text class="pw-tx" x="'+x+'" y="'+(H-6)+'">'+(j===6?'now':'-'+(60-j*10)+'s')+'</text>'}
+    b.innerHTML='<div class="pw-top"><span class="pw-a"><b>\u2014</b><i>current</i></span><span class="pw-v"><b>\u2014</b><i>battery</i></span><span class="pw-w"><b>\u2014</b><i>power</i></span></div>'+
+      '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><rect x="'+X0+'" y="'+Y0+'" width="'+(X1-X0)+'" height="'+(Y1-Y0)+'" class="pw-bg"/>'+grid+
+      '<path class="pw-af" d=""/><path class="pw-al" d=""/><path class="pw-vl" d=""/>'+
+      '<g class="pw-ya"></g><g class="pw-yv"></g></svg><small></small>';
+    el.appendChild(b);
+    var aB=b.querySelector('.pw-a b'),vB=b.querySelector('.pw-v b'),wB=b.querySelector('.pw-w b'),af=b.querySelector('.pw-af'),al=b.querySelector('.pw-al'),vl=b.querySelector('.pw-vl'),
+      ya=b.querySelector('.pw-ya'),yv=b.querySelector('.pw-yv'),sm=b.querySelector('small'),k0='';
+    function nice(v){var s=[.5,1,2,3,4,5,8];for(var i=0;i<s.length;i++) if(v<=s[i]) return s[i];return Math.ceil(v)}
+    l5Loop(el,function(){var d=L5.pw,last=d[d.length-1],k=(last?last[0]:0)+'|'+S.connected;if(k===k0) return;k0=k;
+      var now=Date.now(),t0=now-60000,aMax=nice(Math.max(.5,Math.max.apply(null,d.map(function(q){return q[1]==null?0:q[1]/1000}).concat([0]))*1.15));
+      var vs=d.filter(function(q){return q[2]!=null}).map(function(q){return q[2]/1000}),vLo=vs.length?Math.floor(Math.min.apply(null,vs)-.5):6,vHi=vs.length?Math.ceil(Math.max.apply(null,vs)+.5):10;if(vHi-vLo<2) vHi=vLo+2;
+      var px=function(t){return X0+(X1-X0)*Math.max(0,(t-t0)/60000)},pa=function(v){return Y1-(Y1-Y0)*Math.min(1,v/aMax)},pv=function(v){return Y1-(Y1-Y0)*Math.max(0,Math.min(1,(v-vLo)/(vHi-vLo)))};
+      var pA='',pV='',fA='',first=null;d.forEach(function(q){if(q[0]<t0) return;var x=px(q[0]).toFixed(1);
+        if(q[1]!=null){var y=pa(q[1]/1000).toFixed(1);pA+=(pA?'L':'M')+x+' '+y;if(first==null) first=x}
+        if(q[2]!=null) pV+=(pV?'L':'M')+x+' '+pv(q[2]/1000).toFixed(1)});
+      al.setAttribute('d',pA);vl.setAttribute('d',pV);af.setAttribute('d',pA?pA+'L'+px(last[0]).toFixed(1)+' '+Y1+'L'+first+' '+Y1+'Z':'');
+      ya.innerHTML=[0,.5,1].map(function(f){return '<text class="pw-ta" x="'+(X0-4)+'" y="'+(Y1-(Y1-Y0)*f+3)+'">'+(+(aMax*f).toFixed(2))+'A</text>'}).join('');
+      yv.innerHTML=[0,.5,1].map(function(f){return '<text class="pw-tv" x="'+(X1+4)+'" y="'+(Y1-(Y1-Y0)*f+3)+'">'+(+(vLo+(vHi-vLo)*f).toFixed(1))+'V</text>'}).join('');
+      var a=last&&last[1]!=null?last[1]/1000:null,vv=last&&last[2]!=null?last[2]/1000:null,live=last&&now-last[0]<2000&&S.connected;
+      aB.textContent=live&&a!=null?a.toFixed(2)+' A':'\u2014';vB.textContent=live&&vv!=null?vv.toFixed(2)+' V':'\u2014';wB.textContent=live&&a!=null&&vv!=null?(a*vv).toFixed(1)+' W':'\u2014';
+      sm.textContent=!S.connected?(d.length?'Last drive. Connect a LEGO hub for live values':'Connect a LEGO hub'):!l5Hub()?'Waiting for the hub\u2026':!d.length?'Waiting for the hub\u2019s current and voltage\u2026':'Last 60 s \u00b7 current (amber) and battery (green)'});
+  };
+
+  // ---- 4 · Trip log widget (tp): this drive, live, and the drives before it ----
+  window.mk6TripBuild=function(el){
+    var b=l5El('div','l5w l5tp');
+    b.innerHTML='<div class="tp-now"><span class="tp-h"><i class="tp-dot"></i><b>This drive</b><em></em></span>'+
+      '<div class="tp-g"><span><b class="tp-d">\u2014</b><i>distance</i></span><span><b class="tp-v">\u2014</b><i>top speed</i></span><span><b class="tp-l">\u2014</b><i>biggest lean</i></span><span><b class="tp-s">\u2014</b><i>drive time</i></span></div></div>'+
+      '<div class="tp-ch"><svg viewBox="0 0 280 74" preserveAspectRatio="none" aria-hidden="true"></svg></div><ol class="tp-ls"></ol>'+
+      '<div class="tp-ft"><small></small><button type="button" class="btn tp-clr">Clear log</button></div>';
+    el.appendChild(b);
+    var q=function(s){return b.querySelector(s)},sv=q('.tp-ch svg'),ls=q('.tp-ls'),sm=q('.tp-ft small'),clr=q('.tp-clr'),em=q('.tp-h em'),k0='';
+    clr.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;var a=l5Trips();if(!a.length) return;
+      if(Date.now()-L5.clr>3000){L5.clr=Date.now();clr.textContent='Tap again to clear';setTimeout(function(){clr.textContent='Clear log'},3000);return}
+      L5.clr=0;var old=a.slice();a.length=0;save();k0='';clr.textContent='Clear log';undoToast('Trip log cleared.',function(){var z=l5Trips();Array.prototype.push.apply(z,old);save();k0=''})});
+    l5Loop(el,function(){var a=l5Trips(),c=L5.cur,w=lgO().wheel,m=c?Math.max(0,(LG.trip-c.d0)*1000):0;
+      var k=[a.length,a[0]&&a[0].t,c?[Math.round(m),c.v.toFixed(1),c.l,Math.round(c.s)].join(','):'',w].join('|');if(k===k0) return;k0=k;
+      b.classList.toggle('live',!!c);em.textContent=c?'since '+l5When(c.t).replace('Today ',''):'not driving';
+      q('.tp-d').textContent=c?(w?l5Dist(m):'\u2014'):'\u2014';q('.tp-v').textContent=c&&w?c.v.toFixed(1)+' km/h':'\u2014';
+      q('.tp-l').textContent=c&&LG.tilt?Math.round(c.l)+'\u00b0':'\u2014';q('.tp-s').textContent=c?l5Dur(c.s):'\u2014';
+      // bar chart: distance of the last 10 drives (oldest left), the top speed as a dot above each bar
+      var r=a.slice(0,10).reverse(),mx=Math.max(1,Math.max.apply(null,r.map(function(t){return t.m}).concat([1]))),vx=Math.max(1,Math.max.apply(null,r.map(function(t){return t.v||0}).concat([1]))),bw=280/10,o='';
+      o+='<path class="tp-ax" d="M0 62.5H280"/>';
+      r.forEach(function(t,j){var h=Math.max(2,54*t.m/mx),x=j*bw+5,yv=62-54*(t.v||0)/vx;
+        o+='<rect class="tp-b'+(j===r.length-1?' last':'')+'" x="'+x.toFixed(1)+'" y="'+(62-h).toFixed(1)+'" width="'+(bw-10).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3"/>';
+        if(t.v) o+='<circle class="tp-vd" cx="'+(x+(bw-10)/2).toFixed(1)+'" cy="'+Math.max(4,yv).toFixed(1)+'" r="2.6"/>';
+        o+='<text class="tp-bt" x="'+(x+(bw-10)/2).toFixed(1)+'" y="72">'+(a.length-a.indexOf(t))+'</text>'});
+      if(!r.length) o+='<text class="tp-e" x="140" y="38">Drives you finish show here</text>';
+      sv.innerHTML=o;
+      ls.innerHTML='';a.slice(0,3).forEach(function(t,j){var li=l5El('li');li.innerHTML='<b></b><span></span><em></em>';li.querySelector('b').textContent='#'+(a.length-j)+' \u00b7 '+l5When(t.t);
+        li.querySelector('span').textContent=(t.m?l5Dist(t.m):'\u2014')+' \u00b7 '+(t.v?t.v.toFixed(1)+' km/h':'\u2014')+' \u00b7 '+t.l+'\u00b0 \u00b7 '+l5Dur(t.s);li.querySelector('em').textContent=t.n;ls.appendChild(li)});
+      clr.hidden=!a.length;
+      sm.textContent=!w?'Set the wheel size (Settings, Hubs) for distance and km/h':a.length?a.length+' drive'+(a.length>1?'s':'')+' kept \u00b7 bars: distance, dots: top speed':'A drive is saved when the hub disconnects'});
+  };
+
+  // gallery icons for the four widgets
+  function l5Icon(k){var Y='#ffc400',G='#1D9E75',S5='#5a6270';
+    if(k==='sh') return '<path d="M6 20 L42 20 L42 8 Z" fill="#2a303b" stroke="'+S5+'" stroke-width=".6"/><g transform="translate(26 14.5) rotate(-18)"><rect x="-6" y="-5" width="12" height="4.5" rx="1" fill="'+Y+'"/><circle cx="-3.5" cy=".3" r="1.8" fill="#111"/><circle cx="3.5" cy=".3" r="1.8" fill="#111"/></g><rect x="9" y="6" width="6" height="5" rx="1" fill="'+G+'"/><path d="M10.2 6v-1.6a1.8 1.8 0 0 1 3.6 0V6" fill="none" stroke="'+G+'" stroke-width="1"/>';
+    if(k==='bu') return '<path d="M12 18 A12 12 0 1 1 36 18" fill="none" stroke="#2a303b" stroke-width="4"/><path d="M12 18 A12 12 0 0 1 22 6.2" fill="none" stroke="'+G+'" stroke-width="4"/><path d="M33.5 9.5 l3 -2" stroke="#E24B4A" stroke-width="1.6"/><text x="24" y="19" font-size="6" font-weight="900" text-anchor="middle" fill="#e8e8ea">1.2</text>';
+    if(k==='pw') return '<rect x="4" y="3" width="40" height="18" rx="3" fill="#0b0d11" stroke="'+S5+'" stroke-width=".5"/><path d="M7 16 L13 14 L18 8 L23 15 L28 11 L34 12 L41 6" fill="none" stroke="#EF9F27" stroke-width="1.3"/><path d="M7 8 L41 9.5" fill="none" stroke="'+G+'" stroke-width="1.1"/>';
+    if(k==='tp') return '<rect x="6" y="13" width="5" height="8" rx="1" fill="#3a414d"/><rect x="14" y="9" width="5" height="12" rx="1" fill="#3a414d"/><rect x="22" y="11" width="5" height="10" rx="1" fill="#3a414d"/><rect x="30" y="5" width="5" height="16" rx="1" fill="'+Y+'"/><circle cx="32.5" cy="3" r="1.4" fill="#e8e8ea"/><path d="M4 21.5H42" stroke="'+S5+'" stroke-width=".6"/>';
+    return ''}
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:285,items:[["new","Slope hold: a LEGO motor you let go keeps holding its place, so the model does not roll down a slope (Slope hold widget, or Settings, Hubs)"],["new","Bump stop: on a crash or a fall harder than the limit you pick (2 to 5 g) the Technic hub stops every motor; the Bump stop widget shows the push live and the last peak"],["new","Current & voltage widget: a 60 second graph of the LEGO hub's current and battery voltage, with amps, volts and watts"],["new","Trip log widget: every drive is kept with distance, top speed, biggest lean and drive time, with a chart of the last 10 drives"],["new","Find ends: a LEGO smart motor finds its own two ends (servo and end stop modes), and the ends are set a little inside them"],["new","Tilt buzz: the phone vibrates when the model leans close to the tip-over stop, faster the closer it gets; an amber band on the tilt meter shows where"],["better","The five machine pictures are no longer model icons; the tilt meter keeps the backhoe"]]},
     {b:284,items:[["new","Five machine pictures as model icons: dump truck, backhoe, bulldozer, excavator and road roller (Model settings, Icon & photo); they show on the model card and next to the model name"],["new","Tilt meter: the model's machine moves on the level in place of the bubble and tips with the front lean (a backhoe when the model has no machine icon)"]]},
     {b:283,items:[["fix","Tilt meter: the bubble level now fills its card, with the readings beside it on a wide card; on a normal-size card the readings take one line under it and Level moves up next to the title"]]},
     {b:282,items:[["new","Tilt meter is now a bubble level: the bubble shows side and front lean together and leaves a short trail"],["new","Tilt meter: drag the red ring's knob to set the tip-over stop (15 to 45°, past the edge turns it off)"],["new","Tilt meter: Level here makes the model's present lean read 0°; the tip-over stop counts from there too"],["better","Tip-over stop has 5° steps from 15° to 45° in Settings, Hubs"]]},
@@ -10523,8 +10744,8 @@ return API;
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTPV:'pv',bdTHL:'hl',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTW:'w',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','w'],meter:['cam','pv','hl','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
+    var K={bdTPV:'pv',bdTHL:'hl',bdTSH:'sh',bdTBU:'bu',bdTPW:'pw',bdTTP:'tp',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTW:'w',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','w'],meter:['cam','pv','hl','pw','tp','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a','sh','bu']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -10582,6 +10803,7 @@ return API;
       case 'sw': o=ring(24,12,10,.35,Y)+'<rect x="20.5" y="9" width="7" height="8" rx="1.5" fill="'+Y+'"/><rect x="23" y="2.5" width="2" height="8" rx=".8" fill="'+Y+'" transform="rotate(35 24 13)"/>';break;
       case 'ax': o='<circle cx="24" cy="10.5" r="8.5" fill="#4a4e54" stroke="#0b0b0b" stroke-width=".7"/>';[[0,-4],[4,0],[0,4],[-4,0]].forEach(function(q){o+='<circle cx="'+(24+q[0])+'" cy="'+(10.5+q[1])+'" r="1.6" fill="#16181b" stroke="#c9ced6" stroke-width=".5"/>'});o+='<circle cx="24" cy="10.5" r="1.9" fill="#95571E"/><rect x="23.5" y="9.2" width="1" height="2.6" fill="#1b1208"/><rect x="22.7" y="10" width="2.6" height="1" fill="#1b1208"/>';for(var ax=0;ax<8;ax++) o+='<rect x="'+(14.4+ax*2.5+(ax>3?.6:0))+'" y="20.4" width="1.8" height="2.4" rx=".4" fill="'+(ax>3&&ax<7?(ax>5?PAL.o:PAL.g):'#2e3540')+'"/>';break;
       case 'ro': o='<circle cx="24" cy="12" r="10.5" fill="'+D+'" stroke="'+S+'" stroke-width=".6"/>';[0,120,240].forEach(function(a){o+='<path d="M24 12 L22.6 3.5 Q24 2.4 25.4 3.5Z" fill="#c9ced6" transform="rotate('+a+' 24 12)"/>'});o+='<circle cx="24" cy="12" r="2" fill="'+Y+'"/>';break;
+      case 'sh': case 'bu': case 'pw': case 'tp': o=l5Icon(k);break;
       case 'hl': o='<rect x="10" y="3" width="28" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 16h20" stroke="#5a6270" stroke-width=".8"/><path d="M15 14l18 -4" stroke="#ffc400" stroke-width="1.4"/><circle cx="24" cy="12" r="2" fill="#ffc400"/>';break;
       case 'pv': o='<rect x="6" y="3" width="36" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 17q6-10 14-6" fill="none" stroke="#ffd84a" stroke-width="1" stroke-dasharray="1.5 2"/><rect x="27" y="7" width="9" height="5" rx="1.5" fill="#ffc400" transform="rotate(-20 31 9)"/>';break;
       case 'z': o='<text x="24" y="15.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#e8e8ea">12:30</text>';break;
@@ -10849,7 +11071,8 @@ return API;
   // build 284 (Azim's pictures): machine icons are pictures in img/mach, side view, see-through background
   var V2MX={dump:'dump-truck',backhoe:'backhoe',dozer:'bulldozer',exc:'excavator',roller:'roller'};
   function v2MxSrc(k){return 'img/mach/'+(V2MX[k]||'backhoe')+'.webp'}
-  window.mk6MachSrc=function(){return v2MxSrc(C&&V2MX[C.icon]?C.icon:'backhoe')};
+  // build 285: the machine icons left the icon picker (Azim), so the tilt meter keeps the backhoe
+  window.mk6MachSrc=function(){return v2MxSrc('backhoe')};
   function v2MiSvg(k){if(V2MX[k]) return '<img class="mi mx" alt="" src="'+v2MxSrc(k)+'">';return '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">'+V2MI[k]+'</svg>'}
   function v2Avatar(cfg,big){
     if(cfg&&cfg.photo) return '<span class="v2-av'+(big?' big':'')+'"><img alt="" src="'+cfg.photo+'"></span>';
@@ -10867,7 +11090,7 @@ return API;
   }
   (function(){
     var box=$('#mIcons');if(!box) return;
-    [''].concat(Object.keys(V2MI),Object.keys(V2MX)).forEach(function(k){
+    [''].concat(Object.keys(V2MI)).forEach(function(k){
       var b=document.createElement('button');b.type='button';b.className='v2-icb';b.setAttribute('data-ic',k);b.setAttribute('aria-label',k?V2MIN[k]:'No icon');
       b.innerHTML=k?v2MiSvg(k):'<span class="v2-noic">—</span>';
       b.addEventListener('click',function(){C.icon=k;save();v2MiPaint();feedback('ok')});box.appendChild(b);

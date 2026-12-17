@@ -61,6 +61,13 @@ final class HubLink {
         return halls.get(hi).rename(name);
     }
 
+    /** Build 285: find a LEGO smart motor's ends by itself (h = position in the hub list). */
+    boolean findEnds(int h, int port) {
+        int hi = h >= 0 && h < hallOf.length ? hallOf[h] : -1;
+        if (hi < 0 || hi >= halls.size() || !halls.get(hi).isLinked()) return false;
+        return halls.get(hi).findEnds(port);
+    }
+
     private PosListener posListener;
     /** hall index for each hub of the list (-1 for a 6.0 / 4.0 hub) */
     private int[] hallOf = new int[0];

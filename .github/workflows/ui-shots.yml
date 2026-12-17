@@ -39,6 +39,9 @@ jobs:
       - name: Take the build 284 pictures (machine icons)
         run: python tests/ui/shot_b284.py
 
+      - name: Take the build 285 pictures (six new widgets)
+        run: python tests/ui/shot_b285.py
+
       - uses: actions/upload-artifact@v5
         with:
           name: ui-shots

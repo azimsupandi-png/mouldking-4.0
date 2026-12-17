@@ -22,7 +22,8 @@ interface DirectHub {
         /**
          * Build 280: something the hub reports by itself: "button" (the hub's own button was pressed),
          * "tip" (the model tipped past the tilt limit, motors stopped), "tipok" (upright again),
-         * "stall" (a motor on port is stuck, that port was stopped).
+         * "stall" (a motor on port is stuck, that port was stopped). Build 285: "bump" (a hard bump, motors stopped),
+         * "bumpok" (every control let go after it), "ends" / "endsfail" (finding a motor's ends worked / did not).
          */
         default void onEvent(DirectHub hub, String kind, int port) {}
     }
@@ -50,4 +51,7 @@ interface DirectHub {
 
     /** Build 280: store a new name in the hub itself (LEGO hubs), shown when the phone looks for hubs. */
     default boolean rename(String name) { return false; }
+
+    /** Build 285: find a smart motor's two ends by itself (LEGO hubs); the answer comes as the event "ends" or "endsfail". */
+    default boolean findEnds(int port) { return false; }
 }
