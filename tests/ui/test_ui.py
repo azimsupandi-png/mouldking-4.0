@@ -6475,6 +6475,8 @@ async def t_b285_lego(b):
     await pg.evaluate("onHubState('stopped')"); await pg.wait_for_timeout(1500)
     r = await pg.evaluate("[(__t.store.prefs.trips||[]).length,(__t.store.prefs.trips||[])[0],document.querySelectorAll('#boardGrid .tp-ls li').length,document.querySelectorAll('#boardGrid .tp-b').length]")
     check('285 the drive is kept when the hub disconnects, listed and charted', r[0] == 1 and r[1]['n'] == 'Rover' and r[1]['v'] == 1.3 and r[1]['l'] == 30 and r[1]['s'] >= 3 and r[2] == 1 and r[3] == 1, r)
+    r = await pg.evaluate("(function(){var a=JSON.parse(localStorage.getItem('mk6v2')).prefs.trips;return [a.length,a[0].n]})()")
+    check('285 the trip log is kept in the saved settings (survives a restart)', r == [1, 'Rover'], r)
     # 5 find ends from the channel's end stop box
     await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(1200)
     await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200)
