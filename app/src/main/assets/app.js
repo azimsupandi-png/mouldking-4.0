@@ -549,7 +549,7 @@ try{
     // Colour choices are now orange(0), red(1), yellow(2). Older saves used six: pink maps to red, yellow to yellow, the rest to orange.
     d.accent=c.accentV===3?Math.round(num(c.accent,0,5,0)):0;
     // model icon / photo (photo: small JPEG data URL)
-    d.icon=['car','dig','crane','truck','tractor','boat'].indexOf(c.icon)>=0?c.icon:'';
+    d.icon=['car','dig','crane','truck','tractor','boat','dump','backhoe','dozer','exc','roller'].indexOf(c.icon)>=0?c.icon:'';   // build 284: five machine pictures too
     d.fav=c.fav===true;
     var st0=(c.st&&typeof c.st==='object')?c.st:{};d.st={ms:Math.max(0,Math.min(36e8*1e3,+st0.ms||0)),last:Math.max(0,+st0.last||0)};
     // build 257: channels where a winch and a swing share on purpose (Keep on the board's note)
@@ -8440,7 +8440,7 @@ try{
       var name=profLbl(p);if(q&&name.toLowerCase().indexOf(q)<0) return;n++;
       var card=document.createElement('div');card.className='v2-mcard'+(p.id===store.active?' v2on':'');card.style.setProperty('--mc',ACC[(p.cfg&&p.cfg.accent)||0]);
       var main=document.createElement('button');main.type='button';main.className='v2-mmain';
-      main.innerHTML='<span class="v2-thw">'+(p.cfg&&p.cfg.photo?'<img class="v2-mph" alt="" src="'+p.cfg.photo+'">':v2Thumb(p.cfg||{}))+(p.cfg&&p.cfg.icon&&!p.cfg.photo?'<span class="v2-mbadge">'+v2MiSvg(p.cfg.icon)+'</span>':'')+'</span><b></b><small></small>';
+      main.innerHTML='<span class="v2-thw">'+(p.cfg&&p.cfg.photo?'<img class="v2-mph" alt="" src="'+p.cfg.photo+'">':v2Thumb(p.cfg||{}))+(p.cfg&&p.cfg.icon&&!p.cfg.photo?'<span class="v2-mbadge'+(/^<img/.test(v2MiSvg(p.cfg.icon))?' mx':'')+'">'+v2MiSvg(p.cfg.icon)+'</span>':'')+'</span><b></b><small></small>';
       main.querySelector('b').textContent=name;var pmt=window.mk6DrvToday?window.mk6DrvToday(p.id):0;main.querySelector('small').textContent=v2Sub(p)+(pmt>=60000?' · '+Math.round(pmt/60000)+' min today':'');
       var lp=0,lpFired=false;
       main.addEventListener('pointerdown',function(){lpFired=false;clearTimeout(lp);lp=setTimeout(function(){lpFired=true;feedback('hold');mmOpen(card,p)},500)});
@@ -10038,7 +10038,7 @@ return API;
       '<radialGradient id="hlBu" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e8fff0"/><stop offset="1" stop-color="#9fd8b0"/></radialGradient></defs>'+
       '<circle cx="160" cy="108" r="98" fill="#121418" stroke="#3a3f48" stroke-width="2"/><circle class="hl-gl" cx="160" cy="108" r="'+HL_R+'" fill="url(#hlGl)"/>'+rings+
       '<path class="hl-x" d="M72 108H248M160 20V196"/><circle class="hl-stop" cx="160" cy="108" r="77"/>'+trail+
-      '<g class="hl-bub"><circle r="15" fill="url(#hlBu)" stroke="#fff" stroke-opacity=".8"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".9"/></g>'+
+      '<g class="hl-bub"><circle class="hl-halo" r="19"/><g class="hl-mach"><image class="hl-mi" x="-26" y="-14" width="52" height="26.4" preserveAspectRatio="xMidYMid meet"/></g></g>'+
       '<g class="hl-knob" role="slider" aria-label="Tip-over stop"><circle r="22" fill="transparent"/><circle class="hl-kd" r="8"/></g><text class="hl-kt" x="0" y="0"></text></svg>'+
       // build 283: the readings sit beside the level (under it on a tall, narrow card) so the level fills the card
       '<div class="hl-info"><span class="hl-big">\u2014</span><span class="hl-bigs">lean</span><b><span>\u2014</span><i></i><span></span></b><small></small>'+
@@ -10048,7 +10048,7 @@ return API;
     function fit(){var w=b.clientWidth,h=b.clientHeight;if(w&&h) b.classList.toggle('col',w<h+100)}
     if(window.ResizeObserver) new ResizeObserver(fit).observe(b);fit();
     var sv=b.querySelector('svg'),bub=b.querySelector('.hl-bub'),tr=[].slice.call(b.querySelectorAll('.hl-tr')),ring=b.querySelector('.hl-stop'),kn=b.querySelector('.hl-knob'),kt=b.querySelector('.hl-kt'),
-      big=b.querySelector('.hl-big'),tx=b.querySelector('b'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),k0='',hist=[],drag=null;
+      mi=b.querySelector('.hl-mi'),mch=b.querySelector('.hl-mach'),big=b.querySelector('.hl-big'),tx=b.querySelector('b'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),k0='',hist=[],drag=null;
     function txs(a,c){tx.children[0].textContent=a;tx.children[1].textContent=c?' \u00b7 ':'';tx.children[2].textContent=c}
     function stopAt(lim){var r=lim?lim*HL_K:HL_R+4,a=-Math.PI/4,x=160+r*Math.cos(a),y=108+r*Math.sin(a);
       ring.setAttribute('r',r.toFixed(1));ring.classList.toggle('off',!lim);kn.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');kn.classList.toggle('off',!lim);
@@ -10064,16 +10064,18 @@ return API;
     lv.addEventListener('click',function(e){e.stopPropagation();var t=LG.tilt;if(!t){toast('Connect a LEGO Technic hub first.',2500);return}
       lgO().zero=[Math.round(t.x),Math.round(t.y)];save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level set: the model reads 0\u00b0 as it stands now.',3000)});
     clr.addEventListener('click',function(e){e.stopPropagation();lgO().zero=null;save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level cleared: the hub\u2019s own level is used again.',3000)});
+    // build 284 (Azim): the model's machine picture rides on the level in place of the bubble (backhoe when it has none)
     var loop=function(){if(!el.isConnected) return;
+      var ms=window.mk6MachSrc?window.mk6MachSrc():'img/mach/backhoe.webp';if(mi.getAttribute('href')!==ms) mi.setAttribute('href',ms);
       if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
         if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
-          if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
+          if(!t){bub.setAttribute('transform','translate(160 108)');mch.setAttribute('transform','');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
             big.textContent='\u2014';txs('\u2014','');sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
           else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);
             if(dd>HL_R-15){bx=160+(bx-160)*(HL_R-15)/dd;by=108+(by-108)*(HL_R-15)/dd}
             hist.push([bx,by]);if(hist.length>9) hist.shift();
             tr.forEach(function(c,j){var p=hist[hist.length-2-(tr.length-1-j)];if(!p){c.setAttribute('opacity',0);return}c.setAttribute('cx',p[0].toFixed(1));c.setAttribute('cy',p[1].toFixed(1));c.setAttribute('opacity',(.08+j*.07).toFixed(2))});
-            bub.setAttribute('transform','translate('+bx.toFixed(1)+' '+by.toFixed(1)+')');
+            bub.setAttribute('transform','translate('+bx.toFixed(1)+' '+by.toFixed(1)+')');mch.setAttribute('transform','rotate('+(-Math.max(-30,Math.min(30,q.y))).toFixed(1)+')');
             var worst=Math.max(Math.abs(q.x),Math.abs(q.y));b.classList.remove('idle');b.classList.toggle('stop',!!LG.tip||(lim&&worst>=lim));b.classList.toggle('warn',!!lim&&worst>=lim-10);
             big.textContent=Math.round(Math.hypot(q.x,q.y))+'\u00b0';
             txs('Side '+Math.round(q.x)+'\u00b0','Front '+Math.round(q.y)+'\u00b0');
@@ -10195,6 +10197,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:284,items:[["new","Five machine pictures as model icons: dump truck, backhoe, bulldozer, excavator and road roller (Model settings, Icon & photo); they show on the model card and next to the model name"],["new","Tilt meter: the model's machine moves on the level in place of the bubble and tips with the front lean (a backhoe when the model has no machine icon)"]]},
     {b:283,items:[["fix","Tilt meter: the bubble level now fills its card, with the readings beside it on a wide card; on a normal-size card the readings take one line under it and Level moves up next to the title"]]},
     {b:282,items:[["new","Tilt meter is now a bubble level: the bubble shows side and front lean together and leaves a short trail"],["new","Tilt meter: drag the red ring's knob to set the tip-over stop (15 to 45°, past the edge turns it off)"],["new","Tilt meter: Level here makes the model's present lean read 0°; the tip-over stop counts from there too"],["better","Tip-over stop has 5° steps from 15° to 45° in Settings, Hubs"]]},
     {b:281,items:[["fix","LEGO hubs: in Hub wiring the blue light now sits exactly on the hub's L-shaped light strip and follows its bend (Technic and City hubs)"]]},
@@ -10842,10 +10845,15 @@ return API;
   // ---- 8 · Model icon & photo ----
   // model icons: Lucide (ISC licence), drawn gold (build 162)
   var V2MI={"car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" />", "dig": "<path d=\"M21.56 4.56a1.5 1.5 0 0 1 0 2.122l-.47.47a3 3 0 0 1-4.212-.03 3 3 0 0 1 0-4.243l.44-.44a1.5 1.5 0 0 1 2.121 0z\" /><path d=\"M3 22a1 1 0 0 1-1-1v-3.586a1 1 0 0 1 .293-.707l3.355-3.355a1.205 1.205 0 0 1 1.704 0l3.296 3.296a1.205 1.205 0 0 1 0 1.704l-3.355 3.355a1 1 0 0 1-.707.293z\" /><path d=\"m9 15 7.879-7.878\" />", "crane": "<path d=\"M12 12H5a2 2 0 0 0-2 2v5\" /><path d=\"M15 19h7\" /><path d=\"M16 19V2\" /><path d=\"M6 12V7a2 2 0 0 1 2-2h2.172a2 2 0 0 1 1.414.586l3.828 3.828A2 2 0 0 1 16 10.828\" /><path d=\"M7 19h4\" /><circle cx=\"13\" cy=\"19\" r=\"2\" /><circle cx=\"5\" cy=\"19\" r=\"2\" />", "truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M15 18H9\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" />", "tractor": "<path d=\"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20\" /><path d=\"M16 18h-5\" /><path d=\"M18 5a1 1 0 0 0-1 1v5.573\" /><path d=\"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246\" /><path d=\"M4 11V4\" /><path d=\"M7 15h.01\" /><path d=\"M8 10.1V4\" /><circle cx=\"18\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"15\" r=\"5\" />", "boat": "<path d=\"M10 2v15\" /><path d=\"M7 22a4 4 0 0 1-4-4 1 1 0 0 1 1-1h16a1 1 0 0 1 1 1 4 4 0 0 1-4 4z\" /><path d=\"M9.159 2.46a1 1 0 0 1 1.521-.193l9.977 8.98A1 1 0 0 1 20 13H4a1 1 0 0 1-.824-1.567z\" />"};
-  var V2MIN={car:'Car',dig:'Loader',crane:'Forklift',truck:'Truck',tractor:'Tractor',boat:'Sailboat'};
-  function v2MiSvg(k){return '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">'+V2MI[k]+'</svg>'}
+  var V2MIN={car:'Car',dig:'Loader',crane:'Forklift',truck:'Truck',tractor:'Tractor',boat:'Sailboat',dump:'Dump truck',backhoe:'Backhoe',dozer:'Bulldozer',exc:'Excavator',roller:'Road roller'};
+  // build 284 (Azim's pictures): machine icons are pictures in img/mach, side view, see-through background
+  var V2MX={dump:'dump-truck',backhoe:'backhoe',dozer:'bulldozer',exc:'excavator',roller:'roller'};
+  function v2MxSrc(k){return 'img/mach/'+(V2MX[k]||'backhoe')+'.webp'}
+  window.mk6MachSrc=function(){return v2MxSrc(C&&V2MX[C.icon]?C.icon:'backhoe')};
+  function v2MiSvg(k){if(V2MX[k]) return '<img class="mi mx" alt="" src="'+v2MxSrc(k)+'">';return '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">'+V2MI[k]+'</svg>'}
   function v2Avatar(cfg,big){
     if(cfg&&cfg.photo) return '<span class="v2-av'+(big?' big':'')+'"><img alt="" src="'+cfg.photo+'"></span>';
+    if(cfg&&cfg.icon&&V2MX[cfg.icon]) return '<span class="v2-av ic mxa'+(big?' big':'')+'">'+v2MiSvg(cfg.icon)+'</span>';
     if(cfg&&cfg.icon&&V2MI[cfg.icon]) return '<span class="v2-av ic'+(big?' big':'')+'">'+v2MiSvg(cfg.icon)+'</span>';
     // no photo or icon: the model's initials
     var ini=v2Ini(profLbl(activeProfile()||{}));
@@ -10859,7 +10867,7 @@ return API;
   }
   (function(){
     var box=$('#mIcons');if(!box) return;
-    [''].concat(Object.keys(V2MI)).forEach(function(k){
+    [''].concat(Object.keys(V2MI),Object.keys(V2MX)).forEach(function(k){
       var b=document.createElement('button');b.type='button';b.className='v2-icb';b.setAttribute('data-ic',k);b.setAttribute('aria-label',k?V2MIN[k]:'No icon');
       b.innerHTML=k?v2MiSvg(k):'<span class="v2-noic">—</span>';
       b.addEventListener('click',function(){C.icon=k;save();v2MiPaint();feedback('ok')});box.appendChild(b);
@@ -10877,7 +10885,7 @@ return API;
     // the knob next to the model name shows the photo or icon
     var sig=(C.photo?C.photo.length:0)+'|'+(C.icon||'')+'|'+store.active+'|'+profLbl(activeProfile()||{});
     Array.prototype.forEach.call(document.querySelectorAll('.v2-mchip .v2-knob, #scrHome .v2-knob'),function(kn){
-      if(kn._sig===sig) return;kn._sig=sig;var av=v2Avatar(C,!kn.classList.contains('sm'));kn.innerHTML=av?av:'';kn.classList.toggle('has-av',!!av)});
+      if(kn._sig===sig) return;kn._sig=sig;var av=v2Avatar(C,!kn.classList.contains('sm'));kn.innerHTML=av?av:'';kn.classList.toggle('has-av',!!av);kn.classList.toggle('has-mx',!C.photo&&!!V2MX[C.icon])});
   }
   var v2PhotoWant=false;
   function v2PhotoSet(url){
@@ -10924,12 +10932,12 @@ return API;
     c.fillStyle='rgba(255,216,74,.35)';st.tr.forEach(function(p,n){if(n%3) return;c.beginPath();c.arc(p[0]*W,p[1]*H,1.4,0,7);c.fill()});
     var lit=false;if(on) for(var li=0;li<C.ch.length;li++) if(C.ch[li]&&C.ch[li].kind==='light'&&Math.abs(rt.o[li]||0)>1) lit=true;
     c.save();c.translate(st.x*W,st.y*H);c.rotate(st.a);
-    var big=C.icon==='truck'||C.icon==='crane',L=big?40:30,Wd=big?18:16,col=ACC[C.accent||0];
+    var big=C.icon==='truck'||C.icon==='crane'||C.icon==='dump',L=big?40:30,Wd=big?18:16,col=ACC[C.accent||0];
     if(lit){var lg=c.createRadialGradient(L/2+16,0,2,L/2+16,0,30);lg.addColorStop(0,'rgba(255,240,180,.55)');lg.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=lg;c.beginPath();c.moveTo(L/2,-6);c.lineTo(L/2+44,-20);c.lineTo(L/2+44,20);c.lineTo(L/2,6);c.fill()}
     c.fillStyle='#111';[[-L/2+4,-Wd/2-3],[L/2-11,-Wd/2-3],[-L/2+4,Wd/2-1],[L/2-11,Wd/2-1]].forEach(function(p){c.fillRect(p[0],p[1],8,4)});
     c.fillStyle=col;c.beginPath();if(c.roundRect) c.roundRect(-L/2,-Wd/2,L,Wd,4);else c.rect(-L/2,-Wd/2,L,Wd);c.fill();
     c.fillStyle='rgba(0,0,0,.55)';c.fillRect(L/2-12,-Wd/2+3,7,Wd-6);
-    if(C.icon==='dig'||C.icon==='crane'){c.strokeStyle='#e8e8ea';c.lineWidth=2.4;c.beginPath();c.moveTo(0,0);c.lineTo(L/2+10,-6);c.stroke()}
+    if(C.icon==='dig'||C.icon==='crane'||C.icon==='backhoe'||C.icon==='exc'){c.strokeStyle='#e8e8ea';c.lineWidth=2.4;c.beginPath();c.moveTo(0,0);c.lineTo(L/2+10,-6);c.stroke()}
     c.restore();
   }
   window.mk6SimNew=simNew;window.mk6SimStep=simStep;

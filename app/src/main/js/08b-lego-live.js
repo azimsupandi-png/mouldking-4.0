@@ -107,7 +107,7 @@
       '<radialGradient id="hlBu" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e8fff0"/><stop offset="1" stop-color="#9fd8b0"/></radialGradient></defs>'+
       '<circle cx="160" cy="108" r="98" fill="#121418" stroke="#3a3f48" stroke-width="2"/><circle class="hl-gl" cx="160" cy="108" r="'+HL_R+'" fill="url(#hlGl)"/>'+rings+
       '<path class="hl-x" d="M72 108H248M160 20V196"/><circle class="hl-stop" cx="160" cy="108" r="77"/>'+trail+
-      '<g class="hl-bub"><circle r="15" fill="url(#hlBu)" stroke="#fff" stroke-opacity=".8"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".9"/></g>'+
+      '<g class="hl-bub"><circle class="hl-halo" r="19"/><g class="hl-mach"><image class="hl-mi" x="-26" y="-14" width="52" height="26.4" preserveAspectRatio="xMidYMid meet"/></g></g>'+
       '<g class="hl-knob" role="slider" aria-label="Tip-over stop"><circle r="22" fill="transparent"/><circle class="hl-kd" r="8"/></g><text class="hl-kt" x="0" y="0"></text></svg>'+
       // build 283: the readings sit beside the level (under it on a tall, narrow card) so the level fills the card
       '<div class="hl-info"><span class="hl-big">\u2014</span><span class="hl-bigs">lean</span><b><span>\u2014</span><i></i><span></span></b><small></small>'+
@@ -117,7 +117,7 @@
     function fit(){var w=b.clientWidth,h=b.clientHeight;if(w&&h) b.classList.toggle('col',w<h+100)}
     if(window.ResizeObserver) new ResizeObserver(fit).observe(b);fit();
     var sv=b.querySelector('svg'),bub=b.querySelector('.hl-bub'),tr=[].slice.call(b.querySelectorAll('.hl-tr')),ring=b.querySelector('.hl-stop'),kn=b.querySelector('.hl-knob'),kt=b.querySelector('.hl-kt'),
-      big=b.querySelector('.hl-big'),tx=b.querySelector('b'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),k0='',hist=[],drag=null;
+      mi=b.querySelector('.hl-mi'),mch=b.querySelector('.hl-mach'),big=b.querySelector('.hl-big'),tx=b.querySelector('b'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),k0='',hist=[],drag=null;
     function txs(a,c){tx.children[0].textContent=a;tx.children[1].textContent=c?' \u00b7 ':'';tx.children[2].textContent=c}
     function stopAt(lim){var r=lim?lim*HL_K:HL_R+4,a=-Math.PI/4,x=160+r*Math.cos(a),y=108+r*Math.sin(a);
       ring.setAttribute('r',r.toFixed(1));ring.classList.toggle('off',!lim);kn.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');kn.classList.toggle('off',!lim);
@@ -133,16 +133,18 @@
     lv.addEventListener('click',function(e){e.stopPropagation();var t=LG.tilt;if(!t){toast('Connect a LEGO Technic hub first.',2500);return}
       lgO().zero=[Math.round(t.x),Math.round(t.y)];save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level set: the model reads 0\u00b0 as it stands now.',3000)});
     clr.addEventListener('click',function(e){e.stopPropagation();lgO().zero=null;save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level cleared: the hub\u2019s own level is used again.',3000)});
+    // build 284 (Azim): the model's machine picture rides on the level in place of the bubble (backhoe when it has none)
     var loop=function(){if(!el.isConnected) return;
+      var ms=window.mk6MachSrc?window.mk6MachSrc():'img/mach/backhoe.webp';if(mi.getAttribute('href')!==ms) mi.setAttribute('href',ms);
       if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
         if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
-          if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
+          if(!t){bub.setAttribute('transform','translate(160 108)');mch.setAttribute('transform','');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
             big.textContent='\u2014';txs('\u2014','');sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
           else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);
             if(dd>HL_R-15){bx=160+(bx-160)*(HL_R-15)/dd;by=108+(by-108)*(HL_R-15)/dd}
             hist.push([bx,by]);if(hist.length>9) hist.shift();
             tr.forEach(function(c,j){var p=hist[hist.length-2-(tr.length-1-j)];if(!p){c.setAttribute('opacity',0);return}c.setAttribute('cx',p[0].toFixed(1));c.setAttribute('cy',p[1].toFixed(1));c.setAttribute('opacity',(.08+j*.07).toFixed(2))});
-            bub.setAttribute('transform','translate('+bx.toFixed(1)+' '+by.toFixed(1)+')');
+            bub.setAttribute('transform','translate('+bx.toFixed(1)+' '+by.toFixed(1)+')');mch.setAttribute('transform','rotate('+(-Math.max(-30,Math.min(30,q.y))).toFixed(1)+')');
             var worst=Math.max(Math.abs(q.x),Math.abs(q.y));b.classList.remove('idle');b.classList.toggle('stop',!!LG.tip||(lim&&worst>=lim));b.classList.toggle('warn',!!lim&&worst>=lim-10);
             big.textContent=Math.round(Math.hypot(q.x,q.y))+'\u00b0';
             txs('Side '+Math.round(q.x)+'\u00b0','Front '+Math.round(q.y)+'\u00b0');

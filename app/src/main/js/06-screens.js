@@ -216,7 +216,7 @@
       var name=profLbl(p);if(q&&name.toLowerCase().indexOf(q)<0) return;n++;
       var card=document.createElement('div');card.className='v2-mcard'+(p.id===store.active?' v2on':'');card.style.setProperty('--mc',ACC[(p.cfg&&p.cfg.accent)||0]);
       var main=document.createElement('button');main.type='button';main.className='v2-mmain';
-      main.innerHTML='<span class="v2-thw">'+(p.cfg&&p.cfg.photo?'<img class="v2-mph" alt="" src="'+p.cfg.photo+'">':v2Thumb(p.cfg||{}))+(p.cfg&&p.cfg.icon&&!p.cfg.photo?'<span class="v2-mbadge">'+v2MiSvg(p.cfg.icon)+'</span>':'')+'</span><b></b><small></small>';
+      main.innerHTML='<span class="v2-thw">'+(p.cfg&&p.cfg.photo?'<img class="v2-mph" alt="" src="'+p.cfg.photo+'">':v2Thumb(p.cfg||{}))+(p.cfg&&p.cfg.icon&&!p.cfg.photo?'<span class="v2-mbadge'+(/^<img/.test(v2MiSvg(p.cfg.icon))?' mx':'')+'">'+v2MiSvg(p.cfg.icon)+'</span>':'')+'</span><b></b><small></small>';
       main.querySelector('b').textContent=name;var pmt=window.mk6DrvToday?window.mk6DrvToday(p.id):0;main.querySelector('small').textContent=v2Sub(p)+(pmt>=60000?' · '+Math.round(pmt/60000)+' min today':'');
       var lp=0,lpFired=false;
       main.addEventListener('pointerdown',function(){lpFired=false;clearTimeout(lp);lp=setTimeout(function(){lpFired=true;feedback('hold');mmOpen(card,p)},500)});

@@ -36,6 +36,9 @@ jobs:
       - name: Take the sketches for the build 284 suggestions
         run: python tests/ui/shot_s284.py
 
+      - name: Take the build 284 pictures (machine icons)
+        run: python tests/ui/shot_b284.py
+
       - uses: actions/upload-artifact@v5
         with:
           name: ui-shots
