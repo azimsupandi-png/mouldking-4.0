@@ -6411,6 +6411,8 @@ async def t_b280_lego(b):
     await pg.evaluate("onHubState('stopped')"); await pg.wait_for_timeout(900)
     r = await pg.evaluate("[document.querySelector('#boardGrid .hlw small').textContent,document.querySelector('#boardGrid .hlw .hl-big').textContent,(document.querySelector('#boardGrid .hlw svg').dispatchEvent(new MouseEvent('click',{bubbles:true})),document.getElementById('toast').textContent)]")
     check('291 tilt meter not connected: says so, and a tap on it says to tap Connect', r[0] == 'Not connected: tap Connect' and r[1] == '\u2014' and 'Not connected' in r[2] and 'Connect' in r[2], r)
+    r = await pg.evaluate("(function(){var w=document.querySelector('#boardGrid .hlw'),m=w.querySelector('small');return [w.classList.contains('idle'),getComputedStyle(m).display!=='none'&&m.getBoundingClientRect().height>0]})()")
+    check('291 tilt meter not connected: the reason shows on the card, also on a narrow card', r == [True, True], r)
     await pg.evaluate("window.__hi[0].tilt=[12,-5];document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(1500)
     r = await pg.evaluate(HLQ)
     check('291 tilt meter: reconnected, the bubble follows the hub again', r and r[3] == 'Side 12\u00b0 \u00b7 Front -5\u00b0', r)
