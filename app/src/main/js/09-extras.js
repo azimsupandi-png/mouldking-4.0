@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:287,items:[["new","LEGO Move Hub (BOOST 88006): its own hub type. Find hub knows it, Hub wiring shows the Move Hub picture with the built-in motors A and B and the C and D sockets, and Home shows the Move Hub"],["new","LEGO colour & distance sensor (BOOST 88007) on a LEGO hub port: Hub wiring draws it, its eyes glow in the colour it sees, and its label shows the colour and the distance in mm; Settings \u203a Hubs shows the reading too"],["new","Move Hub: battery, signal, green button, hub light, tilt meter and tip-over stop work as on the Technic hub (untested on a real Move Hub)"]]},
     {b:286,items:[["better","Back to build 283: the machine icons (284) and the six LEGO widgets of 285 (slope hold, bump stop, current and voltage, trip log, Find ends, tilt buzz) are taken out; everything else is as in build 283"]]},
     {b:283,items:[["fix","Tilt meter: the bubble level now fills its card, with the readings beside it on a wide card; on a normal-size card the readings take one line under it and Level moves up next to the title"]]},
     {b:282,items:[["new","Tilt meter is now a bubble level: the bubble shows side and front lean together and leaves a short trail"],["new","Tilt meter: drag the red ring's knob to set the tip-over stop (15 to 45°, past the edge turns it off)"],["new","Tilt meter: Level here makes the model's present lean read 0°; the tip-over stop counts from there too"],["better","Tip-over stop has 5° steps from 15° to 45° in Settings, Hubs"]]},
@@ -926,7 +927,7 @@
 
   // ---- Home: model card with the hub's ports around its picture (tap a port for a quick panel) + hub tools as rows ----
   var NH={slot:0,sh:null,tt:0};
-  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'};
+  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL',lg_cd:'Colour & distance sensor'};
   function nhPart(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
   function nhIc(d,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
   var NHI={bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17" />',bat:'<path d="M22 14v-4" /><rect x="2" y="6" width="16" height="12" rx="2" />',sig:'<path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V7"/>',
@@ -1427,8 +1428,8 @@
     if(!tb.hidden){var gi=-1;[].forEach.call(tb.querySelectorAll('button'),function(b,j){var on=+b.getAttribute('data-s')===NH.slot;if(on) gi=j;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
       if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){pillHap(tb);tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
     // picture: the model's photo, else the hub
-    // build 274: a LEGO hub shows its own picture (Technic or City)
-    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
+    // build 274: a LEGO hub shows its own picture (Technic or City; build 287 Move Hub)
+    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isMove(NH.slot)?'img/pf/lg_hubM.webp':isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
     pic.classList.toggle('ph',!!C.photo);pic.classList.toggle('off',!S.connected);
     // ports round the picture

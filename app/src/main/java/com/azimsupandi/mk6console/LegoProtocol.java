@@ -30,6 +30,12 @@ final class LegoProtocol {
             DEV_TECHNIC_LARGE_ANGULAR = 76;
     /** Build 280: the Technic hub's own tilt sensor (an internal port, 0x63 on the hubs seen so far). */
     static final int DEV_TECHNIC_HUB_TILT = 59;
+    /** Build 287: the Move Hub's own tilt sensor (port 58 on the Move Hub): mode 0 = side and front tilt, one byte each. */
+    static final int DEV_MOVE_HUB_TILT = 40;
+    /** Build 287: sensors: BOOST colour &amp; distance sensor 88007 (37), SPIKE / Technic colour sensor (61) and distance sensor (62). */
+    static final int DEV_COLOR_DISTANCE = 37, DEV_TECHNIC_COLOR = 61, DEV_TECHNIC_DISTANCE = 62;
+    /** Build 287: mode 8 of the colour &amp; distance sensor: colour, distance and the distance fraction in one report. */
+    static final int MODE_COLOR_AND_DISTANCE = 8;
 
     /** Build 280: hub properties: name, button, signal strength (RSSI), battery. */
     static final int PROP_NAME = 0x01, PROP_BUTTON = 0x02, PROP_RSSI = 0x05, PROP_BATTERY = 0x06;
@@ -72,6 +78,46 @@ final class LegoProtocol {
         }
     }
 
+    /** Build 287: a sensor the app reads (colour and distance), not a motor it drives. */
+    static boolean isSensor(int type) {
+        return type == DEV_COLOR_DISTANCE || type == DEV_TECHNIC_COLOR || type == DEV_TECHNIC_DISTANCE;
+    }
+
+    /** Build 287: the mode a sensor reports in: colour &amp; distance together (8) on the BOOST sensor, else mode 0. */
+    static int sensorMode(int type) {
+        return type == DEV_COLOR_DISTANCE ? MODE_COLOR_AND_DISTANCE : 0;
+    }
+
+    /** Build 287: a sensor report as {colour, distance in mm}: colour 0-10 (LEGO's numbers) or -1 for none, distance -1 for none. */
+    static int[] sensorOf(int type, byte[] raw) {
+        if (raw == null || raw.length < 1) return null;
+        if (type == DEV_COLOR_DISTANCE) {
+            if (raw.length < 2) return null;
+            int c = raw[0] & 0xFF;
+            double d = raw[1] & 0xFF;
+            int part = raw.length >= 4 ? raw[3] & 0xFF : 0;
+            if (part > 0) d += 1.0 / part;
+            int mm = (int) Math.floor(d * 25.4) - 20;
+            return new int[]{c > 10 ? -1 : c, Math.max(0, mm)};
+        }
+        if (type == DEV_TECHNIC_COLOR) {
+            int c = raw[0];
+            return new int[]{c < 0 || c > 10 ? -1 : c, -1};
+        }
+        if (type == DEV_TECHNIC_DISTANCE) {
+            if (raw.length < 2) return null;
+            int mm = (raw[0] & 0xFF) | ((raw[1] & 0xFF) << 8);
+            return new int[]{-1, mm <= 0 || mm > 2500 ? -1 : mm};
+        }
+        return null;
+    }
+
+    /** Build 287: the Move Hub tilt sensor's mode 0 value (two signed bytes) as {x, y}: sideways and forward tilt, degrees. */
+    static int[] moveTiltOf(byte[] raw) {
+        if (raw == null || raw.length < 2) return null;
+        return new int[]{-raw[0], raw[1]};
+    }
+
     /** Short name of a device type for the log. */
     static String deviceName(int type) {
         switch (type) {
@@ -81,6 +127,11 @@ final class LegoProtocol {
             case DEV_HUB_LED: return "hub LED";
             case DEV_MEDIUM_LINEAR: return "M motor 88008";
             case DEV_MOVE_HUB_MOTOR: return "Move Hub motor";
+            case DEV_MOVE_HUB_TILT: return "Move Hub tilt sensor";
+            case DEV_TECHNIC_HUB_TILT: return "hub tilt sensor";
+            case DEV_COLOR_DISTANCE: return "colour & distance sensor 88007";
+            case DEV_TECHNIC_COLOR: return "colour sensor";
+            case DEV_TECHNIC_DISTANCE: return "distance sensor";
             case DEV_TECHNIC_LARGE: return "L motor 88013";
             case DEV_TECHNIC_XL: return "XL motor 88014";
             case DEV_SPIKE_MEDIUM: return "SPIKE M motor";

@@ -103,6 +103,20 @@ public final class LegoTest {
         eq("remote released", LegoProtocol.remoteKey(b(0x00)), "krel");
         eq("remote other", LegoProtocol.remoteKey(b(0x33)), null);
         eq("port value too short", LegoProtocol.parse(b(0x04, 0x00, 0x45, 0x01)), null);
+        // build 287: Move Hub tilt sensor (two signed bytes, side negated) and the colour & distance sensor 88007
+        eq("move tilt", java.util.Arrays.toString(LegoProtocol.moveTiltOf(b(0x05, 0xF6))), "[-5, -10]");
+        eq("move tilt short", LegoProtocol.moveTiltOf(b(0x05)) == null, true);
+        LegoProtocol.In cd = LegoProtocol.parse(b(0x08, 0x00, 0x45, 0x02, 0x09, 0x03, 0x00, 0x02));
+        eq("sensor report parsed", cd != null && cd.port == 2 && cd.raw.length == 4, true);
+        eq("red at 3 plus a half", java.util.Arrays.toString(LegoProtocol.sensorOf(37, cd.raw)), "[9, 68]");
+        eq("no colour, touching", java.util.Arrays.toString(LegoProtocol.sensorOf(37, b(0xFF, 0x00, 0x00, 0x00))), "[-1, 0]");
+        eq("far", java.util.Arrays.toString(LegoProtocol.sensorOf(37, b(0xFF, 0x0A, 0x00, 0x00))), "[-1, 234]");
+        eq("technic colour", java.util.Arrays.toString(LegoProtocol.sensorOf(61, b(0x06))), "[6, -1]");
+        eq("technic colour none", java.util.Arrays.toString(LegoProtocol.sensorOf(61, b(0xFF))), "[-1, -1]");
+        eq("technic distance", java.util.Arrays.toString(LegoProtocol.sensorOf(62, b(0x2C, 0x01))), "[-1, 300]");
+        eq("is sensor", LegoProtocol.isSensor(37) && LegoProtocol.isSensor(62) && !LegoProtocol.isSensor(39), true);
+        eq("sensor mode", LegoProtocol.sensorMode(37) + " " + LegoProtocol.sensorMode(61), "8 0");
+        eq("move motor counts turns", LegoProtocol.isTacho(39), true);
 
         // hub list text
         HubSpec s = HubSpec.parse("L4=90:84:2b:00:00:01,L2=90:84:2B:00:00:02,0");

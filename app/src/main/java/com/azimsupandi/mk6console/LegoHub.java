@@ -73,6 +73,10 @@ final class LegoHub implements DirectHub {
     private Integer rssi;
     private boolean button;
     private int tiltPort = -1;
+    /** build 287: which tilt sensor tiltPort is (59 Technic hub, 40 Move Hub): they report in different shapes */
+    private int tiltType;
+    /** build 287: the last reading of a sensor on each port: {colour, distance mm}, null when no sensor */
+    private final int[][] sensor = new int[6][];
     private int[] tilt;
     private int tipLimit;
     private boolean tipped;
@@ -132,6 +136,10 @@ final class LegoHub implements DirectHub {
                 st.put(stalled[i] ? 1 : 0);
             }
             o.put("dev", dev).put("spd", spd).put("pos", ps).put("stall", st);
+            // build 287: sensor readings, port by port ([colour, mm] or null)
+            org.json.JSONArray sn = new org.json.JSONArray();
+            for (int i = 0; i < ports; i++) sn.put(i < sensor.length && sensor[i] != null ? new org.json.JSONArray().put(sensor[i][0]).put(sensor[i][1]) : org.json.JSONObject.NULL);
+            o.put("sen", sn);
             o.put("btn", button ? 1 : 0);
             o.put("tilt", tilt == null ? org.json.JSONObject.NULL : new org.json.JSONArray().put(tilt[0]).put(tilt[1]));
             o.put("tip", tipped ? 1 : 0);
@@ -468,6 +476,8 @@ final class LegoHub implements DirectHub {
                 }
                 continue;
             }
+            // build 287: a sensor port gets no power (the sensor's own light is set by its mode)
+            if (LegoProtocol.isSensor(types[i])) continue;
             int want = LegoProtocol.limit(LegoProtocol.powerOf(values[i]), pos[i], ends[i]);
             if (want != 0 && want != LegoProtocol.BRAKE) allZero = false;
             if (force || want != sentPower[i]) {
@@ -595,7 +605,12 @@ final class LegoHub implements DirectHub {
                     onAttached(m);
                     break;
                 case LegoProtocol.PORT_VALUE:
-                    if (m.port == tiltPort) onTilt(LegoProtocol.tiltOf(m.raw));
+                    if (m.port == tiltPort) onTilt(tiltType == LegoProtocol.DEV_MOVE_HUB_TILT ? LegoProtocol.moveTiltOf(m.raw) : LegoProtocol.tiltOf(m.raw));
+                    else if (m.port >= 0 && m.port < ports && m.port < sensor.length && LegoProtocol.isSensor(types[m.port])) {
+                        // build 287: colour & distance sensor reading
+                        int[] r = LegoProtocol.sensorOf(types[m.port], m.raw);
+                        if (r != null) sensor[m.port] = r;
+                    }
                     else if (m.port >= 0 && m.port < types.length && types[m.port] == LegoProtocol.DEV_REMOTE_BUTTON) {
                         // build 280: the LEGO remote's + / red / - buttons
                         String k = LegoProtocol.remoteKey(m.raw);
@@ -631,8 +646,9 @@ final class LegoHub implements DirectHub {
         types[m.port] = m.event == 0 ? 0 : m.value;
         ConnLog.add("LEGO hub " + address + ": port " + m.port + (m.event == 0 ? " empty" : " " + LegoProtocol.deviceName(m.value)));
         if (m.event != 0 && m.value == LegoProtocol.DEV_HUB_LED) setLed(m.port);
-        if (m.event != 0 && m.value == LegoProtocol.DEV_TECHNIC_HUB_TILT) {
+        if (m.event != 0 && (m.value == LegoProtocol.DEV_TECHNIC_HUB_TILT || m.value == LegoProtocol.DEV_MOVE_HUB_TILT)) {
             tiltPort = m.port;
+            tiltType = m.value;
             // build 280: tilt reports (mode 0) for the tip-over stop and the tilt widget
             enqueue("T", LegoProtocol.inputFormat(m.port, 0x00, 1, true));
         }
@@ -642,6 +658,11 @@ final class LegoHub implements DirectHub {
         }
         if (m.port < ports) {
             pos[m.port] = null;
+            if (m.port < sensor.length) sensor[m.port] = null;
+            if (m.event != 0 && LegoProtocol.isSensor(m.value)) {
+                // build 287: readings from a colour / distance sensor as they change
+                enqueue("S" + m.port, LegoProtocol.inputFormat(m.port, LegoProtocol.sensorMode(m.value), 1, true));
+            }
             if (m.event != 0 && LegoProtocol.isTacho(m.value)) {
                 // position reports every 2 degrees: for servo, Zero here and the app's end stops
                 enqueue("F" + m.port, LegoProtocol.inputFormat(m.port, LegoProtocol.MODE_POSITION, 2, true));

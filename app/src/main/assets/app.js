@@ -68,8 +68,8 @@ try{
   // build 262: up to 3 hubs per model (HMAX), 6 channels each. Build 260/261 allowed 6, but a Mould King 6.0 hub
   // has only 3 slots (1, 2 or 3 blinks), so a 4th 6.0 hub copies another; a model saved with 6 keeps hubs 1-3
   var HMAX=3, NMAX=18, PER=6, L='ABCDEF';
-  // hub types a slot can have (6 first: the default). Build 273 adds 24 LEGO Technic Hub and 22 LEGO City Hub
-  var HUB_TYPES=[6,4,40,5,14,16,24,22];
+  // hub types a slot can have (6 first: the default). Build 273 adds 24 LEGO Technic Hub and 22 LEGO City Hub, build 287 25 LEGO Move Hub
+  var HUB_TYPES=[6,4,40,5,14,16,24,22,25];
   // hub names keep 6 places: an MK 6.0 M1 and an MK 4.0 M1 can both be on and each keeps its own name (hubNk)
   var HNAMES=[0,1,2,3,4,5];
   // saved spots in the wiring picture (C.pfp): the first 3 hubs keep their old keys (part i, hub 18+s, stacked part 21+i);
@@ -80,7 +80,7 @@ try{
   function pfH(s){return s<3?18+s:400+s}
   function pfOk(n){return n>=0&&(n<39||(n>=218&&n<200+NMAX)||(n>=318&&n<300+NMAX)||(n>=403&&n<400+HMAX))}
   // parts a port can show in the wiring picture (mk_ = Mould King motors)
-  var PF_OK=['m','l','xl','bg','sv','lt','mk_m','mk_l','mk_xl','mk_sv','lg_m','lg_l','lg_xl'];
+  var PF_OK=['m','l','xl','bg','sv','lt','mk_m','mk_l','mk_xl','mk_sv','lg_m','lg_l','lg_xl','lg_cd'];
   var MAX_REC_MS=90000, MAX_PTS=1800, MAX_RECS=10, MAX_MODELS=30;
   var NB=window.MK6Bridge||null;
   if(typeof document.addEventListener==='function') document.addEventListener('contextmenu',function(e){var t=e.target&&e.target.tagName;if(t==='INPUT'&&e.target.type!=='range'&&e.target.type!=='checkbox')return;if(t==='TEXTAREA')return;e.preventDefault()});
@@ -717,29 +717,33 @@ try{
   function isSvT(t){return t==='sv'||t==='mk_sv'}
   function isMk4(s){return !!C.hubT&&(C.hubT[s]===4||C.hubT[s]===14||C.hubT[s]===40)}
   // a hub the app keeps a Bluetooth connection to: Mould King H4.0 / H6.0, or (build 273) a LEGO Powered Up / Control+ hub
-  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24)}
+  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25)}
   // build 273: only the Mould King H4.0 / H6.0 hubs (stall protection, their own end stops)
   function isHH(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16)}
-  // build 273: LEGO hubs: 24 = 4 ports (Technic Hub 88012, Move Hub), 22 = 2 ports (City Hub 88009, Technic Small Hub)
-  function isLego(s){return !!C.hubT&&(C.hubT[s]===22||C.hubT[s]===24)}
+  // build 273: LEGO hubs: 24 = 4 ports (Technic Hub 88012), 22 = 2 ports (City Hub 88009, Technic Small Hub),
+  // build 287: 25 = LEGO BOOST Move Hub 88006 (motors A and B are built in, C and D are sockets)
+  function isLego(s){return !!C.hubT&&(C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25)}
+  function isMove(s){return !!C.hubT&&C.hubT[s]===25}
+  // build 287: a port whose motor is built into the hub (Move Hub A and B): it can't be changed or unplugged
+  function isBuiltIn(i){return isMove((i/PER)|0)&&i%PER<2}
   // ports a hub has (channels after these do not exist)
-  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===22?2:t===4||t===14||t===40||t===24?4:t===5?5:6}
+  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===22?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
   // older Mould King 4.0 boxes (type 40): each port is only on or off (full power) in either direction
   function isOnOff(s){return !!C.hubT&&C.hubT[s]===40}
   // Mould King MK 5.0 tank module (type 5): A drive, B turret, C fire, D turn on the spot, E turret lock; no F
   function isMk5(s){return !!C.hubT&&C.hubT[s]===5}
-  function typeTag(s,mk){return isLego(s)?(C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
-  // build 273: hub type of a device from a Bluetooth scan: 16 H6.0 / 14 H4.0 (name YX-..), 24 LEGO Technic or Move Hub,
+  function typeTag(s,mk){return isLego(s)?(C.hubT[s]===25?' · LEGO Move Hub':C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
+  // build 273: hub type of a device from a Bluetooth scan: 16 H6.0 / 14 H4.0 (name YX-..), 24 LEGO Technic Hub, 25 Move Hub (build 287),
   // 22 LEGO City or Technic Small Hub (LEGO's manufacturer id 0397, then the hub kind in its second byte), else 0
   function scanHubType(r){var n=String(r&&r.n||'');if(/^YX-0[26]/i.test(n)) return 16;if(/^YX-\d/i.test(n)) return 14;
     var m=/0397:\s*[0-9A-F]{2}\s+([0-9A-F]{2})/i.exec(String(r&&r.m||''));
-    if(m){var k=parseInt(m[1],16);return k===0x80||k===0x40?24:k===0x41||k===0x83?22:0}
+    if(m){var k=parseInt(m[1],16);return k===0x40?25:k===0x80?24:k===0x41||k===0x83?22:0}
     return /00001623-1212-efde-1623-785feabcd123/i.test(String(r&&r.u||''))?24:0}
-  function hubTypeName(t){return t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
+  function hubTypeName(t){return t===25?'LEGO Move Hub':t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
   function hubAddr(s){return C.hubA&&C.hubA[s]?C.hubA[s].a:''}
   // a Mould King 4.0 hub has ports A-D only, so its E and F channels do not exist
   function isActive(i){var s=(i/PER)|0;return slotOn(s)&&i%PER<hubPorts(s)}
-  function hubMods(){return activeSlots().map(function(s){return isLego(s)?'L'+(C.hubT[s]-20)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
+  function hubMods(){return activeSlots().map(function(s){return isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
@@ -2821,7 +2825,7 @@ try{
     var h=C.hubs.slice();h[s]=v;if(ty) C.hubT[s]=ty;
     if(C.hubT[s]===5&&was!==5) mk5Names(s);
     // build 273: LEGO hubs are told apart by their Bluetooth address, so two can share a module number
-    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&C.hubT[s]!==22&&C.hubT[s]!==24) h[t]=-1;
+    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&!isLego(s)) h[t]=-1;
     C.hubs=cleanHubs(h,C.hubT);
     stopPlay(true);
     for(var i=0;i<NMAX;i++) if(!isActive(i)){rt.t[i]=0;rt.o[i]=0;if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}}
@@ -8629,6 +8633,10 @@ IMG.mk_sv={e:[79.63, 433.36, 17.02, 37.1, 151.52],W:618,H:542};HIT.mk_sv="M536,1
 IMG.lg_m={e:[92.59,450.47,21.03,55.5,162.09],red:1,ds:.42,W:900,H:688};HIT.lg_m="M850,108 829,81 820,83 776,39 775,29 749,3 731,0 399,110 391,124 381,117 296,145 292,154 271,154 248,166 219,167 199,183 181,184 130,205 105,205 79,223 31,234 26,243 27,276 18,281 13,296 21,298 10,319 26,330 41,313 53,312 35,324 30,346 10,331 0,347 9,401 35,434 31,448 27,435 12,424 27,476 27,550 80,604 63,553 62,528 54,516 70,518 68,547 75,576 91,604 105,615 118,604 118,573 126,570 131,591 124,612 113,617 115,623 101,625 168,687 874,452 875,420 899,391 899,242 874,159Z";TAU.lg_m=.12;RPM.lg_m=380;EXIT.lg_m=[.93,.44];LEN.lg_m=6;
 IMG.lg_l={e:[75.36,441.61,16.34,42.8,161.59],red:1,ds:.42,W:900,H:638};HIT.lg_l="M897,178 886,165 863,168 866,159 882,158 834,111 793,111 790,75 786,81 779,69 787,66 724,3 706,0 661,19 630,19 255,143 228,164 24,228 0,267 1,370 8,397 0,399 0,457 55,512 61,541 76,569 92,575 99,547 105,552 100,567 112,572 159,621 161,601 171,602 166,612 173,624 166,626 183,637 196,637 209,627 337,587 359,589 735,464 753,449 836,422 840,416 851,421 856,413 863,417 875,409 899,374 893,367 899,360Z";TAU.lg_l=.2;RPM.lg_l=315;EXIT.lg_l=[.95,.45];LEN.lg_l=7;
 IMG.lg_xl={e:[75.94,498.92,16.44,43.53,161.89],red:1,ds:.42,W:900,H:722};HIT.lg_xl="M899,241 888,238 886,232 894,231 885,222 862,226 867,217 881,215 832,167 808,164 798,170 788,162 791,135 788,130 782,134 778,126 785,122 757,112 775,109 732,66 713,57 691,62 636,7 612,0 279,114 229,125 208,137 190,161 84,190 63,201 40,236 40,275 14,295 0,324 0,401 7,451 0,455 0,514 49,568 55,567 72,617 94,631 99,592 105,608 101,625 112,628 176,691 193,688 203,693 275,668 306,699 312,695 312,703 323,713 342,711 347,716 354,711 373,721 391,719 411,706 741,596 763,596 767,587 772,592 801,562 838,549 860,514 860,475 893,445 888,441 899,432 893,426 899,417 899,254 893,246Z";TAU.lg_xl=.35;RPM.lg_xl=220;EXIT.lg_xl=[.95,.48];LEN.lg_xl=7;
+// build 287: LEGO BOOST colour & distance sensor (88007), cut from Azim's picture (Dec 17). No axle: its two eyes glow in the colour
+// it sees (eyes: centre as a share of the picture, radius in picture px); the reading shows under its label
+IMG.lg_cd={W:600,H:548,eyes:[[.064,.56,24],[.128,.70,30]]};HIT.lg_cd="M1,158 72,125 308,47 423,9 461,1 594,128 597,181 366,264 365,472 234,516 146,545 129,544 2,417 1,343Z";TAU.lg_cd=.1;RPM.lg_cd=0;EXIT.lg_cd=[.5,.91];LEN.lg_cd=4.2;
+function isSen(t){return t==='lg_cd'}
 function hx(x){return HX+x*HS}function hy(y){return HY+y*HS}
 
 var POS={},POS0={},SLOT={},SXS=[40,470,900];
@@ -8637,6 +8645,7 @@ var POS={},POS0={},SLOT={},SXS=[40,470,900];
 //   4.0: B and A leave toward the A/B end (left), C and D toward the C/D end (right)
 function slotsFor(kind){SLOT={};
  if(kind==='24'){SLOT.C={x:60,y:20,w:420,h:330,top:true};SLOT.A={x:520,y:20,w:420,h:330,top:true};SLOT.D={x:300,y:1130,w:420,h:330,top:false};SLOT.B={x:760,y:1130,w:420,h:330,top:false}}   // LEGO Control+ (Technic hub): D B face the front (parts below), C A the back (parts above)
+ else if(kind==='25'){SLOT.D={x:560,y:20,w:420,h:330,top:true};SLOT.C={x:820,y:1130,w:420,h:330,top:false}}   // build 287 LEGO Move Hub: D on the back face (part above), C on the front face (part below); A and B are built in
  else if(kind==='22'){SLOT.A={x:800,y:20,w:420,h:330,top:true};SLOT.B={x:800,y:1130,w:420,h:330,top:false}}   // LEGO PoweredUp (City hub): both ports on the far short end, near the top, so the motors start on that side (short cables)
  else if(kind==='4'){SLOT.B={x:120,y:20,w:420,h:330,top:true};SLOT.C={x:820,y:20,w:420,h:330,top:true};SLOT.A={x:120,y:1130,w:420,h:330,top:false};SLOT.D={x:820,y:1130,w:420,h:330,top:false}}   // closer to the smaller true-scale 4.0 hub
  else{['B','D','F'].forEach(function(k,j){SLOT[k]={x:SXS[j],y:20,w:420,h:330,top:true}});['A','C','E'].forEach(function(k,j){SLOT[k]={x:SXS[j],y:1130,w:420,h:330,top:false}})}
@@ -8646,7 +8655,7 @@ function slotsFor(kind){SLOT={};
 var STUD=42,SU=STUD*70.2/63;   // SU: one stud along the floor (iso axis), for the scale bar
 function partScale(t,d){if(t==='lt') return 1.05*STUD/44;var e=d.e||(d.es&&d.es[0]);return e?STUD*(d.ds||0.52)/e[3]:LEN[t]*U/d.W}
 // default spot of each part: its slot centre, pushed sideways only as far as needed so wide parts in one row do not overlap
-function rowsOf(){return HKIND==='24'?[['C','A'],['D','B']]:HKIND==='22'?[['A'],['B']]:HKIND==='4'?[['B','C'],['A','D']]:[['B','D','F'],['A','C','E']]}
+function rowsOf(){return HKIND==='25'?[['D'],['C']]:HKIND==='24'?[['C','A'],['D','B']]:HKIND==='22'?[['A'],['B']]:HKIND==='4'?[['B','C'],['A','D']]:[['B','D','F'],['A','C','E']]}
 // stacked parts wait beside the hub (left of it for the A/B end, right for the far end), back-row ports high, front-row ports low
 function sideSpots(){var hc=HUBOV||(C.pfp&&C.pfp[pfH(WR.slot)])||[680,745],hw=HWH[0]*HK/2,L=Math.max(8,hc[0]-hw-24),Rx=Math.min(1352,hc[0]+hw+24);
  var ks=Object.keys(ST).filter(isStk),spot={},used={};
@@ -8672,6 +8681,7 @@ function partSvg(k){var s=ST[k],t=s.t;if(!t) return '';var f=fit(t,k),d=IMG[t],o
    '<circle r="1.03" fill="url(#od'+k+')" stroke="#050505" stroke-width=".9" vector-effect="non-scaling-stroke" transform="'+M0+'"/><g clip-path="url(#cp'+k+')">';
   for(var j=0;j<LAY;j++) o+='<g id="ly'+k+'_'+j+'" opacity="'+(j?0:1)+'"><path id="cro'+k+'_'+j+'" d="'+CR_OUT+'" fill="#050505" stroke="#050505" stroke-width=".5" stroke-linejoin="round" vector-effect="non-scaling-stroke" transform="'+M0+'"/><g clip-path="url(#ic'+k+'_'+j+')"><ellipse cx="'+e[0]+'" cy="'+e[1]+'" rx="'+(e[2]*.72)+'" ry="'+(e[3]*.72)+'" transform="rotate('+e[4]+' '+e[0]+' '+e[1]+')" fill="url(#ol'+k+')"/></g></g>';
   o+='</g>'});
+ if(d.eyes) d.eyes.forEach(function(q,j){o+='<circle pointer-events="none" id="ey'+k+'_'+j+'" cx="'+(q[0]*d.W)+'" cy="'+(q[1]*d.H)+'" r="'+q[2]+'" fill="#ff2a1f" opacity="0" filter="url(#fGlow)"/>'});
  if(d.lamps) d.lamps.forEach(function(q,j){o+='<circle pointer-events="none" id="lg'+k+'_'+j+'" cx="'+(q[0]*d.W)+'" cy="'+(q[1]*d.H)+'" r="70" fill="url(#lampG)" opacity="0"/>'});
  o+='</g>';return o}
 // PF plug seen from above, in hub-drawing coordinates (top ports; bottom ports are the same turned 180 deg about the port column).
@@ -8703,6 +8713,11 @@ var HUBS={
  '24':{lego:1,btn:[352,297,30,22],pipe:{d:['M',174,420,'L',174,378,'Q',174,352,208,342,'L',262,323],w:16,
    face:[260,314,197,335,186,341,175,352,170,360,167,369,166,403,167,415,179,426,181,385,187,371,199,358,212,350,275,329]},img:'img/pf/lg_hubT.webp',WH:[1000,839],M:[[1,0,0],[0,1,0]],K:42/80,AZ:80,lg:{f:[.965,-.262],w:118,h:62,L:84},
   P:{D:[386,462,.69,.72,'lg'],B:[532,414,.69,.72,'lg'],C:[198,262,-.69,-.72,'lg','back'],A:[344,226,-.69,-.72,'lg','back']}},
+ // build 287: LEGO BOOST Move Hub (88006), from Azim's picture (Dec 17). C sits on the front face of the raised part, D on its back face
+ // (hidden, so its plug is drawn behind the hub); A and B are the motors built into the hub (bi: the red output of A shows on the left end)
+ '25':{lego:1,move:1,btn:[347,250,30,22],img:'img/pf/lg_hubM.webp',WH:[1000,653],M:[[1,0,0],[0,1,0]],K:42/50,AZ:50,lg:{f:[.963,-.27],w:74,h:39,L:52},
+  P:{C:[508,312,.69,.72,'lg'],D:[382,150,-.69,-.72,'lg','back']},bi:{A:[230,562,21]},
+  pipe:{d:['M',417,218,'L',478,203],w:12,face:[414,211,474,197,481,208,418,225]}},
  '22':{lego:1,btn:[305,300,34,24],img:'img/pf/lg_hubC.webp',WH:[1000,918],M:[[1,0,0],[0,1,0]],K:42/95,AZ:95,lg:{f:[.727,.687],w:104,h:62,L:96},
   // Azim (Dec 17): the cables come out of the top of the far short end (the end away from the button), A nearer the back, B nearer the front
   P:{A:[838,150,.957,-.29,'lg','back'],B:[930,250,.957,-.29,'lg','back']},pipe:{d:['M',111,438,'L',111,370,'L',116,365,'L',202,336],w:14,
@@ -8720,12 +8735,12 @@ var HKIND='',HIMG='',PORTS={};
 function isStk(k){return k&&k.length===2&&k.charAt(1)==='2'}
 function baseOf(k){return isStk(k)?k.charAt(0):k}
 function part2At(i){return (Array.isArray(C.pf2)&&C.pf2[i])||''}
-var STKH={'6':.98,'4':.98,'24':0,'22':0};   // rise of a stacked plug, in studs (one connector height)
+var STKH={'6':.98,'4':.98,'24':0,'22':0,'25':0};   // rise of a stacked plug, in studs (one connector height)
 function stackPorts(){var h=HUBS[HKIND];PORTS={};Object.keys(h.P).forEach(function(k){PORTS[k]=h.P[k]});
  Object.keys(SLOT).forEach(function(k){if(isStk(k)){delete SLOT[k];delete POS0[k]}});
  Object.keys(ST).forEach(function(k){if(!isStk(k)) return;var b=baseOf(k);PORTS[k]=h.P[b];SLOT[k]=SLOT[b];POS0[k]=POS0[b].slice()})}
 function isLg(){return !!(HUBS[HKIND]&&HUBS[HKIND].lego)}
-function hubKind(){var k=isLego(WR.slot)?(hubPorts(WR.slot)===2?'22':'24'):isMk4(WR.slot)?'4':'6',h=HUBS[k];HM=h.M;HK=h.K;HWH=h.WH;HIMG=h.img;PORTS=h.P;AZ=[0,-HK*h.AZ];CW=STUD*.6;   // one cable width for every hub (about 0.6 stud, true scale)
+function hubKind(){var k=isMove(WR.slot)?'25':isLego(WR.slot)?(hubPorts(WR.slot)===2?'22':'24'):isMk4(WR.slot)?'4':'6',h=HUBS[k];HM=h.M;HK=h.K;HWH=h.WH;HIMG=h.img;PORTS=h.P;AZ=[0,-HK*h.AZ];CW=STUD*.6;   // one cable width for every hub (about 0.6 stud, true scale)
  if(HKIND!==k){HKIND=k;slotsFor(k)}stackPorts()}
 function W(x,y,z){return [HP[0]+HK*(HM[0][0]*x+HM[0][1]*y+HM[0][2])+(z-HZ)*AZ[0],HP[1]+HK*(HM[1][0]*x+HM[1][1]*y+HM[1][2])+(z-HZ)*AZ[1]]}
 function pt(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}
@@ -8923,9 +8938,35 @@ function layout(){
  routeAll();
 }
 slotsFor('6');Object.keys(POS0).forEach(function(k){POS[k]=POS0[k].slice()});
-var PARTS={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'};
+var PARTS={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL',lg_cd:'Colour & distance sensor'};
 
-function render(){hubKind();layout();var s='<defs>'+DEFS.replace(/^<defs>|<\/defs>$/g,'')+'<radialGradient id="lampG"><stop offset="0" stop-color="#fff8d0" stop-opacity="1"/><stop offset=".35" stop-color="#ffd84a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient></defs>';
+// build 287: the Move Hub's own motors (A and B): no plug or part to pick, so each gets a tag beside the hub, and A's red output
+// (on the hub's left end) turns with the motor
+function biSvg(){var h=HUBS[HKIND];if(!h||!h.move) return '';var o='',fs=26,X=function(v){return HP[0]+HK*v},Y=function(v){return HP[1]+HK*v};
+ Object.keys(h.bi||{}).forEach(function(k){var q=h.bi[k],cx=X(q[0]),cy=Y(q[1]),r=HK*q[2],w=r*.3;
+  o+='<g pointer-events="none"><circle id="big'+k+'" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(r*1.35).toFixed(1)+'" fill="none" stroke-width="5" filter="url(#fGlow)" opacity="0"/>'+
+   '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="#c8241b" stroke="#0b0c0e" stroke-width="2"/>'+
+   '<g id="bix'+k+'" transform="translate('+cx.toFixed(1)+' '+cy.toFixed(1)+')"><path d="M'+(-w)+' '+(-r*.72)+'H'+w+'V'+(-w)+'H'+(r*.72)+'V'+w+'H'+w+'V'+(r*.72)+'H'+(-w)+'V'+w+'H'+(-r*.72)+'V'+(-w)+'H'+(-w)+'Z" fill="#2a0806" stroke="#0b0c0e" stroke-width="1"/></g></g>'});
+ // tags: A under the hub's left end (front), B above it (the back motor)
+ var at={A:[X(150),Y(653)+18],B:[X(-20),Y(250)-92]};
+ ['A','B'].forEach(function(k){var x=ST[k];if(!x||!x.bi) return;var txt=tr2('Built-in motor'),nm=String((C.ch[x.i]||{}).name||''),w=58+Math.max(txt.length*fs*.56,nm.length*(fs-3)*.55),p=at[k],tx=Math.max(8,Math.min(1352-w,p[0]));
+  o+='<g class="bitag" data-b="'+k+'" pointer-events="none"><rect x="'+tx.toFixed(0)+'" y="'+p[1].toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+(nm?72:42)+'" rx="21" fill="#0d1014" fill-opacity=".86" stroke="#3a414d" stroke-width="2"/>'+
+   '<text x="'+(tx+16)+'" y="'+(p[1]+30)+'" font-size="'+fs+'" font-weight="900" fill="'+PCOL[k]+'" font-family="Inter,Arial">'+k+'</text>'+
+   '<text x="'+(tx+46)+'" y="'+(p[1]+30)+'" font-size="'+(fs-2)+'" font-weight="700" fill="#e8e8ea" font-family="Inter,Arial">'+txt+'</text>'+
+   (nm?'<text x="'+(tx+46)+'" y="'+(p[1]+60)+'" font-size="'+(fs-3)+'" font-weight="700" fill="#ffd84a" font-family="Inter,Arial">'+wesc(nm)+'</text>':'')+'</g>'});
+ return o}
+function animBi(k,x,dt){var R=WR.root,tgt=hubGets(x.i);x.v+=(tgt-x.v)*Math.min(1,dt*10);if(Math.abs(x.v)<.3&&!tgt) x.v=0;var f=Math.abs(x.v)/100;
+ var rp=window.mk6LgDeg?window.mk6LgDeg(x.i):null;
+ if(rp!=null) x.ang=rp;else{var wt=270*6*x.v/100*VSPD;x.w+=(wt-x.w)*Math.min(1,dt/.12);if(Math.abs(x.w)<12&&!wt) x.w=0;x.ang=(x.ang+Math.max(-30,Math.min(30,x.w*(WR.fdt||dt))))%360}
+ var g=R.getElementById('bix'+k);if(g){var tf=g.getAttribute('transform').replace(/ rotate\([^)]*\)/,'')+' rotate('+x.ang.toFixed(1)+')';g.setAttribute('transform',tf)}
+ var gl=R.getElementById('big'+k);if(gl){gl.setAttribute('stroke',f>.01?col(f):'none');gl.setAttribute('opacity',f>.01?(.35+f*.5):0)}
+ return f}
+// a sensor's eyes glow in the colour it sees, and its label shows the colour and distance (build 287)
+function senPaint(k,x){var R=WR.root,v=window.mk6LgSen?window.mk6LgSen(x.i):null,key=v?v.c+'|'+v.d:'-';if(x.sk===key) return;x.sk=key;
+ var d=IMG[x.t];(d.eyes||[]).forEach(function(q,j){var e=R.getElementById('ey'+k+'_'+j);if(!e) return;e.setAttribute('fill',v&&v.hex?v.hex:'#ff2a1f');e.setAttribute('opacity',v?(v.hex?.85:.3):0)});
+ var t=R.getElementById('sv'+k);if(t) t.textContent=v?v.tx:(hubLinkUp()?tr2('Waiting for a reading'):tr2('Connect to read'))}
+
+function render(){hubKind();layout();Object.keys(ST).forEach(function(k){ST[k].sk=null});var s='<defs>'+DEFS.replace(/^<defs>|<\/defs>$/g,'')+'<radialGradient id="lampG"><stop offset="0" stop-color="#fff8d0" stop-opacity="1"/><stop offset=".35" stop-color="#ffd84a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient></defs>';
  // LEGO baseplate background (1 stud pitch = U) so the true scale reads at a glance
  s+='<rect x="0" y="0" width="1360" height="1560" fill="url(#plate)"/>';
  // empty ports: a dashed spot where a part can be dropped; filled ports: a soft floor shadow under the part
@@ -8957,11 +8998,14 @@ function render(){hubKind();layout();var s='<defs>'+DEFS.replace(/^<defs>|<\/def
  Object.keys(SLOT).filter(function(k){return ST[k].t}).sort(function(a,b){var fa=fit(ST[a].t,a),fb=fit(ST[b].t,b);return (fa.y+fa.h)-(fb.y+fb.h)}).forEach(function(k){
   s+='<g id="mvP'+k+'">'+partSvg(k)+'</g>';});
  // label: port letter and part on the first line, the channel's own name on the second
- Object.keys(SLOT).forEach(function(k){var t=ST[k].t;if(!t) return;var txt=tr2(PARTS[t]),nm=String((C.ch[ST[k].i]||{}).name||''),fs=26,w=58+Math.max(txt.length*fs*.56,nm.length*(fs-3)*.55),f=fit(t,k),x=f.x+f.w/2-w/2,y=f.y+f.h+4;
+ Object.keys(SLOT).forEach(function(k){var t=ST[k].t;if(!t) return;var txt=tr2(PARTS[t]),nm=isSen(t)?'':String((C.ch[ST[k].i]||{}).name||''),fs=26,w=58+Math.max(txt.length*fs*.56,nm.length*(fs-3)*.55,isSen(t)?17*(fs-3)*.55:0),f=fit(t,k),x=f.x+f.w/2-w/2,y=f.y+f.h+4;
+  // build 287: a sensor's second line is its live reading (colour and distance)
+  if(isSen(t)) nm='\u2014';
   s+='<g id="mvL'+k+'" pointer-events="none"><rect x="'+x+'" y="'+y+'" width="'+w.toFixed(0)+'" height="'+(nm?72:42)+'" rx="21" fill="#0d1014" fill-opacity=".86" stroke="#3a414d" stroke-width="2"/>'+
    '<text x="'+(x+16)+'" y="'+(y+30)+'" font-size="'+fs+'" font-weight="900" fill="'+(PCOL[baseOf(k)]||'#ffd84a')+'" font-family="Inter,Arial">'+baseOf(k)+'</text>'+
    '<text x="'+(x+46)+'" y="'+(y+30)+'" font-size="'+(fs-2)+'" font-weight="700" fill="#e8e8ea" font-family="Inter,Arial">'+txt+'</text>'+
-   (nm?'<text class="lbn" x="'+(x+46)+'" y="'+(y+60)+'" font-size="'+(fs-3)+'" font-weight="700" fill="#ffd84a" font-family="Inter,Arial">'+wesc(nm)+'</text>':'')+'</g>'});
+   (nm?'<text class="lbn"'+(isSen(t)?' id="sv'+k+'"':'')+' x="'+(x+46)+'" y="'+(y+60)+'" font-size="'+(fs-3)+'" font-weight="700" fill="#ffd84a" font-family="Inter,Arial">'+wesc(nm)+'</text>':'')+'</g>'});
+ s+=biSvg();
  s=s.replace('<defs>','<defs>'+GR3+'<radialGradient id="btnBlk" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#4a4e55"/><stop offset=".55" stop-color="#1a1c20"/><stop offset="1" stop-color="#08090b"/></radialGradient><pattern id="plate" width="'+U+'" height="'+U+'" patternUnits="userSpaceOnUse" x="'+(HX%U)+'" y="'+(HY%U)+'"><rect width="'+U+'" height="'+U+'" fill="#232a35"/><circle cx="'+U/2+'" cy="'+(U/2+2)+'" r="'+(U*.3)+'" fill="#1a2029"/><circle cx="'+U/2+'" cy="'+U/2+'" r="'+(U*.3)+'" fill="#2a323f" stroke="#343e4c" stroke-width="1.5"/></pattern><filter id="soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="10"/></filter><linearGradient id="plugTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a7079"/><stop offset=".5" stop-color="#50555d"/><stop offset="1" stop-color="#3a3e45"/></linearGradient><radialGradient id="studD" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#8a919b"/><stop offset=".6" stop-color="#555a62"/><stop offset="1" stop-color="#34383e"/></radialGradient><linearGradient id="plugG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a818b"/><stop offset=".5" stop-color="#4b5059"/><stop offset="1" stop-color="#2e3238"/></linearGradient>');
  WR.svg.innerHTML=s;WR.svg.classList.toggle('mk4',isMk4(WR.slot));wireEvents();
  // an empty spot also opens on a plain click (keyboard, accessibility tools)
@@ -8980,8 +9024,9 @@ function partAt(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
 function wrBuildST(){var old=ST;ST={};hubKind();
  for(var p=0;p<PER;p++){var k=LT.charAt(p),i=WR.slot*PER+p,na=p>=hubPorts(WR.slot),t=na?null:(partAt(i)||null),o=old[k];
   var keep=o&&o.i===i&&o.t===t;
-  // na: the port does not exist on this hub (E and F on a Mould King 4.0)
-  ST[k]={t:t,i:i,na:na,v:keep?o.v:0,w:keep?o.w:0,ang:keep?o.ang:0,flow:0,idle:false};
+  // na: the port does not exist on this hub (E and F on a Mould King 4.0); bi: a motor built into the hub (Move Hub A and B, build 287)
+  var bi=!na&&isBuiltIn(i);if(bi){na=true;t=null;keep=o&&o.i===i}
+  ST[k]={t:t,i:i,na:na,bi:bi,v:keep?o.v:0,w:keep?o.w:0,ang:keep?o.ang:0,flow:0,idle:false};
   var sp=C.pfp&&C.pfp[pfK(i)];POS[k]=Array.isArray(sp)?sp.slice():(POS0[k]||[680,745]).slice();if(t) inView(k)}
  for(var p2=0;p2<PER;p2++){var b=LT.charAt(p2),i2=WR.slot*PER+p2,t2=part2At(i2);if(!ST[b]||ST[b].na||!ST[b].t||!t2||isLg()) continue;var k2=b+'2',o2=old[k2],kp=o2&&o2.i===i2&&o2.t===t2;
   ST[k2]={t:t2,i:i2,na:false,stk:true,v:kp?o2.v:0,w:kp?o2.w:0,ang:kp?o2.ang:0,flow:0,idle:false}}
@@ -9072,7 +9117,7 @@ function wrFrame(ts){WR.raf=0;
  // every changed attribute repaints the whole picture, so it is drawn at most ~30 times a second
  if(WR.last&&ts-WR.last<30){WR.raf=requestAnimationFrame(wrFrame);return}
  var dt=Math.min(.05,(ts-(WR.last||ts))/1000),any=false;WR.fdt=Math.min(.25,(ts-(WR.last||ts))/1000);WR.last=ts;
- Object.keys(ST).forEach(function(k){if(ST[k].t&&animPort(k,ST[k],dt)>.01) any=true});
+ Object.keys(ST).forEach(function(k){var x=ST[k];if(x.bi){if(animBi(k,x,dt)>.01) any=true;return}if(x.t&&isSen(x.t)){senPaint(k,x);return}if(x.t&&animPort(k,x,dt)>.01) any=true});
  // hub status LED: n quick blinks then a pause (hubLed sets the pattern), while the link is up
  var hl=WR.root.querySelector('.hubled'),lu=hubLinkUp();
  if(hl){var dv=lu?'':'none';if(hl.style.display!==dv) hl.style.display=dv}
@@ -9088,7 +9133,7 @@ function wrFrame(ts){WR.raf=0;
 // Port panel (shared by every hub picture; WCUR is the picture that owns it)
 // ======================================================================
 // parts a tap steps through: PF / Mould King parts on Mould King hubs, LEGO Powered Up motors on LEGO hubs (their plugs only fit their own hubs)
-var CYCLE=['','m','l','xl','bg','sv','lt','mk_m','mk_l','mk_xl','mk_sv'],LGCYC=['','lg_m','lg_l','lg_xl'];
+var CYCLE=['','m','l','xl','bg','sv','lt','mk_m','mk_l','mk_xl','mk_sv'],LGCYC=['','lg_m','lg_l','lg_xl','lg_cd'];
 function cycOf(){return isLg()?LGCYC:CYCLE}
 function own(){if(WCUR&&WCUR!==API) WCUR.WR.cur=null;WCUR=API}
 function wrOpen(k){if(!ST[k]||ST[k].na) return;own();WR.cur=k;wrPanel()}
@@ -9102,13 +9147,13 @@ function wrPanelPaint(){var box=document.getElementById('wrPanel');if(!box||box.
  wrLiveBar(box,x.i);v2T(box.querySelector('.wr-pv'),isSvT(x.t)?Math.round(x.ang)+'°':Math.round(hubGets(x.i))+'%')}
 // six cards, one per port of this hub: letter, picture, part and channel name
 function wrGrid(box,cur){var g=box.querySelector('.wr-grid');if(!g) return;var o='';
- LT.split('').forEach(function(k){var x=ST[k];if(!x||x.na) return;var t=x.t||'';
+ LT.split('').forEach(function(k){var x=ST[k];if(x&&x.bi){o+='<button type="button" data-p="'+k+'" data-t="" class="wr-bi" disabled><em>'+k+'</em><i class="wr-none">\u2699</i><b></b><small></small></button>';return}if(!x||x.na) return;var t=x.t||'';
   o+='<button type="button" data-p="'+k+'" data-t="'+t+'" class="'+(k===cur?'sel':'')+'" aria-pressed="'+(k===cur)+'"><em>'+k+'</em>'+(t?'<img src="img/pf/'+t+'.webp" alt="">':'<i class="wr-none">∅</i>')+'<b></b><small></small></button>';
   var k2=k+'2',x2=ST[k2];
   if(x2) o+='<button type="button" class="wr-stk'+(k2===cur?' sel':'')+'" data-p="'+k2+'" data-t="'+x2.t+'" aria-pressed="'+(k2===cur)+'"><em>'+k+'</em><img src="img/pf/'+x2.t+'.webp" alt=""><b></b><small></small></button>';
   else if(t&&!isLg()&&baseOf(cur||'')===k) o+='<button type="button" class="wr-stk wr-add" data-p="'+k2+'" data-t=""><em>'+k+'</em><i class="wr-none">＋</i><b></b><small></small></button>'});
  g.innerHTML=o;
- [].forEach.call(g.children,function(b){var x=ST[b.getAttribute('data-p')];if(!x){b.querySelector('b').textContent=tr2('Stack a part');b.querySelector('small').textContent=tr2('same channel');return}var t=x.t||'';b.querySelector('b').textContent=tr2(t?PARTS[t]:'Nothing');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'—'})}
+ [].forEach.call(g.children,function(b){var x=ST[b.getAttribute('data-p')];if(x&&x.bi){b.querySelector('b').textContent=tr2('Built-in motor');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'\u2014';return}if(!x){b.querySelector('b').textContent=tr2('Stack a part');b.querySelector('small').textContent=tr2('same channel');return}var t=x.t||'';b.querySelector('b').textContent=tr2(t?PARTS[t]:'Nothing');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'—'})}
 // a tap on a card gives that port the next part and opens it
 function wrCyc(k){if(isStk(k)&&!ST[k]){var b=baseOf(k);if(!ST[b]||ST[b].na||!ST[b].t) return;own();WR.cur=k;wrSetPart('m');return}
  if(!ST[k]||ST[k].na) return;own();WR.cur=k;var cy=cycOf();wrSetPart(cy[(cy.indexOf(ST[k].t||'')+1)%cy.length])}
@@ -9181,7 +9226,7 @@ return API;
    WALLI.forEach(function(w){w.tick()})}
   var WIRE={tick:function(){wrShared();wrTabs();wrCtl();wrBudget()}};
   function wesc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  var WR_ADDS={m:['ax','s','f'],l:['ax','s','f'],xl:['ax','lv','f'],bg:['ax','s','f'],sv:['st','s','f'],lt:['t','s'],mk_m:['ax','s','f'],mk_l:['ax','s','f'],mk_xl:['ax','lv','f'],mk_sv:['st','s','f'],lg_m:['ax','s','f'],lg_l:['ax','s','f'],lg_xl:['ax','lv','f']};
+  var WR_ADDS={m:['ax','s','f'],l:['ax','s','f'],xl:['ax','lv','f'],bg:['ax','s','f'],sv:['st','s','f'],lt:['t','s'],mk_m:['ax','s','f'],mk_l:['ax','s','f'],mk_xl:['ax','lv','f'],mk_sv:['st','s','f'],lg_m:['ax','s','f'],lg_l:['ax','s','f'],lg_xl:['ax','lv','f'],lg_cd:[]};
   // port panel extras (idea 9 and 11): test slider, reverse switch, cable length, add a widget for this port
   function wrPanelMore(box,i,t,cm){var mo=box.querySelector('.wr-more'),tb0=box.querySelector('.wr-tst');if(tb0) tb0.hidden=false;if(!mo) return;mo.hidden=!t;if(!t) return;
    var sw=mo.querySelector('.wr-sw'),inv=!!C.ch[i].inv;sw.classList.toggle('on',inv);sw.setAttribute('aria-checked',String(inv));
@@ -9224,7 +9269,7 @@ return API;
    save();syncAll();wrVis().forEach(function(w){w.redraw()})}
   // idea 3: guided wiring check: each port runs for a moment and the app asks if the right part moved
   var WCK=null;
-  function wrChkPorts(all){var out=[];((all||wrAllOn())?activeSlots():[WR.slot]).forEach(function(sl){for(var p=0;p<PER;p++){var i=sl*PER+p;if(isActive(i)&&C.pf&&C.pf[i]) out.push(i)}});return out}
+  function wrChkPorts(all){var out=[];((all||wrAllOn())?activeSlots():[WR.slot]).forEach(function(sl){for(var p=0;p<PER;p++){var i=sl*PER+p;if(isActive(i)&&(isBuiltIn(i)||C.pf&&C.pf[i]&&C.pf[i]!=='lg_cd')) out.push(i)}});return out}
   function wrChkStart(all,chain){var q=wrChkPorts(all);if(!q.length){toast('Pick what is plugged into each port first.');return false}if(!wrGuard()) return false;
    WCK={q:q,n:0,ok:0,sw:0,bad:0,st:'run',tm:0,chain:!!chain};wrChkRun();return true}
   function wrChkStop(){if(!WCK) return;clearTimeout(WCK.tm);var i=WCK.q[WCK.n];if(i>=0) setT(i,0,false,true)}
@@ -9233,7 +9278,7 @@ return API;
    WCK.st='run';wrChkPaint();var pw=tsPwr()||60;noteInput();setT(i,pw,false);
    if(isSvT(C.pf[i])) WCK.tm=setTimeout(function(){setT(i,-pw,false);WCK.tm=setTimeout(function(){setT(i,0,false);WCK.st='ask';wrChkPaint()},600)},600);
    else WCK.tm=setTimeout(function(){setT(i,0,false);WCK.st='ask';wrChkPaint()},1000)}
-  function wrChkName(i){return tagOf(i)+' · '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'})[C.pf[i]]||'')+' · '+C.ch[i].name}
+  function wrChkName(i){return tagOf(i)+' · '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'})[isBuiltIn(i)?'bi':C.pf[i]]||(isBuiltIn(i)?'Built-in motor':''))+' · '+C.ch[i].name}
   function wrChkPaint(){var box=document.getElementById('wrChkBox');if(!box) return;if(!WCK){box.hidden=true;return}box.hidden=false;var i=WCK.q[WCK.n],h='';
    var prog='<div class="wr-ckp">'+WCK.q.map(function(q,n){return '<i class="'+(n<WCK.n?'ok':n===WCK.n&&WCK.st!=='done'?'on':'')+'">'+tagOf(q)+'</i>'}).join('')+'</div>';
    if(WCK.st==='done'&&!WCK.saved){WCK.saved=1;C.wckAt=Date.now();save();if(window.mk6DwPaint) window.mk6DwPaint()}
@@ -9256,10 +9301,10 @@ return API;
      var pos=WCK.q.indexOf(j);if(pos>=0&&pos<WCK.n){WCK.q.splice(pos,1);WCK.n--;WCK.q.push(j)}WCK.n++;wrChkRun()}})})}
   // idea 2: power budget. Estimated current per port from the part and its live output; hub total against a ~4 A budget;
   // runtime from the hub battery level and the average draw (assumes a 1500 mAh battery). Hubs do not report current.
-  var WAMP={m:.55,l:.85,xl:1.6,bg:1.8,sv:.6,lt:.05,mk_m:.55,mk_l:.85,mk_xl:1.6,mk_sv:.6,lg_m:.55,lg_l:.85,lg_xl:1.6},WBUD=4,WBT={t:0,avg:0};
+  var WAMP={m:.55,l:.85,xl:1.6,bg:1.8,sv:.6,lt:.05,mk_m:.55,mk_l:.85,mk_xl:1.6,mk_sv:.6,lg_m:.55,lg_l:.85,lg_xl:1.6,lg_cd:.03,bi:.5},WBUD=4,WBT={t:0,avg:0};
   function wrBudget(){var box=document.getElementById('wrBud');if(!box) return;var now=performance.now();if(now-WBT.t<250) return;var dt=WBT.t?Math.min(2,(now-WBT.t)/1000):0;WBT.t=now;
    var sl=wrAllOn()?activeSlots():[WR.slot],h='',tot=0,mx=0;
-   sl.forEach(function(s){var a=0,rows='';for(var p=0;p<PER;p++){var i=s*PER+p;if(!isActive(i)) continue;var t=C.pf&&C.pf[i],f=Math.min(1,Math.abs(liveO(i))/100),q=t?(WAMP[t]||0)*(t==='lt'?f:f*(.35+.65*f)):0,t2=t&&C.pf2&&C.pf2[i];if(t2) q+=(WAMP[t2]||0)*(t2==='lt'?f:f*(.35+.65*f));a+=q;
+   sl.forEach(function(s){var a=0,rows='';for(var p=0;p<PER;p++){var i=s*PER+p;if(!isActive(i)) continue;var t=C.pf&&C.pf[i]||(isBuiltIn(i)?'bi':''),f=Math.min(1,Math.abs(liveO(i))/100),q=t?(WAMP[t]||0)*(t==='lt'?f:f*(.35+.65*f)):0,t2=t&&C.pf2&&C.pf2[i];if(t2) q+=(WAMP[t2]||0)*(t2==='lt'?f:f*(.35+.65*f));a+=q;
      rows+='<div class="wr-bp'+(t?'':' no')+'"><span>'+LT.charAt(p)+'</span><i><b style="width:'+Math.round(Math.min(1,q/1.6)*100)+'%;background:'+wcol(q/1.6)+'"></b></i><em>'+(t?q.toFixed(2)+' A':'—')+'</em></div>'}
     tot+=a;var L=a/WBUD;mx=Math.max(mx,L);var seg='';for(var n=0;n<20;n++){var g=(n+.5)/20;seg+='<i style="background:'+(g<=L?wcol(g):'')+'"></i>'}
     h+='<div class="wr-bh"><div class="wr-bt"><b>'+(sl.length>1||activeSlots().length>1?'Hub '+(s+1)+' · ':'')+a.toFixed(1)+' A</b><span>'+Math.round(L*100)+'% '+tr2('of the hub budget')+'</span></div><div class="wr-bseg">'+seg+'</div><div class="wr-bps">'+rows+'</div></div>'});
@@ -9390,7 +9435,7 @@ return API;
   }
   function v2T(el,t){if(el&&el._v2t!==t){el._v2t=t;el.textContent=t}}
   // top pill: one ring per hub on this model. Colour = state (green active, amber pairing, red off air, grey off), arc = that hub's output now
-  var RING_TAG={6:'6.0',4:'4.0',5:'5.0',40:'O/O',14:'H4',16:'H6',24:'C+',22:'PU'};
+  var RING_TAG={6:'6.0',4:'4.0',5:'5.0',40:'O/O',14:'H4',16:'H6',24:'C+',22:'PU',25:'MH'};
   function v2Rings(pl,st,real){
     var box=pl.querySelector('.prings');if(!box) return;
     var sl=real?HSLOTS.filter(function(q){return C.hubs[q]>=0}):[];
@@ -9681,7 +9726,7 @@ return API;
     window.hAddrPaint();
   }
   // ---- Connect sheet (Home › Connect): set up to three hubs (type and module), find H4.0 / H6.0 hubs, then connect ----
-  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp']];
+  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub']];
   function wizOpen(){
     var old=document.getElementById('wizSheet');if(old) old.remove();
     var ov=document.createElement('div');ov.id='wizSheet';ov.className='gedit';
@@ -9870,7 +9915,7 @@ return API;
     ['Reverse top speed','Channels & motors \u203a a channel \u203a Channel settings','m-ch','#chCard','channel settings reverse smoothing curve max power start power'],
     ['Smart motor mode','Servo, end stops, range, motor position (H-hubs)','m-ch','#chCard','servo end stops position zero centre range turns'],
     ['Stall protection','Per H4.0 / H6.0 hub: Off, On or Don\u2019t change','h-hubs','#hStallBox','stall blocked motor jerk'],
-    ['LEGO hubs','LEGO Control+ (Technic hub) and PoweredUp (City hub): hub type, Find hub, M, L and XL motors','h-hubs','#hubCard','lego powered up control plus technic city 88012 88009 88008 88013 88014']];
+    ['LEGO hubs','LEGO Control+ (Technic hub), PoweredUp (City hub) and Move Hub: hub type, Find hub, M, L and XL motors, colour & distance sensor','h-hubs','#hubCard','lego powered up control plus technic city boost move hub sensor colour color distance 88012 88009 88008 88013 88014 88006 88007']];
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};
@@ -9934,10 +9979,12 @@ return API;
   // port, its speed (degrees a second) and angle, stuck ports, the green button and the Technic hub's tilt (degrees).
   var LG={info:[],t:0,nextAt:0,found:{},weakAt:{},weak:{},batWarned:{},stallAt:{},tip:false,trip:0,tripAt:0,tilt:null};
   // LEGO device types (LWP 3) to the wiring parts: Motor M, L and XL; 8 = lights (not drawn on LEGO hubs)
-  var LG_PART={38:'lg_m',48:'lg_m',65:'lg_m',75:'lg_m',46:'lg_l',49:'lg_l',76:'lg_l',47:'lg_xl'};
+  var LG_PART={38:'lg_m',48:'lg_m',65:'lg_m',75:'lg_m',46:'lg_l',49:'lg_l',76:'lg_l',47:'lg_xl',37:'lg_cd'};
+  // build 287: sensors report readings (d.sen[port] = [colour index, distance mm]), not turns
+  var LG_SENS=[37,61,62];
   var LG_TACHO=[38,39,46,47,48,49,65,75,76];
-  var LG_PNAME={lg_m:'Motor M',lg_l:'Motor L',lg_xl:'Motor XL'};
-  var LG_DEV={1:'Simple motor',2:'Train motor',8:'Lights',38:'Motor M',46:'Motor L',47:'Motor XL',48:'Angular motor M',49:'Angular motor L',65:'Small angular motor',75:'Angular motor M',76:'Angular motor L'};
+  var LG_PNAME={lg_m:'Motor M',lg_l:'Motor L',lg_xl:'Motor XL',lg_cd:'Colour & distance sensor'};
+  var LG_DEV={1:'Simple motor',2:'Train motor',8:'Lights',37:'Colour & distance sensor',39:'Built-in motor',61:'Colour sensor',62:'Distance sensor',38:'Motor M',46:'Motor L',47:'Motor XL',48:'Angular motor M',49:'Angular motor L',65:'Small angular motor',75:'Angular motor M',76:'Angular motor L'};
   var LG_WHEELS=[0,30,43,49,56,62,68,81,94,107];
   function lgO(){if(!C.lg||typeof C.lg!=='object') C.lg={guard:true,tip:0,btn:'estop',wheel:0,drv:-1};return C.lg}
   function lgInf(h){var a=LG.info[h];return a&&typeof a==='object'?a:null}
@@ -10022,6 +10069,11 @@ return API;
   function lgTripTx(){return LG.trip<1?Math.round(LG.trip*1000)+' m':LG.trip.toFixed(2)+' km'}
 
   // ---- 10 · the wiring picture's axle follows the real motor angle ----
+  // build 287: colour & distance sensor (BOOST 88007): colour 0-10 as LEGO numbers them (255 = nothing in front), distance in mm (-1 = far)
+  var LG_COL=['Black','Pink','Purple','Blue','Light blue','Cyan','Green','Yellow','Orange','Red','White'],LG_HEX=['#1d1f23','#ff6fb1','#9a4dff','#2f6bff','#5cc8ff','#2fe0d0','#2fc24a','#ffd21f','#ff8a1f','#ff2a1f','#f4f6f8'];
+  function lgSen(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.sen)) return null;var v=d.sen[i%PER];return Array.isArray(v)?{c:v[0]|0,d:v[1]==null?-1:+v[1]}:null}
+  function lgSenTx(v){if(!v) return '';var c=v.c>=0&&v.c<LG_COL.length?LG_COL[v.c]:'No colour';return c+' \u00b7 '+(v.d>=0?v.d+' mm':'far')}
+  window.mk6LgSen=function(i){var v=lgSen(i);return v?{c:v.c,d:v.d,hex:v.c>=0&&v.c<LG_HEX.length?LG_HEX[v.c]:'',tx:lgSenTx(v)}:null};
   window.mk6LgDeg=function(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.pos)) return null;var v=d.pos[i%PER];return typeof v==='number'?v:null};
 
   // ---- 7 · tilt meter widget (board) ----
@@ -10061,14 +10113,14 @@ return API;
     kn.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id) return;e.stopPropagation();var v=ptDeg(e);if(v!==drag.v){drag.v=v;stopAt(v);feedback('tick')}});
     function end(e){if(!drag||e.pointerId!==drag.id) return;e.stopPropagation();var v=drag.v;drag=null;b.classList.remove('drag');setTip(v)}
     kn.addEventListener('pointerup',end);kn.addEventListener('pointercancel',end);
-    lv.addEventListener('click',function(e){e.stopPropagation();var t=LG.tilt;if(!t){toast('Connect a LEGO Technic hub first.',2500);return}
+    lv.addEventListener('click',function(e){e.stopPropagation();var t=LG.tilt;if(!t){toast('Connect a LEGO Technic hub or Move Hub first.',2500);return}
       lgO().zero=[Math.round(t.x),Math.round(t.y)];save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level set: the model reads 0\u00b0 as it stands now.',3000)});
     clr.addEventListener('click',function(e){e.stopPropagation();lgO().zero=null;save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level cleared: the hub\u2019s own level is used again.',3000)});
     var loop=function(){if(!el.isConnected) return;
       if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
         if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
-            big.textContent='\u2014';txs('\u2014','');sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
+            big.textContent='\u2014';txs('\u2014','');sm.textContent=S.connected?'No LEGO hub tilt sensor':'Connect a LEGO Technic hub or Move Hub'}
           else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);
             if(dd>HL_R-15){bx=160+(bx-160)*(HL_R-15)/dd;by=108+(by-108)*(HL_R-15)/dd}
             hist.push([bx,by]);if(hist.length>9) hist.shift();
@@ -10090,7 +10142,7 @@ return API;
   function lgBoxPaint(){
     var bx=$('#lgBox');if(!bx||!LG) return;var sl=activeSlots().filter(function(s){return isLego(s)});
     bx.hidden=!sl.length;if(!sl.length){bx.innerHTML='';bx._k='';return}
-    var g=lgO(),live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d?[d.bat,d.rssi,(d.dev||[]).join('.'),(d.stall||[]).join('')].join(':'):'-'}).join('|');
+    var g=lgO(),live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d?[d.bat,d.rssi,(d.dev||[]).join('.'),(d.stall||[]).join(''),JSON.stringify(d.sen||'')].join(':'):'-'}).join('|');
     var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),Math.round(LG.trip*100),(C.hubNames||[]).join('/')].join('#');
     if(bx._k===key||bx.contains(document.activeElement)&&document.activeElement.tagName==='INPUT') return;bx._k=key;
     bx.innerHTML='<p class="hst-h">LEGO hubs</p>';
@@ -10103,11 +10155,12 @@ return API;
       // motors found, port by port; tap a motor to keep its speed under load
       var ports=document.createElement('div');ports.className='lg-ports';
       for(var p=0;p<hubPorts(s);p++){(function(p){var i=s*PER+p,ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0,tach=LG_TACHO.indexOf(ty)>=0,stk=d&&d.stall&&d.stall[p]===1;
-        var b=document.createElement('button');b.type='button';b.className='lg-port'+(stk?' stk':'');b.disabled=!isActive(i)||!tach||(C.ch[i]&&C.ch[i].hm===1);
+        var sen=LG_SENS.indexOf(ty)>=0,bi=isBuiltIn(i);
+        var b=document.createElement('button');b.type='button';b.className='lg-port'+(stk?' stk':'')+(sen?' sen':'');b.disabled=!isActive(i)||!tach||(C.ch[i]&&C.ch[i].hm===1);
         b.setAttribute('aria-pressed',String(!!(C.ch[i]&&C.ch[i].lsp)));
         b.innerHTML='<em></em><span></span><small></small>';b.querySelector('em').textContent=L[p];
-        b.querySelector('span').textContent=ty?(LG_DEV[ty]||'Device '+ty):S.connected&&d?'Empty':'\u2014';
-        b.querySelector('small').textContent=stk?'Stuck':tach?(C.ch[i].lsp?'Constant speed':'Power'):'';
+        b.querySelector('span').textContent=ty?(LG_DEV[ty]||'Device '+ty):bi?'Built-in motor':S.connected&&d?'Empty':'\u2014';
+        b.querySelector('small').textContent=stk?'Stuck':sen?(lgSenTx(lgSen(i))||'Reading\u2026'):tach?(C.ch[i].lsp?'Constant speed':'Power'):'';
         b.addEventListener('click',function(){if(b.disabled) return;C.ch[i].lsp=!C.ch[i].lsp;save();if(S.connected) sendHallCfg();feedback('tap');bx._k='';lgBoxPaint();
           toast('Port '+L[p]+': '+(C.ch[i].lsp?'constant speed. The motor holds its speed going uphill or under load.':'power, as before.'),3500)});
         ports.appendChild(b)})(p)}
@@ -10123,17 +10176,17 @@ return API;
       rn.appendChild(inp);rn.appendChild(go);card.appendChild(rn);
       bx.appendChild(card)});
     // model options
-    var lim=sl.some(function(s){return C.hubT[s]===24});
+    var lim=sl.some(function(s){return C.hubT[s]===24||C.hubT[s]===25}),limN=sl.some(function(s){return C.hubT[s]===24})?'Tip-over stop (Technic hub)':'Tip-over stop (Move Hub)';
     bx.appendChild(lgSel('Green hub button',(window.mk6PadActs||[['','Nothing'],['estop','E-Stop']]),g.btn,function(v){g.btn=v;save();toast(v?'The hub\u2019s green button now does: '+lgActName(v)+'. Hold it 3 s to switch the hub off as usual.':'The hub\u2019s green button does nothing here.',4000)}));
     bx.appendChild(lgSel('Stuck motor guard',[['1','On (recommended)'],['0','Off']],g.guard?'1':'0',function(v){g.guard=v==='1';save();if(S.connected) sendHallCfg()}));
-    if(lim) bx.appendChild(lgSel('Tip-over stop (Technic hub)',LG_TIPS,g.tip,function(v){g.tip=+v||0;save();if(S.connected) sendHallCfg();toast(g.tip?'Every motor stops if the model leans past '+g.tip+'\u00b0.':'Tip-over stop off.',3500)}));
+    if(lim) bx.appendChild(lgSel(limN,LG_TIPS,g.tip,function(v){g.tip=+v||0;save();if(S.connected) sendHallCfg();toast(g.tip?'Every motor stops if the model leans past '+g.tip+'\u00b0.':'Tip-over stop off.',3500)}));
     bx.appendChild(lgSel('Wheel size',LG_WHEELS.map(function(w){return [w,w?w+' mm':'Off (estimate km/h)']}),g.wheel,function(v){g.wheel=+v||0;save();bx._k='';lgBoxPaint()}));
     if(g.wheel){var dr=activeIdx().filter(function(i){return isLego((i/PER)|0)&&!isLight(i)});
       bx.appendChild(lgSel('Drive motor (for distance)',[[-1,'First LEGO motor']].concat(dr.map(function(i){return [i,tagOf(i)+' \u00b7 '+C.ch[i].name]})),g.drv,function(v){g.drv=+v;save()}));
       var tr=document.createElement('div');tr.className='hst-row lg-trip';var di=lgDrv(),km=di>=0?window.mk6LgKmh(di):null;
       tr.innerHTML='<span></span><button class="btn" type="button">Reset</button>';tr.querySelector('span').textContent='Trip '+lgTripTx()+(km!=null?' \u00b7 now '+km.toFixed(1)+' km/h':'');
       tr.querySelector('button').addEventListener('click',function(){LG.trip=0;bx._k='';lgBoxPaint()});bx.appendChild(tr)}
-    var n=document.createElement('p');n.className='note';n.textContent='Battery, signal and motors come from the hub itself. Tap a motor to make it hold its speed (constant speed). The stuck motor guard stops a motor that has power but cannot turn for about 1 second. Wheel size turns motor turns into real km/h on km/h meters.';bx.appendChild(n);
+    var n=document.createElement('p');n.className='note';n.textContent='Battery, signal, motors and sensors come from the hub itself. Tap a motor to make it hold its speed (constant speed). The stuck motor guard stops a motor that has power but cannot turn for about 1 second. Wheel size turns motor turns into real km/h on km/h meters.';bx.appendChild(n);
   }
   window.mk6LgBox=lgBoxPaint;
 
@@ -10195,6 +10248,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:287,items:[["new","LEGO Move Hub (BOOST 88006): its own hub type. Find hub knows it, Hub wiring shows the Move Hub picture with the built-in motors A and B and the C and D sockets, and Home shows the Move Hub"],["new","LEGO colour & distance sensor (BOOST 88007) on a LEGO hub port: Hub wiring draws it, its eyes glow in the colour it sees, and its label shows the colour and the distance in mm; Settings \u203a Hubs shows the reading too"],["new","Move Hub: battery, signal, green button, hub light, tilt meter and tip-over stop work as on the Technic hub (untested on a real Move Hub)"]]},
     {b:286,items:[["better","Back to build 283: the machine icons (284) and the six LEGO widgets of 285 (slope hold, bump stop, current and voltage, trip log, Find ends, tilt buzz) are taken out; everything else is as in build 283"]]},
     {b:283,items:[["fix","Tilt meter: the bubble level now fills its card, with the readings beside it on a wide card; on a normal-size card the readings take one line under it and Level moves up next to the title"]]},
     {b:282,items:[["new","Tilt meter is now a bubble level: the bubble shows side and front lean together and leaves a short trail"],["new","Tilt meter: drag the red ring's knob to set the tip-over stop (15 to 45°, past the edge turns it off)"],["new","Tilt meter: Level here makes the model's present lean read 0°; the tip-over stop counts from there too"],["better","Tip-over stop has 5° steps from 15° to 45° in Settings, Hubs"]]},
@@ -11120,7 +11174,7 @@ return API;
 
   // ---- Home: model card with the hub's ports around its picture (tap a port for a quick panel) + hub tools as rows ----
   var NH={slot:0,sh:null,tt:0};
-  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'};
+  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL',lg_cd:'Colour & distance sensor'};
   function nhPart(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
   function nhIc(d,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
   var NHI={bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17" />',bat:'<path d="M22 14v-4" /><rect x="2" y="6" width="16" height="12" rx="2" />',sig:'<path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V7"/>',
@@ -11621,8 +11675,8 @@ return API;
     if(!tb.hidden){var gi=-1;[].forEach.call(tb.querySelectorAll('button'),function(b,j){var on=+b.getAttribute('data-s')===NH.slot;if(on) gi=j;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
       if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){pillHap(tb);tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
     // picture: the model's photo, else the hub
-    // build 274: a LEGO hub shows its own picture (Technic or City)
-    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
+    // build 274: a LEGO hub shows its own picture (Technic or City; build 287 Move Hub)
+    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isMove(NH.slot)?'img/pf/lg_hubM.webp':isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
     pic.classList.toggle('ph',!!C.photo);pic.classList.toggle('off',!S.connected);
     // ports round the picture
