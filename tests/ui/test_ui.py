@@ -6392,10 +6392,10 @@ async def t_b280_lego(b):
     SZ = ("(function(){var w=document.querySelector('#boardGrid .hlw'),c=w.parentElement.getBoundingClientRect(),g=w.querySelector('.hl-gl').getBoundingClientRect(),i=w.querySelector('.hl-info').getBoundingClientRect(),"
           "l=w.querySelector('.hl-lv').getBoundingClientRect();return [w.classList.contains('col'),Math.round(g.height),Math.round(c.height),Math.round(c.width),i.left>=g.right-2,l.bottom<=c.bottom+1,l.right<=c.right+1]})()")
     r = await pg.evaluate(SZ)
-    check('283 portrait: the level is big and the readings sit beside or under it inside the card', r and r[1] >= 150 and r[5] and r[6] and (r[0] or r[4]), r)
+    check('283 portrait: the level is big and the readings sit beside or under it inside the card', r and r[1] >= 0.6 * min(r[2], r[3]) and r[5] and r[6] and (r[0] or r[4]), r)
     await pg.set_viewport_size({'width': 915, 'height': 412}); await pg.wait_for_timeout(900)
     r = await pg.evaluate(SZ)
-    check('283 landscape dashboard: the level fills most of the card height, readings beside it, button inside the card', r and not r[0] and r[1] >= 0.55 * r[2] and r[4] and r[5] and r[6], r)
+    check('283 landscape dashboard: the level fills most of the card, button inside the card', r and r[1] >= 0.6 * min(r[2], r[3]) and r[5] and r[6], r)
     await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(900)
     # wiring axle follows the real angle
     await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(1200)

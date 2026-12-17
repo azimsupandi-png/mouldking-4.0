@@ -134,8 +134,8 @@
       lgO().zero=[Math.round(t.x),Math.round(t.y)];save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level set: the model reads 0\u00b0 as it stands now.',3000)});
     clr.addEventListener('click',function(e){e.stopPropagation();lgO().zero=null;save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level cleared: the hub\u2019s own level is used again.',3000)});
     var loop=function(){if(!el.isConnected) return;
-      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag;
-        if(k!==k0){k0=k;clr.hidden=!z;lv.textContent=z?'Level again':'Level here';if(!drag) stopAt(lim);
+      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
+        if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
             big.textContent='\u2014';txs('\u2014','');sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
           else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);

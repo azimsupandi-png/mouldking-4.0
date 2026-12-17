@@ -3452,8 +3452,8 @@ html.alk body>*:not(#alk){visibility:hidden!important}
 .hlw.warn .hl-bub circle:first-child{fill:#ffd86b}.hlw.warn b{color:#ffc400}
 .hlw.stop .hl-bub circle:first-child{fill:#E24B4A}.hlw.stop b,.hlw.stop small{color:#E24B4A}
 :root.dash .dw>.hlw .hl-big{font-size:clamp(18px,15cqh,44px)}:root.dash .dw>.hlw b{font-size:clamp(11px,7.5cqh,18px)}:root.dash .dw>.hlw small{font-size:clamp(10px,6cqh,14px)}:root.dash .dw>.hlw .hl-row button{font-size:clamp(11px,6.5cqh,15px);padding:.45em 1em}
-/* narrow card (set from JS): readings go under the level */
-.hlw.col{flex-direction:column;gap:4px}.hlw.col svg{flex:1 1 0;height:auto;width:auto;max-width:100%;min-height:0}.hlw.col .hl-info{align-items:center;text-align:center;flex:none}.hlw.col .hl-big,.hlw.col .hl-bigs{display:none}.hlw.col b span{display:inline}.hlw.col b i{display:inline;font-style:normal}.hlw.col .hl-row{flex-direction:row;margin-top:2px}
+/* narrow or square card (set from JS): the level takes the whole card, one line under it, the buttons go up into the title row */
+.hlw.col{flex-direction:column;gap:2px}.hlw.col svg{flex:1 1 0;height:auto;width:auto;max-width:100%;min-height:0}.hlw.col .hl-info{align-items:center;text-align:center;flex:none;gap:0}.hlw.col .hl-big,.hlw.col .hl-bigs,.hlw.col small{display:none}.hlw.col.stop small{display:block}.hlw.col b span{display:inline}.hlw.col b i{display:inline;font-style:normal}.hlw.col .hl-row{position:absolute;top:6px;right:8px;z-index:2;flex-direction:row;margin:0;gap:4px}.hlw.col .hl-row button,:root.dash .dw>.hlw.col .hl-row button{font-size:12px;padding:3px 10px}#boardGrid.editing .hlw.col .hl-row,html.v2-editing .hlw.col .hl-row{visibility:hidden}
 .hmrng{margin:8px 0}.hmr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .hmr button{min-height:48px;border-radius:12px;border:1px solid var(--line,#2b303a);background:none;color:inherit;font:600 13px var(--f-body,sans-serif);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
 .hmr button small{font-weight:400;font-size:10.5px;opacity:.7}
