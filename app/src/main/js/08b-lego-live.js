@@ -44,7 +44,9 @@
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d||!d.lego||!isLego(s)||!Array.isArray(d.dev)) return;
       // wait until the hub has reported every port (they come one by one), so one note covers them all
       var key=d.dev.join(','),now=Date.now();if(LG.found[s]===key) return;
-      if(LG.pend!==s+':'+key){LG.pend=s+':'+key;LG.pendAt=now;return}if(now-LG.pendAt<800) return;LG.found[s]=key;
+      // build 288: one wait per hub, so two LEGO hubs in one model both fill in (one shared wait made them take turns forever)
+      if(!LG.pend||typeof LG.pend!=='object'){LG.pend={};LG.pendAt={}}
+      if(LG.pend[s]!==key){LG.pend[s]=key;LG.pendAt[s]=now;return}if(now-LG.pendAt[s]<800) return;LG.found[s]=key;
       var add=[],diff=[],seen=[];
       for(var p=0;p<hubPorts(s);p++){var i=s*PER+p,ty=d.dev[p]|0,part=LG_PART[ty];
         if(ty) seen.push(L[p]+' '+(LG_DEV[ty]||('device '+ty)));
