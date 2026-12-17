@@ -133,13 +133,17 @@ var HUBS={
   P:{A:[1950.0,1746.15,-1,0,'ab'],B:[1950.0,1420.86,-1,0,'ab'],C:[2762.5,1420.86,1,0,'cd'],D:[2762.5,1746.15,1,0,'cd']}},
  // LEGO Powered Up hubs (the user's drawings). Plan = picture px (M is the identity); P: socket centre on the picture, the way the plug
  // sticks out (picture direction), 'lg', and 'back' for a socket on the hidden back face (its plug is drawn behind the hub).
+ // pipe: the light strip beside the button. face = its outline traced off the picture (picture px, Dec 17 build 281), so the blue
+ // light covers exactly the strip, ends and bend included; d = its centre line for the bright core (clipped to face).
  // lg: plug box: f = socket's long axis (picture direction), w = width along f, h = height, L = how far it sticks out (picture px).
  // Port letters as Azim marked them on the real Control+ (Technic) hub (Dec 17): back side C, A; front side D, B.
- '24':{lego:1,btn:[352,297,30,22],pipe:{d:['M',172,428,'L',177,370,'Q',182,330,225,322,'L',270,312],w:16},img:'img/pf/lg_hubT.webp',WH:[1000,839],M:[[1,0,0],[0,1,0]],K:42/80,AZ:80,lg:{f:[.965,-.262],w:118,h:62,L:84},
+ '24':{lego:1,btn:[352,297,30,22],pipe:{d:['M',174,420,'L',174,378,'Q',174,352,208,342,'L',262,323],w:16,
+   face:[260,314,197,335,186,341,175,352,170,360,167,369,166,403,167,415,179,426,181,385,187,371,199,358,212,350,275,329]},img:'img/pf/lg_hubT.webp',WH:[1000,839],M:[[1,0,0],[0,1,0]],K:42/80,AZ:80,lg:{f:[.965,-.262],w:118,h:62,L:84},
   P:{D:[386,462,.69,.72,'lg'],B:[532,414,.69,.72,'lg'],C:[198,262,-.69,-.72,'lg','back'],A:[344,226,-.69,-.72,'lg','back']}},
  '22':{lego:1,btn:[305,300,34,24],img:'img/pf/lg_hubC.webp',WH:[1000,918],M:[[1,0,0],[0,1,0]],K:42/95,AZ:95,lg:{f:[.727,.687],w:104,h:62,L:96},
   // Azim (Dec 17): the cables come out of the top of the far short end (the end away from the button), A nearer the back, B nearer the front
-  P:{A:[838,150,.957,-.29,'lg','back'],B:[930,250,.957,-.29,'lg','back']},pipe:{d:['M',113,440,'L',113,362,'L',208,336],w:14}}};
+  P:{A:[838,150,.957,-.29,'lg','back'],B:[930,250,.957,-.29,'lg','back']},pipe:{d:['M',111,438,'L',111,370,'L',116,365,'L',202,336],w:14,
+   face:[200,329,194,330,174,338,107,360,107,363,104,365,104,430,117,444,118,376,125,372,151,364,154,355,162,347,175,341,193,339,196,341,206,342,212,345,213,342]}}};
 // the user's connectors, cut straight from his drawings of a connector on the hub (6.0: his close-ups of a connector on B and on C; 4.0: on C) and from
 // his motor drawing (4.0 A/B). Each drawing is laid over the hub picture with one straight transform found from the hub
 // itself, so the connector sits exactly where he drew it; the other ports get the same picture moved by the port spacing.
@@ -176,12 +180,21 @@ function hub3d(){var c=[HP[0]+HWH[0]*HK*.5,HP[1]+HWH[1]*HK*.93];
 // is up (Azim, Dec 17, marked on both hubs); the frame loop drives the blink from WR.ledK, the same way as the Mould King status LED
 var LGBLUE='#2f7bff';
 function lgLed(){var h=HUBS[HKIND],q=h.pipe,col=LGBLUE;WR.ledK={kt:[0,.1,.5,.6,1],vs:[.12,1,1,.12,.12],dur:1};
- var d='',n=0;q.d.forEach(function(v){if(typeof v==='string'){d+=v;n=0}else{d+=(n%2?(HP[1]+HK*v):(HP[0]+HK*v)).toFixed(1)+(n%2?' ':',');n++}});
- var w=HK*q.w;
- return '<g class="hubled" data-slot="'+(WR.slot|0)+'" pointer-events="none" style="display:'+(hubLinkUp()?'':'none')+'"><defs><filter id="lgb'+HKIND+'" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="'+(w*.9).toFixed(1)+'"/></filter></defs>'+
-  '<path class="lb" data-hi=".9" d="'+d+'" stroke="'+col+'" stroke-width="'+(w*3).toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#lgb'+HKIND+')"/>'+
-  '<path class="lb lgpipe" data-hi="1" d="'+d+'" stroke="'+col+'" stroke-width="'+w.toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
-  '<path class="lb" data-hi=".7" d="'+d+'" stroke="#bfe0ff" stroke-width="'+(w*.3).toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'}
+ function X(v){return (HP[0]+HK*v).toFixed(1)}function Y(v){return (HP[1]+HK*v).toFixed(1)}
+ var d='',n=0;q.d.forEach(function(v){if(typeof v==='string'){d+=v;n=0}else{d+=(n%2?Y(v):X(v))+(n%2?' ':',');n++}});
+ var w=HK*q.w,f='';if(q.face){for(var i=0;i<q.face.length;i+=2) f+=(i?'L':'M')+X(q.face[i])+','+Y(q.face[i+1]);f+='Z'}
+ var id='lgb'+HKIND,cl=q.face?' clip-path="url(#'+id+'c)"':'';
+ return '<g class="hubled" data-slot="'+(WR.slot|0)+'" pointer-events="none" style="display:'+(hubLinkUp()?'':'none')+'"><defs><filter id="'+id+'" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="'+(w*.9).toFixed(1)+'"/></filter>'+
+  (q.face?'<clipPath id="'+id+'c"><path d="'+f+'"/></clipPath>':'')+'</defs>'+
+  (q.face?
+   // soft glow spilling round the strip, the strip itself lit edge to edge, and a bright core along its middle
+   '<path class="lb" data-hi=".85" d="'+f+'" fill="'+col+'" stroke="'+col+'" stroke-width="'+(w*1.4).toFixed(1)+'" stroke-linejoin="round" filter="url(#'+id+')"/>'+
+   '<path class="lb lgpipe" data-hi="1" d="'+f+'" fill="'+col+'" stroke="'+col+'" stroke-width="'+(HK*1.2).toFixed(1)+'" stroke-linejoin="round"/>'+
+   '<path class="lb" data-hi=".75" d="'+d+'" stroke="#bfe0ff" stroke-width="'+(w*.32).toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"'+cl+'/>'
+  :
+   '<path class="lb" data-hi=".9" d="'+d+'" stroke="'+col+'" stroke-width="'+(w*3).toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#'+id+')"/>'+
+   '<path class="lb lgpipe" data-hi="1" d="'+d+'" stroke="'+col+'" stroke-width="'+w.toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+   '<path class="lb" data-hi=".7" d="'+d+'" stroke="#bfe0ff" stroke-width="'+(w*.3).toFixed(1)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')+'</g>'}
 // blue status LED next to the USB port (6.0) or inside the middle push button (4.0): it blinks the hub's number (hub 1 once, hub 2 twice, hub 3 three times,
 // quickly) and pauses, with a blue glow pulse on every blink
 function hubLed(){var h=HUBS[HKIND];if(!h||!h.led) return '';var hm=(C.hubs&&C.hubs[WR.slot|0]>=0)?C.hubs[WR.slot|0]:(WR.slot|0),n=Math.max(1,Math.min(3,hm+1)),c=[HP[0]+HK*h.led[0],HP[1]+HK*h.led[1]],rx=HK*h.led[2],ry=HK*h.led[3];

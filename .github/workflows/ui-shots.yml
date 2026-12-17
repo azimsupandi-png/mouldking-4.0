@@ -33,6 +33,9 @@ jobs:
       - name: Take the build 280 LEGO live pictures
         run: python tests/ui/shot_b280.py
 
+      - name: Take the build 281 pictures (hub light, tilt meter sketches)
+        run: python tests/ui/shot_b281.py
+
       - uses: actions/upload-artifact@v5
         with:
           name: ui-shots
