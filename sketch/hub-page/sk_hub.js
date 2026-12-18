@@ -31,7 +31,7 @@ var FIX='#scrHome .nf-row{align-items:flex-start;margin-top:4px}#scrHome .nf-i{w
 var CSS='.sk-new{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(29,158,117,.18);border:1px solid #1D9E75;color:#3fe0a6;font:800 10px var(--f-body);letter-spacing:.04em;vertical-align:2px;text-transform:uppercase}'+
  '#scrHome .v2-li .li-sub{display:block;max-width:none;font-weight:500;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}'+
  '#scrHome .v2-li.ic-tile > svg.ic:first-child{width:19px;height:19px;padding:7px;margin-left:-4px;border-radius:11px;box-sizing:content-box;flex:none;color:var(--k)!important;background:color-mix(in srgb,var(--k) 15%,transparent);border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}'+
- '#scrHome .v2-li small.sk-val{color:#ffd84a;max-width:42%;text-align:right}'+
+ '#scrHome .v2-li small.sk-val{color:#ffd84a;flex:none!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;text-align:right}'+
  '.sk-wrap{margin:0 0 12px}.sk-wrap .v2-grp:first-child{margin-top:4px}'+
  '.p2.sk-f .pxc{margin-bottom:10px}.p2.sk-f .pxi{padding:12px 12px 12px 14px}.p2.sk-f .pxt{margin:0}'+
  '.sk-ib{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;color:var(--k);background:color-mix(in srgb,var(--k) 15%,transparent);border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}.sk-ib .ic{width:18px;height:18px}'+
@@ -126,12 +126,12 @@ S.tabs=function(){css();quiet();var b=box(),adv=$('#hubAdv');if(!b||!adv) return
 S.list=function(){css();quiet();var b=box(),v=V(),adv=$('#hubAdv');if(!b||!adv) return '';hideHubPage();
   var w=el('<div class="sk-wrap" id="skList"></div>');host().appendChild(w);
   [grp('Hub'),
-   li({i:'bt',t:'Hubs on this model',sub:'Hub 1 \u00b7 '+v.hubT+' \u00b7 '+v.mod+'. Add a 2nd or 3rd hub',v:'1 of 3',k:'#3b8fe0'}),
-   li({i:'act',t:'Hub health',sub:'Battery, signal, voltage, current, temperature, warnings',v:(v.st.match(/\d+%/)||['78%'])[0],k:'#1D9E75'}),
+   li({i:'bt',t:'Hubs on this model',sub:'Hub 1 \u00b7 '+v.hubT+' \u00b7 '+v.mod,v:'1 of 3',k:'#3b8fe0'}),
+   li({i:'act',t:'Hub health',sub:'Battery, signal, volts, temperature',v:(v.st.match(/\d+%/)||['78%'])[0],k:'#1D9E75'}),
    li({i:'pencil',t:'Name inside the hub',sub:'Other phones and LEGO apps show it',v:v.name||'Technic Hub',k:'#9b6cf0'}),
    li({i:'hash',t:'Address & Hub ID',sub:'Find hub, which hub is which',k:'#7c8698'}),
    grp('Motors'),
-   li({i:'gauge',t:'Constant speed',sub:(v.port||'Port A')+'. Holds its speed uphill',v:v.cs||'Power',k:'#EF9F27'}),
+   li({i:'gauge',t:'Constant speed',sub:(v.port||'Port A'),v:v.cs||'Power',k:'#EF9F27'}),
    li({i:'stop',t:'Stuck motor guard',sub:'Stops a motor that stalls',v:v.guard||'Quick 0.6 s',k:'#E24B4A'}),
    li({i:'ruler',t:'Wheel size & distance',sub:v.drv||'First LEGO motor',v:v.wheel||'56 mm',k:'#7c8698'}),
    grp('Button & safety'),
