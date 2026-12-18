@@ -11011,6 +11011,16 @@ return API;
   // the 296 list with sub pages is gone and Hubs & names is one long page again, as in 295.
   (function(){
     var HCSS=
+      // build 298 (Azim's video, Dec 18: "Full of bug!"): on his phone the Hubs & names page was wider than the screen, so the
+      // right side of every box was cut off (the (i), Find hub, Not connected, the lists). A grid column grew to the widest line
+      // that could not wrap (a hub's MAC address, "Not connected" in the phone's own wider mono font). Now a column never grows past
+      // its box and those lines wrap or shorten instead.
+      '.set-row{grid-template-columns:minmax(0,1fr)}.set-row>*{min-width:0}#hubAdv,.hubcards,.lgbox,#hAddr,.hstall{min-width:0;max-width:100%}'+
+      '.hubcards{overflow-wrap:anywhere}.hrow{flex-wrap:wrap}.hrow>span{min-width:0;flex:1 1 150px}.hrow>.btn{flex:none;margin-left:auto}'+
+      '.lg-top{flex-wrap:wrap;row-gap:2px}.lg-top b{flex:1 1 auto}.lg-st{margin-left:auto}'+
+      '.p2 .kvr{grid-template-columns:repeat(3,minmax(0,1fr))}.p2 .kv span,.p2 .kv b{overflow:hidden;text-overflow:ellipsis}'+
+      '.hubc-s select,.hubcards select,.hubcards .txt{min-width:0;max-width:100%}'+
+      '.lg-vi{grid-template-columns:repeat(3,minmax(0,1fr))}.lg-vi span,.lg-vi b{overflow:hidden;text-overflow:ellipsis}'+
       // build 297: the red HUB LINK LOST bar sits above the tab bar, not under it
       'html[data-v]:not(.dash) #lostBanner{bottom:calc(var(--nav-h,68px) + 32px + env(safe-area-inset-bottom,0px));z-index:95}body:has(#lostBanner:not([hidden])) .hint1{display:none!important}'+
       // cards that touched: a clear gap between the stacked pro cards in the LEGO hubs box
@@ -11036,6 +11046,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:298,items:[["fix", "On a phone with a narrower screen or wider letters, Hubs & names no longer runs past the right edge: the (i), Find hub, Not connected and the lists all stay inside their boxes, and long lines wrap instead."]]},
     {b:297,items:[["better", "Hubs & names is one long page again, as before build 296: the list with its own pages is gone. The card gaps, the (i) beside its note and the Tilt meter fix stay."], ["fix", "When the hub link is lost, only the red HUB LINK LOST bar shows; the message with the same words no longer sits on top of it, and the bar sits above the tab bar instead of under it."]]},
     {b:296,items:[["better", "Hubs & names is now a short list, like Settings: Hub, Motors, and Button & safety, each row with its value. Tap a row to open its own page; Back goes to the list."], ["fix", "Hubs & names: the cards no longer touch; there is a clear gap between them."], ["fix", "Hubs & names: the (i) of a note sits beside its own text, long labels sit above their list, and the + button and its hint stay on Home, so nothing covers anything."], ["fix", "Tilt meter in a narrow column (landscape dashboard): the Level and Ring buttons sit under the readings and no longer cover the title."]]},
     {b:295,items:[["better","LEGO hubs: the top bar shows the hub's battery as a ring with the hub's name, and Home has a battery card for each LEGO hub with time left, voltage, current and run time."],["better","Hub wiring: when the LEGO hub fills it in, a card shows the hub with each port's motor, with Undo and Keep."],["better","A stuck motor shows a card on Home with its power and turning just before it stopped, and the stuck motor guard now has Off, Gentle 1.5 s, Normal 1.0 s and Quick 0.6 s."],["better","Settings, Hubs: each port can run on Power or Constant speed, with a graph of set speed, real speed and hub power."],["better","Settings, Hubs: the green hub button's job is picked on a picture of the hub, which lights up when you press the button."],["new","Real speed widget for the board: km/h from the motor's own turns, trip, average, top speed and Reset."],["better","Tilt meter has a new look: metal rim, rings at 10, 20 and 30 degrees, a red stop ring with its angle on the knob, and Side, Front and Stops at."],["better","Settings, Hubs: rename a hub on its own card, with quick names and a letter count."],["better","Gamepad: the LEGO remote card shows the remote and what each key does; its keys light up when pressed. Change keys opens the key settings."],["better","Hub wiring: a live axle dial follows each LEGO motor's real angle."],["better","Home: a signal card for the hubs with a 30 s graph and a warning before the link drops."]]},

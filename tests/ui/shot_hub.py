@@ -130,19 +130,21 @@ STICK = r"""(()=>{const out=[];const root=document.getElementById('scrHome');
    out.push([nm(e),'in '+nm(p),Math.round(over),Math.round(r.width),c.width,c.minWidth,c.whiteSpace,pc.display,(e.textContent||e.value||'').trim().replace(/\s+/g,' ').slice(0,28)])}}
  return out.slice(0,45)})()"""
 
+WIDEN = "(()=>{const s=document.createElement('style');s.textContent='*{letter-spacing:.07em!important}';document.head.appendChild(s)})()"
 async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
-        for live in (False, True):
-            for w in (360, 300, 240):
+        for w, wide in ((360, True), (320, False), (300, False)):
+            for live in (False, True):
                 ctx = await b.new_context(viewport={'width': w, 'height': 800}, device_scale_factor=2)
                 pg = await fresh(ctx, False, live)
-                await pg.evaluate("(()=>{const i=document.getElementById('hubN0');if(i){i.value='C+ Hub';i.dispatchEvent(new Event('input'));i.dispatchEvent(new Event('change'))}})()")
-                await pg.evaluate("window.scrollTo(0,0);mk6Go('h-hubs')"); await pg.wait_for_timeout(1200)
-                print('WIDE', live, w, json.dumps(await pg.evaluate(WIDE)))
-                print('STICK', live, w, json.dumps(await pg.evaluate(STICK)))
-                if w == 360:
-                    await whole(pg, 'b298-hubs-360-%s.png' % ('live' if live else 'off'), 360)
+                if wide: await pg.evaluate(WIDEN)
+                for v in ('home', 'h-hubs', 'drive', 'models', 'settings'):
+                    await pg.evaluate("window.scrollTo(0,0);mk6Go(%r)" % v); await pg.wait_for_timeout(1000)
+                    d = await pg.evaluate(WIDE)
+                    print('WIDE', w, wide, live, v, d['sw'], d['n'], json.dumps(d['leaf'][:8]))
+                    if v == 'h-hubs' and w == 360 and not live:
+                        await whole(pg, 'b298-hubs-wide.png', 360)
                 await pg.close(); await ctx.close()
         print('errors:', ERRS)
         await b.close()

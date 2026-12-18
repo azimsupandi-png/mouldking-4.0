@@ -4,6 +4,16 @@
   // the 296 list with sub pages is gone and Hubs & names is one long page again, as in 295.
   (function(){
     var HCSS=
+      // build 298 (Azim's video, Dec 18: "Full of bug!"): on his phone the Hubs & names page was wider than the screen, so the
+      // right side of every box was cut off (the (i), Find hub, Not connected, the lists). A grid column grew to the widest line
+      // that could not wrap (a hub's MAC address, "Not connected" in the phone's own wider mono font). Now a column never grows past
+      // its box and those lines wrap or shorten instead.
+      '.set-row{grid-template-columns:minmax(0,1fr)}.set-row>*{min-width:0}#hubAdv,.hubcards,.lgbox,#hAddr,.hstall{min-width:0;max-width:100%}'+
+      '.hubcards{overflow-wrap:anywhere}.hrow{flex-wrap:wrap}.hrow>span{min-width:0;flex:1 1 150px}.hrow>.btn{flex:none;margin-left:auto}'+
+      '.lg-top{flex-wrap:wrap;row-gap:2px}.lg-top b{flex:1 1 auto}.lg-st{margin-left:auto}'+
+      '.p2 .kvr{grid-template-columns:repeat(3,minmax(0,1fr))}.p2 .kv span,.p2 .kv b{overflow:hidden;text-overflow:ellipsis}'+
+      '.hubc-s select,.hubcards select,.hubcards .txt{min-width:0;max-width:100%}'+
+      '.lg-vi{grid-template-columns:repeat(3,minmax(0,1fr))}.lg-vi span,.lg-vi b{overflow:hidden;text-overflow:ellipsis}'+
       // build 297: the red HUB LINK LOST bar sits above the tab bar, not under it
       'html[data-v]:not(.dash) #lostBanner{bottom:calc(var(--nav-h,68px) + 32px + env(safe-area-inset-bottom,0px));z-index:95}body:has(#lostBanner:not([hidden])) .hint1{display:none!important}'+
       // cards that touched: a clear gap between the stacked pro cards in the LEGO hubs box

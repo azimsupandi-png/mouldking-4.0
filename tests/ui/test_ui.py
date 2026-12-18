@@ -6950,6 +6950,14 @@ async def t_b296_hubpage(b):
     r = await pg.evaluate("(function(){var b=document.getElementById('lostBanner').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,e=document.elementFromPoint(x,y);return !!(e&&e.closest('#lostBanner'))})()")
     check('297 the red HUB LINK LOST bar is on top, not hidden under the tab bar', r is True, r)
     await pg.evaluate("document.getElementById('lostBanner').click();var x=document.getElementById('hubConn');x&&x.click();onHubState('ready')"); await pg.wait_for_timeout(1500)
+    # build 298 (Azim's video): on a narrow phone with wider letters nothing on Hubs & names runs past the right edge
+    await pg.set_viewport_size({'width': 320, 'height': 700})
+    await pg.evaluate("(()=>{const s=document.createElement('style');s.id='wide298';s.textContent='*{letter-spacing:.07em!important}';document.head.appendChild(s);window.scrollTo(0,0);mk6Go('h-hubs')})()")
+    await pg.wait_for_timeout(1200)
+    r = await pg.evaluate("(()=>{const W=innerWidth;const bad=[...document.querySelectorAll('#scrHome *')].filter(e=>{if(e.closest('svg')&&e.tagName!=='svg') return false;if(!e.getClientRects().length) return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.right>W+1}).map(e=>e.tagName+'.'+(typeof e.className==='string'?e.className.split(' ')[0]:'')).slice(0,6);return [document.documentElement.scrollWidth<=W,bad]})()")
+    check('298 Hubs & names fits a narrow screen with wide letters: nothing past the right edge', r[0] is True and not r[1], r)
+    await pg.evaluate("document.getElementById('wide298').remove();window.scrollTo(0,0)")
+    await pg.set_viewport_size({'width': 390, 'height': 844})
     # the Tilt meter in a narrow column keeps its title clear
     await pg.set_viewport_size({'width': 844, 'height': 390})
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1200)
