@@ -29,7 +29,7 @@ var CSS='.sk-new{display:inline-block;margin-left:6px;padding:1px 6px;border-rad
  '.v2-li.sk-n{border-color:rgba(29,158,117,.55)!important}'+
  '.sk-seg{display:flex;gap:6px;margin:-2px 0 10px;padding:0 2px}.sk-seg b{flex:1;display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font:700 12.5px var(--f-body);color:var(--muted)}'+
  '.sk-seg b.on{background:#ffc400;border-color:#ffc400;color:#1a1204}'+
- '#scrSet .v2-li .li-sub{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}'+
+ '#scrSet .v2-li .li-sub{display:block!important;max-width:none!important;font-weight:500!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}'+
  '#scrSet .ic-tile > small{flex:none}'+
  '.sk-note{margin:-4px 4px 12px;font-size:12px;color:#8a93a0;line-height:1.35}';
 function css(){if(document.getElementById('skSetCss')) return;var s=document.createElement('style');s.id='skSetCss';s.textContent=CSS;document.head.appendChild(s)}
