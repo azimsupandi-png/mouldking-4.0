@@ -923,6 +923,8 @@ return API;
       if(pd){pd.hidden=!pm[1];v2T(pd.querySelector('b'),pm[1]?pm[1]+'%'+(/\u26a1/.test(hp.textContent)?'\u26a1':''):'');pd.classList.toggle('low',!!(hp&&hp.classList.contains('low')))}
       // build 280: the emptiest LEGO hub battery
       var hbx=pl.querySelector('.phbat'),hbl=lgBatLow();if(hbx){if(hbx.hidden!==(hbl<0)) hbx.hidden=hbl<0;v2T(hbx.querySelector('b'),hbl>=0?hbl+'%':'');hbx.classList.toggle('low',lgLowAt(hbl))}
+      // build 295 (pro sketch 1): with a LEGO hub, the pill shows the hub's battery ring and name
+      if(window.p2Pill) window.p2Pill(pl,st==='on'?hbl:-1);
       pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', phone battery '+bm[1]+'%':'')+(pm[1]?', controller battery '+pm[1]+'%':'')+(hbl>=0?', hub battery '+hbl+'%':''));
     }
     // settings values

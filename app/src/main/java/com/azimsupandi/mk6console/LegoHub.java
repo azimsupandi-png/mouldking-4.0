@@ -114,6 +114,8 @@ final class LegoHub implements DirectHub {
     /** Stall guard: a running motor that turns less than this in STALL_MS is stuck. */
     static final int STALL_DEG = 4;
     static final long STALL_MS = 900L;
+    /** build 295: the guard's wait, picked in the app (Gentle 1.5 s, Normal 1.0 s, Quick 0.6 s). */
+    private long stallMs = STALL_MS;
     /** Below this power a motor may stand still on purpose (holding, creeping). */
     static final int STALL_MIN_POWER = 25;
 
@@ -155,6 +157,10 @@ final class LegoHub implements DirectHub {
                 st.put(stalled[i] ? 1 : 0);
             }
             o.put("dev", dev).put("spd", spd).put("pos", ps).put("stall", st);
+            // build 295: the power last sent to each port (-100 to 100, null when none), for the stuck motor and constant speed graphs
+            org.json.JSONArray pw = new org.json.JSONArray();
+            for (int i = 0; i < ports; i++) { int v = sentPower[i]; pw.put(v == Integer.MIN_VALUE || v == LegoProtocol.BRAKE ? org.json.JSONObject.NULL : v); }
+            o.put("pw", pw);
             // build 287: sensor readings, port by port ([colour, mm] or null)
             org.json.JSONArray sn = new org.json.JSONArray();
             for (int i = 0; i < ports; i++) sn.put(i < sensor.length && sensor[i] != null ? new org.json.JSONArray().put(sensor[i][0]).put(sensor[i][1]) : org.json.JSONObject.NULL);
@@ -218,6 +224,7 @@ final class LegoHub implements DirectHub {
         int dk = dOn ? Math.max(1, Math.min(3, ds.optInt("k", 2))) : 2;
         boolean q0 = o.optBoolean("es", false);
         boolean g = o.optBoolean("guard", true);
+        long gms = Math.max(400L, Math.min(2000L, o.optLong("gms", 1000L) - 100L));
         int tl = Math.max(0, Math.min(85, o.optInt("tip", 0)));
         int zx = Math.max(-45, Math.min(45, o.optInt("zx", 0))), zy = Math.max(-45, Math.min(45, o.optInt("zy", 0)));
         main.post(() -> {
@@ -241,6 +248,7 @@ final class LegoHub implements DirectHub {
             zeroY = zy;
             System.arraycopy(sm, 0, speedMode, 0, 6);
             guard = g;
+            stallMs = gms;
             if (!g) java.util.Arrays.fill(stalled, false);
             tipLimit = tl;
             if (tl == 0) tipped = false;
@@ -395,7 +403,7 @@ final class LegoHub implements DirectHub {
             boolean running = p != LegoProtocol.BRAKE && p != Integer.MIN_VALUE && Math.abs(p) >= STALL_MIN_POWER;
             if (!running) { powerSince[i] = 0; continue; }
             if (powerSince[i] == 0) { powerSince[i] = now; lastMoveAt[i] = now; moveAnchor[i] = pos[i]; continue; }
-            if (now - powerSince[i] < STALL_MS || now - lastMoveAt[i] < STALL_MS) continue;
+            if (now - powerSince[i] < stallMs || now - lastMoveAt[i] < stallMs) continue;
             stalled[i] = true;
             powerSince[i] = 0;
             values[i] = 0f;

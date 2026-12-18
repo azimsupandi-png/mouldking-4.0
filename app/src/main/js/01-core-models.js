@@ -435,8 +435,8 @@ try{
         }
       }else if(x.k==='pv'){
         out.push({k:'pv',w:2});
-      }else if(x.k==='hl'){
-        out.push({k:'hl',w:w});
+      }else if(x.k==='hl'||x.k==='rk'){
+        out.push({k:x.k,w:w});
       }else if(x.k==='z'){
         var za=Math.round(+x.a);
         out.push({k:'z',w:w,a:(za>=0&&za<=240)?za:15});
@@ -451,7 +451,7 @@ try{
         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
         if(it0.k==='s'){if([0,1,3].indexOf(x.det)>=0) it0.det=x.det;if(x.dts===0||x.dts===2) it0.dts=x.dts}
         if(g1) it0.g=g1;
-        if(['e','z','pv','hl','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
+        if(['e','z','pv','hl','rk','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
           if(x.inv===1||x.inv===true) it0.inv=1;
           var cp0=Math.round(+x.cap);if(cp0>=10&&cp0<100) it0.cap=cp0;
           if(it0.k==='s'){var sn0=Math.round(+x.snap);if([5,10,25].indexOf(sn0)>=0) it0.snap=sn0}
@@ -531,7 +531,7 @@ try{
     d.hubId=c.hubId==='ae18'?'ae18':'7ba7';
     // build 280: LEGO hub options: stuck-motor guard, tip-over stop (degrees, 0 off), green button job, wheel size (mm, 0 off), drive motor
     var lg0=(c.lg&&typeof c.lg==='object')?c.lg:{};
-    d.lg={guard:lg0.guard!==false,tip:pickOf(lg0.tip,[0,15,20,25,30,35,40,45],0),
+    d.lg={guard:lg0.guard!==false,gt:pickOf(lg0.gt,[600,1000,1500],1000),tip:pickOf(lg0.tip,[0,15,20,25,30,35,40,45],0),
       zero:Array.isArray(lg0.zero)&&isFinite(lg0.zero[0])&&isFinite(lg0.zero[1])?[Math.max(-45,Math.min(45,Math.round(+lg0.zero[0]))),Math.max(-45,Math.min(45,Math.round(+lg0.zero[1])))]:null,btn:['','estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.btn)>=0?lg0.btn:'estop',
       wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true),
       // build 288: colour & distance sensor jobs: stop closer than sd mm (0 off), stop on colour sc (-1 off), what to do (sa)
@@ -776,7 +776,7 @@ try{
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
-    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],ramp:[],end:[],abs:[],es:!!S.estop,guard:lg.guard!==false,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
+    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],ramp:[],end:[],abs:[],es:!!S.estop,guard:lg.guard!==false,gms:lg.gt||1000,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
     sl.forEach(function(s,h){
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;

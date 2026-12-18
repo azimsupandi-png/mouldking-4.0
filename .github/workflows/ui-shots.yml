@@ -24,8 +24,8 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
 
-      - name: Take the build 292 sketches (10 LEGO hub suggestions in the real app)
-        run: python tests/ui/shot_b292.py
+      - name: Take the build 295 pictures (the 11 pro LEGO widgets as built)
+        run: python tests/ui/shot_b295.py
 
       - uses: actions/upload-artifact@v5
         with:

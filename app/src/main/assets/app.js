@@ -435,8 +435,8 @@ try{
         }
       }else if(x.k==='pv'){
         out.push({k:'pv',w:2});
-      }else if(x.k==='hl'){
-        out.push({k:'hl',w:w});
+      }else if(x.k==='hl'||x.k==='rk'){
+        out.push({k:x.k,w:w});
       }else if(x.k==='z'){
         var za=Math.round(+x.a);
         out.push({k:'z',w:w,a:(za>=0&&za<=240)?za:15});
@@ -451,7 +451,7 @@ try{
         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
         if(it0.k==='s'){if([0,1,3].indexOf(x.det)>=0) it0.det=x.det;if(x.dts===0||x.dts===2) it0.dts=x.dts}
         if(g1) it0.g=g1;
-        if(['e','z','pv','hl','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
+        if(['e','z','pv','hl','rk','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
           if(x.inv===1||x.inv===true) it0.inv=1;
           var cp0=Math.round(+x.cap);if(cp0>=10&&cp0<100) it0.cap=cp0;
           if(it0.k==='s'){var sn0=Math.round(+x.snap);if([5,10,25].indexOf(sn0)>=0) it0.snap=sn0}
@@ -531,7 +531,7 @@ try{
     d.hubId=c.hubId==='ae18'?'ae18':'7ba7';
     // build 280: LEGO hub options: stuck-motor guard, tip-over stop (degrees, 0 off), green button job, wheel size (mm, 0 off), drive motor
     var lg0=(c.lg&&typeof c.lg==='object')?c.lg:{};
-    d.lg={guard:lg0.guard!==false,tip:pickOf(lg0.tip,[0,15,20,25,30,35,40,45],0),
+    d.lg={guard:lg0.guard!==false,gt:pickOf(lg0.gt,[600,1000,1500],1000),tip:pickOf(lg0.tip,[0,15,20,25,30,35,40,45],0),
       zero:Array.isArray(lg0.zero)&&isFinite(lg0.zero[0])&&isFinite(lg0.zero[1])?[Math.max(-45,Math.min(45,Math.round(+lg0.zero[0]))),Math.max(-45,Math.min(45,Math.round(+lg0.zero[1])))]:null,btn:['','estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.btn)>=0?lg0.btn:'estop',
       wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true),
       // build 288: colour & distance sensor jobs: stop closer than sd mm (0 off), stop on colour sc (-1 off), what to do (sa)
@@ -776,7 +776,7 @@ try{
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
-    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],ramp:[],end:[],abs:[],es:!!S.estop,guard:lg.guard!==false,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
+    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],ramp:[],end:[],abs:[],es:!!S.estop,guard:lg.guard!==false,gms:lg.gt||1000,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
     sl.forEach(function(s,h){
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
@@ -4307,7 +4307,7 @@ try{
   var bdSel=[$('#bdTarget'),$('#bdTarget2'),$('#bdTarget3'),$('#bdTarget4')];
   var bdFields=[$('#bdF1'),$('#bdF2'),$('#bdF3'),$('#bdF4')], bdLbl=[$('#bdL1'),$('#bdL2'),$('#bdL3'),$('#bdL4')];
   var bdModeF=$('#bdFM'), bdMode=$('#bdMode'), bdWideChk=$('#bdWideChk'), bdSpring=$('#bdSpring'), bdSpringL=$('#bdSpringL');
-  var bdTypes=[['cam',$('#bdTCAM')],['pv',$('#bdTPV')],['hl',$('#bdTHL')],['sw',$('#bdTSW')],['wn',$('#bdTWN')],['dm',$('#bdTDM')],['pd',$('#bdTPD')],['jg',$('#bdTJG')],['tl',$('#bdTTL')],['s',$('#bdTS')],['j',$('#bdTJ')],['d',$('#bdTD')],['m',$('#bdTM')],['l',$('#bdTL')],['t',$('#bdTT')],['b',$('#bdTB')],['w',$('#bdTW')],['a',$('#bdTA')],['y',$('#bdTY')],['f',$('#bdTF')],['f',$('#bdTFN')],['lx',$('#bdTXmx')],['lx',$('#bdTXeq')],['lx',$('#bdTXts')],['lx',$('#bdTXgi')],['lx',$('#bdTXlp')],['lx',$('#bdTXtk')],['i',$('#bdTI')],['k',$('#bdTK')],['n',$('#bdTN')],['rs',$('#bdTRS')],['g',$('#bdTG')],['st',$('#bdTST')],['lv',$('#bdTLV')],['dp',$('#bdTDP')],['xy',$('#bdTXY')],['xf',$('#bdTXF')],['ro',$('#bdTRO')],['ax',$('#bdTAX')],['z',$('#bdTZ')],['e',$('#bdTE')],['ps',$('#bdTPS')]];
+  var bdTypes=[['cam',$('#bdTCAM')],['pv',$('#bdTPV')],['hl',$('#bdTHL')],['rk',$('#bdTRK')],['sw',$('#bdTSW')],['wn',$('#bdTWN')],['dm',$('#bdTDM')],['pd',$('#bdTPD')],['jg',$('#bdTJG')],['tl',$('#bdTTL')],['s',$('#bdTS')],['j',$('#bdTJ')],['d',$('#bdTD')],['m',$('#bdTM')],['l',$('#bdTL')],['t',$('#bdTT')],['b',$('#bdTB')],['w',$('#bdTW')],['a',$('#bdTA')],['y',$('#bdTY')],['f',$('#bdTF')],['f',$('#bdTFN')],['lx',$('#bdTXmx')],['lx',$('#bdTXeq')],['lx',$('#bdTXts')],['lx',$('#bdTXgi')],['lx',$('#bdTXlp')],['lx',$('#bdTXtk')],['i',$('#bdTI')],['k',$('#bdTK')],['n',$('#bdTN')],['rs',$('#bdTRS')],['g',$('#bdTG')],['st',$('#bdTST')],['lv',$('#bdTLV')],['dp',$('#bdTDP')],['xy',$('#bdTXY')],['xf',$('#bdTXF')],['ro',$('#bdTRO')],['ax',$('#bdTAX')],['z',$('#bdTZ')],['e',$('#bdTE')],['ps',$('#bdTPS')]];
   var bdRat=(typeof document.querySelectorAll==='function')?[].slice.call(document.querySelectorAll('.bdRat')):[$('.bdRat'),$('.bdRat'),$('.bdRat'),$('.bdRat')], bdMixRow=$('#bdMixRow');
   bdRat.forEach(function(sel){[100,75,50,25,-25,-50,-75,-100].forEach(function(v){bdOpt(sel,String(v),(v>0?'+':'')+v+'%')});sel.value='100'});
   var BPRE={bdTFN:{nd:1},bdTXmx:{t:'mx'},bdTXeq:{t:'eq'},bdTXts:{t:'ts'},bdTXgi:{t:'gi'},bdTXlp:{t:'lp'},bdTXtk:{t:'tk'}}, bdBtn=null, bdK='s', bdEditing=false, bdPick=null, bdPickAt=0, bdW=[], dashAdd=false;
@@ -4315,7 +4315,7 @@ try{
   function bdFill(){
     if(!bdSel[0]) return;
     var chans=activeIdx(), tank=bdMode.value==='tank';
-    var n=(bdK==='e'||bdK==='dm'||bdK==='z'||bdK==='pv'||bdK==='hl'||bdK==='rs'||bdK==='ps'||bdK==='tl')?0:(bdK==='j'||bdK==='w'||bdK==='dp'||bdK==='xy'||bdK==='xf'||bdK==='cam')?2:(bdK==='d'||bdK==='m'?4:1);
+    var n=(bdK==='e'||bdK==='dm'||bdK==='z'||bdK==='pv'||bdK==='hl'||bdK==='rk'||bdK==='rs'||bdK==='ps'||bdK==='tl')?0:(bdK==='j'||bdK==='w'||bdK==='dp'||bdK==='xy'||bdK==='xf'||bdK==='cam')?2:(bdK==='d'||bdK==='m'?4:1);
     var L=bdK==='w'?['Output A','Output B']:bdK==='cam'?['Speed (bar & number)','Steering (path lines)']:bdK==='xy'?['X (left / right)','Y (up / down)']:bdK==='xf'?['Left side','Right side']:bdK==='ro'||bdK==='ax'?['Channel']:bdK==='sw'?['Swing channel']:bdK==='wn'?['Winch channel']:bdK==='pd'?['Drive channel']:bdK==='jg'?['Channel']:(bdK==='l'||bdK==='t'||bdK==='b'||bdK==='g'||bdK==='st'||bdK==='lv'||bdK==='n'||bdK==='a'||bdK==='y'||bdK==='f'||bdK==='i'||bdK==='k')?[bdK==='l'?'Light channel':'Channel']:bdK==='m'?['Channel 1','Channel 2','Channel 3','Channel 4']:((bdK==='s')?['Channel']:
       (bdK==='dp'?(tank?['Left motor','Right motor']:['Drive','Steer']):
       (bdK==='j'?(tank?['Left motor','Right motor']:['Drive','Steer']):
@@ -5438,6 +5438,7 @@ try{
     if(k==='xy') return L?[12,14]:[16,16];
     if(k==='cam') return L?[22,14]:[24,14];
     if(k==='hl') return L?[10,12]:[14,12]; // build 280: tilt meter (LEGO Technic hub)
+    if(k==='rk') return L?[10,12]:[14,12]; // build 295: Real speed (pro sketch 6)
     if(k==='pv') return L?[22,14]:[24,14]; // build 164: practice view, same size as the camera
     if(k==='xf') return L?[16,12]:[20,12];
     if(k==='ro') return L?[10,12]:[14,12];
@@ -6820,6 +6821,10 @@ try{
         // build 280: tilt meter from the LEGO Technic hub's own tilt sensor
         bdHead(el,'Tilt meter',it,false);
         if(window.mk6TiltBuild) window.mk6TiltBuild(el);
+      }else if(it.k==='rk'){
+        // build 295 (pro sketch 6): real km/h from a LEGO motor's own turns, with the trip
+        bdHead(el,'',it,false);
+        if(window.p2RkBuild) window.p2RkBuild(el,it);
       }else if(it.k==='pv'){
         // build 164: practice view on the board, the same virtual model as the Practice card
         bdHead(el,'Practice view',it,false);
@@ -7729,7 +7734,7 @@ try{
   $('#bdAdd').addEventListener('click',function(){
     if(C.board.length>=16){bdNote.textContent='The board is full (16 controls).';return}
     var v=bdSel.map(function(s){return s.value});
-    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
+    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rk'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
     var ww=bdWideChk.checked?2:1, m=bdMode.value==='tank'?'tank':'axis', n=v.map(function(x){return Math.round(+x)});
     var hd=!bdSpring.checked;
     if(bdK==='w'){
@@ -7774,6 +7779,7 @@ try{
     else if(bdK==='z') C.board.push({k:'z',w:ww,a:15});
     else if(bdK==='pv') C.board.push({k:'pv',w:2});
     else if(bdK==='hl') C.board.push({k:'hl',w:ww});
+    else if(bdK==='rk') C.board.push({k:'rk',w:ww});
     else if(bdK==='ps') C.board.push({k:'ps',w:ww,hd:500,md:0,o0:1,o1:1,o2:1,o3:1,o4:1,o5:1});
     else if(bdK==='rs') C.board.push({k:'rs',w:ww,p:100,ns:6,s:0});
     else if(bdK==='t'){
@@ -9695,6 +9701,8 @@ return API;
       if(pd){pd.hidden=!pm[1];v2T(pd.querySelector('b'),pm[1]?pm[1]+'%'+(/\u26a1/.test(hp.textContent)?'\u26a1':''):'');pd.classList.toggle('low',!!(hp&&hp.classList.contains('low')))}
       // build 280: the emptiest LEGO hub battery
       var hbx=pl.querySelector('.phbat'),hbl=lgBatLow();if(hbx){if(hbx.hidden!==(hbl<0)) hbx.hidden=hbl<0;v2T(hbx.querySelector('b'),hbl>=0?hbl+'%':'');hbx.classList.toggle('low',lgLowAt(hbl))}
+      // build 295 (pro sketch 1): with a LEGO hub, the pill shows the hub's battery ring and name
+      if(window.p2Pill) window.p2Pill(pl,st==='on'?hbl:-1);
       pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', phone battery '+bm[1]+'%':'')+(pm[1]?', controller battery '+pm[1]+'%':'')+(hbl>=0?', hub battery '+hbl+'%':''));
     }
     // settings values
@@ -10217,19 +10225,20 @@ return API;
   function lgTacho(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_TACHO.indexOf(d.dev[i%PER])>=0)}
   function lgOn(){return !!(NB&&NB.hubInfo)&&S.connected&&RH()&&activeSlots().some(function(s){return isHall(s)})}
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
-  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0}
+  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0||p2Fast()}
   function lgPoll(){
     // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
     var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
     lgChSen();
     var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(lgFast()?200:1000);
-    if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;LG.mk=null;hwHide();return}
+    if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;LG.mk=null;hwHide();p2Tick(now);return}
     var a=[];try{a=JSON.parse(NB.hubInfo()||'[]')}catch(_){a=[]}if(!Array.isArray(a)) a=[];
     LG.info=a;
     lgFill();lgTrip(now);lgWatch(now);lgSenWatch();lgMkWatch(now);hwCheck();
     LG.tilt=null;a.some(function(d,h){if(d&&Array.isArray(d.tilt)){LG.tilt={x:+d.tilt[0]||0,y:+d.tilt[1]||0,h:h};return true}return false});
     [].forEach.call(document.querySelectorAll('#hubList .v2-hb'),function(el,ix){lgRowPaint(el,ix)});
     var lb=$('#lgBox');if(lb&&lb.offsetParent!==null) lgBoxPaint();
+    p2Tick(now);
   }
   setInterval(function(){if(!document.hidden) lgPoll()},100);
 
@@ -10251,13 +10260,15 @@ return API;
       // build 288: one wait per hub, so two LEGO hubs in one model both fill in (one shared wait made them take turns forever)
       if(!LG.pend||typeof LG.pend!=='object'){LG.pend={};LG.pendAt={}}
       if(LG.pend[s]!==key){LG.pend[s]=key;LG.pendAt[s]=now;return}if(now-LG.pendAt[s]<800) return;LG.found[s]=key;
-      var add=[],diff=[],seen=[];
+      var add=[],diff=[],seen=[],prev={};
+      // build 295 (pro sketch 2): what Hub wiring held before, so Undo can put it back
+      for(var p0=0;p0<hubPorts(s);p0++){var i0=s*PER+p0;prev[i0]={pf:C.pf[i0]||'',kind:C.ch[i0].kind}}
       for(var p=0;p<hubPorts(s);p++){var i=s*PER+p,ty=d.dev[p]|0,part=LG_PART[ty];
         if(ty) seen.push(L[p]+' '+(LG_DEV[ty]||('device '+ty)));
         if(!part||!isActive(i)) continue;
         if(!C.pf[i]){C.pf[i]=part;if(C.ch[i].kind==='light') C.ch[i].kind='slider';add.push(L[p]+' '+LG_PNAME[part])}
         else if(C.pf[i]!==part) diff.push(L[p]+': '+LG_PNAME[part]+' (set to '+(LG_PNAME[C.pf[i]]||C.pf[i])+')')}
-      if(add.length){save();syncAll();toast('Hub '+(s+1)+': '+add.join(', ')+' found and set in Hub wiring.',5000)}
+      if(add.length){save();syncAll();toast('Hub '+(s+1)+': '+add.join(', ')+' found and set in Hub wiring.',5000);p2Filled(s,prev)}
       else if(diff.length) toast('Hub '+(s+1)+' reports '+diff.join(', ')+'. Check Hub wiring.',6000);
       else if(seen.length) toast('Hub '+(s+1)+' ports: '+seen.join(', ')+'.',3500)});
   }
@@ -10293,9 +10304,7 @@ return API;
   function lgAlertList(){var o=[];if(!LG||!S.connected) return o;
     if(LG.tip) o.push(['Model tipped over','Every motor stopped. Stand it up and let go of the controls']);
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;
-      if(Array.isArray(d.stall)) d.stall.forEach(function(v,p){if(v===1) o.push(['Motor stuck \u00b7 Hub '+(s+1)+' port '+L[p],'It stopped. Let go of the control to try again'])});
-      if(LG.weak[h]) o.push(['Weak signal \u00b7 Hub '+(s+1),(d.rssi!=null?d.rssi+' dBm. ':'')+'Hold the phone closer before the link drops']);
-      if(d.lego&&lgLowAt(d.bat)) o.push(['Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%','Change the batteries soon']);
+      // build 295: a stuck motor, weak signal and low hub battery now show as their own cards on Home (pro sketches 3, 11 and 1)
       if(Array.isArray(d.al)) d.al.forEach(function(v,k){if(v===1) o.push(['Hub '+(s+1)+' warns: '+HW_TX[k+1][0],HW_TX[k+1][1].replace(/\.$/,'')])})});
     return o}
 
@@ -10421,29 +10430,35 @@ return API;
     if(!LG.tiltWait) LG.tiltWait=Date.now();
     if(Date.now()-LG.tiltWait<4000) return long?'Connected. Waiting for the hub\u2019s first tilt reading.':'Waiting for the tilt reading';
     return long?'Connected, but the hub has sent no tilt reading. Turn the hub off and on, then connect again. Link diagnostics shows what the hub reported.':'The hub sent no tilt reading'}
+  // build 295 (pro sketch 7): the same bubble level in the pro look: metal bezel, ticks, rings at 10, 20 and 30 degrees, a solid red
+  // stop ring whose knob shows its angle, a yellow bubble with its trail, and Side, Front and Stops at under a "Stop on" chip
   window.mk6TiltBuild=function(el){
-    var b=document.createElement('div');b.className='hlw hlb';
-    var rings='';[10,20,30,40].forEach(function(d){rings+='<circle class="hl-ring" cx="160" cy="108" r="'+(d*HL_K)+'"/><text class="hl-rt" x="'+(162+d*HL_K)+'" y="105">'+d+'</text>'});
-    var trail='';for(var i=0;i<8;i++) trail+='<circle class="hl-tr" r="'+(2.5+i*.35)+'" cx="160" cy="108" opacity="0"/>';
-    b.innerHTML='<svg viewBox="55 3 210 210" aria-hidden="true"><defs><radialGradient id="hlGl" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#2d5a3a"/><stop offset=".8" stop-color="#16301f"/><stop offset="1" stop-color="#0c1a11"/></radialGradient>'+
-      '<radialGradient id="hlBu" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e8fff0"/><stop offset="1" stop-color="#9fd8b0"/></radialGradient></defs>'+
-      '<circle cx="160" cy="108" r="98" fill="#121418" stroke="#3a3f48" stroke-width="2"/><circle class="hl-gl" cx="160" cy="108" r="'+HL_R+'" fill="url(#hlGl)"/>'+rings+
-      '<path class="hl-x" d="M72 108H248M160 20V196"/><circle class="hl-stop" cx="160" cy="108" r="77"/>'+trail+
-      '<g class="hl-bub"><circle r="15" fill="url(#hlBu)" stroke="#fff" stroke-opacity=".8"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".9"/></g>'+
-      '<g class="hl-knob" role="slider" aria-label="Tip-over stop"><circle r="22" fill="transparent"/><circle class="hl-kd" r="8"/></g><text class="hl-kt" x="0" y="0"></text></svg>'+
-      // build 283: the readings sit beside the level (under it on a tall, narrow card) so the level fills the card
-      '<div class="hl-info"><span class="hl-big">\u2014</span><span class="hl-bigs">lean</span><b><span>\u2014</span><i></i><span></span></b><small></small>'+
-      '<div class="hl-row"><button type="button" class="hl-lv">Level here</button><button type="button" class="hl-clr" hidden>Clear level</button></div></div>';
+    var b=document.createElement('div');b.className='hlw hlb p2t';
+    var cx=160,cy=108,s='';
+    s+='<circle cx="160" cy="108" r="104" fill="url(#p2mt)"/><circle cx="160" cy="108" r="99" fill="#0a0c0f"/><circle class="hl-gl" cx="160" cy="108" r="97" fill="url(#p2fc)"/>';
+    s+='<circle class="hl-zone" cx="160" cy="108" r="77" fill="none" stroke="rgba(226,75,74,.14)" stroke-width="20"/>';
+    [10,20,30].forEach(function(d){s+='<circle class="hl-ring" cx="160" cy="108" r="'+(d*HL_K)+'"'+(d<30?' stroke-dasharray="2 4"':'')+'/><text class="hl-rt" x="'+(cx+3)+'" y="'+(cy-d*HL_K-3)+'">'+d+'\u00b0</text>'});
+    for(var k=0;k<72;k++){var t=k*5*Math.PI/180,r1=k%6===0?89:93;s+='<line x1="'+(cx+97*Math.sin(t)).toFixed(1)+'" y1="'+(cy-97*Math.cos(t)).toFixed(1)+'" x2="'+(cx+r1*Math.sin(t)).toFixed(1)+'" y2="'+(cy-r1*Math.cos(t)).toFixed(1)+'" stroke="'+(k%6===0?'#8a93a0':'#3a414c')+'" stroke-width="1.1"/>'}
+    s+='<path class="hl-x" d="M72 108H248M160 20V196"/><circle class="hl-stop" cx="160" cy="108" r="77"/>';
+    for(var i=0;i<8;i++) s+='<circle class="hl-tr" r="'+(2.5+i*.6)+'" cx="160" cy="108" opacity="0"/>';
+    s+='<g class="hl-bub"><circle r="13" fill="url(#p2bub)" stroke="rgba(255,236,160,.9)" stroke-width="1.5" filter="url(#p2gl)"/><ellipse cx="-4" cy="-5" rx="4.5" ry="2.6" fill="#fff" opacity=".85" transform="rotate(-30 -4 -5)"/></g>';
+    s+='<circle cx="160" cy="108" r="3.5" fill="none" stroke="#ffd84a" stroke-width="1.5"/>';
+    s+='<path d="M'+(cx-64.6).toFixed(1)+' '+(cy-77).toFixed(1)+'A101 101 0 0 1 '+(cx+64.6).toFixed(1)+' '+(cy-77).toFixed(1)+'" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6" stroke-linecap="round"/>';
+    s+='<g class="hl-knob" role="slider" aria-label="Tip-over stop"><circle r="22" fill="transparent"/><circle class="hl-kd" r="12"/></g><text class="hl-kt" x="0" y="0" text-anchor="middle"></text>';
+    b.innerHTML='<svg viewBox="55 3 210 210" aria-hidden="true">'+s+'</svg>'+
+      '<div class="hl-info"><span class="hl-chip"></span><div class="hl-kvs"><div class="hl-kv"><span>Side</span><b></b></div><div class="hl-kv"><span>Front</span><b></b></div><div class="hl-kv"><span>Stops at</span><b class="hl-sa"></b></div></div><small></small>'+
+      '<div class="hl-row"><button type="button" class="hl-lv">Level here</button><button type="button" class="hl-drg">Drag red ring</button><button type="button" class="hl-clr" hidden>Clear level</button></div></div>';
     el.appendChild(b);
     // too narrow for the readings beside the level: put them under it
     function fit(){var w=b.clientWidth,h=b.clientHeight;if(w&&h) b.classList.toggle('col',w<h+100)}
     if(window.ResizeObserver) new ResizeObserver(fit).observe(b);fit();
-    var sv=b.querySelector('svg'),bub=b.querySelector('.hl-bub'),tr=[].slice.call(b.querySelectorAll('.hl-tr')),ring=b.querySelector('.hl-stop'),kn=b.querySelector('.hl-knob'),kt=b.querySelector('.hl-kt'),
-      big=b.querySelector('.hl-big'),tx=b.querySelector('b'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),k0='',hist=[],drag=null;
-    function txs(a,c){tx.children[0].textContent=a;tx.children[1].textContent=c?' \u00b7 ':'';tx.children[2].textContent=c}
+    var sv=b.querySelector('svg'),bub=b.querySelector('.hl-bub'),tr=[].slice.call(b.querySelectorAll('.hl-tr')),ring=b.querySelector('.hl-stop'),zone=b.querySelector('.hl-zone'),kn=b.querySelector('.hl-knob'),kt=b.querySelector('.hl-kt'),
+      kv=b.querySelectorAll('.hl-kv b'),chip=b.querySelector('.hl-chip'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),drg=b.querySelector('.hl-drg'),k0='',hist=[],drag=null;
+    function deg(v,pos,neg){var r=Math.round(v);return r?Math.abs(r)+'\u00b0<small>'+(r>0?pos:neg)+'</small>':'0\u00b0'}
     function stopAt(lim){var r=lim?lim*HL_K:HL_R+4,a=-Math.PI/4,x=160+r*Math.cos(a),y=108+r*Math.sin(a);
-      ring.setAttribute('r',r.toFixed(1));ring.classList.toggle('off',!lim);kn.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');kn.classList.toggle('off',!lim);
-      kn.setAttribute('aria-valuenow',lim||0);kt.setAttribute('x',(x+12).toFixed(1));kt.setAttribute('y',(y-8).toFixed(1));kt.textContent=lim?lim+'\u00b0':'Off'}
+      ring.setAttribute('r',r.toFixed(1));zone.setAttribute('r',r.toFixed(1));zone.style.display=lim?'':'none';ring.classList.toggle('off',!lim);kn.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');kn.classList.toggle('off',!lim);
+      kn.setAttribute('aria-valuenow',lim||0);kt.setAttribute('x',x.toFixed(1));kt.setAttribute('y',(y+3.5).toFixed(1));kt.textContent=lim?lim+'\u00b0':'Off';
+      kv[2].textContent=lim?lim+'\u00b0':'Off';chip.textContent=lim?'Stop on':'Stop off';chip.classList.toggle('on',!!lim)}
     function setTip(v,quiet){var g=lgO();if(g.tip===v) return;g.tip=v;save();if(S.connected) sendHallCfg();k0='';if(!quiet) toast(v?'Every motor stops if the model leans past '+v+'\u00b0.':'Tip-over stop off.',3000)}
     // drag the knob: its distance from the centre is the stop angle, in 5 degree steps
     function ptDeg(e){var m=sv.getScreenCTM();if(!m) return lgO().tip||0;var p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(m.inverse());var d=Math.hypot(p.x-160,p.y-108)/HL_K;
@@ -10455,22 +10470,23 @@ return API;
     lv.addEventListener('click',function(e){e.stopPropagation();var t=LG.tilt;if(!t){toast('Connect a LEGO Technic hub or Move Hub first.',2500);return}
       lgO().zero=[Math.round(t.x),Math.round(t.y)];save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level set: the model reads 0\u00b0 as it stands now.',3000)});
     clr.addEventListener('click',function(e){e.stopPropagation();lgO().zero=null;save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level cleared: the hub\u2019s own level is used again.',3000)});
+    drg.addEventListener('click',function(e){e.stopPropagation();feedback('tap');toast('Drag the red ring\u2019s knob in or out to set where every motor stops (15\u00b0 to 45\u00b0). Past the edge turns the stop off.',4500);
+      kn.classList.remove('hint');void kn.getBoundingClientRect();kn.classList.add('hint')});
     // build 291: with no reading the meter says why (not connected, no hub with a tilt sensor, or the hub has sent none yet), and a tap says it too
     sv.addEventListener('click',function(e){if(LG.tilt||drag) return;e.stopPropagation();toast(hlWhy(true),4000);feedback('tap')});
     var loop=function(){if(!el.isConnected) return;
       if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?(LG.tiltWait=0,t.x+'|'+t.y):'none|'+hlWhy())+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
-        if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
+        if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';drg.textContent=col?'Ring':'Drag red ring';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
-            big.textContent='\u2014';txs('\u2014','');sm.textContent=hlWhy()}
+            kv[0].textContent='\u2014';kv[1].textContent='\u2014';sm.textContent=hlWhy()}
           else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);
             if(dd>HL_R-15){bx=160+(bx-160)*(HL_R-15)/dd;by=108+(by-108)*(HL_R-15)/dd}
             hist.push([bx,by]);if(hist.length>9) hist.shift();
-            tr.forEach(function(c,j){var p=hist[hist.length-2-(tr.length-1-j)];if(!p){c.setAttribute('opacity',0);return}c.setAttribute('cx',p[0].toFixed(1));c.setAttribute('cy',p[1].toFixed(1));c.setAttribute('opacity',(.08+j*.07).toFixed(2))});
+            tr.forEach(function(c,j){var p=hist[hist.length-2-(tr.length-1-j)];if(!p){c.setAttribute('opacity',0);return}c.setAttribute('cx',p[0].toFixed(1));c.setAttribute('cy',p[1].toFixed(1));c.setAttribute('opacity',(.06+j*.035).toFixed(2))});
             bub.setAttribute('transform','translate('+bx.toFixed(1)+' '+by.toFixed(1)+')');
             var worst=Math.max(Math.abs(q.x),Math.abs(q.y));b.classList.remove('idle');b.classList.toggle('stop',!!LG.tip||(lim&&worst>=lim));b.classList.toggle('warn',!!lim&&worst>=lim-10);
-            big.textContent=Math.round(Math.hypot(q.x,q.y))+'\u00b0';
-            txs('Side '+Math.round(q.x)+'\u00b0','Front '+Math.round(q.y)+'\u00b0');
-            sm.textContent=LG.tip?'Stopped: tipped over':lim?'Stops at '+lim+'\u00b0':'Tip-over stop off'}}}
+            kv[0].innerHTML=deg(q.x,'right','left');kv[1].innerHTML=deg(q.y,'up','down');
+            sm.textContent=LG.tip?'Stopped: tipped over':''}}}
       requestAnimationFrame(loop)};
     requestAnimationFrame(loop)};
 
@@ -10484,7 +10500,7 @@ return API;
     var bx=$('#lgBox');if(!bx||!LG) return;var sl=activeSlots().filter(function(s){return isLego(s)});
     bx.hidden=!sl.length;if(!sl.length){bx.innerHTML='';bx._k='';return}
     var g=lgO(),live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d?[d.bat,d.rssi,(d.dev||[]).join('.'),(d.stall||[]).join(''),JSON.stringify(d.sen||''),(d.al||[]).join(''),Math.round((d.mv||0)/10),Math.round((d.ma||0)/10),d.tc,JSON.stringify(d.ds||''),d.hd==null?'':Math.round(d.hd)].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,g.sd,g.sc,g.sa,g.al,g.ds,g.dl,g.dr,g.dk,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),Math.round(LG.trip*100),(C.hubNames||[]).join('/')].join('#');
+    var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,g.sd,g.sc,g.sa,g.al,g.ds,g.dl,g.dr,g.dk,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),g.gt,(C.hubNames||[]).join('/')].join('#');
     if(bx._k===key||bx.contains(document.activeElement)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;bx._k=key;
     bx.innerHTML='<p class="hst-h">LEGO hubs</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),card=document.createElement('div');card.className='lg-hub';
@@ -10503,35 +10519,14 @@ return API;
       var vb=vi.querySelectorAll('b');vb[0].textContent=ok&&d.mv>0?(d.mv/1000).toFixed(2)+' V':'\u2014';vb[1].textContent=ok&&d.ma!=null&&d.mv>0?(ma/1000).toFixed(2)+' A':'\u2014';
       vb[2].textContent=ok&&d.tc!=null?Math.round(d.tc/10)+' \u00b0C':'\u2014';vi.querySelector('u i').style.width=Math.min(100,Math.round(ma/30))+'%';
       card.appendChild(vi);
-      // motors found, port by port; tap a motor to keep its speed under load
-      var ports=document.createElement('div');ports.className='lg-ports';
-      for(var p=0;p<hubPorts(s);p++){(function(p){var i=s*PER+p,ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0,tach=LG_TACHO.indexOf(ty)>=0,stk=d&&d.stall&&d.stall[p]===1;
-        var sen=LG_SENS.indexOf(ty)>=0,bi=isBuiltIn(i);
-        var b=document.createElement('button');b.type='button';b.className='lg-port'+(stk?' stk':'')+(sen?' sen':'');b.disabled=!isActive(i)||!tach||(C.ch[i]&&C.ch[i].hm===1);
-        b.setAttribute('aria-pressed',String(!!(C.ch[i]&&C.ch[i].lsp)));
-        b.innerHTML='<em></em><span></span><small></small>';b.querySelector('em').textContent=L[p];
-        b.querySelector('span').textContent=ty?(LG_DEV[ty]||'Device '+ty):bi?'Built-in motor':S.connected&&d?'Empty':'\u2014';
-        b.querySelector('small').textContent=stk?'Stuck':sen?(lgSenTx(lgSen(i))||'Reading\u2026'):tach?(C.ch[i].lsp?'Constant speed':'Power'):'';
-        b.addEventListener('click',function(){if(b.disabled) return;C.ch[i].lsp=!C.ch[i].lsp;save();if(S.connected) sendHallCfg();feedback('tap');bx._k='';lgBoxPaint();
-          toast('Port '+L[p]+': '+(C.ch[i].lsp?'constant speed. The motor holds its speed going uphill or under load.':'power, as before.'),3500)});
-        ports.appendChild(b)})(p)}
-      card.appendChild(ports);
-      // the name stored inside the hub (what other apps and the hub list show)
-      var rn=document.createElement('div');rn.className='lg-rn';
-      var inp=document.createElement('input');inp.className='txt';inp.maxLength=14;inp.placeholder='Name stored in the hub';inp.setAttribute('aria-label','Name stored in hub '+(s+1));inp.value=(C.hubA&&C.hubA[s]&&C.hubA[s].n)||'';
-      var go=document.createElement('button');go.type='button';go.className='btn';go.textContent='Rename hub';go.disabled=!S.connected||!d;
-      go.addEventListener('click',function(){var v=inp.value.replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice(0,14);if(!v){toast('Use letters, numbers, spaces, dots, dashes or underscores.');return}
-        var ok=false;try{ok=!!(NB&&NB.hubRename&&NB.hubRename(h,v))}catch(_){ok=false}
-        if(ok){if(C.hubA&&C.hubA[s]) C.hubA[s].n=v.slice(0,12);save();toast('Hub '+(s+1)+' is now called '+v+'. Other apps show it after the hub restarts.',5000)}
-        else toast('The hub did not take the name. Connect it and try again.',4000)});
-      rn.appendChild(inp);rn.appendChild(go);card.appendChild(rn);
-      bx.appendChild(card)});
+      // build 295 (pro sketches 4 and 8): constant speed for each port, then the name inside the hub, as their own cards
+      bx.appendChild(card);p2BoxHub(bx,s)});
     // model options
     var lim=sl.some(function(s){return C.hubT[s]===24||C.hubT[s]===25}),limN=sl.some(function(s){return C.hubT[s]===24})?'Tip-over stop (Technic hub)':'Tip-over stop (Move Hub)';
     // the note on the readings, after the last hub
     var vn=document.createElement('p');vn.className='note';vn.textContent='Current is for the whole hub, all motors together; the bar is full at 3 A. Only the Technic Hub reports its temperature.';bx.appendChild(vn);
-    bx.appendChild(lgSel('Green hub button',(window.mk6PadActs||[['','Nothing'],['estop','E-Stop']]),g.btn,function(v){g.btn=v;save();toast(v?'The hub\u2019s green button now does: '+lgActName(v)+'. Hold it 3 s to switch the hub off as usual.':'The hub\u2019s green button does nothing here.',4000)}));
-    bx.appendChild(lgSel('Stuck motor guard',[['1','On (recommended)'],['0','Off']],g.guard?'1':'0',function(v){g.guard=v==='1';save();if(S.connected) sendHallCfg()}));
+    // build 295 (pro sketches 5 and 3): the green hub button's job and the stuck motor guard's timing, as their own cards
+    p2BoxOpts(bx);
     bx.appendChild(lgSel('When a hub warns',[['msg','Show a message'],['estop','Stop every motor (E-Stop)']],g.al,function(v){g.al=v==='estop'?'estop':'msg';save();toast(g.al==='estop'?'When a hub warns, every motor stops (E-Stop).':'When a hub warns, a message shows at the top.',3500)}));
     var wn=document.createElement('p');wn.className='note';wn.textContent='The hub sends these itself: low voltage (weak batteries), high current (a motor working too hard), weak signal and over power. A lit chip goes out when the hub says it is fine again.';bx.appendChild(wn);
     if(lim) bx.appendChild(lgSel(limN,LG_TIPS,g.tip,function(v){g.tip=+v||0;save();if(S.connected) sendHallCfg();toast(g.tip?'Every motor stops if the model leans past '+g.tip+'\u00b0.':'Tip-over stop off.',3500)}));
@@ -10539,11 +10534,8 @@ return API;
     if(lgSenPorts().length){var sh=document.createElement('p');sh.className='hst-h';sh.textContent='Colour & distance sensor';bx.appendChild(sh);lgSenRows(bx)}
     bx.appendChild(lgSel('Wheel size',LG_WHEELS.map(function(w){return [w,w?w+' mm':'Off (estimate km/h)']}),g.wheel,function(v){g.wheel=+v||0;save();bx._k='';lgBoxPaint()}));
     if(g.wheel){var dr=activeIdx().filter(function(i){return isLego((i/PER)|0)&&!isLight(i)});
-      bx.appendChild(lgSel('Drive motor (for distance)',[[-1,'First LEGO motor']].concat(dr.map(function(i){return [i,tagOf(i)+' \u00b7 '+C.ch[i].name]})),g.drv,function(v){g.drv=+v;save()}));
-      var tr=document.createElement('div');tr.className='hst-row lg-trip';var di=lgDrv(),km=di>=0?window.mk6LgKmh(di):null;
-      tr.innerHTML='<span></span><button class="btn" type="button">Reset</button>';tr.querySelector('span').textContent='Trip '+lgTripTx()+(km!=null?' \u00b7 now '+km.toFixed(1)+' km/h':'');
-      tr.querySelector('button').addEventListener('click',function(){LG.trip=0;bx._k='';lgBoxPaint()});bx.appendChild(tr)}
-    var n=document.createElement('p');n.className='note';n.textContent='Battery, signal, motors and sensors come from the hub itself. Tap a motor to make it hold its speed (constant speed). The stuck motor guard stops a motor that has power but cannot turn for about 1 second. Wheel size turns motor turns into real km/h on km/h meters.';bx.appendChild(n);
+      bx.appendChild(lgSel('Drive motor (for distance)',[[-1,'First LEGO motor']].concat(dr.map(function(i){return [i,tagOf(i)+' \u00b7 '+C.ch[i].name]})),g.drv,function(v){g.drv=+v;save()}));}
+    var n=document.createElement('p');n.className='note';n.textContent='Battery, signal, motors and sensors come from the hub itself. Pick Constant speed on a port to make its motor hold its speed. The stuck motor guard stops a motor that has power but cannot turn for the time you pick. Wheel size turns motor turns into real km/h on km/h meters and the Real speed widget.';bx.appendChild(n);
   }
   window.mk6LgBox=lgBoxPaint;
   // build 292 (pick 6): drive straight with the Technic Hub's gyro, in Settings › Hubs under the tip-over stop
@@ -10583,9 +10575,15 @@ return API;
   function lgrPaint(){
     var bx=$('#lgRemBox');if(!bx) return;var r=lgrO(),nat=!!(NB&&NB.remoteConnect);
     try{var q=NB&&NB.remoteState?JSON.parse(NB.remoteState()||'{}'):{};if(q.st!=null) LGR.st=q.st;LGR.bat=q.bat>=0?q.bat:-1}catch(_){}
-    var key=[nat,r.a,r.n,r.l,r.r,r.g,LGR.st,LGR.bat,LGR.find,activeIdx().join()].join('|');if(bx._k===key&&!LGR.find) return;bx._k=key;
-    bx.innerHTML='<details class="adv gpe-sec" id="lgRem"'+(bx._open?' open':'')+'><summary>LEGO remote (88010)</summary><div class="lgr"></div></details>';
-    var d=bx.querySelector('details'),w=bx.querySelector('.lgr');d.addEventListener('toggle',function(){bx._open=d.open});
+    var key=[nat,r.a,r.n,r.l,r.r,r.g,LGR.st,LGR.bat,LGR.find,!!bx._keys,activeIdx().map(function(i){return tagOf(i)+C.ch[i].name}).join()].join('|');if(bx._k===key&&!LGR.find) return;
+    if(bx.contains(document.activeElement)&&document.activeElement.tagName==='SELECT') return;bx._k=key;
+    // build 295 (pro sketch 9, Azim's own picture of the remote): the remote, what each key does, then Change keys opens the old controls
+    bx.innerHTML='<div class="p2">'+p2RemHtml(r,nat,LGR.st,LGR.bat,LGR.find)+'</div>';
+    var w=document.createElement('div');w.className='lgr p2rx';w.hidden=!bx._keys&&!LGR.find;bx.querySelector('.p2rem .pxi').appendChild(w);
+    bx.querySelector('.p2rem').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-rm]');if(!t) return;var k=t.getAttribute('data-rm');feedback('tap');
+      if(k==='keys'){bx._keys=!bx._keys;bxReset();lgrPaint()}else if(k==='find') lgrFind(!LGR.find);else if(k==='on') lgrConnect(true);
+      else if(k==='con') toast('The remote is connected. Change keys has Disconnect.',2500)});
+    var kb=bx.querySelector('[data-rm="keys"]');if(kb) kb.setAttribute('aria-expanded',String(!w.hidden));
     var st=document.createElement('p');st.className='gpe-cap';
     st.textContent=!nat?'The LEGO remote works in the Android app.':!r.a?'No remote chosen yet. Tap Find remote, then press the remote\u2019s green button so its light blinks.':
       (r.n||'LEGO remote')+' \u00b7 '+r.a+' \u00b7 '+(LGR.st===1?'connected'+(LGR.bat>=0?' \u00b7 battery '+LGR.bat+'%':''):LGR.st===0?'connecting\u2026':'not connected');
@@ -10621,9 +10619,397 @@ return API;
   // reconnect a chosen remote when the app starts, and keep its panel fresh while the Gamepad screen is open
   setTimeout(function(){var r=lgrO();if(r.on&&r.a) lgrConnect(true);else lgrPaint()},1500);
   setInterval(function(){if(!document.hidden&&$('#lgRemBox')&&$('#lgRemBox').offsetParent!==null) lgrPaint()},3000);
+
+  // ---- Build 295 (Azim, Dec 18: "Buat semua. No.9 guna gambar yg diberi"): the 11 build 280 LEGO widgets, rebuilt to match the
+  // approved pro sketches (sketch/s280pro/sk280.js). The sketch is the spec: same cards, icons (Lucide), colours and layout, now fed
+  // by the hub's own readings. 1 hub battery (top bar + Home), 2 Hub wiring fills itself in, 3 stuck motor guard, 4 constant speed,
+  // 5 green hub button, 6 Real speed widget, 7 tilt meter, 8 rename hub, 9 LEGO remote 88010 (Azim's own picture), 10 live axle,
+  // 11 signal strength.
+  var P2CSS=".p2{width:390px;box-sizing:border-box;padding:14px 16px 16px;background:#0d1014 repeating-linear-gradient(45deg,#11151a 0 6px,#0d1014 6px 12px);font-family:var(--f-body);color:#e6e9ec;line-height:1.35}.p2 *{box-sizing:border-box}.p2 .pxh{display:flex;align-items:center;gap:9px;margin:2px 2px 12px;font:800 12.5px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:#c9ced6}.p2 .pxh:before{content:\"\";width:4px;height:15px;border-radius:2px;background:#ffc400;box-shadow:0 0 10px rgba(255,196,0,.7)}.p2 .pxh em{margin-left:auto;font-style:normal;font-weight:700;letter-spacing:.06em;color:#ffd84a}.p2 .pxc{border-radius:24px;padding:1.5px;background:linear-gradient(145deg,#e6e9ef,#6b7280 40%,#2b303a 70%,#9aa3b0);box-shadow:0 16px 36px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.5);margin-bottom:12px}.p2 .pxi{border-radius:22.5px;background:radial-gradient(120% 70% at 50% -12%,rgba(255,255,255,.075),transparent 60%),linear-gradient(180deg,#1f242c,#12151b);padding:14px;position:relative;overflow:hidden}.p2 .pxi:after{content:\"\";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.55);pointer-events:none}.p2 .pxt{display:flex;align-items:center;gap:10px;margin-bottom:12px}.p2 .pxt .ti{font:700 15px var(--f-body);color:#f0f2f4}.p2 .pxt .sb{font:500 12px var(--f-body);color:#8a93a0;margin-top:1px}.p2 .pxt .rt{margin-left:auto}.p2 .ic{display:inline-block;width:18px;height:18px;flex:none}.p2 .ic svg{width:100%;height:100%;display:block}.p2 .ib{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(180deg,#2a3039,#181c22);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #2c323c;color:#ffd84a;flex:none}.p2 .ib.r{color:#ff8a89;background:linear-gradient(180deg,#3a1c1d,#221314);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(226,75,74,.5)}.p2 .ib.g{color:#5fd3aa;background:linear-gradient(180deg,#173029,#111d19);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(29,158,117,.5)}.p2 .ib.a{color:#ffc56b;background:linear-gradient(180deg,#352710,#21180b);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(239,159,39,.5)}.p2 .chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font:700 11.5px var(--f-body);border:1px solid #2f3540;background:#14181f;color:#aab1bb;white-space:nowrap}.p2 .chip .ic{width:13px;height:13px}.p2 .chip.g{color:#7fe0bd;border-color:rgba(29,158,117,.65);background:rgba(29,158,117,.13)}.p2 .chip.a{color:#ffcf85;border-color:rgba(239,159,39,.65);background:rgba(239,159,39,.13)}.p2 .chip.r{color:#ffa3a2;border-color:rgba(226,75,74,.7);background:rgba(226,75,74,.14)}.p2 .chip.y{color:#ffd84a;border-color:rgba(255,196,0,.6);background:rgba(255,196,0,.1)}.p2 .mono{font-family:var(--f-mono)}.p2 .lbl{font:700 10.5px var(--f-body);letter-spacing:.13em;text-transform:uppercase;color:#7d8694}.p2 .kvr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.p2 .kv{padding:8px 10px 9px;border-radius:13px;background:linear-gradient(180deg,#0e1115,#13161b);box-shadow:inset 0 0 0 1px #242a33,inset 0 2px 5px rgba(0,0,0,.5);min-width:0}.p2 .kv span{display:block;font:700 10px var(--f-body);letter-spacing:.11em;text-transform:uppercase;color:#7d8694;white-space:nowrap}.p2 .kv b{display:block;margin-top:3px;font:700 17px var(--f-mono);color:#eef0f2;white-space:nowrap}.p2 .kv b small{font-size:11px;color:#8a93a0;margin-left:2px}.p2 .kv b.r{color:#ff7b7a}.p2 .kv b.g{color:#5fd3aa}.p2 .kv b.y{color:#ffd84a}.p2 .kv b.a{color:#ffc56b}.p2 .btns{display:flex;gap:10px;margin-top:14px}.p2 .bp,.p2 .bg{flex:1;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 14px var(--f-body);white-space:nowrap}.p2 .bp{background:linear-gradient(180deg,#ffe066,#ffc400 55%,#e3a900);color:#1a1300;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 8px 18px rgba(255,196,0,.22),inset 0 1px 0 rgba(255,255,255,.65)}.p2 .bg{background:linear-gradient(180deg,#232830,#171a20);color:#e6e9ec;box-shadow:0 0 0 1px #363d48,inset 0 1px 0 rgba(255,255,255,.07)}.p2 .ban{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;font:600 12.5px/1.35 var(--f-body)}.p2 .ban b{display:block;font-weight:800;font-size:13px}.p2 .ban.r{background:linear-gradient(180deg,rgba(226,75,74,.2),rgba(226,75,74,.08));box-shadow:inset 0 0 0 1px rgba(226,75,74,.55);color:#ffc9c8}.p2 .ban.a{background:linear-gradient(180deg,rgba(239,159,39,.2),rgba(239,159,39,.07));box-shadow:inset 0 0 0 1px rgba(239,159,39,.55);color:#ffe2b8}.p2 .ban.g{background:linear-gradient(180deg,rgba(29,158,117,.2),rgba(29,158,117,.07));box-shadow:inset 0 0 0 1px rgba(29,158,117,.55);color:#c4f1e0}.p2 .ban .ic{width:20px;height:20px}.p2 .well{border-radius:16px;background:radial-gradient(90% 70% at 50% 0%,#1b2027,#0b0d10);box-shadow:inset 0 2px 8px rgba(0,0,0,.7),inset 0 0 0 1px #232831}.p2 .pxn{font:500 12px/1.45 var(--f-body);color:#8a93a0;margin:10px 2px 0}.p2 .seg2{display:flex;padding:3px;border-radius:14px;background:#0c0e12;box-shadow:inset 0 0 0 1px #262c35,inset 0 2px 5px rgba(0,0,0,.6);gap:3px}.p2 .seg2 i{flex:1;font-style:normal;text-align:center;padding:8px 2px 7px;border-radius:11px;font:700 12.5px var(--f-body);color:#8a93a0;line-height:1.2}.p2 .seg2 i small{display:block;font:600 10.5px var(--f-mono);color:#636b78;margin-top:1px}.p2 .seg2 i.on{background:linear-gradient(180deg,rgba(255,196,0,.22),rgba(255,196,0,.08));color:#ffd84a;box-shadow:inset 0 0 0 1px rgba(255,196,0,.7),0 0 14px rgba(255,196,0,.15)}.p2 .seg2 i.on small{color:#e7c24a}.p2 svg text{font-family:var(--f-mono)}.p2 .wz{position:relative;height:330px}.p2 .wz>img{position:absolute;left:73px;top:92px;width:180px;z-index:1;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}.p2 .wz>svg{position:absolute;left:0;top:0;width:326px;height:330px}.p2 .wz .wzc{z-index:0}.p2 .wz .wzd{z-index:2}.p2 .wt{position:absolute;width:156px;height:74px;border-radius:16px;padding:9px 10px;display:flex;align-items:center;gap:9px;z-index:3;background:linear-gradient(180deg,#232831,#15181d);box-shadow:0 0 0 1px #343b46,0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}.p2 .wt.e{background:transparent;box-shadow:none;border:1.5px dashed #3a414c}.p2 .wt .pl{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:800 14px var(--f-body);color:#1a1300;background:linear-gradient(180deg,#ffe066,#e3a900);box-shadow:0 0 10px rgba(255,196,0,.35);flex:none}.p2 .wt.e .pl{background:#2a2f37;color:#7d8694;box-shadow:none}.p2 .wt .mp{width:44px;height:36px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.p2 .wt b{display:block;font:700 13px var(--f-body);color:#eef0f2;white-space:nowrap}.p2 .wt small{display:flex;align-items:center;gap:3px;font:700 11px var(--f-body);color:#5fd3aa}.p2 .wt small .ic{width:12px;height:12px}.p2 .wt.e b{color:#7d8694}.p2 .wt.e small{color:#636b78}.p2 .jl{display:flex;flex-direction:column;gap:7px;margin-top:12px}.p2 .jr{display:flex;align-items:center;gap:11px;padding:8px 11px;border-radius:15px;background:linear-gradient(180deg,#1b1f26,#14171c);box-shadow:0 0 0 1px #2a3039}.p2 .jr b{display:block;font:700 13.5px var(--f-body);color:#eef0f2}.p2 .jr small{display:block;font:500 11.5px var(--f-body);color:#8a93a0}.p2 .jr .rd{margin-left:auto;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #3d4450;flex:none}.p2 .jr.on{background:linear-gradient(180deg,rgba(255,196,0,.13),rgba(255,196,0,.04));box-shadow:0 0 0 1.5px rgba(255,196,0,.75),0 0 16px rgba(255,196,0,.12)}.p2 .jr.on .rd{box-shadow:inset 0 0 0 2px #ffc400;background:radial-gradient(circle,#ffd84a 0 5px,transparent 6px)}.p2 .jr .ib{width:34px;height:34px;border-radius:10px}.p2 .hb{position:relative;width:200px;margin:2px auto 0}.p2 .hb img{display:block;width:200px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}.p2 .hb svg{position:absolute;left:0;top:0;width:200px;height:168px;overflow:visible}.p2 .nf{display:flex;align-items:center;gap:8px;height:54px;padding:0 14px;border-radius:15px;background:#0b0d10;box-shadow:inset 0 0 0 1.5px #ffc400,0 0 18px rgba(255,196,0,.14),inset 0 2px 6px rgba(0,0,0,.6);font:700 18px var(--f-body);color:#f3f4f6}.p2 .nf .cr{width:2px;height:24px;background:#ffd84a;box-shadow:0 0 6px #ffd84a}.p2 .nf .ct{margin-left:auto;font:700 12px var(--f-mono);color:#8a93a0}.p2 .nb{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.p2 .rm{display:flex;gap:12px;align-items:center}.p2 .rm svg{flex:none}.p2 .ml{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.p2 .mr{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;background:#11141a;box-shadow:inset 0 0 0 1px #262c35;font:600 12px var(--f-body);color:#c9ced6;white-space:nowrap}.p2 .mr .k{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:800 14px var(--f-mono);flex:none}.p2 .mr .k.p{background:#3a3f47;color:#fff}.p2 .mr .k.s{background:#d6403a;color:#fff;font-size:10px}.p2 .mr .k.gr{background:#1fae58;color:#fff;font-size:10px}.p2 .mr .ar{color:#5a626e}.p2 .mr .to{margin-left:auto;display:flex;align-items:center;gap:5px}.p2 .mr .tq{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 5px;border-radius:6px;font:800 11px var(--f-body);color:#1a1300;background:linear-gradient(180deg,#ffe066,#e3a900)}.p2 .mr .tq.r{background:#E24B4A;color:#fff}";
+  var P2IC={"battery-low":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M22 14v-4\" /> <path d=\"M6 14v-4\" /> <rect x=\"2\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\" /> </svg>","battery-warning":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M10 16h.01\" /> <path d=\"M10 8v4\" /> <path d=\"M14 6h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2\" /> <path d=\"M22 14v-4\" /> <path d=\"M6 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2\" /> </svg>","zap":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" /> </svg>","gauge":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"m12 14 4-4\" /> <path d=\"M3.34 19a10 10 0 1 1 17.32 0\" /> </svg>","bluetooth":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"m7 7 10 10-5 5V2l5 5L7 17\" /> </svg>","signal":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M2 20h.01\" /> <path d=\"M7 20v-4\" /> <path d=\"M12 20v-8\" /> <path d=\"M17 20V8\" /> <path d=\"M22 4v16\" /> </svg>","cpu":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M12 20v2\" /> <path d=\"M12 2v2\" /> <path d=\"M17 20v2\" /> <path d=\"M17 2v2\" /> <path d=\"M2 12h2\" /> <path d=\"M2 17h2\" /> <path d=\"M2 7h2\" /> <path d=\"M20 12h2\" /> <path d=\"M20 17h2\" /> <path d=\"M20 7h2\" /> <path d=\"M7 20v2\" /> <path d=\"M7 2v2\" /> <rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" /> <rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\" /> </svg>","octagon-x":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"m15 9-6 6\" /> <path d=\"M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z\" /> <path d=\"m9 9 6 6\" /> </svg>","circle-stop":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <circle cx=\"12\" cy=\"12\" r=\"10\" /> <rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1\" /> </svg>","pencil":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" /> </svg>","gamepad-2":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> <line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> <line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> <line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> <path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" /> </svg>","rotate-cw":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> </svg>","cable":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z\" /> <path d=\"M17 21v-2\" /> <path d=\"M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10\" /> <path d=\"M21 21v-2\" /> <path d=\"M3 5V3\" /> <path d=\"M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z\" /> <path d=\"M7 5V3\" /> </svg>","triangle-alert":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" /> </svg>","shield-alert":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"M12 8v4\" /> <path d=\"M12 16h.01\" /> </svg>","activity":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" /> </svg>","timer":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" /> </svg>","route":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <circle cx=\"6\" cy=\"5\" r=\"3\" /> </svg>","check":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M20 6 9 17l-5-5\" /> </svg>","crosshair":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\" /> <line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\" /> <line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\" /> </svg>","smartphone":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" /> </svg>","list-video":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M21 5H3\" /> <path d=\"M10 12H3\" /> <path d=\"M10 19H3\" /> <path d=\"M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z\" /> </svg>","circle-dot":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" /> </svg>","skip-forward":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M21 4v16\" /> <path d=\"M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\" /> </svg>","undo-2":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" /> </svg>","settings-2":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M14 17H5\" /> <path d=\"M19 7h-9\" /> <circle cx=\"17\" cy=\"17\" r=\"3\" /> <circle cx=\"7\" cy=\"7\" r=\"3\" /> </svg>","hand":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" /> </svg>","radio-tower":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\" /> <path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\" /> <circle cx=\"12\" cy=\"9\" r=\"2\" /> <path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\" /> <path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\" /> <path d=\"M9.5 18h5\" /> <path d=\"m8 22 4-11 4 11\" /> </svg>","circle-check":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" /> </svg>","info":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" /> </svg>","move-horizontal":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"m18 8 4 4-4 4\" /> <path d=\"M2 12h20\" /> <path d=\"m6 8-4 4 4 4\" /> </svg>","thermometer":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0\" /> </svg>","map-pin":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" /> </svg>","battery":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M22 14v-4\" /> <rect x=\"2\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\" /> </svg>","battery-full":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10 10v4\" /> <path d=\"M14 10v4\" /> <path d=\"M22 14v-4\" /> <path d=\"M6 10v4\" /> <rect x=\"2\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\" /> </svg>","battery-medium":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10 14v-4\" /> <path d=\"M22 14v-4\" /> <path d=\"M6 14v-4\" /> <rect x=\"2\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\" /> </svg>","x":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /> </svg>","plus":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 12h14\" /> <path d=\"M12 5v14\" /> </svg>","minus":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 12h14\" /> </svg>","search":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" /> </svg>","unplug":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m19 5 3-3\" /> <path d=\"m2 22 3-3\" /> <path d=\"M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z\" /> <path d=\"M7.5 13.5 10 11\" /> <path d=\"M10.5 16.5 13 14\" /> <path d=\"m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z\" /> </svg>","link":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\" /> <path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\" /> <path d=\"m9 15 6-6\" /> </svg>"};
+
+  var P2X=".p2{width:auto;padding:0;background:none}#p2Home,#p2WireA,#p2Axle{margin:0 0 12px}.p2 .pxc:last-child{margin-bottom:0}.p2[hidden]{display:none}"+
+   ".p2 button{font-family:var(--f-body);border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.p2 button:disabled{opacity:.45;cursor:default}"+
+   ".p2 .p2fit{display:block;width:100%;height:auto;max-width:326px;margin:0 auto}"+
+   ".p2 .seg2 button{flex:1;text-align:center;padding:8px 2px 7px;border-radius:11px;font:700 12.5px var(--f-body);color:#8a93a0;line-height:1.2;background:transparent}"+
+   ".p2 .seg2 button small{display:block;font:600 10.5px var(--f-mono);color:#636b78;margin-top:1px}"+
+   ".p2 .seg2 button.on{background:linear-gradient(180deg,rgba(255,196,0,.22),rgba(255,196,0,.08));color:#ffd84a;box-shadow:inset 0 0 0 1px rgba(255,196,0,.7),0 0 14px rgba(255,196,0,.15)}.p2 .seg2 button.on small{color:#e7c24a}"+
+   ".p2 .bp:active,.p2 .bg:active,.p2 .jr:active,.p2 .p2pt:active{transform:scale(.97)}"+
+   ".p2 .p2sr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 11px;border-radius:14px;background:#11141a;box-shadow:inset 0 0 0 1px #262c35}"+
+   ".p2 .p2srn{font:700 13px var(--f-body);color:#eef0f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p2 .p2srs{font:500 11px var(--f-body);color:#8a93a0}"+
+   "@keyframes p2fl{0%,100%{box-shadow:0 16px 36px rgba(0,0,0,.6)}40%{box-shadow:0 0 0 3px #ffc400,0 0 26px rgba(255,196,0,.5)}}.p2 .p2flash{animation:p2fl 1.2s ease 2}"+
+   ".p2 .p2mini{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px;background:transparent}.p2 .p2mini.on{background:rgba(255,196,0,.1);box-shadow:inset 0 0 0 1.5px rgba(255,196,0,.7)}"+
+   ".p2 .p2ax{flex:none}.p2 .p2pts{display:flex;gap:6px;margin-top:12px}"+
+   ".p2 .p2pt{flex:1;padding:8px 6px;border-radius:13px;text-align:center;background:#13161b;box-shadow:0 0 0 1px #2a3039;min-width:0}"+
+   ".p2 .p2pt .a{font:800 14px var(--f-body);color:#c9ced6}.p2 .p2pt .n{font:600 10.5px var(--f-body);color:#8a93a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p2 .p2pt .m{font:700 10.5px var(--f-body);color:#636b78;min-height:13px}"+
+   ".p2 .p2pt.on{background:linear-gradient(180deg,rgba(255,196,0,.18),rgba(255,196,0,.05));box-shadow:0 0 0 1.5px rgba(255,196,0,.75)}.p2 .p2pt.on .a,.p2 .p2pt.on .m{color:#ffd84a}.p2 .p2pt.stk .m{color:#ff8a89}.p2 .p2pt:disabled{opacity:.5}"+
+   ".p2 .p2rnow{font:800 17px var(--f-body);color:#ffd84a}.p2 .p2rnow.old{font:700 15px var(--f-body);color:#8a93a0;text-decoration:line-through;text-decoration-color:#59616d}.p2 .p2rnv{font:800 17px var(--f-body);color:#ffd84a}"+
+   ".p2 .nf input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:700 18px var(--f-body);color:#f3f4f6;caret-color:#ffd84a;padding:0}"+
+   ".p2 .nb .chip{cursor:pointer}.p2 .jr{width:100%;text-align:left;font-family:var(--f-body)}"+
+   ".p2 .p2od{display:flex;align-items:center;gap:10px;margin-top:4px}.p2 .p2od .dg{width:26px;height:36px;border-radius:7px;display:grid;place-items:center;font:800 20px var(--f-mono);color:#f3f4f6;background:linear-gradient(180deg,#07090b,#1a1e24 50%,#07090b);box-shadow:inset 0 0 0 1px #2a3039}"+
+   ".p2 .p2od .dg.z{color:#59616d}.p2 .p2od .dg.last{color:#1a1300;background:linear-gradient(180deg,#e3a900,#ffd84a 50%,#e3a900);box-shadow:none}.p2 .p2od .bg{flex:0 0 auto;height:36px;padding:0 12px;margin-left:auto;font-size:12.5px}"+
+   ".p2 .p2rpic2{position:relative;margin:0 0 12px;border-radius:16px;background:radial-gradient(90% 70% at 50% 0%,#1b2027,#0b0d10);box-shadow:inset 0 2px 8px rgba(0,0,0,.7),inset 0 0 0 1px #232831;padding:10px 8px}"+
+   ".p2 .p2rpic2>img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6))}.p2 .p2rpic2>svg{position:absolute;left:8px;top:10px;width:calc(100% - 16px);height:calc(100% - 20px)}"+
+   ".p2 .p2rpic2 circle{transition:opacity .12s}#lgRemBox .p2rx{margin-top:12px}#lgRemBox .p2rx[hidden]{display:none}"+
+   ".v2-pill.p2lg .prings,.v2-pill.p2lg .pdot,.v2-pill.p2lg .ptx,.v2-pill.p2lg .psig{display:none}.v2-pill .p2pr,.v2-pill .p2nm{display:none}"+
+   ".v2-pill.p2lg .p2pr{display:block;flex:none;width:32px;height:32px}.v2-pill.p2lg .p2pr svg{display:block;font-family:var(--f-mono)}"+
+   ".v2-pill.p2lg .p2nm{display:flex;flex-direction:column;min-width:0;line-height:1.15}.v2-pill.p2lg .p2nm b{font:700 13px var(--f-body);color:#f0f2f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v2-pill.p2lg .p2nm small{font:600 11px var(--f-body);color:#5fd3aa}"+
+   ".v2-pill.p2lg .pbats{margin-left:auto;gap:6px}.v2-pill.p2lg .pbat{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;border:1px solid #2f3540;background:#14181f;color:#aab1bb;font:700 11.5px var(--f-body)}"+
+   ".v2-pill.p2lg .pbat.low{color:#ffa3a2;border-color:rgba(226,75,74,.7);background:rgba(226,75,74,.14)}"+
+   ".hlw.p2t .hl-ring{fill:none;stroke:#3a414c;stroke-width:1;stroke-opacity:1}.hlw.p2t .hl-rt{fill:#7d8694;fill-opacity:1;font:600 9px var(--f-mono)}.hlw.p2t .hl-x{stroke:#2c323c;stroke-opacity:1}.hlw.p2t .hl-tr{fill:#ffc400}"+
+   ".hlw.p2t .hl-stop{stroke:#E24B4A;stroke-width:2.5;stroke-dasharray:none;filter:url(#p2gl)}.hlw.p2t .hl-stop.off{stroke:#5a6270;stroke-width:1.5;stroke-dasharray:4 4;filter:none}"+
+   ".hlw.p2t .hl-kd{fill:url(#p2kn);stroke:#E24B4A;stroke-width:2.5}.hlw.p2t .hl-knob.off .hl-kd{stroke:#5a6270}.hlw.p2t.drag .hl-kd{r:14px}.hlw.p2t .hl-kt{fill:#ffd0cf;font:800 8.5px var(--f-mono);pointer-events:none}.hlw.p2t .hl-knob.off+.hl-kt{fill:#aab1bb}"+
+   "@keyframes p2kh{0%,100%{stroke-width:2.5}50%{stroke-width:7}}.hlw.p2t .hl-knob.hint .hl-kd{animation:p2kh .6s ease 3}"+
+   ".hlw.p2t.warn .hl-bub circle:first-child{fill:url(#p2bub)}.hlw.p2t.stop .hl-bub circle:first-child{fill:#E24B4A}"+
+   ".hlw.p2t .hl-info{gap:6px;align-items:stretch}.hlw.p2t .hl-chip{align-self:flex-start;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font:700 11px var(--f-body);border:1px solid #2f3540;background:#14181f;color:#aab1bb}"+
+   ".hlw.p2t .hl-chip.on{color:#7fe0bd;border-color:rgba(29,158,117,.65);background:rgba(29,158,117,.13)}.hlw.p2t .hl-kvs{display:flex;flex-direction:column;gap:5px}"+
+   ".hlw.p2t .hl-kv{padding:5px 9px 6px;border-radius:11px;background:linear-gradient(180deg,#0e1115,#13161b);box-shadow:inset 0 0 0 1px #242a33,inset 0 2px 5px rgba(0,0,0,.5);min-width:0}"+
+   ".hlw.p2t .hl-kv span{display:block;font:700 9.5px var(--f-body);letter-spacing:.11em;text-transform:uppercase;color:#7d8694;white-space:nowrap}"+
+   ".hlw.p2t .hl-kv b{display:block;font:700 15px var(--f-mono);color:#eef0f2;white-space:nowrap}.hlw.p2t .hl-kv b small{display:inline!important;font-size:10px;color:#8a93a0;margin-left:2px}.hlw.p2t .hl-kv b.hl-sa{color:#ff7b7a}"+
+   ".hlw.p2t>.hl-info>small:empty{display:none}.hlw.p2t.stop>.hl-info>small{color:#ff8a89}"+
+   ".hlw.p2t .hl-row button{background:linear-gradient(180deg,#232830,#171a20);color:#e6e9ec;border:0;box-shadow:0 0 0 1px #363d48,inset 0 1px 0 rgba(255,255,255,.07);border-radius:12px;font-weight:800}"+
+   ".hlw.p2t.col .hl-kvs{flex-direction:row;gap:4px}.hlw.p2t.col .hl-kv{flex:1;padding:3px 6px;text-align:center}.hlw.p2t.col .hl-kv b{font-size:12px}.hlw.p2t.col .hl-chip{display:none}.hlw.p2t.col .hl-row button{border-radius:999px}"+
+   "html[data-v=h-wire] #scrHome>:is(#p2WireA,#p2Axle):not([hidden]){display:block!important}html:not([data-v=h-wire]) #scrHome>:is(#p2WireA,#p2Axle){display:none!important}"+
+   ".dw>.p2rk{flex:1 1 0;min-height:0;overflow:hidden;display:flex;align-items:flex-start;justify-content:center}.p2rk>.pxc{width:340px;flex:none;margin:0;transform-origin:top center}";
+  (function(){var st=document.createElement('style');st.id='p2css';st.textContent=P2CSS+P2X;document.head.appendChild(st)})();
+  function p2ic(n,c){return '<span class="ic'+(c?' '+c:'')+'" aria-hidden="true">'+(P2IC[n]||'')+'</span>'}
+  function p2card(inner,cls,id){return '<div class="pxc'+(cls?' '+cls:'')+'"'+(id?' id="'+id+'"':'')+'><div class="pxi">'+inner+'</div></div>'}
+  function p2E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':'&quot;'})}
+  function p2Pt(cx,cy,a,r){var t=a*Math.PI/180;return [+(cx+r*Math.sin(t)).toFixed(2),+(cy-r*Math.cos(t)).toFixed(2)]}
+  function p2Arc(cx,cy,r,a0,a1){if(a1-a0>=359.9) a1=a0+359.9;var p=p2Pt(cx,cy,a0,r),q=p2Pt(cx,cy,a1,r);return 'M'+p[0]+' '+p[1]+'A'+r+' '+r+' 0 '+((a1-a0)>180?1:0)+' 1 '+q[0]+' '+q[1]}
+  function p2Led(f){return f<.55?'#1D9E75':f<.8?'#EF9F27':'#E24B4A'}
+  var P2DEFS='<defs>'+
+   '<filter id="p2gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+   '<filter id="p2gl2" filterUnits="userSpaceOnUse" x="-40" y="-40" width="420" height="420"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+   '<linearGradient id="p2mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f6"/><stop offset=".35" stop-color="#8a919c"/><stop offset=".65" stop-color="#2b303a"/><stop offset="1" stop-color="#a7afba"/></linearGradient>'+
+   '<radialGradient id="p2fc" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#262c35"/><stop offset=".7" stop-color="#12151a"/><stop offset="1" stop-color="#0a0c0f"/></radialGradient>'+
+   '<radialGradient id="p2kn" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#5a6376"/><stop offset=".55" stop-color="#2a303b"/><stop offset="1" stop-color="#14181f"/></radialGradient>'+
+   '<linearGradient id="p2cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b6a"/><stop offset="1" stop-color="#b8302f"/></linearGradient>'+
+   '<linearGradient id="p2cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd49f"/><stop offset="1" stop-color="#13785a"/></linearGradient>'+
+   '<linearGradient id="p2ca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc56b"/><stop offset="1" stop-color="#b8741a"/></linearGradient>'+
+   '<linearGradient id="p2aa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EF9F27" stop-opacity=".45"/><stop offset="1" stop-color="#EF9F27" stop-opacity=".03"/></linearGradient>'+
+   '<radialGradient id="p2bub" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff3b0" stop-opacity=".75"/><stop offset="1" stop-color="#ffc400" stop-opacity=".25"/></radialGradient>'+
+   '</defs>';
+  // one copy of the gradients for the whole page (an id has to be unique); every picture below points to these
+  (function(){var d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.innerHTML='<svg width="0" height="0">'+P2DEFS+'</svg>';document.body.appendChild(d)})();
+  function p2Grid(x0,y0,x1,y1,nx,ny){var s='';for(var i=0;i<=nx;i++){var x=(x0+(x1-x0)*i/nx).toFixed(1);s+='<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+y1+'" stroke="#222831" stroke-width="1"/>'}
+    for(var j=0;j<=ny;j++){var y=(y0+(y1-y0)*j/ny).toFixed(1);s+='<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" stroke="#222831" stroke-width="1"/>'}return s}
+  function p2Poly(pts){return pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join('')}
+  function p2Kv(a){return '<div class="kvr">'+a.map(function(k){return '<div class="kv"><span>'+k[0]+'</span><b'+(k[2]?' class="'+k[2]+'"':'')+'>'+k[1]+'</b></div>'}).join('')+'</div>'}
+  function p2Head(icn,c,ti,sb,right){return '<div class="pxt"><div class="ib'+(c?' '+c:'')+'">'+p2ic(icn)+'</div><div><div class="ti">'+ti+'</div><div class="sb">'+sb+'</div></div>'+(right||'')+'</div>'}
+  function p2Set(el,html){if(el&&el._h!==html){el._h=html;el.innerHTML=html}}
+  function p2HubName(s){var t=C.hubT[s];return (C.hubA&&C.hubA[s]&&C.hubA[s].n)||(t===24?'Technic Hub':t===25?'Move Hub':t===22?'City Hub':hubTypeName(t))}
+  function p2Pic(s){var t=C.hubT[s];return t===25?'lg_hubM':t===22?'lg_hubC':'lg_hubT'}
+  function p2Slot(h){return activeSlots()[h]}
+
+  // ---- the readings over time: signal (30 s), power and turning of each port (11 s), the battery since connecting ----
+  var P2={rs:{},pw:{},bat:{},stall:null,stallSeen:{},stallHide:0,fill:null,ax:-1,cs:{},rn:{},btnAt:0,btnS:-1,top:0,sum:0,n:0};
+  // top speed of each LEGO motor at 100 % (degrees a second; published figures, not measured), to turn the hub's speed % into °/s
+  var P2TOP={38:1400,39:1500,46:1020,47:1000,48:1110,49:1050,65:1110,75:1110,76:1050};
+  function p2Rec(now){
+    if(!S.connected){P2.rs={};P2.pw={};P2.bat={};return}
+    activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;
+      if(d.rssi!=null){var a=P2.rs[s]||(P2.rs[s]=[]);a.push([now,+d.rssi]);while(a.length&&now-a[0][0]>31000) a.shift()}
+      if(d.lego&&d.bat>=0){var b=P2.bat[s];if(!b) P2.bat[s]={t0:now,b0:d.bat,b:d.bat};else{b.b=d.bat;if(d.bat>b.b0) b.b0=d.bat}}
+      if(d.lego&&Array.isArray(d.dev)) for(var p=0;p<hubPorts(s);p++){var i=s*PER+p,ty=d.dev[p]|0;if(LG_TACHO.indexOf(ty)<0) continue;
+        var q=P2.pw[i]||(P2.pw[i]=[]),pw=Array.isArray(d.pw)&&d.pw[p]!=null?+d.pw[p]:0,sp=Array.isArray(d.spd)?+d.spd[p]||0:0;
+        q.push([now,pw,sp,Math.round((d.ma||0))]);while(q.length&&now-q[0][0]>11000) q.shift();
+        // 3 · a port that has just been stopped by the guard: keep the last 3 s of it for the alert card
+        var st=Array.isArray(d.stall)&&d.stall[p]===1;
+        if(st&&!P2.stallSeen[i]){P2.stall={i:i,s:s,p:p,t:now,ty:ty,h:q.filter(function(x){return now-x[0]<=3200}).slice()};P2.stallHide=0}
+        P2.stallSeen[i]=st}});
+  }
+  // the hub polls faster (5 a second) while a graph is on screen or a LEGO motor has power
+  function p2Fast(){if(!S.connected) return false;if(V2.v==='home'&&$('#p2Home')&&!$('#p2Home').hidden) return true;
+    if($('#lgBox')&&$('#lgBox').offsetParent!==null) return true;if(V2.v==='h-wire'||document.querySelector('#boardGrid .p2rk')) return true;
+    return LG.info.some(function(d){return d&&Array.isArray(d.pw)&&d.pw.some(function(v){return v})})}
+  window.p2Tick=function(now){p2Rec(now);var pl=$('#v2Pill');if(pl) window.p2Pill(pl,pl.getAttribute('data-st')==='on'?lgBatLow():-1);p2HomePaint(now);if(V2.v==='h-wire') p2WirePaint(now);p2CsLive(now);p2JobLive(now)};
+
+  // ---- 1 · hub battery: the top bar pill and a card for each LEGO hub on Home ----
+  window.p2Pill=function(pl,hbl){var on=!!(S.connected&&hbl>=0);pl.classList.toggle('p2lg',on);
+    var r=pl.querySelector('.p2pr');if(!r){r=document.createElement('span');r.className='p2pr';r.setAttribute('aria-hidden','true');var n=document.createElement('span');n.className='p2nm';n.innerHTML='<b></b><small></small>';
+      var pr=pl.querySelector('.prings');pl.insertBefore(r,pr);pl.insertBefore(n,pr)}
+    if(!on) return;var s=-1;activeSlots().forEach(function(q,h){var d=lgInf(h);if(d&&d.lego&&d.bat===hbl&&s<0) s=q});
+    var low=lgLowAt(hbl),c=low?'#E24B4A':hbl<=40?'#EF9F27':'#1D9E75';
+    p2Set(r,'<svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(150,160,175,.25)" stroke-width="4"/>'+(hbl>0?'<path d="'+p2Arc(20,20,16,0,Math.max(4,hbl*3.6))+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" filter="url(#p2gl)"/>':'')+
+      '<text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+(low?'#ff8a89':'#eef0f2')+'">'+hbl+'</text></svg>');
+    v2T(pl.querySelector('.p2nm b'),s>=0?p2HubName(s):'LEGO hub');v2T(pl.querySelector('.p2nm small'),pl.getAttribute('data-lock')==='1'?'Let go to start':'Connected')};
+  function p2BatCard(s,h,d,now){var b=d.bat,lim=store.prefs.lowBat||0,low=lgLowAt(b),fc=low?'p2cr':b<=40?'p2ca':'p2cg',col=low?'#ff7b7a':b<=40?'#ffc56b':'#5fd3aa';
+    var cells='',fill=b/10;for(var i=0;i<10;i++){var x=12+i*28;cells+='<rect x="'+x+'" y="14" width="25" height="46" rx="5" fill="rgba(150,160,175,.13)"/>';
+      var w=Math.max(0,Math.min(1,fill-i))*25;if(w>0) cells+='<rect x="'+x+'" y="14" width="'+w.toFixed(1)+'" height="46" rx="5" fill="url(#'+fc+')" filter="url(#p2gl)"/>'}
+    var mx=12+lim*2.8-1.5,mark=lim?'<line x1="'+mx+'" y1="2" x2="'+mx+'" y2="72" stroke="#ffd84a" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M'+mx+' 76l-5 8h10z" fill="#ffd84a"/><text x="'+(mx+10)+'" y="88" font-size="11" fill="#ffd84a" font-weight="700">Alert at '+lim+'%</text>':'';
+    var r=P2.bat[s],run=r?Math.floor((now-r.t0)/60000):0,left='Working it out';
+    if(r&&r.b0-b>=2&&now-r.t0>=120000){var rate=(r.b0-b)/((now-r.t0)/60000);left='\u2248 '+Math.max(1,Math.round(b/rate))+' min'}
+    var ok=d.mv>0;
+    return p2card(p2Head(low?'battery-warning':'battery-medium',low?'r':'g','Hub '+(s+1)+' \u00b7 '+p2E(p2HubName(s)),'Battery from the hub itself','<span class="chip '+(low?'r':'g')+' rt">'+(low?'Low':'OK')+'</span>')+
+      '<div style="display:flex;align-items:flex-end;gap:12px;margin:2px 2px 10px"><div class="mono" style="font:800 46px/0.9 var(--f-mono);color:'+col+';text-shadow:0 0 18px '+(low?'rgba(226,75,74,.45)':'rgba(0,0,0,0)')+'">'+b+'<span style="font-size:22px">%</span></div>'+
+      '<div style="padding-bottom:3px"><div class="lbl">Time left</div><div class="mono" style="font:700 16px var(--f-mono);color:#eef0f2">'+left+'</div></div></div>'+
+      '<svg width="326" height="96" viewBox="0 0 326 96" class="p2fit">'+
+        '<rect x="2" y="4" width="300" height="66" rx="15" fill="#0b0d10" stroke="url(#p2mt)" stroke-width="2.5"/><rect x="304" y="24" width="12" height="26" rx="4" fill="url(#p2mt)"/>'+cells+mark+
+        '<text x="300" y="88" text-anchor="end" font-size="11" fill="#7d8694">100%</text><text x="4" y="88" font-size="11" fill="#7d8694">0</text></svg>'+
+      p2Kv([['Voltage',ok?(d.mv/1000).toFixed(2)+'<small>V</small>':'\u2014',low?'r':''],['Current',ok&&d.ma!=null?(d.ma/1000).toFixed(2)+'<small>A</small>':'\u2014'],['Run time',run+'<small>min</small>']])+
+      (low?'<div class="ban r">'+p2ic('triangle-alert')+'<div><b>Hub battery low</b>Change the hub\u2019s batteries soon. Motors may slow down.</div></div>':''),'p2bat')}
+
+  // ---- 11 · signal strength: 30 s graph with the -85 dBm line, a row for each hub, and the warning ----
+  var P2SC=['#EF9F27','#3A9BDC','#9B5DE5'];
+  function p2SigLv(r){return r>=-65?[4,'#1D9E75','Good','g']:r>=-75?[3,'#1D9E75','Good','g']:r>=-85?[2,'#EF9F27','Fair','a']:[1,'#E24B4A','Weak','r']}
+  function p2SigCard(now){var sl=activeSlots(),rows='',lines='',worst=0,ban='',hs=[];
+    var X=function(t){return 40+(30000-(now-t))/30000*276},Y=function(v){return 12+(-55-Math.max(-95,Math.min(-55,v)))*2.2};
+    sl.forEach(function(s,h){var d=lgInf(h);if(!d||d.rssi==null) return;hs.push(s);var lv=p2SigLv(+d.rssi);if(!worst||lv[0]<worst[0]) worst=lv;
+      var a=P2.rs[s]||[],c=P2SC[hs.length-1]||'#EF9F27';
+      if(a.length>1){var pts=a.map(function(x){return [X(x[0]),Y(x[1])]});lines+=(hs.length===1?'<path d="'+p2Poly(pts)+'L'+pts[pts.length-1][0].toFixed(1)+' 100L'+pts[0][0].toFixed(1)+' 100Z" fill="url(#p2aa)" opacity=".6"/>':'')+'<path d="'+p2Poly(pts)+'" fill="none" stroke="'+c+'" stroke-width="2.5" filter="url(#p2gl2)"/>'}
+      if(a.length) lines+='<circle cx="'+X(a[a.length-1][0]).toFixed(1)+'" cy="'+Y(a[a.length-1][1]).toFixed(1)+'" r="5" fill="'+lv[1]+'" filter="url(#p2gl)"/>';
+      var bars='<svg width="30" height="22" viewBox="0 0 30 22">';for(var i=0;i<4;i++){var hh=6+i*5;bars+='<rect x="'+(i*7+1)+'" y="'+(21-hh)+'" width="5" height="'+hh+'" rx="1.5" fill="'+(i<lv[0]?lv[1]:'rgba(150,160,175,.22)')+'"'+(i<lv[0]?' filter="url(#p2gl)"':'')+'/>'}bars+='</svg>';
+      rows+='<div class="p2sr">'+bars+'<div style="min-width:0"><div class="p2srn">Hub '+(s+1)+' \u00b7 '+p2E(p2HubName(s))+'</div><div class="p2srs">'+(d.lego?'LEGO':'Mould King')+(sl.length>1?' \u00b7 line '+(hs.length):'')+'</div></div><div style="margin-left:auto;text-align:right"><div class="mono" style="font:800 15px var(--f-mono);color:'+lv[1]+'">'+Math.round(d.rssi)+' dBm</div><span class="chip '+lv[3]+'" style="height:20px;font-size:10.5px">'+lv[2]+'</span></div></div>';
+      if(!ban&&LG.weak[h]) ban='<div class="ban a">'+p2ic('triangle-alert')+'<div><b>Move the phone closer</b>Hub '+(s+1)+' has been below -85 dBm for 3 s.</div></div>'});
+    if(!hs.length) return '';
+    var g='<svg width="326" height="118" viewBox="0 0 326 118" class="p2fit">'+
+      '<rect x="40" y="'+Y(-55)+'" width="276" height="'+(Y(-65)-Y(-55))+'" fill="rgba(29,158,117,.09)"/><rect x="40" y="'+Y(-65)+'" width="276" height="'+(Y(-85)-Y(-65))+'" fill="rgba(239,159,39,.06)"/><rect x="40" y="'+Y(-85)+'" width="276" height="'+(Y(-95)-Y(-85))+'" fill="rgba(226,75,74,.12)"/>'+
+      p2Grid(40,12,316,100,6,4)+'<line x1="40" y1="'+Y(-85)+'" x2="316" y2="'+Y(-85)+'" stroke="#E24B4A" stroke-width="1.5" stroke-dasharray="5 4"/><text x="34" y="'+(Y(-85)+3.5)+'" text-anchor="end" font-size="10" fill="#ff8a89">-85</text>'+
+      '<text x="34" y="'+(Y(-55)+3.5)+'" text-anchor="end" font-size="10" fill="#7d8694">-55</text><text x="34" y="'+(Y(-95)+3.5)+'" text-anchor="end" font-size="10" fill="#7d8694">-95</text>'+lines+
+      '<text x="40" y="114" font-size="10" fill="#7d8694">-30 s</text><text x="316" y="114" text-anchor="end" font-size="10" fill="#7d8694">now</text></svg>';
+    return p2card(p2Head('signal',worst[3]==='g'?'g':worst[3],'Hub signal','Warns before the link drops','<span class="chip '+worst[3]+' rt">'+worst[2]+'</span>')+'<div class="well" style="padding:6px 0 0">'+g+'</div>'+rows+ban,'p2sig')}
+
+  // ---- 3 · stuck motor: the alert card (what happened, power against turning) and the guard's timing ----
+  var P2GT=[[0,'Off',''],[1500,'Gentle','1.5 s'],[1000,'Normal','1.0 s'],[600,'Quick','0.6 s']];
+  function p2GuardHtml(){var g=lgO(),v=g.guard?(g.gt||1000):0;
+    return '<div class="lbl" style="margin-bottom:8px">Stuck motor guard</div><div class="seg2" role="radiogroup" aria-label="Stuck motor guard">'+P2GT.map(function(o){return '<button type="button" role="radio" aria-checked="'+(o[0]===v)+'" data-gt="'+o[0]+'"'+(o[0]===v?' class="on"':'')+'>'+o[1]+(o[2]?'<small>'+o[2]+'</small>':'')+'</button>'}).join('')+'</div>'}
+  function p2GuardSet(v){var g=lgO();v=+v;g.guard=v>0;if(v>0) g.gt=v;save();if(S.connected) sendHallCfg();feedback('tap');
+    toast(v?'Stuck motor guard: a motor that has power but does not turn for '+(v/1000).toFixed(1)+' s is stopped.':'Stuck motor guard off.',3500);
+    [].forEach.call(document.querySelectorAll('.p2guard'),function(e){e._h='';p2Set(e,p2GuardHtml())});var b=$('#lgBox');if(b) b._k=''}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.p2guard [data-gt]');if(b) p2GuardSet(b.getAttribute('data-gt'))});
+  function p2StallCard(){var k=P2.stall;if(!k) return '';var gt=lgO().gt||1000,gs=gt/1000;
+    var X=function(t){return 34+(t+3)/3*282},Y=function(v){return 98-Math.max(0,Math.min(100,v))*.82};
+    var h=k.h.map(function(x){return [(x[0]-k.t)/1000,Math.abs(x[1]),Math.min(100,Math.abs(x[2])/((P2TOP[k.ty]||1000)/100))]}).filter(function(x){return x[0]>=-3});
+    var pmax=0;h.forEach(function(x){if(x[1]>pmax) pmax=x[1]});
+    var pw=h.map(function(x){return [X(x[0]),Y(x[1])]}),sp=h.map(function(x){return [X(x[0]),Y(x[2])]});
+    var g='<svg width="326" height="122" viewBox="0 0 326 122" class="p2fit">'+p2Grid(34,16,316,98,6,4)+
+      '<rect x="'+X(-gs)+'" y="16" width="'+(X(0)-X(-gs))+'" height="82" fill="rgba(226,75,74,.16)"/><line x1="'+X(-gs)+'" y1="16" x2="'+X(-gs)+'" y2="98" stroke="#E24B4A" stroke-dasharray="3 3"/>'+
+      '<text x="'+X(-gs/2)+'" y="30" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ff8a89">no turn '+gs.toFixed(1)+' s</text>'+
+      (pw.length>1?'<path d="'+p2Poly(pw)+'L'+pw[pw.length-1][0].toFixed(1)+' 98L'+pw[0][0].toFixed(1)+' 98Z" fill="url(#p2aa)"/><path d="'+p2Poly(pw)+'" fill="none" stroke="#EF9F27" stroke-width="2.5" filter="url(#p2gl2)"/>':'')+
+      (sp.length>1?'<path d="'+p2Poly(sp)+'" fill="none" stroke="#1D9E75" stroke-width="2.5" filter="url(#p2gl2)"/>':'')+
+      '<circle cx="'+X(0)+'" cy="'+Y(pmax)+'" r="5" fill="#E24B4A" filter="url(#p2gl)"/><text x="306" y="'+(Y(pmax)+20>96?Y(pmax)-10:Y(pmax)+20)+'" text-anchor="end" font-size="11" font-weight="800" fill="#ff8a89">OFF</text>'+
+      '<text x="28" y="20" text-anchor="end" font-size="10" fill="#7d8694">100</text><text x="28" y="101" text-anchor="end" font-size="10" fill="#7d8694">0</text>'+
+      '<text x="34" y="114" font-size="10" fill="#7d8694">-3 s</text><text x="316" y="114" text-anchor="end" font-size="10" fill="#7d8694">now</text>'+
+      '<rect x="120" y="106" width="10" height="3" rx="1.5" fill="#EF9F27"/><text x="134" y="111" font-size="10" fill="#c9ced6">Power</text><rect x="182" y="106" width="10" height="3" rx="1.5" fill="#1D9E75"/><text x="196" y="111" font-size="10" fill="#c9ced6">Turning</text></svg>';
+    var part=LG_PART[k.ty]||'lg_l',ch=C.ch[k.i],nm=(LG_DEV[k.ty]||'Motor')+(ch&&ch.name?' \u00b7 '+p2E(ch.name):'');
+    return p2card(p2Head('shield-alert','r','Motor stuck \u00b7 '+(activeSlots().length>1?'Hub '+(k.s+1)+' port ':'Port ')+L[k.p],nm,'<span class="chip r rt">Power cut</span>')+
+      '<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><div class="well" style="width:78px;height:64px;display:grid;place-items:center;flex:none"><img src="img/pf/'+part+'.webp" alt="" style="width:66px;filter:drop-shadow(0 0 8px rgba(226,75,74,.55))"></div>'+
+      '<div style="font:500 12.5px/1.45 var(--f-body);color:#c9ced6">It had <b style="color:#ffc56b">'+Math.round(pmax)+'% power</b> but did not turn for <b style="color:#ff8a89">'+gs.toFixed(1)+' s</b>. It stays off until you let go of its control.</div></div>'+
+      '<div class="well" style="padding:4px 0 0">'+g+'</div>'+
+      '<div class="btns"><button type="button" class="bg" data-p2="guard">'+p2ic('settings-2')+'Guard</button><button type="button" class="bp" data-p2="again">'+p2ic('rotate-cw')+'Try again</button></div>','p2stall')+
+      p2card('<div class="p2guard">'+p2GuardHtml()+'</div>','p2gcard')}
+
+  // Home: the stuck motor alert, a battery card for each LEGO hub, then the signal card
+  function p2HomePaint(now){var box=$('#p2Home');if(!box) return;
+    if(!S.connected||!LG.info.length){if(!box.hidden){box.hidden=true;box.innerHTML='';box._h=''}return}
+    if(V2.v!=='home'&&box._h) return;
+    var k=P2.stall;if(k&&(P2.stallHide===k.t||now-k.t>20000&&!P2.stallSeen[k.i])) k=null;
+    var html=(k?p2StallCard():'');
+    activeSlots().forEach(function(s,h){var d=lgInf(h);if(d&&d.lego&&d.bat>=0) html+=p2BatCard(s,h,d,now)});
+    html+=p2SigCard(now);
+    box.hidden=!html;p2Set(box,html)}
+  (function(){var h=$('#hAlerts');if(!h) return;var b=document.createElement('div');b.id='p2Home';b.className='p2';b.hidden=true;h.parentNode.insertBefore(b,h.nextSibling);
+    b.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-p2]');if(!t) return;var a=t.getAttribute('data-p2');
+      if(a==='again'){P2.stallHide=P2.stall?P2.stall.t:0;b._h='';p2HomePaint(Date.now());toast('Let go of the motor\u2019s control, then push it again.',3000)}
+      if(a==='guard'){var g=b.querySelector('.p2gcard');if(g){g.scrollIntoView({block:'center',behavior:'smooth'});g.classList.remove('p2flash');void g.offsetWidth;g.classList.add('p2flash')}}})})();
+
+  // ---- 2 · Hub wiring fills itself in: the result card with Undo and Keep ----
+  // Technic Hub socket centres on the 180 px picture inside the 326 px figure (the photo's own socket points, scaled)
+  var P2SOCK={C:[108.6,139.1],A:[134.9,132.6],B:[168.8,166.4],D:[142.5,175.2]};
+  window.p2Filled=function(s,prev){P2.fill={s:s,prev:prev,t:Date.now()};if(V2.v==='h-wire') p2WirePaint(Date.now())};
+  function p2FillCard(){var f=P2.fill,s=f.s,h=activeSlots().indexOf(s),d=lgInf(h);if(h<0) return '';
+    var n=hubPorts(s),tech=C.hubT[s]===24,pos=n===2?['left:0;top:0','right:0;top:0']:['left:0;top:0','right:0;top:0','left:0;top:256px','right:0;top:256px'],ord=n===2?['A','B']:tech?['C','A','D','B']:['A','B','C','D'];
+    var found=0,said=[],empty=[],tiles='';
+    ord.forEach(function(l,k){var p=L.indexOf(l),i=s*PER+p,ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0,part=LG_PART[ty],bi=isBuiltIn(i),nm=ty?(LG_PNAME[part]||LG_DEV[ty]||'Device'):bi?'Built-in motor':'Empty',e=!ty&&!bi;
+      if(part&&part!=='lg_cd') found++;if(e) empty.push(l);else said.push(l+' '+nm);
+      tiles+='<div class="wt'+(e?' e':'')+'" style="'+pos[k]+'"><span class="pl">'+l+'</span>'+(part?'<img class="mp" alt="" src="img/pf/'+part+'.webp">':'')+'<div><b>'+p2E(nm)+'</b><small>'+(e?'Nothing plugged in':p2ic('check')+'Found')+'</small></div></div>'});
+    var cab='',dots='';
+    if(tech){var cw=[['M78 74C78 112 100 126 108.6 139.1'],['M248 74C248 112 160 112 134.9 132.6'],['M248 256C248 214 190 186 168.8 166.4'],['M78 256C78 214 120 196 142.5 175.2']],on={C:0,A:1,B:2,D:3};
+      ord.forEach(function(l){var p=L.indexOf(l),ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0,q=cw[on[l]][0];if(ty) cab+='<path d="'+q+'" fill="none" stroke="#2b2f36" stroke-width="7" stroke-linecap="round"/><path d="'+q+'" fill="none" stroke="#454b55" stroke-width="2.5" stroke-linecap="round"/>';
+        var c=P2SOCK[l];dots+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="6" fill="'+(ty?'#ffc400':'#59616d')+'" stroke="#1a1300" stroke-width="1.5"'+(ty?' filter="url(#p2gl)"':'')+'/>'})}
+    var z='<div class="wz'+(n===2?' two':'')+'"><svg class="wzc" viewBox="0 0 326 330">'+cab+'</svg><img alt="" src="img/pf/'+p2Pic(s)+'.webp"><svg class="wzd" viewBox="0 0 326 330">'+dots+'</svg>'+tiles+'</div>';
+    return p2card(p2Head('cable','g','Hub '+(s+1)+' \u00b7 '+p2E(p2HubName(s)),'Filled in from what the hub reports','<span class="chip g rt">'+p2ic('check')+found+' motor'+(found===1?'':'s')+'</span>')+z+
+      '<div class="ban g">'+p2ic('circle-check')+'<div><b>Wiring filled in</b>'+p2E(said.join(', '))+'.'+(empty.length?' '+empty.join(', ')+(empty.length===1?' is':' are')+' empty.':'')+'</div></div>'+
+      '<div class="btns"><button type="button" class="bg" data-p2="undo">'+p2ic('undo-2')+'Undo</button><button type="button" class="bp" data-p2="keep">'+p2ic('check')+'Keep</button></div>','p2fill')}
+
+  // ---- 10 · live axle: the big dial follows the motor's real angle, with small dials for the other ports ----
+  function p2AxPorts(){var a=[];activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d||!d.lego||!Array.isArray(d.dev)) return;for(var p=0;p<hubPorts(s);p++) if(LG_TACHO.indexOf(d.dev[p]|0)>=0) a.push(s*PER+p)});return a}
+  function p2AxCard(){var a=p2AxPorts();if(!a.length) return '';if(a.indexOf(P2.ax)<0) P2.ax=a[0];
+    var i=P2.ax,s=(i/PER)|0,p=i%PER,d=lgOf(i),pos=d&&Array.isArray(d.pos)&&typeof d.pos[p]==='number'?d.pos[p]:null,spd=d&&Array.isArray(d.spd)?Math.round(Math.abs(+d.spd[p]||0)):0;
+    var wa=pos==null?0:((pos%360)+540)%360-180,cx=104,cy=104,t='';
+    t+='<circle cx="'+cx+'" cy="'+cy+'" r="96" fill="url(#p2mt)"/><circle cx="'+cx+'" cy="'+cy+'" r="90" fill="url(#p2fc)"/>';
+    for(var k=0;k<72;k++){var q0=p2Pt(cx,cy,k*5,88),q1=p2Pt(cx,cy,k*5,k%18===0?74:k%3===0?80:84);t+='<line x1="'+q0[0]+'" y1="'+q0[1]+'" x2="'+q1[0]+'" y2="'+q1[1]+'" stroke="'+(k%18===0?'#c9ced6':'#3f4651')+'" stroke-width="'+(k%18===0?2:1.1)+'"/>'}
+    [[0,'0'],[90,'90'],[180,'180'],[270,'270']].forEach(function(q){var r=p2Pt(cx,cy,q[0],63);t+='<text x="'+r[0]+'" y="'+(r[1]+4)+'" text-anchor="middle" font-size="10" fill="#7d8694">'+q[1]+'</text>'});
+    if(Math.abs(wa)>=1) t+='<path d="'+p2Arc(cx,cy,74,Math.min(0,wa),Math.max(0,wa))+'" fill="none" stroke="#ffc400" stroke-width="7" stroke-linecap="round" opacity=".85" filter="url(#p2gl)"/>';
+    t+='<circle cx="'+cx+'" cy="'+cy+'" r="44" fill="#2d3139" stroke="#15181d" stroke-width="2"/><circle cx="'+cx+'" cy="'+cy+'" r="36" fill="#9aa0a9"/><circle cx="'+cx+'" cy="'+cy+'" r="36" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>';
+    t+='<g transform="rotate('+wa.toFixed(1)+' '+cx+' '+cy+')"><path d="M'+(cx-5)+' '+(cy-22)+'h10v17h17v10h-17v17h-10v-17h-17v-10h17z" fill="#14171c"/><circle cx="'+cx+'" cy="'+(cy-30)+'" r="3.5" fill="#ffc400" filter="url(#p2gl)"/></g>';
+    var mini='';for(var m=0;m<hubPorts(s);m++){(function(m){var j=s*PER+m,ty=d&&Array.isArray(d.dev)?d.dev[m]|0:0,e=LG_TACHO.indexOf(ty)<0,ps=d&&Array.isArray(d.pos)&&typeof d.pos[m]==='number'?d.pos[m]:0,aa=((ps%360)+540)%360-180,c=27;
+      var sv='<svg width="58" height="58" viewBox="0 0 54 54"><circle cx="'+c+'" cy="'+c+'" r="25" fill="url(#p2mt)"/><circle cx="'+c+'" cy="'+c+'" r="22" fill="#0c0e12"/>';
+      if(!e){if(Math.abs(aa)>=1) sv+='<path d="'+p2Arc(c,c,18,Math.min(0,aa),Math.max(0,aa))+'" fill="none" stroke="#ffc400" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>';sv+='<circle cx="'+c+'" cy="'+c+'" r="12" fill="#9aa0a9"/><g transform="rotate('+aa.toFixed(1)+' '+c+' '+c+')"><path d="M'+(c-2)+' '+(c-8)+'h4v6h6v4h-6v6h-4v-6h-6v-4h6z" fill="#14171c"/></g>'}
+      mini+='<button type="button" class="p2mini'+(j===i?' on':'')+'" data-ax="'+j+'"'+(e?' disabled':'')+' aria-label="Port '+L[m]+'">'+sv+'</svg><div style="font:800 12px var(--f-body);color:'+(e?'#59616d':'#ffd84a')+'">'+L[m]+'</div><div class="mono" style="font:700 11px var(--f-mono);color:'+(e?'#59616d':'#c9ced6')+'">'+(e?'empty':(aa>0?'+':'')+Math.round(aa)+'\u00b0')+'</div></button>'})(m)}
+    var ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0;
+    return p2card(p2Head('rotate-cw','',(activeSlots().length>1?'Hub '+(s+1)+' port ':'Port ')+L[p]+' \u00b7 '+p2E(LG_PNAME[LG_PART[ty]]||LG_DEV[ty]||'Motor'),'The axle follows the motor\u2019s real angle')+
+      '<div style="display:flex;align-items:center;gap:8px"><svg width="208" height="208" viewBox="0 0 208 208" class="p2ax">'+t+'</svg><div style="flex:1;min-width:0"><div class="lbl">Angle</div><div style="font:800 34px/1 var(--f-mono);color:#ffd84a;text-shadow:0 0 14px rgba(255,196,0,.35);margin:2px 0 10px">'+(pos==null?'\u2014':(wa>0?'+':'')+Math.round(wa)+'\u00b0')+'</div>'+
+      '<div class="lbl">Turns</div><div style="font:700 17px var(--f-mono);color:#eef0f2;margin-bottom:8px">'+(pos==null?'\u2014':(pos/360).toFixed(2))+'</div><div class="lbl">Speed</div><div style="font:700 17px var(--f-mono);color:#5fd3aa">'+spd+'<small style="font-size:11px;color:#8a93a0"> \u00b0/s</small></div></div></div>'+
+      '<div class="well" style="display:flex;padding:10px 6px;margin-top:10px">'+mini+'</div>','p2axc')}
+  function p2WirePaint(now){var a=$('#p2WireA'),b=$('#p2Axle');if(!a||!b) return;
+    var f=P2.fill;if(f&&(!S.connected||activeSlots().indexOf(f.s)<0)) P2.fill=f=null;
+    a.hidden=!f;p2Set(a,f?p2FillCard():'');var ax=S.connected?p2AxCard():'';b.hidden=!ax;p2Set(b,ax)}
+  (function(){var w=$('#wrCard');if(!w) return;var a=document.createElement('div');a.id='p2WireA';a.className='p2';a.hidden=true;w.parentNode.insertBefore(a,w);
+    var b=document.createElement('div');b.id='p2Axle';b.className='p2';b.hidden=true;w.parentNode.insertBefore(b,w.nextSibling);
+    a.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-p2]');if(!t||!P2.fill) return;var f=P2.fill;
+      if(t.getAttribute('data-p2')==='undo'){Object.keys(f.prev).forEach(function(i){C.pf[i]=f.prev[i].pf;C.ch[i].kind=f.prev[i].kind});save();syncAll();toast('Hub wiring is back as it was.',2500)}
+      else toast('Hub wiring kept.',2000);
+      P2.fill=null;feedback('tap');p2WirePaint(Date.now())});
+    b.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-ax]');if(!t) return;P2.ax=+t.getAttribute('data-ax');feedback('tap');p2WirePaint(Date.now())})})();
+
+  // ---- 4 · constant speed: Power or Constant speed for each port, with set speed, real speed and hub power ----
+  function p2CsEl(s){var w=P2.cs[s];if(!w){w=P2.cs[s]=document.createElement('div');w.className='p2';w._sel=-1;
+      w.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-cs],[data-pt]');if(!t) return;
+        if(t.hasAttribute('data-pt')){w._sel=+t.getAttribute('data-pt');feedback('tap');p2CsPaint(s,Date.now());return}
+        var i=w._sel;if(i<0||!C.ch[i]) return;var on=t.getAttribute('data-cs')==='1';if(!!C.ch[i].lsp===on) return;C.ch[i].lsp=on;save();if(S.connected) sendHallCfg();feedback('tap');
+        toast('Port '+L[i%PER]+': '+(on?'constant speed. The motor holds its speed going uphill or under load.':'power, as before.'),3500);p2CsPaint(s,Date.now())})}
+    return w}
+  function p2CsPaint(s,now){var w=P2.cs[s];if(!w) return;var h=activeSlots().indexOf(s),d=h<0?null:lgInf(h),n=hubPorts(s),ok=[];
+    for(var p=0;p<n;p++){var ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0;if(LG_TACHO.indexOf(ty)>=0&&isActive(s*PER+p)&&!(C.ch[s*PER+p]&&C.ch[s*PER+p].hm===1)) ok.push(s*PER+p)}
+    if(ok.indexOf(w._sel)<0) w._sel=ok.length?ok[0]:-1;var i=w._sel,p0=i<0?0:i%PER,ty0=d&&Array.isArray(d.dev)?d.dev[p0]|0:0,cs=i>=0&&!!C.ch[i].lsp,top=P2TOP[ty0]||1000;
+    var q=(P2.pw[i]||[]).filter(function(x){return now-x[0]<=10000}),last=q[q.length-1],setv=last?Math.round(Math.abs(last[1])/100*top):0,nowv=last?Math.round(Math.abs(last[2])):0,hp=last?Math.min(100,Math.round(last[3]/30)):0;
+    var X=function(t){return 40+(10000-(now-t))/10000*276},Y=function(v){return 108-Math.min(1.05,v/top)*92},Yp=function(v){return 108-Math.min(100,v)*.92};
+    var ap=q.map(function(x){return [X(x[0]),Y(Math.abs(x[2]))]}),pp=q.map(function(x){return [X(x[0]),Yp(x[3]/30)]}),sp=q.map(function(x){return [X(x[0]),Y(Math.abs(x[1])/100*top)]});
+    var g='<svg width="326" height="138" viewBox="0 0 326 138" class="p2fit">'+p2Grid(40,16,316,108,10,4)+
+      (pp.length>1?'<path d="'+p2Poly(pp)+'L'+pp[pp.length-1][0].toFixed(1)+' 108L'+pp[0][0].toFixed(1)+' 108Z" fill="url(#p2aa)"/><path d="'+p2Poly(pp)+'" fill="none" stroke="#EF9F27" stroke-width="2" opacity=".9"/>':'')+
+      (sp.length>1?'<path d="'+p2Poly(sp)+'" fill="none" stroke="#ffd84a" stroke-width="1.5" stroke-dasharray="6 4"/>':'')+
+      (ap.length>1?'<path d="'+p2Poly(ap)+'" fill="none" stroke="#1D9E75" stroke-width="3" filter="url(#p2gl2)"/><circle cx="'+ap[ap.length-1][0].toFixed(1)+'" cy="'+ap[ap.length-1][1].toFixed(1)+'" r="4.5" fill="#5fd3aa" filter="url(#p2gl)"/>':'')+
+      '<text x="34" y="'+(Y(top)+3.5)+'" text-anchor="end" font-size="10" fill="#7d8694">'+top+'</text><text x="34" y="111" text-anchor="end" font-size="10" fill="#7d8694">0</text>'+
+      '<text x="40" y="124" font-size="10" fill="#7d8694">-10 s</text><text x="316" y="124" text-anchor="end" font-size="10" fill="#7d8694">now</text>'+
+      '<rect x="96" y="128" width="12" height="2" fill="#ffd84a"/><text x="112" y="133" font-size="10" fill="#c9ced6">Set</text><rect x="140" y="127" width="12" height="3" rx="1.5" fill="#1D9E75"/><text x="156" y="133" font-size="10" fill="#c9ced6">Speed</text><rect x="196" y="127" width="12" height="3" rx="1.5" fill="#EF9F27"/><text x="212" y="133" font-size="10" fill="#c9ced6">Hub power</text></svg>';
+    var tiles='';for(var m=0;m<n;m++){var j=s*PER+m,ty=d&&Array.isArray(d.dev)?d.dev[m]|0:0,en=ok.indexOf(j)>=0,stk=d&&Array.isArray(d.stall)&&d.stall[m]===1,bi=isBuiltIn(j);
+      var nm=ty?(LG_PNAME[LG_PART[ty]]||LG_DEV[ty]||'Device'):bi?'Built-in':(S.connected&&d?'Empty':'\u2014'),md=stk?'Stuck':en?(C.ch[j].lsp?'Speed':'Power'):LG_SENS.indexOf(ty)>=0?(lgSenTx(lgSen(j))||'Reading\u2026'):'';
+      tiles+='<button type="button" class="p2pt'+(j===i?' on':'')+(stk?' stk':'')+'" data-pt="'+j+'"'+(en?'':' disabled')+'><div class="a">'+L[m]+'</div><div class="n">'+p2E(nm)+'</div><div class="m">'+md+'</div></button>'}
+    var html=p2card(p2Head('gauge','',i<0?'No motor to set':(activeSlots().length>1?'Hub '+(s+1)+' port ':'Port ')+L[p0]+' \u00b7 '+p2E(LG_PNAME[LG_PART[ty0]]||LG_DEV[ty0]||'Motor'),'Holds its speed uphill and under load')+
+      '<div class="seg2" role="radiogroup" aria-label="How the motor runs" style="margin-bottom:12px"><button type="button" role="radio" data-cs="0" aria-checked="'+(!cs)+'"'+(!cs?' class="on"':'')+(i<0?' disabled':'')+'>Power<small>like a throttle</small></button><button type="button" role="radio" data-cs="1" aria-checked="'+cs+'"'+(cs?' class="on"':'')+(i<0?' disabled':'')+'>Constant speed<small>hub keeps it</small></button></div>'+
+      '<div class="well" style="padding:4px 0 0">'+g+'</div>'+p2Kv([['Set',setv+'<small>\u00b0/s</small>','y'],['Now',nowv+'<small>\u00b0/s</small>','g'],['Hub power',hp+'<small>%</small>','a']])+
+      '<div class="p2pts">'+tiles+'</div>','p2cs');
+    p2Set(w,html)}
+  function p2CsLive(now){Object.keys(P2.cs).forEach(function(s){var w=P2.cs[s];if(w.isConnected&&w.offsetParent!==null) p2CsPaint(+s,now)})}
+
+  // ---- 8 · rename hub: the name stored inside the hub ----
+  var P2NAMES=['Crane','Excavator','Truck'];
+  function p2RnEl(s){var w=P2.rn[s];if(w) return w;w=P2.rn[s]=document.createElement('div');w.className='p2';
+    w.innerHTML=p2card(p2Head('pencil','','Name inside the hub','Other phones and LEGO apps show it')+
+      '<div class="well" style="display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:12px"><img alt="" class="p2rpic" style="width:92px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))"><div style="min-width:0"><div class="lbl">Now</div><div class="p2rnow"></div><div class="p2rnew"><div class="lbl" style="margin-top:6px;color:#e7c24a">New</div><div class="p2rnv"></div></div></div></div>'+
+      '<label class="lbl" style="display:block;margin:0 2px 6px">Hub name</label><div class="nf"><input class="p2rin" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Hub name"><span class="ct"></span></div>'+
+      '<div class="nb"></div><div class="ban a" style="margin-top:12px">'+p2ic('info')+'<div>Up to 14 letters. The hub keeps the name after you switch it off.</div></div>'+
+      '<div class="btns"><button type="button" class="bg" data-rn="x">Cancel</button><button type="button" class="bp" data-rn="go">'+p2ic('check')+'Save to hub</button></div>','p2rn');
+    var inp=w.querySelector('.p2rin'),cur=function(){return (C.hubA&&C.hubA[s]&&C.hubA[s].n)||hubTypeName(C.hubT[s])};
+    function clean(v){return String(v||'').replace(/[^A-Za-z0-9 ._-]/g,'').slice(0,14)}
+    w._upd=function(){var v=inp.value,c=cur(),ch=!!v.trim()&&v.trim()!==c;w.querySelector('.p2rpic').src='img/pf/'+p2Pic(s)+'.webp';
+      w.querySelector('.p2rnow').textContent=c;w.querySelector('.p2rnow').classList.toggle('old',ch);w.querySelector('.p2rnew').hidden=!ch;w.querySelector('.p2rnv').textContent=v.trim();
+      w.querySelector('.ct').textContent=v.length+' / 14';var h=activeSlots().indexOf(s),ok=S.connected&&h>=0&&!!lgInf(h);w.querySelector('[data-rn="go"]').disabled=!ok||!ch;
+      var nb=w.querySelector('.nb'),list=P2NAMES.concat(['Hub '+(s+1)]),k=list.join('|');if(nb._k!==k){nb._k=k;nb.innerHTML=list.map(function(n){return '<button type="button" class="chip" data-nm="'+p2E(n)+'">'+p2E(n)+'</button>'}).join('')}};
+    inp.addEventListener('input',function(){var v=clean(inp.value);if(v!==inp.value) inp.value=v;w._upd()});
+    w.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-nm],[data-rn]');if(!t) return;
+      if(t.hasAttribute('data-nm')){inp.value=t.getAttribute('data-nm');feedback('tap');w._upd();return}
+      if(t.getAttribute('data-rn')==='x'){inp.value=cur();w._upd();return}
+      var v=inp.value.trim(),h=activeSlots().indexOf(s);if(!v){toast('Use letters, numbers, spaces, dots, dashes or underscores.');return}
+      var ok=false;try{ok=!!(NB&&NB.hubRename&&NB.hubRename(h,v))}catch(_){ok=false}
+      if(ok){if(C.hubA&&C.hubA[s]) C.hubA[s].n=v.slice(0,12);save();feedback('ok');toast('Hub '+(s+1)+' is now called '+v+'. Other apps show it after the hub restarts.',5000);inp.value=v;w._upd();if(typeof v2Paint==='function') v2Paint()}
+      else toast('The hub did not take the name. Connect it and try again.',4000)});
+    inp.value=cur();return w}
+
+  // ---- 5 · the green hub button: the job it runs ----
+  var P2JOBS=[['estop','octagon-x','E-Stop','Every motor stops at once','r'],['stop','circle-stop','Stop all','Motors ease to a stop',''],['mode','skip-forward','Next drive mode','Eco, Normal, Sport',''],
+    ['seq1','list-video','Quick sequence','Runs your saved sequence',''],['seq2','list-video','Quick sequence 2','Runs your second sequence',''],['rec','circle-dot','Record','Start or stop recording',''],['','x','Nothing','The button does nothing here','']];
+  var P2BTN={24:[352,297,1000,839],25:[347,250,1000,653],22:[305,300,1000,918]};
+  var P2J=null;
+  function p2JobEl(){if(P2J) return P2J;P2J=document.createElement('div');P2J.className='p2';
+    P2J.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-job]');if(!t) return;var v=t.getAttribute('data-job'),g=lgO();if(g.btn===v) return;g.btn=v;save();feedback('tap');
+      toast(v?'The hub\u2019s green button now does: '+lgActName(v)+'. Hold it 3 s to switch the hub off as usual.':'The hub\u2019s green button does nothing here.',4000);P2J._h='';p2JobPaint()});
+    return P2J}
+  function p2JobPaint(){if(!P2J) return;var g=lgO(),sl=activeSlots().filter(function(s){return isLego(s)}),s=P2.btnS>=0&&sl.indexOf(P2.btnS)>=0?P2.btnS:sl[0];if(s==null) return;
+    var t=C.hubT[s],bp=P2BTN[t]||P2BTN[24],W=200,H=Math.round(W*bp[3]/bp[2]),bx=bp[0]/bp[2]*W,by=bp[1]/bp[3]*H,lit=Date.now()-P2.btnAt<1500;
+    var ago=P2.btnAt?Math.round((Date.now()-P2.btnAt)/1000):-1,agoTx=ago<0?'not pressed yet':ago<60?'last press '+ago+' s ago':'last press '+Math.round(ago/60)+' min ago';
+    var hb='<div class="hb"><img alt="" src="img/pf/'+p2Pic(s)+'.webp"><svg viewBox="0 0 '+W+' '+H+'" style="height:'+H+'px">'+
+      '<circle cx="'+bx+'" cy="'+by+'" r="17" fill="none" stroke="#1fdc78" stroke-width="2" opacity="'+(lit?.8:.35)+'"/><circle cx="'+bx+'" cy="'+by+'" r="12" fill="'+(lit?'rgba(61,255,150,.35)':'none')+'" stroke="#3dff96" stroke-width="2.5" filter="url(#p2gl)"/>'+
+      '<path d="M'+(bx-14)+' '+(by-12)+'L'+(bx-48)+' '+(by-36)+'H-6" fill="none" stroke="#c9ced6" stroke-width="1.2"/><circle cx="'+(bx-14)+'" cy="'+(by-12)+'" r="2.2" fill="#c9ced6"/>'+
+      '<text x="-6" y="'+(by-42)+'" font-size="11" font-weight="700" fill="#e6e9ec" style="font-family:var(--f-body)">Green button</text></svg></div>';
+    var rows=P2JOBS.filter(function(j){return j[0]!=='seq2'||g.btn==='seq2'}).map(function(j){var on=g.btn===j[0];
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="jr'+(on?' on':'')+'" data-job="'+j[0]+'"><span class="ib '+j[4]+'">'+p2ic(j[1])+'</span><div><b>'+j[2]+'</b><small>'+j[3]+'</small></div><span class="rd"></span></button>'}).join('');
+    p2Set(P2J,p2card(p2Head('hand','g','One press on the hub',p2E(hubTypeName(t).replace(/^LEGO /,''))+' \u00b7 '+agoTx)+hb+'<div class="jl" role="radiogroup" aria-label="Green hub button">'+rows+'</div>'+
+      '<div class="ban a">'+p2ic('timer')+'<div><b>Hold 3 s</b>The hub still switches itself off.</div></div>','p2job'))}
+  function p2JobLive(){if(P2J&&P2J.isConnected&&P2J.offsetParent!==null) p2JobPaint()}
+  (function(){var o=window.onHubEvent;window.onHubEvent=function(h,kind,port){var s=activeSlots()[h];if(kind==='button'){P2.btnAt=Date.now();P2.btnS=s;p2JobLive()}
+    // 3 · the guard has just stopped a motor: keep the last 3 s of its power and turning for the alert card
+    if(kind==='stall'&&s!=null&&port>=0&&port<PER){var i=s*PER+port,now=Date.now(),d=lgInf(h),ty=d&&Array.isArray(d.dev)?d.dev[port]|0:0;
+      P2.stall={i:i,s:s,p:port,t:now,ty:ty,h:(P2.pw[i]||[]).filter(function(x){return now-x[0]<=3200}).slice()};P2.stallSeen[i]=true;P2.stallHide=0}
+    return o.apply(this,arguments)}})();
+
+  // Settings › Hubs: the pro cards inside the LEGO hubs box (called by lgBoxPaint)
+  window.p2BoxHub=function(bx,s){var c=p2CsEl(s);bx.appendChild(c);p2CsPaint(s,Date.now());var r=p2RnEl(s);bx.appendChild(r);r._upd()};
+  window.p2BoxOpts=function(bx){var j=p2JobEl();bx.appendChild(j);p2JobPaint();var g=document.createElement('div');g.className='p2';g.id='p2Guard';g.innerHTML=p2card('<div class="p2guard">'+p2GuardHtml()+'</div>');bx.appendChild(g)};
+
+  // ---- 6 · Real speed widget (board): km/h from the motor's own turns, trip and reset ----
+  window.p2RkBuild=function(el,it){var b=document.createElement('div');b.className='p2 p2rk';el.appendChild(b);var k0='';
+    b.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-rk]');if(!t) return;e.stopPropagation();LG.trip=0;P2.top=0;P2.sum=0;P2.n=0;feedback('tap');toast('Trip set to 0.',1500);k0=''});
+    b.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('[data-rk]')) e.stopPropagation()});
+    var loop=function(){if(!el.isConnected) return;
+      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),i=lgDrv(),km=i>=0?window.mk6LgKmh(i):null,real=km!=null;
+        if(real&&km>.05){P2.sum+=km;P2.n++;if(km>P2.top) P2.top=km}
+        var v=real?km:0,mx=10,key=[v.toFixed(1),real,g.wheel,Math.round(LG.trip*1000),i,P2.top.toFixed(1),b.clientWidth,b.clientHeight].join('|');
+        if(key!==k0){k0=key;var cx=163,cy=118,r=100,a=-120+Math.min(v,mx)/mx*240,s='';
+          for(var q=0;q<40;q++){var a0=-120+q*6+.8,a1=a0+4.4,f=(q+.5)/40,on=real&&(a0+2.2)<a;s+='<path d="'+p2Arc(cx,cy,r-8,a0,a1)+'" fill="none" stroke="'+(on?p2Led(f):'rgba(150,160,175,.18)')+'" stroke-width="9"'+(on?' filter="url(#p2gl)"':'')+'/>'}
+          var tk='';for(var n=0;n<=20;n++){var aa=-120+n*12,maj=n%2===0,p=p2Pt(cx,cy,aa,r+6),qq=p2Pt(cx,cy,aa,r+(maj?16:11));tk+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+qq[0]+'" y2="'+qq[1]+'" stroke="'+(maj?'#c9ced6':'#59616d')+'" stroke-width="'+(maj?2:1.2)+'"/>';
+            if(maj){var tt=p2Pt(cx,cy,aa,r-28);tk+='<text x="'+tt[0]+'" y="'+(tt[1]+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#8a93a0">'+(n/2)+'</text>'}}
+          var nd=p2Pt(cx,cy,a,r-20),nb=p2Pt(cx,cy,a+180,14);
+          var gs='<svg viewBox="0 0 326 196" class="p2fit p2rkg"><circle cx="'+cx+'" cy="'+cy+'" r="'+(r+20)+'" fill="url(#p2fc)" opacity=".7"/>'+tk+s+
+            '<line x1="'+nb[0]+'" y1="'+nb[1]+'" x2="'+nd[0]+'" y2="'+nd[1]+'" stroke="#ffc400" stroke-width="4" stroke-linecap="round" filter="url(#p2gl)"/>'+
+            '<circle cx="'+cx+'" cy="'+cy+'" r="13" fill="url(#p2kn)" stroke="#0d1015" stroke-width="2"/><circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#ffd84a"/>'+
+            '<text x="'+cx+'" y="'+(cy+52)+'" text-anchor="middle" font-size="38" font-weight="800" fill="#f3f4f6">'+(real?v.toFixed(1):'\u2014')+'</text>'+
+            '<text x="'+cx+'" y="'+(cy+70)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#8a93a0" letter-spacing="2">KM/H</text></svg>';
+          var m=Math.round(LG.trip*1000),big=m>=10000,dg=big?(LG.trip.toFixed(2).replace('.','')):String(m),dd=('00000'+dg).slice(-5);
+          var lead=true,od='<div class="p2od"><div class="lbl">Trip</div><div style="display:flex;gap:3px">'+dd.split('').map(function(c,ix){if(c!=='0'||ix===4) lead=false;
+            return '<span class="dg'+(ix===4?' last':lead?' z':'')+'">'+c+'</span>'}).join('')+'</div><div style="font:700 13px var(--f-mono);color:#8a93a0">'+(big?'km':'m')+'</div><button type="button" class="bg" data-rk="1">'+p2ic('rotate-cw')+'Reset</button></div>';
+          var nm=i>=0?(C.ch[i].name||tagOf(i)):'no LEGO motor';
+          p2Set(b,'<div class="pxc"><div class="pxi">'+p2Head('gauge','','Speed \u00b7 '+p2E(nm),real?'From the motor\u2019s own turns':!g.wheel?'Set Wheel size in Settings \u203a Hubs':'Connect a LEGO motor that counts its turns',
+            '<span class="chip '+(real?'g':'')+' rt">'+(real?p2ic('check')+'Real':'Waiting')+'</span>')+gs+od+
+            p2Kv([['Average',(P2.n?(P2.sum/P2.n).toFixed(1):'0.0')+'<small>km/h</small>'],['Top',P2.top.toFixed(1)+'<small>km/h</small>'],['Wheel',g.wheel?g.wheel+'<small>mm</small>':'Off','y']])+'</div></div>')
+          // the card is drawn at the sketch's own size and scaled to fit the widget
+          var cd=b.firstChild;if(cd&&cd.offsetHeight){var z=Math.min(1.6,b.clientWidth/340,b.clientHeight/cd.offsetHeight);cd.style.transform='scale('+z.toFixed(3)+')'}}}
+      requestAnimationFrame(loop)};
+    requestAnimationFrame(loop)};
+
+  // ---- 9 · LEGO remote 88010: Azim's own picture of the remote, and what each key does ----
+  // picture px (800 x 470): where each key sits, to light it while it is pressed
+  var P2RK={lp:[205,140],ls:[230,180],lm:[256,207],rp:[540,40],rs:[565,72],rm:[590,97],g:[395,165]};
+  var P2RKEY={};
+  (function(){var o=window.onLegoRemote;window.onLegoRemote=function(kind,port){var sd=port===0?'l':'r';
+    if(kind==='kup') P2RKEY[sd]='p';else if(kind==='kdown') P2RKEY[sd]='m';else if(kind==='kstop') P2RKEY[sd]='s';else if(kind==='krel') delete P2RKEY[sd];else if(kind==='button'){P2RKEY.g=Date.now()}
+    var r=o.apply(this,arguments);p2RemKeys();return r}})();
+  function p2RemKeys(){var w=document.querySelector('#lgRemBox .p2rkeys');if(!w) return;var on=[];
+    if(P2RKEY.l) on.push('l'+P2RKEY.l);if(P2RKEY.r) on.push('r'+P2RKEY.r);if(P2RKEY.g&&Date.now()-P2RKEY.g<600) on.push('g');
+    [].forEach.call(w.querySelectorAll('circle'),function(c){c.setAttribute('opacity',on.indexOf(c.getAttribute('data-k'))>=0?'1':'0')});
+    if(on.indexOf('g')>=0) setTimeout(p2RemKeys,650)}
+  window.p2RemHtml=function(r,nat,st,bat,find){
+    var con=st===1,keys='<svg class="p2rkeys" viewBox="0 0 800 470" aria-hidden="true">'+Object.keys(P2RK).map(function(k){var q=P2RK[k],id=k==='g'?'g':k;
+      return '<circle data-k="'+id+'" cx="'+q[0]+'" cy="'+q[1]+'" r="'+(k==='g'?40:30)+'" fill="rgba(255,216,74,.28)" stroke="#ffd84a" stroke-width="5" filter="url(#p2gl)" opacity="0"/>'}).join('')+'</svg>';
+    function m(k,t,a,to){return '<div class="mr"><span class="k '+k+'">'+t+'</span>'+a+'<span class="to">'+to+'</span></div>'}
+    function ch(port){var c=lgrCh(port);return c<0?['<span class="tq">\u2014</span>','<span class="tq">\u2014</span>']:['<span class="tq">'+p2E(tagOf(c))+'</span>'+p2E(C.ch[c].name||''),'<span class="tq">'+p2E(tagOf(c))+'</span>']}
+    var l=ch(0),rr=ch(1),job=r.g?lgActName(r.g):'Nothing';
+    var chip=con?'<span class="chip g rt">'+p2ic('bluetooth')+(bat>=0?bat+'%':'On')+'</span>':st===0?'<span class="chip a rt">'+p2ic('bluetooth')+'Connecting</span>':'<span class="chip rt">'+p2ic('bluetooth')+'Off</span>';
+    var main=!nat?'<button type="button" class="bp" disabled>'+p2ic('bluetooth')+'Android app only</button>':!r.a||find?'<button type="button" class="bp" data-rm="find">'+p2ic('search')+(find?'Stop looking':'Find remote')+'</button>':
+      con?'<button type="button" class="bp" data-rm="con">'+p2ic('bluetooth')+'Connected</button>':'<button type="button" class="bp" data-rm="on">'+p2ic('bluetooth')+(st===0?'Connecting\u2026':'Connect')+'</button>';
+    return p2card(p2Head('gamepad-2','','Remote control',!nat?'Works in the Android app':!r.a?'No remote chosen yet':'Drives channels while a key is held',chip)+
+      '<div class="p2rpic2"><img alt="LEGO remote 88010" src="img/pf/lg_rem.webp">'+keys+'</div>'+
+      '<div class="ml">'+
+        '<div class="lbl">Left side</div>'+m('p','+','Forward',l[0])+m('s','STOP','Stop',l[1])+
+        '<div class="lbl" style="margin-top:4px">Right side</div>'+m('p','+','Forward',rr[0])+m('s','STOP','Stop',rr[1])+
+        '<div class="lbl" style="margin-top:4px">Green</div>'+m('gr','\u25cf','Job','<span class="tq'+(r.g==='estop'?' r':'')+'">'+p2E(job)+'</span>')+'</div>'+
+      '<div class="btns"><button type="button" class="bg" data-rm="keys" aria-expanded="false">'+p2ic('settings-2')+'Change keys</button>'+main+'</div>','p2rem')};
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:295,items:[["better","LEGO hubs: the top bar shows the hub's battery as a ring with the hub's name, and Home has a battery card for each LEGO hub with time left, voltage, current and run time."],["better","Hub wiring: when the LEGO hub fills it in, a card shows the hub with each port's motor, with Undo and Keep."],["better","A stuck motor shows a card on Home with its power and turning just before it stopped, and the stuck motor guard now has Off, Gentle 1.5 s, Normal 1.0 s and Quick 0.6 s."],["better","Settings, Hubs: each port can run on Power or Constant speed, with a graph of set speed, real speed and hub power."],["better","Settings, Hubs: the green hub button's job is picked on a picture of the hub, which lights up when you press the button."],["new","Real speed widget for the board: km/h from the motor's own turns, trip, average, top speed and Reset."],["better","Tilt meter has a new look: metal rim, rings at 10, 20 and 30 degrees, a red stop ring with its angle on the knob, and Side, Front and Stops at."],["better","Settings, Hubs: rename a hub on its own card, with quick names and a letter count."],["better","Gamepad: the LEGO remote card shows the remote and what each key does; its keys light up when pressed. Change keys opens the key settings."],["better","Hub wiring: a live axle dial follows each LEGO motor's real angle."],["better","Home: a signal card for the hubs with a 30 s graph and a warning before the link drops."]]},
     {b:294,items:[["better","Settings has a new layout: Display, Sound, Vibration, Connection, Battery, Safety, Backup & data, Help & about."],["new","Display: Font type (App font or System), Text size (Small, Medium, Large), Animation (Auto, On, Off) and Keep screen on (On or Off)."],["new","Sound: App volume and System volume sliders. The volume keys are now always E-Stop, and Voice commands moved to Drive tools."],["new","Vibration: On, On tap, Warning only or Off, and Vibration strength (Soft, Normal, High). Warnings are E-Stop, lost hub, low battery, tip-over, motor stall, weak signal and high temperature."],["new","Connection: Auto connect hub, Bluetooth, and Wifi direct: this phone makes its own WiFi network so an old phone with MK6 IP Camera can be the camera where there is no WiFi."],["new","Battery: Hub battery saver disconnects the hubs after 5, 10 or 15 minutes without driving, and Hub low battery warning at 5, 10, 20 or 30 % or Off."]]},
     {b:293,items:[["better","Settings is now seven rows in two groups (Driving, App); each opens its own page: Safety, Controls, Hubs & connection, Vibration & sound, Display, Backup & data, Help & about. Search still finds every setting."],["new","Vibration & sound: Vibrate for (All touches or Warnings only), Stick end click (a tick at full power and back at the middle), and Try the warning buzzes (E-Stop, lost hub, low battery, tip-over)."],["new","Hubs & connection: Connect when the app opens, Weak signal warning on or off, and Low hub battery warning at Off, 10, 15, 20, 25 or 30 %. A low hub battery now also buzzes."],["new","Controls: Volume buttons makes Volume Down an E-Stop key too (Volume Up always is). Display: Keep screen on: Driving (as before), Always, or Phone."]]},
     {b:292,items:[["new","LEGO hubs: the hub's own warnings (low voltage, high current, weak signal, over power) light up in Settings, Hubs, and an orange message shows at the top. You can have a warning stop every motor instead."],["new","Settings, Hubs: voltage, current and (Technic Hub) temperature for each LEGO hub."],["new","LEGO motors: a hub ramp for a smooth start and stop done in the hub, and a choice of brake, hold or coast when you let go (Channel settings)."],["new","Servo and end stops on LEGO hubs: Find ends turns the motor slowly each way until it stops, then offers the ends and centre. L and XL motors can count from their own zero, so the centre stays after the hub restarts."],["new","Drive straight: the Technic Hub's gyro keeps a tracked model on its heading while both tracks go the same way."],["new","Track markers: a coloured tile under the colour & distance sensor can make the model wait, slow down, reverse, stop or E-Stop."]]},
@@ -10958,8 +11344,8 @@ return API;
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTPV:'pv',bdTHL:'hl',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTW:'w',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','w'],meter:['cam','pv','hl','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
+    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTW:'w',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','w'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -11018,6 +11404,7 @@ return API;
       case 'ax': o='<circle cx="24" cy="10.5" r="8.5" fill="#4a4e54" stroke="#0b0b0b" stroke-width=".7"/>';[[0,-4],[4,0],[0,4],[-4,0]].forEach(function(q){o+='<circle cx="'+(24+q[0])+'" cy="'+(10.5+q[1])+'" r="1.6" fill="#16181b" stroke="#c9ced6" stroke-width=".5"/>'});o+='<circle cx="24" cy="10.5" r="1.9" fill="#95571E"/><rect x="23.5" y="9.2" width="1" height="2.6" fill="#1b1208"/><rect x="22.7" y="10" width="2.6" height="1" fill="#1b1208"/>';for(var ax=0;ax<8;ax++) o+='<rect x="'+(14.4+ax*2.5+(ax>3?.6:0))+'" y="20.4" width="1.8" height="2.4" rx=".4" fill="'+(ax>3&&ax<7?(ax>5?PAL.o:PAL.g):'#2e3540')+'"/>';break;
       case 'ro': o='<circle cx="24" cy="12" r="10.5" fill="'+D+'" stroke="'+S+'" stroke-width=".6"/>';[0,120,240].forEach(function(a){o+='<path d="M24 12 L22.6 3.5 Q24 2.4 25.4 3.5Z" fill="#c9ced6" transform="rotate('+a+' 24 12)"/>'});o+='<circle cx="24" cy="12" r="2" fill="'+Y+'"/>';break;
       case 'hl': o='<rect x="10" y="3" width="28" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 16h20" stroke="#5a6270" stroke-width=".8"/><path d="M15 14l18 -4" stroke="#ffc400" stroke-width="1.4"/><circle cx="24" cy="12" r="2" fill="#ffc400"/>';break;
+      case 'rk': o='<path d="M11 18a13 13 0 0 1 26 0" fill="none" stroke="#3a414c" stroke-width="3"/><path d="M11 18a13 13 0 0 1 9-12.4" fill="none" stroke="#1D9E75" stroke-width="3"/><path d="M20 5.6a13 13 0 0 1 8 0" fill="none" stroke="#EF9F27" stroke-width="3"/><path d="M24 18l-5-8" stroke="#ffc400" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="18" r="2" fill="#ffd84a"/>';break;
       case 'pv': o='<rect x="6" y="3" width="36" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 17q6-10 14-6" fill="none" stroke="#ffd84a" stroke-width="1" stroke-dasharray="1.5 2"/><rect x="27" y="7" width="9" height="5" rx="1.5" fill="#ffc400" transform="rotate(-20 31 9)"/>';break;
       case 'z': o='<text x="24" y="15.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#e8e8ea">12:30</text>';break;
       case 'wn': o='<rect x="8" y="9" width="12" height="7" rx="1.5" fill="#c79a2c"/><path d="M10 9v7M13 9v7M16 9v7" stroke="rgba(0,0,0,.35)" stroke-width=".7"/><path d="M20 9.5 L31 4" stroke="#e8e8ea" stroke-width=".8"/><circle cx="32" cy="4" r="1.8" fill="#2a303b" stroke="#8a93a0" stroke-width=".6"/><path d="M33.6 4v11" stroke="#e8e8ea" stroke-width=".8"/><path d="M33.6 15v2a1.6 1.6 0 1 1-1.6 1.6" fill="none" stroke="'+Y+'" stroke-width="1"/>'+pill(37,15,9,6,'42',D,Y);break;
