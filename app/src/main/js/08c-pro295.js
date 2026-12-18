@@ -353,7 +353,7 @@
             '<span class="chip '+(real?'g':'')+' rt">'+(real?p2ic('check')+'Real':'Waiting')+'</span>')+gs+od+
             p2Kv([['Average',(P2.n?(P2.sum/P2.n).toFixed(1):'0.0')+'<small>km/h</small>'],['Top',P2.top.toFixed(1)+'<small>km/h</small>'],['Wheel',g.wheel?g.wheel+'<small>mm</small>':'Off','y']])+'</div></div>')
           // the card is drawn at the sketch's own size and scaled to fit the widget
-          var cd=b.firstChild;b.classList.toggle('sm',b.clientWidth<240);if(cd&&cd.offsetHeight){var dash=!!el.closest('.dw')||document.documentElement.classList.contains('dash'),z;if(dash){b.style.height='';z=Math.min(1.6,b.clientWidth/340,b.clientHeight/cd.offsetHeight)}else{z=Math.min(1.15,b.clientWidth/340);b.style.height=Math.ceil(cd.offsetHeight*z)+'px'}cd.style.transform='scale('+z.toFixed(3)+')'}}}
+          var cd=b.firstChild;var dash=!!el.closest('.dw')||document.documentElement.classList.contains('dash');if(dash){b.style.height='';b.classList.remove('sm');var fh=cd&&cd.offsetHeight;/* build 299: a tall box keeps the whole card (title, Trip, Average/Top/Wheel); only when the whole card would be too small does it fall back to the meter alone */b.classList.toggle('sm',!fh||Math.min(b.clientWidth/340,b.clientHeight/fh)<0.6)}else b.classList.toggle('sm',b.clientWidth<240);if(cd&&cd.offsetHeight){var z;if(dash){z=Math.min(1.6,b.clientWidth/340,b.clientHeight/cd.offsetHeight)}else{z=Math.min(1.15,b.clientWidth/340);b.style.height=Math.ceil(cd.offsetHeight*z)+'px'}cd.style.transform='scale('+z.toFixed(3)+')'}}}
       requestAnimationFrame(loop)};
     requestAnimationFrame(loop)};
 

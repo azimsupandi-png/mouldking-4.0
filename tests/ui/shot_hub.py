@@ -146,7 +146,7 @@ async def main():
         await pg.wait_for_timeout(1500)
         print('RK natural', json.dumps(await pg.evaluate(RK)))
         await pg.screenshot(path=os.path.join(OUT, 'b299-rk-natural.png'))
-        for W, H in [(277, 250), (240, 250), (300, 300), (230, 250)]:
+        for W, H in [(238, 300)]:
             await pg.evaluate("([W,H])=>{const e=document.querySelector('#boardGrid .p2rk'),d=e.closest('.dw');Object.assign(d.style,{width:W+'px',height:H+'px'})}", [W, H])
             await pg.wait_for_timeout(500)
             print('RK', W, H, json.dumps(await pg.evaluate(RK)))

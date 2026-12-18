@@ -10974,7 +10974,7 @@ return API;
             '<span class="chip '+(real?'g':'')+' rt">'+(real?p2ic('check')+'Real':'Waiting')+'</span>')+gs+od+
             p2Kv([['Average',(P2.n?(P2.sum/P2.n).toFixed(1):'0.0')+'<small>km/h</small>'],['Top',P2.top.toFixed(1)+'<small>km/h</small>'],['Wheel',g.wheel?g.wheel+'<small>mm</small>':'Off','y']])+'</div></div>')
           // the card is drawn at the sketch's own size and scaled to fit the widget
-          var cd=b.firstChild;b.classList.toggle('sm',b.clientWidth<240);if(cd&&cd.offsetHeight){var dash=!!el.closest('.dw')||document.documentElement.classList.contains('dash'),z;if(dash){b.style.height='';z=Math.min(1.6,b.clientWidth/340,b.clientHeight/cd.offsetHeight)}else{z=Math.min(1.15,b.clientWidth/340);b.style.height=Math.ceil(cd.offsetHeight*z)+'px'}cd.style.transform='scale('+z.toFixed(3)+')'}}}
+          var cd=b.firstChild;var dash=!!el.closest('.dw')||document.documentElement.classList.contains('dash');if(dash){b.style.height='';b.classList.remove('sm');var fh=cd&&cd.offsetHeight;/* build 299: a tall box keeps the whole card (title, Trip, Average/Top/Wheel); only when the whole card would be too small does it fall back to the meter alone */b.classList.toggle('sm',!fh||Math.min(b.clientWidth/340,b.clientHeight/fh)<0.6)}else b.classList.toggle('sm',b.clientWidth<240);if(cd&&cd.offsetHeight){var z;if(dash){z=Math.min(1.6,b.clientWidth/340,b.clientHeight/cd.offsetHeight)}else{z=Math.min(1.15,b.clientWidth/340);b.style.height=Math.ceil(cd.offsetHeight*z)+'px'}cd.style.transform='scale('+z.toFixed(3)+')'}}}
       requestAnimationFrame(loop)};
     requestAnimationFrame(loop)};
 
@@ -11046,6 +11046,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:299,items:[["fix","Speed widget on the dashboard: a tall box now shows the whole card (title, Trip, Average, Top and Wheel) under the meter, not the meter alone with empty space below. Only a box too small for all of it shows the meter by itself."]]},
     {b:298,items:[["fix", "On a phone with a narrower screen or wider letters, Hubs & names no longer runs past the right edge: the (i), Find hub, Not connected and the lists all stay inside their boxes, and long lines wrap instead."]]},
     {b:297,items:[["better", "Hubs & names is one long page again, as before build 296: the list with its own pages is gone. The card gaps, the (i) beside its note and the Tilt meter fix stay."], ["fix", "When the hub link is lost, only the red HUB LINK LOST bar shows; the message with the same words no longer sits on top of it, and the bar sits above the tab bar instead of under it."]]},
     {b:296,items:[["better", "Hubs & names is now a short list, like Settings: Hub, Motors, and Button & safety, each row with its value. Tap a row to open its own page; Back goes to the list."], ["fix", "Hubs & names: the cards no longer touch; there is a clear gap between them."], ["fix", "Hubs & names: the (i) of a note sits beside its own text, long labels sit above their list, and the + button and its hint stay on Home, so nothing covers anything."], ["fix", "Tilt meter in a narrow column (landscape dashboard): the Level and Ring buttons sit under the readings and no longer cover the title."]]},
