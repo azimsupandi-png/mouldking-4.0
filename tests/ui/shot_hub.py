@@ -122,18 +122,28 @@ WIDE = r"""(()=>{const W=innerWidth,out=[];const all=[...document.querySelectorA
   out.push([n,Math.round(r.left),Math.round(r.right),c.width,c.minWidth,c.display,kids.length,(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,30)])}
  return {sw:document.documentElement.scrollWidth,bw:document.body.scrollWidth,W,n:out.length,leaf:out.filter(o=>o[6]===0).slice(0,30),top:out.slice(0,25)}})()"""
 
+STICK = r"""(()=>{const out=[];const root=document.getElementById('scrHome');
+ for(const e of root.querySelectorAll('*')){if(e.closest('svg')&&e.tagName!=='svg') continue;if(!e.getClientRects().length) continue;const p=e.parentElement;if(!p) continue;
+  const r=e.getBoundingClientRect(),q=p.getBoundingClientRect();if(r.width<2) continue;
+  const pc=getComputedStyle(p);const over=r.right-(q.right-parseFloat(pc.paddingRight)-parseFloat(pc.borderRightWidth));
+  if(over>1.5){const c=getComputedStyle(e);const nm=x=>x.tagName.toLowerCase()+(x.id?'#'+x.id:'')+(typeof x.className==='string'&&x.className?'.'+x.className.trim().split(/\s+/).slice(0,3).join('.'):'');
+   out.push([nm(e),'in '+nm(p),Math.round(over),Math.round(r.width),c.width,c.minWidth,c.whiteSpace,pc.display,(e.textContent||e.value||'').trim().replace(/\s+/g,' ').slice(0,28)])}}
+ return out.slice(0,45)})()"""
+
 async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
-        for w in (360, 390):
-            ctx = await b.new_context(viewport={'width': w, 'height': 800}, device_scale_factor=2)
-            pg = await fresh(ctx, False, True)
-            for v in ('home', 'h-hubs', 'drive', 'models', 'settings'):
-                await pg.evaluate("window.scrollTo(0,0);mk6Go(%r)" % v); await pg.wait_for_timeout(900)
-                print('WIDE', w, v, json.dumps(await pg.evaluate(WIDE)))
-                if w == 360 and v in ('home', 'h-hubs'):
-                    await view(pg, 'b298-%s-360.png' % v)
-            await pg.close(); await ctx.close()
+        for live in (False, True):
+            for w in (360, 300, 240):
+                ctx = await b.new_context(viewport={'width': w, 'height': 800}, device_scale_factor=2)
+                pg = await fresh(ctx, False, live)
+                await pg.evaluate("(()=>{const i=document.getElementById('hubN0');if(i){i.value='C+ Hub';i.dispatchEvent(new Event('input'));i.dispatchEvent(new Event('change'))}})()")
+                await pg.evaluate("window.scrollTo(0,0);mk6Go('h-hubs')"); await pg.wait_for_timeout(1200)
+                print('WIDE', live, w, json.dumps(await pg.evaluate(WIDE)))
+                print('STICK', live, w, json.dumps(await pg.evaluate(STICK)))
+                if w == 360:
+                    await whole(pg, 'b298-hubs-360-%s.png' % ('live' if live else 'off'), 360)
+                await pg.close(); await ctx.close()
         print('errors:', ERRS)
         await b.close()
     for n in sorted(os.listdir(OUT)):
