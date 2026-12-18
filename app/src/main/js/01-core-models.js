@@ -633,9 +633,25 @@ try{
         if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
       if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
       if(n) r[k]={b:b,a:a}});return r}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
     // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
-    hapFor:p.hapFor==='warn'?'warn':'all',endClk:p.endClk!==false,autoConn:p.autoConn===true,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,10,15,20,25,30],20),volBoth:p.volBoth===true,keep:['drive','always','off'].indexOf(p.keep)>=0?p.keep:'drive'}}
+    hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
+  /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
+     ac: Auto connect hub = connect when the app opens and again when the link drops (was two switches: relink, on by default, and autoConn).
+     vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
+     fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
+     wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
+  function prefs294(p,o){
+    var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=ac;
+    var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;
+    o.keep=p.keep==='off'?'off':'on';
+    o.sig=true;o.endClk=true; // build 294: no switch for these now; the Vibration mode decides whether they buzz
+    var f=+p.fs;o.fs=f===90?90:f>=115?120:100;
+    o.font=p.font==='sys'?'sys':'app';
+    o.saverMin=[0,5,10,15].indexOf(+p.saverMin)>=0?+p.saverMin:(p.saver===true?10:0);o.saver=o.saverMin>0;
+    o.wd=p.wd===true;o.wdPass=(typeof p.wdPass==='string'&&/^[A-Za-z0-9]{8,20}$/.test(p.wdPass))?p.wdPass:'';
+    o.wdCam=(typeof p.wdCam==='string'&&/^192\.168\.49\.\d{1,3}:\d{2,5}$/.test(p.wdCam))?p.wdCam:'';
+    return o}
   function cleanAlk(a){a=(a&&typeof a==='object')?a:{};var h=function(x){return (typeof x==='string'&&/^[0-9a-f]{64}$/.test(x))?x:''};
     var o={m:['pin','pat'].indexOf(a.m)>=0?a.m:'off',pin:h(a.pin),pat:h(a.pat),salt:(typeof a.salt==='string'&&/^[0-9a-f]{4,40}$/.test(a.salt))?a.salt:'',bio:a.bio===true,after:pickOf(a.after,[-1,1,5,15],1)};
     if(!o.salt||!o.pin||(o.m==='pat'&&!o.pat)){o.m='off';o.bio=false}return o}

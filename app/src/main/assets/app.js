@@ -633,9 +633,25 @@ try{
         if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
       if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
       if(n) r[k]={b:b,a:a}});return r}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
     // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
-    hapFor:p.hapFor==='warn'?'warn':'all',endClk:p.endClk!==false,autoConn:p.autoConn===true,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,10,15,20,25,30],20),volBoth:p.volBoth===true,keep:['drive','always','off'].indexOf(p.keep)>=0?p.keep:'drive'}}
+    hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
+  /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
+     ac: Auto connect hub = connect when the app opens and again when the link drops (was two switches: relink, on by default, and autoConn).
+     vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
+     fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
+     wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
+  function prefs294(p,o){
+    var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=ac;
+    var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;
+    o.keep=p.keep==='off'?'off':'on';
+    o.sig=true;o.endClk=true; // build 294: no switch for these now; the Vibration mode decides whether they buzz
+    var f=+p.fs;o.fs=f===90?90:f>=115?120:100;
+    o.font=p.font==='sys'?'sys':'app';
+    o.saverMin=[0,5,10,15].indexOf(+p.saverMin)>=0?+p.saverMin:(p.saver===true?10:0);o.saver=o.saverMin>0;
+    o.wd=p.wd===true;o.wdPass=(typeof p.wdPass==='string'&&/^[A-Za-z0-9]{8,20}$/.test(p.wdPass))?p.wdPass:'';
+    o.wdCam=(typeof p.wdCam==='string'&&/^192\.168\.49\.\d{1,3}:\d{2,5}$/.test(p.wdCam))?p.wdCam:'';
+    return o}
   function cleanAlk(a){a=(a&&typeof a==='object')?a:{};var h=function(x){return (typeof x==='string'&&/^[0-9a-f]{64}$/.test(x))?x:''};
     var o={m:['pin','pat'].indexOf(a.m)>=0?a.m:'off',pin:h(a.pin),pat:h(a.pat),salt:(typeof a.salt==='string'&&/^[0-9a-f]{4,40}$/.test(a.salt))?a.salt:'',bio:a.bio===true,after:pickOf(a.after,[-1,1,5,15],1)};
     if(!o.salt||!o.pin||(o.m==='pat'&&!o.pat)){o.m='off';o.bio=false}return o}
@@ -3411,9 +3427,9 @@ try{
   var wantLink=false,resumeAt=0,relinkTries=0;
   // battery: keep the screen awake while a hub is linked, and for 2 minutes after it stops; then let the phone dim as usual
   var AWK={on:null,tm:0};
-  // build 293: Settings › Display › Keep screen on: Driving (as before), Always, or Phone (the phone dims as usual)
+  // build 294: Settings › Display › Keep screen on: On (never dims while the app is open, the default) or Off (the phone dims as usual)
   function awake(on){clearTimeout(AWK.tm);var kp=store.prefs.keep;
-    if(kp==='always'||kp==='off'){var w=kp==='always';if(AWK.on!==w){AWK.on=w;try{NB&&NB.keepAwake&&NB.keepAwake(w)}catch(_){}}return}
+    if(kp==='on'||kp==='off'){var w=kp==='on';if(AWK.on!==w){AWK.on=w;try{NB&&NB.keepAwake&&NB.keepAwake(w)}catch(_){}}return}
     if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
     AWK.tm=setTimeout(function(){if(S.connected) return;AWK.on=false;try{NB&&NB.keepAwake&&NB.keepAwake(false)}catch(_){}},120000)}
   window.onHubState=function(s){
@@ -3517,12 +3533,16 @@ try{
   }
 
   // battery saver: after 5 s with every output at 0 the radio advertises less often; the first non-zero frame brings full rate back
+  // build 294: Settings › Battery › Hub battery saver 5, 10 or 15 min: after that long with every output at 0 the app
+  // disconnects from the hubs (LEGO hubs then switch themselves off); Connect drives again
   var SAV={idle:false,since:0};
   function saverStep(moving,now){
-    var on=!!store.prefs.saver&&RH()&&!!(NB&&NB.idle)&&S.connected&&hubMsg!=='Pairing…';
+    var mn=+store.prefs.saverMin||0,on=mn>0&&RH()&&S.connected&&hubMsg!=='Pairing…';
     if(!on||moving){SAV.since=0;if(SAV.idle){SAV.idle=false;try{NB.idle(false)}catch(_){}}return}
     if(!SAV.since) SAV.since=now;
-    if(!SAV.idle&&now-SAV.since>5000){SAV.idle=true;try{NB.idle(true)}catch(_){}}
+    if(!SAV.idle&&NB.idle&&now-SAV.since>5000){SAV.idle=true;try{NB.idle(true)}catch(_){}}
+    if(now-SAV.since>mn*60000*(window.__mk6SavScale||1)&&!S.play&&!S.rec&&!bdEditing){SAV.since=0;if(SAV.idle){SAV.idle=false;try{NB.idle(false)}catch(_){}}
+      link.click();feedback('warn');toast('Hubs disconnected after '+mn+' minutes without driving, to save their batteries. Tap Connect to drive again.',7000)}
   }
   window.mk6Saver=function(){return SAV.idle};
   function tick(){
@@ -3779,8 +3799,10 @@ try{
   syncSeq();
   // build 159: one short vibration per kind of action (follows the Vibration setting)
   // build 293: Vibrate for: All touches, or Warnings only (E-Stop, a lost hub, warnings and tip-over still buzz)
+  // build 294: Vibration On (taps and warnings), On tap (taps only), Warning only, Off (haptic false)
   function hapT(){return store.prefs.haptic!==false&&store.prefs.hapFor!=='warn'}
-  window.mk6HapT=hapT;var HAPWARN={estop:1,lost:1,warn:1,idle:1};
+  function hapW(){return store.prefs.haptic!==false&&store.prefs.hapFor!=='tap'}
+  window.mk6HapT=hapT;window.mk6HapW=hapW;var HAPWARN={estop:1,lost:1,warn:1,idle:1};
   // build 293: Stick end click: one tick when an on-screen stick reaches full power, one when it is back in the middle
   function stkEnd(o,m){if(!o) return;var e=m>=.97?2:m<=.06?0:1;if(e===o.e) return;var was=o.e;o.e=e;if(e===2) o.far=1;
     var on=store.prefs.endClk!==false&&hapT();if(e===0){var f=o.far;o.far=0;if(on&&f&&was!=null) mk6Hap('tap')}else if(e===2&&on&&was!==2) mk6Hap('limit')}
@@ -3797,8 +3819,10 @@ try{
 
   // ---- Feedback (sound, vibration), toast, safety ----
   var AC=null, toastEl=$('#toast'), toastTimer=0;
+  // build 294: Settings › Sound › App volume (0-100 %, 100 % = the loudness before)
+  function appVol(){var v=+store.prefs.vol;return isFinite(v)?Math.max(0,Math.min(100,v))/100:1}
   function beep(freqs,dur){
-    if(!store.prefs.sound) return;
+    var av=appVol();if(!av) return;
     try{
       AC=AC||new (window.AudioContext||window.webkitAudioContext)();
       if(AC.state==='suspended'&&AC.resume) AC.resume();
@@ -3806,7 +3830,7 @@ try{
       freqs.forEach(function(f,i){
         var o=AC.createOscillator(),g=AC.createGain(),st=t+i*dur;
         o.type='square';o.frequency.value=f;
-        g.gain.setValueAtTime(0.07,st);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
+        g.gain.setValueAtTime(0.07*av,st);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
         o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+dur);
       });
     }catch(e){}
@@ -3815,13 +3839,13 @@ try{
   var FBLAST={};
   // a short click, used by the dial selector for each position (follows the Sound setting)
   function clickSnd(){
-    if(!store.prefs.sound) return;
+    var av=appVol();if(!av) return;
     try{
       AC=AC||new (window.AudioContext||window.webkitAudioContext)();
       if(AC.state==='suspended'&&AC.resume) AC.resume();
       var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
       o.type='square';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(700,t+.025);
-      g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
+      g.gain.setValueAtTime(.06*av,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
       o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.035);
     }catch(e){}
   }
@@ -3829,7 +3853,7 @@ try{
     var f=FB[kind];if(!f) return;
     if(kind==='warn'||kind==='idle'){var nw=Date.now();if(nw-(FBLAST.w||0)<2500) return;FBLAST.w=nw}
     if(f[0].length) beep(f[0],f[1]);
-    if(store.prefs.haptic&&(HAPWARN[kind]||store.prefs.hapFor!=='warn')&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
+    if((HAPWARN[kind]?hapW():hapT())&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
   }
   // a toast with Undo for 6 s after something is deleted
   var UNDO={el:null,tm:0};
@@ -5291,7 +5315,10 @@ try{
   /* ---- WiFi camera (an old phone as the camera) ---- */
   // "192.168.1.20:8080" -> "http://192.168.1.20:8080/video"; only http and https addresses
   function camUrl(u){
-    u=String(u||'').trim();if(!u) return '';
+    u=String(u||'').trim();
+    // build 294: with Settings › Connection › Wifi direct on, an empty address or an old Wifi direct address (192.168.49.x) uses the camera found there
+    var wc=store.prefs.wd&&store.prefs.wdCam;if(wc&&(!u||/^(https?:\/\/)?192\.168\.49\.\d+(:\d+)?\/?$/i.test(u))) u=wc;
+    if(!u) return '';
     if(!/^[a-z]+:\/\//i.test(u)) u='http://'+u;
     var m=/^(https?:\/\/[^\s\/?#]+)(\/[^\s]*)?$/i.exec(u);if(!m) return '';
     return m[1]+(m[2]&&m[2]!=='/'?m[2]:'/video');
@@ -7818,7 +7845,7 @@ try{
     $('#lang').value=store.prefs.lang;
   }
   optSound.addEventListener('change',function(){store.prefs.sound=optSound.checked;save();if(optSound.checked) beep([700,900],0.09)});
-  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=optRelink.checked;save()});
+  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=store.prefs.ac=store.prefs.autoConn=optRelink.checked;save()});
   optHaptic.addEventListener('change',function(){store.prefs.haptic=optHaptic.checked;save();if(optHaptic.checked) feedback('ok')});
   syncSafety();syncApp();
 
@@ -8351,8 +8378,8 @@ try{
   var V2IC={"home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "drive": "<path d=\"M10.07 11.483 2.341 9.412\" /><path d=\"M12 22v-8\" /><path d=\"m13.933 11.483 7.728-2.071\" /><circle cx=\"12\" cy=\"12\" r=\"10\" /><circle cx=\"12\" cy=\"12\" r=\"2\" />", "models": "<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\" /><path d=\"m3.3 7 8.7 5 8.7-5\" /><path d=\"M12 22V12\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "bt": "<path d=\"m7 7 10 10-5 5V2l5 5L7 17\" />", "hub": "<path d=\"M12 20v2\" /><path d=\"M12 2v2\" /><path d=\"M17 20v2\" /><path d=\"M17 2v2\" /><path d=\"M2 12h2\" /><path d=\"M2 17h2\" /><path d=\"M2 7h2\" /><path d=\"M20 12h2\" /><path d=\"M20 17h2\" /><path d=\"M20 7h2\" /><path d=\"M7 20v2\" /><path d=\"M7 2v2\" /><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" /><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\" />", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"M12 8v4\" /><path d=\"M12 16h.01\" />", "sync": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />", "vibe": "<path d=\"m2 8 2 2-2 2 2 2-2 2\" /><path d=\"m22 8-2 2 2 2-2 2 2 2\" /><rect x=\"8\" y=\"5\" width=\"8\" height=\"14\" rx=\"2\" />", "cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /><path d=\"M22 10v6\" /><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />", "rec": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />", "seq": "<path d=\"M21 5H3\" /><path d=\"M10 12H3\" /><path d=\"M10 19H3\" /><path d=\"M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z\" />", "pen": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />", "unlink": "<path d=\"m11 6 1.5-1.5a5 5 0 018.415 3.51A5 5 0 0119.5 11.5L18 13\" /><path d=\"m13 18-1.5 1.5a5 5 0 01-8.415-3.51A5 5 0 014.5 12.5L6 11\" /><path d=\"M17 20v2\" /><path d=\"M2 7h2\" /><path d=\"M20 17h2\" /><path d=\"M7 2v2\" />", "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />", "minus": "<path d=\"M5 12h14\" />", "search": "<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />", "more": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />", "chev": "<path d=\"m9 18 6-6-6-6\" />", "down": "<path d=\"m6 9 6 6 6-6\" />", "save": "<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />", "load": "<path d=\"M12 3v12\" /><path d=\"m17 8-5-5-5 5\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />", "tilt": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />", "pad": "<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />", "list": "<path d=\"M3 5h.01\" /><path d=\"M3 12h.01\" /><path d=\"M3 19h.01\" /><path d=\"M8 5h13\" /><path d=\"M8 12h13\" /><path d=\"M8 19h13\" />", "q": "<circle cx=\"12\" cy=\"12\" r=\"8.6\" stroke-dasharray=\"2.4 2.4\"/><path d=\"M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.6M12 16.8v.1\"/>"};
   V2IC.phone="<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />";V2IC.pad="<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> <line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> <line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> <line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> <path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />";
   function v2Ic(k,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+(V2IC[k]||'')+'</svg>'}
-  var V2PARENT={'h-prob':'home','h-help':'home','h-wire':'home','h-bud':'home','h-cal':'home','h-wck':'home','h-diag':'home','h-hubs':'home','d-rec':'drive','d-seq':'drive','d-qa':'drive','s-disp':'settings','s-saf':'settings','s-in':'settings','s-hub':'settings','s-vib':'settings','s-abt':'settings',medit:'models','m-ch':'medit',tpl:'models',safety:'s-saf',backup:'settings','m-tilt':'drive','m-pad':'drive','m-app':'settings','m-log':'drive'};
-  var V2TITLE={'h-prob':'Tests','h-help':'Something wrong?','h-wire':'Hub wiring','h-bud':'Tests','h-cal':'Tests','h-wck':'Tests','h-diag':'Link diagnostics','h-hubs':'Hubs & names','d-rec':'Record & replay','d-seq':'Sequences','d-qa':'Quick actions','s-disp':'Display','s-saf':'Safety','s-in':'Controls','s-hub':'Hubs & connection','s-vib':'Vibration & sound','s-abt':'Help & about',medit:'Model settings','m-ch':'Channels & motors',tpl:'Templates',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App','m-log':'Frames sent'};
+  var V2PARENT={'h-prob':'home','h-help':'home','h-wire':'home','h-bud':'home','h-cal':'home','h-wck':'home','h-diag':'home','h-hubs':'home','d-rec':'drive','d-seq':'drive','d-qa':'drive','s-disp':'settings','s-saf':'settings','s-snd':'settings','s-hub':'settings','s-vib':'settings','s-bat':'settings','s-abt':'settings',medit:'models','m-ch':'medit',tpl:'models',safety:'s-saf',backup:'settings','m-tilt':'drive','m-pad':'drive','m-app':'settings','m-log':'drive'};
+  var V2TITLE={'h-prob':'Tests','h-help':'Something wrong?','h-wire':'Hub wiring','h-bud':'Tests','h-cal':'Tests','h-wck':'Tests','h-diag':'Link diagnostics','h-hubs':'Hubs & names','d-rec':'Record & replay','d-seq':'Sequences','d-qa':'Quick actions','s-disp':'Display','s-saf':'Safety','s-snd':'Sound','s-hub':'Connection','s-vib':'Vibration','s-bat':'Battery','s-abt':'Help & about',medit:'Model settings','m-ch':'Channels & motors',tpl:'Templates',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App','m-log':'Frames sent'};
   var V2UI={};try{V2UI=JSON.parse(localStorage.getItem('mk6ui')||'{}')||{}}catch(_){V2UI={}}
   function v2UiSave(){try{localStorage.setItem('mk6ui',JSON.stringify(V2UI))}catch(_){}}
   function v2Tab(v){if(/^h-/.test(v)) return 'home';if(/^d-/.test(v)||v==='m-tilt'||v==='m-pad'||v==='m-log') return 'drive';return (v==='home'||v==='drive')?v:(v==='models'||v==='medit'||v==='tpl'||v==='m-ch')?'models':'settings'}
@@ -8367,6 +8394,7 @@ try{
     if(v==='hub') v='home'; // the hub cards now live on Home
     if(v==='m-app') v='settings'; // the App options now live under Settings › Experience
     if(v==='s-ctl') v='s-vib'; // build 293: Sound & connection became Vibration & sound and Hubs & connection
+    if(v==='s-in') v='settings'; // build 294: the Controls page is gone (voice commands are on Drive, the volume keys are always E-Stop)
     if(v==='tpl'){var tc=document.getElementById('tpCopy');if(tc) tc.hidden=!(C.board&&C.board.length)}
     if(store.prefs.kid&&store.prefs.kid.on&&(v2Tab(v)==='models'||v2Tab(v)==='settings'||/^[hdm]-/.test(v))){if(window.mk6Kid) window.mk6Kid.exit();return} // kids mode: no settings or model editing without the PIN
     // build 260: leaving the Gamepad page goes back to pad 1's settings
@@ -8673,49 +8701,73 @@ try{
     toast(on?'Practice mode: no hub is used, outputs are only shown.':'Practice mode off.');
   }
   function v2Fire(el){if(!el) return;try{el.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}}
-  // build 228: Vibration and Click sound are two switches
-  v2Click('#sFb',function(){
-    var on=!store.prefs.haptic,c=$('#optHaptic');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
-    store.prefs.haptic=on;save();v2Paint();if(on) feedback('ok');
-  });
-  // build 273: Vibration strength: Light (the old feel), Normal, Strong; each tap plays the new strength
-  v2Click('#sFbS',function(){var v=hapLvl();store.prefs.hapS=v>=3?1:v+1;save();hapSend();v2Paint();feedback('ok')});
-  v2Click('#sSnd',function(){
-    var on=!store.prefs.sound,c=$('#optSound');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
-    store.prefs.sound=on;save();v2Paint();if(on) feedback('ok');
-  });
-  // reconnect and full screen switches drive the stored checkboxes, so the old handlers keep doing the work
-  [['#sRelink','#optRelink'],['#sFull','#optFull']].forEach(function(q){v2Click(q[0],function(){var c=$(q[1]);c.checked=!c.checked;v2Fire(c);v2Paint()})});
-  // ---- build 293: the new rows on the Settings pages ----
-  function s293Set(k,v,msg){store.prefs[k]=v;save();s293Paint();if(msg) toast(msg,2600)}
-  // Vibrate for: All touches / Warnings only (the row switches between the two, the buttons pick one)
-  v2Click('#sVibFor',function(){s293Set('hapFor',store.prefs.hapFor==='warn'?'all':'warn');feedback('warn')});
-  Array.prototype.forEach.call(document.querySelectorAll('#sVibSeg [data-f]'),function(b){b.addEventListener('click',function(){s293Set('hapFor',b.getAttribute('data-f'));if(b.getAttribute('data-f')==='all') feedback('tap')})});
-  v2Click('#sEnd',function(){s293Set('endClk',store.prefs.endClk===false);if(store.prefs.endClk) mk6Hap('limit')});
-  // Try the warning buzzes: four buttons under the row, each plays that warning's own vibration
-  v2Click('#sTry',function(){var l=$('#sTryL'),b=$('#sTry');if(!l) return;l.hidden=!l.hidden;b.setAttribute('aria-expanded',String(!l.hidden))});
-  var TRYK={estop:['estop',[90,70,90]],lost:['lost',[300]],bat:['warn',[200,100,200,100,200]],tip:['estop',[90,70,90]]};
-  Array.prototype.forEach.call(document.querySelectorAll('#sTryL [data-k]'),function(b){b.addEventListener('click',function(){var k=TRYK[b.getAttribute('data-k')];if(!k) return;
-    if(store.prefs.haptic===false){toast('Vibration is off, so warnings do not buzz. Turn on Vibration above.',3500);return}
-    hapSend();if(NB&&NB.haptic){try{NB.haptic(k[0])}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(k[1].map(function(x,i){return i%2?x:hapMs(x)}))}catch(_){}}})});
-  v2Click('#sAuto',function(){s293Set('autoConn',!store.prefs.autoConn,store.prefs.autoConn?null:'Next time the app opens, it connects to this model\u2019s hubs.')});
-  v2Click('#sSig',function(){s293Set('sig',store.prefs.sig===false)});
-  var LOWB=[0,10,15,20,25,30];
-  v2Click('#sLowB',function(){var i=LOWB.indexOf(store.prefs.lowBat);s293Set('lowBat',LOWB[(i+1)%LOWB.length])});
-  function volSend(){try{if(NB&&NB.volBoth) NB.volBoth(!!store.prefs.volBoth)}catch(_){}}
-  v2Click('#sVol',function(){s293Set('volBoth',!store.prefs.volBoth,store.prefs.volBoth?null:'Volume Up and Volume Down now both turn on E-Stop.');volSend()});
-  volSend();
-  var KEEPS=['drive','always','off'],KEEPV={drive:['Driving','While a hub is linked, and 2 minutes after'],always:['Always','Never dims while the app is open'],off:['Phone','The phone dims as usual']};
-  v2Click('#sKeep',function(){s293Set('keep',KEEPS[(KEEPS.indexOf(store.prefs.keep)+1)%3]);if(window.mk6Awake) window.mk6Awake()});
-  function s293Paint(){
-    var sw=function(id,on){var b=$('#'+id);if(b&&b.getAttribute('aria-checked')!==String(!!on)) b.setAttribute('aria-checked',String(!!on))};
-    var hp=store.prefs.haptic!==false,wf=store.prefs.hapFor==='warn';
-    ['#sVibFor','#sVibSeg','#sEnd'].forEach(function(q){var e=$(q);if(e&&e.hidden!==!hp) e.hidden=!hp});
-    Array.prototype.forEach.call(document.querySelectorAll('#sVibSeg [data-f]'),function(b){var on=(b.getAttribute('data-f')==='warn')===wf;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
-    sw('sEnd',store.prefs.endClk!==false);sw('sAuto',store.prefs.autoConn);sw('sSig',store.prefs.sig!==false);sw('sVol',store.prefs.volBoth);
-    v2T($('#sLowBV'),store.prefs.lowBat?store.prefs.lowBat+'%':'Off');
-    var kv=KEEPV[store.prefs.keep]||KEEPV.drive,kr=$('#sKeep');v2T($('#sKeepV'),kv[0]);if(kr) v2T(kr.querySelector('.li-sub'),kv[1]);
+  // full screen switch drives the stored checkbox, so the old handler keeps doing the work
+  [['#sFull','#optFull']].forEach(function(q){v2Click(q[0],function(){var c=$(q[1]);c.checked=!c.checked;v2Fire(c);v2Paint()})});
+  // ---- build 294: Azim's Settings list. Each choice is a row (tap = the next choice) with its buttons under it ----
+  function s294Set(k,v,msg){store.prefs[k]=v;save();s294Paint();if(msg) toast(msg,2600)}
+  function segPick(id,fn){var g=$('#'+id);if(g) g.addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b) fn(b.getAttribute('data-f'))})}
+  function segPaint(id,v){var g=$('#'+id);if(!g) return;Array.prototype.forEach.call(g.querySelectorAll('[data-f]'),function(b){var on=b.getAttribute('data-f')===String(v);if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))})}
+  // Vibration: On (taps and warnings), On tap, Warning only, Off
+  var VIBM=['on','tap','warn','off'],VIBL={on:'On',tap:'On tap',warn:'Warning only',off:'Off'};
+  function vibMode(){var p=store.prefs;return p.haptic===false?'off':p.hapFor==='warn'?'warn':p.hapFor==='tap'?'tap':'on'}
+  function vibSet(m){var p=store.prefs,was=vibMode();p.haptic=m!=='off';if(m!=='off') p.hapFor=m==='on'?'all':m;
+    var c=$('#optHaptic');if(c&&c.checked!==p.haptic){c.checked=p.haptic;v2Fire(c)}save();s294Paint();
+    if(m!==was){if(m==='on'||m==='tap') feedback('ok');else if(m==='warn') feedback('warn')}}
+  v2Click('#sFb',function(){vibSet(VIBM[(VIBM.indexOf(vibMode())+1)%4])});
+  segPick('sVibSeg',vibSet);
+  // Vibration strength: Soft, Normal, High (1, 2, 3); each pick plays the new strength
+  function hapStr(v){store.prefs.hapS=v;save();hapSend();s294Paint();if(store.prefs.haptic!==false&&NB&&NB.haptic){try{NB.haptic('ok')}catch(_){}}}
+  v2Click('#sFbS',function(){var v=hapLvl();hapStr(v>=3?1:v+1)});
+  segPick('sFbSSeg',function(f){hapStr(+f)});
+  // Sound: App volume (the app's beeps and clicks) and System volume (the phone's media volume)
+  (function(){
+    var a=$('#sAppVol'),sy=$('#sSysVol'),tm=0;
+    if(a){a.addEventListener('input',function(){store.prefs.vol=+a.value;store.prefs.sound=store.prefs.vol>0;var c=$('#optSound');if(c) c.checked=store.prefs.sound;s294Paint()});
+      a.addEventListener('change',function(){save();clearTimeout(tm);tm=setTimeout(function(){feedback('ok')},60)})}
+    if(sy) sy.addEventListener('input',function(){try{if(NB&&NB.setSysVol) NB.setSysVol(+sy.value)}catch(_){}v2T($('#sSysVolV'),sy.value+'%')});
+  })();
+  function sysVol(){try{if(NB&&NB.sysVol){var v=+NB.sysVol();return isFinite(v)&&v>=0?Math.round(v):-1}}catch(_){}return -1}
+  window.mk6SysVol=function(){s294Paint()};
+  // Connection: Auto connect hub (when the app opens, and again when the link drops)
+  v2Click('#sAuto',function(){var on=!store.prefs.ac;store.prefs.ac=on;store.prefs.relink=on;store.prefs.autoConn=on;var c=$('#optRelink');if(c) c.checked=on;save();s294Paint();
+    if(on) toast('The app connects to this model\u2019s hubs when it opens, and again if the link drops.',3200)});
+  // Bluetooth: on asks the phone to turn it on; Android lets only the phone turn it off, so off opens its Bluetooth settings
+  v2Click('#sBt',function(){var on=S.bt!==false;
+    if(!on){try{if(NB&&NB.btEnable){NB.btEnable();return}}catch(_){}}
+    try{if(NB&&NB.btSettings){NB.btSettings();toast(on?'Turn Bluetooth off in the phone\u2019s settings. Hubs disconnect while it is off.':'Turn Bluetooth on in the phone\u2019s settings.',3500);return}}catch(_){}
+    toast('Bluetooth works in the Android app.')});
+  // Battery: Hub battery saver (5, 10, 15 min, Off) and Hub low battery warning (5, 10, 20, 30 %, Off)
+  var SAVM=[5,10,15,0],LOWB=[5,10,20,30,0];
+  v2Click('#sSaver',function(){s294Set('saverMin',SAVM[(SAVM.indexOf(+store.prefs.saverMin||0)+1)%4]);store.prefs.saver=store.prefs.saverMin>0;save()});
+  segPick('sSaverSeg',function(f){s294Set('saverMin',+f);store.prefs.saver=store.prefs.saverMin>0;save()});
+  v2Click('#sLowB',function(){var i=LOWB.indexOf(+store.prefs.lowBat||0);s294Set('lowBat',LOWB[(i+1)%LOWB.length])});
+  segPick('sLowBSeg',function(f){s294Set('lowBat',+f)});
+  // Display: Keep screen on (On / Off)
+  v2Click('#sKeep',function(){s294Set('keep',store.prefs.keep==='off'?'on':'off');if(window.mk6Awake) window.mk6Awake()});
+  // the volume keys are always E-Stop while the app is open (build 294; build 293 had a switch for Volume Down)
+  try{if(NB&&NB.volBoth) NB.volBoth(true)}catch(_){}
+  function s294Paint(){
+    var p=store.prefs,sw=function(id,on){var b=$('#'+id);if(b&&b.getAttribute('aria-checked')!==String(!!on)) b.setAttribute('aria-checked',String(!!on))};
+    var vm=vibMode(),lv=hapLvl(),SL=['','Soft','Normal','High'];
+    v2T($('#sFbV'),VIBL[vm]);segPaint('sVibSeg',vm);
+    v2T($('#sFbSV'),SL[lv]);segPaint('sFbSSeg',lv);
+    ['#sFbS','#sFbSSeg'].forEach(function(q){var e=$(q);if(e&&e.hidden!==(vm==='off')) e.hidden=vm==='off'});
+    v2T($('#sVibV'),VIBL[vm]+(vm==='off'?'':' \u00b7 '+SL[lv]));
+    var av=Math.max(0,Math.min(100,Math.round(+p.vol||0))),a=$('#sAppVol');if(a&&document.activeElement!==a&&+a.value!==av) a.value=av;
+    v2T($('#sAppVolV'),av?av+'%':'Off');var ar=$('#sAppVolR');if(ar) ar.classList.toggle('off',!av);
+    var sv=(/^s(ettings|-snd)$/.test(V2.v)||s294Paint.sv===undefined)?(s294Paint.sv=sysVol()):s294Paint.sv,sy=$('#sSysVol'),sr=$('#sSysVolR');
+    if(sy){if(sy.disabled!==(sv<0)) sy.disabled=sv<0;if(sv>=0&&document.activeElement!==sy&&+sy.value!==sv) sy.value=sv}
+    if(sr) sr.classList.toggle('off',sv<0);v2T($('#sSysVolV'),sv>=0?sv+'%':'\u2013');v2T($('#sSysVolS'),sv>=0?'The phone\u2019s media volume':'Works in the Android app');
+    v2T($('#sSndV'),'App '+(av?av+'%':'off'));
+    sw('sAuto',p.ac);var bt=S.bt!==false;sw('sBt',bt);var bs=$('#sBt .li-sub');if(bs) v2T(bs,bt?'On: hubs can connect':'Off: hubs cannot connect. Tap to turn on');
+    v2T($('#sConV'),'Auto connect '+(p.ac?'on':'off'));
+    var sm=+p.saverMin||0;v2T($('#sSaverV'),sm?sm+' min':'Off');segPaint('sSaverSeg',sm);
+    var lb=+p.lowBat||0;v2T($('#sLowBV'),lb?lb+'%':'Off');segPaint('sLowBSeg',lb);
+    v2T($('#sBatV'),sm?'Saver '+sm+' min':'Saver off');var bm=$('#sNavT .li-sub');if(bm&&bm.lastChild&&bm.lastChild.nodeType===3){var tx=lb?' \u00b7 low battery at '+lb+'%':' \u00b7 low battery warning off';if(bm.lastChild.nodeValue!==tx) bm.lastChild.nodeValue=tx}
+    sw('sKeep',p.keep!=='off');
+    if(window.mk6WdPaint) window.mk6WdPaint();
   }
+  var s293Paint=s294Paint;
 
   // ---- 5 · Hub: output LEDs, channel-test knobs with LED rings, add a second / third hub ----
   // ---- Hub wiring view: the MK6 hub with its six ports, plugs, cables and the part on each port (part pictures in img/pf) ----
@@ -9646,9 +9698,8 @@ return API;
     }
     // settings values
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
-    $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
-    $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));if(typeof s293Paint==='function') s293Paint();
-    var fbs=$('#sFbS');if(fbs){if(fbs.hidden!==!store.prefs.haptic) fbs.hidden=!store.prefs.haptic;v2T($('#sFbSV'),['','Light','Normal','Strong'][hapLvl()])}hapSend();var ssn=$('#sSnd');if(ssn) ssn.setAttribute('aria-checked',String(!!store.prefs.sound));
+    $('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
+    if(typeof s294Paint==='function') s294Paint();hapSend();
 
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
@@ -10028,17 +10079,25 @@ return API;
     var dm=true;
     if(PAL.g!==(cb?PALCB.g:PAL0.g)||DIRMK!==dm){palSet(cb);DIRMK=dm;if(typeof syncBoard==='function'&&R2._pal!==undefined) syncBoard()}R2._pal=1;
     var fs=store.prefs.fs||100;if(R2._fs!==fs){R2._fs=fs;try{if(NB&&NB.textZoom) NB.textZoom(fs)}catch(_){}}
-    v2T($('#sAnimV'),{on:'On',off:'Off',auto:'Follow phone'}[store.prefs.anim||'on']);
-    v2T($('#sTextV'),fs>=130?'Largest':fs>=115?'Large':'Normal');
+    // build 294: Text size Small / Medium / Large, Animation Auto / On / Off, Font type App font / System
+    var an=store.prefs.anim||'on';v2T($('#sAnimV'),{on:'On',off:'Off',auto:'Auto'}[an]);segPaint('sAnimSeg',an);
+    v2T($('#sTextV'),fs>=120?'Large':fs<=90?'Small':'Medium');segPaint('sTextSeg',fs>=120?120:fs<=90?90:100);
+    var fo=store.prefs.font==='sys'?'sys':'app';if((R2.getAttribute('data-font')||'app')!==fo) R2.setAttribute('data-font',fo);v2T($('#sFontV'),fo==='sys'?'System':'App font');segPaint('sFontSeg',fo);
   }
   (function(){var t=$('#sTheme');if(t) t.addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(!b) return;var v=b.getAttribute('data-th');
     store.prefs.hc=v==='hc';store.prefs.ui=v==='light'?'light':v==='auto'?'auto':'dark';save();v2Theme();feedback('tap')})})();
   try{var mqL=matchMedia('(prefers-color-scheme: light)'),mqF=function(){if(store.prefs.ui==='auto') v2Theme()};if(mqL.addEventListener) mqL.addEventListener('change',mqF);else if(mqL.addListener) mqL.addListener(mqF)}catch(_){}
   v2Click('#sHC',function(){store.prefs.hc=!store.prefs.hc;save();v2Theme();});
   v2Click('#sCB',function(){store.prefs.cb=!store.prefs.cb;save();v2Theme();toast(store.prefs.cb?'Colour-blind colours on: blue, orange and vermillion.':'Normal colours.')});
-  v2Click('#sAnim',function(){var a=store.prefs.anim||'on';store.prefs.anim=a==='on'?'off':a==='off'?'auto':'on';save();v2Theme();feedback('tap')});
-  v2Click('#sText',function(){var f=store.prefs.fs||100;store.prefs.fs=f>=130?100:f>=115?130:115;save();v2Theme();feedback('ok');
-    if(!(NB&&NB.textZoom)) toast('Text size works in the Android app.')});
+  function animSet(a){store.prefs.anim=a;save();v2Theme();feedback('tap')}
+  v2Click('#sAnim',function(){var a=store.prefs.anim||'on';animSet(a==='auto'?'on':a==='on'?'off':'auto')});
+  segPick('sAnimSeg',animSet);
+  function textSet(f){store.prefs.fs=f;save();v2Theme();feedback('ok');if(!(NB&&NB.textZoom)) toast('Text size works in the Android app.')}
+  v2Click('#sText',function(){var f=store.prefs.fs||100;textSet(f<=90?100:f>=120?90:120)});
+  segPick('sTextSeg',function(v){textSet(+v)});
+  function fontSet(f){store.prefs.font=f;save();v2Theme();feedback('tap')}
+  v2Click('#sFont',function(){fontSet(store.prefs.font==='sys'?'app':'sys')});
+  segPick('sFontSeg',fontSet);
 
   // ---- Safety centre: one score for every protection, with the next best step ----
   var SFI=[
@@ -10069,14 +10128,14 @@ return API;
   }
   // ---- Search every setting by name ----
   var SR_SCR=[['#scrSet','settings'],['#wrCard','h-wire'],['#wrBudget','h-bud'],['#hubDiag','h-diag'],['#hubAdv','h-hubs'],['#hubCard','h-hubs'],['#scrHome','home'],['#calCard','h-cal'],['#wckCard','h-wck'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
-  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-saf':'Settings › Safety','s-in':'Settings › Controls','s-hub':'Settings › Hubs & connection','s-vib':'Settings › Vibration & sound','s-abt':'Settings › Help & about',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-saf':'Settings › Safety','s-snd':'Settings › Sound','s-hub':'Settings › Connection','s-vib':'Settings › Vibration','s-bat':'Settings › Battery','s-abt':'Settings › Help & about',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
   var SR_EXTRA=[['Lock board','Stop changes to the board layout','drive','#bdLock','locked layout'],['Lock hub wiring','Stop changes to the wiring picture','h-wire','#wrLock','locked'],
     // build 268: the channel cards (Channel settings) and the H-hub options
     ['Reverse top speed','Channels & motors \u203a a channel \u203a Channel settings','m-ch','#chCard','channel settings reverse smoothing curve max power start power'],
     ['Smart motor mode','Servo, end stops, range, motor position (H-hubs)','m-ch','#chCard','servo end stops position zero centre range turns'],
     ['Stall protection','Per H4.0 / H6.0 hub: Off, On or Don\u2019t change','h-hubs','#hStallBox','stall blocked motor jerk'],
     ['LEGO hubs','LEGO Control+ (Technic hub), PoweredUp (City hub) and Move Hub: hub type, Find hub, M, L and XL motors, colour & distance sensor','h-hubs','#hubCard','lego powered up control plus technic city boost move hub sensor colour color distance 88012 88009 88008 88013 88014 88006 88007']];
-  var SR_PG={'sg-s':'s-saf','sg-i':'s-in','sg-h':'s-hub','sg-v':'s-vib','sg-d':'s-disp','sg-a':'s-abt'};
+  var SR_PG={'sg-s':'s-saf','sg-o':'s-snd','sg-h':'s-hub','sg-v':'s-vib','sg-d':'s-disp','sg-b':'s-bat','sg-a':'s-abt'};
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};
@@ -10564,6 +10623,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:294,items:[["better","Settings has a new layout: Display, Sound, Vibration, Connection, Battery, Safety, Backup & data, Help & about."],["new","Display: Font type (App font or System), Text size (Small, Medium, Large), Animation (Auto, On, Off) and Keep screen on (On or Off)."],["new","Sound: App volume and System volume sliders. The volume keys are now always E-Stop, and Voice commands moved to Drive tools."],["new","Vibration: On, On tap, Warning only or Off, and Vibration strength (Soft, Normal, High). Warnings are E-Stop, lost hub, low battery, tip-over, motor stall, weak signal and high temperature."],["new","Connection: Auto connect hub, Bluetooth, and Wifi direct: this phone makes its own WiFi network so an old phone with MK6 IP Camera can be the camera where there is no WiFi."],["new","Battery: Hub battery saver disconnects the hubs after 5, 10 or 15 minutes without driving, and Hub low battery warning at 5, 10, 20 or 30 % or Off."]]},
     {b:293,items:[["better","Settings is now seven rows in two groups (Driving, App); each opens its own page: Safety, Controls, Hubs & connection, Vibration & sound, Display, Backup & data, Help & about. Search still finds every setting."],["new","Vibration & sound: Vibrate for (All touches or Warnings only), Stick end click (a tick at full power and back at the middle), and Try the warning buzzes (E-Stop, lost hub, low battery, tip-over)."],["new","Hubs & connection: Connect when the app opens, Weak signal warning on or off, and Low hub battery warning at Off, 10, 15, 20, 25 or 30 %. A low hub battery now also buzzes."],["new","Controls: Volume buttons makes Volume Down an E-Stop key too (Volume Up always is). Display: Keep screen on: Driving (as before), Always, or Phone."]]},
     {b:292,items:[["new","LEGO hubs: the hub's own warnings (low voltage, high current, weak signal, over power) light up in Settings, Hubs, and an orange message shows at the top. You can have a warning stop every motor instead."],["new","Settings, Hubs: voltage, current and (Technic Hub) temperature for each LEGO hub."],["new","LEGO motors: a hub ramp for a smooth start and stop done in the hub, and a choice of brake, hold or coast when you let go (Channel settings)."],["new","Servo and end stops on LEGO hubs: Find ends turns the motor slowly each way until it stops, then offers the ends and centre. L and XL motors can count from their own zero, so the centre stays after the hub restarts."],["new","Drive straight: the Technic Hub's gyro keeps a tracked model on its heading while both tracks go the same way."],["new","Track markers: a coloured tile under the colour & distance sensor can make the model wait, slow down, reverse, stop or E-Stop."]]},
     {b:291,items:[["fix","Sensor settings now stay the same everywhere: a change in Hub wiring shows at once on the port's card in Channels & motors and in Settings, Hubs, and the other way round. Before, a card already open kept the old setting."],["better","Tilt meter: with no reading it says why (not connected, no Technic Hub or Move Hub in the model, or the hub has sent no tilt reading yet), and a tap on it says what to do. Link diagnostics notes the hub's first tilt reading."]]},
@@ -10837,6 +10897,7 @@ return API;
     var on=function(id){var b=$('#'+id);return b&&b.getAttribute('aria-checked')==='true'};
     // build 293: the Display row's grey line starts with the theme; the other rows say what their page holds
     var th=store.prefs.hc?'Outdoor theme':store.prefs.ui==='auto'?'Auto theme':store.prefs.ui==='light'?'Light theme':'Dark theme';v2T($('#sDispV'),th);
+    var dsub=$('#sDisp .li-sub');if(dsub&&dsub.lastChild&&dsub.lastChild.nodeType===3){var fz=store.prefs.fs||100,dtx=' \u00b7 '+(store.prefs.font==='sys'?'system font':'app font')+', text '+(fz>=120?'large':fz<=90?'small':'medium');if(dsub.lastChild.nodeValue!==dtx) dsub.lastChild.nodeValue=dtx}
     // build 227: last backup age, and a New badge on What's new after an update
     var bv=$('#sBkV');if(bv){var lb=store.prefs.lastBackup,dy=lb?Math.floor((Date.now()-lb)/864e5):-1;v2T(bv,lb?(dy<1?'Today':dy===1?'Yesterday':dy+' days ago'):'No backup yet');var bw=!lb||dy>7;if(bv.classList.contains('warn')!==bw) bv.classList.toggle('warn',bw)}
     var nv=$('#sNewV'),cb=CHANGES[0].b,sn=0;try{sn=+localStorage.getItem('mk6wnSeen')||0;if(!sn){sn=cb;localStorage.setItem('mk6wnSeen',String(cb))}}catch(_){}
@@ -11373,11 +11434,11 @@ return API;
   uiEvery(function(){v2UnCheck();v2UnPaint()},250);
 
   // landscape bar: Record / stop recording, the running time while it records
-  // ---- Voice commands (Settings › Voice): Android's speech recogniser, English; the app matches key words ----
+  // ---- Voice commands (Drive › Drive tools since build 294; was Settings › Voice): Android's speech recogniser, English; the app matches key words ----
   (function(){
-    var mic=$('#dbMic'),ov=$('#vov'),sw=$('#sVoice'),VO={on:false};
+    var mic=$('#dbMic'),ov=$('#vov'),sw=$('#dtVoice'),VO={on:false};
     function avail(){try{return !!(NB&&NB.voiceAvail&&NB.voiceAvail())}catch(_){return false}}
-    function paint(){var on=!!store.prefs.voice;if(sw){sw.setAttribute('aria-checked',String(on));var l=$('#sVoiceL');if(l) l.hidden=!on}
+    function paint(){var on=!!store.prefs.voice;if(sw){sw.setAttribute('aria-pressed',String(on));v2T(sw.querySelector('small'),on?'On':'Off');var l=$('#sVoiceL');if(l) l.hidden=!on}
       var show=on&&!!(NB&&NB.voiceStart);if(mic) mic.hidden=!show;document.documentElement.classList.toggle('vo-on',show)}
     function ovShow(t,sub){if(!ov) return;ov.hidden=false;v2T($('#vovT'),t);if(sub!==undefined) v2T($('#vovS'),sub)}
     function ovHide(){if(ov) ov.hidden=true}
@@ -11426,7 +11487,7 @@ return API;
       else if(e.type==='end'){VO.on=false;if(mic) mic.setAttribute('aria-pressed','false');setTimeout(function(){if(!VO.on) ovHide()},900)}
     };
     if(mic) v2Click('#dbMic',function(){if(VO.on){try{NB.voiceStop()}catch(_){}return}try{NB.voiceStart();feedback('tap')}catch(_){toast('Voice commands need the Android app.')}});
-    if(sw) v2Click('#sVoice',function(){store.prefs.voice=!store.prefs.voice;save();paint();
+    if(sw) v2Click('#dtVoice',function(){store.prefs.voice=!store.prefs.voice;save();paint();
       if(store.prefs.voice){if(!(NB&&NB.voiceStart)) toast('Voice commands need the Android app.');else if(!avail()) toast('No speech recogniser on this phone.',3000);else{try{NB.voicePrep&&NB.voicePrep()}catch(_){}}}feedback('tap')});
     paint();
   })();
@@ -11966,9 +12027,47 @@ return API;
   roInit(document.getElementById('dTools'),'dtOrd');roInit(document.getElementById('nhTools'),'htOrd');roInit(document.getElementById('dgTools'),'dgOrd');
   window.mk6Reorder=function(which,ids){var box=document.getElementById(which==='hub'?'nhTools':which==='diag'?'dgTools':'dTools'),key=which==='hub'?'htOrd':which==='diag'?'dgOrd':'dtOrd';if(ids){store.prefs[key]=ids;roApply(box,key);save()}return roRows(box).map(function(r){return r.id})};
   // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
-  function sc2Paint(){var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver))}
-  (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();
-  uiEvery(function(){if(V2.v==='s-hub') sc2Paint()},1000);
+  // build 294: Hub battery saver moved to Settings › Battery (5, 10, 15 min or Off), see saverStep
+
+  // ---- build 294: Settings › Connection › Wifi direct, for the old phone camera (MK6 IP Camera) when there is no WiFi network.
+  // This phone makes a WiFi Direct group named DIRECT-MK-Camera with its own password; the old phone joins it like any WiFi
+  // network (once; it joins again by itself next time) and MK6 finds the camera on it at port 8080. ----
+  (function(){
+    var WD={st:'off',msg:'',bad:false,find:false,tm:0},NAME='DIRECT-MK-Camera';
+    function pass(){var p=store.prefs;if(!p.wdPass){var c='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(10),r='';
+      try{crypto.getRandomValues(a)}catch(_){for(var i=0;i<10;i++) a[i]=Math.floor(Math.random()*4294967295)}for(var k=0;k<10;k++) r+=c[a[k]%c.length];p.wdPass=r;save()}return p.wdPass}
+    function has(){return !!(NB&&NB.wdStart)}
+    function say(m,bad){WD.msg=m||'';WD.bad=!!bad;paint()}
+    function start(){if(!has()){WD.st='off';say('Wifi direct works in the Android app.',true);return}
+      WD.st='starting';say('Starting Wifi direct\u2026');try{NB.wdStart(NAME,pass())}catch(_){WD.st='error';say('Wifi direct could not start on this phone.',true)}}
+    function stop(){clearTimeout(WD.tm);try{if(NB&&NB.wdStop) NB.wdStop()}catch(_){}WD.st='off';WD.find=false;say('')}
+    function find(quiet){clearTimeout(WD.tm);if(!(NB&&NB.wdFind)||WD.st!=='on') return;WD.find=true;if(!quiet) say('Looking for the camera\u2026');try{NB.wdFind(8080)}catch(_){WD.find=false}}
+    var WHY={wifi:'Turn on WiFi on this phone first. It does not need to join a network.',perm:'Allow Nearby devices (or Location) for MK6 Console, then turn Wifi direct on again.',
+      unsupported:'This phone does not support Wifi direct.',busy:'Wifi direct is busy. Turn it off and on again.',old:'Wifi direct needs Android 8 or newer.'};
+    window.mk6Wd=function(e){if(!e) return;
+      if(e.type==='state'){
+        if(e.state==='on'){WD.st='on';if(e.name) WD.name=e.name;if(e.pass) WD.pass=e.pass;say(store.prefs.wdCam?'':'Wifi direct is on. Join it from the old phone.');WD.tm=setTimeout(function(){find(true)},4000)}
+        else if(e.state==='error'){WD.st='error';say(WHY[e.why]||('Wifi direct could not start ('+(e.why||'error')+').'),true);if(e.why==='perm'||e.why==='wifi'){store.prefs.wd=false;save();paint()}}
+        else{WD.st='off';if(store.prefs.wd&&e.why==='lost'){say('Wifi direct stopped. Turning it on again\u2026');setTimeout(function(){if(store.prefs.wd&&WD.st==='off') start()},2500)}else paint()}
+      }else if(e.type==='cam'){WD.find=false;
+        if(e.addr&&/^192\.168\.49\.\d{1,3}:\d{2,5}$/.test(e.addr)){var nw=e.addr!==store.prefs.wdCam;store.prefs.wdCam=e.addr;save();say('');if(nw){toast('Camera found at '+e.addr+'. Camera widgets use it.',3500);feedback('ok')}}
+        else{say(store.prefs.wdCam?'The camera did not answer. Is MK6 IP Camera open on the old phone?':'No camera yet. Join '+(WD.name||NAME)+' from the old phone and open MK6 IP Camera.',!!store.prefs.wdCam);
+          if(store.prefs.wd&&WD.st==='on') WD.tm=setTimeout(function(){find(true)},20000)}}
+    };
+    function paint(){var b=$('#sWdBox'),on=!!store.prefs.wd;var sw=$('#sWd');if(sw&&sw.getAttribute('aria-checked')!==String(on)) sw.setAttribute('aria-checked',String(on));
+      if(!b) return;if(b.hidden===on) b.hidden=!on;if(!on) return;
+      v2T($('#sWdN'),WD.name||NAME);v2T($('#sWdP'),WD.pass||pass());var c=$('#sWdC'),cam=store.prefs.wdCam;v2T(c,cam||(WD.find?'Looking\u2026':'Not found yet'));if(c) c.classList.toggle('ok',!!cam);
+      var st=$('#sWdS');if(st){v2T(st,WD.msg);st.classList.toggle('bad',WD.bad)}
+      var fb=$('#sWdFind');if(fb) fb.disabled=WD.st!=='on'||WD.find}
+    window.mk6WdPaint=paint;
+    v2Click('#sWd',function(){var on=!store.prefs.wd;store.prefs.wd=on;save();if(on) start();else stop();paint();feedback('tap')});
+    v2Click('#sWdFind',function(){find(false)});
+    // New password asks twice (the old phone has to join again with the new one)
+    v2Click('#sWdNew',function(){var bt=$('#sWdNew');if(!WD.sure){WD.sure=true;v2T(bt,'Tap again: new password');clearTimeout(WD.st2);WD.st2=setTimeout(function(){WD.sure=false;v2T(bt,'New password')},4000);return}
+      WD.sure=false;clearTimeout(WD.st2);v2T(bt,'New password');toast('New password. Join again from the old phone with it.',3500);store.prefs.wdPass='';WD.pass='';pass();if(store.prefs.wd){stop();store.prefs.wd=true;save();start()}paint();feedback('ok')});
+    if(store.prefs.wd) setTimeout(start,1500);
+    paint();
+  })();
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
   // build 215 · B: the board's Connect card uses the same action as Home; × hides it until the app restarts
   (function(){var g=$('#bdNoHubGo'),x=document.querySelector('#bdNoHub .bl-x');if(g) g.addEventListener('click',function(){var b=$('#nhConnGo');if(b) b.click()});

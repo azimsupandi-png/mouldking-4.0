@@ -196,7 +196,7 @@ async def t_extras(b):
     await pg.evaluate("__calls=[];mk6Go('settings');document.getElementById('sText').click();document.getElementById('sHC').click();document.getElementById('sLight').click()")
     await pg.wait_for_timeout(400)
     r = await pg.evaluate("[__calls.filter(c=>/^(zoom|theme)/.test(c)).join(','),document.documentElement.hasAttribute('data-hc'),document.getElementById('sTextV').textContent]")
-    check('text size, high contrast and status bar theme reach Android', 'zoom:115' in r[0] and 'theme:true' in r[0] and r[1] and r[2] == 'Large', r)
+    check('text size, high contrast and status bar theme reach Android', 'zoom:120' in r[0] and 'theme:true' in r[0] and r[1] and r[2] == 'Large', r)
     await pg.evaluate("document.getElementById('sLight').click();document.getElementById('sHC').click()")
     r = await pg.evaluate("mk6Go('medit');document.getElementById('mShare').click();new Promise(r=>setTimeout(()=>{var s=window.__share;r(s?[s[0],JSON.parse(s[1]).profiles.length,!!JSON.parse(s[1]).profiles[0].cfg]:null)},300))")
     check('Share model sends one model as a .mk6.json file', r and r[0].endswith('.mk6.json') and r[1] == 1 and r[2], r)
@@ -1059,12 +1059,12 @@ async def t_b203(b):
     b = await pg.evaluate("mk6UndoBar()")
     check('212 Undo ring counts down', a != b and 0 < float(b) < float(a) <= 1, [a, b])
     await pg.evaluate("document.querySelector('.undo-t .btn').click()"); await pg.wait_for_timeout(200)
-    await pg.evaluate("mk6Go('s-hub')"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[!!document.getElementById('sDet'),document.getElementById('sSaver').getAttribute('aria-checked'),document.querySelector('#sSaver span').textContent]")
-    check('204 Settings: no slider ticks; battery saver is one line (off)', r == [False, 'false', 'Battery saver when idle'], r)
+    await pg.evaluate("mk6Go('s-bat')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!document.getElementById('sDet'),document.getElementById('sSaverV').textContent,document.querySelector('#sSaver span').firstChild.textContent.trim()]")
+    check('204/294 Settings: no slider ticks; Hub battery saver is one row (Off)', r == [False, 'Off', 'Hub battery saver'], r)
     await pg.evaluate("document.getElementById('sSaver').click()")
-    r = await pg.evaluate("__t.store.prefs.saver")
-    check('203 battery saver switch', r is True, r)
+    r = await pg.evaluate("[__t.store.prefs.saver,__t.store.prefs.saverMin]")
+    check('203/294 battery saver row: a tap sets 5 min', r == [True, 5], r)
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(400)
     await pg.evaluate("__ed();[...document.querySelectorAll('#boardGrid .bdw[data-k=s] .bdw-ed button')].find(b=>b.getAttribute('aria-label')==='Widget settings').click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[...document.querySelectorAll('#gEdit .wsf .wsl')].map(e=>e.textContent).filter(t=>/ticks|Tick strength/.test(t)).length")
@@ -1211,11 +1211,11 @@ async def t_b194(b):
     ctx, pg = await page(b)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("window.__vc=[];var B=window.MK6Bridge;B.voiceAvail=()=>true;B.voiceStart=()=>__vc.push('start');B.voiceStop=()=>__vc.push('stop');B.voicePrep=()=>__vc.push('prep')")
-    await pg.evaluate("mk6Go('s-in')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(300)
     r0 = await pg.evaluate("[document.getElementById('dbMic').hidden,document.getElementById('sVoiceL').hidden]")
-    await pg.evaluate("document.getElementById('sVoice').scrollIntoView({block:'center'})"); await pg.click('#sVoice'); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("[__t.store.prefs.voice,document.getElementById('sVoice').getAttribute('aria-checked'),document.getElementById('sVoiceL').hidden,document.getElementById('dbMic').hidden,__vc.includes('prep')]")
-    check('194 Voice commands switch shows the word list and the mic, and asks for the microphone', r0 == [True, True] and r == [True, 'true', False, False, True], [r0, r])
+    await pg.evaluate("document.getElementById('dtVoice').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.store.prefs.voice,document.getElementById('dtVoice').getAttribute('aria-pressed'),document.getElementById('sVoiceL').hidden,document.getElementById('dbMic').hidden,__vc.includes('prep')]")
+    check('194/294 Voice commands (Drive tools) shows the word list and the mic, and asks for the microphone', r0 == [True, True] and r == [True, 'true', False, False, True], [r0, r])
     await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.wait_for_timeout(200)
     await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("(()=>{var m=document.getElementById('dbMic').getBoundingClientRect(),q=document.getElementById('dbRec').getBoundingClientRect();return [m.width>0,m.left>=q.right-1&&m.left-q.right<24]})()")
@@ -1933,9 +1933,9 @@ async def t_b164(b):
     r = await pg.evaluate(f"[document.documentElement.getAttribute('data-v'),{vis}('#sLight'),{vis}('#sText'),{vis}('#sFb'),{vis}('#sDisp')]")
     check('164 Display page shows only display options', r == ['s-disp', True, True, False, False], r)
     await pg.evaluate("mk6Go('s-vib')"); await pg.wait_for_timeout(400)
-    r = await pg.evaluate(f"[{vis}('#sFb'),{vis}('#sRelink'),{vis}('#sLight')]")
+    r = await pg.evaluate(f"[{vis}('#sFb'),{vis}('#sAuto'),{vis}('#sLight')]")
     await pg.evaluate("mk6Go('s-hub')"); await pg.wait_for_timeout(400)
-    r2 = await pg.evaluate(f"[{vis}('#sFb'),{vis}('#sRelink'),{vis}('#sLight')]")
+    r2 = await pg.evaluate(f"[{vis}('#sFb'),{vis}('#sAuto'),{vis}('#sLight')]")
     check('164/293 Vibration & sound and Hubs & connection pages show their own options', r == [True, False, False] and r2 == [False, True, False], [r, r2])
     await pg.evaluate("(()=>{if(!__t.store.prefs.practice) document.getElementById('dtPrac').click();document.getElementById('hubConn').click()})()"); await pg.wait_for_timeout(1200)
     await pg.evaluate("__t.C.board=__t.cleanBoard([{k:'pv'},{k:'j',c:0,d:1,m:'axis'}]);__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(800)
@@ -4376,8 +4376,8 @@ async def t_b222(b):
     r = await pg.evaluate("(()=>{var q=document.getElementById('calQuiet'),i=q.querySelector('.nh-ib').getBoundingClientRect(),b=q.getBoundingClientRect(),t=q.querySelector('.tl');return [i.left-b.left>=8,t.scrollWidth<=t.clientWidth+1]})()")
     check('222 calibration: Quiet mode icon sits inside the row and the label is not cut', r == [True, True], r)
     await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("(()=>{var g=[...document.querySelectorAll('main .v2-grp')].filter(x=>x.offsetParent).map(x=>x.textContent.trim());var v=document.getElementById('sVoice');var p=v.previousElementSibling;while(p&&!p.classList.contains('v2-grp')) p=p.previousElementSibling;return [g.indexOf('Voice'),p?p.textContent.trim():'']})()")
-    check('222/293 settings: no Voice section on the main page; Voice commands on Settings › Controls under Voice', r == [-1, 'Voice'], r)
+    r = await pg.evaluate("(()=>{var g=[...document.querySelectorAll('main .v2-grp')].filter(x=>x.offsetParent).map(x=>x.textContent.trim());return [g.indexOf('Voice'),!!document.querySelector('#dTools #dtVoice')]})()")
+    check('222/294 settings: no Voice section; Voice commands is in Drive tools', r == [-1, True], r)
     check('222 no page errors', not pg.errors, pg.errors[:2])
     await ctx.close()
 
@@ -4628,11 +4628,10 @@ async def t_b228(b):
     r = await pg.evaluate("[__t.store.prefs.ui,document.querySelector('#sTheme [data-th=auto]').getAttribute('aria-checked')]")
     check('228 Auto theme is kept', r == ['auto', 'true'], r)
     await pg.locator('#sTheme [data-th=dark]').tap(); await pg.wait_for_timeout(200)
-    await pg.evaluate("mk6Go('s-vib')"); await pg.wait_for_timeout(300)
-    await pg.evaluate("__t.store.prefs.sound=true;__t.store.prefs.haptic=true")
-    await pg.locator('#sSnd').tap(); await pg.wait_for_timeout(200)
+    await pg.evaluate("mk6Go('s-snd')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("__t.store.prefs.sound=true;__t.store.prefs.haptic=true;var a=document.getElementById('sAppVol');a.value=0;a.dispatchEvent(new Event('input'));a.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[__t.store.prefs.sound,__t.store.prefs.haptic]")
-    check('228 Click sound switch turns only sound off', r == [False, True], r)
+    check('228/294 App volume 0 turns only sound off', r == [False, True], r)
     await pg.evaluate("mk6Go('safety')"); await pg.wait_for_timeout(400)
     check('228 Limits: Turn on on protections that are off', await pg.evaluate("[...document.querySelectorAll('.sf-it .sf-to')].some(e=>/^Turn on \\+\\d+$/.test(e.textContent))"))
     await pg.evaluate("__t.C.pf=[];__t.save();__t.switchProfile(__t.store.active);mk6Go('h-wck')"); await pg.wait_for_timeout(1300)
@@ -4809,7 +4808,7 @@ async def t_b233(b):
     check('233 On: tab light moves as a rod', await pg.evaluate("(()=>{var L=mk6Light();return L.run&&!L.ring})()"))
     await pg.wait_for_timeout(1500)
     v = await pg.evaluate("$=s=>document.querySelector(s);[$('#sAnim span').textContent,$('#sAnimV').textContent]")
-    check('233 Settings row Animations · On', v == ['Animations', 'On'], v)
+    check('233 Settings row Animation · On', v == ['Animation', 'On'], v)
     await pg.evaluate("document.getElementById('sAnim').click()"); await pg.wait_for_timeout(100)
     r = await pg.evaluate("[__t.store.prefs.anim,document.getElementById('sAnimV').textContent]")
     check('233 tap: Off', r == ['off', 'Off'], r)
@@ -4819,7 +4818,7 @@ async def t_b233(b):
     await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(300)
     await pg.evaluate("document.getElementById('sAnim').click()"); await pg.wait_for_timeout(100)
     r = await pg.evaluate("[__t.store.prefs.anim,document.getElementById('sAnimV').textContent]")
-    check('233 tap: Follow phone', r == ['auto', 'Follow phone'], r)
+    check('233 tap: Auto (follow phone)', r == ['auto', 'Auto'], r)
     check('233 Follow phone: the phone decides again', await pg.evaluate("(()=>{var n=0,ok=1;[].forEach.call(document.styleSheets,s=>{try{[].forEach.call(s.cssRules,r=>{if(r.type===4&&/reduced-motion/.test(r._mk6o||'')){n++;if(!/reduced-motion/.test(r.media.mediaText))ok=0}})}catch(_){}});return n>3&&ok&&matchMedia('(prefers-reduced-motion: reduce)').matches})()"))
     await pg.evaluate("document.getElementById('sAnim').click()"); await pg.wait_for_timeout(100)
     check('233 tap again: On, kept after reload', await pg.evaluate("__t.store.prefs.anim") == 'on')
@@ -5717,14 +5716,14 @@ async def t_b273_haptic(b):
     r = await pg.evaluate(V)
     check('273 Settings › Vibration & sound shows Vibration strength: Normal', r[:3] == [True, 'Normal', 2], r)
     seen = []
-    for want in (['Strong', 3], ['Light', 1], ['Normal', 2]):
+    for want in (['High', 3], ['Soft', 1], ['Normal', 2]):
         await pg.evaluate("__hap=[];document.getElementById('sFbS').click()"); await pg.wait_for_timeout(200)
         r = await pg.evaluate(V); h = await pg.evaluate("__hap.slice()")
         seen.append([r[1], r[2], r[3], 'ok' in h])
-    check('273 each tap: Strong, Light, Normal; the phone gets the level and a sample vibration', seen == [['Strong', 3, 3, True], ['Light', 1, 1, True], ['Normal', 2, 2, True]], seen)
-    await pg.evaluate("document.getElementById('sFb').click()"); await pg.wait_for_timeout(200)
+    check('273/294 each tap: High, Soft, Normal; the phone gets the level and a sample vibration', seen == [['High', 3, 3, True], ['Soft', 1, 1, True], ['Normal', 2, 2, True]], seen)
+    await pg.evaluate("document.querySelector('#sVibSeg [data-f=off]').click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("document.getElementById('sFbS').hidden")
-    await pg.evaluate("document.getElementById('sFb').click()"); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.querySelector('#sVibSeg [data-f=on]').click()"); await pg.wait_for_timeout(200)
     r2 = await pg.evaluate("document.getElementById('sFbS').hidden")
     check('273 Vibration off hides the strength row; on shows it again', r is True and r2 is False, [r, r2])
     await pg.evaluate("__t.store.prefs.hapS=9;__t.save()")
@@ -6686,9 +6685,9 @@ async def t_b292_lego(b):
     check('292 no page errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
-async def t_b293_settings(b):
-    """Build 293 (Azim's pick from the sketches in sketch/settings-menu): Settings split into seven pages,
-    and options 1, 2, 4, 7, 9, 10, 13 and 16."""
+async def t_b294_settings(b):
+    """Build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery, Safety, Backup & data,
+    Help & about; vibration modes, volume sliders, Wifi direct for the old phone camera, battery saver."""
     ctx = await b.new_context(viewport={'width': 390, 'height': 844})
     pg = await ctx.new_page(); pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
@@ -6697,122 +6696,170 @@ async def t_b293_settings(b):
             "pf:['lg_l','lg_l','','','','','','','','','','','','','','','',''],board:[{k:'j',c:0,d:1,m:'axis'}]}}],prefs:{seen:true}}))})();")
     hi = ("window.__hi=[{lego:1,bat:18,rssi:-60,dev:[46,46,0,0],spd:[0,0,0,0],pos:[0,0,null,null],stall:[0,0,0,0],btn:0,tilt:[0,0],tip:0,al:[0,0,0,0],abs:[0,0,0,0]}];"
           "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallPos=function(){};"
-          "window.__hap=[];window.__aw=[];window.__vb=[];window.MK6Bridge.haptic=function(k){__hap.push(k)};"
-          "window.MK6Bridge.keepAwake=function(on){__aw.push(on)};window.MK6Bridge.volBoth=function(on){__vb.push(on)};")
+          "window.__hap=[];window.__aw=[];window.__vb=[];window.__sv=[];window.__wd=[];window.MK6Bridge.haptic=function(k){__hap.push(k)};"
+          "window.MK6Bridge.keepAwake=function(on){__aw.push(on)};window.MK6Bridge.volBoth=function(on){__vb.push(on)};"
+          "window.MK6Bridge.sysVol=function(){return 55};window.MK6Bridge.setSysVol=function(v){__sv.push(v)};"
+          "window.MK6Bridge.btEnable=function(){__calls.push('btEnable')};"
+          "window.MK6Bridge.wdStart=function(n,p){__wd.push(['start',n,p])};window.MK6Bridge.wdStop=function(){__wd.push(['stop'])};"
+          "window.MK6Bridge.wdFind=function(port){__wd.push(['find',port])};")
     await pg.add_init_script(STUB + seed + hi)
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    await pg.evaluate("(function(){var t=document.getElementById('toast');window.__tl=[];new MutationObserver(function(){__tl.push(t.textContent)}).observe(t,{childList:true,characterData:true,subtree:true})})()")
     vis = "(q=>{var e=document.querySelector(q);return !!e&&!!e.offsetParent})"
     await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[[...document.querySelectorAll('#scrSet > .v2-grp')].filter(x=>x.offsetParent).map(x=>x.textContent.trim()),"
+    r = await pg.evaluate("[[...document.querySelectorAll('#scrSet > .v2-grp')].filter(x=>x.offsetParent).length,"
                           "[...document.querySelectorAll('#scrSet > .v2-li')].filter(x=>x.offsetParent).map(x=>x.querySelector('span').firstChild.textContent.trim())]")
-    check('293 Settings: two groups, seven rows', r == [['Driving', 'App'], ['Safety', 'Controls', 'Hubs & connection', 'Vibration & sound', 'Display', 'Backup & data', 'Help & about']], r)
-    r = await pg.evaluate("[...document.querySelectorAll('#scrSet > .sg-m')].map(x=>[x.dataset.go,(x.querySelector('.li-sub')||{}).textContent||''])")
-    check('293 each row has a grey line saying what is inside', all(len(x[1]) > 8 for x in r) and 'Dark theme' in r[4][1] and 'backup' in r[5][1].lower(), r)
+    check('294 Settings: eight rows in Azim\'s order, no group headers', r == [0, ['Display', 'Sound', 'Vibration', 'Connection', 'Battery', 'Safety', 'Backup & data', 'Help & about']], r)
     pages = []
-    for i, (go, title) in enumerate([('s-saf', 'Safety'), ('s-in', 'Controls'), ('s-hub', 'Hubs & connection'), ('s-vib', 'Vibration & sound'), ('s-disp', 'Display'), ('backup', 'Backup & restore'), ('s-abt', 'Help & about')]):
+    for i, (go, title) in enumerate([('s-disp', 'Display'), ('s-snd', 'Sound'), ('s-vib', 'Vibration'), ('s-hub', 'Connection'), ('s-bat', 'Battery'), ('s-saf', 'Safety'), ('backup', 'Backup & restore'), ('s-abt', 'Help & about')]):
         await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(150)
         await pg.evaluate(f"document.querySelectorAll('#scrSet > .sg-m')[{i}].click()"); await pg.wait_for_timeout(250)
         v = await pg.evaluate("[document.documentElement.getAttribute('data-v'),document.getElementById('subTitle').textContent]")
         n = await pg.evaluate("[...document.querySelectorAll('#scrSet > .v2-li')].filter(x=>x.offsetParent).length")
         await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(250)
         back = await pg.evaluate("document.documentElement.getAttribute('data-v')")
-        pages.append([v[0] == go and v[1] == title, back == 'settings', n if go != 'backup' else 1])
-    check('293 each row opens its page with its title, Back returns to Settings', all(p[0] and p[1] and p[2] > 0 for p in pages), pages)
-    r = await pg.evaluate(f"mk6Go('s-saf');[{vis}('#sPlay'),{vis}('#sKid'),{vis}('#sAlk'),{vis}('#sFb')]")
-    check('293 Safety page: limits, play time, kids mode, app lock', r == [True, True, True, False], r)
-    r = await pg.evaluate(f"mk6Go('s-hub');[{vis}('#sRelink'),{vis}('#sAuto'),{vis}('#sSig'),{vis}('#sSaver'),{vis}('#sLowB'),{vis}('#sHubN'),document.getElementById('sLowBV').textContent]")
-    check('293 Hubs & connection page and its new rows', r == [True, True, True, True, True, True, '20%'], r)
-    await pg.evaluate("document.getElementById('sHubN').click()"); await pg.wait_for_timeout(250)
-    a = await pg.evaluate("document.documentElement.getAttribute('data-v')")
-    await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(250)
-    b2 = await pg.evaluate("document.documentElement.getAttribute('data-v')")
-    check('293 Hubs & names opens from Settings and Back comes back to Hubs & connection', [a, b2] == ['h-hubs', 's-hub'], [a, b2])
-    # search finds the new rows on their pages
-    await pg.evaluate("mk6Go('settings');var i=document.getElementById('setSearch');i.value='weak signal';i.dispatchEvent(new Event('input'))"); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("[...document.querySelectorAll('#setRes .sr-it')].map(b=>b.textContent)")
-    check('293 search: Weak signal warning, under Settings › Hubs & connection', any(x.startswith('Weak signal warning') and 'Hubs & connection' in x for x in r), r)
-    await pg.evaluate("[...document.querySelectorAll('#setRes .sr-it')].find(b=>b.textContent.indexOf('Weak signal warning')===0).click()"); await pg.wait_for_timeout(300)
-    check('293 tapping the result opens Hubs & connection', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 's-hub', '')
-    # 10: low hub battery: 20 % warns (and now buzzes); Off stops it
-    await pg.evaluate("(function(){var t=document.getElementById('toast');window.__tl=[];new MutationObserver(function(){__tl.push(t.textContent)}).observe(t,{childList:true,characterData:true,subtree:true})})();mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
-    r = await pg.evaluate("[__tl.join('|'),__hap.includes('warn')]")
-    check('293 a LEGO hub at 18 % warns at the 20 % setting, with a buzz', 'battery low' in r[0] and r[1] is True, r)
-    await pg.evaluate("mk6Go('s-hub')"); await pg.wait_for_timeout(200)
+        pages.append([go, v[0] == go and v[1] == title, back == 'settings', n if go != 'backup' else 1])
+    check('294 each row opens its page with its title, Back returns to Settings', all(p[1] and p[2] and p[3] > 0 for p in pages), pages)
+    await pg.evaluate("mk6Go('s-in')"); await pg.wait_for_timeout(200)
+    check('294 the old Controls page now opens Settings', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'settings', '')
+    # Display
+    r = await pg.evaluate(f"mk6Go('s-disp');['#sTheme','#sFont','#sText','#sAnim','#sCB','#sLframe','#sFull','#sKeep'].map({vis})")
+    check('294 Display: theme, font type, text size, animation, colour blind, live frame, full screen, keep screen on', all(r), r)
+    await pg.evaluate("document.querySelector('#sFontSeg [data-f=sys]').click()"); await pg.wait_for_timeout(100)
+    await pg.evaluate("document.querySelector('#sTextSeg [data-f=\"120\"]').click()"); await pg.wait_for_timeout(100)
+    await pg.evaluate("document.querySelector('#sAnimSeg [data-f=off]').click()"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[document.documentElement.getAttribute('data-font'),__t.store.prefs.font,__t.store.prefs.fs,document.getElementById('sTextV').textContent,__t.store.prefs.anim,"
+                          "document.querySelector('#sTextSeg [data-f=\"120\"]').getAttribute('aria-pressed'),document.querySelector('#sFontSeg [data-f=sys]').getAttribute('aria-pressed')]")
+    check('294 Font type System, Text size Large, Animation Off', r == ['sys', 'sys', 120, 'Large', 'off', 'true', 'true'], r)
+    await pg.evaluate("document.querySelector('#sFontSeg [data-f=app]').click();document.querySelector('#sTextSeg [data-f=\"100\"]').click();document.querySelector('#sAnimSeg [data-f=on]').click()"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[document.getElementById('sKeep').getAttribute('aria-checked'),__t.store.prefs.keep]")
+    await pg.evaluate("__aw=[];document.getElementById('sKeep').click()"); await pg.wait_for_timeout(120)
+    r2 = await pg.evaluate("[document.getElementById('sKeep').getAttribute('aria-checked'),__t.store.prefs.keep,__aw.slice()]")
+    await pg.evaluate("document.getElementById('sKeep').click()"); await pg.wait_for_timeout(120)
+    check('294 Keep screen on: on by default, off lets the phone dim', r == ['true', 'on'] and r2[:2] == ['false', 'off'] and r2[2][-1:] == [False], [r, r2])
+    # Sound
+    r = await pg.evaluate(f"mk6Go('s-snd');[{vis}('#sAppVol'),{vis}('#sSysVol'),{vis}('#sSndNote'),document.getElementById('sAppVolV').textContent,document.getElementById('sSysVolV').textContent,+document.getElementById('sSysVol').value]")
+    check('294 Sound: App volume 100 %, System volume shows the phone\'s 55 %, the note about the volume keys', r == [True, True, True, '100%', '55%', 55], r)
+    await pg.evaluate("var a=document.getElementById('sAppVol');a.value=40;a.dispatchEvent(new Event('input'));a.dispatchEvent(new Event('change'));"
+                      "var s=document.getElementById('sSysVol');s.value=30;s.dispatchEvent(new Event('input'))"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.store.prefs.vol,__t.store.prefs.sound,document.getElementById('sAppVolV').textContent,__sv.slice(),JSON.parse(localStorage.getItem('mk6v2')).prefs.vol]")
+    check('294 App volume 40 % is saved; System volume 30 % goes to the phone', r == [40, True, '40%', [30], 40], r)
+    await pg.evaluate("var a=document.getElementById('sAppVol');a.value=0;a.dispatchEvent(new Event('input'));a.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[__t.store.prefs.sound,document.getElementById('sAppVolV').textContent,document.getElementById('sSndV').textContent]")
+    check('294 App volume 0 turns the app sounds off', r == [False, 'Off', 'App off'], r)
+    await pg.evaluate("var a=document.getElementById('sAppVol');a.value=100;a.dispatchEvent(new Event('input'));a.dispatchEvent(new Event('change'))")
+    check('294 the volume keys are always E-Stop (the phone is told once)', await pg.evaluate("__vb.slice()") [:1] == [True], await pg.evaluate("__vb.slice()"))
+    # Voice commands moved to Drive tools
+    r = await pg.evaluate("[!!document.querySelector('#dTools #dtVoice'),!!document.querySelector('#scrSet #dtVoice'),document.getElementById('dtVoice').getAttribute('aria-pressed')]")
+    await pg.evaluate("document.getElementById('dtVoice').click()"); await pg.wait_for_timeout(120)
+    r2 = await pg.evaluate("[__t.store.prefs.voice,document.getElementById('dtVoice').getAttribute('aria-pressed'),document.querySelector('#dtVoice small').textContent]")
+    await pg.evaluate("document.getElementById('dtVoice').click()"); await pg.wait_for_timeout(120)
+    check('294 Voice commands is in Drive tools (off), a tap turns it on', r == [True, False, 'false'] and r2 == [True, 'true', 'On'], [r, r2])
+    # Vibration
+    r = await pg.evaluate(f"mk6Go('s-vib');[{vis}('#sFb'),{vis}('#sVibSeg'),{vis}('#sFbS'),{vis}('#sFbSSeg'),{vis}('#sVibNote'),document.getElementById('sFbV').textContent,"
+                          "[...document.querySelectorAll('#sVibSeg [data-f]')].map(x=>x.textContent.trim())]")
+    check('294 Vibration: On, On tap, Warning only, Off; strength; the note', r[:6] == [True, True, True, True, True, 'On'] and r[6] == ['On', 'On tap', 'Warning only', 'Off'], r)
+    note = await pg.evaluate("document.getElementById('sVibNote').textContent.toLowerCase()")
+    check('294 the note names the seven warnings', all(w in note for w in ('e-stop', 'lost hub', 'low battery', 'tip', 'stall', 'weak signal', 'temperature')), note)
+    modes = []
+    for m in ('tap', 'warn', 'off', 'on'):
+        await pg.evaluate(f"document.querySelector('#sVibSeg [data-f={m}]').click()"); await pg.wait_for_timeout(80)
+        modes.append(await pg.evaluate("[document.getElementById('sFbV').textContent,mk6HapT(),mk6HapW(),!!document.getElementById('sFbS').offsetParent]"))
+    check('294 On tap buzzes taps only; Warning only buzzes warnings only; Off neither (strength hidden); On both',
+          modes == [['On tap', True, False, True], ['Warning only', False, True, True], ['Off', False, False, False], ['On', True, True, True]], modes)
+    await pg.evaluate("document.querySelector('#sVibSeg [data-f=tap]').click();__hap=[];mk6VolUp('Volume Down')"); await pg.wait_for_timeout(250)
+    r = await pg.evaluate("[__hap.slice(),__t.S.estop]")
+    await pg.evaluate("document.getElementById('banner').click()"); await pg.wait_for_timeout(200)
+    await pg.evaluate("mk6Go('s-vib');document.querySelector('#sVibSeg [data-f=warn]').click();__hap=[];mk6VolUp('Volume Down')"); await pg.wait_for_timeout(250)
+    r2 = await pg.evaluate("[__hap.slice(),__t.S.estop]")
+    await pg.evaluate("document.getElementById('banner').click()"); await pg.wait_for_timeout(200)
+    check('294 E-Stop does not buzz in On tap, and does in Warning only (Volume Down is E-Stop)', 'estop' not in r[0] and r[1] is True and 'estop' in r2[0] and r2[1] is True, [r, r2])
+    await pg.evaluate("mk6Go('s-vib');document.querySelector('#sVibSeg [data-f=on]').click();document.querySelector('#sFbSSeg [data-f=\"3\"]').click()"); await pg.wait_for_timeout(120)
+    r = await pg.evaluate("[__t.store.prefs.hapS,document.getElementById('sFbSV').textContent,document.getElementById('sVibV').textContent]")
+    check('294 Vibration strength High', r == [3, 'High', 'On · High'], r)
+    await pg.evaluate("document.querySelector('#sFbSSeg [data-f=\"2\"]').click()")
+    # Connection
+    r = await pg.evaluate(f"mk6Go('s-hub');[{vis}('#sAuto'),{vis}('#sWd'),{vis}('#sBt'),{vis}('#sWdBox'),document.getElementById('sAuto').getAttribute('aria-checked'),document.getElementById('sWd').getAttribute('aria-checked'),document.getElementById('sBt').getAttribute('aria-checked')]")
+    check('294 Connection: Auto connect hub (on), Wifi direct (off), Bluetooth (on)', r == [True, True, True, False, 'true', 'false', 'true'], r)
+    await pg.evaluate("document.getElementById('sAuto').click()"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("var p=JSON.parse(localStorage.getItem('mk6v2')).prefs;[p.ac,p.relink,p.autoConn,document.getElementById('sAuto').getAttribute('aria-checked')]")
+    await pg.evaluate("document.getElementById('sAuto').click()"); await pg.wait_for_timeout(100)
+    check('294 Auto connect hub off turns off connecting at start and reconnecting', r == [False, False, False, 'false'], r)
+    await pg.evaluate("__calls.length=0;__tl.length=0;document.getElementById('sBt').click()"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__calls.slice(),__tl.join('|')]")
+    check('294 Bluetooth off opens the phone\'s Bluetooth settings (Android lets only the phone turn it off)', 'btSettings' in r[0] and 'settings' in r[1], r)
+    await pg.evaluate("__calls.length=0;onAppEvent('bt0')"); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.getElementById('sBt').click()"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.S.bt,__calls.slice()]")
+    check('294 Bluetooth on asks the phone to turn it on', r == [False, ['btEnable']], r)
+    await pg.evaluate("onAppEvent('bt1')"); await pg.wait_for_timeout(150)
+    # Wifi direct
+    await pg.evaluate("__wd=[];document.getElementById('sWd').click()"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate(f"[__wd.slice(),{vis}('#sWdBox'),__t.store.prefs.wd,__t.store.prefs.wdPass,document.getElementById('sWdP').textContent,document.getElementById('sWdS').textContent]")
+    ok = (len(r[0]) == 1 and r[0][0][0] == 'start' and r[0][0][1] == 'DIRECT-MK-Camera' and len(r[0][0][2]) == 10 and r[0][0][2] == r[3] == r[4] and r[1] is True and r[2] is True and 'Starting' in r[5])
+    check('294 Wifi direct on: this phone makes DIRECT-MK-Camera with a 10-letter password and shows it', ok, r)
+    pw = r[3]
+    await pg.evaluate(f"mk6Wd({{type:'state',state:'on',name:'DIRECT-MK-Camera',pass:'{pw}'}})"); await pg.wait_for_timeout(4400)
+    r = await pg.evaluate("[document.getElementById('sWdN').textContent,document.getElementById('sWdC').textContent,__wd.slice(1)]")
+    check('294 once the network is up, the app looks for the camera on port 8080', r[0] == 'DIRECT-MK-Camera' and ['find', 8080] in r[2], r)
+    await pg.evaluate("mk6Wd({type:'cam',addr:'192.168.49.23:8080'})"); await pg.wait_for_timeout(150)
+    r = await pg.evaluate("[__t.store.prefs.wdCam,document.getElementById('sWdC').textContent,__tl.join('|')]")
+    check('294 camera found: its address is saved and shown', r[0] == '192.168.49.23:8080' and r[1] == '192.168.49.23:8080' and 'Camera found' in r[2], r)
+    await pg.evaluate("mk6Wd({type:'cam',addr:'10.0.0.9:8080'})"); await pg.wait_for_timeout(100)
+    check('294 an address outside the Wifi direct network is not taken', await pg.evaluate("__t.store.prefs.wdCam") == '192.168.49.23:8080', '')
+    await pg.evaluate("mk6Wd({type:'state',state:'error',why:'wifi'})"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[document.getElementById('sWdS').textContent,__t.store.prefs.wd,document.getElementById('sWd').getAttribute('aria-checked')]")
+    check('294 WiFi off: Wifi direct says to turn WiFi on and switches itself off', 'WiFi' in r[0] and r[1] is False and r[2] == 'false', r)
+    await pg.evaluate("__wd=[];document.getElementById('sWd').click()"); await pg.wait_for_timeout(100)
+    await pg.evaluate("document.getElementById('sWdNew').click()"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[__t.store.prefs.wdPass,document.getElementById('sWdNew').textContent]")
+    await pg.evaluate("document.getElementById('sWdNew').click()"); await pg.wait_for_timeout(150)
+    r2 = await pg.evaluate("[__t.store.prefs.wdPass,__wd.map(x=>x[0])]")
+    check('294 New password asks for a second tap, then makes a new one and restarts the network', r[0] == pw and 'again' in r[1] and r2[0] != pw and len(r2[0]) == 10 and r2[1][-2:] == ['stop', 'start'], [r, r2])
+    await pg.evaluate("__wd=[];document.getElementById('sWd').click()"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate(f"[__wd.map(x=>x[0]),__t.store.prefs.wd,{vis}('#sWdBox')]")
+    check('294 Wifi direct off stops the network', r == [['stop'], False, False], r)
+    # Battery
+    r = await pg.evaluate(f"mk6Go('s-bat');[{vis}('#sSaver'),{vis}('#sSaverSeg'),{vis}('#sLowB'),{vis}('#sLowBSeg'),document.getElementById('sSaverV').textContent,document.getElementById('sLowBV').textContent,"
+                          "[...document.querySelectorAll('#sSaverSeg [data-f]')].map(x=>x.textContent.trim()),[...document.querySelectorAll('#sLowBSeg [data-f]')].map(x=>x.textContent.trim())]")
+    check('294 Battery: saver 5/10/15 min/Off (Off), low battery 5/10/20/30 %/Off (20 %)',
+          r[:6] == [True, True, True, True, 'Off', '20%'] and r[6] == ['5 min', '10 min', '15 min', 'Off'] and r[7] == ['5%', '10%', '20%', '30%', 'Off'], r)
     seen = []
-    for _ in range(6):
+    for _ in range(5):
         await pg.evaluate("document.getElementById('sLowB').click()"); await pg.wait_for_timeout(80)
         seen.append(await pg.evaluate("[document.getElementById('sLowBV').textContent,__t.store.prefs.lowBat]"))
-    check('293 Low hub battery warning: 25, 30, Off, 10, 15, 20 %', seen == [['25%', 25], ['30%', 30], ['Off', 0], ['10%', 10], ['15%', 15], ['20%', 20]], seen)
-    # 9: weak signal warning on (default) warns; off does not
-    await pg.evaluate("mk6Go('home');__tl.length=0;window.__hi[0].rssi=-92"); await pg.wait_for_timeout(5500)
-    r = await pg.evaluate("[__tl.join('|'),__t.S.connected,document.querySelector('#v2Pill .ptx').textContent,[...document.querySelectorAll('#hAlerts *')].map(e=>e.textContent).join('|').slice(0,200)]")
-    check('293 Weak signal warning on: a weak LEGO hub warns', 'Weak signal' in r[0], r)
-    await pg.evaluate("mk6Go('s-hub')"); await pg.wait_for_timeout(200)
-    await pg.evaluate("window.__hi[0].rssi=-60"); await pg.wait_for_timeout(1500)
-    await pg.evaluate("document.getElementById('sSig').click();__tl.length=0;window.__hi[0].rssi=-92"); await pg.wait_for_timeout(4500)
-    r = await pg.evaluate("[__t.store.prefs.sig,__tl.join('|'),document.getElementById('sSig').getAttribute('aria-checked')]")
-    check('293 Weak signal warning off: no warning', r[0] is False and 'Weak signal' not in r[1] and r[2] == 'false', r)
-    # 1: Vibrate for: Warnings only
-    await pg.evaluate("mk6Go('s-vib')"); await pg.wait_for_timeout(200)
-    r = await pg.evaluate(f"[{vis}('#sVibFor'),{vis}('#sVibSeg'),{vis}('#sEnd'),{vis}('#sTry'),document.getElementById('sEnd').getAttribute('aria-checked')]")
-    check('293 Vibration & sound: Vibrate for, Stick end click (on), Try the warning buzzes', r == [True, True, True, True, 'true'], r)
-    await pg.evaluate("document.querySelector('#sVibSeg [data-f=warn]').click()"); await pg.wait_for_timeout(200)
-    await pg.evaluate("__hap=[];document.getElementById('sTour').click&&document.getElementById('sFbS').scrollIntoView()"); await pg.wait_for_timeout(100)
-    await pg.locator('#sTry').click(); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("[__t.store.prefs.hapFor,__hap.slice(),document.getElementById('sTryL').hidden,document.querySelector('#sVibSeg [data-f=warn]').getAttribute('aria-pressed')]")
-    check('293 Warnings only: a tap does not buzz; Try opens four buttons', r[0] == 'warn' and 'tap' not in r[1] and r[2] is False and r[3] == 'true', r)
-    got = []
-    for k in ('estop', 'lost', 'bat', 'tip'):
-        await pg.evaluate(f"__hap=[];document.querySelector('#sTryL [data-k={k}]').click()"); await pg.wait_for_timeout(120)
-        got.append(await pg.evaluate("__hap.slice()"))
-    check('293 Try the warning buzzes plays each warning', got == [['estop'], ['lost'], ['warn'], ['estop']], got)
-    # 13: Volume buttons
-    await pg.evaluate("mk6Go('s-in')"); await pg.wait_for_timeout(200)
-    r = await pg.evaluate(f"[{vis}('#sVoice'),{vis}('#sVol'),document.getElementById('sVol').getAttribute('aria-checked'),__vb.slice()]")
-    await pg.evaluate("document.getElementById('sVol').click()"); await pg.wait_for_timeout(150)
-    r2 = await pg.evaluate("[__t.store.prefs.volBoth,__vb[__vb.length-1],document.getElementById('sVol').getAttribute('aria-checked')]")
-    check('293 Controls: Volume buttons (off), on tells the phone', r[:3] == [True, True, 'false'] and r[3][:1] == [False] and r2 == [True, True, 'true'], [r, r2])
-    # 16: Keep screen on
-    await pg.evaluate("mk6Go('s-disp')"); await pg.wait_for_timeout(200)
-    seen = [await pg.evaluate("[document.getElementById('sKeepV').textContent,document.querySelector('#sKeep .li-sub').textContent]")]
-    for _ in range(3):
-        await pg.evaluate("__aw=[];document.getElementById('sKeep').click()"); await pg.wait_for_timeout(120)
-        seen.append(await pg.evaluate("[document.getElementById('sKeepV').textContent,__t.store.prefs.keep,__aw.slice()]"))
-    check('293 Keep screen on: Driving, Always (stays on), Phone (lets the phone dim), Driving',
-          seen[0][0] == 'Driving' and '2 minutes' in seen[0][1] and seen[1][:2] == ['Always', 'always'] and seen[2][:2] == ['Phone', 'off'] and seen[2][2] == [False] and seen[3][:2] == ['Driving', 'drive'], seen)
-    # 7: Connect when the app opens
-    await pg.evaluate("mk6Go('s-hub');document.getElementById('sAuto').click()"); await pg.wait_for_timeout(150)
-    check('293 Connect when the app opens is saved', await pg.evaluate("JSON.parse(localStorage.getItem('mk6v2')).prefs.autoConn") is True, '')
-    # 2: Stick end click on the board joystick (vibrate for all touches again)
-    await pg.evaluate("__t.store.prefs.hapFor='all';__t.save();mk6Go('drive')"); await pg.wait_for_timeout(600)
-    box = await pg.evaluate("(()=>{var p=document.querySelector('#boardGrid .pad');if(!p) return null;var r=p.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width]})()")
-    if box:
-        cx, cy, w = box
-        await pg.evaluate("__hap=[]")
-        await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.wait_for_timeout(60)
-        for f in (0.2, 0.5, 0.8, 1.2, 1.5):
-            await pg.mouse.move(cx + w * f / 2, cy); await pg.wait_for_timeout(60)
-        e1 = await pg.evaluate("__hap.slice()")
-        await pg.mouse.up(); await pg.wait_for_timeout(200)
-        e2 = await pg.evaluate("__hap.slice()")
-        check('293 Stick end click: a tick at full power and one back at the middle', e1.count('limit') == 1 and e2[len(e1):].count('tap') >= 1, [e1, e2])
-    else:
-        check('293 Stick end click: the board has a joystick', False, box)
-    # 1: a warning still buzzes with Warnings only
-    await pg.evaluate("__t.store.prefs.hapFor='warn';__t.save();__hap=[];mk6VolUp('Volume Down')"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[__hap.slice(),__t.S.estop,document.getElementById('banner')?document.getElementById('banner').textContent:'']")
-    check('293 Warnings only: E-Stop still buzzes; Volume Down named on the banner', 'estop' in r[0] and r[1] is True, r)
-    r = await pg.evaluate("[__t.cleanPrefs({}).hapFor,__t.cleanPrefs({}).endClk,__t.cleanPrefs({}).sig,__t.cleanPrefs({}).lowBat,__t.cleanPrefs({}).keep,__t.cleanPrefs({lowBat:7}).lowBat,__t.cleanPrefs({keep:'x'}).keep]")
-    check('293 defaults: all touches, end click on, signal warning on, 20 %, Driving; bad values fall back', r == ['all', True, True, 20, 'drive', 20, 'drive'], r)
-    check('293 no page errors', not pg.errors, pg.errors[:3])
+    check('294 Low battery warning: 30, Off, 5, 10, 20 %', seen == [['30%', 30], ['Off', 0], ['5%', 5], ['10%', 10], ['20%', 20]], seen)
+    await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
+    r = await pg.evaluate("[__tl.join('|'),__hap.includes('warn')]")
+    check('294 a LEGO hub at 18 % warns at 20 %, with a buzz', 'battery low' in r[0] and r[1] is True, r)
+    await pg.evaluate("mk6Go('s-bat');document.querySelector('#sSaverSeg [data-f=\"5\"]').click()"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[__t.store.prefs.saverMin,__t.store.prefs.saver,document.getElementById('sSaverV').textContent,document.getElementById('sBatV').textContent]")
+    check('294 Hub battery saver 5 min', r == [5, True, '5 min', 'Saver 5 min'], r)
+    await pg.evaluate("__tl.length=0;__calls.length=0;window.__mk6SavScale=0.004;mk6Go('home')"); await pg.wait_for_timeout(3500)
+    r = await pg.evaluate("[__tl.join('|'),__calls.slice()]")
+    check('294 Hub battery saver: no driving for the set time disconnects the hubs and says why', 'Hubs disconnected after 5 minutes' in r[0], r)
+    await pg.evaluate("window.__mk6SavScale=0;__t.store.prefs.saverMin=0;__t.store.prefs.saver=false;__t.save()")
+    # search
+    await pg.evaluate("mk6Go('settings');var i=document.getElementById('setSearch');i.value='wifi direct';i.dispatchEvent(new Event('input'))"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[...document.querySelectorAll('#setRes .sr-it')].map(b=>b.textContent)")
+    check('294 search: Wifi direct, under Settings › Connection', any(x.startswith('Wifi direct') and 'Connection' in x for x in r), r)
+    await pg.evaluate("var i=document.getElementById('setSearch');i.value='';i.dispatchEvent(new Event('input'))")
+    # saved settings from build 293 and before
+    r = await pg.evaluate("var c=__t.cleanPrefs;[c({}).vol,c({}).keep,c({}).font,c({}).fs,c({}).saverMin,c({}).wd,c({}).lowBat,c({}).ac,"
+                          "c({relink:false}).ac,c({sound:false}).vol,c({saver:true}).saverMin,c({fs:110}).fs,c({fs:130}).fs,c({keep:'always'}).keep,c({keep:'off'}).keep,"
+                          "c({lowBat:25}).lowBat,c({lowBat:5}).lowBat,c({wdCam:'10.0.0.1:8080'}).wdCam,c({wdPass:'ab'}).wdPass,c({sig:false}).sig,c({hapFor:'tap'}).hapFor]")
+    check('294 defaults and older settings: volume 100, screen on, app font, medium, saver off, Wifi direct off, 20 %, auto connect on',
+          r == [100, 'on', 'app', 100, 0, False, 20, True, False, 0, 10, 100, 120, 'on', 'off', 20, 5, '', '', True, 'tap'], r)
+    check('294 no page errors', not pg.errors, pg.errors[:3])
     await ctx.close()
+
 
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b293_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

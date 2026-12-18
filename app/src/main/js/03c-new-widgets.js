@@ -447,7 +447,10 @@
   /* ---- WiFi camera (an old phone as the camera) ---- */
   // "192.168.1.20:8080" -> "http://192.168.1.20:8080/video"; only http and https addresses
   function camUrl(u){
-    u=String(u||'').trim();if(!u) return '';
+    u=String(u||'').trim();
+    // build 294: with Settings › Connection › Wifi direct on, an empty address or an old Wifi direct address (192.168.49.x) uses the camera found there
+    var wc=store.prefs.wd&&store.prefs.wdCam;if(wc&&(!u||/^(https?:\/\/)?192\.168\.49\.\d+(:\d+)?\/?$/i.test(u))) u=wc;
+    if(!u) return '';
     if(!/^[a-z]+:\/\//i.test(u)) u='http://'+u;
     var m=/^(https?:\/\/[^\s\/?#]+)(\/[^\s]*)?$/i.exec(u);if(!m) return '';
     return m[1]+(m[2]&&m[2]!=='/'?m[2]:'/video');
