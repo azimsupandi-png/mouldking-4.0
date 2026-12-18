@@ -51,8 +51,8 @@ var CSS=
 '.seg2 i.on small{color:#e7c24a}'+
 'svg text{font-family:var(--f-mono)}'+
 /* 2 wiring */
-'.wz{position:relative;height:330px}.wz img{position:absolute;left:73px;top:92px;width:180px;z-index:1;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}'+
-'.wz svg{position:absolute;left:0;top:0;width:326px;height:330px}.wz .cab{z-index:0}.wz .dots{z-index:2}'+
+'.wz{position:relative;height:330px}.wz>img{position:absolute;left:73px;top:92px;width:180px;z-index:1;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}'+
+'.wz>svg{position:absolute;left:0;top:0;width:326px;height:330px}.wz .wzc{z-index:0}.wz .wzd{z-index:2}'+
 '.wt{position:absolute;width:156px;height:74px;border-radius:16px;padding:9px 10px;display:flex;align-items:center;gap:9px;z-index:3;background:linear-gradient(180deg,#232831,#15181d);box-shadow:0 0 0 1px #343b46,0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}'+
 '.wt.e{background:transparent;box-shadow:none;border:1.5px dashed #3a414c}'+
 '.wt .pl{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:800 14px var(--f-body);color:#1a1300;background:linear-gradient(180deg,#ffe066,#e3a900);box-shadow:0 0 10px rgba(255,196,0,.35);flex:none}'+
@@ -81,8 +81,8 @@ var CSS=
 '.mr .k{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:800 14px var(--f-mono);flex:none}'+
 '.mr .k.p{background:#3a3f47;color:#fff}.mr .k.s{background:#d6403a;color:#fff;font-size:10px}.mr .k.gr{background:#1fae58;color:#fff;font-size:10px}'+
 '.mr .ar{color:#5a626e}.mr .to{margin-left:auto;display:flex;align-items:center;gap:5px}'+
-'.mr .tg{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 5px;border-radius:6px;font:800 11px var(--f-body);color:#1a1300;background:linear-gradient(180deg,#ffe066,#e3a900)}'+
-'.mr .tg.r{background:#E24B4A;color:#fff}';
+'.mr .tq{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 5px;border-radius:6px;font:800 11px var(--f-body);color:#1a1300;background:linear-gradient(180deg,#ffe066,#e3a900)}'+
+'.mr .tq.r{background:#E24B4A;color:#fff}';
 
 function ic(n,c){return '<span class="ic'+(c?' '+c:'')+'">'+IC[n]+'</span>'}
 function card(inner){return '<div class="pxc"><div class="pxi">'+inner+'</div></div>'}
@@ -126,17 +126,17 @@ S[1]=function(){
       '<line x1="66.5" y1="2" x2="66.5" y2="72" stroke="#ffd84a" stroke-width="1.5" stroke-dasharray="3 3"/>'+
       '<path d="M66.5 76l-5 8h10z" fill="#ffd84a"/><text x="76" y="88" font-size="11" fill="#ffd84a" font-weight="700">Alert at 20%</text>'+
       '<text x="300" y="88" text-anchor="end" font-size="11" fill="#7d8694">100%</text><text x="4" y="88" font-size="11" fill="#7d8694">0</text></svg>'+
-    '<div class="kvr"><div class="kv"><span>Voltage</span><b class="r">6.42<small>V</small></b></div><div class="kv"><span>Current</span><b>0.86<small>A</small></b></div><div class="kv"><span>Drive</span><b>12<small>min</small></b></div></div>'+
+    '<div class="kvr"><div class="kv"><span>Voltage</span><b class="r">6.42<small>V</small></b></div><div class="kv"><span>Current</span><b>0.86<small>A</small></b></div><div class="kv"><span>Run time</span><b>12<small>min</small></b></div></div>'+
     '<div class="ban r">'+ic('triangle-alert')+'<div><b>Hub battery low</b>Change the 6 AA batteries soon. Motors may slow down.</div></div>');
   return page(1,'Hub battery','Home',top+hub)};
 
 /* 2 · Hub wiring fills itself in */
 S[2]=function(){
-  var cab='<svg class="cab" viewBox="0 0 326 330">'+
+  var cab='<svg class="wzc" viewBox="0 0 326 330">'+
     '<path d="M78 74C78 112 100 126 108.6 139.1" fill="none" stroke="#2b2f36" stroke-width="7" stroke-linecap="round"/><path d="M78 74C78 112 100 126 108.6 139.1" fill="none" stroke="#454b55" stroke-width="2.5" stroke-linecap="round"/>'+
     '<path d="M248 74C248 112 160 112 134.9 132.6" fill="none" stroke="#2b2f36" stroke-width="7" stroke-linecap="round"/><path d="M248 74C248 112 160 112 134.9 132.6" fill="none" stroke="#454b55" stroke-width="2.5" stroke-linecap="round"/>'+
     '<path d="M248 256C248 214 190 186 168.8 166.4" fill="none" stroke="#2b2f36" stroke-width="7" stroke-linecap="round"/><path d="M248 256C248 214 190 186 168.8 166.4" fill="none" stroke="#454b55" stroke-width="2.5" stroke-linecap="round"/></svg>';
-  var dots='<svg class="dots" viewBox="0 0 326 330">'+DEFS+
+  var dots='<svg class="wzd" viewBox="0 0 326 330">'+DEFS+
     [[108.6,139.1,'C',1],[134.9,132.6,'A',1],[168.8,166.4,'B',1],[142.5,175.2,'D',0]].map(function(d){return '<circle cx="'+d[0]+'" cy="'+d[1]+'" r="6" fill="'+(d[3]?'#ffc400':'#59616d')+'" stroke="#1a1300" stroke-width="1.5"'+(d[3]?' filter="url(#gl)"':'')+'/>'}).join('')+'</svg>';
   function t(pos,l,img,name,e){return '<div class="wt'+(e?' e':'')+'" style="'+pos+'"><span class="pl">'+l+'</span>'+(img?'<img class="mp" src="img/pf/'+img+'.webp">':'')+'<div><b>'+name+'</b><small>'+(e?'Nothing plugged in':ic('check')+'Found')+'</small></div></div>'}
   var z='<div class="wz">'+cab+'<img src="img/pf/lg_hubT.webp">'+dots+
@@ -155,7 +155,7 @@ S[3]=function(){
     '<text x="'+(X(-0.5))+'" y="30" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ff8a89">no turn 1.0 s</text>'+
     '<path d="'+poly(pwp)+'L'+X(0)+' 98L'+X(-3)+' 98Z" fill="url(#aa)"/><path d="'+poly(pwp)+'" fill="none" stroke="#EF9F27" stroke-width="2.5" filter="url(#gl2)"/>'+
     '<path d="'+poly(spp)+'" fill="none" stroke="#1D9E75" stroke-width="2.5" filter="url(#gl2)"/>'+
-    '<circle cx="'+X(0)+'" cy="'+Y(62)+'" r="5" fill="#E24B4A" filter="url(#gl)"/><text x="310" y="'+(Y(62)-10)+'" text-anchor="end" font-size="11" font-weight="800" fill="#ff8a89">OFF</text>'+
+    '<circle cx="'+X(0)+'" cy="'+Y(62)+'" r="5" fill="#E24B4A" filter="url(#gl)"/><text x="306" y="'+(Y(62)+20)+'" text-anchor="end" font-size="11" font-weight="800" fill="#ff8a89">OFF</text>'+
     '<text x="28" y="20" text-anchor="end" font-size="10" fill="#7d8694">100</text><text x="28" y="101" text-anchor="end" font-size="10" fill="#7d8694">0</text>'+
     '<text x="34" y="114" font-size="10" fill="#7d8694">-3 s</text><text x="316" y="114" text-anchor="end" font-size="10" fill="#7d8694">now</text>'+
     '<rect x="120" y="106" width="10" height="3" rx="1.5" fill="#EF9F27"/><text x="134" y="111" font-size="10" fill="#c9ced6">Power</text><rect x="182" y="106" width="10" height="3" rx="1.5" fill="#1D9E75"/><text x="196" y="111" font-size="10" fill="#c9ced6">Turning</text></svg>';
@@ -260,9 +260,9 @@ S[9]=function(){
   function m(k,t,a,to){return '<div class="mr"><span class="k '+k+'">'+t+'</span>'+a+'<span class="to">'+to+'</span></div>'}
   return page(9,'LEGO remote 88010','Gamepad',card('<div class="pxt"><div class="ib">'+ic('gamepad-2')+'</div><div><div class="ti">Remote control</div><div class="sb">Drives channels while a key is held</div></div><span class="chip g rt">'+ic('bluetooth')+'70%</span></div>'+
     '<div class="rm">'+rm+'<div class="ml">'+
-      '<div class="lbl">Left side</div>'+m('p','+','Forward','<span class="tg">A</span>Boom')+m('s','STOP','Stop','<span class="tg">A</span>')+
-      '<div class="lbl" style="margin-top:4px">Right side</div>'+m('p','+','Forward','<span class="tg">B</span>Swing')+m('s','STOP','Stop','<span class="tg">B</span>')+
-      '<div class="lbl" style="margin-top:4px">Green</div>'+m('gr','●','Job','<span class="tg r">E-Stop</span>')+'</div></div>'+
+      '<div class="lbl">Left side</div>'+m('p','+','Forward','<span class="tq">A</span>Boom')+m('s','STOP','Stop','<span class="tq">A</span>')+
+      '<div class="lbl" style="margin-top:4px">Right side</div>'+m('p','+','Forward','<span class="tq">B</span>Swing')+m('s','STOP','Stop','<span class="tq">B</span>')+
+      '<div class="lbl" style="margin-top:4px">Green</div>'+m('gr','●','Job','<span class="tq r">E-Stop</span>')+'</div></div>'+
     '<div class="btns"><span class="bg">'+ic('settings-2')+'Change keys</span><span class="bp">'+ic('bluetooth')+'Connected</span></div>'))};
 
 /* 10 · wiring axle follows the real angle */
