@@ -25,16 +25,27 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Take the pictures
+        if: github.event_name == 'push'
         run: python tests/ui/shot_servo.py
 
       - name: Take the LEGO hub pictures (build 279)
+        if: github.event_name == 'push'
         run: python tests/ui/shot_lego.py
 
       - name: Take the build 280 LEGO live pictures
+        if: github.event_name == 'push'
         run: python tests/ui/shot_b280.py
 
       - name: Take the build 283 pictures (tilt meter fills its card)
+        if: github.event_name == 'push'
         run: python tests/ui/shot_b283.py
+
+      - name: Build 280 widgets, pro sketches (sketch only, on the build 294 code)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git fetch --depth=1 origin claude/project-thread-e2s6im
+          mkdir -p /tmp/b294 && git archive FETCH_HEAD | tar -x -C /tmp/b294
+          B294=/tmp/b294 python tests/ui/shot_s280pro.py
 
       - uses: actions/upload-artifact@v5
         with:
