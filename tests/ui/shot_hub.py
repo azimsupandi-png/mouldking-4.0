@@ -143,6 +143,7 @@ async def main():
         await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
         await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
         await pg.evaluate("(()=>{__t.C.layout='board';__t.C.dash=true;__t.C.board=__t.cleanBoard([{k:'kn',c:1},{k:'kn',c:3},{k:'kn',c:2},{k:'kn',c:0},{k:'hl',w:2},{k:'rk',w:2}]);__t.syncBoard();mk6Go('drive')})()")
+        await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')")
         await pg.wait_for_timeout(1500)
         print('RK natural', json.dumps(await pg.evaluate(RK)))
         await pg.screenshot(path=os.path.join(OUT, 'b299-rk-natural.png'))
