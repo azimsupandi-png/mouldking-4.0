@@ -2432,7 +2432,7 @@
     $('#lang').value=store.prefs.lang;
   }
   optSound.addEventListener('change',function(){store.prefs.sound=optSound.checked;save();if(optSound.checked) beep([700,900],0.09)});
-  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=store.prefs.ac=store.prefs.autoConn=optRelink.checked;save()});
+  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=store.prefs.ac=optRelink.checked;save()});
   optHaptic.addEventListener('change',function(){store.prefs.haptic=optHaptic.checked;save();if(optHaptic.checked) feedback('ok')});
   syncSafety();syncApp();
 

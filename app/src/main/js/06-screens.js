@@ -354,8 +354,8 @@
   function sysVol(){try{if(NB&&NB.sysVol){var v=+NB.sysVol();return isFinite(v)&&v>=0?Math.round(v):-1}}catch(_){}return -1}
   window.mk6SysVol=function(){s294Paint()};
   // Connection: Auto connect hub (when the app opens, and again when the link drops)
-  v2Click('#sAuto',function(){var on=!store.prefs.ac;store.prefs.ac=on;store.prefs.relink=on;store.prefs.autoConn=on;var c=$('#optRelink');if(c) c.checked=on;save();s294Paint();
-    if(on) toast('The app connects to this model\u2019s hubs when it opens, and again if the link drops.',3200)});
+  v2Click('#sAuto',function(){var on=!store.prefs.ac;store.prefs.ac=on;store.prefs.relink=on;var c=$('#optRelink');if(c) c.checked=on;save();s294Paint();
+    if(on) toast('The app connects the hubs again when it opens (if they were linked) and when the link drops.',3200)});
   // Bluetooth: on asks the phone to turn it on; Android lets only the phone turn it off, so off opens its Bluetooth settings
   v2Click('#sBt',function(){var on=S.bt!==false;
     if(!on){try{if(NB&&NB.btEnable){NB.btEnable();return}}catch(_){}}
@@ -379,10 +379,10 @@
     ['#sFbS','#sFbSSeg'].forEach(function(q){var e=$(q);if(e&&e.hidden!==(vm==='off')) e.hidden=vm==='off'});
     v2T($('#sVibV'),VIBL[vm]+(vm==='off'?'':' \u00b7 '+SL[lv]));
     var av=Math.max(0,Math.min(100,Math.round(+p.vol||0))),a=$('#sAppVol');if(a&&document.activeElement!==a&&+a.value!==av) a.value=av;
-    v2T($('#sAppVolV'),av?av+'%':'Off');var ar=$('#sAppVolR');if(ar) ar.classList.toggle('off',!av);
+    v2T($('#sAppVolV'),av?av+'%':'Off');v2Tog($('#sAppVolR'),'off',!av);
     var sv=(/^s(ettings|-snd)$/.test(V2.v)||s294Paint.sv===undefined)?(s294Paint.sv=sysVol()):s294Paint.sv,sy=$('#sSysVol'),sr=$('#sSysVolR');
     if(sy){if(sy.disabled!==(sv<0)) sy.disabled=sv<0;if(sv>=0&&document.activeElement!==sy&&+sy.value!==sv) sy.value=sv}
-    if(sr) sr.classList.toggle('off',sv<0);v2T($('#sSysVolV'),sv>=0?sv+'%':'\u2013');v2T($('#sSysVolS'),sv>=0?'The phone\u2019s media volume':'Works in the Android app');
+    v2Tog(sr,'off',sv<0);v2T($('#sSysVolV'),sv>=0?sv+'%':'\u2013');v2T($('#sSysVolS'),sv>=0?'The phone\u2019s media volume':'Works in the Android app');
     v2T($('#sSndV'),'App '+(av?av+'%':'off'));
     sw('sAuto',p.ac);var bt=S.bt!==false;sw('sBt',bt);var bs=$('#sBt .li-sub');if(bs) v2T(bs,bt?'On: hubs can connect':'Off: hubs cannot connect. Tap to turn on');
     v2T($('#sConV'),'Auto connect '+(p.ac?'on':'off'));

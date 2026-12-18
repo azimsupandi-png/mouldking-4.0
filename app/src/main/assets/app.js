@@ -637,12 +637,13 @@ try{
     // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
     hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
   /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
-     ac: Auto connect hub = connect when the app opens and again when the link drops (was two switches: relink, on by default, and autoConn).
+     ac: Auto connect hub = connect again when the app opens (if the hub was linked when it closed) and when the link drops; the same as relink.
+     A hub the player turned off stays off. Build 293's autoConn (connect even when the link was off) is retired.
      vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
      fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
      wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
   function prefs294(p,o){
-    var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=ac;
+    var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=false;
     var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;
     o.keep=p.keep==='off'?'off':'on';
     o.sig=true;o.endClk=true; // build 294: no switch for these now; the Vibration mode decides whether they buzz
@@ -7845,7 +7846,7 @@ try{
     $('#lang').value=store.prefs.lang;
   }
   optSound.addEventListener('change',function(){store.prefs.sound=optSound.checked;save();if(optSound.checked) beep([700,900],0.09)});
-  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=store.prefs.ac=store.prefs.autoConn=optRelink.checked;save()});
+  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=store.prefs.ac=optRelink.checked;save()});
   optHaptic.addEventListener('change',function(){store.prefs.haptic=optHaptic.checked;save();if(optHaptic.checked) feedback('ok')});
   syncSafety();syncApp();
 
@@ -8729,8 +8730,8 @@ try{
   function sysVol(){try{if(NB&&NB.sysVol){var v=+NB.sysVol();return isFinite(v)&&v>=0?Math.round(v):-1}}catch(_){}return -1}
   window.mk6SysVol=function(){s294Paint()};
   // Connection: Auto connect hub (when the app opens, and again when the link drops)
-  v2Click('#sAuto',function(){var on=!store.prefs.ac;store.prefs.ac=on;store.prefs.relink=on;store.prefs.autoConn=on;var c=$('#optRelink');if(c) c.checked=on;save();s294Paint();
-    if(on) toast('The app connects to this model\u2019s hubs when it opens, and again if the link drops.',3200)});
+  v2Click('#sAuto',function(){var on=!store.prefs.ac;store.prefs.ac=on;store.prefs.relink=on;var c=$('#optRelink');if(c) c.checked=on;save();s294Paint();
+    if(on) toast('The app connects the hubs again when it opens (if they were linked) and when the link drops.',3200)});
   // Bluetooth: on asks the phone to turn it on; Android lets only the phone turn it off, so off opens its Bluetooth settings
   v2Click('#sBt',function(){var on=S.bt!==false;
     if(!on){try{if(NB&&NB.btEnable){NB.btEnable();return}}catch(_){}}
@@ -8754,10 +8755,10 @@ try{
     ['#sFbS','#sFbSSeg'].forEach(function(q){var e=$(q);if(e&&e.hidden!==(vm==='off')) e.hidden=vm==='off'});
     v2T($('#sVibV'),VIBL[vm]+(vm==='off'?'':' \u00b7 '+SL[lv]));
     var av=Math.max(0,Math.min(100,Math.round(+p.vol||0))),a=$('#sAppVol');if(a&&document.activeElement!==a&&+a.value!==av) a.value=av;
-    v2T($('#sAppVolV'),av?av+'%':'Off');var ar=$('#sAppVolR');if(ar) ar.classList.toggle('off',!av);
+    v2T($('#sAppVolV'),av?av+'%':'Off');v2Tog($('#sAppVolR'),'off',!av);
     var sv=(/^s(ettings|-snd)$/.test(V2.v)||s294Paint.sv===undefined)?(s294Paint.sv=sysVol()):s294Paint.sv,sy=$('#sSysVol'),sr=$('#sSysVolR');
     if(sy){if(sy.disabled!==(sv<0)) sy.disabled=sv<0;if(sv>=0&&document.activeElement!==sy&&+sy.value!==sv) sy.value=sv}
-    if(sr) sr.classList.toggle('off',sv<0);v2T($('#sSysVolV'),sv>=0?sv+'%':'\u2013');v2T($('#sSysVolS'),sv>=0?'The phone\u2019s media volume':'Works in the Android app');
+    v2Tog(sr,'off',sv<0);v2T($('#sSysVolV'),sv>=0?sv+'%':'\u2013');v2T($('#sSysVolS'),sv>=0?'The phone\u2019s media volume':'Works in the Android app');
     v2T($('#sSndV'),'App '+(av?av+'%':'off'));
     sw('sAuto',p.ac);var bt=S.bt!==false;sw('sBt',bt);var bs=$('#sBt .li-sub');if(bs) v2T(bs,bt?'On: hubs can connect':'Off: hubs cannot connect. Tap to turn on');
     v2T($('#sConV'),'Auto connect '+(p.ac?'on':'off'));
@@ -11506,10 +11507,7 @@ return API;
     if(store.prefs.relink&&store.prefs.linkOn&&RH()&&!S.connected&&S.bt!==false&&!S.estop&&!bdEditing&&store.prefs.seen){
       link.click();toast('Reconnecting the hub from last time. Motors are at zero.',4000);
     }
-    // build 293: Connect when the app opens (Settings › Hubs & connection): the last model's hubs, also when the link was off last time
-    else if(store.prefs.autoConn&&RH()&&!S.connected&&S.bt!==false&&!S.estop&&!bdEditing&&store.prefs.seen&&activeSlots().length&&activeSlots().every(function(s){return !isHall(s)||!!hubAddr(s)})){
-      link.click();toast('Connecting the hubs of '+(curName()||'this model')+'. Motors are at zero.',4000);
-    }
+    // build 294: Auto connect hub is this reconnect (and the one when the link drops); build 293's Connect when the app opens is retired
   },900);
   // =====================================================================================
   /* landscape bar: fits between the hub pill and E-Stop, never covers either */
@@ -12056,9 +12054,9 @@ return API;
     };
     function paint(){var b=$('#sWdBox'),on=!!store.prefs.wd;var sw=$('#sWd');if(sw&&sw.getAttribute('aria-checked')!==String(on)) sw.setAttribute('aria-checked',String(on));
       if(!b) return;if(b.hidden===on) b.hidden=!on;if(!on) return;
-      v2T($('#sWdN'),WD.name||NAME);v2T($('#sWdP'),WD.pass||pass());var c=$('#sWdC'),cam=store.prefs.wdCam;v2T(c,cam||(WD.find?'Looking\u2026':'Not found yet'));if(c) c.classList.toggle('ok',!!cam);
-      var st=$('#sWdS');if(st){v2T(st,WD.msg);st.classList.toggle('bad',WD.bad)}
-      var fb=$('#sWdFind');if(fb) fb.disabled=WD.st!=='on'||WD.find}
+      v2T($('#sWdN'),WD.name||NAME);v2T($('#sWdP'),WD.pass||pass());var c=$('#sWdC'),cam=store.prefs.wdCam;v2T(c,cam||(WD.find?'Looking\u2026':'Not found yet'));v2Tog(c,'ok',!!cam);
+      var st=$('#sWdS');if(st){v2T(st,WD.msg);v2Tog(st,'bad',WD.bad)}
+      var fb=$('#sWdFind'),fd=WD.st!=='on'||WD.find;if(fb&&fb.disabled!==fd) fb.disabled=fd}
     window.mk6WdPaint=paint;
     v2Click('#sWd',function(){var on=!store.prefs.wd;store.prefs.wd=on;save();if(on) start();else stop();paint();feedback('tap')});
     v2Click('#sWdFind',function(){find(false)});

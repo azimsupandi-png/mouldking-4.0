@@ -637,12 +637,13 @@ try{
     // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
     hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
   /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
-     ac: Auto connect hub = connect when the app opens and again when the link drops (was two switches: relink, on by default, and autoConn).
+     ac: Auto connect hub = connect again when the app opens (if the hub was linked when it closed) and when the link drops; the same as relink.
+     A hub the player turned off stays off. Build 293's autoConn (connect even when the link was off) is retired.
      vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
      fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
      wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
   function prefs294(p,o){
-    var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=ac;
+    var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=false;
     var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;
     o.keep=p.keep==='off'?'off':'on';
     o.sig=true;o.endClk=true; // build 294: no switch for these now; the Vibration mode decides whether they buzz

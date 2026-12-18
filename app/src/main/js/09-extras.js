@@ -884,10 +884,7 @@
     if(store.prefs.relink&&store.prefs.linkOn&&RH()&&!S.connected&&S.bt!==false&&!S.estop&&!bdEditing&&store.prefs.seen){
       link.click();toast('Reconnecting the hub from last time. Motors are at zero.',4000);
     }
-    // build 293: Connect when the app opens (Settings › Hubs & connection): the last model's hubs, also when the link was off last time
-    else if(store.prefs.autoConn&&RH()&&!S.connected&&S.bt!==false&&!S.estop&&!bdEditing&&store.prefs.seen&&activeSlots().length&&activeSlots().every(function(s){return !isHall(s)||!!hubAddr(s)})){
-      link.click();toast('Connecting the hubs of '+(curName()||'this model')+'. Motors are at zero.',4000);
-    }
+    // build 294: Auto connect hub is this reconnect (and the one when the link drops); build 293's Connect when the app opens is retired
   },900);
   // =====================================================================================
   /* landscape bar: fits between the hub pill and E-Stop, never covers either */
@@ -1434,9 +1431,9 @@
     };
     function paint(){var b=$('#sWdBox'),on=!!store.prefs.wd;var sw=$('#sWd');if(sw&&sw.getAttribute('aria-checked')!==String(on)) sw.setAttribute('aria-checked',String(on));
       if(!b) return;if(b.hidden===on) b.hidden=!on;if(!on) return;
-      v2T($('#sWdN'),WD.name||NAME);v2T($('#sWdP'),WD.pass||pass());var c=$('#sWdC'),cam=store.prefs.wdCam;v2T(c,cam||(WD.find?'Looking\u2026':'Not found yet'));if(c) c.classList.toggle('ok',!!cam);
-      var st=$('#sWdS');if(st){v2T(st,WD.msg);st.classList.toggle('bad',WD.bad)}
-      var fb=$('#sWdFind');if(fb) fb.disabled=WD.st!=='on'||WD.find}
+      v2T($('#sWdN'),WD.name||NAME);v2T($('#sWdP'),WD.pass||pass());var c=$('#sWdC'),cam=store.prefs.wdCam;v2T(c,cam||(WD.find?'Looking\u2026':'Not found yet'));v2Tog(c,'ok',!!cam);
+      var st=$('#sWdS');if(st){v2T(st,WD.msg);v2Tog(st,'bad',WD.bad)}
+      var fb=$('#sWdFind'),fd=WD.st!=='on'||WD.find;if(fb&&fb.disabled!==fd) fb.disabled=fd}
     window.mk6WdPaint=paint;
     v2Click('#sWd',function(){var on=!store.prefs.wd;store.prefs.wd=on;save();if(on) start();else stop();paint();feedback('tap')});
     v2Click('#sWdFind',function(){find(false)});
