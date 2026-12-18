@@ -53,7 +53,7 @@ var CSS=
 '.chb{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font:800 17px var(--f-body);color:#fff;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 0 14px var(--gc)}'+
 '.chb.two{font-size:13px;letter-spacing:-.02em}'+
 '.vs{display:block;width:100%;height:auto}'+
-'.kvr.k2{grid-template-columns:repeat(2,minmax(0,1fr))}.kvr.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.kvr.k4 .kv b{font-size:15px}'+
+'.kvr.k2{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:340px){.kvr{gap:6px}.kv{padding:7px 6px 8px}.kv span{font-size:8.5px;letter-spacing:.04em}.kv b{font-size:13px;letter-spacing:-.02em}.kv b small{font-size:9px}}.kvr.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.kvr.k4 .kv b{font-size:15px}'+
 '.btns .bg.sm,.btns .bp.sm{flex:none;width:52px}'+
 '.btns.b5 .bg,.btns.b5 .bp{flex:1;padding:0}'+
 '.seg2.sm i{padding:6px 2px 5px;font-size:11.5px}'+
