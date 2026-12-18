@@ -10669,8 +10669,8 @@ return API;
    ".hlw.p2t>.hl-info>small:empty{display:none}.hlw.p2t.stop>.hl-info>small{color:#ff8a89}"+
    ".hlw.p2t .hl-row button{background:linear-gradient(180deg,#232830,#171a20);color:#e6e9ec;border:0;box-shadow:0 0 0 1px #363d48,inset 0 1px 0 rgba(255,255,255,.07);border-radius:12px;font-weight:800}"+
    ".hlw.p2t.col .hl-kvs{flex-direction:row;gap:4px}.hlw.p2t.col .hl-kv{flex:1;padding:3px 6px;text-align:center}.hlw.p2t.col .hl-kv b{font-size:12px}.hlw.p2t.col .hl-chip{display:none}.hlw.p2t.col .hl-row button{border-radius:999px}"+
-   "html[data-v=h-wire] #scrHome>:is(#p2WireA,#p2Axle):not([hidden]){display:block!important}html:not([data-v=h-wire]) #scrHome>:is(#p2WireA,#p2Axle){display:none!important}"+
-   ".dw>.p2rk{flex:1 1 0;min-height:0;overflow:hidden;display:flex;align-items:flex-start;justify-content:center}.p2rk>.pxc{width:340px;flex:none;margin:0;transform-origin:top center}";
+   "html[data-v=h-wire] #scrHome>:is(#p2WireA,#p2Axle):not(#wrCard):not(#hAlerts):not([hidden]){display:block!important}html:not([data-v=h-wire]) #scrHome>:is(#p2WireA,#p2Axle){display:none!important}"+
+   ".bdw>.p2rk,.dw>.p2rk{overflow:hidden;display:flex;align-items:flex-start;justify-content:center}.dw>.p2rk{flex:1 1 0;min-height:0}.p2rk>.pxc{width:340px;flex:none;margin:0;transform-origin:top center}";
   (function(){var st=document.createElement('style');st.id='p2css';st.textContent=P2CSS+P2X;document.head.appendChild(st)})();
   function p2ic(n,c){return '<span class="ic'+(c?' '+c:'')+'" aria-hidden="true">'+(P2IC[n]||'')+'</span>'}
   function p2card(inner,cls,id){return '<div class="pxc'+(cls?' '+cls:'')+'"'+(id?' id="'+id+'"':'')+'><div class="pxi">'+inner+'</div></div>'}
@@ -10760,7 +10760,7 @@ return API;
       if(a.length>1){var pts=a.map(function(x){return [X(x[0]),Y(x[1])]});lines+=(hs.length===1?'<path d="'+p2Poly(pts)+'L'+pts[pts.length-1][0].toFixed(1)+' 100L'+pts[0][0].toFixed(1)+' 100Z" fill="url(#p2aa)" opacity=".6"/>':'')+'<path d="'+p2Poly(pts)+'" fill="none" stroke="'+c+'" stroke-width="2.5" filter="url(#p2gl2)"/>'}
       if(a.length) lines+='<circle cx="'+X(a[a.length-1][0]).toFixed(1)+'" cy="'+Y(a[a.length-1][1]).toFixed(1)+'" r="5" fill="'+lv[1]+'" filter="url(#p2gl)"/>';
       var bars='<svg width="30" height="22" viewBox="0 0 30 22">';for(var i=0;i<4;i++){var hh=6+i*5;bars+='<rect x="'+(i*7+1)+'" y="'+(21-hh)+'" width="5" height="'+hh+'" rx="1.5" fill="'+(i<lv[0]?lv[1]:'rgba(150,160,175,.22)')+'"'+(i<lv[0]?' filter="url(#p2gl)"':'')+'/>'}bars+='</svg>';
-      rows+='<div class="p2sr">'+bars+'<div style="min-width:0"><div class="p2srn">Hub '+(s+1)+' \u00b7 '+p2E(p2HubName(s))+'</div><div class="p2srs">'+(d.lego?'LEGO':'Mould King')+(sl.length>1?' \u00b7 line '+(hs.length):'')+'</div></div><div style="margin-left:auto;text-align:right"><div class="mono" style="font:800 15px var(--f-mono);color:'+lv[1]+'">'+Math.round(d.rssi)+' dBm</div><span class="chip '+lv[3]+'" style="height:20px;font-size:10.5px">'+lv[2]+'</span></div></div>';
+      rows+='<div class="p2sr">'+bars+'<div style="min-width:0"><div class="p2srn">Hub '+(s+1)+' \u00b7 '+p2E(p2HubName(s))+'</div><div class="p2srs">'+(d.lego?(C.hubT[s]===25?'LEGO BOOST':C.hubT[s]===22?'LEGO City':'LEGO Control+'):'Mould King')+(sl.length>1?' \u00b7 line '+(hs.length):'')+'</div></div><div style="margin-left:auto;text-align:right"><div class="mono" style="font:800 15px var(--f-mono);color:'+lv[1]+'">'+Math.round(d.rssi)+' dBm</div><span class="chip '+lv[3]+'" style="height:20px;font-size:10.5px">'+lv[2]+'</span></div></div>';
       if(!ban&&LG.weak[h]) ban='<div class="ban a">'+p2ic('triangle-alert')+'<div><b>Move the phone closer</b>Hub '+(s+1)+' has been below -85 dBm for 3 s.</div></div>'});
     if(!hs.length) return '';
     var g='<svg width="326" height="118" viewBox="0 0 326 118" class="p2fit">'+
@@ -10803,7 +10803,6 @@ return API;
   // Home: the stuck motor alert, a battery card for each LEGO hub, then the signal card
   function p2HomePaint(now){var box=$('#p2Home');if(!box) return;
     if(!S.connected||!LG.info.length){if(!box.hidden){box.hidden=true;box.innerHTML='';box._h=''}return}
-    if(V2.v!=='home'&&box._h) return;
     var k=P2.stall;if(k&&(P2.stallHide===k.t||now-k.t>20000&&!P2.stallSeen[k.i])) k=null;
     var html=(k?p2StallCard():'');
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(d&&d.lego&&d.bat>=0) html+=p2BatCard(s,h,d,now)});
@@ -10936,7 +10935,7 @@ return API;
       '<text x="-6" y="'+(by-42)+'" font-size="11" font-weight="700" fill="#e6e9ec" style="font-family:var(--f-body)">Green button</text></svg></div>';
     var rows=P2JOBS.filter(function(j){return j[0]!=='seq2'||g.btn==='seq2'}).map(function(j){var on=g.btn===j[0];
       return '<button type="button" role="radio" aria-checked="'+on+'" class="jr'+(on?' on':'')+'" data-job="'+j[0]+'"><span class="ib '+j[4]+'">'+p2ic(j[1])+'</span><div><b>'+j[2]+'</b><small>'+j[3]+'</small></div><span class="rd"></span></button>'}).join('');
-    p2Set(P2J,p2card(p2Head('hand','g','One press on the hub',p2E(hubTypeName(t).replace(/^LEGO /,''))+' \u00b7 '+agoTx)+hb+'<div class="jl" role="radiogroup" aria-label="Green hub button">'+rows+'</div>'+
+    p2Set(P2J,p2card(p2Head('hand','g','One press on the hub',p2E(p2HubName(s))+' \u00b7 '+agoTx)+hb+'<div class="jl" role="radiogroup" aria-label="Green hub button">'+rows+'</div>'+
       '<div class="ban a">'+p2ic('timer')+'<div><b>Hold 3 s</b>The hub still switches itself off.</div></div>','p2job'))}
   function p2JobLive(){if(P2J&&P2J.isConnected&&P2J.offsetParent!==null) p2JobPaint()}
   (function(){var o=window.onHubEvent;window.onHubEvent=function(h,kind,port){var s=activeSlots()[h];if(kind==='button'){P2.btnAt=Date.now();P2.btnS=s;p2JobLive()}
@@ -10975,7 +10974,7 @@ return API;
             '<span class="chip '+(real?'g':'')+' rt">'+(real?p2ic('check')+'Real':'Waiting')+'</span>')+gs+od+
             p2Kv([['Average',(P2.n?(P2.sum/P2.n).toFixed(1):'0.0')+'<small>km/h</small>'],['Top',P2.top.toFixed(1)+'<small>km/h</small>'],['Wheel',g.wheel?g.wheel+'<small>mm</small>':'Off','y']])+'</div></div>')
           // the card is drawn at the sketch's own size and scaled to fit the widget
-          var cd=b.firstChild;if(cd&&cd.offsetHeight){var z=Math.min(1.6,b.clientWidth/340,b.clientHeight/cd.offsetHeight);cd.style.transform='scale('+z.toFixed(3)+')'}}}
+          var cd=b.firstChild;if(cd&&cd.offsetHeight){var dash=!!el.closest('.dw')||document.documentElement.classList.contains('dash'),z;if(dash){b.style.height='';z=Math.min(1.6,b.clientWidth/340,b.clientHeight/cd.offsetHeight)}else{z=Math.min(1.15,b.clientWidth/340);b.style.height=Math.ceil(cd.offsetHeight*z)+'px'}cd.style.transform='scale('+z.toFixed(3)+')'}}}
       requestAnimationFrame(loop)};
     requestAnimationFrame(loop)};
 

@@ -15,8 +15,8 @@ SEED = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',pr
         "pf:" + PF + ",lg:{guard:true,gt:1000,tip:35,btn:'estop',wheel:56,drv:-1},board:[{k:'hl',w:1},{k:'rk',w:1},{k:'s',c:0,w:1}]}}],"
         "prefs:{seen:true,lgr:{a:'A0:E6:F8:00:00:10',n:'Handset',l:0,r:1,g:'estop',on:false}}}))})();")
 # a live hub: the speed, power and signal move a little every 200 ms so the graphs have a line
-HI = ("window.__hi=[{lego:1,bat:15,rssi:-90,dev:[46,47,48,0],spd:[620,0,0,0],pw:[55,0,0,null],pos:[100,0,0,null],stall:[0,0,0,0],btn:0,tilt:[14,-6],tip:0,al:[0,0,0,0],mv:6420,ma:860,tc:null,abs:[0,0,0,0]}];"
-      "window.__ph=0;setInterval(function(){var h=window.__hi[0];window.__ph+=.2;var p=window.__ph;h.rssi=Math.round(-80-8*Math.sin(p/3)-3*Math.sin(p*1.7));"
+HI = ("window.__hi=[{lego:1,bat:15,rssi:-62,dev:[46,47,48,0],spd:[620,0,0,0],pw:[55,0,0,null],pos:[100,0,0,null],stall:[0,0,0,0],btn:0,tilt:[14,-6],tip:0,al:[0,0,0,0],mv:6420,ma:860,tc:null,abs:[0,0,0,0]}];"
+      "window.__ph=0;setInterval(function(){var h=window.__hi[0];window.__ph+=.2;var p=window.__ph;h.rssi=Math.round(Math.max(-90,-62-p*5)-2*Math.sin(p*1.7));"
       "h.spd[0]=Math.round(600+40*Math.sin(p*1.3));h.pw[0]=Math.round(55+12*Math.sin(p/1.6+1));h.ma=Math.round(820+140*Math.sin(p/1.6+1));h.pos[0]=Math.round(100+30*Math.sin(p/5))},200);"
       "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hubRename=function(){return true};"
       "window.MK6Bridge.hallConfig=function(){};window.MK6Bridge.hallPos=function(){};window.MK6Bridge.remoteConnect=function(){};window.MK6Bridge.remoteState=function(){return JSON.stringify({st:1,bat:70})};"
@@ -35,29 +35,33 @@ async def fresh(ctx):
     return pg
 
 async def el(pg, sel, name, pad=0):
+    # a clip of the page, not an element shot: the Home cards are drawn again 5 times a second
     await pg.wait_for_timeout(400)
     if not await pg.evaluate("s=>!!document.querySelector(s)", sel):
         print('missing', name, sel); return
-    await pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'center'})", sel); await pg.wait_for_timeout(250)
+    h = await pg.evaluate("s=>document.querySelector(s).getBoundingClientRect().height", sel)
+    if h < 4:
+        print('empty', name, sel, h); return
+    if h + 2 * pad + 20 > 844:
+        await pg.set_viewport_size({'width': 390, 'height': int(h + 2 * pad + 40)}); await pg.wait_for_timeout(500)
+    await pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'center'})", sel); await pg.wait_for_timeout(300)
     await pg.evaluate(HIDE % (repr(sel), repr(sel)))
     try:
-        if pad:
-            bb = await pg.evaluate("s=>{var r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.width,r.height]}", sel)
-            await pg.screenshot(path=os.path.join(OUT, name), animations='disabled',
-                                clip={'x': max(0, bb[0] - pad), 'y': max(0, bb[1] - pad), 'width': bb[2] + 2 * pad, 'height': bb[3] + 2 * pad})
-        else:
-            await pg.locator(sel).first.screenshot(path=os.path.join(OUT, name), animations='disabled', timeout=8000)
-        print(name, 'ok')
+        bb = await pg.evaluate("s=>{var r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.width,r.height]}", sel)
+        await pg.screenshot(path=os.path.join(OUT, name), animations='disabled',
+                            clip={'x': max(0, bb[0] - pad), 'y': max(0, bb[1] - pad), 'width': bb[2] + 2 * pad, 'height': bb[3] + 2 * pad})
+        print(name, 'ok', [round(x) for x in bb])
     except Exception as e:
         print(name, 'failed', str(e)[:160])
     await pg.evaluate(SHOW)
+    await pg.set_viewport_size({'width': 390, 'height': 844})
 
 async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
         pg = await fresh(ctx)
-        await pg.wait_for_timeout(5000)                                   # 3 s of weak signal, and some graph history
+        await pg.wait_for_timeout(9000)                                   # the signal falls below -85 for 3 s; graph history
         await pg.evaluate("mk6Go('home');window.scrollTo(0,0)")
         await el(pg, '#v2Pill', 'b295-01a.png', 6)                         # 1 top bar ring
         await el(pg, '#p2Home .p2bat', 'b295-01.png')                      # 1 battery card
@@ -78,9 +82,12 @@ async def main():
         await pg.evaluate("var i=document.querySelector('#lgBox .p2rin');i.value='Crane 1';i.dispatchEvent(new Event('input'))"); await pg.wait_for_timeout(300)
         await el(pg, '#lgBox .p2rn', 'b295-08.png')                        # 8 rename
         await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(2200)
-        await el(pg, '#boardGrid .dw:has(.p2rk)', 'b295-06.png')           # 6 Real speed widget
-        await el(pg, '#boardGrid .dw:has(.hlw)', 'b295-07.png')            # 7 tilt meter
-        await pg.evaluate("mk6Go('m-pad')"); await pg.wait_for_timeout(600)
+        await el(pg, '#boardGrid :is(.bdw,.dw):has(.p2rk)', 'b295-06.png')           # 6 Real speed widget
+        await el(pg, '#boardGrid :is(.bdw,.dw):has(.hlw)', 'b295-07.png')            # 7 tilt meter
+        await pg.set_viewport_size({'width': 915, 'height': 412}); await pg.wait_for_timeout(1800)
+        await pg.screenshot(path=os.path.join(OUT, 'b295-06L.png'), animations='disabled'); print('b295-06L.png ok')   # 6 and 7 on the landscape dashboard
+        await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(800)
+        await pg.evaluate("__t.store.prefs.lgr={a:'A0:E6:F8:00:00:10',n:'Handset',l:0,r:1,g:'estop',on:false};mk6Go('m-pad')"); await pg.wait_for_timeout(600)
         await pg.evaluate("onLegoRemote('state',1)"); await pg.wait_for_timeout(3300)
         await pg.evaluate("onLegoRemote('kup',0)"); await pg.wait_for_timeout(200)
         await el(pg, '#lgRemBox .p2rem', 'b295-09.png')                    # 9 LEGO remote (Azim's picture)
