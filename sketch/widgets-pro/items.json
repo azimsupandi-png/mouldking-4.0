@@ -1,0 +1,461 @@
+[
+{
+"name": "Slider",
+"w": {
+"k": "s",
+"c": 0,
+"w": 2,
+"hold": false
+},
+"cat": "drive"
+},
+{
+"name": "Joystick",
+"w": {
+"k": "j",
+"c": 0,
+"d": 1,
+"m": "axis",
+"w": 2,
+"hold": false
+},
+"cat": "drive"
+},
+{
+"name": "Double joystick",
+"w": {
+"k": "d",
+"c": 0,
+"d": 1,
+"e": 2,
+"f": 3,
+"m": "axis",
+"w": 2,
+"hold": false
+},
+"cat": "drive"
+},
+{
+"name": "Mix",
+"w": {
+"k": "m",
+"t": [
+{
+"c": 0,
+"r": 100
+},
+{
+"c": 1,
+"r": 60
+}
+],
+"c": 0,
+"w": 2,
+"hold": false,
+"v": false
+},
+"cat": "drive"
+},
+{
+"name": "Light",
+"w": {
+"k": "l",
+"c": 4,
+"w": 2
+},
+"cat": "light",
+"pre": "__t.C.ch[4].kind='light';__t.C.ch[5].kind='light'"
+},
+{
+"name": "Toggle",
+"w": {
+"k": "t",
+"c": 0,
+"w": 2,
+"y": "led",
+"p": 100
+},
+"cat": "light"
+},
+{
+"name": "Turbo",
+"w": {
+"k": "b",
+"c": 0,
+"w": 2
+},
+"cat": "light"
+},
+{
+"name": "Switch (SPDT)",
+"w": {
+"k": "w",
+"c": 0,
+"d": 1,
+"w": 2,
+"p": 100
+},
+"cat": "light"
+},
+{
+"name": "Auto-stop",
+"w": {
+"k": "a",
+"c": 0,
+"w": 2,
+"s": 20
+},
+"cat": "safe"
+},
+{
+"name": "Ramp",
+"w": {
+"k": "y",
+"c": 0,
+"w": 2,
+"p": 50,
+"d": 4
+},
+"cat": "drive"
+},
+{
+"name": "Arc meter",
+"w": {
+"k": "f",
+"c": 0,
+"w": 2
+},
+"cat": "meter",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "Tachometer",
+"w": {
+"k": "f",
+"c": 0,
+"w": 2,
+"nd": 1
+},
+"cat": "meter",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "LED meter",
+"w": {
+"k": "i",
+"c": 0,
+"w": 2
+},
+"cat": "meter",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "LED arrows",
+"w": {
+"k": "lx",
+"t": "mx",
+"c": 0,
+"d": 1,
+"w": 2
+},
+"cat": "led",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "LED bars",
+"w": {
+"k": "lx",
+"t": "eq",
+"c": 0,
+"cs": [
+1,
+2,
+3
+],
+"w": 2
+},
+"cat": "led",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "Turn signals",
+"w": {
+"k": "lx",
+"t": "ts",
+"c": 0,
+"w": 2
+},
+"cat": "led",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "Gear LED",
+"w": {
+"k": "lx",
+"t": "gi",
+"c": 0,
+"w": 2
+},
+"cat": "led",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "Light panel",
+"w": {
+"k": "lx",
+"t": "lp",
+"c": 4,
+"cs": [
+4,
+5
+],
+"w": 2
+},
+"cat": "led",
+"pre": "__t.C.ch[4].kind='light';__t.C.ch[5].kind='light'",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "Message strip",
+"w": {
+"k": "lx",
+"t": "tk",
+"w": 2
+},
+"cat": "led",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "Scope",
+"w": {
+"k": "k",
+"c": 0,
+"w": 2
+},
+"cat": "meter",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "Dial",
+"w": {
+"k": "n",
+"c": 0,
+"w": 2
+},
+"cat": "drive"
+},
+{
+"name": "Dial selector",
+"w": {
+"k": "rs",
+"w": 2,
+"p": 100,
+"ns": 6,
+"s": 0
+},
+"cat": "drive"
+},
+{
+"name": "Gear",
+"w": {
+"k": "g",
+"c": 0,
+"w": 2
+},
+"cat": "drive"
+},
+{
+"name": "Steering wheel",
+"w": {
+"k": "st",
+"c": 1,
+"w": 2
+},
+"cat": "drive"
+},
+{
+"name": "Gear lever",
+"w": {
+"k": "lv",
+"c": 0,
+"w": 2
+},
+"cat": "drive"
+},
+{
+"name": "D-pad",
+"w": {
+"k": "dp",
+"c": 0,
+"d": 1,
+"w": 2,
+"m": "car",
+"p": 70
+},
+"cat": "drive"
+},
+{
+"name": "XY pad",
+"w": {
+"k": "xy",
+"c": 0,
+"d": 1,
+"w": 2
+},
+"cat": "drive"
+},
+{
+"name": "Crossfader",
+"w": {
+"k": "xf",
+"c": 0,
+"d": 1,
+"w": 2
+},
+"cat": "drive"
+},
+{
+"name": "Camera",
+"w": {
+"k": "cam",
+"c": 0,
+"d": 1,
+"w": 2
+},
+"cat": "meter"
+},
+{
+"name": "Rotor",
+"w": {
+"k": "ro",
+"c": 0,
+"w": 2
+},
+"cat": "meter",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "Motor axle",
+"w": {
+"k": "ax",
+"c": 0,
+"w": 2
+},
+"cat": "meter",
+"after": "try{__t.rt.t[0]=62;__t.rt.t[1]=-35;__t.rt.t[2]=40;__t.rt.t[3]=80}catch(e){}"
+},
+{
+"name": "Swing angle",
+"w": {
+"k": "sw",
+"c": 2,
+"w": 2,
+"a": 0
+},
+"cat": "drive"
+},
+{
+"name": "Winch",
+"w": {
+"k": "wn",
+"c": 2,
+"w": 2,
+"r": 0
+},
+"cat": "drive"
+},
+{
+"name": "Pedals",
+"w": {
+"k": "pd",
+"c": 0,
+"w": 2
+},
+"cat": "drive"
+},
+{
+"name": "Fine step",
+"w": {
+"k": "jg",
+"c": 0,
+"w": 2,
+"n": 0
+},
+"cat": "drive"
+},
+{
+"name": "Timeline",
+"w": {
+"k": "tl",
+"w": 2,
+"tl": "t1"
+},
+"cat": "drive",
+"pre": "__t.C.tl=[{id:'t1',name:'Timeline 1',dur:5,rp:1,lanes:[{c:0,pts:[[0,0,0],[1.5,60,0],[3.5,60,0],[5,0,0]]},{c:1,pts:[[0,0,0],[2,-40,0],[4,40,0],[5,0,0]]}]}]"
+},
+{
+"name": "Session timer",
+"w": {
+"k": "z",
+"w": 2,
+"a": 15
+},
+"cat": "meter"
+},
+{
+"name": "Practice view",
+"w": {
+"k": "pv",
+"w": 2
+},
+"cat": "meter"
+},
+{
+"name": "Tilt meter",
+"w": {
+"k": "hl",
+"w": 2
+},
+"cat": "meter"
+},
+{
+"name": "Real speed",
+"w": {
+"k": "rk",
+"w": 2
+},
+"cat": "meter"
+},
+{
+"name": "E-Stop",
+"w": {
+"k": "e",
+"w": 2
+},
+"cat": "safe"
+},
+{
+"name": "Safety hold",
+"w": {
+"k": "dm",
+"w": 2
+},
+"cat": "safe"
+},
+{
+"name": "Start / stop",
+"w": {
+"k": "ps",
+"w": 2,
+"hd": 500,
+"md": 0,
+"o0": 1,
+"o1": 1,
+"o2": 1,
+"o3": 1,
+"o4": 1,
+"o5": 1
+},
+"cat": "safe"
+}
+]

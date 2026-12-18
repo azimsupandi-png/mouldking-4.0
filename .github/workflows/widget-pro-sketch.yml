@@ -1,0 +1,29 @@
+name: Widget pro sketches
+
+# Pictures only (no APK, no release): every widget in the widget list as it is now, and its pro sketch, printed into the log.
+on:
+  push:
+    branches: [claude/project-thread-cj3ru1]
+    paths: ['sketch/widgets-pro/**', 'tests/ui/shot_wpro.py', '.github/workflows/widget-pro-sketch.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Widget pictures (now) and pro sketches
+        run: python tests/ui/shot_wpro.py
