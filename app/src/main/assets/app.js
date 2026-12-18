@@ -11035,20 +11035,20 @@ return API;
       '.lgbox>.p2{margin:14px 0}.lgbox>.p2+.p2{margin-top:16px}'+
       // proposal 1: the (i)/x sits beside its own note, a long label goes above a full-width list, + and its hint stay on Home,
       // room under the last row for the tab bar
-      'html[data-v=h-hubs] #scrHome .nf-row{align-items:flex-start;margin-top:4px}'+
+      'html[data-v=h-hubs] #scrHome .nf-row{align-items:flex-start;margin-top:10px}html[data-v=h-hubs] #scrHome .nf-row>.nf{margin-top:0!important;margin-bottom:0!important}'+
       'html[data-v=h-hubs] #scrHome .nf-i{width:28px!important;height:28px!important;margin:0 -4px 0 0!important;padding:0!important}'+
       'html[data-v=h-hubs] #scrHome .hst-row{flex-direction:column;align-items:stretch!important;gap:6px!important;margin:12px 0 6px!important}'+
       'html[data-v=h-hubs] #scrHome .hst-row>span{font-weight:700}html[data-v=h-hubs] #scrHome .hst-row select{max-width:none!important;width:100%}'+
       'html[data-v=h-hubs] #tabPlus,html[data-v=h-hubs] .hint1{display:none!important}html[data-v=h-hubs] #scrHome{padding-bottom:84px!important}'+
       // the Tilt meter in a narrow column (landscape dashboard): Level and Ring sit in a row under the readings, not over the title
       // the round level keeps its size: Level sits in the empty bottom left corner beside the dial, Ring (and the clear cross) in the bottom right
-      '.hlw.col:not(.big){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto auto auto;gap:3px 2px;align-items:stretch;justify-items:stretch}'+
+      '.hlw.col:not(.big){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto auto auto;gap:0 2px;align-items:stretch;justify-items:stretch}'+
       '.hlw.col:not(.big)>svg{grid-area:1/1/2/4;justify-self:center;align-self:stretch;height:100%;width:auto;max-width:100%;min-height:0}'+
       '.hlw.col:not(.big) .hl-info,.hlw.col:not(.big) .hl-row{display:contents}'+
-      '.hlw.col:not(.big) .hl-chip{grid-area:2/1/3/4;justify-self:center}.hlw.col:not(.big) .hl-kvs{grid-area:3/1/4/4}.hlw.col:not(.big) .hl-info>small{grid-area:4/1/5/4}'+
-      '.hlw.col:not(.big) .hl-row button{position:relative;z-index:2;align-self:end;margin:0!important;font-size:10.5px!important;padding:3px 8px!important;line-height:1.2;min-width:0}'+
+      '.hlw.col:not(.big) .hl-chip{grid-area:2/1/3/4;justify-self:center}.hlw.col:not(.big) .hl-kvs{grid-area:3/1/4/4;margin-top:2px}.hlw.col:not(.big) .hl-info>small{grid-area:4/1/5/4}'+
+      '.hlw.col:not(.big) .hl-row button{position:relative;z-index:2;align-self:end;margin:0!important;font-size:10px!important;padding:2px 7px!important;line-height:1.2;min-width:0}'+
       '.hlw.col:not(.big) .hl-lv{grid-area:1/1/2/2;justify-self:start}.hlw.col:not(.big) .hl-drg{grid-area:1/3/2/4;justify-self:end}'+
-      '.hlw.col:not(.big) .hl-clr{grid-area:1/3/2/4;justify-self:end;align-self:end;margin-bottom:24px!important;padding:3px 7px!important}'+
+      '.hlw.col:not(.big) .hl-clr{grid-area:1/3/2/4;justify-self:end;align-self:end;margin-bottom:21px!important;padding:2px 6px!important}'+
       // proposal 4: the list and its sub pages
       // a sub page starts right under the top bar: no empty space above the first piece, no second copy of the page title
       'html[data-v=h-hubs][data-hs]:not([data-hs=list]):not([data-hs="*"]) #hubRows .hubcards>.set-top{display:none}'+
