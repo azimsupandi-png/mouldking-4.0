@@ -25,7 +25,7 @@ async def shot(pg, view, js, name):
     await pg.evaluate("v=>mk6Go(v)", view); await pg.wait_for_timeout(700)
     if js:
         await pg.evaluate(js); await pg.wait_for_timeout(400)
-    await pg.evaluate("document.querySelectorAll('.toast').forEach(e=>e.remove());window.scrollTo(0,0)")
+    await pg.evaluate("document.querySelectorAll('.toast').forEach(e=>e.remove());[...document.querySelectorAll('body *')].forEach(e=>{if(e.children.length<2&&e.textContent.trim()==='Tap + to make a new model') e.style.display='none'});window.scrollTo(0,0)")
     h = await pg.evaluate("Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)")
     h = max(844, min(int(h) + 8, 3000))
     await pg.set_viewport_size({'width': 390, 'height': h}); await pg.wait_for_timeout(500)

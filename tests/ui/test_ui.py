@@ -6736,8 +6736,8 @@ async def t_b293_settings(b):
     await pg.evaluate("[...document.querySelectorAll('#setRes .sr-it')].find(b=>b.textContent.indexOf('Weak signal warning')===0).click()"); await pg.wait_for_timeout(300)
     check('293 tapping the result opens Hubs & connection', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 's-hub', '')
     # 10: low hub battery: 20 % warns (and now buzzes); Off stops it
-    await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
-    r = await pg.evaluate("[document.getElementById('toast').textContent,__hap.includes('warn')]")
+    await pg.evaluate("(function(){var t=document.getElementById('toast');window.__tl=[];new MutationObserver(function(){__tl.push(t.textContent)}).observe(t,{childList:true,characterData:true,subtree:true})})();mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
+    r = await pg.evaluate("[__tl.join('|'),__hap.includes('warn')]")
     check('293 a LEGO hub at 18 % warns at the 20 % setting, with a buzz', 'battery low' in r[0] and r[1] is True, r)
     await pg.evaluate("mk6Go('s-hub')"); await pg.wait_for_timeout(200)
     seen = []
@@ -6746,12 +6746,12 @@ async def t_b293_settings(b):
         seen.append(await pg.evaluate("[document.getElementById('sLowBV').textContent,__t.store.prefs.lowBat]"))
     check('293 Low hub battery warning: 25, 30, Off, 10, 15, 20 %', seen == [['25%', 25], ['30%', 30], ['Off', 0], ['10%', 10], ['15%', 15], ['20%', 20]], seen)
     # 9: weak signal warning on (default) warns; off does not
-    await pg.evaluate("window.__hi[0].rssi=-92"); await pg.wait_for_timeout(4500)
-    r = await pg.evaluate("document.getElementById('toast').textContent")
-    check('293 Weak signal warning on: a weak LEGO hub warns', 'Weak signal' in r, r)
+    await pg.evaluate("__tl.length=0;window.__hi[0].rssi=-92"); await pg.wait_for_timeout(4500)
+    r = await pg.evaluate("__tl.join('|')")
+    check('293 Weak signal warning on: a weak LEGO hub warns', 'Weak signal' in r, r[:300])
     await pg.evaluate("window.__hi[0].rssi=-60"); await pg.wait_for_timeout(1500)
-    await pg.evaluate("document.getElementById('sSig').click();document.getElementById('toast').textContent='';window.__hi[0].rssi=-92"); await pg.wait_for_timeout(4500)
-    r = await pg.evaluate("[__t.store.prefs.sig,document.getElementById('toast').textContent,document.getElementById('sSig').getAttribute('aria-checked')]")
+    await pg.evaluate("document.getElementById('sSig').click();__tl.length=0;window.__hi[0].rssi=-92"); await pg.wait_for_timeout(4500)
+    r = await pg.evaluate("[__t.store.prefs.sig,__tl.join('|'),document.getElementById('sSig').getAttribute('aria-checked')]")
     check('293 Weak signal warning off: no warning', r[0] is False and 'Weak signal' not in r[1] and r[2] == 'false', r)
     # 1: Vibrate for: Warnings only
     await pg.evaluate("mk6Go('s-vib')"); await pg.wait_for_timeout(200)
