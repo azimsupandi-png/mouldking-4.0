@@ -6947,6 +6947,8 @@ async def t_b296_hubpage(b):
     await pg.evaluate("window.scrollTo(0,0);__t.store.prefs.relink=false;mk6Go('home');onHubState('error')"); await pg.wait_for_timeout(600)
     r = await pg.evaluate("[!document.getElementById('lostBanner').hidden,(function(){var t=document.getElementById('toast');return !!(t&&!t.hidden&&/link lost/i.test(t.textContent))})()]")
     check('297 hub link lost: the red bar shows and no message with the same words sits on it', r == [True, False], r)
+    r = await pg.evaluate("(function(){var b=document.getElementById('lostBanner').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,e=document.elementFromPoint(x,y);return !!(e&&e.closest('#lostBanner'))})()")
+    check('297 the red HUB LINK LOST bar is on top, not hidden under the tab bar', r is True, r)
     await pg.evaluate("document.getElementById('lostBanner').click();var x=document.getElementById('hubConn');x&&x.click();onHubState('ready')"); await pg.wait_for_timeout(1500)
     # the Tilt meter in a narrow column keeps its title clear
     await pg.set_viewport_size({'width': 844, 'height': 390})
