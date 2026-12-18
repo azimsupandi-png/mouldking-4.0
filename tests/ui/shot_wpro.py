@@ -77,7 +77,8 @@ async def sketches(b):
             over = await pg.evaluate("(W)=>[...document.querySelectorAll('#skw *')].filter(e=>{var r=e.getBoundingClientRect();return r.width>0&&r.right>W+0.5&&!e.closest('svg')}).slice(0,4).map(e=>e.tagName+'.'+(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className)+':'+Math.round(e.getBoundingClientRect().right))", wid)
             name = '%s-%02d.png' % (tag, n)
             await pg.locator('#sk%d' % n).screenshot(path=os.path.join(OUT, name), animations='disabled')
-            print(name, 'over' if over else 'fits', over)
+            cut = await pg.evaluate("()=>[...document.querySelectorAll('#skw *')].filter(e=>!e.closest('svg')&&e.children.length==0&&e.scrollWidth>e.clientWidth+1&&e.textContent.trim()).slice(0,6).map(e=>e.textContent.trim().slice(0,30))")
+            print(name, 'over' if over else 'fits', over, 'cut', cut)
         await ctx.close()
 
 async def main():

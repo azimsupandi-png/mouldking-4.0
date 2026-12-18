@@ -148,7 +148,7 @@ S[1]=function(){var x0=22,x1=318,cx=(x0+x1)/2,v=.62,kx=cx+(x1-cx)*v,b='';
   b+='<g filter="url(#sh)"><rect x="'+(kx-15)+'" y="16" width="30" height="60" rx="9" fill="url(#mtv)" stroke="#1a1d22"/></g><rect x="'+(kx-11)+'" y="21" width="22" height="50" rx="6" fill="url(#kn)"/>';
   for(var g=0;g<5;g++) b+='<line x1="'+(kx-7)+'" y1="'+(36+g*5)+'" x2="'+(kx+7)+'" y2="'+(36+g*5)+'" stroke="rgba(0,0,0,.55)" stroke-width="1.6"/>';
   b+='<line x1="'+kx+'" y1="25" x2="'+kx+'" y2="31" stroke="#ffd84a" stroke-width="3" stroke-linecap="round" filter="url(#gl2)"/>';
-  return card(head(chb('A'),'Drive','Slider · springs back to 0',chip('+62%','y'))+sv(340,110,b)+kv([['Power','+62<small>%</small>','y'],['Way','Forward'],['On release','Back to 0']]))+note('Baharu: jalur LED dua arah, skala −100 / 0 / +100, tombol logam bergerigi, bacaan kuasa terus.')};
+  return card(head(chb('A'),'Drive','Slider · springs back to 0',chip('+62%','y'))+sv(340,110,b)+kv([['Power','+62<small>%</small>','y'],['Way','Forward'],['On release','To 0']]))+note('Baharu: jalur LED dua arah, skala −100 / 0 / +100, tombol logam bergerigi, bacaan kuasa terus.')};
 /* 2 Joystick */
 S[2]=function(){var cx=170,cy=150,R=128,x=-.35,y=.62,px=cx+x*86,py=cy-y*86,b='';
   b+=bezel(cx,cy,R,5);
@@ -159,7 +159,7 @@ S[2]=function(){var cx=170,cy=150,R=128,x=-.35,y=.62,px=cx+x*86,py=cy-y*86,b='';
   b+='<circle cx="'+cx+'" cy="'+cy+'" r="86" fill="none" stroke="#2a313b" stroke-dasharray="3 5"/><circle cx="'+cx+'" cy="'+cy+'" r="43" fill="none" stroke="#222831"/>';
   b+='<line x1="'+(cx-100)+'" y1="'+cy+'" x2="'+(cx+100)+'" y2="'+cy+'" stroke="#252b34"/><line x1="'+cx+'" y1="'+(cy-100)+'" x2="'+cx+'" y2="'+(cy+100)+'" stroke="#252b34"/>';
   b+='<path d="M'+cx+' '+cy+'L'+px+' '+py+'" stroke="#ffd84a" stroke-width="2" stroke-dasharray="2 4" opacity=".7"/>';
-  b+=T(cx,cy-104,'FWD',11,'#5fd3aa')+T(cx,cy+112,'REV',11,'#7d8694')+T(cx-108,cy+4,'L',11,'#7cb6ef')+T(cx+108,cy+4,'R',11,'#7d8694');
+  b+=T(cx,cy-86,'FWD',11,'#5fd3aa')+T(cx,cy+96,'REV',11,'#7d8694')+T(cx-108,cy+4,'L',11,'#7cb6ef')+T(cx+108,cy+4,'R',11,'#7d8694');
   b+=puck(px,py,30);
   return card(head(chb('A+B'),'Drive / Steering','Joystick · X steers, Y drives',chip('Axis','y'))+sv(340,300,b)+kv([['A Drive','+62<small>%</small>','g'],['B Steering','−35<small>%</small>','b'],['Deadzone','6<small>%</small>']]))+note('Baharu: cincin LED di empat arah tunjuk kekuatan, garis dari tengah ke ibu jari, bacaan A dan B.')};
 /* 3 Double joystick */
@@ -172,7 +172,7 @@ S[3]=function(){var b='';function one(cx,cy,x,y,ty,tx){var s=bezel(cx,cy,72,4);s
 S[4]=function(){var b='',x0=22,x1=318,cx=170,v=.62;b+=well(10,10,320,40,20)+hbar(x0,22,x1-x0,16,30,v,1);
   var kx=cx+(x1-cx)*v;b+='<g filter="url(#sh)"><rect x="'+(kx-14)+'" y="2" width="28" height="56" rx="9" fill="url(#mtv)"/></g><rect x="'+(kx-10)+'" y="6" width="20" height="48" rx="6" fill="url(#kn)"/><line x1="'+kx+'" y1="10" x2="'+kx+'" y2="17" stroke="#ffd84a" stroke-width="3" stroke-linecap="round" filter="url(#gl2)"/>';
   [['A Drive',1,62,'#E24B4A'],['B Steering',.6,37,'#1D9E75']].forEach(function(r,i){var y=78+i*34;b+=T(10,y+12,r[0],12.5,'#c9ced6','start',700)+'<rect x="104" y="'+y+'" width="170" height="14" rx="7" fill="'+OFF+'"/><rect x="104" y="'+y+'" width="'+(170*r[2]/100)+'" height="14" rx="7" fill="'+r[3]+'" filter="url(#gl2)"/>'+T(330,y+12,'+'+r[2]+'%',12.5,'#eef0f2','end',800)+T(104+170*r[2]/100+4,y-3,'×'+r[1].toFixed(1),9.5,'#7d8694','start')});
-  return card(head(chb('A+B'),'Drive / Steering','Mix · one slider, shared power',chip('+62%','y'))+sv(340,146,b)+kv([['Share A','100<small>%</small>'],['Share B','60<small>%</small>'],['Release','Back to 0']]))+note('Baharu: setiap saluran ada bar keluaran sendiri dan nisbah kongsi kuasa dipapar.')};
+  return card(head(chb('A+B'),'Drive / Steering','Mix · one slider, shared power',chip('+62%','y'))+sv(340,146,b)+kv([['Share A','100<small>%</small>'],['Share B','60<small>%</small>'],['Release','To 0']]))+note('Baharu: setiap saluran ada bar keluaran sendiri dan nisbah kongsi kuasa dipapar.')};
 /* 5 Light */
 S[5]=function(){var b='';b+='<circle cx="58" cy="58" r="56" fill="url(#hl)"/>'+'<circle cx="58" cy="58" r="30" fill="url(#fc)" stroke="url(#mt)" stroke-width="3"/>'+'<circle cx="58" cy="58" r="20" fill="#ffe28a" filter="url(#gl3)"/><circle cx="58" cy="58" r="20" fill="url(#ky)"/>';
   for(var i=0;i<8;i++){var p=P(58,58,i*45,38),q=P(58,58,i*45,48);b+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#ffd84a" stroke-width="3" stroke-linecap="round" filter="url(#gl2)"/>'}
@@ -187,12 +187,12 @@ S[6]=function(){var b='',cx=64,cy=60;b+='<circle cx="'+cx+'" cy="'+cy+'" r="56" 
 S[7]=function(){var b='',cx=170,cy=72;b+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="160" ry="62" fill="url(#hl)" opacity=".55"/>';
   b+='<g filter="url(#sh)"><rect x="20" y="22" width="300" height="100" rx="50" fill="url(#mtv)"/></g><rect x="25" y="27" width="290" height="90" rx="45" fill="url(#gy)"/><rect x="31" y="31" width="278" height="38" rx="19" fill="url(#gls)"/>';
   b+='<g transform="translate(98 52) scale(1.6)" fill="#1a1300"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></g>'+T(196,86,'TURBO',30,'#1a1300','middle',900,' letter-spacing="3"');
-  b+=hbar(40,134,260,10,20,1)+T(330,143,'100%',11,'#eef0f2','end',800);
-  return card(head(chb('A'),'Drive','Turbo · full power while held',chip('Held','a','zap'))+sv(340,150,b)+kv([['Power','100<small>%</small>','a'],['Let go','Back to 0'],['Type','Hold']]))+note('Baharu: butang besar bercahaya semasa ditekan, jalur LED kuasa di bawah, jenis butang dipapar.')};
+  b+=hbar(30,134,250,10,20,1)+T(334,143,'100%',11,'#eef0f2','end',800);
+  return card(head(chb('A'),'Drive','Turbo · full power while held',chip('Held','a','zap'))+sv(340,150,b)+kv([['Power','100<small>%</small>','a'],['Let go','To 0'],['Type','Hold']]))+note('Baharu: butang besar bercahaya semasa ditekan, jalur LED kuasa di bawah, jenis butang dipapar.')};
 /* 8 Switch SPDT */
 S[8]=function(){var b='';b+=well(70,20,200,72,36);b+='<g filter="url(#sh)"><rect x="78" y="28" width="90" height="56" rx="28" fill="url(#gy)"/></g><rect x="82" y="31" width="82" height="22" rx="11" fill="url(#gls)"/>'+T(123,62,'◀ A',18,'#1a1300','middle',900);
   b+=T(220,62,'B ▶',18,'#5a626e','middle',800)+T(170,62,'·',18,'#3a414c');
-  b+='<circle cx="30" cy="56" r="14" fill="url(#hr)"/><circle cx="30" cy="56" r="7" fill="#E24B4A" filter="url(#gl2)"/>'+T(30,90,'A Drive',11,'#ff9a99')+'<circle cx="310" cy="56" r="7" fill="'+OFF+'"/>'+T(310,90,'B Steering',11,'#7d8694');
+  b+='<circle cx="30" cy="56" r="14" fill="url(#hr)"/><circle cx="30" cy="56" r="7" fill="#E24B4A" filter="url(#gl2)"/>'+T(30,90,'A Drive',11,'#ff9a99')+'<circle cx="310" cy="56" r="7" fill="'+OFF+'"/>'+T(310,90,'B Steer',11,'#7d8694');
   return card(head(chb('A+B'),'Drive / Steering','Switch · one or the other, never both',chip('A on','r'))+sv(340,104,b)+kv([['A Drive','100<small>%</small>','r'],['B Steering','Off'],['Middle','Both off']]))+note('Baharu: suis tiga kedudukan (A · tengah · B) dengan lampu penunjuk setiap sisi.')};
 /* 9 Auto-stop */
 S[9]=function(){var b='',cx=70,cy=70;b+=bezel(cx,cy,62,4)+segs(cx,cy,56,9,0,360,40,function(i,t){return t<=.6?'#5fd3aa':null},3.2);
@@ -202,7 +202,7 @@ S[9]=function(){var b='',cx=70,cy=70;b+=bezel(cx,cy,62,4)+segs(cx,cy,56,9,0,360,
 /* 10 Ramp */
 S[10]=function(){var b='';b+=well(4,4,332,98,12)+grid(16,14,324,92,8,4);
   b+='<path d="M16 92 L170 92 L246 53 L324 53 L324 92 Z" fill="url(#ay)"/><path d="M16 92 L170 92 L246 53 L324 53" fill="none" stroke="#ffd84a" stroke-width="2.4" filter="url(#gl2)"/>';
-  b+='<circle cx="222" cy="65" r="5" fill="#ffd84a" filter="url(#gl2)"/>'+T(222,56,'now 34%',10.5,'#ffd84a')+T(320,47,'50%',10.5,'#eef0f2','end')+T(208,86,'4 s',10,'#7d8694');
+  b+='<circle cx="222" cy="65" r="5" fill="#ffd84a" filter="url(#gl2)"/>'+T(214,48,'now 34%',10.5,'#ffd84a','end')+T(320,47,'50%',10.5,'#eef0f2','end')+T(208,86,'4 s',10,'#7d8694');
   return card(head(chb('A'),'Drive','Ramp · speeds up slowly',chip('50% · 4 s','y'))+sv(340,106,b)+btns([['Reverse','chevron-left'],['Stop','square','bp'],['Forward','chevron-right']]))+note('Baharu: graf landai menunjuk kelajuan naik dalam 4 s dan kedudukan sekarang.')};
 /* 11 Arc meter */
 S[11]=function(){var b='',cx=170,cy=112;b+='<circle cx="'+cx+'" cy="'+cy+'" r="100" fill="url(#fc)"/>'+segs(cx,cy,100,18,-135,135,36,ringF(.62),5);
@@ -213,11 +213,11 @@ S[11]=function(){var b='',cx=170,cy=112;b+='<circle cx="'+cx+'" cy="'+cy+'" r="1
 S[12]=function(){var b='',cx=170,cy=110,R=100;b+=bezel(cx,cy,R,6);
   b+='<path d="'+arc(cx,cy,R-14,90,135)+'" fill="none" stroke="#E24B4A" stroke-width="8" opacity=".75" filter="url(#gl2)"/><path d="'+arc(cx,cy,R-14,-135,-90)+'" fill="none" stroke="#E24B4A" stroke-width="8" opacity=".75" filter="url(#gl2)"/>';
   b+=ticks(cx,cy,R-8,-135,135,20,7,'#8a93a0',1.2)+ticks(cx,cy,R-8,-135,135,4,13,'#e8e8ea',2.2);
-  [['100',-135],['50',-67.5],['0',0],['50',67.5],['100',135]].forEach(function(q){var p=P(cx,cy,q[1],R-34);b+=T(p[0],p[1]+4,q[0],12,'#c9ced6')});
+  [['100',-135],['50',-67.5],['0',0],['50',67.5],['100',135]].forEach(function(q){var p=P(cx,cy,q[1],Math.abs(q[1])>100?R-30:R-34);b+=T(p[0],p[1]+4,q[0],12,'#c9ced6')});
   b+=T(cx-36,cy-36,'REV',9.5,'#7d8694')+T(cx+36,cy-36,'FWD',9.5,'#5fd3aa');
   var a=135*.62,n=P(cx,cy,a,R-22),t=P(cx,cy,a+180,16);b+='<line x1="'+t[0]+'" y1="'+t[1]+'" x2="'+n[0]+'" y2="'+n[1]+'" stroke="#ff8a2a" stroke-width="4" stroke-linecap="round" filter="url(#gl2)"/>';
   b+='<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="url(#kn)" stroke="url(#mt)" stroke-width="2"/>';
-  b+='<rect x="'+(cx-40)+'" y="'+(cy+36)+'" width="80" height="30" rx="8" fill="#07090c" stroke="#2a313b"/>'+T(cx,cy+57,'+62%',18,'#ffd84a','middle',800);
+  b+='<rect x="'+(cx-34)+'" y="'+(cy+26)+'" width="68" height="26" rx="8" fill="#07090c" stroke="#2a313b"/>'+T(cx,cy+45,'+62%',16,'#ffd84a','middle',800);
   return card(head(chb('A'),'Drive','Tachometer · needle −100 to +100',chip('Forward','g'))+sv(340,220,b)+kv([['Power','+62<small>%</small>','y'],['Peak','+78<small>%</small>','r'],['Way','Forward','g']]))+note('Baharu: bingkai logam, zon merah di hujung skala, jarum bercahaya, paparan digital di dalam dail.')};
 /* 13 LED meter */
 S[13]=function(){var b='';b+=well(110,4,120,232,14)+vbar(128,16,84,208,24,.62,1);
@@ -257,7 +257,7 @@ S[18]=function(){var r=function(ch,n,on,s){return '<div class="lt'+(on?' on':'')
 /* 19 Message strip */
 S[19]=function(){var b='',txt='CRUISE 62% · HUB OK';b+='<rect x="2" y="2" width="336" height="64" rx="12" fill="#05070a" stroke="url(#mt)" stroke-width="2.5"/>';
   for(var x=12;x<330;x+=7)for(var y=12;y<60;y+=7) b+='<circle cx="'+x+'" cy="'+y+'" r="1.3" fill="#151a12"/>';
-  b+='<text x="170" y="46" font-size="27" font-weight="800" text-anchor="middle" fill="#ffd84a" letter-spacing="1.5" filter="url(#gl2)" style="font-family:var(--f-mono)">'+txt+'</text>';
+  b+='<text x="170" y="46" font-size="22" font-weight="800" text-anchor="middle" fill="#ffd84a" letter-spacing="1" filter="url(#gl2)" style="font-family:var(--f-mono)">'+txt+'</text>';
   b+='<rect x="4" y="4" width="332" height="26" rx="10" fill="url(#gls)" opacity=".5"/>';
   return card(head(ibx('message-square-text'),'Message strip','Scrolling text · shows what matters now',chip('Live','g'))+sv(340,68,b)+'<div class="nb" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+chip('Cruise','y','check')+chip('Hub status','y','check')+chip('Battery','','')+chip('Speed','','')+'</div>')+note('Baharu: papan dot-matriks ambar bercahaya dengan bingkai logam, pilih apa yang dipapar dengan cip.')};
 /* 20 Scope */
@@ -265,7 +265,7 @@ S[20]=function(){var b='';b+='<rect x="2" y="2" width="336" height="168" rx="14"
   b+='<line x1="14" y1="86" x2="326" y2="86" stroke="#1f3b2e" stroke-width="1.4"/>';
   var pts=[],pb=[];for(var i=0;i<=60;i++){var x=14+i*5.2,t=i/60,y=86-(t<.5?0:t<.62?(t-.5)/.12*62:62)*1.1+Math.sin(i*1.3)*1.2;pts.push([x,y]);pb.push([x,86+(t<.3?0:t<.7?Math.sin((t-.3)/.4*Math.PI)*35:0)*1.1])}
   b+='<path d="'+poly(pb)+'" fill="none" stroke="#4DA3E0" stroke-width="2" filter="url(#gl2)" opacity=".85"/><path d="'+poly(pts)+'" fill="none" stroke="#5fd3aa" stroke-width="2.4" filter="url(#gl2)"/>';
-  b+='<circle cx="326" cy="'+pts[60][1]+'" r="4.5" fill="#7ff0c8" filter="url(#gl2)"/>'+T(20,26,'+100',10,'#3f7a62','start')+T(20,154,'−100',10,'#3f7a62','start')+T(322,154,'10 s',10,'#3f7a62','end')+T(300,26,'A +62',11,'#5fd3aa','end',800)+T(300,40,'B −35',11,'#7cb6ef','end',800);
+  b+='<circle cx="326" cy="'+pts[60][1]+'" r="4.5" fill="#7ff0c8" filter="url(#gl2)"/>'+T(20,26,'+100',10,'#3f7a62','start')+T(20,154,'−100',10,'#3f7a62','start')+T(322,154,'10 s',10,'#3f7a62','end')+T(70,140,'A +62',11,'#5fd3aa','start',800)+T(124,140,'B −35',11,'#7cb6ef','start',800);
   return card(head(chb('A+B'),'Drive / Steering','Scope · last 10 seconds',chip('Recording','r','circle-dot'))+sv(340,172,b)+btns([['','chevron-left'],['','circle-dot'],['','square'],['','pause'],['','chevron-right']],'b5'))+note('Baharu: skrin osiloskop hijau bercahaya, dua surih (A dan B), label skala, butang kawalan sebaris.')};
 /* 21 Dial */
 S[21]=function(){var b='',cx=170,cy=112;b+=segs(cx,cy,104,16,-135,135,36,ringF(.62),5)+ticks(cx,cy,82,-135,135,10,5,'#3a414c');
@@ -323,7 +323,7 @@ S[29]=function(){var b='';b+='<defs><linearGradient id="sky" x1="0" y1="0" x2="0
   b+='<rect x="12" y="12" width="62" height="22" rx="11" fill="rgba(0,0,0,.55)"/><circle cx="26" cy="23" r="5" fill="#E24B4A" filter="url(#gl2)"/>'+T(52,27.5,'REC',11,'#fff','middle',800);
   b+='<rect x="246" y="12" width="82" height="22" rx="11" fill="rgba(0,0,0,.55)"/>'+T(287,27.5,'Tilt −6°',11,'#ffd84a','middle',800);
   b+='<rect x="12" y="160" width="316" height="32" rx="12" fill="rgba(0,0,0,.6)"/>'+T(24,181,'A',12,'#ff8a89','start',800)+hbar(40,171,100,10,12,.62)+T(150,181,'+62',12,'#fff','start',800)+T(186,181,'B',12,'#5fd3aa','start',800)+hbar(202,171,84,10,10,.35)+T(318,181,'−35',12,'#fff','end',800);
-  return card(head(ibx('camera'),'Camera','Phone camera with drive readings on top',chip('IP camera','g','wifi'))+sv(340,204,b)+btns([['','scan-line'],['','camera'],['Record','circle-dot','bp'],['','repeat']],'b5'))+note('Baharu: HUD atas video (REC, condong, bar A dan B), butang foto / rakam di bawah. Gambar pemandangan hanya contoh.')};
+  return card(head(ibx('camera'),'Camera','Phone camera with drive readings on top',chip('IP camera','g','wifi'))+sv(340,204,b)+btns([['','scan-line'],['','camera'],['Rec','circle-dot','bp'],['','repeat']],'b5'))+note('Baharu: HUD atas video (REC, condong, bar A dan B), butang foto / rakam di bawah. Gambar pemandangan hanya contoh.')};
 /* 30 Rotor */
 S[30]=function(){var b='',cx=110,cy=100;b+=segs(cx,cy,96,10,0,360,40,ringF(.62,'#1D9E75'),3.6)+bezel(cx,cy,80,5);
   b+='<g opacity=".95">';for(var i=0;i<14;i++){b+='<path d="M'+cx+' '+cy+' Q'+(cx+30)+' '+(cy-30)+' '+(cx+8)+' '+(cy-72)+' Q'+(cx-6)+' '+(cy-40)+' '+cx+' '+cy+'Z" fill="url(#mtv)" stroke="#1a1d22" stroke-width=".6" transform="rotate('+(i*360/14)+' '+cx+' '+cy+')"/>'}b+='</g>';
@@ -347,11 +347,11 @@ S[32]=function(){var b='',cx=110,cy=110;b+=bezel(cx,cy,98,5)+ticks(cx,cy,92,0,36
   b+=T(236,80,'17°',40,'#f3f4f6','start',800)+T(238,102,'RIGHT OF FRONT',9.5,'#8a93a0','start',700,' letter-spacing="1"')+T(238,132,'17°/s turning',12,'#ffd84a','start',600)+T(238,152,'Stops at ±170°',11,'#7d8694','start',500);
   return card(head(chb('C'),'Slewing','Swing angle · which way the crane faces',chip('Turning','y'))+sv(340,214,b)+btns([['Save','plus'],['P1'],['P2'],['P3']]))+note('Baharu: pandangan atas kren di atas piring bersudut, titik P1-P3 pada cincin, had putaran ditunjuk.')};
 /* 33 Winch */
-S[33]=function(){var b='';b+='<rect x="10" y="40" width="120" height="96" rx="12" fill="url(#pn)" stroke="url(#mt)" stroke-width="2.5" filter="url(#sh)"/>';
-  b+='<rect x="26" y="56" width="88" height="64" rx="10" fill="#c79a2c"/>';for(var i=0;i<11;i++) b+='<line x1="'+(30+i*8)+'" y1="56" x2="'+(30+i*8)+'" y2="120" stroke="rgba(0,0,0,.3)" stroke-width="2"/>';b+='<rect x="26" y="56" width="88" height="22" rx="8" fill="url(#gls)"/>';
-  b+='<path d="M114 64 L176 26" stroke="#e8e8ea" stroke-width="2"/><circle cx="180" cy="24" r="10" fill="url(#kn)" stroke="url(#mt)" stroke-width="2"/><path d="M190 24 L190 132" stroke="#e8e8ea" stroke-width="2"/><path d="M190 132 v8 a7 7 0 1 1 -7 7" fill="none" stroke="#ffd84a" stroke-width="3" filter="url(#gl2)"/>';
-  b+='<rect x="214" y="10" width="14" height="150" rx="7" fill="#05070a" stroke="#2a313b"/><rect x="214" y="10" width="14" height="72" rx="7" fill="#ffd84a" filter="url(#gl2)" opacity=".85"/>';
-  for(var j=0;j<=5;j++) b+=T(234,14+j*29,(j*0.5).toFixed(1)+' m',9.5,'#7d8694','start');
+S[33]=function(){var b='';b+='<rect x="4" y="40" width="104" height="96" rx="12" fill="url(#pn)" stroke="url(#mt)" stroke-width="2.5" filter="url(#sh)"/>';
+  b+='<rect x="18" y="56" width="76" height="64" rx="10" fill="#c79a2c"/>';for(var i=0;i<9;i++) b+='<line x1="'+(22+i*8)+'" y1="56" x2="'+(30+i*8)+'" y2="120" stroke="rgba(0,0,0,.3)" stroke-width="2"/>';b+='<rect x="18" y="56" width="76" height="22" rx="8" fill="url(#gls)"/>';
+  b+='<path d="M94 64 L136 26" stroke="#e8e8ea" stroke-width="2"/><circle cx="140" cy="24" r="10" fill="url(#kn)" stroke="url(#mt)" stroke-width="2"/><path d="M150 24 L150 132" stroke="#e8e8ea" stroke-width="2"/><path d="M150 132 v8 a7 7 0 1 1 -7 7" fill="none" stroke="#ffd84a" stroke-width="3" filter="url(#gl2)"/>';
+  b+='<rect x="174" y="10" width="14" height="150" rx="7" fill="#05070a" stroke="#2a313b"/><rect x="174" y="10" width="14" height="72" rx="7" fill="#ffd84a" filter="url(#gl2)" opacity=".85"/>';
+  for(var j=0;j<=5;j++) b+=T(194,14+j*29,(j*0.5).toFixed(1)+' m',9.5,'#7d8694','start');
   b+=T(332,64,'1.2 m',26,'#f3f4f6','end',800)+T(332,84,'ROPE OUT',9.5,'#8a93a0','end',700,' letter-spacing="1.5"')+T(332,112,'Letting out',12,'#5fd3aa','end',700);
   return card(head(chb('D'),'Winch','Winch · rope out and stops',chip('Letting out','g'))+sv(340,166,b)+btns([['Wind in','chevron-left'],['Let out','chevron-right','bp'],['','rotate-cw']]).replace('<div class="bg">'+ic('rotate-cw'),'<div class="bg sm">'+ic('rotate-cw'))+btns([['Save','plus'],['P1'],['P2'],['P3']]))+note('Baharu: dram tali berkilat, pembaris tali menegak dengan paras bercahaya, bacaan meter tali keluar.')};
 /* 34 Pedals */
@@ -360,7 +360,7 @@ S[34]=function(){var b='';function pedal(x,y,w,h,col,lbl,on){var s='<g filter="u
    s+='<rect x="'+(x+14)+'" y="'+(y+10+(on?8:0))+'" width="'+(w-28)+'" height="4" rx="2" fill="'+col+'"'+(on?' filter="url(#gl2)"':'')+'/>'+T(x+w/2,y+h+28,lbl,14,col,'middle',800,' letter-spacing="2"');return s}
   b+=pedal(18,10,110,160,'#E24B4A','BRAKE',0)+pedal(212,10,110,160,'#5fd3aa','GAS',1);
   b+=vbar(152,14,36,168,14,.62);b+=T(170,206,'62%',13,'#ffd84a','middle',800);
-  return card(head(chb('A'),'Drive','Pedals · press lower on GAS for more',chip('62%','y'))+sv(340,212,b)+kv([['Gas','62<small>%</small>','g'],['Brake','Off'],['Reverse','Hold brake']]))+note('Baharu: pedal logam bergerigi, pedal ditekan turun sedikit dan menyala, tiang LED kuasa di tengah.')};
+  return card(head(chb('A'),'Drive','Pedals · press lower on GAS for more',chip('62%','y'))+sv(340,212,b)+kv([['Gas','62<small>%</small>','g'],['Brake','Off'],['Reverse','Brake']]))+note('Baharu: pedal logam bergerigi, pedal ditekan turun sedikit dan menyala, tiang LED kuasa di tengah.')};
 /* 35 Fine step */
 S[35]=function(){var b='';b+=well(100,4,140,92,16)+T(170,56,'+3',40,'#ffd84a','middle',800,' filter="url(#gl2)"')+T(170,80,'STEPS',10,'#8a93a0','middle',700,' letter-spacing="2"');
   b+=key(6,20,42,60,'«',0)+key(52,20,42,60,'‹',0)+key(246,20,42,60,'›',1)+key(292,20,42,60,'»',0);
@@ -375,7 +375,7 @@ S[36]=function(){var b='',x0=40,x1=330,ph=.42;b+='<rect x="0" y="0" width="340" 
 /* 37 Session timer */
 S[37]=function(){var b='',cx=60,cy=60;b+=bezel(cx,cy,54,4)+segs(cx,cy,48,8,0,360,30,function(i,t){return t<=12.6/15?(t>.8?'#EF9F27':'#1D9E75'):null},3);
   b+=T(cx,cy+6,'84%',17,'#eef0f2','middle',800)+T(cx,cy+22,'of 15 min',9,'#8a93a0');
-  b+='<text x="132" y="76" font-size="52" font-weight="800" fill="#5fd3aa" filter="url(#gl2)" style="font-family:var(--f-mono)">12:35</text>'+T(134,100,'Alert at 15:00 · hold to reset',11,'#8a93a0','start',600);
+  b+='<text x="132" y="76" font-size="52" font-weight="800" fill="#5fd3aa" filter="url(#gl2)" style="font-family:var(--f-mono)">12:35</text>'+T(134,100,'Alert at 15:00',11,'#8a93a0','start',600);
   return card(head(ibx('timer'),'Session timer','How long you have been playing',chip('Running','g'))+sv(340,120,b))+note('Baharu: cincin kemajuan ke had amaran (hijau ke ambar), jam digital bercahaya.')};
 /* 38 Practice view */
 S[38]=function(){var b='';b+='<rect x="0" y="0" width="340" height="230" rx="14" fill="#0a0d10" stroke="url(#mt)" stroke-width="2.5"/>'+grid(10,10,330,220,10,7,'#161b22');
@@ -405,7 +405,7 @@ S[40]=function(){var b='',cx=170,cy=130,R=112,v=3.4/10;b+=segs(cx,cy,R,14,-125,1
 S[41]=function(){var b='',cx=170,cy=104;b+='<circle cx="'+cx+'" cy="'+cy+'" r="100" fill="url(#hz)" stroke="#0d1015" stroke-width="3"/><circle cx="'+cx+'" cy="'+cy+'" r="80" fill="#15181d" stroke="url(#mt)" stroke-width="3"/>';
   b+='<circle cx="'+cx+'" cy="'+(cy+8)+'" r="66" fill="#000" opacity=".55" filter="url(#gl3)"/><circle cx="'+cx+'" cy="'+cy+'" r="66" fill="url(#kr)" stroke="#5c0d0c" stroke-width="2"/><ellipse cx="'+cx+'" cy="'+(cy-30)+'" rx="44" ry="20" fill="#fff" opacity=".22"/>';
   b+=T(cx,cy+10,'STOP',30,'#fff','middle',900,' letter-spacing="2"')+T(cx,cy+32,'ALL MOTORS',9.5,'#ffd0cf','middle',700,' letter-spacing="1.5"');
-  return card(head(ibx('octagon-x','r'),'E-Stop','Stops every motor at once',chip('Ready','g'))+sv(340,210,b)+kv([['Also on','Vol keys'],['After stop','Tap Release'],['Hub','Stops too']]))+note('Baharu: butang cendawan merah di atas cincin amaran kuning-hitam, seperti butang kecemasan mesin sebenar.')};
+  return card(head(ibx('octagon-x','r'),'E-Stop','Stops every motor at once',chip('Ready','g'))+sv(340,210,b)+kv([['Also on','Vol keys'],['After stop','Release'],['Hub','Stops']]))+note('Baharu: butang cendawan merah di atas cincin amaran kuning-hitam, seperti butang kecemasan mesin sebenar.')};
 /* 42 Safety hold */
 S[42]=function(){var b='',cx=170,cy=100;b+=segs(cx,cy,92,12,0,360,36,ringF(.7,'#1D9E75'),4.4)+bezel(cx,cy,74,4);
   b+='<circle cx="'+cx+'" cy="'+cy+'" r="60" fill="url(#hg)"/>';for(var r=14;r<=46;r+=8) b+='<path d="'+arc(cx,cy,r,-150+r,150-r)+'" fill="none" stroke="#7ff0c8" stroke-width="2" stroke-linecap="round" opacity=".55"/>';
@@ -416,7 +416,7 @@ S[43]=function(){var b='',cx=170,cy=120;b+=segs(cx,cy,110,14,0,360,48,ringF(.35,
   b+='<circle cx="'+cx+'" cy="'+cy+'" r="74" fill="url(#kn)" stroke="#0d1015" stroke-width="2"/><circle cx="'+cx+'" cy="'+cy+'" r="64" fill="none" stroke="#ffd84a" stroke-width="3" filter="url(#gl2)"/><ellipse cx="'+cx+'" cy="'+(cy-34)+'" rx="46" ry="20" fill="url(#gls)"/>';
   b+='<g transform="translate('+(cx-12)+' '+(cy-50)+')" fill="none" stroke="#ffd84a" stroke-width="2.6" stroke-linecap="round" filter="url(#gl2)"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></g>';
   b+=T(cx,cy+8,'ENGINE',13,'#c9ced6','middle',800,' letter-spacing="3"')+T(cx,cy+34,'START',24,'#ffd84a','middle',900,' letter-spacing="1"');
-  b+=T(cx,cy+60,'hold 0.5 s',10.5,'#8a93a0');
+  b+=T(cx,cy+46,'hold 0.5 s',10,'#8a93a0');
   return card(head(ibx('power'),'Start / stop','Starts and stops the whole model',chip('Holding 35%','y'))+sv(340,240,b)+kv([['Hold for','0.5<small> s</small>'],['Starts','6 parts'],['Stop','Tap']]))+note('Baharu: butang ENGINE START bersalut krom, cincin LED mengisi semasa ditekan lama.')};
 
 var CSSALL=CSS;
