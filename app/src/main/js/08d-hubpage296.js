@@ -5,7 +5,7 @@
   (function(){
     var HCSS=
       // build 297: the red HUB LINK LOST bar sits above the tab bar, not under it
-      'html[data-v]:not(.dash) #lostBanner{bottom:calc(var(--nav-h,68px) + 12px + env(safe-area-inset-bottom,0px))}'+
+      'html[data-v]:not(.dash) #lostBanner{bottom:calc(var(--nav-h,68px) + 32px + env(safe-area-inset-bottom,0px));z-index:95}body:has(#lostBanner:not([hidden])) .hint1{display:none!important}'+
       // cards that touched: a clear gap between the stacked pro cards in the LEGO hubs box
       '.lgbox>.p2{margin:14px 0}.lgbox>.p2+.p2{margin-top:16px}'+
       // proposal 1: the (i)/x sits beside its own note, a long label goes above a full-width list, + and its hint stay on Home,
