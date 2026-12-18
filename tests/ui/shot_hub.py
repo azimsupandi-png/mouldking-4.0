@@ -131,25 +131,30 @@ STICK = r"""(()=>{const out=[];const root=document.getElementById('scrHome');
  return out.slice(0,45)})()"""
 
 WIDEN = "(()=>{const s=document.createElement('style');s.textContent='*{letter-spacing:.07em!important}';document.head.appendChild(s)})()"
+RK = r"""(()=>{const b=document.querySelector('#boardGrid .p2rk');if(!b) return 'none';const d=b.closest('.dw')||b.parentElement,cd=b.firstChild;const R=e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};
+ const vis=s=>{const e=b.querySelector(s);return e?getComputedStyle(e).display:'-'};
+ return {dw:R(d),b:R(b),bcw:b.clientWidth,bch:b.clientHeight,sm:b.classList.contains('sm'),cdH:cd&&cd.offsetHeight,cdR:cd&&R(cd),tf:cd&&cd.style.transform,pxt:vis('.pxt'),od:vis('.p2od'),kvr:vis('.kvr'),bdw:R(b.parentElement),par:b.parentElement.className}})()"""
 async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
-        for w, wide in ((360, True), (320, False), (300, False)):
-            for live in (False, True):
-                ctx = await b.new_context(viewport={'width': w, 'height': 800}, device_scale_factor=2)
-                pg = await fresh(ctx, False, live)
-                if wide: await pg.evaluate(WIDEN)
-                for v in ('home', 'h-hubs', 'drive', 'models', 'settings'):
-                    await pg.evaluate("window.scrollTo(0,0);mk6Go(%r)" % v); await pg.wait_for_timeout(1000)
-                    d = await pg.evaluate(WIDE)
-                    print('WIDE', w, wide, live, v, d['sw'], d['n'], json.dumps(d['leaf'][:8]))
-                    if v == 'h-hubs' and w == 360 and not live:
-                        await whole(pg, 'b298-hubs-wide.png', 360)
-                await pg.close(); await ctx.close()
+        ctx = await b.new_context(viewport={'width': 858, 'height': 384}, device_scale_factor=3, has_touch=True, is_mobile=True)
+        pg = await ctx.new_page(); pg.on('pageerror', lambda e: ERRS.append(str(e)))
+        await pg.add_init_script(g['STUB'])
+        await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        await pg.evaluate("(()=>{__t.C.layout='board';__t.C.dash=true;__t.C.board=__t.cleanBoard([{k:'kn',c:1},{k:'kn',c:3},{k:'kn',c:2},{k:'kn',c:0},{k:'hl',w:2},{k:'rk',w:2}]);__t.syncBoard();mk6Go('drive')})()")
+        await pg.wait_for_timeout(1500)
+        print('RK natural', json.dumps(await pg.evaluate(RK)))
+        await pg.screenshot(path=os.path.join(OUT, 'b299-rk-natural.png'))
+        for W, H in [(277, 250), (240, 250), (300, 300), (230, 250)]:
+            await pg.evaluate("([W,H])=>{const e=document.querySelector('#boardGrid .p2rk'),d=e.closest('.dw');Object.assign(d.style,{width:W+'px',height:H+'px'})}", [W, H])
+            await pg.wait_for_timeout(500)
+            print('RK', W, H, json.dumps(await pg.evaluate(RK)))
+        await pg.screenshot(path=os.path.join(OUT, 'b299-rk-sized.png'))
         print('errors:', ERRS)
         await b.close()
     for n in sorted(os.listdir(OUT)):
-        if not n.startswith('b298-'): continue
+        if not n.startswith('b299-'): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):
             print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))
