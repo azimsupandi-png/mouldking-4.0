@@ -6746,9 +6746,10 @@ async def t_b293_settings(b):
         seen.append(await pg.evaluate("[document.getElementById('sLowBV').textContent,__t.store.prefs.lowBat]"))
     check('293 Low hub battery warning: 25, 30, Off, 10, 15, 20 %', seen == [['25%', 25], ['30%', 30], ['Off', 0], ['10%', 10], ['15%', 15], ['20%', 20]], seen)
     # 9: weak signal warning on (default) warns; off does not
-    await pg.evaluate("__tl.length=0;window.__hi[0].rssi=-92"); await pg.wait_for_timeout(4500)
-    r = await pg.evaluate("__tl.join('|')")
-    check('293 Weak signal warning on: a weak LEGO hub warns', 'Weak signal' in r, r[:300])
+    await pg.evaluate("mk6Go('home');__tl.length=0;window.__hi[0].rssi=-92"); await pg.wait_for_timeout(5500)
+    r = await pg.evaluate("[__tl.join('|'),__t.S.connected,document.querySelector('#v2Pill .ptx').textContent,[...document.querySelectorAll('#hAlerts *')].map(e=>e.textContent).join('|').slice(0,200)]")
+    check('293 Weak signal warning on: a weak LEGO hub warns', 'Weak signal' in r[0], r)
+    await pg.evaluate("mk6Go('s-hub')"); await pg.wait_for_timeout(200)
     await pg.evaluate("window.__hi[0].rssi=-60"); await pg.wait_for_timeout(1500)
     await pg.evaluate("document.getElementById('sSig').click();__tl.length=0;window.__hi[0].rssi=-92"); await pg.wait_for_timeout(4500)
     r = await pg.evaluate("[__t.store.prefs.sig,__tl.join('|'),document.getElementById('sSig').getAttribute('aria-checked')]")
