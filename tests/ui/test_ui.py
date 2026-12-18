@@ -153,7 +153,7 @@ async def t_features(b):
     await pg.evaluate("mk6ModelMenu(0);mk6Go('home')"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[!!document.querySelector('.mm-pop'),!!document.querySelector('.mm-dim')]")
     check('213 leaving My models closes the model menu', r == [False, False], r)
-    r = await pg.evaluate("mk6Go('h-hubs');document.querySelector('#hubSlots .btn').click();mk6Go('h-wire');" + W % "[document.getElementById('hub1').value,!!document.getElementById('chTest'),document.querySelectorAll('#wrTabs button').length]")
+    r = await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*');document.querySelector('#hubSlots .btn').click();mk6Go('h-wire');" + W % "[document.getElementById('hub1').value,!!document.getElementById('chTest'),document.querySelectorAll('#wrTabs button').length]")
     check('Hub: Add second hub shows hub tabs in wiring (channel test is gone)', r == ['1', False, 3], r)
     r = await pg.evaluate("document.querySelector('#hubSlots .btn').click();" + W % "document.getElementById('hub1').value")
     check('Hub: Remove second hub', r == '-1', r)
@@ -252,7 +252,7 @@ async def t_symptoms(b):
     rows = await pg.evaluate("[...document.querySelectorAll('#symList .sy-i')].map(x=>[x.querySelector('b').textContent,x.querySelector('.t').textContent.length,x.querySelectorAll('button').length,x.querySelector('button').dataset.go])")
     check('S13 at least 8 symptoms, each with a cause and exactly one button', len(rows) >= 8 and all(x[1] > len(x[0]) + 30 and x[2] == 1 and x[3] for x in rows), rows)
     # each button opens a real page: the right view, a back header, and that page's card on screen
-    CARD = {'h-hubs': '#hubAdv', 'safety': '#setCard', 'h-bud': '#wrBudget', 'h-wck': '#wckCard', 'h-wire': '#wrCard', 'h-cal': '#calCard', 'h-diag': '#hubDiag', 'm-pad': '#padCard', 'h-prob': '#probCard'}
+    CARD = {'h-hubs': '#hubSecList', 'safety': '#setCard', 'h-bud': '#wrBudget', 'h-wck': '#wckCard', 'h-wire': '#wrCard', 'h-cal': '#calCard', 'h-diag': '#hubDiag', 'm-pad': '#padCard', 'h-prob': '#probCard'}
     bad = {}
     sels = [f'#symList .sy-i:nth-child({i + 1}) .btn' for i in range(len(rows))] + ['#symChk']
     for sel in sels:
@@ -700,7 +700,7 @@ async def t_mk5(b):
     S = "const s=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('change'))};"
     r = await pg.evaluate("[...document.getElementById('hubT0').options].map(o=>o.value+'='+o.textContent).filter(t=>t[0]==='5')")
     check('MK5 hub type list offers MK 5.0 tank', r == ['5=MK 5.0 tank'], r)
-    await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*')"); await pg.wait_for_timeout(300)
     await pg.locator('.hchg[data-for=hubT0] button[data-v="5"]').click(); await pg.wait_for_timeout(250)
     r = await pg.evaluate("[__t.C.hubT[0],__t.C.hubs[0],__t.C.ch.slice(0,5).map(c=>c.name),__t.C.ch[4].kind,document.querySelector('.hchg[data-for=hubT0] button[data-v=\"5\"]').getAttribute('aria-checked')]")
     check('MK5 the Type chip selects MK 5.0 tank on M1 and names the channels', r == [5, 0, ['Drive', 'Turret', 'Fire', 'Turn', 'Turret lock'], 'light', 'true'], r)
@@ -956,10 +956,10 @@ async def t_b203(b):
     ctx, pg = await page(b)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
     await pg.evaluate("var g=document.getElementById('gSkip');if(g&&g.offsetParent) g.click()")
-    await pg.evaluate("window.__hap=[];window.MK6Bridge.haptic=function(k){__hap.push(k)};mk6Go('h-hubs');document.getElementById('hubAdv').open=true"); await pg.wait_for_timeout(200)
+    await pg.evaluate("window.__hap=[];window.MK6Bridge.haptic=function(k){__hap.push(k)};mk6Go('h-hubs');mk6HubSec('*');document.getElementById('hubAdv').open=true"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[[...document.querySelectorAll('.hubc-id')].filter(e=>!e.closest('.hubc').hidden).length,document.querySelector('.hubc-id').offsetParent!==null]")
     check('203 each hub card has Identify (hubs 4-6 show once hub 3 is on)', r == [3, True], r)
-    await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-hubs');__t.C.ch[2].kind='light';document.getElementById('hubAdv').open=true"); await pg.wait_for_timeout(300)
+    await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-hubs');mk6HubSec('*');__t.C.ch[2].kind='light';document.getElementById('hubAdv').open=true"); await pg.wait_for_timeout(300)
     await pg.evaluate("document.querySelector('.hubc-id[data-h=\"0\"]').click()"); await pg.wait_for_timeout(120)
     r = await pg.evaluate("[document.getElementById('hubC0').classList.contains('idf'),__t.rt.t[2]]")
     check('203 Identify blinks the light ports of that hub', r == [True, 100], r)
@@ -1133,7 +1133,7 @@ async def t_b199(b):
     r = await pg.evaluate("[__t.store.prefs.practice,document.getElementById('dtPrac').getAttribute('aria-pressed')]")
     check('199 Practice tile turns practice on', r == [True, 'true'], r)
     await pg.evaluate("document.getElementById('dtPrac').click()"); await pg.wait_for_timeout(200)
-    await pg.evaluate("mk6Go('h-hubs');document.getElementById('hubAdv').open=true"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*');document.getElementById('hubAdv').open=true"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[[...document.querySelectorAll('.hubc')].filter(e=>!e.hidden).length,document.getElementById('hubC1').classList.contains('off'),!!document.querySelector('#hubC0 #hub0'),!!document.querySelector('#hubC0 #hubN0')]")
     check('199 one card per hub, unused hubs dimmed', r == [3, True, True, True], r)
     await pg.evaluate("mk6Go('m-pad');mk6GpTab('t')"); await pg.wait_for_timeout(300)
@@ -2048,7 +2048,7 @@ async def t_b155(b):
     check('155 Rename saves the name; Back closes the panel', r == ['Front axle', True, False], r)
     # hub tools open their own pages
     out = {}
-    for v, card in [('h-wire', '#wrCard'), ('h-bud', '#wrBudget'), ('h-cal', '#calCard'), ('h-diag', '#hubDiag'), ('h-hubs', '#hubAdv')]:
+    for v, card in [('h-wire', '#wrCard'), ('h-bud', '#wrBudget'), ('h-cal', '#calCard'), ('h-diag', '#hubDiag'), ('h-hubs', '#hubSecList')]:
         await pg.evaluate(f"mk6Go('{v}')"); await pg.wait_for_timeout(250)
         out[v] = await pg.evaluate(f"[{vis}('{card}'),{vis}('#nhHero'),document.getElementById('subTitle').textContent,!document.getElementById('subHead').hidden]")
     ok = all(x[0] and not x[1] and x[3] for x in out.values())
@@ -4298,7 +4298,7 @@ async def t_b220(b):
     r = await pg.evaluate("[document.getElementById('bkMsg').textContent.indexOf('Last backup')===0,document.getElementById('bkSt').classList.contains('ok')]")
     check('220 backup: a recent backup turns the status green', r == [True, True], r)
     # hubs
-    await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[[...document.querySelectorAll('.hchg[data-for=hub0] button')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join(','),document.querySelectorAll('.hchg[data-for=hubT0] button').length,getComputedStyle(document.getElementById('hub0')).display]")
     check('220 hubs: module chips mirror the select, nine type chips (with LEGO Control+, PoweredUp and Move Hub), select hidden', r == ['M1:true,M2:false,M3:false', 9, 'none'], r)
     await pg.locator('.hchg[data-for=hub1] button[data-v="1"]').click(); await pg.wait_for_timeout(250)
@@ -5735,7 +5735,7 @@ async def t_b273_haptic(b):
     await pg.evaluate("__hap=[];var b=document.querySelector('#gpTabs button[data-gt=b]');b&&b.click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__hap.slice(),document.getElementById('gpTabs').getAttribute('data-gi')]")
     check('273 Gamepad tab Buttons: the pill slides with one slide vibration', r == [['slide'], '1'], [r0, r])
-    await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(400)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*')"); await pg.wait_for_timeout(400)
     await pg.evaluate("__hap=[];var s=document.querySelector('#hubAdv > summary');s&&s.click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("__hap.slice()")
     check('273 opening a folding row vibrates (tick)', 'tick' in r, r)
@@ -5929,7 +5929,7 @@ async def t_b268_oc(b):
     check('268 settings search finds servo, stall and reverse top speed', 'Smart motor mode' in found[0] and 'Stall protection' in found[1] and 'Reverse top speed' in found[2], found)
     await pg.evaluate("var i=document.getElementById('setSearch');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))")
     # stall per hub in Settings
-    await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("(()=>{var s=document.querySelector('#hStallBox select');return s?[s.value,[...s.options].map(o=>o.textContent)]:null})()")
     check('268 stall protection per H-hub: Off (recommended), On, Don’t change', r == ['off', ['Off (recommended)', 'On', 'Don’t change']], r)
     # balanced reverse: max 100, reverse 40 -> rests at 30% of the way from the reverse end
@@ -6139,7 +6139,7 @@ async def t_b262_hubs(b):
     await pg.evaluate("onHubState('ready');__t.rt.t[12]=60"); await pg.wait_for_timeout(500)
     r = await pg.evaluate("String(window.__last||'').split(',')")
     check('262 18 values go to the app, hub 3 port A carries its value', len(r) == 18 and int(r[12]) > 0, [len(r), r[12:13]])
-    await pg.evaluate("onHubState('stopped');mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(300)
+    await pg.evaluate("onHubState('stopped');mk6Go('h-hubs');mk6HubSec('*');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[document.querySelectorAll('.hubc').length,!!document.getElementById('hubC3'),[...document.querySelectorAll('#hubSlots .v2-slot b')].map(e=>e.textContent)]")
     check('262 Settings has 3 hub cards and offers no 4th hub', r[0] == 3 and r[1] is False and len(r[2]) == 2 and not any('Hub 4' in x for x in r[2]), r)
     check('no JS errors (262 three hubs)', not pg.errors, pg.errors[:3])
@@ -6152,7 +6152,7 @@ async def t_b262_hubs(b):
     await pg.add_init_script(STUB + seed)
     await pg.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    await pg.evaluate("document.getElementById('gSkip')&&document.getElementById('gSkip').click();mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(400)
+    await pg.evaluate("document.getElementById('gSkip')&&document.getElementById('gSkip').click();mk6Go('h-hubs');mk6HubSec('*');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(400)
     await pg.evaluate("const n=document.getElementById('hubN2');n.value='Crane';n.dispatchEvent(new Event('input'))")
     r = await pg.evaluate("[JSON.stringify(__t.C.hubs),document.getElementById('hubN0').value,document.getElementById('hubN2').value,__t.C.hubNames[0],__t.C.hubNames[3]]")
     check('262 hub 3 (4.0 M1) has its own name, hub 1 (6.0 M1) keeps its own', r == ['[0,1,0]', '', 'Crane', '', 'Crane'], r)
@@ -6355,7 +6355,7 @@ async def t_b280_lego(b):
     check('280 the hub green button sets E-Stop', r is True, r)
     await pg.evaluate("document.getElementById('estop').click()"); await pg.wait_for_timeout(300)
     # Settings: LEGO hubs box
-    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
     r = await pg.evaluate("(function(){var b=document.getElementById('lgBox');return b?[b.hidden,b.querySelector('.lg-st').textContent,[...b.querySelectorAll('.p2pt')].map(e=>e.querySelector('.a').textContent+':'+e.querySelector('.n').textContent+':'+e.querySelector('.m').textContent+':'+e.disabled)]:null})()")
     check('280 LEGO box shows battery, signal and each port motor', r and r[0] is False and '15%' in r[1] and '-91 dBm' in r[1] and len(r[2]) == 4 and r[2][0].startswith('A:') and r[2][0].endswith(':Power:false') and 'XL' in r[2][1] and r[2][3].endswith(':true'), r)
     await pg.evaluate("__calls.length=0;document.querySelector('#lgBox [data-pt=\"0\"]').click()"); await pg.wait_for_timeout(200)
@@ -6532,7 +6532,7 @@ async def t_b287_move(b):
     await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=C]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[...document.querySelectorAll('#wrPanel .wr-grid button')].map(b=>b.getAttribute('data-p')+':'+b.disabled+':'+b.querySelector('b').textContent)")
     check('287 port cards: A and B built-in (cannot be changed), C the sensor, D the motor', r == ['A:true:Built-in motor', 'B:true:Built-in motor', 'C:false:Colour & distance sensor', 'D:false:LEGO Motor M'], r)
-    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
     r = await pg.evaluate("(function(){var b=document.getElementById('lgBox');return b?[[...b.querySelectorAll('.p2pt .n')].map(e=>e.textContent),[...b.querySelectorAll('.p2pt .m')].map(e=>e.textContent),[...b.querySelectorAll('.hst-row span')].map(e=>e.textContent).join('|'),b.querySelector('.lg-top b').textContent]:null})()")
     r2 = await pg.evaluate("[document.querySelector('.v2-hch h2').textContent,document.getElementById('lgBox').hidden]")
     check('287 Settings, Hubs: the hub card is called LEGO Move Hub (not Mould King 6.0) and the LEGO box shows', r2 == ['LEGO Move Hub', False], r2)
@@ -6575,7 +6575,7 @@ async def t_b288_sensor(b):
     await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=A]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(500)
     r = await pg.evaluate("(function(){var b=document.getElementById('wrPanel');return [b.querySelector('.wr-holds').hidden,b.querySelector('.wr-more').hidden,b.querySelector('.wr-senv b').textContent,[...b.querySelectorAll('.wr-sen .hst-row span')].map(e=>e.textContent)]})()")
     check('288 the sensor port card shows the reading and the sensor settings, not motor buttons', r[0] and r[1] and r[2] == 'Green \u00b7 far' and r[3] == ['Stop when closer than', 'Stop on colour', 'Then'], r)
-    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
     r = await pg.evaluate("(function(){var b=document.getElementById('lgBox');return [b.hidden,[...b.querySelectorAll('.hst-h')].map(e=>e.textContent),[...b.querySelectorAll('.p2pt .m')].map(e=>e.textContent)]})()")
     check('288 Settings, Hubs: both hubs show the sensor reading and the sensor settings', r[0] is False and 'Colour & distance sensor' in r[1] and 'Red \u00b7 40 mm' in r[2] and 'Green \u00b7 far' in r[2], r)
     # build 290 (Azim): Channels & motors shows the sensor's reading and settings on its port's card, not motor controls
@@ -6608,12 +6608,12 @@ async def t_b288_sensor(b):
     r1 = await pg.evaluate(CARD + "('A2','Then')")
     await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     r2 = await pg.evaluate("[" + SEL + "('#wrPanel .wr-sen select','Stop on colour')," + SEL + "('#wrPanel .wr-sen select','Then')]")
-    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1200)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1200)
     r3 = await pg.evaluate("[" + SEL + "('#lgBox select','Stop on colour')," + SEL + "('#lgBox select','Then')]")
     check('291 settings changed on a channel card show the same in Hub wiring and Settings, Hubs', r1 == 'stop' and r2 == [['-1'], ['stop']] and r3 == [['-1'], ['stop']], [r1, r2, r3])
     await pg.evaluate("__t.C.lg.sa='estop';__t.save()"); await pg.wait_for_timeout(300)
     await pg.evaluate("__t.C.lg.sc=-1;__t.save()"); await pg.wait_for_timeout(200)
-    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1400)
     # distance stop: 5 cm; the Technic sensor sees 40 mm, so E-Stop goes on
     await pg.evaluate("(function(){var s=[...document.querySelectorAll('#lgBox select')].find(x=>x.getAttribute('aria-label')==='Stop when closer than');s.value='50';s.dispatchEvent(new Event('change'))})()"); await pg.wait_for_timeout(900)
     r = await pg.evaluate("[__t.S.estop,document.getElementById('toast').textContent,__t.C.lg.sd]")
@@ -6662,7 +6662,7 @@ async def t_b292_lego(b):
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
     await pg.evaluate("['Left track','Swing','Right track','Sensor'].forEach(function(n,k){__t.C.ch[k].name=n});__t.save()")
     await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
-    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1500)
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1500)
     BOX = ("(function(){var b=document.getElementById('lgBox');return {chips:[...b.querySelectorAll('.lg-al')].map(c=>[...c.querySelectorAll('.lg-alc')].map(x=>x.textContent+(x.classList.length>1?'*':''))),"
            "vi:[...b.querySelectorAll('.lg-vi')].map(c=>[...c.querySelectorAll('b')].map(x=>x.textContent)),rows:[...b.querySelectorAll('.hst-row span')].map(x=>x.textContent),"
            "heads:[...b.querySelectorAll('.hst-h')].map(x=>x.textContent),hd:b.querySelector('.lg-hd')?b.querySelector('.lg-hd').textContent:null,"
@@ -6910,10 +6910,85 @@ async def t_b294_settings(b):
     await ctx.close()
 
 
+async def t_b296_hubpage(b):
+    """Build 296: Hubs & names is a list of rows that open their own pages (sketch/hub-page S.list, S.listsub), the pro cards no
+    longer touch, the proposal 1 fixes, and the narrow Tilt meter keeps its title clear."""
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+    pg = await ctx.new_page(); pg.errors = []
+    pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+    E = ",'','','','','','','','','','','',''"
+    seed = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+            "{id:'m1',name:'LT',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[24,6,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},null,null],pf:['','','','','',''" + E + "],"
+            "board:[{k:'s',c:0,w:1},{k:'hl',w:1}]}}],prefs:{seen:true}}))})();")
+    hi = ("window.__hi=[{lego:1,bat:78,rssi:-60,dev:[46,47,48,0],spd:[0,0,0,0],pos:[0,0,0,null],stall:[0,0,0,0],btn:0,tilt:[2,1],tip:0}];"
+          "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(j){window.__hc=j};")
+    await pg.add_init_script(STUB + seed + hi)
+    await pg.goto(HTML + '?mk6test')
+    await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2600)
+    await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(1600)
+    r = await pg.evaluate("[document.documentElement.dataset.hs,[...document.querySelectorAll('#hubSecList .v2-grp')].map(e=>e.textContent),"
+                          "[...document.querySelectorAll('#hubSecList [data-hs]')].map(b=>b.dataset.hs+'|'+b.querySelector('span').childNodes[0].textContent+'|'+((b.querySelector('.hs-val')||{}).textContent||''))]")
+    check('296 Hubs & names opens on its list: Hub, Motors, Button & safety', r[0] == 'list' and r[1] == ['Hub', 'Motors', 'Button & safety'], r)
+    keys = [x.split('|')[0] for x in r[2]]
+    check('296 the rows of the sketch, in its order', keys == ['hubs', 'health', 'name', 'addr', 'cs', 'guard', 'wheel', 'btn', 'warn', 'tip', 'ds'], r[2])
+    vals = dict((x.split('|')[0], x.split('|')[2]) for x in r[2])
+    check('296 each row shows its value: 1 of 3, battery, name, Power, E-Stop, Show a message, Off', vals.get('hubs') == '1 of 3' and vals.get('health') == '78%' and vals.get('name') == 'Technic Hub'
+          and vals.get('cs') == 'Power' and vals.get('btn') == 'E-Stop' and vals.get('warn') == 'Show a message' and vals.get('ds') == 'Off' and vals.get('guard') != '', vals)
+    VISJS = "(function(q){var e=document.querySelector(q);if(!e) return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'})"
+    r = await pg.evaluate(f"[{VISJS}('#hubCard'),{VISJS}('#hubSecList'),{VISJS}('#hubAdv'),{VISJS}('#hubSlots'),document.getElementById('subTitle').textContent]")
+    check('296 the list: hub card and rows, the long page hidden', r == [True, True, False, False, 'Hubs & names'], r)
+    await pg.evaluate("document.querySelector('#hubSecList [data-hs=btn]').click()"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate(f"[document.documentElement.dataset.hs,document.getElementById('subTitle').textContent,{VISJS}('#lgBox .p2job'),{VISJS}('#p2Guard'),{VISJS}('#lgBox .p2cs'),{VISJS}('#hubCard'),{VISJS}('#hubSecList'),{VISJS}('#hubC0'),window.scrollY]")
+    check('296 Green hub button opens its own page with only its card (sketch 4b)', r == ['btn', 'Green hub button', True, False, False, False, False, False, 0], r)
+    await pg.evaluate("document.querySelector('#lgBox .p2job [data-job=stop]').click()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate(f"[__t.C.lg.btn,{VISJS}('#lgBox .p2job'),document.documentElement.dataset.hs]")
+    check('296 the card works on its page and the page stays open after it paints again', r == ['stop', True, 'btn'], r)
+    await pg.evaluate("document.getElementById('subBack').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[document.documentElement.dataset.v,document.documentElement.dataset.hs,document.getElementById('subTitle').textContent,document.querySelector('#hubSecList [data-hs=btn] .hs-val').textContent]")
+    check('296 Back goes to the list, which shows the new value', r == ['h-hubs', 'list', 'Hubs & names', 'Stop all'], r)
+    await pg.evaluate("document.querySelector('#hubSecList [data-hs=warn]').click()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate(f"[{VISJS}('#lgBox label.hst-row'),[...document.querySelectorAll('#lgBox label.hst-row')].filter(e=>e.getBoundingClientRect().height>0).map(e=>e.querySelector('span').textContent),window.mk6Back(),document.documentElement.dataset.v,document.documentElement.dataset.hs]")
+    check('296 When a hub warns: only its row; the phone Back goes to the list', r[0] and r[1] == ['When a hub warns'] and r[2] is True and r[3] == 'h-hubs' and r[4] == 'list', r)
+    r = await pg.evaluate("[window.mk6Back(),document.documentElement.dataset.v]")
+    check('296 Back from the list leaves Hubs & names', r == [True, 'home'], r)
+    await pg.evaluate("mk6Go('h-hubs');document.querySelector('#hubSecList [data-hs=hubs]').click()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate(f"[{VISJS}('#hubC0'),{VISJS}('#hubSlots'),{VISJS}('#lgBox'),document.getElementById('subTitle').textContent]")
+    check('296 Hubs on this model: the hub cards and the hub list', r == [True, True, False, 'Hubs on this model'], r)
+    await pg.evaluate("mk6Go('home');mk6Go('h-hubs')"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("document.documentElement.dataset.hs")
+    check('296 opening Hubs & names again starts on the list', r == 'list', r)
+    # search opens the page that holds the setting
+    await pg.evaluate("mk6Go('settings');var i=document.getElementById('setSearch');i.value='stall protection';i.dispatchEvent(new Event('input'))"); await pg.wait_for_timeout(200)
+    await pg.evaluate("var b=[...document.querySelectorAll('#setRes .sr-it')].find(b=>b.textContent.startsWith('Stall protection'));b&&b.click()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[document.documentElement.dataset.v,document.documentElement.dataset.hs]")
+    check('296 search for a hub setting opens Hubs & names on that setting', r[0] == 'h-hubs' and r[1] in ('stall', '*'), r)
+    # the whole page: pro cards have a gap between them, labels above their lists, the (i) beside its note, no +
+    await pg.evaluate("mk6Go('h-hubs');mk6HubSec('*')"); await pg.wait_for_timeout(800)
+    r = await pg.evaluate("(function(){var c=[...document.querySelectorAll('#lgBox>.p2')].filter(e=>e.getBoundingClientRect().height>0),g=[];for(var i=1;i<c.length;i++) g.push(Math.round(c[i].getBoundingClientRect().top-c[i-1].getBoundingClientRect().bottom));return g})()")
+    check('296 the pro cards in the LEGO hubs box no longer touch (gap of 12 px or more)', len(r) >= 3 and min(r) >= 12, r)
+    r = await pg.evaluate("(function(){var w=document.querySelector('#lgBox label.hst-row'),s=w.querySelector('span').getBoundingClientRect(),l=w.querySelector('select').getBoundingClientRect();"
+                          "var t=document.getElementById('tabPlus');return [l.top>=s.bottom-1,Math.round(l.width)>=Math.round(w.getBoundingClientRect().width)-2,t?getComputedStyle(t).display:'none']})()")
+    check('296 a label sits above its full-width list and the + button is not on this page', r == [True, True, 'none'], r)
+    await pg.evaluate("mk6NoteFold()"); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("(function(){var o=[];[...document.querySelectorAll('#hubAdv .nf-row')].forEach(function(w){var b=w.querySelector('.nf-i'),n=w.querySelector('.note'),p=w.previousElementSibling;if(!b||!n||!b.getBoundingClientRect().height) return;"
+                          "var br=b.getBoundingClientRect(),pr=p?p.getBoundingClientRect():null;o.push([br.top>=n.getBoundingClientRect().top-6,!pr||br.top>=pr.bottom-1])});return o})()")
+    check('296 each (i) sits beside its own note and never reaches the row above', len(r) >= 1 and all(a and c for a, c in r), r)
+    # the Tilt meter in a narrow column keeps its title clear
+    await pg.set_viewport_size({'width': 844, 'height': 390})
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1200)
+    r = await pg.evaluate("(function(){var w=document.querySelector('#boardGrid .hlw');if(!w) return null;var d=w.closest('.bdw')||w.parentElement,row=w.querySelector('.hl-row'),i=w.querySelector('.hl-info'),h=d.querySelector('.bdw-h,.dw-h,.wh')||null;"
+                          "return [w.classList.contains('col'),w.classList.contains('big'),getComputedStyle(row).position,Math.round(row.getBoundingClientRect().top-i.getBoundingClientRect().top)>=0,row.getBoundingClientRect().bottom<=d.getBoundingClientRect().bottom+1]})()")
+    check('296 narrow Tilt meter: Level and Ring sit under the readings, inside the widget', r is None or (r[0] is False) or (r[2] == 'static' and r[3] and r[4]), r)
+    check('296 no page errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

@@ -400,7 +400,7 @@
       b.setAttribute('aria-label',x.t+(on?', on':', off')+', '+x.p+' points');
       if(x.go) b.addEventListener('click',function(){
         if(x.go==='#sPlay'){v2Go('settings');setTimeout(function(){var e=$('#sPlay');if(e){try{e.scrollIntoView({block:'center'})}catch(_){}srHit(e)}toast('Hold for 2 seconds to change (parents).',3000)},60);return}
-        var e=$(x.go);if(e){try{e.scrollIntoView({block:'center'})}catch(_){}srHit(e.closest('.set-row,label')||e);try{e.focus()}catch(_){}}});
+        var e=$(x.go);if(e&&window.mk6HubReveal) window.mk6HubReveal(e);if(e){try{e.scrollIntoView({block:'center'})}catch(_){}srHit(e.closest('.set-row,label')||e);try{e.focus()}catch(_){}}});
       ul.appendChild(b)});
     box.setAttribute('aria-label','Safety score '+sc+' of 100');
   }
@@ -444,6 +444,7 @@
     var inp=$('#setSearch');if(inp){inp.value='';srDraw()}
     v2Go(r.v);feedback('tap');
     setTimeout(function(){var d=r.el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details')}
+      if(window.mk6HubReveal) window.mk6HubReveal(r.el);
       try{r.el.scrollIntoView({block:'center'})}catch(_){}srHit(r.el)},80);
   }
   function srDraw(){

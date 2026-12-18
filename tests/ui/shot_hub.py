@@ -10,7 +10,7 @@ g = {'__file__': TU, '__name__': 'shots'}
 exec(compile(src, 'test_ui.py', 'exec'), g)
 OUT = os.path.join(HERE, 'shots'); os.makedirs(OUT, exist_ok=True)
 SKF = os.path.join(HERE, '..', '..', 'sketch', 'hub-page', 'sk_hub.js')
-SK = open(SKF, encoding='utf-8').read() if os.path.exists(SKF) else ''
+SK = ''  # build 296: the sketches are built; the pictures are of the real page
 PF = "['','','','','','','','','','','','','','','','','','']"
 def seed(two):
     hubs = "[0,1,-1]" if two else "[0,-1,-1]"
@@ -99,37 +99,54 @@ async def whole(pg, name, w=390):
     print(name, 'ok', H)
     await pg.set_viewport_size({'width': w, 'height': 844})
 
+async def view(pg, name):
+    await pg.wait_for_timeout(500)
+    await pg.screenshot(path=os.path.join(OUT, name), animations='disabled'); print(name, 'ok')
+
+async def sec(pg, k):
+    await pg.evaluate("k=>{mk6Go('h-hubs');if(k!=='') mk6HubSec(k)}", k); await pg.wait_for_timeout(900)
+
+# build 296: the real page after the change (list, each sub page, the whole page with the fixes, landscape Tilt meter)
+B296_WARN = """(()=>{const r=[...document.querySelectorAll('#lgBox label.hst-row')].find(x=>x.querySelector('span').textContent.indexOf('When a hub warns')===0);if(!r) return 'no row';
+  let n=r.nextElementSibling;if(n&&n.classList.contains('nf-row')&&!n.classList.contains('open')) n.querySelector('.nf-i').click();
+  const t=[...document.querySelectorAll('#lgBox label.hst-row')].find(x=>x.querySelector('span').textContent.indexOf('Tip-over')===0)||r;
+  const y=t.getBoundingClientRect().top+scrollY-(innerHeight-150);window.scrollTo(0,Math.max(0,y));return 'ok'})()"""
+B296_GAP = """(k=>{const c=[...document.querySelectorAll('#lgBox>.p2')].filter(e=>e.getBoundingClientRect().height>0);const e=c[k];if(!e) return 'none';
+  const y=e.getBoundingClientRect().bottom+scrollY-420;window.scrollTo(0,Math.max(0,y));return 'ok'})"""
+
 async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
         pg = await fresh(ctx, False, True)
-        await whole(pg, 'hub-on-whole.png'); await pg.close()
-        names = []
-        if SK:
-            pg = await fresh(ctx, False, True)
-            names = await pg.evaluate("Object.keys(window.mk6SkHub||{})"); await pg.close()
-        for n in names:
-            # each sketch on a page of its own, so one sketch never changes another
-            pg = await fresh(ctx, n.startswith('two'), not n.startswith('off'))
-            try:
-                pr = await pg.evaluate("n=>{var p=window.mk6SkHubPrep&&mk6SkHubPrep[n];return p?p():''}", n)
-                if pr == 'view':
-                    await pg.wait_for_timeout(500)
-                    await pg.screenshot(path=os.path.join(OUT, 'skn-%s.png' % n), animations='disabled'); print('skn', n, 'ok')
-                r = await pg.evaluate("n=>window.mk6SkHub[n]()", n); await pg.wait_for_timeout(800)
-                if r == 'view':
-                    await pg.screenshot(path=os.path.join(OUT, 'sk-%s.png' % n), animations='disabled'); print('sk', n, 'ok')
-                else:
-                    await whole(pg, 'sk-%s.png' % n)
-                print('SKLOG', n, json.dumps(await pg.evaluate("window.__skLog||[]")))
-            except Exception as e:
-                print('failed', n, str(e)[:300])
-            await pg.close()
+        await view(pg, 'b296-list-view.png')
+        await whole(pg, 'b296-list.png')
+        print('B296', 'list rows', json.dumps(await pg.evaluate("[...document.querySelectorAll('#hubSecList [data-hs]')].map(b=>b.textContent.trim().replace(/\\s+/g,' '))")))
+        for k in ['hubs', 'health', 'name', 'addr', 'cs', 'guard', 'wheel', 'btn', 'warn', 'tip', 'ds']:
+            await sec(pg, k)
+            if k == 'btn':
+                await view(pg, 'b296-sub-btn-view.png')
+            await whole(pg, 'b296-sub-%s.png' % k)
+        await sec(pg, '*')
+        await whole(pg, 'b296-all.png')
+        await pg.evaluate("mk6NoteFold()"); await pg.wait_for_timeout(200)
+        print('B296 warn', await pg.evaluate(B296_WARN)); await view(pg, 'b296-fix-warn.png')
+        for k in (1, 3):
+            print('B296 gap', k, await pg.evaluate(B296_GAP, k)); await view(pg, 'b296-gap-%d.png' % k)
+        c = await pg.evaluate(CHK)
+        print('HUBCHK b296 all overlaps', json.dumps(c['hit']))
+        await pg.close()
+        # landscape dashboard with the Tilt meter in a narrow column
+        pg = await fresh(ctx, False, True)
+        await pg.evaluate("mk6Go('drive')")
+        await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.wait_for_timeout(1500)
+        await view(pg, 'b296-land.png')
+        print('B296 land', json.dumps(await pg.evaluate("(()=>{const w=document.querySelector('#boardGrid .hlw');if(!w) return null;const r=w.querySelector('.hl-row');return [w.className,getComputedStyle(r).position]})()")))
+        await pg.close()
         print('errors:', ERRS)
         await ctx.close(); await b.close()
     for n in sorted(os.listdir(OUT)):
-        if not (n.startswith('hub-') or n.startswith('sk')): continue
+        if not n.startswith('b296-'): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):
             print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))
