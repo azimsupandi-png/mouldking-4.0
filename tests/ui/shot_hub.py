@@ -114,38 +114,30 @@ B296_WARN = """(()=>{const r=[...document.querySelectorAll('#lgBox label.hst-row
 B296_GAP = """(k=>{const c=[...document.querySelectorAll('#lgBox>.p2')].filter(e=>e.getBoundingClientRect().height>0);const e=c[k];if(!e) return 'none';
   const y=e.getBoundingClientRect().bottom+scrollY-420;window.scrollTo(0,Math.max(0,y));return 'ok'})"""
 
+WIDE = r"""(()=>{const W=innerWidth,out=[];const all=[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&!e.closest('svg'));
+ for(const e of all){const r=e.getBoundingClientRect();if(r.width<2||r.height<2) continue;if(r.right<=W+1&&r.left>=-1) continue;
+  let x=e.parentElement,clip=false;while(x&&x!==document.body){const c=getComputedStyle(x);if(c.overflowX!=='visible'&&x.scrollWidth<=x.clientWidth+1&&x.getBoundingClientRect().right<=W+1){clip=true;break}x=x.parentElement}
+  if(clip) continue;const kids=[...e.children].filter(k=>k.getClientRects().length&&k.getBoundingClientRect().right>W+1);
+  const c=getComputedStyle(e);const n=e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).slice(0,3).join('.'):'');
+  out.push([n,Math.round(r.left),Math.round(r.right),c.width,c.minWidth,c.display,kids.length,(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,30)])}
+ return {sw:document.documentElement.scrollWidth,bw:document.body.scrollWidth,W,n:out.length,leaf:out.filter(o=>o[6]===0).slice(0,30),top:out.slice(0,25)}})()"""
+
 async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
-        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
-        pg = await fresh(ctx, False, True)
-        # build 297: Hubs & names is one long page again (the 296 list and its sub pages are gone)
-        await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(900)
-        await view(pg, 'b297-hubs-view.png')
-        await whole(pg, 'b297-hubs.png')
-        print('B297 list gone', await pg.evaluate("[!!document.getElementById('hubSecList'),document.documentElement.hasAttribute('data-hs')]"))
-        await pg.evaluate("mk6NoteFold()"); await pg.wait_for_timeout(200)
-        print('B297 warn', await pg.evaluate(B296_WARN)); await view(pg, 'b297-fix-warn.png')
-        for k in (1, 3):
-            print('B297 gap', k, await pg.evaluate(B296_GAP, k)); await view(pg, 'b297-gap-%d.png' % k)
-        c = await pg.evaluate(CHK)
-        print('HUBCHK b297 overlaps', json.dumps(c['hit']))
-        # the hub link drops: only the red bar, no message with the same words on top of it
-        await pg.evaluate("window.scrollTo(0,0);if(window.__t) __t.store.prefs.relink=false;mk6Go('home');onHubState('error')"); await pg.wait_for_timeout(900)
-        await view(pg, 'b297-lost.png')
-        print('B297 lost', await pg.evaluate("[!document.getElementById('lostBanner').hidden,(()=>{const t=document.getElementById('toast');return !!(t&&!t.hidden&&/link lost/i.test(t.textContent))})()]"))
-        await pg.close()
-        # landscape dashboard with the Tilt meter in a narrow column
-        pg = await fresh(ctx, False, True)
-        await pg.evaluate("mk6Go('drive')")
-        await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.wait_for_timeout(1500)
-        await view(pg, 'b297-land.png')
-        print('B297 land', json.dumps(await pg.evaluate("(()=>{const w=document.querySelector('#boardGrid .hlw');if(!w) return null;const r=w.querySelector('.hl-row');return [w.className,getComputedStyle(r).position]})()")))
-        await pg.close()
+        for w in (360, 390):
+            ctx = await b.new_context(viewport={'width': w, 'height': 800}, device_scale_factor=2)
+            pg = await fresh(ctx, False, True)
+            for v in ('home', 'h-hubs', 'drive', 'models', 'settings'):
+                await pg.evaluate("window.scrollTo(0,0);mk6Go(%r)" % v); await pg.wait_for_timeout(900)
+                print('WIDE', w, v, json.dumps(await pg.evaluate(WIDE)))
+                if w == 360 and v in ('home', 'h-hubs'):
+                    await view(pg, 'b298-%s-360.png' % v)
+            await pg.close(); await ctx.close()
         print('errors:', ERRS)
-        await ctx.close(); await b.close()
+        await b.close()
     for n in sorted(os.listdir(OUT)):
-        if not n.startswith('b297-'): continue
+        if not n.startswith('b298-'): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):
             print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))
