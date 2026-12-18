@@ -28,12 +28,13 @@ async def page(pg, view, fn, name):
     await pg.evaluate("v=>mk6Go(v)", view); await pg.wait_for_timeout(700)
     if fn:
         await pg.evaluate("f=>window.mk6SkSet[f]()", fn); await pg.wait_for_timeout(300)
+    await pg.evaluate("[...document.querySelectorAll('body *')].forEach(e=>{if(e.children.length<2&&e.textContent.trim()==='Tap + to make a new model') e.style.display='none'})")
     await pg.evaluate("window.scrollTo(0,0)")
     h = await pg.evaluate("Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)")
     h = max(844, min(int(h) + 8, 3000))
     await pg.set_viewport_size({'width': 390, 'height': h}); await pg.wait_for_timeout(500)
     await pg.screenshot(path=os.path.join(OUT, name), animations='disabled')
-    print(name, 'ok', h)
+    print(name, 'ok', h, 'errors so far', len(ERRS))
 
 async def main():
     async with g['async_playwright']() as p:

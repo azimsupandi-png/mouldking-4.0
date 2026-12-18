@@ -20,6 +20,7 @@ var P={
  ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
  stop:'<path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="M8 12h8"/>',
  circ:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>',
+ mon:'<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
  play:'<circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l6-3.5z"/>'
 };
@@ -28,6 +29,8 @@ var CSS='.sk-new{display:inline-block;margin-left:6px;padding:1px 6px;border-rad
  '.v2-li.sk-n{border-color:rgba(29,158,117,.55)!important}'+
  '.sk-seg{display:flex;gap:6px;margin:-2px 0 10px;padding:0 2px}.sk-seg b{flex:1;display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font:700 12.5px var(--f-body);color:var(--muted)}'+
  '.sk-seg b.on{background:#ffc400;border-color:#ffc400;color:#1a1204}'+
+ '#scrSet .v2-li .li-sub{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}'+
+ '#scrSet .ic-tile > small{flex:none}'+
  '.sk-note{margin:-4px 4px 12px;font-size:12px;color:#8a93a0;line-height:1.35}';
 function css(){if(document.getElementById('skSetCss')) return;var s=document.createElement('style');s.id='skSetCss';s.textContent=CSS;document.head.appendChild(s)}
 function ic(k){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>'}
@@ -49,19 +52,17 @@ var S={css:css};
 /* The proposed Settings page: 7 rows in two groups; search and quick searches stay on top */
 S.main=function(){css();var sc=document.getElementById('scrSet'),keep=['setSearch','setQuick','setRes'];
   [].slice.call(sc.children).forEach(function(c){if(c.classList.contains('v2-big')||keep.some(function(k){return c.id===k||c.querySelector('#'+k)})) return;c.remove()});
-  var disp=val('sDispV')||'Dark theme · Normal',bk=val('sBkV')||'No backup yet';
+  var disp=(val('sDispV')||'Dark theme').split(' \u00b7 ')[0],bk=val('sBkV')||'No backup yet';
   [grp('Driving'),
-   row({i:'shield',t:'Safety',sub:'Limits, play time, kids mode, app lock',v:'Lock off',chev:true,k:'#E24B4A'}),
-   row({i:'pad',t:'Controls',sub:'Voice, sticks, E-Stop, units',v:'Right hand',chev:true,k:'#ffc400'}),
-   row({i:'bt',t:'Hubs & connection',sub:'Reconnect, battery saver, lost hub',v:'Auto',chev:true,k:'#3b8fe0'}),
+   row({i:'shield',t:'Safety',sub:'Limits, play time, kids mode, app lock',chev:true,k:'#E24B4A'}),
+   row({i:'pad',t:'Controls',sub:'Voice, sticks, E-Stop, units',nw:true,chev:true,k:'#ffc400'}),
+   row({i:'bt',t:'Hubs & connection',sub:'Reconnect, battery saver, lost hub',chev:true,k:'#3b8fe0'}),
    grp('App'),
-   row({i:'vibe',t:'Vibration & sound',sub:'Strength, what vibrates, sounds',v:'Normal',chev:true,k:'#9b6cf0'}),
-   real('sDisp'),
-   row({i:'db',t:'Backup & data',sub:'Backup, export, reset',v:bk,chev:true,k:'#3fe0a6'}),
-   row({i:'info',t:'Help & about',sub:'Help, tour, what\u2019s new, updates',v:'Build 292',chev:true,k:'#7c8698'})
+   row({i:'vibe',t:'Vibration & sound',sub:'Strength, what vibrates, sounds',chev:true,k:'#9b6cf0'}),
+   row({i:'mon',t:'Display',sub:disp+' \u00b7 text size, animations',chev:true,k:'#5aa9ff'}),
+   row({i:'db',t:'Backup & data',sub:bk+' \u00b7 export, reset',chev:true,k:'#3fe0a6'}),
+   row({i:'info',t:'Help & about',sub:'Help, tour, what\u2019s new, updates',chev:true,k:'#7c8698'})
   ].forEach(function(n){sc.appendChild(n)});
-  var d=sc.querySelector('.v2-li:not(.ic-tile)');if(d){d.classList.add('ic-tile');d.style.setProperty('--k','#5aa9ff')}
-  [].forEach.call(sc.querySelectorAll('.v2-li'),function(b){var s=b.querySelector(':scope > span');if(s&&b.textContent.indexOf('Display')>=0&&!s.querySelector('.li-sub')) s.insertAdjacentHTML('beforeend','<small class="li-sub">Theme, text size, animations</small>')});
 };
 /* A sub page: shown on the s-ctl view (which shows only .sg-c rows), with its own title */
 function sub(title,nodes){css();var sc=document.getElementById('scrSet');
@@ -72,15 +73,15 @@ S.vibe=function(){sub('Vibration & sound',[
   grp('Vibration'),
   real('sFb'),
   real('sFbS'),
-  row({i:'bell',t:'Vibrate for',sub:'Warnings only keeps E-Stop, lost hub and low battery',nw:true}),
+  row({i:'bell',t:'Vibrate for',sub:'Warnings only: no buzz on taps, warnings still buzz',nw:true}),
   seg(['All touches','Warnings only'],0),
-  row({i:'move',t:'Stick end click',sub:'A tick when a stick reaches full or comes back to the middle',sw:true,nw:true}),
-  row({i:'act',t:'Feel the motor',sub:'Buzzes when a LEGO motor stalls or works hard',sw:false,nw:true}),
+  row({i:'move',t:'Stick end click',sub:'A tick at full power and back at the middle',sw:true,nw:true}),
+  row({i:'act',t:'Feel the motor',sub:'Buzzes when a LEGO motor stalls',sw:false,nw:true}),
   row({i:'play',t:'Try the warning buzzes',sub:'E-Stop, lost hub, low battery, tip-over',chev:true,nw:true}),
   grp('Sound'),
   real('sSnd'),
   row({i:'vol',t:'Click volume',v:'Medium',nw:true}),
-  row({i:'talk',t:'Spoken warnings',sub:'Says \u201cHub 2 lost\u201d or \u201cBattery low\u201d out loud',sw:false,nw:true})
+  row({i:'talk',t:'Spoken warnings',sub:'Says \u201cHub 2 lost\u201d out loud',sw:false,nw:true})
 ])};
 S.conn=function(){sub('Hubs & connection',[
   grp('Connection'),
@@ -88,7 +89,7 @@ S.conn=function(){sub('Hubs & connection',[
   row({i:'plug',t:'Connect when the app opens',sub:'Connects to the hubs of the last model',sw:false,nw:true}),
   row({i:'stop',t:'When a hub is lost',sub:'What the other hubs do',nw:true}),
   seg(['Stop all','Keep going','Stop that hub'],0),
-  row({i:'sig',t:'Weak signal warning',sub:'LEGO hubs report their signal',v:'Off',nw:true}),
+  row({i:'sig',t:'Weak signal warning',sub:'LEGO hubs report their signal',sw:false,nw:true}),
   grp('Battery'),
   real('sSaver'),
   row({i:'bell',t:'Low hub battery warning',v:'20%',nw:true}),
@@ -121,10 +122,10 @@ S.about=function(){sub('Help & about',[
   real('sVer')
 ])};
 S.data=function(){sub('Backup & data',[
-  row({i:'db',t:'Backup & restore',sub:'Back up now, automatic backup, export, import',v:val('sBkV')||'No backup yet',chev:true,k:'#3fe0a6'}),
+  row({i:'db',t:'Backup & restore',sub:'Back up now, automatic backup, export, import',chev:true,k:'#3fe0a6'}),
   row({i:'stop',t:'Reset app settings',sub:'Settings go back to new; models stay',chev:true,nw:true,k:'#E24B4A'})
 ])};
 /* Display stays the same page; one new row: Keep screen on (today it is always on) */
-S.disp=function(){css();var sc=document.getElementById('scrSet'),r=row({i:'sun',t:'Keep screen on',sub:'Today it is always on',v:'While driving',nw:true});r.classList.add('sg-d');sc.appendChild(r)};
+S.disp=function(){css();var sc=document.getElementById('scrSet'),r=row({i:'sun',t:'Keep screen on',sub:'Today it is always on',v:'Driving',nw:true});r.classList.add('sg-d');sc.appendChild(r)};
 window.mk6SkSet=S;
 })();
