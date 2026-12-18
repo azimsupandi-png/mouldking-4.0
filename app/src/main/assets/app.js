@@ -10278,7 +10278,7 @@ return API;
   function lgSenSync(){var g=lgO(),fa=document.activeElement;
     [].forEach.call(document.querySelectorAll('select[data-lgk]'),function(se){if(se===fa) return;var v=String(g[se.getAttribute('data-lgk')]);if(se.value!==v) se.value=v})}
   window.mk6LgSenSync=lgSenSync;
-  function lgSenAgain(){LG.senHit={};var b=$('#lgBox');if(b) b._k=''}
+  function lgSenAgain(){LG.senHit={};LG.nextAt=0;var b=$('#lgBox');if(b) b._k=''}
   // build 290: the same sensor settings on the port's card in Model settings, Channels & motors
   window.mk6IsSenCh=function(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_SENS.indexOf(d.dev[i%PER])>=0||C.pf&&C.pf[i]==='lg_cd')};
   window.mk6SenPaint=function(sb,i){var sv=sb.querySelector('.wr-senv');if(!sv) return;var v=lgSen(i);
