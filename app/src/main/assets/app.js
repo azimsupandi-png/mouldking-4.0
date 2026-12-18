@@ -10668,9 +10668,9 @@ return API;
    ".hlw.p2t .hl-kv b{display:block;font:700 15px var(--f-mono);color:#eef0f2;white-space:nowrap}.hlw.p2t .hl-kv b small{display:inline!important;font-size:10px;color:#8a93a0;margin-left:2px}.hlw.p2t .hl-kv b.hl-sa{color:#ff7b7a}"+
    ".hlw.p2t>.hl-info>small:empty{display:none}.hlw.p2t.stop>.hl-info>small{color:#ff8a89}"+
    ".hlw.p2t .hl-row button{background:linear-gradient(180deg,#232830,#171a20);color:#e6e9ec;border:0;box-shadow:0 0 0 1px #363d48,inset 0 1px 0 rgba(255,255,255,.07);border-radius:12px;font-weight:800}"+
-   ".hlw.p2t.col .hl-kvs{flex-direction:row;gap:4px}.hlw.p2t.col .hl-kv{flex:1;padding:3px 6px;text-align:center}.hlw.p2t.col .hl-kv b{font-size:12px}.hlw.p2t.col .hl-chip{display:none}.hlw.p2t.col .hl-row button{border-radius:999px}"+
+   ".hlw.p2t.col .hl-kvs{flex-direction:row;gap:4px}.hlw.p2t.col .hl-kv{flex:1 1 0;padding:2px 4px;text-align:center;overflow:hidden}.hlw.p2t.col .hl-kv span{font-size:8px;letter-spacing:.05em;line-height:1.15}.hlw.p2t.col .hl-kv b{font-size:11px;line-height:1.2}.hlw.p2t.col .hl-kv b small{display:block!important;margin:0;font-size:8.5px;line-height:1.1}:root.dash .dw>.hlw.p2t.col .hl-kv b small{display:inline!important;margin-left:1px}.hlw.p2t.col .hl-chip{display:none}.hlw.p2t.col .hl-row button{border-radius:999px}"+
    "html[data-v=h-wire] #scrHome>:is(#p2WireA,#p2Axle):not(#wrCard):not(#hAlerts):not([hidden]){display:block!important}html:not([data-v=h-wire]) #scrHome>:is(#p2WireA,#p2Axle){display:none!important}"+
-   ".bdw>.p2rk,.dw>.p2rk{overflow:hidden;display:flex;align-items:flex-start;justify-content:center}.dw>.p2rk{flex:1 1 0;min-height:0}.p2rk>.pxc{width:340px;flex:none;margin:0;transform-origin:top center}";
+   ".bdw>.p2rk,.dw>.p2rk{overflow:hidden;display:flex;align-items:flex-start;justify-content:center}.dw>.p2rk{flex:1 1 0;min-height:0}.p2rk.sm .pxt,.p2rk.sm .p2od,.p2rk.sm .kvr{display:none}.p2rk>.pxc{width:340px;flex:none;margin:0;transform-origin:top center}";
   (function(){var st=document.createElement('style');st.id='p2css';st.textContent=P2CSS+P2X;document.head.appendChild(st)})();
   function p2ic(n,c){return '<span class="ic'+(c?' '+c:'')+'" aria-hidden="true">'+(P2IC[n]||'')+'</span>'}
   function p2card(inner,cls,id){return '<div class="pxc'+(cls?' '+cls:'')+'"'+(id?' id="'+id+'"':'')+'><div class="pxi">'+inner+'</div></div>'}
@@ -10829,7 +10829,7 @@ return API;
         var c=P2SOCK[l];dots+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="6" fill="'+(ty?'#ffc400':'#59616d')+'" stroke="#1a1300" stroke-width="1.5"'+(ty?' filter="url(#p2gl)"':'')+'/>'})}
     var z='<div class="wz'+(n===2?' two':'')+'"><svg class="wzc" viewBox="0 0 326 330">'+cab+'</svg><img alt="" src="img/pf/'+p2Pic(s)+'.webp"><svg class="wzd" viewBox="0 0 326 330">'+dots+'</svg>'+tiles+'</div>';
     return p2card(p2Head('cable','g','Hub '+(s+1)+' \u00b7 '+p2E(p2HubName(s)),'Filled in from what the hub reports','<span class="chip g rt">'+p2ic('check')+found+' motor'+(found===1?'':'s')+'</span>')+z+
-      '<div class="ban g">'+p2ic('circle-check')+'<div><b>Wiring filled in</b>'+p2E(said.join(', '))+'.'+(empty.length?' '+empty.join(', ')+(empty.length===1?' is':' are')+' empty.':'')+'</div></div>'+
+      '<div class="ban g">'+p2ic('circle-check')+'<div><b>Wiring filled in</b>'+p2E(said.sort().join(', '))+'.'+(empty.length?' '+empty.join(', ')+(empty.length===1?' is':' are')+' empty.':'')+'</div></div>'+
       '<div class="btns"><button type="button" class="bg" data-p2="undo">'+p2ic('undo-2')+'Undo</button><button type="button" class="bp" data-p2="keep">'+p2ic('check')+'Keep</button></div>','p2fill')}
 
   // ---- 10 · live axle: the big dial follows the motor's real angle, with small dials for the other ports ----
@@ -10880,7 +10880,7 @@ return API;
       (pp.length>1?'<path d="'+p2Poly(pp)+'L'+pp[pp.length-1][0].toFixed(1)+' 108L'+pp[0][0].toFixed(1)+' 108Z" fill="url(#p2aa)"/><path d="'+p2Poly(pp)+'" fill="none" stroke="#EF9F27" stroke-width="2" opacity=".9"/>':'')+
       (sp.length>1?'<path d="'+p2Poly(sp)+'" fill="none" stroke="#ffd84a" stroke-width="1.5" stroke-dasharray="6 4"/>':'')+
       (ap.length>1?'<path d="'+p2Poly(ap)+'" fill="none" stroke="#1D9E75" stroke-width="3" filter="url(#p2gl2)"/><circle cx="'+ap[ap.length-1][0].toFixed(1)+'" cy="'+ap[ap.length-1][1].toFixed(1)+'" r="4.5" fill="#5fd3aa" filter="url(#p2gl)"/>':'')+
-      '<text x="34" y="'+(Y(top)+3.5)+'" text-anchor="end" font-size="10" fill="#7d8694">'+top+'</text><text x="34" y="111" text-anchor="end" font-size="10" fill="#7d8694">0</text>'+
+      (cs&&setv?'<text x="34" y="'+(Y(setv)+3.5)+'" text-anchor="end" font-size="10.5" font-weight="700" fill="#ffd84a">'+setv+'</text>':'<text x="34" y="'+(Y(top)+3.5)+'" text-anchor="end" font-size="10" fill="#7d8694">'+top+'</text>')+'<text x="34" y="111" text-anchor="end" font-size="10" fill="#7d8694">0</text>'+
       '<text x="40" y="124" font-size="10" fill="#7d8694">-10 s</text><text x="316" y="124" text-anchor="end" font-size="10" fill="#7d8694">now</text>'+
       '<rect x="96" y="128" width="12" height="2" fill="#ffd84a"/><text x="112" y="133" font-size="10" fill="#c9ced6">Set</text><rect x="140" y="127" width="12" height="3" rx="1.5" fill="#1D9E75"/><text x="156" y="133" font-size="10" fill="#c9ced6">Speed</text><rect x="196" y="127" width="12" height="3" rx="1.5" fill="#EF9F27"/><text x="212" y="133" font-size="10" fill="#c9ced6">Hub power</text></svg>';
     var tiles='';for(var m=0;m<n;m++){var j=s*PER+m,ty=d&&Array.isArray(d.dev)?d.dev[m]|0:0,en=ok.indexOf(j)>=0,stk=d&&Array.isArray(d.stall)&&d.stall[m]===1,bi=isBuiltIn(j);
@@ -10974,7 +10974,7 @@ return API;
             '<span class="chip '+(real?'g':'')+' rt">'+(real?p2ic('check')+'Real':'Waiting')+'</span>')+gs+od+
             p2Kv([['Average',(P2.n?(P2.sum/P2.n).toFixed(1):'0.0')+'<small>km/h</small>'],['Top',P2.top.toFixed(1)+'<small>km/h</small>'],['Wheel',g.wheel?g.wheel+'<small>mm</small>':'Off','y']])+'</div></div>')
           // the card is drawn at the sketch's own size and scaled to fit the widget
-          var cd=b.firstChild;if(cd&&cd.offsetHeight){var dash=!!el.closest('.dw')||document.documentElement.classList.contains('dash'),z;if(dash){b.style.height='';z=Math.min(1.6,b.clientWidth/340,b.clientHeight/cd.offsetHeight)}else{z=Math.min(1.15,b.clientWidth/340);b.style.height=Math.ceil(cd.offsetHeight*z)+'px'}cd.style.transform='scale('+z.toFixed(3)+')'}}}
+          var cd=b.firstChild;b.classList.toggle('sm',b.clientWidth<240);if(cd&&cd.offsetHeight){var dash=!!el.closest('.dw')||document.documentElement.classList.contains('dash'),z;if(dash){b.style.height='';z=Math.min(1.6,b.clientWidth/340,b.clientHeight/cd.offsetHeight)}else{z=Math.min(1.15,b.clientWidth/340);b.style.height=Math.ceil(cd.offsetHeight*z)+'px'}cd.style.transform='scale('+z.toFixed(3)+')'}}}
       requestAnimationFrame(loop)};
     requestAnimationFrame(loop)};
 
@@ -10983,7 +10983,7 @@ return API;
   var P2RK={lp:[205,140],ls:[230,180],lm:[256,207],rp:[540,40],rs:[565,72],rm:[590,97],g:[395,165]};
   var P2RKEY={};
   (function(){var o=window.onLegoRemote;window.onLegoRemote=function(kind,port){var sd=port===0?'l':'r';
-    if(kind==='kup') P2RKEY[sd]='p';else if(kind==='kdown') P2RKEY[sd]='m';else if(kind==='kstop') P2RKEY[sd]='s';else if(kind==='krel') delete P2RKEY[sd];else if(kind==='button'){P2RKEY.g=Date.now()}
+    if(kind==='kup') P2RKEY[sd]='p';else if(kind==='kdown') P2RKEY[sd]='m';else if(kind==='kstop'){P2RKEY[sd]='s';setTimeout(function(){if(P2RKEY[sd]==='s'){delete P2RKEY[sd];p2RemKeys()}},600)}else if(kind==='krel') delete P2RKEY[sd];else if(kind==='button'){P2RKEY.g=Date.now()}
     var r=o.apply(this,arguments);p2RemKeys();return r}})();
   function p2RemKeys(){var w=document.querySelector('#lgRemBox .p2rkeys');if(!w) return;var on=[];
     if(P2RKEY.l) on.push('l'+P2RKEY.l);if(P2RKEY.r) on.push('r'+P2RKEY.r);if(P2RKEY.g&&Date.now()-P2RKEY.g<600) on.push('g');

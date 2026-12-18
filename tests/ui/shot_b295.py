@@ -12,12 +12,12 @@ SHOW = "[...document.querySelectorAll('body *')].forEach(e=>{if(e.style.visibili
 PF = "['','','','','','','','','','','','','','','','','','']"
 SEED = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
         "{id:'m1',name:'Technic crane',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[24,6,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},null,null],"
-        "pf:" + PF + ",lg:{guard:true,gt:1000,tip:35,btn:'estop',wheel:56,drv:-1},board:[{k:'hl',w:1},{k:'rk',w:1},{k:'s',c:0,w:1}]}}],"
+        "pf:" + PF + ",lg:{guard:true,gt:1000,tip:35,btn:'estop',wheel:56,drv:-1},board:[{k:'hl',w:2},{k:'rk',w:2},{k:'s',c:0,w:1}]}}],"
         "prefs:{seen:true,lgr:{a:'A0:E6:F8:00:00:10',n:'Handset',l:0,r:1,g:'estop',on:false}}}))})();")
 # a live hub: the speed, power and signal move a little every 200 ms so the graphs have a line
 HI = ("window.__hi=[{lego:1,bat:15,rssi:-62,dev:[46,47,48,0],spd:[620,0,0,0],pw:[55,0,0,null],pos:[100,0,0,null],stall:[0,0,0,0],btn:0,tilt:[14,-6],tip:0,al:[0,0,0,0],mv:6420,ma:860,tc:null,abs:[0,0,0,0]}];"
       "window.__ph=0;setInterval(function(){var h=window.__hi[0];window.__ph+=.2;var p=window.__ph;h.rssi=Math.round(Math.max(-90,-62-p*5)-2*Math.sin(p*1.7));"
-      "h.spd[0]=Math.round(600+40*Math.sin(p*1.3));h.pw[0]=Math.round(55+12*Math.sin(p/1.6+1));h.ma=Math.round(820+140*Math.sin(p/1.6+1));h.pos[0]=Math.round(100+30*Math.sin(p/5))},200);"
+      "if(window.__cs){window.__cs++;h.pw[0]=59;h.spd[0]=Math.round(600+6*Math.sin(p*2.1));h.ma=Math.round(Math.min(2250,950+Math.max(0,window.__cs-12)*55))}else if(window.__stk){h.pw[0]=62;h.spd[0]=Math.max(0,h.spd[0]-120)}else{h.spd[0]=Math.round(600+40*Math.sin(p*1.3));h.pw[0]=Math.round(55+12*Math.sin(p/1.6+1));h.ma=Math.round(820+140*Math.sin(p/1.6+1))}h.pos[0]=Math.round(100+30*Math.sin(p/5))},200);"
       "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hubRename=function(){return true};"
       "window.MK6Bridge.hallConfig=function(){};window.MK6Bridge.hallPos=function(){};window.MK6Bridge.remoteConnect=function(){};window.MK6Bridge.remoteState=function(){return JSON.stringify({st:1,bat:70})};"
       "window.MK6Bridge.sysVol=function(){return 60};window.MK6Bridge.setSysVol=function(){};")
@@ -66,7 +66,9 @@ async def main():
         await el(pg, '#v2Pill', 'b295-01a.png', 6)                         # 1 top bar ring
         await el(pg, '#p2Home .p2bat', 'b295-01.png')                      # 1 battery card
         await el(pg, '#p2Home .p2sig', 'b295-11.png')                      # 11 signal card
+        await pg.evaluate("window.__stk=1"); await pg.wait_for_timeout(2200)  # power held at 62 %, the motor slows to a stop
         await pg.evaluate("window.__hi[0].stall=[1,0,0,0];onHubEvent(0,'stall',0)"); await pg.wait_for_timeout(1300)
+        await pg.evaluate("window.__stk=0")
         await pg.evaluate("document.querySelectorAll('.toast').forEach(e=>e.remove())")
         await el(pg, '#p2Home .p2stall', 'b295-03.png')                    # 3 stuck motor
         await el(pg, '#p2Home .p2gcard', 'b295-03b.png')                   # 3 the guard's timing
@@ -75,8 +77,9 @@ async def main():
         await el(pg, '#p2WireA', 'b295-02.png')                            # 2 hub wiring filled in
         await el(pg, '#p2Axle', 'b295-10.png')                             # 10 live axle
         await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1500)
-        await pg.evaluate("var b=document.querySelector('#lgBox [data-cs=\"1\"]');b&&b.click()"); await pg.wait_for_timeout(2600)
+        await pg.evaluate("var b=document.querySelector('#lgBox [data-cs=\"1\"]');b&&b.click();window.__cs=1"); await pg.wait_for_timeout(9000)
         await el(pg, '#lgBox .p2cs', 'b295-04.png')                        # 4 constant speed
+        await pg.evaluate("window.__cs=0")
         await pg.evaluate("onHubEvent(0,'button',-1);if(__t.S.estop) document.getElementById('estop').click()"); await pg.wait_for_timeout(300)
         await el(pg, '#lgBox .p2job', 'b295-05.png')                       # 5 green hub button
         await pg.evaluate("var i=document.querySelector('#lgBox .p2rin');i.value='Crane 1';i.dispatchEvent(new Event('input'))"); await pg.wait_for_timeout(300)
