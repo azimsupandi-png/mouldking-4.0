@@ -243,7 +243,7 @@
       '<div class="hl-row"><button type="button" class="hl-lv">Level here</button><button type="button" class="hl-drg">Drag red ring</button><button type="button" class="hl-clr" hidden>Clear level</button></div></div>';
     el.appendChild(b);
     // too narrow for the readings beside the level: put them under it
-    function fit(){var w=b.clientWidth,h=b.clientHeight;if(w&&h) b.classList.toggle('col',w<h+100)}
+    function fit(){var w=b.clientWidth,h=b.clientHeight;if(w&&h){b.classList.toggle('col',w<h+100);b.classList.toggle('big',w<h+100&&w>=280&&h>=280&&!b.closest('.dw'))}}
     if(window.ResizeObserver) new ResizeObserver(fit).observe(b);fit();
     var sv=b.querySelector('svg'),bub=b.querySelector('.hl-bub'),tr=[].slice.call(b.querySelectorAll('.hl-tr')),ring=b.querySelector('.hl-stop'),zone=b.querySelector('.hl-zone'),kn=b.querySelector('.hl-knob'),kt=b.querySelector('.hl-kt'),
       kv=b.querySelectorAll('.hl-kv b'),chip=b.querySelector('.hl-chip'),sm=b.querySelector('small'),lv=b.querySelector('.hl-lv'),clr=b.querySelector('.hl-clr'),drg=b.querySelector('.hl-drg'),k0='',hist=[],drag=null;
@@ -268,8 +268,8 @@
     // build 291: with no reading the meter says why (not connected, no hub with a tilt sensor, or the hub has sent none yet), and a tap says it too
     sv.addEventListener('click',function(e){if(LG.tilt||drag) return;e.stopPropagation();toast(hlWhy(true),4000);feedback('tap')});
     var loop=function(){if(!el.isConnected) return;
-      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?(LG.tiltWait=0,t.x+'|'+t.y):'none|'+hlWhy())+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
-        if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';drg.textContent=col?'Ring':'Drag red ring';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
+      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?(LG.tiltWait=0,t.x+'|'+t.y):'none|'+hlWhy())+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col')+b.classList.contains('big');
+        if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col')&&!b.classList.contains('big');lv.textContent=col?'Level':z?'Level again':'Level here';drg.textContent=col?'Ring':'Drag red ring';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
             kv[0].textContent='\u2014';kv[1].textContent='\u2014';sm.textContent=hlWhy()}
           else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);
