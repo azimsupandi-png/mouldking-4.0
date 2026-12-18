@@ -4508,7 +4508,7 @@ try{
     // gamepad stick: shaped like a finger on this joystick (axis lock, dead zone, sensitivity, limit)
     BD_GP.push({el:jp,dr:{a:a,b:b,mx:m!=='axis'},busy:function(){return pid!==null},go:function(x,y){var jc=bi&&bi.jc;if(x||y){var sh=jshape(x,y,jc,true);x=sh[0];y=sh[1]}applyJoy(it,x,y)}});
     BD_PADS[BD_PADS.length-1].bi=bi;
-    requestAnimationFrame(function(){if(!geo) jgeo();padDzRing(jp,kn,geo.R,bi&&bi.jc)});
+    requestAnimationFrame(function(){padDzRing(jp,kn,Math.max(8,(jp.offsetWidth-kn.offsetWidth*0.6)/2-7),bi&&bi.jc)});
     return jp;
   }
   // Joysticks on the board show what their channels are doing when no finger is on them
@@ -4516,7 +4516,7 @@ try{
   function paintPads(){
     BD_PADS.forEach(function(p){
       if(!p.jp.isConnected) return;
-      var nowD=Date.now();if(!p.Dt||nowD-p.Dt>1500){p.Dt=nowD;padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc)}
+      var nowD=Date.now();if(!p.Dt||nowD-p.Dt>400){p.Dt=nowD;padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc)}
       if(p.busy()){if(p.kn.classList.contains('kglow')) p.kn.classList.remove('kglow');p.lx=null;return}
       var it=p.it, z=(C.zone||100)/100||1, a=(rt.t[it.c]||0)/100/z, b=it.d>=0?(rt.t[it.d]||0)/100/z:0, x, y;
       if(it.m==='axis'){y=a;x=b}else{y=(a+b)/2;x=(a-b)/2}

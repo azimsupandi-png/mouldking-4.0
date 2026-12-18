@@ -7009,7 +7009,7 @@ async def t_b300_dz(b):
             await pg.wait_for_timeout(700)
         # pad geometry as the widget measures it (knob travel R), ring radius and knob width
         G = ("(i)=>{const p=document.querySelectorAll('#boardGrid .pad')[i],k=p.querySelector('.knob'),r=p.getBoundingClientRect();"
-             "p.scrollIntoView({block:'center'});const q=p.getBoundingClientRect();"
+             "p.scrollIntoView({block:'center',behavior:'instant'});const q=p.getBoundingClientRect();"
              "return [q.left+q.width/2,q.top+q.height/2,Math.max(8,(r.width-k.offsetWidth*0.6)/2-7),parseFloat(getComputedStyle(p).getPropertyValue('--dzr'))||0,k.offsetWidth,"
              "getComputedStyle(p,'::after').top,p.clientWidth]}")
         async def push(i, fx, fy):
@@ -7045,9 +7045,10 @@ async def t_b300_dz(b):
             await board([dict(X, jc=dict(X['jc'], dz=dz))])
             xs.append(await pg.evaluate("+document.querySelector('#boardGrid .xy-dz').getAttribute('width')"))
         check('300 %s XY pad dashed square grows with Deadzone (Off 40, then wider)' % tag, abs(xs[0] - 40) < .5 and xs[0] < xs[1] < xs[2] < xs[3] and abs(xs[2] - (40 + .4 * 74)) < 1, xs)
-        XP = ("([fx,fy])=>{const s=document.querySelector('#boardGrid svg.xwv');s.scrollIntoView({block:'center'});const m=s.getScreenCTM(),p=s.createSVGPoint();"
+        XP = ("([fx,fy])=>{const s=document.querySelector('#boardGrid svg.xwv');const m=s.getScreenCTM(),p=s.createSVGPoint();"
               "p.x=158+fx*74;p.y=112-fy*74;const q=p.matrixTransform(m);const c=s.createSVGPoint();c.x=158;c.y=112;const o=c.matrixTransform(m);return [o.x,o.y,q.x,q.y]}")
         async def xpush(fx, fy):
+            await pg.evaluate("document.querySelector('#boardGrid svg.xwv').scrollIntoView({block:'center',behavior:'instant'})"); await pg.wait_for_timeout(400)
             a = await pg.evaluate(XP, [fx, fy])
             await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); await pg.mouse.move(a[2], a[3], steps=3); await pg.wait_for_timeout(120)
             v = await pg.evaluate("__t.rt.t.slice(0,2).map(Math.round)"); await pg.mouse.up(); await pg.wait_for_timeout(120); return v
