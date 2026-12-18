@@ -1722,13 +1722,31 @@
     return v<=40?1:v<=75?2:3;
   }
   // Per-joystick tuning: axis lock, deadzone, sensitivity, limit
-  function jshape(x,y,jc){
+  // round=true (Joystick, Double joystick): the dead zone is a circle, the same as the dashed ring drawn on the pad:
+  // nothing while the knob is inside it, then the push is measured from the ring's edge (0 at the ring, full at the rim).
+  // XY pad (square): each axis on its own, the same as its dashed square.
+  function jshape(x,y,jc,round){
     if(!jc) return [x,y];
     if(jc.ax==='x') y=0;
     if(jc.ax==='y') x=0;
     var dz=jc.dz/100,g=jc.sn/100,l=jc.lm/100;
+    if(round){
+      var m=Math.hypot(x,y);
+      if(m<=dz||m===0) return [0,0];
+      var k=Math.min(1,(m-dz)/(1-dz))/m;x*=k;y*=k;
+      var r=function(v){var a=Math.min(1,Math.abs(v)*g)*l;return v<0?-a:a};
+      return [r(x),r(y)];
+    }
     function f(v){var a=Math.abs(v);if(a<=dz) return 0;a=Math.min(1,(a-dz)/(1-dz)*g)*l;return v<0?-a:a}
     return [f(x),f(y)];
+  }
+  // the dashed ring of a Joystick shows its dead zone: the knob's edge reaches the ring where the motor starts
+  // (dead zone Off: the ring sits on the knob's edge, so it hides under the knob at rest)
+  function padDzRing(jp,kn,R,jc){
+    if(!jp||!kn||!jp.isConnected) return;
+    var w=jp.clientWidth,kw=kn.offsetWidth;if(!w||!kw) return;
+    var dz=jc&&jc.dz?jc.dz/100:0,r=Math.min(w/2-2,kw/2+dz*R);
+    var v=r.toFixed(1)+'px';if(jp.__dzr!==v){jp.__dzr=v;jp.style.setProperty('--dzr',v);jp.classList.add('dzr');jp.classList.toggle('dz0',!dz)}
   }
   // Slider shortcut: tap the value read-out to send that slider (and its channels) back to 0
   function bdOutZero(out,chs){
@@ -1821,7 +1839,7 @@
       if(jc&&jc.ax==='y') dx=0;
       kn.style.transform='translate('+dx+'px,'+dy+'px)';
       it.y=-dy/R;
-      var sh=jshape((tiltOk&&tiltActive())?tiltVal():dx/R,-dy/R,jc);
+      var sh=jshape((tiltOk&&tiltActive())?tiltVal():dx/R,-dy/R,jc,true);
       noteInput();applyJoy(it,sh[0],sh[1]);stkEnd(jse,Math.min(1,Math.hypot(dx,dy)/R));
     };
     jp.addEventListener('pointerdown',function(e){
@@ -1841,7 +1859,9 @@
     if(hold) applyJoy(it,0,0);
     BD_PADS.push({jp:jp,kn:kn,it:it,busy:function(){return pid!==null},lx:null,ly:null});
     // gamepad stick: shaped like a finger on this joystick (axis lock, dead zone, sensitivity, limit)
-    BD_GP.push({el:jp,dr:{a:a,b:b,mx:m!=='axis'},busy:function(){return pid!==null},go:function(x,y){var jc=bi&&bi.jc;if(x||y){var sh=jshape(x,y,jc);x=sh[0];y=sh[1]}applyJoy(it,x,y)}});
+    BD_GP.push({el:jp,dr:{a:a,b:b,mx:m!=='axis'},busy:function(){return pid!==null},go:function(x,y){var jc=bi&&bi.jc;if(x||y){var sh=jshape(x,y,jc,true);x=sh[0];y=sh[1]}applyJoy(it,x,y)}});
+    BD_PADS[BD_PADS.length-1].bi=bi;
+    requestAnimationFrame(function(){if(!geo) jgeo();padDzRing(jp,kn,geo.R,bi&&bi.jc)});
     return jp;
   }
   // Joysticks on the board show what their channels are doing when no finger is on them
@@ -1849,6 +1869,7 @@
   function paintPads(){
     BD_PADS.forEach(function(p){
       if(!p.jp.isConnected) return;
+      var nowD=Date.now();if(!p.Dt||nowD-p.Dt>1500){p.Dt=nowD;padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc)}
       if(p.busy()){if(p.kn.classList.contains('kglow')) p.kn.classList.remove('kglow');p.lx=null;return}
       var it=p.it, z=(C.zone||100)/100||1, a=(rt.t[it.c]||0)/100/z, b=it.d>=0?(rt.t[it.d]||0)/100/z:0, x, y;
       if(it.m==='axis'){y=a;x=b}else{y=(a+b)/2;x=(a-b)/2}

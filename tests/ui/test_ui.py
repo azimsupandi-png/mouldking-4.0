@@ -6992,10 +6992,75 @@ async def t_b299_rk(b):
     await ctx.close()
 
 
+async def t_b300_dz(b):
+    """Build 300: Azim, Dec 18: on the Joystick, Double joystick and XY pad the dashed ring stayed the same size whatever the
+    Deadzone, and a push on a slant outside the ring could still give 0. The ring (square on the XY pad) now grows with the
+    Deadzone and the motor stays at 0 until the knob's edge leaves it."""
+    for W, H in ((390, 844), (844, 390)):
+        ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1)
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        await pg.add_init_script(STUB)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        tag = 'portrait' if W < H else 'landscape'
+        async def board(items):
+            await pg.evaluate("(a)=>{__t.C.layout='board';__t.C.dash=%s;__t.C.zone=100;__t.C.board=__t.cleanBoard(a);__t.syncBoard();onHubState('ready');mk6Go('drive');window.scrollTo(0,0)}" % ('true' if W > H else 'false'), items)
+            await pg.wait_for_timeout(700)
+        # pad geometry as the widget measures it (knob travel R), ring radius and knob width
+        G = ("(i)=>{const p=document.querySelectorAll('#boardGrid .pad')[i],k=p.querySelector('.knob'),r=p.getBoundingClientRect();"
+             "p.scrollIntoView({block:'center'});const q=p.getBoundingClientRect();"
+             "return [q.left+q.width/2,q.top+q.height/2,Math.max(8,(r.width-k.offsetWidth*0.6)/2-7),parseFloat(getComputedStyle(p).getPropertyValue('--dzr'))||0,k.offsetWidth,"
+             "getComputedStyle(p,'::after').top,p.clientWidth]}")
+        async def push(i, fx, fy):
+            g = await pg.evaluate(G, i)
+            await pg.mouse.move(g[0], g[1]); await pg.mouse.down()
+            await pg.mouse.move(g[0] + fx * g[2], g[1] - fy * g[2], steps=4); await pg.wait_for_timeout(120)
+            v = await pg.evaluate("__t.rt.t.slice(0,4).map(Math.round)")
+            await pg.mouse.up(); await pg.wait_for_timeout(120)
+            return v
+        J = {'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'jc': {'dz': 20, 'sn': 100, 'lm': 100, 'ax': 'f'}}
+        await board([J])
+        r = [await push(0, 0, .15), await push(0, 0, .5), await push(0, .16, .16), await push(0, -.5, 0)]
+        ok = r[0][:2] == [0, 0] and abs(r[1][0] - 38) <= 3 and r[1][1] == 0 and r[2][0] > 0 and r[2][1] > 0 and r[3][0] == 0 and r[3][1] < -30
+        check('300 %s Joystick Car, Deadzone 20: 0 inside the ring, starts from 0 at the ring, also on a slant' % tag, ok, r)
+        rings = []
+        for dz in (0, 5, 10, 20, 33, 40):
+            J2 = dict(J, jc=dict(J['jc'], dz=dz)); await board([J2]); g = await pg.evaluate(G, 0)
+            rings.append([dz, round(g[3], 1), round(g[4] / 2 + dz / 100 * g[2], 1)])
+        okr = all(abs(a[1] - a[2]) < 1.5 for a in rings) and all(rings[i][1] < rings[i + 1][1] for i in range(len(rings) - 1))
+        check('300 %s Joystick ring grows with Deadzone (Off, 5, 10, 20, 33, 40): knob edge meets the ring where output starts' % tag, okr, rings)
+        await board([dict(J, m='tank')])
+        r = [await push(0, 0, .15), await push(0, 0, .5)]
+        check('300 %s Joystick Tank, Deadzone 20: both motors 0 inside, both run outside' % tag, r[0][:2] == [0, 0] and abs(r[1][0] - 38) <= 3 and abs(r[1][1] - 38) <= 3, r)
+        D = {'k': 'd', 'c': 0, 'd': 1, 'e': 2, 'f': 3, 'm': 'axis', 'w': 2, 'jc': {'dz': 20, 'sn': 100, 'lm': 100, 'ax': 'f'}}
+        await board([D])
+        r = [await push(0, 0, .15), await push(0, 0, .5), await push(1, 0, .15), await push(1, 0, .5)]
+        g0 = await pg.evaluate(G, 0); g1 = await pg.evaluate(G, 1)
+        ok = r[0] == [0, 0, 0, 0] and abs(r[1][0] - 38) <= 3 and r[2] == [0, 0, 0, 0] and abs(r[3][2] - 38) <= 3 and abs(g0[3] - (g0[4] / 2 + .2 * g0[2])) < 1.5 and abs(g1[3] - (g1[4] / 2 + .2 * g1[2])) < 1.5
+        check('300 %s Double joystick, Deadzone 20: both sticks keep 0 inside their ring and both rings show it' % tag, ok, [r, g0[3:5], g1[3:5]])
+        X = {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'jc': {'dz': 20, 'sn': 100, 'lm': 100, 'ax': 'f'}}
+        xs = []
+        for dz in (0, 10, 20, 40):
+            await board([dict(X, jc=dict(X['jc'], dz=dz))])
+            xs.append(await pg.evaluate("+document.querySelector('#boardGrid .xy-dz').getAttribute('width')"))
+        check('300 %s XY pad dashed square grows with Deadzone (Off 40, then wider)' % tag, abs(xs[0] - 40) < .5 and xs[0] < xs[1] < xs[2] < xs[3] and abs(xs[2] - (40 + .4 * 74)) < 1, xs)
+        XP = ("([fx,fy])=>{const s=document.querySelector('#boardGrid svg.xwv');s.scrollIntoView({block:'center'});const m=s.getScreenCTM(),p=s.createSVGPoint();"
+              "p.x=158+fx*74;p.y=112-fy*74;const q=p.matrixTransform(m);const c=s.createSVGPoint();c.x=158;c.y=112;const o=c.matrixTransform(m);return [o.x,o.y,q.x,q.y]}")
+        async def xpush(fx, fy):
+            a = await pg.evaluate(XP, [fx, fy])
+            await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); await pg.mouse.move(a[2], a[3], steps=3); await pg.wait_for_timeout(120)
+            v = await pg.evaluate("__t.rt.t.slice(0,2).map(Math.round)"); await pg.mouse.up(); await pg.wait_for_timeout(120); return v
+        r = [await xpush(.15, .15), await xpush(.5, 0), await xpush(.1, .6)]
+        check('300 %s XY pad Deadzone 20: 0 inside the square, each side starts from 0 at its edge' % tag, r[0] == [0, 0] and abs(r[1][0] - 38) <= 3 and r[1][1] == 0 and r[2][0] == 0 and abs(r[2][1] - 50) <= 3, r)
+        check('300 %s no page errors' % tag, not pg.errors, pg.errors[:3])
+        await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

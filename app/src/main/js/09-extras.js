@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:300,items:[["fix","Joystick and Double joystick: the dashed ring now shows the Deadzone. It grows and shrinks with the value (Off, 5%, 10%, 20% or any value with − and +), and the motor stays at 0 while the knob's edge is inside the ring, then starts gently from 0 at the ring. Before, the ring was always the same size, and a push on a slant outside the ring could still give nothing."],["fix","XY pad: the dashed square in the middle now shows the Deadzone the same way: bigger with a bigger value, the size of the knob when it is Off."]]},
     {b:299,items:[["fix","Speed widget on the dashboard: a tall box now shows the whole card (title, Trip, Average, Top and Wheel) under the meter, not the meter alone with empty space below. Only a box too small for all of it shows the meter by itself."]]},
     {b:298,items:[["fix", "On a phone with a narrower screen or wider letters, Hubs & names no longer runs past the right edge: the (i), Find hub, Not connected and the lists all stay inside their boxes, and long lines wrap instead."]]},
     {b:297,items:[["better", "Hubs & names is one long page again, as before build 296: the list with its own pages is gone. The card gaps, the (i) beside its note and the Tilt meter fix stay."], ["fix", "When the hub link is lost, only the red HUB LINK LOST bar shows; the message with the same words no longer sits on top of it, and the bar sits above the tab bar instead of under it."]]},

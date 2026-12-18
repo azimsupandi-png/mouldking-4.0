@@ -1,0 +1,41 @@
+name: Build 300 deadzone (tests and pictures)
+
+# Build 300 work branch: the UI tests once (plain app.js) and the Deadzone pictures and sketches, printed into the log.
+# No APK and no release here: Azim asked to wait before an APK is published.
+on:
+  push:
+    branches: [claude/project-thread-xfol04]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Also run the whole UI test suite'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: app.js matches its parts (app/src/main/js)
+        run: python3 tools/join_js.py --check
+
+      - name: Deadzone test, widget pictures and the 15 sketches
+        run: python tests/ui/shot_dz.py
+
+      - name: Whole UI test suite (once)
+        if: github.event_name == 'workflow_dispatch' && inputs.full
+        run: python tests/ui/test_ui.py

@@ -1450,7 +1450,9 @@ try{
       if(!it.ng){var gg=sv('g',{stroke:'rgba(255,255,255,.06)','stroke-width':1},svg);
         for(var i=1;i<8;i++){if(i===4) continue;sv('line',{x1:X0+W*i/8,y1:Y0+8,x2:X0+W*i/8,y2:Y0+H-8},gg);sv('line',{x1:X0+8,y1:Y0+H*i/8,x2:X0+W-8,y2:Y0+H*i/8},gg)}}
       sv('line',{x1:cx,y1:Y0+8,x2:cx,y2:Y0+H-8,stroke:'rgba(255,255,255,.16)'},svg);sv('line',{x1:X0+8,y1:cy,x2:X0+W-8,y2:cy,stroke:'rgba(255,255,255,.16)'},svg);
-      sv('rect',{x:cx-R,y:cy-R,width:2*R,height:2*R,rx:10,fill:'none',stroke:'rgba(245,197,24,.35)','stroke-dasharray':'3 4'},svg);
+      // dashed square = the dead zone: the knob's edge reaches it where the motor starts (Off: the knob's own size)
+      var DZH=R+Math.min(1,((it.jc&&it.jc.dz)||0)/100)*MV;
+      sv('rect',{'class':'xy-dz',x:cx-DZH,y:cy-DZH,width:2*DZH,height:2*DZH,rx:10,fill:'none',stroke:'rgba(245,197,24,.35)','stroke-dasharray':'3 4'},svg);
       var agl=sv('filter',{id:id+'a',x:'-250%',y:'-250%',width:'600%',height:'600%'},df);sv('feGaussianBlur',{stdDeviation:5},agl);
       var ARW=['M'+(cx-6)+' '+(Y0+16)+'l6 -8 6 8z','M'+(cx-6)+' '+(Y0+H-16)+'l6 8 6 -8z','M'+(X0+16)+' '+(cy-6)+'l-8 6 8 6z','M'+(X0+W-16)+' '+(cy-6)+'l8 6 -8 6z'].map(function(d){
         var g=sv('g',{},svg),hl=sv('path',{d:d,fill:'#ffd84a',stroke:'#ffc400','stroke-width':7,'stroke-linejoin':'round',opacity:0,filter:'url(#'+id+'a)'},g);sv('path',{d:d,fill:'#d9a400',opacity:.85},g);var lit=sv('path',{d:d,fill:'#ffe27a',opacity:0},g);return {hl:hl,lit:lit,v:-1}});
@@ -4367,13 +4369,31 @@ try{
     return v<=40?1:v<=75?2:3;
   }
   // Per-joystick tuning: axis lock, deadzone, sensitivity, limit
-  function jshape(x,y,jc){
+  // round=true (Joystick, Double joystick): the dead zone is a circle, the same as the dashed ring drawn on the pad:
+  // nothing while the knob is inside it, then the push is measured from the ring's edge (0 at the ring, full at the rim).
+  // XY pad (square): each axis on its own, the same as its dashed square.
+  function jshape(x,y,jc,round){
     if(!jc) return [x,y];
     if(jc.ax==='x') y=0;
     if(jc.ax==='y') x=0;
     var dz=jc.dz/100,g=jc.sn/100,l=jc.lm/100;
+    if(round){
+      var m=Math.hypot(x,y);
+      if(m<=dz||m===0) return [0,0];
+      var k=Math.min(1,(m-dz)/(1-dz))/m;x*=k;y*=k;
+      var r=function(v){var a=Math.min(1,Math.abs(v)*g)*l;return v<0?-a:a};
+      return [r(x),r(y)];
+    }
     function f(v){var a=Math.abs(v);if(a<=dz) return 0;a=Math.min(1,(a-dz)/(1-dz)*g)*l;return v<0?-a:a}
     return [f(x),f(y)];
+  }
+  // the dashed ring of a Joystick shows its dead zone: the knob's edge reaches the ring where the motor starts
+  // (dead zone Off: the ring sits on the knob's edge, so it hides under the knob at rest)
+  function padDzRing(jp,kn,R,jc){
+    if(!jp||!kn||!jp.isConnected) return;
+    var w=jp.clientWidth,kw=kn.offsetWidth;if(!w||!kw) return;
+    var dz=jc&&jc.dz?jc.dz/100:0,r=Math.min(w/2-2,kw/2+dz*R);
+    var v=r.toFixed(1)+'px';if(jp.__dzr!==v){jp.__dzr=v;jp.style.setProperty('--dzr',v);jp.classList.add('dzr');jp.classList.toggle('dz0',!dz)}
   }
   // Slider shortcut: tap the value read-out to send that slider (and its channels) back to 0
   function bdOutZero(out,chs){
@@ -4466,7 +4486,7 @@ try{
       if(jc&&jc.ax==='y') dx=0;
       kn.style.transform='translate('+dx+'px,'+dy+'px)';
       it.y=-dy/R;
-      var sh=jshape((tiltOk&&tiltActive())?tiltVal():dx/R,-dy/R,jc);
+      var sh=jshape((tiltOk&&tiltActive())?tiltVal():dx/R,-dy/R,jc,true);
       noteInput();applyJoy(it,sh[0],sh[1]);stkEnd(jse,Math.min(1,Math.hypot(dx,dy)/R));
     };
     jp.addEventListener('pointerdown',function(e){
@@ -4486,7 +4506,9 @@ try{
     if(hold) applyJoy(it,0,0);
     BD_PADS.push({jp:jp,kn:kn,it:it,busy:function(){return pid!==null},lx:null,ly:null});
     // gamepad stick: shaped like a finger on this joystick (axis lock, dead zone, sensitivity, limit)
-    BD_GP.push({el:jp,dr:{a:a,b:b,mx:m!=='axis'},busy:function(){return pid!==null},go:function(x,y){var jc=bi&&bi.jc;if(x||y){var sh=jshape(x,y,jc);x=sh[0];y=sh[1]}applyJoy(it,x,y)}});
+    BD_GP.push({el:jp,dr:{a:a,b:b,mx:m!=='axis'},busy:function(){return pid!==null},go:function(x,y){var jc=bi&&bi.jc;if(x||y){var sh=jshape(x,y,jc,true);x=sh[0];y=sh[1]}applyJoy(it,x,y)}});
+    BD_PADS[BD_PADS.length-1].bi=bi;
+    requestAnimationFrame(function(){if(!geo) jgeo();padDzRing(jp,kn,geo.R,bi&&bi.jc)});
     return jp;
   }
   // Joysticks on the board show what their channels are doing when no finger is on them
@@ -4494,6 +4516,7 @@ try{
   function paintPads(){
     BD_PADS.forEach(function(p){
       if(!p.jp.isConnected) return;
+      var nowD=Date.now();if(!p.Dt||nowD-p.Dt>1500){p.Dt=nowD;padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc)}
       if(p.busy()){if(p.kn.classList.contains('kglow')) p.kn.classList.remove('kglow');p.lx=null;return}
       var it=p.it, z=(C.zone||100)/100||1, a=(rt.t[it.c]||0)/100/z, b=it.d>=0?(rt.t[it.d]||0)/100/z:0, x, y;
       if(it.m==='axis'){y=a;x=b}else{y=(a+b)/2;x=(a-b)/2}
@@ -11046,6 +11069,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:300,items:[["fix","Joystick and Double joystick: the dashed ring now shows the Deadzone. It grows and shrinks with the value (Off, 5%, 10%, 20% or any value with − and +), and the motor stays at 0 while the knob's edge is inside the ring, then starts gently from 0 at the ring. Before, the ring was always the same size, and a push on a slant outside the ring could still give nothing."],["fix","XY pad: the dashed square in the middle now shows the Deadzone the same way: bigger with a bigger value, the size of the knob when it is Off."]]},
     {b:299,items:[["fix","Speed widget on the dashboard: a tall box now shows the whole card (title, Trip, Average, Top and Wheel) under the meter, not the meter alone with empty space below. Only a box too small for all of it shows the meter by itself."]]},
     {b:298,items:[["fix", "On a phone with a narrower screen or wider letters, Hubs & names no longer runs past the right edge: the (i), Find hub, Not connected and the lists all stay inside their boxes, and long lines wrap instead."]]},
     {b:297,items:[["better", "Hubs & names is one long page again, as before build 296: the list with its own pages is gone. The card gaps, the (i) beside its note and the Tilt meter fix stay."], ["fix", "When the hub link is lost, only the red HUB LINK LOST bar shows; the message with the same words no longer sits on top of it, and the bar sits above the tab bar instead of under it."]]},
