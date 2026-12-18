@@ -129,7 +129,7 @@ async def main():
         print('errors:', ERRS)
         await ctx.close(); await b.close()
     for n in sorted(os.listdir(OUT)):
-        if not (n.startswith('hub-') or n.startswith('sk-')): continue
+        if not (n.startswith('hub-') or n.startswith('sk')): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):
             print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))
