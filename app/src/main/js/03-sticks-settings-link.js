@@ -806,7 +806,7 @@
       wantLink=false;if(store.prefs.linkOn){store.prefs.linkOn=false;save()}
       var was=S.connected&&(s==='error');
       S.connected=false;hubMsg=HUB_TEXT[s]||'Error';live.textContent=hubMsg;stopPlay(true);feedback('lost');
-      if(was){toast('Hub link lost. Motors stopped.',6000);var lb2=$('#lostBanner');if(lb2) lb2.hidden=false}
+      if(was){var lb2=$('#lostBanner');if(lb2) lb2.hidden=false;else toast('Hub link lost. Motors stopped.',6000)} // build 297: the red banner alone, not a toast with the same words on top of it
     }
     paintLink();
     // safety lock: nothing moves until every control is at rest

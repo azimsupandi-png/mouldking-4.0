@@ -119,34 +119,33 @@ async def main():
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
         pg = await fresh(ctx, False, True)
-        await view(pg, 'b296-list-view.png')
-        await whole(pg, 'b296-list.png')
-        print('B296', 'list rows', json.dumps(await pg.evaluate("[...document.querySelectorAll('#hubSecList [data-hs]')].map(b=>b.textContent.trim().replace(/\\s+/g,' '))")))
-        for k in ['hubs', 'health', 'name', 'addr', 'cs', 'guard', 'wheel', 'btn', 'warn', 'tip', 'ds']:
-            await sec(pg, k)
-            if k == 'btn':
-                await view(pg, 'b296-sub-btn-view.png')
-            await whole(pg, 'b296-sub-%s.png' % k)
-        await sec(pg, '*')
-        await whole(pg, 'b296-all.png')
+        # build 297: Hubs & names is one long page again (the 296 list and its sub pages are gone)
+        await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(900)
+        await view(pg, 'b297-hubs-view.png')
+        await whole(pg, 'b297-hubs.png')
+        print('B297 list gone', await pg.evaluate("[!!document.getElementById('hubSecList'),document.documentElement.hasAttribute('data-hs')]"))
         await pg.evaluate("mk6NoteFold()"); await pg.wait_for_timeout(200)
-        print('B296 warn', await pg.evaluate(B296_WARN)); await view(pg, 'b296-fix-warn.png')
+        print('B297 warn', await pg.evaluate(B296_WARN)); await view(pg, 'b297-fix-warn.png')
         for k in (1, 3):
-            print('B296 gap', k, await pg.evaluate(B296_GAP, k)); await view(pg, 'b296-gap-%d.png' % k)
+            print('B297 gap', k, await pg.evaluate(B296_GAP, k)); await view(pg, 'b297-gap-%d.png' % k)
         c = await pg.evaluate(CHK)
-        print('HUBCHK b296 all overlaps', json.dumps(c['hit']))
+        print('HUBCHK b297 overlaps', json.dumps(c['hit']))
+        # the hub link drops: only the red bar, no message with the same words on top of it
+        await pg.evaluate("window.scrollTo(0,0);if(window.__t) __t.store.prefs.relink=false;mk6Go('home');onHubState('error')"); await pg.wait_for_timeout(900)
+        await view(pg, 'b297-lost.png')
+        print('B297 lost', await pg.evaluate("[!document.getElementById('lostBanner').hidden,(()=>{const t=document.getElementById('toast');return !!(t&&!t.hidden&&/link lost/i.test(t.textContent))})()]"))
         await pg.close()
         # landscape dashboard with the Tilt meter in a narrow column
         pg = await fresh(ctx, False, True)
         await pg.evaluate("mk6Go('drive')")
         await pg.set_viewport_size({'width': 844, 'height': 390}); await pg.wait_for_timeout(1500)
-        await view(pg, 'b296-land.png')
-        print('B296 land', json.dumps(await pg.evaluate("(()=>{const w=document.querySelector('#boardGrid .hlw');if(!w) return null;const r=w.querySelector('.hl-row');return [w.className,getComputedStyle(r).position]})()")))
+        await view(pg, 'b297-land.png')
+        print('B297 land', json.dumps(await pg.evaluate("(()=>{const w=document.querySelector('#boardGrid .hlw');if(!w) return null;const r=w.querySelector('.hl-row');return [w.className,getComputedStyle(r).position]})()")))
         await pg.close()
         print('errors:', ERRS)
         await ctx.close(); await b.close()
     for n in sorted(os.listdir(OUT)):
-        if not n.startswith('b296-'): continue
+        if not n.startswith('b297-'): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):
             print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))

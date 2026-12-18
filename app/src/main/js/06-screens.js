@@ -38,7 +38,7 @@
     if(v==='safety') sfPaint(true);
     if(v==='home'||v==='h-hubs') v2Slots();
     if(v==='h-diag'){var dg=$('#hubDiag');if(dg&&!dg.open) dg.open=true}
-    if(v==='h-hubs'){var ha=$('#hubAdv');if(ha&&!ha.open) ha.open=true;if(window.mk6HubSec) window.mk6HubSec('')} // build 296: Hubs & names opens on its list
+    if(v==='h-hubs'){var ha=$('#hubAdv');if(ha&&!ha.open) ha.open=true}
     if(v==='d-qa'&&window.mk6QaPaint) window.mk6QaPaint();
     if(window.mk6TsShow) window.mk6TsShow(v);
     if(v==='settings'&&window.mk6SetSum) window.mk6SetSum();
@@ -170,7 +170,7 @@
   // Hub module numbers and names (existing rows) sit on the Hub screen under "Hub numbers & names"
   (function(){var box=$('#hubRows');['#hub0','#hubN0'].forEach(function(q){var el=$(q);var row=el&&el.closest('.set-row');if(row&&box) box.appendChild(row)})})();
   v2Click('#mCh',function(){feedback('tap');v2Go('m-ch')});
-  v2Click('#hubName',function(){v2Go('h-hubs');var d=$('#hubAdv');if(d) d.open=true;if(window.mk6HubSec) window.mk6HubSec('hubs');var n=$('#hubN0');if(n){try{n.scrollIntoView({block:'center'});n.focus()}catch(_){}}});
+  v2Click('#hubName',function(){v2Go('h-hubs');var d=$('#hubAdv');if(d) d.open=true;var n=$('#hubN0');if(n){try{n.scrollIntoView({block:'center'});n.focus()}catch(_){}}});
 
   // ---- 3 · Models: gallery cards with a sketch of each board ----
   function v2Ago(t){if(!t) return 'Not used yet';var d=Date.now()-t,day=864e5,a=new Date(t),b=new Date();
