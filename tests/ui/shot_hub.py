@@ -103,27 +103,28 @@ async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
-        for two, live, tag in [(False, False, 'hub-off'), (False, True, 'hub-on'), (True, True, 'hub-two')]:
-            pg = await fresh(ctx, two, live)
+        pg = await fresh(ctx, False, True)
+        await whole(pg, 'hub-on-whole.png'); await pg.close()
+        names = []
+        if SK:
+            pg = await fresh(ctx, False, True)
+            names = await pg.evaluate("Object.keys(window.mk6SkHub||{})"); await pg.close()
+        for n in names:
+            # each sketch on a page of its own, so one sketch never changes another
+            pg = await fresh(ctx, n.startswith('two'), not n.startswith('off'))
             try:
-                await shots(pg, tag, frames=(tag != 'hub-two'))
-                await whole(pg, tag + '-whole.png')
-                if tag == 'hub-on':
-                    await shots(pg, tag + '-land', 844, 390, frames=True)
-                    await whole(pg, tag + '-land-whole.png', 844)
-                if SK:
-                    names = await pg.evaluate("Object.keys(window.mk6SkHub||{})")
-                    for n in names:
-                        if tag == 'hub-two' and not n.startswith('two'): continue
-                        if tag != 'hub-two' and n.startswith('two'): continue
-                        if tag == 'hub-off' and not n.startswith('off'): continue
-                        if tag == 'hub-on' and n.startswith('off'): continue
-                        await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(600)
-                        await pg.evaluate("n=>window.mk6SkHub[n]()", n); await pg.wait_for_timeout(700)
-                        await whole(pg, 'sk-%s.png' % n)
-                        await pg.evaluate("window.mk6SkHubUndo&&window.mk6SkHubUndo()"); await pg.wait_for_timeout(300)
+                pr = await pg.evaluate("n=>{var p=window.mk6SkHubPrep&&mk6SkHubPrep[n];return p?p():''}", n)
+                if pr == 'view':
+                    await pg.wait_for_timeout(500)
+                    await pg.screenshot(path=os.path.join(OUT, 'skn-%s.png' % n), animations='disabled'); print('skn', n, 'ok')
+                r = await pg.evaluate("n=>window.mk6SkHub[n]()", n); await pg.wait_for_timeout(800)
+                if r == 'view':
+                    await pg.screenshot(path=os.path.join(OUT, 'sk-%s.png' % n), animations='disabled'); print('sk', n, 'ok')
+                else:
+                    await whole(pg, 'sk-%s.png' % n)
+                print('SKLOG', n, json.dumps(await pg.evaluate("window.__skLog||[]")))
             except Exception as e:
-                print('failed', tag, str(e)[:300])
+                print('failed', n, str(e)[:300])
             await pg.close()
         print('errors:', ERRS)
         await ctx.close(); await b.close()
