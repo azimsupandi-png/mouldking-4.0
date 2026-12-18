@@ -1,0 +1,29 @@
+name: Settings menu sketches
+
+# Pictures only (no APK, no release): the real Settings pages and the proposed sub menus, printed into the log.
+on:
+  push:
+    branches: [claude/project-thread-e2s6im]
+    paths: ['sketch/settings-menu/**', 'tests/ui/shot_set.py', 'tests/ui/shot_b294.py', 'app/src/main/**', '.github/workflows/sketch-settings.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Take the build 294 Settings pictures
+        run: python tests/ui/shot_b294.py

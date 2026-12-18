@@ -30,6 +30,12 @@ final class LegoProtocol {
             DEV_TECHNIC_LARGE_ANGULAR = 76;
     /** Build 280: the Technic hub's own tilt sensor (an internal port, 0x63 on the hubs seen so far). */
     static final int DEV_TECHNIC_HUB_TILT = 59;
+    /** Build 287: the Move Hub's own tilt sensor (port 58 on the Move Hub): mode 0 = side and front tilt, one byte each. */
+    static final int DEV_MOVE_HUB_TILT = 40;
+    /** Build 287: sensors: BOOST colour &amp; distance sensor 88007 (37), SPIKE / Technic colour sensor (61) and distance sensor (62). */
+    static final int DEV_COLOR_DISTANCE = 37, DEV_TECHNIC_COLOR = 61, DEV_TECHNIC_DISTANCE = 62;
+    /** Build 287: mode 8 of the colour &amp; distance sensor: colour, distance and the distance fraction in one report. */
+    static final int MODE_COLOR_AND_DISTANCE = 8;
 
     /** Build 280: hub properties: name, button, signal strength (RSSI), battery. */
     static final int PROP_NAME = 0x01, PROP_BUTTON = 0x02, PROP_RSSI = 0x05, PROP_BATTERY = 0x06;
@@ -72,6 +78,46 @@ final class LegoProtocol {
         }
     }
 
+    /** Build 287: a sensor the app reads (colour and distance), not a motor it drives. */
+    static boolean isSensor(int type) {
+        return type == DEV_COLOR_DISTANCE || type == DEV_TECHNIC_COLOR || type == DEV_TECHNIC_DISTANCE;
+    }
+
+    /** Build 287: the mode a sensor reports in: colour &amp; distance together (8) on the BOOST sensor, else mode 0. */
+    static int sensorMode(int type) {
+        return type == DEV_COLOR_DISTANCE ? MODE_COLOR_AND_DISTANCE : 0;
+    }
+
+    /** Build 287: a sensor report as {colour, distance in mm}: colour 0-10 (LEGO's numbers) or -1 for none, distance -1 for none. */
+    static int[] sensorOf(int type, byte[] raw) {
+        if (raw == null || raw.length < 1) return null;
+        if (type == DEV_COLOR_DISTANCE) {
+            if (raw.length < 2) return null;
+            int c = raw[0] & 0xFF;
+            double d = raw[1] & 0xFF;
+            int part = raw.length >= 4 ? raw[3] & 0xFF : 0;
+            if (part > 0) d += 1.0 / part;
+            int mm = (int) Math.floor(d * 25.4) - 20;
+            return new int[]{c > 10 ? -1 : c, Math.max(0, mm)};
+        }
+        if (type == DEV_TECHNIC_COLOR) {
+            int c = raw[0];
+            return new int[]{c < 0 || c > 10 ? -1 : c, -1};
+        }
+        if (type == DEV_TECHNIC_DISTANCE) {
+            if (raw.length < 2) return null;
+            int mm = (raw[0] & 0xFF) | ((raw[1] & 0xFF) << 8);
+            return new int[]{-1, mm <= 0 || mm > 2500 ? -1 : mm};
+        }
+        return null;
+    }
+
+    /** Build 287: the Move Hub tilt sensor's mode 0 value (two signed bytes) as {x, y}: sideways and forward tilt, degrees. */
+    static int[] moveTiltOf(byte[] raw) {
+        if (raw == null || raw.length < 2) return null;
+        return new int[]{-raw[0], raw[1]};
+    }
+
     /** Short name of a device type for the log. */
     static String deviceName(int type) {
         switch (type) {
@@ -81,6 +127,14 @@ final class LegoProtocol {
             case DEV_HUB_LED: return "hub LED";
             case DEV_MEDIUM_LINEAR: return "M motor 88008";
             case DEV_MOVE_HUB_MOTOR: return "Move Hub motor";
+            case DEV_MOVE_HUB_TILT: return "Move Hub tilt sensor";
+            case DEV_TECHNIC_HUB_TILT: return "hub tilt sensor";
+            case DEV_VOLTAGE: return "voltage";
+            case DEV_CURRENT: return "current";
+            case DEV_TECHNIC_HUB_TEMP: return "hub temperature";
+            case DEV_COLOR_DISTANCE: return "colour & distance sensor 88007";
+            case DEV_TECHNIC_COLOR: return "colour sensor";
+            case DEV_TECHNIC_DISTANCE: return "distance sensor";
             case DEV_TECHNIC_LARGE: return "L motor 88013";
             case DEV_TECHNIC_XL: return "XL motor 88014";
             case DEV_SPIKE_MEDIUM: return "SPIKE M motor";
@@ -292,6 +346,11 @@ final class LegoProtocol {
                 int v = prop == PROP_RSSI ? m[b + 2] : m[b + 2] & 0xFF;
                 return new In(type, -1, prop, v);
             }
+            case HUB_ALERT: {
+                // build 292: update: [alert type, 0x04, 0x00 fine / 0xFF alert]
+                if (m.length < b + 3 || (m[b + 1] & 0xFF) != 0x04) return null;
+                return new In(type, -1, m[b] & 0xFF, (m[b + 2] & 0xFF) != 0 ? 1 : 0);
+            }
             case ERROR: {
                 if (m.length < b + 2) return null;
                 return new In(type, -1, m[b] & 0xFF, m[b + 1] & 0xFF);
@@ -321,6 +380,133 @@ final class LegoProtocol {
         if (want > 0 && position >= ends[0]) return BRAKE;
         if (want < 0 && position <= ends[1]) return BRAKE;
         return want;
+    }
+
+    // ---------- build 292: hub warnings, hub ramp, brake / hold / coast, the motor's own zero, voltage, current, temperature, heading ----------
+
+    /** Hub alerts (LWP3 message 0x03): the hub tells by itself when something is wrong. */
+    static final int HUB_ALERT = 0x03;
+    static final int ALERT_LOW_VOLTAGE = 1, ALERT_HIGH_CURRENT = 2, ALERT_LOW_SIGNAL = 3, ALERT_OVER_POWER = 4;
+    /** Internal devices: voltage (20) and current (21) on every hub, temperature (60) on the Technic Hub. */
+    static final int DEV_VOLTAGE = 20, DEV_CURRENT = 21, DEV_TECHNIC_HUB_TEMP = 60;
+    /** What a motor does at the end of a command: float (coast), hold its place, or brake (LWP3 end state). */
+    static final int STATE_FLOAT = 0, STATE_HOLD = 126, STATE_BRAKE = 127;
+    /** Mode 3 of an L / XL / angular motor: its angle from its own fixed zero, -180..179 degrees. */
+    static final int MODE_ABSOLUTE = 3;
+    /** The longest hub ramp the app sets (ms). */
+    static final int RAMP_MAX = 3000;
+
+    /** Asks the hub to report one kind of alert each time it starts or ends. */
+    static byte[] alertUpdates(int alert) {
+        return msg(HUB_ALERT, alert, 0x01);
+    }
+
+    private static int clampMs(int ms) {
+        return Math.max(0, Math.min(RAMP_MAX, ms));
+    }
+
+    /** Sets how long the motor takes to reach a new speed (acceleration profile 0). */
+    static byte[] accTime(int port, int ms) {
+        int t = clampMs(ms);
+        return msg(OUTPUT, port, 0x11, 0x05, t & 0xFF, (t >> 8) & 0xFF, 0x00);
+    }
+
+    /** Sets how long the motor takes to slow down to a stop (deceleration profile 0). */
+    static byte[] decTime(int port, int ms) {
+        int t = clampMs(ms);
+        return msg(OUTPUT, port, 0x11, 0x06, t & 0xFF, (t >> 8) & 0xFF, 0x00);
+    }
+
+    /** Use-profile flags for a speed command: 1 = use the acceleration time, 2 = the deceleration time. */
+    static int profileOf(int accMs, int decMs) {
+        return (accMs > 0 ? 1 : 0) | (decMs > 0 ? 2 : 0);
+    }
+
+    /** Keeps a speed with the hub's own speed control, using the hub ramp given by the profile flags. */
+    static byte[] speed(int port, int speedPct, int maxPower, int profile) {
+        int sp = Math.max(-100, Math.min(100, speedPct));
+        int mp = Math.max(1, Math.min(100, maxPower));
+        return msg(OUTPUT, port, 0x11, 0x07, sp & 0xFF, mp, profile & 0x03);
+    }
+
+    /** Moves to an angle from the zero and keeps that place, pushing back when turned by hand (end state hold). */
+    static byte[] holdAt(int port, int degrees) {
+        return msg(withInt32(new int[]{OUTPUT, port, 0x11, 0x0D}, degrees, new int[]{30, 100, STATE_HOLD, 0x00}));
+    }
+
+    /** Makes the motor's present place count as this angle (preset encoder). */
+    static byte[] presetAt(int port, int degrees) {
+        return msg(withInt32(new int[]{OUTPUT, port, 0x11, 0x51, 0x02}, degrees, new int[0]));
+    }
+
+    /** L and XL Control+ motors and the angular motors know their angle from a fixed zero inside the motor. */
+    static boolean hasAbsolute(int type) {
+        switch (type) {
+            case DEV_TECHNIC_LARGE: case DEV_TECHNIC_XL: case DEV_SPIKE_MEDIUM: case DEV_SPIKE_LARGE: case DEV_SPIKE_SMALL:
+            case DEV_TECHNIC_MEDIUM_ANGULAR: case DEV_TECHNIC_LARGE_ANGULAR:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** Mode 3 value (int16) as an angle -180..179, or null. */
+    static Integer absOf(byte[] raw) {
+        if (raw == null || raw.length < 2) return null;
+        int a = (short) ((raw[0] & 0xFF) | ((raw[1] & 0xFF) << 8));
+        a = ((a + 180) % 360 + 360) % 360 - 180;
+        return a;
+    }
+
+    private static int u16(byte[] raw) {
+        return raw == null || raw.length < 2 ? -1 : (raw[0] & 0xFF) | ((raw[1] & 0xFF) << 8);
+    }
+
+    /** Voltage reading in millivolts (scale as node-poweredup, MIT: 9.615 V full scale; 4095 steps on the Technic Hub, 3893 on others). */
+    static int voltageMv(boolean technic, byte[] raw) {
+        int v = u16(raw);
+        return v < 0 ? -1 : (int) Math.round(v * 9615.0 / (technic ? 4095 : 3893));
+    }
+
+    /** Current reading in milliamps, for the whole hub (4175 mA full scale on the Technic Hub, 2444 mA on others). */
+    static int currentMa(boolean technic, byte[] raw) {
+        int v = u16(raw);
+        return v < 0 ? -1 : (int) Math.round(v * (technic ? 4175.0 : 2444.0) / 4095);
+    }
+
+    /** Technic Hub temperature in tenths of a degree C, or null. */
+    static Integer tempTenths(byte[] raw) {
+        if (raw == null || raw.length < 2) return null;
+        return (int) (short) ((raw[0] & 0xFF) | ((raw[1] & 0xFF) << 8));
+    }
+
+    /** Technic Hub tilt mode 0: the first value is the heading (turn about the upright axis), degrees, negated as node-poweredup does. */
+    static Integer headingOf(byte[] raw) {
+        if (raw == null || raw.length < 2) return null;
+        return -(int) (short) ((raw[0] & 0xFF) | ((raw[1] & 0xFF) << 8));
+    }
+
+    /** a - b as an angle -180..180. */
+    static int angleDiff(int a, int b) {
+        int d = ((a - b) % 360 + 540) % 360 - 180;
+        return d;
+    }
+
+    /** Both tracks pushed the same way at about the same amount (drive sense, -1..1). */
+    static boolean sameWay(float l, float r) {
+        if (l == 0f || r == 0f || (l > 0) != (r > 0)) return false;
+        return Math.abs(l - r) <= 0.2f * Math.max(Math.abs(l), Math.abs(r)) + 0.05f;
+    }
+
+    /**
+     * Drive straight: the two track values (drive sense) with a correction for how far the model has turned right of
+     * where it started (degrees, negative = left). Turning back left needs the right track to run more forward than the left,
+     * whichever way the model drives. Gain 1 gentle, 2 normal, 3 strong. Returns {left, right}.
+     */
+    static float[] straight(float l, float r, int rightDeg, int gain) {
+        float k = gain <= 1 ? 0.01f : gain >= 3 ? 0.04f : 0.02f;
+        float c = Math.max(-0.3f, Math.min(0.3f, rightDeg * k)) * Math.max(Math.abs(l), Math.abs(r));
+        return new float[]{Math.max(-1f, Math.min(1f, l - c)), Math.max(-1f, Math.min(1f, r + c))};
     }
 
     /** Hub light colour for the hub's place in the model (Hub 1 blue, Hub 2 green, Hub 3 yellow). */

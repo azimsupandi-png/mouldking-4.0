@@ -68,8 +68,8 @@ try{
   // build 262: up to 3 hubs per model (HMAX), 6 channels each. Build 260/261 allowed 6, but a Mould King 6.0 hub
   // has only 3 slots (1, 2 or 3 blinks), so a 4th 6.0 hub copies another; a model saved with 6 keeps hubs 1-3
   var HMAX=3, NMAX=18, PER=6, L='ABCDEF';
-  // hub types a slot can have (6 first: the default). Build 273 adds 24 LEGO Technic Hub and 22 LEGO City Hub
-  var HUB_TYPES=[6,4,40,5,14,16,24,22];
+  // hub types a slot can have (6 first: the default). Build 273 adds 24 LEGO Technic Hub and 22 LEGO City Hub, build 287 25 LEGO Move Hub
+  var HUB_TYPES=[6,4,40,5,14,16,24,22,25];
   // hub names keep 6 places: an MK 6.0 M1 and an MK 4.0 M1 can both be on and each keeps its own name (hubNk)
   var HNAMES=[0,1,2,3,4,5];
   // saved spots in the wiring picture (C.pfp): the first 3 hubs keep their old keys (part i, hub 18+s, stacked part 21+i);
@@ -80,7 +80,7 @@ try{
   function pfH(s){return s<3?18+s:400+s}
   function pfOk(n){return n>=0&&(n<39||(n>=218&&n<200+NMAX)||(n>=318&&n<300+NMAX)||(n>=403&&n<400+HMAX))}
   // parts a port can show in the wiring picture (mk_ = Mould King motors)
-  var PF_OK=['m','l','xl','bg','sv','lt','mk_m','mk_l','mk_xl','mk_sv','lg_m','lg_l','lg_xl'];
+  var PF_OK=['m','l','xl','bg','sv','lt','mk_m','mk_l','mk_xl','mk_sv','lg_m','lg_l','lg_xl','lg_cd'];
   var MAX_REC_MS=90000, MAX_PTS=1800, MAX_RECS=10, MAX_MODELS=30;
   var NB=window.MK6Bridge||null;
   if(typeof document.addEventListener==='function') document.addEventListener('contextmenu',function(e){var t=e.target&&e.target.tagName;if(t==='INPUT'&&e.target.type!=='range'&&e.target.type!=='checkbox')return;if(t==='TEXTAREA')return;e.preventDefault()});
@@ -483,6 +483,10 @@ try{
       o.hm=x.hm===1||x.hm===2?x.hm:0;o.hs=Math.round(num(x.hs,5,100,50));o.hsym=x.hsym===true;
       // build 280: constant speed (LEGO motors that count turns hold their speed under load)
       if(x.lsp===true) o.lsp=true;
+      // build 292 (Azim's picks 2, 4, 10): LEGO hub ramp (ms to speed up / slow down, done in the hub), what the motor does when let go
+      // (0 coast as before, 1 brake, 2 hold its place) and counting the angle from the motor's own mark (L / XL motors)
+      var rms=function(v){v=Math.round(+v/100)*100;return isFinite(v)?Math.max(0,Math.min(3000,v)):0};o.lra=rms(x.lra);o.lrd=rms(x.lrd);
+      o.lend=x.lend===1||x.lend===2?x.lend:0;if(x.labs===true) o.labs=true;
       // build 268: range Low (degrees, up to 3 turns) or High (up to 1000 turns, kept in degrees, 0.1° steps);
       // an older model with an end past 3 turns becomes High, so nothing changes without being asked
       var hcl=function(v,d){v=typeof v==='number'||(typeof v==='string'&&v.trim()!=='')?+v:NaN;return isFinite(v)?Math.max(-360000,Math.min(360000,v)):d},ha0=hcl(x.ha,-90),hb0=hcl(x.hb,90);
@@ -529,7 +533,13 @@ try{
     var lg0=(c.lg&&typeof c.lg==='object')?c.lg:{};
     d.lg={guard:lg0.guard!==false,tip:pickOf(lg0.tip,[0,15,20,25,30,35,40,45],0),
       zero:Array.isArray(lg0.zero)&&isFinite(lg0.zero[0])&&isFinite(lg0.zero[1])?[Math.max(-45,Math.min(45,Math.round(+lg0.zero[0]))),Math.max(-45,Math.min(45,Math.round(+lg0.zero[1])))]:null,btn:['','estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.btn)>=0?lg0.btn:'estop',
-      wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true)};
+      wheel:pickOf(lg0.wheel,[0,30,43,49,56,62,68,81,94,107],0),drv:idxOf(lg0.drv===undefined?-1:lg0.drv,-1,true),
+      // build 288: colour & distance sensor jobs: stop closer than sd mm (0 off), stop on colour sc (-1 off), what to do (sa)
+      sd:pickOf(lg0.sd,[0,30,50,80,100,150,200],0),sc:pickOf(lg0.sc,[-1,0,1,2,3,4,5,6,7,8,9,10],-1),sa:['estop','stop','mode','seq1','seq2','rec'].indexOf(lg0.sa)>=0?lg0.sa:'estop',
+      // build 292: hub warnings (al: show a message or E-Stop), drive straight with the Technic Hub gyro (ds on, dl / dr the track channels,
+      // dk correction 1-3) and track markers (mk: colour under the sensor, then an action)
+      al:lg0.al==='estop'?'estop':'msg',ds:lg0.ds===1?1:0,dl:idxOf(lg0.dl===undefined?-1:lg0.dl,-1,true),dr:idxOf(lg0.dr===undefined?-1:lg0.dr,-1,true),dk:pickOf(lg0.dk,[1,2,3],2),
+      mk:(Array.isArray(lg0.mk)?lg0.mk:[]).filter(function(m){return m&&typeof m==='object'}).slice(0,6).map(function(m){return {c:pickOf(m.c,[0,1,2,3,4,5,6,7,8,9,10],3),a:['wait','slow','rev','stop','estop'].indexOf(m.a)>=0?m.a:'wait'}})};
     d.hubA=HSLOTS.map(function(k){var q=Array.isArray(c.hubA)&&c.hubA[k]||{};var a=typeof q.a==='string'&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(q.a)?q.a.toUpperCase():'';return {a:a,n:a&&typeof q.n==='string'?q.n.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''}});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
@@ -623,7 +633,26 @@ try{
         if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
       if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
       if(n) r[k]={b:b,a:a}});return r}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return {practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock)}}
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
+    // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
+    hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
+  /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
+     ac: Auto connect hub = connect again when the app opens (if the hub was linked when it closed) and when the link drops; the same as relink.
+     A hub the player turned off stays off. Build 293's autoConn (connect even when the link was off) is retired.
+     vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
+     fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
+     wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
+  function prefs294(p,o){
+    var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=false;
+    var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;
+    o.keep=p.keep==='off'?'off':'on';
+    o.sig=true;o.endClk=true; // build 294: no switch for these now; the Vibration mode decides whether they buzz
+    var f=+p.fs;o.fs=f===90?90:f>=115?120:100;
+    o.font=p.font==='sys'?'sys':'app';
+    o.saverMin=[0,5,10,15].indexOf(+p.saverMin)>=0?+p.saverMin:(p.saver===true?10:0);o.saver=o.saverMin>0;
+    o.wd=p.wd===true;o.wdPass=(typeof p.wdPass==='string'&&/^[A-Za-z0-9]{8,20}$/.test(p.wdPass))?p.wdPass:'';
+    o.wdCam=(typeof p.wdCam==='string'&&/^192\.168\.49\.\d{1,3}:\d{2,5}$/.test(p.wdCam))?p.wdCam:'';
+    return o}
   function cleanAlk(a){a=(a&&typeof a==='object')?a:{};var h=function(x){return (typeof x==='string'&&/^[0-9a-f]{64}$/.test(x))?x:''};
     var o={m:['pin','pat'].indexOf(a.m)>=0?a.m:'off',pin:h(a.pin),pat:h(a.pat),salt:(typeof a.salt==='string'&&/^[0-9a-f]{4,40}$/.test(a.salt))?a.salt:'',bio:a.bio===true,after:pickOf(a.after,[-1,1,5,15],1)};
     if(!o.salt||!o.pin||(o.m==='pat'&&!o.pat)){o.m='off';o.bio=false}return o}
@@ -717,33 +746,37 @@ try{
   function isSvT(t){return t==='sv'||t==='mk_sv'}
   function isMk4(s){return !!C.hubT&&(C.hubT[s]===4||C.hubT[s]===14||C.hubT[s]===40)}
   // a hub the app keeps a Bluetooth connection to: Mould King H4.0 / H6.0, or (build 273) a LEGO Powered Up / Control+ hub
-  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24)}
+  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25)}
   // build 273: only the Mould King H4.0 / H6.0 hubs (stall protection, their own end stops)
   function isHH(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16)}
-  // build 273: LEGO hubs: 24 = 4 ports (Technic Hub 88012, Move Hub), 22 = 2 ports (City Hub 88009, Technic Small Hub)
-  function isLego(s){return !!C.hubT&&(C.hubT[s]===22||C.hubT[s]===24)}
+  // build 273: LEGO hubs: 24 = 4 ports (Technic Hub 88012), 22 = 2 ports (City Hub 88009, Technic Small Hub),
+  // build 287: 25 = LEGO BOOST Move Hub 88006 (motors A and B are built in, C and D are sockets)
+  function isLego(s){return !!C.hubT&&(C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25)}
+  function isMove(s){return !!C.hubT&&C.hubT[s]===25}
+  // build 287: a port whose motor is built into the hub (Move Hub A and B): it can't be changed or unplugged
+  function isBuiltIn(i){return isMove((i/PER)|0)&&i%PER<2}
   // ports a hub has (channels after these do not exist)
-  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===22?2:t===4||t===14||t===40||t===24?4:t===5?5:6}
+  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===22?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
   // older Mould King 4.0 boxes (type 40): each port is only on or off (full power) in either direction
   function isOnOff(s){return !!C.hubT&&C.hubT[s]===40}
   // Mould King MK 5.0 tank module (type 5): A drive, B turret, C fire, D turn on the spot, E turret lock; no F
   function isMk5(s){return !!C.hubT&&C.hubT[s]===5}
-  function typeTag(s,mk){return isLego(s)?(C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
-  // build 273: hub type of a device from a Bluetooth scan: 16 H6.0 / 14 H4.0 (name YX-..), 24 LEGO Technic or Move Hub,
+  function typeTag(s,mk){return isLego(s)?(C.hubT[s]===25?' · LEGO Move Hub':C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
+  // build 273: hub type of a device from a Bluetooth scan: 16 H6.0 / 14 H4.0 (name YX-..), 24 LEGO Technic Hub, 25 Move Hub (build 287),
   // 22 LEGO City or Technic Small Hub (LEGO's manufacturer id 0397, then the hub kind in its second byte), else 0
   function scanHubType(r){var n=String(r&&r.n||'');if(/^YX-0[26]/i.test(n)) return 16;if(/^YX-\d/i.test(n)) return 14;
     var m=/0397:\s*[0-9A-F]{2}\s+([0-9A-F]{2})/i.exec(String(r&&r.m||''));
-    if(m){var k=parseInt(m[1],16);return k===0x80||k===0x40?24:k===0x41||k===0x83?22:0}
+    if(m){var k=parseInt(m[1],16);return k===0x40?25:k===0x80?24:k===0x41||k===0x83?22:0}
     return /00001623-1212-efde-1623-785feabcd123/i.test(String(r&&r.u||''))?24:0}
-  function hubTypeName(t){return t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
+  function hubTypeName(t){return t===25?'LEGO Move Hub':t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
   function hubAddr(s){return C.hubA&&C.hubA[s]?C.hubA[s].a:''}
   // a Mould King 4.0 hub has ports A-D only, so its E and F channels do not exist
   function isActive(i){var s=(i/PER)|0;return slotOn(s)&&i%PER<hubPorts(s)}
-  function hubMods(){return activeSlots().map(function(s){return isLego(s)?'L'+(C.hubT[s]-20)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
+  function hubMods(){return activeSlots().map(function(s){return isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
-    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],guard:lg.guard!==false,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
+    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],ramp:[],end:[],abs:[],es:!!S.estop,guard:lg.guard!==false,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
     sl.forEach(function(s,h){
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
@@ -751,10 +784,15 @@ try{
         // position units per turn: LEGO motors report whole degrees (build 273)
         var c=C.ch[s*PER+p],u=isLego(s)?360:partOf(s*PER+p)==='xl'?590000:395000;
         if(isLego(s)&&c.lsp&&c.hm!==1) o.speed.push({h:h,p:p});
+        // build 292: hub ramp, end state and the motor's own mark (LEGO only; a servo keeps its own way of stopping)
+        if(isLego(s)&&c.kind!=='light'){if(c.hm!==1&&(c.lra||c.lrd)) o.ramp.push({h:h,p:p,a:c.lra||0,d:c.lrd||0});if(c.hm!==1&&c.lend) o.end.push({h:h,p:p,e:c.lend});if(c.labs) o.abs.push({h:h,p:p})}
         if(c.hm===1){var slo=Math.min(c.ha,c.hb),shi=Math.max(c.ha,c.hb),sc=c.hcen!=null&&c.hcen>=slo&&c.hcen<=shi?c.hcen:(slo+shi)/2;o.servo.push({h:h,p:p,lo:slo,hi:shi,c:sc,sp:c.hs,u:u})}
         else if(c.hm===2) o.ends.push({h:h,p:p,a:c.ha,b:c.hb,u:u});
       }
     });
+    // build 292: drive straight: both tracks on the one Technic Hub (its gyro), the hub mixes the correction into them
+    var dt=lg.ds===1&&window.mk6LgTracks?window.mk6LgTracks():null;
+    if(dt){var ds0=(dt[0]/PER)|0;o.ds={h:sl.indexOf(ds0),l:dt[0]%PER,r:dt[1]%PER,ls:C.ch[dt[0]].inv?-1:1,rs:C.ch[dt[1]].inv?-1:1,k:lg.dk||2}}
     return o;
   }
   // sent before every start: the H-hub options, and (build 260) the hub ID the MK 6.0 / 4.0 hubs listen to
@@ -1006,6 +1044,8 @@ try{
       // build 251: a Safety hold button on the board holds motors at 0 while nobody holds it; start-up lock (MK6 Duet)
       var hold=S.estop||(S.lock&&!isLight(i))||(S.outOff&&(!S.outMsk||S.outMsk[i%PER]))||dmHolds(i,dmg);
       var goal=hold?0:goalOf(i);
+      // build 292: a track marker under the colour sensor can wait, slow down, reverse or stop the motors
+      if(!hold&&goal&&window.mk6MkF) goal=Math.round(goal*window.mk6MkF(i));
       if(hold) rt.o[i]=0;
       var d=goal-rt.o[i];
       rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;
@@ -1420,15 +1460,15 @@ try{
       var LX=[],LY=[],N=20;
       if(!it.nr){for(i=0;i<N;i++){LX.push(sv('rect',{x:X0+4+i*(W-8)/N+1,y:Y0+H+12,width:(W-8)/N-2,height:9,rx:2,fill:OFF},svg));LY.push(sv('rect',{x:X0-26,y:Y0+4+i*(H-8)/N+1,width:9,height:(H-8)/N-2,rx:2,fill:OFF},svg))}
         txt({x:X0+W+12,y:Y0+H+20,'font-size':12,'font-weight':800,fill:'#cfd4db'},tagOf(it.c));txt({x:X0-26,y:Y0-2,'font-size':12,'font-weight':800,fill:'#cfd4db'},tagOf(it.d))}
-      var kn=knob(R),dx=0,dy=0,pid=null;
+      var kn=knob(R),dx=0,dy=0,pid=null,pse={};
       function rail(L,val,horiz){var n=L.length,h=n/2,q=Math.round(Math.abs(val)/100*h);L.forEach(function(r,j){var ix=horiz?j:n-1-j,on=val>=0?(ix>=h&&ix<h+q):(ix<h&&ix>=h-q),p=Math.abs(ix<h?h-ix:ix-h+1)/h*100,f=on?(val<0?PAL.b:col(p)):(ix===h||ix===h-1?'rgba(200,208,220,.3)':OFF);if(r.__f!==f){r.__f=f;r.setAttribute('fill',f)}})}
       function place(x,y){var px=cx+x/100*MV,py=cy-y/100*MV;kn.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');gx.setAttribute('x1',px);gx.setAttribute('x2',px);gy.setAttribute('y1',py);gy.setAttribute('y2',py);gx.style.opacity=gy.style.opacity=(Math.abs(x)>1||Math.abs(y)>1)?1:0}
       function from(e){var p=pt(e);var x=Math.max(-100,Math.min(100,(p.x-cx)/MV*100)),y=Math.max(-100,Math.min(100,-(p.y-cy)/MV*100));var jx=it.jc&&it.jc.ax;if(jx==='x') y=0;if(jx==='y') x=0;return [x,y]}
       function send(x,y){noteInput();delete RAMP[it.c];delete RAMP[it.d];var sh=jshape(x/100,y/100,it.jc),a=sh[0],b=sh[1];if(it.m==='tank'){a=clamp(sh[1]+sh[0],-1,1);b=clamp(sh[1]-sh[0],-1,1)}setT(it.c,a*100*z(),false);setT(it.d,b*100*z(),false)}
       svg.style.touchAction='none';
-      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||S.play) return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(_){}var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy)});
-      svg.addEventListener('pointermove',function(e){if(e.pointerId!==pid) return;var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy)});
-      ['pointerup','pointercancel'].forEach(function(ev){svg.addEventListener(ev,function(e){if(e.pointerId!==pid) return;pid=null;if(!it.hd) send(0,0)})});
+      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||S.play) return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(_){}var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
+      svg.addEventListener('pointermove',function(e){if(e.pointerId!==pid) return;var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
+      ['pointerup','pointercancel'].forEach(function(ev){svg.addEventListener(ev,function(e){if(e.pointerId!==pid) return;pid=null;if(!it.hd){send(0,0);stkEnd(pse,0)}})});
       var sx=0,sy=0;
       // gamepad stick drives the pad like a finger (not while a finger is on it)
       if(typeof BD_GP!=='undefined') BD_GP.push({el:svg,dr:it.m==='tank'?{a:it.c,b:it.d,mx:true}:{a:it.d,b:it.c,mx:false},busy:function(){return pid!==null||bdEditing||S.estop||S.play},go:function(x,y){var jx=it.jc&&it.jc.ax;if(jx==='x') y=0;if(jx==='y') x=0;send(x*100,y*100)}});
@@ -1931,7 +1971,7 @@ try{
   // Short vibration for each 5% step of a dial (follows the Vibration setting)
   var DBZ=0;
   function dialBuzz(){
-    if(!store.prefs.haptic) return;
+    if(!hapT()) return;
     var nw=Date.now();if(nw-DBZ<45) return;DBZ=nw;
     if(NB&&NB.haptic){try{NB.haptic('dial')}catch(e){}}
     else if(navigator.vibrate){try{navigator.vibrate(hapMs(15))}catch(e){}}
@@ -2229,7 +2269,7 @@ try{
   function detOf(it){return it&&it.det!=null?it.det:2}
   function detTick(a,b,it,force){
     var m=DETM[detOf(it)]||[],kd=['drag','dial','drop'][it&&it.dts!=null?it.dts:1];
-    if(store.prefs.haptic===false) return;
+    if(!hapT()) return;
     var hit=force;
     if(!hit){if(!m.length||a===b||Math.abs(b-a)>40) return;for(var k=0;k<m.length;k++){var x=m[k];if((a<x&&b>=x)||(a>x&&b<=x)){hit=true;break}}}
     if(!hit) return;
@@ -2271,16 +2311,31 @@ try{
         '<label class="msc-row"><input class="msc" type="checkbox"><span>Scale to Max <small>(the full travel reaches Max power; off = cut off at Max)</small></span></label>'+
         '<label><span class="set-top"><span>Reverse top speed</span><output class="rmaxOut"></output></span><input class="rmax" type="range" min="10" max="105" step="5"></label>'+
         '<label><span class="set-top"><span>Acceleration smoothing</span><output class="rmpOut"></output></span><input class="rmp" type="range" min="0" max="105" step="5"></label>'+
+        // build 292 (Azim's picks 2 and 10, sketch/b292/sk292.js): the LEGO hub's own ramp, and what the motor does when let go
+        '<div class="hm-ramp" hidden><span class="set-top"><span>Hub ramp <small>(smooth start &amp; stop, done by the LEGO hub)</small></span></span><svg class="hrsv" viewBox="0 0 300 96" aria-hidden="true"></svg>'+
+        '<label><span class="set-top"><span>Speed up over</span><output class="hraO"></output></span><input class="hra" type="range" min="0" max="3000" step="100"></label>'+
+        '<label><span class="set-top"><span>Slow down over</span><output class="hrdO"></output></span><input class="hrd" type="range" min="0" max="3000" step="100"></label>'+
+        '<p class="note">Green: the motor with the hub ramp. Dashed: as it is now. 0 s = off. Acceleration smoothing above is done by the phone; the hub ramp is done in the hub, so it stays smooth even when Bluetooth is slow.</p></div>'+
+        '<div class="hm-brk" hidden><span class="set-top"><span>When you let go <small>(LEGO motor)</small></span></span><div class="seg" role="radiogroup" aria-label="When you let go">'+
+        '<button type="button" class="btn" role="radio" data-e="1">Brake <small>stops at once</small></button><button type="button" class="btn" role="radio" data-e="2">Hold <small>keeps its place</small></button><button type="button" class="btn" role="radio" data-e="0">Coast <small>rolls to a stop</small></button></div>'+
+        '<p class="note">Hold keeps a raised arm from sinking, but uses battery while it holds. Coast is gentle on gears for wheels.</p></div>'+
         '<div class="hmbox" hidden><label><span class="set-top"><span>Smart motor mode (H-hub or LEGO)</span></span><select class="hm"><option value="0">Normal (speed)</option><option value="1">Servo (position)</option><option value="2">End stops</option></select></label>'+
         '<p class="note hmpf" hidden>PF motors do not move in servo mode or with end stops. Use Normal (speed).</p>'+
         // build 271: the box in three parts like Open Crown's servo and end stop cards (Setup, Position and limits, Speed and test)
         '<div class="hmsec hmset"><div class="hmh">Setup</div>'+
         '<div class="hmmot"><span class="set-top"><span>Motor</span></span><div class="seg hmm" role="radiogroup" aria-label="Motor"><button type="button" role="radio" data-m="l">M / L motor</button><button type="button" role="radio" data-m="xl">XL motor</button></div></div>'+
-        '<div class="hmrng"><span class="set-top"><span>Range</span></span><div class="seg hmr" role="radiogroup" aria-label="Range"><button type="button" role="radio" data-r="0">Low <small>steering · up to 3 turns</small></button><button type="button" role="radio" data-r="1">High <small>actuators, winches · up to 1000 turns</small></button></div></div></div>'+
+        '<div class="hmrng"><span class="set-top"><span>Range</span></span><div class="seg hmr" role="radiogroup" aria-label="Range"><button type="button" role="radio" data-r="0">Low <small>steering · up to 3 turns</small></button><button type="button" role="radio" data-r="1">High <small>actuators, winches · up to 1000 turns</small></button></div></div>'+
+        // build 292 (pick 4): L and XL motors can count from their own zero, so the centre stays after the hub restarts
+        '<div class="hm-abs" hidden><span class="set-top"><span>Count the angle from</span></span><div class="seg" role="radiogroup" aria-label="Count the angle from">'+
+        '<button type="button" class="btn" role="radio" data-a="1">Motor\u2019s own mark <small>centre stays after restart</small></button><button type="button" class="btn" role="radio" data-a="0">Where it is at connect <small>as now</small></button></div>'+
+        '<p class="note">LEGO L and XL motors know their angle from their own zero point, so the centre you set stays right after the hub is switched off. Motor M has no zero point and keeps counting from where it is at connect.</p></div></div>'+
         '<div class="hmsec hmlim"><div class="hmh"><span class="hmht">Position &amp; limits</span><span class="hmst"></span></div>'+
-        '<div class="hmpos"><div class="hmpv"><span>Motor position</span><b class="hmpN">\u2014</b></div>'+
-        '<div class="hmpb"><button type="button" class="btn hz">Zero here</button><button type="button" class="btn hc">Centre here</button><button type="button" class="btn hlo">\u2212 end here</button><button type="button" class="btn hhi">+ end here</button></div>'+
-        '<p class="note hmpn" hidden>Connect the hub to set these from the motor\u2019s real position, or set the values below.</p></div>'+
+        '<div class="hmpos"><div class="hmpv"><span>Motor position</span><b class="hmpN">\u2014</b><em class="hmabsT" hidden>from the mark</em></div>'+
+        '<div class="hmpb"><button type="button" class="btn hz">Zero here</button><button type="button" class="btn hc">Centre here</button><button type="button" class="btn hlo">\u2212 end here</button><button type="button" class="btn hhi">+ end here</button><button type="button" class="btn hfe" hidden>Find ends</button></div>'+
+        '<p class="note hmpn" hidden>Connect the hub to set these from the motor\u2019s real position, or set the values below.</p>'+
+        // build 292 (pick 3): Find ends turns the motor slowly each way until it stalls
+        '<div class="hm-fe" role="status" hidden><p class="hfeT"></p><svg class="hfeS" viewBox="0 0 300 54" aria-hidden="true"></svg>'+
+        '<div class="row"><button type="button" class="btn primary hfeU">Use these</button><button type="button" class="btn hfeA">Try again</button><button type="button" class="btn hfeX">Stop</button></div><p class="note hfeN"></p></div></div>'+
         '<div class="hmsv"><div class="hmcen"><span class="set-top"><span class="hmcl">Centre (\u00b0)</span></span><div class="hmstep"><button type="button" class="btn hcm" aria-label="Move the centre down">\u2212</button><input class="hcv txt" type="number" inputmode="decimal" aria-label="Centre"><button type="button" class="btn hcp" aria-label="Move the centre up">+</button></div></div>'+
         '<label class="msc-row"><input class="hsym" type="checkbox"><span>Same travel both ways</span></label>'+
         '<div class="hmrow hmtr"><label><span class="set-top"><span class="html">Travel \u2212 (\u00b0)</span></span><input class="htm txt" type="number" min="0" inputmode="decimal"></label>'+
@@ -2409,7 +2464,7 @@ try{
       // build 273: LEGO motors report whole degrees, so the M / L or XL choice (Mould King steps a turn) is not needed
       var hmo=r.hmbox.querySelector('.hmmot');if(hmo) hmo.hidden=isLego((i/PER)|0);
       var xl=partOf(i)==='xl';[].forEach.call(r.hmbox.querySelectorAll('.hmm [data-m]'),function(b){b.setAttribute('aria-checked',String((b.getAttribute('data-m')==='xl')===xl))});
-      hmShow(c);hallPosPaint(i,r);hallPfPaint(i,r)}
+      hmShow(c);hallPosPaint(i,r);hallPfPaint(i,r);if(r.l292) r.l292()}
     function hmSend(){save();if(S.connected) sendHallCfg()}
     r.hm.addEventListener('change',function(){C.ch[i].hm=+r.hm.value;hmSync();hmSend()});
     r.ha.addEventListener('change',function(){hmSet('ha',(+r.ha.value||0)*(C.ch[i].hr===1?360:1));hmShow(C.ch[i]);hmSend()});
@@ -2446,6 +2501,61 @@ try{
     r.hs.addEventListener('input',function(){C.ch[i].hs=+r.hs.value;hmSync()});
     r.hs.addEventListener('change',save);
     r.hmS=hmSync;
+    // ---- build 292 (Azim's picks 2, 3, 4, 10; sketch/b292/sk292.js): hub ramp, when you let go, the motor's own mark, find ends ----
+    var hr=$('.hm-ramp',el),hk=$('.hm-brk',el),hab=r.hmbox.querySelector('.hm-abs'),hfe=r.hmbox.querySelector('.hm-fe'),hfb=r.hmbox.querySelector('.hfe'),FE=null;
+    function msTx(v){return (v/1000).toFixed(1)+' s'}
+    function hrPaint(){var c=C.ch[i],a=c.lra||0,d=c.lrd||0,f=function(v){return (+v).toFixed(1)};
+      $('.hra',hr).value=a;$('.hrd',hr).value=d;$('.hraO',hr).textContent=msTx(a);$('.hrdO',hr).textContent=msTx(d);
+      // the picture: 0.1 px a millisecond, squeezed when both ramps together pass 2 s
+      var k=a+d>2000?200/(a+d):.1,wa=a*k,wd=d*k,g=290-wd,ua=40+wa,T=function(x,t){return '<text x="'+f(x)+'" y="91" fill="#1D9E75" font-size="11" font-weight="700" text-anchor="middle">'+t+'</text>'};
+      $('.hrsv',hr).innerHTML='<line x1="10" y1="76" x2="292" y2="76" stroke="#3a3f48"/><line x1="10" y1="8" x2="10" y2="76" stroke="#3a3f48"/>'+
+        '<path d="M10 76 L40 76 L40 14 L'+f(g)+' 14 L'+f(g)+' 76 L292 76" fill="none" stroke="rgba(150,160,175,.45)" stroke-width="2" stroke-dasharray="5 4"/>'+
+        '<path d="M10 76 L40 76 L'+f(ua)+' 14 L'+f(g)+' 14 L290 76" fill="rgba(29,158,117,.14)" stroke="#1D9E75" stroke-width="3" stroke-linejoin="round"/>'+
+        T(40+wa/2,msTx(a))+T(g+wd/2,msTx(d))+
+        '<text x="'+f((40+g)/2+1)+'" y="30" fill="#e8e8ea" font-size="11" text-anchor="middle">stick held</text><text x="14" y="10" fill="#59606c" font-size="10">speed</text>'}
+    [['.hra','lra'],['.hrd','lrd']].forEach(function(q){var x=$(q[0],hr);
+      x.addEventListener('input',function(){C.ch[i][q[1]]=+x.value||0;hrPaint()});
+      x.addEventListener('change',function(){hmSend()})});
+    function hkPaint(){var e=C.ch[i].lend||0;[].forEach.call(hk.querySelectorAll('[data-e]'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-e')===e))})}
+    hk.querySelector('.seg').addEventListener('click',function(e){var b=e.target.closest('[data-e]');if(!b) return;var v=+b.getAttribute('data-e');if(v===(C.ch[i].lend||0)) return;
+      C.ch[i].lend=v;hkPaint();hmSend();feedback('tap');toast(v===1?'Let go: the motor brakes and stops at once.':v===2?'Let go: the motor holds its place.':'Let go: the motor rolls to a stop, as before.',3000)});
+    function habPaint(){var on=C.ch[i].labs===true;[].forEach.call(hab.querySelectorAll('[data-a]'),function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-a')==='1')===on))})}
+    hab.querySelector('.seg').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b) return;var on=b.getAttribute('data-a')==='1';if(on===(C.ch[i].labs===true)) return;
+      if(on) C.ch[i].labs=true;else delete C.ch[i].labs;habPaint();hmSend();feedback('tap');
+      toast(on?'The angle now counts from the motor\u2019s own mark. Set the centre and ends again once.':'The angle counts from where the motor is at connect, as before.',4500)});
+    // Find ends: the hub turns the motor at 30% power to the − end until it stalls, then to the + end; nothing is kept until Use these
+    function feSigned(v){v=Math.round(v);return (v>0?'+':v<0?'\u2212':'')+Math.abs(v)+'\u00b0'}
+    function fePaint(){hfe.hidden=!FE;if(!FE) return;
+      var t=$('.hfeT',hfe),sv=$('.hfeS',hfe),n=$('.hfeN',hfe);
+      $('.hfeU',hfe).hidden=FE.st!=='ok';$('.hfeA',hfe).hidden=FE.st==='run';$('.hfeX',hfe).hidden=FE.st!=='run';sv.style.display=FE.st==='ok'?'':'none';
+      if(FE.st==='run'){t.innerHTML='<b>Finding the ends\u2026</b> Turning slowly to the '+(FE.stage===2?'+':'\u2212')+' end.';n.textContent='The motor turns at 30% power until it stops at each end. Keep fingers clear of the gears.';return}
+      if(FE.st==='fail'){t.innerHTML='<b>Stopped before both ends were found.</b>';n.textContent=FE.why;return}
+      var cen=Math.round((FE.lo+FE.hi)/2);
+      t.innerHTML='<b>Found both ends.</b> \u2212 end '+feSigned(FE.lo)+', + end '+feSigned(FE.hi)+', centre '+feSigned(cen)+'.';
+      sv.innerHTML='<rect x="10" y="20" width="280" height="10" rx="5" fill="rgba(150,160,175,.32)"/>'+
+        '<rect x="22" y="20" width="258" height="10" rx="5" fill="#1D9E75"/><line x1="22" y1="12" x2="22" y2="38" stroke="#E24B4A" stroke-width="3"/><line x1="280" y1="12" x2="280" y2="38" stroke="#E24B4A" stroke-width="3"/>'+
+        '<circle cx="149" cy="25" r="7" fill="#ffd84a" stroke="#14181f" stroke-width="2"/>'+
+        '<text x="22" y="52" fill="#8a93a0" font-size="11" text-anchor="middle">'+feSigned(FE.lo)+'</text><text x="280" y="52" fill="#8a93a0" font-size="11" text-anchor="middle">'+feSigned(FE.hi)+'</text><text x="149" y="52" fill="#ffd84a" font-size="11" text-anchor="middle">centre '+feSigned(cen)+'</text>'+
+        '<text x="22" y="9" fill="#E24B4A" font-size="10" text-anchor="middle">stalled</text><text x="280" y="9" fill="#E24B4A" font-size="10" text-anchor="middle">stalled</text>';
+      n.textContent='The motor turned slowly at 30% power to the left until it stopped, then to the right. Nothing was saved yet.'}
+    function feGo(){var h=hallIdx(i);if(h<0||!S.connected){toast('Connect the hub first.');return}
+      if(!(NB&&NB.hubFindEnds)){toast('Find ends works in the Android app.');return}
+      try{NB.hubFindEnds(h,i%PER)}catch(_){}FE={st:'run',stage:1,t:Date.now()};fePaint();feedback('tap')}
+    hfb.addEventListener('click',feGo);$('.hfeA',hfe).addEventListener('click',feGo);
+    $('.hfeX',hfe).addEventListener('click',function(){var h=hallIdx(i);try{if(h>=0&&NB&&NB.hubFindEnds) NB.hubFindEnds(h,-1)}catch(_){}FE={st:'fail',why:'You stopped it. Nothing was saved.'};fePaint()});
+    $('.hfeU',hfe).addEventListener('click',function(){if(!FE||FE.st!=='ok') return;var lo=FE.lo,hi=FE.hi,cen=Math.round((lo+hi)/2);FE=null;fePaint();
+      hmEnds(lo,hi,cen);feedback('ok');toast('Ends set: '+feSigned(lo)+' to '+feSigned(hi)+', centre '+feSigned(cen)+'.',3500)});
+    r.feTick=function(){if(!FE||FE.st!=='run') return;var now=Date.now();
+      if(!S.connected){FE={st:'fail',why:'The hub disconnected. Connect it and try again.'};fePaint();return}
+      var f=now-FE.t>700&&window.mk6LgFe?window.mk6LgFe(i):null;
+      if(f&&f[1]===3){FE={st:'ok',lo:Math.min(f[2],f[3]),hi:Math.max(f[2],f[3])};feedback('ok')}
+      else if(f&&f[1]===4) FE={st:'fail',why:'The motor did not stop at an end, or sent no position. Check that it can turn and is a LEGO motor, then try again.'};
+      else if(f&&FE.stage!==f[1]) FE.stage=f[1];
+      else if(now-FE.t>35000) FE={st:'fail',why:'No answer from the hub. Try again.'};
+      fePaint()};
+    r.l292=function(){var s0=(i/PER)|0,c=C.ch[i],lego=isLego(s0)&&c.kind!=='light';
+      hr.hidden=!(lego&&c.hm!==1);hk.hidden=!(lego&&c.hm!==1);hab.hidden=!lego;hfb.hidden=!lego;if(!lego&&FE){FE=null;fePaint()}
+      if(!hr.hidden) hrPaint();if(!hk.hidden) hkPaint();if(!hab.hidden) habPaint()};
     r.off.addEventListener('input',function(){C.ch[i].off=+r.off.value;r.offOut.textContent=C.ch[i].off+'%';drawCurve(i)});
     r.off.addEventListener('change',save);
     r.cve=cvEditor(function(){return C.ch[i].cv},function(p){C.ch[i].cv=p;clearTimeout(r.cvT);r.cvT=setTimeout(save,300)});r.cvslot.appendChild(r.cve);
@@ -2474,6 +2584,7 @@ try{
   function hallPosPaint(i,r){var c=C.ch[i],d=hallPosDeg(i),on=S.connected&&!!(NB&&NB.hallPos);
     var n=r.hmbox.querySelector('.hmpN');n.textContent=d==null?'\u2014':(c.hr===1?(d/360).toFixed(2)+' turns':Math.round(d)+'\u00b0');
     r.hmbox.querySelector('.hmpn').hidden=on;[].forEach.call(r.hmbox.querySelectorAll('.hmpb .btn'),function(b){b.disabled=!on});
+    var ab=r.hmbox.querySelector('.hmabsT');if(ab) ab.hidden=!(window.mk6LgAbs&&window.mk6LgAbs(i));
     var st=r.hmbox.querySelector('.hmst');st.textContent=S.connected?'hub connected':'hub not connected';st.classList.toggle('on',!!S.connected);if(r.htP) r.htP()}
   // a port the hub says has no smart motor (a PF motor): servo mode and end stops do nothing there
   function hallPfPaint(i,r){var c=C.ch[i],row=HSMART[hallIdx(i)],pf=Array.isArray(row)&&row[i%PER]===0;r.hmbox.querySelector('.hmpf').hidden=!(c.hm>0&&pf)}
@@ -2483,6 +2594,9 @@ try{
     refs.forEach(function(r,i){if(!r||!r.hmbox||r.hmbox.hidden||C.ch[i].hm===0||!r.hmbox.offsetParent) return;
       // build 271: the box follows the link (status, motor buttons, Test) as soon as the hub connects or drops
       var con=!!S.connected;if(r.hmCon!==con){r.hmCon=con;hallPosPaint(i,r)}
+      if(r.feTick) r.feTick();
+      // build 292: "from the mark" follows the hub's answer even while the motor stands still
+      var ab=r.hmbox.querySelector('.hmabsT'),abOn=!!(window.mk6LgAbs&&window.mk6LgAbs(i));if(ab&&ab.hidden===abOn) ab.hidden=!abOn;
       if(!con||!(NB&&NB.hallPos)) return;var h=hallIdx(i);if(h>=0) try{NB.hallPos(h,i%PER)}catch(_){}});
   },400);
   // build 268: Model settings › Channels & motors, Hub wiring › Channel settings and the settings search open a channel's settings
@@ -2501,6 +2615,7 @@ try{
     r.max.value=c.max;r.maxOut.textContent=c.max+'%';r.msc.checked=!!c.msc;
     r.rmax.value=c.rmax||105;r.rmp.value=c.rmp>=0?c.rmp:105;if(r.rmaxT){r.rmaxT();r.rmpT()}
     r.hmbox.hidden=!(isHall((i/PER)|0)&&!light);r.hm.value=String(c.hm||0);r.hs.value=c.hs;if(r.hmS) r.hmS();
+    if(r.l292) r.l292();
     r.off.value=c.off;r.offOut.textContent=c.off+'%';
     r.track.hidden=hold||light;r.holds.hidden=!hold;r.lights.hidden=!light;r.lock.hidden=light;r.inv.hidden=light;r.ltOn.hidden=!light;
     r.kS.setAttribute('aria-pressed',String(!hold&&!light));
@@ -2516,7 +2631,17 @@ try{
     [[r.max,!light],[r.msc,!light],[r.off,sl]].forEach(function(q){var lb=q[0].closest('label');if(lb) lb.hidden=!q[1]});
     r.st1.parentNode.hidden=!sl;
     r.cvslot.hidden=!sl;
+    // build 290 (Azim): a port with the colour & distance sensor shows the sensor's reading and its settings here, not motor controls
+    var sen=!!(window.mk6IsSenCh&&window.mk6IsSenCh(i)),sb=$('.ch-sen',r.el);r.el.classList.toggle('ch-is-sen',sen);
+    if(sen){r.track.hidden=true;r.pre.hidden=true;r.holds.hidden=true;r.lights.hidden=true;r.inv.hidden=true}
+    $('.ch-foot',r.el).hidden=sen;$('.adv',r.el).hidden=sen;
+    if(!sen){if(sb) sb.hidden=true;return}
+    if(!sb){sb=document.createElement('div');sb.className='wr-sen ch-sen';sb.setAttribute('data-i',String(i));var hd=$('.ch-head',r.el);hd.parentNode.insertBefore(sb,hd.nextSibling)}
+    sb.hidden=false;var fa=document.activeElement;
+    if(!(fa&&sb.contains(fa))){sb.innerHTML='<div class="wr-senv"><i></i><b></b></div>';if(window.mk6LgSenRows) window.mk6LgSenRows(sb);if(window.mk6LgMarkers) window.mk6LgMarkers(sb)}
+    if(window.mk6SenPaint) window.mk6SenPaint(sb,i);
   }
+  window.mk6SyncCh=function(i){if(refs&&refs[i]) syncChannel(i)};
 
   /* ---------- Sticks ---------- */
   var TILT={g:[0,0],has:false,zero:null,ang:null,deg:0}, BD_TILT={cur:null};
@@ -2821,7 +2946,7 @@ try{
     var h=C.hubs.slice();h[s]=v;if(ty) C.hubT[s]=ty;
     if(C.hubT[s]===5&&was!==5) mk5Names(s);
     // build 273: LEGO hubs are told apart by their Bluetooth address, so two can share a module number
-    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&C.hubT[s]!==22&&C.hubT[s]!==24) h[t]=-1;
+    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&!isLego(s)) h[t]=-1;
     C.hubs=cleanHubs(h,C.hubT);
     stopPlay(true);
     for(var i=0;i<NMAX;i++) if(!isActive(i)){rt.t[i]=0;rt.o[i]=0;if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}}
@@ -3303,7 +3428,10 @@ try{
   var wantLink=false,resumeAt=0,relinkTries=0;
   // battery: keep the screen awake while a hub is linked, and for 2 minutes after it stops; then let the phone dim as usual
   var AWK={on:null,tm:0};
-  function awake(on){clearTimeout(AWK.tm);if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
+  // build 294: Settings › Display › Keep screen on: On (never dims while the app is open, the default) or Off (the phone dims as usual)
+  function awake(on){clearTimeout(AWK.tm);var kp=store.prefs.keep;
+    if(kp==='on'||kp==='off'){var w=kp==='on';if(AWK.on!==w){AWK.on=w;try{NB&&NB.keepAwake&&NB.keepAwake(w)}catch(_){}}return}
+    if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
     AWK.tm=setTimeout(function(){if(S.connected) return;AWK.on=false;try{NB&&NB.keepAwake&&NB.keepAwake(false)}catch(_){}},120000)}
   window.onHubState=function(s){
     setTimeout(function(){awake(!!S.connected)},0);
@@ -3336,6 +3464,10 @@ try{
     es.setAttribute('aria-pressed',String(S.estop));
     es.textContent=S.estop?'Release':'E-Stop';es.setAttribute('aria-label',S.estop?'Release emergency stop':'Emergency stop');
     banner.hidden=!S.estop;
+    // build 289: the banner names what turned E-Stop on (Volume Up, the gamepad, the colour & distance sensor...)
+    if(S.estop) banner.textContent='E-Stop is on ('+(S.esWhy||'Volume Up')+'). Every channel is locked at 0. Tap here to release.';
+    // build 292: the LEGO hubs hear of E-Stop too, so a motor stops at once without its slow-down ramp
+    if(paintEstop.was!==!!S.estop){paintEstop.was=!!S.estop;if(S.connected) sendHallCfg()}
     paintLamps();
     syncLock();paintRec();
   }
@@ -3365,8 +3497,9 @@ try{
     var a=bbLoad();a.unshift(rec);a=a.slice(0,3);try{localStorage.setItem(BBK,JSON.stringify(a))}catch(e){}
     BBX.buf=[];
   }
-  function setEstop(on){
+  function setEstop(on,why){
     if(S.estop===on) return;
+    if(on) S.esWhy=why||'';
     setTimeout(function(){if(window.mk6PadEv) window.mk6PadEv(on?'estop':'estopoff')},0);
     if(on) bbSave();
     S.estop=on;
@@ -3376,10 +3509,11 @@ try{
     live.textContent=S.estop?'E-Stop is on: every channel is locked at 0':'E-Stop released';
     feedback(S.estop?'estop':'release');
   }
-  es.addEventListener('click',function(){setEstop(!S.estop)});
+  es.addEventListener('click',function(){setEstop(!S.estop,'E-Stop button')});
   // The on-screen E-Stop button is gone: Volume Up turns E-Stop on (MainActivity sends the key here),
   // and only a tap on the red banner releases it, so a second panic press never restarts the motors.
-  window.mk6VolUp=function(){if(!S.estop) setEstop(true);else toast('E-Stop is on. Tap the red banner to release it.')};
+  window.mk6Awake=function(){awake(!!S.connected)};
+  window.mk6VolUp=function(w){if(!S.estop) setEstop(true,w||'Volume Up');else toast('E-Stop is on. Tap the red banner to release it.')};
   banner.setAttribute('tabindex','0');
   banner.addEventListener('click',function(){if(S.estop){setEstop(false);feedback('ok')}});
   banner.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&S.estop){e.preventDefault();setEstop(false)}});
@@ -3400,12 +3534,16 @@ try{
   }
 
   // battery saver: after 5 s with every output at 0 the radio advertises less often; the first non-zero frame brings full rate back
+  // build 294: Settings › Battery › Hub battery saver 5, 10 or 15 min: after that long with every output at 0 the app
+  // disconnects from the hubs (LEGO hubs then switch themselves off); Connect drives again
   var SAV={idle:false,since:0};
   function saverStep(moving,now){
-    var on=!!store.prefs.saver&&RH()&&!!(NB&&NB.idle)&&S.connected&&hubMsg!=='Pairing…';
+    var mn=+store.prefs.saverMin||0,on=mn>0&&RH()&&S.connected&&hubMsg!=='Pairing…';
     if(!on||moving){SAV.since=0;if(SAV.idle){SAV.idle=false;try{NB.idle(false)}catch(_){}}return}
     if(!SAV.since) SAV.since=now;
-    if(!SAV.idle&&now-SAV.since>5000){SAV.idle=true;try{NB.idle(true)}catch(_){}}
+    if(!SAV.idle&&NB.idle&&now-SAV.since>5000){SAV.idle=true;try{NB.idle(true)}catch(_){}}
+    if(now-SAV.since>mn*60000*(window.__mk6SavScale||1)&&!S.play&&!S.rec&&!bdEditing){SAV.since=0;if(SAV.idle){SAV.idle=false;try{NB.idle(false)}catch(_){}}
+      link.click();feedback('warn');toast('Hubs disconnected after '+mn+' minutes without driving, to save their batteries. Tap Connect to drive again.',7000)}
   }
   window.mk6Saver=function(){return SAV.idle};
   function tick(){
@@ -3661,7 +3799,15 @@ try{
   })();
   syncSeq();
   // build 159: one short vibration per kind of action (follows the Vibration setting)
-  function mk6Hap(kind){if(store.prefs.haptic===false) return;hapSend();var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
+  // build 293: Vibrate for: All touches, or Warnings only (E-Stop, a lost hub, warnings and tip-over still buzz)
+  // build 294: Vibration On (taps and warnings), On tap (taps only), Warning only, Off (haptic false)
+  function hapT(){return store.prefs.haptic!==false&&store.prefs.hapFor!=='warn'}
+  function hapW(){return store.prefs.haptic!==false&&store.prefs.hapFor!=='tap'}
+  window.mk6HapT=hapT;window.mk6HapW=hapW;var HAPWARN={estop:1,lost:1,warn:1,idle:1};
+  // build 293: Stick end click: one tick when an on-screen stick reaches full power, one when it is back in the middle
+  function stkEnd(o,m){if(!o) return;var e=m>=.97?2:m<=.06?0:1;if(e===o.e) return;var was=o.e;o.e=e;if(e===2) o.far=1;
+    var on=store.prefs.endClk!==false&&hapT();if(e===0){var f=o.far;o.far=0;if(on&&f&&was!=null) mk6Hap('tap')}else if(e===2&&on&&was!==2) mk6Hap('limit')}
+  function mk6Hap(kind){if(!hapT()) return;hapSend();var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
     if(NB&&NB.haptic){try{NB.haptic(kind)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(hapMs(ms))}catch(_){}}}
   // build 273: Vibration strength (Light 1, Normal 2, Strong 3); the app passes it to the phone, a browser makes each buzz longer
   function hapLvl(){var v=store&&store.prefs?+store.prefs.hapS:2;return v>=1&&v<=3?v:2}
@@ -3674,8 +3820,10 @@ try{
 
   // ---- Feedback (sound, vibration), toast, safety ----
   var AC=null, toastEl=$('#toast'), toastTimer=0;
+  // build 294: Settings › Sound › App volume (0-100 %, 100 % = the loudness before)
+  function appVol(){var v=+store.prefs.vol;return isFinite(v)?Math.max(0,Math.min(100,v))/100:1}
   function beep(freqs,dur){
-    if(!store.prefs.sound) return;
+    var av=appVol();if(!av) return;
     try{
       AC=AC||new (window.AudioContext||window.webkitAudioContext)();
       if(AC.state==='suspended'&&AC.resume) AC.resume();
@@ -3683,7 +3831,7 @@ try{
       freqs.forEach(function(f,i){
         var o=AC.createOscillator(),g=AC.createGain(),st=t+i*dur;
         o.type='square';o.frequency.value=f;
-        g.gain.setValueAtTime(0.07,st);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
+        g.gain.setValueAtTime(0.07*av,st);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
         o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+dur);
       });
     }catch(e){}
@@ -3692,13 +3840,13 @@ try{
   var FBLAST={};
   // a short click, used by the dial selector for each position (follows the Sound setting)
   function clickSnd(){
-    if(!store.prefs.sound) return;
+    var av=appVol();if(!av) return;
     try{
       AC=AC||new (window.AudioContext||window.webkitAudioContext)();
       if(AC.state==='suspended'&&AC.resume) AC.resume();
       var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
       o.type='square';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(700,t+.025);
-      g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
+      g.gain.setValueAtTime(.06*av,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
       o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.035);
     }catch(e){}
   }
@@ -3706,7 +3854,7 @@ try{
     var f=FB[kind];if(!f) return;
     if(kind==='warn'||kind==='idle'){var nw=Date.now();if(nw-(FBLAST.w||0)<2500) return;FBLAST.w=nw}
     if(f[0].length) beep(f[0],f[1]);
-    if(store.prefs.haptic&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
+    if((HAPWARN[kind]?hapW():hapT())&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
   }
   // a toast with Undo for 6 s after something is deleted
   var UNDO={el:null,tm:0};
@@ -4302,6 +4450,7 @@ try{
     var kn=document.createElement('div');kn.className='knob rest';jp.appendChild(kn);
     var pid=null;
     var geo=null, jq=null, jraf=0;
+    var jse={};
     var jgeo=function(){var r=jp.getBoundingClientRect();geo={cx:r.left+r.width/2,cy:r.top+r.height/2,R:Math.max(8,(r.width-kn.offsetWidth*0.6)/2-7)}};
     var jmove=function(e){
       if(e&&e.type==='pointermove'){jq={clientX:e.clientX,clientY:e.clientY};if(!jraf) jraf=requestAnimationFrame(function(){jraf=0;if(jq&&pid!==null){var q=jq;jq=null;jstep(q)}});return}
@@ -4318,7 +4467,7 @@ try{
       kn.style.transform='translate('+dx+'px,'+dy+'px)';
       it.y=-dy/R;
       var sh=jshape((tiltOk&&tiltActive())?tiltVal():dx/R,-dy/R,jc);
-      noteInput();applyJoy(it,sh[0],sh[1]);
+      noteInput();applyJoy(it,sh[0],sh[1]);stkEnd(jse,Math.min(1,Math.hypot(dx,dy)/R));
     };
     jp.addEventListener('pointerdown',function(e){
       pid=e.pointerId;geo=null;try{jp.setPointerCapture(e.pointerId)}catch(_){}
@@ -4331,7 +4480,7 @@ try{
       pid=null;
       if(tiltOk&&BD_TILT.cur===it) BD_TILT.cur=null;
       if(hold) return;
-      kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);
+      kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);stkEnd(jse,0);
     };
     jp.addEventListener('pointerup',jend);jp.addEventListener('pointercancel',jend);
     if(hold) applyJoy(it,0,0);
@@ -5167,7 +5316,10 @@ try{
   /* ---- WiFi camera (an old phone as the camera) ---- */
   // "192.168.1.20:8080" -> "http://192.168.1.20:8080/video"; only http and https addresses
   function camUrl(u){
-    u=String(u||'').trim();if(!u) return '';
+    u=String(u||'').trim();
+    // build 294: with Settings › Connection › Wifi direct on, an empty address or an old Wifi direct address (192.168.49.x) uses the camera found there
+    var wc=store.prefs.wd&&store.prefs.wdCam;if(wc&&(!u||/^(https?:\/\/)?192\.168\.49\.\d+(:\d+)?\/?$/i.test(u))) u=wc;
+    if(!u) return '';
     if(!/^[a-z]+:\/\//i.test(u)) u='http://'+u;
     var m=/^(https?:\/\/[^\s\/?#]+)(\/[^\s]*)?$/i.exec(u);if(!m) return '';
     return m[1]+(m[2]&&m[2]!=='/'?m[2]:'/video');
@@ -6633,7 +6785,7 @@ try{
           pv.tm=setTimeout(function(){
             if(!pv.dn) return;
             // held long enough: one vibration (feedback() already vibrates in the app), then the LEDs change colour one by one
-            if(store.prefs.haptic!==false&&!NB&&navigator.vibrate){try{navigator.vibrate(hapMs(45))}catch(_){}}
+            if(hapT()&&!NB&&navigator.vibrate){try{navigator.vibrate(hapMs(45))}catch(_){}}
             feedback('ok');
             pv.fired=true;if(it.md) toggleOut(it); else link.click();paintBoard();
           },it.hd||500);
@@ -7694,7 +7846,7 @@ try{
     $('#lang').value=store.prefs.lang;
   }
   optSound.addEventListener('change',function(){store.prefs.sound=optSound.checked;save();if(optSound.checked) beep([700,900],0.09)});
-  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=optRelink.checked;save()});
+  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=store.prefs.ac=optRelink.checked;save()});
   optHaptic.addEventListener('change',function(){store.prefs.haptic=optHaptic.checked;save();if(optHaptic.checked) feedback('ok')});
   syncSafety();syncApp();
 
@@ -7958,7 +8110,7 @@ try{
     // every mapping button moves the highlight on the Gamepad page when pressed (not only the D-pad)
     GP.hl=GP.hl||{};
     if(window.v2GpPress&&ed) PAD_BTNS.forEach(function(b){var x=g.buttons[b],dn=!!(x&&(x.pressed||x.value>.5));if(dn&&!GP.hl[b]) try{window.v2GpPress(b)}catch(_){}GP.hl[b]=dn});
-    if(padEdge(g,8)) setEstop(true);
+    if(padEdge(g,8)) setEstop(true,'gamepad');
     if(padEdge(g,9)) setEstop(false);
     var m=C.pad.map||{};
     // L1 + button shortcuts: while L1 is held those buttons do their shortcut, not their own job; with any shortcut set, L1 is the shortcut key only
@@ -8227,8 +8379,8 @@ try{
   var V2IC={"home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "drive": "<path d=\"M10.07 11.483 2.341 9.412\" /><path d=\"M12 22v-8\" /><path d=\"m13.933 11.483 7.728-2.071\" /><circle cx=\"12\" cy=\"12\" r=\"10\" /><circle cx=\"12\" cy=\"12\" r=\"2\" />", "models": "<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\" /><path d=\"m3.3 7 8.7 5 8.7-5\" /><path d=\"M12 22V12\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "bt": "<path d=\"m7 7 10 10-5 5V2l5 5L7 17\" />", "hub": "<path d=\"M12 20v2\" /><path d=\"M12 2v2\" /><path d=\"M17 20v2\" /><path d=\"M17 2v2\" /><path d=\"M2 12h2\" /><path d=\"M2 17h2\" /><path d=\"M2 7h2\" /><path d=\"M20 12h2\" /><path d=\"M20 17h2\" /><path d=\"M20 7h2\" /><path d=\"M7 20v2\" /><path d=\"M7 2v2\" /><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" /><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\" />", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"M12 8v4\" /><path d=\"M12 16h.01\" />", "sync": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />", "vibe": "<path d=\"m2 8 2 2-2 2 2 2-2 2\" /><path d=\"m22 8-2 2 2 2-2 2 2 2\" /><rect x=\"8\" y=\"5\" width=\"8\" height=\"14\" rx=\"2\" />", "cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /><path d=\"M22 10v6\" /><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />", "rec": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />", "seq": "<path d=\"M21 5H3\" /><path d=\"M10 12H3\" /><path d=\"M10 19H3\" /><path d=\"M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z\" />", "pen": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />", "unlink": "<path d=\"m11 6 1.5-1.5a5 5 0 018.415 3.51A5 5 0 0119.5 11.5L18 13\" /><path d=\"m13 18-1.5 1.5a5 5 0 01-8.415-3.51A5 5 0 014.5 12.5L6 11\" /><path d=\"M17 20v2\" /><path d=\"M2 7h2\" /><path d=\"M20 17h2\" /><path d=\"M7 2v2\" />", "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />", "minus": "<path d=\"M5 12h14\" />", "search": "<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />", "more": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />", "chev": "<path d=\"m9 18 6-6-6-6\" />", "down": "<path d=\"m6 9 6 6 6-6\" />", "save": "<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />", "load": "<path d=\"M12 3v12\" /><path d=\"m17 8-5-5-5 5\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />", "tilt": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />", "pad": "<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />", "list": "<path d=\"M3 5h.01\" /><path d=\"M3 12h.01\" /><path d=\"M3 19h.01\" /><path d=\"M8 5h13\" /><path d=\"M8 12h13\" /><path d=\"M8 19h13\" />", "q": "<circle cx=\"12\" cy=\"12\" r=\"8.6\" stroke-dasharray=\"2.4 2.4\"/><path d=\"M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.6M12 16.8v.1\"/>"};
   V2IC.phone="<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />";V2IC.pad="<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> <line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> <line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> <line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> <path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />";
   function v2Ic(k,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+(V2IC[k]||'')+'</svg>'}
-  var V2PARENT={'h-prob':'home','h-help':'home','h-wire':'home','h-bud':'home','h-cal':'home','h-wck':'home','h-diag':'home','h-hubs':'home','d-rec':'drive','d-seq':'drive','d-qa':'drive','s-disp':'settings','s-ctl':'settings',medit:'models','m-ch':'medit',tpl:'models',safety:'settings',backup:'settings','m-tilt':'drive','m-pad':'drive','m-app':'settings','m-log':'drive'};
-  var V2TITLE={'h-prob':'Tests','h-help':'Something wrong?','h-wire':'Hub wiring','h-bud':'Tests','h-cal':'Tests','h-wck':'Tests','h-diag':'Link diagnostics','h-hubs':'Hubs & names','d-rec':'Record & replay','d-seq':'Sequences','d-qa':'Quick actions','s-disp':'Display','s-ctl':'Sound & connection',medit:'Model settings','m-ch':'Channels & motors',tpl:'Templates',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App','m-log':'Frames sent'};
+  var V2PARENT={'h-prob':'home','h-help':'home','h-wire':'home','h-bud':'home','h-cal':'home','h-wck':'home','h-diag':'home','h-hubs':'home','d-rec':'drive','d-seq':'drive','d-qa':'drive','s-disp':'settings','s-saf':'settings','s-snd':'settings','s-hub':'settings','s-vib':'settings','s-bat':'settings','s-abt':'settings',medit:'models','m-ch':'medit',tpl:'models',safety:'s-saf',backup:'settings','m-tilt':'drive','m-pad':'drive','m-app':'settings','m-log':'drive'};
+  var V2TITLE={'h-prob':'Tests','h-help':'Something wrong?','h-wire':'Hub wiring','h-bud':'Tests','h-cal':'Tests','h-wck':'Tests','h-diag':'Link diagnostics','h-hubs':'Hubs & names','d-rec':'Record & replay','d-seq':'Sequences','d-qa':'Quick actions','s-disp':'Display','s-saf':'Safety','s-snd':'Sound','s-hub':'Connection','s-vib':'Vibration','s-bat':'Battery','s-abt':'Help & about',medit:'Model settings','m-ch':'Channels & motors',tpl:'Templates',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App','m-log':'Frames sent'};
   var V2UI={};try{V2UI=JSON.parse(localStorage.getItem('mk6ui')||'{}')||{}}catch(_){V2UI={}}
   function v2UiSave(){try{localStorage.setItem('mk6ui',JSON.stringify(V2UI))}catch(_){}}
   function v2Tab(v){if(/^h-/.test(v)) return 'home';if(/^d-/.test(v)||v==='m-tilt'||v==='m-pad'||v==='m-log') return 'drive';return (v==='home'||v==='drive')?v:(v==='models'||v==='medit'||v==='tpl'||v==='m-ch')?'models':'settings'}
@@ -8242,6 +8394,8 @@ try{
     if(v==='m-log'){v='h-diag';setTimeout(function(){var d=document.getElementById('dtLog');if(d){d.open=true;d.scrollIntoView({block:'start'})}},60)} // build 218: Frames sent is a window in Link diagnostics
     if(v==='hub') v='home'; // the hub cards now live on Home
     if(v==='m-app') v='settings'; // the App options now live under Settings › Experience
+    if(v==='s-ctl') v='s-vib'; // build 293: Sound & connection became Vibration & sound and Hubs & connection
+    if(v==='s-in') v='settings'; // build 294: the Controls page is gone (voice commands are on Drive, the volume keys are always E-Stop)
     if(v==='tpl'){var tc=document.getElementById('tpCopy');if(tc) tc.hidden=!(C.board&&C.board.length)}
     if(store.prefs.kid&&store.prefs.kid.on&&(v2Tab(v)==='models'||v2Tab(v)==='settings'||/^[hdm]-/.test(v))){if(window.mk6Kid) window.mk6Kid.exit();return} // kids mode: no settings or model editing without the PIN
     // build 260: leaving the Gamepad page goes back to pad 1's settings
@@ -8351,10 +8505,11 @@ try{
     // Web Animations restart the slide without forcing a full layout of the new screen first (that made tab switches slow)
     if(m.animate&&!rmOn()){try{if(m._v2a) m._v2a.cancel();m._v2a=m.animate([{opacity:.4,transform:'translateX('+(dir==='r'?14:-14)+'px)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out'})}catch(_){}}
   }
-  function v2Tick(){if(store.prefs.haptic&&NB&&NB.haptic){try{NB.haptic('dial')}catch(_){}}}
+  function v2Tick(){if(hapT()&&NB&&NB.haptic){try{NB.haptic('dial')}catch(_){}}}
   Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'),function(b){b.addEventListener('click',function(){
     if(V2.v!==b.dataset.tab) v2Tick();v2Go(b.dataset.tab)})});
-  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){v2Go(b.dataset.go)})});
+  // build 293: a row on a Settings page that opens a page from elsewhere (Hubs & names, Something wrong?) goes Back to that Settings page
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){var from=V2.v;v2Go(b.dataset.go);if(/^s-/.test(from)&&V2PARENT[b.dataset.go]!==from&&V2.v===b.dataset.go) V2BACK={v:b.dataset.go,to:from}})});
   v2Click('#subBack',function(){v2Go(v2Up()||'home')});
   v2Click('#subDone',function(){v2Go('drive')});
   v2Click('#dEdit',function(){v2Go('medit')});
@@ -8547,19 +8702,73 @@ try{
     toast(on?'Practice mode: no hub is used, outputs are only shown.':'Practice mode off.');
   }
   function v2Fire(el){if(!el) return;try{el.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}}
-  // build 228: Vibration and Click sound are two switches
-  v2Click('#sFb',function(){
-    var on=!store.prefs.haptic,c=$('#optHaptic');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
-    store.prefs.haptic=on;save();v2Paint();if(on) feedback('ok');
-  });
-  // build 273: Vibration strength: Light (the old feel), Normal, Strong; each tap plays the new strength
-  v2Click('#sFbS',function(){var v=hapLvl();store.prefs.hapS=v>=3?1:v+1;save();hapSend();v2Paint();feedback('ok')});
-  v2Click('#sSnd',function(){
-    var on=!store.prefs.sound,c=$('#optSound');if(c&&c.checked!==on){c.checked=on;v2Fire(c)}
-    store.prefs.sound=on;save();v2Paint();if(on) feedback('ok');
-  });
-  // reconnect and full screen switches drive the stored checkboxes, so the old handlers keep doing the work
-  [['#sRelink','#optRelink'],['#sFull','#optFull']].forEach(function(q){v2Click(q[0],function(){var c=$(q[1]);c.checked=!c.checked;v2Fire(c);v2Paint()})});
+  // full screen switch drives the stored checkbox, so the old handler keeps doing the work
+  [['#sFull','#optFull']].forEach(function(q){v2Click(q[0],function(){var c=$(q[1]);c.checked=!c.checked;v2Fire(c);v2Paint()})});
+  // ---- build 294: Azim's Settings list. Each choice is a row (tap = the next choice) with its buttons under it ----
+  function s294Set(k,v,msg){store.prefs[k]=v;save();s294Paint();if(msg) toast(msg,2600)}
+  function segPick(id,fn){var g=$('#'+id);if(g) g.addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b) fn(b.getAttribute('data-f'))})}
+  function segPaint(id,v){var g=$('#'+id);if(!g) return;Array.prototype.forEach.call(g.querySelectorAll('[data-f]'),function(b){var on=b.getAttribute('data-f')===String(v);if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))})}
+  // Vibration: On (taps and warnings), On tap, Warning only, Off
+  var VIBM=['on','tap','warn','off'],VIBL={on:'On',tap:'On tap',warn:'Warning only',off:'Off'};
+  function vibMode(){var p=store.prefs;return p.haptic===false?'off':p.hapFor==='warn'?'warn':p.hapFor==='tap'?'tap':'on'}
+  function vibSet(m){var p=store.prefs,was=vibMode();p.haptic=m!=='off';if(m!=='off') p.hapFor=m==='on'?'all':m;
+    var c=$('#optHaptic');if(c&&c.checked!==p.haptic){c.checked=p.haptic;v2Fire(c)}save();s294Paint();
+    if(m!==was){if(m==='on'||m==='tap') feedback('ok');else if(m==='warn') feedback('warn')}}
+  v2Click('#sFb',function(){vibSet(VIBM[(VIBM.indexOf(vibMode())+1)%4])});
+  segPick('sVibSeg',vibSet);
+  // Vibration strength: Soft, Normal, High (1, 2, 3); each pick plays the new strength
+  function hapStr(v){store.prefs.hapS=v;save();hapSend();s294Paint();if(store.prefs.haptic!==false&&NB&&NB.haptic){try{NB.haptic('ok')}catch(_){}}}
+  v2Click('#sFbS',function(){var v=hapLvl();hapStr(v>=3?1:v+1)});
+  segPick('sFbSSeg',function(f){hapStr(+f)});
+  // Sound: App volume (the app's beeps and clicks) and System volume (the phone's media volume)
+  (function(){
+    var a=$('#sAppVol'),sy=$('#sSysVol'),tm=0;
+    if(a){a.addEventListener('input',function(){store.prefs.vol=+a.value;store.prefs.sound=store.prefs.vol>0;var c=$('#optSound');if(c) c.checked=store.prefs.sound;s294Paint()});
+      a.addEventListener('change',function(){save();clearTimeout(tm);tm=setTimeout(function(){feedback('ok')},60)})}
+    if(sy) sy.addEventListener('input',function(){try{if(NB&&NB.setSysVol) NB.setSysVol(+sy.value)}catch(_){}v2T($('#sSysVolV'),sy.value+'%')});
+  })();
+  function sysVol(){try{if(NB&&NB.sysVol){var v=+NB.sysVol();return isFinite(v)&&v>=0?Math.round(v):-1}}catch(_){}return -1}
+  window.mk6SysVol=function(){s294Paint()};
+  // Connection: Auto connect hub (when the app opens, and again when the link drops)
+  v2Click('#sAuto',function(){var on=!store.prefs.ac;store.prefs.ac=on;store.prefs.relink=on;var c=$('#optRelink');if(c) c.checked=on;save();s294Paint();
+    if(on) toast('The app connects the hubs again when it opens (if they were linked) and when the link drops.',3200)});
+  // Bluetooth: on asks the phone to turn it on; Android lets only the phone turn it off, so off opens its Bluetooth settings
+  v2Click('#sBt',function(){var on=S.bt!==false;
+    if(!on){try{if(NB&&NB.btEnable){NB.btEnable();return}}catch(_){}}
+    try{if(NB&&NB.btSettings){NB.btSettings();toast(on?'Turn Bluetooth off in the phone\u2019s settings. Hubs disconnect while it is off.':'Turn Bluetooth on in the phone\u2019s settings.',3500);return}}catch(_){}
+    toast('Bluetooth works in the Android app.')});
+  // Battery: Hub battery saver (5, 10, 15 min, Off) and Hub low battery warning (5, 10, 20, 30 %, Off)
+  var SAVM=[5,10,15,0],LOWB=[5,10,20,30,0];
+  v2Click('#sSaver',function(){s294Set('saverMin',SAVM[(SAVM.indexOf(+store.prefs.saverMin||0)+1)%4]);store.prefs.saver=store.prefs.saverMin>0;save()});
+  segPick('sSaverSeg',function(f){s294Set('saverMin',+f);store.prefs.saver=store.prefs.saverMin>0;save()});
+  v2Click('#sLowB',function(){var i=LOWB.indexOf(+store.prefs.lowBat||0);s294Set('lowBat',LOWB[(i+1)%LOWB.length])});
+  segPick('sLowBSeg',function(f){s294Set('lowBat',+f)});
+  // Display: Keep screen on (On / Off)
+  v2Click('#sKeep',function(){s294Set('keep',store.prefs.keep==='off'?'on':'off');if(window.mk6Awake) window.mk6Awake()});
+  // the volume keys are always E-Stop while the app is open (build 294; build 293 had a switch for Volume Down)
+  try{if(NB&&NB.volBoth) NB.volBoth(true)}catch(_){}
+  function s294Paint(){
+    var p=store.prefs,sw=function(id,on){var b=$('#'+id);if(b&&b.getAttribute('aria-checked')!==String(!!on)) b.setAttribute('aria-checked',String(!!on))};
+    var vm=vibMode(),lv=hapLvl(),SL=['','Soft','Normal','High'];
+    v2T($('#sFbV'),VIBL[vm]);segPaint('sVibSeg',vm);
+    v2T($('#sFbSV'),SL[lv]);segPaint('sFbSSeg',lv);
+    ['#sFbS','#sFbSSeg'].forEach(function(q){var e=$(q);if(e&&e.hidden!==(vm==='off')) e.hidden=vm==='off'});
+    v2T($('#sVibV'),VIBL[vm]+(vm==='off'?'':' \u00b7 '+SL[lv]));
+    var av=Math.max(0,Math.min(100,Math.round(+p.vol||0))),a=$('#sAppVol');if(a&&document.activeElement!==a&&+a.value!==av) a.value=av;
+    v2T($('#sAppVolV'),av?av+'%':'Off');v2Tog($('#sAppVolR'),'off',!av);
+    var sv=(/^s(ettings|-snd)$/.test(V2.v)||s294Paint.sv===undefined)?(s294Paint.sv=sysVol()):s294Paint.sv,sy=$('#sSysVol'),sr=$('#sSysVolR');
+    if(sy){if(sy.disabled!==(sv<0)) sy.disabled=sv<0;if(sv>=0&&document.activeElement!==sy&&+sy.value!==sv) sy.value=sv}
+    v2Tog(sr,'off',sv<0);v2T($('#sSysVolV'),sv>=0?sv+'%':'\u2013');v2T($('#sSysVolS'),sv>=0?'The phone\u2019s media volume':'Works in the Android app');
+    v2T($('#sSndV'),'App '+(av?av+'%':'off'));
+    sw('sAuto',p.ac);var bt=S.bt!==false;sw('sBt',bt);var bs=$('#sBt .li-sub');if(bs) v2T(bs,bt?'On: hubs can connect':'Off: hubs cannot connect. Tap to turn on');
+    v2T($('#sConV'),'Auto connect '+(p.ac?'on':'off'));
+    var sm=+p.saverMin||0;v2T($('#sSaverV'),sm?sm+' min':'Off');segPaint('sSaverSeg',sm);
+    var lb=+p.lowBat||0;v2T($('#sLowBV'),lb?lb+'%':'Off');segPaint('sLowBSeg',lb);
+    v2T($('#sBatV'),sm?'Saver '+sm+' min':'Saver off');var bm=$('#sNavT .li-sub');if(bm&&bm.lastChild&&bm.lastChild.nodeType===3){var tx=lb?' \u00b7 low battery at '+lb+'%':' \u00b7 low battery warning off';if(bm.lastChild.nodeValue!==tx) bm.lastChild.nodeValue=tx}
+    sw('sKeep',p.keep!=='off');
+    if(window.mk6WdPaint) window.mk6WdPaint();
+  }
+  var s293Paint=s294Paint;
 
   // ---- 5 · Hub: output LEDs, channel-test knobs with LED rings, add a second / third hub ----
   // ---- Hub wiring view: the MK6 hub with its six ports, plugs, cables and the part on each port (part pictures in img/pf) ----
@@ -8626,9 +8835,13 @@ IMG.mk_l={e:[70.78, 317.57, 15.57, 30.15, 153.65],W:556,H:449};HIT.mk_l="M551,11
 IMG.mk_xl={e:[118.8, 322.53, 16.21, 33.75, 153.98],W:613,H:495};HIT.mk_xl="M455,15 442,11 432,18 427,8 407,1 374,0 54,146 18,176 0,222 13,297 23,302 39,349 78,415 78,427 116,476 139,479 170,494 217,487 538,340 554,321 598,291 612,258 602,200 558,165 505,68 462,40 468,32Z";TAU.mk_xl=0.35;RPM.mk_xl=220;EXIT.mk_xl=[0.7284, 0.1134];LEN.mk_xl=6.6;
 IMG.mk_sv={e:[79.63, 433.36, 17.02, 37.1, 151.52],W:618,H:542};HIT.mk_sv="M536,19 524,15 514,22 488,0 464,3 42,187 22,201 0,241 9,266 8,295 1,304 8,343 1,381 11,396 26,452 75,531 145,541 324,460 341,432 344,369 373,355 382,355 432,393 465,387 486,358 487,305 511,295 567,335 585,333 606,319 617,294 617,241 607,210 602,131 578,72 567,57 543,43 549,36Z";TAU.mk_sv=0.15;RPM.mk_sv=0;EXIT.mk_sv=[0.8706, 0.1276];LEN.mk_sv=7.7;
 // LEGO Powered Up / Control+ motors (pictures from the user's drawings): red output centre, about 0.84 stud across (ds = its half, in studs)
-IMG.lg_m={e:[92.59,450.47,21.03,55.5,162.09],red:1,ds:.42,W:900,H:688};HIT.lg_m="M850,108 829,81 820,83 776,39 775,29 749,3 731,0 399,110 391,124 381,117 296,145 292,154 271,154 248,166 219,167 199,183 181,184 130,205 105,205 79,223 31,234 26,243 27,276 18,281 13,296 21,298 10,319 26,330 41,313 53,312 35,324 30,346 10,331 0,347 9,401 35,434 31,448 27,435 12,424 27,476 27,550 80,604 63,553 62,528 54,516 70,518 68,547 75,576 91,604 105,615 118,604 118,573 126,570 131,591 124,612 113,617 115,623 101,625 168,687 874,452 875,420 899,391 899,242 874,159Z";TAU.lg_m=.12;RPM.lg_m=380;EXIT.lg_m=[.93,.44];LEN.lg_m=6;
-IMG.lg_l={e:[75.36,441.61,16.34,42.8,161.59],red:1,ds:.42,W:900,H:638};HIT.lg_l="M897,178 886,165 863,168 866,159 882,158 834,111 793,111 790,75 786,81 779,69 787,66 724,3 706,0 661,19 630,19 255,143 228,164 24,228 0,267 1,370 8,397 0,399 0,457 55,512 61,541 76,569 92,575 99,547 105,552 100,567 112,572 159,621 161,601 171,602 166,612 173,624 166,626 183,637 196,637 209,627 337,587 359,589 735,464 753,449 836,422 840,416 851,421 856,413 863,417 875,409 899,374 893,367 899,360Z";TAU.lg_l=.2;RPM.lg_l=315;EXIT.lg_l=[.95,.45];LEN.lg_l=7;
+IMG.lg_m={e:[92.59,450.47,21.03,55.5,162.09],red:1,ds:.42,W:900,H:688};HIT.lg_m="M850,108 829,81 820,83 776,39 775,29 749,3 731,0 399,110 391,124 381,117 296,145 292,154 271,154 248,166 219,167 199,183 181,184 130,205 105,205 79,223 31,234 26,243 27,276 18,281 13,296 21,298 10,319 26,330 41,313 53,312 35,324 30,346 10,331 0,347 9,401 35,434 31,448 27,435 12,424 27,476 27,550 80,604 63,553 62,528 54,516 70,518 68,547 75,576 91,604 105,615 118,604 118,573 126,570 131,591 124,612 113,617 115,623 101,625 168,687 874,452 875,420 899,391 899,242 874,159Z";TAU.lg_m=.12;RPM.lg_m=380;EXIT.lg_m=[.86,.07];LEN.lg_m=6;
+IMG.lg_l={e:[75.36,441.61,16.34,42.8,161.59],red:1,ds:.42,W:900,H:638};HIT.lg_l="M897,178 886,165 863,168 866,159 882,158 834,111 793,111 790,75 786,81 779,69 787,66 724,3 706,0 661,19 630,19 255,143 228,164 24,228 0,267 1,370 8,397 0,399 0,457 55,512 61,541 76,569 92,575 99,547 105,552 100,567 112,572 159,621 161,601 171,602 166,612 173,624 166,626 183,637 196,637 209,627 337,587 359,589 735,464 753,449 836,422 840,416 851,421 856,413 863,417 875,409 899,374 893,367 899,360Z";TAU.lg_l=.2;RPM.lg_l=315;EXIT.lg_l=[.95,.31];LEN.lg_l=7;
 IMG.lg_xl={e:[75.94,498.92,16.44,43.53,161.89],red:1,ds:.42,W:900,H:722};HIT.lg_xl="M899,241 888,238 886,232 894,231 885,222 862,226 867,217 881,215 832,167 808,164 798,170 788,162 791,135 788,130 782,134 778,126 785,122 757,112 775,109 732,66 713,57 691,62 636,7 612,0 279,114 229,125 208,137 190,161 84,190 63,201 40,236 40,275 14,295 0,324 0,401 7,451 0,455 0,514 49,568 55,567 72,617 94,631 99,592 105,608 101,625 112,628 176,691 193,688 203,693 275,668 306,699 312,695 312,703 323,713 342,711 347,716 354,711 373,721 391,719 411,706 741,596 763,596 767,587 772,592 801,562 838,549 860,514 860,475 893,445 888,441 899,432 893,426 899,417 899,254 893,246Z";TAU.lg_xl=.35;RPM.lg_xl=220;EXIT.lg_xl=[.95,.48];LEN.lg_xl=7;
+// build 287: LEGO BOOST colour & distance sensor (88007), cut from Azim's picture (Dec 17). No axle: its two eyes glow in the colour
+// it sees (eyes: centre as a share of the picture, radius in picture px); the reading shows under its label
+IMG.lg_cd={W:600,H:548,eyes:[[.064,.56,24],[.128,.70,30]]};HIT.lg_cd="M1,158 72,125 308,47 423,9 461,1 594,128 597,181 366,264 365,472 234,516 146,545 129,544 2,417 1,343Z";TAU.lg_cd=.1;RPM.lg_cd=0;EXIT.lg_cd=[.93,.22];LEN.lg_cd=4.2;
+function isSen(t){return t==='lg_cd'}
 function hx(x){return HX+x*HS}function hy(y){return HY+y*HS}
 
 var POS={},POS0={},SLOT={},SXS=[40,470,900];
@@ -8637,6 +8850,7 @@ var POS={},POS0={},SLOT={},SXS=[40,470,900];
 //   4.0: B and A leave toward the A/B end (left), C and D toward the C/D end (right)
 function slotsFor(kind){SLOT={};
  if(kind==='24'){SLOT.C={x:60,y:20,w:420,h:330,top:true};SLOT.A={x:520,y:20,w:420,h:330,top:true};SLOT.D={x:300,y:1130,w:420,h:330,top:false};SLOT.B={x:760,y:1130,w:420,h:330,top:false}}   // LEGO Control+ (Technic hub): D B face the front (parts below), C A the back (parts above)
+ else if(kind==='25'){SLOT.D={x:560,y:20,w:420,h:330,top:true};SLOT.C={x:820,y:1130,w:420,h:330,top:false}}   // build 287 LEGO Move Hub: D on the back face (part above), C on the front face (part below); A and B are built in
  else if(kind==='22'){SLOT.A={x:800,y:20,w:420,h:330,top:true};SLOT.B={x:800,y:1130,w:420,h:330,top:false}}   // LEGO PoweredUp (City hub): both ports on the far short end, near the top, so the motors start on that side (short cables)
  else if(kind==='4'){SLOT.B={x:120,y:20,w:420,h:330,top:true};SLOT.C={x:820,y:20,w:420,h:330,top:true};SLOT.A={x:120,y:1130,w:420,h:330,top:false};SLOT.D={x:820,y:1130,w:420,h:330,top:false}}   // closer to the smaller true-scale 4.0 hub
  else{['B','D','F'].forEach(function(k,j){SLOT[k]={x:SXS[j],y:20,w:420,h:330,top:true}});['A','C','E'].forEach(function(k,j){SLOT[k]={x:SXS[j],y:1130,w:420,h:330,top:false}})}
@@ -8646,7 +8860,7 @@ function slotsFor(kind){SLOT={};
 var STUD=42,SU=STUD*70.2/63;   // SU: one stud along the floor (iso axis), for the scale bar
 function partScale(t,d){if(t==='lt') return 1.05*STUD/44;var e=d.e||(d.es&&d.es[0]);return e?STUD*(d.ds||0.52)/e[3]:LEN[t]*U/d.W}
 // default spot of each part: its slot centre, pushed sideways only as far as needed so wide parts in one row do not overlap
-function rowsOf(){return HKIND==='24'?[['C','A'],['D','B']]:HKIND==='22'?[['A'],['B']]:HKIND==='4'?[['B','C'],['A','D']]:[['B','D','F'],['A','C','E']]}
+function rowsOf(){return HKIND==='25'?[['D'],['C']]:HKIND==='24'?[['C','A'],['D','B']]:HKIND==='22'?[['A'],['B']]:HKIND==='4'?[['B','C'],['A','D']]:[['B','D','F'],['A','C','E']]}
 // stacked parts wait beside the hub (left of it for the A/B end, right for the far end), back-row ports high, front-row ports low
 function sideSpots(){var hc=HUBOV||(C.pfp&&C.pfp[pfH(WR.slot)])||[680,745],hw=HWH[0]*HK/2,L=Math.max(8,hc[0]-hw-24),Rx=Math.min(1352,hc[0]+hw+24);
  var ks=Object.keys(ST).filter(isStk),spot={},used={};
@@ -8672,6 +8886,7 @@ function partSvg(k){var s=ST[k],t=s.t;if(!t) return '';var f=fit(t,k),d=IMG[t],o
    '<circle r="1.03" fill="url(#od'+k+')" stroke="#050505" stroke-width=".9" vector-effect="non-scaling-stroke" transform="'+M0+'"/><g clip-path="url(#cp'+k+')">';
   for(var j=0;j<LAY;j++) o+='<g id="ly'+k+'_'+j+'" opacity="'+(j?0:1)+'"><path id="cro'+k+'_'+j+'" d="'+CR_OUT+'" fill="#050505" stroke="#050505" stroke-width=".5" stroke-linejoin="round" vector-effect="non-scaling-stroke" transform="'+M0+'"/><g clip-path="url(#ic'+k+'_'+j+')"><ellipse cx="'+e[0]+'" cy="'+e[1]+'" rx="'+(e[2]*.72)+'" ry="'+(e[3]*.72)+'" transform="rotate('+e[4]+' '+e[0]+' '+e[1]+')" fill="url(#ol'+k+')"/></g></g>';
   o+='</g>'});
+ if(d.eyes) d.eyes.forEach(function(q,j){o+='<circle pointer-events="none" id="ey'+k+'_'+j+'" cx="'+(q[0]*d.W)+'" cy="'+(q[1]*d.H)+'" r="'+q[2]+'" fill="#ff2a1f" opacity="0" filter="url(#fGlow)"/>'});
  if(d.lamps) d.lamps.forEach(function(q,j){o+='<circle pointer-events="none" id="lg'+k+'_'+j+'" cx="'+(q[0]*d.W)+'" cy="'+(q[1]*d.H)+'" r="70" fill="url(#lampG)" opacity="0"/>'});
  o+='</g>';return o}
 // PF plug seen from above, in hub-drawing coordinates (top ports; bottom ports are the same turned 180 deg about the port column).
@@ -8703,6 +8918,11 @@ var HUBS={
  '24':{lego:1,btn:[352,297,30,22],pipe:{d:['M',174,420,'L',174,378,'Q',174,352,208,342,'L',262,323],w:16,
    face:[260,314,197,335,186,341,175,352,170,360,167,369,166,403,167,415,179,426,181,385,187,371,199,358,212,350,275,329]},img:'img/pf/lg_hubT.webp',WH:[1000,839],M:[[1,0,0],[0,1,0]],K:42/80,AZ:80,lg:{f:[.965,-.262],w:118,h:62,L:84},
   P:{D:[386,462,.69,.72,'lg'],B:[532,414,.69,.72,'lg'],C:[198,262,-.69,-.72,'lg','back'],A:[344,226,-.69,-.72,'lg','back']}},
+ // build 287: LEGO BOOST Move Hub (88006), from Azim's picture (Dec 17). C sits on the front face of the raised part, D on its back face
+ // (hidden, so its plug is drawn behind the hub); A and B are the motors built into the hub (bi: the red output of A shows on the left end)
+ '25':{lego:1,move:1,btn:[347,250,30,22],img:'img/pf/lg_hubM.webp',WH:[1000,653],M:[[1,0,0],[0,1,0]],K:42/50,AZ:50,lg:{f:[.963,-.27],w:74,h:39,L:52},
+  P:{C:[508,312,.69,.72,'lg'],D:[382,150,-.69,-.72,'lg','back']},bi:{A:[230,562,21]},
+  pipe:{d:['M',417,218,'L',478,203],w:12,face:[414,211,474,197,481,208,418,225]}},
  '22':{lego:1,btn:[305,300,34,24],img:'img/pf/lg_hubC.webp',WH:[1000,918],M:[[1,0,0],[0,1,0]],K:42/95,AZ:95,lg:{f:[.727,.687],w:104,h:62,L:96},
   // Azim (Dec 17): the cables come out of the top of the far short end (the end away from the button), A nearer the back, B nearer the front
   P:{A:[838,150,.957,-.29,'lg','back'],B:[930,250,.957,-.29,'lg','back']},pipe:{d:['M',111,438,'L',111,370,'L',116,365,'L',202,336],w:14,
@@ -8720,12 +8940,12 @@ var HKIND='',HIMG='',PORTS={};
 function isStk(k){return k&&k.length===2&&k.charAt(1)==='2'}
 function baseOf(k){return isStk(k)?k.charAt(0):k}
 function part2At(i){return (Array.isArray(C.pf2)&&C.pf2[i])||''}
-var STKH={'6':.98,'4':.98,'24':0,'22':0};   // rise of a stacked plug, in studs (one connector height)
+var STKH={'6':.98,'4':.98,'24':0,'22':0,'25':0};   // rise of a stacked plug, in studs (one connector height)
 function stackPorts(){var h=HUBS[HKIND];PORTS={};Object.keys(h.P).forEach(function(k){PORTS[k]=h.P[k]});
  Object.keys(SLOT).forEach(function(k){if(isStk(k)){delete SLOT[k];delete POS0[k]}});
  Object.keys(ST).forEach(function(k){if(!isStk(k)) return;var b=baseOf(k);PORTS[k]=h.P[b];SLOT[k]=SLOT[b];POS0[k]=POS0[b].slice()})}
 function isLg(){return !!(HUBS[HKIND]&&HUBS[HKIND].lego)}
-function hubKind(){var k=isLego(WR.slot)?(hubPorts(WR.slot)===2?'22':'24'):isMk4(WR.slot)?'4':'6',h=HUBS[k];HM=h.M;HK=h.K;HWH=h.WH;HIMG=h.img;PORTS=h.P;AZ=[0,-HK*h.AZ];CW=STUD*.6;   // one cable width for every hub (about 0.6 stud, true scale)
+function hubKind(){var k=isMove(WR.slot)?'25':isLego(WR.slot)?(hubPorts(WR.slot)===2?'22':'24'):isMk4(WR.slot)?'4':'6',h=HUBS[k];HM=h.M;HK=h.K;HWH=h.WH;HIMG=h.img;PORTS=h.P;AZ=[0,-HK*h.AZ];CW=STUD*.6;   // one cable width for every hub (about 0.6 stud, true scale)
  if(HKIND!==k){HKIND=k;slotsFor(k)}stackPorts()}
 function W(x,y,z){return [HP[0]+HK*(HM[0][0]*x+HM[0][1]*y+HM[0][2])+(z-HZ)*AZ[0],HP[1]+HK*(HM[1][0]*x+HM[1][1]*y+HM[1][2])+(z-HZ)*AZ[1]]}
 function pt(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}
@@ -8923,9 +9143,35 @@ function layout(){
  routeAll();
 }
 slotsFor('6');Object.keys(POS0).forEach(function(k){POS[k]=POS0[k].slice()});
-var PARTS={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'};
+var PARTS={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL',lg_cd:'Colour & distance sensor'};
 
-function render(){hubKind();layout();var s='<defs>'+DEFS.replace(/^<defs>|<\/defs>$/g,'')+'<radialGradient id="lampG"><stop offset="0" stop-color="#fff8d0" stop-opacity="1"/><stop offset=".35" stop-color="#ffd84a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient></defs>';
+// build 287: the Move Hub's own motors (A and B): no plug or part to pick, so each gets a tag beside the hub, and A's red output
+// (on the hub's left end) turns with the motor
+function biSvg(){var h=HUBS[HKIND];if(!h||!h.move) return '';var o='',fs=26,X=function(v){return HP[0]+HK*v},Y=function(v){return HP[1]+HK*v};
+ Object.keys(h.bi||{}).forEach(function(k){var q=h.bi[k],cx=X(q[0]),cy=Y(q[1]),r=HK*q[2],w=r*.3;
+  o+='<g pointer-events="none"><circle id="big'+k+'" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(r*1.35).toFixed(1)+'" fill="none" stroke-width="5" filter="url(#fGlow)" opacity="0"/>'+
+   '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="#c8241b" stroke="#0b0c0e" stroke-width="2"/>'+
+   '<g id="bix'+k+'" transform="translate('+cx.toFixed(1)+' '+cy.toFixed(1)+')"><path d="M'+(-w)+' '+(-r*.72)+'H'+w+'V'+(-w)+'H'+(r*.72)+'V'+w+'H'+w+'V'+(r*.72)+'H'+(-w)+'V'+w+'H'+(-r*.72)+'V'+(-w)+'H'+(-w)+'Z" fill="#2a0806" stroke="#0b0c0e" stroke-width="1"/></g></g>'});
+ // tags: A under the hub's left end (front), B above it (the back motor)
+ var at={A:[X(150),Y(653)+18],B:[X(-20),Y(250)-92]};
+ ['A','B'].forEach(function(k){var x=ST[k];if(!x||!x.bi) return;var txt=tr2('Built-in motor'),nm=String((C.ch[x.i]||{}).name||''),w=58+Math.max(txt.length*fs*.56,nm.length*(fs-3)*.55),p=at[k],tx=Math.max(8,Math.min(1352-w,p[0]));
+  o+='<g class="bitag" data-b="'+k+'" pointer-events="none"><rect x="'+tx.toFixed(0)+'" y="'+p[1].toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+(nm?72:42)+'" rx="21" fill="#0d1014" fill-opacity=".86" stroke="#3a414d" stroke-width="2"/>'+
+   '<text x="'+(tx+16)+'" y="'+(p[1]+30)+'" font-size="'+fs+'" font-weight="900" fill="'+PCOL[k]+'" font-family="Inter,Arial">'+k+'</text>'+
+   '<text x="'+(tx+46)+'" y="'+(p[1]+30)+'" font-size="'+(fs-2)+'" font-weight="700" fill="#e8e8ea" font-family="Inter,Arial">'+txt+'</text>'+
+   (nm?'<text x="'+(tx+46)+'" y="'+(p[1]+60)+'" font-size="'+(fs-3)+'" font-weight="700" fill="#ffd84a" font-family="Inter,Arial">'+wesc(nm)+'</text>':'')+'</g>'});
+ return o}
+function animBi(k,x,dt){var R=WR.root,tgt=hubGets(x.i);x.v+=(tgt-x.v)*Math.min(1,dt*10);if(Math.abs(x.v)<.3&&!tgt) x.v=0;var f=Math.abs(x.v)/100;
+ var rp=window.mk6LgDeg?window.mk6LgDeg(x.i):null;
+ if(rp!=null) x.ang=rp;else{var wt=270*6*x.v/100*VSPD;x.w+=(wt-x.w)*Math.min(1,dt/.12);if(Math.abs(x.w)<12&&!wt) x.w=0;x.ang=(x.ang+Math.max(-30,Math.min(30,x.w*(WR.fdt||dt))))%360}
+ var g=R.getElementById('bix'+k);if(g){var tf=g.getAttribute('transform').replace(/ rotate\([^)]*\)/,'')+' rotate('+x.ang.toFixed(1)+')';g.setAttribute('transform',tf)}
+ var gl=R.getElementById('big'+k);if(gl){gl.setAttribute('stroke',f>.01?col(f):'none');gl.setAttribute('opacity',f>.01?(.35+f*.5):0)}
+ return f}
+// a sensor's eyes glow in the colour it sees, and its label shows the colour and distance (build 287)
+function senPaint(k,x){var R=WR.root,v=window.mk6LgSen?window.mk6LgSen(x.i):null,key=v?v.c+'|'+v.d:'-';if(x.sk===key) return;x.sk=key;
+ var d=IMG[x.t];(d.eyes||[]).forEach(function(q,j){var e=R.getElementById('ey'+k+'_'+j);if(!e) return;e.setAttribute('fill',v&&v.hex?v.hex:'#ff2a1f');e.setAttribute('opacity',v?(v.hex?.85:.3):0)});
+ var t=R.getElementById('sv'+k);if(t) t.textContent=v?v.tx:(hubLinkUp()?tr2('Waiting for a reading'):tr2('Connect to read'))}
+
+function render(){hubKind();layout();Object.keys(ST).forEach(function(k){ST[k].sk=null});var s='<defs>'+DEFS.replace(/^<defs>|<\/defs>$/g,'')+'<radialGradient id="lampG"><stop offset="0" stop-color="#fff8d0" stop-opacity="1"/><stop offset=".35" stop-color="#ffd84a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient></defs>';
  // LEGO baseplate background (1 stud pitch = U) so the true scale reads at a glance
  s+='<rect x="0" y="0" width="1360" height="1560" fill="url(#plate)"/>';
  // empty ports: a dashed spot where a part can be dropped; filled ports: a soft floor shadow under the part
@@ -8957,11 +9203,14 @@ function render(){hubKind();layout();var s='<defs>'+DEFS.replace(/^<defs>|<\/def
  Object.keys(SLOT).filter(function(k){return ST[k].t}).sort(function(a,b){var fa=fit(ST[a].t,a),fb=fit(ST[b].t,b);return (fa.y+fa.h)-(fb.y+fb.h)}).forEach(function(k){
   s+='<g id="mvP'+k+'">'+partSvg(k)+'</g>';});
  // label: port letter and part on the first line, the channel's own name on the second
- Object.keys(SLOT).forEach(function(k){var t=ST[k].t;if(!t) return;var txt=tr2(PARTS[t]),nm=String((C.ch[ST[k].i]||{}).name||''),fs=26,w=58+Math.max(txt.length*fs*.56,nm.length*(fs-3)*.55),f=fit(t,k),x=f.x+f.w/2-w/2,y=f.y+f.h+4;
+ Object.keys(SLOT).forEach(function(k){var t=ST[k].t;if(!t) return;var txt=tr2(PARTS[t]),nm=isSen(t)?'':String((C.ch[ST[k].i]||{}).name||''),fs=26,w=58+Math.max(txt.length*fs*.56,nm.length*(fs-3)*.55,isSen(t)?17*(fs-3)*.55:0),f=fit(t,k),x=f.x+f.w/2-w/2,y=f.y+f.h+4;
+  // build 287: a sensor's second line is its live reading (colour and distance)
+  if(isSen(t)) nm='\u2014';
   s+='<g id="mvL'+k+'" pointer-events="none"><rect x="'+x+'" y="'+y+'" width="'+w.toFixed(0)+'" height="'+(nm?72:42)+'" rx="21" fill="#0d1014" fill-opacity=".86" stroke="#3a414d" stroke-width="2"/>'+
    '<text x="'+(x+16)+'" y="'+(y+30)+'" font-size="'+fs+'" font-weight="900" fill="'+(PCOL[baseOf(k)]||'#ffd84a')+'" font-family="Inter,Arial">'+baseOf(k)+'</text>'+
    '<text x="'+(x+46)+'" y="'+(y+30)+'" font-size="'+(fs-2)+'" font-weight="700" fill="#e8e8ea" font-family="Inter,Arial">'+txt+'</text>'+
-   (nm?'<text class="lbn" x="'+(x+46)+'" y="'+(y+60)+'" font-size="'+(fs-3)+'" font-weight="700" fill="#ffd84a" font-family="Inter,Arial">'+wesc(nm)+'</text>':'')+'</g>'});
+   (nm?'<text class="lbn"'+(isSen(t)?' id="sv'+k+'"':'')+' x="'+(x+46)+'" y="'+(y+60)+'" font-size="'+(fs-3)+'" font-weight="700" fill="#ffd84a" font-family="Inter,Arial">'+wesc(nm)+'</text>':'')+'</g>'});
+ s+=biSvg();
  s=s.replace('<defs>','<defs>'+GR3+'<radialGradient id="btnBlk" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#4a4e55"/><stop offset=".55" stop-color="#1a1c20"/><stop offset="1" stop-color="#08090b"/></radialGradient><pattern id="plate" width="'+U+'" height="'+U+'" patternUnits="userSpaceOnUse" x="'+(HX%U)+'" y="'+(HY%U)+'"><rect width="'+U+'" height="'+U+'" fill="#232a35"/><circle cx="'+U/2+'" cy="'+(U/2+2)+'" r="'+(U*.3)+'" fill="#1a2029"/><circle cx="'+U/2+'" cy="'+U/2+'" r="'+(U*.3)+'" fill="#2a323f" stroke="#343e4c" stroke-width="1.5"/></pattern><filter id="soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="10"/></filter><linearGradient id="plugTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a7079"/><stop offset=".5" stop-color="#50555d"/><stop offset="1" stop-color="#3a3e45"/></linearGradient><radialGradient id="studD" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#8a919b"/><stop offset=".6" stop-color="#555a62"/><stop offset="1" stop-color="#34383e"/></radialGradient><linearGradient id="plugG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a818b"/><stop offset=".5" stop-color="#4b5059"/><stop offset="1" stop-color="#2e3238"/></linearGradient>');
  WR.svg.innerHTML=s;WR.svg.classList.toggle('mk4',isMk4(WR.slot));wireEvents();
  // an empty spot also opens on a plain click (keyboard, accessibility tools)
@@ -8980,8 +9229,9 @@ function partAt(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
 function wrBuildST(){var old=ST;ST={};hubKind();
  for(var p=0;p<PER;p++){var k=LT.charAt(p),i=WR.slot*PER+p,na=p>=hubPorts(WR.slot),t=na?null:(partAt(i)||null),o=old[k];
   var keep=o&&o.i===i&&o.t===t;
-  // na: the port does not exist on this hub (E and F on a Mould King 4.0)
-  ST[k]={t:t,i:i,na:na,v:keep?o.v:0,w:keep?o.w:0,ang:keep?o.ang:0,flow:0,idle:false};
+  // na: the port does not exist on this hub (E and F on a Mould King 4.0); bi: a motor built into the hub (Move Hub A and B, build 287)
+  var bi=!na&&isBuiltIn(i);if(bi){na=true;t=null;keep=o&&o.i===i}
+  ST[k]={t:t,i:i,na:na,bi:bi,v:keep?o.v:0,w:keep?o.w:0,ang:keep?o.ang:0,flow:0,idle:false};
   var sp=C.pfp&&C.pfp[pfK(i)];POS[k]=Array.isArray(sp)?sp.slice():(POS0[k]||[680,745]).slice();if(t) inView(k)}
  for(var p2=0;p2<PER;p2++){var b=LT.charAt(p2),i2=WR.slot*PER+p2,t2=part2At(i2);if(!ST[b]||ST[b].na||!ST[b].t||!t2||isLg()) continue;var k2=b+'2',o2=old[k2],kp=o2&&o2.i===i2&&o2.t===t2;
   ST[k2]={t:t2,i:i2,na:false,stk:true,v:kp?o2.v:0,w:kp?o2.w:0,ang:kp?o2.ang:0,flow:0,idle:false}}
@@ -9072,7 +9322,7 @@ function wrFrame(ts){WR.raf=0;
  // every changed attribute repaints the whole picture, so it is drawn at most ~30 times a second
  if(WR.last&&ts-WR.last<30){WR.raf=requestAnimationFrame(wrFrame);return}
  var dt=Math.min(.05,(ts-(WR.last||ts))/1000),any=false;WR.fdt=Math.min(.25,(ts-(WR.last||ts))/1000);WR.last=ts;
- Object.keys(ST).forEach(function(k){if(ST[k].t&&animPort(k,ST[k],dt)>.01) any=true});
+ Object.keys(ST).forEach(function(k){var x=ST[k];if(x.bi){if(animBi(k,x,dt)>.01) any=true;return}if(x.t&&isSen(x.t)){senPaint(k,x);return}if(x.t&&animPort(k,x,dt)>.01) any=true});
  // hub status LED: n quick blinks then a pause (hubLed sets the pattern), while the link is up
  var hl=WR.root.querySelector('.hubled'),lu=hubLinkUp();
  if(hl){var dv=lu?'':'none';if(hl.style.display!==dv) hl.style.display=dv}
@@ -9088,7 +9338,7 @@ function wrFrame(ts){WR.raf=0;
 // Port panel (shared by every hub picture; WCUR is the picture that owns it)
 // ======================================================================
 // parts a tap steps through: PF / Mould King parts on Mould King hubs, LEGO Powered Up motors on LEGO hubs (their plugs only fit their own hubs)
-var CYCLE=['','m','l','xl','bg','sv','lt','mk_m','mk_l','mk_xl','mk_sv'],LGCYC=['','lg_m','lg_l','lg_xl'];
+var CYCLE=['','m','l','xl','bg','sv','lt','mk_m','mk_l','mk_xl','mk_sv'],LGCYC=['','lg_m','lg_l','lg_xl','lg_cd'];
 function cycOf(){return isLg()?LGCYC:CYCLE}
 function own(){if(WCUR&&WCUR!==API) WCUR.WR.cur=null;WCUR=API}
 function wrOpen(k){if(!ST[k]||ST[k].na) return;own();WR.cur=k;wrPanel()}
@@ -9097,18 +9347,25 @@ function wrPanel(){var box=document.getElementById('wrPanel');if(!box||WCUR!==AP
  box.querySelector('.chip').textContent=tagOf(i);
  var nm=box.querySelector('.wr-pn');if(document.activeElement!==nm) nm.value=C.ch[i].name;nm._i=i;
  wrGrid(box,k);box.querySelector('.wr-holds').hidden=false;
- wrPanelMore(box,i,x.t,x.t?cableCm(k):0);wrPanelPaint()}
+ wrPanelMore(box,i,x.t,x.t?cableCm(k):0);wrSenPanel(box,x);wrPanelPaint()}
+// build 288: a sensor port has no power to test, so its card shows the reading and the sensor settings instead
+function wrSenPanel(box,x){var sen=isSen(x.t);['.wr-holds','.wr-chset','.wr-tst','.wr-more','.wr-lb'].forEach(function(q){var e=box.querySelector(q);if(e&&sen) e.hidden=true;else if(e&&q==='.wr-chset') e.hidden=false});
+ var sb=box.querySelector('.wr-sen');if(!sen){if(sb) sb.hidden=true;return}
+ if(!sb){sb=document.createElement('div');sb.className='wr-sen';var lb=box.querySelector('.wr-lb');lb.parentNode.insertBefore(sb,lb.nextSibling)}
+ sb.hidden=false;sb.innerHTML='<div class="wr-senv"><i></i><b></b></div>';if(window.mk6LgSenRows) window.mk6LgSenRows(sb)}
+
 function wrPanelPaint(){var box=document.getElementById('wrPanel');if(!box||box.hidden||WCUR!==API||!WR.cur||!ST[WR.cur]) return;var x=ST[WR.cur];
+ if(isSen(x.t)){v2T(box.querySelector('.wr-pv'),'');var sv=box.querySelector('.wr-senv');if(sv){var r=window.mk6LgSen?window.mk6LgSen(x.i):null;v2T(sv.querySelector('b'),r?r.tx:(S.connected?tr2('Waiting for a reading'):tr2('Connect to read')));sv.querySelector('i').style.background=r&&r.hex?r.hex:'transparent'}return}
  wrLiveBar(box,x.i);v2T(box.querySelector('.wr-pv'),isSvT(x.t)?Math.round(x.ang)+'°':Math.round(hubGets(x.i))+'%')}
 // six cards, one per port of this hub: letter, picture, part and channel name
 function wrGrid(box,cur){var g=box.querySelector('.wr-grid');if(!g) return;var o='';
- LT.split('').forEach(function(k){var x=ST[k];if(!x||x.na) return;var t=x.t||'';
+ LT.split('').forEach(function(k){var x=ST[k];if(x&&x.bi){o+='<button type="button" data-p="'+k+'" data-t="" class="wr-bi" disabled><em>'+k+'</em><i class="wr-none">\u2699</i><b></b><small></small></button>';return}if(!x||x.na) return;var t=x.t||'';
   o+='<button type="button" data-p="'+k+'" data-t="'+t+'" class="'+(k===cur?'sel':'')+'" aria-pressed="'+(k===cur)+'"><em>'+k+'</em>'+(t?'<img src="img/pf/'+t+'.webp" alt="">':'<i class="wr-none">∅</i>')+'<b></b><small></small></button>';
   var k2=k+'2',x2=ST[k2];
   if(x2) o+='<button type="button" class="wr-stk'+(k2===cur?' sel':'')+'" data-p="'+k2+'" data-t="'+x2.t+'" aria-pressed="'+(k2===cur)+'"><em>'+k+'</em><img src="img/pf/'+x2.t+'.webp" alt=""><b></b><small></small></button>';
   else if(t&&!isLg()&&baseOf(cur||'')===k) o+='<button type="button" class="wr-stk wr-add" data-p="'+k2+'" data-t=""><em>'+k+'</em><i class="wr-none">＋</i><b></b><small></small></button>'});
  g.innerHTML=o;
- [].forEach.call(g.children,function(b){var x=ST[b.getAttribute('data-p')];if(!x){b.querySelector('b').textContent=tr2('Stack a part');b.querySelector('small').textContent=tr2('same channel');return}var t=x.t||'';b.querySelector('b').textContent=tr2(t?PARTS[t]:'Nothing');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'—'})}
+ [].forEach.call(g.children,function(b){var x=ST[b.getAttribute('data-p')];if(x&&x.bi){b.querySelector('b').textContent=tr2('Built-in motor');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'\u2014';return}if(!x){b.querySelector('b').textContent=tr2('Stack a part');b.querySelector('small').textContent=tr2('same channel');return}var t=x.t||'';b.querySelector('b').textContent=tr2(t?PARTS[t]:'Nothing');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'—'})}
 // a tap on a card gives that port the next part and opens it
 function wrCyc(k){if(isStk(k)&&!ST[k]){var b=baseOf(k);if(!ST[b]||ST[b].na||!ST[b].t) return;own();WR.cur=k;wrSetPart('m');return}
  if(!ST[k]||ST[k].na) return;own();WR.cur=k;var cy=cycOf();wrSetPart(cy[(cy.indexOf(ST[k].t||'')+1)%cy.length])}
@@ -9181,7 +9438,7 @@ return API;
    WALLI.forEach(function(w){w.tick()})}
   var WIRE={tick:function(){wrShared();wrTabs();wrCtl();wrBudget()}};
   function wesc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  var WR_ADDS={m:['ax','s','f'],l:['ax','s','f'],xl:['ax','lv','f'],bg:['ax','s','f'],sv:['st','s','f'],lt:['t','s'],mk_m:['ax','s','f'],mk_l:['ax','s','f'],mk_xl:['ax','lv','f'],mk_sv:['st','s','f'],lg_m:['ax','s','f'],lg_l:['ax','s','f'],lg_xl:['ax','lv','f']};
+  var WR_ADDS={m:['ax','s','f'],l:['ax','s','f'],xl:['ax','lv','f'],bg:['ax','s','f'],sv:['st','s','f'],lt:['t','s'],mk_m:['ax','s','f'],mk_l:['ax','s','f'],mk_xl:['ax','lv','f'],mk_sv:['st','s','f'],lg_m:['ax','s','f'],lg_l:['ax','s','f'],lg_xl:['ax','lv','f'],lg_cd:[]};
   // port panel extras (idea 9 and 11): test slider, reverse switch, cable length, add a widget for this port
   function wrPanelMore(box,i,t,cm){var mo=box.querySelector('.wr-more'),tb0=box.querySelector('.wr-tst');if(tb0) tb0.hidden=false;if(!mo) return;mo.hidden=!t;if(!t) return;
    var sw=mo.querySelector('.wr-sw'),inv=!!C.ch[i].inv;sw.classList.toggle('on',inv);sw.setAttribute('aria-checked',String(inv));
@@ -9224,7 +9481,7 @@ return API;
    save();syncAll();wrVis().forEach(function(w){w.redraw()})}
   // idea 3: guided wiring check: each port runs for a moment and the app asks if the right part moved
   var WCK=null;
-  function wrChkPorts(all){var out=[];((all||wrAllOn())?activeSlots():[WR.slot]).forEach(function(sl){for(var p=0;p<PER;p++){var i=sl*PER+p;if(isActive(i)&&C.pf&&C.pf[i]) out.push(i)}});return out}
+  function wrChkPorts(all){var out=[];((all||wrAllOn())?activeSlots():[WR.slot]).forEach(function(sl){for(var p=0;p<PER;p++){var i=sl*PER+p;if(isActive(i)&&(isBuiltIn(i)||C.pf&&C.pf[i]&&C.pf[i]!=='lg_cd')) out.push(i)}});return out}
   function wrChkStart(all,chain){var q=wrChkPorts(all);if(!q.length){toast('Pick what is plugged into each port first.');return false}if(!wrGuard()) return false;
    WCK={q:q,n:0,ok:0,sw:0,bad:0,st:'run',tm:0,chain:!!chain};wrChkRun();return true}
   function wrChkStop(){if(!WCK) return;clearTimeout(WCK.tm);var i=WCK.q[WCK.n];if(i>=0) setT(i,0,false,true)}
@@ -9233,7 +9490,7 @@ return API;
    WCK.st='run';wrChkPaint();var pw=tsPwr()||60;noteInput();setT(i,pw,false);
    if(isSvT(C.pf[i])) WCK.tm=setTimeout(function(){setT(i,-pw,false);WCK.tm=setTimeout(function(){setT(i,0,false);WCK.st='ask';wrChkPaint()},600)},600);
    else WCK.tm=setTimeout(function(){setT(i,0,false);WCK.st='ask';wrChkPaint()},1000)}
-  function wrChkName(i){return tagOf(i)+' · '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'})[C.pf[i]]||'')+' · '+C.ch[i].name}
+  function wrChkName(i){return tagOf(i)+' · '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'})[isBuiltIn(i)?'bi':C.pf[i]]||(isBuiltIn(i)?'Built-in motor':''))+' · '+C.ch[i].name}
   function wrChkPaint(){var box=document.getElementById('wrChkBox');if(!box) return;if(!WCK){box.hidden=true;return}box.hidden=false;var i=WCK.q[WCK.n],h='';
    var prog='<div class="wr-ckp">'+WCK.q.map(function(q,n){return '<i class="'+(n<WCK.n?'ok':n===WCK.n&&WCK.st!=='done'?'on':'')+'">'+tagOf(q)+'</i>'}).join('')+'</div>';
    if(WCK.st==='done'&&!WCK.saved){WCK.saved=1;C.wckAt=Date.now();save();if(window.mk6DwPaint) window.mk6DwPaint()}
@@ -9256,10 +9513,10 @@ return API;
      var pos=WCK.q.indexOf(j);if(pos>=0&&pos<WCK.n){WCK.q.splice(pos,1);WCK.n--;WCK.q.push(j)}WCK.n++;wrChkRun()}})})}
   // idea 2: power budget. Estimated current per port from the part and its live output; hub total against a ~4 A budget;
   // runtime from the hub battery level and the average draw (assumes a 1500 mAh battery). Hubs do not report current.
-  var WAMP={m:.55,l:.85,xl:1.6,bg:1.8,sv:.6,lt:.05,mk_m:.55,mk_l:.85,mk_xl:1.6,mk_sv:.6,lg_m:.55,lg_l:.85,lg_xl:1.6},WBUD=4,WBT={t:0,avg:0};
+  var WAMP={m:.55,l:.85,xl:1.6,bg:1.8,sv:.6,lt:.05,mk_m:.55,mk_l:.85,mk_xl:1.6,mk_sv:.6,lg_m:.55,lg_l:.85,lg_xl:1.6,lg_cd:.03,bi:.5},WBUD=4,WBT={t:0,avg:0};
   function wrBudget(){var box=document.getElementById('wrBud');if(!box) return;var now=performance.now();if(now-WBT.t<250) return;var dt=WBT.t?Math.min(2,(now-WBT.t)/1000):0;WBT.t=now;
    var sl=wrAllOn()?activeSlots():[WR.slot],h='',tot=0,mx=0;
-   sl.forEach(function(s){var a=0,rows='';for(var p=0;p<PER;p++){var i=s*PER+p;if(!isActive(i)) continue;var t=C.pf&&C.pf[i],f=Math.min(1,Math.abs(liveO(i))/100),q=t?(WAMP[t]||0)*(t==='lt'?f:f*(.35+.65*f)):0,t2=t&&C.pf2&&C.pf2[i];if(t2) q+=(WAMP[t2]||0)*(t2==='lt'?f:f*(.35+.65*f));a+=q;
+   sl.forEach(function(s){var a=0,rows='';for(var p=0;p<PER;p++){var i=s*PER+p;if(!isActive(i)) continue;var t=C.pf&&C.pf[i]||(isBuiltIn(i)?'bi':''),f=Math.min(1,Math.abs(liveO(i))/100),q=t?(WAMP[t]||0)*(t==='lt'?f:f*(.35+.65*f)):0,t2=t&&C.pf2&&C.pf2[i];if(t2) q+=(WAMP[t2]||0)*(t2==='lt'?f:f*(.35+.65*f));a+=q;
      rows+='<div class="wr-bp'+(t?'':' no')+'"><span>'+LT.charAt(p)+'</span><i><b style="width:'+Math.round(Math.min(1,q/1.6)*100)+'%;background:'+wcol(q/1.6)+'"></b></i><em>'+(t?q.toFixed(2)+' A':'—')+'</em></div>'}
     tot+=a;var L=a/WBUD;mx=Math.max(mx,L);var seg='';for(var n=0;n<20;n++){var g=(n+.5)/20;seg+='<i style="background:'+(g<=L?wcol(g):'')+'"></i>'}
     h+='<div class="wr-bh"><div class="wr-bt"><b>'+(sl.length>1||activeSlots().length>1?'Hub '+(s+1)+' · ':'')+a.toFixed(1)+' A</b><span>'+Math.round(L*100)+'% '+tr2('of the hub budget')+'</span></div><div class="wr-bseg">'+seg+'</div><div class="wr-bps">'+rows+'</div></div>'});
@@ -9390,7 +9647,7 @@ return API;
   }
   function v2T(el,t){if(el&&el._v2t!==t){el._v2t=t;el.textContent=t}}
   // top pill: one ring per hub on this model. Colour = state (green active, amber pairing, red off air, grey off), arc = that hub's output now
-  var RING_TAG={6:'6.0',4:'4.0',5:'5.0',40:'O/O',14:'H4',16:'H6',24:'C+',22:'PU'};
+  var RING_TAG={6:'6.0',4:'4.0',5:'5.0',40:'O/O',14:'H4',16:'H6',24:'C+',22:'PU',25:'MH'};
   function v2Rings(pl,st,real){
     var box=pl.querySelector('.prings');if(!box) return;
     var sl=real?HSLOTS.filter(function(q){return C.hubs[q]>=0}):[];
@@ -9437,18 +9694,18 @@ return API;
       var hp=$('#hpad'),pm=hp&&!hp.hidden?(hp.textContent.match(/(\d+)%/)||[]):[],pd=pl.querySelector('.pdbat');
       if(pd){pd.hidden=!pm[1];v2T(pd.querySelector('b'),pm[1]?pm[1]+'%'+(/\u26a1/.test(hp.textContent)?'\u26a1':''):'');pd.classList.toggle('low',!!(hp&&hp.classList.contains('low')))}
       // build 280: the emptiest LEGO hub battery
-      var hbx=pl.querySelector('.phbat'),hbl=lgBatLow();if(hbx){if(hbx.hidden!==(hbl<0)) hbx.hidden=hbl<0;v2T(hbx.querySelector('b'),hbl>=0?hbl+'%':'');hbx.classList.toggle('low',hbl>=0&&hbl<=20)}
+      var hbx=pl.querySelector('.phbat'),hbl=lgBatLow();if(hbx){if(hbx.hidden!==(hbl<0)) hbx.hidden=hbl<0;v2T(hbx.querySelector('b'),hbl>=0?hbl+'%':'');hbx.classList.toggle('low',lgLowAt(hbl))}
       pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', phone battery '+bm[1]+'%':'')+(pm[1]?', controller battery '+pm[1]+'%':'')+(hbl>=0?', hub battery '+hbl+'%':''));
     }
     // settings values
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
-    $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
-    $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));
-    var fbs=$('#sFbS');if(fbs){if(fbs.hidden!==!store.prefs.haptic) fbs.hidden=!store.prefs.haptic;v2T($('#sFbSV'),['','Light','Normal','Strong'][hapLvl()])}hapSend();var ssn=$('#sSnd');if(ssn) ssn.setAttribute('aria-checked',String(!!store.prefs.sound));
+    $('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
+    if(typeof s294Paint==='function') s294Paint();hapSend();
 
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
     v2T($('#hubSub'),'● '+txt+(n>1?' · '+n+' hubs':''));
+    var hsl=activeSlots(),hlg=hsl.length&&hsl.every(function(s){return isLego(s)});v2T($('.v2-hch h2'),hlg?(hsl.length===1?hubTypeName(C.hubT[hsl[0]]):'LEGO hubs'):'Mould King 6.0'); // build 287: a LEGO hub is not called Mould King 6.0
     if(V2.v==='home'||V2.v==='h-hubs') v2HubRows();
     if(V2.v==='home'||V2.v==='h-wire'||V2.v==='h-bud') WIRE.tick();
     v2Alerts();
@@ -9681,7 +9938,7 @@ return API;
     window.hAddrPaint();
   }
   // ---- Connect sheet (Home › Connect): set up to three hubs (type and module), find H4.0 / H6.0 hubs, then connect ----
-  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp']];
+  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub']];
   function wizOpen(){
     var old=document.getElementById('wizSheet');if(old) old.remove();
     var ov=document.createElement('div');ov.id='wizSheet';ov.className='gedit';
@@ -9823,17 +10080,25 @@ return API;
     var dm=true;
     if(PAL.g!==(cb?PALCB.g:PAL0.g)||DIRMK!==dm){palSet(cb);DIRMK=dm;if(typeof syncBoard==='function'&&R2._pal!==undefined) syncBoard()}R2._pal=1;
     var fs=store.prefs.fs||100;if(R2._fs!==fs){R2._fs=fs;try{if(NB&&NB.textZoom) NB.textZoom(fs)}catch(_){}}
-    v2T($('#sAnimV'),{on:'On',off:'Off',auto:'Follow phone'}[store.prefs.anim||'on']);
-    v2T($('#sTextV'),fs>=130?'Largest':fs>=115?'Large':'Normal');
+    // build 294: Text size Small / Medium / Large, Animation Auto / On / Off, Font type App font / System
+    var an=store.prefs.anim||'on';v2T($('#sAnimV'),{on:'On',off:'Off',auto:'Auto'}[an]);segPaint('sAnimSeg',an);
+    v2T($('#sTextV'),fs>=120?'Large':fs<=90?'Small':'Medium');segPaint('sTextSeg',fs>=120?120:fs<=90?90:100);
+    var fo=store.prefs.font==='sys'?'sys':'app';if((R2.getAttribute('data-font')||'app')!==fo) R2.setAttribute('data-font',fo);v2T($('#sFontV'),fo==='sys'?'System':'App font');segPaint('sFontSeg',fo);
   }
   (function(){var t=$('#sTheme');if(t) t.addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(!b) return;var v=b.getAttribute('data-th');
     store.prefs.hc=v==='hc';store.prefs.ui=v==='light'?'light':v==='auto'?'auto':'dark';save();v2Theme();feedback('tap')})})();
   try{var mqL=matchMedia('(prefers-color-scheme: light)'),mqF=function(){if(store.prefs.ui==='auto') v2Theme()};if(mqL.addEventListener) mqL.addEventListener('change',mqF);else if(mqL.addListener) mqL.addListener(mqF)}catch(_){}
   v2Click('#sHC',function(){store.prefs.hc=!store.prefs.hc;save();v2Theme();});
   v2Click('#sCB',function(){store.prefs.cb=!store.prefs.cb;save();v2Theme();toast(store.prefs.cb?'Colour-blind colours on: blue, orange and vermillion.':'Normal colours.')});
-  v2Click('#sAnim',function(){var a=store.prefs.anim||'on';store.prefs.anim=a==='on'?'off':a==='off'?'auto':'on';save();v2Theme();feedback('tap')});
-  v2Click('#sText',function(){var f=store.prefs.fs||100;store.prefs.fs=f>=130?100:f>=115?130:115;save();v2Theme();feedback('ok');
-    if(!(NB&&NB.textZoom)) toast('Text size works in the Android app.')});
+  function animSet(a){store.prefs.anim=a;save();v2Theme();feedback('tap')}
+  v2Click('#sAnim',function(){var a=store.prefs.anim||'on';animSet(a==='auto'?'on':a==='on'?'off':'auto')});
+  segPick('sAnimSeg',animSet);
+  function textSet(f){store.prefs.fs=f;save();v2Theme();feedback('ok');if(!(NB&&NB.textZoom)) toast('Text size works in the Android app.')}
+  v2Click('#sText',function(){var f=store.prefs.fs||100;textSet(f<=90?100:f>=120?90:120)});
+  segPick('sTextSeg',function(v){textSet(+v)});
+  function fontSet(f){store.prefs.font=f;save();v2Theme();feedback('tap')}
+  v2Click('#sFont',function(){fontSet(store.prefs.font==='sys'?'app':'sys')});
+  segPick('sFontSeg',fontSet);
 
   // ---- Safety centre: one score for every protection, with the next best step ----
   var SFI=[
@@ -9864,25 +10129,28 @@ return API;
   }
   // ---- Search every setting by name ----
   var SR_SCR=[['#scrSet','settings'],['#wrCard','h-wire'],['#wrBudget','h-bud'],['#hubDiag','h-diag'],['#hubAdv','h-hubs'],['#hubCard','h-hubs'],['#scrHome','home'],['#calCard','h-cal'],['#wckCard','h-wck'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
-  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-ctl':'Settings › Sound & connection',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-saf':'Settings › Safety','s-snd':'Settings › Sound','s-hub':'Settings › Connection','s-vib':'Settings › Vibration','s-bat':'Settings › Battery','s-abt':'Settings › Help & about',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
   var SR_EXTRA=[['Lock board','Stop changes to the board layout','drive','#bdLock','locked layout'],['Lock hub wiring','Stop changes to the wiring picture','h-wire','#wrLock','locked'],
     // build 268: the channel cards (Channel settings) and the H-hub options
     ['Reverse top speed','Channels & motors \u203a a channel \u203a Channel settings','m-ch','#chCard','channel settings reverse smoothing curve max power start power'],
     ['Smart motor mode','Servo, end stops, range, motor position (H-hubs)','m-ch','#chCard','servo end stops position zero centre range turns'],
     ['Stall protection','Per H4.0 / H6.0 hub: Off, On or Don\u2019t change','h-hubs','#hStallBox','stall blocked motor jerk'],
-    ['LEGO hubs','LEGO Control+ (Technic hub) and PoweredUp (City hub): hub type, Find hub, M, L and XL motors','h-hubs','#hubCard','lego powered up control plus technic city 88012 88009 88008 88013 88014']];
+    ['LEGO hubs','LEGO Control+ (Technic hub), PoweredUp (City hub) and Move Hub: hub type, Find hub, M, L and XL motors, colour & distance sensor','h-hubs','#hubCard','lego powered up control plus technic city boost move hub sensor colour color distance 88012 88009 88008 88013 88014 88006 88007']];
+  var SR_PG={'sg-s':'s-saf','sg-o':'s-snd','sg-h':'s-hub','sg-v':'s-vib','sg-d':'s-disp','sg-b':'s-bat','sg-a':'s-abt'};
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};
     SR_SCR.forEach(function(sv){var root=document.querySelector(sv[0]);if(!root) return;
       var nodes=root.querySelectorAll('.v2-li > span, .set-top > span:first-child, label, summary > span, h2, .v2-grp, button.btn');
       for(var i=0;i<nodes.length;i++){var n=nodes[i],t='';
-        if(n.tagName==='LABEL'){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3) t+=c.data}if(!t.trim()){var sp=n.querySelector('.set-top > span:first-child');if(sp) continue}}
+        // build 293: a row's own name, without its grey line underneath or its New chip
+        if(n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('v2-li')&&n.querySelector('.li-sub,.set-new')){for(var c0=n.firstChild;c0;c0=c0.nextSibling){if(c0.nodeType===3) t+=c0.data}}
+        else if(n.tagName==='LABEL'){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3) t+=c.data}if(!t.trim()){var sp=n.querySelector('.set-top > span:first-child');if(sp) continue}}
         else t=n.textContent;
         t=t.replace(/\s+/g,' ').trim();if(t.length<3||t.length>70) continue;
         var tg=n.closest('.v2-li, .set-row, label, details, .rec-row, .card')||n;
         var k=srNorm(t);if(seen[k]) continue;seen[k]=1; // build 242: one result per setting, even when it sits on two pages
-        var vv=sv[1];if(vv==='settings'&&tg.closest){if(tg.closest('.sg-d')) vv='s-disp';else if(tg.closest('.sg-c')) vv='s-ctl'}
+        var vv=sv[1];if(vv==='settings'&&tg.classList){if(tg.classList.contains('sg-m')&&tg.dataset.go) vv=tg.dataset.go;else{for(var g in SR_PG) if(tg.classList.contains(g)) vv=SR_PG[g]}}
         out.push({t:t,v:vv,el:tg,n:srNorm(t)});
       }});
     // build 242: settings that live on other pages (the board lock is on Drive)
@@ -9934,24 +10202,31 @@ return API;
   // port, its speed (degrees a second) and angle, stuck ports, the green button and the Technic hub's tilt (degrees).
   var LG={info:[],t:0,nextAt:0,found:{},weakAt:{},weak:{},batWarned:{},stallAt:{},tip:false,trip:0,tripAt:0,tilt:null};
   // LEGO device types (LWP 3) to the wiring parts: Motor M, L and XL; 8 = lights (not drawn on LEGO hubs)
-  var LG_PART={38:'lg_m',48:'lg_m',65:'lg_m',75:'lg_m',46:'lg_l',49:'lg_l',76:'lg_l',47:'lg_xl'};
+  var LG_PART={38:'lg_m',48:'lg_m',65:'lg_m',75:'lg_m',46:'lg_l',49:'lg_l',76:'lg_l',47:'lg_xl',37:'lg_cd'};
+  // build 287: sensors report readings (d.sen[port] = [colour index, distance mm]), not turns
+  var LG_SENS=[37,61,62];
   var LG_TACHO=[38,39,46,47,48,49,65,75,76];
-  var LG_PNAME={lg_m:'Motor M',lg_l:'Motor L',lg_xl:'Motor XL'};
-  var LG_DEV={1:'Simple motor',2:'Train motor',8:'Lights',38:'Motor M',46:'Motor L',47:'Motor XL',48:'Angular motor M',49:'Angular motor L',65:'Small angular motor',75:'Angular motor M',76:'Angular motor L'};
+  var LG_PNAME={lg_m:'Motor M',lg_l:'Motor L',lg_xl:'Motor XL',lg_cd:'Colour & distance sensor'};
+  var LG_DEV={1:'Simple motor',2:'Train motor',8:'Lights',37:'Colour & distance sensor',39:'Built-in motor',61:'Colour sensor',62:'Distance sensor',38:'Motor M',46:'Motor L',47:'Motor XL',48:'Angular motor M',49:'Angular motor L',65:'Small angular motor',75:'Angular motor M',76:'Angular motor L'};
   var LG_WHEELS=[0,30,43,49,56,62,68,81,94,107];
-  function lgO(){if(!C.lg||typeof C.lg!=='object') C.lg={guard:true,tip:0,btn:'estop',wheel:0,drv:-1};return C.lg}
+  function lgO(){if(!C.lg||typeof C.lg!=='object') C.lg={guard:true,tip:0,btn:'estop',wheel:0,drv:-1,sd:0,sc:-1,sa:'estop'};var g=C.lg;if(g.sd==null) g.sd=0;if(g.sc==null) g.sc=-1;if(!g.sa) g.sa='estop';
+    // build 292
+    if(g.al!=='estop') g.al='msg';if(g.ds!==1) g.ds=0;if(g.dl==null) g.dl=-1;if(g.dr==null) g.dr=-1;if(!(g.dk>=1&&g.dk<=3)) g.dk=2;if(!Array.isArray(g.mk)) g.mk=[];return g}
   function lgInf(h){var a=LG.info[h];return a&&typeof a==='object'?a:null}
   function lgOf(i){var s=(i/PER)|0,h=activeSlots().indexOf(s);return h<0?null:lgInf(h)}
   function lgTacho(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_TACHO.indexOf(d.dev[i%PER])>=0)}
   function lgOn(){return !!(NB&&NB.hubInfo)&&S.connected&&RH()&&activeSlots().some(function(s){return isHall(s)})}
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
-  function lgFast(){return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')}
+  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0}
   function lgPoll(){
+    // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
+    var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
+    lgChSen();
     var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(lgFast()?200:1000);
-    if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;return}
+    if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;LG.mk=null;hwHide();return}
     var a=[];try{a=JSON.parse(NB.hubInfo()||'[]')}catch(_){a=[]}if(!Array.isArray(a)) a=[];
     LG.info=a;
-    lgFill();lgTrip(now);lgWatch(now);
+    lgFill();lgTrip(now);lgWatch(now);lgSenWatch();lgMkWatch(now);hwCheck();
     LG.tilt=null;a.some(function(d,h){if(d&&Array.isArray(d.tilt)){LG.tilt={x:+d.tilt[0]||0,y:+d.tilt[1]||0,h:h};return true}return false});
     [].forEach.call(document.querySelectorAll('#hubList .v2-hb'),function(el,ix){lgRowPaint(el,ix)});
     var lb=$('#lgBox');if(lb&&lb.offsetParent!==null) lgBoxPaint();
@@ -9959,11 +10234,13 @@ return API;
   setInterval(function(){if(!document.hidden) lgPoll()},100);
 
   // ---- 1 · battery: the emptiest LEGO hub (top bar), and each hub on the Home card ----
+  // build 293: Settings › Hubs & connection › Low hub battery warning (Off, 10 to 30 %; was always 20 %)
+  function lgLowAt(b){var l=store.prefs.lowBat;return l>0&&b>=0&&b<=l}
   function lgBatLow(){if(!LG) return -1;var lo=-1;LG.info.forEach(function(d){if(d&&d.lego&&d.bat>=0&&(lo<0||d.bat<lo)) lo=d.bat});return lo}
   function lgSig(r){return r==null?'':r>=-65?'\u2582\u2584\u2586':r>=-80?'\u2582\u2584':'\u2582'}
   function lgRowPaint(el,h){if(!el||!LG) return;var d=lgInf(h);
     var t=d?((d.lego&&d.bat>=0?'\ud83d\udd0b'+d.bat+'%':'')+(d.rssi!=null?' '+lgSig(d.rssi):'')).trim():'';
-    if(el.hidden!==!t) el.hidden=!t;v2T(el,t);var lw=!!(d&&d.lego&&d.bat>=0&&d.bat<=20)||!!(d&&d.rssi!=null&&d.rssi<-85);if(el.classList.contains('low')!==lw) el.classList.toggle('low',lw);
+    if(el.hidden!==!t) el.hidden=!t;v2T(el,t);var lw=!!(d&&d.lego&&lgLowAt(d.bat))||!!(d&&d.rssi!=null&&d.rssi<-85);if(el.classList.contains('low')!==lw) el.classList.toggle('low',lw);
     el.title=d?((d.bat>=0?'Battery '+d.bat+'%. ':'')+(d.rssi!=null?'Signal '+d.rssi+' dBm.':'')):''}
 
   // ---- 2 · Hub wiring fills itself from the motors the LEGO hub reports ----
@@ -9971,7 +10248,9 @@ return API;
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d||!d.lego||!isLego(s)||!Array.isArray(d.dev)) return;
       // wait until the hub has reported every port (they come one by one), so one note covers them all
       var key=d.dev.join(','),now=Date.now();if(LG.found[s]===key) return;
-      if(LG.pend!==s+':'+key){LG.pend=s+':'+key;LG.pendAt=now;return}if(now-LG.pendAt<800) return;LG.found[s]=key;
+      // build 288: one wait per hub, so two LEGO hubs in one model both fill in (one shared wait made them take turns forever)
+      if(!LG.pend||typeof LG.pend!=='object'){LG.pend={};LG.pendAt={}}
+      if(LG.pend[s]!==key){LG.pend[s]=key;LG.pendAt[s]=now;return}if(now-LG.pendAt[s]<800) return;LG.found[s]=key;
       var add=[],diff=[],seen=[];
       for(var p=0;p<hubPorts(s);p++){var i=s*PER+p,ty=d.dev[p]|0,part=LG_PART[ty];
         if(ty) seen.push(L[p]+' '+(LG_DEV[ty]||('device '+ty)));
@@ -9986,8 +10265,15 @@ return API;
   // ---- 3 / 7 / 11 · stuck motor, tip-over, weak signal and low hub battery ----
   window.onHubEvent=function(h,kind,port){
     var s=activeSlots()[h];if(s==null) return;
-    if(kind==='button'){var j=lgO().btn;if(j&&window.mk6PadAct){window.mk6PadAct(j);toast('Hub '+(s+1)+' button: '+lgActName(j)+'.',2000)}return}
+    if(kind==='button'){var j=lgO().btn;if(j&&window.mk6PadAct){window.mk6PadAct(j,0,'LEGO hub '+(s+1)+' button');toast('Hub '+(s+1)+' button: '+lgActName(j)+'.',2000)}return}
     if(kind==='tip'){LG.tip=true;feedback('estop');if(window.mk6PadEv) window.mk6PadEv('estop');toast('Hub '+(s+1)+' tipped over. Every motor stopped. Let go of the controls and stand the model up.',7000);v2AlKey='';v2Alerts();return}
+    // build 292 (Azim's pick 1): the hub warns by itself: 1 low voltage, 2 high current, 3 weak signal, 4 over power
+    if(kind==='alert'&&port>=1&&port<=4){var g=lgO(),nm=hwName(s),w=HW_TX[port];feedback('warn');
+      if(g.al==='estop'&&window.mk6PadAct&&!S.estop) window.mk6PadAct('estop',0,'Hub '+(s+1)+' warning: '+w[0]);
+      hwShow(h,port,'Hub '+(s+1)+' \u00b7 '+nm+': '+w[0]+'. '+w[1]+(g.al==='estop'?' Every motor stopped (E-Stop).':'')+' Tap to hide.');
+      v2AlKey='';var b=$('#lgBox');if(b) b._k='';return}
+    // build 292 (pick 3): Find ends finished or stopped; read the result at once
+    if(kind==='fe'){LG.nextAt=0;return}
     if(kind==='tipok'){LG.tip=false;toast('Model is upright again.',2500);v2AlKey='';v2Alerts();return}
     if(kind==='stall'&&port>=0&&port<PER){var i=s*PER+port;LG.stallAt[i]=Date.now();feedback('warn');
       toast('Motor on Hub '+(s+1)+' port '+L[port]+(C.ch[i]&&C.ch[i].name?' ('+C.ch[i].name+')':'')+' is stuck, so it stopped. Let go of the control to try again.',6000);v2AlKey='';v2Alerts()}
@@ -9995,11 +10281,12 @@ return API;
   function lgWatch(now){
     var tip=false,any=false;
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;if(d.lego){any=true;if(d.tip===1) tip=true}
-      if(d.rssi!=null&&d.rssi<-85){if(!LG.weakAt[h]) LG.weakAt[h]=now;
+      // build 293: Weak signal warning can be turned off in Settings › Hubs & connection
+      if(d.rssi!=null&&d.rssi<-85&&store.prefs.sig!==false){if(!LG.weakAt[h]) LG.weakAt[h]=now;
         if(now-LG.weakAt[h]>3000&&!LG.weak[h]){LG.weak[h]=true;feedback('warn');if(window.mk6PadEv) window.mk6PadEv('weak');toast('Weak signal to Hub '+(s+1)+' ('+d.rssi+' dBm). Move closer before the link drops.',5000);v2AlKey=''}}
-      else if(d.rssi==null||d.rssi>=-80){LG.weakAt[h]=0;if(LG.weak[h]){LG.weak[h]=false;v2AlKey=''}}
-      if(d.lego&&d.bat>=0){if(d.bat<=20&&!LG.batWarned[h]){LG.batWarned[h]=true;toast('Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%. Change the batteries soon.',6000);v2AlKey=''}
-        if(d.bat>=30) LG.batWarned[h]=false}});
+      else if(d.rssi==null||d.rssi>=-80||store.prefs.sig===false){LG.weakAt[h]=0;if(LG.weak[h]){LG.weak[h]=false;v2AlKey=''}}
+      if(d.lego&&d.bat>=0){if(lgLowAt(d.bat)&&!LG.batWarned[h]){LG.batWarned[h]=true;feedback('warn');toast('Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%. Change the batteries soon.',6000);v2AlKey=''}
+        if(!lgLowAt(d.bat)&&d.bat>=(store.prefs.lowBat||20)+10) LG.batWarned[h]=false}});
     if(any&&tip!==LG.tip){LG.tip=tip;v2AlKey=''}
   }
   function lgWeakMsg(){var o='';if(!LG) return o;activeSlots().forEach(function(s,h){if(!o&&LG.weak[h]){var d=lgInf(h);o='Weak signal to Hub '+(s+1)+(d&&d.rssi!=null?' ('+d.rssi+' dBm)':'')+'. Hold the phone closer to the model.'}});return o}
@@ -10008,7 +10295,8 @@ return API;
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;
       if(Array.isArray(d.stall)) d.stall.forEach(function(v,p){if(v===1) o.push(['Motor stuck \u00b7 Hub '+(s+1)+' port '+L[p],'It stopped. Let go of the control to try again'])});
       if(LG.weak[h]) o.push(['Weak signal \u00b7 Hub '+(s+1),(d.rssi!=null?d.rssi+' dBm. ':'')+'Hold the phone closer before the link drops']);
-      if(d.lego&&d.bat>=0&&d.bat<=20) o.push(['Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%','Change the batteries soon'])});
+      if(d.lego&&lgLowAt(d.bat)) o.push(['Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%','Change the batteries soon']);
+      if(Array.isArray(d.al)) d.al.forEach(function(v,k){if(v===1) o.push(['Hub '+(s+1)+' warns: '+HW_TX[k+1][0],HW_TX[k+1][1].replace(/\.$/,'')])})});
     return o}
 
   // ---- 6 · real km/h and trip distance from motor turns and the wheel size ----
@@ -10022,6 +10310,102 @@ return API;
   function lgTripTx(){return LG.trip<1?Math.round(LG.trip*1000)+' m':LG.trip.toFixed(2)+' km'}
 
   // ---- 10 · the wiring picture's axle follows the real motor angle ----
+  // build 287: colour & distance sensor (BOOST 88007): colour 0-10 as LEGO numbers them (255 = nothing in front), distance in mm (-1 = far)
+  var LG_COL=['Black','Pink','Purple','Blue','Light blue','Cyan','Green','Yellow','Orange','Red','White'],LG_HEX=['#1d1f23','#ff6fb1','#9a4dff','#2f6bff','#5cc8ff','#2fe0d0','#2fc24a','#ffd21f','#ff8a1f','#ff2a1f','#f4f6f8'];
+  function lgSen(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.sen)) return null;var v=d.sen[i%PER];return Array.isArray(v)?{c:v[0]|0,d:v[1]==null?-1:+v[1]}:null}
+  function lgSenTx(v){if(!v) return '';var c=v.c>=0&&v.c<LG_COL.length?LG_COL[v.c]:'No colour';return c+' \u00b7 '+(v.d>=0?v.d+' mm':'far')}
+  window.mk6LgSen=function(i){var v=lgSen(i);return v?{c:v.c,d:v.d,hex:v.c>=0&&v.c<LG_HEX.length?LG_HEX[v.c]:'',tx:lgSenTx(v)}:null};
+  // build 288 (Azim asked for sensor settings): the sensor can stop the model when something comes closer than a set distance,
+  // or when it sees a set colour. It acts once as the reading crosses in, and again only after the reading has left.
+  var LG_SDS=[[0,'Off'],[30,'3 cm'],[50,'5 cm'],[80,'8 cm'],[100,'10 cm'],[150,'15 cm'],[200,'20 cm']];
+  function lgSenPorts(){return activeIdx().filter(function(i){var d=lgOf(i);return d&&d.lego&&Array.isArray(d.dev)&&LG_SENS.indexOf(d.dev[i%PER])>=0||C.pf&&C.pf[i]==='lg_cd'})}
+  function lgSenWatch(){var g=lgO();if(!LG.senHit) LG.senHit={};
+    lgSenPorts().forEach(function(i){var v=lgSen(i),hn=LG.senHit[i]||(LG.senHit[i]={n:false,c:false});
+      var near=!!(v&&g.sd>0&&v.d>=0&&v.d<=g.sd),col=!!(v&&g.sc>=0&&v.c===g.sc);
+      if(near&&!hn.n) lgSenFire(i,'something '+(v.d/10).toFixed(v.d%10?1:0)+' cm away');
+      if(col&&!hn.c&&!near) lgSenFire(i,'it sees '+LG_COL[g.sc]);
+      hn.n=near;hn.c=col})}
+  function lgSenFire(i,why){var g=lgO();if(!S.connected||(g.sa==='estop'&&S.estop)||!window.mk6PadAct) return;
+    window.mk6PadAct(g.sa,0,'sensor on '+tagOf(i)+': '+why);feedback('warn');LG.senLast=Date.now();
+    toast('Sensor on '+tagOf(i)+': '+why+'. '+lgActName(g.sa)+'.',4000)}
+  // the three settings, used in Settings, Hubs (LEGO box) and on the sensor's port in Hub wiring
+  // build 291: every copy of these rows (Settings › Hubs, Hub wiring, Channels & motors) reads and writes the same model setting, and all copies follow a change at once
+  function lgSenRows(box,after){var g=lgO(),r;
+    r=lgSel('Stop when closer than',LG_SDS,g.sd,function(v){var g=lgO();g.sd=+v||0;save();lgSenAgain();lgSenSync();toast(g.sd?'When something comes closer than '+(g.sd/10)+' cm: '+lgActName(g.sa)+'.':'Distance stop off.',3500);after&&after()});r.querySelector('select').setAttribute('data-lgk','sd');box.appendChild(r);
+    r=lgSel('Stop on colour',[[-1,'Off']].concat(LG_COL.map(function(c,k){return [k,c]})),g.sc,function(v){var g=lgO();g.sc=+v;if(!(g.sc>=0)) g.sc=-1;save();lgSenAgain();lgSenSync();toast(g.sc>=0?'When the sensor sees '+LG_COL[g.sc]+': '+lgActName(g.sa)+'.':'Colour stop off.',3500);after&&after()});r.querySelector('select').setAttribute('data-lgk','sc');box.appendChild(r);
+    r=lgSel('Then',(window.mk6PadActs||[['estop','E-Stop']]).filter(function(a){return a[0]}),g.sa,function(v){var g=lgO();g.sa=v;save();lgSenSync();after&&after()});r.querySelector('select').setAttribute('data-lgk','sa');box.appendChild(r);
+    var n=document.createElement('p');n.className='note';n.textContent='The sensor reads colour up to about 2 cm away and distance up to about 25 cm. It acts once when the reading crosses in, and again only after it has gone away.';box.appendChild(n)}
+  function lgSenSync(){var g=lgO(),fa=document.activeElement;
+    [].forEach.call(document.querySelectorAll('select[data-lgk]'),function(se){if(se===fa) return;var v=String(g[se.getAttribute('data-lgk')]);if(se.value!==v) se.value=v})}
+  window.mk6LgSenSync=lgSenSync;
+  function lgSenAgain(){LG.senHit={};LG.nextAt=0;var b=$('#lgBox');if(b) b._k=''}
+  // build 290: the same sensor settings on the port's card in Model settings, Channels & motors
+  window.mk6IsSenCh=function(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_SENS.indexOf(d.dev[i%PER])>=0||C.pf&&C.pf[i]==='lg_cd')};
+  window.mk6SenPaint=function(sb,i){var sv=sb.querySelector('.wr-senv');if(!sv) return;var v=lgSen(i);
+    v2T(sv.querySelector('b'),v?lgSenTx(v):(S.connected?'Waiting for a reading':'Connect to read'));
+    sv.querySelector('i').style.background=v&&v.c>=0&&v.c<LG_HEX.length?LG_HEX[v.c]:'transparent'};
+  function lgChSen(){var sig=activeIdx().filter(window.mk6IsSenCh).join(',');
+    if(sig!==LG.chSig){var old=(LG.chSig||'').split(',').filter(Boolean).map(Number);LG.chSig=sig;
+      activeIdx().filter(function(i){return old.indexOf(i)>=0||sig.split(',').indexOf(String(i))>=0}).forEach(function(i){if(window.mk6SyncCh) window.mk6SyncCh(i)})}
+    [].forEach.call(document.querySelectorAll('.ch-sen'),function(sb){if(!sb.hidden&&sb.offsetParent!==null) window.mk6SenPaint(sb,+sb.getAttribute('data-i'))});
+    lgSenSync()}
+  window.mk6LgSenRows=lgSenRows;
+
+  // ---- build 292 (Azim's picks 1, 3, 4, 5, 6, 9; sketch/b292/sk292.js) ----
+  // 1 · hub warnings: the words for each kind, and the orange banner under the top bar (gone on a tap, or when the hub says it is fine again)
+  var HW_TX={1:['low voltage','Change the batteries soon; the motors may get slower.'],2:['high current','A motor is working too hard. Ease off or look for something stuck.'],
+    3:['weak signal','Hold the phone closer before the link drops.'],4:['over power','The hub is drawing too much power. Ease off the motors.']};
+  var HW_CH=[['Low voltage','on'],['High current','bad'],['Weak signal','on'],['Over power','bad']];
+  function hwName(s){return (C.hubA&&C.hubA[s]&&C.hubA[s].n)||hubTypeName(C.hubT[s])}
+  function hwShow(h,t,tx){var b=$('#hwBanner');if(!b) return;LG.hw={h:h,t:t};b.textContent=tx;b.hidden=false}
+  function hwHide(){var b=$('#hwBanner');LG.hw=null;if(b&&!b.hidden) b.hidden=true}
+  function hwCheck(){var w=LG.hw;if(!w) return;var d=lgInf(w.h);if(!S.connected||d&&Array.isArray(d.al)&&d.al[w.t-1]===0) hwHide()}
+  (function(){var b=$('#hwBanner');if(b) b.addEventListener('click',hwHide)})();
+  // 3 · Find ends on a port: [port, stage (1 − end, 2 + end, 3 found, 4 stopped), − end, + end] while that port's run is the hub's latest
+  window.mk6LgFe=function(i){var d=lgOf(i);return d&&Array.isArray(d.fe)&&d.fe[0]===i%PER?d.fe:null};
+  // 4 · the motor counts from its own mark (the hub answered with its own angle)
+  window.mk6LgAbs=function(i){var d=lgOf(i);return !!(S.connected&&d&&Array.isArray(d.abs)&&d.abs[i%PER]===1)};
+  // 6 · drive straight: the two track channels, both on the one Technic Hub (the hub with the gyro)
+  function lgDsChs(){return activeIdx().filter(function(i){var s=(i/PER)|0;return C.hubT[s]===24&&!isLight(i)&&!(window.mk6IsSenCh&&window.mk6IsSenCh(i))})}
+  function lgTracks(){var g=lgO(),a=lgDsChs();if(a.length<2) return null;
+    var pick=function(v,re,not){if(v>=0&&a.indexOf(v)>=0) return v;var q=a.filter(function(i){return i!==not&&re.test(C.ch[i].name||'')})[0];return q!=null?q:a.filter(function(i){return i!==not})[0]};
+    var l=pick(g.dl,/left|kiri/i,-9),r=pick(g.dr,/right|kanan/i,l);
+    if(r===l) r=a.filter(function(i){return i!==l})[0];
+    return l!=null&&r!=null&&l!==r&&((l/PER)|0)===((r/PER)|0)?[l,r]:null}
+  window.mk6LgTracks=lgTracks;
+  // 9 · track markers: a coloured tile under the colour sensor makes the model wait, slow down, reverse or stop
+  var MK_ACT=[['wait','Wait 3 s, go'],['slow','Slow to 40%'],['rev','Reverse'],['stop','Stop'],['estop','E-Stop']];
+  function lgMkWatch(now){var g=lgO();if(!LG.mkSeen) LG.mkSeen={};
+    if(LG.mk&&LG.mk.until&&now>LG.mk.until) LG.mk=null;
+    // slow, reverse and stop last until every motor control is let go (or the next marker)
+    if(LG.mk&&!LG.mk.until&&activeIdx().every(function(i){return isLight(i)||!rt.t[i]})) LG.mk=null;
+    if(!g.mk.length||!S.connected) return;
+    lgSenPorts().forEach(function(i){var v=lgSen(i),c=v&&v.c>=0&&v.c<LG_COL.length?v.c:-1,was=LG.mkSeen[i];LG.mkSeen[i]=c;
+      if(c<0||c===was) return;var m=g.mk.filter(function(q){return q.c===c})[0];if(m) lgMkFire(m,i,now)})}
+  function lgMkFire(m,i,now){var col=LG_COL[m.c];feedback('tick');
+    if(m.a==='estop'){if(window.mk6PadAct&&!S.estop) window.mk6PadAct('estop',0,'track marker '+col);return}
+    LG.mk=m.a==='wait'?{f:0,until:now+3000}:{f:m.a==='slow'?.4:m.a==='rev'?-1:0};
+    toast('Marker '+col+': '+(m.a==='wait'?'waiting 3 s':m.a==='slow'?'slow to 40% until you let go':m.a==='rev'?'reversing until you let go':'stopped until you let go')+'.',2500)}
+  window.mk6MkF=function(i){var k=LG.mk;if(!k||isLight(i)||C.ch[i].hm===1||(window.mk6IsSenCh&&window.mk6IsSenCh(i))) return 1;
+    if(k.until&&Date.now()>k.until){LG.mk=null;return 1}return k.f};
+  function lgMkBox(sb){var g=lgO(),w=document.createElement('div');w.className='lg-mk';
+    var hd=document.createElement('p');hd.className='hst-h';hd.textContent='Track markers';w.appendChild(hd);
+    g.mk.forEach(function(m,k){var row=document.createElement('div');row.className='lg-mkr';
+      var sw=document.createElement('i');sw.style.background=LG_HEX[m.c];row.appendChild(sw);
+      var cs=document.createElement('select');cs.setAttribute('aria-label','Marker colour');LG_COL.forEach(function(c,j){var o=document.createElement('option');o.value=String(j);o.textContent=c;cs.appendChild(o)});cs.value=String(m.c);
+      cs.addEventListener('change',function(){m.c=+cs.value;sw.style.background=LG_HEX[m.c];save();lgMkAgain()});row.appendChild(cs);
+      var as=document.createElement('select');as.setAttribute('aria-label','Marker action');MK_ACT.forEach(function(a){var o=document.createElement('option');o.value=a[0];o.textContent=a[1];as.appendChild(o)});as.value=m.a;
+      as.addEventListener('change',function(){m.a=as.value;save();lgMkAgain()});row.appendChild(as);
+      var x=document.createElement('button');x.type='button';x.textContent='\u00d7';x.setAttribute('aria-label','Remove marker');
+      x.addEventListener('click',function(){g.mk.splice(k,1);save();lgMkAgain();lgMkRe(sb)});row.appendChild(x);w.appendChild(row)});
+    var add=document.createElement('button');add.type='button';add.className='btn add';add.textContent='+ Add a marker';add.disabled=g.mk.length>=6;
+    add.addEventListener('click',function(){var used=g.mk.map(function(m){return m.c}),c=[3,7,9,6,8,2,1,4,5,0,10].filter(function(q){return used.indexOf(q)<0})[0];
+      g.mk.push({c:c==null?3:c,a:'wait'});save();lgMkAgain();lgMkRe(sb);feedback('tap')});w.appendChild(add);
+    var n=document.createElement('p');n.className='note';n.textContent='Put a coloured tile between the rails and point the sensor down. The model does this once each time it passes over the tile.';w.appendChild(n);
+    return w}
+  function lgMkRe(sb){var o=sb.querySelector('.lg-mk');if(o) sb.replaceChild(lgMkBox(sb),o);else sb.appendChild(lgMkBox(sb))}
+  function lgMkAgain(){LG.mkSeen={};[].forEach.call(document.querySelectorAll('.ch-sen'),function(b){if(!b.contains(document.activeElement)&&b.querySelector('.lg-mk')) lgMkRe(b)})}
+  window.mk6LgMarkers=lgMkRe;
   window.mk6LgDeg=function(i){if(!S.connected) return null;var d=lgOf(i);if(!d||!d.lego||!Array.isArray(d.pos)) return null;var v=d.pos[i%PER];return typeof v==='number'?v:null};
 
   // ---- 7 · tilt meter widget (board) ----
@@ -10030,6 +10414,13 @@ return API;
   // past the edge is off); "Level here" makes the model's present lean read 0 (the tip-over stop counts from there too).
   var HL_K=2.2,HL_R=88,HL_C=[160,108];
   function hlLean(t){var z=lgO().zero||[0,0];return {x:t.x-z[0],y:t.y-z[1]}}
+  // build 291: why the tilt meter has no reading (long: the toast on a tap)
+  function hlWhy(long){var sl=activeSlots(),tl=sl.some(function(s){return C.hubT[s]===24||C.hubT[s]===25});
+    if(!tl) return long?'Only a LEGO Technic Hub or Move Hub has a tilt sensor. Add one to this model in Hubs & names.':'No Technic Hub or Move Hub in this model';
+    if(!S.connected){LG.tiltWait=0;return long?'Not connected. Tap Connect at the top, and the bubble follows the hub as it leans.':'Not connected: tap Connect'}
+    if(!LG.tiltWait) LG.tiltWait=Date.now();
+    if(Date.now()-LG.tiltWait<4000) return long?'Connected. Waiting for the hub\u2019s first tilt reading.':'Waiting for the tilt reading';
+    return long?'Connected, but the hub has sent no tilt reading. Turn the hub off and on, then connect again. Link diagnostics shows what the hub reported.':'The hub sent no tilt reading'}
   window.mk6TiltBuild=function(el){
     var b=document.createElement('div');b.className='hlw hlb';
     var rings='';[10,20,30,40].forEach(function(d){rings+='<circle class="hl-ring" cx="160" cy="108" r="'+(d*HL_K)+'"/><text class="hl-rt" x="'+(162+d*HL_K)+'" y="105">'+d+'</text>'});
@@ -10061,14 +10452,16 @@ return API;
     kn.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id) return;e.stopPropagation();var v=ptDeg(e);if(v!==drag.v){drag.v=v;stopAt(v);feedback('tick')}});
     function end(e){if(!drag||e.pointerId!==drag.id) return;e.stopPropagation();var v=drag.v;drag=null;b.classList.remove('drag');setTip(v)}
     kn.addEventListener('pointerup',end);kn.addEventListener('pointercancel',end);
-    lv.addEventListener('click',function(e){e.stopPropagation();var t=LG.tilt;if(!t){toast('Connect a LEGO Technic hub first.',2500);return}
+    lv.addEventListener('click',function(e){e.stopPropagation();var t=LG.tilt;if(!t){toast('Connect a LEGO Technic hub or Move Hub first.',2500);return}
       lgO().zero=[Math.round(t.x),Math.round(t.y)];save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level set: the model reads 0\u00b0 as it stands now.',3000)});
     clr.addEventListener('click',function(e){e.stopPropagation();lgO().zero=null;save();if(S.connected) sendHallCfg();hist=[];k0='';toast('Level cleared: the hub\u2019s own level is used again.',3000)});
+    // build 291: with no reading the meter says why (not connected, no hub with a tilt sensor, or the hub has sent none yet), and a tap says it too
+    sv.addEventListener('click',function(e){if(LG.tilt||drag) return;e.stopPropagation();toast(hlWhy(true),4000);feedback('tap')});
     var loop=function(){if(!el.isConnected) return;
-      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?t.x+'|'+t.y:'none|'+S.connected)+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
+      if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?(LG.tiltWait=0,t.x+'|'+t.y):'none|'+hlWhy())+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col');
         if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col');lv.textContent=col?'Level':z?'Level again':'Level here';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
-            big.textContent='\u2014';txs('\u2014','');sm.textContent=S.connected?'No LEGO Technic hub tilt sensor':'Connect a LEGO Technic hub'}
+            big.textContent='\u2014';txs('\u2014','');sm.textContent=hlWhy()}
           else{var q=hlLean(t),cl=function(v){return Math.max(-40,Math.min(40,v))},bx=160+cl(q.x)*HL_K,by=108-cl(q.y)*HL_K,dd=Math.hypot(bx-160,by-108);
             if(dd>HL_R-15){bx=160+(bx-160)*(HL_R-15)/dd;by=108+(by-108)*(HL_R-15)/dd}
             hist.push([bx,by]);if(hist.length>9) hist.shift();
@@ -10090,24 +10483,35 @@ return API;
   function lgBoxPaint(){
     var bx=$('#lgBox');if(!bx||!LG) return;var sl=activeSlots().filter(function(s){return isLego(s)});
     bx.hidden=!sl.length;if(!sl.length){bx.innerHTML='';bx._k='';return}
-    var g=lgO(),live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d?[d.bat,d.rssi,(d.dev||[]).join('.'),(d.stall||[]).join('')].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),Math.round(LG.trip*100),(C.hubNames||[]).join('/')].join('#');
-    if(bx._k===key||bx.contains(document.activeElement)&&document.activeElement.tagName==='INPUT') return;bx._k=key;
+    var g=lgO(),live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d?[d.bat,d.rssi,(d.dev||[]).join('.'),(d.stall||[]).join(''),JSON.stringify(d.sen||''),(d.al||[]).join(''),Math.round((d.mv||0)/10),Math.round((d.ma||0)/10),d.tc,JSON.stringify(d.ds||''),d.hd==null?'':Math.round(d.hd)].join(':'):'-'}).join('|');
+    var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,g.sd,g.sc,g.sa,g.al,g.ds,g.dl,g.dr,g.dk,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),Math.round(LG.trip*100),(C.hubNames||[]).join('/')].join('#');
+    if(bx._k===key||bx.contains(document.activeElement)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;bx._k=key;
     bx.innerHTML='<p class="hst-h">LEGO hubs</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),card=document.createElement('div');card.className='lg-hub';
       var top=document.createElement('div');top.className='lg-top';
       var nm=document.createElement('b');nm.textContent='Hub '+(s+1)+' \u00b7 '+hubTypeName(C.hubT[s]);top.appendChild(nm);
       var st=document.createElement('span');st.className='lg-st';
       st.textContent=!S.connected?'Not connected':!d?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%':'')+(d.rssi!=null?'  \u00b7  '+lgSig(d.rssi)+' '+d.rssi+' dBm':'');
-      if(d&&((d.bat>=0&&d.bat<=20)||(d.rssi!=null&&d.rssi<-85))) st.classList.add('low');top.appendChild(st);card.appendChild(top);
+      if(d&&(lgLowAt(d.bat)||(d.rssi!=null&&d.rssi<-85))) st.classList.add('low');top.appendChild(st);card.appendChild(top);
+      // build 292 (pick 1): the hub's own warnings, lit while the hub says so
+      var al=document.createElement('div');al.className='lg-al';al.setAttribute('role','group');al.setAttribute('aria-label','Hub warnings');
+      HW_CH.forEach(function(q,k){var on=!!(S.connected&&d&&Array.isArray(d.al)&&d.al[k]===1),c=document.createElement('span');c.className='lg-alc'+(on?' '+q[1]:'');c.innerHTML='<i></i>';c.appendChild(document.createTextNode(q[0]));al.appendChild(c)});
+      card.appendChild(al);
+      // build 292 (pick 5): voltage, current (the whole hub; the bar is full at 3 A) and the Technic Hub's temperature
+      var vi=document.createElement('div'),ok=!!(S.connected&&d&&d.lego),ma=ok&&d.ma>0?+d.ma:0;vi.className='lg-vi';
+      vi.innerHTML='<div><span>Voltage</span><b></b></div><div><span>Current</span><b></b><u><i></i></u></div><div><span>Hub temp</span><b></b></div>';
+      var vb=vi.querySelectorAll('b');vb[0].textContent=ok&&d.mv>0?(d.mv/1000).toFixed(2)+' V':'\u2014';vb[1].textContent=ok&&d.ma!=null&&d.mv>0?(ma/1000).toFixed(2)+' A':'\u2014';
+      vb[2].textContent=ok&&d.tc!=null?Math.round(d.tc/10)+' \u00b0C':'\u2014';vi.querySelector('u i').style.width=Math.min(100,Math.round(ma/30))+'%';
+      card.appendChild(vi);
       // motors found, port by port; tap a motor to keep its speed under load
       var ports=document.createElement('div');ports.className='lg-ports';
       for(var p=0;p<hubPorts(s);p++){(function(p){var i=s*PER+p,ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0,tach=LG_TACHO.indexOf(ty)>=0,stk=d&&d.stall&&d.stall[p]===1;
-        var b=document.createElement('button');b.type='button';b.className='lg-port'+(stk?' stk':'');b.disabled=!isActive(i)||!tach||(C.ch[i]&&C.ch[i].hm===1);
+        var sen=LG_SENS.indexOf(ty)>=0,bi=isBuiltIn(i);
+        var b=document.createElement('button');b.type='button';b.className='lg-port'+(stk?' stk':'')+(sen?' sen':'');b.disabled=!isActive(i)||!tach||(C.ch[i]&&C.ch[i].hm===1);
         b.setAttribute('aria-pressed',String(!!(C.ch[i]&&C.ch[i].lsp)));
         b.innerHTML='<em></em><span></span><small></small>';b.querySelector('em').textContent=L[p];
-        b.querySelector('span').textContent=ty?(LG_DEV[ty]||'Device '+ty):S.connected&&d?'Empty':'\u2014';
-        b.querySelector('small').textContent=stk?'Stuck':tach?(C.ch[i].lsp?'Constant speed':'Power'):'';
+        b.querySelector('span').textContent=ty?(LG_DEV[ty]||'Device '+ty):bi?'Built-in motor':S.connected&&d?'Empty':'\u2014';
+        b.querySelector('small').textContent=stk?'Stuck':sen?(lgSenTx(lgSen(i))||'Reading\u2026'):tach?(C.ch[i].lsp?'Constant speed':'Power'):'';
         b.addEventListener('click',function(){if(b.disabled) return;C.ch[i].lsp=!C.ch[i].lsp;save();if(S.connected) sendHallCfg();feedback('tap');bx._k='';lgBoxPaint();
           toast('Port '+L[p]+': '+(C.ch[i].lsp?'constant speed. The motor holds its speed going uphill or under load.':'power, as before.'),3500)});
         ports.appendChild(b)})(p)}
@@ -10123,19 +10527,44 @@ return API;
       rn.appendChild(inp);rn.appendChild(go);card.appendChild(rn);
       bx.appendChild(card)});
     // model options
-    var lim=sl.some(function(s){return C.hubT[s]===24});
+    var lim=sl.some(function(s){return C.hubT[s]===24||C.hubT[s]===25}),limN=sl.some(function(s){return C.hubT[s]===24})?'Tip-over stop (Technic hub)':'Tip-over stop (Move Hub)';
+    // the note on the readings, after the last hub
+    var vn=document.createElement('p');vn.className='note';vn.textContent='Current is for the whole hub, all motors together; the bar is full at 3 A. Only the Technic Hub reports its temperature.';bx.appendChild(vn);
     bx.appendChild(lgSel('Green hub button',(window.mk6PadActs||[['','Nothing'],['estop','E-Stop']]),g.btn,function(v){g.btn=v;save();toast(v?'The hub\u2019s green button now does: '+lgActName(v)+'. Hold it 3 s to switch the hub off as usual.':'The hub\u2019s green button does nothing here.',4000)}));
     bx.appendChild(lgSel('Stuck motor guard',[['1','On (recommended)'],['0','Off']],g.guard?'1':'0',function(v){g.guard=v==='1';save();if(S.connected) sendHallCfg()}));
-    if(lim) bx.appendChild(lgSel('Tip-over stop (Technic hub)',LG_TIPS,g.tip,function(v){g.tip=+v||0;save();if(S.connected) sendHallCfg();toast(g.tip?'Every motor stops if the model leans past '+g.tip+'\u00b0.':'Tip-over stop off.',3500)}));
+    bx.appendChild(lgSel('When a hub warns',[['msg','Show a message'],['estop','Stop every motor (E-Stop)']],g.al,function(v){g.al=v==='estop'?'estop':'msg';save();toast(g.al==='estop'?'When a hub warns, every motor stops (E-Stop).':'When a hub warns, a message shows at the top.',3500)}));
+    var wn=document.createElement('p');wn.className='note';wn.textContent='The hub sends these itself: low voltage (weak batteries), high current (a motor working too hard), weak signal and over power. A lit chip goes out when the hub says it is fine again.';bx.appendChild(wn);
+    if(lim) bx.appendChild(lgSel(limN,LG_TIPS,g.tip,function(v){g.tip=+v||0;save();if(S.connected) sendHallCfg();toast(g.tip?'Every motor stops if the model leans past '+g.tip+'\u00b0.':'Tip-over stop off.',3500)}));
+    if(sl.some(function(s){return C.hubT[s]===24})) lgDsRows(bx,g);
+    if(lgSenPorts().length){var sh=document.createElement('p');sh.className='hst-h';sh.textContent='Colour & distance sensor';bx.appendChild(sh);lgSenRows(bx)}
     bx.appendChild(lgSel('Wheel size',LG_WHEELS.map(function(w){return [w,w?w+' mm':'Off (estimate km/h)']}),g.wheel,function(v){g.wheel=+v||0;save();bx._k='';lgBoxPaint()}));
     if(g.wheel){var dr=activeIdx().filter(function(i){return isLego((i/PER)|0)&&!isLight(i)});
       bx.appendChild(lgSel('Drive motor (for distance)',[[-1,'First LEGO motor']].concat(dr.map(function(i){return [i,tagOf(i)+' \u00b7 '+C.ch[i].name]})),g.drv,function(v){g.drv=+v;save()}));
       var tr=document.createElement('div');tr.className='hst-row lg-trip';var di=lgDrv(),km=di>=0?window.mk6LgKmh(di):null;
       tr.innerHTML='<span></span><button class="btn" type="button">Reset</button>';tr.querySelector('span').textContent='Trip '+lgTripTx()+(km!=null?' \u00b7 now '+km.toFixed(1)+' km/h':'');
       tr.querySelector('button').addEventListener('click',function(){LG.trip=0;bx._k='';lgBoxPaint()});bx.appendChild(tr)}
-    var n=document.createElement('p');n.className='note';n.textContent='Battery, signal and motors come from the hub itself. Tap a motor to make it hold its speed (constant speed). The stuck motor guard stops a motor that has power but cannot turn for about 1 second. Wheel size turns motor turns into real km/h on km/h meters.';bx.appendChild(n);
+    var n=document.createElement('p');n.className='note';n.textContent='Battery, signal, motors and sensors come from the hub itself. Tap a motor to make it hold its speed (constant speed). The stuck motor guard stops a motor that has power but cannot turn for about 1 second. Wheel size turns motor turns into real km/h on km/h meters.';bx.appendChild(n);
   }
   window.mk6LgBox=lgBoxPaint;
+  // build 292 (pick 6): drive straight with the Technic Hub's gyro, in Settings › Hubs under the tip-over stop
+  function lgDsRows(bx,g){var h=document.createElement('p');h.className='hst-h';h.textContent='Drive straight (Technic Hub gyro)';bx.appendChild(h);
+    var a=lgDsChs(),tk=lgTracks(),op=a.map(function(i){return [i,tagOf(i)+' \u00b7 '+(C.ch[i].name||'Channel')]}),send=function(){save();if(S.connected) sendHallCfg();bx._k=''};
+    bx.appendChild(lgSel('Drive straight',[[0,'Off'],[1,'On']],g.ds,function(v){g.ds=+v===1?1:0;send();toast(g.ds?(lgTracks()?'Drive straight on: the hub keeps the model on its heading while both tracks go the same way.':'Choose two track channels on the Technic Hub.'):'Drive straight off.',4000);lgBoxPaint()}));
+    if(op.length<2){var e=document.createElement('p');e.className='note';e.textContent='Drive straight needs two motor channels on the Technic Hub, one for each track.';bx.appendChild(e);return}
+    var lr=tk||[a[0],a[1]],ord=function(f){return op.filter(function(o){return o[0]===f}).concat(op.filter(function(o){return o[0]!==f}))};
+    bx.appendChild(lgSel('Left track',ord(lr[0]),lr[0],function(v){g.dl=+v;if(g.dl===lr[1]) g.dr=lr[0];send();lgBoxPaint()}));
+    bx.appendChild(lgSel('Right track',ord(lr[1]),lr[1],function(v){g.dr=+v;if(g.dr===lr[0]) g.dl=lr[1];send();lgBoxPaint()}));
+    bx.appendChild(lgSel('Correction',[[1,'Gentle'],[2,'Normal'],[3,'Strong']],g.dk,function(v){g.dk=+v||2;send()}));
+    // where the model points against the heading it started on, and which track the hub speeds up
+    var s0=(lr[0]/PER)|0,d=lgInf(activeSlots().indexOf(s0)),ds=d&&Array.isArray(d.ds)?d.ds:null,on=!!(S.connected&&ds&&ds[0]===1),err=on?Math.round(+ds[1]||0):0,side=on?ds[2]:0;
+    var t=on?(err?Math.abs(err)+'\u00b0 '+(err>0?'right':'left')+' of the start':'On the start heading'):!S.connected?'Not connected':!g.ds?'Drive straight is off':'Holds the heading while both tracks go the same way';
+    var sm=on?(side>0?'Correcting: right track a little faster':side<0?'Correcting: left track a little faster':'No correction needed'):d&&d.hd==null&&S.connected?'Waiting for the gyro reading':'The start heading is set when you push both tracks';
+    var ang=Math.max(-60,Math.min(60,err))*Math.PI/180,nx=(32+24*Math.sin(ang)).toFixed(1),ny=(32-24*Math.cos(ang)).toFixed(1);
+    var hd=document.createElement('div');hd.className='lg-hd';hd.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#0c1a11" stroke="#2b303a" stroke-width="2"/>'+
+      '<line x1="32" y1="5" x2="32" y2="14" stroke="#59606c" stroke-width="2"/><path d="M32 32 L32 8" stroke="#59606c" stroke-width="2" stroke-dasharray="3 3"/>'+
+      '<path d="M32 32 L'+nx+' '+ny+'" stroke="#ffd84a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#ffd84a"/></svg><div><b></b><small></small></div>';
+    hd.querySelector('b').textContent=t;hd.querySelector('small').textContent=sm;bx.appendChild(hd);
+    var n=document.createElement('p');n.className='note';n.textContent='Only while you push both tracks the same way. Turning with the sticks works as before, and the new heading becomes the one it holds.';bx.appendChild(n)}
 
   // ---- 9 · LEGO remote 88010 as a controller: + and − drive a channel while held, red stops it, green runs a job ----
   function lgrO(){var r=store.prefs.lgr;if(!r||typeof r!=='object') r=store.prefs.lgr={a:'',n:'',l:-1,r:-1,g:'estop',on:false};return r}
@@ -10143,7 +10572,7 @@ return API;
   function lgrCh(port){var r=lgrO(),c=port===0?r.l:r.r;if(c>=0&&isActive(c)) return c;var a=activeIdx();return a.length>port?a[port]:-1}
   window.onLegoRemote=function(kind,port){
     if(kind==='state'){LGR.st=+port;if(LGR.st===2) lgrRelease();lgrPaint();if(LGR.st===1){toast('LEGO remote connected.',2000);feedback('ok')}return}
-    if(kind==='button'){var j=lgrO().g;if(j&&window.mk6PadAct) window.mk6PadAct(j);return}
+    if(kind==='button'){var j=lgrO().g;if(j&&window.mk6PadAct) window.mk6PadAct(j,0,'LEGO remote');return}
     var c=lgrCh(port);if(c<0) return;
     if(kind==='kup'||kind==='kdown'){if(!S.connected||S.estop) return;noteInput();LGR.held[c]=1;setT(c,kind==='kup'?100:-100,true)}
     else if(kind==='kstop'||kind==='krel'){if(LGR.held[c]){delete LGR.held[c];setT(c,0,true)}}
@@ -10195,6 +10624,14 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:294,items:[["better","Settings has a new layout: Display, Sound, Vibration, Connection, Battery, Safety, Backup & data, Help & about."],["new","Display: Font type (App font or System), Text size (Small, Medium, Large), Animation (Auto, On, Off) and Keep screen on (On or Off)."],["new","Sound: App volume and System volume sliders. The volume keys are now always E-Stop, and Voice commands moved to Drive tools."],["new","Vibration: On, On tap, Warning only or Off, and Vibration strength (Soft, Normal, High). Warnings are E-Stop, lost hub, low battery, tip-over, motor stall, weak signal and high temperature."],["new","Connection: Auto connect hub, Bluetooth, and Wifi direct: this phone makes its own WiFi network so an old phone with MK6 IP Camera can be the camera where there is no WiFi."],["new","Battery: Hub battery saver disconnects the hubs after 5, 10 or 15 minutes without driving, and Hub low battery warning at 5, 10, 20 or 30 % or Off."]]},
+    {b:293,items:[["better","Settings is now seven rows in two groups (Driving, App); each opens its own page: Safety, Controls, Hubs & connection, Vibration & sound, Display, Backup & data, Help & about. Search still finds every setting."],["new","Vibration & sound: Vibrate for (All touches or Warnings only), Stick end click (a tick at full power and back at the middle), and Try the warning buzzes (E-Stop, lost hub, low battery, tip-over)."],["new","Hubs & connection: Connect when the app opens, Weak signal warning on or off, and Low hub battery warning at Off, 10, 15, 20, 25 or 30 %. A low hub battery now also buzzes."],["new","Controls: Volume buttons makes Volume Down an E-Stop key too (Volume Up always is). Display: Keep screen on: Driving (as before), Always, or Phone."]]},
+    {b:292,items:[["new","LEGO hubs: the hub's own warnings (low voltage, high current, weak signal, over power) light up in Settings, Hubs, and an orange message shows at the top. You can have a warning stop every motor instead."],["new","Settings, Hubs: voltage, current and (Technic Hub) temperature for each LEGO hub."],["new","LEGO motors: a hub ramp for a smooth start and stop done in the hub, and a choice of brake, hold or coast when you let go (Channel settings)."],["new","Servo and end stops on LEGO hubs: Find ends turns the motor slowly each way until it stops, then offers the ends and centre. L and XL motors can count from their own zero, so the centre stays after the hub restarts."],["new","Drive straight: the Technic Hub's gyro keeps a tracked model on its heading while both tracks go the same way."],["new","Track markers: a coloured tile under the colour & distance sensor can make the model wait, slow down, reverse, stop or E-Stop."]]},
+    {b:291,items:[["fix","Sensor settings now stay the same everywhere: a change in Hub wiring shows at once on the port's card in Channels & motors and in Settings, Hubs, and the other way round. Before, a card already open kept the old setting."],["better","Tilt meter: with no reading it says why (not connected, no Technic Hub or Move Hub in the model, or the hub has sent no tilt reading yet), and a tap on it says what to do. Link diagnostics notes the hub's first tilt reading."]]},
+    {b:290,items:[["new","Model settings, Channels & motors: a port with the colour & distance sensor now shows the sensor's reading and its settings (stop when closer than, stop on colour, then), not motor controls."],["fix","Hub wiring: the cable now goes into the back of the LEGO Motor M, the LEGO Motor L and the colour & distance sensor, where the real cable comes out."]]},
+    {b:289,items:[["fix","The red E-Stop banner now says what turned E-Stop on, for example \"sensor on B1: something 4 cm away\", Volume Up, the gamepad, a LEGO hub button or the LEGO remote. Before, it always said Volume Up."]]},
+    {b:288,items:[["new","Colour & distance sensor settings: stop when something comes closer than a set distance, or when the sensor sees a set colour. Then pick what happens: E-Stop, stop the motors, next mode, a quick sequence or record. In Hub wiring (tap the sensor) and in Settings, Hubs"],["better","The sensor works on every LEGO hub: Technic hub, City hub and Move Hub. Two LEGO hubs in one model now both fill in Hub wiring by themselves. Its port card in Hub wiring shows the reading and the sensor settings in place of motor buttons (untested on a real sensor)"]]},
+    {b:287,items:[["new","LEGO Move Hub (BOOST 88006): its own hub type. Find hub knows it, Hub wiring shows the Move Hub picture with the built-in motors A and B and the C and D sockets, and Home shows the Move Hub"],["new","LEGO colour & distance sensor (BOOST 88007) on a LEGO hub port: Hub wiring draws it, its eyes glow in the colour it sees, and its label shows the colour and the distance in mm; Settings \u203a Hubs shows the reading too"],["new","Move Hub: battery, signal, green button, hub light, tilt meter and tip-over stop work as on the Technic hub (untested on a real Move Hub)"]]},
     {b:286,items:[["better","Back to build 283: the machine icons (284) and the six LEGO widgets of 285 (slope hold, bump stop, current and voltage, trip log, Find ends, tilt buzz) are taken out; everything else is as in build 283"]]},
     {b:283,items:[["fix","Tilt meter: the bubble level now fills its card, with the readings beside it on a wide card; on a normal-size card the readings take one line under it and Level moves up next to the title"]]},
     {b:282,items:[["new","Tilt meter is now a bubble level: the bubble shows side and front lean together and leaves a short trail"],["new","Tilt meter: drag the red ring's knob to set the tip-over stop (15 to 45°, past the edge turns it off)"],["new","Tilt meter: Level here makes the model's present lean read 0°; the tip-over stop counts from there too"],["better","Tip-over stop has 5° steps from 15° to 45° in Settings, Hubs"]]},
@@ -10459,9 +10896,9 @@ return API;
   // build 164: summaries on the two Experience rows
   window.mk6SetSum=function(){
     var on=function(id){var b=$('#'+id);return b&&b.getAttribute('aria-checked')==='true'};
-    var d=[on('sLight')?'Light theme':'Dark theme'];var tx=$('#sText small');if(tx&&tx.textContent) d.push(tx.textContent);
-    v2T($('#sDispV'),d.join(' · '));
-    v2T($('#sCtlV'),on('sFb')||on('sSnd')?'On':'Off');
+    // build 293: the Display row's grey line starts with the theme; the other rows say what their page holds
+    var th=store.prefs.hc?'Outdoor theme':store.prefs.ui==='auto'?'Auto theme':store.prefs.ui==='light'?'Light theme':'Dark theme';v2T($('#sDispV'),th);
+    var dsub=$('#sDisp .li-sub');if(dsub&&dsub.lastChild&&dsub.lastChild.nodeType===3){var fz=store.prefs.fs||100,dtx=' \u00b7 '+(store.prefs.font==='sys'?'system font':'app font')+', text '+(fz>=120?'large':fz<=90?'small':'medium');if(dsub.lastChild.nodeValue!==dtx) dsub.lastChild.nodeValue=dtx}
     // build 227: last backup age, and a New badge on What's new after an update
     var bv=$('#sBkV');if(bv){var lb=store.prefs.lastBackup,dy=lb?Math.floor((Date.now()-lb)/864e5):-1;v2T(bv,lb?(dy<1?'Today':dy===1?'Yesterday':dy+' days ago'):'No backup yet');var bw=!lb||dy>7;if(bv.classList.contains('warn')!==bw) bv.classList.toggle('warn',bw)}
     var nv=$('#sNewV'),cb=CHANGES[0].b,sn=0;try{sn=+localStorage.getItem('mk6wnSeen')||0;if(!sn){sn=cb;localStorage.setItem('mk6wnSeen',String(cb))}}catch(_){}
@@ -10474,7 +10911,7 @@ return API;
   // build 227: Settings rows get coloured icon tiles like Home and Drive
   (function(){var K=['#EF9F27','#3b8fe0','#9b6cf0','#3fe0a6','#7c8698','#1D9E75','#E24B4A','#ffc400','#5aa9ff','#c78bff'],i=0;
     [].forEach.call(document.querySelectorAll('#scrSet .v2-li'),function(li){var ic=li.firstElementChild;if(!ic||ic.tagName.toLowerCase()!=='svg'||!ic.classList.contains('ic')) return;
-      li.classList.add('ic-tile');li.style.setProperty('--k',K[i++%K.length])})})();
+      li.classList.add('ic-tile');if(!li.style.getPropertyValue('--k')) li.style.setProperty('--k',K[i++%K.length])})})();
   [0,1,2].forEach(function(i){var b=$('#limP'+i);if(b) mdHold(b,i)});
   (function(){var row=$('#dMode');if(row) Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){mdHold(b,+b.getAttribute('data-lp'))})})();
 
@@ -10729,7 +11166,7 @@ return API;
     tile('vibe',store.prefs.ui==='light'?'Dark theme':'Light theme',false,function(){$('#sLight').click()});
     var es=ov.querySelector('.qs-es');
     if(S.estop){es.textContent='Release E-Stop (hold 1 s)';var t=0;es.addEventListener('pointerdown',function(){t=setTimeout(function(){setEstop(false);feedback('ok');v2QuickClose()},1000)});['pointerup','pointercancel','pointerleave'].forEach(function(ev){es.addEventListener(ev,function(){clearTimeout(t)})})}
-    else{es.textContent='E-Stop';es.addEventListener('click',function(){setEstop(true);v2QuickClose()})}
+    else{es.textContent='E-Stop';es.addEventListener('click',function(){setEstop(true,'E-Stop button');v2QuickClose()})}
     ov.addEventListener('click',function(e){if(e.target===ov) v2QuickClose()});
     var sy=0;ov.querySelector('.qs-h').addEventListener('pointerdown',function(e){sy=e.clientY});
     ov.addEventListener('pointerup',function(e){if(sy&&e.clientY-sy<-30) v2QuickClose();sy=0});
@@ -10998,11 +11435,11 @@ return API;
   uiEvery(function(){v2UnCheck();v2UnPaint()},250);
 
   // landscape bar: Record / stop recording, the running time while it records
-  // ---- Voice commands (Settings › Voice): Android's speech recogniser, English; the app matches key words ----
+  // ---- Voice commands (Drive › Drive tools since build 294; was Settings › Voice): Android's speech recogniser, English; the app matches key words ----
   (function(){
-    var mic=$('#dbMic'),ov=$('#vov'),sw=$('#sVoice'),VO={on:false};
+    var mic=$('#dbMic'),ov=$('#vov'),sw=$('#dtVoice'),VO={on:false};
     function avail(){try{return !!(NB&&NB.voiceAvail&&NB.voiceAvail())}catch(_){return false}}
-    function paint(){var on=!!store.prefs.voice;if(sw){sw.setAttribute('aria-checked',String(on));var l=$('#sVoiceL');if(l) l.hidden=!on}
+    function paint(){var on=!!store.prefs.voice;if(sw){sw.setAttribute('aria-pressed',String(on));v2T(sw.querySelector('small'),on?'On':'Off');var l=$('#sVoiceL');if(l) l.hidden=!on}
       var show=on&&!!(NB&&NB.voiceStart);if(mic) mic.hidden=!show;document.documentElement.classList.toggle('vo-on',show)}
     function ovShow(t,sub){if(!ov) return;ov.hidden=false;v2T($('#vovT'),t);if(sub!==undefined) v2T($('#vovS'),sub)}
     function ovHide(){if(ov) ov.hidden=true}
@@ -11012,7 +11449,7 @@ return API;
       var n=a.filter(function(i){return /steer|servo/i.test(C.ch[i].name||'')||/servo/i.test(String((C.pf&&C.pf[i])||''))})[0];return n!==undefined?n:-1}
     // the words: the first alternative that matches wins
     var CMDS=[
-      [/\b(stop|halt|emergency|freeze)\b/,function(){setEstop(true);return 'E-Stop'}],
+      [/\b(stop|halt|emergency|freeze)\b/,function(){setEstop(true,'voice command');return 'E-Stop'}],
       [/\brelease\b/,function(){if(S.estop){setEstop(false);return 'E-Stop released'}return ''}],
       [/\blights? (on)\b|\bturn on( the)? lights?\b/,function(){var n=0;activeIdx().forEach(function(i){if(isLight(i)){setT(i,C.ch[i].bright||100,false);n++}});return n?'Lights on':''}],
       [/\blights? (off)\b|\bturn off( the)? lights?\b/,function(){var n=0;activeIdx().forEach(function(i){if(isLight(i)){setT(i,0,false);n++}});return n?'Lights off':''}],
@@ -11051,7 +11488,7 @@ return API;
       else if(e.type==='end'){VO.on=false;if(mic) mic.setAttribute('aria-pressed','false');setTimeout(function(){if(!VO.on) ovHide()},900)}
     };
     if(mic) v2Click('#dbMic',function(){if(VO.on){try{NB.voiceStop()}catch(_){}return}try{NB.voiceStart();feedback('tap')}catch(_){toast('Voice commands need the Android app.')}});
-    if(sw) v2Click('#sVoice',function(){store.prefs.voice=!store.prefs.voice;save();paint();
+    if(sw) v2Click('#dtVoice',function(){store.prefs.voice=!store.prefs.voice;save();paint();
       if(store.prefs.voice){if(!(NB&&NB.voiceStart)) toast('Voice commands need the Android app.');else if(!avail()) toast('No speech recogniser on this phone.',3000);else{try{NB.voicePrep&&NB.voicePrep()}catch(_){}}}feedback('tap')});
     paint();
   })();
@@ -11070,6 +11507,7 @@ return API;
     if(store.prefs.relink&&store.prefs.linkOn&&RH()&&!S.connected&&S.bt!==false&&!S.estop&&!bdEditing&&store.prefs.seen){
       link.click();toast('Reconnecting the hub from last time. Motors are at zero.',4000);
     }
+    // build 294: Auto connect hub is this reconnect (and the one when the link drops); build 293's Connect when the app opens is retired
   },900);
   // =====================================================================================
   /* landscape bar: fits between the hub pill and E-Stop, never covers either */
@@ -11120,7 +11558,7 @@ return API;
 
   // ---- Home: model card with the hub's ports around its picture (tap a port for a quick panel) + hub tools as rows ----
   var NH={slot:0,sh:null,tt:0};
-  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'};
+  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL',lg_cd:'Colour & distance sensor'};
   function nhPart(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
   function nhIc(d,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
   var NHI={bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17" />',bat:'<path d="M22 14v-4" /><rect x="2" y="6" width="16" height="12" rx="2" />',sig:'<path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V7"/>',
@@ -11587,9 +12025,47 @@ return API;
   roInit(document.getElementById('dTools'),'dtOrd');roInit(document.getElementById('nhTools'),'htOrd');roInit(document.getElementById('dgTools'),'dgOrd');
   window.mk6Reorder=function(which,ids){var box=document.getElementById(which==='hub'?'nhTools':which==='diag'?'dgTools':'dTools'),key=which==='hub'?'htOrd':which==='diag'?'dgOrd':'dtOrd';if(ids){store.prefs[key]=ids;roApply(box,key);save()}return roRows(box).map(function(r){return r.id})};
   // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
-  function sc2Paint(){var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver))}
-  (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();
-  uiEvery(function(){if(V2.v==='s-ctl') sc2Paint()},1000);
+  // build 294: Hub battery saver moved to Settings › Battery (5, 10, 15 min or Off), see saverStep
+
+  // ---- build 294: Settings › Connection › Wifi direct, for the old phone camera (MK6 IP Camera) when there is no WiFi network.
+  // This phone makes a WiFi Direct group named DIRECT-MK-Camera with its own password; the old phone joins it like any WiFi
+  // network (once; it joins again by itself next time) and MK6 finds the camera on it at port 8080. ----
+  (function(){
+    var WD={st:'off',msg:'',bad:false,find:false,tm:0},NAME='DIRECT-MK-Camera';
+    function pass(){var p=store.prefs;if(!p.wdPass){var c='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(10),r='';
+      try{crypto.getRandomValues(a)}catch(_){for(var i=0;i<10;i++) a[i]=Math.floor(Math.random()*4294967295)}for(var k=0;k<10;k++) r+=c[a[k]%c.length];p.wdPass=r;save()}return p.wdPass}
+    function has(){return !!(NB&&NB.wdStart)}
+    function say(m,bad){WD.msg=m||'';WD.bad=!!bad;paint()}
+    function start(){if(!has()){WD.st='off';say('Wifi direct works in the Android app.',true);return}
+      WD.st='starting';say('Starting Wifi direct\u2026');try{NB.wdStart(NAME,pass())}catch(_){WD.st='error';say('Wifi direct could not start on this phone.',true)}}
+    function stop(){clearTimeout(WD.tm);try{if(NB&&NB.wdStop) NB.wdStop()}catch(_){}WD.st='off';WD.find=false;say('')}
+    function find(quiet){clearTimeout(WD.tm);if(!(NB&&NB.wdFind)||WD.st!=='on') return;WD.find=true;if(!quiet) say('Looking for the camera\u2026');try{NB.wdFind(8080)}catch(_){WD.find=false}}
+    var WHY={wifi:'Turn on WiFi on this phone first. It does not need to join a network.',perm:'Allow Nearby devices (or Location) for MK6 Console, then turn Wifi direct on again.',
+      unsupported:'This phone does not support Wifi direct.',busy:'Wifi direct is busy. Turn it off and on again.',old:'Wifi direct needs Android 8 or newer.'};
+    window.mk6Wd=function(e){if(!e) return;
+      if(e.type==='state'){
+        if(e.state==='on'){WD.st='on';if(e.name) WD.name=e.name;if(e.pass) WD.pass=e.pass;say(store.prefs.wdCam?'':'Wifi direct is on. Join it from the old phone.');WD.tm=setTimeout(function(){find(true)},4000)}
+        else if(e.state==='error'){WD.st='error';say(WHY[e.why]||('Wifi direct could not start ('+(e.why||'error')+').'),true);if(e.why==='perm'||e.why==='wifi'){store.prefs.wd=false;save();paint()}}
+        else{WD.st='off';if(store.prefs.wd&&e.why==='lost'){say('Wifi direct stopped. Turning it on again\u2026');setTimeout(function(){if(store.prefs.wd&&WD.st==='off') start()},2500)}else paint()}
+      }else if(e.type==='cam'){WD.find=false;
+        if(e.addr&&/^192\.168\.49\.\d{1,3}:\d{2,5}$/.test(e.addr)){var nw=e.addr!==store.prefs.wdCam;store.prefs.wdCam=e.addr;save();say('');if(nw){toast('Camera found at '+e.addr+'. Camera widgets use it.',3500);feedback('ok')}}
+        else{say(store.prefs.wdCam?'The camera did not answer. Is MK6 IP Camera open on the old phone?':'No camera yet. Join '+(WD.name||NAME)+' from the old phone and open MK6 IP Camera.',!!store.prefs.wdCam);
+          if(store.prefs.wd&&WD.st==='on') WD.tm=setTimeout(function(){find(true)},20000)}}
+    };
+    function paint(){var b=$('#sWdBox'),on=!!store.prefs.wd;var sw=$('#sWd');if(sw&&sw.getAttribute('aria-checked')!==String(on)) sw.setAttribute('aria-checked',String(on));
+      if(!b) return;if(b.hidden===on) b.hidden=!on;if(!on) return;
+      v2T($('#sWdN'),WD.name||NAME);v2T($('#sWdP'),WD.pass||pass());var c=$('#sWdC'),cam=store.prefs.wdCam;v2T(c,cam||(WD.find?'Looking\u2026':'Not found yet'));v2Tog(c,'ok',!!cam);
+      var st=$('#sWdS');if(st){v2T(st,WD.msg);v2Tog(st,'bad',WD.bad)}
+      var fb=$('#sWdFind'),fd=WD.st!=='on'||WD.find;if(fb&&fb.disabled!==fd) fb.disabled=fd}
+    window.mk6WdPaint=paint;
+    v2Click('#sWd',function(){var on=!store.prefs.wd;store.prefs.wd=on;save();if(on) start();else stop();paint();feedback('tap')});
+    v2Click('#sWdFind',function(){find(false)});
+    // New password asks twice (the old phone has to join again with the new one)
+    v2Click('#sWdNew',function(){var bt=$('#sWdNew');if(!WD.sure){WD.sure=true;v2T(bt,'Tap again: new password');clearTimeout(WD.st2);WD.st2=setTimeout(function(){WD.sure=false;v2T(bt,'New password')},4000);return}
+      WD.sure=false;clearTimeout(WD.st2);v2T(bt,'New password');toast('New password. Join again from the old phone with it.',3500);store.prefs.wdPass='';WD.pass='';pass();if(store.prefs.wd){stop();store.prefs.wd=true;save();start()}paint();feedback('ok')});
+    if(store.prefs.wd) setTimeout(start,1500);
+    paint();
+  })();
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
   // build 215 · B: the board's Connect card uses the same action as Home; × hides it until the app restarts
   (function(){var g=$('#bdNoHubGo'),x=document.querySelector('#bdNoHub .bl-x');if(g) g.addEventListener('click',function(){var b=$('#nhConnGo');if(b) b.click()});
@@ -11621,8 +12097,8 @@ return API;
     if(!tb.hidden){var gi=-1;[].forEach.call(tb.querySelectorAll('button'),function(b,j){var on=+b.getAttribute('data-s')===NH.slot;if(on) gi=j;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
       if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){pillHap(tb);tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
     // picture: the model's photo, else the hub
-    // build 274: a LEGO hub shows its own picture (Technic or City)
-    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
+    // build 274: a LEGO hub shows its own picture (Technic or City; build 287 Move Hub)
+    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isMove(NH.slot)?'img/pf/lg_hubM.webp':isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
     pic.classList.toggle('ph',!!C.photo);pic.classList.toggle('off',!S.connected);
     // ports round the picture
@@ -11778,7 +12254,7 @@ return API;
   // ---- long notes fold to one line with an (i) button that opens them (checked on every screen as it is shown) ----
   function noteFold(){
     [].forEach.call(document.querySelectorAll('main .note, main p:not(.rec-stat)'),function(e){
-      if(e.classList.contains('nf')||e.closest('.nf-row,.kid-dlg,.bke,.v2-empty,.gp-padsn')||e.textContent.trim().length<=110) return;
+      if(e.classList.contains('nf')||e.classList.contains('set-note')||e.closest('.nf-row,.kid-dlg,.bke,.v2-empty,.gp-padsn')||e.textContent.trim().length<=110) return;
       var r=e.getBoundingClientRect();if(!r.width) return;
       var w=document.createElement('div');w.className='nf-row';e.parentNode.insertBefore(w,e);w.appendChild(e);e.classList.add('nf');
       var b=document.createElement('button');b.type='button';b.className='nf-i';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Show more');w.appendChild(b);
@@ -12079,8 +12555,8 @@ return API;
       if(!S.connected){toast(tr2('Connect the hub first.'));return}if(typeof runSeq==='function') runSeq(q.id)}
     function nextMode(d){var lm=store.prefs.lim||[];if(!lm.length) return;var i=(modeIdx()+(d||1)+lm.length)%lm.length,b=document.getElementById('limP'+i);if(b){b.click();v2Mode(true);toast(tr2(MDN[i]||'Mode'),1200)}}
     function pow(d){C.limit=Math.max(10,Math.min(100,(C.limit||100)+d));save();if(typeof syncSettings==='function') syncSettings();v2Mode(true);toast(tr2('Power')+' '+C.limit+'%',1200)}
-    function act(a,dir){noteInput();
-      if(a==='estop'){if(!S.estop) setEstop(true);return}
+    function act(a,dir,src){noteInput();
+      if(a==='estop'){if(!S.estop) setEstop(true,src||'gamepad');return}
       if(a==='stop'){zeroAll();return}
       if(a==='mode'){nextMode(dir||1);return}
       if(a==='pow'){pow(dir<0?-10:10);return}
@@ -12454,7 +12930,7 @@ try{
   },true);
   // Short vibration when a slider passes through 0 (follows the Vibration setting)
   function tick(){
-    var hp=window.mk6Pref?window.mk6Pref('haptic')!==false:true; // build 257: was a parse of the whole saved store on every tick
+    var hp=window.mk6HapT?window.mk6HapT():window.mk6Pref?window.mk6Pref('haptic')!==false:true; // build 257: was a parse of the whole saved store on every tick; 293: Vibrate for
     if(!hp) return;
     var nb=window.MK6Bridge;
     if(nb&&nb.haptic){try{nb.haptic('tick')}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(window.mk6HapMs?window.mk6HapMs(13):13)}catch(_){}}

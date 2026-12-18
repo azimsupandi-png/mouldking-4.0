@@ -38,6 +38,8 @@ interface DirectHub {
     void panic(java.util.function.LongConsumer sleep);
     void zero(int port);
     void requestPosition(int port);
+    /** Build 292: LEGO hubs: turn the motor slowly each way until it stops, to find the ends (-1 stops it). */
+    default void findEnds(int port) {}
     /** Servo {lo, hi, speed %, centre} and end stops {hi, lo} per port in position units, null = off. */
     void configure(double[][] servoCfg, int[][] endCfg);
     void setStallMode(int mode);

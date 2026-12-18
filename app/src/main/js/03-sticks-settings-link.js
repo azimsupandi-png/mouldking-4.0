@@ -301,7 +301,7 @@
     var h=C.hubs.slice();h[s]=v;if(ty) C.hubT[s]=ty;
     if(C.hubT[s]===5&&was!==5) mk5Names(s);
     // build 273: LEGO hubs are told apart by their Bluetooth address, so two can share a module number
-    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&C.hubT[s]!==22&&C.hubT[s]!==24) h[t]=-1;
+    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&!isLego(s)) h[t]=-1;
     C.hubs=cleanHubs(h,C.hubT);
     stopPlay(true);
     for(var i=0;i<NMAX;i++) if(!isActive(i)){rt.t[i]=0;rt.o[i]=0;if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}}
@@ -783,7 +783,10 @@
   var wantLink=false,resumeAt=0,relinkTries=0;
   // battery: keep the screen awake while a hub is linked, and for 2 minutes after it stops; then let the phone dim as usual
   var AWK={on:null,tm:0};
-  function awake(on){clearTimeout(AWK.tm);if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
+  // build 294: Settings › Display › Keep screen on: On (never dims while the app is open, the default) or Off (the phone dims as usual)
+  function awake(on){clearTimeout(AWK.tm);var kp=store.prefs.keep;
+    if(kp==='on'||kp==='off'){var w=kp==='on';if(AWK.on!==w){AWK.on=w;try{NB&&NB.keepAwake&&NB.keepAwake(w)}catch(_){}}return}
+    if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
     AWK.tm=setTimeout(function(){if(S.connected) return;AWK.on=false;try{NB&&NB.keepAwake&&NB.keepAwake(false)}catch(_){}},120000)}
   window.onHubState=function(s){
     setTimeout(function(){awake(!!S.connected)},0);
@@ -816,6 +819,10 @@
     es.setAttribute('aria-pressed',String(S.estop));
     es.textContent=S.estop?'Release':'E-Stop';es.setAttribute('aria-label',S.estop?'Release emergency stop':'Emergency stop');
     banner.hidden=!S.estop;
+    // build 289: the banner names what turned E-Stop on (Volume Up, the gamepad, the colour & distance sensor...)
+    if(S.estop) banner.textContent='E-Stop is on ('+(S.esWhy||'Volume Up')+'). Every channel is locked at 0. Tap here to release.';
+    // build 292: the LEGO hubs hear of E-Stop too, so a motor stops at once without its slow-down ramp
+    if(paintEstop.was!==!!S.estop){paintEstop.was=!!S.estop;if(S.connected) sendHallCfg()}
     paintLamps();
     syncLock();paintRec();
   }
@@ -845,8 +852,9 @@
     var a=bbLoad();a.unshift(rec);a=a.slice(0,3);try{localStorage.setItem(BBK,JSON.stringify(a))}catch(e){}
     BBX.buf=[];
   }
-  function setEstop(on){
+  function setEstop(on,why){
     if(S.estop===on) return;
+    if(on) S.esWhy=why||'';
     setTimeout(function(){if(window.mk6PadEv) window.mk6PadEv(on?'estop':'estopoff')},0);
     if(on) bbSave();
     S.estop=on;
@@ -856,10 +864,11 @@
     live.textContent=S.estop?'E-Stop is on: every channel is locked at 0':'E-Stop released';
     feedback(S.estop?'estop':'release');
   }
-  es.addEventListener('click',function(){setEstop(!S.estop)});
+  es.addEventListener('click',function(){setEstop(!S.estop,'E-Stop button')});
   // The on-screen E-Stop button is gone: Volume Up turns E-Stop on (MainActivity sends the key here),
   // and only a tap on the red banner releases it, so a second panic press never restarts the motors.
-  window.mk6VolUp=function(){if(!S.estop) setEstop(true);else toast('E-Stop is on. Tap the red banner to release it.')};
+  window.mk6Awake=function(){awake(!!S.connected)};
+  window.mk6VolUp=function(w){if(!S.estop) setEstop(true,w||'Volume Up');else toast('E-Stop is on. Tap the red banner to release it.')};
   banner.setAttribute('tabindex','0');
   banner.addEventListener('click',function(){if(S.estop){setEstop(false);feedback('ok')}});
   banner.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&S.estop){e.preventDefault();setEstop(false)}});
@@ -880,12 +889,16 @@
   }
 
   // battery saver: after 5 s with every output at 0 the radio advertises less often; the first non-zero frame brings full rate back
+  // build 294: Settings › Battery › Hub battery saver 5, 10 or 15 min: after that long with every output at 0 the app
+  // disconnects from the hubs (LEGO hubs then switch themselves off); Connect drives again
   var SAV={idle:false,since:0};
   function saverStep(moving,now){
-    var on=!!store.prefs.saver&&RH()&&!!(NB&&NB.idle)&&S.connected&&hubMsg!=='Pairing…';
+    var mn=+store.prefs.saverMin||0,on=mn>0&&RH()&&S.connected&&hubMsg!=='Pairing…';
     if(!on||moving){SAV.since=0;if(SAV.idle){SAV.idle=false;try{NB.idle(false)}catch(_){}}return}
     if(!SAV.since) SAV.since=now;
-    if(!SAV.idle&&now-SAV.since>5000){SAV.idle=true;try{NB.idle(true)}catch(_){}}
+    if(!SAV.idle&&NB.idle&&now-SAV.since>5000){SAV.idle=true;try{NB.idle(true)}catch(_){}}
+    if(now-SAV.since>mn*60000*(window.__mk6SavScale||1)&&!S.play&&!S.rec&&!bdEditing){SAV.since=0;if(SAV.idle){SAV.idle=false;try{NB.idle(false)}catch(_){}}
+      link.click();feedback('warn');toast('Hubs disconnected after '+mn+' minutes without driving, to save their batteries. Tap Connect to drive again.',7000)}
   }
   window.mk6Saver=function(){return SAV.idle};
   function tick(){
@@ -1141,7 +1154,15 @@
   })();
   syncSeq();
   // build 159: one short vibration per kind of action (follows the Vibration setting)
-  function mk6Hap(kind){if(store.prefs.haptic===false) return;hapSend();var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
+  // build 293: Vibrate for: All touches, or Warnings only (E-Stop, a lost hub, warnings and tip-over still buzz)
+  // build 294: Vibration On (taps and warnings), On tap (taps only), Warning only, Off (haptic false)
+  function hapT(){return store.prefs.haptic!==false&&store.prefs.hapFor!=='warn'}
+  function hapW(){return store.prefs.haptic!==false&&store.prefs.hapFor!=='tap'}
+  window.mk6HapT=hapT;window.mk6HapW=hapW;var HAPWARN={estop:1,lost:1,warn:1,idle:1};
+  // build 293: Stick end click: one tick when an on-screen stick reaches full power, one when it is back in the middle
+  function stkEnd(o,m){if(!o) return;var e=m>=.97?2:m<=.06?0:1;if(e===o.e) return;var was=o.e;o.e=e;if(e===2) o.far=1;
+    var on=store.prefs.endClk!==false&&hapT();if(e===0){var f=o.far;o.far=0;if(on&&f&&was!=null) mk6Hap('tap')}else if(e===2&&on&&was!==2) mk6Hap('limit')}
+  function mk6Hap(kind){if(!hapT()) return;hapSend();var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
     if(NB&&NB.haptic){try{NB.haptic(kind)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(hapMs(ms))}catch(_){}}}
   // build 273: Vibration strength (Light 1, Normal 2, Strong 3); the app passes it to the phone, a browser makes each buzz longer
   function hapLvl(){var v=store&&store.prefs?+store.prefs.hapS:2;return v>=1&&v<=3?v:2}
@@ -1154,8 +1175,10 @@
 
   // ---- Feedback (sound, vibration), toast, safety ----
   var AC=null, toastEl=$('#toast'), toastTimer=0;
+  // build 294: Settings › Sound › App volume (0-100 %, 100 % = the loudness before)
+  function appVol(){var v=+store.prefs.vol;return isFinite(v)?Math.max(0,Math.min(100,v))/100:1}
   function beep(freqs,dur){
-    if(!store.prefs.sound) return;
+    var av=appVol();if(!av) return;
     try{
       AC=AC||new (window.AudioContext||window.webkitAudioContext)();
       if(AC.state==='suspended'&&AC.resume) AC.resume();
@@ -1163,7 +1186,7 @@
       freqs.forEach(function(f,i){
         var o=AC.createOscillator(),g=AC.createGain(),st=t+i*dur;
         o.type='square';o.frequency.value=f;
-        g.gain.setValueAtTime(0.07,st);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
+        g.gain.setValueAtTime(0.07*av,st);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
         o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+dur);
       });
     }catch(e){}
@@ -1172,13 +1195,13 @@
   var FBLAST={};
   // a short click, used by the dial selector for each position (follows the Sound setting)
   function clickSnd(){
-    if(!store.prefs.sound) return;
+    var av=appVol();if(!av) return;
     try{
       AC=AC||new (window.AudioContext||window.webkitAudioContext)();
       if(AC.state==='suspended'&&AC.resume) AC.resume();
       var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
       o.type='square';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(700,t+.025);
-      g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
+      g.gain.setValueAtTime(.06*av,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
       o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.035);
     }catch(e){}
   }
@@ -1186,7 +1209,7 @@
     var f=FB[kind];if(!f) return;
     if(kind==='warn'||kind==='idle'){var nw=Date.now();if(nw-(FBLAST.w||0)<2500) return;FBLAST.w=nw}
     if(f[0].length) beep(f[0],f[1]);
-    if(store.prefs.haptic&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
+    if((HAPWARN[kind]?hapW():hapT())&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
   }
   // a toast with Undo for 6 s after something is deleted
   var UNDO={el:null,tm:0};
@@ -1782,6 +1805,7 @@
     var kn=document.createElement('div');kn.className='knob rest';jp.appendChild(kn);
     var pid=null;
     var geo=null, jq=null, jraf=0;
+    var jse={};
     var jgeo=function(){var r=jp.getBoundingClientRect();geo={cx:r.left+r.width/2,cy:r.top+r.height/2,R:Math.max(8,(r.width-kn.offsetWidth*0.6)/2-7)}};
     var jmove=function(e){
       if(e&&e.type==='pointermove'){jq={clientX:e.clientX,clientY:e.clientY};if(!jraf) jraf=requestAnimationFrame(function(){jraf=0;if(jq&&pid!==null){var q=jq;jq=null;jstep(q)}});return}
@@ -1798,7 +1822,7 @@
       kn.style.transform='translate('+dx+'px,'+dy+'px)';
       it.y=-dy/R;
       var sh=jshape((tiltOk&&tiltActive())?tiltVal():dx/R,-dy/R,jc);
-      noteInput();applyJoy(it,sh[0],sh[1]);
+      noteInput();applyJoy(it,sh[0],sh[1]);stkEnd(jse,Math.min(1,Math.hypot(dx,dy)/R));
     };
     jp.addEventListener('pointerdown',function(e){
       pid=e.pointerId;geo=null;try{jp.setPointerCapture(e.pointerId)}catch(_){}
@@ -1811,7 +1835,7 @@
       pid=null;
       if(tiltOk&&BD_TILT.cur===it) BD_TILT.cur=null;
       if(hold) return;
-      kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);
+      kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);stkEnd(jse,0);
     };
     jp.addEventListener('pointerup',jend);jp.addEventListener('pointercancel',jend);
     if(hold) applyJoy(it,0,0);

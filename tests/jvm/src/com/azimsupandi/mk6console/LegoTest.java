@@ -103,6 +103,54 @@ public final class LegoTest {
         eq("remote released", LegoProtocol.remoteKey(b(0x00)), "krel");
         eq("remote other", LegoProtocol.remoteKey(b(0x33)), null);
         eq("port value too short", LegoProtocol.parse(b(0x04, 0x00, 0x45, 0x01)), null);
+        // build 287: Move Hub tilt sensor (two signed bytes, side negated) and the colour & distance sensor 88007
+        eq("move tilt", java.util.Arrays.toString(LegoProtocol.moveTiltOf(b(0x05, 0xF6))), "[-5, -10]");
+        eq("move tilt short", LegoProtocol.moveTiltOf(b(0x05)) == null, true);
+        LegoProtocol.In cd = LegoProtocol.parse(b(0x08, 0x00, 0x45, 0x02, 0x09, 0x03, 0x00, 0x02));
+        eq("sensor report parsed", cd != null && cd.port == 2 && cd.raw.length == 4, true);
+        eq("red at 3 plus a half", java.util.Arrays.toString(LegoProtocol.sensorOf(37, cd.raw)), "[9, 68]");
+        eq("no colour, touching", java.util.Arrays.toString(LegoProtocol.sensorOf(37, b(0xFF, 0x00, 0x00, 0x00))), "[-1, 0]");
+        eq("far", java.util.Arrays.toString(LegoProtocol.sensorOf(37, b(0xFF, 0x0A, 0x00, 0x00))), "[-1, 234]");
+        eq("technic colour", java.util.Arrays.toString(LegoProtocol.sensorOf(61, b(0x06))), "[6, -1]");
+        eq("technic colour none", java.util.Arrays.toString(LegoProtocol.sensorOf(61, b(0xFF))), "[-1, -1]");
+        eq("technic distance", java.util.Arrays.toString(LegoProtocol.sensorOf(62, b(0x2C, 0x01))), "[-1, 300]");
+        eq("is sensor", LegoProtocol.isSensor(37) && LegoProtocol.isSensor(62) && !LegoProtocol.isSensor(39), true);
+        eq("sensor mode", LegoProtocol.sensorMode(37) + " " + LegoProtocol.sensorMode(61), "8 0");
+        eq("move motor counts turns", LegoProtocol.isTacho(39), true);
+
+        // build 292: hub warnings, hub ramp, end states, the motor's own zero, readings, heading and drive straight
+        eq("alert updates", LegoProtocol.hex(LegoProtocol.alertUpdates(LegoProtocol.ALERT_LOW_VOLTAGE)), "05 00 03 01 01");
+        LegoProtocol.In al = LegoProtocol.parse(b(0x06, 0x00, 0x03, 0x01, 0x04, 0xFF));
+        eq("low voltage alert", al != null && al.type == LegoProtocol.HUB_ALERT && al.event == 1 && al.value == 1, true);
+        LegoProtocol.In ok = LegoProtocol.parse(b(0x06, 0x00, 0x03, 0x02, 0x04, 0x00));
+        eq("high current fine", ok != null && ok.event == 2 && ok.value == 0, true);
+        eq("alert not an update", LegoProtocol.parse(b(0x05, 0x00, 0x03, 0x01, 0x01)), null);
+        eq("acc time", LegoProtocol.hex(LegoProtocol.accTime(1, 600)), "09 00 81 01 11 05 58 02 00");
+        eq("dec time", LegoProtocol.hex(LegoProtocol.decTime(0, 400)), "09 00 81 00 11 06 90 01 00");
+        eq("ramp capped", LegoProtocol.hex(LegoProtocol.accTime(0, 9000)), "09 00 81 00 11 05 B8 0B 00");
+        eq("profile flags", LegoProtocol.profileOf(600, 0) + " " + LegoProtocol.profileOf(0, 400) + " " + LegoProtocol.profileOf(1, 1) + " " + LegoProtocol.profileOf(0, 0), "1 2 3 0");
+        eq("speed with ramp", LegoProtocol.hex(LegoProtocol.speed(0, -50, 100, 3)), "09 00 81 00 11 07 CE 64 03");
+        eq("speed as before", LegoProtocol.hex(LegoProtocol.speed(0, 50, 100)), LegoProtocol.hex(LegoProtocol.speed(0, 50, 100, 0)));
+        eq("hold at", LegoProtocol.hex(LegoProtocol.holdAt(2, -90)), "0E 00 81 02 11 0D A6 FF FF FF 1E 64 7E 00");
+        eq("preset at", LegoProtocol.hex(LegoProtocol.presetAt(1, 37)), "0B 00 81 01 11 51 02 25 00 00 00");
+        eq("absolute motors", LegoProtocol.hasAbsolute(46) && LegoProtocol.hasAbsolute(47) && !LegoProtocol.hasAbsolute(38) && !LegoProtocol.hasAbsolute(39), true);
+        eq("abs angle", LegoProtocol.absOf(b(0xA6, 0xFF)), -90);
+        eq("abs 180", LegoProtocol.absOf(b(0xB4, 0x00)), -180);
+        eq("voltage technic", LegoProtocol.voltageMv(true, b(0x8A, 0x0D)), 8138);
+        eq("voltage city", LegoProtocol.voltageMv(false, b(0x2D, 0x0C)), 7698);
+        eq("current technic", LegoProtocol.currentMa(true, b(0x48, 0x03)), 856);
+        eq("temperature", LegoProtocol.tempTenths(b(0x36, 0x01)), 310);
+        eq("heading", LegoProtocol.headingOf(b(0x03, 0x00, 0, 0, 0, 0)), -3);
+        eq("angle diff wraps", LegoProtocol.angleDiff(170, -175) + " " + LegoProtocol.angleDiff(-175, 170) + " " + LegoProtocol.angleDiff(10, 3), "-15 15 7");
+        eq("same way", LegoProtocol.sameWay(0.8f, 0.75f) && LegoProtocol.sameWay(-0.5f, -0.5f), true);
+        eq("not same way", LegoProtocol.sameWay(0.8f, -0.8f) || LegoProtocol.sameWay(0.8f, 0.3f) || LegoProtocol.sameWay(0f, 0.5f), false);
+        float[] st = LegoProtocol.straight(0.5f, 0.5f, 3, 2);
+        eq("turned right: right track faster", st[1] > 0.5f && st[0] < 0.5f, true);
+        float[] sb = LegoProtocol.straight(-0.5f, -0.5f, 3, 2);
+        eq("backward too: right runs more forward", sb[1] > -0.5f && sb[0] < -0.5f, true);
+        eq("strong is stronger", LegoProtocol.straight(1f, 1f, 5, 3)[1] - 1f <= 0f && LegoProtocol.straight(0.5f, 0.5f, 5, 3)[1] > LegoProtocol.straight(0.5f, 0.5f, 5, 1)[1], true);
+        eq("correction capped", LegoProtocol.straight(0.5f, 0.5f, 90, 3)[1], 0.65f);
+        eq("device names", LegoProtocol.deviceName(20) + "/" + LegoProtocol.deviceName(60), "voltage/hub temperature");
 
         // hub list text
         HubSpec s = HubSpec.parse("L4=90:84:2b:00:00:01,L2=90:84:2B:00:00:02,0");

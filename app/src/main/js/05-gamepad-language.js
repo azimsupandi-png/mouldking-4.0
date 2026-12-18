@@ -258,7 +258,7 @@
     // every mapping button moves the highlight on the Gamepad page when pressed (not only the D-pad)
     GP.hl=GP.hl||{};
     if(window.v2GpPress&&ed) PAD_BTNS.forEach(function(b){var x=g.buttons[b],dn=!!(x&&(x.pressed||x.value>.5));if(dn&&!GP.hl[b]) try{window.v2GpPress(b)}catch(_){}GP.hl[b]=dn});
-    if(padEdge(g,8)) setEstop(true);
+    if(padEdge(g,8)) setEstop(true,'gamepad');
     if(padEdge(g,9)) setEstop(false);
     var m=C.pad.map||{};
     // L1 + button shortcuts: while L1 is held those buttons do their shortcut, not their own job; with any shortcut set, L1 is the shortcut key only

@@ -1,6 +1,14 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:294,items:[["better","Settings has a new layout: Display, Sound, Vibration, Connection, Battery, Safety, Backup & data, Help & about."],["new","Display: Font type (App font or System), Text size (Small, Medium, Large), Animation (Auto, On, Off) and Keep screen on (On or Off)."],["new","Sound: App volume and System volume sliders. The volume keys are now always E-Stop, and Voice commands moved to Drive tools."],["new","Vibration: On, On tap, Warning only or Off, and Vibration strength (Soft, Normal, High). Warnings are E-Stop, lost hub, low battery, tip-over, motor stall, weak signal and high temperature."],["new","Connection: Auto connect hub, Bluetooth, and Wifi direct: this phone makes its own WiFi network so an old phone with MK6 IP Camera can be the camera where there is no WiFi."],["new","Battery: Hub battery saver disconnects the hubs after 5, 10 or 15 minutes without driving, and Hub low battery warning at 5, 10, 20 or 30 % or Off."]]},
+    {b:293,items:[["better","Settings is now seven rows in two groups (Driving, App); each opens its own page: Safety, Controls, Hubs & connection, Vibration & sound, Display, Backup & data, Help & about. Search still finds every setting."],["new","Vibration & sound: Vibrate for (All touches or Warnings only), Stick end click (a tick at full power and back at the middle), and Try the warning buzzes (E-Stop, lost hub, low battery, tip-over)."],["new","Hubs & connection: Connect when the app opens, Weak signal warning on or off, and Low hub battery warning at Off, 10, 15, 20, 25 or 30 %. A low hub battery now also buzzes."],["new","Controls: Volume buttons makes Volume Down an E-Stop key too (Volume Up always is). Display: Keep screen on: Driving (as before), Always, or Phone."]]},
+    {b:292,items:[["new","LEGO hubs: the hub's own warnings (low voltage, high current, weak signal, over power) light up in Settings, Hubs, and an orange message shows at the top. You can have a warning stop every motor instead."],["new","Settings, Hubs: voltage, current and (Technic Hub) temperature for each LEGO hub."],["new","LEGO motors: a hub ramp for a smooth start and stop done in the hub, and a choice of brake, hold or coast when you let go (Channel settings)."],["new","Servo and end stops on LEGO hubs: Find ends turns the motor slowly each way until it stops, then offers the ends and centre. L and XL motors can count from their own zero, so the centre stays after the hub restarts."],["new","Drive straight: the Technic Hub's gyro keeps a tracked model on its heading while both tracks go the same way."],["new","Track markers: a coloured tile under the colour & distance sensor can make the model wait, slow down, reverse, stop or E-Stop."]]},
+    {b:291,items:[["fix","Sensor settings now stay the same everywhere: a change in Hub wiring shows at once on the port's card in Channels & motors and in Settings, Hubs, and the other way round. Before, a card already open kept the old setting."],["better","Tilt meter: with no reading it says why (not connected, no Technic Hub or Move Hub in the model, or the hub has sent no tilt reading yet), and a tap on it says what to do. Link diagnostics notes the hub's first tilt reading."]]},
+    {b:290,items:[["new","Model settings, Channels & motors: a port with the colour & distance sensor now shows the sensor's reading and its settings (stop when closer than, stop on colour, then), not motor controls."],["fix","Hub wiring: the cable now goes into the back of the LEGO Motor M, the LEGO Motor L and the colour & distance sensor, where the real cable comes out."]]},
+    {b:289,items:[["fix","The red E-Stop banner now says what turned E-Stop on, for example \"sensor on B1: something 4 cm away\", Volume Up, the gamepad, a LEGO hub button or the LEGO remote. Before, it always said Volume Up."]]},
+    {b:288,items:[["new","Colour & distance sensor settings: stop when something comes closer than a set distance, or when the sensor sees a set colour. Then pick what happens: E-Stop, stop the motors, next mode, a quick sequence or record. In Hub wiring (tap the sensor) and in Settings, Hubs"],["better","The sensor works on every LEGO hub: Technic hub, City hub and Move Hub. Two LEGO hubs in one model now both fill in Hub wiring by themselves. Its port card in Hub wiring shows the reading and the sensor settings in place of motor buttons (untested on a real sensor)"]]},
+    {b:287,items:[["new","LEGO Move Hub (BOOST 88006): its own hub type. Find hub knows it, Hub wiring shows the Move Hub picture with the built-in motors A and B and the C and D sockets, and Home shows the Move Hub"],["new","LEGO colour & distance sensor (BOOST 88007) on a LEGO hub port: Hub wiring draws it, its eyes glow in the colour it sees, and its label shows the colour and the distance in mm; Settings \u203a Hubs shows the reading too"],["new","Move Hub: battery, signal, green button, hub light, tilt meter and tip-over stop work as on the Technic hub (untested on a real Move Hub)"]]},
     {b:286,items:[["better","Back to build 283: the machine icons (284) and the six LEGO widgets of 285 (slope hold, bump stop, current and voltage, trip log, Find ends, tilt buzz) are taken out; everything else is as in build 283"]]},
     {b:283,items:[["fix","Tilt meter: the bubble level now fills its card, with the readings beside it on a wide card; on a normal-size card the readings take one line under it and Level moves up next to the title"]]},
     {b:282,items:[["new","Tilt meter is now a bubble level: the bubble shows side and front lean together and leaves a short trail"],["new","Tilt meter: drag the red ring's knob to set the tip-over stop (15 to 45°, past the edge turns it off)"],["new","Tilt meter: Level here makes the model's present lean read 0°; the tip-over stop counts from there too"],["better","Tip-over stop has 5° steps from 15° to 45° in Settings, Hubs"]]},
@@ -265,9 +273,9 @@
   // build 164: summaries on the two Experience rows
   window.mk6SetSum=function(){
     var on=function(id){var b=$('#'+id);return b&&b.getAttribute('aria-checked')==='true'};
-    var d=[on('sLight')?'Light theme':'Dark theme'];var tx=$('#sText small');if(tx&&tx.textContent) d.push(tx.textContent);
-    v2T($('#sDispV'),d.join(' · '));
-    v2T($('#sCtlV'),on('sFb')||on('sSnd')?'On':'Off');
+    // build 293: the Display row's grey line starts with the theme; the other rows say what their page holds
+    var th=store.prefs.hc?'Outdoor theme':store.prefs.ui==='auto'?'Auto theme':store.prefs.ui==='light'?'Light theme':'Dark theme';v2T($('#sDispV'),th);
+    var dsub=$('#sDisp .li-sub');if(dsub&&dsub.lastChild&&dsub.lastChild.nodeType===3){var fz=store.prefs.fs||100,dtx=' \u00b7 '+(store.prefs.font==='sys'?'system font':'app font')+', text '+(fz>=120?'large':fz<=90?'small':'medium');if(dsub.lastChild.nodeValue!==dtx) dsub.lastChild.nodeValue=dtx}
     // build 227: last backup age, and a New badge on What's new after an update
     var bv=$('#sBkV');if(bv){var lb=store.prefs.lastBackup,dy=lb?Math.floor((Date.now()-lb)/864e5):-1;v2T(bv,lb?(dy<1?'Today':dy===1?'Yesterday':dy+' days ago'):'No backup yet');var bw=!lb||dy>7;if(bv.classList.contains('warn')!==bw) bv.classList.toggle('warn',bw)}
     var nv=$('#sNewV'),cb=CHANGES[0].b,sn=0;try{sn=+localStorage.getItem('mk6wnSeen')||0;if(!sn){sn=cb;localStorage.setItem('mk6wnSeen',String(cb))}}catch(_){}
@@ -280,7 +288,7 @@
   // build 227: Settings rows get coloured icon tiles like Home and Drive
   (function(){var K=['#EF9F27','#3b8fe0','#9b6cf0','#3fe0a6','#7c8698','#1D9E75','#E24B4A','#ffc400','#5aa9ff','#c78bff'],i=0;
     [].forEach.call(document.querySelectorAll('#scrSet .v2-li'),function(li){var ic=li.firstElementChild;if(!ic||ic.tagName.toLowerCase()!=='svg'||!ic.classList.contains('ic')) return;
-      li.classList.add('ic-tile');li.style.setProperty('--k',K[i++%K.length])})})();
+      li.classList.add('ic-tile');if(!li.style.getPropertyValue('--k')) li.style.setProperty('--k',K[i++%K.length])})})();
   [0,1,2].forEach(function(i){var b=$('#limP'+i);if(b) mdHold(b,i)});
   (function(){var row=$('#dMode');if(row) Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){mdHold(b,+b.getAttribute('data-lp'))})})();
 
@@ -535,7 +543,7 @@
     tile('vibe',store.prefs.ui==='light'?'Dark theme':'Light theme',false,function(){$('#sLight').click()});
     var es=ov.querySelector('.qs-es');
     if(S.estop){es.textContent='Release E-Stop (hold 1 s)';var t=0;es.addEventListener('pointerdown',function(){t=setTimeout(function(){setEstop(false);feedback('ok');v2QuickClose()},1000)});['pointerup','pointercancel','pointerleave'].forEach(function(ev){es.addEventListener(ev,function(){clearTimeout(t)})})}
-    else{es.textContent='E-Stop';es.addEventListener('click',function(){setEstop(true);v2QuickClose()})}
+    else{es.textContent='E-Stop';es.addEventListener('click',function(){setEstop(true,'E-Stop button');v2QuickClose()})}
     ov.addEventListener('click',function(e){if(e.target===ov) v2QuickClose()});
     var sy=0;ov.querySelector('.qs-h').addEventListener('pointerdown',function(e){sy=e.clientY});
     ov.addEventListener('pointerup',function(e){if(sy&&e.clientY-sy<-30) v2QuickClose();sy=0});
@@ -804,11 +812,11 @@
   uiEvery(function(){v2UnCheck();v2UnPaint()},250);
 
   // landscape bar: Record / stop recording, the running time while it records
-  // ---- Voice commands (Settings › Voice): Android's speech recogniser, English; the app matches key words ----
+  // ---- Voice commands (Drive › Drive tools since build 294; was Settings › Voice): Android's speech recogniser, English; the app matches key words ----
   (function(){
-    var mic=$('#dbMic'),ov=$('#vov'),sw=$('#sVoice'),VO={on:false};
+    var mic=$('#dbMic'),ov=$('#vov'),sw=$('#dtVoice'),VO={on:false};
     function avail(){try{return !!(NB&&NB.voiceAvail&&NB.voiceAvail())}catch(_){return false}}
-    function paint(){var on=!!store.prefs.voice;if(sw){sw.setAttribute('aria-checked',String(on));var l=$('#sVoiceL');if(l) l.hidden=!on}
+    function paint(){var on=!!store.prefs.voice;if(sw){sw.setAttribute('aria-pressed',String(on));v2T(sw.querySelector('small'),on?'On':'Off');var l=$('#sVoiceL');if(l) l.hidden=!on}
       var show=on&&!!(NB&&NB.voiceStart);if(mic) mic.hidden=!show;document.documentElement.classList.toggle('vo-on',show)}
     function ovShow(t,sub){if(!ov) return;ov.hidden=false;v2T($('#vovT'),t);if(sub!==undefined) v2T($('#vovS'),sub)}
     function ovHide(){if(ov) ov.hidden=true}
@@ -818,7 +826,7 @@
       var n=a.filter(function(i){return /steer|servo/i.test(C.ch[i].name||'')||/servo/i.test(String((C.pf&&C.pf[i])||''))})[0];return n!==undefined?n:-1}
     // the words: the first alternative that matches wins
     var CMDS=[
-      [/\b(stop|halt|emergency|freeze)\b/,function(){setEstop(true);return 'E-Stop'}],
+      [/\b(stop|halt|emergency|freeze)\b/,function(){setEstop(true,'voice command');return 'E-Stop'}],
       [/\brelease\b/,function(){if(S.estop){setEstop(false);return 'E-Stop released'}return ''}],
       [/\blights? (on)\b|\bturn on( the)? lights?\b/,function(){var n=0;activeIdx().forEach(function(i){if(isLight(i)){setT(i,C.ch[i].bright||100,false);n++}});return n?'Lights on':''}],
       [/\blights? (off)\b|\bturn off( the)? lights?\b/,function(){var n=0;activeIdx().forEach(function(i){if(isLight(i)){setT(i,0,false);n++}});return n?'Lights off':''}],
@@ -857,7 +865,7 @@
       else if(e.type==='end'){VO.on=false;if(mic) mic.setAttribute('aria-pressed','false');setTimeout(function(){if(!VO.on) ovHide()},900)}
     };
     if(mic) v2Click('#dbMic',function(){if(VO.on){try{NB.voiceStop()}catch(_){}return}try{NB.voiceStart();feedback('tap')}catch(_){toast('Voice commands need the Android app.')}});
-    if(sw) v2Click('#sVoice',function(){store.prefs.voice=!store.prefs.voice;save();paint();
+    if(sw) v2Click('#dtVoice',function(){store.prefs.voice=!store.prefs.voice;save();paint();
       if(store.prefs.voice){if(!(NB&&NB.voiceStart)) toast('Voice commands need the Android app.');else if(!avail()) toast('No speech recogniser on this phone.',3000);else{try{NB.voicePrep&&NB.voicePrep()}catch(_){}}}feedback('tap')});
     paint();
   })();
@@ -876,6 +884,7 @@
     if(store.prefs.relink&&store.prefs.linkOn&&RH()&&!S.connected&&S.bt!==false&&!S.estop&&!bdEditing&&store.prefs.seen){
       link.click();toast('Reconnecting the hub from last time. Motors are at zero.',4000);
     }
+    // build 294: Auto connect hub is this reconnect (and the one when the link drops); build 293's Connect when the app opens is retired
   },900);
   // =====================================================================================
   /* landscape bar: fits between the hub pill and E-Stop, never covers either */
@@ -926,7 +935,7 @@
 
   // ---- Home: model card with the hub's ports around its picture (tap a port for a quick panel) + hub tools as rows ----
   var NH={slot:0,sh:null,tt:0};
-  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL'};
+  var NHPART={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL',lg_cd:'Colour & distance sensor'};
   function nhPart(i){return (Array.isArray(C.pf)&&C.pf[i])||''}
   function nhIc(d,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
   var NHI={bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17" />',bat:'<path d="M22 14v-4" /><rect x="2" y="6" width="16" height="12" rx="2" />',sig:'<path d="M5 18v-2M9.5 18v-5M14 18v-8M18.5 18V7"/>',
@@ -1393,9 +1402,47 @@
   roInit(document.getElementById('dTools'),'dtOrd');roInit(document.getElementById('nhTools'),'htOrd');roInit(document.getElementById('dgTools'),'dgOrd');
   window.mk6Reorder=function(which,ids){var box=document.getElementById(which==='hub'?'nhTools':which==='diag'?'dgTools':'dTools'),key=which==='hub'?'htOrd':which==='diag'?'dgOrd':'dtOrd';if(ids){store.prefs[key]=ids;roApply(box,key);save()}return roRows(box).map(function(r){return r.id})};
   // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
-  function sc2Paint(){var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver))}
-  (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();
-  uiEvery(function(){if(V2.v==='s-ctl') sc2Paint()},1000);
+  // build 294: Hub battery saver moved to Settings › Battery (5, 10, 15 min or Off), see saverStep
+
+  // ---- build 294: Settings › Connection › Wifi direct, for the old phone camera (MK6 IP Camera) when there is no WiFi network.
+  // This phone makes a WiFi Direct group named DIRECT-MK-Camera with its own password; the old phone joins it like any WiFi
+  // network (once; it joins again by itself next time) and MK6 finds the camera on it at port 8080. ----
+  (function(){
+    var WD={st:'off',msg:'',bad:false,find:false,tm:0},NAME='DIRECT-MK-Camera';
+    function pass(){var p=store.prefs;if(!p.wdPass){var c='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(10),r='';
+      try{crypto.getRandomValues(a)}catch(_){for(var i=0;i<10;i++) a[i]=Math.floor(Math.random()*4294967295)}for(var k=0;k<10;k++) r+=c[a[k]%c.length];p.wdPass=r;save()}return p.wdPass}
+    function has(){return !!(NB&&NB.wdStart)}
+    function say(m,bad){WD.msg=m||'';WD.bad=!!bad;paint()}
+    function start(){if(!has()){WD.st='off';say('Wifi direct works in the Android app.',true);return}
+      WD.st='starting';say('Starting Wifi direct\u2026');try{NB.wdStart(NAME,pass())}catch(_){WD.st='error';say('Wifi direct could not start on this phone.',true)}}
+    function stop(){clearTimeout(WD.tm);try{if(NB&&NB.wdStop) NB.wdStop()}catch(_){}WD.st='off';WD.find=false;say('')}
+    function find(quiet){clearTimeout(WD.tm);if(!(NB&&NB.wdFind)||WD.st!=='on') return;WD.find=true;if(!quiet) say('Looking for the camera\u2026');try{NB.wdFind(8080)}catch(_){WD.find=false}}
+    var WHY={wifi:'Turn on WiFi on this phone first. It does not need to join a network.',perm:'Allow Nearby devices (or Location) for MK6 Console, then turn Wifi direct on again.',
+      unsupported:'This phone does not support Wifi direct.',busy:'Wifi direct is busy. Turn it off and on again.',old:'Wifi direct needs Android 8 or newer.'};
+    window.mk6Wd=function(e){if(!e) return;
+      if(e.type==='state'){
+        if(e.state==='on'){WD.st='on';if(e.name) WD.name=e.name;if(e.pass) WD.pass=e.pass;say(store.prefs.wdCam?'':'Wifi direct is on. Join it from the old phone.');WD.tm=setTimeout(function(){find(true)},4000)}
+        else if(e.state==='error'){WD.st='error';say(WHY[e.why]||('Wifi direct could not start ('+(e.why||'error')+').'),true);if(e.why==='perm'||e.why==='wifi'){store.prefs.wd=false;save();paint()}}
+        else{WD.st='off';if(store.prefs.wd&&e.why==='lost'){say('Wifi direct stopped. Turning it on again\u2026');setTimeout(function(){if(store.prefs.wd&&WD.st==='off') start()},2500)}else paint()}
+      }else if(e.type==='cam'){WD.find=false;
+        if(e.addr&&/^192\.168\.49\.\d{1,3}:\d{2,5}$/.test(e.addr)){var nw=e.addr!==store.prefs.wdCam;store.prefs.wdCam=e.addr;save();say('');if(nw){toast('Camera found at '+e.addr+'. Camera widgets use it.',3500);feedback('ok')}}
+        else{say(store.prefs.wdCam?'The camera did not answer. Is MK6 IP Camera open on the old phone?':'No camera yet. Join '+(WD.name||NAME)+' from the old phone and open MK6 IP Camera.',!!store.prefs.wdCam);
+          if(store.prefs.wd&&WD.st==='on') WD.tm=setTimeout(function(){find(true)},20000)}}
+    };
+    function paint(){var b=$('#sWdBox'),on=!!store.prefs.wd;var sw=$('#sWd');if(sw&&sw.getAttribute('aria-checked')!==String(on)) sw.setAttribute('aria-checked',String(on));
+      if(!b) return;if(b.hidden===on) b.hidden=!on;if(!on) return;
+      v2T($('#sWdN'),WD.name||NAME);v2T($('#sWdP'),WD.pass||pass());var c=$('#sWdC'),cam=store.prefs.wdCam;v2T(c,cam||(WD.find?'Looking\u2026':'Not found yet'));v2Tog(c,'ok',!!cam);
+      var st=$('#sWdS');if(st){v2T(st,WD.msg);v2Tog(st,'bad',WD.bad)}
+      var fb=$('#sWdFind'),fd=WD.st!=='on'||WD.find;if(fb&&fb.disabled!==fd) fb.disabled=fd}
+    window.mk6WdPaint=paint;
+    v2Click('#sWd',function(){var on=!store.prefs.wd;store.prefs.wd=on;save();if(on) start();else stop();paint();feedback('tap')});
+    v2Click('#sWdFind',function(){find(false)});
+    // New password asks twice (the old phone has to join again with the new one)
+    v2Click('#sWdNew',function(){var bt=$('#sWdNew');if(!WD.sure){WD.sure=true;v2T(bt,'Tap again: new password');clearTimeout(WD.st2);WD.st2=setTimeout(function(){WD.sure=false;v2T(bt,'New password')},4000);return}
+      WD.sure=false;clearTimeout(WD.st2);v2T(bt,'New password');toast('New password. Join again from the old phone with it.',3500);store.prefs.wdPass='';WD.pass='';pass();if(store.prefs.wd){stop();store.prefs.wd=true;save();start()}paint();feedback('ok')});
+    if(store.prefs.wd) setTimeout(start,1500);
+    paint();
+  })();
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
   // build 215 · B: the board's Connect card uses the same action as Home; × hides it until the app restarts
   (function(){var g=$('#bdNoHubGo'),x=document.querySelector('#bdNoHub .bl-x');if(g) g.addEventListener('click',function(){var b=$('#nhConnGo');if(b) b.click()});
@@ -1427,8 +1474,8 @@
     if(!tb.hidden){var gi=-1;[].forEach.call(tb.querySelectorAll('button'),function(b,j){var on=+b.getAttribute('data-s')===NH.slot;if(on) gi=j;if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on))});
       if(gi<0) tb.removeAttribute('data-gi'); else if(tb.getAttribute('data-gi')!==String(gi)){pillHap(tb);tb.setAttribute('data-gi',String(gi));tb.style.setProperty('--gi',String(gi))}}
     // picture: the model's photo, else the hub
-    // build 274: a LEGO hub shows its own picture (Technic or City)
-    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
+    // build 274: a LEGO hub shows its own picture (Technic or City; build 287 Move Hub)
+    var pic=$('#nhPic'),img=$('#nhImg'),src=C.photo||(isMove(NH.slot)?'img/pf/lg_hubM.webp':isLego(NH.slot)?(hubPorts(NH.slot)===2?'img/pf/lg_hubC.webp':'img/pf/lg_hubT.webp'):'img/pf/hubpic.webp');
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
     pic.classList.toggle('ph',!!C.photo);pic.classList.toggle('off',!S.connected);
     // ports round the picture
@@ -1584,7 +1631,7 @@
   // ---- long notes fold to one line with an (i) button that opens them (checked on every screen as it is shown) ----
   function noteFold(){
     [].forEach.call(document.querySelectorAll('main .note, main p:not(.rec-stat)'),function(e){
-      if(e.classList.contains('nf')||e.closest('.nf-row,.kid-dlg,.bke,.v2-empty,.gp-padsn')||e.textContent.trim().length<=110) return;
+      if(e.classList.contains('nf')||e.classList.contains('set-note')||e.closest('.nf-row,.kid-dlg,.bke,.v2-empty,.gp-padsn')||e.textContent.trim().length<=110) return;
       var r=e.getBoundingClientRect();if(!r.width) return;
       var w=document.createElement('div');w.className='nf-row';e.parentNode.insertBefore(w,e);w.appendChild(e);e.classList.add('nf');
       var b=document.createElement('button');b.type='button';b.className='nf-i';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Show more');w.appendChild(b);
@@ -1885,8 +1932,8 @@
       if(!S.connected){toast(tr2('Connect the hub first.'));return}if(typeof runSeq==='function') runSeq(q.id)}
     function nextMode(d){var lm=store.prefs.lim||[];if(!lm.length) return;var i=(modeIdx()+(d||1)+lm.length)%lm.length,b=document.getElementById('limP'+i);if(b){b.click();v2Mode(true);toast(tr2(MDN[i]||'Mode'),1200)}}
     function pow(d){C.limit=Math.max(10,Math.min(100,(C.limit||100)+d));save();if(typeof syncSettings==='function') syncSettings();v2Mode(true);toast(tr2('Power')+' '+C.limit+'%',1200)}
-    function act(a,dir){noteInput();
-      if(a==='estop'){if(!S.estop) setEstop(true);return}
+    function act(a,dir,src){noteInput();
+      if(a==='estop'){if(!S.estop) setEstop(true,src||'gamepad');return}
       if(a==='stop'){zeroAll();return}
       if(a==='mode'){nextMode(dir||1);return}
       if(a==='pow'){pow(dir<0?-10:10);return}
@@ -2260,7 +2307,7 @@ try{
   },true);
   // Short vibration when a slider passes through 0 (follows the Vibration setting)
   function tick(){
-    var hp=window.mk6Pref?window.mk6Pref('haptic')!==false:true; // build 257: was a parse of the whole saved store on every tick
+    var hp=window.mk6HapT?window.mk6HapT():window.mk6Pref?window.mk6Pref('haptic')!==false:true; // build 257: was a parse of the whole saved store on every tick; 293: Vibrate for
     if(!hp) return;
     var nb=window.MK6Bridge;
     if(nb&&nb.haptic){try{nb.haptic('tick')}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(window.mk6HapMs?window.mk6HapMs(13):13)}catch(_){}}

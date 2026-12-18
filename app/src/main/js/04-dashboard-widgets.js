@@ -1371,7 +1371,7 @@
           pv.tm=setTimeout(function(){
             if(!pv.dn) return;
             // held long enough: one vibration (feedback() already vibrates in the app), then the LEDs change colour one by one
-            if(store.prefs.haptic!==false&&!NB&&navigator.vibrate){try{navigator.vibrate(hapMs(45))}catch(_){}}
+            if(hapT()&&!NB&&navigator.vibrate){try{navigator.vibrate(hapMs(45))}catch(_){}}
             feedback('ok');
             pv.fired=true;if(it.md) toggleOut(it); else link.click();paintBoard();
           },it.hd||500);
@@ -2432,7 +2432,7 @@
     $('#lang').value=store.prefs.lang;
   }
   optSound.addEventListener('change',function(){store.prefs.sound=optSound.checked;save();if(optSound.checked) beep([700,900],0.09)});
-  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=optRelink.checked;save()});
+  if(optRelink) optRelink.addEventListener('change',function(){store.prefs.relink=store.prefs.ac=optRelink.checked;save()});
   optHaptic.addEventListener('change',function(){store.prefs.haptic=optHaptic.checked;save();if(optHaptic.checked) feedback('ok')});
   syncSafety();syncApp();
 

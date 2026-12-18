@@ -24,6 +24,7 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.hardware.input.InputManager;
+import android.media.AudioManager;
 import android.media.ExifInterface;
 import android.net.Uri;
 import java.io.InputStream;
@@ -98,6 +99,7 @@ public class MainActivity extends Activity {
     private static final int REQ_SCAN = 45;
     private static final int REQ_CAMERA = 46;
     private static final int REQ_MIC = 47;
+    private static final int REQ_WD = 48;
     private VoiceInput voice;
     /** A camera request from the page waiting for the Android camera permission. */
     private PermissionRequest pendingCam;
@@ -116,6 +118,11 @@ public class MainActivity extends Activity {
     private int legoRemoteState = DirectHub.CLOSED;
     private BleInspector inspector;
     private Vibrator vibrator;
+    /** Build 293: Volume Down is an E-Stop key too (set from the page). */
+    private volatile boolean volBoth;
+    // Build 294: Settings › Connection › Wifi direct (old phone as a WiFi camera without a router)
+    private WifiDirect wifiDirect;
+    private String[] pendingWd;
     /** Build 273: vibration strength from Settings (1 Light, 2 Normal, 3 Strong); set by the page. */
     private volatile int hapLevel = 2;
     /** Build 274: one vibration per touch (see HapticGate). */
@@ -519,6 +526,7 @@ public class MainActivity extends Activity {
             btReceiverOn = false;
         }
         setTilt(false);
+        if (wifiDirect != null) wifiDirect.close();
         if (legoRemote != null) {
             legoRemote.close();
             legoRemote = null;
@@ -591,7 +599,8 @@ public class MainActivity extends Activity {
 
     /**
      * Volume Up is the emergency stop while the app is open: one press turns E-Stop on (the page
-     * releases it only from its red banner). The key never changes the volume here; Volume Down still does.
+     * releases it only from its red banner). The key never changes the volume here. Since build 294 Volume Down
+     * is E-Stop too, always (Settings › Sound changes the phone's volume instead).
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
@@ -599,6 +608,14 @@ public class MainActivity extends Activity {
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                 ConnLog.add("Volume Up: E-Stop");
                 web.evaluateJavascript("window.mk6VolUp&&window.mk6VolUp()", null);
+            }
+            return true;
+        }
+        // Build 294: Volume Down turns E-Stop on too, always
+        if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN && web != null && pageReady) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                ConnLog.add("Volume Down: E-Stop");
+                web.evaluateJavascript("window.mk6VolUp&&window.mk6VolUp('Volume Down')", null);
             }
             return true;
         }
@@ -715,6 +732,14 @@ public class MainActivity extends Activity {
         if (requestCode == REQ_MIC) {
             boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             if (ok) voiceInput().start(); else sendVoice("{\"type\":\"error\",\"code\":9}");
+            return;
+        }
+        if (requestCode == REQ_WD) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            String[] w = pendingWd;
+            pendingWd = null;
+            if (ok && w != null) wd().start(w[0], w[1]);
+            else if (w != null) sendWd("{\"type\":\"state\",\"state\":\"error\",\"why\":\"perm\"}");
             return;
         }
         if (requestCode == REQ_SCAN) {
@@ -1299,6 +1324,21 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.mk6Voice&&window.mk6Voice(" + json + ")", null);
     }
 
+    private WifiDirect wd() {
+        if (wifiDirect == null) wifiDirect = new WifiDirect(this, this::sendWd);
+        return wifiDirect;
+    }
+
+    private void sendWd(String json) {
+        if (web == null) return;
+        String js = "window.mk6Wd&&window.mk6Wd(" + json + ")";
+        web.post(() -> web.evaluateJavascript(js, null));
+    }
+
+    private String wdPerm() {
+        return Build.VERSION.SDK_INT >= 33 ? "android.permission.NEARBY_WIFI_DEVICES" : Manifest.permission.ACCESS_FINE_LOCATION;
+    }
+
     private final class Bridge {
 
         /** Camera widget: start writing a photo ("image/jpeg") or a video ("video/mp4", "video/webm") into
@@ -1529,6 +1569,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> mk6.requestPosition(h, port));
         }
 
+        /** Build 292: LEGO hubs: find a motor's ends (turn slowly each way until it stops); port -1 stops it. */
+        @JavascriptInterface
+        public void hubFindEnds(int h, int port) {
+            if (port < -1 || port > 5) return;
+            runOnUiThread(() -> mk6.findEnds(h, port));
+        }
+
         /** Build 268: make where the smart motor is now its zero (command 8). */
         @JavascriptInterface
         public void hallZero(int h, int port) {
@@ -1641,6 +1688,82 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (!Haptics.play(vibrator, kind, lv)) buzz(Haptics.scale(pattern, lv), lv >= 3);
             });
+        }
+
+        /** Build 293: Volume Down also turns E-Stop on. Since build 294 it always does; kept so older pages still work. */
+        @JavascriptInterface
+        public void volBoth(boolean on) {
+            volBoth = on;
+        }
+
+        /** Build 294: Settings › Sound › System volume: the phone's media volume, 0 to 100. */
+        @JavascriptInterface
+        public int sysVol() {
+            try {
+                AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                if (am == null) return -1;
+                int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                if (max <= 0) return -1;
+                return Math.round(am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100f / max);
+            } catch (RuntimeException e) {
+                return -1;
+            }
+        }
+
+        @JavascriptInterface
+        public void setSysVol(int pct) {
+            int p = Math.max(0, Math.min(100, pct));
+            runOnUiThread(() -> {
+                try {
+                    AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                    if (am == null) return;
+                    int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(p * max / 100f), 0);
+                } catch (RuntimeException ignored) {
+                    // Do Not Disturb can refuse a volume change
+                }
+            });
+        }
+
+        /** Build 294: Settings › Connection › Bluetooth on: the phone asks the player to turn it on. */
+        @JavascriptInterface
+        public void btEnable() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE));
+                } catch (RuntimeException e) {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+                    } catch (RuntimeException ignored) {
+                    }
+                }
+            });
+        }
+
+        /** Build 294: Wifi direct on. Answers through window.mk6Wd. */
+        @JavascriptInterface
+        public void wdStart(String name, String pass) {
+            if (name == null || pass == null || !name.matches("DIRECT-[A-Za-z0-9-]{2,24}") || !pass.matches("[A-Za-z0-9]{8,20}")) return;
+            runOnUiThread(() -> {
+                String perm = wdPerm();
+                if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
+                    pendingWd = new String[]{name, pass};
+                    requestPermissions(new String[]{perm}, REQ_WD);
+                    return;
+                }
+                wd().start(name, pass);
+            });
+        }
+
+        @JavascriptInterface
+        public void wdStop() {
+            runOnUiThread(() -> wd().stop());
+        }
+
+        /** Build 294: looks for the old phone's camera on the Wifi direct network. */
+        @JavascriptInterface
+        public void wdFind(int port) {
+            wd().find(port);
         }
 
         /** Build 273: vibration strength from Settings (1 Light, 2 Normal, 3 Strong). */

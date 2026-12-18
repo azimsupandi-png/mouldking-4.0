@@ -215,7 +215,7 @@
     window.hAddrPaint();
   }
   // ---- Connect sheet (Home › Connect): set up to three hubs (type and module), find H4.0 / H6.0 hubs, then connect ----
-  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp']];
+  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub']];
   function wizOpen(){
     var old=document.getElementById('wizSheet');if(old) old.remove();
     var ov=document.createElement('div');ov.id='wizSheet';ov.className='gedit';
@@ -357,17 +357,25 @@
     var dm=true;
     if(PAL.g!==(cb?PALCB.g:PAL0.g)||DIRMK!==dm){palSet(cb);DIRMK=dm;if(typeof syncBoard==='function'&&R2._pal!==undefined) syncBoard()}R2._pal=1;
     var fs=store.prefs.fs||100;if(R2._fs!==fs){R2._fs=fs;try{if(NB&&NB.textZoom) NB.textZoom(fs)}catch(_){}}
-    v2T($('#sAnimV'),{on:'On',off:'Off',auto:'Follow phone'}[store.prefs.anim||'on']);
-    v2T($('#sTextV'),fs>=130?'Largest':fs>=115?'Large':'Normal');
+    // build 294: Text size Small / Medium / Large, Animation Auto / On / Off, Font type App font / System
+    var an=store.prefs.anim||'on';v2T($('#sAnimV'),{on:'On',off:'Off',auto:'Auto'}[an]);segPaint('sAnimSeg',an);
+    v2T($('#sTextV'),fs>=120?'Large':fs<=90?'Small':'Medium');segPaint('sTextSeg',fs>=120?120:fs<=90?90:100);
+    var fo=store.prefs.font==='sys'?'sys':'app';if((R2.getAttribute('data-font')||'app')!==fo) R2.setAttribute('data-font',fo);v2T($('#sFontV'),fo==='sys'?'System':'App font');segPaint('sFontSeg',fo);
   }
   (function(){var t=$('#sTheme');if(t) t.addEventListener('click',function(e){var b=e.target.closest('[data-th]');if(!b) return;var v=b.getAttribute('data-th');
     store.prefs.hc=v==='hc';store.prefs.ui=v==='light'?'light':v==='auto'?'auto':'dark';save();v2Theme();feedback('tap')})})();
   try{var mqL=matchMedia('(prefers-color-scheme: light)'),mqF=function(){if(store.prefs.ui==='auto') v2Theme()};if(mqL.addEventListener) mqL.addEventListener('change',mqF);else if(mqL.addListener) mqL.addListener(mqF)}catch(_){}
   v2Click('#sHC',function(){store.prefs.hc=!store.prefs.hc;save();v2Theme();});
   v2Click('#sCB',function(){store.prefs.cb=!store.prefs.cb;save();v2Theme();toast(store.prefs.cb?'Colour-blind colours on: blue, orange and vermillion.':'Normal colours.')});
-  v2Click('#sAnim',function(){var a=store.prefs.anim||'on';store.prefs.anim=a==='on'?'off':a==='off'?'auto':'on';save();v2Theme();feedback('tap')});
-  v2Click('#sText',function(){var f=store.prefs.fs||100;store.prefs.fs=f>=130?100:f>=115?130:115;save();v2Theme();feedback('ok');
-    if(!(NB&&NB.textZoom)) toast('Text size works in the Android app.')});
+  function animSet(a){store.prefs.anim=a;save();v2Theme();feedback('tap')}
+  v2Click('#sAnim',function(){var a=store.prefs.anim||'on';animSet(a==='auto'?'on':a==='on'?'off':'auto')});
+  segPick('sAnimSeg',animSet);
+  function textSet(f){store.prefs.fs=f;save();v2Theme();feedback('ok');if(!(NB&&NB.textZoom)) toast('Text size works in the Android app.')}
+  v2Click('#sText',function(){var f=store.prefs.fs||100;textSet(f<=90?100:f>=120?90:120)});
+  segPick('sTextSeg',function(v){textSet(+v)});
+  function fontSet(f){store.prefs.font=f;save();v2Theme();feedback('tap')}
+  v2Click('#sFont',function(){fontSet(store.prefs.font==='sys'?'app':'sys')});
+  segPick('sFontSeg',fontSet);
 
   // ---- Safety centre: one score for every protection, with the next best step ----
   var SFI=[
@@ -398,25 +406,28 @@
   }
   // ---- Search every setting by name ----
   var SR_SCR=[['#scrSet','settings'],['#wrCard','h-wire'],['#wrBudget','h-bud'],['#hubDiag','h-diag'],['#hubAdv','h-hubs'],['#hubCard','h-hubs'],['#scrHome','home'],['#calCard','h-cal'],['#wckCard','h-wck'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
-  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-ctl':'Settings › Sound & connection',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-saf':'Settings › Safety','s-snd':'Settings › Sound','s-hub':'Settings › Connection','s-vib':'Settings › Vibration','s-bat':'Settings › Battery','s-abt':'Settings › Help & about',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
   var SR_EXTRA=[['Lock board','Stop changes to the board layout','drive','#bdLock','locked layout'],['Lock hub wiring','Stop changes to the wiring picture','h-wire','#wrLock','locked'],
     // build 268: the channel cards (Channel settings) and the H-hub options
     ['Reverse top speed','Channels & motors \u203a a channel \u203a Channel settings','m-ch','#chCard','channel settings reverse smoothing curve max power start power'],
     ['Smart motor mode','Servo, end stops, range, motor position (H-hubs)','m-ch','#chCard','servo end stops position zero centre range turns'],
     ['Stall protection','Per H4.0 / H6.0 hub: Off, On or Don\u2019t change','h-hubs','#hStallBox','stall blocked motor jerk'],
-    ['LEGO hubs','LEGO Control+ (Technic hub) and PoweredUp (City hub): hub type, Find hub, M, L and XL motors','h-hubs','#hubCard','lego powered up control plus technic city 88012 88009 88008 88013 88014']];
+    ['LEGO hubs','LEGO Control+ (Technic hub), PoweredUp (City hub) and Move Hub: hub type, Find hub, M, L and XL motors, colour & distance sensor','h-hubs','#hubCard','lego powered up control plus technic city boost move hub sensor colour color distance 88012 88009 88008 88013 88014 88006 88007']];
+  var SR_PG={'sg-s':'s-saf','sg-o':'s-snd','sg-h':'s-hub','sg-v':'s-vib','sg-d':'s-disp','sg-b':'s-bat','sg-a':'s-abt'};
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};
     SR_SCR.forEach(function(sv){var root=document.querySelector(sv[0]);if(!root) return;
       var nodes=root.querySelectorAll('.v2-li > span, .set-top > span:first-child, label, summary > span, h2, .v2-grp, button.btn');
       for(var i=0;i<nodes.length;i++){var n=nodes[i],t='';
-        if(n.tagName==='LABEL'){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3) t+=c.data}if(!t.trim()){var sp=n.querySelector('.set-top > span:first-child');if(sp) continue}}
+        // build 293: a row's own name, without its grey line underneath or its New chip
+        if(n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('v2-li')&&n.querySelector('.li-sub,.set-new')){for(var c0=n.firstChild;c0;c0=c0.nextSibling){if(c0.nodeType===3) t+=c0.data}}
+        else if(n.tagName==='LABEL'){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3) t+=c.data}if(!t.trim()){var sp=n.querySelector('.set-top > span:first-child');if(sp) continue}}
         else t=n.textContent;
         t=t.replace(/\s+/g,' ').trim();if(t.length<3||t.length>70) continue;
         var tg=n.closest('.v2-li, .set-row, label, details, .rec-row, .card')||n;
         var k=srNorm(t);if(seen[k]) continue;seen[k]=1; // build 242: one result per setting, even when it sits on two pages
-        var vv=sv[1];if(vv==='settings'&&tg.closest){if(tg.closest('.sg-d')) vv='s-disp';else if(tg.closest('.sg-c')) vv='s-ctl'}
+        var vv=sv[1];if(vv==='settings'&&tg.classList){if(tg.classList.contains('sg-m')&&tg.dataset.go) vv=tg.dataset.go;else{for(var g in SR_PG) if(tg.classList.contains(g)) vv=SR_PG[g]}}
         out.push({t:t,v:vv,el:tg,n:srNorm(t)});
       }});
     // build 242: settings that live on other pages (the board lock is on Drive)
