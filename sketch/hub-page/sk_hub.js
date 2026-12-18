@@ -26,9 +26,8 @@ var CHU='<svg class="ic sk-chd" viewBox="0 0 24 24" aria-hidden="true"><path d="
 /* fix (proposal 1, also used by 2 to 5): the note's (i)/x sits next to its own text and never reaches the row above; a long label
    goes above a full-width list; the + and its hint stay on Home only; room under the last row for the tab bar */
 var FIX='#scrHome .nf-row{align-items:flex-start;margin-top:4px}#scrHome .nf-i{width:28px!important;height:28px!important;margin:-4px -4px 0 0!important;padding:0!important}'+
- '#scrHome .nf-row.open{flex-direction:column;gap:2px}#scrHome .nf-row.open .nf-i{align-self:flex-end}'+
  '#scrHome .hst-row{flex-direction:column;align-items:stretch!important;gap:6px!important;margin:12px 0 6px!important}#scrHome .hst-row>span{font-weight:700}#scrHome .hst-row select{max-width:none!important;width:100%}'+
- 'html.sk-fix #tabPlus,html.sk-fix .hint1{display:none!important}html.sk-fix #scrHome{padding-bottom:110px!important}';
+ 'html.sk-fix #tabPlus,html.sk-fix .hint1{display:none!important}html.sk-fix #scrHome{padding-bottom:84px!important}';
 var CSS='.sk-new{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(29,158,117,.18);border:1px solid #1D9E75;color:#3fe0a6;font:800 10px var(--f-body);letter-spacing:.04em;vertical-align:2px;text-transform:uppercase}'+
  '#scrHome .v2-li .li-sub{display:block;max-width:none;font-weight:500;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}'+
  '#scrHome .v2-li.ic-tile > svg.ic:first-child{width:19px;height:19px;padding:7px;margin-left:-4px;border-radius:11px;box-sizing:content-box;flex:none;color:var(--k)!important;background:color-mix(in srgb,var(--k) 15%,transparent);border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}'+
@@ -52,6 +51,9 @@ var CSS='.sk-new{display:inline-block;margin-left:6px;padding:1px 6px;border-rad
  '.sk-c .p2job .jr{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;margin:0!important;padding:10px 4px!important;min-height:80px;text-align:center}'+
  '.sk-c .p2job .jr small,.sk-c .p2job .jr .rd{display:none!important}.sk-c .p2job .jr b{font-size:12px!important;line-height:1.15}.sk-c .p2job .jr>div{min-width:0}'+
  '.sk-cspow .well,.sk-cspow .kvr{display:none!important}.sk-cspow .p2pts:before{content:"The speed graph shows when you choose Constant speed.";display:block;grid-column:1/-1;flex-basis:100%;margin:0 2px 4px;font:500 12px/1.4 var(--f-body);color:#8a93a0}'+
+ '.sk-cspow .p2pts{flex-wrap:wrap!important}.sk-cspow .p2pts:before{flex:0 0 100%!important;width:100%}'+
+ '.sk-c .p2rn .pxt>div:nth-child(2){flex:1;min-width:0}.sk-c .p2rn .pxt .sb{color:#ffd84a;font-weight:700;font-size:13px}.sk-more .btn{white-space:nowrap}'+
+ '#hubAdv.sk-bare{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;margin:0!important;border-radius:0!important}#hubAdv.sk-bare:before,#hubAdv.sk-bare:after{display:none!important}'+
  '.sk-hide{display:none!important}';
 function css(fix){var s=document.getElementById('skHubCss');if(!s){s=document.createElement('style');s.id='skHubCss';s.textContent=CSS+FIX;document.head.appendChild(s)}
   document.documentElement.classList.add('sk-fix')}
@@ -80,7 +82,8 @@ function fcard(i,k,t,sub,v,g){return el('<div class="p2 sk-f"><div class="pxc"><
 /* a Settings-style row that opens its own page */
 function li(o){var b=el('<button class="v2-li ic-tile" type="button">'+ic(o.i)+'<span>'+o.t+(o.sub?'<small class="li-sub">'+o.sub+'</small>':'')+'</span>'+(o.v?'<small class="sk-val">'+o.v+'</small>':'')+CH+'</button>');b.style.setProperty('--k',o.k);return b}
 function grp(t){return el('<div class="v2-grp">'+t+'</div>')}
-function hideHubPage(){['hubSlots','hubAdv'].forEach(function(id){var e=document.getElementById(id);if(e) e.classList.add('sk-hide')})}
+function host(){var a=$('#hubAdv');a.classList.add('sk-bare');var r=$('#hubRows');if(r) r.classList.add('sk-hide');return a}
+function hideHubPage(){['hubSlots'].forEach(function(id){var e=document.getElementById(id);if(e) e.classList.add('sk-hide')})}
 function after(ref,n){ref.parentNode.insertBefore(n,ref.nextSibling);return n}
 function top(){window.scrollTo(0,0)}
 
@@ -95,7 +98,7 @@ S.fix=function(){box();css();quiet();atWarn();return 'view'};
 
 /* 2 · folded cards: every section shows one line with its value; tap opens it (the green button card is open here) */
 S.fold=function(){css();quiet();var b=box(),v=V(),adv=$('#hubAdv');if(!b||!adv) return '';
-  var w=el('<div class="sk-wrap" id="skFold"></div>');after(adv,w);adv.classList.add('sk-hide');
+  var w=el('<div class="sk-wrap" id="skFold"></div>');
   w.appendChild(fcard('bt','#3b8fe0','Hubs on this model','Hub 1 \u00b7 '+v.hubT+' \u00b7 '+v.mod+' \u00b7 address, Hub ID','1 of 3'));
   w.appendChild(fcard('act','#1D9E75','Hub 1 health',v.v+' \u00b7 '+v.a+' \u00b7 '+v.t+' \u00b7 no warnings',(v.st.match(/\d+%/)||['78%'])[0],true));
   w.appendChild(fcard('gauge','#EF9F27','Constant speed',v.port||'Port A','Power'));
@@ -106,22 +109,22 @@ S.fold=function(){css();quiet();var b=box(),v=V(),adv=$('#hubAdv');if(!b||!adv) 
   w.appendChild(fcard('tilt','#E24B4A','Tip-over stop','Technic hub tilt sensor',v.tip||'35\u00b0'));
   w.appendChild(fcard('nav','#5aa9ff','Drive straight','Technic hub gyro',v.ds||'Off'));
   w.appendChild(fcard('ruler','#7c8698','Wheel size & distance',v.drv||'First LEGO motor',v.wheel||'56 mm'));
-  top();return ''};
+  host().appendChild(w);top();return ''};
 
 /* 3 · tabs at the top of the page; Safety open */
 S.tabs=function(){css();quiet();var b=box(),adv=$('#hubAdv');if(!b||!adv) return '';
   var t=el('<div class="sk-tabs">'+[['bt','Hubs'],['zap','Motors'],['hand','Button'],['shield','Safety',1],['car','Drive']].map(function(x){return '<b'+(x[2]?' class="on"':'')+'>'+ic(x[0])+x[1]+'</b>'}).join('')+'</div>');
-  var hc=$('#hubCard');after(hc,t);var sl=$('#hubSlots');if(sl) sl.classList.add('sk-hide');
-  var w=el('<div class="hstall lgbox sk-box" id="skTab"><p class="hst-h">Hub warnings</p></div>');after(t,w);adv.classList.add('sk-hide');
+  host().appendChild(t);var sl=$('#hubSlots');if(sl) sl.classList.add('sk-hide');
+  var w=el('<div class="hstall lgbox sk-box" id="skTab"><p class="hst-h">Hub warnings</p></div>');
   var al=$('#lgBoxSk .lg-al');if(al) w.appendChild(al.cloneNode(true));
   var r=row('When a hub warns'),n=noteAfter(r);if(r) w.appendChild(r);if(n) w.appendChild(n);
   var tp=row('Tip-over');if(tp) w.appendChild(tp);
-  var g=$('#p2Guard');if(g) after(w,g);
+  host().appendChild(w);var g=$('#p2Guard');if(g) after(w,g);
   top();return ''};
 
 /* 4 · rows that open their own pages, like Settings */
 S.list=function(){css();quiet();var b=box(),v=V(),adv=$('#hubAdv');if(!b||!adv) return '';hideHubPage();
-  var w=el('<div class="sk-wrap" id="skList"></div>');after(adv,w);
+  var w=el('<div class="sk-wrap" id="skList"></div>');host().appendChild(w);
   [grp('Hub'),
    li({i:'bt',t:'Hubs on this model',sub:'Hub 1 \u00b7 '+v.hubT+' \u00b7 '+v.mod+'. Add a 2nd or 3rd hub',v:'1 of 3',k:'#3b8fe0'}),
    li({i:'act',t:'Hub health',sub:'Battery, signal, voltage, current, temperature, warnings',v:(v.st.match(/\d+%/)||['78%'])[0],k:'#1D9E75'}),
@@ -140,7 +143,7 @@ S.list=function(){css();quiet();var b=box(),v=V(),adv=$('#hubAdv');if(!b||!adv) 
   top();return ''};
 /* 4b · one of those pages: Green hub button */
 S.listsub=function(){css();quiet();var b=box(),adv=$('#hubAdv');if(!b||!adv) return '';hideHubPage();var hc=$('#hubCard');if(hc) hc.classList.add('sk-hide');
-  var t=$('#subTitle');if(t) t.textContent='Green hub button';var w=el('<div class="sk-wrap" id="skSub"></div>');after(adv,w);
+  var t=$('#subTitle');if(t) t.textContent='Green hub button';var w=el('<div class="sk-wrap" id="skSub"></div>');host().appendChild(w);
   var j=card('p2job');if(j) w.appendChild(j);
   top();return ''};
 
@@ -149,11 +152,11 @@ S.compact=function(){css();quiet();var b=box(),adv=$('#hubAdv'),v=V();if(!b||!ad
   var sl=$('#hubSlots');if(sl) sl.classList.add('sk-hide');
   var h0=$('#hubC0');if(h0){var ts=$$('.hubc-s',h0).filter(function(x){return /type/i.test(tx(x.querySelector('span')))})[0];
     if(ts){ts.classList.add('sk-hide');ts.parentNode.insertBefore(el('<div class="sk-pick"><span>Type</span><b>'+v.hubT+'</b>'+CH+'</div>'),ts)} else log('no type chips')
-    var more=el('<div class="sk-more"><div><b>Hub 2 and Hub 3</b><br>Off. Add one for a bigger model</div><button class="btn" type="button">+ Add hub</button></div>');
+    var more=el('<div class="sk-more"><div><b>Hub 2 and Hub 3</b><br>Off</div><button class="btn" type="button">Add hub</button></div>');
     ['hubC1','hubC2'].forEach(function(id){var e=document.getElementById(id);if(e) e.classList.add('sk-hide')});after(h0,more)}
   var cs=card('p2cs');if(cs&&/power/i.test(v.cs)) cs.classList.add('sk-cspow'); else log('cs not power '+v.cs);
   var rn=card('p2rn');if(rn){var pi=rn.querySelector('.pxi'),hd=rn.querySelector('.pxt');[].slice.call(pi.children).forEach(function(c){if(c!==hd) c.classList.add('sk-hide')});
-    hd.style.margin='0';hd.insertAdjacentHTML('beforeend','<div class="sk-v">'+(v.name||'Technic Hub')+'</div><button class="sk-edit" type="button">Edit</button>')}
+    hd.style.margin='0';var sb=hd.querySelector('.sb');if(sb) sb.textContent=v.name||'Technic Hub';hd.insertAdjacentHTML('beforeend','<button class="sk-edit" type="button">Edit</button>')}
   var ds=row('Drive straight');if(ds&&/off/i.test(v.ds)){var n=ds.nextElementSibling;while(n&&!(n.tagName==='LABEL'&&/Wheel/.test(tx(n.querySelector('span'))))&&!(n.classList&&n.classList.contains('hst-h'))){var x=n.nextElementSibling;n.classList.add('sk-hide');n=x}}
   top();return ''};
 
