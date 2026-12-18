@@ -5,6 +5,8 @@ name: Pre-release APK (work branch)
 on:
   push:
     branches: [widgets-263, opencrown-268, claude/project-thread-sdbq6g, claude/project-thread-j1ezmv, claude/project-thread-l2g8pw, claude/project-thread-5gugd7, claude/project-thread-e2s6im]
+    # sketches and picture scripts only: no APK, no release
+    paths-ignore: ['sketch/**', 'tests/ui/shot_*.py', '.github/workflows/**']
   workflow_dispatch:
 
 permissions:

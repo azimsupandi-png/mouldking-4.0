@@ -1,0 +1,136 @@
+"""Hub page (Settings > Hubs & names) after build 295: Azim, Dec 18: "Window bertindih. Cari jalan mcm mana nak optimize page hub
+yg panjang ni." Pictures of the real page now (portrait screens as a phone scrolls, the whole page, landscape) and a list of every
+place where two things on the page cover each other. Sketches of the proposals (sketch/hub-page/sk_hub.js) when that file exists.
+Prints PNGs as SHOT lines and the checks as HUBCHK lines. Not part of the tests."""
+import asyncio, os, base64, json
+HERE = os.path.dirname(os.path.abspath(__file__))
+TU = os.path.join(HERE, 'test_ui.py')
+src = open(TU, encoding='utf-8').read().rsplit('asyncio.run(main())', 1)[0]
+g = {'__file__': TU, '__name__': 'shots'}
+exec(compile(src, 'test_ui.py', 'exec'), g)
+OUT = os.path.join(HERE, 'shots'); os.makedirs(OUT, exist_ok=True)
+SKF = os.path.join(HERE, '..', '..', 'sketch', 'hub-page', 'sk_hub.js')
+SK = open(SKF, encoding='utf-8').read() if os.path.exists(SKF) else ''
+PF = "['','','','','','','','','','','','','','','','','','']"
+def seed(two):
+    hubs = "[0,1,-1]" if two else "[0,-1,-1]"
+    ht = "[24,23,6]" if two else "[24,6,6]"
+    ha = "[{a:'90:84:2B:00:00:01',n:'Technic Hub'},{a:'90:84:2B:00:00:02',n:'City Hub'},null]" if two else "[{a:'90:84:2B:00:00:01',n:'Technic Hub'},null,null]"
+    return ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+            "{id:'m1',name:'Technic crane',cfg:{layout:'board',hubs:" + hubs + ",hubT:" + ht + ",hubA:" + ha + ","
+            "pf:" + PF + ",lg:{guard:true,gt:600,tip:35,btn:'estop',wheel:56,drv:-1},board:[{k:'hl',w:2},{k:'s',c:0,w:1}]}}],"
+            "prefs:{seen:true}}))})();")
+HI = ("window.__hi=[{lego:1,bat:78,rssi:-62,dev:[46,47,0,0],spd:[0,0,0,0],pw:[0,0,null,null],pos:[100,0,null,null],stall:[0,0,0,0],btn:0,tilt:[2,-1],tip:0,al:[0,0,0,0],mv:7420,ma:120,tc:310,abs:[0,0,0,0]},"
+      "{lego:1,bat:64,rssi:-70,dev:[46,0],spd:[0,0],pw:[0,null],pos:[0,null],stall:[0,0],btn:0,tilt:null,tip:0,al:[0,0,0,0],mv:7100,ma:60,tc:null,abs:[0,0]}];"
+      "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hubRename=function(){return true};"
+      "window.MK6Bridge.hallConfig=function(){};window.MK6Bridge.hallPos=function(){};")
+ERRS = []
+# every place on the page where two things cover each other (neither inside the other), and what the fixed bars cover
+CHK = r"""(()=>{
+ const R=e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top+scrollY),Math.round(r.width),Math.round(r.height)]};
+ const shown=e=>{if(!e.getClientRects().length) return false;const r=e.getBoundingClientRect();if(r.width<3||r.height<3) return false;let x=e;while(x&&x.nodeType===1){const c=getComputedStyle(x);if(c.visibility==='hidden'||c.display==='none'||+c.opacity===0) return false;x=x.parentElement}return true};
+ const own=e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+ const ctl=e=>/^(BUTTON|SELECT|INPUT|TEXTAREA|SUMMARY|A)$/.test(e.tagName)||e.getAttribute('role')==='button';
+ const name=e=>{let s=e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):'');const t=(e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\s+/g,' ').slice(0,46);return s+' "'+t+'"'};
+ const all=[...document.querySelectorAll('body *')].filter(e=>!e.closest('svg')||e.tagName==='svg').filter(e=>(own(e)||ctl(e)||e.tagName==='svg'||e.tagName==='IMG')&&shown(e));
+ const fx=e=>{let x=e;while(x&&x.nodeType===1){const p=getComputedStyle(x).position;if(p==='fixed'||p==='sticky') return x;x=x.parentElement}return null};
+ const items=all.map(e=>({e,r:e.getBoundingClientRect(),f:fx(e)}));
+ const hit=[],bar=[];
+ for(let i=0;i<items.length;i++) for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];
+   if(a.e.contains(b.e)||b.e.contains(a.e)) continue;
+   const w=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left),h=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);
+   if(w<4||h<4) continue;
+   if(!!a.f!==!!b.f){bar.push([name(a.f?a.e:b.e),name(a.f?b.e:a.e)]);continue}
+   if(a.f&&b.f) continue;
+   hit.push([name(a.e),R(a.e),name(b.e),R(b.e),Math.round(w)+'x'+Math.round(h)])}
+ return {hit:hit.slice(0,60),bar:bar.slice(0,40),fixed:[...new Set(items.filter(x=>x.f).map(x=>x.f))].map(f=>name(f)+' '+JSON.stringify(R(f)))}
+})()"""
+OUTLINE = r"""(()=>{const out=[];const walk=(el,d)=>{[...el.children].forEach(c=>{if(!c.getClientRects().length) return;const r=c.getBoundingClientRect();if(r.height<2) return;
+  const t=(c.querySelector('h2,b,.lbl,.hst-h,span,label')||c).textContent.trim().replace(/\s+/g,' ').slice(0,50);
+  out.push('  '.repeat(d)+c.tagName.toLowerCase()+(c.id?'#'+c.id:'')+(typeof c.className==='string'&&c.className?'.'+c.className.trim().split(/\s+/).slice(0,2).join('.'):'')+' h='+Math.round(r.height)+' "'+t+'"');
+  if(d<2&&(c.id==='lgBox'||c.id==='hubAdv'||c.id==='hubRows'||c.id==='scrHome'||c.classList.contains('set-row'))) walk(c,d+1)})};walk(document.getElementById('scrHome'),0);return out})()"""
+
+async def fresh(ctx, two=False, live=True):
+    pg = await ctx.new_page()
+    pg.on('pageerror', lambda e: ERRS.append(str(e)))
+    await pg.add_init_script(g['STUB'] + seed(two) + HI)
+    await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home')")
+    if live:
+        await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')")
+    await pg.wait_for_timeout(2200)
+    await pg.evaluate("(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove()})()")
+    if SK:
+        await pg.add_script_tag(content=SK)
+    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1500)
+    return pg
+
+async def shots(pg, tag, w=390, h=844, frames=True):
+    await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(600)
+    await pg.evaluate("window.scrollTo(0,0)")
+    H = await pg.evaluate("Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)")
+    print('HUBCHK', tag, 'page height', H, 'screens', round(H / h, 1))
+    if frames:
+        y, k = 0, 0
+        while y < H and k < 14:
+            await pg.evaluate("y=>window.scrollTo(0,y)", y); await pg.wait_for_timeout(350)
+            c = await pg.evaluate(CHK)
+            if c['hit']:
+                print('HUBCHK', tag, 'screen', k, 'overlaps', json.dumps(c['hit']))
+            if k == 0:
+                print('HUBCHK', tag, 'fixed', json.dumps(c['fixed']))
+            print('HUBCHK', tag, 'screen', k, 'under bars', json.dumps(c['bar']))
+            await pg.screenshot(path=os.path.join(OUT, '%s-s%02d.png' % (tag, k)), animations='disabled')
+            y += h - 140; k += 1
+        await pg.evaluate("window.scrollTo(0,1e6)"); await pg.wait_for_timeout(350)
+        c = await pg.evaluate(CHK)
+        print('HUBCHK', tag, 'bottom under bars', json.dumps(c['bar']))
+        await pg.screenshot(path=os.path.join(OUT, '%s-end.png' % tag), animations='disabled')
+    print('HUBCHK', tag, 'outline', json.dumps(await pg.evaluate(OUTLINE)))
+
+async def whole(pg, name, w=390):
+    # the whole page in one picture: the window as tall as the page, the bars hidden
+    await pg.set_viewport_size({'width': w, 'height': 844}); await pg.wait_for_timeout(400)
+    await pg.evaluate("window.scrollTo(0,0)")
+    H = await pg.evaluate("Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)")
+    await pg.set_viewport_size({'width': w, 'height': max(844, min(int(H) + 8, 9000))}); await pg.wait_for_timeout(700)
+    await pg.screenshot(path=os.path.join(OUT, name), animations='disabled')
+    print(name, 'ok', H)
+    await pg.set_viewport_size({'width': w, 'height': 844})
+
+async def main():
+    async with g['async_playwright']() as p:
+        b = await p.chromium.launch()
+        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+        for two, live, tag in [(False, False, 'hub-off'), (False, True, 'hub-on'), (True, True, 'hub-two')]:
+            pg = await fresh(ctx, two, live)
+            try:
+                await shots(pg, tag, frames=(tag != 'hub-two'))
+                await whole(pg, tag + '-whole.png')
+                if tag == 'hub-on':
+                    await shots(pg, tag + '-land', 844, 390, frames=True)
+                    await whole(pg, tag + '-land-whole.png', 844)
+                if SK:
+                    names = await pg.evaluate("Object.keys(window.mk6SkHub||{})")
+                    for n in names:
+                        if tag == 'hub-two' and not n.startswith('two'): continue
+                        if tag != 'hub-two' and n.startswith('two'): continue
+                        if tag == 'hub-off' and not n.startswith('off'): continue
+                        if tag == 'hub-on' and n.startswith('off'): continue
+                        await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(600)
+                        await pg.evaluate("n=>window.mk6SkHub[n]()", n); await pg.wait_for_timeout(700)
+                        await whole(pg, 'sk-%s.png' % n)
+                        await pg.evaluate("window.mk6SkHubUndo&&window.mk6SkHubUndo()"); await pg.wait_for_timeout(300)
+            except Exception as e:
+                print('failed', tag, str(e)[:300])
+            await pg.close()
+        print('errors:', ERRS)
+        await ctx.close(); await b.close()
+    for n in sorted(os.listdir(OUT)):
+        if not (n.startswith('hub-') or n.startswith('sk-')): continue
+        t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
+        for k in range(0, len(t), 4000):
+            print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))
+
+asyncio.run(main())
