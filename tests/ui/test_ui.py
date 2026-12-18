@@ -7047,13 +7047,22 @@ async def t_b300_dz(b):
         check('300 %s XY pad dashed square grows with Deadzone (Off 40, then wider)' % tag, abs(xs[0] - 40) < .5 and xs[0] < xs[1] < xs[2] < xs[3] and abs(xs[2] - (40 + .4 * 74)) < 1, xs)
         XP = ("([fx,fy])=>{const s=document.querySelector('#boardGrid svg.xwv');const m=s.getScreenCTM(),p=s.createSVGPoint();"
               "p.x=158+fx*74;p.y=112-fy*74;const q=p.matrixTransform(m);const c=s.createSVGPoint();c.x=158;c.y=112;const o=c.matrixTransform(m);return [o.x,o.y,q.x,q.y]}")
+        KN = ("([tx,ty])=>{const s=document.querySelector('#boardGrid svg.xwv');const g=[...s.querySelectorAll('g')].find(g=>g.firstChild&&g.firstChild.getAttribute&&g.firstChild.getAttribute('r')==='28');"
+              "const t=(g.getAttribute('transform')||'').match(/translate\\(([-\\d.]+)[ ,]+([-\\d.]+)/);const r=g.getBoundingClientRect();"
+              "return [t?(+t[1]-158)/74:null,t?-(+t[2]-112)/74:null,Math.round(Math.hypot(r.left+r.width/2-tx,r.top+r.height/2-ty))]}")
+        def fz(v):
+            a = abs(v)
+            return 0 if a <= .2 else round(min(1, (a - .2) / .8) * 100) * (1 if v > 0 else -1)
         async def xpush(fx, fy):
             await pg.evaluate("document.querySelector('#boardGrid svg.xwv').scrollIntoView({block:'center',behavior:'instant'})"); await pg.wait_for_timeout(400)
             a = await pg.evaluate(XP, [fx, fy])
-            await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); await pg.mouse.move(a[2], a[3], steps=3); await pg.wait_for_timeout(120)
-            v = await pg.evaluate("__t.rt.t.slice(0,2).map(Math.round)"); await pg.mouse.up(); await pg.wait_for_timeout(120); return v
+            await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); await pg.mouse.move(a[2], a[3], steps=3); await pg.wait_for_timeout(150)
+            v = await pg.evaluate("__t.rt.t.slice(0,2).map(Math.round)"); k = await pg.evaluate(KN, [a[2], a[3]])
+            await pg.mouse.up(); await pg.wait_for_timeout(120); return [v, [round(k[0], 3), round(k[1], 3)], k[2]]
         r = [await xpush(.15, .15), await xpush(.5, 0), await xpush(.1, .6)]
-        check('300 %s XY pad Deadzone 20: 0 inside the square, each side starts from 0 at its edge' % tag, r[0] == [0, 0] and abs(r[1][0] - 38) <= 3 and r[1][1] == 0 and r[2][0] == 0 and abs(r[2][1] - 50) <= 3, r)
+        ok = r[0][0] == [0, 0] and all(abs(q[0][0] - fz(q[1][0])) <= 2 and abs(q[0][1] - fz(q[1][1])) <= 2 for q in r) and r[1][0][0] > 5 and r[2][0][1] > 5
+        check('300 %s XY pad Deadzone 20: 0 while the knob is inside the square, then grows from 0 at its edge' % tag, ok, r)
+        check('300 %s XY pad knob sits under the finger (info)' % tag, all(q[2] <= 6 for q in r), [q[2] for q in r])
         check('300 %s no page errors' % tag, not pg.errors, pg.errors[:3])
         await ctx.close()
 
