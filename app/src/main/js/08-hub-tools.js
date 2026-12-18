@@ -398,25 +398,28 @@
   }
   // ---- Search every setting by name ----
   var SR_SCR=[['#scrSet','settings'],['#wrCard','h-wire'],['#wrBudget','h-bud'],['#hubDiag','h-diag'],['#hubAdv','h-hubs'],['#hubCard','h-hubs'],['#scrHome','home'],['#calCard','h-cal'],['#wckCard','h-wck'],['#setCard','safety'],['#ioCard','backup'],['#tiltCard','m-tilt'],['#padCard','m-pad'],['main > section.model','medit']];
-  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-ctl':'Settings › Sound & connection',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
+  var SR_WHERE={drive:'Drive',settings:'Settings','s-disp':'Settings › Display','s-saf':'Settings › Safety','s-in':'Settings › Controls','s-hub':'Settings › Hubs & connection','s-vib':'Settings › Vibration & sound','s-abt':'Settings › Help & about',home:'Home','h-wire':'Hub wiring','h-bud':'Tests › Battery','h-cal':'Tests › Calibration','h-wck':'Tests › Hub wiring','h-diag':'Link diagnostics','h-hubs':'Hubs & names',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App',medit:'Model settings'};
   var SR_EXTRA=[['Lock board','Stop changes to the board layout','drive','#bdLock','locked layout'],['Lock hub wiring','Stop changes to the wiring picture','h-wire','#wrLock','locked'],
     // build 268: the channel cards (Channel settings) and the H-hub options
     ['Reverse top speed','Channels & motors \u203a a channel \u203a Channel settings','m-ch','#chCard','channel settings reverse smoothing curve max power start power'],
     ['Smart motor mode','Servo, end stops, range, motor position (H-hubs)','m-ch','#chCard','servo end stops position zero centre range turns'],
     ['Stall protection','Per H4.0 / H6.0 hub: Off, On or Don\u2019t change','h-hubs','#hStallBox','stall blocked motor jerk'],
     ['LEGO hubs','LEGO Control+ (Technic hub), PoweredUp (City hub) and Move Hub: hub type, Find hub, M, L and XL motors, colour & distance sensor','h-hubs','#hubCard','lego powered up control plus technic city boost move hub sensor colour color distance 88012 88009 88008 88013 88014 88006 88007']];
+  var SR_PG={'sg-s':'s-saf','sg-i':'s-in','sg-h':'s-hub','sg-v':'s-vib','sg-d':'s-disp','sg-a':'s-abt'};
   function srNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
   function srIndex(){
     var out=[],seen={};
     SR_SCR.forEach(function(sv){var root=document.querySelector(sv[0]);if(!root) return;
       var nodes=root.querySelectorAll('.v2-li > span, .set-top > span:first-child, label, summary > span, h2, .v2-grp, button.btn');
       for(var i=0;i<nodes.length;i++){var n=nodes[i],t='';
-        if(n.tagName==='LABEL'){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3) t+=c.data}if(!t.trim()){var sp=n.querySelector('.set-top > span:first-child');if(sp) continue}}
+        // build 293: a row's own name, without its grey line underneath or its New chip
+        if(n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('v2-li')&&n.querySelector('.li-sub,.set-new')){for(var c0=n.firstChild;c0;c0=c0.nextSibling){if(c0.nodeType===3) t+=c0.data}}
+        else if(n.tagName==='LABEL'){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3) t+=c.data}if(!t.trim()){var sp=n.querySelector('.set-top > span:first-child');if(sp) continue}}
         else t=n.textContent;
         t=t.replace(/\s+/g,' ').trim();if(t.length<3||t.length>70) continue;
         var tg=n.closest('.v2-li, .set-row, label, details, .rec-row, .card')||n;
         var k=srNorm(t);if(seen[k]) continue;seen[k]=1; // build 242: one result per setting, even when it sits on two pages
-        var vv=sv[1];if(vv==='settings'&&tg.closest){if(tg.closest('.sg-d')) vv='s-disp';else if(tg.closest('.sg-c')) vv='s-ctl'}
+        var vv=sv[1];if(vv==='settings'&&tg.classList){if(tg.classList.contains('sg-m')&&tg.dataset.go) vv=tg.dataset.go;else{for(var g in SR_PG) if(tg.classList.contains(g)) vv=SR_PG[g]}}
         out.push({t:t,v:vv,el:tg,n:srNorm(t)});
       }});
     // build 242: settings that live on other pages (the board lock is on Drive)

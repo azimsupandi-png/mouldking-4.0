@@ -116,6 +116,8 @@ public class MainActivity extends Activity {
     private int legoRemoteState = DirectHub.CLOSED;
     private BleInspector inspector;
     private Vibrator vibrator;
+    /** Build 293: Volume Down is an E-Stop key too (set from the page). */
+    private volatile boolean volBoth;
     /** Build 273: vibration strength from Settings (1 Light, 2 Normal, 3 Strong); set by the page. */
     private volatile int hapLevel = 2;
     /** Build 274: one vibration per touch (see HapticGate). */
@@ -591,7 +593,8 @@ public class MainActivity extends Activity {
 
     /**
      * Volume Up is the emergency stop while the app is open: one press turns E-Stop on (the page
-     * releases it only from its red banner). The key never changes the volume here; Volume Down still does.
+     * releases it only from its red banner). The key never changes the volume here; Volume Down still does,
+     * unless Settings › Controls › Volume buttons is on (build 293).
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
@@ -599,6 +602,14 @@ public class MainActivity extends Activity {
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                 ConnLog.add("Volume Up: E-Stop");
                 web.evaluateJavascript("window.mk6VolUp&&window.mk6VolUp()", null);
+            }
+            return true;
+        }
+        // Build 293: Settings › Controls › Volume buttons: Volume Down turns E-Stop on too (off by default)
+        if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN && volBoth && web != null && pageReady) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                ConnLog.add("Volume Down: E-Stop");
+                web.evaluateJavascript("window.mk6VolUp&&window.mk6VolUp('Volume Down')", null);
             }
             return true;
         }
@@ -1648,6 +1659,12 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (!Haptics.play(vibrator, kind, lv)) buzz(Haptics.scale(pattern, lv), lv >= 3);
             });
+        }
+
+        /** Build 293: Volume Down also turns E-Stop on (Settings › Controls › Volume buttons). */
+        @JavascriptInterface
+        public void volBoth(boolean on) {
+            volBoth = on;
         }
 
         /** Build 273: vibration strength from Settings (1 Light, 2 Normal, 3 Strong). */

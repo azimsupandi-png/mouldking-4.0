@@ -922,13 +922,13 @@ return API;
       var hp=$('#hpad'),pm=hp&&!hp.hidden?(hp.textContent.match(/(\d+)%/)||[]):[],pd=pl.querySelector('.pdbat');
       if(pd){pd.hidden=!pm[1];v2T(pd.querySelector('b'),pm[1]?pm[1]+'%'+(/\u26a1/.test(hp.textContent)?'\u26a1':''):'');pd.classList.toggle('low',!!(hp&&hp.classList.contains('low')))}
       // build 280: the emptiest LEGO hub battery
-      var hbx=pl.querySelector('.phbat'),hbl=lgBatLow();if(hbx){if(hbx.hidden!==(hbl<0)) hbx.hidden=hbl<0;v2T(hbx.querySelector('b'),hbl>=0?hbl+'%':'');hbx.classList.toggle('low',hbl>=0&&hbl<=20)}
+      var hbx=pl.querySelector('.phbat'),hbl=lgBatLow();if(hbx){if(hbx.hidden!==(hbl<0)) hbx.hidden=hbl<0;v2T(hbx.querySelector('b'),hbl>=0?hbl+'%':'');hbx.classList.toggle('low',lgLowAt(hbl))}
       pl.setAttribute('aria-label',(S.bt===false?'Bluetooth is off. ':'')+ptx+(bm[1]?', phone battery '+bm[1]+'%':'')+(pm[1]?', controller battery '+pm[1]+'%':'')+(hbl>=0?', hub battery '+hbl+'%':''));
     }
     // settings values
     var lo=$('#limitOut');v2T($('#sLimV'),lo?lo.textContent:'');
     $('#sRelink').setAttribute('aria-checked',String(!!store.prefs.relink));$('#sFull').setAttribute('aria-checked',String(!!store.prefs.full));
-    $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));
+    $('#sFb').setAttribute('aria-checked',String(!!store.prefs.haptic));if(typeof s293Paint==='function') s293Paint();
     var fbs=$('#sFbS');if(fbs){if(fbs.hidden!==!store.prefs.haptic) fbs.hidden=!store.prefs.haptic;v2T($('#sFbSV'),['','Light','Normal','Strong'][hapLvl()])}hapSend();var ssn=$('#sSnd');if(ssn) ssn.setAttribute('aria-checked',String(!!store.prefs.sound));
 
     // hub screen

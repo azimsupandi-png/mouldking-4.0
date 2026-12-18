@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:293,items:[["better","Settings is now seven rows in two groups (Driving, App); each opens its own page: Safety, Controls, Hubs & connection, Vibration & sound, Display, Backup & data, Help & about. Search still finds every setting."],["new","Vibration & sound: Vibrate for (All touches or Warnings only), Stick end click (a tick at full power and back at the middle), and Try the warning buzzes (E-Stop, lost hub, low battery, tip-over)."],["new","Hubs & connection: Connect when the app opens, Weak signal warning on or off, and Low hub battery warning at Off, 10, 15, 20, 25 or 30 %. A low hub battery now also buzzes."],["new","Controls: Volume buttons makes Volume Down an E-Stop key too (Volume Up always is). Display: Keep screen on: Driving (as before), Always, or Phone."]]},
     {b:292,items:[["new","LEGO hubs: the hub's own warnings (low voltage, high current, weak signal, over power) light up in Settings, Hubs, and an orange message shows at the top. You can have a warning stop every motor instead."],["new","Settings, Hubs: voltage, current and (Technic Hub) temperature for each LEGO hub."],["new","LEGO motors: a hub ramp for a smooth start and stop done in the hub, and a choice of brake, hold or coast when you let go (Channel settings)."],["new","Servo and end stops on LEGO hubs: Find ends turns the motor slowly each way until it stops, then offers the ends and centre. L and XL motors can count from their own zero, so the centre stays after the hub restarts."],["new","Drive straight: the Technic Hub's gyro keeps a tracked model on its heading while both tracks go the same way."],["new","Track markers: a coloured tile under the colour & distance sensor can make the model wait, slow down, reverse, stop or E-Stop."]]},
     {b:291,items:[["fix","Sensor settings now stay the same everywhere: a change in Hub wiring shows at once on the port's card in Channels & motors and in Settings, Hubs, and the other way round. Before, a card already open kept the old setting."],["better","Tilt meter: with no reading it says why (not connected, no Technic Hub or Move Hub in the model, or the hub has sent no tilt reading yet), and a tap on it says what to do. Link diagnostics notes the hub's first tilt reading."]]},
     {b:290,items:[["new","Model settings, Channels & motors: a port with the colour & distance sensor now shows the sensor's reading and its settings (stop when closer than, stop on colour, then), not motor controls."],["fix","Hub wiring: the cable now goes into the back of the LEGO Motor M, the LEGO Motor L and the colour & distance sensor, where the real cable comes out."]]},
@@ -271,9 +272,8 @@
   // build 164: summaries on the two Experience rows
   window.mk6SetSum=function(){
     var on=function(id){var b=$('#'+id);return b&&b.getAttribute('aria-checked')==='true'};
-    var d=[on('sLight')?'Light theme':'Dark theme'];var tx=$('#sText small');if(tx&&tx.textContent) d.push(tx.textContent);
-    v2T($('#sDispV'),d.join(' · '));
-    v2T($('#sCtlV'),on('sFb')||on('sSnd')?'On':'Off');
+    // build 293: the Display row's grey line starts with the theme; the other rows say what their page holds
+    var th=store.prefs.hc?'Outdoor theme':store.prefs.ui==='auto'?'Auto theme':store.prefs.ui==='light'?'Light theme':'Dark theme';v2T($('#sDispV'),th);
     // build 227: last backup age, and a New badge on What's new after an update
     var bv=$('#sBkV');if(bv){var lb=store.prefs.lastBackup,dy=lb?Math.floor((Date.now()-lb)/864e5):-1;v2T(bv,lb?(dy<1?'Today':dy===1?'Yesterday':dy+' days ago'):'No backup yet');var bw=!lb||dy>7;if(bv.classList.contains('warn')!==bw) bv.classList.toggle('warn',bw)}
     var nv=$('#sNewV'),cb=CHANGES[0].b,sn=0;try{sn=+localStorage.getItem('mk6wnSeen')||0;if(!sn){sn=cb;localStorage.setItem('mk6wnSeen',String(cb))}}catch(_){}
@@ -286,7 +286,7 @@
   // build 227: Settings rows get coloured icon tiles like Home and Drive
   (function(){var K=['#EF9F27','#3b8fe0','#9b6cf0','#3fe0a6','#7c8698','#1D9E75','#E24B4A','#ffc400','#5aa9ff','#c78bff'],i=0;
     [].forEach.call(document.querySelectorAll('#scrSet .v2-li'),function(li){var ic=li.firstElementChild;if(!ic||ic.tagName.toLowerCase()!=='svg'||!ic.classList.contains('ic')) return;
-      li.classList.add('ic-tile');li.style.setProperty('--k',K[i++%K.length])})})();
+      li.classList.add('ic-tile');if(!li.style.getPropertyValue('--k')) li.style.setProperty('--k',K[i++%K.length])})})();
   [0,1,2].forEach(function(i){var b=$('#limP'+i);if(b) mdHold(b,i)});
   (function(){var row=$('#dMode');if(row) Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){mdHold(b,+b.getAttribute('data-lp'))})})();
 
@@ -882,6 +882,10 @@
     if(store.prefs.relink&&store.prefs.linkOn&&RH()&&!S.connected&&S.bt!==false&&!S.estop&&!bdEditing&&store.prefs.seen){
       link.click();toast('Reconnecting the hub from last time. Motors are at zero.',4000);
     }
+    // build 293: Connect when the app opens (Settings › Hubs & connection): the last model's hubs, also when the link was off last time
+    else if(store.prefs.autoConn&&RH()&&!S.connected&&S.bt!==false&&!S.estop&&!bdEditing&&store.prefs.seen&&activeSlots().length&&activeSlots().every(function(s){return !isHall(s)||!!hubAddr(s)})){
+      link.click();toast('Connecting the hubs of '+(curName()||'this model')+'. Motors are at zero.',4000);
+    }
   },900);
   // =====================================================================================
   /* landscape bar: fits between the hub pill and E-Stop, never covers either */
@@ -1401,7 +1405,7 @@
   // ---- build 203 · 7: battery saver (Settings › Sound & connection) ----
   function sc2Paint(){var sv=$('#sSaver');if(sv) sv.setAttribute('aria-checked',String(!!store.prefs.saver))}
   (function(){var sv=$('#sSaver');if(sv) sv.addEventListener('click',function(){store.prefs.saver=!store.prefs.saver;save();sc2Paint();feedback('tap')});sc2Paint()})();
-  uiEvery(function(){if(V2.v==='s-ctl') sc2Paint()},1000);
+  uiEvery(function(){if(V2.v==='s-hub') sc2Paint()},1000);
   function nhOffTxt(i){var c=C.ch[i]||{},pt=nhPart(i);if(pt&&NHPART[pt]) return NHPART[pt];return c.kind==='light'?'Light':'Motor'}
   // build 215 · B: the board's Connect card uses the same action as Home; × hides it until the app restarts
   (function(){var g=$('#bdNoHubGo'),x=document.querySelector('#bdNoHub .bl-x');if(g) g.addEventListener('click',function(){var b=$('#nhConnGo');if(b) b.click()});
@@ -2266,7 +2270,7 @@ try{
   },true);
   // Short vibration when a slider passes through 0 (follows the Vibration setting)
   function tick(){
-    var hp=window.mk6Pref?window.mk6Pref('haptic')!==false:true; // build 257: was a parse of the whole saved store on every tick
+    var hp=window.mk6HapT?window.mk6HapT():window.mk6Pref?window.mk6Pref('haptic')!==false:true; // build 257: was a parse of the whole saved store on every tick; 293: Vibrate for
     if(!hp) return;
     var nb=window.MK6Bridge;
     if(nb&&nb.haptic){try{nb.haptic('tick')}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(window.mk6HapMs?window.mk6HapMs(13):13)}catch(_){}}

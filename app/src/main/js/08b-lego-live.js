@@ -35,11 +35,13 @@
   setInterval(function(){if(!document.hidden) lgPoll()},100);
 
   // ---- 1 · battery: the emptiest LEGO hub (top bar), and each hub on the Home card ----
+  // build 293: Settings › Hubs & connection › Low hub battery warning (Off, 10 to 30 %; was always 20 %)
+  function lgLowAt(b){var l=store.prefs.lowBat;return l>0&&b>=0&&b<=l}
   function lgBatLow(){if(!LG) return -1;var lo=-1;LG.info.forEach(function(d){if(d&&d.lego&&d.bat>=0&&(lo<0||d.bat<lo)) lo=d.bat});return lo}
   function lgSig(r){return r==null?'':r>=-65?'\u2582\u2584\u2586':r>=-80?'\u2582\u2584':'\u2582'}
   function lgRowPaint(el,h){if(!el||!LG) return;var d=lgInf(h);
     var t=d?((d.lego&&d.bat>=0?'\ud83d\udd0b'+d.bat+'%':'')+(d.rssi!=null?' '+lgSig(d.rssi):'')).trim():'';
-    if(el.hidden!==!t) el.hidden=!t;v2T(el,t);var lw=!!(d&&d.lego&&d.bat>=0&&d.bat<=20)||!!(d&&d.rssi!=null&&d.rssi<-85);if(el.classList.contains('low')!==lw) el.classList.toggle('low',lw);
+    if(el.hidden!==!t) el.hidden=!t;v2T(el,t);var lw=!!(d&&d.lego&&lgLowAt(d.bat))||!!(d&&d.rssi!=null&&d.rssi<-85);if(el.classList.contains('low')!==lw) el.classList.toggle('low',lw);
     el.title=d?((d.bat>=0?'Battery '+d.bat+'%. ':'')+(d.rssi!=null?'Signal '+d.rssi+' dBm.':'')):''}
 
   // ---- 2 · Hub wiring fills itself from the motors the LEGO hub reports ----
@@ -80,11 +82,12 @@
   function lgWatch(now){
     var tip=false,any=false;
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;if(d.lego){any=true;if(d.tip===1) tip=true}
-      if(d.rssi!=null&&d.rssi<-85){if(!LG.weakAt[h]) LG.weakAt[h]=now;
+      // build 293: Weak signal warning can be turned off in Settings › Hubs & connection
+      if(d.rssi!=null&&d.rssi<-85&&store.prefs.sig!==false){if(!LG.weakAt[h]) LG.weakAt[h]=now;
         if(now-LG.weakAt[h]>3000&&!LG.weak[h]){LG.weak[h]=true;feedback('warn');if(window.mk6PadEv) window.mk6PadEv('weak');toast('Weak signal to Hub '+(s+1)+' ('+d.rssi+' dBm). Move closer before the link drops.',5000);v2AlKey=''}}
-      else if(d.rssi==null||d.rssi>=-80){LG.weakAt[h]=0;if(LG.weak[h]){LG.weak[h]=false;v2AlKey=''}}
-      if(d.lego&&d.bat>=0){if(d.bat<=20&&!LG.batWarned[h]){LG.batWarned[h]=true;toast('Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%. Change the batteries soon.',6000);v2AlKey=''}
-        if(d.bat>=30) LG.batWarned[h]=false}});
+      else if(d.rssi==null||d.rssi>=-80||store.prefs.sig===false){LG.weakAt[h]=0;if(LG.weak[h]){LG.weak[h]=false;v2AlKey=''}}
+      if(d.lego&&d.bat>=0){if(lgLowAt(d.bat)&&!LG.batWarned[h]){LG.batWarned[h]=true;feedback('warn');toast('Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%. Change the batteries soon.',6000);v2AlKey=''}
+        if(!lgLowAt(d.bat)&&d.bat>=(store.prefs.lowBat||20)+10) LG.batWarned[h]=false}});
     if(any&&tip!==LG.tip){LG.tip=tip;v2AlKey=''}
   }
   function lgWeakMsg(){var o='';if(!LG) return o;activeSlots().forEach(function(s,h){if(!o&&LG.weak[h]){var d=lgInf(h);o='Weak signal to Hub '+(s+1)+(d&&d.rssi!=null?' ('+d.rssi+' dBm)':'')+'. Hold the phone closer to the model.'}});return o}
@@ -93,7 +96,7 @@
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;
       if(Array.isArray(d.stall)) d.stall.forEach(function(v,p){if(v===1) o.push(['Motor stuck \u00b7 Hub '+(s+1)+' port '+L[p],'It stopped. Let go of the control to try again'])});
       if(LG.weak[h]) o.push(['Weak signal \u00b7 Hub '+(s+1),(d.rssi!=null?d.rssi+' dBm. ':'')+'Hold the phone closer before the link drops']);
-      if(d.lego&&d.bat>=0&&d.bat<=20) o.push(['Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%','Change the batteries soon']);
+      if(d.lego&&lgLowAt(d.bat)) o.push(['Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%','Change the batteries soon']);
       if(Array.isArray(d.al)) d.al.forEach(function(v,k){if(v===1) o.push(['Hub '+(s+1)+' warns: '+HW_TX[k+1][0],HW_TX[k+1][1].replace(/\.$/,'')])})});
     return o}
 
@@ -290,7 +293,7 @@
       var nm=document.createElement('b');nm.textContent='Hub '+(s+1)+' \u00b7 '+hubTypeName(C.hubT[s]);top.appendChild(nm);
       var st=document.createElement('span');st.className='lg-st';
       st.textContent=!S.connected?'Not connected':!d?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%':'')+(d.rssi!=null?'  \u00b7  '+lgSig(d.rssi)+' '+d.rssi+' dBm':'');
-      if(d&&((d.bat>=0&&d.bat<=20)||(d.rssi!=null&&d.rssi<-85))) st.classList.add('low');top.appendChild(st);card.appendChild(top);
+      if(d&&(lgLowAt(d.bat)||(d.rssi!=null&&d.rssi<-85))) st.classList.add('low');top.appendChild(st);card.appendChild(top);
       // build 292 (pick 1): the hub's own warnings, lit while the hub says so
       var al=document.createElement('div');al.className='lg-al';al.setAttribute('role','group');al.setAttribute('aria-label','Hub warnings');
       HW_CH.forEach(function(q,k){var on=!!(S.connected&&d&&Array.isArray(d.al)&&d.al[k]===1),c=document.createElement('span');c.className='lg-alc'+(on?' '+q[1]:'');c.innerHTML='<i></i>';c.appendChild(document.createTextNode(q[0]));al.appendChild(c)});

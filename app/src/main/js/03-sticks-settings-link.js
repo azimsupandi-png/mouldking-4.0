@@ -783,7 +783,10 @@
   var wantLink=false,resumeAt=0,relinkTries=0;
   // battery: keep the screen awake while a hub is linked, and for 2 minutes after it stops; then let the phone dim as usual
   var AWK={on:null,tm:0};
-  function awake(on){clearTimeout(AWK.tm);if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
+  // build 293: Settings › Display › Keep screen on: Driving (as before), Always, or Phone (the phone dims as usual)
+  function awake(on){clearTimeout(AWK.tm);var kp=store.prefs.keep;
+    if(kp==='always'||kp==='off'){var w=kp==='always';if(AWK.on!==w){AWK.on=w;try{NB&&NB.keepAwake&&NB.keepAwake(w)}catch(_){}}return}
+    if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
     AWK.tm=setTimeout(function(){if(S.connected) return;AWK.on=false;try{NB&&NB.keepAwake&&NB.keepAwake(false)}catch(_){}},120000)}
   window.onHubState=function(s){
     setTimeout(function(){awake(!!S.connected)},0);
@@ -864,7 +867,8 @@
   es.addEventListener('click',function(){setEstop(!S.estop,'E-Stop button')});
   // The on-screen E-Stop button is gone: Volume Up turns E-Stop on (MainActivity sends the key here),
   // and only a tap on the red banner releases it, so a second panic press never restarts the motors.
-  window.mk6VolUp=function(){if(!S.estop) setEstop(true,'Volume Up');else toast('E-Stop is on. Tap the red banner to release it.')};
+  window.mk6Awake=function(){awake(!!S.connected)};
+  window.mk6VolUp=function(w){if(!S.estop) setEstop(true,w||'Volume Up');else toast('E-Stop is on. Tap the red banner to release it.')};
   banner.setAttribute('tabindex','0');
   banner.addEventListener('click',function(){if(S.estop){setEstop(false);feedback('ok')}});
   banner.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&S.estop){e.preventDefault();setEstop(false)}});
@@ -1146,7 +1150,13 @@
   })();
   syncSeq();
   // build 159: one short vibration per kind of action (follows the Vibration setting)
-  function mk6Hap(kind){if(store.prefs.haptic===false) return;hapSend();var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
+  // build 293: Vibrate for: All touches, or Warnings only (E-Stop, a lost hub, warnings and tip-over still buzz)
+  function hapT(){return store.prefs.haptic!==false&&store.prefs.hapFor!=='warn'}
+  window.mk6HapT=hapT;var HAPWARN={estop:1,lost:1,warn:1,idle:1};
+  // build 293: Stick end click: one tick when an on-screen stick reaches full power, one when it is back in the middle
+  function stkEnd(o,m){if(!o) return;var e=m>=.97?2:m<=.06?0:1;if(e===o.e) return;var was=o.e;o.e=e;if(e===2) o.far=1;
+    var on=store.prefs.endClk!==false&&hapT();if(e===0){var f=o.far;o.far=0;if(on&&f&&was!=null) mk6Hap('tap')}else if(e===2&&on&&was!==2) mk6Hap('limit')}
+  function mk6Hap(kind){if(!hapT()) return;hapSend();var ms={tap:10,drag:8,drop:20,limit:15}[kind]||10;
     if(NB&&NB.haptic){try{NB.haptic(kind)}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(hapMs(ms))}catch(_){}}}
   // build 273: Vibration strength (Light 1, Normal 2, Strong 3); the app passes it to the phone, a browser makes each buzz longer
   function hapLvl(){var v=store&&store.prefs?+store.prefs.hapS:2;return v>=1&&v<=3?v:2}
@@ -1191,7 +1201,7 @@
     var f=FB[kind];if(!f) return;
     if(kind==='warn'||kind==='idle'){var nw=Date.now();if(nw-(FBLAST.w||0)<2500) return;FBLAST.w=nw}
     if(f[0].length) beep(f[0],f[1]);
-    if(store.prefs.haptic&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
+    if(store.prefs.haptic&&(HAPWARN[kind]||store.prefs.hapFor!=='warn')&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
   }
   // a toast with Undo for 6 s after something is deleted
   var UNDO={el:null,tm:0};
@@ -1787,6 +1797,7 @@
     var kn=document.createElement('div');kn.className='knob rest';jp.appendChild(kn);
     var pid=null;
     var geo=null, jq=null, jraf=0;
+    var jse={};
     var jgeo=function(){var r=jp.getBoundingClientRect();geo={cx:r.left+r.width/2,cy:r.top+r.height/2,R:Math.max(8,(r.width-kn.offsetWidth*0.6)/2-7)}};
     var jmove=function(e){
       if(e&&e.type==='pointermove'){jq={clientX:e.clientX,clientY:e.clientY};if(!jraf) jraf=requestAnimationFrame(function(){jraf=0;if(jq&&pid!==null){var q=jq;jq=null;jstep(q)}});return}
@@ -1803,7 +1814,7 @@
       kn.style.transform='translate('+dx+'px,'+dy+'px)';
       it.y=-dy/R;
       var sh=jshape((tiltOk&&tiltActive())?tiltVal():dx/R,-dy/R,jc);
-      noteInput();applyJoy(it,sh[0],sh[1]);
+      noteInput();applyJoy(it,sh[0],sh[1]);stkEnd(jse,Math.min(1,Math.hypot(dx,dy)/R));
     };
     jp.addEventListener('pointerdown',function(e){
       pid=e.pointerId;geo=null;try{jp.setPointerCapture(e.pointerId)}catch(_){}
@@ -1816,7 +1827,7 @@
       pid=null;
       if(tiltOk&&BD_TILT.cur===it) BD_TILT.cur=null;
       if(hold) return;
-      kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);
+      kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);stkEnd(jse,0);
     };
     jp.addEventListener('pointerup',jend);jp.addEventListener('pointercancel',jend);
     if(hold) applyJoy(it,0,0);

@@ -4,7 +4,7 @@ name: Settings menu sketches
 on:
   push:
     branches: [claude/project-thread-e2s6im]
-    paths: ['sketch/settings-menu/**', 'tests/ui/shot_set.py', '.github/workflows/sketch-settings.yml']
+    paths: ['sketch/settings-menu/**', 'tests/ui/shot_set.py', 'tests/ui/shot_b293.py', 'app/src/main/**', '.github/workflows/sketch-settings.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,5 +25,5 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
 
-      - name: Take the Settings menu pictures
-        run: python tests/ui/shot_set.py
+      - name: Take the build 293 Settings pictures
+        run: python tests/ui/shot_b293.py
