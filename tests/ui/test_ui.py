@@ -6978,9 +6978,10 @@ async def t_b296_hubpage(b):
     # the Tilt meter in a narrow column keeps its title clear
     await pg.set_viewport_size({'width': 844, 'height': 390})
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1200)
-    r = await pg.evaluate("(function(){var w=document.querySelector('#boardGrid .hlw');if(!w) return null;var d=w.closest('.bdw')||w.parentElement,row=w.querySelector('.hl-row'),i=w.querySelector('.hl-info'),h=d.querySelector('.bdw-h,.dw-h,.wh')||null;"
-                          "return [w.classList.contains('col'),w.classList.contains('big'),getComputedStyle(row).position,Math.round(row.getBoundingClientRect().top-i.getBoundingClientRect().top)>=0,row.getBoundingClientRect().bottom<=d.getBoundingClientRect().bottom+1]})()")
-    check('296 narrow Tilt meter: Level and Ring sit under the readings, inside the widget', r is None or (r[0] is False) or (r[2] == 'static' and r[3] and r[4]), r)
+    r = await pg.evaluate("(function(){var w=document.querySelector('#boardGrid .hlw');if(!w) return null;var d=w.closest('.bdw')||w.parentElement,h=d.querySelector('.bdw-h .bdw-lbl,.bdw-h'),hb=h?h.getBoundingClientRect().bottom:d.getBoundingClientRect().top,dr=d.getBoundingClientRect(),"
+                          "g=w.querySelector('.hl-gl').getBoundingClientRect(),c=w.parentElement.getBoundingClientRect(),bs=[w.querySelector('.hl-lv'),w.querySelector('.hl-drg')].map(function(b){return b.getBoundingClientRect()});"
+                          "return [w.classList.contains('col'),w.classList.contains('big'),bs.every(function(b){return b.top>=hb-1&&b.bottom<=dr.bottom+1&&b.left>=dr.left-1&&b.right<=dr.right+1}),Math.round(g.height),Math.round(Math.min(c.height,c.width))]})()")
+    check('296 narrow Tilt meter: Level and Ring stay under the title and inside the widget, the level stays big', r is None or (r[0] is False) or (r[2] and r[3] >= 0.55 * r[4]), r)
     check('296 no page errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
