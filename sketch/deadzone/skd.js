@@ -72,7 +72,7 @@ S.J3=function(){var id='d'+(++UID),cx=160,cy=150,R=128,kR=30,dz=kR+.2*(R-28),s='
     knob(id,kx,ky,kR)+
     '<g transform="translate('+(kx+20)+' '+(ky+38)+')">'+el('rect',{x:0,y:0,width:78,height:24,rx:8,fill:'#0b0d10',stroke:'#3a404a'})+el('text',{x:39,y:16.5,'text-anchor':'middle','font-size':12.5,'font-weight':800,fill:'#eef0f2','font-family':'var(--f-mono,monospace)'},'+44 · +34')+'</g>'+
     el('text',{x:cx+(R-4)*Math.sin(.33)+6,y:cy-(R-4)*Math.cos(.33)-8,'font-size':11,'font-weight':800,fill:'#ffd84a'},'38°');
-  return card(head('A1+','Drive / Steering','Axis · DZ 20%')+svg('0 0 320 300',b,id));};
+  return card(head('A1+','Drive / Steering','DZ 20%')+svg('0 0 320 300',b,id));};
 S.J4=function(){var id='d'+(++UID),cx=160,cy=144,R=122,kR=32,dz=kR+.2*(R-28);
   var arc=function(r,a0,a1){var p=function(a){return (cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)};return 'M'+p(a0)+' A'+r+' '+r+' 0 0 1 '+p(a1)};
   var b=el('path',{d:arc(R+15,-Math.PI*.85,-Math.PI*.15),fill:'none',stroke:'#262b33','stroke-width':8,'stroke-linecap':'round'})+
@@ -85,7 +85,7 @@ S.J4=function(){var id='d'+(++UID),cx=160,cy=144,R=122,kR=32,dz=kR+.2*(R-28);
     '<line x1="160" y1="14" x2="160" y2="42" stroke="#8a93a0" stroke-width="2"/><text x="20" y="56" font-size="11" font-weight="800" fill="#7d8694">L</text><text x="294" y="56" font-size="11" font-weight="800" fill="#7d8694">R</text>'+
     '<g transform="translate(160 52) rotate(14)"><rect x="-8" y="-11" width="16" height="22" rx="5" fill="#ffd84a"/><rect x="-5" y="-7" width="10" height="6" rx="2" fill="#2a2100"/></g>'+
     '<text x="214" y="56" font-size="12" font-weight="800" fill="#4fd6a3" font-family="var(--f-mono,monospace)">STEER +34</text></svg>';
-  return card(head('A1+','Drive / Steering','Car · DZ 20%')+svg('0 0 320 300',b,id)+car+'<div class="dzf c2">'+kv('A1 Drive','+44','g')+kv('Gear','D','y')+'</div>');};
+  return card(head('A1+','Drive / Steering','DZ 20%')+svg('0 0 320 300',b,id)+car+'<div class="dzf c2">'+kv('A1 Drive','+44','g')+kv('Gear','D','y')+'</div>');};
 S.J5=function(){var id='d'+(++UID),cx=160,cy=140,R=120,kR=28,dz=kR+.2*(R-28),t='';
   for(var i=0;i<24;i++){var an=i/24*Math.PI*2,L=i%6?5:10;t+=el('line',{x1:(cx+Math.cos(an)*(R-2)).toFixed(1),y1:(cy+Math.sin(an)*(R-2)).toFixed(1),x2:(cx+Math.cos(an)*(R-2-L)).toFixed(1),y2:(cy+Math.sin(an)*(R-2-L)).toFixed(1),stroke:'#4a515b','stroke-width':1.5})}
   var b=el('circle',{cx:cx,cy:cy,r:R+2,fill:'#0a0c0f',stroke:'#3a404a','stroke-width':2})+t+cross(cx,cy,R-20,.08)+dzRing(cx,cy,dz)+knob(id,cx+44,cy-54,kR);

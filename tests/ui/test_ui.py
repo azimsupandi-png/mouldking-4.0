@@ -7059,6 +7059,7 @@ async def t_b300_dz(b):
             await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); await pg.mouse.move(a[2], a[3], steps=3); await pg.wait_for_timeout(150)
             v = await pg.evaluate("__t.rt.t.slice(0,2).map(Math.round)"); k = await pg.evaluate(KN, [a[2], a[3]])
             await pg.mouse.up(); await pg.wait_for_timeout(120); return [v, [round(k[0], 3), round(k[1], 3)], k[2]]
+        await board([X])  # back to Deadzone 20 (the loop above ended at 40)
         r = [await xpush(.15, .15), await xpush(.5, 0), await xpush(.1, .6)]
         ok = r[0][0] == [0, 0] and all(abs(q[0][0] - fz(q[1][0])) <= 2 and abs(q[0][1] - fz(q[1][1])) <= 2 for q in r) and r[1][0][0] > 5 and r[2][0][1] > 5
         check('300 %s XY pad Deadzone 20: 0 while the knob is inside the square, then grows from 0 at its edge' % tag, ok, r)
