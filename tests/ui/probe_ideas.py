@@ -40,12 +40,13 @@ async def main2():
         await pg.wait_for_timeout(600)
         await pg.screenshot(path=os.path.join(OUT, 'all-now.png')); shot('all-now.png')
         # 1: one on/off design: light (1), latch (2), led (3)
-        await both_shot([SEL['l'], SEL['latch'], SEL['led']], 'i1-now.png')
+        await pg.evaluate("[['.dw[data-k=l]','1'],['.dw:has(.tgl.latch)','2'],['.dw:has(.tgl.led)','3']].forEach(([q,v])=>document.querySelector('#boardGrid '+q).setAttribute('data-i',v))")
+        await both_shot(['.dw[data-i="1"]', '.dw[data-i="2"]', '.dw[data-i="3"]'], 'i1-now.png')
         await pg.evaluate("""()=>{const q=s=>document.querySelector('#boardGrid '+s);const src=q('.dw:has(.tgl.latch)').querySelector('.tgl.latch');
-          [['.dw[data-k=l]','BLINK','.qbtn'],['.dw:has(.tgl.led)','ON','.tgl.led']].forEach(([w,t,old])=>{const c=src.cloneNode(true);q(w).querySelector(old).replaceWith(c);
+          [['.dw[data-i="1"]','BLINK','.qbtn'],['.dw[data-i="3"]','ON','.tgl.led']].forEach(([w,t,old])=>{const c=src.cloneNode(true);q(w).querySelector(old).replaceWith(c);
             const l=c.querySelector('.lbl');if(l){l.textContent=t;if(t.length>3) l.style.fontSize='.72em'}})}""")
         await pg.wait_for_timeout(300)
-        await both_shot([SEL['l'], SEL['latch'], SEL['led']], 'i1-new.png')
+        await both_shot(['.dw[data-i="1"]', '.dw[data-i="2"]', '.dw[data-i="3"]'], 'i1-new.png')
         # 2: A/B switch (5): Joystick knob, full names
         await el_shot('w', 'i2-now.png')
         print('W5', json.dumps(await pg.evaluate("""()=>[...document.querySelector('#boardGrid .dw[data-k=w]').querySelectorAll('*')].map(e=>{const s=getComputedStyle(e);return [e.tagName,typeof e.className==='string'?e.className:'',s.backgroundImage.slice(0,40),s.textOverflow,e.childElementCount?'':e.textContent.slice(0,20)]})""")))
