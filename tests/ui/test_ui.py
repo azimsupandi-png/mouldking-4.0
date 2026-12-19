@@ -7004,7 +7004,7 @@ async def t_b304_knob(b):
               const kn=el.querySelector('.pad .knob');if(kn) q.kn=kn.getBoundingClientRect().width;
               const ov=el.querySelector('.ovk');if(ov){q.kn=ov.getBoundingClientRect().width;q.bg=getComputedStyle(ov).backgroundImage}
               const i=el.querySelector('input[type=range]:not(.ovr)');if(i) q.z=i.style.zoom;
-              const sv=el.querySelector('svg.xwv');if(sv){const g=sv.querySelector('g.xy-kn');if(g){q.kn=g.children[1].getBoundingClientRect().width;q.fill=g.children[1].getAttribute('fill')}}
+              const sv=el.querySelector('svg.xwv');if(sv){const g=sv.querySelector('g.xy-kn');if(g){q.kn=g.querySelector('.xy-kb').getBoundingClientRect().width;q.fill=g.querySelector('.xy-kb').getAttribute('fill')}}
               return q})""")
         A = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'g': [0, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [12, 0, 6, 16]},
              {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'g': [18, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'g': [0, 16, 16, 6]},
@@ -7149,12 +7149,12 @@ async def t_b300_dz(b):
         for dz in (0, 10, 20, 40):
             await board([dict(X, jc=dict(X['jc'], dz=dz))])
             xs.append(await pg.evaluate("+document.querySelector('#boardGrid .xy-dz').getAttribute('width')"))
-        check('300 %s XY pad dashed square grows with Deadzone (Off: the knob, 80, then wider)' % tag, abs(xs[0] - 80) < .5 and xs[0] < xs[1] < xs[2] < xs[3] and abs(xs[2] - (80 + .4 * 54)) < 1, xs)
+        check('300 %s XY pad dashed square grows with Deadzone (Off: the knob, 56, then wider)' % tag, abs(xs[0] - 56) < .5 and xs[0] < xs[1] < xs[2] < xs[3] and abs(xs[2] - (56 + .4 * 66)) < 1, xs)
         XP = ("([fx,fy])=>{const s=document.querySelector('#boardGrid svg.xwv');const m=s.getScreenCTM(),p=s.createSVGPoint();"
-              "p.x=158+fx*54;p.y=112-fy*54;const q=p.matrixTransform(m);const c=s.createSVGPoint();c.x=158;c.y=112;const o=c.matrixTransform(m);return [o.x,o.y,q.x,q.y]}")
+              "p.x=158+fx*66;p.y=112-fy*66;const q=p.matrixTransform(m);const c=s.createSVGPoint();c.x=158;c.y=112;const o=c.matrixTransform(m);return [o.x,o.y,q.x,q.y]}")
         KN = ("([tx,ty])=>{const s=document.querySelector('#boardGrid svg.xwv');const g=s.querySelector('g.xy-kn');"
               "const t=(g.getAttribute('transform')||'').match(/translate\\(([-\\d.]+)[ ,]+([-\\d.]+)/);const r=g.getBoundingClientRect();"
-              "return [t?(+t[1]-158)/54:null,t?-(+t[2]-112)/54:null,Math.round(Math.hypot(r.left+r.width/2-tx,r.top+r.height/2-ty))]}")
+              "return [t?(+t[1]-158)/66:null,t?-(+t[2]-112)/66:null,Math.round(Math.hypot(r.left+r.width/2-tx,r.top+r.height/2-ty))]}")
         def fz(v):
             a = abs(v)
             return 0 if a <= .2 else round(min(1, (a - .2) / .8) * 100) * (1 if v > 0 else -1)

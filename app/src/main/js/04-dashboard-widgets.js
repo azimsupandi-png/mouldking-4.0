@@ -669,8 +669,8 @@
   }
   // XY pad: the pair dots sit just under the pad's bottom LED rail, wherever the pad is drawn in its card
   function xyDots(w){var el=w.el,dg=el&&el.__xyd,sg=el&&el.querySelector('svg.xwv');if(!dg||!sg||!el.isConnected) return;
-    var eb=el.getBoundingClientRect(),b=sg.getBoundingClientRect(),k=Math.min(b.width/300,b.height/260),bot=w.it.nr?222:236;
-    var y=b.top-eb.top-el.clientTop+(b.height-260*k)/2+bot*k+4,key=Math.round(y)+','+Math.round(eb.width);
+    var eb=el.getBoundingClientRect(),b=sg.getBoundingClientRect(),vb=sg.viewBox&&sg.viewBox.baseVal||{x:0,y:0,width:300,height:260},k=Math.min(b.width/vb.width,b.height/vb.height),bot=w.it.nr?222:236;
+    var y=b.top-eb.top-el.clientTop+(b.height-vb.height*k)/2+(bot-vb.y)*k+4,key=Math.round(y)+','+Math.round(eb.width);
     if(dg.__k!==key){dg.__k=key;dg.style.top=Math.round(y)+'px'}}
   // ---- Camera widget: the phone's camera as a live view on the board. It never drives a motor: it only reads
   // the speed and steering channels of the other widgets for its HUD (LED rail, readout, path lines).

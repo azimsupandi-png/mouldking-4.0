@@ -595,12 +595,15 @@
     function knob(r){var g=sv('g',{},svg);sv('circle',{r:r+8,fill:'#f5c518',opacity:.32,filter:'url(#'+id+'g)'},g);sv('circle',{r:r,fill:KN,stroke:'#a07c00','stroke-width':2},g);
       sv('circle',{r:r*.62,fill:'none',stroke:'rgba(120,85,0,.55)','stroke-width':2.5},g);sv('circle',{r:r*.22,fill:'#fff4b0',opacity:.9},g);return g}
     // build 304 (Azim): the Joystick's knob, drawn in SVG (same layers as the CSS .knob): base, two rings, highlight, dark rim
-    var JKB=null,JKH=null;
+    var JKB=null,JKH=null,JKS=null;
     function jknob(r){
       if(!JKB){JKB=grad(id+'jb','radialGradient',{cx:'50%',cy:'50%',r:'50%'},[['0','#fff0a0'],['.198','#fff0a0'],['.212','#ffd21a'],['.537','#ffd21a'],['.877','#e0a000'],['1','#c88e00']]);
         JKH=sv('radialGradient',{id:id+'jh',cx:'50%',cy:'50%',r:'50%'},df);sv('stop',{offset:'0','stop-color':'#fff','stop-opacity':.85},JKH);sv('stop',{offset:'1','stop-color':'#fff','stop-opacity':0},JKH)}
-      var g=sv('g',{'class':'xy-kn'},svg);sv('circle',{r:r+8,fill:'#f5c518',opacity:0,filter:'url(#'+id+'g)'},g);
-      sv('circle',{r:r,fill:JKB,stroke:'#6b4600','stroke-width':Math.max(1.5,r*.1)},g);
+      if(!JKS){JKS=sv('filter',{id:id+'js',x:'-80%',y:'-80%',width:'260%',height:'260%'},df);sv('feGaussianBlur',{stdDeviation:r*.3},JKS)}
+      var g=sv('g',{'class':'xy-kn'},svg);sv('circle',{'class':'xy-kg',r:r+8,fill:'#f5c518',opacity:0,filter:'url(#'+id+'g)'},g);
+      // build 306: a soft dark shadow under the knob, like the Joystick knob's
+      sv('circle',{cy:r*.35,r:r*.98,fill:'#000',opacity:.75,filter:'url(#'+id+'js)'},g);
+      sv('circle',{'class':'xy-kb',r:r,fill:JKB,stroke:'#6b4600','stroke-width':Math.max(1.5,r*.1)},g);
       sv('circle',{r:r*.558,fill:'none',stroke:'rgba(110,70,0,.6)','stroke-width':r*.043},g);
       sv('circle',{r:r*.812,fill:'none',stroke:'rgba(110,70,0,.4)','stroke-width':r*.043},g);
       sv('circle',{cx:-r*.34,cy:-r*.52,r:r*.36,fill:'url(#'+id+'jh)'},g);return g}
@@ -611,8 +614,10 @@
     var m={upd:function(){}};
     if(k==='xy'){
       // ---- XY pad: X = first channel, Y = second channel ----
-      // build 305 (Azim): the knob is drawn to the pad's scale (38% of the frame, like the Joystick knob on its pad), so it grows with the widget
-      var X0=58,Y0=12,W=200,H=200,cx=X0+W/2,cy=Y0+H/2,R=40,MV=W/2-R-6;
+      // builds 305/306 (Azim): the knob is drawn to the pad's scale (26% of the frame, the same share as the Joystick knob on its pad), so it grows with the widget
+      var X0=58,Y0=12,W=200,H=200,cx=X0+W/2,cy=Y0+H/2,R=28,MV=W/2-R-6;
+      // build 306: the picture is cut to what it draws, so the pad fills more of the widget
+      svg.setAttribute('viewBox',it.nr?'50 4 216 216':'22 0 262 240');
       sv('rect',{x:X0-6,y:Y0-6,width:W+12,height:H+12,rx:22,fill:RIM},svg);
       sv('rect',{x:X0-2,y:Y0-2,width:W+4,height:H+4,rx:19,fill:'#050607'},svg);
       sv('rect',{x:X0,y:Y0,width:W,height:H,rx:17,fill:'#08090b'},svg);
@@ -633,7 +638,7 @@
         txt({x:X0+W+12,y:Y0+H+20,'font-size':12,'font-weight':800,fill:'#cfd4db'},tagOf(it.c));txt({x:X0-26,y:Y0-2,'font-size':12,'font-weight':800,fill:'#cfd4db'},tagOf(it.d))}
       var kn=jknob(R),dx=0,dy=0,pid=null,pse={};
       function rail(L,val,horiz){var n=L.length,h=n/2,q=Math.round(Math.abs(val)/100*h);L.forEach(function(r,j){var ix=horiz?j:n-1-j,on=val>=0?(ix>=h&&ix<h+q):(ix<h&&ix>=h-q),p=Math.abs(ix<h?h-ix:ix-h+1)/h*100,f=on?(val<0?PAL.b:col(p)):(ix===h||ix===h-1?'rgba(200,208,220,.3)':OFF);if(r.__f!==f){r.__f=f;r.setAttribute('fill',f)}})}
-      function place(x,y){var px=cx+x/100*MV,py=cy-y/100*MV;kn.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');gx.setAttribute('x1',px);gx.setAttribute('x2',px);gy.setAttribute('y1',py);gy.setAttribute('y2',py);gx.style.opacity=gy.style.opacity=(Math.abs(x)>1||Math.abs(y)>1)?1:0}
+      function place(x,y){var px=cx+x/100*MV,py=cy-y/100*MV;kn.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');gx.setAttribute('x1',px);gx.setAttribute('x2',px);gy.setAttribute('y1',py);gy.setAttribute('y2',py);gx.style.opacity=gy.style.opacity=(Math.abs(x)>1||Math.abs(y)>1)?1:0;var kg=kn.firstChild,gv=Math.min(1,Math.max(Math.abs(x),Math.abs(y))/60);gv=Math.round(gv*10)/10;if(kg&&kg.__g!==gv){kg.__g=gv;kg.setAttribute('opacity',(.55*gv).toFixed(2))}}
       function from(e){var p=pt(e);var x=Math.max(-100,Math.min(100,(p.x-cx)/MV*100)),y=Math.max(-100,Math.min(100,-(p.y-cy)/MV*100));var jx=it.jc&&it.jc.ax;if(jx==='x') y=0;if(jx==='y') x=0;return [x,y]}
       function send(x,y){noteInput();delete RAMP[it.c];delete RAMP[it.d];var sh=jshape(x/100,y/100,it.jc),a=sh[0],b=sh[1];if(it.m==='tank'){a=clamp(sh[1]+sh[0],-1,1);b=clamp(sh[1]-sh[0],-1,1)}setT(it.c,a*100*z(),false);setT(it.d,b*100*z(),false)}
       svg.style.touchAction='none';

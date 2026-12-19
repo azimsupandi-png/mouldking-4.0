@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:306,items:[["better","Joystick and XY pad: smaller knobs (26% of the pad, was 38%), still growing with the widget, and more room to move."],["better","XY pad: the knob has a shadow and glows when pushed, like the Joystick knob, and the pad fills more of its widget."]]},
     {b:305,items:[["better","Joystick and XY pad: the knob grows with the widget again: a bigger widget has a bigger knob (the XY pad knob is now drawn to the pad\u2019s scale, like the Joystick\u2019s)."],["better","Dashboard sliders and mix sliders keep one fixed knob size (48 px, smaller for all of them only when a slider box has less room). They no longer change the Joystick knob."]]},
     {b:304,items:[["better","Dashboard: vertical (6x16) and horizontal (16x6) sliders and mix sliders now look the same: one track size for all of them."],["better","Dashboard: the knobs of sliders, mix sliders and the XY pad are as big as the Joystick knob. When a 6-row slider box has less room, every knob, the Joystick one too, takes the size that fits, so they all match."],["better","One knob design everywhere: sliders, mix sliders, the XY pad and the Channels & motors slider use the Joystick knob."]]},
     {b:303,items:[["better","Channels & motors: Scale to Max is taken out. Maximum power now always cuts off: past Max power the slider stays at Max power. A channel that had Scale to Max on works this way too."]]},

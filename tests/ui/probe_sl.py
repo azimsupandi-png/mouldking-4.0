@@ -18,7 +18,7 @@ M = r"""()=>{const o=[];document.querySelectorAll('#boardGrid .dw').forEach(el=>
  const kn=el.querySelector('.pad .knob');if(kn){q.knob=Math.round(kn.getBoundingClientRect().width)}
  const ov=el.querySelector('.ovk');if(ov){const b=ov.getBoundingClientRect();q.knob=Math.round(b.width);q.ovk=ov.className}
  const ins=[...el.querySelectorAll('input[type=range]')];q.inputs=ins.map(i=>{const b=i.getBoundingClientRect();return [i.className,Math.round(b.width),Math.round(b.height),i.style.zoom||'',i.offsetHeight]});
- const sv=el.querySelector('svg.xwv');if(sv){const g=sv.querySelector('g.xy-kn');if(g){const c=g.children[1].getBoundingClientRect();q.knob=Math.round(c.width);q.svg=Math.round(sv.getBoundingClientRect().width)}}
+ const sv=el.querySelector('svg.xwv');if(sv){const g=sv.querySelector('g.xy-kn');if(g){const c=g.querySelector('.xy-kb').getBoundingClientRect();q.knob=Math.round(c.width);q.svg=Math.round(sv.getBoundingClientRect().width)}}
  o.push(q)});return o}"""
 CSS = r"""()=>{const out=[];for(const s of document.styleSheets){let rs;try{rs=s.cssRules}catch(e){continue}for(const r of rs){const t=r.selectorText||'';if(/(bdv|hsl|bdhz|bdw input\[type=range\]|\.ovk)/.test(t)&&/(track|thumb|ovk|\.ovr|hsl|bdv input)/.test(t)) out.push(r.cssText.slice(0,600))}}return out}"""
 async def main2():
