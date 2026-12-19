@@ -50,7 +50,7 @@ async def run(p, tag, vw, vh, dpr):
        sv.style.cssText='position:absolute;left:'+(pr.left-wr.left)+'px;top:'+(pr.top-wr.top)+'px;width:'+pr.width+'px;height:'+pr.height+'px;pointer-events:none;z-index:1';
        const N=48,col=m>0.8?'#E24B4A':m>0.55?'#EF9F27':'#1D9E75',half=m*Math.PI*0.5;
        for(let i=0;i<N;i++){const b=i/N*2*Math.PI-Math.PI;let d=Math.abs(((b-a+3*Math.PI)%(2*Math.PI))-Math.PI);const on=d<=half;
-         const r1=88,r2=94,x1=Math.cos(b)*r1,y1=Math.sin(b)*r1,x2=Math.cos(b)*r2,y2=Math.sin(b)*r2,l=document.createElementNS(ns,'line');
+         const r1=90,r2=95,x1=Math.cos(b)*r1,y1=Math.sin(b)*r1,x2=Math.cos(b)*r2,y2=Math.sin(b)*r2,l=document.createElementNS(ns,'line');
          l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke-width','3.2');l.setAttribute('stroke-linecap','round');
          l.setAttribute('stroke',on?col:'rgba(150,160,175,.28)');if(on)l.setAttribute('style','filter:drop-shadow(0 0 3px '+col+')');sv.appendChild(l)}
        if(getComputedStyle(w).position==='static')w.style.position='relative';w.appendChild(sv);k.style.zIndex=3;
@@ -82,9 +82,9 @@ async def run(p, tag, vw, vh, dpr):
     await pg.mouse.up(); await pg.evaluate("window.scrollTo(0,0);document.querySelectorAll('#boardGrid,.board,main,body').forEach(e=>e.scrollTop=0)"); await pg.wait_for_timeout(300)
     await sh(A, 'a-now.png')
     await pg.evaluate("""()=>{const s=document.querySelector('#boardGrid .dw[data-k=a] .sesst');const n=parseInt(s.innerText)||60,v=Math.max(0,Math.min(1,n/60));
-       const sm=s.querySelector('small');const bar=document.createElement('div');s.style.position='relative';bar.style.cssText='position:absolute;left:10%;right:10%;bottom:5px;height:5px;border-radius:3px;background:rgba(150,160,175,.25);overflow:hidden';
+       const sm=s.querySelector('small');const w=s.closest('.dw'),sr=s.getBoundingClientRect(),wr=w.getBoundingClientRect();if(getComputedStyle(w).position==='static')w.style.position='relative';const bar=document.createElement('div');bar.style.cssText='position:absolute;z-index:3;left:'+(sr.left-wr.left+sr.width*0.08)+'px;width:'+(sr.width*0.84)+'px;top:'+(sr.bottom-wr.top+4)+'px;height:5px;border-radius:3px;background:rgba(150,160,175,.25);overflow:hidden';
        const col=v>0.45?'#1D9E75':v>0.2?'#EF9F27':'#E24B4A';bar.innerHTML='<i style="display:block;height:100%;width:'+(v*100).toFixed(0)+'%;background:'+col+';box-shadow:0 0 6px '+col+'"></i>';
-       s.appendChild(bar)}""")
+       w.appendChild(bar)}""")
     await pg.wait_for_timeout(50)
     await sh(A, 'a3-new.png')
     # direction: red STOP
