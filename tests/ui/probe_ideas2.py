@@ -30,7 +30,8 @@ async def run(p, tag, vw, vh, dpr):
     print('DIR', json.dumps(await pg.evaluate("""()=>{const w=document.querySelector('#boardGrid .dw:has(.tgdir)');return w?[...w.querySelectorAll('*')].slice(0,25).map(e=>e.tagName+'.'+(typeof e.className==='string'?e.className:'')):null}""")))
     async def sh(q, fn):
         fn = tag + '-' + fn
-        r = await pg.evaluate("(q)=>{const b=document.querySelector('#boardGrid '+q).getBoundingClientRect();return [b.left,b.top,b.width,b.height]}", q)
+        r = await pg.evaluate("(q)=>{const e=document.querySelector('#boardGrid '+q);e.scrollIntoView({block:'nearest',inline:'nearest'});const b=e.getBoundingClientRect(),t=Math.max(b.top,0),l=Math.max(b.left,0);return [l,t,Math.min(b.right,innerWidth)-l,Math.min(b.bottom,innerHeight)-t,b.top,b.bottom,scrollY]}", q)
+        print('RECT', fn, r)
         await pg.screenshot(path=os.path.join(OUT, fn), clip={'x': r[0], 'y': r[1], 'width': r[2], 'height': r[3]}); shot(fn)
     J, S, A, D = '.dw[data-k=j]', '.dw[data-k=s]', '.dw[data-k=a]', '.dw:has(.tgdir)'
     # helper: a label at the right end of a widget's title row
