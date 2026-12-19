@@ -45,6 +45,7 @@ async def run(p, tag, vw, vh, dpr):
            'background:linear-gradient(180deg,#2e343f,#1a1e25);color:#d8dbe0;box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);')+css;w.appendChild(b);return b}}""")
     jw = "document.querySelector('#boardGrid .dw[data-k=j]')"
     clean = "document.querySelectorAll('#boardGrid .__b,#boardGrid .__hv,#boardGrid .__sv').forEach(e=>e.remove())"
+    await pg.evaluate("__t.rt.t[0]=0"); await pg.wait_for_timeout(500)
     await sh(J, 'j-now.png')
     # 1 trim buttons for steering (RC radios)
     await pg.evaluate("()=>{const w=" + jw + ";__btn(w,'\u25c0','left:10px;bottom:12px;width:36px;height:36px;font-size:15px');__btn(w,'\u25b6','right:10px;bottom:12px;width:36px;height:36px;font-size:15px');__hdr(w,'TRIM +3')}")
@@ -57,7 +58,7 @@ async def run(p, tag, vw, vh, dpr):
     await pg.mouse.move(c[0], c[1]); await pg.mouse.down(); await pg.mouse.move(c[0], c[1] - c[2] * 0.14, steps=5); await pg.wait_for_timeout(300)
     tr = await pg.evaluate("document.querySelector('#boardGrid .dw[data-k=j] .knob').style.transform")
     await pg.mouse.up(); await pg.wait_for_timeout(700)
-    await pg.evaluate("(tr)=>{const w=" + jw + ";const k=w.querySelector('.knob');k.style.transition='none';k.style.transform=tr;__btn(w,'CRUISE','right:10px;bottom:12px;height:30px;padding:0 10px',true);__hdr(w,'Y 40%')}", tr)
+    await pg.evaluate("(tr)=>{const w=" + jw + ";const k=w.querySelector('.knob');k.style.transition='none';k.style.transform=tr;const t=w.querySelector('.bdw-h').getBoundingClientRect(),wr=w.getBoundingClientRect();__btn(w,'CRUISE','right:12px;top:'+(t.top-wr.top+t.height/2-13)+'px;height:26px;padding:0 10px',true);__btn(w,'Y 40%','right:12px;top:'+(t.top-wr.top+t.height/2+18)+'px;height:22px;padding:0 8px;font-size:10px;opacity:.9')}", tr)
     await pg.wait_for_timeout(30); await sh(J, 't3-new.png'); await pg.evaluate(clean)
     await pg.evaluate("()=>{const k=" + jw + ".querySelector('.knob');k.style.transform='';k.style.transition=''}")
     # 4 expo curve preview in the corner (RC radios)
