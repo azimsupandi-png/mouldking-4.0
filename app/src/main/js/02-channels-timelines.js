@@ -617,7 +617,7 @@
       // builds 305/306 (Azim): the knob is drawn to the pad's scale (26% of the frame, the same share as the Joystick knob on its pad), so it grows with the widget
       var X0=58,Y0=12,W=200,H=200,cx=X0+W/2,cy=Y0+H/2,R=28,MV=W/2-R-6;
       // build 306: the picture is cut to what it draws, so the pad fills more of the widget
-      svg.setAttribute('viewBox',it.nr?'50 4 216 216':'22 0 262 240');
+      svg.setAttribute('viewBox',it.nr?(it.sw?'50 4 216 234':'50 4 216 216'):(it.sw?'22 0 262 258':'22 0 262 240'));  // room under the pad for the pair dots when Swipe to other pairs is on
       sv('rect',{x:X0-6,y:Y0-6,width:W+12,height:H+12,rx:22,fill:RIM},svg);
       sv('rect',{x:X0-2,y:Y0-2,width:W+4,height:H+4,rx:19,fill:'#050607'},svg);
       sv('rect',{x:X0,y:Y0,width:W,height:H,rx:17,fill:'#08090b'},svg);
