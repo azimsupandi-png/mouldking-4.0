@@ -11,6 +11,10 @@ on:
         description: 'Also run the whole UI test suite'
         type: boolean
         default: false
+      script:
+        description: 'Picture script to run'
+        type: string
+        default: 'tests/ui/shot_dz.py'
 
 permissions:
   contents: read
@@ -34,7 +38,7 @@ jobs:
         run: python3 tools/join_js.py --check
 
       - name: Deadzone test, widget pictures and the 15 sketches
-        run: python tests/ui/shot_dz.py
+        run: python ${{ inputs.script || 'tests/ui/shot_dz.py' }}
 
       - name: Whole UI test suite (once)
         if: github.event_name == 'workflow_dispatch' && inputs.full
