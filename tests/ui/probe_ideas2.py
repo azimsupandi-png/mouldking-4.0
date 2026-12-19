@@ -33,13 +33,13 @@ async def run(p, tag, vw, vh, dpr):
         h = await pg.evaluate_handle("(q)=>document.querySelector('#boardGrid '+q)", q); await h.as_element().screenshot(path=os.path.join(OUT, fn)); shot(fn)
     J, S, A, D = '.dw[data-k=j]', '.dw[data-k=s]', '.dw[data-k=a]', '.dw:has(.tgdir)'
     # helper: a label at the right end of a widget's title row
-    await pg.evaluate("""()=>{window.__hdr=(w,txt)=>{w.style.position=w.style.position||'relative';const t=[...w.querySelectorAll('*')].find(e=>!e.childElementCount&&/Drive/.test(e.textContent));
+    await pg.evaluate("""()=>{window.__hdr=(w,txt)=>{w.style.position=w.style.position||'relative';const t=w.querySelector('.bdw-h span')||w.querySelector('.bdw-h');
        const wr=w.getBoundingClientRect(),tr=t.getBoundingClientRect();let s=w.querySelector('.__hv');if(!s){s=document.createElement('span');s.className='__hv';w.appendChild(s)}
        s.textContent=txt;s.style.cssText='position:absolute;right:14px;top:'+(tr.top-wr.top)+'px;line-height:'+tr.height+'px;font:700 '+getComputedStyle(t).fontSize+' system-ui,sans-serif;color:#ffd84a;text-shadow:0 0 6px rgba(255,196,0,.45);z-index:9;pointer-events:none;letter-spacing:.02em'}}""")
     # Joystick held at about 70% up and to the right
     c = await pg.evaluate("(()=>{const p=document.querySelector('#boardGrid .dw[data-k=j] .pad'),r=p.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.height]})()")
     await pg.mouse.move(c[0], c[1]); await pg.mouse.down()
-    await pg.mouse.move(c[0] + c[2] * 0.16, c[1] - c[2] * 0.26, steps=6); await pg.wait_for_timeout(400)
+    await pg.mouse.move(c[0] + c[2] * 0.12, c[1] - c[2] * 0.2, steps=6); await pg.wait_for_timeout(400)
     await sh(J, 'j-now.png')
     info = await pg.evaluate("""()=>{const w=document.querySelector('#boardGrid .dw[data-k=j]'),p=w.querySelector('.pad'),k=p.querySelector('.knob');
        const pr=p.getBoundingClientRect(),kr=k.getBoundingClientRect(),wr=w.getBoundingClientRect();const R=pr.width/2,dx=kr.left+kr.width/2-(pr.left+R),dy=kr.top+kr.height/2-(pr.top+R);
