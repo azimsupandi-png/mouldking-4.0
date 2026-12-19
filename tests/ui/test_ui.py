@@ -326,7 +326,7 @@ async def t_twelve(b):
     check('9 size: a widget can be made 2x1', 'w2' in r, r)
     # 10 gallery: picture cards and category tabs
     r = await pg.evaluate("var t=[...document.querySelectorAll('.v2-gtabs .btn')].find(b=>b.textContent==='Meters');t.click();[document.querySelectorAll('.bd-types .gt svg').length,[...document.querySelectorAll('.bd-types > .btn')].filter(b=>!b.hidden).length]")
-    check('10 gallery: 43 picture cards (build 251 adds Winch, Safety hold, Pedals, Fine step; 280 adds Tilt meter; 295 adds Real speed), Meters tab shows 11', r == [43, 11], r)
+    check('10 gallery: 42 picture cards (build 251 adds Winch, Safety hold, Pedals, Fine step; 280 adds Tilt meter; 295 adds Real speed; 307 removes Switch (SPDT)), Meters tab shows 11', r == [42, 11], r)
     await pg.evaluate("__ed()")
     # 8 model colour persists and tints the board
     await pg.evaluate("mk6Go('medit');document.querySelectorAll('#swatches .sw')[2].click()")
@@ -1413,7 +1413,7 @@ async def t_b186(b):
     check('186 each dial selector moves from its own button', r == [1, 2], r)
     await press(12)
     r = await pg.evaluate("[__t.rt.t[1],__t.C.ch[1].kind]")
-    check('186 on/off on a motor channel switches it without making it a light', r == [0, 'slider'], r)
+    check('186 on/off on a motor channel switches it without making it a light (307: starts off, so it turns on)', r == [100, 'slider'], r)
     r = await pg.evaluate("[...document.querySelector('#gpMap select').options].filter(o=>o.value==='rn:1'||o.value==='l0').map(o=>o.text)")
     check('186 mapping choice names', r == ['A · Drive on/off', 'Dial selector 2: next position'], r)
     check('186 no page errors', not pg.errors, pg.errors)
