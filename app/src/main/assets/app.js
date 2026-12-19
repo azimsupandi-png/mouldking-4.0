@@ -287,7 +287,7 @@ try{
   function ci(v,lo,hi,def){v=Math.round(+v);return (v>=lo&&v<=hi)?v:def}
   function cleanJc(j){
     if(!j||typeof j!=='object') return null;
-    var o={dz:ci(j.dz,0,40,0),sn:ci(j.sn,50,150,100),lm:ci(j.lm,20,100,100),ax:(j.ax==='x'||j.ax==='y')?j.ax:'f'};
+    var o={dz:ci(j.dz,0,40,0),sn:ci(j.sn,0,150,100),lm:ci(j.lm,20,100,100),ax:(j.ax==='x'||j.ax==='y')?j.ax:'f'};
     return (o.dz===0&&o.sn===100&&o.lm===100&&o.ax==='f')?null:o;
   }
   function cleanBoard(b){
@@ -1998,7 +1998,7 @@ try{
   var F_RAIL={k:'nr',l:'LED rails',ch:[0,1],lab:['On','Off'],only:true,def:0};
   var F_JDRV={k:'m',l:'Drive mode',ch:[0,1],lab:['Tank (2 motors)','Car (drive + steer)'],only:true,def:1,g:function(it){return it.m==='tank'?0:1},s:function(it,v){if(it.k==='xy'){if(v) delete it.m; else it.m='tank'}else it.m=v?'axis':'tank'}};
   var JXF=[{k:'dz',l:'Deadzone',u:'%',min:0,max:40,st:1,ch:[0,5,10,20],def:0,g:jcG('dz',0),s:jcF('dz')},
-    {k:'sn',l:'Sensitivity',u:'%',min:50,max:150,st:5,ch:[75,100,125,150],def:100,g:jcG('sn',100),s:jcF('sn')},
+    {k:'sn',l:'Sensitivity',u:'%',min:0,max:150,st:5,ch:[0,50,100,150],def:100,g:jcG('sn',100),s:jcF('sn')},
     {k:'lm',l:'Power limit',u:'%',min:20,max:100,st:5,ch:[50,75,100],def:100,g:jcG('lm',100),s:jcF('lm')},
     {k:'ax',l:'Axis lock',ch:[0,1,2],lab:['Free','Left / right','Up / down'],only:true,def:0,g:function(it){return ['f','x','y'].indexOf(jcG('ax','f')(it))},s:function(it,v){jcF('ax')(it,['f','x','y'][v]||'f')}},
     F_LETGO,F_SWP,
@@ -4372,21 +4372,29 @@ try{
   // round=true (Joystick, Double joystick): the dead zone is a circle, the same as the dashed ring drawn on the pad:
   // nothing while the knob is inside it, then the push is measured from the ring's edge (0 at the ring, full at the rim).
   // XY pad (square): each axis on its own, the same as its dashed square.
+  // Sensitivity shapes the curve only (build 301, Azim Dec 19): 100% is straight, below 100% starts softer
+  // (0% the softest), above 100% rises sooner. A full push always gives full power; only Power limit lowers the top.
+  function jcurve(a,sn){
+    var p=sn<=100?3-2*sn/100:1-0.4*Math.min(50,sn-100)/50;
+    return a<=0?0:a>=1?1:Math.pow(a,p);
+  }
   function jshape(x,y,jc,round){
     if(!jc) return [x,y];
     if(jc.ax==='x') y=0;
     if(jc.ax==='y') x=0;
-    var dz=jc.dz/100,g=jc.sn/100,l=jc.lm/100;
+    var dz=jc.dz/100,sn=jc.sn===undefined?100:jc.sn,l=jc.lm/100;
     if(round){
+      // round dead zone, the same circle as the dashed ring
       var m=Math.hypot(x,y);
       if(m<=dz||m===0) return [0,0];
-      var k=Math.min(1,(m-dz)/(1-dz))/m;x*=k;y*=k;
-      var r=function(v){var a=Math.min(1,Math.abs(v)*g)*l;return v<0?-a:a};
+      var k=jcurve(Math.min(1,(m-dz)/(1-dz)),sn)/m;x*=k;y*=k;
+      var r=function(v){var a=Math.min(1,Math.abs(v))*l;return v<0?-a:a};
       return [r(x),r(y)];
     }
-    function f(v){var a=Math.abs(v);if(a<=dz) return 0;a=Math.min(1,(a-dz)/(1-dz)*g)*l;return v<0?-a:a}
+    function f(v){var a=Math.abs(v);if(a<=dz) return 0;a=jcurve(Math.min(1,(a-dz)/(1-dz)),sn)*l;return v<0?-a:a}
     return [f(x),f(y)];
   }
+
   // the dashed ring of a Joystick shows its dead zone: the knob's edge reaches the ring where the motor starts
   // (dead zone Off: the ring sits on the knob's edge, so it hides under the knob at rest)
   function padDzRing(jp,kn,R,jc){
@@ -11069,6 +11077,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:301,items:[["fix","Joystick, Double joystick and XY pad: Sensitivity no longer cuts the top speed. A full push now always gives full power (Power limit is the only setting that lowers it). Sensitivity now shapes the start of the push: 100% is straight, lower starts softer (0% is the softest), higher rises sooner (up to 150%). Its slider now goes down to 0%; before, it stopped at 50%, and 50% also cut the top to 50%."]]},
     {b:300,items:[["fix","Joystick and Double joystick: the dashed ring now shows the Deadzone. It grows and shrinks with the value (Off, 5%, 10%, 20% or any value with − and +), and the motor stays at 0 while the knob's edge is inside the ring, then starts gently from 0 at the ring. Before, the ring was always the same size, and a push on a slant outside the ring could still give nothing."],["fix","XY pad: the dashed square in the middle now shows the Deadzone the same way: bigger with a bigger value, the size of the knob when it is Off."]]},
     {b:299,items:[["fix","Speed widget on the dashboard: a tall box now shows the whole card (title, Trip, Average, Top and Wheel) under the meter, not the meter alone with empty space below. Only a box too small for all of it shows the meter by itself."]]},
     {b:298,items:[["fix", "On a phone with a narrower screen or wider letters, Hubs & names no longer runs past the right edge: the (i), Find hub, Not connected and the lists all stay inside their boxes, and long lines wrap instead."]]},

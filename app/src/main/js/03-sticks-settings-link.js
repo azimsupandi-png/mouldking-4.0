@@ -1725,21 +1725,29 @@
   // round=true (Joystick, Double joystick): the dead zone is a circle, the same as the dashed ring drawn on the pad:
   // nothing while the knob is inside it, then the push is measured from the ring's edge (0 at the ring, full at the rim).
   // XY pad (square): each axis on its own, the same as its dashed square.
+  // Sensitivity shapes the curve only (build 301, Azim Dec 19): 100% is straight, below 100% starts softer
+  // (0% the softest), above 100% rises sooner. A full push always gives full power; only Power limit lowers the top.
+  function jcurve(a,sn){
+    var p=sn<=100?3-2*sn/100:1-0.4*Math.min(50,sn-100)/50;
+    return a<=0?0:a>=1?1:Math.pow(a,p);
+  }
   function jshape(x,y,jc,round){
     if(!jc) return [x,y];
     if(jc.ax==='x') y=0;
     if(jc.ax==='y') x=0;
-    var dz=jc.dz/100,g=jc.sn/100,l=jc.lm/100;
+    var dz=jc.dz/100,sn=jc.sn===undefined?100:jc.sn,l=jc.lm/100;
     if(round){
+      // round dead zone, the same circle as the dashed ring
       var m=Math.hypot(x,y);
       if(m<=dz||m===0) return [0,0];
-      var k=Math.min(1,(m-dz)/(1-dz))/m;x*=k;y*=k;
-      var r=function(v){var a=Math.min(1,Math.abs(v)*g)*l;return v<0?-a:a};
+      var k=jcurve(Math.min(1,(m-dz)/(1-dz)),sn)/m;x*=k;y*=k;
+      var r=function(v){var a=Math.min(1,Math.abs(v))*l;return v<0?-a:a};
       return [r(x),r(y)];
     }
-    function f(v){var a=Math.abs(v);if(a<=dz) return 0;a=Math.min(1,(a-dz)/(1-dz)*g)*l;return v<0?-a:a}
+    function f(v){var a=Math.abs(v);if(a<=dz) return 0;a=jcurve(Math.min(1,(a-dz)/(1-dz)),sn)*l;return v<0?-a:a}
     return [f(x),f(y)];
   }
+
   // the dashed ring of a Joystick shows its dead zone: the knob's edge reaches the ring where the motor starts
   // (dead zone Off: the ring sits on the knob's edge, so it hides under the knob at rest)
   function padDzRing(jp,kn,R,jc){

@@ -287,7 +287,7 @@ try{
   function ci(v,lo,hi,def){v=Math.round(+v);return (v>=lo&&v<=hi)?v:def}
   function cleanJc(j){
     if(!j||typeof j!=='object') return null;
-    var o={dz:ci(j.dz,0,40,0),sn:ci(j.sn,50,150,100),lm:ci(j.lm,20,100,100),ax:(j.ax==='x'||j.ax==='y')?j.ax:'f'};
+    var o={dz:ci(j.dz,0,40,0),sn:ci(j.sn,0,150,100),lm:ci(j.lm,20,100,100),ax:(j.ax==='x'||j.ax==='y')?j.ax:'f'};
     return (o.dz===0&&o.sn===100&&o.lm===100&&o.ax==='f')?null:o;
   }
   function cleanBoard(b){
