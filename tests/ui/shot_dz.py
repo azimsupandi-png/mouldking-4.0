@@ -40,7 +40,7 @@ async def hold_pad(pg, i, fx, fy):
     await pg.mouse.move(p[0], p[1]); await pg.mouse.down(); await pg.mouse.move(p[0] + fx * p[2], p[1] - fy * p[2], steps=4); await pg.wait_for_timeout(250)
 
 async def hold_xy(pg, fx, fy, n=0):
-    a = await pg.evaluate("([fx,fy,n])=>{const s=document.querySelectorAll('#boardGrid svg.xwv')[n];const m=s.getScreenCTM(),p=s.createSVGPoint();p.x=158+fx*74;p.y=112-fy*74;const q=p.matrixTransform(m);const c=s.createSVGPoint();c.x=158;c.y=112;const o=c.matrixTransform(m);return [o.x,o.y,q.x,q.y]}", [fx, fy, n])
+    a = await pg.evaluate("([fx,fy,n])=>{const s=document.querySelectorAll('#boardGrid svg.xwv')[n];const m=s.getScreenCTM(),p=s.createSVGPoint();p.x=158+fx*54;p.y=112-fy*54;const q=p.matrixTransform(m);const c=s.createSVGPoint();c.x=158;c.y=112;const o=c.matrixTransform(m);return [o.x,o.y,q.x,q.y]}", [fx, fy, n])
     await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); await pg.mouse.move(a[2], a[3], steps=3); await pg.wait_for_timeout(300)
 
 async def snap(pg, name, sel='#boardGrid > *'):

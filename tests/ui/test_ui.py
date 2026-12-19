@@ -6985,43 +6985,41 @@ async def t_b299_rk(b):
 
 
 async def t_b304_knob(b):
-    """Build 304: Azim, Dec 19: on his landscape dashboard the Joystick, 6x16 slider, 16x6 slider and XY pad knobs were
-    61, 62, 40 and 25 px and had three designs. Now every slider and mix slider has one track size, every knob matches the
-    Joystick's (capped by the tightest slider box) and every knob uses the Joystick's design."""
-    ctx = await b.new_context(viewport={'width': 858, 'height': 384}, device_scale_factor=1)
-    pg = await ctx.new_page(); pg.errors = []
-    pg.on('pageerror', lambda e: pg.errors.append(str(e)))
-    await pg.add_init_script(STUB)
-    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
-    MX = [{'c': 0, 'r': 100}, {'c': 1, 'r': -100}]
-    async def lay(items):
-        await pg.evaluate("(a)=>{__t.C.layout='board';__t.C.dash=true;__t.C.zone=100;__t.C.board=__t.cleanBoard(a);__t.syncBoard();onHubState('ready');mk6Go('drive');window.scrollTo(0,0)}", items)
-        await pg.wait_for_timeout(1200)
-        return await pg.evaluate("""()=>[...document.querySelectorAll('#boardGrid .dw')].map(el=>{const q={k:el.dataset.k};
-          const kn=el.querySelector('.pad .knob');if(kn) q.kn=kn.getBoundingClientRect().width;
-          const ov=el.querySelector('.ovk');if(ov){q.kn=ov.getBoundingClientRect().width;q.bg=getComputedStyle(ov).backgroundImage}
-          const i=el.querySelector('input[type=range]:not(.ovr)');if(i) q.z=i.style.zoom;
-          const sv=el.querySelector('svg.xwv');if(sv){const g=[...sv.querySelectorAll('g')].find(g=>g.firstChild&&g.firstChild.getAttribute&&g.firstChild.getAttribute('r')==='28');
-            if(g){q.kn=g.children[1].getBoundingClientRect().width;q.fill=g.children[1].getAttribute('fill')}}
-          return q})""")
-    A = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'g': [0, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [12, 0, 6, 16]},
-         {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'g': [18, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'g': [0, 16, 16, 6]},
-         {'k': 'm', 't': MX, 'w': 1, 'g': [16, 16, 16, 6]}, {'k': 'm', 't': MX, 'w': 1, 'v': True, 'g': [30, 0, 6, 16]}]
-    r = await lay(A)
-    ks = [round(q['kn'], 1) for q in r if 'kn' in q]; zs = set(q['z'] for q in r if 'z' in q)
-    check('304 Azim layout: Joystick, sliders, mix sliders and XY pad knobs are one size', len(ks) == 6 and max(ks) - min(ks) <= 2, r)
-    check('304 vertical and horizontal sliders and mix sliders share one track size', len(zs) == 1, zs)
-    check('304 every slider knob uses the Joystick design (no picture)', all('radial-gradient' in q.get('bg', 'radial-gradient') and 'url(' not in q.get('bg', '') for q in r), [q.get('bg', '')[:60] for q in r])
-    check('304 the XY pad knob uses the Joystick design', any(q['k'] == 'xy' and 'jb' in (q.get('fill') or '') for q in r), r)
-    B = [dict(A[0]), dict(A[1]), dict(A[2]), {'k': 's', 'c': 0, 'w': 1, 'g': [30, 0, 16, 8]}]
-    r2 = await lay(B)
-    ks2 = [round(q['kn'], 1) for q in r2 if 'kn' in q]
-    check('304 with a 16x8 slider there is room: every knob keeps the Joystick size, bigger than in the 6-row layout', max(ks2) - min(ks2) <= 2 and min(ks2) > max(ks) + 5, [ks, ks2])
-    tb = await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--kimg')")
-    check('304 the Channels and portrait slider knobs use the same design', 'radial-gradient' in tb and 'url(' not in tb, tb[:80])
-    check('304 no page errors', not pg.errors, pg.errors[:3])
-    await ctx.close()
+    """Builds 304/305: Azim, Dec 19: on the dashboard all sliders and mix sliders (6x16 or 16x6) share one look and one fixed
+    knob size; the Joystick and XY pad knobs grow with their widget; every knob uses the Joystick's design."""
+    out = {}
+    for W, H in ((858, 384), (924, 413), (873, 393)):
+        ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1)
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        await pg.add_init_script(STUB)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        MX = [{'c': 0, 'r': 100}, {'c': 1, 'r': -100}]
+        async def lay(items):
+            await pg.evaluate("(a)=>{__t.C.layout='board';__t.C.dash=true;__t.C.zone=100;__t.C.board=__t.cleanBoard(a);__t.syncBoard();onHubState('ready');mk6Go('drive');window.scrollTo(0,0)}", items)
+            await pg.wait_for_timeout(1200)
+            return await pg.evaluate("""()=>[...document.querySelectorAll('#boardGrid .dw')].map(el=>{const q={k:el.dataset.k,w:el.getBoundingClientRect().width};
+              const kn=el.querySelector('.pad .knob');if(kn) q.kn=kn.getBoundingClientRect().width;
+              const ov=el.querySelector('.ovk');if(ov){q.kn=ov.getBoundingClientRect().width;q.bg=getComputedStyle(ov).backgroundImage}
+              const i=el.querySelector('input[type=range]:not(.ovr)');if(i) q.z=i.style.zoom;
+              const sv=el.querySelector('svg.xwv');if(sv){const g=sv.querySelector('g.xy-kn');if(g){q.kn=g.children[1].getBoundingClientRect().width;q.fill=g.children[1].getAttribute('fill')}}
+              return q})""")
+        A = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'g': [0, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [12, 0, 6, 16]},
+             {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'g': [18, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'g': [0, 16, 16, 6]},
+             {'k': 'm', 't': MX, 'w': 1, 'g': [16, 16, 16, 6]}, {'k': 'm', 't': MX, 'w': 1, 'v': True, 'g': [30, 0, 6, 16]}]
+        r = await lay(A)
+        sk = [round(q['kn'], 1) for q in r if q['k'] in ('s', 'm')]; zs = set(q['z'] for q in r if 'z' in q)
+        check('305 %dx%d: sliders and mix sliders, 6x16 and 16x6, one fixed knob size (48 px or less) and one track' % (W, H), len(sk) == 4 and max(sk) - min(sk) <= 1.5 and max(sk) <= 49 and len(zs) == 1, r)
+        check('305 %dx%d: every slider knob uses the Joystick design (no picture)' % (W, H), all('url(' not in q.get('bg', '') for q in r) and any('radial-gradient' in q.get('bg', '') for q in r), [q.get('bg', '')[:50] for q in r])
+        check('305 %dx%d: the XY pad knob uses the Joystick design' % (W, H), any(q['k'] == 'xy' and 'jb' in (q.get('fill') or '') for q in r), r)
+        small = {q['k']: q['kn'] for q in r if q['k'] in ('j', 'xy')}
+        B = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'g': [0, 0, 20, 24]}, {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'g': [20, 0, 20, 24]}, {'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [40, 0, 6, 16]}]
+        r2 = await lay(B)
+        big = {q['k']: q['kn'] for q in r2 if q['k'] in ('j', 'xy')}; sk2 = [q['kn'] for q in r2 if q['k'] == 's']
+        check('305 %dx%d: a bigger Joystick and XY pad have bigger knobs; the slider knob stays the same' % (W, H), big['j'] > small['j'] + 5 and big['xy'] > small['xy'] + 5 and max(sk) - 0.5 <= sk2[0] <= 49, [small, big, sk, sk2])
+        check('305 %dx%d: no page errors' % (W, H), not pg.errors, pg.errors[:3])
+        await ctx.close()
 
 
 async def t_b302_step(b):
@@ -7150,12 +7148,12 @@ async def t_b300_dz(b):
         for dz in (0, 10, 20, 40):
             await board([dict(X, jc=dict(X['jc'], dz=dz))])
             xs.append(await pg.evaluate("+document.querySelector('#boardGrid .xy-dz').getAttribute('width')"))
-        check('300 %s XY pad dashed square grows with Deadzone (Off 40, then wider)' % tag, abs(xs[0] - 40) < .5 and xs[0] < xs[1] < xs[2] < xs[3] and abs(xs[2] - (40 + .4 * 74)) < 1, xs)
+        check('300 %s XY pad dashed square grows with Deadzone (Off: the knob, 80, then wider)' % tag, abs(xs[0] - 80) < .5 and xs[0] < xs[1] < xs[2] < xs[3] and abs(xs[2] - (80 + .4 * 54)) < 1, xs)
         XP = ("([fx,fy])=>{const s=document.querySelector('#boardGrid svg.xwv');const m=s.getScreenCTM(),p=s.createSVGPoint();"
-              "p.x=158+fx*74;p.y=112-fy*74;const q=p.matrixTransform(m);const c=s.createSVGPoint();c.x=158;c.y=112;const o=c.matrixTransform(m);return [o.x,o.y,q.x,q.y]}")
-        KN = ("([tx,ty])=>{const s=document.querySelector('#boardGrid svg.xwv');const g=[...s.querySelectorAll('g')].find(g=>g.firstChild&&g.firstChild.getAttribute&&g.firstChild.getAttribute('r')==='28');"
+              "p.x=158+fx*54;p.y=112-fy*54;const q=p.matrixTransform(m);const c=s.createSVGPoint();c.x=158;c.y=112;const o=c.matrixTransform(m);return [o.x,o.y,q.x,q.y]}")
+        KN = ("([tx,ty])=>{const s=document.querySelector('#boardGrid svg.xwv');const g=s.querySelector('g.xy-kn');"
               "const t=(g.getAttribute('transform')||'').match(/translate\\(([-\\d.]+)[ ,]+([-\\d.]+)/);const r=g.getBoundingClientRect();"
-              "return [t?(+t[1]-158)/74:null,t?-(+t[2]-112)/74:null,Math.round(Math.hypot(r.left+r.width/2-tx,r.top+r.height/2-ty))]}")
+              "return [t?(+t[1]-158)/54:null,t?-(+t[2]-112)/54:null,Math.round(Math.hypot(r.left+r.width/2-tx,r.top+r.height/2-ty))]}")
         def fz(v):
             a = abs(v)
             return 0 if a <= .2 else round(min(1, (a - .2) / .8) * 100) * (1 if v > 0 else -1)
