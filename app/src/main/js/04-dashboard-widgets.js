@@ -158,14 +158,22 @@
   // build 304 (Azim, Dec 19): on the dashboard every slider (6x16 or 16x6, plain or mix) looks the same: one track size
   // for all of them, and every slider and XY pad knob is as big as the Joystick's knob. No Joystick: as before.
   function dashKnobFit(){
-    var pk=bdGrid.querySelector('.dw[data-k=j] .pad .knob')||bdGrid.querySelector('.dw .pad .knob'),K=pk?pk.offsetWidth:0;
+    var pk=bdGrid.querySelector('.dw[data-k=j] .pad .knob')||bdGrid.querySelector('.dw .pad .knob');
+    var kns=[].slice.call(bdGrid.querySelectorAll('.dw .pad .knob'));
+    kns.forEach(function(k){if(k.__kf){k.__kf=0;k.style.width=k.style.left=k.style.top=''}});
+    var K=pk?pk.offsetWidth:0;
     var sl=[].slice.call(bdGrid.querySelectorAll('.dw .bdv,.dw .bdhz')).filter(function(s){return s.querySelector('input[type=range]')});
     if(K&&sl.length){
-      var TK=46,zt=K/40;
+      // the room each slider box has across its track; the smallest one sets the knob size for the whole dashboard
+      var TK=46,room=1e9;
       sl.forEach(function(s){var el=s.closest('.dw');if(!el) return;var hd=el.querySelector('.bdw-h'),hh=hd?hd.offsetHeight+3:0;
-        var side=s.classList.contains('bdhz')?el.clientHeight-10-hh:el.clientWidth-14;zt=Math.min(zt,Math.max(0.6,side/TK))});
-      var tw=K/zt;
+        room=Math.min(room,s.classList.contains('bdhz')?el.clientHeight-10-hh:el.clientWidth-14)});
+      if(room<K){K=Math.max(24,Math.floor(room));
+        // a Joystick knob bigger than that is made the same size, so every knob on the dashboard matches
+        kns.forEach(function(k){if(k.offsetWidth>K){k.__kf=1;k.style.width=K+'px';k.style.left=k.style.top='calc(50% - '+(K/2)+'px)'}})}
+      var zt=Math.max(0.6,Math.min(K/40,room/TK)),tw=K/zt;
       sl.forEach(function(s){var hz=s.classList.contains('bdhz');
+        if(hz) s.style.margin='auto 0';
         [].slice.call(s.querySelectorAll('input[type=range]')).forEach(function(i){
           i.style.zoom=String(zt);i.style.setProperty('--tw',tw.toFixed(1)+'px');i.classList.add('kfit');i.__T=tw;i._L=null;i._sk=null;i._yk=null;
           if(hz) i.style.width=(s.clientWidth/zt)+'px';
@@ -175,6 +183,7 @@
     }
     [].slice.call(bdGrid.querySelectorAll('.dw svg.xwv')).forEach(function(sv){if(sv.__kfit) sv.__kfit(K)});
   }
+
   function dashGuides(it,g){
     var old=bdGrid.querySelectorAll('.dguide');for(var i=0;i<old.length;i++) old[i].remove();
     if(!it||!g) return;
