@@ -3554,6 +3554,11 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
 #chCard .track.dis .pwr::-webkit-slider-thumb{filter:grayscale(.7) brightness(.7)}
 /* build 300: a Joystick's dashed ring shows its Deadzone (radius set from JS in --dzr: knob edge reaches the ring where the motor starts) */
 .pad.dzr:not(#z):not(#y)::after{inset:calc(50% - var(--dzr))}
+/* build 304: dashboard slider thumbs as big as the Joystick knob (the knob itself is the .ovk layer) */
+:root.dash .dw input[type=range].kfit::-webkit-slider-thumb{width:var(--tw)!important;height:var(--tw)!important;margin-top:calc(10px - var(--tw) / 2)!important}
+/* build 304 (Azim, Dec 19): one knob design everywhere, the Joystick's: slider, mix slider and Channels knobs use the same layers as .knob */
+:root{--kimg:radial-gradient(circle closest-side,transparent 89%,#6b4600 90%),radial-gradient(circle at 33% 24%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 22%),radial-gradient(circle,transparent 0 37%,rgba(110,70,0,.6) 38% 41%,transparent 42%),radial-gradient(circle,transparent 0 56%,rgba(110,70,0,.4) 57% 59%,transparent 60%),radial-gradient(circle,#fff0a0 0 14%,#ffd21a 15% 38%,#e0a000 62%,#8f5f00 100%);--kimgv:var(--kimg)}
+:root[data-skin="studs"] .bdw input[type=range]::-webkit-slider-thumb,:root[data-skin="studs"] .pwr::-webkit-slider-thumb,:root.dash .ovk.ovh{background-blend-mode:normal}
 </style>
 </head>
 <body>

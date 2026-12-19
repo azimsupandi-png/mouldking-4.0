@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:304,items:[["better","Dashboard: vertical (6x16) and horizontal (16x6) sliders and mix sliders now look the same: one track size for all of them."],["better","Dashboard: the knobs of sliders, mix sliders and the XY pad are as big as the Joystick knob. When a 6-row slider box has less room, every knob, the Joystick one too, takes the size that fits, so they all match."],["better","One knob design everywhere: sliders, mix sliders, the XY pad and the Channels & motors slider use the Joystick knob."]]},
     {b:303,items:[["better","Channels & motors: Scale to Max is taken out. Maximum power now always cuts off: past Max power the slider stays at Max power. A channel that had Scale to Max on works this way too."]]},
     {b:302,items:[["fix","Channels & motors: Step 1, Step 5 and Step 10 now also apply when you drag the slider, not only to the arrows: with Step 10 the slider moves 0, 10, 20 and so on. Dashboard sliders follow their channel\u2019s Step too, unless the slider\u2019s own Snap to is set."]]},
     {b:301,items:[["fix","Joystick, Double joystick and XY pad: Sensitivity no longer cuts the top speed. A full push now always gives full power (Power limit is the only setting that lowers it). Sensitivity now shapes the start of the push: 100% is straight, lower starts softer (0% is the softest), higher rises sooner (up to 150%). Its slider now goes down to 0%; before, it stopped at 50%, and 50% also cut the top to 50%."]]},
@@ -2460,12 +2461,12 @@ try{
   var T=40,DX=0,DY=0,root=document.documentElement;
   function upd(i){
     var o=i._ok;if(!o) return;
-    var hz=i.classList.contains('hsl'),kv=parseFloat(i.style.zoom)||1,Ts=T*kv;
+    var hz=i.classList.contains('hsl'),kv=parseFloat(i.style.zoom)||1,Tl=i.__T||T,Ts=Tl*kv;
     if(!i._L||i._kv!==kv||REL){var rc=i.getBoundingClientRect();i._L=hz?rc.width:rc.height;i._kv=kv}
     var L=i._L;
     if(!L) return;
     var mn=+i.min,mx=+i.max,f=mx>mn?(i.value-mn)/(mx-mn):0.5;
-    var k=hz?(((f-0.5)*(L-(T+5)*kv))).toFixed(1):(((0.5-f)*(L-(T+5)*kv))+DY*kv).toFixed(1);
+    var k=hz?(((f-0.5)*(L-(Tl+5)*kv))).toFixed(1):(((0.5-f)*(L-(Tl+5)*kv))+DY*kv).toFixed(1);
     var sk=Ts.toFixed(1);
     if(i._sk!==sk){i._sk=sk;o.style.width=o.style.height=sk+'px';o.style.margin=(-Ts/2).toFixed(1)+'px 0 0 '+(-Ts/2).toFixed(1)+'px';i._yk=null}
     if(i._yk!==k){i._yk=k;o.style.transform=hz?'translate('+k+'px,0)':'translate('+(DX*kv)+'px,'+k+'px)'}
