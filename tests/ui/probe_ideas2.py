@@ -30,7 +30,8 @@ async def run(p, tag, vw, vh, dpr):
     print('DIR', json.dumps(await pg.evaluate("""()=>{const w=document.querySelector('#boardGrid .dw:has(.tgdir)');return w?[...w.querySelectorAll('*')].slice(0,25).map(e=>e.tagName+'.'+(typeof e.className==='string'?e.className:'')):null}""")))
     async def sh(q, fn):
         fn = tag + '-' + fn
-        h = await pg.evaluate_handle("(q)=>document.querySelector('#boardGrid '+q)", q); await h.as_element().screenshot(path=os.path.join(OUT, fn)); shot(fn)
+        r = await pg.evaluate("(q)=>{const b=document.querySelector('#boardGrid '+q).getBoundingClientRect();return [b.left,b.top,b.width,b.height]}", q)
+        await pg.screenshot(path=os.path.join(OUT, fn), clip={'x': r[0], 'y': r[1], 'width': r[2], 'height': r[3]}); shot(fn)
     J, S, A, D = '.dw[data-k=j]', '.dw[data-k=s]', '.dw[data-k=a]', '.dw:has(.tgdir)'
     # helper: a label at the right end of a widget's title row
     await pg.evaluate("""()=>{window.__hdr=(w,txt)=>{w.style.position=w.style.position||'relative';const t=w.querySelector('.bdw-h span')||w.querySelector('.bdw-h');
@@ -48,7 +49,7 @@ async def run(p, tag, vw, vh, dpr):
        sv.style.cssText='position:absolute;left:'+(pr.left-wr.left)+'px;top:'+(pr.top-wr.top)+'px;width:'+pr.width+'px;height:'+pr.height+'px;pointer-events:none;z-index:1';
        const N=48,col=m>0.8?'#E24B4A':m>0.55?'#EF9F27':'#1D9E75',half=m*Math.PI*0.5;
        for(let i=0;i<N;i++){const b=i/N*2*Math.PI-Math.PI;let d=Math.abs(((b-a+3*Math.PI)%(2*Math.PI))-Math.PI);const on=d<=half;
-         const r1=78,r2=85,x1=Math.cos(b)*r1,y1=Math.sin(b)*r1,x2=Math.cos(b)*r2,y2=Math.sin(b)*r2,l=document.createElementNS(ns,'line');
+         const r1=88,r2=94,x1=Math.cos(b)*r1,y1=Math.sin(b)*r1,x2=Math.cos(b)*r2,y2=Math.sin(b)*r2,l=document.createElementNS(ns,'line');
          l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke-width','3.2');l.setAttribute('stroke-linecap','round');
          l.setAttribute('stroke',on?col:'rgba(150,160,175,.28)');if(on)l.setAttribute('style','filter:drop-shadow(0 0 3px '+col+')');sv.appendChild(l)}
        w.style.position=w.style.position||'relative';w.appendChild(sv);k.style.zIndex=3;
@@ -77,11 +78,12 @@ async def run(p, tag, vw, vh, dpr):
     await pg.wait_for_timeout(100)
     await sh(S, 's5-new.png')
     # auto-stop: shrinking bar under the seconds
+    await pg.mouse.up(); await pg.evaluate("window.scrollTo(0,0);document.querySelectorAll('#boardGrid,.board,main,body').forEach(e=>e.scrollTop=0)"); await pg.wait_for_timeout(300)
     await sh(A, 'a-now.png')
     await pg.evaluate("""()=>{const s=document.querySelector('#boardGrid .dw[data-k=a] .sesst');const n=parseInt(s.innerText)||60,v=Math.max(0,Math.min(1,n/60));
-       const sm=s.querySelector('small');const bar=document.createElement('div');bar.style.cssText='height:6px;border-radius:3px;background:rgba(150,160,175,.25);margin:4px 14% 0;overflow:hidden';
+       const sm=s.querySelector('small');const bar=document.createElement('div');s.style.position='relative';bar.style.cssText='position:absolute;left:10%;right:10%;bottom:5px;height:5px;border-radius:3px;background:rgba(150,160,175,.25);overflow:hidden';
        const col=v>0.45?'#1D9E75':v>0.2?'#EF9F27':'#E24B4A';bar.innerHTML='<i style="display:block;height:100%;width:'+(v*100).toFixed(0)+'%;background:'+col+';box-shadow:0 0 6px '+col+'"></i>';
-       (sm||s).before(bar)}""")
+       s.appendChild(bar)}""")
     await pg.wait_for_timeout(50)
     await sh(A, 'a3-new.png')
     # direction: red STOP
