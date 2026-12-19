@@ -4071,7 +4071,7 @@ async def t_swipegrp(b):
     r = await pg.evaluate("JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.board.map(x=>[x.sw,x.ng||0,x.nr||0,x.hold?1:0].join('/')).join()")
     check('pair: the settings survive a save and reload', r == '1/1/0/0,1/1/1/0,1/0/0/1', r)
     # XY pad dots sit just under the pad, not at the bottom of the card
-    r = await pg.evaluate("""(()=>{var w=document.querySelectorAll('.bdw')[1],d=w.querySelector('.dialdots').getBoundingClientRect(),s=w.querySelector('svg.xwv').getBoundingClientRect(),k=Math.min(s.width/300,s.height/260),bot=s.top+(s.height-260*k)/2+222*k;return Math.round(d.top-bot)})()""")
+    r = await pg.evaluate("""(()=>{var w=document.querySelectorAll('.bdw')[1],d=w.querySelector('.dialdots').getBoundingClientRect(),sv=w.querySelector('svg.xwv'),s=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,k=Math.min(s.width/vb.width,s.height/vb.height),bot=s.top+(s.height-vb.height*k)/2+(222-vb.y)*k;return Math.round(d.top-bot)})()""")
     check('pair: XY pad pair dots sit just under the pad', 0 <= r <= 16, r)
     # XY pad arrows glow toward the push
     await setf(1, [('LED rails', 'On')])
@@ -4093,7 +4093,7 @@ async def t_grpdash(b):
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(900)
-    r = await pg.evaluate("""[...document.querySelectorAll('.dw')].map(w=>{var c=w.querySelector('.pad,.dpbox,svg.xwv'),cb=c.getBoundingClientRect().toJSON(),wb=w.getBoundingClientRect();if(c.tagName==='svg'){var k=Math.min(cb.width/300,cb.height/260),t0=cb.top+(cb.height-260*k)/2;cb={left:cb.left+(cb.width-300*k)/2,right:cb.left+(cb.width+300*k)/2,top:t0,bottom:t0+236*k}}
+    r = await pg.evaluate("""[...document.querySelectorAll('.dw')].map(w=>{var c=w.querySelector('.pad,.dpbox,svg.xwv'),cb=c.getBoundingClientRect().toJSON(),wb=w.getBoundingClientRect();if(c.tagName==='svg'){var vb=c.viewBox.baseVal,k=Math.min(cb.width/vb.width,cb.height/vb.height),t0=cb.top+(cb.height-vb.height*k)/2;cb={left:cb.left+(cb.width-vb.width*k)/2,right:cb.left+(cb.width+vb.width*k)/2,top:t0,bottom:t0+(236-vb.y)*k}}
       var bad=[...w.querySelectorAll('.brail,.dialdots')].some(x=>{var q=x.getBoundingClientRect();return q.bottom>wb.bottom+1||q.right>wb.right+1||(q.top<cb.bottom-1&&q.bottom>cb.top+1&&q.left<cb.right-1&&q.right>cb.left+1)});
       var dots=w.querySelector('.dialdots'),hr=w.querySelector('.brail.h');if(dots&&hr){var a=dots.getBoundingClientRect(),h=hr.getBoundingClientRect();if(a.top<h.bottom-1&&a.bottom>h.top+1) bad=true}
       return bad?'bad':'ok'}).join()""")
