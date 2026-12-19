@@ -6099,7 +6099,9 @@ try{
   function swPairs(el,it,ctl){
     var ch=activeIdx(),prs=[];
     for(var q=0;q<ch.length;q+=2) prs.push([ch[q],ch[q+1]===undefined?-1:ch[q+1]]);
-    var cur=-1;prs.forEach(function(pr,qi){if(pr[0]===it.c) cur=qi});
+    // build 308 (Azim, Dec 19): a widget set the other way round (B+A, e.g. Steering / Drive) also finds its pair and keeps its order
+    var cur=-1,rev=false;prs.forEach(function(pr,qi){if(cur<0&&pr[0]===it.c) cur=qi});
+    if(cur<0) prs.forEach(function(pr,qi){if(cur<0&&pr[1]===it.c){cur=qi;rev=true}});
     if(!it.sw||prs.length<2||cur<0) return;
     var dg=document.createElement('div');dg.className='dialdots';
     prs.forEach(function(pr,qi){var di=document.createElement('i');if(qi===cur) di.className='on';di.title=tagOf(pr[0])+(pr[1]>=0?'+'+tagOf(pr[1]):'');if(qi>0&&((pr[0]/PER)|0)!==((prs[qi-1][0]/PER)|0)) di.style.marginLeft='6px';dg.appendChild(di)});
@@ -6112,7 +6114,7 @@ try{
         if([it.c,it.d].some(function(c){return c>=0&&Math.abs(rt.t[c]||0)>1})&&!it.hold&&!it.hd) return;
         var nx=(cur+(dx<0?1:prs.length-1))%prs.length,np=prs[nx];
         CRZ.skip=true;[it.c,it.d].forEach(function(c){if(c>=0){delete CRZ.v[c];setT(c,0,false)}});CRZ.skip=false;
-        it.c=np[0];it.d=np[1];BD_SL={it:it,d:dx<0?1:-1};save();feedback('ok');bdRebuild();
+        if(rev&&np[1]>=0){it.c=np[1];it.d=np[0]}else{it.c=np[0];it.d=np[1]}BD_SL={it:it,d:dx<0?1:-1};save();feedback('ok');bdRebuild();
       }
     });
     el.addEventListener('pointercancel',function(){sx=null});
@@ -11105,6 +11107,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:308,items:[["fix","Swipe to other pairs works again on a Joystick, XY pad or D-pad set the other way round (B+A, like Steering / Drive), and its pair dots show."]]},
     {b:307,items:[["fix","Dashboard: a horizontal slider's knob sits on the middle of its track."],["better","Switch (SPDT) widget removed. Saved layouts drop it; its two outputs stay as they are."],["better","Auto-stop timer: the box fills its widget and the text keeps clear of the box's rounded edge."],["better","Light and on/off switches: bigger LED."]]},
     {b:306,items:[["better","Joystick and XY pad: smaller knobs (26% of the pad, was 38%), still growing with the widget, and more room to move."],["better","XY pad: the knob has a shadow and glows when pushed, like the Joystick knob, and the pad fills more of its widget."]]},
     {b:305,items:[["better","Joystick and XY pad: the knob grows with the widget again: a bigger widget has a bigger knob (the XY pad knob is now drawn to the pad\u2019s scale, like the Joystick\u2019s)."],["better","Dashboard sliders and mix sliders keep one fixed knob size (48 px, smaller for all of them only when a slider box has less room). They no longer change the Joystick knob."]]},

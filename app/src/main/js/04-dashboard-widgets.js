@@ -649,7 +649,9 @@
   function swPairs(el,it,ctl){
     var ch=activeIdx(),prs=[];
     for(var q=0;q<ch.length;q+=2) prs.push([ch[q],ch[q+1]===undefined?-1:ch[q+1]]);
-    var cur=-1;prs.forEach(function(pr,qi){if(pr[0]===it.c) cur=qi});
+    // build 308 (Azim, Dec 19): a widget set the other way round (B+A, e.g. Steering / Drive) also finds its pair and keeps its order
+    var cur=-1,rev=false;prs.forEach(function(pr,qi){if(cur<0&&pr[0]===it.c) cur=qi});
+    if(cur<0) prs.forEach(function(pr,qi){if(cur<0&&pr[1]===it.c){cur=qi;rev=true}});
     if(!it.sw||prs.length<2||cur<0) return;
     var dg=document.createElement('div');dg.className='dialdots';
     prs.forEach(function(pr,qi){var di=document.createElement('i');if(qi===cur) di.className='on';di.title=tagOf(pr[0])+(pr[1]>=0?'+'+tagOf(pr[1]):'');if(qi>0&&((pr[0]/PER)|0)!==((prs[qi-1][0]/PER)|0)) di.style.marginLeft='6px';dg.appendChild(di)});
@@ -662,7 +664,7 @@
         if([it.c,it.d].some(function(c){return c>=0&&Math.abs(rt.t[c]||0)>1})&&!it.hold&&!it.hd) return;
         var nx=(cur+(dx<0?1:prs.length-1))%prs.length,np=prs[nx];
         CRZ.skip=true;[it.c,it.d].forEach(function(c){if(c>=0){delete CRZ.v[c];setT(c,0,false)}});CRZ.skip=false;
-        it.c=np[0];it.d=np[1];BD_SL={it:it,d:dx<0?1:-1};save();feedback('ok');bdRebuild();
+        if(rev&&np[1]>=0){it.c=np[1];it.d=np[0]}else{it.c=np[0];it.d=np[1]}BD_SL={it:it,d:dx<0?1:-1};save();feedback('ok');bdRebuild();
       }
     });
     el.addEventListener('pointercancel',function(){sx=null});

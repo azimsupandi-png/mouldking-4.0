@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:308,items:[["fix","Swipe to other pairs works again on a Joystick, XY pad or D-pad set the other way round (B+A, like Steering / Drive), and its pair dots show."]]},
     {b:307,items:[["fix","Dashboard: a horizontal slider's knob sits on the middle of its track."],["better","Switch (SPDT) widget removed. Saved layouts drop it; its two outputs stay as they are."],["better","Auto-stop timer: the box fills its widget and the text keeps clear of the box's rounded edge."],["better","Light and on/off switches: bigger LED."]]},
     {b:306,items:[["better","Joystick and XY pad: smaller knobs (26% of the pad, was 38%), still growing with the widget, and more room to move."],["better","XY pad: the knob has a shadow and glows when pushed, like the Joystick knob, and the pad fills more of its widget."]]},
     {b:305,items:[["better","Joystick and XY pad: the knob grows with the widget again: a bigger widget has a bigger knob (the XY pad knob is now drawn to the pad\u2019s scale, like the Joystick\u2019s)."],["better","Dashboard sliders and mix sliders keep one fixed knob size (48 px, smaller for all of them only when a slider box has less room). They no longer change the Joystick knob."]]},
