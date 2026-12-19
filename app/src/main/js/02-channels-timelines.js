@@ -1524,7 +1524,8 @@
     refs[i]=r;
 
     r.rng.addEventListener('input',function(){
-      var v=+r.rng.value;
+      // build 302 (Azim): the channel's Step (1, 5 or 10) also applies when the slider is dragged
+      var sp=C.ch[i].stp||5,v=Math.max(-100,Math.min(100,Math.round(+r.rng.value/sp)*sp));
       setT(i,v,true);
       if(+r.rng.value!==rt.t[i]) r.rng.value=rt.t[i];
     });
@@ -1785,7 +1786,7 @@
     r.kL.setAttribute('aria-pressed',String(light));
     r.ltB.value=c.bright;r.ltOut.textContent=c.bright+'%';r.ltBl.value=c.blink;
     r.pre.hidden=hold||light;
-    r.st1.setAttribute('aria-pressed',String(c.stp===1));r.st5.setAttribute('aria-pressed',String(c.stp===5));r.st10.setAttribute('aria-pressed',String(c.stp===10));
+    r.rng.step=String(c.stp||5);r.st1.setAttribute('aria-pressed',String(c.stp===1));r.st5.setAttribute('aria-pressed',String(c.stp===5));r.st10.setAttribute('aria-pressed',String(c.stp===10));
     var sdec=$('.dec',r.el),sinc=$('.inc',r.el);sdec.setAttribute('aria-label','Decrease '+c.stp+'%');sinc.setAttribute('aria-label','Increase '+c.stp+'%');
     drawCurve(i);
     // Settings that only make sense for a slider are hidden for Hold and Light (Hold still uses Maximum power)

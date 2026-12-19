@@ -2364,7 +2364,8 @@ try{
     refs[i]=r;
 
     r.rng.addEventListener('input',function(){
-      var v=+r.rng.value;
+      // build 302 (Azim): the channel's Step (1, 5 or 10) also applies when the slider is dragged
+      var sp=C.ch[i].stp||5,v=Math.max(-100,Math.min(100,Math.round(+r.rng.value/sp)*sp));
       setT(i,v,true);
       if(+r.rng.value!==rt.t[i]) r.rng.value=rt.t[i];
     });
@@ -2625,7 +2626,7 @@ try{
     r.kL.setAttribute('aria-pressed',String(light));
     r.ltB.value=c.bright;r.ltOut.textContent=c.bright+'%';r.ltBl.value=c.blink;
     r.pre.hidden=hold||light;
-    r.st1.setAttribute('aria-pressed',String(c.stp===1));r.st5.setAttribute('aria-pressed',String(c.stp===5));r.st10.setAttribute('aria-pressed',String(c.stp===10));
+    r.rng.step=String(c.stp||5);r.st1.setAttribute('aria-pressed',String(c.stp===1));r.st5.setAttribute('aria-pressed',String(c.stp===5));r.st10.setAttribute('aria-pressed',String(c.stp===10));
     var sdec=$('.dec',r.el),sinc=$('.inc',r.el);sdec.setAttribute('aria-label','Decrease '+c.stp+'%');sinc.setAttribute('aria-label','Increase '+c.stp+'%');
     drawCurve(i);
     // Settings that only make sense for a slider are hidden for Hold and Light (Hold still uses Maximum power)
@@ -6964,7 +6965,8 @@ try{
             noteInput();
             if(trn){if(BD_TILT.cur!==tsl) return}
             if(BD_TILT.cur===tsl){r.value=String(Math.round(tiltVal()*100));return}
-            if(it.snap){r.value=String(Math.round(+r.value/it.snap)*it.snap)}
+            // build 302 (Azim): with Snap to Off, the slider follows its channel's Step (1, 5 or 10)
+            var snp=it.snap||(C.ch[c]&&C.ch[c].stp)||1;if(snp>1){r.value=String(Math.max(-100,Math.min(100,Math.round(+r.value/snp)*snp)))}
             var pv0=rt.t[c];setT(c,wOut(it,balK2V(it,+r.value)),true);detTick(pv0,rt.t[c],it);
           });
           var rel=function(){
@@ -11077,6 +11079,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:302,items:[["fix","Channels & motors: Step 1, Step 5 and Step 10 now also apply when you drag the slider, not only to the arrows: with Step 10 the slider moves 0, 10, 20 and so on. Dashboard sliders follow their channel\u2019s Step too, unless the slider\u2019s own Snap to is set."]]},
     {b:301,items:[["fix","Joystick, Double joystick and XY pad: Sensitivity no longer cuts the top speed. A full push now always gives full power (Power limit is the only setting that lowers it). Sensitivity now shapes the start of the push: 100% is straight, lower starts softer (0% is the softest), higher rises sooner (up to 150%). Its slider now goes down to 0%; before, it stopped at 50%, and 50% also cut the top to 50%."]]},
     {b:300,items:[["fix","Joystick and Double joystick: the dashed ring now shows the Deadzone. It grows and shrinks with the value (Off, 5%, 10%, 20% or any value with − and +), and the motor stays at 0 while the knob's edge is inside the ring, then starts gently from 0 at the ring. Before, the ring was always the same size, and a push on a slant outside the ring could still give nothing."],["fix","XY pad: the dashed square in the middle now shows the Deadzone the same way: bigger with a bigger value, the size of the knob when it is Off."]]},
     {b:299,items:[["fix","Speed widget on the dashboard: a tall box now shows the whole card (title, Trip, Average, Top and Wheel) under the meter, not the meter alone with empty space below. Only a box too small for all of it shows the meter by itself."]]},

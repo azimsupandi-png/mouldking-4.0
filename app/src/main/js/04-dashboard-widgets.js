@@ -1519,7 +1519,8 @@
             noteInput();
             if(trn){if(BD_TILT.cur!==tsl) return}
             if(BD_TILT.cur===tsl){r.value=String(Math.round(tiltVal()*100));return}
-            if(it.snap){r.value=String(Math.round(+r.value/it.snap)*it.snap)}
+            // build 302 (Azim): with Snap to Off, the slider follows its channel's Step (1, 5 or 10)
+            var snp=it.snap||(C.ch[c]&&C.ch[c].stp)||1;if(snp>1){r.value=String(Math.max(-100,Math.min(100,Math.round(+r.value/snp)*snp)))}
             var pv0=rt.t[c];setT(c,wOut(it,balK2V(it,+r.value)),true);detTick(pv0,rt.t[c],it);
           });
           var rel=function(){
