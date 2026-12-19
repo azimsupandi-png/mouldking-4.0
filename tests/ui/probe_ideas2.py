@@ -35,7 +35,7 @@ async def run(p, tag, vw, vh, dpr):
         await pg.screenshot(path=os.path.join(OUT, fn), clip={'x': r[0], 'y': r[1], 'width': r[2], 'height': r[3]}); shot(fn)
     J, S, A, D = '.dw[data-k=j]', '.dw[data-k=s]', '.dw[data-k=a]', '.dw:has(.tgdir)'
     # helper: a label at the right end of a widget's title row
-    await pg.evaluate("""()=>{window.__hdr=(w,txt)=>{w.style.position=w.style.position||'relative';const t=w.querySelector('.bdw-h span')||w.querySelector('.bdw-h');
+    await pg.evaluate("""()=>{window.__hdr=(w,txt)=>{if(getComputedStyle(w).position==='static')w.style.position='relative';const t=w.querySelector('.bdw-h span')||w.querySelector('.bdw-h');
        const wr=w.getBoundingClientRect(),tr=t.getBoundingClientRect();let s=w.querySelector('.__hv');if(!s){s=document.createElement('span');s.className='__hv';w.appendChild(s)}
        s.textContent=txt;s.style.cssText='position:absolute;right:14px;top:'+(tr.top-wr.top)+'px;line-height:'+tr.height+'px;font:700 '+getComputedStyle(t).fontSize+' system-ui,sans-serif;color:#ffd84a;text-shadow:0 0 6px rgba(255,196,0,.45);z-index:9;pointer-events:none;letter-spacing:.02em'}}""")
     # Joystick held at about 70% up and to the right
@@ -53,7 +53,7 @@ async def run(p, tag, vw, vh, dpr):
          const r1=88,r2=94,x1=Math.cos(b)*r1,y1=Math.sin(b)*r1,x2=Math.cos(b)*r2,y2=Math.sin(b)*r2,l=document.createElementNS(ns,'line');
          l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke-width','3.2');l.setAttribute('stroke-linecap','round');
          l.setAttribute('stroke',on?col:'rgba(150,160,175,.28)');if(on)l.setAttribute('style','filter:drop-shadow(0 0 3px '+col+')');sv.appendChild(l)}
-       w.style.position=w.style.position||'relative';w.appendChild(sv);k.style.zIndex=3;
+       if(getComputedStyle(w).position==='static')w.style.position='relative';w.appendChild(sv);k.style.zIndex=3;
        return [Math.round(-dy/T*100),Math.round(dx/T*100),Math.round(m*100)]}""")
     print('JOY', tag, info)
     await pg.wait_for_timeout(100)
@@ -71,7 +71,7 @@ async def run(p, tag, vw, vh, dpr):
     await pg.evaluate("""()=>{const w=document.querySelector('#boardGrid .dw[data-k=s]'),o=w.querySelector('.ovk'),t=w.querySelector('input.ovr').getBoundingClientRect(),r=o.getBoundingClientRect(),wr=w.getBoundingClientRect();
        const f=document.createElement('div');f.className='__fill';const ih=t.height*0.44,x0=t.left+t.height*0.3,x1=r.left+r.width/2;
        f.style.cssText='position:absolute;pointer-events:none;z-index:1;left:'+(x0-wr.left)+'px;top:'+(t.top+(t.height-ih)/2-wr.top)+'px;width:'+(x1-x0)+'px;height:'+ih+'px;border-radius:'+ih+'px;background:linear-gradient(180deg,#ffd84a,#e0a400);box-shadow:0 0 10px rgba(255,196,0,.45)';
-       w.style.position=w.style.position||'relative';w.appendChild(f);o.style.zIndex=4}""")
+       if(getComputedStyle(w).position==='static')w.style.position='relative';w.appendChild(f);o.style.zIndex=4}""")
     await pg.wait_for_timeout(100)
     await sh(S, 's2-new.png')
     await pg.evaluate("document.querySelector('#boardGrid .__fill').remove()")
