@@ -1448,8 +1448,8 @@ try{
         for(var i=1;i<8;i++){if(i===4) continue;sv('line',{x1:X0+W*i/8,y1:Y0+8,x2:X0+W*i/8,y2:Y0+H-8},gg);sv('line',{x1:X0+8,y1:Y0+H*i/8,x2:X0+W-8,y2:Y0+H*i/8},gg)}}
       sv('line',{x1:cx,y1:Y0+8,x2:cx,y2:Y0+H-8,stroke:'rgba(255,255,255,.16)'},svg);sv('line',{x1:X0+8,y1:cy,x2:X0+W-8,y2:cy,stroke:'rgba(255,255,255,.16)'},svg);
       // dashed square = the dead zone: the knob's edge reaches it where the motor starts (Off: the knob's own size)
-      var DZH=R+Math.min(1,((it.jc&&it.jc.dz)||0)/100)*MV,KF=1;
-      var dzr=sv('rect',{'class':'xy-dz',x:cx-DZH,y:cy-DZH,width:2*DZH,height:2*DZH,rx:10,fill:'none',stroke:'rgba(245,197,24,.35)','stroke-dasharray':'3 4'},svg);
+      var DZH=R+Math.min(1,((it.jc&&it.jc.dz)||0)/100)*MV;
+      sv('rect',{'class':'xy-dz',x:cx-DZH,y:cy-DZH,width:2*DZH,height:2*DZH,rx:10,fill:'none',stroke:'rgba(245,197,24,.35)','stroke-dasharray':'3 4'},svg);
       var agl=sv('filter',{id:id+'a',x:'-250%',y:'-250%',width:'600%',height:'600%'},df);sv('feGaussianBlur',{stdDeviation:5},agl);
       var ARW=['M'+(cx-6)+' '+(Y0+16)+'l6 -8 6 8z','M'+(cx-6)+' '+(Y0+H-16)+'l6 8 6 -8z','M'+(X0+16)+' '+(cy-6)+'l-8 6 8 6z','M'+(X0+W-16)+' '+(cy-6)+'l8 6 -8 6z'].map(function(d){
         var g=sv('g',{},svg),hl=sv('path',{d:d,fill:'#ffd84a',stroke:'#ffc400','stroke-width':7,'stroke-linejoin':'round',opacity:0,filter:'url(#'+id+'a)'},g);sv('path',{d:d,fill:'#d9a400',opacity:.85},g);var lit=sv('path',{d:d,fill:'#ffe27a',opacity:0},g);return {hl:hl,lit:lit,v:-1}});
@@ -1461,14 +1461,9 @@ try{
         txt({x:X0+W+12,y:Y0+H+20,'font-size':12,'font-weight':800,fill:'#cfd4db'},tagOf(it.c));txt({x:X0-26,y:Y0-2,'font-size':12,'font-weight':800,fill:'#cfd4db'},tagOf(it.d))}
       var kn=knob(R),dx=0,dy=0,pid=null,pse={};
       function rail(L,val,horiz){var n=L.length,h=n/2,q=Math.round(Math.abs(val)/100*h);L.forEach(function(r,j){var ix=horiz?j:n-1-j,on=val>=0?(ix>=h&&ix<h+q):(ix<h&&ix>=h-q),p=Math.abs(ix<h?h-ix:ix-h+1)/h*100,f=on?(val<0?PAL.b:col(p)):(ix===h||ix===h-1?'rgba(200,208,220,.3)':OFF);if(r.__f!==f){r.__f=f;r.setAttribute('fill',f)}})}
-      function place(x,y){var px=cx+x/100*MV,py=cy-y/100*MV;kn.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')'+(KF!==1?' scale('+KF.toFixed(3)+')':''));gx.setAttribute('x1',px);gx.setAttribute('x2',px);gy.setAttribute('y1',py);gy.setAttribute('y2',py);gx.style.opacity=gy.style.opacity=(Math.abs(x)>1||Math.abs(y)>1)?1:0}
+      function place(x,y){var px=cx+x/100*MV,py=cy-y/100*MV;kn.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');gx.setAttribute('x1',px);gx.setAttribute('x2',px);gy.setAttribute('y1',py);gy.setAttribute('y2',py);gx.style.opacity=gy.style.opacity=(Math.abs(x)>1||Math.abs(y)>1)?1:0}
       function from(e){var p=pt(e);var x=Math.max(-100,Math.min(100,(p.x-cx)/MV*100)),y=Math.max(-100,Math.min(100,-(p.y-cy)/MV*100));var jx=it.jc&&it.jc.ax;if(jx==='x') y=0;if(jx==='y') x=0;return [x,y]}
       function send(x,y){noteInput();delete RAMP[it.c];delete RAMP[it.d];var sh=jshape(x/100,y/100,it.jc),a=sh[0],b=sh[1];if(it.m==='tank'){a=clamp(sh[1]+sh[0],-1,1);b=clamp(sh[1]-sh[0],-1,1)}setT(it.c,a*100*z(),false);setT(it.d,b*100*z(),false)}
-      // build 304 (Azim): on the dashboard the knob is drawn as big as the Joystick's knob (Kpx on screen);
-      // the travel is shortened so the bigger knob stays inside the frame, and the dashed square still meets its edge
-      svg.__kfit=function(Kpx){var b=svg.getBoundingClientRect(),s=Math.min(b.width/300,b.height/260);if(!s) return;
-        var f=Kpx?Math.max(1,Math.min(3,Kpx/2/(R*s))):1;if(Math.abs(f-KF)<0.01) return;KF=f;MV=W/2-R*f-6;
-        var dh=R*f+Math.min(1,((it.jc&&it.jc.dz)||0)/100)*MV;dzr.setAttribute('x',cx-dh);dzr.setAttribute('y',cy-dh);dzr.setAttribute('width',2*dh);dzr.setAttribute('height',2*dh);place(dx,dy)};
       svg.style.touchAction='none';
       svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||S.play) return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(_){}var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
       svg.addEventListener('pointermove',function(e){if(e.pointerId!==pid) return;var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
@@ -5599,37 +5594,7 @@ try{
         }
       }
     });
-    dashKnobFit();
   }
-  // build 304 (Azim, Dec 19): on the dashboard every slider (6x16 or 16x6, plain or mix) looks the same: one track size
-  // for all of them, and every slider and XY pad knob is as big as the Joystick's knob. No Joystick: as before.
-  function dashKnobFit(){
-    var pk=bdGrid.querySelector('.dw[data-k=j] .pad .knob')||bdGrid.querySelector('.dw .pad .knob');
-    var kns=[].slice.call(bdGrid.querySelectorAll('.dw .pad .knob'));
-    kns.forEach(function(k){if(k.__kf){k.__kf=0;k.style.width=k.style.left=k.style.top=''}});
-    var K=pk?pk.offsetWidth:0;
-    var sl=[].slice.call(bdGrid.querySelectorAll('.dw .bdv,.dw .bdhz')).filter(function(s){return s.querySelector('input[type=range]')});
-    if(K&&sl.length){
-      // the room each slider box has across its track; the smallest one sets the knob size for the whole dashboard
-      var TK=46,room=1e9;
-      sl.forEach(function(s){var el=s.closest('.dw');if(!el) return;var hd=el.querySelector('.bdw-h'),hh=hd?hd.offsetHeight+3:0;
-        room=Math.min(room,s.classList.contains('bdhz')?el.clientHeight-10-hh:el.clientWidth-14)});
-      if(room<K){K=Math.max(24,Math.floor(room));
-        // a Joystick knob bigger than that is made the same size, so every knob on the dashboard matches
-        kns.forEach(function(k){if(k.offsetWidth>K){k.__kf=1;k.style.width=K+'px';k.style.left=k.style.top='calc(50% - '+(K/2)+'px)'}})}
-      var zt=Math.max(0.6,Math.min(K/40,room/TK)),tw=K/zt;
-      sl.forEach(function(s){var hz=s.classList.contains('bdhz');
-        if(hz) s.style.margin='auto 0';
-        [].slice.call(s.querySelectorAll('input[type=range]')).forEach(function(i){
-          i.style.zoom=String(zt);i.style.setProperty('--tw',tw.toFixed(1)+'px');i.classList.add('kfit');i.__T=tw;i._L=null;i._sk=null;i._yk=null;
-          if(hz) i.style.width=(s.clientWidth/zt)+'px';
-          else{var lw=s.clientHeight/zt;i.style.width=lw+'px';i.style.marginLeft=(-lw/2)+'px';i.style.marginTop=(-TK/2)+'px'}
-        });
-      });
-    }
-    [].slice.call(bdGrid.querySelectorAll('.dw svg.xwv')).forEach(function(sv){if(sv.__kfit) sv.__kfit(K)});
-  }
-
   function dashGuides(it,g){
     var old=bdGrid.querySelectorAll('.dguide');for(var i=0;i<old.length;i++) old[i].remove();
     if(!it||!g) return;
@@ -13568,12 +13533,12 @@ try{
   var T=40,DX=0,DY=0,root=document.documentElement;
   function upd(i){
     var o=i._ok;if(!o) return;
-    var hz=i.classList.contains('hsl'),kv=parseFloat(i.style.zoom)||1,Tl=i.__T||T,Ts=Tl*kv;
+    var hz=i.classList.contains('hsl'),kv=parseFloat(i.style.zoom)||1,Ts=T*kv;
     if(!i._L||i._kv!==kv||REL){var rc=i.getBoundingClientRect();i._L=hz?rc.width:rc.height;i._kv=kv}
     var L=i._L;
     if(!L) return;
     var mn=+i.min,mx=+i.max,f=mx>mn?(i.value-mn)/(mx-mn):0.5;
-    var k=hz?(((f-0.5)*(L-(Tl+5)*kv))).toFixed(1):(((0.5-f)*(L-(Tl+5)*kv))+DY*kv).toFixed(1);
+    var k=hz?(((f-0.5)*(L-(T+5)*kv))).toFixed(1):(((0.5-f)*(L-(T+5)*kv))+DY*kv).toFixed(1);
     var sk=Ts.toFixed(1);
     if(i._sk!==sk){i._sk=sk;o.style.width=o.style.height=sk+'px';o.style.margin=(-Ts/2).toFixed(1)+'px 0 0 '+(-Ts/2).toFixed(1)+'px';i._yk=null}
     if(i._yk!==k){i._yk=k;o.style.transform=hz?'translate('+k+'px,0)':'translate('+(DX*kv)+'px,'+k+'px)'}

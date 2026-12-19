@@ -3554,8 +3554,6 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
 #chCard .track.dis .pwr::-webkit-slider-thumb{filter:grayscale(.7) brightness(.7)}
 /* build 300: a Joystick's dashed ring shows its Deadzone (radius set from JS in --dzr: knob edge reaches the ring where the motor starts) */
 .pad.dzr:not(#z):not(#y)::after{inset:calc(50% - var(--dzr))}
-/* build 304: dashboard slider thumbs as big as the Joystick knob (the knob itself is the .ovk layer) */
-:root.dash .dw input[type=range].kfit::-webkit-slider-thumb{width:var(--tw)!important;height:var(--tw)!important;margin-top:calc(10px - var(--tw) / 2)!important}
 </style>
 </head>
 <body>
