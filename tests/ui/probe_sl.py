@@ -10,9 +10,11 @@ LAY = {
   'azim': [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'g': [0, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [12, 0, 6, 16]},
            {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'g': [18, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'g': [0, 16, 12, 6]},
            {'k': 't', 'c': 0, 'w': 1, 'g': [12, 16, 6, 6]}, {'k': 's', 'c': 0, 'w': 1, 'g': [18, 16, 12, 6]}],
+  'h16': [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'g': [0, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [12, 0, 6, 16]},
+           {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'g': [18, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'g': [0, 16, 16, 6]}],
   'mix': [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'g': [0, 0, 12, 16]}, {'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [12, 0, 6, 16]},
-          {'k': 'm', 'c': 0, 'd': 1, 'w': 1, 'v': True, 'g': [18, 0, 6, 16]}, {'k': 's', 'c': 0, 'w': 1, 'g': [0, 16, 16, 6]},
-          {'k': 'm', 'c': 0, 'd': 1, 'w': 1, 'g': [16, 16, 16, 6]}, {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'g': [24, 0, 12, 16]}],
+          {'k': 'm', 't': [{'c': 0, 'r': 100}, {'c': 1, 'r': -100}], 'w': 1, 'v': True, 'g': [18, 0, 6, 16]}, {'k': 's', 'c': 0, 'w': 1, 'g': [0, 16, 16, 6]},
+          {'k': 'm', 't': [{'c': 0, 'r': 100}, {'c': 1, 'r': -100}], 'w': 1, 'g': [16, 16, 16, 6]}, {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'g': [24, 0, 12, 16]}],
 }
 M = r"""()=>{const o=[];document.querySelectorAll('#boardGrid .dw').forEach(el=>{const k=el.dataset.k||'',r=el.getBoundingClientRect(),q={k:k,box:[Math.round(r.width),Math.round(r.height)]};
  const kn=el.querySelector('.pad .knob');if(kn){q.knob=Math.round(kn.getBoundingClientRect().width)}
@@ -37,7 +39,13 @@ async def main2():
             print('MEASURE', nm, json.dumps(await pg.evaluate(M)))
             if nm == 'azim':
                 for c in await pg.evaluate(CSS): print('CSSRULE', c)
-            fn = 'p-%s.png' % nm; await pg.screenshot(path=os.path.join(OUT, fn))
+            fn = 'p-%s.png' % nm
+            await pg.screenshot(path=os.path.join(OUT, fn))
+            t = base64.b64encode(open(os.path.join(OUT, fn), 'rb').read()).decode()
+            for k in range(0, len(t), 4000): print('SHOT %s:%d:%s' % (fn, k // 4000, t[k:k + 4000]))
+            await pg.evaluate("__t.rt.t[0]=60;__t.rt.t[1]=40;document.querySelectorAll('#boardGrid input[type=range]:not(.ovr)').forEach(i=>{i.value=60;i.dispatchEvent(new Event('input'))})")
+            await pg.wait_for_timeout(800)
+            fn = 'p-%s-60.png' % nm; await pg.screenshot(path=os.path.join(OUT, fn))
             t = base64.b64encode(open(os.path.join(OUT, fn), 'rb').read()).decode()
             for k in range(0, len(t), 4000): print('SHOT %s:%d:%s' % (fn, k // 4000, t[k:k + 4000]))
             await ctx.close()

@@ -153,6 +153,27 @@
         }
       }
     });
+    dashKnobFit();
+  }
+  // build 304 (Azim, Dec 19): on the dashboard every slider (6x16 or 16x6, plain or mix) looks the same: one track size
+  // for all of them, and every slider and XY pad knob is as big as the Joystick's knob. No Joystick: as before.
+  function dashKnobFit(){
+    var pk=bdGrid.querySelector('.dw[data-k=j] .pad .knob')||bdGrid.querySelector('.dw .pad .knob'),K=pk?pk.offsetWidth:0;
+    var sl=[].slice.call(bdGrid.querySelectorAll('.dw .bdv,.dw .bdhz')).filter(function(s){return s.querySelector('input[type=range]')});
+    if(K&&sl.length){
+      var TK=46,zt=K/40;
+      sl.forEach(function(s){var el=s.closest('.dw');if(!el) return;var hd=el.querySelector('.bdw-h'),hh=hd?hd.offsetHeight+3:0;
+        var side=s.classList.contains('bdhz')?el.clientHeight-10-hh:el.clientWidth-14;zt=Math.min(zt,Math.max(0.6,side/TK))});
+      var tw=K/zt;
+      sl.forEach(function(s){var hz=s.classList.contains('bdhz');
+        [].slice.call(s.querySelectorAll('input[type=range]')).forEach(function(i){
+          i.style.zoom=String(zt);i.style.setProperty('--tw',tw.toFixed(1)+'px');i.classList.add('kfit');i.__T=tw;i._L=null;i._sk=null;i._yk=null;
+          if(hz) i.style.width=(s.clientWidth/zt)+'px';
+          else{var lw=s.clientHeight/zt;i.style.width=lw+'px';i.style.marginLeft=(-lw/2)+'px';i.style.marginTop=(-TK/2)+'px'}
+        });
+      });
+    }
+    [].slice.call(bdGrid.querySelectorAll('.dw svg.xwv')).forEach(function(sv){if(sv.__kfit) sv.__kfit(K)});
   }
   function dashGuides(it,g){
     var old=bdGrid.querySelectorAll('.dguide');for(var i=0;i<old.length;i++) old[i].remove();

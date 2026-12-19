@@ -2460,12 +2460,12 @@ try{
   var T=40,DX=0,DY=0,root=document.documentElement;
   function upd(i){
     var o=i._ok;if(!o) return;
-    var hz=i.classList.contains('hsl'),kv=parseFloat(i.style.zoom)||1,Ts=T*kv;
+    var hz=i.classList.contains('hsl'),kv=parseFloat(i.style.zoom)||1,Tl=i.__T||T,Ts=Tl*kv;
     if(!i._L||i._kv!==kv||REL){var rc=i.getBoundingClientRect();i._L=hz?rc.width:rc.height;i._kv=kv}
     var L=i._L;
     if(!L) return;
     var mn=+i.min,mx=+i.max,f=mx>mn?(i.value-mn)/(mx-mn):0.5;
-    var k=hz?(((f-0.5)*(L-(T+5)*kv))).toFixed(1):(((0.5-f)*(L-(T+5)*kv))+DY*kv).toFixed(1);
+    var k=hz?(((f-0.5)*(L-(Tl+5)*kv))).toFixed(1):(((0.5-f)*(L-(Tl+5)*kv))+DY*kv).toFixed(1);
     var sk=Ts.toFixed(1);
     if(i._sk!==sk){i._sk=sk;o.style.width=o.style.height=sk+'px';o.style.margin=(-Ts/2).toFixed(1)+'px 0 0 '+(-Ts/2).toFixed(1)+'px';i._yk=null}
     if(i._yk!==k){i._yk=k;o.style.transform=hz?'translate('+k+'px,0)':'translate('+(DX*kv)+'px,'+k+'px)'}
