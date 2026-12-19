@@ -10,12 +10,10 @@
     return (2*t3-3*t2+1)*P[k]+(t3-2*t2+t)*25*m[k]+(-2*t3+3*t2)*P[k+1]+(t3-t2)*25*m[k+1];
   }
   // rev: going backwards, where a channel may have its own top speed (rmax, 0 = same as forward)
-  // msc (Scale to Max, idea from hornad-studio/railjoy, MIT): the whole travel is spread over start power..Max power
-  // instead of being cut off at Max power (off by default: then the last part of the travel does nothing)
+  // Max power cuts off: travel past Max power stays at Max power (Scale to Max was taken out in build 303, Azim Dec 19)
   function powerFor(a,c,rev){
     if(a<=1) return 0;
     var m=Math.max(0,curveY(Math.min(a,100),c.cv||[25,50,75])),top=rev&&c.rmax?c.rmax:c.max,off=c.off||0;
-    if(c.msc) return Math.min(top,off+m*Math.max(0,top-off)/100);
     return Math.min(m+off,top);
   }
   function cvName(cv){for(var q=0;q<CVPRE.length;q++){var p=CVPRE[q][1];if(p[0]===cv[0]&&p[1]===cv[1]&&p[2]===cv[2]) return CVPRE[q][0]}return 'Custom'}
@@ -1277,7 +1275,7 @@
     var c=C.ch[it.c],p=[];
     p.push('curve '+cvName(c.cv||[25,50,75]));
     if(c.off) p.push('start power +'+c.off+'%');
-    if(c.max<100) p.push('max '+c.max+'%'+(c.msc?' (scaled)':''));
+    if(c.max<100) p.push('max '+c.max+'%');
     if(C.limit<100) p.push('drive mode '+C.limit+'%');
     if(c.trim) p.push('trim '+(c.trim>0?'+':'')+c.trim+'%');
     var ex=Math.max(-100,Math.min(100,Math.round(goalOfAt(it.c,75))));
@@ -1470,7 +1468,6 @@
       '<div class="ch-foot"><span class="meter-wrap" aria-hidden="true"><span class="meter"></span><span class="ar"></span></span><output class="val">0</output><span class="sent">out 0</span><button class="btn stop" type="button">Stop</button><button class="btn lock" type="button" aria-pressed="false">Lock</button><button class="lt-on" type="button" role="switch" aria-checked="false" aria-label="Light" hidden>Off</button></div>'+
       '<details class="adv"><summary>Channel settings</summary><div class="adv-grid">'+
         '<label><span class="set-top"><span>Maximum power</span><output class="maxOut"></output></span><input class="max" type="range" min="10" max="100" step="5"></label>'+
-        '<label class="msc-row"><input class="msc" type="checkbox"><span>Scale to Max <small>(the full travel reaches Max power; off = cut off at Max)</small></span></label>'+
         '<label><span class="set-top"><span>Reverse top speed</span><output class="rmaxOut"></output></span><input class="rmax" type="range" min="10" max="105" step="5"></label>'+
         '<label><span class="set-top"><span>Acceleration smoothing</span><output class="rmpOut"></output></span><input class="rmp" type="range" min="0" max="105" step="5"></label>'+
         // build 292 (Azim's picks 2 and 10, sketch/b292/sk292.js): the LEGO hub's own ramp, and what the motor does when let go
@@ -1518,7 +1515,7 @@
     wrap.insertBefore(el,groups[((i/PER)|0)+1]||null);
     var r={el:el,tag:$('.tag',el),name:$('.name',el),inv:$('.inv',el),track:$('.track',el),fill:$('.fill',el),rng:$('.pwr',el),
       holds:$('.holds',el),hRev:$('.hold.rev',el),hFwd:$('.hold.fwd',el),val:$('.val',el),mw:$('.meter-wrap',el),meter:$('.meter',el),sent:$('.sent',el),
-      lock:$('.lock',el),max:$('.max',el),maxOut:$('.maxOut',el),msc:$('.msc',el),rmax:$('.rmax',el),rmaxOut:$('.rmaxOut',el),rmp:$('.rmp',el),rmpOut:$('.rmpOut',el),hmbox:$('.hmbox',el),hm:$('.hm',el),ha:$('.ha',el),hcv:$('.hcv',el),htm:$('.htm',el),htp:$('.htp',el),hsym:$('.hsym',el),ht:$('.ht',el),htOut:$('.htOut',el),hb:$('.hb',el),hs:$('.hs',el),hsOut:$('.hsOut',el),off:$('.off',el),offOut:$('.offOut',el),cvslot:$('.cvslot',el),
+      lock:$('.lock',el),max:$('.max',el),maxOut:$('.maxOut',el),rmax:$('.rmax',el),rmaxOut:$('.rmaxOut',el),rmp:$('.rmp',el),rmpOut:$('.rmpOut',el),hmbox:$('.hmbox',el),hm:$('.hm',el),ha:$('.ha',el),hcv:$('.hcv',el),htm:$('.htm',el),htp:$('.htp',el),hsym:$('.hsym',el),ht:$('.ht',el),htOut:$('.htOut',el),hb:$('.hb',el),hs:$('.hs',el),hsOut:$('.hsOut',el),off:$('.off',el),offOut:$('.offOut',el),cvslot:$('.cvslot',el),
       pre:$('.pre',el),preB:[].slice.call(el.querySelectorAll('.pre .btn')),st1:$('.st1',el),st5:$('.st5',el),st10:$('.st10',el),
       kS:$('.kS',el),kH:$('.kH',el),kL:$('.kL',el),lights:$('.lights',el),ltOn:$('.lt-on',el),ltB:$('.lt-bright',el),ltOut:$('.ltOut',el),ltBl:$('.lt-blink',el)};
     refs[i]=r;
@@ -1591,7 +1588,6 @@
     r.name.addEventListener('change',save);
     r.max.addEventListener('input',function(){C.ch[i].max=+r.max.value;r.maxOut.textContent=C.ch[i].max+'%';drawCurve(i)});
     r.max.addEventListener('change',save);
-    r.msc.addEventListener('change',function(){if(r.msc.checked) C.ch[i].msc=true; else C.ch[i].msc=false;drawCurve(i);save()});
     function rmaxTxt(){var v=C.ch[i].rmax;r.rmaxOut.textContent=v?v+'%':(MS?tr2('Same as forward'):'Same as forward')}
     function rmpTxt(){var v=C.ch[i].rmp;r.rmpOut.textContent=v>=0?String(v):(MS?tr2('Same as all outputs'):'Same as all outputs')}
     r.rmax.addEventListener('input',function(){var v=+r.rmax.value;C.ch[i].rmax=v>100?0:v;rmaxTxt()});
@@ -1775,7 +1771,7 @@
     r.name.setAttribute('aria-label','Name of channel '+tagOf(i));
     r.rng.setAttribute('aria-label','Power of channel '+tagOf(i));
     r.inv.setAttribute('aria-pressed',String(c.inv));
-    r.max.value=c.max;r.maxOut.textContent=c.max+'%';r.msc.checked=!!c.msc;
+    r.max.value=c.max;r.maxOut.textContent=c.max+'%';
     r.rmax.value=c.rmax||105;r.rmp.value=c.rmp>=0?c.rmp:105;if(r.rmaxT){r.rmaxT();r.rmpT()}
     r.hmbox.hidden=!(isHall((i/PER)|0)&&!light);r.hm.value=String(c.hm||0);r.hs.value=c.hs;if(r.hmS) r.hmS();
     if(r.l292) r.l292();
@@ -1791,7 +1787,7 @@
     drawCurve(i);
     // Settings that only make sense for a slider are hidden for Hold and Light (Hold still uses Maximum power)
     var sl=!hold&&!light;
-    [[r.max,!light],[r.msc,!light],[r.off,sl]].forEach(function(q){var lb=q[0].closest('label');if(lb) lb.hidden=!q[1]});
+    [[r.max,!light],[r.off,sl]].forEach(function(q){var lb=q[0].closest('label');if(lb) lb.hidden=!q[1]});
     r.st1.parentNode.hidden=!sl;
     r.cvslot.hidden=!sl;
     // build 290 (Azim): a port with the colour & distance sensor shows the sensor's reading and its settings here, not motor controls

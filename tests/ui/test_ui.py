@@ -5298,30 +5298,22 @@ async def t_s5_scale(b):
     a = await pg.evaluate("__t.rt.t[0]=80;" + O)
     b2 = await pg.evaluate("__t.rt.t[0]=100;" + O)
     check('S5 default (off): Max power 60% cuts off, 80% and 100% both give 60', [a, b2] == [60, 60], [a, b2])
-    r = await pg.evaluate("[__t.C.ch[0].msc,!!document.querySelector('#channels article.ch .msc')]")
-    check('S5 Scale to Max is off by default and shown in the channel settings', r == [False, True], r)
-    await pg.evaluate("var e=document.querySelector('#channels article.ch .msc');e.checked=true;e.dispatchEvent(new Event('change'))")
+    # build 303 (Azim, Dec 19): Scale to Max is taken out; a channel saved with it on now cuts off too
+    r = await pg.evaluate("!!document.querySelector('#channels article.ch .msc')")
+    check('303 Scale to Max is no longer in the channel settings', r is False, r)
+    await pg.evaluate("__t.C.ch[0].msc=true;__t.save()"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("window.MK6Bridge.send=function(f){};onHubState('ready');var c=__t.C.ch[0];c.max=60;c.off=0;c.cv=[25,50,75];c.rmax=0;c.rmp=0;c.kind='slider';__t.C.limit=100;__t.C.ramp=0")
     v = []
-    for t in (25, 50, 80, 100):
+    for t in (50, 80, 100):
         v.append(await pg.evaluate("__t.rt.t[0]=%d;" % t + O))
-    check('S5 Scale to Max on: output = input x 60%, over the full travel', v == [15, 30, 48, 60], v)
-    r = await pg.evaluate("__t.rt.t[0]=-100;" + O)
-    check('S5 reverse is scaled too', r == -60, r)
+    check('303 a channel saved with Scale to Max on now cuts off at Max power (50, 60, 60)', v == [50, 60, 60], v)
     await pg.evaluate("__t.rt.t[0]=0"); await pg.wait_for_timeout(300)
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-    r = await pg.evaluate("[__t.C.ch[0].msc,__t.C.ch[1].msc,document.querySelector('#channels article.ch .msc').checked]")
-    check('S5 Scale to Max is saved with the channel; other channels stay off', r == [True, False, True], r)
-    # an old or bad value is cleaned to off when a model is loaded
-    import json as _j
-    await pg.evaluate("(t)=>window.onImportText(t)", _j.dumps({'app': 'MK6 Console', 'version': 1, 'profiles': [{'name': 'Old', 'cfg': {'ch': [{'max': 50}, {'max': 50, 'msc': 'yes'}, {'max': 50, 'msc': True}]}}]}))
-    r = await pg.evaluate("(()=>{const p=__t.store.profiles.find(x=>x.name==='Old');return [0,1,2].map(i=>p.cfg.ch[i].msc)})()")
-    check('S5 import: missing or bad values become off, true is kept', r == [False, False, True], r)
     # hub 4.0: Max power under 100% still never reaches step 7, scaled or not, so the warning stays
-    await pg.evaluate("var C=__t.C;C.hubT=[4,6,6];C.ch[0].max=60;C.ch[0].msc=true;C.ch[0].kind='slider';C.pad.map={12:'f0'};__t.save()")
+    await pg.evaluate("var C=__t.C;C.hubT=[4,6,6];C.ch[0].max=60;C.ch[0].kind='slider';C.pad.map={12:'f0'};__t.save()")
     await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("mk6Go('m-pad');document.querySelectorAll('#padCard details').forEach(d=>d.open=true)"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("(()=>{var w=document.querySelector('#gpMap .pm[data-b=\"12\"] .pmwarn');return w?w.textContent:''})()")
-    check('S5 hub 4.0 step-7 warning still shown with Scale to Max on', 'step 7' in r and '60%' in r, r)
+    check('S5 hub 4.0 step-7 warning still shown with Max power 60%', 'step 7' in r and '60%' in r, r)
     check('S5 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 

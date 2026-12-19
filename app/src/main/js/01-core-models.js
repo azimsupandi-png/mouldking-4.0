@@ -107,7 +107,7 @@ try{
   function tr(s){return Object.prototype.hasOwnProperty.call(TR,s)?TR[s]:s}
   function baseCfg(names){
     var ch=[];
-    for(var i=0;i<NMAX;i++) ch.push({name:(names&&i<names.length)?names[i]:(i<PER?DEF[i]:'Channel '+L[i%PER]),inv:false,max:100,msc:false,rmax:0,rmp:-1,hm:0,ha:-90,hb:90,hs:50,hr:0,off:0,cv:[25,50,75],trim:0,kind:'slider',blink:'off',bright:100,stp:5,la:0,ls:0});
+    for(var i=0;i<NMAX;i++) ch.push({name:(names&&i<names.length)?names[i]:(i<PER?DEF[i]:'Channel '+L[i%PER]),inv:false,max:100,rmax:0,rmp:-1,hm:0,ha:-90,hb:90,hs:50,hr:0,off:0,cv:[25,50,75],trim:0,kind:'slider',blink:'off',bright:100,stp:5,la:0,ls:0});
     return {ch:ch,limit:100,ramp:60,zone:100,testPwr:60,dash:true,dgv:2,hubNames:['','','','','',''],spring:true,hst:['off','off','off','off','off','off'],s1:{mode:'axis',a:0,b:1,hold:false},s2:{mode:'axis',a:2,b:3,hold:false},hubs:[0,-1,-1,-1,-1,-1],hubT:[6,6,6,6,6,6],hubA:[{a:'',n:''},{a:'',n:''},{a:'',n:''},{a:'',n:''},{a:'',n:''},{a:'',n:''}],stall:true,hubId:'7ba7',layout:'std',board:[],tilt:{on:false,sens:45,inv:false,all:false,dz:4,ex:0,c0:null},accent:0,accentV:3,pad:{on:true,dead:12,trig:-1,map:{}},safety:{idle:60,warn:30,run:0},seq:[],rec:[]};
   }
   // a hub is its module number plus its type (MK 6.0 or MK 4.0): the same module number may be used once per type
@@ -477,7 +477,6 @@ try{
       if(typeof x.name==='string') o.name=tr(x.name.slice(0,16));
       o.inv=!!x.inv;
       o.max=num(x.max,10,100,100);
-      o.msc=x.msc===true;
       o.rmax=x.rmax>=10&&x.rmax<=100?Math.round(+x.rmax):0;
       o.rmp=x.rmp>=0&&x.rmp<=100?Math.round(+x.rmp):-1;
       o.hm=x.hm===1||x.hm===2?x.hm:0;o.hs=Math.round(num(x.hs,5,100,50));o.hsym=x.hsym===true;
