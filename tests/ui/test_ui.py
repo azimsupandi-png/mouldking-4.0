@@ -4010,7 +4010,8 @@ async def t_swipegrp(b):
     check('pair: XY pad axis lock "Left / right" and power limit 50% (corner -> X 50, Y 0)', v == [50, 0], v)
     # XY pad: deadzone
     await setf(1, [('Axis lock', 'Free')], [('Power limit', 100), ('Deadzone', 30)])
-    await pg.mouse.move(r['x'] + r['width'] / 2 + r['width'] * 0.1, r['y'] + r['height'] / 2); await pg.mouse.down(); await pg.wait_for_timeout(100)
+    await pg.mouse.move(r['x'] + r['width'] / 2 + r['width'] * 0.06,  # build 305: the bigger knob shortens the travel (54 of 100), so a small push is 6% of the frame
+                      r['y'] + r['height'] / 2); await pg.mouse.down(); await pg.wait_for_timeout(100)
     v = await pg.evaluate("Math.round(__t.rt.t[0])"); await pg.mouse.up()
     check('pair: XY pad deadzone 30% ignores a small push', v == 0, v)
     # Stick: grid off; drive mode tank
