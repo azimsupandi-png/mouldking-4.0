@@ -324,14 +324,7 @@ try{
         var tcn=Math.round(+x.c), tp=Math.round(+x.p);
         if(tcn>=0&&tcn<NMAX) out.push({k:'t',c:tcn,w:x.y==='dir'?2:w,y:['led','latch','dir'].indexOf(x.y)>=0?x.y:'led',p:(tp>=5&&tp<=100)?tp:100});
       }else if(x.k==='w'){
-        var wa=Math.round(+x.c), wb=Math.round(+x.d), wp=Math.round(+x.p);
-        if(wa>=0&&wa<NMAX&&wb>=0&&wb<NMAX&&wa!==wb){
-          var wo={k:'w',c:wa,d:wb,w:w,p:(wp>=5&&wp<=100)?wp:100};
-          if(x.mid===1||x.mid===true) wo.mid=1;
-          if(x.ra===1||x.ra===true) wo.ra=1;
-          if(x.rb===1||x.rb===true) wo.rb=1;
-          out.push(wo);
-        }
+        // build 307 (Azim, Dec 19): the Switch (SPDT) widget is removed for good; a saved one is dropped
       }else if(x.k==='a'){
         var acn=Math.round(+x.c), as0=Math.round(+x.s);
         if(acn>=0&&acn<NMAX) out.push({k:'a',c:acn,w:w,s:(as0>=1&&as0<=300)?as0:20});

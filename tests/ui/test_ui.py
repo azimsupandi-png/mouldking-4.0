@@ -1397,30 +1397,23 @@ async def t_b186(b):
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("""(()=>{window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
       navigator.getGamepads=()=>[window.__gp];var C=__t.C;C.pad.on=true;C.pad.ru=0;
-      C.board=[{k:'rs',w:1,g:[0,0,16,14],ns:6},{k:'rs',w:1,g:[16,0,16,14],ns:6,hb:1},{k:'w',w:1,g:[0,14,24,7],c:0,d:1},{k:'w',w:1,g:[24,14,24,7],c:2,d:3,mid:1},{k:'e',w:1,g:[32,0,16,14]}];__t.save();__t.syncBoard();
+      C.board=[{k:'rs',w:1,g:[0,0,16,14],ns:6},{k:'rs',w:1,g:[16,0,16,14],ns:6,hb:1},{k:'e',w:1,g:[32,0,16,14]}];__t.save();__t.syncBoard();
       document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')})()""")
     await pg.wait_for_timeout(500)
     r = await pg.evaluate("[...document.querySelector('#gpMap select').options].map(o=>o.value).filter(v=>/^(r[png]|w:)/.test(v))")
     r0 = await pg.evaluate("[...document.querySelectorAll('#boardGrid .bdw-h span')].map(x=>x.textContent).filter(t=>/^Hub /.test(t))")
     check('197 each dial selector shows the hub it works on', r0 == ['Hub 1', 'Hub 2'], r0)
-    check('186 mapping lists both dial selectors and both switches', r == ['rp', 'rn', 'rg', 'rp:1', 'rn:1', 'rg:1', 'w:0', 'w:1'], r)
+    check('186 mapping lists both dial selectors (307: no SPDT switches any more)', r == ['rp', 'rn', 'rg', 'rp:1', 'rn:1', 'rg:1'], r)
     async def press(n):
         await pg.evaluate("__gp.buttons[%d]={pressed:true,value:1}" % n); await pg.wait_for_timeout(150)
         await pg.evaluate("__gp.buttons[%d]={pressed:false,value:0}" % n); await pg.wait_for_timeout(150)
-    await pg.evaluate("__t.C.pad.map={0:'rn',1:'rn:1',2:'w:0',3:'w:1',12:'l1'};__t.save()")
+    await pg.evaluate("__t.C.pad.map={0:'rn',1:'rn:1',12:'l1'};__t.save()")
     await press(0); await press(1); await press(1)
     r = await pg.evaluate("__t.C.board.filter(x=>x.k==='rs').map(x=>x.s||0)")
     check('186 each dial selector moves from its own button', r == [1, 2], r)
-    out = []
-    for n in (2, 2, 3, 3, 3):
-        await press(n); out.append(await pg.evaluate("__t.rt.t.slice(0,4).join(',')"))
-    check('186 a button flips each switch (A, B, then centre off when set)', out == ['100,0,0,0', '0,100,0,0', '0,100,100,0', '0,100,0,100', '0,100,0,0'], out)
     await press(12)
     r = await pg.evaluate("[__t.rt.t[1],__t.C.ch[1].kind]")
     check('186 on/off on a motor channel switches it without making it a light', r == [0, 'slider'], r)
-    await pg.evaluate("__t.C.board=__t.C.board.filter(x=>x.k!=='w');__t.save();__t.syncBoard()"); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("[[...document.querySelector('#gpMap select').options].some(o=>/^w:/.test(o.value)),[...document.querySelector('#gpMap select').options].some(o=>o.value==='rg:1')]")
-    check('186 the mapping list follows the board (switch removed, dial kept)', r == [False, True], r)
     r = await pg.evaluate("[...document.querySelector('#gpMap select').options].filter(o=>o.value==='rn:1'||o.value==='l0').map(o=>o.text)")
     check('186 mapping choice names', r == ['A · Drive on/off', 'Dial selector 2: next position'], r)
     check('186 no page errors', not pg.errors, pg.errors)
@@ -6985,6 +6978,33 @@ async def t_b299_rk(b):
     await ctx.close()
 
 
+async def t_b307(b):
+    """Build 307 (Azim, Dec 19): horizontal slider knob on the middle of its track (landscape), Switch (SPDT) removed for good,
+    auto-stop timer text clear of the box's rounded edge, bigger LEDs on the light and on/off switches."""
+    for W, H in ((924, 413), (873, 393), (858, 384)):
+        ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1)
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        await pg.add_init_script(STUB)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        A = [{'k': 's', 'c': 0, 'w': 1, 'g': [0, 16, 12, 6]}, {'k': 's', 'c': 1, 'w': 1, 'g': [12, 16, 16, 6]}, {'k': 'w', 'c': 0, 'd': 1, 'w': 1, 'g': [34, 0, 11, 6]},
+             {'k': 'a', 'c': 0, 's': 60, 'w': 1, 'g': [34, 6, 10, 7]}, {'k': 'l', 'c': 4, 'w': 1, 'g': [12, 0, 6, 5]}, {'k': 't', 'c': 0, 'y': 'led', 'w': 1, 'g': [12, 5, 6, 6]}]
+        await pg.evaluate("(a)=>{__t.C.layout='board';__t.C.dash=true;__t.C.zone=100;__t.C.ch[4].kind='light';__t.C.board=__t.cleanBoard(a);__t.syncBoard();onHubState('ready');mk6Go('drive');window.scrollTo(0,0)}", A)
+        await pg.wait_for_timeout(1600)
+        r = await pg.evaluate("[__t.C.board.some(x=>x.k==='w'),!!document.getElementById('bdTW'),!!document.querySelector('#boardGrid .dw[data-k=w]')]")
+        check('307 %dx%d: no Switch (SPDT): dropped from a saved layout, not in the widget list, not on the board' % (W, H), r == [False, False, False], r)
+        r = await pg.evaluate("""()=>[...document.querySelectorAll('#boardGrid .dw[data-k=s]')].map(el=>{const t=el.querySelector('input.ovr').getBoundingClientRect(),k=el.querySelector('.ovk').getBoundingClientRect();
+          return [+(k.top+k.height/2-(t.top+t.height/2)).toFixed(1),+(k.left+k.width/2-(t.left+t.width/2)).toFixed(1)]})""")
+        check('307 %dx%d: horizontal slider knob sits on the middle of its track at rest' % (W, H), len(r) == 2 and all(abs(a) <= 1 and abs(c) <= 1 for a, c in r), r)
+        r = await pg.evaluate("""()=>{const b=document.querySelector('#boardGrid .dw[data-k=a] .sesst'),s=b.querySelector('small'),q=b.getBoundingClientRect(),m=s.getBoundingClientRect(),w=b.closest('.dw').getBoundingClientRect();
+          return [+(m.left-q.left).toFixed(1),+(q.right-m.right).toFixed(1),+(q.bottom-m.bottom).toFixed(1),+(q.height).toFixed(1),+(w.bottom-q.bottom).toFixed(1)]}""")
+        check('307 %dx%d: auto-stop text keeps clear of the box edge, box fills its widget' % (W, H), r[0] >= 12 and r[1] >= 12 and r[2] >= 5 and r[3] >= 52 and r[4] >= 3, r)
+        r = await pg.evaluate("""()=>[getComputedStyle(document.querySelector('#boardGrid .dw[data-k=l] .qbtn.lbtn'),'::before').width,document.querySelector('#boardGrid .dw .tgl.led .led').getBoundingClientRect().width]""")
+        check('307 %dx%d: bigger LED on the light switch and the on/off switch' % (W, H), float(r[0][:-2]) >= 28 and r[1] >= 26, r)
+        check('307 %dx%d: no page errors' % (W, H), not pg.errors, pg.errors)
+        await ctx.close()
+
 async def t_b304_knob(b):
     """Builds 304/305: Azim, Dec 19: on the dashboard all sliders and mix sliders (6x16 or 16x6) share one look and one fixed
     knob size; the Joystick and XY pad knobs grow with their widget; every knob uses the Joystick's design."""
@@ -7176,7 +7196,7 @@ async def t_b300_dz(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

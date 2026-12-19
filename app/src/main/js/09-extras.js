@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:307,items:[["fix","Dashboard: a horizontal slider's knob sits on the middle of its track."],["better","Switch (SPDT) widget removed. Saved layouts drop it; its two outputs stay as they are."],["better","Auto-stop timer: the box fills its widget and the text keeps clear of the box's rounded edge."],["better","Light and on/off switches: bigger LED."]]},
     {b:306,items:[["better","Joystick and XY pad: smaller knobs (26% of the pad, was 38%), still growing with the widget, and more room to move."],["better","XY pad: the knob has a shadow and glows when pushed, like the Joystick knob, and the pad fills more of its widget."]]},
     {b:305,items:[["better","Joystick and XY pad: the knob grows with the widget again: a bigger widget has a bigger knob (the XY pad knob is now drawn to the pad\u2019s scale, like the Joystick\u2019s)."],["better","Dashboard sliders and mix sliders keep one fixed knob size (48 px, smaller for all of them only when a slider box has less room). They no longer change the Joystick knob."]]},
     {b:304,items:[["better","Dashboard: vertical (6x16) and horizontal (16x6) sliders and mix sliders now look the same: one track size for all of them."],["better","Dashboard: the knobs of sliders, mix sliders and the XY pad are as big as the Joystick knob. When a 6-row slider box has less room, every knob, the Joystick one too, takes the size that fits, so they all match."],["better","One knob design everywhere: sliders, mix sliders, the XY pad and the Channels & motors slider use the Joystick knob."]]},
@@ -347,8 +348,8 @@
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTW:'w',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','w'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
+    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -2464,7 +2465,10 @@ try{
   function upd(i){
     var o=i._ok;if(!o) return;
     var hz=i.classList.contains('hsl'),kv=parseFloat(i.style.zoom)||1,Tl=i.__T||T,Ts=Tl*kv;
-    if(!i._L||i._kv!==kv||REL){var rc=i.getBoundingClientRect();i._L=hz?rc.width:rc.height;i._kv=kv}
+    if(!i._L||i._kv!==kv||REL){var rc=i.getBoundingClientRect();i._L=hz?rc.width:rc.height;i._kv=kv;
+      // build 307 (Azim, Dec 19): a horizontal slider's knob sits on the middle of the track you see (.ovr), not lower
+      if(hz){var tv=i.previousElementSibling,tr=(tv&&tv.classList.contains('ovr')?tv:i).getBoundingClientRect(),pr=i.parentNode.getBoundingClientRect();
+        var ty=(tr.top-pr.top+tr.height/2).toFixed(1);if(tr.height&&i._ty!==ty){i._ty=ty;o.style.top=ty+'px'}}}
     var L=i._L;
     if(!L) return;
     var mn=+i.min,mx=+i.max,f=mx>mn?(i.value-mn)/(mx-mn):0.5;

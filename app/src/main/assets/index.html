@@ -3561,6 +3561,30 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
 :root[data-skin="studs"] .bdw input[type=range]::-webkit-slider-thumb,:root[data-skin="studs"] .pwr::-webkit-slider-thumb,:root.dash .ovk.ovh{background-blend-mode:normal}
 /* build 306 (Azim): the Joystick knob is smaller (26% of the pad, was 38%) so it doesn't crowd a big widget */
 :root[data-skin="studs"] .pad:not(#z):not(#y) .knob:not(#z):not(#y),:root[data-skin="studs"] .pad:not(#z):not(#y)>.knob:not(#z):not(#y){width:26%;left:37%;top:37%}
+
+/* build 307 (Azim, Dec 19): auto-stop timer box fills its widget, text keeps clear of the rounded edge; bigger LEDs on the light and on/off switches */
+:root .bdw .sesst{padding:5px 18px;gap:4px;box-sizing:border-box}
+:root.dash .dw>.sesst{flex:1 1 auto;min-height:52px;max-height:96px;margin:2px 0 4px!important;border-radius:18px}
+:root.dash .dw>.sesst b{font-size:clamp(22px,22cqh,34px)}
+:root.dash .dw>.sesst small{font-size:clamp(10px,7cqh,12px);padding:0}
+:root.dash .dw .tgl .led{left:8px;width:30px;height:30px}
+:root.dash .dw .tgl.led{padding-left:46px}
+:root.dash .dw .qbtn.lbtn::before,:root.dash .dw .qbtn.lbtn.on::before{left:7px;width:32px;height:32px}
+:root.dash[data-skin="studs"] .dw .qbtn.lbtn{padding-left:46px}
+:root:not(.dash) .bdw .tgl .led{width:22px;height:22px}
+:root:not(.dash) .bdw .tgl.led{padding-left:40px}
+:root:not(.dash) .bdw .qbtn.lbtn::before,:root:not(.dash) .bdw .qbtn.lbtn.on::before{width:28px;height:28px;left:6px}
+:root:not(.dash)[data-skin="studs"] .bdw .qbtn.lbtn{padding-left:40px}
+@container (max-width:110px){
+  :root.dash .dw .tgl .led{left:6px;width:28px;height:28px}
+  :root.dash .dw .tgl.led{padding-left:40px}
+  :root.dash .dw .qbtn.lbtn::before,:root.dash .dw .qbtn.lbtn.on::before{left:5px;width:30px;height:30px}
+  :root.dash[data-skin="studs"] .dw .qbtn.lbtn{padding-left:40px}
+}
+@container (max-width:56px){
+  :root.dash .dw .tgl .led,:root.dash .dw .qbtn.lbtn::before,:root.dash .dw .qbtn.lbtn.on::before{left:50%}
+  :root.dash .dw .tgl.led,:root.dash[data-skin="studs"] .dw .qbtn.lbtn{padding-left:0}
+}
 </style>
 </head>
 <body>
@@ -3986,7 +4010,6 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
           <button class="btn" id="bdTL" type="button" aria-pressed="false">Light</button>
           <button class="btn" id="bdTT" type="button" aria-pressed="false">Toggle</button>
           <button class="btn" id="bdTB" type="button" aria-pressed="false">Turbo</button>
-          <button class="btn" id="bdTW" type="button" aria-pressed="false">Switch (SPDT)</button>
           <button class="btn" id="bdTA" type="button" aria-pressed="false">Auto-stop</button>
           <button class="btn" id="bdTY" type="button" aria-pressed="false">Ramp</button>
           <button class="btn" id="bdTF" type="button" aria-pressed="false">Arc meter</button>
