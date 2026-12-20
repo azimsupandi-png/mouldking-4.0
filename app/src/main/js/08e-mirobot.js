@@ -91,7 +91,7 @@
       miPortBox(card,s,d,ok);
       bx.appendChild(card)});
     // build 315: the drive reading note only for a balancing robot (a Rover has no drive reading test)
-    var n0=document.createElement('p');n0.className='note';n0.textContent='Rover: plug motors into A and B only. Azim found that motors on C and D make the joystick stop answering.';
+    var n0=document.createElement('p');n0.className='note';n0.textContent='Rover: plug motors into A and B only. Motors on C and D can make the joystick stop answering.';
     if(sl.some(function(s){return miRover(s)})) bx.appendChild(n0);
     var n1=document.createElement('p');n1.className='note';
     n1.textContent='Plug the left wheel into A and the right wheel into B. Test drive reading sends X forward for 1 second with Y in the middle: give the robot space in front of it. If it rolls forward, keep Throttle + turn. If only wheel A turns, pick Left wheel + right wheel. A stick mixed to A and B drives the same way in both.';
