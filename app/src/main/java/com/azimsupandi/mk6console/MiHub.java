@@ -157,13 +157,16 @@ final class MiHub implements DirectHub {
 
     private int portDir = 1;
 
-    private final Runnable portTurn = () -> {
-        if (closed || portStage != 1) return;
-        portStage = 2;
-        byte[] m = MiProtocol.rotate(portId, portDir * PORT_SPEED, PORT_DEG);
-        ConnLog.add("Mi robot " + address + ": sent " + MiProtocol.hex(m));
-        once.addLast(m);
-        pump();
+    private final Runnable portTurn = new Runnable() {
+        @Override
+        public void run() {
+            if (closed || portStage != 1) return;
+            portStage = 2;
+            byte[] m = MiProtocol.rotate(portId, portDir * PORT_SPEED, PORT_DEG);
+            ConnLog.add("Mi robot " + address + ": sent " + MiProtocol.hex(m));
+            once.addLast(m);
+            pump();
+        }
     };
 
     private final Runnable portEnd = () -> endPort("done");
