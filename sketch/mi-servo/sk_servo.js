@@ -33,8 +33,7 @@ window.mk6SkSv={
       '<div class="sksv-sw"><div>Back to centre when let go<small>Automatic correction in the official app</small></div><i class="sksv-tg"></i></div>'+
       '<div class="sksv-tst"><button class="btn" type="button">\u25c0 Left</button><button class="btn" type="button">Centre</button><button class="btn" type="button">Right \u25b6</button></div>';
     if(an) an.parentNode.insertBefore(d,an); else bx.appendChild(d);
-    d.scrollIntoView({block:'start'});window.scrollBy(0,-70);
-    [].forEach.call(document.querySelectorAll('*'),function(e){if(e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.contains(d)){e.scrollTop+=d.getBoundingClientRect().top-e.getBoundingClientRect().top-60}});
+    d.scrollIntoView({block:'center'});
     return 'ok'},
   // 2 · Stick setting gets a Servo column: the car setting, left and right turn the servo, up and down drive A and B
   set:function(){css();var o=document.getElementById('micSet');if(!o) return 'no page';
@@ -51,7 +50,7 @@ window.mk6SkSv={
     var sm=ws.filter(function(w){return /Servo 19/.test(w.textContent)})[0];if(!sm) return 'no servo meter';
     var c=sm.cloneNode(true);sm.parentNode.replaceChild(c,sm);
     var mv=c.querySelector('text.mv');var txt=[...c.querySelectorAll('text')].map(function(t){return (t.getAttribute('class')||'')+'='+t.textContent});
-    [...c.querySelectorAll('text')].forEach(function(t){var v=t.textContent;if(t===mv) t.textContent='30\u00b0';else if(/[\u25b2\u25bc]/.test(v)) t.textContent='\u25c0 LEFT'});
+    [...c.querySelectorAll('text')].forEach(function(t){var v=t.textContent;if(t===mv) t.textContent='30\u00b0';else if(/[\u25b2\u25bc]/.test(v)) t.textContent='\u25c0 LEFT';else if(/POWER/.test(v)) t.textContent='SERVO ANGLE'});
     var ch=c.querySelector('.bdw-chip');if(ch){ch.textContent='C/D';ch.style.background='#5b4bd6';ch.style.borderColor='#5b4bd6';ch.style.color='#fff'}
     var nw=document.createElement('i');nw.className='sksv-new';nw.textContent='NEW';var h=c.querySelector('.bdw-h');if(h) h.appendChild(nw);
     [].forEach.call(document.querySelectorAll('#boardGrid .bdw-h span'),function(s){[].slice.call(s.childNodes).forEach(function(x){if(x.nodeType===3&&/^Left \/ right$/.test(x.nodeValue.trim())) x.nodeValue='Left / right \u00b7 Servo'})});
