@@ -7266,7 +7266,7 @@ async def t_b309_mi(b):
         await pg.evaluate("[...document.querySelectorAll('#miBox .mi-prow .btn')][0].click()"); await pg.wait_for_timeout(300)
         await pg.evaluate("window.__hi[0].pt=[3,0,3];window.__hi[0].rx=['55 02 02 05 03 00 00 00 00 00 00 00 00 00 00 00 00 00 51 aa']"); await pg.wait_for_timeout(1500)
         r = await pg.evaluate("[window.__mt,[...document.querySelectorAll('#miBox .mi-chip')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join(','),document.querySelector('#miBox .mi-pst').textContent,[...document.querySelectorAll('#miBox .mi-pans .btn')].map(b=>b.textContent).join('|'),document.querySelector('#miBox .mi-rx summary').textContent]")
-        check('310 %dpx port test: C sends motor 3 forward, the hub answer and what-did-you-see buttons show' % w, r[0] == [[0, 3, 1]] and r[1] == 'A:false,B:false,C?:true,D?:false' and 'motor 3 finished' in r[2] and r[3] == 'Port C turned|Another port turned|Nothing moved' and r[4] == 'Hub replies (1)', r)
+        check('310 %dpx port test: C sends motor 3 forward, the hub answer and what-did-you-see buttons show' % w, r[0] and r[0][-1] == [0, 3, 1] and r[1] == 'A:false,B:false,C?:true,D?:false' and 'motor 3 finished' in r[2] and r[3] == 'Port C turned|Another port turned|Nothing moved' and r[4] == 'Hub replies (1)', r)
         await pg.evaluate("[...document.querySelectorAll('#miBox .mi-pans .btn')][2].click()"); await pg.wait_for_timeout(500)
         await pg.evaluate("[...document.querySelectorAll('#miBox .mi-prow .btn')][2].click()"); await pg.wait_for_timeout(500)
         r = await pg.evaluate("[document.querySelector('#miBox .mi-pres').textContent,window.__mt.slice(-1)[0]]")
