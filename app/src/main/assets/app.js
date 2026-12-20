@@ -544,6 +544,8 @@ try{
     d.miarm=HSLOTS.map(function(k){return mi313&&Array.isArray(c.miarm)&&+c.miarm[k]===1?1:0});
     d.mi313=1;
     // build 313: Mi port test way: 0 A, B by drive message and C, D by program; 1 program for every port; 2 turn by angle
+    // build 314: Mi robot type: 1 Rover, no balancing (default: Azim's Rover JMJQR03IQI), 0 a robot that balances
+    d.mirv=HSLOTS.map(function(k){return Array.isArray(c.mirv)&&+c.mirv[k]===0?0:1});
     d.mipw=HSLOTS.map(function(k){var v=Array.isArray(c.mipw)?+c.mipw[k]:0;return v===1||v===2?v:0});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
@@ -789,7 +791,7 @@ try{
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
       // build 309: a Mi robot has no servo or end stops; only its drive reading (0 throttle + turn, 1 left + right wheel)
-      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0,wm:C.miwm&&C.miwm[s]===0?0:1,arm:C.miarm&&C.miarm[s]===1?1:0,pw:C.mipw&&C.mipw[s]||0});return}
+      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0,wm:C.miwm&&C.miwm[s]===0?0:1,arm:C.miarm&&C.miarm[s]===1?1:0,pw:C.mipw&&C.mipw[s]||0,rv:C.mirv&&C.mirv[s]===0?0:1});return}
       for(var p=0;p<hubPorts(s);p++){
         // position units per turn: LEGO motors report whole degrees (build 273)
         var c=C.ch[s*PER+p],u=isLego(s)?360:partOf(s*PER+p)==='xl'?590000:395000;
@@ -11161,6 +11163,11 @@ return API;
     try{ok=!!(NB&&NB.hubSendRaw&&NB.hubSendRaw(h,String(txt||'')))}catch(_){ok=false}
     toast(ok?'Sent. Its reply shows in Messages.':'Not sent: type the bytes after 55 as hex, for example 02 05 01 01. Two kinds the app never sends.',4500);MI.k=''}
   function miSetWm(s,v){if(!Array.isArray(C.miwm)) C.miwm=[1,1,1];C.miwm[s]=v===0?0:1;save();if(S.connected) sendHallCfg();MI.k=''}
+  // build 314: Rover (no balancing; the app sets the hub's balancing gains to 0 when it connects, as the projects that
+  // drive a Rover do, and sends left wheel + right wheel) or a robot that balances on two wheels
+  var MI_RV=[[1,'Rover (no balancing)'],[0,'Balancing robot']];
+  function miRover(s){return !(C.mirv&&C.mirv[s]===0)}
+  function miSetRv(s,v){if(!Array.isArray(C.mirv)) C.mirv=[1,1,1];C.mirv[s]=v===0?0:1;save();if(S.connected) sendHallCfg();MI.k=''}
   function miSlots(){return activeSlots().filter(function(s){return isMi(s)})}
   function miSetRd(s,v){if(!Array.isArray(C.mird)) C.mird=[0,0,0];C.mird[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miTest(s){
@@ -11176,7 +11183,7 @@ return API;
     var bx=$('#miBox');if(!bx) return;var sl=miSlots();
     bx.hidden=!sl.length;if(!sl.length){if(bx.innerHTML) bx.innerHTML='';MI.k='';return}
     var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|'),(d.wr||[]).join('/')].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),(C.miarm||[]).join(','),(C.mipw||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
+    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),(C.miarm||[]).join(','),(C.mipw||[]).join(','),(C.mirv||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
     if(MI.k===key||bx.contains(document.activeElement)&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName)) return;MI.k=key;
     bx.innerHTML='<p class="hst-h">Mi Robot Builder</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
@@ -11187,17 +11194,20 @@ return API;
       st.textContent=!S.connected?'Not connected':!ok?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%  \u00b7  '+(d.mv/1000).toFixed(2)+' V':'Battery: waiting');
       if(ok&&lgLowAt(d.bat)) st.classList.add('low');top.appendChild(st);card.appendChild(top);
       if(ok&&d.chg===1){var cw=document.createElement('p');cw.className='mi-warn';cw.textContent='Charger plugged in: the robot locks its motors until you unplug it.';card.appendChild(cw)}
+      var rv=miRover(s);
+      card.appendChild(lgSel('Robot type',MI_RV,rv?1:0,function(v){miSetRv(s,+v);toast(+v===1?'Rover: balancing off when connected, A left wheel, B right wheel.':'Balancing robot: switch the hub off and on to bring its balancing back.',4500)}));
+      if(rv){var rn=document.createElement('p');rn.className='mi-rv';rn.textContent='Balancing is switched off when the hub connects (not saved in the hub). Port A = left wheel, B = right wheel.';card.appendChild(rn)}
       card.appendChild(lgSel('Arm motors',MI_ARM,C.miarm&&C.miarm[s]===1?1:0,function(v){miSetArm(s,+v);toast(+v===0?'Motors not armed, as in build 309.':'Motors armed when connected. In build 312 this stopped the joystick.',3500)}));
       card.appendChild(lgSel('Write mode',MI_WM,C.miwm&&C.miwm[s]===0?0:1,function(v){miSetWm(s,+v);toast(+v===1?'Write mode: without response.':'Write mode: with response.',3000)}));
       if(ok&&Array.isArray(d.wr)){var wr=document.createElement('p');wr.className='mi-wr';wr.textContent='Writes: '+d.wr[0]+' accepted \u00b7 '+d.wr[1]+' refused';if(d.wr[1]>0) wr.classList.add('bad');card.appendChild(wr)}
-      card.appendChild(lgSel('Drive reading',MI_RD,rd,function(v){miSetRd(s,+v);MI.ask[s]=false;toast(+v===1?'Drive reading: left wheel + right wheel.':'Drive reading: throttle + turn.',3000)}));
+      if(!rv) card.appendChild(lgSel('Drive reading',MI_RD,rd,function(v){miSetRd(s,+v);MI.ask[s]=false;toast(+v===1?'Drive reading: left wheel + right wheel.':'Drive reading: throttle + turn.',3000)}));
       // the test, and after it the two answers
       var tr=document.createElement('div');tr.className='mi-test';
       var tb=document.createElement('button');tb.type='button';tb.className='btn';tb.textContent=ok&&d.test===1?'Testing\u2026':'Test drive reading';tb.disabled=!ok||d.test===1;
       tb.addEventListener('click',function(){miTest(s)});tr.appendChild(tb);
       if(ok){var xy=document.createElement('small');xy.className='mi-xy';xy.textContent='Sending X '+((d.xy||[])[0]||128)+' \u00b7 Y '+((d.xy||[])[1]||128);tr.appendChild(xy)}
-      card.appendChild(tr);
-      if(MI.ask[s]){var q=document.createElement('div');q.className='mi-ask';
+      if(!rv) card.appendChild(tr);
+      if(!rv&&MI.ask[s]){var q=document.createElement('div');q.className='mi-ask';
         var qp=document.createElement('p');qp.textContent='What did the robot do?';q.appendChild(qp);
         [[0,'Rolled forward on both wheels'],[1,'Only wheel A turned']].forEach(function(o){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=o[1];
           b.addEventListener('click',function(){MI.ask[s]=false;miSetRd(s,o[0]);toast(o[0]===1?'Drive reading set: left wheel + right wheel.':'Drive reading set: throttle + turn.',3500)});q.appendChild(b)});
@@ -11280,12 +11290,14 @@ return API;
     '.mi-pans{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}.mi-pans .btn{white-space:normal;text-align:left}'+
     '.mi-rx{margin:8px 0 0;font-size:12.5px}.mi-rx summary{cursor:pointer;color:var(--muted)}.mi-rx pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px var(--f-mono,monospace);color:var(--muted)}'+
     '.mi-rawr{display:flex;gap:6px;margin:6px 0 0}.mi-rawr input{flex:1 1 auto;min-width:0;font:12px var(--f-mono,monospace)}.mi-rawr .btn{flex:none}'+
+    '.mi-rv{margin:2px 0 6px;font-size:12.5px;color:var(--muted)}'+
     '.mi-wr{margin:4px 0 2px;font:600 11.5px var(--f-mono,monospace);color:var(--muted)}.mi-wr.bad{color:#ff8a87}'+
     '.mi-wire{margin:8px 0}.mi-wire p{margin:6px 0 0;font-size:13px;color:var(--muted)}';
     document.head.appendChild(st)})();
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:314,items:[["new","Mi Robot Builder: Robot type in Settings, Hubs. Rover (the default) switches the hub's balancing off when it connects, as the projects that drive a Rover do, and sends port A as the left wheel and B as the right wheel. Nothing is saved in the hub."]]},
     {b:313,items:[["fix","Mi Robot Builder: back to build 309's way of talking to the hub by default (writes without response, motors not armed), since its joystick moved motors A and B and builds 311 and 312 moved nothing."],["new","Mi Robot Builder: Port test moves A or B with the drive message, the way the joystick does, and runs C or D with a short program, the way the official app moves a motor. Port test way picks another way to compare."]]},
     {b:312,items:[["fix","Mi Robot Builder: motors are armed (single-motor mode) when the hub connects and stay armed, as the open notes say they need before they take any command. Arm motors in Settings, Hubs turns this off."],["fix","Mi Robot Builder: Port test sends the speed the way the tool that turned a real motor does (50% is byte 51) and turns one whole turn, and Send a message lets you try a message by hand."]]},
     {b:311,items:[["fix","Mi Robot Builder: the app now writes to the hub with response, like the projects that drove a real robot (build 310 wrote without response and the hub did nothing). Write mode in Settings, Hubs switches it back to test."],["fix","Mi Robot Builder: replies that come in pieces are joined into whole messages, and the Messages list shows what the app sent (>) and what the hub sent (<), with how many writes the hub accepted."]]},

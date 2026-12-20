@@ -138,6 +138,13 @@ public final class MiTest {
         eq("program id clamp", MiProtocol.motorProgram(9, 8, true, 20)[3][5] & 0xFF, 4);
         for (byte[] f : MiProtocol.motorProgram(3, 8, true, 20)) eq("program never group 5/6", MiProtocol.blocked(f[1] & 0xFF), false);
 
+        // build 314: Rover connect and balancing gains 0 (never "save to flash")
+        eq("rover connect", MiProtocol.hex(MiProtocol.connectRover()), "55 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 55 55 55 aa");
+        eq("pid angle 0", MiProtocol.hex(MiProtocol.pidAngle(0, 0)).substring(0, 17), "55 03 00 03 00 00");
+        eq("pid speed 0", MiProtocol.hex(MiProtocol.pidSpeed(0, 0)).substring(0, 17), "55 03 00 05 00 00");
+        eq("pid valid", MiProtocol.valid(MiProtocol.pidSpeed(0, 0)), true);
+        eq("pid clamp", MiProtocol.pidAngle(300, -5)[4] & 0xFF, 255);
+
         // the hub list: X2=address is a Mi robot with ports A and B
         HubSpec s = HubSpec.parse("X2=aa:bb:cc:dd:ee:01");
         eq("mi parses", s != null, true);

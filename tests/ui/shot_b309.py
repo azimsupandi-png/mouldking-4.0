@@ -56,16 +56,13 @@ async def main2():
             # 2 · connected: the Mi box with battery and the drive reading
             await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(1200)
             await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(900)
-            await shot(pg, 'b309-2-box-%s.png' % nm, '#miBox')
-            # 3 · after Test drive reading: what did the robot do?
-            await pg.evaluate("document.querySelector('#miBox .mi-test .btn').click();window.__hi[0].test=1;window.__hi[0].xy=[168,128]"); await pg.wait_for_timeout(700)
-            await shot(pg, 'b309-3-test-%s.png' % nm, '#miBox')
+            await shot(pg, 'b314-2-box-%s.png' % nm, '#miBox')
+            # build 314: Rover is the default robot type, so there is no drive reading test to picture
             # build 313 · Port test on A by drive message (auto way), running, with what was sent
-            await pg.evaluate("document.querySelectorAll('#miBox .mi-ask .btn')[1].click()"); await pg.wait_for_timeout(400)
             await pg.evaluate("[...document.querySelectorAll('#miBox .mi-chip')][0].click()"); await pg.wait_for_timeout(400)
-            await pg.evaluate("[...document.querySelectorAll('#miBox .mi-prow .btn')][0].click();window.__hi[0].test=0;window.__hi[0].pt=[1,2,-1,1];window.__hi[0].xy=[192,128];window.__hi[0].rx=['> 57 01 02 aa','> 55 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 55 aa','< 55 02 06 00 c8 00 00 00 2b ee 00 00 00 00 00 00 00 00 06 aa','> 55 02 02 00 c0 00 80 00 00 00 00 00 00 00 00 00 00 00 97 aa']"); await pg.wait_for_timeout(900)
+            await pg.evaluate("[...document.querySelectorAll('#miBox .mi-prow .btn')][0].click();window.__hi[0].test=0;window.__hi[0].pt=[1,2,-1,1];window.__hi[0].xy=[192,128];window.__hi[0].rx=['> 57 01 02 aa','> 55 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 55 55 55 aa','> 55 03 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 53 aa','> 55 03 00 05 00 00 00 00 00 00 00 00 00 00 00 00 00 00 55 aa','< 55 02 06 00 c8 00 00 00 2b ee 00 00 00 00 00 00 00 00 06 aa','> 55 02 02 00 c0 00 80 00 00 00 00 00 00 00 00 00 00 00 97 aa']"); await pg.wait_for_timeout(900)
             await pg.evaluate("var d=document.querySelector('#miBox .mi-rx');if(d){d.open=true;d.dispatchEvent(new Event('toggle'))}"); await pg.wait_for_timeout(600)
-            await shot(pg, 'b313-7-porttest-%s.png' % nm, '#miBox .mi-port')
+            await shot(pg, 'b314-7-porttest-%s.png' % nm, '#miBox .mi-port')
             await pg.evaluate("window.__hi[0].test=0;window.__hi[0].xy=[128,128];window.__hi[0].chg=1"); await pg.wait_for_timeout(500)
             if nm in ('oppo-port', 'narrow-310'):
                 await shot(pg, 'b309-4-charger-%s.png' % nm, '#miBox')

@@ -7231,7 +7231,7 @@ async def t_b309_mi(b):
     await pg.evaluate("document.querySelector('#hFindList li').click()"); await pg.wait_for_timeout(400)
     await pg.evaluate("__calls.length=0;document.getElementById('hubConn').click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__calls.filter(c=>c.startsWith('start:')),JSON.parse(mk6HallCfg()).mi]")
-    check('309 the Mi robot connects directly as X2=address and its drive reading goes with the hub options', r[0] == ['start:X2=C4:7F:51:00:00:09'] and r[1] == [{'h': 0, 'rd': 0, 'wm': 1, 'arm': 0, 'pw': 0}], r)
+    check('309 the Mi robot connects directly as X2=address and its drive reading goes with the hub options', r[0] == ['start:X2=C4:7F:51:00:00:09'] and r[1] == [{'h': 0, 'rd': 0, 'wm': 1, 'arm': 0, 'pw': 0, 'rv': 1}], r)
     await pg.evaluate("onHubState('stopped')"); await pg.wait_for_timeout(200)
     await ctx.close()
     for w, hgt in ((390, 844), (310, 700)):
@@ -7239,7 +7239,7 @@ async def t_b309_mi(b):
         pg = await ctx.new_page(); pg.errors = []
         pg.on('pageerror', lambda e: pg.errors.append(str(e)))
         seed = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
-                "{id:'m1',name:'Mi',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[30,6,6],hubA:[{a:'C4:7F:51:00:00:09',n:'Mibot'},null,null],miwm:[0,0,0],miarm:[1,1,1],board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
+                "{id:'m1',name:'Mi',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[30,6,6],hubA:[{a:'C4:7F:51:00:00:09',n:'Mibot'},null,null],miwm:[0,0,0],miarm:[1,1,1],mirv:[0,0,0],board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
         hi = ("window.__hi=[{mi:1,mv:11590,bat:52,chg:0,beat:1,rd:0,test:0,xy:[128,128]}];"
               "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};"
               "window.MK6Bridge.hubTest=function(h){window.__test=(window.__test||[]).concat([h]);return true};"
@@ -7255,18 +7255,18 @@ async def t_b309_mi(b):
         await pg.evaluate("window.__hi[0].wr=[120,0];window.__hi[0].wm=0"); await pg.wait_for_timeout(1800)
         r = await pg.evaluate("(function(){var b=document.getElementById('miBox'),s=[...b.querySelectorAll('.hst-row')].map(e=>e.querySelector('span').textContent+'='+e.querySelector('select').value);return [s,(b.querySelector('.mi-wr')||{}).textContent]})()")
         # build 313: settings saved by 311/312 (with response, armed) go back to build 309's way once
-        check('313 %dpx Arm motors Off and Write mode Without response by default (312 settings reset), and the writes count shows' % w, r[0][0] == 'Arm motors=0' and r[0][1] == 'Write mode=1' and r[1] == 'Writes: 120 accepted \u00b7 0 refused', r)
+        check('313 %dpx Arm motors Off and Write mode Without response by default (312 settings reset), and the writes count shows' % w, 'Arm motors=0' in r[0] and 'Write mode=1' in r[0] and 'Robot type=0' in r[0] and r[1] == 'Writes: 120 accepted \u00b7 0 refused', r)
         r = await pg.evaluate("[__t.C.mi313,JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.mi313]")
         check('313 %dpx the reset to build 309\'s way happens once and is saved' % w, r[0] == 1, r)
-        await pg.evaluate("var e=document.querySelectorAll('#miBox .hst-row select')[1];e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
+        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Write mode/.test(e.textContent))[0].querySelector('select');e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
         r = await pg.evaluate("[__t.C.miwm[0],JSON.parse(mk6HallCfg()).mi[0].wm]")
         check('311 %dpx Write mode With response is kept and sent to the app' % w, r == [0, 0], r)
-        await pg.evaluate("var e=document.querySelectorAll('#miBox .hst-row select')[1];e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
+        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Write mode/.test(e.textContent))[0].querySelector('select');e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
         # build 312: Arm motors On is kept and sent; a typed message goes to the app
-        await pg.evaluate("var e=document.querySelectorAll('#miBox .hst-row select')[0];e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
+        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Arm motors/.test(e.textContent))[0].querySelector('select');e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
         r = await pg.evaluate("[__t.C.miarm[0],JSON.parse(mk6HallCfg()).mi[0].arm]")
         check('312 %dpx Arm motors On is kept and sent to the app' % w, r == [1, 1], r)
-        await pg.evaluate("var e=document.querySelectorAll('#miBox .hst-row select')[0];e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
+        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Arm motors/.test(e.textContent))[0].querySelector('select');e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
         await pg.evaluate("window.MK6Bridge.hubSendRaw=function(h,t){window.__raw=[h,t];return true};var d=document.querySelector('#miBox .mi-raw');d.open=true;d.dispatchEvent(new Event('toggle'));var i=d.querySelector('input');i.value='02 05 01 01';i.dispatchEvent(new Event('input'));d.querySelector('button').click()"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("window.__raw")
         check('312 %dpx Send a message passes the typed bytes to the app' % w, r == [0, '02 05 01 01'], r)
@@ -7275,7 +7275,7 @@ async def t_b309_mi(b):
         check('309 %dpx Test drive reading asks the app for the test, then asks what the robot did' % w, r[0] == [0] and len(r[1]) == 3 and 'Only wheel A turned' in r[1][1], r)
         await pg.evaluate("document.querySelectorAll('#miBox .mi-ask .btn')[1].click()"); await pg.wait_for_timeout(500)
         r = await pg.evaluate("[__t.C.mird[0],JSON.parse(window.__hc||'{}').mi,[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Drive/.test(e.textContent))[0].querySelector('select').value,!!document.querySelector('#miBox .mi-ask')]")
-        check('309 %dpx Only wheel A turned sets Left wheel + right wheel and sends it to the app' % w, r[0] == 1 and r[1] == [{'h': 0, 'rd': 1, 'wm': 1, 'arm': 0, 'pw': 0}] and r[2] == '1' and r[3] is False, r)
+        check('309 %dpx Only wheel A turned sets Left wheel + right wheel and sends it to the app' % w, r[0] == 1 and r[1] == [{'h': 0, 'rd': 1, 'wm': 1, 'arm': 0, 'pw': 0, 'rv': 0}] and r[2] == '1' and r[3] is False, r)
         over = await pg.evaluate("(function(){var b=document.getElementById('miBox'),bw=b.getBoundingClientRect().right;return [...b.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>bw+1).map(e=>e.tagName+'.'+e.className)})()")
         check('309 %dpx nothing in the Mi box runs past its right edge' % w, over == [], over)
         # build 310: port test (C and D try motor 3 and 4)
@@ -7307,6 +7307,13 @@ async def t_b309_mi(b):
         await pg.evaluate("window.__hi[0].pt=[0,0,-1,0];var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Port test way/.test(e.textContent))[0].querySelector('select');e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(600)
         over = await pg.evaluate("(function(){var b=document.getElementById('miBox'),bw=b.getBoundingClientRect().right;return [...b.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>bw+1).map(e=>e.tagName+'.'+e.className)})()")
         check('313 %dpx nothing in the Mi box runs past its right edge with Port test way' % w, over == [], over)
+        # build 314: Robot type Rover hides the drive reading and its test, shows the note and goes to the app
+        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Robot type/.test(e.textContent))[0].querySelector('select');e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(800)
+        r = await pg.evaluate("[__t.C.mirv[0],JSON.parse(mk6HallCfg()).mi[0].rv,[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Drive reading/.test(e.textContent)).length,!!document.querySelector('#miBox .mi-test'),(document.querySelector('#miBox .mi-rv')||{}).textContent||'']")
+        check('314 %dpx Rover: kept, sent to the app, no drive reading or its test, and the note says balancing goes off' % w, r[0] == 1 and r[1] == 1 and r[2] == 0 and r[3] is False and 'Balancing is switched off' in r[4], r)
+        over = await pg.evaluate("(function(){var b=document.getElementById('miBox'),bw=b.getBoundingClientRect().right;return [...b.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>bw+1).map(e=>e.tagName+'.'+e.className)})()")
+        check('314 %dpx nothing in the Rover box runs past its right edge' % w, over == [], over)
+        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Robot type/.test(e.textContent))[0].querySelector('select');e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(600)
         await pg.evaluate("window.__hi[0].chg=1;onHubEvent(0,'charger',-1)"); await pg.wait_for_timeout(1800)
         r = await pg.evaluate("[!!document.querySelector('#miBox .mi-warn'),document.getElementById('toast')?document.getElementById('toast').textContent:'']")
         check('309 %dpx charger plugged in: a warning in the box' % w, r[0] is True, r)

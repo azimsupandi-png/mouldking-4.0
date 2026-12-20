@@ -104,6 +104,12 @@ final class MiHub implements DirectHub {
      * joystick moved Azim's motors.
      */
     private int writeMode = 1;
+    /**
+     * Build 314: Rover (no balancing). Azim's Rover (JMJQR03IQI) did not move with build 309's joystick. The two projects
+     * that drive Rover builds (mi-robot-web-controller, ZiBrick) set the balancing gains to 0 when they connect and
+     * send left wheel + right wheel. On by default; off for a robot that balances on two wheels.
+     */
+    private boolean rover = true;
     private long writesOk, writesFailed;
     private int lastLogX = -1, lastLogY = -1;
 
@@ -131,6 +137,7 @@ final class MiHub implements DirectHub {
             // build 310: port test and what the robot sent back
             o.put("pt", new org.json.JSONArray().put(portId).put(portStage).put(portDone).put(portKind));
             o.put("pw", portWay);
+            o.put("rv", rover ? 1 : 0);
             org.json.JSONArray rx = new org.json.JSONArray();
             for (String r : rxLog) rx.put(r);
             o.put("rx", rx);
@@ -161,6 +168,16 @@ final class MiHub implements DirectHub {
                 if (linked && !closed) {
                     once.addLast(MiProtocol.mode(ar ? 1 : 0));
                     if (ar) armedAt = SystemClock.uptimeMillis();
+                    pump();
+                }
+            }
+            boolean rv = q.optInt("rv", 1) != 0;
+            if (rv != rover) {
+                ConnLog.add("Mi robot " + address + ": " + (rv ? "Rover, no balancing" : "balancing robot"));
+                rover = rv;
+                if (rv && linked && !closed) {
+                    once.addLast(MiProtocol.pidAngle(0, 0));
+                    once.addLast(MiProtocol.pidSpeed(0, 0));
                     pump();
                 }
             }
@@ -208,7 +225,8 @@ final class MiHub implements DirectHub {
         long now = SystemClock.uptimeMillis();
         if (portKind == 1) {
             // build 313: the drive message alone, A or B at half speed, as the joystick sends it
-            int[] b = MiProtocol.driveBytes(id == 1 ? portDir * PORT_DRIVE : 0, id == 2 ? portDir * PORT_DRIVE : 0, reading);
+            int[] b = MiProtocol.driveBytes(id == 1 ? portDir * PORT_DRIVE : 0, id == 2 ? portDir * PORT_DRIVE : 0,
+                    rover ? MiProtocol.READ_LEFT_RIGHT : reading);
             portX = b[0];
             portY = b[1];
             portStage = 2;
@@ -531,7 +549,7 @@ final class MiHub implements DirectHub {
             y = MiProtocol.CENTRE;
         } else {
             if (testUntil > 0) testUntil = 0;
-            int[] b = MiProtocol.driveBytes(values[0], values[1], reading);
+            int[] b = MiProtocol.driveBytes(values[0], values[1], rover ? MiProtocol.READ_LEFT_RIGHT : reading);
             x = b[0];
             y = b[1];
         }
@@ -619,7 +637,14 @@ final class MiHub implements DirectHub {
         main.removeCallbacks(timeout);
         ConnLog.add("Mi robot " + address + ": linked");
         once.addLast(MiProtocol.hello());
-        once.addLast(MiProtocol.connect());
+        // build 314: a Rover connects as mi-robot-web-controller does and switches balancing off (gains 0, not saved)
+        if (rover) {
+            once.addLast(MiProtocol.connectRover());
+            once.addLast(MiProtocol.pidAngle(0, 0));
+            once.addLast(MiProtocol.pidSpeed(0, 0));
+        } else {
+            once.addLast(MiProtocol.connect());
+        }
         if (arm) {
             once.addLast(MiProtocol.mode(1));
             armedAt = SystemClock.uptimeMillis();

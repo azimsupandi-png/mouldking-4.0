@@ -70,6 +70,27 @@ final class MiProtocol {
         return frame(0x01, 0x01, 0x00);
     }
 
+    /**
+     * Build 314: the connect message as mi-robot-web-controller sends it (bytes 16 and 17 = 55 55); that project drives
+     * Rover builds. Meaning of the two bytes unknown.
+     */
+    static byte[] connectRover() {
+        return frame(0x01, 0x01, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x55, 0x55);
+    }
+
+    /**
+     * Build 314: balancing gains (55 03 00 03 P D: angle; 55 03 00 05 P I: speed). mi-robot-web-controller and ZiBrick
+     * set all four to 0 for a Rover (no balancing), so each drive byte goes straight to its wheel. The app never sends
+     * "save to flash" (55 03 00 07): the hub keeps its own gains once it is switched off and on.
+     */
+    static byte[] pidAngle(int p, int d) {
+        return frame(0x03, 0x00, 0x03, clampByte(p), clampByte(d));
+    }
+
+    static byte[] pidSpeed(int p, int i) {
+        return frame(0x03, 0x00, 0x05, clampByte(p), clampByte(i));
+    }
+
     /** Live drive with the raw X and Y bytes (0..255, 128 = stop). */
     static byte[] drive(int x, int y) {
         return frame(0x02, 0x02, 0x00, clampByte(x), 0, clampByte(y), 0);

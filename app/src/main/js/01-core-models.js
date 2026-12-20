@@ -544,6 +544,8 @@ try{
     d.miarm=HSLOTS.map(function(k){return mi313&&Array.isArray(c.miarm)&&+c.miarm[k]===1?1:0});
     d.mi313=1;
     // build 313: Mi port test way: 0 A, B by drive message and C, D by program; 1 program for every port; 2 turn by angle
+    // build 314: Mi robot type: 1 Rover, no balancing (default: Azim's Rover JMJQR03IQI), 0 a robot that balances
+    d.mirv=HSLOTS.map(function(k){return Array.isArray(c.mirv)&&+c.mirv[k]===0?0:1});
     d.mipw=HSLOTS.map(function(k){var v=Array.isArray(c.mipw)?+c.mipw[k]:0;return v===1||v===2?v:0});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
@@ -789,7 +791,7 @@ try{
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
       // build 309: a Mi robot has no servo or end stops; only its drive reading (0 throttle + turn, 1 left + right wheel)
-      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0,wm:C.miwm&&C.miwm[s]===0?0:1,arm:C.miarm&&C.miarm[s]===1?1:0,pw:C.mipw&&C.mipw[s]||0});return}
+      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0,wm:C.miwm&&C.miwm[s]===0?0:1,arm:C.miarm&&C.miarm[s]===1?1:0,pw:C.mipw&&C.mipw[s]||0,rv:C.mirv&&C.mirv[s]===0?0:1});return}
       for(var p=0;p<hubPorts(s);p++){
         // position units per turn: LEGO motors report whole degrees (build 273)
         var c=C.ch[s*PER+p],u=isLego(s)?360:partOf(s*PER+p)==='xl'?590000:395000;
