@@ -80,6 +80,37 @@ final class MiProtocol {
         return drive(CENTRE, CENTRE);
     }
 
+    /** The official app's "stop all" form (80 80 80), sent with {@link #stop} when a test ends. */
+    static byte[] stopAll() {
+        return frame(0x02, 0x02, 0x00, CENTRE, CENTRE, CENTRE);
+    }
+
+    /**
+     * Build 310: controller mode (55 02 05 01 m). 1 = single-motor mode (each motor on its own, balancing off), 0 = back.
+     * GitMarkLab: motors take single-motor commands only after mode 1 and about a second's wait. Not the blocked
+     * group 5: this one is group 2, type 5.
+     */
+    static byte[] mode(int m) {
+        return frame(0x02, 0x05, 0x01, m == 1 ? 1 : 0);
+    }
+
+    /**
+     * Build 310: turn one motor by an angle (55 02 02 04 ID SP A_hi A_lo). id 1 = port A, 2 = port B (both checked by
+     * GitMarkLab and dzyga); 3 and 4 for ports C and D are a guess. sp -100..100, sign = direction (+ clockwise); the
+     * notes say a smaller size is faster. deg 0..720. The robot answers 55 02 02 05 ID when the motor is done.
+     */
+    static byte[] rotate(int id, int sp, int deg) {
+        int s = Math.max(-100, Math.min(100, sp));
+        int d = Math.max(0, Math.min(720, deg));
+        return frame(0x02, 0x02, 0x04, id & 0xFF, s & 0xFF, (d >> 8) & 0xFF, d & 0xFF);
+    }
+
+    /** Build 310: the motor id from "motor done" (55 02 02 05 ID), else -1. */
+    static int motorDone(byte[] m) {
+        if (!valid(m) || (m[1] & 0xFF) != 0x02 || (m[2] & 0xFF) != 0x02 || (m[3] & 0xFF) != 0x05) return -1;
+        return m[4] & 0xFF;
+    }
+
     /** Speaker volume 0..15. */
     static byte[] volume(int v) {
         return frame(0x02, 0x03, 0x00, Math.max(0, Math.min(15, v)));

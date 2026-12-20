@@ -15,7 +15,7 @@ SEED = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',pr
         "board:[{k:'j',c:0,d:1,m:'tank',w:1}]}}],prefs:{seen:true}}))})();")
 HI = ("window.__hi=[{mi:1,mv:11590,bat:52,chg:0,beat:1,rd:0,test:0,xy:[128,128]}];"
       "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};"
-      "window.MK6Bridge.hubTest=function(h){return true};window.MK6Bridge.hallConfig=function(j){};"
+      "window.MK6Bridge.hubTest=function(h){return true};window.MK6Bridge.hubMotorTest=function(h,id,d){return true};window.MK6Bridge.hallConfig=function(j){};"
       "window.__devs=[{a:'C4:7F:51:00:00:09',n:'Mibot',r:-52,c:8,ago:40,m:'',u:'6e400001-b5a3-f393-e0a9-e50e24dcca9e'}];")
 
 def emit(fn):
@@ -60,6 +60,12 @@ async def main2():
             # 3 · after Test drive reading: what did the robot do?
             await pg.evaluate("document.querySelector('#miBox .mi-test .btn').click();window.__hi[0].test=1;window.__hi[0].xy=[168,128]"); await pg.wait_for_timeout(700)
             await shot(pg, 'b309-3-test-%s.png' % nm, '#miBox')
+            # build 310 · Port test on C: sent, then the hub's answer and what-did-you-see buttons
+            await pg.evaluate("document.querySelectorAll('#miBox .mi-ask .btn')[1].click()"); await pg.wait_for_timeout(400)
+            await pg.evaluate("[...document.querySelectorAll('#miBox .mi-chip')][2].click()"); await pg.wait_for_timeout(400)
+            await pg.evaluate("[...document.querySelectorAll('#miBox .mi-prow .btn')][0].click();window.__hi[0].pt=[3,0,3];window.__hi[0].rx=['55 02 06 00 c8 00 00 00 2d 46 00 00 00 00 00 00 00 00 0f aa','55 02 02 05 03 00 00 00 00 00 00 00 00 00 00 00 00 00 51 aa']"); await pg.wait_for_timeout(900)
+            await pg.evaluate("var d=document.querySelector('#miBox .mi-rx');if(d){d.open=true;d.dispatchEvent(new Event('toggle'))}"); await pg.wait_for_timeout(600)
+            await shot(pg, 'b310-7-porttest-%s.png' % nm, '#miBox .mi-port')
             await pg.evaluate("window.__hi[0].test=0;window.__hi[0].xy=[128,128];window.__hi[0].chg=1"); await pg.wait_for_timeout(500)
             if nm in ('oppo-port', 'narrow-310'):
                 await shot(pg, 'b309-4-charger-%s.png' % nm, '#miBox')

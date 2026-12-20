@@ -1597,6 +1597,27 @@ public class MainActivity extends Activity {
             return out[0];
         }
 
+        /** Build 310: Mi Robot Builder port test: motor id 1-4 a quarter turn (dir 1 / -1), dir 0 stops. */
+        @JavascriptInterface
+        public boolean hubMotorTest(int h, int id, int dir) {
+            if (h < 0 || h > 5 || id < 1 || id > 4 || dir < -1 || dir > 1) return false;
+            final boolean[] out = {false};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    out[0] = mk6.motorTest(h, id, dir);
+                } finally {
+                    done.countDown();
+                }
+            });
+            try {
+                done.await(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return out[0];
+        }
+
         /** Build 268: make where the smart motor is now its zero (command 8). */
         @JavascriptInterface
         public void hallZero(int h, int port) {

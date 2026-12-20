@@ -43,6 +43,8 @@ interface DirectHub {
     default void findEnds(int port) {}
     /** Build 309: Mi Robot Builder: a one-second drive test that shows which drive reading the robot follows. */
     default boolean test() { return false; }
+    /** Build 310: Mi Robot Builder port test: turn motor id (1-4) a quarter turn, dir 1 / -1; dir 0 stops it. */
+    default boolean motorTest(int id, int dir) { return false; }
     /** Servo {lo, hi, speed %, centre} and end stops {hi, lo} per port in position units, null = off. */
     void configure(double[][] servoCfg, int[][] endCfg);
     void setStallMode(int mode);

@@ -79,4 +79,4 @@ jobs:
         if: always()
         with:
           name: b309-shots
-          path: tests/ui/shots/b309-*.png
+          path: tests/ui/shots/b3*.png

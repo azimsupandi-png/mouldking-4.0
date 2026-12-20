@@ -59,6 +59,15 @@ final class MiHub implements DirectHub {
     private long beatAt;
     private int lastX = MiProtocol.CENTRE, lastY = MiProtocol.CENTRE;
 
+    /** Build 310: port test: motor id (1-4), stage (0 off, 1 switching to single-motor mode, 2 turning), the id the robot said is done. */
+    private int portId, portStage, portDone = -1;
+    private long portUntil;
+    static final int PORT_SPEED = 60;
+    static final int PORT_DEG = 90;
+    static final long PORT_MODE_WAIT_MS = 1000L, PORT_END_MS = 4500L;
+    /** Build 310: the last messages from the robot other than its heartbeat, newest last, as hex. */
+    private final ArrayDeque<String> rxLog = new ArrayDeque<>();
+
     MiHub(Context context, String address, DirectHub.Listener listener) {
         this.context = context;
         this.address = address;
@@ -80,6 +89,11 @@ final class MiHub implements DirectHub {
             o.put("rd", reading);
             o.put("test", testUntil > now ? 1 : 0);
             o.put("xy", new org.json.JSONArray().put(lastX).put(lastY));
+            // build 310: port test and what the robot sent back
+            o.put("pt", new org.json.JSONArray().put(portId).put(portStage).put(portDone));
+            org.json.JSONArray rx = new org.json.JSONArray();
+            for (String r : rxLog) rx.put(r);
+            o.put("rx", rx);
             return o.toString();
         } catch (org.json.JSONException e) {
             return "{}";
@@ -106,15 +120,71 @@ final class MiHub implements DirectHub {
      */
     @Override
     public boolean test() {
-        if (!linked || closed || liveNonZero) return false;
+        if (!linked || closed || liveNonZero || portUntil > 0) return false;
         testUntil = SystemClock.uptimeMillis() + TEST_MS;
         ConnLog.add("Mi robot " + address + ": reading test (X " + (MiProtocol.CENTRE + TEST_OFFSET) + ", Y 128 for " + TEST_MS + " ms)");
         tick();
         return true;
     }
 
+    /**
+     * Build 310: port test. dir 1 or -1: single-motor mode, wait a second, then turn motor id (1 A, 2 B, 3 C?, 4 D?) a
+     * quarter turn at a slow speed; after 4.5 s back to the normal mode. dir 0: stop now. Only while every control is
+     * let go.
+     */
+    @Override
+    public boolean motorTest(int id, int dir) {
+        if (!linked || closed) return false;
+        if (dir == 0) {
+            endPort("stopped");
+            return true;
+        }
+        if (id < 1 || id > 4 || liveNonZero || testUntil > SystemClock.uptimeMillis()) return false;
+        main.removeCallbacks(portTurn);
+        main.removeCallbacks(portEnd);
+        portId = id;
+        portDone = -1;
+        portStage = 1;
+        portDir = dir > 0 ? 1 : -1;
+        portUntil = SystemClock.uptimeMillis() + PORT_END_MS + 500L;
+        ConnLog.add("Mi robot " + address + ": port test, motor " + id + (portDir > 0 ? " forward" : " back"));
+        once.addLast(MiProtocol.mode(1));
+        pump();
+        main.postDelayed(portTurn, PORT_MODE_WAIT_MS);
+        main.postDelayed(portEnd, PORT_END_MS);
+        return true;
+    }
+
+    private int portDir = 1;
+
+    private final Runnable portTurn = () -> {
+        if (closed || portStage != 1) return;
+        portStage = 2;
+        byte[] m = MiProtocol.rotate(portId, portDir * PORT_SPEED, PORT_DEG);
+        ConnLog.add("Mi robot " + address + ": sent " + MiProtocol.hex(m));
+        once.addLast(m);
+        pump();
+    };
+
+    private final Runnable portEnd = () -> endPort("done");
+
+    private void endPort(String why) {
+        main.removeCallbacks(portTurn);
+        main.removeCallbacks(portEnd);
+        boolean was = portStage != 0 || portUntil > 0;
+        portStage = 0;
+        portUntil = 0;
+        if (closed || (!was && !"stopped".equals(why))) return;
+        once.clear();
+        once.addLast(MiProtocol.mode(0));
+        once.addLast(MiProtocol.stop());
+        once.addLast(MiProtocol.stopAll());
+        ConnLog.add("Mi robot " + address + ": port test " + why);
+        pump();
+    }
+
     @Override public boolean isLinked() { return linked && !closed; }
-    @Override public boolean isMoving() { return liveNonZero || testUntil > SystemClock.uptimeMillis(); }
+    @Override public boolean isMoving() { return liveNonZero || testUntil > SystemClock.uptimeMillis() || portUntil > 0; }
     @Override public long sent() { return statSent; }
     @Override public void setStallMode(int mode) {}
     @Override public void zero(int port) {}
@@ -200,8 +270,9 @@ final class MiHub implements DirectHub {
             if (values[i] != 0f) nz = true;
         }
         liveNonZero = nz;
-        // a control moved: the reading test gives way at once
+        // a control moved: the reading test and the port test give way at once
         if (nz) testUntil = 0;
+        if (nz && portUntil > 0) endPort("stopped by a control");
         if (nz && lowPower) setIdle(false);
     }
 
@@ -211,8 +282,11 @@ final class MiHub implements DirectHub {
         closed = true;
         main.removeCallbacks(timeout);
         main.removeCallbacks(loop);
+        main.removeCallbacks(portTurn);
+        main.removeCallbacks(portEnd);
         if (ready && gatt != null && rx != null) {
             once.clear();
+            if (portStage != 0 || portUntil > 0) once.addLast(MiProtocol.mode(0));
             once.addLast(MiProtocol.stop());
             once.addLast(MiProtocol.stop());
             ConnLog.add("Mi robot " + address + ": stopping");
@@ -229,8 +303,17 @@ final class MiHub implements DirectHub {
         liveNonZero = false;
         testUntil = 0;
         java.util.Arrays.fill(values, 0f);
+        boolean port = portUntil > 0 || portStage != 0;
+        main.removeCallbacks(portTurn);
+        main.removeCallbacks(portEnd);
+        portStage = 0;
+        portUntil = 0;
         if (closed || !linked || gatt == null) return;
         try {
+            if (port) {
+                write(MiProtocol.mode(0));
+                sleep.accept(25L);
+            }
             for (int k = 0; k < 3; k++) {
                 boolean ok = false;
                 for (int t = 0; t < 6 && !ok; t++) {
@@ -299,6 +382,8 @@ final class MiHub implements DirectHub {
             liveNonZero = false;
             ConnLog.add("Mi robot " + address + ": safety stop, no frame for " + WATCHDOG_MS + " ms");
         }
+        // build 310: a port test owns the robot until it ends; no drive message in between
+        if (portUntil > now) return;
         int x, y;
         if (testUntil > now) {
             x = MiProtocol.CENTRE + TEST_OFFSET;
@@ -383,6 +468,15 @@ final class MiHub implements DirectHub {
         main.post(() -> {
             if (closed) return;
             if (MiProtocol.heartbeat(v)) { beatAt = SystemClock.uptimeMillis(); return; }
+            // build 310: keep the last few messages, so a port test shows what the robot answered
+            rxLog.addLast(MiProtocol.hex(v));
+            while (rxLog.size() > 8) rxLog.pollFirst();
+            int dn = MiProtocol.motorDone(v);
+            if (dn > 0) {
+                portDone = dn;
+                ConnLog.add("Mi robot " + address + ": motor " + dn + " done");
+                return;
+            }
             int b = MiProtocol.batteryMv(v);
             if (b > 0) { mv = b; return; }
             int c = MiProtocol.chargerNotice(v);

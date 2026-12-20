@@ -317,6 +317,12 @@ final class HubLink {
         return hh != null && hh.test();
     }
 
+    /** Build 310: Mi Robot Builder port test (h = position of the hub in the hub list). */
+    boolean motorTest(int h, int id, int dir) {
+        DirectHub hh = hallAt(h);
+        return hh != null && hh.motorTest(id, dir);
+    }
+
     /** Build 268: ask where a smart motor is; the answer goes to the PosListener. */
     void requestPosition(int h, int port) {
         DirectHub hh = hallAt(h);

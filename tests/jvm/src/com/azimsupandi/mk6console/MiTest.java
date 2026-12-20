@@ -70,6 +70,18 @@ public final class MiTest {
         eq("heartbeat", MiProtocol.heartbeat(MiProtocol.frame(0x01, 0x02, 0x00)), true);
         eq("not heartbeat", MiProtocol.heartbeat(bat), false);
 
+        // build 310: single-motor mode and turning one motor by an angle (dzyga: "motor 1 50 360" = 55 02 02 04 01 32 01 68)
+        eq("mode 1", MiProtocol.hex(MiProtocol.mode(1)).substring(0, 14), "55 02 05 01 01");
+        eq("mode 0", MiProtocol.hex(MiProtocol.mode(0)).substring(0, 14), "55 02 05 01 00");
+        eq("mode is not blocked", MiProtocol.mode(1) != null && MiProtocol.valid(MiProtocol.mode(1)), true);
+        eq("rotate motor 1 50 360", MiProtocol.hex(MiProtocol.rotate(1, 50, 360)).substring(0, 23), "55 02 02 04 01 32 01 68");
+        eq("rotate motor 3 back 90", MiProtocol.hex(MiProtocol.rotate(3, -60, 90)).substring(0, 23), "55 02 02 04 03 c4 00 5a");
+        eq("rotate motor 4 clamps", MiProtocol.hex(MiProtocol.rotate(4, 300, 2000)).substring(0, 23), "55 02 02 04 04 64 02 d0");
+        eq("rotate valid", MiProtocol.valid(MiProtocol.rotate(2, 60, 90)), true);
+        eq("stop all", MiProtocol.hex(MiProtocol.stopAll()).substring(0, 23), "55 02 02 00 80 80 80 00");
+        eq("motor done 3", MiProtocol.motorDone(MiProtocol.frame(0x02, 0x02, 0x05, 3)), 3);
+        eq("not motor done", MiProtocol.motorDone(MiProtocol.stop()), -1);
+
         // the hub list: X2=address is a Mi robot with ports A and B
         HubSpec s = HubSpec.parse("X2=aa:bb:cc:dd:ee:01");
         eq("mi parses", s != null, true);
