@@ -11126,7 +11126,7 @@ return API;
     if(S.estop){toast('Release E-Stop first.');return}
     var ok=false;try{ok=!!(NB&&NB.hubTest&&NB.hubTest(h))}catch(_){ok=false}
     if(!ok){toast('Let go of every control, then try the test again.',4000);return}
-    MI.testAt[s]=Date.now();MI.ask[s]=true;MI.k='';feedback('tap');
+    MI.testAt[s]=Date.now();MI.ask[s]=true;MI.k='';feedback('ok');
     toast('Test: X forward for 1 second. Watch the wheels.',2500);
   }
   function miBoxPaint(){
