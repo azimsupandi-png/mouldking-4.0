@@ -66,10 +66,12 @@ function rotButtons(){
     var pad=w.querySelector('.pad');if(!pad) return;
     var v=i===0,o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('viewBox','0 0 100 100');
     o.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
-    var cov=v?[[9,50],[91,50]]:[[50,9],[50,91]];
-    o.innerHTML=(v?'<rect x="43" y="16" width="14" height="68" rx="7"':'<rect x="16" y="43" width="68" height="14" rx="7"')+' fill="rgba(255,196,0,.10)" stroke="rgba(255,196,0,.45)" stroke-width="1"/>'+
-      cov.map(function(c){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="7" fill="#06080b"/>'}).join('');
+    o.innerHTML=(v?'<rect x="43" y="16" width="14" height="68" rx="7"':'<rect x="16" y="43" width="68" height="14" rx="7"')+' fill="rgba(255,196,0,.10)" stroke="rgba(255,196,0,.45)" stroke-width="1"/>'+'';
     pad.insertBefore(o,pad.firstChild);
+    // keep only this stick's two arrows: the pad draws four as background layers (up, down, left, right)
+    var cs=getComputedStyle(pad),im=cs.backgroundImage.split(/,\s*(?=url\()/),po=cs.backgroundPosition.split(','),sz=cs.backgroundSize.split(','),rp=cs.backgroundRepeat.split(',');
+    if(im.length>=4){var keep=v?[0,1]:[2,3],pick=function(a){return keep.map(function(k){return (a[k]||a[0]).trim()}).concat(a.slice(4).map(function(x){return x.trim()})).join(', ')};
+      pad.style.backgroundImage=pick(im);pad.style.backgroundPosition=pick(po);pad.style.backgroundSize=pick(sz);pad.style.backgroundRepeat=pick(rp)}
   });
   document.querySelectorAll('.bdw').forEach(function(w){if(w.querySelector('.turbo')) replText(w,'Left wheel','Speed \u00b7 A+B')});
 }
