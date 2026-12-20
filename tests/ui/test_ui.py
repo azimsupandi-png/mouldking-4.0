@@ -7358,7 +7358,11 @@ async def t_b316_mi(b):
         await pg.mouse.up(); await pg.wait_for_timeout(400)
         r2 = await pg.evaluate("[...document.querySelectorAll('.mtrw')].map(w=>w.innerText.replace(/\\s+/g,' '))")
         import re as _re
-        num = lambda t: int((_re.search(r'([+\-\u2212]?\d+)\s*%?\s*(?:POWER|%)', t) or _re.search(r'([+\-\u2212]?\d+)', t)).group(1).replace('\u2212', '-'))
+        # the arc meter shows the size of the power and an arrow for its direction (up forward, down reverse)
+        def num(t):
+            m = _re.search(r'(\d+)\s*%', t)
+            v = int(m.group(1)) if m else None
+            return -v if (v is not None and '\u25bc' in t) else v
         try: va, vb, va2, vb2 = num(r[0]), num(r[1]), num(r2[0]), num(r2[1])
         except Exception: va = vb = va2 = vb2 = None
         check(tag + ': up on the stick drives motor A forward and motor B in reverse (Rover setting), let go stops both', va is not None and va > 20 and vb < -20 and va2 == 0 and vb2 == 0, [r, r2])

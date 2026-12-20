@@ -1900,6 +1900,8 @@
     BD_PADS.forEach(function(p){
       if(!p.jp.isConnected) return;
       var nowD=Date.now();if(!p.Dt||nowD-p.Dt>400){p.Dt=nowD;padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc)}
+      // build 316: a Mi Controller stick is a push, not a channel: another stick or Turbo on motor A and B does not move its knob
+      if(p.it.bi&&p.it.bi.mx) return;
       if(p.busy()){if(p.kn.classList.contains('kglow')) p.kn.classList.remove('kglow');p.lx=null;return}
       var it=p.it, z=(C.zone||100)/100||1, a=(rt.t[it.c]||0)/100/z, b=it.d>=0?(rt.t[it.d]||0)/100/z:0, x, y;
       if(it.m==='axis'){y=a;x=b}else{y=(a+b)/2;x=(a-b)/2}

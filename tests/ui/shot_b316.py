@@ -30,7 +30,7 @@ async def one(b, nm, W, H, D, board, fn, name):
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
     await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')")
     await pg.wait_for_timeout(1800)
-    await pg.evaluate("(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove();document.querySelectorAll('.toast').forEach(e=>e.hidden=true)})()")
+    await pg.evaluate("(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove();document.querySelectorAll('.toast,#toast').forEach(e=>e.hidden=true)})()")
     if fn == 'ctl':
         await pg.evaluate("mk6MiTpl()"); await pg.wait_for_timeout(900)
         r = await pg.evaluate("(function(){var p=document.querySelector('.padw .pad');if(!p) return null;var b=p.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.height/2]})()")
@@ -47,6 +47,7 @@ async def one(b, nm, W, H, D, board, fn, name):
     over = await pg.evaluate("(function(){return [...document.querySelectorAll('.mic-pg *, .bdw')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className).slice(0,5)})()")
     print('CHECK', name, 'overflow:', over)
     print('XDBG', name, await pg.evaluate("(function(){var g=document.getElementById('boardGrid');return document.documentElement.className+' | grid '+(g?JSON.stringify(g.getBoundingClientRect())+' '+g.getAttribute('style'):'none')+' | '+[...document.querySelectorAll('.bdw')].map(w=>w.dataset.k+':'+Math.round(w.getBoundingClientRect().width)+'x'+Math.round(w.getBoundingClientRect().height)+' '+(w.getAttribute('style')||'')).join(' ; ')+''})()"))
+    await pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(e=>{e.hidden=true;e.style.display='none'})")
     await pg.screenshot(path=os.path.join(OUT, name), animations='disabled')
     await ctx.close()
 
