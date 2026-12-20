@@ -65,10 +65,10 @@ function rotButtons(){
     replText(w,'Left wheel / Right wheel',names[i]+' \u00b7 A+B');
     var pad=w.querySelector('.pad');if(!pad) return;
     var v=i===0,o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('viewBox','0 0 100 100');
-    o.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';
-    var cov=v?[[7,50],[93,50]]:[[50,7],[50,93]];
+    o.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+    var cov=v?[[9,50],[91,50]]:[[50,9],[50,91]];
     o.innerHTML=(v?'<rect x="43" y="16" width="14" height="68" rx="7"':'<rect x="16" y="43" width="68" height="14" rx="7"')+' fill="rgba(255,196,0,.10)" stroke="rgba(255,196,0,.45)" stroke-width="1"/>'+
-      cov.map(function(c){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="5" fill="#07090c"/>'}).join('');
+      cov.map(function(c){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="7" fill="#06080b"/>'}).join('');
     pad.insertBefore(o,pad.firstChild);
   });
   document.querySelectorAll('.bdw').forEach(function(w){if(w.querySelector('.turbo')) replText(w,'Left wheel','Speed \u00b7 A+B')});
