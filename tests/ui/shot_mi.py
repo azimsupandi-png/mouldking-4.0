@@ -42,11 +42,12 @@ async def one(b, nm, W, H, D, board, fn, name):
             await pg.mouse.move(r[0], r[1]); await pg.mouse.down(); await pg.mouse.move(r[0], r[1] - r[2] * 0.45, steps=5)
             await pg.wait_for_timeout(900)
             # the right stick has no finger on it: its knob stays in the middle
-            await pg.evaluate("(function(){var p=[...document.querySelectorAll('.padw .knob')];if(p.length>1) p[p.length-1].style.setProperty('transform','translate(0,0)','important')})()")
+            await pg.evaluate("(function(){var p=[...document.querySelectorAll('.padw .pad')];if(p.length<2) return;var l=p[p.length-1],c=l.cloneNode(true);l.replaceWith(c);var k=c.querySelector('.knob');if(k){k.style.transform='translate(0,0)';k.classList.add('rest')}})()")
             await pg.wait_for_timeout(200)
     await pg.wait_for_timeout(500)
     over = await pg.evaluate("(function(){return [...document.querySelectorAll('.skmi-ov *, .bdw')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className).slice(0,5)})()")
     print('CHECK', name, 'overflow:', over)
+    print('PADHTML', name, await pg.evaluate("(function(){var p=document.querySelector('.pad');return p?p.outerHTML.slice(0,900)+' || '+getComputedStyle(p).backgroundImage.slice(0,400):''})()"))
     print('DBG', name, await pg.evaluate("(function(){var g=document.getElementById('boardGrid');return document.documentElement.className+' | grid '+(g?JSON.stringify(g.getBoundingClientRect())+' '+g.getAttribute('style'):'none')+' | '+[...document.querySelectorAll('.bdw')].map(w=>w.dataset.k+':'+Math.round(w.getBoundingClientRect().width)+'x'+Math.round(w.getBoundingClientRect().height)+' '+(w.getAttribute('style')||'')).join(' ; ')+''})()"))
     await pg.screenshot(path=os.path.join(OUT, name), animations='disabled')
     await ctx.close()
