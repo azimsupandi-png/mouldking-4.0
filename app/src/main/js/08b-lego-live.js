@@ -38,11 +38,11 @@
   // ---- 1 · battery: the emptiest LEGO hub (top bar), and each hub on the Home card ----
   // build 293: Settings › Hubs & connection › Low hub battery warning (Off, 10 to 30 %; was always 20 %)
   function lgLowAt(b){var l=store.prefs.lowBat;return l>0&&b>=0&&b<=l}
-  function lgBatLow(){if(!LG) return -1;var lo=-1;LG.info.forEach(function(d){if(d&&d.lego&&d.bat>=0&&(lo<0||d.bat<lo)) lo=d.bat});return lo}
+  function lgBatLow(){if(!LG) return -1;var lo=-1;LG.info.forEach(function(d){if(d&&(d.lego||d.mi)&&d.bat>=0&&(lo<0||d.bat<lo)) lo=d.bat});return lo}
   function lgSig(r){return r==null?'':r>=-65?'\u2582\u2584\u2586':r>=-80?'\u2582\u2584':'\u2582'}
   function lgRowPaint(el,h){if(!el||!LG) return;var d=lgInf(h);
-    var t=d?((d.lego&&d.bat>=0?'\ud83d\udd0b'+d.bat+'%':'')+(d.rssi!=null?' '+lgSig(d.rssi):'')).trim():'';
-    if(el.hidden!==!t) el.hidden=!t;v2T(el,t);var lw=!!(d&&d.lego&&lgLowAt(d.bat))||!!(d&&d.rssi!=null&&d.rssi<-85);if(el.classList.contains('low')!==lw) el.classList.toggle('low',lw);
+    var t=d?(((d.lego||d.mi)&&d.bat>=0?'\ud83d\udd0b'+d.bat+'%':'')+(d.rssi!=null?' '+lgSig(d.rssi):'')).trim():'';
+    if(el.hidden!==!t) el.hidden=!t;v2T(el,t);var lw=!!(d&&(d.lego||d.mi)&&lgLowAt(d.bat))||!!(d&&d.rssi!=null&&d.rssi<-85);if(el.classList.contains('low')!==lw) el.classList.toggle('low',lw);
     el.title=d?((d.bat>=0?'Battery '+d.bat+'%. ':'')+(d.rssi!=null?'Signal '+d.rssi+' dBm.':'')):''}
 
   // ---- 2 · Hub wiring fills itself from the motors the LEGO hub reports ----
@@ -89,7 +89,7 @@
       if(d.rssi!=null&&d.rssi<-85&&store.prefs.sig!==false){if(!LG.weakAt[h]) LG.weakAt[h]=now;
         if(now-LG.weakAt[h]>3000&&!LG.weak[h]){LG.weak[h]=true;feedback('warn');if(window.mk6PadEv) window.mk6PadEv('weak');toast('Weak signal to Hub '+(s+1)+' ('+d.rssi+' dBm). Move closer before the link drops.',5000);v2AlKey=''}}
       else if(d.rssi==null||d.rssi>=-80||store.prefs.sig===false){LG.weakAt[h]=0;if(LG.weak[h]){LG.weak[h]=false;v2AlKey=''}}
-      if(d.lego&&d.bat>=0){if(lgLowAt(d.bat)&&!LG.batWarned[h]){LG.batWarned[h]=true;feedback('warn');toast('Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%. Change the batteries soon.',6000);v2AlKey=''}
+      if((d.lego||d.mi)&&d.bat>=0){if(lgLowAt(d.bat)&&!LG.batWarned[h]){LG.batWarned[h]=true;feedback('warn');toast('Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%. '+(d.mi?'Charge it soon.':'Change the batteries soon.'),6000);v2AlKey=''}
         if(!lgLowAt(d.bat)&&d.bat>=(store.prefs.lowBat||20)+10) LG.batWarned[h]=false}});
     if(any&&tip!==LG.tip){LG.tip=tip;v2AlKey=''}
   }

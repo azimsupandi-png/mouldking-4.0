@@ -4,7 +4,7 @@ name: Pre-release APK (work branch)
 # It does not touch the "latest" release or the public update feed (mk6-console-releases), so phones are not offered it.
 on:
   push:
-    branches: [widgets-263, opencrown-268, claude/project-thread-sdbq6g, claude/project-thread-j1ezmv, claude/project-thread-l2g8pw, claude/project-thread-5gugd7, claude/project-thread-e2s6im]
+    branches: [widgets-263, opencrown-268, claude/project-thread-sdbq6g, claude/project-thread-j1ezmv, claude/project-thread-l2g8pw, claude/project-thread-5gugd7, claude/project-thread-e2s6im, claude/project-thread-uq0low]
     # sketches and picture scripts only: no APK, no release
     paths-ignore: ['sketch/**', 'tests/ui/shot_*.py', '.github/workflows/**']
   workflow_dispatch:
@@ -38,13 +38,15 @@ jobs:
             app/src/main/java/com/azimsupandi/mk6console/HallRetry.java \
             app/src/main/java/com/azimsupandi/mk6console/HallPosAsk.java \
             app/src/main/java/com/azimsupandi/mk6console/LegoProtocol.java \
-            app/src/main/java/com/azimsupandi/mk6console/HapticGate.java
+            app/src/main/java/com/azimsupandi/mk6console/HapticGate.java \
+            app/src/main/java/com/azimsupandi/mk6console/MiProtocol.java
           java -cp build/jvmtest com.azimsupandi.mk6console.Mk6AdvertiserTest
           java -cp build/jvmtest com.azimsupandi.mk6console.ProtocolTest
           java -cp build/jvmtest com.azimsupandi.mk6console.HubTest
           java -cp build/jvmtest com.azimsupandi.mk6console.SafetyTest
           java -cp build/jvmtest com.azimsupandi.mk6console.OtherSenderCheckTest
           java -cp build/jvmtest com.azimsupandi.mk6console.LegoTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.MiTest
 
       - uses: actions/setup-python@v6
         with:

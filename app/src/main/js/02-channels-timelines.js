@@ -1789,7 +1789,7 @@
     r.inv.setAttribute('aria-pressed',String(c.inv));
     r.max.value=c.max;r.maxOut.textContent=c.max+'%';
     r.rmax.value=c.rmax||105;r.rmp.value=c.rmp>=0?c.rmp:105;if(r.rmaxT){r.rmaxT();r.rmpT()}
-    r.hmbox.hidden=!(isHall((i/PER)|0)&&!light);r.hm.value=String(c.hm||0);r.hs.value=c.hs;if(r.hmS) r.hmS();
+    r.hmbox.hidden=!(isHall((i/PER)|0)&&!isMi((i/PER)|0)&&!light);r.hm.value=String(c.hm||0);r.hs.value=c.hs;if(r.hmS) r.hmS();
     if(r.l292) r.l292();
     r.off.value=c.off;r.offOut.textContent=c.off+'%';
     r.track.hidden=hold||light;r.holds.hidden=!hold;r.lights.hidden=!light;r.lock.hidden=light;r.inv.hidden=light;r.ltOn.hidden=!light;

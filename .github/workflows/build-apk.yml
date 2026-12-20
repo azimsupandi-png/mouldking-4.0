@@ -79,13 +79,15 @@ jobs:
             app/src/main/java/com/azimsupandi/mk6console/HallRetry.java \
             app/src/main/java/com/azimsupandi/mk6console/HallPosAsk.java \
             app/src/main/java/com/azimsupandi/mk6console/LegoProtocol.java \
-            app/src/main/java/com/azimsupandi/mk6console/HapticGate.java
+            app/src/main/java/com/azimsupandi/mk6console/HapticGate.java \
+            app/src/main/java/com/azimsupandi/mk6console/MiProtocol.java
           java -cp build/jvmtest com.azimsupandi.mk6console.Mk6AdvertiserTest
           java -cp build/jvmtest com.azimsupandi.mk6console.ProtocolTest
           java -cp build/jvmtest com.azimsupandi.mk6console.HubTest
           java -cp build/jvmtest com.azimsupandi.mk6console.SafetyTest
           java -cp build/jvmtest com.azimsupandi.mk6console.OtherSenderCheckTest
           java -cp build/jvmtest com.azimsupandi.mk6console.LegoTest
+          java -cp build/jvmtest com.azimsupandi.mk6console.MiTest
 
       - uses: gradle/actions/setup-gradle@v5
 

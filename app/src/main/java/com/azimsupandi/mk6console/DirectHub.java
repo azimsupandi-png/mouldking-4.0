@@ -2,7 +2,8 @@ package com.azimsupandi.mk6console;
 
 /**
  * Build 273: a hub the app keeps a Bluetooth connection to (Mould King H4.0 / H6.0, see {@link HallHub},
- * or a LEGO Powered Up / Control+ hub, see {@link LegoHub}). {@link HubLink} drives both the same way.
+ * or a LEGO Powered Up / Control+ hub, see {@link LegoHub}, or (build 309) a Xiaomi Mi Robot Builder, see {@link MiHub}).
+ * {@link HubLink} drives them all the same way.
  */
 interface DirectHub {
     int CONNECTING = 0;
@@ -40,6 +41,8 @@ interface DirectHub {
     void requestPosition(int port);
     /** Build 292: LEGO hubs: turn the motor slowly each way until it stops, to find the ends (-1 stops it). */
     default void findEnds(int port) {}
+    /** Build 309: Mi Robot Builder: a one-second drive test that shows which drive reading the robot follows. */
+    default boolean test() { return false; }
     /** Servo {lo, hi, speed %, centre} and end stops {hi, lo} per port in position units, null = off. */
     void configure(double[][] servoCfg, int[][] endCfg);
     void setStallMode(int mode);

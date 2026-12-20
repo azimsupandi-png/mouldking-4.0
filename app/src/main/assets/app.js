@@ -69,7 +69,7 @@ try{
   // has only 3 slots (1, 2 or 3 blinks), so a 4th 6.0 hub copies another; a model saved with 6 keeps hubs 1-3
   var HMAX=3, NMAX=18, PER=6, L='ABCDEF';
   // hub types a slot can have (6 first: the default). Build 273 adds 24 LEGO Technic Hub and 22 LEGO City Hub, build 287 25 LEGO Move Hub
-  var HUB_TYPES=[6,4,40,5,14,16,24,22,25];
+  var HUB_TYPES=[6,4,40,5,14,16,24,22,25,30];
   // hub names keep 6 places: an MK 6.0 M1 and an MK 4.0 M1 can both be on and each keeps its own name (hubNk)
   var HNAMES=[0,1,2,3,4,5];
   // saved spots in the wiring picture (C.pfp): the first 3 hubs keep their old keys (part i, hub 18+s, stacked part 21+i);
@@ -533,6 +533,8 @@ try{
       al:lg0.al==='estop'?'estop':'msg',ds:lg0.ds===1?1:0,dl:idxOf(lg0.dl===undefined?-1:lg0.dl,-1,true),dr:idxOf(lg0.dr===undefined?-1:lg0.dr,-1,true),dk:pickOf(lg0.dk,[1,2,3],2),
       mk:(Array.isArray(lg0.mk)?lg0.mk:[]).filter(function(m){return m&&typeof m==='object'}).slice(0,6).map(function(m){return {c:pickOf(m.c,[0,1,2,3,4,5,6,7,8,9,10],3),a:['wait','slow','rev','stop','estop'].indexOf(m.a)>=0?m.a:'wait'}})};
     d.hubA=HSLOTS.map(function(k){var q=Array.isArray(c.hubA)&&c.hubA[k]||{};var a=typeof q.a==='string'&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(q.a)?q.a.toUpperCase():'';return {a:a,n:a&&typeof q.n==='string'?q.n.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''}});
+    // build 309: Mi Robot Builder drive reading per hub slot: 0 throttle + turn (default), 1 left + right wheel
+    d.mird=HSLOTS.map(function(k){return Array.isArray(c.mird)&&+c.mird[k]===1?1:0});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
     d.pcl=[];for(var cq=0;cq<NMAX;cq++) d.pcl.push(Array.isArray(c.pcl)&&+c.pcl[cq]===50?50:20);
@@ -738,7 +740,9 @@ try{
   function isSvT(t){return t==='sv'||t==='mk_sv'}
   function isMk4(s){return !!C.hubT&&(C.hubT[s]===4||C.hubT[s]===14||C.hubT[s]===40)}
   // a hub the app keeps a Bluetooth connection to: Mould King H4.0 / H6.0, or (build 273) a LEGO Powered Up / Control+ hub
-  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25)}
+  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25||C.hubT[s]===30)}
+  // build 309: 30 = Xiaomi Mi Robot Builder controller (MITU Builder, Bluetooth name Mibot): A left wheel, B right wheel
+  function isMi(s){return !!C.hubT&&C.hubT[s]===30}
   // build 273: only the Mould King H4.0 / H6.0 hubs (stall protection, their own end stops)
   function isHH(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16)}
   // build 273: LEGO hubs: 24 = 4 ports (Technic Hub 88012), 22 = 2 ports (City Hub 88009, Technic Small Hub),
@@ -748,30 +752,34 @@ try{
   // build 287: a port whose motor is built into the hub (Move Hub A and B): it can't be changed or unplugged
   function isBuiltIn(i){return isMove((i/PER)|0)&&i%PER<2}
   // ports a hub has (channels after these do not exist)
-  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===22?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
+  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===22||t===30?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
   // older Mould King 4.0 boxes (type 40): each port is only on or off (full power) in either direction
   function isOnOff(s){return !!C.hubT&&C.hubT[s]===40}
   // Mould King MK 5.0 tank module (type 5): A drive, B turret, C fire, D turn on the spot, E turret lock; no F
   function isMk5(s){return !!C.hubT&&C.hubT[s]===5}
-  function typeTag(s,mk){return isLego(s)?(C.hubT[s]===25?' · LEGO Move Hub':C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
+  function typeTag(s,mk){return isMi(s)?' \u00b7 Mi Robot Builder':isLego(s)?(C.hubT[s]===25?' · LEGO Move Hub':C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
   // build 273: hub type of a device from a Bluetooth scan: 16 H6.0 / 14 H4.0 (name YX-..), 24 LEGO Technic Hub, 25 Move Hub (build 287),
   // 22 LEGO City or Technic Small Hub (LEGO's manufacturer id 0397, then the hub kind in its second byte), else 0
-  function scanHubType(r){var n=String(r&&r.n||'');if(/^YX-0[26]/i.test(n)) return 16;if(/^YX-\d/i.test(n)) return 14;
+  function scanHubType(r){var n=String(r&&r.n||'');if(/^YX-0[26]/i.test(n)) return 16;
+    // build 309: the Mi Robot Builder calls itself Mibot (the Nordic UART service alone is too common to go by)
+    if(/^mibot/i.test(n)||(/^(mi ?robot|mitu)/i.test(n)&&/6e400001-b5a3-f393-e0a9-e50e24dcca9e/i.test(String(r&&r.u||'')))) return 30;if(/^YX-\d/i.test(n)) return 14;
     var m=/0397:\s*[0-9A-F]{2}\s+([0-9A-F]{2})/i.exec(String(r&&r.m||''));
     if(m){var k=parseInt(m[1],16);return k===0x40?25:k===0x80?24:k===0x41||k===0x83?22:0}
     return /00001623-1212-efde-1623-785feabcd123/i.test(String(r&&r.u||''))?24:0}
-  function hubTypeName(t){return t===25?'LEGO Move Hub':t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
+  function hubTypeName(t){return t===30?'Mi Robot Builder':t===25?'LEGO Move Hub':t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
   function hubAddr(s){return C.hubA&&C.hubA[s]?C.hubA[s].a:''}
   // a Mould King 4.0 hub has ports A-D only, so its E and F channels do not exist
   function isActive(i){var s=(i/PER)|0;return slotOn(s)&&i%PER<hubPorts(s)}
-  function hubMods(){return activeSlots().map(function(s){return isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
+  function hubMods(){return activeSlots().map(function(s){return isMi(s)?'X2='+hubAddr(s):isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
-    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],ramp:[],end:[],abs:[],es:!!S.estop,guard:lg.guard!==false,gms:lg.gt||1000,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
+    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],ramp:[],end:[],abs:[],mi:[],es:!!S.estop,guard:lg.guard!==false,gms:lg.gt||1000,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
     sl.forEach(function(s,h){
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
+      // build 309: a Mi robot has no servo or end stops; only its drive reading (0 throttle + turn, 1 left + right wheel)
+      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0});return}
       for(var p=0;p<hubPorts(s);p++){
         // position units per turn: LEGO motors report whole degrees (build 273)
         var c=C.ch[s*PER+p],u=isLego(s)?360:partOf(s*PER+p)==='xl'?590000:395000;
@@ -2621,7 +2629,7 @@ try{
     r.inv.setAttribute('aria-pressed',String(c.inv));
     r.max.value=c.max;r.maxOut.textContent=c.max+'%';
     r.rmax.value=c.rmax||105;r.rmp.value=c.rmp>=0?c.rmp:105;if(r.rmaxT){r.rmaxT();r.rmpT()}
-    r.hmbox.hidden=!(isHall((i/PER)|0)&&!light);r.hm.value=String(c.hm||0);r.hs.value=c.hs;if(r.hmS) r.hmS();
+    r.hmbox.hidden=!(isHall((i/PER)|0)&&!isMi((i/PER)|0)&&!light);r.hm.value=String(c.hm||0);r.hs.value=c.hs;if(r.hmS) r.hmS();
     if(r.l292) r.l292();
     r.off.value=c.off;r.offOut.textContent=c.off+'%';
     r.track.hidden=hold||light;r.holds.hidden=!hold;r.lights.hidden=!light;r.lock.hidden=light;r.inv.hidden=light;r.ltOn.hidden=!light;
@@ -2953,7 +2961,7 @@ try{
     var h=C.hubs.slice();h[s]=v;if(ty) C.hubT[s]=ty;
     if(C.hubT[s]===5&&was!==5) mk5Names(s);
     // build 273: LEGO hubs are told apart by their Bluetooth address, so two can share a module number
-    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&!isLego(s)) h[t]=-1;
+    for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&!isLego(s)&&!isMi(s)) h[t]=-1;
     C.hubs=cleanHubs(h,C.hubT);
     stopPlay(true);
     for(var i=0;i<NMAX;i++) if(!isActive(i)){rt.t[i]=0;rt.o[i]=0;if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}}
@@ -9714,7 +9722,7 @@ return API;
   }
   function v2T(el,t){if(el&&el._v2t!==t){el._v2t=t;el.textContent=t}}
   // top pill: one ring per hub on this model. Colour = state (green active, amber pairing, red off air, grey off), arc = that hub's output now
-  var RING_TAG={6:'6.0',4:'4.0',5:'5.0',40:'O/O',14:'H4',16:'H6',24:'C+',22:'PU',25:'MH'};
+  var RING_TAG={6:'6.0',4:'4.0',5:'5.0',40:'O/O',14:'H4',16:'H6',24:'C+',22:'PU',25:'MH',30:'Mi'};
   function v2Rings(pl,st,real){
     var box=pl.querySelector('.prings');if(!box) return;
     var sl=real?HSLOTS.filter(function(q){return C.hubs[q]>=0}):[];
@@ -9988,7 +9996,7 @@ return API;
     if(hFindSlot<0) return;
     var d={list:[]};try{d=NB&&NB.scanResults?JSON.parse(NB.scanResults()||'{}'):d}catch(_){}
     var hubs=(d.list||[]).filter(function(r){return scanHubType(r)>0});
-    if(!hubs.length){var e=document.createElement('li');e.textContent=d.scanning?'Looking for hubs. Switch the hub on (press a LEGO hub\u2019s button so its light blinks) and hold the phone close.':'No H4.0 / H6.0 or LEGO hub found. Switch it on, close the Mould King or LEGO app and try again.';ul.appendChild(e)}
+    if(!hubs.length){var e=document.createElement('li');e.textContent=d.scanning?'Looking for hubs. Switch the hub on (press a LEGO hub\u2019s button so its light blinks) and hold the phone close.':'No H4.0 / H6.0, LEGO or Mi Robot Builder hub found. Switch it on, close the Mould King, LEGO or Mi app and try again.';ul.appendChild(e)}
     hubs.forEach(function(r){var li=document.createElement('li');li.className='hub';li.tabIndex=0;li.setAttribute('role','button');
       var ty=scanHubType(r),nm=r.n||hubTypeName(ty);
       var b=document.createElement('b');b.textContent=nm+' · '+r.a;li.appendChild(b);
@@ -10007,7 +10015,7 @@ return API;
     window.hAddrPaint();
   }
   // ---- Connect sheet (Home › Connect): set up to three hubs (type and module), find H4.0 / H6.0 hubs, then connect ----
-  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub']];
+  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub'],[30,'Mi Robot Builder']];
   function wizOpen(){
     var old=document.getElementById('wizSheet');if(old) old.remove();
     var ov=document.createElement('div');ov.id='wizSheet';ov.className='gedit';
@@ -10060,7 +10068,7 @@ return API;
           C.hubA[s]={a:String(r.a).toUpperCase(),n:nm};onHubChange(s,C.hubs[s]>=0?C.hubs[s]:0,ty);
           stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');ul.hidden=true;paintRows();toast('Hub '+(s+1)+': '+nm)};
         li.addEventListener('click',pick);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});ul.appendChild(li)});
-      if(!hubs.length){var e=document.createElement('li');e.textContent=tr2(d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0 or LEGO hub found. Switch it on, close the Mould King or LEGO app and try again.');ul.appendChild(e)}
+      if(!hubs.length){var e=document.createElement('li');e.textContent=tr2(d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0, LEGO or Mi Robot Builder hub found. Switch it on, close the Mould King, LEGO or Mi app and try again.');ul.appendChild(e)}
       if(!d.scanning&&timer){clearInterval(timer);timer=0;sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs')}
     }
     function scan(){
@@ -10306,11 +10314,11 @@ return API;
   // ---- 1 · battery: the emptiest LEGO hub (top bar), and each hub on the Home card ----
   // build 293: Settings › Hubs & connection › Low hub battery warning (Off, 10 to 30 %; was always 20 %)
   function lgLowAt(b){var l=store.prefs.lowBat;return l>0&&b>=0&&b<=l}
-  function lgBatLow(){if(!LG) return -1;var lo=-1;LG.info.forEach(function(d){if(d&&d.lego&&d.bat>=0&&(lo<0||d.bat<lo)) lo=d.bat});return lo}
+  function lgBatLow(){if(!LG) return -1;var lo=-1;LG.info.forEach(function(d){if(d&&(d.lego||d.mi)&&d.bat>=0&&(lo<0||d.bat<lo)) lo=d.bat});return lo}
   function lgSig(r){return r==null?'':r>=-65?'\u2582\u2584\u2586':r>=-80?'\u2582\u2584':'\u2582'}
   function lgRowPaint(el,h){if(!el||!LG) return;var d=lgInf(h);
-    var t=d?((d.lego&&d.bat>=0?'\ud83d\udd0b'+d.bat+'%':'')+(d.rssi!=null?' '+lgSig(d.rssi):'')).trim():'';
-    if(el.hidden!==!t) el.hidden=!t;v2T(el,t);var lw=!!(d&&d.lego&&lgLowAt(d.bat))||!!(d&&d.rssi!=null&&d.rssi<-85);if(el.classList.contains('low')!==lw) el.classList.toggle('low',lw);
+    var t=d?(((d.lego||d.mi)&&d.bat>=0?'\ud83d\udd0b'+d.bat+'%':'')+(d.rssi!=null?' '+lgSig(d.rssi):'')).trim():'';
+    if(el.hidden!==!t) el.hidden=!t;v2T(el,t);var lw=!!(d&&(d.lego||d.mi)&&lgLowAt(d.bat))||!!(d&&d.rssi!=null&&d.rssi<-85);if(el.classList.contains('low')!==lw) el.classList.toggle('low',lw);
     el.title=d?((d.bat>=0?'Battery '+d.bat+'%. ':'')+(d.rssi!=null?'Signal '+d.rssi+' dBm.':'')):''}
 
   // ---- 2 · Hub wiring fills itself from the motors the LEGO hub reports ----
@@ -10357,7 +10365,7 @@ return API;
       if(d.rssi!=null&&d.rssi<-85&&store.prefs.sig!==false){if(!LG.weakAt[h]) LG.weakAt[h]=now;
         if(now-LG.weakAt[h]>3000&&!LG.weak[h]){LG.weak[h]=true;feedback('warn');if(window.mk6PadEv) window.mk6PadEv('weak');toast('Weak signal to Hub '+(s+1)+' ('+d.rssi+' dBm). Move closer before the link drops.',5000);v2AlKey=''}}
       else if(d.rssi==null||d.rssi>=-80||store.prefs.sig===false){LG.weakAt[h]=0;if(LG.weak[h]){LG.weak[h]=false;v2AlKey=''}}
-      if(d.lego&&d.bat>=0){if(lgLowAt(d.bat)&&!LG.batWarned[h]){LG.batWarned[h]=true;feedback('warn');toast('Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%. Change the batteries soon.',6000);v2AlKey=''}
+      if((d.lego||d.mi)&&d.bat>=0){if(lgLowAt(d.bat)&&!LG.batWarned[h]){LG.batWarned[h]=true;feedback('warn');toast('Hub '+(s+1)+' battery low \u00b7 '+d.bat+'%. '+(d.mi?'Charge it soon.':'Change the batteries soon.'),6000);v2AlKey=''}
         if(!lgLowAt(d.bat)&&d.bat>=(store.prefs.lowBat||20)+10) LG.batWarned[h]=false}});
     if(any&&tip!==LG.tip){LG.tip=tip;v2AlKey=''}
   }
@@ -11104,6 +11112,83 @@ return API;
       '.hlw.col:not(.big) .hl-clr{grid-area:1/3/2/4;justify-self:end;align-self:end;margin-bottom:21px!important;padding:2px 6px!important}';
     (function(){var st=document.createElement('style');st.id='hs296css';st.textContent=HCSS;document.head.appendChild(st)})();
   })();
+  // ---- Build 309: Xiaomi Mi Robot Builder (hub type 30): Settings › Hubs box, the drive reading test, Hub wiring note ----
+  // The robot drives from two bytes, X and Y. The open notes disagree on what they mean: throttle + turn (GitMarkLab,
+  // checked on a real balancing robot) or left wheel + right wheel (mi-robot-web-controller, ZiBrick). The app sends either
+  // (C.mird per hub slot) and a one-second test shows which one this robot follows.
+  var MI={k:'',ask:{},testAt:{}};
+  var MI_RD=[[0,'Throttle + turn'],[1,'Left wheel + right wheel']];
+  function miSlots(){return activeSlots().filter(function(s){return isMi(s)})}
+  function miSetRd(s,v){if(!Array.isArray(C.mird)) C.mird=[0,0,0];C.mird[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
+  function miTest(s){
+    var h=activeSlots().indexOf(s);
+    if(!S.connected){toast('Connect the hub first.');return}
+    if(S.estop){toast('Release E-Stop first.');return}
+    var ok=false;try{ok=!!(NB&&NB.hubTest&&NB.hubTest(h))}catch(_){ok=false}
+    if(!ok){toast('Let go of every control, then try the test again.',4000);return}
+    MI.testAt[s]=Date.now();MI.ask[s]=true;MI.k='';feedback('tap');
+    toast('Test: X forward for 1 second. Watch the wheels.',2500);
+  }
+  function miBoxPaint(){
+    var bx=$('#miBox');if(!bx) return;var sl=miSlots();
+    bx.hidden=!sl.length;if(!sl.length){if(bx.innerHTML) bx.innerHTML='';MI.k='';return}
+    var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/')].join(':'):'-'}).join('|');
+    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),JSON.stringify(MI.ask),(C.hubNames||[]).join('/')].join('#');
+    if(MI.k===key||bx.contains(document.activeElement)&&document.activeElement.tagName==='SELECT') return;MI.k=key;
+    bx.innerHTML='<p class="hst-h">Mi Robot Builder</p>';
+    sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
+      var card=document.createElement('div');card.className='lg-hub mi-hub';
+      var top=document.createElement('div');top.className='lg-top';
+      var nm=document.createElement('b');nm.textContent='Hub '+(s+1)+' \u00b7 Mi Robot Builder';top.appendChild(nm);
+      var st=document.createElement('span');st.className='lg-st';
+      st.textContent=!S.connected?'Not connected':!ok?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%  \u00b7  '+(d.mv/1000).toFixed(2)+' V':'Battery: waiting');
+      if(ok&&lgLowAt(d.bat)) st.classList.add('low');top.appendChild(st);card.appendChild(top);
+      if(ok&&d.chg===1){var cw=document.createElement('p');cw.className='mi-warn';cw.textContent='Charger plugged in: the robot locks its motors until you unplug it.';card.appendChild(cw)}
+      card.appendChild(lgSel('Drive reading',MI_RD,rd,function(v){miSetRd(s,+v);MI.ask[s]=false;toast(+v===1?'Drive reading: left wheel + right wheel.':'Drive reading: throttle + turn.',3000)}));
+      // the test, and after it the two answers
+      var tr=document.createElement('div');tr.className='mi-test';
+      var tb=document.createElement('button');tb.type='button';tb.className='btn';tb.textContent=ok&&d.test===1?'Testing\u2026':'Test drive reading';tb.disabled=!ok||d.test===1;
+      tb.addEventListener('click',function(){miTest(s)});tr.appendChild(tb);
+      if(ok){var xy=document.createElement('small');xy.className='mi-xy';xy.textContent='Sending X '+((d.xy||[])[0]||128)+' \u00b7 Y '+((d.xy||[])[1]||128);tr.appendChild(xy)}
+      card.appendChild(tr);
+      if(MI.ask[s]){var q=document.createElement('div');q.className='mi-ask';
+        var qp=document.createElement('p');qp.textContent='What did the robot do?';q.appendChild(qp);
+        [[0,'Rolled forward on both wheels'],[1,'Only wheel A turned']].forEach(function(o){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=o[1];
+          b.addEventListener('click',function(){MI.ask[s]=false;miSetRd(s,o[0]);toast(o[0]===1?'Drive reading set: left wheel + right wheel.':'Drive reading set: throttle + turn.',3500)});q.appendChild(b)});
+        var nb=document.createElement('button');nb.type='button';nb.className='btn';nb.textContent='Nothing moved';
+        nb.addEventListener('click',function(){MI.ask[s]=false;MI.k='';toast('Check that motors are on A and B, the charger is unplugged and the robot is switched on, then test again.',6000)});q.appendChild(nb);
+        card.appendChild(q)}
+      bx.appendChild(card)});
+    var n1=document.createElement('p');n1.className='note';
+    n1.textContent='Plug the left wheel into A and the right wheel into B. Test drive reading sends X forward for 1 second with Y in the middle: hold the robot upright with space in front of it. If it rolls forward, keep Throttle + turn. If only wheel A turns, pick Left wheel + right wheel. A stick mixed to A and B drives the same way in both.';
+    bx.appendChild(n1);
+    var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
+  }
+  setInterval(function(){if(!document.hidden&&V2.v==='h-hubs') miBoxPaint()},300);
+  // the robot says its charger is plugged in: its motors are locked
+  (function(){var o=window.onHubEvent;window.onHubEvent=function(h,kind,port){
+    if(kind==='charger'){var s=activeSlots()[h];feedback('warn');toast('Hub '+(s==null?'':s+1)+' \u00b7 Mi robot: charger plugged in, so its motors are locked. Unplug it to drive.',6000);MI.k='';return}
+    if(o) return o(h,kind,port)}})();
+  // Hub wiring has no picture of the Mi controller yet: a note instead of a Mould King hub with the wrong ports
+  (function(){var t0=WIRE.tick;WIRE.tick=function(){t0();try{miWire()}catch(_){}}})();
+  function miWire(){var host=$('#wrHost'),all=!!store.prefs.wrall&&activeSlots().length>1,mi=!all&&isMi(WR.slot);
+    var n=$('#wrMiNote');
+    if(mi){if(host) host.hidden=true;if(!n&&host&&host.parentNode){n=document.createElement('div');n.id='wrMiNote';n.className='lg-hub mi-wire';host.parentNode.insertBefore(n,host)}
+      if(n){n.hidden=false;var k='mi'+WR.slot;if(n._k!==k){n._k=k;n.innerHTML='<b></b><p></p>';n.querySelector('b').textContent='Hub '+(WR.slot+1)+' \u00b7 Mi Robot Builder';
+        n.querySelector('p').textContent='Hub wiring has no picture of the Mi controller yet. Port A is the left wheel and port B the right wheel. Set the drive reading in Settings, Hubs.'}}}
+    else if(n) n.hidden=true;
+    // All hubs: a Mi hub's picture gives way to the same note
+    if(all) [].forEach.call(document.querySelectorAll('#wrAll .wr-sub'),function(d,ix){var s=activeSlots()[ix];if(s==null||!isMi(s)||d._mi) return;d._mi=1;var pic=d.children[1];if(pic) pic.hidden=true;
+      var p=document.createElement('p');p.className='note';p.textContent='No picture of the Mi controller yet. A = left wheel, B = right wheel.';d.appendChild(p)});
+  }
+  (function(){var st=document.createElement('style');st.id='mi309css';st.textContent=
+    '.mi-warn{margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(226,75,74,.12);color:#ff8a87;font-size:12.5px}'+
+    '.mi-test{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:8px 0 2px}.mi-test .btn{flex:none}'+
+    '.mi-xy{font:600 11.5px var(--f-mono,monospace);color:var(--muted)}'+
+    '.mi-ask{margin:8px 0 2px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}.mi-ask p{margin:0 0 6px;font-size:13px;font-weight:600}'+
+    '.mi-ask .btn{display:block;width:100%;margin:6px 0 0;white-space:normal;text-align:left}'+
+    '.mi-wire{margin:8px 0}.mi-wire p{margin:6px 0 0;font-size:13px;color:var(--muted)}';
+    document.head.appendChild(st)})();
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[

@@ -196,7 +196,7 @@
     if(hFindSlot<0) return;
     var d={list:[]};try{d=NB&&NB.scanResults?JSON.parse(NB.scanResults()||'{}'):d}catch(_){}
     var hubs=(d.list||[]).filter(function(r){return scanHubType(r)>0});
-    if(!hubs.length){var e=document.createElement('li');e.textContent=d.scanning?'Looking for hubs. Switch the hub on (press a LEGO hub\u2019s button so its light blinks) and hold the phone close.':'No H4.0 / H6.0 or LEGO hub found. Switch it on, close the Mould King or LEGO app and try again.';ul.appendChild(e)}
+    if(!hubs.length){var e=document.createElement('li');e.textContent=d.scanning?'Looking for hubs. Switch the hub on (press a LEGO hub\u2019s button so its light blinks) and hold the phone close.':'No H4.0 / H6.0, LEGO or Mi Robot Builder hub found. Switch it on, close the Mould King, LEGO or Mi app and try again.';ul.appendChild(e)}
     hubs.forEach(function(r){var li=document.createElement('li');li.className='hub';li.tabIndex=0;li.setAttribute('role','button');
       var ty=scanHubType(r),nm=r.n||hubTypeName(ty);
       var b=document.createElement('b');b.textContent=nm+' · '+r.a;li.appendChild(b);
@@ -215,7 +215,7 @@
     window.hAddrPaint();
   }
   // ---- Connect sheet (Home › Connect): set up to three hubs (type and module), find H4.0 / H6.0 hubs, then connect ----
-  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub']];
+  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub'],[30,'Mi Robot Builder']];
   function wizOpen(){
     var old=document.getElementById('wizSheet');if(old) old.remove();
     var ov=document.createElement('div');ov.id='wizSheet';ov.className='gedit';
@@ -268,7 +268,7 @@
           C.hubA[s]={a:String(r.a).toUpperCase(),n:nm};onHubChange(s,C.hubs[s]>=0?C.hubs[s]:0,ty);
           stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');ul.hidden=true;paintRows();toast('Hub '+(s+1)+': '+nm)};
         li.addEventListener('click',pick);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});ul.appendChild(li)});
-      if(!hubs.length){var e=document.createElement('li');e.textContent=tr2(d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0 or LEGO hub found. Switch it on, close the Mould King or LEGO app and try again.');ul.appendChild(e)}
+      if(!hubs.length){var e=document.createElement('li');e.textContent=tr2(d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0, LEGO or Mi Robot Builder hub found. Switch it on, close the Mould King, LEGO or Mi app and try again.');ul.appendChild(e)}
       if(!d.scanning&&timer){clearInterval(timer);timer=0;sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs')}
     }
     function scan(){

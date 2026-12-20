@@ -1,0 +1,144 @@
+package com.azimsupandi.mk6console;
+
+/**
+ * Build 309: messages of the Xiaomi Mi Robot Builder controller (MITU Builder, "Mibot"), over Bluetooth LE.
+ *
+ * The robot uses the Nordic UART service: the app writes to RX, the robot notifies on TX. Every message is 20 bytes:
+ * 0x55, three command bytes, 14 data bytes, the XOR of bytes 0..17, then 0xAA. Numbers follow the open protocol notes of
+ * GitMarkLab/mibot-control (MIT, checked on a real robot) and Yurii77777/dzyga (driven on a real robot, Dec 18 2026);
+ * our own code.
+ *
+ * Driving: 55 02 02 00 [X] 00 [Y], 0..255 with 128 = stop, repeated a few times a second. Two readings of X and Y are
+ * published: throttle + turn (GitMarkLab, dzyga: the robot balancing on its two wheels) and left wheel + right wheel
+ * (mi-robot-web-controller, ZiBrick). The app can send either; the user picks the one their robot follows.
+ *
+ * Two messages are never sent: group 0x05 (it was seen starting the motors on their own) and group 0x06 (it writes the
+ * factory balance calibration). {@link #frame} refuses to build them.
+ */
+final class MiProtocol {
+    private MiProtocol() {}
+
+    static final String SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    /** The robot's RX: the app writes here. */
+    static final String RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+    /** The robot's TX: it notifies here. */
+    static final String TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+    /** Drive reading: X = throttle (both wheels), Y = turn (> 128 turns left). */
+    static final int READ_THROTTLE_TURN = 0;
+    /** Drive reading: X = left wheel (port A), Y = right wheel (port B). */
+    static final int READ_LEFT_RIGHT = 1;
+
+    static final int CENTRE = 128;
+
+    /** The app's hello, sent once after the link is up (the official app sends it; no answer). */
+    static byte[] hello() {
+        return new byte[]{0x57, 0x01, 0x02, (byte) 0xAA};
+    }
+
+    /** Group 5 and 6 are never built: one starts the motors by itself, the other overwrites the balance calibration. */
+    static boolean blocked(int group) {
+        return group == 0x05 || group == 0x06;
+    }
+
+    /** A 20-byte message from its command bytes and data (data bytes 4..17), or null when it is a blocked one. */
+    static byte[] frame(int group, int type, int cmd, int... data) {
+        if (blocked(group & 0xFF)) return null;
+        byte[] f = new byte[20];
+        f[0] = 0x55;
+        f[1] = (byte) group;
+        f[2] = (byte) type;
+        f[3] = (byte) cmd;
+        for (int i = 0; data != null && i < data.length && i < 14; i++) f[4 + i] = (byte) data[i];
+        int x = 0;
+        for (int i = 0; i < 18; i++) x ^= f[i] & 0xFF;
+        f[18] = (byte) x;
+        f[19] = (byte) 0xAA;
+        return f;
+    }
+
+    /** True for a complete message of this protocol (start, end and checksum right). */
+    static boolean valid(byte[] m) {
+        if (m == null || m.length != 20 || (m[0] & 0xFF) != 0x55 || (m[19] & 0xFF) != 0xAA) return false;
+        int x = 0;
+        for (int i = 0; i < 18; i++) x ^= m[i] & 0xFF;
+        return x == (m[18] & 0xFF);
+    }
+
+    /** Connect message (01 01 00). */
+    static byte[] connect() {
+        return frame(0x01, 0x01, 0x00);
+    }
+
+    /** Live drive with the raw X and Y bytes (0..255, 128 = stop). */
+    static byte[] drive(int x, int y) {
+        return frame(0x02, 0x02, 0x00, clampByte(x), 0, clampByte(y), 0);
+    }
+
+    /** Stop: X and Y in the middle. */
+    static byte[] stop() {
+        return drive(CENTRE, CENTRE);
+    }
+
+    /** Speaker volume 0..15. */
+    static byte[] volume(int v) {
+        return frame(0x02, 0x03, 0x00, Math.max(0, Math.min(15, v)));
+    }
+
+    static int clampByte(int v) {
+        return Math.max(0, Math.min(255, v));
+    }
+
+    /** -1..1 to a drive byte: 1..255, 128 in the middle. */
+    static int byteOf(double v) {
+        double c = Math.max(-1.0, Math.min(1.0, v));
+        return clampByte(CENTRE + (int) Math.round(c * 127.0));
+    }
+
+    /**
+     * The two drive bytes {X, Y} for the left (port A) and right (port B) wheel values, -1..1, in the given reading.
+     * Throttle + turn: X is the mean of the two wheels, Y half their difference (right faster = turn left = Y above 128),
+     * so a stick mixed to two wheels drives the same way in both readings.
+     */
+    static int[] driveBytes(double left, double right, int reading) {
+        double l = Math.max(-1.0, Math.min(1.0, left)), r = Math.max(-1.0, Math.min(1.0, right));
+        if (reading == READ_LEFT_RIGHT) return new int[]{byteOf(l), byteOf(r)};
+        return new int[]{byteOf((l + r) / 2.0), byteOf((r - l) / 2.0)};
+    }
+
+    /** Battery millivolts from a status message (55 02 06 00 C8 .. .. .. HI LO), else -1. */
+    static int batteryMv(byte[] m) {
+        if (!valid(m)) return -1;
+        if ((m[1] & 0xFF) != 0x02 || (m[2] & 0xFF) != 0x06 || (m[3] & 0xFF) != 0x00 || (m[4] & 0xFF) != 0xC8) return -1;
+        int mv = ((m[8] & 0xFF) << 8) | (m[9] & 0xFF);
+        return mv > 3000 && mv < 20000 ? mv : -1;
+    }
+
+    /** Battery % from millivolts of the 3-cell pack (10.5 V empty, 12.6 V full). */
+    static int batteryPercent(int mv) {
+        if (mv <= 0) return -1;
+        int p = (int) Math.round((mv - 10500) * 100.0 / (12600 - 10500));
+        return Math.max(0, Math.min(100, p));
+    }
+
+    /** The robot's notice: 1 the charger is plugged in (motors locked), 0 another notice, -1 not a notice. */
+    static int chargerNotice(byte[] m) {
+        if (!valid(m) || (m[1] & 0xFF) != 0x01 || (m[2] & 0xFF) != 0x05 || (m[3] & 0xFF) != 0x01) return -1;
+        return (m[4] & 0xFF) == 0x06 ? 1 : 0;
+    }
+
+    /** The robot's heartbeat (55 01 02 00), about every 0.2 s while it is connected. */
+    static boolean heartbeat(byte[] m) {
+        return valid(m) && (m[1] & 0xFF) == 0x01 && (m[2] & 0xFF) == 0x02 && (m[3] & 0xFF) == 0x00;
+    }
+
+    static String hex(byte[] v) {
+        if (v == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (byte b : v) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(String.format(java.util.Locale.US, "%02x", b & 0xFF));
+        }
+        return sb.toString();
+    }
+}

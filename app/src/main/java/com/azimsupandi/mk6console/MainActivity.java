@@ -1576,6 +1576,27 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> mk6.findEnds(h, port));
         }
 
+        /** Build 309: Mi Robot Builder: one-second drive test (X forward, Y in the middle). False when it can't run now. */
+        @JavascriptInterface
+        public boolean hubTest(int h) {
+            if (h < 0 || h > 5) return false;
+            final boolean[] out = {false};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    out[0] = mk6.test(h);
+                } finally {
+                    done.countDown();
+                }
+            });
+            try {
+                done.await(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return out[0];
+        }
+
         /** Build 268: make where the smart motor is now its zero (command 8). */
         @JavascriptInterface
         public void hallZero(int h, int port) {

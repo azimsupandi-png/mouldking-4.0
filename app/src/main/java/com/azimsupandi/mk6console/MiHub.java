@@ -1,0 +1,496 @@
+package com.azimsupandi.mk6console;
+
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothGatt;
+import android.bluetooth.BluetoothGattCallback;
+import android.bluetooth.BluetoothGattCharacteristic;
+import android.bluetooth.BluetoothGattDescriptor;
+import android.bluetooth.BluetoothGattService;
+import android.bluetooth.BluetoothProfile;
+import android.bluetooth.BluetoothStatusCodes;
+import android.content.Context;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+
+import java.util.ArrayDeque;
+import java.util.UUID;
+
+/**
+ * Build 309: Bluetooth connection to a Xiaomi Mi Robot Builder controller (see {@link MiProtocol}).
+ *
+ * Two ports: A (left wheel) and B (right wheel). The robot wants its drive message repeated, so the app sends it every
+ * 100 ms while linked, 128/128 (stop) when nothing is pressed. Like the other links it has a 500 ms safety watchdog:
+ * no frame from the page for that long and it sends stop. The drive reading (throttle + turn, or left + right wheel) is
+ * picked by the user in Settings, Hubs; a short test (A forward for one second) shows which one the robot follows.
+ */
+@SuppressLint("MissingPermission")
+final class MiHub implements DirectHub {
+    private static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+    private static final UUID SERVICE = UUID.fromString(MiProtocol.SERVICE);
+    private static final UUID RX = UUID.fromString(MiProtocol.RX);
+    private static final UUID TX = UUID.fromString(MiProtocol.TX);
+    static final long WATCHDOG_MS = 500L;
+    static final long SEND_MS = 100L;
+    /** The reading test: X only, this far from the middle, for this long. */
+    static final int TEST_OFFSET = 40;
+    static final long TEST_MS = 1000L;
+
+    final String address;
+    private final Context context;
+    private final DirectHub.Listener listener;
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    private BluetoothGatt gatt;
+    private BluetoothGattCharacteristic rx, tx;
+    private BluetoothDevice device;
+    private boolean closed, linked, ready, writing, lowPower, liveNonZero;
+    private int firstRetries;
+    private long lastFrameAt, statSent;
+    private final float[] values = new float[2];
+    private final ArrayDeque<byte[]> once = new ArrayDeque<>();
+    private int reading = MiProtocol.READ_THROTTLE_TURN;
+    private long testUntil;
+    private int mv = -1;
+    private long chargerAt;
+    private long beatAt;
+    private int lastX = MiProtocol.CENTRE, lastY = MiProtocol.CENTRE;
+
+    MiHub(Context context, String address, DirectHub.Listener listener) {
+        this.context = context;
+        this.address = address;
+        this.listener = listener;
+    }
+
+    // ---------- information and options ----------
+
+    @Override
+    public String info() {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("mi", 1);
+            o.put("mv", mv);
+            o.put("bat", MiProtocol.batteryPercent(mv));
+            long now = SystemClock.uptimeMillis();
+            o.put("chg", chargerAt > 0 && now - chargerAt < 10000L ? 1 : 0);
+            o.put("beat", beatAt > 0 && now - beatAt < 1500L ? 1 : 0);
+            o.put("rd", reading);
+            o.put("test", testUntil > now ? 1 : 0);
+            o.put("xy", new org.json.JSONArray().put(lastX).put(lastY));
+            return o.toString();
+        } catch (org.json.JSONException e) {
+            return "{}";
+        }
+    }
+
+    /** Options from the page: "mi": [{h: hub index, rd: 0 throttle + turn / 1 left + right}]. */
+    @Override
+    public void options(org.json.JSONObject o, int hubIndex) {
+        org.json.JSONArray a = o.optJSONArray("mi");
+        for (int k = 0; a != null && k < a.length(); k++) {
+            org.json.JSONObject q = a.optJSONObject(k);
+            if (q == null || q.optInt("h", -1) != hubIndex) continue;
+            int rd = q.optInt("rd", MiProtocol.READ_THROTTLE_TURN) == MiProtocol.READ_LEFT_RIGHT
+                    ? MiProtocol.READ_LEFT_RIGHT : MiProtocol.READ_THROTTLE_TURN;
+            if (rd != reading) ConnLog.add("Mi robot " + address + ": drive reading " + (rd == 1 ? "left + right wheel" : "throttle + turn"));
+            reading = rd;
+        }
+    }
+
+    /**
+     * The reading test: X goes a little forward, Y stays in the middle, for one second, then stop. Throttle + turn: the
+     * robot rolls forward. Left + right: only the left wheel (A) turns. Only while every control is let go.
+     */
+    @Override
+    public boolean test() {
+        if (!linked || closed || liveNonZero) return false;
+        testUntil = SystemClock.uptimeMillis() + TEST_MS;
+        ConnLog.add("Mi robot " + address + ": reading test (X " + (MiProtocol.CENTRE + TEST_OFFSET) + ", Y 128 for " + TEST_MS + " ms)");
+        tick();
+        return true;
+    }
+
+    @Override public boolean isLinked() { return linked && !closed; }
+    @Override public boolean isMoving() { return liveNonZero || testUntil > SystemClock.uptimeMillis(); }
+    @Override public long sent() { return statSent; }
+    @Override public void setStallMode(int mode) {}
+    @Override public void zero(int port) {}
+    @Override public void requestPosition(int port) {}
+    @Override public void configure(double[][] servoCfg, int[][] endCfg) {}
+
+    @Override
+    public void setIdle(boolean on) {
+        if (on && liveNonZero) return;
+        if (on == lowPower) return;
+        lowPower = on;
+        if (ready && !closed) applyPriority();
+    }
+
+    private void applyPriority() {
+        BluetoothGatt g = gatt;
+        if (g == null) return;
+        try {
+            g.requestConnectionPriority(lowPower ? BluetoothGatt.CONNECTION_PRIORITY_LOW_POWER : BluetoothGatt.CONNECTION_PRIORITY_HIGH);
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    // ---------- connection ----------
+
+    @Override
+    public void connect() {
+        BluetoothDevice dev = null;
+        try {
+            android.bluetooth.BluetoothManager bm = context.getSystemService(android.bluetooth.BluetoothManager.class);
+            BluetoothAdapter ad = bm != null ? bm.getAdapter() : null;
+            if (ad != null) dev = ad.getRemoteDevice(address);
+        } catch (RuntimeException ignored) {
+        }
+        if (dev == null) {
+            fail("Bad hub address " + address);
+            return;
+        }
+        device = dev;
+        listener.onState(this, CONNECTING, null);
+        main.postDelayed(timeout, 20000L);
+        openGatt();
+    }
+
+    private void openGatt() {
+        if (closed || device == null) return;
+        ConnLog.add("Mi robot " + address + ": connecting GATT" + (firstRetries > 0 ? " (try " + (firstRetries + 1) + ")" : ""));
+        try {
+            gatt = Build.VERSION.SDK_INT >= 23 ? device.connectGatt(context, false, cb, BluetoothDevice.TRANSPORT_LE)
+                    : device.connectGatt(context, false, cb);
+        } catch (SecurityException e) {
+            fail("Bluetooth permission denied");
+        }
+    }
+
+    private void retryFirst(int status, long wait) {
+        firstRetries++;
+        ConnLog.add("Mi robot " + address + ": could not connect (status " + status + "), trying again in " + wait + " ms");
+        try {
+            if (gatt != null) {
+                gatt.disconnect();
+                gatt.close();
+            }
+        } catch (RuntimeException ignored) {
+        }
+        gatt = null;
+        rx = null;
+        tx = null;
+        ready = false;
+        writing = false;
+        once.clear();
+        main.postDelayed(() -> {
+            if (!closed && !linked && gatt == null) openGatt();
+        }, wait);
+    }
+
+    @Override
+    public void update(float[] v) {
+        lastFrameAt = SystemClock.uptimeMillis();
+        boolean nz = false;
+        for (int i = 0; i < 2; i++) {
+            values[i] = v != null && i < v.length ? v[i] : 0f;
+            if (values[i] != 0f) nz = true;
+        }
+        liveNonZero = nz;
+        // a control moved: the reading test gives way at once
+        if (nz) testUntil = 0;
+        if (nz && lowPower) setIdle(false);
+    }
+
+    @Override
+    public void close() {
+        if (closed) return;
+        closed = true;
+        main.removeCallbacks(timeout);
+        main.removeCallbacks(loop);
+        if (ready && gatt != null && rx != null) {
+            once.clear();
+            once.addLast(MiProtocol.stop());
+            once.addLast(MiProtocol.stop());
+            ConnLog.add("Mi robot " + address + ": stopping");
+            writing = false;
+            pumpNow();
+            main.postDelayed(this::hangUp, 400L);
+        } else {
+            hangUp();
+        }
+    }
+
+    @Override
+    public void panic(java.util.function.LongConsumer sleep) {
+        liveNonZero = false;
+        testUntil = 0;
+        java.util.Arrays.fill(values, 0f);
+        if (closed || !linked || gatt == null) return;
+        try {
+            for (int k = 0; k < 3; k++) {
+                boolean ok = false;
+                for (int t = 0; t < 6 && !ok; t++) {
+                    ok = write(MiProtocol.stop());
+                    if (!ok) sleep.accept(25L);
+                }
+                sleep.accept(20L);
+            }
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    private void hangUp() {
+        main.removeCallbacksAndMessages(null);
+        try {
+            if (gatt != null) {
+                gatt.disconnect();
+                gatt.close();
+            }
+        } catch (RuntimeException ignored) {
+        }
+        gatt = null;
+        ready = false;
+        linked = false;
+        listener.onState(this, CLOSED, null);
+    }
+
+    private void fail(String why) {
+        ConnLog.add("Mi robot " + address + ": " + why);
+        if (closed) return;
+        closed = true;
+        main.removeCallbacksAndMessages(null);
+        try {
+            if (gatt != null) {
+                gatt.disconnect();
+                gatt.close();
+            }
+        } catch (RuntimeException ignored) {
+        }
+        gatt = null;
+        ready = false;
+        linked = false;
+        listener.onState(this, CLOSED, why);
+    }
+
+    private final Runnable timeout = () -> {
+        if (!linked && !closed) fail("The Mi robot did not answer. Switch it on, close the Mi Robot Builder app and try again.");
+    };
+
+    // ---------- sending: the drive message every 100 ms ----------
+
+    private final Runnable loop = new Runnable() {
+        @Override
+        public void run() {
+            if (closed) return;
+            tick();
+            main.postDelayed(this, SEND_MS);
+        }
+    };
+
+    private void tick() {
+        if (!linked || closed) return;
+        long now = SystemClock.uptimeMillis();
+        if (liveNonZero && now - lastFrameAt > WATCHDOG_MS) {
+            java.util.Arrays.fill(values, 0f);
+            liveNonZero = false;
+            ConnLog.add("Mi robot " + address + ": safety stop, no frame for " + WATCHDOG_MS + " ms");
+        }
+        int x, y;
+        if (testUntil > now) {
+            x = MiProtocol.CENTRE + TEST_OFFSET;
+            y = MiProtocol.CENTRE;
+        } else {
+            if (testUntil > 0) testUntil = 0;
+            int[] b = MiProtocol.driveBytes(values[0], values[1], reading);
+            x = b[0];
+            y = b[1];
+        }
+        lastX = x;
+        lastY = y;
+        drive = MiProtocol.drive(x, y);
+        statSent++;
+        pump();
+    }
+
+    /** The newest drive message; one-off messages go first. */
+    private byte[] drive;
+
+    private final Runnable writeWatchdog = () -> {
+        if (writing) {
+            writing = false;
+            pump();
+        }
+    };
+
+    private void pump() {
+        if (writing || !ready || closed) return;
+        pumpNow();
+    }
+
+    private void pumpNow() {
+        byte[] m = once.pollFirst();
+        if (m == null && !closed) {
+            m = drive;
+            drive = null;
+        }
+        if (m == null) return;
+        writing = true;
+        if (!write(m)) writing = false;
+        main.removeCallbacks(writeWatchdog);
+        main.postDelayed(writeWatchdog, 300L);
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean write(byte[] v) {
+        BluetoothGatt g = gatt;
+        BluetoothGattCharacteristic c = rx;
+        if (g == null || c == null || v == null) return false;
+        // the published notes send drive messages without waiting for an answer, which keeps the stick fast
+        int type = (c.getProperties() & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0
+                ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT;
+        try {
+            if (Build.VERSION.SDK_INT >= 33) return g.writeCharacteristic(c, v, type) == BluetoothStatusCodes.SUCCESS;
+            c.setWriteType(type);
+            c.setValue(v);
+            return g.writeCharacteristic(c);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    // ---------- receiving ----------
+
+    private void becomeLinked() {
+        if (linked || closed) return;
+        linked = true;
+        main.removeCallbacks(timeout);
+        ConnLog.add("Mi robot " + address + ": linked");
+        once.addLast(MiProtocol.hello());
+        once.addLast(MiProtocol.connect());
+        listener.onSmartPorts(this, new boolean[2]);
+        listener.onState(this, ACTIVE, null);
+        main.removeCallbacks(loop);
+        main.postDelayed(loop, 300L);
+        pump();
+    }
+
+    private void received(byte[] v) {
+        if (v == null) return;
+        main.post(() -> {
+            if (closed) return;
+            if (MiProtocol.heartbeat(v)) { beatAt = SystemClock.uptimeMillis(); return; }
+            int b = MiProtocol.batteryMv(v);
+            if (b > 0) { mv = b; return; }
+            int c = MiProtocol.chargerNotice(v);
+            if (c == 1) {
+                boolean first = chargerAt == 0 || SystemClock.uptimeMillis() - chargerAt > 10000L;
+                chargerAt = SystemClock.uptimeMillis();
+                if (first) {
+                    ConnLog.add("Mi robot " + address + ": charger plugged in, motors locked");
+                    listener.onEvent(this, "charger", -1);
+                }
+            } else if (c == 0) {
+                chargerAt = 0;
+            }
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    private void enableNotify(BluetoothGatt g) {
+        if (tx == null) {
+            startLink();
+            return;
+        }
+        g.setCharacteristicNotification(tx, true);
+        BluetoothGattDescriptor d = tx.getDescriptor(CCCD);
+        if (d == null) {
+            startLink();
+            return;
+        }
+        boolean ok;
+        if (Build.VERSION.SDK_INT >= 33) {
+            ok = g.writeDescriptor(d, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) == BluetoothStatusCodes.SUCCESS;
+        } else {
+            d.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+            ok = g.writeDescriptor(d);
+        }
+        if (!ok) startLink();
+    }
+
+    private void startLink() {
+        if (ready || closed) return;
+        ready = true;
+        applyPriority();
+        becomeLinked();
+    }
+
+    private final BluetoothGattCallback cb = new BluetoothGattCallback() {
+        @Override
+        public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
+            main.post(() -> {
+                if (closed || g != gatt) return;
+                if (newState == BluetoothProfile.STATE_CONNECTED) {
+                    ConnLog.add("Mi robot " + address + ": GATT connected");
+                    main.postDelayed(() -> {
+                        if (!closed && g == gatt) g.discoverServices();
+                    }, 400L);
+                } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                    boolean was = linked;
+                    long wait = was ? -1 : HallRetry.delay(status, firstRetries);
+                    if (wait >= 0) {
+                        retryFirst(status, wait);
+                        return;
+                    }
+                    fail(was ? "The Mi robot disconnected" : "Could not connect (status " + status + "). Move closer and try again.");
+                }
+            });
+        }
+
+        @Override
+        public void onServicesDiscovered(BluetoothGatt g, int status) {
+            main.post(() -> {
+                if (closed || g != gatt) return;
+                BluetoothGattService s = g.getService(SERVICE);
+                rx = s != null ? s.getCharacteristic(RX) : null;
+                tx = s != null ? s.getCharacteristic(TX) : null;
+                if (rx == null) {
+                    fail("This is not a Mi Robot Builder controller (no Nordic UART service)");
+                    return;
+                }
+                ConnLog.add("Mi robot " + address + ": found the UART service");
+                enableNotify(g);
+            });
+        }
+
+        @Override
+        public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor d, int status) {
+            main.post(() -> {
+                if (g == gatt) startLink();
+            });
+        }
+
+        @Override
+        public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic c, int status) {
+            main.post(() -> {
+                writing = false;
+                main.removeCallbacks(writeWatchdog);
+                if (closed) pumpNow(); else pump();
+            });
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) {
+            if (Build.VERSION.SDK_INT < 33 && c.getValue() != null) received(c.getValue().clone());
+        }
+
+        @Override
+        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c, byte[] value) {
+            received(value);
+        }
+    };
+}

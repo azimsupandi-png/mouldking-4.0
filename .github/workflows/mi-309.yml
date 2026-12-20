@@ -1,0 +1,82 @@
+name: Build 309 Mi Robot Builder (tests and pictures)
+
+# Work branch for the Mi Robot Builder hub: JVM tests, the Mi UI test and the pictures at Azim's phone sizes, printed
+# into the log. The APK and the pre-release come from pre-release.yml.
+on:
+  push:
+    branches: [claude/project-thread-uq0low]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Mi robot messages (JVM)
+        run: |
+          mkdir -p build/jvmtest
+          javac -d build/jvmtest $(find tests/jvm -name '*.java') \
+            app/src/main/java/com/azimsupandi/mk6console/HubSpec.java \
+            app/src/main/java/com/azimsupandi/mk6console/Mk6Advertiser.java \
+            app/src/main/java/com/azimsupandi/mk6console/Mk6Crypt.java \
+            app/src/main/java/com/azimsupandi/mk6console/ConnLog.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallProtocol.java \
+            app/src/main/java/com/azimsupandi/mk6console/CrashGuard.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallQueue.java \
+            app/src/main/java/com/azimsupandi/mk6console/OtherSenderCheck.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallRetry.java \
+            app/src/main/java/com/azimsupandi/mk6console/HallPosAsk.java \
+            app/src/main/java/com/azimsupandi/mk6console/LegoProtocol.java \
+            app/src/main/java/com/azimsupandi/mk6console/HapticGate.java \
+            app/src/main/java/com/azimsupandi/mk6console/MiProtocol.java
+          java -cp build/jvmtest com.azimsupandi.mk6console.MiTest
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: app.js matches its parts (app/src/main/js)
+        run: python3 tools/join_js.py --check
+
+      - name: Mi UI test only
+        run: |
+          python - <<'PY'
+          import asyncio, os, sys
+          TU = 'tests/ui/test_ui.py'
+          src = open(TU, encoding='utf-8').read().rsplit('asyncio.run(main())', 1)[0]
+          g = {'__file__': os.path.abspath(TU), '__name__': 'one'}
+          exec(compile(src, TU, 'exec'), g)
+          async def go():
+              async with g['async_playwright']() as p:
+                  b = await p.chromium.launch()
+                  await g['t_b309_mi'](b)
+                  await b.close()
+          asyncio.run(go())
+          bad = [n for n, ok in g['RESULTS'] if not ok]
+          print(len(g['RESULTS']) - len(bad), '/', len(g['RESULTS']), 'passed')
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Pictures at Azim's phone sizes
+        if: always()
+        run: python tests/ui/shot_b309.py
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: b309-shots
+          path: tests/ui/shots/b309-*.png

@@ -11,7 +11,8 @@ import java.util.Locale;
  *   "30" MK5.0 tank module (one only, not together with a 4.0 speed hub),
  *   "H4=AA:BB:CC:DD:EE:FF" or "H6=AA:BB:CC:DD:EE:FF" an H4.0 or H6.0 hub at that Bluetooth address,
  *   "L4=AA:BB:CC:DD:EE:FF" a LEGO hub with 4 ports (Technic Hub, Move Hub), "L2=..." one with 2 ports (City Hub,
- *   Technic Small Hub) (build 273).
+ *   Technic Small Hub) (build 273),
+ *   "X2=AA:BB:CC:DD:EE:FF" a Xiaomi Mi Robot Builder controller, ports A and B (build 309).
  */
 final class HubSpec {
     static final class Hub {
@@ -21,22 +22,31 @@ final class HubSpec {
         final int ports;
         /** Build 273: a LEGO Powered Up / Control+ hub (also a hub with a connection, so isHall() is true). */
         final boolean lego;
+        /** Build 309: a Xiaomi Mi Robot Builder controller (also a hub with a connection). */
+        final boolean mi;
 
         Hub(int adv, String addr, int ports) {
             this(adv, addr, ports, false);
         }
 
         Hub(int adv, String addr, int ports, boolean lego) {
+            this(adv, addr, ports, lego, false);
+        }
+
+        Hub(int adv, String addr, int ports, boolean lego, boolean mi) {
             this.adv = adv;
             this.addr = addr;
             this.ports = ports;
             this.lego = lego;
+            this.mi = mi;
         }
 
         /** A hub with a Bluetooth connection (H4.0, H6.0 or LEGO), not an advertising one. */
         boolean isHall() { return adv < 0; }
 
         boolean isLego() { return lego; }
+
+        boolean isMi() { return mi; }
     }
 
     final List<Hub> hubs = new ArrayList<>();
@@ -50,11 +60,11 @@ final class HubSpec {
         for (String raw : parts) {
             String p = raw.trim();
             Hub h;
-            if (p.startsWith("H4=") || p.startsWith("H6=") || p.startsWith("L4=") || p.startsWith("L2=")) {
+            if (p.startsWith("H4=") || p.startsWith("H6=") || p.startsWith("L4=") || p.startsWith("L2=") || p.startsWith("X2=")) {
                 String a = p.substring(3).toUpperCase(Locale.US);
                 if (!a.matches("([0-9A-F]{2}:){5}[0-9A-F]{2}")) return null;
-                boolean lego = p.charAt(0) == 'L';
-                h = new Hub(-1, a, p.charAt(1) == '4' ? 4 : p.charAt(1) == '2' ? 2 : 6, lego);
+                boolean lego = p.charAt(0) == 'L', mi = p.charAt(0) == 'X';
+                h = new Hub(-1, a, p.charAt(1) == '4' ? 4 : p.charAt(1) == '2' ? 2 : 6, lego, mi);
             } else {
                 int v;
                 try {
