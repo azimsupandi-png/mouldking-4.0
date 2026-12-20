@@ -852,6 +852,9 @@
     SWC=null;WNC=null;
     bdFill();
     bdGrid.innerHTML='';bdW=[];BD_PADS=[];BD_GP=[];
+    // build 316: a stick drawn again starts at rest, so no old push keeps a Mi motor turning
+    if(MIMIX.length){var mm0=MIMIX;MIMIX=[];mm0.forEach(function(e){miMixOut(e.c,e.d)})}
+    if(window.mk6MiTb) window.mk6MiTb();
     var dash0=dashOn();
     bdEditor.hidden=dash0?!(bdEditing&&dashAdd):!bdEditing;
     $('#dbAdd').hidden=!bdEditing;
@@ -888,9 +891,22 @@
       }else if(it.k==='j'){
         if(!isActive(it.c)||(it.d>=0&&!isActive(it.d))) return;
         el.classList.add('padw');
+        var jmx=!!it.mx, jax=jmx&&it.jc&&it.jc.ax==='x'?'x':'y';
         bdHead(el,(it.m==='tank'?'Tank':'Stick')+' · '+tagOf(it.c)+(it.d>=0?'+'+tagOf(it.d):''),it,false);
-        var tp=C.tilt.all||!tiltTaken;tiltTaken=true;
+        var jhd=jmx&&el.querySelector('.bdw-h');if(jhd){var jsp=jhd.querySelector('span');if(jsp) [].slice.call(jsp.childNodes).forEach(function(n){if(n.nodeType===3) n.nodeValue=jax==='x'?'Left / right':'Up / down'})}
+        var tp=!jmx&&(C.tilt.all||!tiltTaken);if(!jmx) tiltTaken=true;
         el.appendChild(bdPad(it.c,it.d,it.m,it.hold,tp,it));
+        // build 316: a Mi Controller stick moves one way only (up/down or left/right) and has a button that turns it
+        if(jmx){
+          var jpd=el.querySelector('.pad');if(jpd){jpd.classList.add('mi-ax','mi-'+jax);var jsl=document.createElement('i');jsl.className='mi-slot';jsl.setAttribute('aria-hidden','true');jpd.insertBefore(jsl,jpd.firstChild)}
+          var jrb=document.createElement('button');jrb.type='button';jrb.className='mi-rot';
+          jrb.setAttribute('aria-label',jax==='x'?'Turn this stick to up and down':'Turn this stick to left and right');
+          jrb.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
+          jrb.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;
+            var j0=it.jc||{dz:0,sn:100,lm:100,ax:'f'};it.jc=cleanJc({dz:j0.dz,sn:j0.sn,lm:j0.lm,ax:jax==='x'?'y':'x'})||undefined;if(!it.jc) delete it.jc;
+            save();feedback('tap');syncBoard();toast(jax==='x'?'This stick now moves up and down.':'This stick now moves left and right.')});
+          el.appendChild(jrb);
+        }
         if(BD_SL&&BD_SL.it===it){el.classList.add(BD_SL.d>0?'slL':'slR');BD_SL=null}
         var jpad=el.querySelector('.pad');if(it.ng&&jpad) jpad.classList.add('nog');
         swPairs(el,it,'.pad');
@@ -961,11 +977,14 @@
         var tpress=function(){
           if(tdown||S.estop||S.play) return;
           tdown=true;noteInput();tprev=rt.t[bc];S.turbo[bc]=true;tbn.classList.add('on');
+          // build 316: on a Mi Controller, Turbo gives the sticks' mix full power (both motors, same turn)
+          if(miOwns(bc)){miMixAll();return}
           setT(bc,tprev<0?-tp:tp,false);
         };
         var tlift=function(){
           if(!tdown) return;
           tdown=false;tbn.classList.remove('on');
+          if(miOwns(bc)){S.turbo[bc]=false;miMixAll();return}
           setT(bc,tprev,false);S.turbo[bc]=false;
         };
         // PingPong: each press goes forward → stop → reverse → stop, read from the channel so an E-Stop restarts it cleanly
@@ -2029,6 +2048,15 @@
     dual:[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,19,24]},{k:'e',w:1,g:[19,0,10,8]},{k:'l',c:4,w:1,g:[19,8,10,8]},{k:'b',c:0,w:1,g:[19,16,10,8]},
           {k:'j',c:2,d:3,m:'axis',w:1,g:[29,0,19,24]}]
   };
+  // build 316: Mi Controller (Xiaomi Mi Robot Builder, the official app's Controller): an up/down stick and a left/right stick
+  // mixed into motor A and B by the Stick setting, motor A and B meters, and Turbo. Channels of the first Mi robot hub.
+  function miTplBoard(){
+    var s=activeSlots().filter(function(q){return isMi(q)})[0];if(s===undefined) return null;
+    var a=s*PER,b=a+1;
+    return [{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'y'},g:[0,0,14,24]},{k:'f',c:a,w:1,g:[14,0,10,12]},{k:'f',c:b,w:1,g:[24,0,10,12]},
+            {k:'b',c:a,w:1,g:[14,12,20,12]},{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'x'},g:[34,0,14,24]}];
+  }
+  window.mk6MiTpl=function(){var t=miTplBoard();if(!t){toast('Add a Mi robot hub first.');return false}dtplApply(t,'Mi Controller');return true};
   function dtplMine(){
     var box=$('#dtplMine');box.textContent='';
     var L2=store.prefs.tpls;
@@ -2239,7 +2267,7 @@
     try{localStorage.removeItem(sl==='l'?'mk6wl':'mk6wp')}catch(e){}
     wallLast='';wallApply();wallLabel();toast('Default background restored.');
   });
-  function dashTplShow(on){$('#dashTpl').hidden=!on;if(on){$('#dtplName').value='';dtplMine();wallLabel();var bl=function(){try{document.activeElement&&document.activeElement.blur()}catch(e){}};bl();setTimeout(bl,60)}}
+  function dashTplShow(on){$('#dashTpl').hidden=!on;if(on){var mtb=document.querySelector('#dashTpl [data-tpl="mi"]');if(mtb) mtb.hidden=!activeSlots().some(isMi);$('#dtplName').value='';dtplMine();wallLabel();var bl=function(){try{document.activeElement&&document.activeElement.blur()}catch(e){}};bl();setTimeout(bl,60)}}
   $('#dtplSave').addEventListener('click',function(){
     if(!C.board.length) return;
     dashOn();
@@ -2309,6 +2337,7 @@
   $('#dashTpl').addEventListener('click',function(e){
     if(e.target===this){dashTplShow(false);return}
     var b=e.target.closest&&e.target.closest('[data-tpl]');if(!b) return;
+    if(b.getAttribute('data-tpl')==='mi'){window.mk6MiTpl();return}
     var t=DTPL[b.getAttribute('data-tpl')];if(!t) return;
     dtplApply(t,b.firstChild.textContent.trim());
   });

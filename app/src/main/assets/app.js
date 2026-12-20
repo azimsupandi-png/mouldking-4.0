@@ -285,6 +285,10 @@ try{
   }
   var DMIN={cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
   function ci(v,lo,hi,def){v=Math.round(+v);return (v>=lo&&v<=hi)?v:def}
+  // build 316: Mi Stick setting (Up, Down, Left, Right to motor A and B), the official app's Rover values by default
+  var MIMAP0={u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]};
+  function cleanMimap(m){var o={};['u','d','l','r'].forEach(function(k){var v=m&&Array.isArray(m[k])?m[k]:MIMAP0[k];
+    o[k]=[0,1].map(function(i){var q=Math.round(+v[i]);return q===1||q===-1||q===0?q:MIMAP0[k][i]})});return o}
   function cleanJc(j){
     if(!j||typeof j!=='object') return null;
     var o={dz:ci(j.dz,0,40,0),sn:ci(j.sn,0,150,100),lm:ci(j.lm,20,100,100),ax:(j.ax==='x'||j.ax==='y')?j.ax:'f'};
@@ -302,7 +306,7 @@ try{
         if(c>=0&&c<NMAX) out.push({k:x.k,c:c,w:w,hold:x.hold===true,v:x.v===true});
       }else if(x.k==='j'){
         var ja=Math.round(+x.c), jb=Math.round(+x.d);
-        if(ja>=0&&ja<NMAX&&jb>=-1&&jb<NMAX){var jo={k:'j',c:ja,d:jb,m:x.m==='tank'?'tank':'axis',w:w,hold:x.hold===true},jj=cleanJc(x.jc);if(jj) jo.jc=jj;if(x.sw===1||x.sw===true) jo.sw=1;if(+x.ng===1) jo.ng=1;out.push(jo)}
+        if(ja>=0&&ja<NMAX&&jb>=-1&&jb<NMAX){var jo={k:'j',c:ja,d:jb,m:x.m==='tank'?'tank':'axis',w:w,hold:x.hold===true},jj=cleanJc(x.jc);if(jj) jo.jc=jj;if(x.sw===1||x.sw===true) jo.sw=1;if(+x.ng===1) jo.ng=1;if(+x.mx===1) jo.mx=1;out.push(jo)}
       }else if(x.k==='d'){
         var da=Math.round(+x.c), db=Math.round(+x.d), dc=Math.round(+x.e), dd=Math.round(+x.f);
         if(da>=0&&da<NMAX&&dc>=0&&dc<NMAX&&db>=-1&&db<NMAX&&dd>=-1&&dd<NMAX){var dobj={k:'d',c:da,d:db,e:dc,f:dd,m:x.m==='tank'?'tank':'axis',w:2,hold:x.hold===true},dj=cleanJc(x.jc);if(dj) dobj.jc=dj;out.push(dobj)}
@@ -546,6 +550,9 @@ try{
     // build 313: Mi port test way: 0 A, B by drive message and C, D by program; 1 program for every port; 2 turn by angle
     // build 314: Mi robot type: 1 Rover, no balancing (default: Azim's Rover JMJQR03IQI), 0 a robot that balances
     d.mirv=HSLOTS.map(function(k){return Array.isArray(c.mirv)&&+c.mirv[k]===0?0:1});
+    // build 316: Mi Stick setting: what each stick direction (up, down, left, right) does to motor A and B
+    // (1 forward, -1 reverse, 0 off); the default is the official app's Rover setting
+    d.mimap=cleanMimap(c.mimap);
     d.mipw=HSLOTS.map(function(k){var v=Array.isArray(c.mipw)?+c.mipw[k]:0;return v===1||v===2?v:0});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
@@ -4378,8 +4385,30 @@ try{
     if(k==='d') bdWideChk.checked=true;
     bdFill();
   }
+  // build 316: Mi Controller: each Mi stick (and Tilt drive) gives a push; the Stick setting turns the pushes of all of
+  // them into motor A and B (up, down, left, right each forward, reverse or off for each motor), as the official app does
+  var MIMIX=[];
+  function miMixOut(c,d){
+    var T=C.mimap||{u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]},x=0,y=0;
+    MIMIX.forEach(function(e){if(e.c===c&&e.d===d){x+=e.x;y+=e.y}});
+    x=clamp(x,-1,1);y=clamp(y,-1,1);
+    var mo=function(i){return clamp((y>0?y*T.u[i]:-y*T.d[i])+(x>0?x*T.r[i]:-x*T.l[i]),-1,1)}, z=(C.zone||100)/100, ma=mo(0), mb=mo(1);
+    // Turbo held on either motor: the bigger of the two goes to full power and the other keeps its share, so the turn stays
+    if(S.turbo&&(S.turbo[c]||(d>=0&&S.turbo[d]))){var mk=Math.max(Math.abs(ma),Math.abs(mb));if(mk>0){ma/=mk;mb/=mk}}
+    setT(c,ma*z*100,false);if(d>=0) setT(d,mb*z*100,false);
+  }
+  function miOwns(ch){return !!(C.board&&C.board.some(function(o){return o.mx&&(o.c===ch||o.d===ch)}))}
+  function miMixAll(){var seen={};(C.board||[]).forEach(function(o){if(o.mx&&!seen[o.c+','+o.d]){seen[o.c+','+o.d]=1;miMixOut(o.c,o.d)}})}
+  function miMixSet(src,c,d,x,y){
+    var e=null;for(var i=0;i<MIMIX.length;i++) if(MIMIX[i].src===src){e=MIMIX[i];break}
+    if(!e){e={src:src};MIMIX.push(e)}
+    e.c=c;e.d=d;e.x=+x||0;e.y=+y||0;
+    miMixOut(c,d);
+    MIMIX=MIMIX.filter(function(q){return q.x||q.y});
+  }
   function applyJoy(it,x,y){
     var va,vb;
+    if(it.bi&&it.bi.mx){miMixSet(it,it.c,it.d,x,y);return}
     if(it.m==='axis'){va=y;vb=x}else{va=clamp(y+x,-1,1);vb=clamp(y-x,-1,1)}
     va*=(C.zone||100)/100;vb*=(C.zone||100)/100;
     setT(it.c,va*100,false);
@@ -4498,7 +4527,7 @@ try{
     else DT2.last={r:c.r,t:nw};
   },true);
   function bdPad(a,b,m,hold,tiltOk,bi){
-    var it={c:a,d:b,m:m};
+    var it={c:a,d:b,m:m,bi:bi};
     var jp=document.createElement('div');jp.className='pad';
     var kn=document.createElement('div');kn.className='knob rest';jp.appendChild(kn);
     var pid=null;
@@ -6322,6 +6351,9 @@ try{
     SWC=null;WNC=null;
     bdFill();
     bdGrid.innerHTML='';bdW=[];BD_PADS=[];BD_GP=[];
+    // build 316: a stick drawn again starts at rest, so no old push keeps a Mi motor turning
+    if(MIMIX.length){var mm0=MIMIX;MIMIX=[];mm0.forEach(function(e){miMixOut(e.c,e.d)})}
+    if(window.mk6MiTb) window.mk6MiTb();
     var dash0=dashOn();
     bdEditor.hidden=dash0?!(bdEditing&&dashAdd):!bdEditing;
     $('#dbAdd').hidden=!bdEditing;
@@ -6358,9 +6390,22 @@ try{
       }else if(it.k==='j'){
         if(!isActive(it.c)||(it.d>=0&&!isActive(it.d))) return;
         el.classList.add('padw');
+        var jmx=!!it.mx, jax=jmx&&it.jc&&it.jc.ax==='x'?'x':'y';
         bdHead(el,(it.m==='tank'?'Tank':'Stick')+' · '+tagOf(it.c)+(it.d>=0?'+'+tagOf(it.d):''),it,false);
-        var tp=C.tilt.all||!tiltTaken;tiltTaken=true;
+        var jhd=jmx&&el.querySelector('.bdw-h');if(jhd){var jsp=jhd.querySelector('span');if(jsp) [].slice.call(jsp.childNodes).forEach(function(n){if(n.nodeType===3) n.nodeValue=jax==='x'?'Left / right':'Up / down'})}
+        var tp=!jmx&&(C.tilt.all||!tiltTaken);if(!jmx) tiltTaken=true;
         el.appendChild(bdPad(it.c,it.d,it.m,it.hold,tp,it));
+        // build 316: a Mi Controller stick moves one way only (up/down or left/right) and has a button that turns it
+        if(jmx){
+          var jpd=el.querySelector('.pad');if(jpd){jpd.classList.add('mi-ax','mi-'+jax);var jsl=document.createElement('i');jsl.className='mi-slot';jsl.setAttribute('aria-hidden','true');jpd.insertBefore(jsl,jpd.firstChild)}
+          var jrb=document.createElement('button');jrb.type='button';jrb.className='mi-rot';
+          jrb.setAttribute('aria-label',jax==='x'?'Turn this stick to up and down':'Turn this stick to left and right');
+          jrb.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
+          jrb.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;
+            var j0=it.jc||{dz:0,sn:100,lm:100,ax:'f'};it.jc=cleanJc({dz:j0.dz,sn:j0.sn,lm:j0.lm,ax:jax==='x'?'y':'x'})||undefined;if(!it.jc) delete it.jc;
+            save();feedback('tap');syncBoard();toast(jax==='x'?'This stick now moves up and down.':'This stick now moves left and right.')});
+          el.appendChild(jrb);
+        }
         if(BD_SL&&BD_SL.it===it){el.classList.add(BD_SL.d>0?'slL':'slR');BD_SL=null}
         var jpad=el.querySelector('.pad');if(it.ng&&jpad) jpad.classList.add('nog');
         swPairs(el,it,'.pad');
@@ -6431,11 +6476,14 @@ try{
         var tpress=function(){
           if(tdown||S.estop||S.play) return;
           tdown=true;noteInput();tprev=rt.t[bc];S.turbo[bc]=true;tbn.classList.add('on');
+          // build 316: on a Mi Controller, Turbo gives the sticks' mix full power (both motors, same turn)
+          if(miOwns(bc)){miMixAll();return}
           setT(bc,tprev<0?-tp:tp,false);
         };
         var tlift=function(){
           if(!tdown) return;
           tdown=false;tbn.classList.remove('on');
+          if(miOwns(bc)){S.turbo[bc]=false;miMixAll();return}
           setT(bc,tprev,false);S.turbo[bc]=false;
         };
         // PingPong: each press goes forward → stop → reverse → stop, read from the channel so an E-Stop restarts it cleanly
@@ -7499,6 +7547,15 @@ try{
     dual:[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,19,24]},{k:'e',w:1,g:[19,0,10,8]},{k:'l',c:4,w:1,g:[19,8,10,8]},{k:'b',c:0,w:1,g:[19,16,10,8]},
           {k:'j',c:2,d:3,m:'axis',w:1,g:[29,0,19,24]}]
   };
+  // build 316: Mi Controller (Xiaomi Mi Robot Builder, the official app's Controller): an up/down stick and a left/right stick
+  // mixed into motor A and B by the Stick setting, motor A and B meters, and Turbo. Channels of the first Mi robot hub.
+  function miTplBoard(){
+    var s=activeSlots().filter(function(q){return isMi(q)})[0];if(s===undefined) return null;
+    var a=s*PER,b=a+1;
+    return [{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'y'},g:[0,0,14,24]},{k:'f',c:a,w:1,g:[14,0,10,12]},{k:'f',c:b,w:1,g:[24,0,10,12]},
+            {k:'b',c:a,w:1,g:[14,12,20,12]},{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'x'},g:[34,0,14,24]}];
+  }
+  window.mk6MiTpl=function(){var t=miTplBoard();if(!t){toast('Add a Mi robot hub first.');return false}dtplApply(t,'Mi Controller');return true};
   function dtplMine(){
     var box=$('#dtplMine');box.textContent='';
     var L2=store.prefs.tpls;
@@ -7709,7 +7766,7 @@ try{
     try{localStorage.removeItem(sl==='l'?'mk6wl':'mk6wp')}catch(e){}
     wallLast='';wallApply();wallLabel();toast('Default background restored.');
   });
-  function dashTplShow(on){$('#dashTpl').hidden=!on;if(on){$('#dtplName').value='';dtplMine();wallLabel();var bl=function(){try{document.activeElement&&document.activeElement.blur()}catch(e){}};bl();setTimeout(bl,60)}}
+  function dashTplShow(on){$('#dashTpl').hidden=!on;if(on){var mtb=document.querySelector('#dashTpl [data-tpl="mi"]');if(mtb) mtb.hidden=!activeSlots().some(isMi);$('#dtplName').value='';dtplMine();wallLabel();var bl=function(){try{document.activeElement&&document.activeElement.blur()}catch(e){}};bl();setTimeout(bl,60)}}
   $('#dtplSave').addEventListener('click',function(){
     if(!C.board.length) return;
     dashOn();
@@ -7779,6 +7836,7 @@ try{
   $('#dashTpl').addEventListener('click',function(e){
     if(e.target===this){dashTplShow(false);return}
     var b=e.target.closest&&e.target.closest('[data-tpl]');if(!b) return;
+    if(b.getAttribute('data-tpl')==='mi'){window.mk6MiTpl();return}
     var t=DTPL[b.getAttribute('data-tpl')];if(!t) return;
     dtplApply(t,b.firstChild.textContent.trim());
   });
@@ -8557,6 +8615,7 @@ try{
   // Android back button: close an open dialog, then go up one screen, then Home; only then leave the app
   window.mk6Back=function(){
     if(window.mk6WinClose&&window.mk6WinClose()) return true;
+    if(window.mk6MiClose&&window.mk6MiClose()) return true;
     if(MM){mmClose();return true}
     if(window.mk6SqMenuClose&&window.mk6SqMenuClose()) return true;
     if(window.mk6RcMenuClose&&window.mk6RcMenuClose()) return true;
@@ -11297,9 +11356,173 @@ return API;
     '.mi-wr{margin:4px 0 2px;font:600 11.5px var(--f-mono,monospace);color:var(--muted)}.mi-wr.bad{color:#ff8a87}'+
     '.mi-wire{margin:8px 0}.mi-wire p{margin:6px 0 0;font-size:13px;color:var(--muted)}';
     document.head.appendChild(st)})();
+
+  /* ---------- build 316: Mi Controller pages (Stick setting, Tilt drive) and their two buttons ----------
+     Azim's video of the official app (Controller, Controller setting, Gyrostabilizer) and the approved sketches
+     (sketch/mi-ctl): two round buttons beside Record on the sideways board, or in the Board header upright, open
+     Stick setting (each stick direction to motor A and B) and Tilt drive (tilt the phone to drive). */
+  var MIC={set:null,tilt:null,tt:0,zero:null,cur:[0,0],slot:-1};
+  var MIC_IC={sl:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+    tilt:'<rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-20 12 12)"/><path d="M3 18a9 9 0 0 1 2-7"/><path d="M21 6a9 9 0 0 1-2 7"/>'};
+  function micSlot(){var s=activeSlots().filter(function(q){return isMi(q)})[0];return s===undefined?-1:s}
+  function micBtns(id){
+    var w=document.createElement('span');w.className='mic-tb';w.id=id;
+    [['sl','Stick setting'],['tilt','Tilt drive']].forEach(function(x){
+      var b=document.createElement('button');b.type='button';b.className='mic-ib';b.setAttribute('data-mic',x[0]);b.setAttribute('aria-label',x[1]);b.setAttribute('aria-pressed','false');
+      b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+MIC_IC[x[0]]+'</svg>';
+      b.addEventListener('click',function(e){e.stopPropagation();feedback('tap');if(x[0]==='sl') micSetToggle(); else micTiltToggle()});
+      w.appendChild(b)});
+    return w;
+  }
+  // the buttons show only while this model has a Mi robot hub
+  window.mk6MiTb=function(){
+    var on=micSlot()>=0;
+    var rec=document.getElementById('dbRec'),lk=document.getElementById('bdLock');
+    var a=document.getElementById('micTbL');if(!a&&rec){a=micBtns('micTbL');rec.parentNode.insertBefore(a,rec.nextSibling)}
+    var b=document.getElementById('micTbP');if(!b&&lk){b=micBtns('micTbP');lk.parentNode.insertBefore(b,lk)}
+    [a,b].forEach(function(x){if(x) x.hidden=!on});
+    document.documentElement.classList.toggle('mic-on',on);
+    if(!on){micSetClose();micTiltClose()}
+    micPaintBtns();
+  };
+  function micPaintBtns(){[].forEach.call(document.querySelectorAll('.mic-ib'),function(b){var k=b.getAttribute('data-mic');b.setAttribute('aria-pressed',String(k==='sl'?!!MIC.set:!!MIC.tilt))})}
+  function micTop(){
+    var t=0;['header.bar','#dashBar'].forEach(function(q){var e=document.querySelector(q);if(e&&e.offsetParent!==null){var r=e.getBoundingClientRect();if(r.height&&r.top<80) t=Math.max(t,r.bottom)}});
+    return Math.round(t||64);
+  }
+  function micPage(id,title,sub){
+    var o=document.createElement('div');o.className='mic-pg';o.id=id;o.style.top=micTop()+'px';
+    var h=document.createElement('div');h.className='mic-h';
+    h.innerHTML='<b></b><small></small><button type="button" class="mic-x" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>';
+    h.querySelector('b').textContent=title;h.querySelector('small').textContent=sub;
+    o.appendChild(h);document.body.appendChild(o);return o;
+  }
+  function hubLabel(s){return (C.hubA&&C.hubA[s]&&C.hubA[s].n)||'Mi robot'}
+
+  /* ---- Stick setting ---- */
+  var MIC_DIR=[['u','Up',0],['d','Down',180],['l','Left',270],['r','Right',90]];
+  function micSetToggle(){if(MIC.set) micSetClose(); else micSetOpen()}
+  function micSetOpen(){
+    var s=micSlot();if(s<0) return;micTiltClose();
+    var o=micPage('micSet','Stick setting',hubLabel(s)+' \u00b7 what each stick direction does to motor A and B');
+    o.querySelector('.mic-x').addEventListener('click',micSetClose);
+    var card=document.createElement('div');card.className='mic-card';var g=document.createElement('div');g.className='mic-grid';
+    g.innerHTML='<span></span><span class="mic-hd">Motor A</span><span class="mic-hd">Motor B</span>';
+    MIC_DIR.forEach(function(d){
+      var lab=document.createElement('span');lab.className='mic-dir';
+      lab.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path transform="rotate('+d[2]+' 10 10)" d="M10 3 17 14H3z"/></svg>';lab.appendChild(document.createTextNode(d[1]));g.appendChild(lab);
+      [0,1].forEach(function(i){
+        var sg=document.createElement('div');sg.className='mic-seg';sg.setAttribute('role','group');sg.setAttribute('aria-label',d[1]+', motor '+(i?'B':'A'));
+        [[1,'Forward'],[-1,'Reverse'],[0,'Off']].forEach(function(v){
+          var b=document.createElement('button');b.type='button';b.textContent=v[1];b.setAttribute('data-v',String(v[0]));if(v[0]===0) b.className='off';
+          b.addEventListener('click',function(){C.mimap[d[0]][i]=v[0];save();feedback('tap');micSetPaint()});
+          sg.appendChild(b)});
+        sg.setAttribute('data-k',d[0]+i);g.appendChild(sg)})});
+    card.appendChild(g);o.appendChild(card);
+    var row=document.createElement('div');row.className='mic-row';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Reset (Rover)';
+    rs.addEventListener('click',function(){C.mimap=cleanMimap(null);save();feedback('tap');micSetPaint();toast('Stick setting is back to the official app\u2019s Rover setting.')});
+    var dn=document.createElement('button');dn.type='button';dn.className='btn pri';dn.textContent='Done';dn.addEventListener('click',micSetClose);
+    row.appendChild(rs);row.appendChild(dn);o.appendChild(row);
+    MIC.set=o;micSetPaint();micPaintBtns();
+  }
+  function micSetPaint(){
+    if(!MIC.set) return;var m=C.mimap||cleanMimap(null);
+    [].forEach.call(MIC.set.querySelectorAll('.mic-seg'),function(sg){var k=sg.getAttribute('data-k'),v=m[k.charAt(0)][+k.charAt(1)];
+      [].forEach.call(sg.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===v))})});
+  }
+  function micSetClose(){if(!MIC.set) return false;MIC.set.remove();MIC.set=null;micPaintBtns();return true}
+
+  /* ---- Tilt drive ---- */
+  // the phone's gravity in screen terms (as the tilt steering does), then forward tilt and side tilt in degrees
+  function micGrav(){
+    var ang=0;if(TILT.ang!==null&&TILT.ang!==undefined) ang=+TILT.ang;else try{ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0}catch(e){}
+    ang=((ang%360)+360)%360;var gx=TILT.g[0],gy=TILT.g[1],sx,sy;
+    if(ang===90){sx=gy;sy=-gx}else if(ang===180){sx=-gx;sy=-gy}else if(ang===270){sx=-gy;sy=gx}else{sx=gx;sy=gy}
+    var as=function(v){return Math.asin(clamp(v/9.81,-1,1))*180/Math.PI};
+    return [as(-sx),as(-sy)];
+  }
+  var MIC_DZ=4, MIC_FULL=30;
+  function micShape(d){var a=Math.abs(d);if(a<=MIC_DZ) return 0;return (d<0?-1:1)*Math.min(1,(a-MIC_DZ)/(MIC_FULL-MIC_DZ))}
+  function micTiltToggle(){if(MIC.tilt) micTiltClose(); else micTiltOpen()}
+  function micTiltOpen(){
+    var s=micSlot();if(s<0) return;micSetClose();
+    MIC.slot=s;MIC.zero=null;
+    if(NB&&NB.tilt){try{NB.tilt(true)}catch(e){}}
+    var o=micPage('micTilt','Tilt drive',hubLabel(s)+' \u00b7 tilt the phone to drive. Hold it flat to stop.');
+    o.querySelector('.mic-x').addEventListener('click',micTiltClose);
+    var w=document.createElement('div');w.className='mic-tilt';
+    w.innerHTML='<div class="mic-side"><div class="mic-val"><i>MOTOR A</i><b class="y" data-o="a">0%</b></div><div class="mic-val"><i>MOTOR B</i><b class="y" data-o="b">0%</b></div></div>'+
+      '<svg class="mic-rad" viewBox="0 0 260 260" aria-hidden="true"><defs><radialGradient id="micB" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#b37f00"/></radialGradient>'+
+      '<linearGradient id="micM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e9ef"/><stop offset=".4" stop-color="#6b7280"/><stop offset=".7" stop-color="#2b303a"/><stop offset="1" stop-color="#9aa3b0"/></linearGradient>'+
+      '<filter id="micG"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
+      '<circle cx="130" cy="130" r="126" fill="url(#micM)"/><circle cx="130" cy="130" r="121" fill="#0f1217"/>'+
+      '<circle cx="130" cy="130" r="39" fill="none" stroke="rgba(150,160,175,.32)" stroke-width="1.5"/><circle cx="130" cy="130" r="78" fill="none" stroke="rgba(150,160,175,.32)" stroke-width="1.5"/><circle cx="130" cy="130" r="118" fill="none" stroke="rgba(150,160,175,.32)" stroke-width="1.5"/>'+
+      '<line x1="12" y1="130" x2="248" y2="130" stroke="rgba(150,160,175,.32)"/><line x1="130" y1="12" x2="130" y2="248" stroke="rgba(150,160,175,.32)"/>'+
+      '<circle cx="130" cy="130" r="14" fill="none" stroke="#1D9E75" stroke-width="2"/><path class="mic-wedge" fill="rgba(255,196,0,.13)" d=""/>'+
+      '<g class="mic-ball"><circle r="22" fill="#ffc400" opacity=".55" filter="url(#micG)"/><circle r="17" fill="url(#micB)" stroke="#7a5800"/></g>'+
+      '<text x="130" y="38" text-anchor="middle" font-size="12" fill="#8a93a0">forward</text><text x="130" y="238" text-anchor="middle" font-size="12" fill="#8a93a0">back</text></svg>'+
+      '<div class="mic-side"><div class="mic-val"><i>FORWARD TILT</i><b data-o="f">0\u00b0</b></div><div class="mic-val"><i>SIDE TILT</i><b data-o="s">0\u00b0</b></div><button type="button" class="btn mic-flat">Set flat here</button></div>'+
+      '<p class="mic-none" hidden>No tilt reading from this phone yet.</p>';
+    o.appendChild(w);
+    var rad=w.querySelector('.mic-rad'),ht=Math.max(140,Math.min(230,innerHeight-micTop()-62));rad.style.width=rad.style.height=ht+'px';
+    w.querySelector('.mic-flat').addEventListener('click',function(){if(TILT.has){MIC.zero=micGrav();feedback('ok');toast('Flat is here now.')}});
+    MIC.tilt=o;micPaintBtns();
+    MIC.tt=setInterval(micTiltStep,50);
+  }
+  function micTiltStep(){
+    var o=MIC.tilt;if(!o) return;var s=MIC.slot,a=s*PER,b=a+1;
+    if(micSlot()!==s||document.hidden){micTiltClose();return}
+    var none=o.querySelector('.mic-none');none.hidden=!!TILT.has;
+    var x=0,y=0,g=[0,0];
+    if(TILT.has){var r=micGrav();if(!MIC.zero) MIC.zero=r;g=[r[0]-MIC.zero[0],r[1]-MIC.zero[1]];x=micShape(g[0]);y=micShape(g[1])}
+    MIC.cur=[x,y];miMixSet('miTilt',a,b,x,y);
+    var bl=o.querySelector('.mic-ball'),R=100,px=130+x*R*0.9,py=130-y*R*0.9;bl.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');
+    var wd=o.querySelector('.mic-wedge');
+    if(x||y){var an=Math.atan2(-y,x),r1=116,p1=[130+r1*Math.cos(an-0.4),130+r1*Math.sin(an-0.4)],p2=[130+r1*Math.cos(an+0.4),130+r1*Math.sin(an+0.4)];
+      wd.setAttribute('d','M130 130 L'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A'+r1+' '+r1+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' Z')}else wd.setAttribute('d','');
+    var pc=function(v){v=Math.round(v||0);return (v>0?'+':'')+v+'%'};
+    o.querySelector('[data-o="a"]').textContent=pc(rt.t[a]);o.querySelector('[data-o="b"]').textContent=pc(rt.t[b]);
+    o.querySelector('[data-o="f"]').textContent=Math.round(g[1])+'\u00b0';o.querySelector('[data-o="s"]').textContent=Math.round(g[0])+'\u00b0';
+  }
+  function micTiltClose(){
+    if(!MIC.tilt) return false;clearInterval(MIC.tt);MIC.tt=0;
+    var s=MIC.slot;if(s>=0) miMixSet('miTilt',s*PER,s*PER+1,0,0);
+    MIC.tilt.remove();MIC.tilt=null;MIC.slot=-1;micPaintBtns();
+    try{tiltNative()}catch(e){}
+    return true;
+  }
+  document.addEventListener('visibilitychange',function(){if(document.hidden) micTiltClose()});
+  window.mk6MiClose=function(){return micSetClose()||micTiltClose()};
+  (function(){var st=document.createElement('style');st.textContent=
+    '.mic-tb{display:none;align-items:center;gap:8px}html.mic-on.dash-l:not(.v2-dbopen) #dashBar > #micTbL:not([hidden]){display:inline-flex!important;margin:0 auto 0 8px}'+
+    'html.mic-on.dash-l:not(.v2-dbopen) #dashBar > #dbRec{margin-right:0!important}'+
+    'html:not(.dash-l) #micTbP:not([hidden]){display:inline-flex;margin:0 8px 0 auto}html.dash-l #micTbP{display:none!important}html:not(.dash-l) #micTbL{display:none!important}'+
+    '.mic-ib{width:44px;height:44px;border-radius:50%;border:2px solid #3a414d;background:radial-gradient(circle at 50% 35%,#2a303b,#14181f);color:#e8e8ea;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.5)}'+
+    '.mic-ib .ic{width:22px;height:22px}.mic-ib[aria-pressed="true"]{border-color:#ffc400;color:#ffc400;box-shadow:0 0 10px rgba(255,196,0,.45)}'+
+    '.mi-rot{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;border:2px solid #ffc400;background:#14181f;color:#ffc400;display:flex;align-items:center;justify-content:center;padding:0;z-index:5;box-shadow:0 0 8px rgba(255,196,0,.35)}'+
+    '.mi-rot .ic{width:20px;height:20px}.padw:has(.mi-rot){position:relative}'+
+    '.pad.mi-ax .mi-slot{position:absolute;border:1px solid rgba(255,196,0,.45);background:rgba(255,196,0,.10);border-radius:999px;pointer-events:none}'+
+    '.pad.mi-y .mi-slot{left:43%;width:14%;top:16%;height:68%}.pad.mi-x .mi-slot{top:43%;height:14%;left:16%;width:68%}'+
+    '.mic-pg{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#0d1014 repeating-linear-gradient(45deg,#11151a 0 6px,#0d1014 6px 12px);overflow:auto;padding:10px 14px 14px;box-sizing:border-box;color:#e8e8ea}'+
+    '.mic-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}.mic-h b{color:#ffc400;text-transform:uppercase;letter-spacing:.06em;font-size:15px;border-left:4px solid #ffc400;padding-left:8px;white-space:nowrap}'+
+    '.mic-h small{color:#8a93a0;font-size:12px;flex:1;min-width:0}.mic-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #3a414d;background:#14181f;color:#e8e8ea;display:flex;align-items:center;justify-content:center;padding:0}.mic-x .ic{width:20px;height:20px}'+
+    '.mic-card{border-radius:22px;padding:6px 12px 8px;border:3px solid #9aa3b0;background:linear-gradient(180deg,#1d222b,#12151b)}'+
+    '.mic-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px 10px;align-items:center}.mic-hd{color:#8a93a0;font-size:12px;font-weight:600;text-align:center}'+
+    '.mic-dir{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap}.mic-dir svg{width:18px;height:18px;fill:#ffd84a}'+
+    '.mic-seg{display:flex;border:1px solid #3a414d;border-radius:12px;overflow:hidden;background:#0f1217;min-width:0}'+
+    '.mic-seg button{flex:1;min-width:0;border:0;background:none;color:#aab2bf;padding:5px 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+    '.mic-seg button+button{border-left:1px solid #3a414d}.mic-seg button[aria-pressed="true"]{background:#ffc400;color:#111;font-weight:700}.mic-seg button.off[aria-pressed="true"]{background:#5b6474;color:#fff}'+
+    '.mic-row{display:flex;gap:10px;margin-top:8px}.mic-row .btn{flex:1;min-height:40px}'+
+    '.mic-tilt{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.mic-side{display:flex;flex-direction:column;gap:8px;min-width:120px}'+
+    '.mic-val{border-radius:14px;background:#12151b;border:1px solid #2b303a;padding:8px 10px;text-align:center}.mic-val i{display:block;font-style:normal;color:#8a93a0;font-size:11px;font-weight:600}'+
+    '.mic-val b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.mic-val b.y{color:#ffd84a}.mic-none{flex-basis:100%;text-align:center;color:#ff8a87;margin:0}'+
+    '.dtpl-in .btn[hidden]{display:none}';
+    document.head.appendChild(st)})();
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:316,items:[["new","Mi Controller for the Mi Robot Builder, as in the official app: in Edit board, Template, Mi Controller gives an up/down stick and a left/right stick, motor A and B meters and Turbo. Each stick has a button that turns it. Your own board stays as it is until you pick it."],["new","Stick setting: what up, down, left and right do to motor A and B (forward, reverse or off). Reset puts back the official app\u2019s Rover setting."],["new","Tilt drive: tilt the phone to drive the Mi robot. It starts flat where you hold it; Set flat here picks a new flat."]]},
     {b:315,items:[["fix","Mi Robot Builder Rover: connects exactly as ZiBrick does, the first app that moved a motor on a Rover here (no greeting message, the plain connect message, then balancing off). Motors go on A and B only: motors on C and D can make the joystick stop answering."]]},
     {b:314,items:[["new","Mi Robot Builder: Robot type in Settings, Hubs. Rover (the default) switches the hub's balancing off when it connects, as the projects that drive a Rover do, and sends port A as the left wheel and B as the right wheel. Nothing is saved in the hub."]]},
     {b:313,items:[["fix","Mi Robot Builder: back to build 309's way of talking to the hub by default (writes without response, motors not armed), since its joystick moved motors A and B and builds 311 and 312 moved nothing."],["new","Mi Robot Builder: Port test moves A or B with the drive message, the way the joystick does, and runs C or D with a short program, the way the official app moves a motor. Port test way picks another way to compare."]]},

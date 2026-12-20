@@ -1706,8 +1706,30 @@
     if(k==='d') bdWideChk.checked=true;
     bdFill();
   }
+  // build 316: Mi Controller: each Mi stick (and Tilt drive) gives a push; the Stick setting turns the pushes of all of
+  // them into motor A and B (up, down, left, right each forward, reverse or off for each motor), as the official app does
+  var MIMIX=[];
+  function miMixOut(c,d){
+    var T=C.mimap||{u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]},x=0,y=0;
+    MIMIX.forEach(function(e){if(e.c===c&&e.d===d){x+=e.x;y+=e.y}});
+    x=clamp(x,-1,1);y=clamp(y,-1,1);
+    var mo=function(i){return clamp((y>0?y*T.u[i]:-y*T.d[i])+(x>0?x*T.r[i]:-x*T.l[i]),-1,1)}, z=(C.zone||100)/100, ma=mo(0), mb=mo(1);
+    // Turbo held on either motor: the bigger of the two goes to full power and the other keeps its share, so the turn stays
+    if(S.turbo&&(S.turbo[c]||(d>=0&&S.turbo[d]))){var mk=Math.max(Math.abs(ma),Math.abs(mb));if(mk>0){ma/=mk;mb/=mk}}
+    setT(c,ma*z*100,false);if(d>=0) setT(d,mb*z*100,false);
+  }
+  function miOwns(ch){return !!(C.board&&C.board.some(function(o){return o.mx&&(o.c===ch||o.d===ch)}))}
+  function miMixAll(){var seen={};(C.board||[]).forEach(function(o){if(o.mx&&!seen[o.c+','+o.d]){seen[o.c+','+o.d]=1;miMixOut(o.c,o.d)}})}
+  function miMixSet(src,c,d,x,y){
+    var e=null;for(var i=0;i<MIMIX.length;i++) if(MIMIX[i].src===src){e=MIMIX[i];break}
+    if(!e){e={src:src};MIMIX.push(e)}
+    e.c=c;e.d=d;e.x=+x||0;e.y=+y||0;
+    miMixOut(c,d);
+    MIMIX=MIMIX.filter(function(q){return q.x||q.y});
+  }
   function applyJoy(it,x,y){
     var va,vb;
+    if(it.bi&&it.bi.mx){miMixSet(it,it.c,it.d,x,y);return}
     if(it.m==='axis'){va=y;vb=x}else{va=clamp(y+x,-1,1);vb=clamp(y-x,-1,1)}
     va*=(C.zone||100)/100;vb*=(C.zone||100)/100;
     setT(it.c,va*100,false);
@@ -1826,7 +1848,7 @@
     else DT2.last={r:c.r,t:nw};
   },true);
   function bdPad(a,b,m,hold,tiltOk,bi){
-    var it={c:a,d:b,m:m};
+    var it={c:a,d:b,m:m,bi:bi};
     var jp=document.createElement('div');jp.className='pad';
     var kn=document.createElement('div');kn.className='knob rest';jp.appendChild(kn);
     var pid=null;
