@@ -51,6 +51,8 @@ function topButtons(active){
   var rec=[...bar.querySelectorAll('button')].filter(function(b){var r=b.getBoundingClientRect();return r.width>20&&r.left>innerWidth*0.15&&r.right<innerWidth*0.75})[0];
   var br=bar.getBoundingClientRect(),rr=rec?rec.getBoundingClientRect():{right:innerWidth*0.4,top:br.top,height:br.height};
   var box=document.createElement('span');box.style.cssText='position:fixed;z-index:60;display:flex;align-items:center;left:'+(rr.right+4)+'px;top:'+(rr.top+rr.height/2-22)+'px';
+  // upright phone: the top bar is full, so the two buttons sit in the board's own header, left of its lock
+  if(innerHeight>innerWidth){var lk=document.getElementById('bdLock');if(lk){var lr=lk.getBoundingClientRect();box.style.left=(lr.left-112)+'px';box.style.top=(lr.top+lr.height/2-22)+'px'}}
   [['sl','Stick setting'],['tilt','Tilt drive']].forEach(function(x){
     var b=document.createElement('span');b.className='skmi-ib'+(active===x[0]?' on':'');b.title=x[1];b.innerHTML=svg(I[x[0]])+'<i class="skmi-new">NEW</i>';box.appendChild(b)});
   document.body.appendChild(box);
@@ -62,7 +64,7 @@ function rotButtons(){
   document.querySelectorAll('.padw').forEach(function(w,i){
     if(getComputedStyle(w).position==='static') w.style.position='relative';
     var b=document.createElement('span');b.className='skmi-rot';b.innerHTML=svg(I.rot);w.appendChild(b);
-    replText(w,'Left wheel / Right wheel',names[i]+' \u00b7 A+B');
+    replText(w,'Left wheel / Right wheel',names[i]);
     var pad=w.querySelector('.pad');if(!pad) return;
     var v=i===0,o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('viewBox','0 0 100 100');
     o.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
@@ -88,12 +90,11 @@ window.mk6SkMi={
     var h='<div class="skmi-h"><b>Stick setting</b><i class="skmi-new">NEW</i><small>Mibot · what each stick direction does to motor A and B</small></div>'+
       '<div class="skmi-card"><div class="skmi-in"><div class="skmi-grid"><span></span><span class="hd">Motor A</span><span class="hd">Motor B</span>';
     ['up','down','left','right'].forEach(function(d){h+='<span class="skmi-dir">'+arrow(d)+d.charAt(0).toUpperCase()+d.slice(1)+'</span>'+seg(DEF[d][0])+seg(DEF[d][1])});
-    h+='</div></div></div><div class="skmi-row"><span class="skmi-btn">Reset (Rover)</span><span class="skmi-btn pri">Done</span></div>'+
-      '<p class="skmi-note">Up and down come from one stick, left and right from the other. Reset puts back the official app\u2019s Rover settings.</p>';
+    h+='</div></div></div><div class="skmi-row"><span class="skmi-btn">Reset (Rover)</span><span class="skmi-btn pri">Done</span></div>'+'';
     o.innerHTML=h},
   tilt:function(){css();topButtons('tilt');var o=overlay();
-    var R=118,cx=130,cy=130,bx=cx+52,by=cy+38;
-    var s='<svg viewBox="0 0 260 260" width="230" height="230"><defs><radialGradient id="skB" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#b37f00"/></radialGradient>'+
+    var top0=document.querySelector('.v2-top'),ht=Math.max(150,Math.min(230,innerHeight-(top0?top0.getBoundingClientRect().bottom:64)-62)),R=118,cx=130,cy=130,bx=cx+52,by=cy+38;
+    var s='<svg viewBox="0 0 260 260" width="'+ht+'" height="'+ht+'"><defs><radialGradient id="skB" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#b37f00"/></radialGradient>'+
       '<linearGradient id="skM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e9ef"/><stop offset=".4" stop-color="#6b7280"/><stop offset=".7" stop-color="#2b303a"/><stop offset="1" stop-color="#9aa3b0"/></linearGradient>'+
       '<filter id="skG"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
       '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+8)+'" fill="url(#skM)"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(R+3)+'" fill="#0f1217"/>'+
