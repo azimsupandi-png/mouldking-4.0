@@ -163,6 +163,48 @@ final class MiProtocol {
         return valid(m) && (m[1] & 0xFF) == 0x01 && (m[2] & 0xFF) == 0x02 && (m[3] & 0xFF) == 0x00;
     }
 
+    /**
+     * Build 311: the robot's notifications can come in pieces (Azim's hub sent 7 bytes, then 13). Joiner keeps the
+     * bytes and hands out each whole 20-byte message (0x55 ... checksum, 0xAA) once all of it has come; bytes that
+     * can't start one are dropped.
+     */
+    static final class Joiner {
+        private final byte[] buf = new byte[80];
+        private int n;
+
+        java.util.List<byte[]> add(byte[] chunk) {
+            java.util.List<byte[]> out = new java.util.ArrayList<>();
+            if (chunk == null) return out;
+            for (byte b : chunk) {
+                if (n == buf.length) drop(1);
+                buf[n++] = b;
+            }
+            while (n > 0) {
+                int s = 0;
+                while (s < n && (buf[s] & 0xFF) != 0x55) s++;
+                drop(s);
+                if (n < 20) break;
+                byte[] m = java.util.Arrays.copyOf(buf, 20);
+                if (valid(m)) {
+                    out.add(m);
+                    drop(20);
+                } else {
+                    drop(1);
+                }
+            }
+            return out;
+        }
+
+        int waiting() { return n; }
+
+        private void drop(int k) {
+            if (k <= 0) return;
+            if (k >= n) { n = 0; return; }
+            System.arraycopy(buf, k, buf, 0, n - k);
+            n -= k;
+        }
+    }
+
     static String hex(byte[] v) {
         if (v == null) return "";
         StringBuilder sb = new StringBuilder();

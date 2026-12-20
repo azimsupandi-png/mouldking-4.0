@@ -82,6 +82,25 @@ public final class MiTest {
         eq("motor done 3", MiProtocol.motorDone(MiProtocol.frame(0x02, 0x02, 0x05, 3)), 3);
         eq("not motor done", MiProtocol.motorDone(MiProtocol.stop()), -1);
 
+        // build 311: replies that come in pieces (Azim's hub: 7 bytes, then 13) are joined back into whole messages
+        byte[] beat = MiProtocol.frame(0x01, 0x02, 0x00);
+        MiProtocol.Joiner j = new MiProtocol.Joiner();
+        eq("piece 1 waits", j.add(java.util.Arrays.copyOfRange(beat, 0, 7)).size(), 0);
+        java.util.List<byte[]> got = j.add(java.util.Arrays.copyOfRange(beat, 7, 20));
+        eq("piece 2 makes a heartbeat", got.size() == 1 && MiProtocol.heartbeat(got.get(0)), true);
+        byte[] two = new byte[43];
+        two[0] = 0x00; two[1] = 0x01; two[2] = 0x02;
+        System.arraycopy(bat, 0, two, 3, 20);
+        System.arraycopy(beat, 0, two, 23, 20);
+        got = j.add(two);
+        eq("junk dropped, two messages", got.size() == 2 && MiProtocol.batteryMv(got.get(0)) == 11590 && MiProtocol.heartbeat(got.get(1)), true);
+        eq("nothing left", j.waiting(), 0);
+        // the message Azim's hub sent again and again (55 01 04 00 08 ca ... 92 aa) is a whole, valid message
+        byte[] az = MiProtocol.frame(0x01, 0x04, 0x00, 0x08, 0xCA);
+        eq("Azim's 01 04 message", MiProtocol.hex(az).endsWith("92 aa"), true);
+        got = j.add(az);
+        eq("01 04 joined", got.size(), 1);
+
         // the hub list: X2=address is a Mi robot with ports A and B
         HubSpec s = HubSpec.parse("X2=aa:bb:cc:dd:ee:01");
         eq("mi parses", s != null, true);

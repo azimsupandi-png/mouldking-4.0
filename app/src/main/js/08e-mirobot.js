@@ -18,6 +18,10 @@
   }
   function miPortRes(s){var r=MI.res[s]||{};return MI_PORTS.map(function(q){var v=r[q[0]];return q[1]+' '+(v==='y'?'\u2713':v==='o'?'other':v==='n'?'\u2717':'\u2013')}).join('   ')}
   var MI_RD=[[0,'Throttle + turn'],[1,'Left wheel + right wheel']];
+  // build 311: how the app writes to the hub. Build 310 wrote without response and Azim's hub did nothing;
+  // the projects that drove a real robot write with response.
+  var MI_WM=[[0,'With response'],[1,'Without response']];
+  function miSetWm(s,v){if(!Array.isArray(C.miwm)) C.miwm=[0,0,0];C.miwm[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miSlots(){return activeSlots().filter(function(s){return isMi(s)})}
   function miSetRd(s,v){if(!Array.isArray(C.mird)) C.mird=[0,0,0];C.mird[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miTest(s){
@@ -32,8 +36,8 @@
   function miBoxPaint(){
     var bx=$('#miBox');if(!bx) return;var sl=miSlots();
     bx.hidden=!sl.length;if(!sl.length){if(bx.innerHTML) bx.innerHTML='';MI.k='';return}
-    var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|')].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
+    var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|'),(d.wr||[]).join('/')].join(':'):'-'}).join('|');
+    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
     if(MI.k===key||bx.contains(document.activeElement)&&document.activeElement.tagName==='SELECT') return;MI.k=key;
     bx.innerHTML='<p class="hst-h">Mi Robot Builder</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
@@ -44,6 +48,8 @@
       st.textContent=!S.connected?'Not connected':!ok?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%  \u00b7  '+(d.mv/1000).toFixed(2)+' V':'Battery: waiting');
       if(ok&&lgLowAt(d.bat)) st.classList.add('low');top.appendChild(st);card.appendChild(top);
       if(ok&&d.chg===1){var cw=document.createElement('p');cw.className='mi-warn';cw.textContent='Charger plugged in: the robot locks its motors until you unplug it.';card.appendChild(cw)}
+      card.appendChild(lgSel('Write mode',MI_WM,C.miwm&&C.miwm[s]===1?1:0,function(v){miSetWm(s,+v);toast(+v===1?'Write mode: without response.':'Write mode: with response.',3000)}));
+      if(ok&&Array.isArray(d.wr)){var wr=document.createElement('p');wr.className='mi-wr';wr.textContent='Writes: '+d.wr[0]+' accepted \u00b7 '+d.wr[1]+' refused';if(d.wr[1]>0) wr.classList.add('bad');card.appendChild(wr)}
       card.appendChild(lgSel('Drive reading',MI_RD,rd,function(v){miSetRd(s,+v);MI.ask[s]=false;toast(+v===1?'Drive reading: left wheel + right wheel.':'Drive reading: throttle + turn.',3000)}));
       // the test, and after it the two answers
       var tr=document.createElement('div');tr.className='mi-test';
@@ -62,7 +68,7 @@
       bx.appendChild(card)});
     var n1=document.createElement('p');n1.className='note';
     n1.textContent='Plug the left wheel into A and the right wheel into B. Test drive reading sends X forward for 1 second with Y in the middle: give the robot space in front of it. If it rolls forward, keep Throttle + turn. If only wheel A turns, pick Left wheel + right wheel. A stick mixed to A and B drives the same way in both.';
-    var n3=document.createElement('p');n3.className='note';n3.textContent='Port test switches the hub to single-motor mode for a moment and turns one motor a quarter turn, slowly. C and D try motor 3 and 4: that is a guess, so tell Claude what moved and send the Hub replies.';
+    var n3=document.createElement('p');n3.className='note';n3.textContent='Port test switches the hub to single-motor mode for a moment and turns one motor a quarter turn, slowly. C and D try motor 3 and 4: that is a guess, so tell Claude what moved and send a picture of the Messages list. If nothing moves, try Write mode Without response and test again.';
     bx.appendChild(n1);bx.appendChild(n3);
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
@@ -92,7 +98,7 @@
     var rs=document.createElement('p');rs.className='mi-pres';rs.textContent='Results: '+miPortRes(s);w.appendChild(rs);
     // what the hub sent back (newest last), to send to Claude when a port does something
     var rx=ok&&Array.isArray(d.rx)?d.rx:[],dt=document.createElement('details');dt.className='mi-rx';dt.open=!!MI.rxOpen;
-    dt.innerHTML='<summary></summary><pre></pre>';dt.querySelector('summary').textContent='Hub replies ('+rx.length+')';dt.querySelector('pre').textContent=rx.length?rx.join('\n'):'Nothing yet.';
+    dt.innerHTML='<summary></summary><pre></pre>';dt.querySelector('summary').textContent='Messages: > sent, < from the hub ('+rx.length+')';dt.querySelector('pre').textContent=rx.length?rx.join('\n'):'Nothing yet.';
     dt.addEventListener('toggle',function(){MI.rxOpen=dt.open});w.appendChild(dt);
     card.appendChild(w)}
   setInterval(function(){if(!document.hidden&&V2.v==='h-hubs') miBoxPaint()},300);
@@ -124,5 +130,6 @@
     '.mi-pst{margin:8px 0 0;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.mi-pres{margin:6px 0 0;font:600 12px var(--f-mono,monospace);color:var(--muted)}'+
     '.mi-pans{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}.mi-pans .btn{white-space:normal;text-align:left}'+
     '.mi-rx{margin:8px 0 0;font-size:12.5px}.mi-rx summary{cursor:pointer;color:var(--muted)}.mi-rx pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px var(--f-mono,monospace);color:var(--muted)}'+
+    '.mi-wr{margin:4px 0 2px;font:600 11.5px var(--f-mono,monospace);color:var(--muted)}.mi-wr.bad{color:#ff8a87}'+
     '.mi-wire{margin:8px 0}.mi-wire p{margin:6px 0 0;font-size:13px;color:var(--muted)}';
     document.head.appendChild(st)})();

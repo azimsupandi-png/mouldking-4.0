@@ -67,6 +67,16 @@ final class MiHub implements DirectHub {
     static final long PORT_MODE_WAIT_MS = 1000L, PORT_END_MS = 4500L;
     /** Build 310: the last messages from the robot other than its heartbeat, newest last, as hex. */
     private final ArrayDeque<String> rxLog = new ArrayDeque<>();
+    /** Build 311: notifications that come in pieces are joined back into whole messages. */
+    private final MiProtocol.Joiner joiner = new MiProtocol.Joiner();
+    /**
+     * Build 311: write mode. Azim's hub did nothing with build 310, which wrote "without response"; the two projects
+     * that drove a real robot (GitMarkLab's mitu.py, dzyga) write "with response". 0 = with response (default),
+     * 1 = without response.
+     */
+    private int writeMode;
+    private long writesOk, writesFailed;
+    private int lastLogX = -1, lastLogY = -1;
 
     MiHub(Context context, String address, DirectHub.Listener listener) {
         this.context = context;
@@ -94,6 +104,8 @@ final class MiHub implements DirectHub {
             org.json.JSONArray rx = new org.json.JSONArray();
             for (String r : rxLog) rx.put(r);
             o.put("rx", rx);
+            o.put("wm", writeMode);
+            o.put("wr", new org.json.JSONArray().put(writesOk).put(writesFailed));
             return o.toString();
         } catch (org.json.JSONException e) {
             return "{}";
@@ -111,6 +123,9 @@ final class MiHub implements DirectHub {
                     ? MiProtocol.READ_LEFT_RIGHT : MiProtocol.READ_THROTTLE_TURN;
             if (rd != reading) ConnLog.add("Mi robot " + address + ": drive reading " + (rd == 1 ? "left + right wheel" : "throttle + turn"));
             reading = rd;
+            int wm = q.optInt("wm", 0) == 1 ? 1 : 0;
+            if (wm != writeMode) ConnLog.add("Mi robot " + address + ": write " + (wm == 1 ? "without response" : "with response"));
+            writeMode = wm;
         }
     }
 
@@ -426,10 +441,30 @@ final class MiHub implements DirectHub {
             drive = null;
         }
         if (m == null) return;
+        logSent(m);
         writing = true;
-        if (!write(m)) writing = false;
+        if (!write(m)) {
+            writing = false;
+            writesFailed++;
+        }
         main.removeCallbacks(writeWatchdog);
         main.postDelayed(writeWatchdog, 300L);
+    }
+
+    /** Build 311: what the app sent, in the same list as the replies ("> " sent, "< " received); drive only when it changes. */
+    private void logSent(byte[] m) {
+        if (m.length == 20 && (m[1] & 0xFF) == 0x02 && (m[2] & 0xFF) == 0x02 && (m[3] & 0xFF) == 0x00) {
+            int x = m[4] & 0xFF, y = m[6] & 0xFF;
+            if (x == lastLogX && y == lastLogY) return;
+            lastLogX = x;
+            lastLogY = y;
+        }
+        addLog("> " + MiProtocol.hex(m));
+    }
+
+    private void addLog(String line) {
+        rxLog.addLast(line);
+        while (rxLog.size() > 12) rxLog.pollFirst();
     }
 
     @SuppressWarnings("deprecation")
@@ -437,8 +472,11 @@ final class MiHub implements DirectHub {
         BluetoothGatt g = gatt;
         BluetoothGattCharacteristic c = rx;
         if (g == null || c == null || v == null) return false;
-        // the published notes send drive messages without waiting for an answer, which keeps the stick fast
-        int type = (c.getProperties() & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0
+        // build 311: "with response" unless the user picks "without" (or the robot takes only that)
+        int props = c.getProperties();
+        boolean canResp = (props & BluetoothGattCharacteristic.PROPERTY_WRITE) != 0;
+        boolean canNoResp = (props & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0;
+        int type = (writeMode == 1 && canNoResp) || !canResp
                 ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT;
         try {
             if (Build.VERSION.SDK_INT >= 33) return g.writeCharacteristic(c, v, type) == BluetoothStatusCodes.SUCCESS;
@@ -466,14 +504,20 @@ final class MiHub implements DirectHub {
         pump();
     }
 
-    private void received(byte[] v) {
-        if (v == null) return;
+    private void received(byte[] chunk) {
+        if (chunk == null) return;
         main.post(() -> {
             if (closed) return;
+            // build 311: join pieces back into whole messages first
+            for (byte[] v : joiner.add(chunk)) onMessage(v);
+        });
+    }
+
+    private void onMessage(byte[] v) {
+        {
             if (MiProtocol.heartbeat(v)) { beatAt = SystemClock.uptimeMillis(); return; }
             // build 310: keep the last few messages, so a port test shows what the robot answered
-            rxLog.addLast(MiProtocol.hex(v));
-            while (rxLog.size() > 8) rxLog.pollFirst();
+            addLog("< " + MiProtocol.hex(v));
             int dn = MiProtocol.motorDone(v);
             if (dn > 0) {
                 portDone = dn;
@@ -493,7 +537,7 @@ final class MiHub implements DirectHub {
             } else if (c == 0) {
                 chargerAt = 0;
             }
-        });
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -573,6 +617,11 @@ final class MiHub implements DirectHub {
         @Override
         public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic c, int status) {
             main.post(() -> {
+                if (status == BluetoothGatt.GATT_SUCCESS) writesOk++;
+                else {
+                    writesFailed++;
+                    if (writesFailed <= 3) ConnLog.add("Mi robot " + address + ": write refused (status " + status + ")");
+                }
                 writing = false;
                 main.removeCallbacks(writeWatchdog);
                 if (closed) pumpNow(); else pump();

@@ -535,6 +535,8 @@ try{
     d.hubA=HSLOTS.map(function(k){var q=Array.isArray(c.hubA)&&c.hubA[k]||{};var a=typeof q.a==='string'&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(q.a)?q.a.toUpperCase():'';return {a:a,n:a&&typeof q.n==='string'?q.n.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''}});
     // build 309: Mi Robot Builder drive reading per hub slot: 0 throttle + turn (default), 1 left + right wheel
     d.mird=HSLOTS.map(function(k){return Array.isArray(c.mird)&&+c.mird[k]===1?1:0});
+    // build 311: Mi write mode per hub slot: 0 with response (default, like the projects that drove a real robot), 1 without
+    d.miwm=HSLOTS.map(function(k){return Array.isArray(c.miwm)&&+c.miwm[k]===1?1:0});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
     d.pcl=[];for(var cq=0;cq<NMAX;cq++) d.pcl.push(Array.isArray(c.pcl)&&+c.pcl[cq]===50?50:20);
@@ -779,7 +781,7 @@ try{
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
       // build 309: a Mi robot has no servo or end stops; only its drive reading (0 throttle + turn, 1 left + right wheel)
-      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0});return}
+      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0,wm:C.miwm&&C.miwm[s]===1?1:0});return}
       for(var p=0;p<hubPorts(s);p++){
         // position units per turn: LEGO motors report whole degrees (build 273)
         var c=C.ch[s*PER+p],u=isLego(s)?360:partOf(s*PER+p)==='xl'?590000:395000;
@@ -11132,6 +11134,10 @@ return API;
   }
   function miPortRes(s){var r=MI.res[s]||{};return MI_PORTS.map(function(q){var v=r[q[0]];return q[1]+' '+(v==='y'?'\u2713':v==='o'?'other':v==='n'?'\u2717':'\u2013')}).join('   ')}
   var MI_RD=[[0,'Throttle + turn'],[1,'Left wheel + right wheel']];
+  // build 311: how the app writes to the hub. Build 310 wrote without response and Azim's hub did nothing;
+  // the projects that drove a real robot write with response.
+  var MI_WM=[[0,'With response'],[1,'Without response']];
+  function miSetWm(s,v){if(!Array.isArray(C.miwm)) C.miwm=[0,0,0];C.miwm[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miSlots(){return activeSlots().filter(function(s){return isMi(s)})}
   function miSetRd(s,v){if(!Array.isArray(C.mird)) C.mird=[0,0,0];C.mird[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miTest(s){
@@ -11146,8 +11152,8 @@ return API;
   function miBoxPaint(){
     var bx=$('#miBox');if(!bx) return;var sl=miSlots();
     bx.hidden=!sl.length;if(!sl.length){if(bx.innerHTML) bx.innerHTML='';MI.k='';return}
-    var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|')].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
+    var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|'),(d.wr||[]).join('/')].join(':'):'-'}).join('|');
+    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
     if(MI.k===key||bx.contains(document.activeElement)&&document.activeElement.tagName==='SELECT') return;MI.k=key;
     bx.innerHTML='<p class="hst-h">Mi Robot Builder</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
@@ -11158,6 +11164,8 @@ return API;
       st.textContent=!S.connected?'Not connected':!ok?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%  \u00b7  '+(d.mv/1000).toFixed(2)+' V':'Battery: waiting');
       if(ok&&lgLowAt(d.bat)) st.classList.add('low');top.appendChild(st);card.appendChild(top);
       if(ok&&d.chg===1){var cw=document.createElement('p');cw.className='mi-warn';cw.textContent='Charger plugged in: the robot locks its motors until you unplug it.';card.appendChild(cw)}
+      card.appendChild(lgSel('Write mode',MI_WM,C.miwm&&C.miwm[s]===1?1:0,function(v){miSetWm(s,+v);toast(+v===1?'Write mode: without response.':'Write mode: with response.',3000)}));
+      if(ok&&Array.isArray(d.wr)){var wr=document.createElement('p');wr.className='mi-wr';wr.textContent='Writes: '+d.wr[0]+' accepted \u00b7 '+d.wr[1]+' refused';if(d.wr[1]>0) wr.classList.add('bad');card.appendChild(wr)}
       card.appendChild(lgSel('Drive reading',MI_RD,rd,function(v){miSetRd(s,+v);MI.ask[s]=false;toast(+v===1?'Drive reading: left wheel + right wheel.':'Drive reading: throttle + turn.',3000)}));
       // the test, and after it the two answers
       var tr=document.createElement('div');tr.className='mi-test';
@@ -11176,7 +11184,7 @@ return API;
       bx.appendChild(card)});
     var n1=document.createElement('p');n1.className='note';
     n1.textContent='Plug the left wheel into A and the right wheel into B. Test drive reading sends X forward for 1 second with Y in the middle: give the robot space in front of it. If it rolls forward, keep Throttle + turn. If only wheel A turns, pick Left wheel + right wheel. A stick mixed to A and B drives the same way in both.';
-    var n3=document.createElement('p');n3.className='note';n3.textContent='Port test switches the hub to single-motor mode for a moment and turns one motor a quarter turn, slowly. C and D try motor 3 and 4: that is a guess, so tell Claude what moved and send the Hub replies.';
+    var n3=document.createElement('p');n3.className='note';n3.textContent='Port test switches the hub to single-motor mode for a moment and turns one motor a quarter turn, slowly. C and D try motor 3 and 4: that is a guess, so tell Claude what moved and send a picture of the Messages list. If nothing moves, try Write mode Without response and test again.';
     bx.appendChild(n1);bx.appendChild(n3);
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
@@ -11206,7 +11214,7 @@ return API;
     var rs=document.createElement('p');rs.className='mi-pres';rs.textContent='Results: '+miPortRes(s);w.appendChild(rs);
     // what the hub sent back (newest last), to send to Claude when a port does something
     var rx=ok&&Array.isArray(d.rx)?d.rx:[],dt=document.createElement('details');dt.className='mi-rx';dt.open=!!MI.rxOpen;
-    dt.innerHTML='<summary></summary><pre></pre>';dt.querySelector('summary').textContent='Hub replies ('+rx.length+')';dt.querySelector('pre').textContent=rx.length?rx.join('\n'):'Nothing yet.';
+    dt.innerHTML='<summary></summary><pre></pre>';dt.querySelector('summary').textContent='Messages: > sent, < from the hub ('+rx.length+')';dt.querySelector('pre').textContent=rx.length?rx.join('\n'):'Nothing yet.';
     dt.addEventListener('toggle',function(){MI.rxOpen=dt.open});w.appendChild(dt);
     card.appendChild(w)}
   setInterval(function(){if(!document.hidden&&V2.v==='h-hubs') miBoxPaint()},300);
@@ -11238,11 +11246,13 @@ return API;
     '.mi-pst{margin:8px 0 0;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.mi-pres{margin:6px 0 0;font:600 12px var(--f-mono,monospace);color:var(--muted)}'+
     '.mi-pans{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}.mi-pans .btn{white-space:normal;text-align:left}'+
     '.mi-rx{margin:8px 0 0;font-size:12.5px}.mi-rx summary{cursor:pointer;color:var(--muted)}.mi-rx pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px var(--f-mono,monospace);color:var(--muted)}'+
+    '.mi-wr{margin:4px 0 2px;font:600 11.5px var(--f-mono,monospace);color:var(--muted)}.mi-wr.bad{color:#ff8a87}'+
     '.mi-wire{margin:8px 0}.mi-wire p{margin:6px 0 0;font-size:13px;color:var(--muted)}';
     document.head.appendChild(st)})();
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:311,items:[["fix","Mi Robot Builder: the app now writes to the hub with response, like the projects that drove a real robot (build 310 wrote without response and the hub did nothing). Write mode in Settings, Hubs switches it back to test."],["fix","Mi Robot Builder: replies that come in pieces are joined into whole messages, and the Messages list shows what the app sent (>) and what the hub sent (<), with how many writes the hub accepted."]]},
     {b:310,items:[["new","Mi Robot Builder: Port test in Settings, Hubs. Pick A, B, C or D and turn that port's motor a quarter turn, slowly, with a Stop button. C and D try motor 3 and 4, which is a guess, so the box shows what the hub answered and keeps your results."]]},
     {b:309,items:[["new","Xiaomi Mi Robot Builder hub: Find hub lists it (Bluetooth name Mibot), it connects directly with port A as the left wheel and B as the right wheel, and the top bar shows its battery."],["new","Settings, Hubs: a Mi Robot Builder box with battery and volts, the drive reading (Throttle + turn, or Left wheel + right wheel) and Test drive reading, which drives X forward for 1 second and asks what the robot did."],["new","The app warns when the robot's charger is plugged in (its motors are locked) and never sends the two messages that can start the motors by themselves or erase the balance calibration."]]},
     {b:308,items:[["fix","Swipe to other pairs works again on a Joystick, XY pad or D-pad set the other way round (B+A, like Steering / Drive), and its pair dots show."]]},
