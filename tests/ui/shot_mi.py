@@ -38,6 +38,7 @@ async def one(b, nm, W, H, D, board, fn, name):
     await pg.wait_for_timeout(500)
     over = await pg.evaluate("(function(){return [...document.querySelectorAll('.skmi-ov *, .bdw')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className).slice(0,5)})()")
     print('CHECK', name, 'overflow:', over)
+    print('DBG', name, await pg.evaluate("(function(){var g=document.getElementById('boardGrid');return document.documentElement.className+' | grid '+(g?JSON.stringify(g.getBoundingClientRect())+' '+g.getAttribute('style'):'none')+' | '+[...document.querySelectorAll('.bdw')].map(w=>w.dataset.k+':'+Math.round(w.getBoundingClientRect().width)+'x'+Math.round(w.getBoundingClientRect().height)+' '+(w.getAttribute('style')||'')).join(' ; ')+' | ls '+localStorage.getItem('mk6v2').slice(0,600)})()"))
     await pg.screenshot(path=os.path.join(OUT, name), animations='disabled')
     await ctx.close()
 
