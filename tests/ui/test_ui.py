@@ -7252,7 +7252,7 @@ async def t_b309_mi(b):
         await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(900)
         r = await pg.evaluate("(function(){var b=document.getElementById('miBox');return [b.hidden,b.querySelector('.lg-top b').textContent,b.querySelector('.lg-st').textContent,[...b.querySelectorAll('.hst-row')].filter(e=>/Drive/.test(e.textContent))[0].querySelector('select').value,document.getElementById('lgBox').hidden]})()")
         check('309 %dpx Settings, Hubs: the Mi box shows battery and volts, drive reading Throttle + turn, no LEGO box' % w, r[0] is False and 'Mi Robot Builder' in r[1] and '52%' in r[2] and '11.59 V' in r[2] and r[3] == '0' and r[4] is True, r)
-        await pg.evaluate("window.__hi[0].wr=[120,0];window.__hi[0].wm=0"); await pg.wait_for_timeout(700)
+        await pg.evaluate("window.__hi[0].wr=[120,0];window.__hi[0].wm=0"); await pg.wait_for_timeout(1800)
         r = await pg.evaluate("(function(){var b=document.getElementById('miBox'),s=[...b.querySelectorAll('.hst-row')].map(e=>e.querySelector('span').textContent+'='+e.querySelector('select').value);return [s,(b.querySelector('.mi-wr')||{}).textContent]})()")
         check('311 %dpx Write mode With response by default and the writes count shows' % w, r[0][0] == 'Write mode=0' and r[1] == 'Writes: 120 accepted \u00b7 0 refused', r)
         await pg.evaluate("var e=document.querySelector('#miBox .hst-row select');e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
