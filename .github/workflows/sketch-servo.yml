@@ -1,0 +1,27 @@
+name: Mi servo sketches
+
+# Pictures only (no APK, no release): build 316 pages with the proposed servo parts for hubs 01 and 03,
+# printed into the log.
+on:
+  push:
+    branches: [claude/project-thread-uq0low]
+    paths: ['sketch/mi-servo/**', 'tests/ui/shot_servo.py', '.github/workflows/sketch-servo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Take the servo pictures
+        run: python tests/ui/shot_servo.py

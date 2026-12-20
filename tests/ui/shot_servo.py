@@ -1,61 +1,75 @@
-"""Pictures of the real app (Playwright, fake Android bridge): the smart motor servo box of build 271.
-Saves PNGs in tests/ui/shots/. Run by .github/workflows/ui-shots.yml (by hand), not part of the tests."""
-import asyncio, os
+"""Servo sketches (after build 316): build 316 pages with the proposed servo parts from sketch/mi-servo/sk_servo.js, at
+Azim's phone sizes. Prints PNGs as SHOT lines. Not a test."""
+import asyncio, os, base64, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'test_ui.py'), encoding='utf-8').read().rsplit('asyncio.run(main())', 1)[0]
 g = {'__file__': os.path.join(HERE, 'test_ui.py'), '__name__': 'shots'}
 exec(compile(src, 'test_ui.py', 'exec'), g)
 OUT = os.path.join(HERE, 'shots'); os.makedirs(OUT, exist_ok=True)
+SK = open(os.path.join(HERE, '..', '..', 'sketch', 'mi-servo', 'sk_servo.js'), encoding='utf-8').read()
+LAY = {'oppo-land': (924, 413, 3), 'redmi-land': (873, 393, 2.75), 'narrow-land': (690, 310, 2), 'redmi-port': (393, 873, 2.75),
+       'oppo-port': (413, 924, 3), 'narrow-port': (310, 690, 2)}
+NOW = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'w': 1}]
+JC = {'dz': 0, 'sn': 100, 'lm': 100}
+NEW = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'mx': 1, 'jc': dict(JC, ax='y'), 'g': [0, 0, 14, 24]},
+       {'k': 'f', 'c': 0, 'w': 1, 'g': [14, 0, 10, 12]}, {'k': 'f', 'c': 1, 'w': 1, 'g': [24, 0, 10, 12]},
+       {'k': 'b', 'c': 0, 'w': 1, 'g': [14, 12, 10, 12]}, {'k': 'f', 'c': 1, 'w': 1, 'lbl': 'Servo 19', 'g': [24, 12, 10, 12]},
+       {'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'mx': 1, 'jc': dict(JC, ax='x'), 'g': [34, 0, 14, 24]}]
+def seed(board):
+    cfg = {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [30, 6, 6], 'hubA': [{'a': 'C4:7F:51:00:00:09', 'n': 'Mibot'}, None, None], 'board': board}
+    cfg['dgv'] = 2
+    st = {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Mi robot', 'cfg': cfg}], 'prefs': {'seen': True}}
+    return "localStorage.setItem('mk6v2'," + json.dumps(json.dumps(st)) + ");"
+HI = ("window.__hi=[{mi:1,mv:12400,bat:94,chg:0,beat:1,rd:1,test:0,xy:[128,128],wm:1,wr:[120,0]}];"
+      "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(j){};")
+ERRS = []
 
-async def box(pg, name):
-    await pg.wait_for_timeout(400)
-    el = await pg.query_selector('#chCard details.adv')
-    await el.scroll_into_view_if_needed()
-    # bars and toasts that float over the page would cover the box in a tall picture
-    await pg.evaluate("[...document.querySelectorAll('body *')].forEach(e=>{var p=getComputedStyle(e).position;if((p==='fixed'||p==='sticky')&&!e.closest('#chCard')) e.style.visibility='hidden'})")
-    await el.screenshot(path=os.path.join(OUT, name))
+async def one(b, nm, W, H, D, board, fn, name):
+    ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D)
+    pg = await ctx.new_page()
+    pg.on('pageerror', lambda e: ERRS.append(name + ': ' + str(e)))
+    await pg.add_init_script(g['STUB'] + seed(board) + HI)
+    await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')")
+    await pg.wait_for_timeout(1800)
+    await pg.evaluate("(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove();document.querySelectorAll('.toast,#toast').forEach(e=>e.hidden=true)})()")
+    if fn == 'ctl':
+        r = await pg.evaluate("(function(){var p=document.querySelector('.padw .pad');if(!p) return null;var b=p.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.height/2]})()")
+        if r:
+            await pg.mouse.move(r[0], r[1]); await pg.mouse.down(); await pg.mouse.move(r[0], r[1] - r[2] * 0.45, steps=5)
+            await pg.wait_for_timeout(900)
+    elif fn == 'set':
+        await pg.evaluate("[...document.querySelectorAll('.mic-tb [data-mic=sl]')].filter(b=>b.offsetParent)[0].click()"); await pg.wait_for_timeout(300)
+    elif fn == 'box':
+        await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(900)
+    if fn in ('ctl', 'set', 'box'):
+        await pg.add_script_tag(content=SK)
+        print('SK', name, await pg.evaluate("f=>window.mk6SkSv[f]()", fn))
+    await pg.wait_for_timeout(500)
+    over = await pg.evaluate("(function(){return [...document.querySelectorAll('.mic-pg *, .bdw, #sksvBox *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className).slice(0,5)})()")
+    print('CHECK', name, 'overflow:', over, 'servo box:', await pg.evaluate("!!document.getElementById('sksvBox')"))
+    print('XDBG', name, await pg.evaluate("(function(){var g=document.getElementById('boardGrid');return document.documentElement.className+' | grid '+(g?JSON.stringify(g.getBoundingClientRect())+' '+g.getAttribute('style'):'none')+' | '+[...document.querySelectorAll('.bdw')].map(w=>w.dataset.k+':'+Math.round(w.getBoundingClientRect().width)+'x'+Math.round(w.getBoundingClientRect().height)+' '+(w.getAttribute('style')||'')).join(' ; ')+''})()"))
+    await pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(e=>{e.hidden=true;e.style.display='none'})")
+    await pg.screenshot(path=os.path.join(OUT, name), animations='disabled')
+    await ctx.close()
 
 async def main():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
-        ctx, pg = await g['page'](b, 390, 844)
-        await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
-        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
-        await pg.evaluate("__t.C.hubs=[0,1,2];__t.save();__t.switchProfile(__t.store.active)"); await pg.wait_for_timeout(300)
-        await pg.evaluate("window.MK6Bridge.hallPos=function(){};window.MK6Bridge.hallZero=function(){}")
-        await pg.evaluate("document.getElementById('hubT0').value='16';document.getElementById('hubT0').dispatchEvent(new Event('change',{bubbles:true}))"); await pg.wait_for_timeout(300)
-        await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200)
-        await pg.evaluate("document.getElementById('mCh').click()"); await pg.wait_for_timeout(300)
-        await pg.evaluate("mk6ChOpen(0)"); await pg.wait_for_timeout(400)
-        set_ = "([c,v])=>{var x=document.querySelector('.hmbox '+c);x.value=v;x.dispatchEvent(new Event('change',{bubbles:true}))}"
-        await pg.evaluate(set_, ['.hm', '1'])
-        await pg.evaluate(set_, ['.ha', '-60']); await pg.evaluate(set_, ['.hb', '90'])
-        await box(pg, '1-servo-not-connected.png')
-        await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(600)
-        await pg.evaluate("mk6ChOpen(0)"); await pg.wait_for_timeout(500)
-        await pg.evaluate("onHallPos(0,0,32917)")
-        await pg.evaluate("var x=document.querySelector('.hmbox .hsym');x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))")
-        await pg.evaluate("var x=document.querySelector('.hmbox .ht');x.value='45';x.dispatchEvent(new Event('input',{bubbles:true}))")
-        await box(pg, '2-servo-connected-test.png')
-        await pg.evaluate("var x=document.querySelector('.hmbox .ht');x.dispatchEvent(new Event('change',{bubbles:true}))")
-        await pg.evaluate(set_, ['.hm', '2'])
-        await box(pg, '3-end-stops.png')
-        await pg.evaluate(set_, ['.hm', '1'])
-        await pg.evaluate("document.querySelector('.hmbox .hmr [data-r=\"1\"]').click()")
-        await box(pg, '4-servo-high-range.png')
-        # build 272: Home with three hubs, Hub 2 chosen (the yellow pill slid there)
-        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300)
-        await pg.evaluate("document.querySelectorAll('#nhTabs button')[1]&&document.querySelectorAll('#nhTabs button')[1].click()"); await pg.wait_for_timeout(700)
-        await pg.evaluate("[...document.querySelectorAll('body *')].forEach(e=>{var p=getComputedStyle(e).position;if((p==='fixed'||p==='sticky')) e.style.visibility='hidden'})")
-        el = await pg.query_selector('#nhTabs')
-        if el:
-            await el.screenshot(path=os.path.join(OUT, '5-home-hub-tabs.png'))
-        print('errors:', pg.errors)
-        await ctx.close(); await b.close()
-    print(sorted(os.listdir(OUT)))
-    # the pictures also go into the log as base64 lines (SHOT name:part:text), for readers who can't open the artifact
-    import base64
+        for nm, (W, H, D) in LAY.items():
+            land = W > H
+            jobs = ([(NEW, 'ctl', '1-ctl'), (NOW, 'set', '2-set')] if land else []) + ([(NOW, 'box', '3-box')] if nm in ('redmi-port', 'oppo-port', 'narrow-port', 'redmi-land') else [])
+            if nm == 'redmi-port': jobs.insert(0, (NEW, 'ctl', '1-ctl'))
+            for board, fn, tag in jobs:
+                try:
+                    await one(b, nm, W, H, D, board, fn, 'sv-%s-%s.png' % (tag, nm))
+                except Exception as e:
+                    print('failed', tag, nm, str(e)[:300])
+        await b.close()
+    print('errors:', ERRS[:10])
     for n in sorted(os.listdir(OUT)):
+        if not n.startswith('sv-'): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):
             print('SHOT %s:%d:%s' % (n, k // 4000, t[k:k + 4000]))
