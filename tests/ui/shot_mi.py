@@ -42,7 +42,7 @@ async def one(b, nm, W, H, D, board, fn, name):
             await pg.mouse.move(r[0], r[1]); await pg.mouse.down(); await pg.mouse.move(r[0], r[1] - r[2] * 0.45, steps=5)
             await pg.wait_for_timeout(900)
             # the right stick has no finger on it: its knob stays in the middle
-            await pg.evaluate("(function(){var p=[...document.querySelectorAll('.padw .pad')];if(p.length<2) return;var l=p[p.length-1],c=l.cloneNode(true);l.replaceWith(c);var k=c.querySelector('.knob');if(k){k.style.transform='translate(0,0)';k.classList.add('rest')}})()")
+            await pg.add_style_tag(content='#boardGrid > .padw:last-child .knob{transform:translate(0,0)!important}#boardGrid > .padw:last-child .parw{opacity:0!important}')
             await pg.wait_for_timeout(200)
     await pg.wait_for_timeout(500)
     over = await pg.evaluate("(function(){return [...document.querySelectorAll('.skmi-ov *, .bdw')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className).slice(0,5)})()")
