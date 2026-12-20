@@ -36,12 +36,18 @@ async def main2():
     async with g['async_playwright']() as p:
         b = await p.chromium.launch()
         for nm, (W, H, D) in LAY.items():
+            land = W > H
             ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D)
             pg = await ctx.new_page(); pg.errors = []
             pg.on('pageerror', lambda e: pg.errors.append(str(e)))
             await pg.add_init_script(g['STUB'] + SEED + HI)
             await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
             await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+            if land:
+                # landscape is the driving screen: the joystick and the top bar with the Mi hub's battery
+                await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1800)
+                await shot(pg, 'b309-6-drive-%s.png' % nm)
+                await ctx.close(); continue
             # 1 · Find hub lists the robot
             await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(500)
             await pg.evaluate("document.querySelector('#hAddr button').click()"); await pg.wait_for_timeout(1500)

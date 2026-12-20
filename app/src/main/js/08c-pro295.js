@@ -108,7 +108,7 @@
   window.p2Pill=function(pl,hbl){var on=!!(S.connected&&hbl>=0);pl.classList.toggle('p2lg',on);
     var r=pl.querySelector('.p2pr');if(!r){r=document.createElement('span');r.className='p2pr';r.setAttribute('aria-hidden','true');var n=document.createElement('span');n.className='p2nm';n.innerHTML='<b></b><small></small>';
       var pr=pl.querySelector('.prings');pl.insertBefore(r,pr);pl.insertBefore(n,pr)}
-    if(!on) return;var s=-1;activeSlots().forEach(function(q,h){var d=lgInf(h);if(d&&d.lego&&d.bat===hbl&&s<0) s=q});
+    if(!on) return;var s=-1;activeSlots().forEach(function(q,h){var d=lgInf(h);if(d&&(d.lego||d.mi)&&d.bat===hbl&&s<0) s=q});
     var low=lgLowAt(hbl),c=low?'#E24B4A':hbl<=40?'#EF9F27':'#1D9E75';
     p2Set(r,'<svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(150,160,175,.25)" stroke-width="4"/>'+(hbl>0?'<path d="'+p2Arc(20,20,16,0,Math.max(4,hbl*3.6))+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" filter="url(#p2gl)"/>':'')+
       '<text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+(low?'#ff8a89':'#eef0f2')+'">'+hbl+'</text></svg>');

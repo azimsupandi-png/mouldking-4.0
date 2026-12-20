@@ -10798,7 +10798,7 @@ return API;
   window.p2Pill=function(pl,hbl){var on=!!(S.connected&&hbl>=0);pl.classList.toggle('p2lg',on);
     var r=pl.querySelector('.p2pr');if(!r){r=document.createElement('span');r.className='p2pr';r.setAttribute('aria-hidden','true');var n=document.createElement('span');n.className='p2nm';n.innerHTML='<b></b><small></small>';
       var pr=pl.querySelector('.prings');pl.insertBefore(r,pr);pl.insertBefore(n,pr)}
-    if(!on) return;var s=-1;activeSlots().forEach(function(q,h){var d=lgInf(h);if(d&&d.lego&&d.bat===hbl&&s<0) s=q});
+    if(!on) return;var s=-1;activeSlots().forEach(function(q,h){var d=lgInf(h);if(d&&(d.lego||d.mi)&&d.bat===hbl&&s<0) s=q});
     var low=lgLowAt(hbl),c=low?'#E24B4A':hbl<=40?'#EF9F27':'#1D9E75';
     p2Set(r,'<svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(150,160,175,.25)" stroke-width="4"/>'+(hbl>0?'<path d="'+p2Arc(20,20,16,0,Math.max(4,hbl*3.6))+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" filter="url(#p2gl)"/>':'')+
       '<text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+(low?'#ff8a89':'#eef0f2')+'">'+hbl+'</text></svg>');
@@ -11192,6 +11192,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:309,items:[["new","Xiaomi Mi Robot Builder hub: Find hub lists it (Bluetooth name Mibot), it connects directly with port A as the left wheel and B as the right wheel, and the top bar shows its battery."],["new","Settings, Hubs: a Mi Robot Builder box with battery and volts, the drive reading (Throttle + turn, or Left wheel + right wheel) and Test drive reading, which drives X forward for 1 second and asks what the robot did."],["new","The app warns when the robot's charger is plugged in (its motors are locked) and never sends the two messages that can start the motors by themselves or erase the balance calibration."]]},
     {b:308,items:[["fix","Swipe to other pairs works again on a Joystick, XY pad or D-pad set the other way round (B+A, like Steering / Drive), and its pair dots show."]]},
     {b:307,items:[["fix","Dashboard: a horizontal slider's knob sits on the middle of its track."],["better","Switch (SPDT) widget removed. Saved layouts drop it; its two outputs stay as they are."],["better","Auto-stop timer: the box fills its widget and the text keeps clear of the box's rounded edge."],["better","Light and on/off switches: bigger LED."]]},
     {b:306,items:[["better","Joystick and XY pad: smaller knobs (26% of the pad, was 38%), still growing with the widget, and more room to move."],["better","XY pad: the knob has a shadow and glows when pushed, like the Joystick knob, and the pad fills more of its widget."]]},
