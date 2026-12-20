@@ -101,6 +101,20 @@ public final class MiTest {
         got = j.add(az);
         eq("01 04 joined", got.size(), 1);
 
+        // build 312: speed byte as GitMarkLab's web tool sends it (101 - speed), and messages typed as hex
+        eq("speed 50", MiProtocol.rotateSpeed(50), 51);
+        eq("speed -50", MiProtocol.rotateSpeed(-50), -51);
+        eq("speed 100", MiProtocol.rotateSpeed(100), 1);
+        eq("speed 1", MiProtocol.rotateSpeed(1), 100);
+        eq("rotate 1 at 50% one turn", MiProtocol.hex(MiProtocol.rotate(1, MiProtocol.rotateSpeed(50), 360)).substring(0, 23), "55 02 02 04 01 33 01 68");
+        eq("typed mode 1", MiProtocol.hex(MiProtocol.fromHex("02 05 01 01")), MiProtocol.hex(MiProtocol.mode(1)));
+        eq("typed with 55 and 0x", MiProtocol.hex(MiProtocol.fromHex("55 0x02 02 04 01 33 01 68")), MiProtocol.hex(MiProtocol.rotate(1, 51, 360)));
+        eq("typed group 6 refused", MiProtocol.fromHex("06 00 00 01 00"), null);
+        eq("typed group 5 refused", MiProtocol.fromHex("55 05 01"), null);
+        eq("typed junk refused", MiProtocol.fromHex("02 zz 01"), null);
+        eq("typed too short", MiProtocol.fromHex("02 05"), null);
+        eq("typed too long", MiProtocol.fromHex("02 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"), null);
+
         // the hub list: X2=address is a Mi robot with ports A and B
         HubSpec s = HubSpec.parse("X2=aa:bb:cc:dd:ee:01");
         eq("mi parses", s != null, true);

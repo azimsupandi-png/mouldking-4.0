@@ -105,6 +105,38 @@ final class MiProtocol {
         return frame(0x02, 0x02, 0x04, id & 0xFF, s & 0xFF, (d >> 8) & 0xFF, d & 0xFF);
     }
 
+    /**
+     * Build 312: the speed byte of {@link #rotate} from a speed in % (-100..100). GitMarkLab's web tool (the one that
+     * turned a real motor) sends 101 - speed, so 100% is byte 1 and 1% is byte 100; the sign is the direction.
+     */
+    static int rotateSpeed(int percent) {
+        int p = Math.max(-100, Math.min(100, percent));
+        if (p == 0) return 0;
+        int mag = 101 - Math.abs(p);
+        return p > 0 ? mag : -mag;
+    }
+
+    /**
+     * Build 312: a message the user typed as hex: the bytes after 0x55 (group, type, command, data...). Null when it
+     * can't be read, is longer than 17 bytes or is a blocked group.
+     */
+    static byte[] fromHex(String text) {
+        if (text == null) return null;
+        String[] t = text.trim().toLowerCase(java.util.Locale.US).replace(",", " ").split("\\s+");
+        java.util.List<Integer> b = new java.util.ArrayList<>();
+        for (String s : t) {
+            if (s.isEmpty()) continue;
+            if (s.startsWith("0x")) s = s.substring(2);
+            if (!s.matches("[0-9a-f]{1,2}")) return null;
+            b.add(Integer.parseInt(s, 16));
+        }
+        if (!b.isEmpty() && b.get(0) == 0x55) b.remove(0);
+        if (b.size() < 3 || b.size() > 17) return null;
+        int[] data = new int[b.size() - 3];
+        for (int i = 0; i < data.length; i++) data[i] = b.get(3 + i);
+        return frame(b.get(0), b.get(1), b.get(2), data);
+    }
+
     /** Build 310: the motor id from "motor done" (55 02 02 05 ID), else -1. */
     static int motorDone(byte[] m) {
         if (!valid(m) || (m[1] & 0xFF) != 0x02 || (m[2] & 0xFF) != 0x02 || (m[3] & 0xFF) != 0x05) return -1;

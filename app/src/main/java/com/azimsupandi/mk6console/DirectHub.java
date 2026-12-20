@@ -45,6 +45,8 @@ interface DirectHub {
     default boolean test() { return false; }
     /** Build 310: Mi Robot Builder port test: turn motor id (1-4) a quarter turn, dir 1 / -1; dir 0 stops it. */
     default boolean motorTest(int id, int dir) { return false; }
+    /** Build 312: Mi Robot Builder: send a message the user typed as hex (blocked groups refused). */
+    default boolean sendRaw(String hex) { return false; }
     /** Servo {lo, hi, speed %, centre} and end stops {hi, lo} per port in position units, null = off. */
     void configure(double[][] servoCfg, int[][] endCfg);
     void setStallMode(int mode);

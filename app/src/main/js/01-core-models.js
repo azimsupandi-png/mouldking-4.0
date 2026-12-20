@@ -537,6 +537,8 @@ try{
     d.mird=HSLOTS.map(function(k){return Array.isArray(c.mird)&&+c.mird[k]===1?1:0});
     // build 311: Mi write mode per hub slot: 0 with response (default, like the projects that drove a real robot), 1 without
     d.miwm=HSLOTS.map(function(k){return Array.isArray(c.miwm)&&+c.miwm[k]===1?1:0});
+    // build 312: Mi motors armed (mode 1) when connected: 1 on (default), 0 off
+    d.miarm=HSLOTS.map(function(k){return Array.isArray(c.miarm)&&+c.miarm[k]===0?0:1});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
     d.pcl=[];for(var cq=0;cq<NMAX;cq++) d.pcl.push(Array.isArray(c.pcl)&&+c.pcl[cq]===50?50:20);
@@ -781,7 +783,7 @@ try{
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
       // build 309: a Mi robot has no servo or end stops; only its drive reading (0 throttle + turn, 1 left + right wheel)
-      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0,wm:C.miwm&&C.miwm[s]===1?1:0});return}
+      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0,wm:C.miwm&&C.miwm[s]===1?1:0,arm:C.miarm&&C.miarm[s]===0?0:1});return}
       for(var p=0;p<hubPorts(s);p++){
         // position units per turn: LEGO motors report whole degrees (build 273)
         var c=C.ch[s*PER+p],u=isLego(s)?360:partOf(s*PER+p)==='xl'?590000:395000;

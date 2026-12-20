@@ -62,9 +62,17 @@ final class MiHub implements DirectHub {
     /** Build 310: port test: motor id (1-4), stage (0 off, 1 switching to single-motor mode, 2 turning), the id the robot said is done. */
     private int portId, portStage, portDone = -1;
     private long portUntil;
-    static final int PORT_SPEED = 60;
-    static final int PORT_DEG = 90;
-    static final long PORT_MODE_WAIT_MS = 1000L, PORT_END_MS = 4500L;
+    /** Build 312: 50 % (byte 51, as GitMarkLab's web tool sends it) for one whole turn, so a turning motor is easy to see. */
+    static final int PORT_SPEED = 50;
+    static final int PORT_DEG = 360;
+    static final long PORT_MODE_WAIT_MS = 1200L, PORT_END_MS = 6000L;
+    /**
+     * Build 312: "arm" the motors (mode 1) as soon as the link is up and keep them armed, like GitMarkLab's web tool:
+     * its note says the motors react to driving and to single-motor commands only after mode 1. Builds 309-311 never
+     * armed for driving and switched back to mode 0 after each port test.
+     */
+    private boolean arm = true;
+    private long armedAt;
     /** Build 310: the last messages from the robot other than its heartbeat, newest last, as hex. */
     private final ArrayDeque<String> rxLog = new ArrayDeque<>();
     /** Build 311: notifications that come in pieces are joined back into whole messages. */
@@ -105,6 +113,7 @@ final class MiHub implements DirectHub {
             for (String r : rxLog) rx.put(r);
             o.put("rx", rx);
             o.put("wm", writeMode);
+            o.put("arm", arm ? 1 : 0);
             o.put("wr", new org.json.JSONArray().put(writesOk).put(writesFailed));
             return o.toString();
         } catch (org.json.JSONException e) {
@@ -123,6 +132,16 @@ final class MiHub implements DirectHub {
                     ? MiProtocol.READ_LEFT_RIGHT : MiProtocol.READ_THROTTLE_TURN;
             if (rd != reading) ConnLog.add("Mi robot " + address + ": drive reading " + (rd == 1 ? "left + right wheel" : "throttle + turn"));
             reading = rd;
+            boolean ar = q.optInt("arm", 1) != 0;
+            if (ar != arm) {
+                ConnLog.add("Mi robot " + address + ": motors " + (ar ? "armed" : "not armed"));
+                arm = ar;
+                if (linked && !closed) {
+                    once.addLast(MiProtocol.mode(ar ? 1 : 0));
+                    if (ar) armedAt = SystemClock.uptimeMillis();
+                    pump();
+                }
+            }
             int wm = q.optInt("wm", 0) == 1 ? 1 : 0;
             if (wm != writeMode) ConnLog.add("Mi robot " + address + ": write " + (wm == 1 ? "without response" : "with response"));
             writeMode = wm;
@@ -163,9 +182,11 @@ final class MiHub implements DirectHub {
         portDir = dir > 0 ? 1 : -1;
         portUntil = SystemClock.uptimeMillis() + PORT_END_MS + 500L;
         ConnLog.add("Mi robot " + address + ": port test, motor " + id + (portDir > 0 ? " forward" : " back"));
-        once.addLast(MiProtocol.mode(1));
+        // already armed for over a second: turn at once; else arm and wait, as the web tool does
+        long wait = arm && armedAt > 0 && SystemClock.uptimeMillis() - armedAt > PORT_MODE_WAIT_MS ? 50L : PORT_MODE_WAIT_MS;
+        if (wait > 50L) once.addLast(MiProtocol.mode(1));
         pump();
-        main.postDelayed(portTurn, PORT_MODE_WAIT_MS);
+        main.postDelayed(portTurn, wait);
         main.postDelayed(portEnd, PORT_END_MS);
         return true;
     }
@@ -177,7 +198,7 @@ final class MiHub implements DirectHub {
         public void run() {
             if (closed || portStage != 1) return;
             portStage = 2;
-            byte[] m = MiProtocol.rotate(portId, portDir * PORT_SPEED, PORT_DEG);
+            byte[] m = MiProtocol.rotate(portId, MiProtocol.rotateSpeed(portDir * PORT_SPEED), PORT_DEG);
             ConnLog.add("Mi robot " + address + ": sent " + MiProtocol.hex(m));
             once.addLast(m);
             pump();
@@ -194,11 +215,24 @@ final class MiHub implements DirectHub {
         portUntil = 0;
         if (closed || (!was && !"stopped".equals(why))) return;
         once.clear();
-        once.addLast(MiProtocol.mode(0));
-        once.addLast(MiProtocol.stop());
         once.addLast(MiProtocol.stopAll());
+        once.addLast(MiProtocol.stop());
+        // build 312: armed stays armed (mode 1); only a test without arming goes back to mode 0
+        if (!arm) once.addLast(MiProtocol.mode(0));
         ConnLog.add("Mi robot " + address + ": port test " + why);
         pump();
+    }
+
+    /** Build 312: send a message the user typed (hex after 0x55). Blocked groups and bad text are refused. */
+    @Override
+    public boolean sendRaw(String hex) {
+        if (!linked || closed || liveNonZero) return false;
+        byte[] m = MiProtocol.fromHex(hex);
+        if (m == null) return false;
+        ConnLog.add("Mi robot " + address + ": typed message " + MiProtocol.hex(m));
+        once.addLast(m);
+        pump();
+        return true;
     }
 
     @Override public boolean isLinked() { return linked && !closed; }
@@ -304,7 +338,7 @@ final class MiHub implements DirectHub {
         main.removeCallbacks(portEnd);
         if (ready && gatt != null && rx != null) {
             once.clear();
-            if (portStage != 0 || portUntil > 0) once.addLast(MiProtocol.mode(0));
+            if (arm || portStage != 0 || portUntil > 0) once.addLast(MiProtocol.mode(0));
             once.addLast(MiProtocol.stop());
             once.addLast(MiProtocol.stop());
             ConnLog.add("Mi robot " + address + ": stopping");
@@ -402,6 +436,8 @@ final class MiHub implements DirectHub {
         }
         // build 310: a port test owns the robot until it ends; no drive message in between
         if (portUntil > now) return;
+        // build 312: give the robot a moment after arming before the first drive message
+        if (arm && now - armedAt < PORT_MODE_WAIT_MS) return;
         int x, y;
         if (testUntil > now) {
             x = MiProtocol.CENTRE + TEST_OFFSET;
@@ -497,6 +533,10 @@ final class MiHub implements DirectHub {
         ConnLog.add("Mi robot " + address + ": linked");
         once.addLast(MiProtocol.hello());
         once.addLast(MiProtocol.connect());
+        if (arm) {
+            once.addLast(MiProtocol.mode(1));
+            armedAt = SystemClock.uptimeMillis();
+        }
         listener.onSmartPorts(this, new boolean[2]);
         listener.onState(this, ACTIVE, null);
         main.removeCallbacks(loop);

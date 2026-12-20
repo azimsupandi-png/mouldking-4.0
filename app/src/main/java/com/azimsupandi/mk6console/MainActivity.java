@@ -1618,6 +1618,27 @@ public class MainActivity extends Activity {
             return out[0];
         }
 
+        /** Build 312: Mi Robot Builder: send a message typed as hex (bytes after 0x55); blocked groups refused. */
+        @JavascriptInterface
+        public boolean hubSendRaw(int h, String hex) {
+            if (h < 0 || h > 5 || hex == null || hex.length() > 80) return false;
+            final boolean[] out = {false};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    out[0] = mk6.sendRaw(h, hex);
+                } finally {
+                    done.countDown();
+                }
+            });
+            try {
+                done.await(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return out[0];
+        }
+
         /** Build 268: make where the smart motor is now its zero (command 8). */
         @JavascriptInterface
         public void hallZero(int h, int port) {

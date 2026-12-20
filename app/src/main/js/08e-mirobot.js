@@ -14,13 +14,20 @@
     if(!dir){MI.k='';toast('Port test stopped.',2000);return}
     if(!ok){toast('Let go of every control and wait for the last test to end, then try again.',4000);return}
     if(!MI.ran[s]) MI.ran[s]={};MI.ran[s][id]=Date.now();MI.k='';feedback('ok');
-    toast('Port '+L[id-1]+': motor '+id+' turns a quarter turn in about 1 second.',3000);
+    toast('Port '+L[id-1]+': motor '+id+' turns one whole turn at 50% in about 1 second.',3000);
   }
   function miPortRes(s){var r=MI.res[s]||{};return MI_PORTS.map(function(q){var v=r[q[0]];return q[1]+' '+(v==='y'?'\u2713':v==='o'?'other':v==='n'?'\u2717':'\u2013')}).join('   ')}
   var MI_RD=[[0,'Throttle + turn'],[1,'Left wheel + right wheel']];
   // build 311: how the app writes to the hub. Build 310 wrote without response and Azim's hub did nothing;
   // the projects that drove a real robot write with response.
   var MI_WM=[[0,'With response'],[1,'Without response']];
+  // build 312: the motors take commands only after they are armed (mode 1), as GitMarkLab's web tool does on connect
+  var MI_ARM=[[1,'On when connected'],[0,'Off']];
+  function miSetArm(s,v){if(!Array.isArray(C.miarm)) C.miarm=[1,1,1];C.miarm[s]=v===0?0:1;save();if(S.connected) sendHallCfg();MI.k=''}
+  function miRaw(s,txt){var h=activeSlots().indexOf(s),ok=false;if(!S.connected){toast('Connect the hub first.');return}
+    if(S.estop){toast('Release E-Stop first.');return}
+    try{ok=!!(NB&&NB.hubSendRaw&&NB.hubSendRaw(h,String(txt||'')))}catch(_){ok=false}
+    toast(ok?'Sent. Its reply shows in Messages.':'Not sent: type the bytes after 55 as hex, for example 02 05 01 01. Two kinds the app never sends.',4500);MI.k=''}
   function miSetWm(s,v){if(!Array.isArray(C.miwm)) C.miwm=[0,0,0];C.miwm[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miSlots(){return activeSlots().filter(function(s){return isMi(s)})}
   function miSetRd(s,v){if(!Array.isArray(C.mird)) C.mird=[0,0,0];C.mird[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
@@ -37,8 +44,8 @@
     var bx=$('#miBox');if(!bx) return;var sl=miSlots();
     bx.hidden=!sl.length;if(!sl.length){if(bx.innerHTML) bx.innerHTML='';MI.k='';return}
     var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|'),(d.wr||[]).join('/')].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
-    if(MI.k===key||bx.contains(document.activeElement)&&document.activeElement.tagName==='SELECT') return;MI.k=key;
+    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),(C.miarm||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
+    if(MI.k===key||bx.contains(document.activeElement)&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName)) return;MI.k=key;
     bx.innerHTML='<p class="hst-h">Mi Robot Builder</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
       var card=document.createElement('div');card.className='lg-hub mi-hub';
@@ -48,6 +55,7 @@
       st.textContent=!S.connected?'Not connected':!ok?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%  \u00b7  '+(d.mv/1000).toFixed(2)+' V':'Battery: waiting');
       if(ok&&lgLowAt(d.bat)) st.classList.add('low');top.appendChild(st);card.appendChild(top);
       if(ok&&d.chg===1){var cw=document.createElement('p');cw.className='mi-warn';cw.textContent='Charger plugged in: the robot locks its motors until you unplug it.';card.appendChild(cw)}
+      card.appendChild(lgSel('Arm motors',MI_ARM,C.miarm&&C.miarm[s]===0?0:1,function(v){miSetArm(s,+v);toast(+v===0?'Motors not armed: driving may do nothing.':'Motors armed when connected.',3000)}));
       card.appendChild(lgSel('Write mode',MI_WM,C.miwm&&C.miwm[s]===1?1:0,function(v){miSetWm(s,+v);toast(+v===1?'Write mode: without response.':'Write mode: with response.',3000)}));
       if(ok&&Array.isArray(d.wr)){var wr=document.createElement('p');wr.className='mi-wr';wr.textContent='Writes: '+d.wr[0]+' accepted \u00b7 '+d.wr[1]+' refused';if(d.wr[1]>0) wr.classList.add('bad');card.appendChild(wr)}
       card.appendChild(lgSel('Drive reading',MI_RD,rd,function(v){miSetRd(s,+v);MI.ask[s]=false;toast(+v===1?'Drive reading: left wheel + right wheel.':'Drive reading: throttle + turn.',3000)}));
@@ -68,7 +76,7 @@
       bx.appendChild(card)});
     var n1=document.createElement('p');n1.className='note';
     n1.textContent='Plug the left wheel into A and the right wheel into B. Test drive reading sends X forward for 1 second with Y in the middle: give the robot space in front of it. If it rolls forward, keep Throttle + turn. If only wheel A turns, pick Left wheel + right wheel. A stick mixed to A and B drives the same way in both.';
-    var n3=document.createElement('p');n3.className='note';n3.textContent='Port test switches the hub to single-motor mode for a moment and turns one motor a quarter turn, slowly. C and D try motor 3 and 4: that is a guess, so tell Claude what moved and send a picture of the Messages list. If nothing moves, try Write mode Without response and test again.';
+    var n3=document.createElement('p');n3.className='note';n3.textContent='Arm motors puts the hub in single-motor mode when it connects, which the open notes say the motors need before they take any command. Port test turns one motor one whole turn at 50%. C and D try motor 3 and 4: that is a guess, so tell Claude what moved and send a picture of the Messages list.';
     bx.appendChild(n1);bx.appendChild(n3);
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
@@ -87,7 +95,7 @@
       b.disabled=!ok||(o[0]!==0&&run);b.addEventListener('click',function(){miPortTest(s,cur,o[0])});row.appendChild(b)});
     w.appendChild(row);
     var st=document.createElement('p');st.className='mi-pst';var id=pt[0],tried=MI.ran[s]&&MI.ran[s][cur];
-    st.textContent=!ok?'Connect the hub to test a port.':pt[1]===1?'Port '+L[id-1]+': switching the hub to single-motor mode\u2026':pt[1]===2?'Port '+L[id-1]+': motor '+id+' sent a quarter turn\u2026':
+    st.textContent=!ok?'Connect the hub to test a port.':pt[1]===1?'Port '+L[id-1]+': switching the hub to single-motor mode\u2026':pt[1]===2?'Port '+L[id-1]+': motor '+id+' sent one turn at 50%\u2026':
       !tried?'Port '+L[cur-1]+' sends motor '+cur+(cur>2?', a guess: nobody has published C and D yet.':'.'):id===cur&&pt[2]===cur?'The hub says motor '+cur+' finished.':'No \u201cfinished\u201d answer from the hub for motor '+cur+'.';
     w.appendChild(st);
     // after a test of this port: what did you see?
@@ -100,6 +108,11 @@
     var rx=ok&&Array.isArray(d.rx)?d.rx:[],dt=document.createElement('details');dt.className='mi-rx';dt.open=!!MI.rxOpen;
     dt.innerHTML='<summary></summary><pre></pre>';dt.querySelector('summary').textContent='Messages: > sent, < from the hub ('+rx.length+')';dt.querySelector('pre').textContent=rx.length?rx.join('\n'):'Nothing yet.';
     dt.addEventListener('toggle',function(){MI.rxOpen=dt.open});w.appendChild(dt);
+    // build 312: send your own message (hex after 55), for trying what Claude suggests without a new build
+    var rw=document.createElement('details');rw.className='mi-rx mi-raw';rw.open=!!MI.rawOpen;rw.innerHTML='<summary>Send a message (advanced)</summary><div class="mi-rawr"><input class="txt" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Message bytes after 55, in hex"><button type="button" class="btn">Send</button></div>';
+    var ri=rw.querySelector('input');ri.value=MI.rawTxt||'';ri.placeholder='02 05 01 01';ri.addEventListener('input',function(){MI.rawTxt=ri.value});
+    rw.querySelector('button').disabled=!ok;rw.querySelector('button').addEventListener('click',function(){miRaw(s,ri.value)});
+    rw.addEventListener('toggle',function(){MI.rawOpen=rw.open});w.appendChild(rw);
     card.appendChild(w)}
   setInterval(function(){if(!document.hidden&&V2.v==='h-hubs') miBoxPaint()},300);
   // the robot says its charger is plugged in: its motors are locked
@@ -130,6 +143,7 @@
     '.mi-pst{margin:8px 0 0;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.mi-pres{margin:6px 0 0;font:600 12px var(--f-mono,monospace);color:var(--muted)}'+
     '.mi-pans{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}.mi-pans .btn{white-space:normal;text-align:left}'+
     '.mi-rx{margin:8px 0 0;font-size:12.5px}.mi-rx summary{cursor:pointer;color:var(--muted)}.mi-rx pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px var(--f-mono,monospace);color:var(--muted)}'+
+    '.mi-rawr{display:flex;gap:6px;margin:6px 0 0}.mi-rawr input{flex:1 1 auto;min-width:0;font:12px var(--f-mono,monospace)}.mi-rawr .btn{flex:none}'+
     '.mi-wr{margin:4px 0 2px;font:600 11.5px var(--f-mono,monospace);color:var(--muted)}.mi-wr.bad{color:#ff8a87}'+
     '.mi-wire{margin:8px 0}.mi-wire p{margin:6px 0 0;font-size:13px;color:var(--muted)}';
     document.head.appendChild(st)})();
