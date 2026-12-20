@@ -11,22 +11,22 @@ var CSS=[
 '.skmi-rot{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;border:2px solid #ffc400;background:#14181f;color:#ffc400;display:flex;align-items:center;justify-content:center;z-index:5;box-shadow:0 0 8px rgba(255,196,0,.35)}',
 '.skmi-rot svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
 '.skmi-ov{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0d1014 repeating-linear-gradient(45deg,#11151a 0 6px,#0d1014 6px 12px);overflow:auto;padding:10px 14px 14px;box-sizing:border-box;color:#e8e8ea;font-family:system-ui,sans-serif}',
-'.skmi-h{display:flex;align-items:center;gap:10px;margin:0 0 8px}',
+'.skmi-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}','.skmi-h .skmi-new{position:static;font-size:10px}',
 '.skmi-h b{color:#ffc400;text-transform:uppercase;letter-spacing:.06em;font-size:15px;border-left:4px solid #ffc400;padding-left:8px}',
 '.skmi-h small{color:#8a93a0;font-size:12px;flex:1;min-width:0}',
 '.skmi-card{border-radius:22px;padding:3px;background:linear-gradient(145deg,#e6e9ef,#6b7280 40%,#2b303a 70%,#9aa3b0)}',
-'.skmi-in{border-radius:19px;background:linear-gradient(180deg,#1d222b,#12151b);padding:10px 12px}',
-'.skmi-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 10px;align-items:center}',
+'.skmi-in{border-radius:19px;background:linear-gradient(180deg,#1d222b,#12151b);padding:6px 12px 8px}',
+'.skmi-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px 10px;align-items:center}',
 '.skmi-grid .hd{color:#8a93a0;font-size:12px;font-weight:600;text-align:center}',
 '.skmi-dir{display:flex;align-items:center;gap:6px;color:#e8e8ea;font-weight:600;font-size:14px;white-space:nowrap}',
 '.skmi-dir svg{width:18px;height:18px;fill:#ffd84a}',
 '.skmi-seg{display:flex;border:1px solid #3a414d;border-radius:12px;overflow:hidden;background:#0f1217;min-width:0}',
-'.skmi-seg span{flex:1;text-align:center;padding:7px 2px;font-size:12px;color:#aab2bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
+'.skmi-seg span{flex:1;text-align:center;padding:5px 2px;font-size:12px;color:#aab2bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
 '.skmi-seg span+span{border-left:1px solid #3a414d}',
 '.skmi-seg span.on{background:#ffc400;color:#111;font-weight:700}',
 '.skmi-seg span.off.on{background:#5b6474;color:#fff}',
-'.skmi-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}',
-'.skmi-btn{flex:1;min-width:120px;border-radius:14px;border:1px solid #3a414d;background:#1a1f27;color:#e8e8ea;padding:10px;text-align:center;font-weight:600;font-size:13px}',
+'.skmi-row{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}',
+'.skmi-btn{flex:1;min-width:120px;border-radius:14px;border:1px solid #3a414d;background:#1a1f27;color:#e8e8ea;padding:8px;text-align:center;font-weight:600;font-size:13px}',
 '.skmi-btn.pri{background:#ffc400;color:#111;border-color:#ffc400}',
 '.skmi-note{color:#8a93a0;font-size:12px;margin:8px 2px 0;line-height:1.35}',
 '.skmi-tilt{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}',
@@ -70,11 +70,11 @@ function seg(v){return '<div class="skmi-seg"><span class="'+(v==='f'?'on':'')+'
 window.mk6SkMi={
   ctl:function(){css();topButtons('pad');rotButtons()},
   set:function(){css();topButtons('sl');var o=overlay();
-    var h='<div class="skmi-h"><b>Stick setting</b><small>Mibot · each stick direction drives motor A and B. New</small></div>'+
+    var h='<div class="skmi-h"><b>Stick setting</b><i class="skmi-new">NEW</i><small>Mibot · what each stick direction does to motor A and B</small></div>'+
       '<div class="skmi-card"><div class="skmi-in"><div class="skmi-grid"><span></span><span class="hd">Motor A</span><span class="hd">Motor B</span>';
     ['up','down','left','right'].forEach(function(d){h+='<span class="skmi-dir">'+arrow(d)+d.charAt(0).toUpperCase()+d.slice(1)+'</span>'+seg(DEF[d][0])+seg(DEF[d][1])});
     h+='</div></div></div><div class="skmi-row"><span class="skmi-btn">Reset (Rover)</span><span class="skmi-btn pri">Done</span></div>'+
-      '<p class="skmi-note">Up and down come from one stick, left and right from the other. Rotate a stick on the drive page to swap them. These are the official app\u2019s settings for the Rover.</p>';
+      '<p class="skmi-note">Up and down come from one stick, left and right from the other. Reset puts back the official app\u2019s Rover settings.</p>';
     o.innerHTML=h},
   tilt:function(){css();topButtons('tilt');var o=overlay();
     var R=118,cx=130,cy=130,bx=cx+52,by=cy+38;
@@ -88,7 +88,7 @@ window.mk6SkMi={
       '<path d="M'+cx+' '+cy+' L'+(cx+R*0.95)+' '+(cy+R*0.1)+' A'+(R*0.95)+' '+(R*0.95)+' 0 0 1 '+(cx+R*0.45)+' '+(cy+R*0.84)+' Z" fill="rgba(255,196,0,.13)"/>'+
       '<circle cx="'+bx+'" cy="'+by+'" r="22" fill="#ffc400" opacity=".55" filter="url(#skG)"/><circle cx="'+bx+'" cy="'+by+'" r="17" fill="url(#skB)" stroke="#7a5800"/>'+
       '<text x="'+cx+'" y="'+(cy-R+20)+'" text-anchor="middle" font-size="12" fill="#8a93a0">forward</text><text x="'+cx+'" y="'+(cy+R-10)+'" text-anchor="middle" font-size="12" fill="#8a93a0">back</text></svg>';
-    o.innerHTML='<div class="skmi-h"><b>Tilt drive</b><small>Mibot · tilt the phone to drive. Hold it flat to stop. New</small></div>'+
+    o.innerHTML='<div class="skmi-h"><b>Tilt drive</b><i class="skmi-new">NEW</i><small>Mibot · tilt the phone to drive. Hold it flat to stop.</small></div>'+
       '<div class="skmi-tilt"><div class="skmi-side"><div class="skmi-val"><i>MOTOR A</i><b class="y">+62%</b></div><div class="skmi-val"><i>MOTOR B</i><b class="y">+31%</b></div></div>'+s+
       '<div class="skmi-side"><div class="skmi-val"><i>FORWARD TILT</i><b>14\u00b0</b></div><div class="skmi-val"><i>SIDE TILT</i><b>11\u00b0</b></div><span class="skmi-btn">Set flat here</span></div></div>'}
 };

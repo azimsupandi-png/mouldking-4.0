@@ -15,6 +15,7 @@ NEW = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'w': 1, 'jc': {'ax': 'y'}, 'g': [
        {'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'w': 1, 'jc': {'ax': 'x'}, 'g': [34, 0, 14, 24]}]
 def seed(board):
     cfg = {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [30, 6, 6], 'hubA': [{'a': 'C4:7F:51:00:00:09', 'n': 'Mibot'}, None, None], 'board': board}
+    if any('g' in o for o in board): cfg['dash'] = True
     st = {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Mi robot', 'cfg': cfg}], 'prefs': {'seen': True}}
     return "localStorage.setItem('mk6v2'," + json.dumps(json.dumps(st)) + ");"
 HI = ("window.__hi=[{mi:1,mv:12400,bat:94,chg:0,beat:1,rd:1,test:0,xy:[128,128],wm:1,wr:[120,0]}];"
