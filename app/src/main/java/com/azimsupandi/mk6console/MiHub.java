@@ -636,10 +636,11 @@ final class MiHub implements DirectHub {
         linked = true;
         main.removeCallbacks(timeout);
         ConnLog.add("Mi robot " + address + ": linked");
-        once.addLast(MiProtocol.hello());
-        // build 314: a Rover connects as mi-robot-web-controller does and switches balancing off (gains 0, not saved)
+        // build 315: a Rover connects exactly as ZiBrick does, the first app that moved a motor on Azim's Rover: no
+        // 57 01 02 AA hello, the plain connect message, then balancing off (gains 0, not saved)
+        if (!rover) once.addLast(MiProtocol.hello());
         if (rover) {
-            once.addLast(MiProtocol.connectRover());
+            once.addLast(MiProtocol.connect());
             once.addLast(MiProtocol.pidAngle(0, 0));
             once.addLast(MiProtocol.pidSpeed(0, 0));
         } else {

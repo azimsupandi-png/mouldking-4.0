@@ -11216,10 +11216,13 @@ return API;
         card.appendChild(q)}
       miPortBox(card,s,d,ok);
       bx.appendChild(card)});
+    // build 315: the drive reading note only for a balancing robot (a Rover has no drive reading test)
+    var n0=document.createElement('p');n0.className='note';n0.textContent='Rover: plug motors into A and B only. Azim found that motors on C and D make the joystick stop answering.';
+    if(sl.some(function(s){return miRover(s)})) bx.appendChild(n0);
     var n1=document.createElement('p');n1.className='note';
     n1.textContent='Plug the left wheel into A and the right wheel into B. Test drive reading sends X forward for 1 second with Y in the middle: give the robot space in front of it. If it rolls forward, keep Throttle + turn. If only wheel A turns, pick Left wheel + right wheel. A stick mixed to A and B drives the same way in both.';
     var n3=document.createElement('p');n3.className='note';n3.textContent='Port test moves A or B with the drive message, the way the joystick moved them in build 309. C and D get a short program for motor 3 or 4, the way the official app moves a motor: that is a guess, so tell Claude what moved and send a picture of the Messages list.';
-    bx.appendChild(n1);bx.appendChild(n3);
+    if(sl.some(function(s){return !miRover(s)})) bx.appendChild(n1);bx.appendChild(n3);
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
   // build 310: Port test: pick a port, turn its motor a quarter turn, see what the hub answered
@@ -11297,6 +11300,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:315,items:[["fix","Mi Robot Builder Rover: connects exactly as ZiBrick does, the first app that moved a motor on a Rover here (no greeting message, the plain connect message, then balancing off). Motors go on A and B only: motors on C and D make the joystick stop answering."]]},
     {b:314,items:[["new","Mi Robot Builder: Robot type in Settings, Hubs. Rover (the default) switches the hub's balancing off when it connects, as the projects that drive a Rover do, and sends port A as the left wheel and B as the right wheel. Nothing is saved in the hub."]]},
     {b:313,items:[["fix","Mi Robot Builder: back to build 309's way of talking to the hub by default (writes without response, motors not armed), since its joystick moved motors A and B and builds 311 and 312 moved nothing."],["new","Mi Robot Builder: Port test moves A or B with the drive message, the way the joystick does, and runs C or D with a short program, the way the official app moves a motor. Port test way picks another way to compare."]]},
     {b:312,items:[["fix","Mi Robot Builder: motors are armed (single-motor mode) when the hub connects and stay armed, as the open notes say they need before they take any command. Arm motors in Settings, Hubs turns this off."],["fix","Mi Robot Builder: Port test sends the speed the way the tool that turned a real motor does (50% is byte 51) and turns one whole turn, and Send a message lets you try a message by hand."]]},

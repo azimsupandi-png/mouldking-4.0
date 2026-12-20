@@ -90,10 +90,13 @@
         card.appendChild(q)}
       miPortBox(card,s,d,ok);
       bx.appendChild(card)});
+    // build 315: the drive reading note only for a balancing robot (a Rover has no drive reading test)
+    var n0=document.createElement('p');n0.className='note';n0.textContent='Rover: plug motors into A and B only. Azim found that motors on C and D make the joystick stop answering.';
+    if(sl.some(function(s){return miRover(s)})) bx.appendChild(n0);
     var n1=document.createElement('p');n1.className='note';
     n1.textContent='Plug the left wheel into A and the right wheel into B. Test drive reading sends X forward for 1 second with Y in the middle: give the robot space in front of it. If it rolls forward, keep Throttle + turn. If only wheel A turns, pick Left wheel + right wheel. A stick mixed to A and B drives the same way in both.';
     var n3=document.createElement('p');n3.className='note';n3.textContent='Port test moves A or B with the drive message, the way the joystick moved them in build 309. C and D get a short program for motor 3 or 4, the way the official app moves a motor: that is a guess, so tell Claude what moved and send a picture of the Messages list.';
-    bx.appendChild(n1);bx.appendChild(n3);
+    if(sl.some(function(s){return !miRover(s)})) bx.appendChild(n1);bx.appendChild(n3);
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
   // build 310: Port test: pick a port, turn its motor a quarter turn, see what the hub answered
