@@ -55,12 +55,25 @@ function topButtons(active){
     var b=document.createElement('span');b.className='skmi-ib'+(active===x[0]?' on':'');b.title=x[1];b.innerHTML=svg(I[x[0]])+'<i class="skmi-new">NEW</i>';box.appendChild(b)});
   document.body.appendChild(box);
 }
-// New: a rotate button on each stick (turns the stick from up/down to left/right), as "Left controller rotated"
+// New: a rotate button on each stick (turns it from up/down to left/right, as "Left controller rotated"), and each
+// stick drawn with only its own two arrows and a slot (the app's axis lock already moves the knob this way)
 function rotButtons(){
-  document.querySelectorAll('.padw').forEach(function(w){
+  var names=['Up / down','Left / right'];
+  document.querySelectorAll('.padw').forEach(function(w,i){
     if(getComputedStyle(w).position==='static') w.style.position='relative';
-    var b=document.createElement('span');b.className='skmi-rot';b.innerHTML=svg(I.rot);w.appendChild(b)})
+    var b=document.createElement('span');b.className='skmi-rot';b.innerHTML=svg(I.rot);w.appendChild(b);
+    replText(w,'Left wheel / Right wheel',names[i]+' \u00b7 A+B');
+    var pad=w.querySelector('.pad');if(!pad) return;
+    var v=i===0,o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('viewBox','0 0 100 100');
+    o.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';
+    var cov=v?[[7,50],[93,50]]:[[50,7],[50,93]];
+    o.innerHTML=(v?'<rect x="43" y="16" width="14" height="68" rx="7"':'<rect x="16" y="43" width="68" height="14" rx="7"')+' fill="rgba(255,196,0,.10)" stroke="rgba(255,196,0,.45)" stroke-width="1"/>'+
+      cov.map(function(c){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="5" fill="#07090c"/>'}).join('');
+    pad.insertBefore(o,pad.firstChild);
+  });
+  document.querySelectorAll('.bdw').forEach(function(w){if(w.querySelector('.turbo')) replText(w,'Left wheel','Speed \u00b7 A+B')});
 }
+function replText(root,from,to){var t=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=t.nextNode())){if(n.nodeValue.trim()===from){n.nodeValue=n.nodeValue.replace(from,to);return}}}
 function overlay(){
   var top=document.querySelector('.v2-top');var t=top?top.getBoundingClientRect().bottom:64;
   var o=document.createElement('div');o.className='skmi-ov';o.style.top=t+'px';document.body.appendChild(o);return o

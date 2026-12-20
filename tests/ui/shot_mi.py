@@ -35,6 +35,12 @@ async def one(b, nm, W, H, D, board, fn, name):
     if fn:
         await pg.add_script_tag(content=SK)
         await pg.evaluate("f=>window.mk6SkMi[f]()", fn)
+    if fn == 'ctl':
+        # a finger holds the left stick part way up, so the meters show the motors turning
+        r = await pg.evaluate("(function(){var p=document.querySelector('.padw .pad');if(!p) return null;var b=p.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.height/2]})()")
+        if r:
+            await pg.mouse.move(r[0], r[1]); await pg.mouse.down(); await pg.mouse.move(r[0], r[1] - r[2] * 0.45, steps=5)
+            await pg.wait_for_timeout(900)
     await pg.wait_for_timeout(500)
     over = await pg.evaluate("(function(){return [...document.querySelectorAll('.skmi-ov *, .bdw')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className).slice(0,5)})()")
     print('CHECK', name, 'overflow:', over)
