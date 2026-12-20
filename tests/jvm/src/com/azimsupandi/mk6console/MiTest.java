@@ -115,6 +115,29 @@ public final class MiTest {
         eq("typed too short", MiProtocol.fromHex("02 05"), null);
         eq("typed too long", MiProtocol.fromHex("02 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"), null);
 
+        // build 313: a short program, byte for byte as GitMarkLab's web tool builds it (motor A, speed 13, 2.0 s)
+        byte[][] pg = MiProtocol.motorProgram(1, 13, true, 20);
+        eq("program length", pg.length, 8);
+        eq("program gaps", MiProtocol.PROGRAM_GAPS.length, 8);
+        for (byte[] f : pg) eq("program frame valid", MiProtocol.valid(f), true);
+        eq("program enter", MiProtocol.hex(pg[0]).substring(0, 14), "55 01 05 00 0c");
+        eq("program begin", MiProtocol.hex(pg[1]).substring(0, 35), "55 01 03 00 01 02 07 01 00 00 00 03");
+        eq("program start", MiProtocol.hex(pg[2]).substring(0, 17), "55 02 07 00 a1 01");
+        eq("program start step", pg[2][17] & 0xFF, 1);
+        eq("program move", MiProtocol.hex(pg[3]).substring(0, 47), "55 02 07 00 2c 01 90 00 14 ff 01 01 00 00 00 00");
+        eq("program move step", pg[3][17] & 0xFF, 2);
+        eq("program end", MiProtocol.hex(pg[4]).substring(0, 14), "55 02 07 00 a2");
+        eq("program end last step", pg[4][17] & 0xFF, 2);
+        eq("program block end", MiProtocol.hex(pg[5]).substring(0, 35), "55 01 03 01 01 02 07 01 00 00 00 03");
+        eq("program run", MiProtocol.hex(pg[6]).substring(0, 35), "55 01 03 00 01 02 08 01 00 00 00 00");
+        eq("program run 2", MiProtocol.hex(pg[7]).substring(0, 35), "55 01 03 01 01 02 08 01 00 00 00 00");
+        eq("program speed 1", MiProtocol.programSpeed(1, true), 129);
+        eq("program speed 16", MiProtocol.programSpeed(16, true), 148);
+        eq("program back 15 (the web tool's formula; the app was measured at 108)", MiProtocol.programSpeed(15, false), 109);
+        eq("program motor D back", MiProtocol.hex(MiProtocol.motorProgram(4, 8, false, 20)[3]).substring(0, 20), "55 02 07 00 2c 04 76");
+        eq("program id clamp", MiProtocol.motorProgram(9, 8, true, 20)[3][5] & 0xFF, 4);
+        for (byte[] f : MiProtocol.motorProgram(3, 8, true, 20)) eq("program never group 5/6", MiProtocol.blocked(f[1] & 0xFF), false);
+
         // the hub list: X2=address is a Mi robot with ports A and B
         HubSpec s = HubSpec.parse("X2=aa:bb:cc:dd:ee:01");
         eq("mi parses", s != null, true);

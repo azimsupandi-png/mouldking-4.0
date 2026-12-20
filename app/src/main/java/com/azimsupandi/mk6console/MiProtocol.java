@@ -137,6 +137,42 @@ final class MiProtocol {
         return frame(b.get(0), b.get(1), b.get(2), data);
     }
 
+    // ---------- build 313: a short program, the way the official app moves a motor ----------
+
+    /**
+     * Build 313: speed byte of a program's MOTOR MOVE step: 128 is stop, forward 128 + size, back 128 - size, where size
+     * is the app's speed x 1.25, at most 20 (GitMarkLab measured 1 -> 129, 16 -> 148, back 15 -> 108).
+     */
+    static int programSpeed(int speed, boolean forward) {
+        int mag = Math.min(20, Math.max(1, (int) Math.round(Math.abs(speed) * 1.25)));
+        return forward ? CENTRE + mag : CENTRE - mag;
+    }
+
+    /**
+     * Build 313: the messages that run one motor for a while as a program, in order (GitMarkLab/mibot-control, recorded
+     * from the official app; MOTOR MOVE checked on motor A): enter programming (55 01 05 00 0C), block begin, PROGRAM
+     * START, MOTOR MOVE in time mode, PROGRAM END, block end, then run (twice). The hub then runs it by itself.
+     * id 1..4 (A..D), speed 1..16 (the app's scale), tenths of a second 1..255.
+     */
+    static byte[][] motorProgram(int id, int speed, boolean forward, int tenths) {
+        int mid = Math.max(1, Math.min(4, id));
+        int sp = programSpeed(Math.max(1, Math.min(16, speed)), forward);
+        int t = Math.max(1, Math.min(255, tenths));
+        int n = 3;
+        return new byte[][]{
+                frame(0x01, 0x05, 0x00, 0x0C),
+                frame(0x01, 0x03, 0x00, 1, 2, 7, 1, 0, 0, 0, n),
+                frame(0x02, 0x07, 0x00, 0xA1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1),
+                frame(0x02, 0x07, 0x00, 0x2C, mid, sp, 0, t, 0xFF, 1, 1, 0, 0, 0, 0, 0, 2),
+                frame(0x02, 0x07, 0x00, 0xA2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2),
+                frame(0x01, 0x03, 0x01, 1, 2, 7, 1, 0, 0, 0, n),
+                frame(0x01, 0x03, 0x00, 1, 2, 8, 1, 0, 0, 0, 0),
+                frame(0x01, 0x03, 0x01, 1, 2, 8, 1, 0, 0, 0, 0)};
+    }
+
+    /** Build 313: the pause after each message of {@link #motorProgram}, in ms (as GitMarkLab's tool waits). */
+    static final long[] PROGRAM_GAPS = {300L, 150L, 120L, 120L, 120L, 150L, 150L, 150L};
+
     /** Build 310: the motor id from "motor done" (55 02 02 05 ID), else -1. */
     static int motorDone(byte[] m) {
         if (!valid(m) || (m[1] & 0xFF) != 0x02 || (m[2] & 0xFF) != 0x02 || (m[3] & 0xFF) != 0x05) return -1;

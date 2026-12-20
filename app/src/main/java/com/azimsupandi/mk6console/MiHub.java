@@ -61,6 +61,24 @@ final class MiHub implements DirectHub {
 
     /** Build 310: port test: motor id (1-4), stage (0 off, 1 switching to single-motor mode, 2 turning), the id the robot said is done. */
     private int portId, portStage, portDone = -1;
+    /**
+     * Build 313: how a port test moves its motor. 1 drive message (the one that moved A and B in build 309): A alone or
+     * B alone, half speed, for 1.5 s, in the user's drive reading. 2 a short program, the way the official app moves a
+     * motor (C and D, which no drive message reaches). 3 turn by an angle (55 02 02 04, builds 310 to 312).
+     */
+    private int portKind;
+    /** Build 313: the port test way picked in Settings: 0 auto (A, B drive; C, D program), 1 program for every port, 2 turn by angle. */
+    private int portWay;
+    private int portX = MiProtocol.CENTRE, portY = MiProtocol.CENTRE;
+    private byte[][] prog;
+    private int progAt;
+    static final double PORT_DRIVE = 0.5;
+    static final long PORT_DRIVE_MS = 1500L, PORT_PROG_END_MS = 5500L;
+    /** Build 313: program speed on the app's 1..16 scale, and how long the motor runs (tenths of a second). */
+    static final int PORT_PROG_SPEED = 8, PORT_PROG_TENTHS = 20;
+    /** Build 313: after a typed message the drive message pauses this long, so it does not cancel what was typed. */
+    static final long RAW_QUIET_MS = 3000L;
+    private long rawUntil;
     private long portUntil;
     /** Build 312: 50 % (byte 51, as GitMarkLab's web tool sends it) for one whole turn, so a turning motor is easy to see. */
     static final int PORT_SPEED = 50;
@@ -70,8 +88,10 @@ final class MiHub implements DirectHub {
      * Build 312: "arm" the motors (mode 1) as soon as the link is up and keep them armed, like GitMarkLab's web tool:
      * its note says the motors react to driving and to single-motor commands only after mode 1. Builds 309-311 never
      * armed for driving and switched back to mode 0 after each port test.
+     * Build 313: off by default again. Azim drove motors A and B with the joystick in build 309, which never armed and
+     * wrote without response; with 312 (armed, with response) nothing moved.
      */
-    private boolean arm = true;
+    private boolean arm = false;
     private long armedAt;
     /** Build 310: the last messages from the robot other than its heartbeat, newest last, as hex. */
     private final ArrayDeque<String> rxLog = new ArrayDeque<>();
@@ -80,9 +100,10 @@ final class MiHub implements DirectHub {
     /**
      * Build 311: write mode. Azim's hub did nothing with build 310, which wrote "without response"; the two projects
      * that drove a real robot (GitMarkLab's mitu.py, dzyga) write "with response". 0 = with response (default),
-     * 1 = without response.
+     * 1 = without response. Build 313: without response is the default again, as in build 309, the build whose
+     * joystick moved Azim's motors.
      */
-    private int writeMode;
+    private int writeMode = 1;
     private long writesOk, writesFailed;
     private int lastLogX = -1, lastLogY = -1;
 
@@ -108,7 +129,8 @@ final class MiHub implements DirectHub {
             o.put("test", testUntil > now ? 1 : 0);
             o.put("xy", new org.json.JSONArray().put(lastX).put(lastY));
             // build 310: port test and what the robot sent back
-            o.put("pt", new org.json.JSONArray().put(portId).put(portStage).put(portDone));
+            o.put("pt", new org.json.JSONArray().put(portId).put(portStage).put(portDone).put(portKind));
+            o.put("pw", portWay);
             org.json.JSONArray rx = new org.json.JSONArray();
             for (String r : rxLog) rx.put(r);
             o.put("rx", rx);
@@ -132,7 +154,7 @@ final class MiHub implements DirectHub {
                     ? MiProtocol.READ_LEFT_RIGHT : MiProtocol.READ_THROTTLE_TURN;
             if (rd != reading) ConnLog.add("Mi robot " + address + ": drive reading " + (rd == 1 ? "left + right wheel" : "throttle + turn"));
             reading = rd;
-            boolean ar = q.optInt("arm", 1) != 0;
+            boolean ar = q.optInt("arm", 0) != 0;
             if (ar != arm) {
                 ConnLog.add("Mi robot " + address + ": motors " + (ar ? "armed" : "not armed"));
                 arm = ar;
@@ -142,7 +164,9 @@ final class MiHub implements DirectHub {
                     pump();
                 }
             }
-            int wm = q.optInt("wm", 0) == 1 ? 1 : 0;
+            int pw = q.optInt("pw", 0);
+            portWay = pw == 1 || pw == 2 ? pw : 0;
+            int wm = q.optInt("wm", 1) == 0 ? 0 : 1;
             if (wm != writeMode) ConnLog.add("Mi robot " + address + ": write " + (wm == 1 ? "without response" : "with response"));
             writeMode = wm;
         }
@@ -176,20 +200,62 @@ final class MiHub implements DirectHub {
         if (id < 1 || id > 4 || liveNonZero || testUntil > SystemClock.uptimeMillis()) return false;
         main.removeCallbacks(portTurn);
         main.removeCallbacks(portEnd);
+        main.removeCallbacks(progStep);
         portId = id;
         portDone = -1;
-        portStage = 1;
         portDir = dir > 0 ? 1 : -1;
-        portUntil = SystemClock.uptimeMillis() + PORT_END_MS + 500L;
+        portKind = portWay == 2 ? 3 : portWay == 1 || id > 2 ? 2 : 1;
+        long now = SystemClock.uptimeMillis();
+        if (portKind == 1) {
+            // build 313: the drive message alone, A or B at half speed, as the joystick sends it
+            int[] b = MiProtocol.driveBytes(id == 1 ? portDir * PORT_DRIVE : 0, id == 2 ? portDir * PORT_DRIVE : 0, reading);
+            portX = b[0];
+            portY = b[1];
+            portStage = 2;
+            portUntil = now + PORT_DRIVE_MS;
+            ConnLog.add("Mi robot " + address + ": port test, port " + id + " by drive message X " + portX + " Y " + portY);
+            main.postDelayed(portEnd, PORT_DRIVE_MS);
+            tick();
+            return true;
+        }
+        if (portKind == 2) {
+            // build 313: a short program, sent a message at a time with the official app's pauses
+            prog = MiProtocol.motorProgram(id, PORT_PROG_SPEED, portDir > 0, PORT_PROG_TENTHS);
+            progAt = 0;
+            portStage = 1;
+            portUntil = now + PORT_PROG_END_MS + 500L;
+            ConnLog.add("Mi robot " + address + ": port test, motor " + id + " by program" + (portDir > 0 ? " forward" : " back"));
+            once.clear();
+            drive = null;
+            main.post(progStep);
+            main.postDelayed(portEnd, PORT_PROG_END_MS);
+            return true;
+        }
+        portStage = 1;
+        portUntil = now + PORT_END_MS + 500L;
         ConnLog.add("Mi robot " + address + ": port test, motor " + id + (portDir > 0 ? " forward" : " back"));
         // already armed for over a second: turn at once; else arm and wait, as the web tool does
-        long wait = arm && armedAt > 0 && SystemClock.uptimeMillis() - armedAt > PORT_MODE_WAIT_MS ? 50L : PORT_MODE_WAIT_MS;
+        long wait = arm && armedAt > 0 && now - armedAt > PORT_MODE_WAIT_MS ? 50L : PORT_MODE_WAIT_MS;
         if (wait > 50L) once.addLast(MiProtocol.mode(1));
         pump();
         main.postDelayed(portTurn, wait);
         main.postDelayed(portEnd, PORT_END_MS);
         return true;
     }
+
+    /** Build 313: sends the program's next message, then waits the official app's pause before the one after. */
+    private final Runnable progStep = new Runnable() {
+        @Override
+        public void run() {
+            if (closed || portKind != 2 || prog == null || progAt >= prog.length) return;
+            once.addLast(prog[progAt]);
+            pump();
+            long gap = MiProtocol.PROGRAM_GAPS[Math.min(progAt, MiProtocol.PROGRAM_GAPS.length - 1)];
+            progAt++;
+            if (progAt >= prog.length) portStage = 2;
+            else main.postDelayed(this, gap);
+        }
+    };
 
     private int portDir = 1;
 
@@ -210,15 +276,19 @@ final class MiHub implements DirectHub {
     private void endPort(String why) {
         main.removeCallbacks(portTurn);
         main.removeCallbacks(portEnd);
+        main.removeCallbacks(progStep);
         boolean was = portStage != 0 || portUntil > 0;
+        int kind = portKind;
         portStage = 0;
         portUntil = 0;
+        prog = null;
         if (closed || (!was && !"stopped".equals(why))) return;
         once.clear();
         once.addLast(MiProtocol.stopAll());
         once.addLast(MiProtocol.stop());
-        // build 312: armed stays armed (mode 1); only a test without arming goes back to mode 0
-        if (!arm) once.addLast(MiProtocol.mode(0));
+        // build 312: armed stays armed (mode 1); only a turn-by-angle test without arming goes back to mode 0
+        // (build 313: the drive and program ways never leave mode 0)
+        if (!arm && kind == 3) once.addLast(MiProtocol.mode(0));
         ConnLog.add("Mi robot " + address + ": port test " + why);
         pump();
     }
@@ -230,6 +300,9 @@ final class MiHub implements DirectHub {
         byte[] m = MiProtocol.fromHex(hex);
         if (m == null) return false;
         ConnLog.add("Mi robot " + address + ": typed message " + MiProtocol.hex(m));
+        // build 313: the drive message (sent every 100 ms) pauses for a moment, so it does not cancel what was typed
+        rawUntil = SystemClock.uptimeMillis() + RAW_QUIET_MS;
+        drive = null;
         once.addLast(m);
         pump();
         return true;
@@ -336,9 +409,10 @@ final class MiHub implements DirectHub {
         main.removeCallbacks(loop);
         main.removeCallbacks(portTurn);
         main.removeCallbacks(portEnd);
+        main.removeCallbacks(progStep);
         if (ready && gatt != null && rx != null) {
             once.clear();
-            if (arm || portStage != 0 || portUntil > 0) once.addLast(MiProtocol.mode(0));
+            if (arm || (portKind == 3 && (portStage != 0 || portUntil > 0))) once.addLast(MiProtocol.mode(0));
             once.addLast(MiProtocol.stop());
             once.addLast(MiProtocol.stop());
             ConnLog.add("Mi robot " + address + ": stopping");
@@ -355,9 +429,10 @@ final class MiHub implements DirectHub {
         liveNonZero = false;
         testUntil = 0;
         java.util.Arrays.fill(values, 0f);
-        boolean port = portUntil > 0 || portStage != 0;
+        boolean port = portKind == 3 && (portUntil > 0 || portStage != 0);
         main.removeCallbacks(portTurn);
         main.removeCallbacks(portEnd);
+        main.removeCallbacks(progStep);
         portStage = 0;
         portUntil = 0;
         if (closed || !linked || gatt == null) return;
@@ -435,7 +510,19 @@ final class MiHub implements DirectHub {
             ConnLog.add("Mi robot " + address + ": safety stop, no frame for " + WATCHDOG_MS + " ms");
         }
         // build 310: a port test owns the robot until it ends; no drive message in between
-        if (portUntil > now) return;
+        // (build 313: except the drive-message way, which sends its own X and Y)
+        if (portUntil > now) {
+            if (portKind == 1 && portStage == 2) {
+                lastX = portX;
+                lastY = portY;
+                drive = MiProtocol.drive(portX, portY);
+                statSent++;
+                pump();
+            }
+            return;
+        }
+        // build 313: a moment's quiet after a typed message
+        if (rawUntil > now) return;
         // build 312: give the robot a moment after arming before the first drive message
         if (arm && now - armedAt < PORT_MODE_WAIT_MS) return;
         int x, y;

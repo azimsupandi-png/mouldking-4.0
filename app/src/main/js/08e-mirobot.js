@@ -6,6 +6,11 @@
   // build 310 (Azim, Dec 20: "Ia tidak mengimbang sendiri, port mengawal motor masing-masing. Buat ujian untuk hub C & D"):
   // a port test that turns one motor a quarter turn. A and B are motor 1 and 2 (checked in the open notes); C and D try 3 and 4 (a guess).
   var MI_PORTS=[[1,'A'],[2,'B'],[3,'C'],[4,'D']];
+  // build 313: how a port test moves its motor (MiHub: 1 drive message, 2 program, 3 turn by angle)
+  var MI_PW=[[0,'A, B by drive \u00b7 C, D by program'],[1,'Program for every port'],[2,'Turn by angle (builds 310 to 312)']];
+  function miWay(s){return C.mipw&&C.mipw[s]||0}
+  function miKind(s,id){var w=miWay(s);return w===2?3:w===1||id>2?2:1}
+  function miSetPw(s,v){if(!Array.isArray(C.mipw)) C.mipw=[0,0,0];C.mipw[s]=v===1||v===2?v:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miPortTest(s,id,dir){
     var h=activeSlots().indexOf(s);
     if(!S.connected){toast('Connect the hub first.');return}
@@ -14,21 +19,24 @@
     if(!dir){MI.k='';toast('Port test stopped.',2000);return}
     if(!ok){toast('Let go of every control and wait for the last test to end, then try again.',4000);return}
     if(!MI.ran[s]) MI.ran[s]={};MI.ran[s][id]=Date.now();MI.k='';feedback('ok');
-    toast('Port '+L[id-1]+': motor '+id+' turns one whole turn at 50% in about 1 second.',3000);
+    var k=miKind(s,id);
+    toast(k===1?'Port '+L[id-1]+': the drive message, at half speed for 1.5 seconds.':k===2?'Port '+L[id-1]+': a short program runs motor '+id+' for 2 seconds.':'Port '+L[id-1]+': motor '+id+' turns one whole turn at 50% in about 1 second.',3000);
   }
   function miPortRes(s){var r=MI.res[s]||{};return MI_PORTS.map(function(q){var v=r[q[0]];return q[1]+' '+(v==='y'?'\u2713':v==='o'?'other':v==='n'?'\u2717':'\u2013')}).join('   ')}
   var MI_RD=[[0,'Throttle + turn'],[1,'Left wheel + right wheel']];
   // build 311: how the app writes to the hub. Build 310 wrote without response and Azim's hub did nothing;
   // the projects that drove a real robot write with response.
-  var MI_WM=[[0,'With response'],[1,'Without response']];
+  // build 313: without response by default again, as in build 309
+  var MI_WM=[[1,'Without response'],[0,'With response']];
   // build 312: the motors take commands only after they are armed (mode 1), as GitMarkLab's web tool does on connect
-  var MI_ARM=[[1,'On when connected'],[0,'Off']];
-  function miSetArm(s,v){if(!Array.isArray(C.miarm)) C.miarm=[1,1,1];C.miarm[s]=v===0?0:1;save();if(S.connected) sendHallCfg();MI.k=''}
+  // build 313: Off by default again, as in build 309
+  var MI_ARM=[[0,'Off'],[1,'On when connected']];
+  function miSetArm(s,v){if(!Array.isArray(C.miarm)) C.miarm=[0,0,0];C.miarm[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miRaw(s,txt){var h=activeSlots().indexOf(s),ok=false;if(!S.connected){toast('Connect the hub first.');return}
     if(S.estop){toast('Release E-Stop first.');return}
     try{ok=!!(NB&&NB.hubSendRaw&&NB.hubSendRaw(h,String(txt||'')))}catch(_){ok=false}
     toast(ok?'Sent. Its reply shows in Messages.':'Not sent: type the bytes after 55 as hex, for example 02 05 01 01. Two kinds the app never sends.',4500);MI.k=''}
-  function miSetWm(s,v){if(!Array.isArray(C.miwm)) C.miwm=[0,0,0];C.miwm[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
+  function miSetWm(s,v){if(!Array.isArray(C.miwm)) C.miwm=[1,1,1];C.miwm[s]=v===0?0:1;save();if(S.connected) sendHallCfg();MI.k=''}
   function miSlots(){return activeSlots().filter(function(s){return isMi(s)})}
   function miSetRd(s,v){if(!Array.isArray(C.mird)) C.mird=[0,0,0];C.mird[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miTest(s){
@@ -44,7 +52,7 @@
     var bx=$('#miBox');if(!bx) return;var sl=miSlots();
     bx.hidden=!sl.length;if(!sl.length){if(bx.innerHTML) bx.innerHTML='';MI.k='';return}
     var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|'),(d.wr||[]).join('/')].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),(C.miarm||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
+    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),(C.miarm||[]).join(','),(C.mipw||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
     if(MI.k===key||bx.contains(document.activeElement)&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName)) return;MI.k=key;
     bx.innerHTML='<p class="hst-h">Mi Robot Builder</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
@@ -55,8 +63,8 @@
       st.textContent=!S.connected?'Not connected':!ok?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%  \u00b7  '+(d.mv/1000).toFixed(2)+' V':'Battery: waiting');
       if(ok&&lgLowAt(d.bat)) st.classList.add('low');top.appendChild(st);card.appendChild(top);
       if(ok&&d.chg===1){var cw=document.createElement('p');cw.className='mi-warn';cw.textContent='Charger plugged in: the robot locks its motors until you unplug it.';card.appendChild(cw)}
-      card.appendChild(lgSel('Arm motors',MI_ARM,C.miarm&&C.miarm[s]===0?0:1,function(v){miSetArm(s,+v);toast(+v===0?'Motors not armed: driving may do nothing.':'Motors armed when connected.',3000)}));
-      card.appendChild(lgSel('Write mode',MI_WM,C.miwm&&C.miwm[s]===1?1:0,function(v){miSetWm(s,+v);toast(+v===1?'Write mode: without response.':'Write mode: with response.',3000)}));
+      card.appendChild(lgSel('Arm motors',MI_ARM,C.miarm&&C.miarm[s]===1?1:0,function(v){miSetArm(s,+v);toast(+v===0?'Motors not armed, as in build 309.':'Motors armed when connected. In build 312 this stopped the joystick.',3500)}));
+      card.appendChild(lgSel('Write mode',MI_WM,C.miwm&&C.miwm[s]===0?0:1,function(v){miSetWm(s,+v);toast(+v===1?'Write mode: without response.':'Write mode: with response.',3000)}));
       if(ok&&Array.isArray(d.wr)){var wr=document.createElement('p');wr.className='mi-wr';wr.textContent='Writes: '+d.wr[0]+' accepted \u00b7 '+d.wr[1]+' refused';if(d.wr[1]>0) wr.classList.add('bad');card.appendChild(wr)}
       card.appendChild(lgSel('Drive reading',MI_RD,rd,function(v){miSetRd(s,+v);MI.ask[s]=false;toast(+v===1?'Drive reading: left wheel + right wheel.':'Drive reading: throttle + turn.',3000)}));
       // the test, and after it the two answers
@@ -76,7 +84,7 @@
       bx.appendChild(card)});
     var n1=document.createElement('p');n1.className='note';
     n1.textContent='Plug the left wheel into A and the right wheel into B. Test drive reading sends X forward for 1 second with Y in the middle: give the robot space in front of it. If it rolls forward, keep Throttle + turn. If only wheel A turns, pick Left wheel + right wheel. A stick mixed to A and B drives the same way in both.';
-    var n3=document.createElement('p');n3.className='note';n3.textContent='Arm motors puts the hub in single-motor mode when it connects, which the open notes say the motors need before they take any command. Port test turns one motor one whole turn at 50%. C and D try motor 3 and 4: that is a guess, so tell Claude what moved and send a picture of the Messages list.';
+    var n3=document.createElement('p');n3.className='note';n3.textContent='Port test moves A or B with the drive message, the way the joystick moved them in build 309. C and D get a short program for motor 3 or 4, the way the official app moves a motor: that is a guess, so tell Claude what moved and send a picture of the Messages list.';
     bx.appendChild(n1);bx.appendChild(n3);
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
@@ -85,6 +93,7 @@
     var pt=ok&&Array.isArray(d.pt)?d.pt:[0,0,-1],cur=MI.port[s]||3,run=ok&&pt[1]>0;
     var w=document.createElement('div');w.className='mi-port';
     var hd=document.createElement('p');hd.className='mi-ph';hd.textContent='Port test';w.appendChild(hd);
+    w.appendChild(lgSel('Port test way',MI_PW,miWay(s),function(v){miSetPw(s,+v);toast(+v===1?'Port test: a short program for every port.':+v===2?'Port test: turn by angle, as in builds 310 to 312.':'Port test: A and B by drive message, C and D by program.',3500)}));
     var chips=document.createElement('div');chips.className='mi-chips';chips.setAttribute('role','radiogroup');chips.setAttribute('aria-label','Port to test');
     MI_PORTS.forEach(function(q){var b=document.createElement('button');b.type='button';b.className='btn mi-chip'+(q[0]===cur?' sel':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',q[0]===cur?'true':'false');
       b.textContent=q[1]+(q[0]>2?'?':'');b.title='Port '+q[1]+' = motor '+q[0]+(q[0]>2?' (a guess)':'');
@@ -95,8 +104,11 @@
       b.disabled=!ok||(o[0]!==0&&run);b.addEventListener('click',function(){miPortTest(s,cur,o[0])});row.appendChild(b)});
     w.appendChild(row);
     var st=document.createElement('p');st.className='mi-pst';var id=pt[0],tried=MI.ran[s]&&MI.ran[s][cur];
-    st.textContent=!ok?'Connect the hub to test a port.':pt[1]===1?'Port '+L[id-1]+': switching the hub to single-motor mode\u2026':pt[1]===2?'Port '+L[id-1]+': motor '+id+' sent one turn at 50%\u2026':
-      !tried?'Port '+L[cur-1]+' sends motor '+cur+(cur>2?', a guess: nobody has published C and D yet.':'.'):id===cur&&pt[2]===cur?'The hub says motor '+cur+' finished.':'No \u201cfinished\u201d answer from the hub for motor '+cur+'.';
+    var pk=+pt[3]||miKind(s,id||cur),ck=miKind(s,cur);
+    st.textContent=!ok?'Connect the hub to test a port.':pt[1]===1?(pk===2?'Port '+L[id-1]+': sending the program\u2026':'Port '+L[id-1]+': switching the hub to single-motor mode\u2026'):
+      pt[1]===2?(pk===1?'Port '+L[id-1]+': drive message X '+((d.xy||[])[0]||128)+' \u00b7 Y '+((d.xy||[])[1]||128)+'\u2026':pk===2?'Port '+L[id-1]+': the hub runs the program for motor '+id+'\u2026':'Port '+L[id-1]+': motor '+id+' sent one turn at 50%\u2026'):
+      !tried?(ck===1?'Port '+L[cur-1]+' sends the drive message, as the joystick does.':ck===2?'Port '+L[cur-1]+' sends a short program for motor '+cur+(cur>2?', a guess: nobody has published C and D yet.':'.'):'Port '+L[cur-1]+' sends motor '+cur+(cur>2?', a guess: nobody has published C and D yet.':'.')):
+      id===cur&&pt[2]===cur?'The hub says motor '+cur+' finished.':pk===3?'No \u201cfinished\u201d answer from the hub for motor '+cur+'.':'Did port '+L[cur-1]+' turn? Tap what you saw.';
     w.appendChild(st);
     // after a test of this port: what did you see?
     if(ok&&tried&&!run){var q=document.createElement('div');q.className='mi-pans';
