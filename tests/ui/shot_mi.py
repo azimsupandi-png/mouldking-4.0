@@ -9,10 +9,10 @@ OUT = os.path.join(HERE, 'shots'); os.makedirs(OUT, exist_ok=True)
 SK = open(os.path.join(HERE, '..', '..', 'sketch', 'mi-ctl', 'sk_mi.js'), encoding='utf-8').read()
 LAY = {'oppo-land': (924, 413, 3), 'redmi-land': (873, 393, 2.75), 'narrow-land': (690, 310, 2), 'redmi-port': (393, 873, 2.75)}
 NOW = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'w': 1}]
-NEW = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'w': 1, 'jc': {'ax': 'y'}, 'g': [0, 0, 17, 24]},
-       {'k': 'f', 'c': 0, 'w': 1, 'g': [17, 0, 7, 12]}, {'k': 'f', 'c': 1, 'w': 1, 'g': [24, 0, 7, 12]},
-       {'k': 'b', 'c': 0, 'w': 1, 'g': [17, 12, 14, 12]},
-       {'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'w': 1, 'jc': {'ax': 'x'}, 'g': [31, 0, 17, 24]}]
+NEW = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'w': 1, 'jc': {'ax': 'y'}, 'g': [0, 0, 14, 24]},
+       {'k': 'f', 'c': 0, 'w': 1, 'g': [14, 0, 10, 12]}, {'k': 'f', 'c': 1, 'w': 1, 'g': [24, 0, 10, 12]},
+       {'k': 'b', 'c': 0, 'w': 1, 'g': [14, 12, 20, 12]},
+       {'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'w': 1, 'jc': {'ax': 'x'}, 'g': [34, 0, 14, 24]}]
 def seed(board):
     cfg = {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [30, 6, 6], 'hubA': [{'a': 'C4:7F:51:00:00:09', 'n': 'Mibot'}, None, None], 'board': board}
     st = {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Mi robot', 'cfg': cfg}], 'prefs': {'seen': True}}

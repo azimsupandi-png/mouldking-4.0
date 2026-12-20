@@ -48,11 +48,12 @@ function arrow(d){var r={up:0,right:90,down:180,left:270}[d];return '<svg viewBo
 // New: two round buttons in the top bar (Stick setting, Tilt drive), next to the record button
 function topButtons(active){
   var bar=document.querySelector('.v2-top')||document.querySelector('header');if(!bar) return;
-  var rec=[...bar.querySelectorAll('button')].find(function(b){var r=b.getBoundingClientRect();return r.left>innerWidth*0.15&&r.left<innerWidth*0.6&&r.width>20});
-  var box=document.createElement('span');box.style.cssText='display:inline-flex;align-items:center';
-  [['sl','Stick setting'],['tilt','Tilt drive']].forEach(function(x,i){
+  var rec=[...bar.querySelectorAll('button')].filter(function(b){var r=b.getBoundingClientRect();return r.width>20&&r.left>innerWidth*0.15&&r.right<innerWidth*0.75})[0];
+  var br=bar.getBoundingClientRect(),rr=rec?rec.getBoundingClientRect():{right:innerWidth*0.4,top:br.top,height:br.height};
+  var box=document.createElement('span');box.style.cssText='position:fixed;z-index:60;display:flex;align-items:center;left:'+(rr.right+4)+'px;top:'+(rr.top+rr.height/2-22)+'px';
+  [['sl','Stick setting'],['tilt','Tilt drive']].forEach(function(x){
     var b=document.createElement('span');b.className='skmi-ib'+(active===x[0]?' on':'');b.title=x[1];b.innerHTML=svg(I[x[0]])+'<i class="skmi-new">NEW</i>';box.appendChild(b)});
-  if(rec&&rec.parentNode) rec.parentNode.insertBefore(box,rec.nextSibling); else bar.appendChild(box);
+  document.body.appendChild(box);
 }
 // New: a rotate button on each stick (turns the stick from up/down to left/right), as "Left controller rotated"
 function rotButtons(){
