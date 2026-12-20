@@ -12,7 +12,7 @@ import java.util.Locale;
  *   "H4=AA:BB:CC:DD:EE:FF" or "H6=AA:BB:CC:DD:EE:FF" an H4.0 or H6.0 hub at that Bluetooth address,
  *   "L4=AA:BB:CC:DD:EE:FF" a LEGO hub with 4 ports (Technic Hub, Move Hub), "L2=..." one with 2 ports (City Hub,
  *   Technic Small Hub) (build 273),
- *   "X2=AA:BB:CC:DD:EE:FF" a Xiaomi Mi Robot Builder controller, ports A and B (build 309).
+ *   "X2=AA:BB:CC:DD:EE:FF" a Xiaomi Mi Robot Builder controller, ports A and B (build 309); channel C = its servo (build 317).
  */
 final class HubSpec {
     static final class Hub {
@@ -64,7 +64,8 @@ final class HubSpec {
                 String a = p.substring(3).toUpperCase(Locale.US);
                 if (!a.matches("([0-9A-F]{2}:){5}[0-9A-F]{2}")) return null;
                 boolean lego = p.charAt(0) == 'L', mi = p.charAt(0) == 'X';
-                h = new Hub(-1, a, p.charAt(1) == '4' ? 4 : p.charAt(1) == '2' ? 2 : 6, lego, mi);
+                // build 317: a Mi hub has A, B and a third channel (C) for its one servo on port C or D
+                h = new Hub(-1, a, mi ? 3 : p.charAt(1) == '4' ? 4 : p.charAt(1) == '2' ? 2 : 6, lego, mi);
             } else {
                 int v;
                 try {

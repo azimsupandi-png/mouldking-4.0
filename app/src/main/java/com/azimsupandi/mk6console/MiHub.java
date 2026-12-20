@@ -50,7 +50,7 @@ final class MiHub implements DirectHub {
     private boolean closed, linked, ready, writing, lowPower, liveNonZero;
     private int firstRetries;
     private long lastFrameAt, statSent;
-    private final float[] values = new float[2];
+    private final float[] values = new float[3];
     private final ArrayDeque<byte[]> once = new ArrayDeque<>();
     private int reading = MiProtocol.READ_THROTTLE_TURN;
     private long testUntil;
@@ -112,6 +112,13 @@ final class MiHub implements DirectHub {
     private boolean rover = true;
     private long writesOk, writesFailed;
     private int lastLogX = -1, lastLogY = -1;
+    /**
+     * Build 317: one servo on port C or D (hubs 01 and 03), driven by channel C the way the official Super controller
+     * drives it: its number, its Rotation interval and Automatic correction (back to the middle when let go). Off when
+     * servoNo is -1. servoSeen: the number in the last hub report that looked like a part report, or -1.
+     */
+    private int servoNo = -1, servoLo = -100, servoHi = 100, servoSeen = -1, servoAngle = 0, lastLogA = Integer.MIN_VALUE;
+    private boolean servoCentre = true;
 
     MiHub(Context context, String address, DirectHub.Listener listener) {
         this.context = context;
@@ -144,6 +151,7 @@ final class MiHub implements DirectHub {
             o.put("wm", writeMode);
             o.put("arm", arm ? 1 : 0);
             o.put("wr", new org.json.JSONArray().put(writesOk).put(writesFailed));
+            o.put("sv", new org.json.JSONArray().put(servoNo).put(servoAngle).put(servoSeen));
             return o.toString();
         } catch (org.json.JSONException e) {
             return "{}";
@@ -183,6 +191,17 @@ final class MiHub implements DirectHub {
             }
             int pw = q.optInt("pw", 0);
             portWay = pw == 1 || pw == 2 ? pw : 0;
+            // build 317: the servo (number -1 = off), its turn range and whether it goes back to the middle when let go
+            int sn = q.optInt("sn", -1);
+            sn = sn >= 0 && sn <= 255 ? sn : -1;
+            if (sn != servoNo) ConnLog.add("Mi robot " + address + ": servo " + (sn < 0 ? "off" : String.format(java.util.Locale.US, "%02x", sn)));
+            servoNo = sn;
+            int lo = Math.max(-100, Math.min(100, q.optInt("slo", -100))), hi = Math.max(-100, Math.min(100, q.optInt("shi", 100)));
+            if (lo >= hi) { lo = -100; hi = 100; }
+            if (lo != servoLo || hi != servoHi) servoAngle = MiProtocol.servoAngle(0f, lo, hi);
+            servoLo = lo;
+            servoHi = hi;
+            servoCentre = q.optInt("sac", 1) != 0;
             int wm = q.optInt("wm", 1) == 0 ? 0 : 1;
             if (wm != writeMode) ConnLog.add("Mi robot " + address + ": write " + (wm == 1 ? "without response" : "with response"));
             writeMode = wm;
@@ -408,7 +427,7 @@ final class MiHub implements DirectHub {
     public void update(float[] v) {
         lastFrameAt = SystemClock.uptimeMillis();
         boolean nz = false;
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 3; i++) {
             values[i] = v != null && i < v.length ? v[i] : 0f;
             if (values[i] != 0f) nz = true;
         }
@@ -555,7 +574,14 @@ final class MiHub implements DirectHub {
         }
         lastX = x;
         lastY = y;
-        drive = MiProtocol.drive(x, y);
+        if (servoNo >= 0) {
+            // build 317: back to the middle when let go, or (Automatic correction off) stay where the control left it
+            float sv = values[2];
+            if (sv != 0f || servoCentre) servoAngle = MiProtocol.servoAngle(sv, servoLo, servoHi);
+            drive = MiProtocol.driveServo(x, y, servoNo, servoAngle);
+        } else {
+            drive = MiProtocol.drive(x, y);
+        }
         statSent++;
         pump();
     }
@@ -595,10 +621,11 @@ final class MiHub implements DirectHub {
     /** Build 311: what the app sent, in the same list as the replies ("> " sent, "< " received); drive only when it changes. */
     private void logSent(byte[] m) {
         if (m.length == 20 && (m[1] & 0xFF) == 0x02 && (m[2] & 0xFF) == 0x02 && (m[3] & 0xFF) == 0x00) {
-            int x = m[4] & 0xFF, y = m[6] & 0xFF;
-            if (x == lastLogX && y == lastLogY) return;
+            int x = m[4] & 0xFF, y = m[6] & 0xFF, a = ((m[12] & 0xFF) << 16) | ((m[14] & 0xFF) << 8) | (m[15] & 0xFF);
+            if (x == lastLogX && y == lastLogY && a == lastLogA) return;
             lastLogX = x;
             lastLogY = y;
+            lastLogA = a;
         }
         addLog("> " + MiProtocol.hex(m));
     }
@@ -675,6 +702,12 @@ final class MiHub implements DirectHub {
             if (dn > 0) {
                 portDone = dn;
                 ConnLog.add("Mi robot " + address + ": motor " + dn + " done");
+                return;
+            }
+            int pn = MiProtocol.partNumber(v);
+            if (pn >= 0) {
+                if (pn != servoSeen) ConnLog.add("Mi robot " + address + ": hub reports a part, number " + String.format(java.util.Locale.US, "%02x", pn));
+                servoSeen = pn;
                 return;
             }
             int b = MiProtocol.batteryMv(v);

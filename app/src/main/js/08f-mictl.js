@@ -49,7 +49,9 @@
     var o=micPage('micSet','Stick setting',hubLabel(s)+' \u00b7 what each stick direction does to motor A and B');
     o.querySelector('.mic-x').addEventListener('click',micSetClose);
     var card=document.createElement('div');card.className='mic-card';var g=document.createElement('div');g.className='mic-grid';
-    g.innerHTML='<span></span><span class="mic-hd">Motor A</span><span class="mic-hd">Motor B</span>';
+    // build 317: a third column for the servo when the hub has one set (Settings, Hubs)
+    var hsv=miSv(s).n>=0;if(hsv) g.classList.add('mic-g3');
+    g.innerHTML='<span></span><span class="mic-hd">Motor A</span><span class="mic-hd">Motor B</span>'+(hsv?'<span class="mic-hd">Servo</span>':'');
     MIC_DIR.forEach(function(d){
       var lab=document.createElement('span');lab.className='mic-dir';
       lab.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path transform="rotate('+d[2]+' 10 10)" d="M10 3 17 14H3z"/></svg>';lab.appendChild(document.createTextNode(d[1]));g.appendChild(lab);
@@ -57,15 +59,23 @@
         var sg=document.createElement('div');sg.className='mic-seg';sg.setAttribute('role','group');sg.setAttribute('aria-label',d[1]+', motor '+(i?'B':'A'));
         [[1,'Forward'],[-1,'Reverse'],[0,'Off']].forEach(function(v){
           var b=document.createElement('button');b.type='button';b.textContent=v[1];b.setAttribute('data-v',String(v[0]));if(v[0]===0) b.className='off';
-          b.addEventListener('click',function(){C.mimap[d[0]][i]=v[0];save();feedback('tap');micSetPaint()});
+          b.addEventListener('click',function(){C.mimap=cleanMimap(C.mimap);C.mimap[d[0]][i]=v[0];micMapChanged()});
           sg.appendChild(b)});
-        sg.setAttribute('data-k',d[0]+i);g.appendChild(sg)})});
+        sg.setAttribute('data-k',d[0]+i);g.appendChild(sg)});
+      if(hsv){var ss=document.createElement('div');ss.className='mic-seg';ss.setAttribute('role','group');ss.setAttribute('aria-label',d[1]+', servo');
+        [[-1,'Left'],[1,'Right'],[0,'Off']].forEach(function(v){
+          var b=document.createElement('button');b.type='button';b.textContent=v[1];b.setAttribute('data-v',String(v[0]));if(v[0]===0) b.className='off';
+          b.addEventListener('click',function(){C.mimap=cleanMimap(C.mimap);C.mimap[d[0]][2]=v[0];micMapChanged()});
+          ss.appendChild(b)});
+        ss.setAttribute('data-k',d[0]+'2');g.appendChild(ss)}});
     card.appendChild(g);o.appendChild(card);
     var row=document.createElement('div');row.className='mic-row';
     var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Reset (Rover)';
-    rs.addEventListener('click',function(){C.mimap=cleanMimap(null);save();feedback('tap');micSetPaint();toast('Stick setting is back to the official app\u2019s Rover setting.')});
+    rs.addEventListener('click',function(){C.mimap=cleanMimap(null);micMapChanged();toast('Stick setting is back to the official app\u2019s Rover setting.')});
+    var rc=null;if(hsv){rc=document.createElement('button');rc.type='button';rc.className='btn';rc.textContent='Reset (car + servo)';
+      rc.addEventListener('click',function(){C.mimap=cleanMimap(MIMAPCAR);micMapChanged();toast('Car setting: up and down drive A and B, left and right turn the servo.')})}
     var dn=document.createElement('button');dn.type='button';dn.className='btn pri';dn.textContent='Done';dn.addEventListener('click',micSetClose);
-    row.appendChild(rs);row.appendChild(dn);o.appendChild(row);
+    row.appendChild(rs);if(rc) row.appendChild(rc);row.appendChild(dn);o.appendChild(row);
     MIC.set=o;micSetPaint();micPaintBtns();
   }
   function micSetPaint(){
@@ -73,6 +83,10 @@
     [].forEach.call(MIC.set.querySelectorAll('.mic-seg'),function(sg){var k=sg.getAttribute('data-k'),v=m[k.charAt(0)][+k.charAt(1)];
       [].forEach.call(sg.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===v))})});
   }
+  // build 317: after a change, the servo goes back to the middle if no direction turns it any more, and the sticks' titles update
+  function micMapChanged(){save();feedback('tap');micSetPaint();
+    var s=micSlot();if(s>=0&&isMi(s)&&miSvOf(s*PER)<0&&isActive(s*PER+2)) setT(s*PER+2,0,false);
+    if(typeof syncBoard==='function') syncBoard()}
   function micSetClose(){if(!MIC.set) return false;MIC.set.remove();MIC.set=null;micPaintBtns();return true}
 
   /* ---- Tilt drive ---- */
@@ -150,7 +164,7 @@
     '.mic-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}.mic-h b{color:#ffc400;text-transform:uppercase;letter-spacing:.06em;font-size:15px;border-left:4px solid #ffc400;padding-left:8px;white-space:nowrap}'+
     '.mic-h small{color:#8a93a0;font-size:12px;flex:1;min-width:0}.mic-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #3a414d;background:#14181f;color:#e8e8ea;display:flex;align-items:center;justify-content:center;padding:0}.mic-x .ic{width:20px;height:20px}'+
     '.mic-card{border-radius:22px;padding:6px 12px 8px;border:3px solid #9aa3b0;background:linear-gradient(180deg,#1d222b,#12151b)}'+
-    '.mic-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px 10px;align-items:center}.mic-hd{color:#8a93a0;font-size:12px;font-weight:600;text-align:center}'+
+    '.mic-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px 10px;align-items:center}.mic-grid.mic-g3{grid-template-columns:auto 1fr 1fr 1fr}.mic-hd{color:#8a93a0;font-size:12px;font-weight:600;text-align:center}'+
     '.mic-dir{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap}.mic-dir svg{width:18px;height:18px;fill:#ffd84a}'+
     '.mic-seg{display:flex;border:1px solid #3a414d;border-radius:12px;overflow:hidden;background:#0f1217;min-width:0}'+
     '.mic-seg button{flex:1;min-width:0;border:0;background:none;color:#aab2bf;padding:5px 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+

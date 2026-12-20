@@ -1105,8 +1105,14 @@
         if(it.ow){out=Math.max(0,out);oth=Math.max(0,oth)}
         var tx2=it.km?kmTx(it,out,c):m.R2>=40?String(Math.abs(Math.round(out))):(it.ow?String(Math.round(out)):mSgn(out));if(m.val.textContent!==tx2) m.val.textContent=tx2;kmUnit(m,it,c,'% POWER');
         m.val.setAttribute('fill',Math.abs(out)>80?'#ff6b6a':TXT);
-        var aw=out>2?'\u25B2':out<-2?'\u25BC':'\u25CF';if(m.arw.textContent!==aw){m.arw.textContent=aw;m.arw.setAttribute('fill',out<-2?PAL.b:out>2?PAL.g:'#5a626e')}
-        var sb=MUTE[c]?tr2('muted'):it.km?(m.R2>=40?'':'km/h'):diff?((it.sh?'of ':'hub ')+(oth<0?'\u2212':'')+Math.abs(Math.round(oth))):(m.R2>=40?'':'%');if(m.sub.textContent!==sb) m.sub.textContent=sb;
+        var aw=out>2?'\u25B2':out<-2?'\u25BC':'\u25CF';
+        // build 317: a meter on a Mi hub's servo channel shows the servo's place in its turn range, left or right
+        var msv=c%PER===2&&isMi((c/PER)|0)?miSv((c/PER)|0):null;
+        if(msv&&msv.n>=0){var ag=Math.round(msv.lo+(Math.max(-100,Math.min(100,out))/100+1)/2*(msv.hi-msv.lo));
+          tx2=String(Math.abs(ag));if(m.val.textContent!==tx2) m.val.textContent=tx2;if(m.unit&&m.unit.textContent!=='SERVO ANGLE') m.unit.textContent='SERVO ANGLE';
+          m.val.setAttribute('fill',TXT);aw=ag<-1?'\u25C0 LEFT':ag>1?'RIGHT \u25B6':'\u25CF'}
+        if(m.arw.textContent!==aw){m.arw.textContent=aw;m.arw.setAttribute('fill',out<-2?PAL.b:out>2?PAL.g:'#5a626e')}
+        var sb=MUTE[c]?tr2('muted'):it.km?(m.R2>=40?'':'km/h'):diff?((it.sh?'of ':'hub ')+(oth<0?'\u2212':'')+Math.abs(Math.round(oth))):(m.R2>=40?'':'%');if(msv&&msv.n>=0&&sb==='%') sb='';if(m.sub.textContent!==sb) m.sub.textContent=sb;
         var hv=Math.round(it.sh?out:(diff?oth:out)),hk2=String(hv);
         if(m.hk2!==hk2){m.hk2=hk2;var hc=Math.max(-100,Math.min(100,hv));m.hA.setAttribute('d',Math.abs(hv)<1?'':(it.ow?mArc(m.cx,m.cy,m.hr,mAg(-100),mAg(-100+2*Math.max(0,hc))):mArc(m.cx,m.cy,m.hr,mAg(0),mAg(hc))))}
         var nw=performance.now();if(nw-m.hsT>=100){m.hsT=nw;m.hs.push(out);if(m.hs.length>50) m.hs.shift();

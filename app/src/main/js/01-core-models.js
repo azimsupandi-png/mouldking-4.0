@@ -286,9 +286,16 @@ try{
   var DMIN={cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
   function ci(v,lo,hi,def){v=Math.round(+v);return (v>=lo&&v<=hi)?v:def}
   // build 316: Mi Stick setting (Up, Down, Left, Right to motor A and B), the official app's Rover values by default
-  var MIMAP0={u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]};
+  // build 317: a third value per direction for the servo (-1 left, 1 right, 0 off); the car setting turns it left and right
+  var MIMAP0={u:[1,-1,0],d:[-1,1,0],l:[-1,-1,0],r:[1,1,0]},MIMAPCAR={u:[1,-1,0],d:[-1,1,0],l:[0,0,-1],r:[0,0,1]};
   function cleanMimap(m){var o={};['u','d','l','r'].forEach(function(k){var v=m&&Array.isArray(m[k])?m[k]:MIMAP0[k];
-    o[k]=[0,1].map(function(i){var q=Math.round(+v[i]);return q===1||q===-1||q===0?q:MIMAP0[k][i]})});return o}
+    o[k]=[0,1,2].map(function(i){var q=Math.round(+v[i]);return q===1||q===-1||q===0?q:MIMAP0[k][i]})});return o}
+  // build 317: the servo of a Mi hub (one, on port C or D): its number as the official app names it ("Steering motor19"
+  // = 19, read as hex; -1 = no servo), its turn range (the official Rotation interval) and back to the middle when let go
+  var MISV0={n:0x19,lo:-100,hi:100,ac:1};
+  function cleanMisv(v){v=v||{};var n=Math.round(+v.n),lo=ci(v.lo,-100,100,-100),hi=ci(v.hi,-100,100,100);if(lo>=hi){lo=-100;hi=100}
+    return {n:n>=-1&&n<=255?n:MISV0.n,lo:lo,hi:hi,ac:v.ac===0?0:1}}
+  function miSv(s){return cleanMisv(C.misv&&C.misv[s])}
   function cleanJc(j){
     if(!j||typeof j!=='object') return null;
     var o={dz:ci(j.dz,0,40,0),sn:ci(j.sn,0,150,100),lm:ci(j.lm,20,100,100),ax:(j.ax==='x'||j.ax==='y')?j.ax:'f'};
@@ -553,6 +560,7 @@ try{
     // build 316: Mi Stick setting: what each stick direction (up, down, left, right) does to motor A and B
     // (1 forward, -1 reverse, 0 off); the default is the official app's Rover setting
     d.mimap=cleanMimap(c.mimap);
+    d.misv=HSLOTS.map(function(k){return cleanMisv(Array.isArray(c.misv)?c.misv[k]:null)});
     d.mipw=HSLOTS.map(function(k){var v=Array.isArray(c.mipw)?+c.mipw[k]:0;return v===1||v===2?v:0});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
@@ -771,7 +779,7 @@ try{
   // build 287: a port whose motor is built into the hub (Move Hub A and B): it can't be changed or unplugged
   function isBuiltIn(i){return isMove((i/PER)|0)&&i%PER<2}
   // ports a hub has (channels after these do not exist)
-  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===22||t===30?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
+  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===30?3:t===22?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
   // older Mould King 4.0 boxes (type 40): each port is only on or off (full power) in either direction
   function isOnOff(s){return !!C.hubT&&C.hubT[s]===40}
   // Mould King MK 5.0 tank module (type 5): A drive, B turret, C fire, D turn on the spot, E turret lock; no F
@@ -798,7 +806,7 @@ try{
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
       // build 309: a Mi robot has no servo or end stops; only its drive reading (0 throttle + turn, 1 left + right wheel)
-      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0,wm:C.miwm&&C.miwm[s]===0?0:1,arm:C.miarm&&C.miarm[s]===1?1:0,pw:C.mipw&&C.mipw[s]||0,rv:C.mirv&&C.mirv[s]===0?0:1});return}
+      if(isMi(s)){o.mi.push({h:h,rd:C.mird&&C.mird[s]===1?1:0,wm:C.miwm&&C.miwm[s]===0?0:1,arm:C.miarm&&C.miarm[s]===1?1:0,pw:C.mipw&&C.mipw[s]||0,rv:C.mirv&&C.mirv[s]===0?0:1,sn:miSv(s).n,slo:miSv(s).lo,shi:miSv(s).hi,sac:miSv(s).ac});return}
       for(var p=0;p<hubPorts(s);p++){
         // position units per turn: LEGO motors report whole degrees (build 273)
         var c=C.ch[s*PER+p],u=isLego(s)?360:partOf(s*PER+p)==='xl'?590000:395000;
@@ -829,9 +837,9 @@ try{
   // build 260: which hubNames entry a slot uses: its module number, or 3 + module when an earlier hub of another type has the same module
   // (an MK 6.0 M1 and an MK 4.0 M1 can both be on, and each keeps its own name)
   function hubNk(s){var m=C.hubs[s];if(!(m>=0)) return s;for(var t=0;t<s;t++) if(C.hubs[t]===m) return 3+m;return m}
-  function tagOf(i){var s=(i/PER)|0,sl=activeSlots();if(sl.length<2) return L[i%PER];
+  function tagOf(i){var s=(i/PER)|0,sl=activeSlots(),lt=isMi(s)&&i%PER===2?'C/D':L[i%PER];if(sl.length<2) return lt;
     var dup=sl.some(function(a){return sl.some(function(b){return a!==b&&C.hubs[a]===C.hubs[b]})})||sl.some(isHall);
-    return L[i%PER]+(dup?(s+1):(C.hubs[s]+1))}
+    return lt+(dup?(s+1):(C.hubs[s]+1))}
 
   /* Transport: broadcasts through the native bridge when running inside the Android app. */
   var transport={send:function(frame,changed){

@@ -96,6 +96,37 @@ final class MiProtocol {
         return frame(0x02, 0x02, 0x00, clampByte(x), 0, clampByte(y), 0);
     }
 
+    /**
+     * Build 317: the drive message with one servo, as the official app's Super controller sends it
+     * (gf::CustomComponentBase::sendSuvCarWen -> BlueService::moveSuvStrAndMotorCustomJoy, libMyGame.so):
+     * 55 02 02 00 [A] 00 [B] 00 00 [C] [D] 01 [servo] 01 [angle hi] [angle lo] [fraction]. The servo is the number the
+     * official app reads as hex from the servo's name ("Steering motor19" = 0x19). The angle is the servo's place in its
+     * Rotation interval (-100..100 by default) as a signed 16-bit whole number; the fraction (hundredths) is 0 here.
+     * C and D stay 0, as in the drive message that moves A and B.
+     */
+    static byte[] driveServo(int x, int y, int servo, int angle) {
+        int a = Math.max(-32768, Math.min(32767, angle));
+        return frame(0x02, 0x02, 0x00, clampByte(x), 0, clampByte(y), 0, 0, 0, 0, 1, servo & 0xFF, 1, (a >> 8) & 0xFF, a & 0xFF, 0);
+    }
+
+    /** Build 317: a servo angle from a control value (-1..1) in the range lo..hi, the way the official slider does it. */
+    static int servoAngle(float v, int lo, int hi) {
+        float p = Math.max(-1f, Math.min(1f, v));
+        return Math.round(lo + (p + 1f) / 2f * (hi - lo));
+    }
+
+    /**
+     * Build 317: a hub report that looks like the official app's sensor report (55 01 04 00 04 ..., read by
+     * BlueService::bytesReceivedCallfun: serial in bytes 6-10, number in byte 11). Returns byte 11, or -1. Which report
+     * the hub sends for a servo is not yet seen on a real hub, so the page shows it beside the number the user set.
+     */
+    static int partNumber(byte[] m) {
+        if (!valid(m) || (m[1] & 0xFF) != 0x01 || (m[2] & 0xFF) != 0x04 || (m[3] & 0xFF) != 0x00 || (m[4] & 0xFF) != 0x04) return -1;
+        boolean any = false;
+        for (int i = 6; i <= 10; i++) if (m[i] != 0) any = true;
+        return any ? m[11] & 0xFF : -1;
+    }
+
     /** Stop: X and Y in the middle. */
     static byte[] stop() {
         return drive(CENTRE, CENTRE);

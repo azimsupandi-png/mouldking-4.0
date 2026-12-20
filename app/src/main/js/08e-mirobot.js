@@ -57,7 +57,7 @@
     var bx=$('#miBox');if(!bx) return;var sl=miSlots();
     bx.hidden=!sl.length;if(!sl.length){if(bx.innerHTML) bx.innerHTML='';MI.k='';return}
     var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|'),(d.wr||[]).join('/')].join(':'):'-'}).join('|');
-    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),(C.miarm||[]).join(','),(C.mipw||[]).join(','),(C.mirv||[]).join(','),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
+    var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),(C.miarm||[]).join(','),(C.mipw||[]).join(','),(C.mirv||[]).join(','),JSON.stringify(C.misv||[]),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
     if(MI.k===key||bx.contains(document.activeElement)&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName)) return;MI.k=key;
     bx.innerHTML='<p class="hst-h">Mi Robot Builder</p>';
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
@@ -88,6 +88,7 @@
         var nb=document.createElement('button');nb.type='button';nb.className='btn';nb.textContent='Nothing moved';
         nb.addEventListener('click',function(){MI.ask[s]=false;MI.k='';toast('Check that motors are on A and B, the charger is unplugged and the robot is switched on, then test again.',6000)});q.appendChild(nb);
         card.appendChild(q)}
+      miServoBox(card,s,d,ok);
       miPortBox(card,s,d,ok);
       bx.appendChild(card)});
     // build 315: the drive reading note only for a balancing robot (a Rover has no drive reading test)
@@ -99,6 +100,43 @@
     if(sl.some(function(s){return !miRover(s)})) bx.appendChild(n1);bx.appendChild(n3);
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
+  // build 317: the servo on port C or D (one), as the official app's Steering setting: its number, its turn range, back to
+  // the middle when let go, and a test. Channel C of this hub moves it (Stick setting, or any control on channel C).
+  function miSvSet(s,f){if(!Array.isArray(C.misv)) C.misv=HSLOTS.map(function(){return cleanMisv(null)});var v=cleanMisv(C.misv[s]);f(v);C.misv[s]=cleanMisv(v);save();if(S.connected) sendHallCfg();MI.k='';if(typeof syncBoard==='function') syncBoard()}
+  function miSvTest(s,w){var v=miSv(s),h=activeSlots().indexOf(s);if(!S.connected){toast('Connect the hub first.');return}
+    if(S.estop){toast('Release E-Stop first.');return}if(v.n<0){toast('Set the servo number first.');return}
+    var a=w<0?v.lo:w>0?v.hi:Math.round((v.lo+v.hi)/2),x=function(n){return ('0'+(n&255).toString(16)).slice(-2)};
+    var t='02 02 00 80 00 80 00 00 00 00 01 '+x(v.n)+' 01 '+x(a>>8)+' '+x(a)+' 00',ok=false;
+    try{ok=!!(NB&&NB.hubSendRaw&&NB.hubSendRaw(h,t))}catch(_){ok=false}
+    toast(ok?'Servo '+miSvName(v.n)+' to '+a+'. After 3 seconds the sticks take it over again.':'Not sent.',3500);MI.k=''}
+  function miServoBox(card,s,d,ok){
+    var v=miSv(s),seen=ok&&Array.isArray(d.sv)?d.sv[2]:-1,w=document.createElement('div');w.className='mi-sv';
+    var hd=document.createElement('p');hd.className='mi-ph';hd.textContent='Servo (port C or D)';w.appendChild(hd);
+    var f=document.createElement('div');f.className='mi-svf'+(v.n<0?' off':'');
+    var dot=document.createElement('i');f.appendChild(dot);
+    var nb=document.createElement('b');nb.textContent=v.n<0?'No servo':'Steering motor '+miSvName(v.n);f.appendChild(nb);
+    var sm=document.createElement('small');sm.textContent=v.n<0?'type its number below':seen===v.n?'the hub reports it':seen>=0?'the hub reports '+miSvName(seen):'on C or D';f.appendChild(sm);w.appendChild(f);
+    // the number as the official app shows it after "Steering motor" (hex)
+    var nr=document.createElement('label');nr.className='mi-svn';nr.textContent='Servo number';
+    var ni=document.createElement('input');ni.className='txt';ni.type='text';ni.inputMode='text';ni.autocomplete='off';ni.spellcheck=false;ni.maxLength=2;
+    ni.value=v.n<0?'':miSvName(v.n);ni.placeholder='19';ni.setAttribute('aria-label','Servo number, as the official app shows it after Steering motor');
+    ni.addEventListener('change',function(){var t=ni.value.trim().toLowerCase(),n=t===''?-1:parseInt(t,16);if(t!==''&&(!/^[0-9a-f]{1,2}$/.test(t))){toast('Type the number after \u201cSteering motor\u201d in the official app, for example 19.');MI.k='';return}
+      miSvSet(s,function(q){q.n=n});toast(n<0?'Servo off: the app sends no servo message.':'Servo number '+miSvName(n)+'.',3000)});
+    nr.appendChild(ni);w.appendChild(nr);
+    var rh=document.createElement('p');rh.className='mi-ph mi-ph2';rh.textContent='Turn range';w.appendChild(rh);
+    var rg=document.createElement('div');rg.className='mi-svr';
+    [['lo','Lowest'],['hi','Highest']].forEach(function(q,j){if(j){var e=document.createElement('em');e.textContent='to';rg.appendChild(e)}
+      var ip=document.createElement('input');ip.className='txt';ip.type='number';ip.min='-100';ip.max='100';ip.step='1';ip.value=String(v[q[0]]);ip.setAttribute('aria-label','Turn range, '+q[1].toLowerCase());
+      ip.addEventListener('change',function(){var n=Math.round(+ip.value);miSvSet(s,function(o){o[q[0]]=isNaN(n)?o[q[0]]:Math.max(-100,Math.min(100,n))})});rg.appendChild(ip)});
+    w.appendChild(rg);
+    var sw=document.createElement('div');sw.className='mi-svsw';
+    var st=document.createElement('div');st.innerHTML='<span></span><small></small>';st.firstChild.textContent='Back to centre when let go';st.lastChild.textContent='Automatic correction in the official app';sw.appendChild(st);
+    var tg=document.createElement('button');tg.type='button';tg.className='mi-tg';tg.setAttribute('role','switch');tg.setAttribute('aria-checked',v.ac?'true':'false');tg.setAttribute('aria-label','Back to centre when let go');
+    tg.addEventListener('click',function(){miSvSet(s,function(o){o.ac=o.ac?0:1})});sw.appendChild(tg);w.appendChild(sw);
+    var tr=document.createElement('div');tr.className='mi-svt';
+    [[-1,'\u25C0 Left'],[0,'Centre'],[1,'Right \u25B6']].forEach(function(q){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=q[1];b.disabled=!ok||v.n<0;
+      b.addEventListener('click',function(){miSvTest(s,q[0])});tr.appendChild(b)});
+    w.appendChild(tr);card.appendChild(w)}
   // build 310: Port test: pick a port, turn its motor a quarter turn, see what the hub answered
   function miPortBox(card,s,d,ok){
     var pt=ok&&Array.isArray(d.pt)?d.pt:[0,0,-1],cur=MI.port[s]||3,run=ok&&pt[1]>0;
@@ -160,6 +198,16 @@
     '.mi-xy{font:600 11.5px var(--f-mono,monospace);color:var(--muted)}'+
     '.mi-ask{margin:8px 0 2px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}.mi-ask p{margin:0 0 6px;font-size:13px;font-weight:600}'+
     '.mi-ask .btn{display:block;width:100%;margin:6px 0 0;white-space:normal;text-align:left}'+
+    '.mi-sv{margin:10px 0 2px;padding-top:10px;border-top:1px solid var(--line)}.mi-ph2{font-weight:600!important}'+
+    '.mi-svf{display:flex;align-items:center;gap:8px;border:1px solid #1D9E75;border-radius:14px;padding:8px 10px;margin:6px 0 8px;background:rgba(29,158,117,.08)}'+
+    '.mi-svf i{width:10px;height:10px;border-radius:50%;background:#1D9E75;box-shadow:0 0 6px #1D9E75;flex:none}.mi-svf b{font-size:14px}.mi-svf small{color:#8a93a0;font-size:12px;margin-left:auto;white-space:nowrap}'+
+    '.mi-svf.off{border-color:#3a414d;background:none}.mi-svf.off i{background:#5b6474;box-shadow:none}'+
+    '.mi-svn{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;font-weight:600}.mi-svn input{width:70px;text-align:center;font:600 14px var(--f-mono,monospace);margin-left:auto}'+
+    '.mi-svr{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:4px 0 8px}.mi-svr input{width:100%;text-align:center;font:600 14px var(--f-mono,monospace);min-width:0}.mi-svr em{font-style:normal;color:#8a93a0}'+
+    '.mi-svsw{display:flex;align-items:center;gap:10px;margin:2px 0 8px;font-size:14px}.mi-svsw small{display:block;color:#8a93a0;font-size:12px}'+
+    '.mi-tg{margin-left:auto;width:46px;height:26px;border-radius:13px;background:#3a414d;position:relative;flex:none;border:0;padding:0}.mi-tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#d5d9df;transition:left .15s}'+
+    '.mi-tg[aria-checked="true"]{background:#ffc400}.mi-tg[aria-checked="true"]::after{left:23px;background:#111}'+
+    '.mi-svt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.mi-svt .btn{min-height:40px}'+
     '.mi-port{margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--line)}.mi-ph{margin:0 0 6px;font-size:13px;font-weight:700}'+
     '.mi-chips{display:flex;gap:6px;flex-wrap:wrap}.mi-chip{flex:1 1 0;min-width:44px;padding:6px 0!important;font-weight:700}.mi-chip.sel,.mi-pans .btn.sel{border-color:#ffd84a!important;color:#ffd84a}'+
     '.mi-prow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.mi-prow .btn{flex:1 1 auto;min-width:0;white-space:normal}.mi-stop{border-color:rgba(226,75,74,.6)!important;color:#ff8a87}'+

@@ -893,7 +893,8 @@
         el.classList.add('padw');
         var jmx=!!it.mx, jax=jmx&&it.jc&&it.jc.ax==='x'?'x':'y';
         bdHead(el,(it.m==='tank'?'Tank':'Stick')+' · '+tagOf(it.c)+(it.d>=0?'+'+tagOf(it.d):''),it,false);
-        var jhd=jmx&&el.querySelector('.bdw-h');if(jhd){var jsp=jhd.querySelector('span');if(jsp) [].slice.call(jsp.childNodes).forEach(function(n){if(n.nodeType===3) n.nodeValue=jax==='x'?'Left / right':'Up / down'})}
+        var jhd=jmx&&el.querySelector('.bdw-h');if(jhd){var jsp=jhd.querySelector('span');if(jsp){var jT=C.mimap||{},jsv=miSvOf(it.c)>=0&&(jax==='x'?((jT.l||[])[2]||(jT.r||[])[2]):((jT.u||[])[2]||(jT.d||[])[2]))?' \u00b7 Servo':'';
+          [].slice.call(jsp.childNodes).forEach(function(n){if(n.nodeType===3) n.nodeValue=(jax==='x'?'Left / right':'Up / down')+jsv})}}
         var tp=!jmx&&(C.tilt.all||!tiltTaken);if(!jmx) tiltTaken=true;
         el.appendChild(bdPad(it.c,it.d,it.m,it.hold,tp,it));
         // build 316: a Mi Controller stick moves one way only (up/down or left/right) and has a button that turns it
@@ -2059,11 +2060,18 @@
   // mixed into motor A and B by the Stick setting, motor A and B meters, and Turbo. Channels of the first Mi robot hub.
   function miTplBoard(){
     var s=activeSlots().filter(function(q){return isMi(q)})[0];if(s===undefined) return null;
-    var a=s*PER,b=a+1;
-    return [{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'y'},g:[0,0,14,24]},{k:'f',c:a,w:1,g:[14,0,10,12]},{k:'f',c:b,w:1,g:[24,0,10,12]},
-            {k:'b',c:a,w:1,g:[14,12,20,12]},{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'x'},g:[34,0,14,24]}];
+    var a=s*PER,b=a+1,sv=miSv(s);
+    // build 317: with a servo set, Turbo takes half its place and the servo meter (channel C) the other half
+    var tb=sv.n>=0?[{k:'b',c:a,w:1,g:[14,12,10,12]},{k:'f',c:a+2,w:1,lbl:'Servo '+miSvName(sv.n),g:[24,12,10,12]}]:[{k:'b',c:a,w:1,g:[14,12,20,12]}];
+    return [{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'y'},g:[0,0,14,24]},{k:'f',c:a,w:1,g:[14,0,10,12]},{k:'f',c:b,w:1,g:[24,0,10,12]}]
+      .concat(tb,[{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'x'},g:[34,0,14,24]}]);
   }
-  window.mk6MiTpl=function(){var t=miTplBoard();if(!t){toast('Add a Mi robot hub first.');return false}dtplApply(t,'Mi Controller');return true};
+  window.mk6MiTpl=function(){var t=miTplBoard();if(!t){toast('Add a Mi robot hub first.');return false}
+    // build 317: with a servo, the sticks start on the car setting (up/down drive A and B, left/right turn the servo)
+    var s=activeSlots().filter(function(q){return isMi(q)})[0],T=C.mimap||{};
+    if(miSv(s).n>=0&&!['u','d','l','r'].some(function(k){return T[k]&&T[k][2]})){C.mimap=cleanMimap(MIMAPCAR);save()}
+    dtplApply(t,'Mi Controller');return true};
+  function miSvName(n){return n<0?'':(n<16?'0':'')+n.toString(16)}
   function dtplMine(){
     var box=$('#dtplMine');box.textContent='';
     var L2=store.prefs.tpls;

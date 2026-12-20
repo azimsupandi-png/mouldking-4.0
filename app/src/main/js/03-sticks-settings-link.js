@@ -1717,7 +1717,12 @@
     // Turbo held on either motor: the bigger of the two goes to full power and the other keeps its share, so the turn stays
     if(S.turbo&&(S.turbo[c]||(d>=0&&S.turbo[d]))){var mk=Math.max(Math.abs(ma),Math.abs(mb));if(mk>0){ma/=mk;mb/=mk}}
     setT(c,ma*z*100,false);if(d>=0) setT(d,mb*z*100,false);
+    // build 317: the servo (channel C of the same Mi hub) takes its share of each push; no speed mode or Turbo on it
+    var sc=miSvOf(c);if(sc>=0){var sv=clamp((y>0?y*(T.u[2]||0):-y*(T.d[2]||0))+(x>0?x*(T.r[2]||0):-x*(T.l[2]||0)),-1,1);setT(sc,sv*100,false)}
   }
+  // build 317: channel C of a Mi hub when that hub has a servo set and the Stick setting turns it, or -1
+  function miSvOf(c){var s=(c/PER)|0;if(!isMi(s)||miSv(s).n<0) return -1;var T=C.mimap||{};
+    return ['u','d','l','r'].some(function(k){return T[k]&&T[k][2]})?s*PER+2:-1}
   function miOwns(ch){return !!(C.board&&C.board.some(function(o){return o.mx&&(o.c===ch||o.d===ch)}))}
   function miMixAll(){var seen={};(C.board||[]).forEach(function(o){if(o.mx&&!seen[o.c+','+o.d]){seen[o.c+','+o.d]=1;miMixOut(o.c,o.d)}})}
   function miMixSet(src,c,d,x,y){

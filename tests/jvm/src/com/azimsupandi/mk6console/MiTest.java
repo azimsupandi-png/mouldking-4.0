@@ -145,16 +145,26 @@ public final class MiTest {
         eq("pid valid", MiProtocol.valid(MiProtocol.pidSpeed(0, 0)), true);
         eq("pid clamp", MiProtocol.pidAngle(300, -5)[4] & 0xFF, 255);
 
-        // the hub list: X2=address is a Mi robot with ports A and B
+        // the hub list: X2=address is a Mi robot with ports A and B, and channel C for its servo (build 317)
         HubSpec s = HubSpec.parse("X2=aa:bb:cc:dd:ee:01");
         eq("mi parses", s != null, true);
         eq("mi is hall", s.hubs.get(0).isHall(), true);
         eq("mi flag", s.hubs.get(0).isMi(), true);
         eq("mi not lego", s.hubs.get(0).isLego(), false);
-        eq("mi ports", s.hubs.get(0).ports, 2);
+        eq("mi ports", s.hubs.get(0).ports, 3);
         eq("mi with MK 6.0", HubSpec.parse("0,X2=AA:BB:CC:DD:EE:01") != null, true);
         eq("mi same address twice", HubSpec.parse("X2=AA:BB:CC:DD:EE:01,X2=AA:BB:CC:DD:EE:01"), null);
         eq("mi bad address", HubSpec.parse("X2=nope"), null);
+        // build 317: the official Super controller's drive message with one servo (servo 0x19, angle -100 = ff 9c)
+        eq("servo frame", MiProtocol.hex(MiProtocol.driveServo(128, 128, 0x19, -100)).startsWith("55 02 02 00 80 00 80 00 00 00 00 01 19 01 ff 9c 00"), true);
+        eq("servo frame valid", MiProtocol.valid(MiProtocol.driveServo(200, 60, 0x19, 37)), true);
+        eq("servo angle middle", MiProtocol.servoAngle(0f, -100, 100), 0);
+        eq("servo angle left", MiProtocol.servoAngle(-1f, -100, 100), -100);
+        eq("servo angle half right", MiProtocol.servoAngle(0.5f, -60, 100), 60);
+        eq("servo angle clamps", MiProtocol.servoAngle(3f, -100, 100), 100);
+        byte[] rep = MiProtocol.frame(0x01, 0x04, 0x00, 4, 0, 1, 2, 3, 4, 5, 0x19);
+        eq("part report number", MiProtocol.partNumber(rep), 0x19);
+        eq("error reply is no part", MiProtocol.partNumber(MiProtocol.frame(0x01, 0x04, 0x00, 8)), -1);
         eq("lego unchanged", HubSpec.parse("L4=AA:BB:CC:DD:EE:02").hubs.get(0).isMi(), false);
 
         if (fails > 0) {
