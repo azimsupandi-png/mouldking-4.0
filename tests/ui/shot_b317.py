@@ -37,9 +37,10 @@ async def one(b, nm, W, H, D, board, fn, name):
         await pg.evaluate("mk6MiTpl()"); await pg.wait_for_timeout(900)
         # a finger holds the left/right stick a little to the left, so the servo meter shows where the servo is
         pads = await pg.evaluate("[...document.querySelectorAll('.padw .pad')].map(p=>{var b=p.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.width/2]})")
-        if len(pads) == 2:
-            await pg.evaluate("document.querySelectorAll('.padw .pad')[1].scrollIntoView({block:'center'})")
-            p1 = await pg.evaluate("(function(){var b=document.querySelectorAll('.padw .pad')[1].getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.width/2]})()")
+        print('PADS', name, len(pads))
+        if len(pads) >= 2:
+            await pg.evaluate("[...document.querySelectorAll('.padw')].pop().querySelector('.pad').scrollIntoView({block:'center'})")
+            p1 = await pg.evaluate("(function(){var b=[...document.querySelectorAll('.padw')].pop().querySelector('.pad').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.width/2]})()")
             await pg.mouse.move(p1[0], p1[1]); await pg.mouse.down(); await pg.mouse.move(p1[0] - p1[2] * 0.5, p1[1], steps=5)
             await pg.wait_for_timeout(900)
             print('SERVO', name, await pg.evaluate("[...document.querySelectorAll('.mtrw')].map(w=>w.innerText.replace(/\\s+/g,' ')).join(' | ')"))
