@@ -35,17 +35,11 @@ async def one(b, nm, W, H, D, board, fn, name):
     await pg.evaluate("(function(){var x=document.querySelector('.v2-onb,.onb,#gOv');x&&x.remove();document.querySelectorAll('.toast,#toast').forEach(e=>e.hidden=true)})()")
     if fn == 'ctl':
         await pg.evaluate("mk6MiTpl()"); await pg.wait_for_timeout(900)
-        # two fingers, as in the sketch: the up/down stick part way up, the left/right stick a little to the left
-        pads = await pg.evaluate("[...document.querySelectorAll('.padw .pad')].map(p=>{var b=p.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.height/2]})")
+        # a finger holds the left/right stick a little to the left, so the servo meter shows where the servo is
+        pads = await pg.evaluate("[...document.querySelectorAll('.padw .pad')].map(p=>{var b=p.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.width/2]})")
         if len(pads) == 2:
-            cdp = await pg.context.new_cdp_session(pg)
-            p0, p1 = pads
-            def pts(f):
-                return [{'x': p0[0], 'y': p0[1] - p0[2] * 0.45 * f, 'id': 1}, {'x': p1[0] - p1[2] * 0.30 * f, 'y': p1[1], 'id': 2}]
-            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': pts(0)})
-            for k in range(1, 6):
-                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': pts(k / 5)})
-                await pg.wait_for_timeout(60)
+            p1 = pads[1]
+            await pg.mouse.move(p1[0], p1[1]); await pg.mouse.down(); await pg.mouse.move(p1[0] - p1[2] * 0.35, p1[1], steps=5)
             await pg.wait_for_timeout(900)
     elif fn == 'set':
         await pg.evaluate("[...document.querySelectorAll('.mic-tb [data-mic=sl]')].filter(b=>b.offsetParent)[0].click()"); await pg.wait_for_timeout(300)

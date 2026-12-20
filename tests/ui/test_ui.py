@@ -7231,7 +7231,7 @@ async def t_b309_mi(b):
     await pg.evaluate("document.querySelector('#hFindList li').click()"); await pg.wait_for_timeout(400)
     await pg.evaluate("__calls.length=0;document.getElementById('hubConn').click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__calls.filter(c=>c.startsWith('start:')),JSON.parse(mk6HallCfg()).mi]")
-    check('309 the Mi robot connects directly as X2=address and its drive reading goes with the hub options', r[0] == ['start:X2=C4:7F:51:00:00:09'] and r[1] == [{'h': 0, 'rd': 0, 'wm': 1, 'arm': 0, 'pw': 0, 'rv': 1}], r)
+    check('309 the Mi robot connects directly as X2=address and its drive reading goes with the hub options', r[0] == ['start:X2=C4:7F:51:00:00:09'] and r[1] == [{'h': 0, 'rd': 0, 'wm': 1, 'arm': 0, 'pw': 0, 'rv': 1, 'sn': 25, 'slo': -100, 'shi': 100, 'sac': 1}], r)
     await pg.evaluate("onHubState('stopped')"); await pg.wait_for_timeout(200)
     await ctx.close()
     for w, hgt in ((390, 844), (310, 700)):
@@ -7275,7 +7275,7 @@ async def t_b309_mi(b):
         check('309 %dpx Test drive reading asks the app for the test, then asks what the robot did' % w, r[0] == [0] and len(r[1]) == 3 and 'Only wheel A turned' in r[1][1], r)
         await pg.evaluate("document.querySelectorAll('#miBox .mi-ask .btn')[1].click()"); await pg.wait_for_timeout(500)
         r = await pg.evaluate("[__t.C.mird[0],JSON.parse(window.__hc||'{}').mi,[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Drive/.test(e.textContent))[0].querySelector('select').value,!!document.querySelector('#miBox .mi-ask')]")
-        check('309 %dpx Only wheel A turned sets Left wheel + right wheel and sends it to the app' % w, r[0] == 1 and r[1] == [{'h': 0, 'rd': 1, 'wm': 1, 'arm': 0, 'pw': 0, 'rv': 0}] and r[2] == '1' and r[3] is False, r)
+        check('309 %dpx Only wheel A turned sets Left wheel + right wheel and sends it to the app' % w, r[0] == 1 and r[1] == [{'h': 0, 'rd': 1, 'wm': 1, 'arm': 0, 'pw': 0, 'rv': 0, 'sn': 25, 'slo': -100, 'shi': 100, 'sac': 1}] and r[2] == '1' and r[3] is False, r)
         over = await pg.evaluate("(function(){var b=document.getElementById('miBox'),bw=b.getBoundingClientRect().right;return [...b.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>bw+1).map(e=>e.tagName+'.'+e.className)})()")
         check('309 %dpx nothing in the Mi box runs past its right edge' % w, over == [], over)
         # build 310: port test (C and D try motor 3 and 4)
