@@ -5,6 +5,8 @@ name: Build 309 Mi Robot Builder (tests and pictures)
 on:
   push:
     branches: [claude/project-thread-uq0low]
+    # sketches only: their own workflow (sketch-mi.yml)
+    paths-ignore: ['sketch/**', 'tests/ui/shot_mi.py', '.github/workflows/sketch-mi.yml']
   workflow_dispatch:
 
 permissions:
