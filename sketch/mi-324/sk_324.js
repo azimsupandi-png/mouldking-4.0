@@ -5,6 +5,8 @@
   var css=document.createElement('style');
   css.textContent='.sk-gear{margin-left:auto}.mic-h .sk-gear + .mic-x{margin-left:8px}'+
     '.sk-c1 .hst-row b{font-weight:600;color:#d5d9df;text-align:right}.sk-c1 .sk-rx{margin:6px 0 0;padding:8px 10px;border-radius:12px;background:#0b0e12;border:1px solid #2b303a;font:12px/1.5 ui-monospace,monospace;color:#aab2bf}'+
+    '@media (max-width:560px){#skTiltSet .mic-grid.mic-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}#skTiltSet .mic-grid>span:first-child{display:none}'+
+    '#skTiltSet .mic-dir{grid-column:1/-1;margin-top:6px}#skTiltSet .mic-seg button{padding:7px 0;font-size:12px}#skTiltSet .mic-h small{display:none}#skTiltSet .mic-row{flex-wrap:wrap}#skTiltSet .mic-row .btn.pri{flex-basis:100%}}'+
     '.sk-c1 .sk-rx span{display:block}.sk-c1 .sk-rx .o{color:#ffd84a}.sk-c1 .mi-test{display:flex;gap:8px;flex-wrap:wrap}.sk-c1 .mi-test .btn{flex:1;min-width:120px}';
   document.head.appendChild(css);
   var GEAR='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
