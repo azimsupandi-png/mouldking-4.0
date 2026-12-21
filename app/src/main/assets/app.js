@@ -11272,7 +11272,8 @@ return API;
       'html[data-v=h-hubs] #scrHome .nf-i{width:28px!important;height:28px!important;margin:0 -4px 0 0!important;padding:0!important}'+
       'html[data-v=h-hubs] #scrHome .hst-row{flex-direction:column;align-items:stretch!important;gap:6px!important;margin:12px 0 6px!important}'+
       'html[data-v=h-hubs] #scrHome .hst-row>span{font-weight:700}html[data-v=h-hubs] #scrHome .hst-row select{max-width:none!important;width:100%}'+
-      'html[data-v=h-hubs] #tabPlus,html[data-v=h-hubs] .hint1{display:none!important}html[data-v=h-hubs] #scrHome{padding-bottom:84px!important}'+
+      // build 321: the + stays in the tab bar here too, as on every other page (Azim: it vanished on Hubs & names)
+      'html[data-v=h-hubs] .hint1{display:none!important}html[data-v=h-hubs] #scrHome{padding-bottom:84px!important}'+
       // the Tilt meter in a narrow column (landscape dashboard): Level and Ring sit in a row under the readings, not over the title
       // the round level keeps its size: Level sits in the empty bottom left corner beside the dial, Ring (and the clear cross) in the bottom right
       '.hlw.col:not(.big){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto auto auto;gap:0 2px;align-items:stretch;justify-items:stretch}'+
@@ -11698,6 +11699,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:321,items:[["fix","Home, Hubs & names: the yellow + stays in the tab bar, as on every other page (it was hidden on this page since build 296)."]]},
     {b:320,items:[["fix","Models: no yellow ring on any card while its menu is open; the card stands above the dimmed page instead."],["fix","Mi Robot Builder, Settings, Hubs: picking Robot type or Drive reading shows the change at once (the Balancing robot how-to came only after a tap elsewhere)."]]},
     {b:319,items:[["fix","Models: the active model's card keeps only its red ring while its menu is open (the yellow ring no longer sits over it)."],["new","Mi Robot Builder, Settings, Hubs: Balancing robot shows how to use it (hub 01 on two wheels): wheels on A and B, the hub keeps its own balancing, Test drive reading, then a Car stick with Drive A and Steer B, or a Tank stick."],["fix","Mi box tidied: Port test, Arm motors, Write mode and the writes count are gone (test tools from builds 310 to 313). The app always talks to the hub the build 309 way, which drives your motors and servo."]]},
     {b:318,items:[["new","Universal joystick, the same for Mould King, LEGO and Mi hubs: Joystick settings start with Vehicle. Car: up/down drive, left/right steer, with one or two drive motors and a servo or steering motor. Tank: left wheel and right wheel. Custom: pick what each direction does."],["new","A Car stick on a Mi hub with its servo on C/D now drives motor A and B together. If one wheel turns the wrong way, switch on Reverse direction for its channel."],["new","The Stick setting button is gone from the top bar: Custom on the joystick takes its place."]]},

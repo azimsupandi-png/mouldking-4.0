@@ -24,7 +24,8 @@
       'html[data-v=h-hubs] #scrHome .nf-i{width:28px!important;height:28px!important;margin:0 -4px 0 0!important;padding:0!important}'+
       'html[data-v=h-hubs] #scrHome .hst-row{flex-direction:column;align-items:stretch!important;gap:6px!important;margin:12px 0 6px!important}'+
       'html[data-v=h-hubs] #scrHome .hst-row>span{font-weight:700}html[data-v=h-hubs] #scrHome .hst-row select{max-width:none!important;width:100%}'+
-      'html[data-v=h-hubs] #tabPlus,html[data-v=h-hubs] .hint1{display:none!important}html[data-v=h-hubs] #scrHome{padding-bottom:84px!important}'+
+      // build 321: the + stays in the tab bar here too, as on every other page (Azim: it vanished on Hubs & names)
+      'html[data-v=h-hubs] .hint1{display:none!important}html[data-v=h-hubs] #scrHome{padding-bottom:84px!important}'+
       // the Tilt meter in a narrow column (landscape dashboard): Level and Ring sit in a row under the readings, not over the title
       // the round level keeps its size: Level sits in the empty bottom left corner beside the dial, Ring (and the clear cross) in the bottom right
       '.hlw.col:not(.big){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto auto auto;gap:0 2px;align-items:stretch;justify-items:stretch}'+
