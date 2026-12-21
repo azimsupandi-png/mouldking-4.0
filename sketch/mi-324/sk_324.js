@@ -6,8 +6,8 @@
   css.textContent='.sk-gear{margin-left:auto}.mic-h .sk-gear + .mic-x{margin-left:8px}'+
     '.sk-c1 .hst-row b{font-weight:600;color:#d5d9df;text-align:right}.sk-c1 .sk-rx{margin:6px 0 0;padding:8px 10px;border-radius:12px;background:#0b0e12;border:1px solid #2b303a;font:12px/1.5 ui-monospace,monospace;color:#aab2bf}'+
     '@media (max-width:560px){#skTiltSet .mic-grid.mic-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}#skTiltSet .mic-grid>span:first-child{display:none}'+
-    '#skTiltSet .mic-dir{grid-column:1/-1;margin-top:6px}#skTiltSet .mic-seg button{padding:7px 0;font-size:12px}#skTiltSet .mic-h small{display:none}#skTiltSet .mic-row{flex-wrap:wrap}#skTiltSet .mic-row .btn.pri{flex-basis:100%}}'+
-    '.sk-c1 .sk-rx span{display:block}.sk-c1 .sk-rx .o{color:#ffd84a}.sk-c1 .mi-test{display:flex;gap:8px;flex-wrap:wrap}.sk-c1 .mi-test .btn{flex:1;min-width:120px}';
+    '#skTiltSet .mic-dir{grid-column:1/-1;margin-top:6px}#skTiltSet .mic-seg button{padding:7px 0;font-size:12px}#skTiltSet .mic-h small{display:none}#skTiltSet .mic-h .mic-x{margin-left:auto}#skTiltSet .sk-w{display:none}#skTiltSet .sk-a{display:inline}#skTiltSet .mic-row{flex-wrap:wrap}#skTiltSet .mic-row .btn.pri{flex-basis:100%}}'+
+    '.sk-a{display:none}.sk-c1 .sk-rx span{display:block}.sk-c1 .sk-rx .o{color:#ffd84a}.sk-c1 .mi-test{display:flex;gap:8px;flex-wrap:wrap}.sk-c1 .mi-test .btn{flex:1;min-width:120px}';
   document.head.appendChild(css);
   var GEAR='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
   function tilt(){var o=document.getElementById('micTilt');if(!o) return;
@@ -25,7 +25,7 @@
     DIR.forEach(function(d){var lab=document.createElement('span');lab.className='mic-dir';
       lab.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path transform="rotate('+d[2]+' 10 10)" d="M10 3 17 14H3z"/></svg>';lab.appendChild(document.createTextNode(d[1]));g.appendChild(lab);
       [0,1,2].forEach(function(i){var sg=document.createElement('div');sg.className='mic-seg';
-        (i<2?[[1,'Fwd'],[-1,'Rev'],[0,'Off']]:[[-1,'Left'],[1,'Right'],[0,'Off']]).forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=v[1];if(!v[0]) b.className='off';b.setAttribute('aria-pressed',String(m[d[0]][i]===v[0]));sg.appendChild(b)});
+        (i<2?[[1,'Fwd'],[-1,'Rev'],[0,'Off']]:[[-1,'Left'],[1,'Right'],[0,'Off']]).forEach(function(v){var b=document.createElement('button');b.type='button';if(i===2&&v[0]){b.innerHTML='<span class="sk-w">'+v[1]+'</span><span class="sk-a">'+(v[0]<0?'\u25c0':'\u25b6')+'</span>';b.setAttribute('aria-label',v[1])}else b.textContent=v[1];if(!v[0]) b.className='off';b.setAttribute('aria-pressed',String(m[d[0]][i]===v[0]));sg.appendChild(b)});
         g.appendChild(sg)})});
     card.appendChild(g);o.appendChild(card);
     var row=document.createElement('div');row.className='mic-row';
