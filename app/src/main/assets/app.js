@@ -11654,7 +11654,7 @@ return API;
     var o=micPage('micTilt','Tilt drive',hubLabel(s)+' \u00b7 tilt the phone to drive. Hold it flat to stop.');
     o.querySelector('.mic-x').addEventListener('click',micTiltClose);
     // build 324 (Azim: no setting for motor A, B and the servo while tilting): a gear button beside the X opens Tilt setting
-    var gx=o.querySelector('.mic-x'),gb=document.createElement('button');gb.type='button';gb.className='mic-x mic-gear';gb.setAttribute('aria-label','Tilt setting');
+    var gx=o.querySelector('.mic-x'),gb=document.createElement('button');gb.type='button';gb.className='mic-gear';gb.setAttribute('aria-label','Tilt setting');
     gb.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
     gb.addEventListener('click',function(){feedback('tap');micTsOpen()});gx.parentNode.insertBefore(gb,gx);
     var w=document.createElement('div');w.className='mic-tilt';
@@ -11777,7 +11777,7 @@ return API;
     '.mic-row .btn.pri{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800}'+
     '.dtpl-in .btn[hidden]{display:none}'+
     /* build 324: Tilt setting (gear beside the X; upright, one row of choices under each tilt; servo arrows on narrow screens) */
-    '.mic-h .mic-gear{margin-left:auto}.mic-h .mic-gear + .mic-x{margin-left:8px}.mic-a{display:none}'+
+    '.mic-gear{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #3a414d;background:#14181f;color:#e8e8ea;display:flex;align-items:center;justify-content:center;padding:0;margin-left:auto}.mic-gear .ic{width:20px;height:20px}.mic-h .mic-gear + .mic-x{margin-left:8px}.mic-a{display:none}'+
     '@media (max-width:560px){#micTs .mic-grid.mic-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}#micTs .mic-grid>span:first-child{display:none}'+
     '#micTs .mic-dir{grid-column:1/-1;margin-top:6px}#micTs .mic-seg button{padding:7px 0;font-size:12px}#micTs .mic-h small{display:none}#micTs .mic-h .mic-x{margin-left:auto}'+
     '#micTs .mic-w{display:none}#micTs .mic-a{display:inline}#micTs .mic-row{flex-wrap:wrap}#micTs .mic-row .btn.pri{flex-basis:100%}}'+

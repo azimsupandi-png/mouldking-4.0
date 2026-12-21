@@ -7461,7 +7461,7 @@ async def t_b324_c1(b):
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(800)
     await pg.evaluate("document.querySelector('#micTbP .mic-ib').click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[!!document.querySelector('#micTilt .mic-gear'),[...document.querySelectorAll('#micTilt .mic-val i')].map(e=>e.textContent)]")
-    check('324 Tilt drive: gear beside the X and a SERVO 19 value', r[0] and r[1][-1] == 'SERVO 19', r)
+    check('324 Tilt drive: gear beside the X and a SERVO 19 value under Motor B', r[0] and r[1][:3] == ['MOTOR A', 'MOTOR B', 'SERVO 19'], r)
     await pg.evaluate("document.querySelector('#micTilt .mic-gear').click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("(function(){var o=document.getElementById('micTs');if(!o) return null;return [o.querySelector('.mic-h b').textContent,[...o.querySelectorAll('.mic-hd')].map(e=>e.textContent),[...o.querySelectorAll('.mic-dir')].map(e=>e.textContent),[...o.querySelectorAll('.mic-row .btn')].map(e=>e.textContent),o.querySelector('.veh-note').textContent,[...o.querySelectorAll('.mic-seg')].length]})()")
     check('324 Tilt setting as sketched: Motor A, Motor B, Servo; Forward, Back, Left, Right; Reset (Rover), Reset (car + servo), Done', r and r[0] == 'Tilt setting' and r[1] == ['Motor A', 'Motor B', 'Servo'] and r[2] == ['Forward', 'Back', 'Left', 'Right'] and r[3] == ['Reset (Rover)', 'Reset (car + servo)', 'Done'] and 'Only for Tilt drive' in r[4] and r[5] == 12, r)
