@@ -1318,9 +1318,11 @@
     else if(was==='tank'&&v!=='tank'&&it.d>=0){it.c2=it.d;it.d=-1}
     if(v==='own'&&!it.mp) it.mp=cleanMimap({u:[1,1,0],d:[-1,-1,0],l:[0,0,-1],r:[0,0,1]});
     save();if(typeof syncBoard==='function') syncBoard()}
+  // a Mi hub's servo slot (channel C/D) is named by its servo number, as the official app's "Steering motor19"
+  function vehChName(v){var s=(v/PER)|0;try{if(v%PER===2&&typeof isMi==='function'&&isMi(s)){var n=miSv(s).n;if(n>=0) return 'Servo '+miSvName(n)}}catch(e){}return C.ch[v].name}
   function vehBox(it,mk,again){
     if(!it.vh){it.vh=it.m==='tank'?'tank':'car';if(typeof it.c2!=='number') it.c2=-1}
-    var box=mk('div','','wsf veh');box.appendChild(mk('span','Vehicle','wsl'));
+    var box=mk('div','','wsf veh'),vl=mk('span','Vehicle','wsl');vl.appendChild(mk('i','NEW','veh-new'));box.appendChild(vl);
     var cards=mk('div','','veh-cards');cards.setAttribute('role','radiogroup');cards.setAttribute('aria-label','Vehicle');
     VEH_T.forEach(function(q){var b=mk('button','','veh-card'+(it.vh===q[0]?' on':''));b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',it.vh===q[0]?'true':'false');
       b.innerHTML=VEH_IC[q[0]];b.appendChild(mk('b',q[1]));b.appendChild(mk('small',q[2]));
@@ -1329,8 +1331,8 @@
     // the outputs: tap a chip to pick its channel (the same list as the channel chip on the widget)
     var rows=it.vh==='tank'?[['Drive',[['c','Left wheel'],['d','Right wheel']]]]:it.vh==='own'?[['Outputs',[['c','Output 1'],['c2','Output 2'],['d','Output 3']]]]:[['Drive',[['c','Drive'],['c2','Second motor']]],['Steer',[['d','Steer']]]];
     rows.forEach(function(rw){var r=mk('div','','veh-row');r.appendChild(mk('span',rw[0],'veh-rl'));
-      rw[1].forEach(function(o){var v=typeof it[o[0]]==='number'?it[o[0]]:-1,b=mk('button','','btn ws-chb');b.type='button';b.setAttribute('aria-label',rw[0]+': '+(v>=0?tagOf(v)+' '+C.ch[v].name:'none'));
-        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?C.ch[v].name:(o[0]==='c2'?'Add a second motor':'None'),'ws-chn'));
+      rw[1].forEach(function(o){var v=typeof it[o[0]]==='number'?it[o[0]]:-1,b=mk('button','','btn ws-chb'),nmv=v>=0?vehChName(v):'';b.type='button';b.setAttribute('aria-label',rw[0]+': '+(v>=0?tagOf(v)+' '+nmv:'none'));
+        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?nmv:(o[0]==='c2'?'Add a second motor':'None'),'ws-chn'));
         b.addEventListener('click',function(){chList(it,o[0],function(nv){chApply(it,o[0],nv,again)})});r.appendChild(b)});
       box.appendChild(r)});
     // Custom: what each direction does to each output (the old Mi Stick setting, now on the joystick itself)

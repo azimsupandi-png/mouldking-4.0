@@ -7494,7 +7494,7 @@ async def t_b318_uni(b):
         await pg.evaluate("__t.wsEdit(__t.C.board[0])"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("(function(){var g=document.getElementById('gEdit');return [[...g.querySelectorAll('.veh-card')].map(c=>c.querySelector('b').textContent+(c.classList.contains('on')?'*':'')).join(','),[...g.querySelectorAll('.veh-row')].map(r=>r.textContent.replace(/\\s+/g,' ')).join('|'),!!g.querySelector('.ws-ch'),[...g.querySelectorAll('.wsl')].map(l=>l.textContent).indexOf('Drive mode')]})()")
         check(tag + ': Joystick settings: Vehicle Car/Tank/Custom, Drive A Left wheel + B Right wheel, Steer C/D, no Channels or Drive mode rows',
-              r[0] == 'Car*,Tank,Custom' and 'DriveALeft wheel' in r[1].replace(' ', '') and 'BRight wheel' in r[1] and 'SteerC/D' in r[1].replace(' ', '') and r[2] is False and r[3] == -1, r)
+              r[0] == 'Car*,Tank,Custom' and 'DriveALeftwheel' in r[1].replace(' ', '') and 'BRight wheel' in r[1] and 'SteerC/DServo19' in r[1].replace(' ', '') and r[2] is False and r[3] == -1, r)
         over = await pg.evaluate("[...document.querySelectorAll('#gEdit *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).length")
         check(tag + ': Joystick settings fit the screen width', over == 0, over)
         await pg.evaluate("document.getElementById('gEdit').remove()")
