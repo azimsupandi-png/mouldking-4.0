@@ -52,7 +52,7 @@ async def main():
                 ctx, pg = await page(b, W, H, D, sk)
                 await pg.evaluate("__t.wsEdit(__t.C.board[0])"); await pg.wait_for_timeout(600)
                 await pg.evaluate("var v=document.querySelector('#gEdit .veh');v&&v.scrollIntoView({block:'start'})"); await pg.wait_for_timeout(300)
-                print('CUSTOM', nm, tag, await pg.evaluate("(function(){var v=document.querySelector('#gEdit .veh');if(!v) return null;var W=innerWidth;return [[...v.querySelectorAll('.veh-row .bdw-chip')].map(e=>e.textContent),[...v.querySelectorAll('.veh-grid .mic-hd')].map(e=>e.textContent),[...v.querySelectorAll('button')].filter(e=>{var q=e.getBoundingClientRect();return q.width&&(q.right>W+1)}).length]})()"))
+                print('CUSTOM', nm, tag, await pg.evaluate("(function(){var v=document.querySelector('#gEdit .veh');if(!v) return null;var W=innerWidth;return [[...v.querySelectorAll('.veh-row .bdw-chip')].map(e=>e.textContent),[...v.querySelectorAll('.veh-grid .mic-hd,.veh-grid .sk-cap')].map(e=>e.textContent),[...v.querySelectorAll('.veh-grid .mic-seg button')].filter(e=>e.scrollWidth>e.clientWidth+1).length,[...v.querySelectorAll('button')].filter(e=>{var q=e.getBoundingClientRect();return q.width&&(q.right>W+1)}).length]})()"))
                 await shot(pg, 's326-custom-%s-%s.png' % (tag, nm))
                 await ctx.close()
                 # 3 channel list on the C1 (hub M3)

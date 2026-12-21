@@ -6,7 +6,7 @@
   var css=document.createElement('style');
   css.textContent='.sk-hr{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}.sk-hr>span{color:#8a93a0;font-size:12px;font-weight:600;margin-right:2px}'+
     '.sk-hr .btn{min-height:36px;padding:0 14px;border-radius:999px;font-weight:700}.sk-hr .btn[aria-pressed=true]{background:#ffc400;color:#111;border-color:#ffc400}'+
-    '.veh-grid.sk4{grid-template-columns:auto repeat(4,minmax(0,1fr))!important}'+
+    '.veh-grid.sk4{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 10px}.veh-grid.sk4 .mic-dir{grid-column:1/-1;margin-top:6px}.sk-cell{display:flex;flex-direction:column;gap:2px;min-width:0}.sk-cap{font-size:11px;color:#8a93a0;font-weight:600;padding-left:4px}.veh-grid.sk4 .mic-seg button{padding:7px 0}'+
     '.veh-row.sk4o{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}.veh-row.sk4o .ws-chb:nth-of-type(3){grid-column:2}'+
     '#chPop .chp-h .btn{white-space:nowrap;font-size:13px;padding-left:6px;padding-right:6px}'+
     '@media (max-width:560px){.sk-hr>span{flex-basis:100%}.sk-hr .btn{padding:0 12px}}'+
@@ -19,11 +19,12 @@
   function custom(){var bx=document.querySelector('#gEdit .veh');if(!bx||bx._sk) return;var g=bx.querySelector('.veh-grid');if(!g) return;bx._sk=1;
     var row=bx.querySelector('.veh-row'),ch=row.querySelectorAll('.ws-chb'),n=ch[ch.length-1].cloneNode(true);row.classList.add('sk4o');
     n.querySelector('i').textContent='D3';n.querySelector('.ws-chn').textContent='Channel D';row.appendChild(n);
-    g.classList.add('sk4');var kids=[].slice.call(g.children),cols=4,out=[];
-    // header: blank + 3 heads, then 4 x (dir + 3 segs)
-    var hd=kids[3].cloneNode(true);hd.textContent='D3';g.insertBefore(hd,kids[4]);
-    for(var r=0;r<4;r++){var seg=kids[4+r*4+3],c=seg.cloneNode(true);[].forEach.call(c.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.classList.contains('off')))});seg.parentNode.insertBefore(c,seg.nextSibling)}
-    // four columns: the short words, as in Tilt setting
+    // four outputs: under each direction, the outputs two to a line, each with its channel above it (as in Tilt setting)
+    var kids=[].slice.call(g.children),heads=['A3','B3','C3','D3'];g.classList.add('sk4');
+    kids.slice(0,4).forEach(function(e){e.remove()});
+    for(var r=0;r<4;r++){var dir=kids[4+r*4],segs=kids.slice(5+r*4,8+r*4),last=segs[segs.length-1];
+      var d4=last.cloneNode(true);[].forEach.call(d4.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.classList.contains('off')))});segs.push(d4);
+      var at=dir.nextSibling;segs.forEach(function(sg,k){var cell=document.createElement('div');cell.className='sk-cell';var cap=document.createElement('span');cap.className='sk-cap';cap.textContent=heads[k];cell.appendChild(cap);cell.appendChild(sg);g.insertBefore(cell,at)})}
     [].forEach.call(g.querySelectorAll('.mic-seg button'),function(b){b.textContent=b.textContent==='Forward'?'Fwd':b.textContent==='Reverse'?'Rev':b.textContent})}
   function pick(){var p=document.getElementById('chPop');if(!p) return;var hb=[].slice.call(p.querySelectorAll('.chp-h .btn'));if(!hb.length) return;
     hb.forEach(function(b,i){if(!b._sk){b._sk=1;b.appendChild(document.createTextNode(i===2?' \u00b7 C1':' \u00b7 Mi'))}});
