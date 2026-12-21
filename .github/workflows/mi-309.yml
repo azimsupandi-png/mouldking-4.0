@@ -6,7 +6,7 @@ on:
   push:
     branches: [claude/project-thread-uq0low]
     # sketches only: their own workflow (sketch-mi.yml)
-    paths-ignore: ['sketch/**', 'tests/ui/shot_mi.py', 'tests/ui/shot_servo.py', 'tests/ui/shot_simple.py', '.github/workflows/sketch-mi.yml', '.github/workflows/sketch-servo.yml', '.github/workflows/sketch-simple.yml', 'tests/ui/shot_319.py', '.github/workflows/sketch-319.yml', 'tests/ui/shot_audit321.py', '.github/workflows/audit-321.yml']
+    paths-ignore: ['sketch/**', 'tests/ui/shot_mi.py', 'tests/ui/shot_servo.py', 'tests/ui/shot_simple.py', '.github/workflows/sketch-mi.yml', '.github/workflows/sketch-servo.yml', '.github/workflows/sketch-simple.yml', 'tests/ui/shot_319.py', '.github/workflows/sketch-319.yml', 'tests/ui/shot_audit321.py', '.github/workflows/audit-321.yml', 'sketch/mi-324/**', 'tests/ui/shot_324.py', '.github/workflows/sketch-324.yml']
   workflow_dispatch:
 
 permissions:
