@@ -1,0 +1,27 @@
+name: Build 319 sketches (Mi box tidy-up, card ring)
+
+# Pictures only (no APK, no release): the Mi box without old test tools and the model card ring,
+# printed into the log.
+on:
+  push:
+    branches: [claude/project-thread-uq0low]
+    paths: ['sketch/mi-319/**', 'tests/ui/shot_319.py', '.github/workflows/sketch-319.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Take the pictures
+        run: python tests/ui/shot_319.py
