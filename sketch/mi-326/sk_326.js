@@ -24,7 +24,7 @@
     kids.slice(0,4).forEach(function(e){e.remove()});
     for(var r=0;r<4;r++){var dir=kids[4+r*4],segs=kids.slice(5+r*4,8+r*4),last=segs[segs.length-1];
       var d4=last.cloneNode(true);[].forEach.call(d4.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.classList.contains('off')))});segs.push(d4);
-      var at=dir.nextSibling;segs.forEach(function(sg,k){var cell=document.createElement('div');cell.className='sk-cell';var cap=document.createElement('span');cap.className='sk-cap';cap.textContent=heads[k];cell.appendChild(cap);cell.appendChild(sg);g.insertBefore(cell,at)})}
+      var at=last.nextSibling;segs.forEach(function(sg,k){var cell=document.createElement('div');cell.className='sk-cell';var cap=document.createElement('span');cap.className='sk-cap';cap.textContent=heads[k];cell.appendChild(cap);cell.appendChild(sg);g.insertBefore(cell,at)})}
     [].forEach.call(g.querySelectorAll('.mic-seg button'),function(b){b.textContent=b.textContent==='Forward'?'Fwd':b.textContent==='Reverse'?'Rev':b.textContent})}
   function pick(){var p=document.getElementById('chPop');if(!p) return;var hb=[].slice.call(p.querySelectorAll('.chp-h .btn'));if(!hb.length) return;
     hb.forEach(function(b,i){if(!b._sk){b._sk=1;b.appendChild(document.createTextNode(i===2?' \u00b7 C1':' \u00b7 Mi'))}});
