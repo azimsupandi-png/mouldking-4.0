@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:323,items:[["fix","Settings, Hubs & names: the hub card is called after the hubs in use (Mi Robot Builder, a LEGO hub or Mould King), not always Mould King 6.0."],["fix","Tilt drive keeps the screen as it is, upright or sideways, while it is open. The X gives rotation back to the phone."],["better","Drive, upright: the Board lock is the same round button as Tilt drive, on one line with it."]]},
     {b:322,items:[["fix","Joystick settings: a stick switched from Car to Tank and back to Car keeps its Steer channel (it was lost)."],["fix","Settings, Safety: the safety score follows a change at once."]]},
     {b:321,items:[["fix","Home, Hubs & names: the yellow + stays in the tab bar, as on every other page (it was hidden on this page since build 296)."]]},
     {b:320,items:[["fix","Models: no yellow ring on any card while its menu is open; the card stands above the dimmed page instead."],["fix","Mi Robot Builder, Settings, Hubs: picking Robot type or Drive reading shows the change at once (the Balancing robot how-to came only after a tap elsewhere)."]]},

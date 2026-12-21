@@ -1848,11 +1848,13 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** "land" turns the screen sideways (either way); anything else gives rotation back to the phone. */
+        /** "land" turns the screen sideways (either way); "lock" keeps the screen as it is now (build 323, Tilt drive);
+         *  anything else gives rotation back to the phone. */
         @JavascriptInterface
         public void orient(String mode) {
             runOnUiThread(() -> setRequestedOrientation("land".equals(mode)
                     ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    : "lock".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_LOCKED
                     : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
         }
 

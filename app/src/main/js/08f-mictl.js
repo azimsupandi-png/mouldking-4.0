@@ -107,6 +107,8 @@
     var s=micSlot();if(s<0) return;micSetClose();
     MIC.slot=s;MIC.zero=null;
     if(NB&&NB.tilt){try{NB.tilt(true)}catch(e){}}
+    // build 323: the screen stays as it is (upright or sideways) while Tilt drive is open; X gives rotation back
+    if(NB&&NB.orient){try{NB.orient('lock')}catch(e){}}
     var o=micPage('micTilt','Tilt drive',hubLabel(s)+' \u00b7 tilt the phone to drive. Hold it flat to stop.');
     o.querySelector('.mic-x').addEventListener('click',micTiltClose);
     var w=document.createElement('div');w.className='mic-tilt';
@@ -148,6 +150,7 @@
     var s=MIC.slot;if(s>=0) miMixSet('miTilt',s*PER,s*PER+1,0,0);
     MIC.tilt.remove();MIC.tilt=null;MIC.slot=-1;micPaintBtns();
     try{tiltNative()}catch(e){}
+    if(NB&&NB.orient){try{NB.orient('auto')}catch(e){}}
     return true;
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden) micTiltClose()});
@@ -182,5 +185,8 @@
     '.mic-val b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.mic-val b.y{color:#ffd84a}.mic-none{flex-basis:100%;text-align:center;color:#ff8a87;margin:0}'+
     'html #dashBar .mic-tb{flex:none!important;gap:8px}html #dashBar .mic-ib,html .wr-head .mic-ib{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important;border-radius:50%!important;margin:0!important}'+
     '.mic-row .btn.pri{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800}'+
-    '.dtpl-in .btn[hidden]{display:none}';
+    '.dtpl-in .btn[hidden]{display:none}'+
+    /* build 323 (Azim: line the icons up): upright, the Board lock beside Tilt drive is the same 44 px round button on one centre line */
+    'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock{flex:0 0 44px;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px;padding:0;border-radius:50%!important;border:2px solid #3a414d!important;background:radial-gradient(circle at 50% 35%,#2a303b,#14181f)!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important;display:inline-flex;align-items:center;justify-content:center;font-size:22px;margin:0!important;align-self:center}'+
+    'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock svg{width:22px;height:22px}html:not(.dash-l) .wr-head #micTbP:not([hidden]){align-self:center}';
     document.head.appendChild(st)})();

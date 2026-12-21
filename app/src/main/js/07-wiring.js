@@ -1,4 +1,14 @@
   // ---- 5 · Hub: output LEDs, channel-test knobs with LED rings, add a second / third hub ----
+  // build 323: the Hubs & names card is called after the hubs in use: one kind -> its name (Mi Robot Builder, LEGO Move Hub,
+  // Mould King 6.0 ...); several kinds of one brand -> LEGO hubs / Mould King hubs; mixed brands -> Mould King + Mi
+  function hubCardTitle(){
+    var sl=activeSlots();if(!sl.length) return 'Mould King 6.0';
+    var u=function(a){return a.filter(function(x,i){return a.indexOf(x)===i})};
+    var full=u(sl.map(function(s){var t=C.hubT[s];return isMi(s)?'Mi Robot Builder':isLego(s)?hubTypeName(t):t===16?'Mould King H6.0':t===14?'Mould King H4.0':isMk5(s)?'Mould King 5.0':isMk4(s)?'Mould King 4.0':'Mould King 6.0'}));
+    if(full.length===1) return full[0];
+    var br=u(sl.map(function(s){return isMi(s)?'Mi':isLego(s)?'LEGO':'Mould King'}));
+    return br.length===1?br[0]+' hubs':br.join(' + ');
+  }
   // ---- Hub wiring view: the MK6 hub with its six ports, plugs, cables and the part on each port (part pictures in img/pf) ----
   var WR={slot:0,root:null,svg:null,cur:null,raf:0,last:0,key:'',host:'wrHost',on:true};
   var LT=L;
@@ -935,7 +945,7 @@ return API;
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
     v2T($('#hubSub'),'● '+txt+(n>1?' · '+n+' hubs':''));
-    var hsl=activeSlots(),hlg=hsl.length&&hsl.every(function(s){return isLego(s)});v2T($('.v2-hch h2'),hlg?(hsl.length===1?hubTypeName(C.hubT[hsl[0]]):'LEGO hubs'):'Mould King 6.0'); // build 287: a LEGO hub is not called Mould King 6.0
+    v2T($('.v2-hch h2'),hubCardTitle()); // build 287: a LEGO hub is not called Mould King 6.0; build 323: the card names the real hub brand (LEGO, Mi, Mould King)
     if(V2.v==='home'||V2.v==='h-hubs') v2HubRows();
     if(V2.v==='home'||V2.v==='h-wire'||V2.v==='h-bud') WIRE.tick();
     v2Alerts();

@@ -9022,6 +9022,16 @@ try{
   var s293Paint=s294Paint;
 
   // ---- 5 · Hub: output LEDs, channel-test knobs with LED rings, add a second / third hub ----
+  // build 323: the Hubs & names card is called after the hubs in use: one kind -> its name (Mi Robot Builder, LEGO Move Hub,
+  // Mould King 6.0 ...); several kinds of one brand -> LEGO hubs / Mould King hubs; mixed brands -> Mould King + Mi
+  function hubCardTitle(){
+    var sl=activeSlots();if(!sl.length) return 'Mould King 6.0';
+    var u=function(a){return a.filter(function(x,i){return a.indexOf(x)===i})};
+    var full=u(sl.map(function(s){var t=C.hubT[s];return isMi(s)?'Mi Robot Builder':isLego(s)?hubTypeName(t):t===16?'Mould King H6.0':t===14?'Mould King H4.0':isMk5(s)?'Mould King 5.0':isMk4(s)?'Mould King 4.0':'Mould King 6.0'}));
+    if(full.length===1) return full[0];
+    var br=u(sl.map(function(s){return isMi(s)?'Mi':isLego(s)?'LEGO':'Mould King'}));
+    return br.length===1?br[0]+' hubs':br.join(' + ');
+  }
   // ---- Hub wiring view: the MK6 hub with its six ports, plugs, cables and the part on each port (part pictures in img/pf) ----
   var WR={slot:0,root:null,svg:null,cur:null,raf:0,last:0,key:'',host:'wrHost',on:true};
   var LT=L;
@@ -9958,7 +9968,7 @@ return API;
     // hub screen
     $('#hubEmpty').hidden=!!S.connected;$('#hubCard').hidden=!S.connected;
     v2T($('#hubSub'),'● '+txt+(n>1?' · '+n+' hubs':''));
-    var hsl=activeSlots(),hlg=hsl.length&&hsl.every(function(s){return isLego(s)});v2T($('.v2-hch h2'),hlg?(hsl.length===1?hubTypeName(C.hubT[hsl[0]]):'LEGO hubs'):'Mould King 6.0'); // build 287: a LEGO hub is not called Mould King 6.0
+    v2T($('.v2-hch h2'),hubCardTitle()); // build 287: a LEGO hub is not called Mould King 6.0; build 323: the card names the real hub brand (LEGO, Mi, Mould King)
     if(V2.v==='home'||V2.v==='h-hubs') v2HubRows();
     if(V2.v==='home'||V2.v==='h-wire'||V2.v==='h-bud') WIRE.tick();
     v2Alerts();
@@ -11625,6 +11635,8 @@ return API;
     var s=micSlot();if(s<0) return;micSetClose();
     MIC.slot=s;MIC.zero=null;
     if(NB&&NB.tilt){try{NB.tilt(true)}catch(e){}}
+    // build 323: the screen stays as it is (upright or sideways) while Tilt drive is open; X gives rotation back
+    if(NB&&NB.orient){try{NB.orient('lock')}catch(e){}}
     var o=micPage('micTilt','Tilt drive',hubLabel(s)+' \u00b7 tilt the phone to drive. Hold it flat to stop.');
     o.querySelector('.mic-x').addEventListener('click',micTiltClose);
     var w=document.createElement('div');w.className='mic-tilt';
@@ -11666,6 +11678,7 @@ return API;
     var s=MIC.slot;if(s>=0) miMixSet('miTilt',s*PER,s*PER+1,0,0);
     MIC.tilt.remove();MIC.tilt=null;MIC.slot=-1;micPaintBtns();
     try{tiltNative()}catch(e){}
+    if(NB&&NB.orient){try{NB.orient('auto')}catch(e){}}
     return true;
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden) micTiltClose()});
@@ -11700,11 +11713,15 @@ return API;
     '.mic-val b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.mic-val b.y{color:#ffd84a}.mic-none{flex-basis:100%;text-align:center;color:#ff8a87;margin:0}'+
     'html #dashBar .mic-tb{flex:none!important;gap:8px}html #dashBar .mic-ib,html .wr-head .mic-ib{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important;border-radius:50%!important;margin:0!important}'+
     '.mic-row .btn.pri{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800}'+
-    '.dtpl-in .btn[hidden]{display:none}';
+    '.dtpl-in .btn[hidden]{display:none}'+
+    /* build 323 (Azim: line the icons up): upright, the Board lock beside Tilt drive is the same 44 px round button on one centre line */
+    'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock{flex:0 0 44px;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px;padding:0;border-radius:50%!important;border:2px solid #3a414d!important;background:radial-gradient(circle at 50% 35%,#2a303b,#14181f)!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important;display:inline-flex;align-items:center;justify-content:center;font-size:22px;margin:0!important;align-self:center}'+
+    'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock svg{width:22px;height:22px}html:not(.dash-l) .wr-head #micTbP:not([hidden]){align-self:center}';
     document.head.appendChild(st)})();
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:323,items:[["fix","Settings, Hubs & names: the hub card is called after the hubs in use (Mi Robot Builder, a LEGO hub or Mould King), not always Mould King 6.0."],["fix","Tilt drive keeps the screen as it is, upright or sideways, while it is open. The X gives rotation back to the phone."],["better","Drive, upright: the Board lock is the same round button as Tilt drive, on one line with it."]]},
     {b:322,items:[["fix","Joystick settings: a stick switched from Car to Tank and back to Car keeps its Steer channel (it was lost)."],["fix","Settings, Safety: the safety score follows a change at once."]]},
     {b:321,items:[["fix","Home, Hubs & names: the yellow + stays in the tab bar, as on every other page (it was hidden on this page since build 296)."]]},
     {b:320,items:[["fix","Models: no yellow ring on any card while its menu is open; the card stands above the dimmed page instead."],["fix","Mi Robot Builder, Settings, Hubs: picking Robot type or Drive reading shows the change at once (the Balancing robot how-to came only after a tap elsewhere)."]]},
