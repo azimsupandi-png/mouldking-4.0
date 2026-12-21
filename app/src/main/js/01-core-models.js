@@ -69,7 +69,7 @@ try{
   // has only 3 slots (1, 2 or 3 blinks), so a 4th 6.0 hub copies another; a model saved with 6 keeps hubs 1-3
   var HMAX=3, NMAX=18, PER=6, L='ABCDEF';
   // hub types a slot can have (6 first: the default). Build 273 adds 24 LEGO Technic Hub and 22 LEGO City Hub, build 287 25 LEGO Move Hub
-  var HUB_TYPES=[6,4,40,5,14,16,24,22,25,30];
+  var HUB_TYPES=[6,4,40,5,14,16,24,22,25,30,31];
   // hub names keep 6 places: an MK 6.0 M1 and an MK 4.0 M1 can both be on and each keeps its own name (hubNk)
   var HNAMES=[0,1,2,3,4,5];
   // saved spots in the wiring picture (C.pfp): the first 3 hubs keep their old keys (part i, hub 18+s, stacked part 21+i);
@@ -570,6 +570,8 @@ try{
     // build 316: Mi Stick setting: what each stick direction (up, down, left, right) does to motor A and B
     // (1 forward, -1 reverse, 0 off); the default is the official app's Rover setting
     d.mimap=cleanMimap(c.mimap);
+    // build 324: Tilt drive's own setting (Tilt setting page); it starts as the Stick setting was, so nothing changes
+    d.mitilt=cleanMimap(c.mitilt||c.mimap);
     d.misv=HSLOTS.map(function(k){return cleanMisv(Array.isArray(c.misv)?c.misv[k]:null)});
     d.mipw=HSLOTS.map(function(){return 0}); // build 319: Port test left the Mi box
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
@@ -777,9 +779,13 @@ try{
   function isSvT(t){return t==='sv'||t==='mk_sv'}
   function isMk4(s){return !!C.hubT&&(C.hubT[s]===4||C.hubT[s]===14||C.hubT[s]===40)}
   // a hub the app keeps a Bluetooth connection to: Mould King H4.0 / H6.0, or (build 273) a LEGO Powered Up / Control+ hub
-  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25||C.hubT[s]===30)}
+  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25||C.hubT[s]===30||C.hubT[s]===31)}
   // build 309: 30 = Xiaomi Mi Robot Builder controller (MITU Builder, Bluetooth name Mibot): A left wheel, B right wheel
-  function isMi(s){return !!C.hubT&&C.hubT[s]===30}
+  // build 324: 31 = Mi Builder C1 (Bluetooth name Mi_Builder_C1B): the same link and messages, outputs A-D, servo on channel E
+  function isMi(s){return !!C.hubT&&(C.hubT[s]===30||C.hubT[s]===31)}
+  function isC1(s){return !!C.hubT&&C.hubT[s]===31}
+  // build 324: the channel that drives a Mi hub's servo: C on the 01 / 03 hubs, E on the C1
+  function miSvCh(s){return s*PER+(isC1(s)?4:2)}
   // build 273: only the Mould King H4.0 / H6.0 hubs (stall protection, their own end stops)
   function isHH(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16)}
   // build 273: LEGO hubs: 24 = 4 ports (Technic Hub 88012), 22 = 2 ports (City Hub 88009, Technic Small Hub),
@@ -789,25 +795,27 @@ try{
   // build 287: a port whose motor is built into the hub (Move Hub A and B): it can't be changed or unplugged
   function isBuiltIn(i){return isMove((i/PER)|0)&&i%PER<2}
   // ports a hub has (channels after these do not exist)
-  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===30?3:t===22?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
+  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===30?3:t===31?5:t===22?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
   // older Mould King 4.0 boxes (type 40): each port is only on or off (full power) in either direction
   function isOnOff(s){return !!C.hubT&&C.hubT[s]===40}
   // Mould King MK 5.0 tank module (type 5): A drive, B turret, C fire, D turn on the spot, E turret lock; no F
   function isMk5(s){return !!C.hubT&&C.hubT[s]===5}
-  function typeTag(s,mk){return isMi(s)?' \u00b7 Mi Robot Builder':isLego(s)?(C.hubT[s]===25?' · LEGO Move Hub':C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
+  function typeTag(s,mk){return isC1(s)?' \u00b7 Mi Builder C1':isMi(s)?' \u00b7 Mi Robot Builder':isLego(s)?(C.hubT[s]===25?' · LEGO Move Hub':C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
   // build 273: hub type of a device from a Bluetooth scan: 16 H6.0 / 14 H4.0 (name YX-..), 24 LEGO Technic Hub, 25 Move Hub (build 287),
   // 22 LEGO City or Technic Small Hub (LEGO's manufacturer id 0397, then the hub kind in its second byte), else 0
   function scanHubType(r){var n=String(r&&r.n||'');if(/^YX-0[26]/i.test(n)) return 16;
     // build 309: the Mi Robot Builder calls itself Mibot (the Nordic UART service alone is too common to go by)
+    // build 324: the orange Mi Builder C1 calls itself Mi_Builder_C1B (the official app looks for that name)
+    if(/^mi_builder_c1/i.test(n)) return 31;
     if(/^mibot/i.test(n)||(/^(mi ?robot|mitu)/i.test(n)&&/6e400001-b5a3-f393-e0a9-e50e24dcca9e/i.test(String(r&&r.u||'')))) return 30;if(/^YX-\d/i.test(n)) return 14;
     var m=/0397:\s*[0-9A-F]{2}\s+([0-9A-F]{2})/i.exec(String(r&&r.m||''));
     if(m){var k=parseInt(m[1],16);return k===0x40?25:k===0x80?24:k===0x41||k===0x83?22:0}
     return /00001623-1212-efde-1623-785feabcd123/i.test(String(r&&r.u||''))?24:0}
-  function hubTypeName(t){return t===30?'Mi Robot Builder':t===25?'LEGO Move Hub':t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
+  function hubTypeName(t){return t===31?'Mi Builder C1':t===30?'Mi Robot Builder':t===25?'LEGO Move Hub':t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
   function hubAddr(s){return C.hubA&&C.hubA[s]?C.hubA[s].a:''}
   // a Mould King 4.0 hub has ports A-D only, so its E and F channels do not exist
   function isActive(i){var s=(i/PER)|0;return slotOn(s)&&i%PER<hubPorts(s)}
-  function hubMods(){return activeSlots().map(function(s){return isMi(s)?'X2='+hubAddr(s):isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
+  function hubMods(){return activeSlots().map(function(s){return isMi(s)?(isC1(s)?'X4=':'X2=')+hubAddr(s):isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
@@ -847,7 +855,7 @@ try{
   // build 260: which hubNames entry a slot uses: its module number, or 3 + module when an earlier hub of another type has the same module
   // (an MK 6.0 M1 and an MK 4.0 M1 can both be on, and each keeps its own name)
   function hubNk(s){var m=C.hubs[s];if(!(m>=0)) return s;for(var t=0;t<s;t++) if(C.hubs[t]===m) return 3+m;return m}
-  function tagOf(i){var s=(i/PER)|0,sl=activeSlots(),lt=isMi(s)&&i%PER===2?'C/D':L[i%PER];if(sl.length<2) return lt;
+  function tagOf(i){var s=(i/PER)|0,sl=activeSlots(),lt=isMi(s)&&i===miSvCh(s)?(isC1(s)?'SV':'C/D'):L[i%PER];if(sl.length<2) return lt;
     var dup=sl.some(function(a){return sl.some(function(b){return a!==b&&C.hubs[a]===C.hubs[b]})})||sl.some(isHall);
     return lt+(dup?(s+1):(C.hubs[s]+1))}
 

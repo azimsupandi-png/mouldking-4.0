@@ -1709,26 +1709,28 @@
   // build 316: Mi Controller: each Mi stick (and Tilt drive) gives a push; the Stick setting turns the pushes of all of
   // them into motor A and B (up, down, left, right each forward, reverse or off for each motor), as the official app does
   var MIMIX=[];
+  // build 324: each source can bring its own setting (Tilt drive has its own, the Tilt setting page); the shares add up
+  function miMapOf(T,i,x,y){return (y>0?y*(T.u[i]||0):-y*(T.d[i]||0))+(x>0?x*(T.r[i]||0):-x*(T.l[i]||0))}
+  function miMapSv(T){return !!T&&['u','d','l','r'].some(function(k){return T[k]&&T[k][2]})}
   function miMixOut(c,d){
-    var T=C.mimap||{u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]},x=0,y=0;
-    MIMIX.forEach(function(e){if(e.c===c&&e.d===d){x+=e.x;y+=e.y}});
-    x=clamp(x,-1,1);y=clamp(y,-1,1);
-    var mo=function(i){return clamp((y>0?y*T.u[i]:-y*T.d[i])+(x>0?x*T.r[i]:-x*T.l[i]),-1,1)}, z=(C.zone||100)/100, ma=mo(0), mb=mo(1);
+    var T0=C.mimap||{u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]},ma=0,mb=0,sv=0,useSv=miMapSv(C.mimap);
+    MIMIX.forEach(function(e){if(e.c===c&&e.d===d){var T=e.T||T0;ma+=miMapOf(T,0,e.x,e.y);mb+=miMapOf(T,1,e.x,e.y);sv+=miMapOf(T,2,e.x,e.y);if(e.T&&miMapSv(e.T)) useSv=true}});
+    var z=(C.zone||100)/100;ma=clamp(ma,-1,1);mb=clamp(mb,-1,1);sv=clamp(sv,-1,1);
     // Turbo held on either motor: the bigger of the two goes to full power and the other keeps its share, so the turn stays
     if(S.turbo&&(S.turbo[c]||(d>=0&&S.turbo[d]))){var mk=Math.max(Math.abs(ma),Math.abs(mb));if(mk>0){ma/=mk;mb/=mk}}
     setT(c,ma*z*100,false);if(d>=0) setT(d,mb*z*100,false);
     // build 317: the servo (channel C of the same Mi hub) takes its share of each push; no speed mode or Turbo on it
-    var sc=miSvOf(c);if(sc>=0){var sv=clamp((y>0?y*(T.u[2]||0):-y*(T.d[2]||0))+(x>0?x*(T.r[2]||0):-x*(T.l[2]||0)),-1,1);setT(sc,sv*100,false)}
+    var hs=(c/PER)|0,sc=isMi(hs)&&miSv(hs).n>=0&&useSv?miSvCh(hs):-1;if(sc>=0) setT(sc,sv*100,false)
   }
   // build 317: channel C of a Mi hub when that hub has a servo set and the Stick setting turns it, or -1
   function miSvOf(c){var s=(c/PER)|0;if(!isMi(s)||miSv(s).n<0) return -1;var T=C.mimap||{};
-    return ['u','d','l','r'].some(function(k){return T[k]&&T[k][2]})?s*PER+2:-1}
+    return ['u','d','l','r'].some(function(k){return T[k]&&T[k][2]})?miSvCh(s):-1}
   function miOwns(ch){return !!(C.board&&C.board.some(function(o){return o.mx&&(o.c===ch||o.d===ch)}))}
   function miMixAll(){var seen={};(C.board||[]).forEach(function(o){if(o.mx&&!seen[o.c+','+o.d]){seen[o.c+','+o.d]=1;miMixOut(o.c,o.d)}})}
-  function miMixSet(src,c,d,x,y){
+  function miMixSet(src,c,d,x,y,T){
     var e=null;for(var i=0;i<MIMIX.length;i++) if(MIMIX[i].src===src){e=MIMIX[i];break}
     if(!e){e={src:src};MIMIX.push(e)}
-    e.c=c;e.d=d;e.x=+x||0;e.y=+y||0;
+    e.c=c;e.d=d;e.x=+x||0;e.y=+y||0;e.T=T||null;
     miMixOut(c,d);
     MIMIX=MIMIX.filter(function(q){return q.x||q.y});
   }

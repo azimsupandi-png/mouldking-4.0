@@ -7436,6 +7436,59 @@ async def t_b317_servo(b):
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 
+async def t_b324_c1(b):
+    """Build 324 (Azim, Dec 21: full C1 support, and Tilt setting with it): the Mi Builder C1 (Bluetooth name Mi_Builder_C1B)
+    is found, saved and sent to the app as X4 with five channels (A-D and the servo SV); the Mi box and Hubs & names name it;
+    Tilt drive has a gear that opens Tilt setting (as sketched), its own setting, and Tilt drive still drives A and B."""
+    ctx = await b.new_context(viewport={'width': 393, 'height': 873})
+    pg = await ctx.new_page(); pg.errors = []
+    pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+    seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'C1',cfg:{layout:'board',dgv:2,hubs:[0,-1,-1],hubT:[31,6,6],"
+            "hubA:[{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C1B'},null,null],board:[{k:'j',c:0,d:4,m:'axis',w:1,vh:'car',c2:1,lbl:'C1 car',g:[0,0,16,24]}]}}],prefs:{seen:true}}))})();")
+    await pg.add_init_script(STUB + seed + "window.__or=[];window.MK6Bridge.orient=function(m){window.__or.push(m)};window.__hi=[{mi:1,c1:1,mv:7400,bat:80,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}];window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.__cfg=[];window.MK6Bridge.hallConfig=function(j){window.__cfg.push(j)};")
+    await pg.goto(HTML + '?mk6test')
+    await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    r = await pg.evaluate("[__t.scanHubType({n:'Mi_Builder_C1B',u:'6e400001-b5a3-f393-e0a9-e50e24dcca9e'}),__t.scanHubType({n:'Mibot'}),__t.C.hubT[0],__t.hubPorts(0),__t.hubMods(),__t.tagOf(4),__t.miSvCh(0)]")
+    check('324 C1 is found by its name, kept after loading, has five channels and goes to the app as X4', r == [31, 30, 31, 5, 'X4=F3:7F:0C:70:DB:EF', 'SV', 4], r)
+    await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(500)
+    await pg.evaluate("mk6Go('h-hubs');var a=document.getElementById('hubAdv');if(a) a.open=true"); await pg.wait_for_timeout(1000)
+    r = await pg.evaluate("[document.querySelector('.v2-hch h2').textContent,(function(){var b=document.getElementById('miBox');return b&&!b.hidden?[b.querySelector('.lg-top b').textContent,!![...b.querySelectorAll('.hst-row span')].find(e=>e.textContent==='Robot type'),b.querySelector('.mi-ph').textContent,!!b.querySelector('.mi-svf')]:null})()]")
+    check('324 Hubs & names card says Mi Builder C1; the Mi box has no Robot type, and its servo is channel SV', r[0] == 'Mi Builder C1' and r[1] and r[1][0] == 'Hub 1 \u00b7 Mi Builder C1' and not r[1][1] and r[1][2] == 'Servo (channel SV)' and r[1][3], r)
+    r = await pg.evaluate("(function(){try{var c=window.__cfg.length?window.__cfg[window.__cfg.length-1]:null;c=typeof c==='string'?JSON.parse(c):c;return c&&c.mi&&c.mi[0]?[c.mi[0].sn]:['none',window.__cfg.length]}catch(e){return ['err',String(e)]}})()")
+    check('324 the app sends the C1 its servo number (19 = 0x19 by default)', r == [25], r)
+    # Tilt drive: gear, Tilt setting, own map, motors A and B
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(800)
+    await pg.evaluate("document.querySelector('#micTbP .mic-ib').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!document.querySelector('#micTilt .mic-gear'),[...document.querySelectorAll('#micTilt .mic-val i')].map(e=>e.textContent)]")
+    check('324 Tilt drive: gear beside the X and a SERVO 19 value', r[0] and r[1][-1] == 'SERVO 19', r)
+    await pg.evaluate("document.querySelector('#micTilt .mic-gear').click()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("(function(){var o=document.getElementById('micTs');if(!o) return null;return [o.querySelector('.mic-h b').textContent,[...o.querySelectorAll('.mic-hd')].map(e=>e.textContent),[...o.querySelectorAll('.mic-dir')].map(e=>e.textContent),[...o.querySelectorAll('.mic-row .btn')].map(e=>e.textContent),o.querySelector('.veh-note').textContent,[...o.querySelectorAll('.mic-seg')].length]})()")
+    check('324 Tilt setting as sketched: Motor A, Motor B, Servo; Forward, Back, Left, Right; Reset (Rover), Reset (car + servo), Done', r and r[0] == 'Tilt setting' and r[1] == ['Motor A', 'Motor B', 'Servo'] and r[2] == ['Forward', 'Back', 'Left', 'Right'] and r[3] == ['Reset (Rover)', 'Reset (car + servo)', 'Done'] and 'Only for Tilt drive' in r[4] and r[5] == 12, r)
+    await pg.evaluate("[...document.querySelectorAll('#micTs .mic-row .btn')].find(b=>b.textContent==='Reset (car + servo)').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[JSON.stringify(__t.C.mitilt),JSON.stringify(__t.C.mimap)]")
+    check('324 Reset (car + servo) changes only the Tilt setting, not the Stick setting', r[0] == '{"u":[1,-1,0],"d":[-1,1,0],"l":[0,0,-1],"r":[0,0,1]}' and r[1] != r[0], r)
+    await pg.evaluate("[...document.querySelectorAll('#micTs .mic-seg')][0].querySelector('button[data-v=\"-1\"]').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.C.mitilt.u[0],document.querySelector('#micTs .mic-seg').querySelector('[aria-pressed=true]').textContent]")
+    check('324 Forward tilt, Motor A: Rev is saved and shown', r == [-1, 'Rev'], r)
+    await pg.evaluate("document.querySelector('#micTs .mic-row .btn.pri').click()"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[!!document.getElementById('micTs'),!!document.getElementById('micTilt')]")
+    check('324 Done closes Tilt setting and leaves Tilt drive open', r == [False, True], r)
+    await pg.evaluate("document.querySelector('#micTilt .mic-x:not(.mic-gear)').click()"); await pg.wait_for_timeout(200)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[__t.C.mitilt.u[0],__t.C.hubT[0]]")
+    check('324 Tilt setting and the C1 hub type stay after a restart', r == [-1, 31], r)
+    for w, h in ((310, 690), (873, 393)):
+        await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(300)
+        await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(700)
+        await pg.evaluate("window.mk6TiltSetOpen()"); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("(function(){var o=document.getElementById('micTs');if(!o) return null;var W=innerWidth,bad=[...o.querySelectorAll('button,.mic-hd,.mic-dir')].filter(e=>{var q=e.getBoundingClientRect();return q.width&&(q.right>W+1||q.left<-1)}).length;return [bad,o.scrollWidth<=o.clientWidth+1]})()")
+        check('324 Tilt setting fits at %dx%d' % (w, h), r and r[0] == 0 and r[1], r)
+        await pg.evaluate("window.mk6MiClose&&window.mk6MiClose()")
+    check('324 no page errors', pg.errors == [], pg.errors)
+    await ctx.close()
+
+
 async def t_b323_fix(b):
     """Build 323 (Azim, Dec 21): the Hubs & names card is called after the real hub brand (Mi, LEGO, Mould King); Tilt drive
     keeps the screen as it is until its X is pressed; upright, the Board lock is the same round button as Tilt drive, on one line."""
@@ -7617,7 +7670,7 @@ async def t_b318_uni(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

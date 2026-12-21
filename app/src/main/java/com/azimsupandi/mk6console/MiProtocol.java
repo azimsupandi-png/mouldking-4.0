@@ -109,6 +109,25 @@ final class MiProtocol {
         return frame(0x02, 0x02, 0x00, clampByte(x), 0, clampByte(y), 0, 0, 0, 0, 1, servo & 0xFF, 1, (a >> 8) & 0xFF, a & 0xFF, 0);
     }
 
+    /**
+     * Build 324: the Mi Builder C1 (Bluetooth name Mi_Builder_C1B). The official app connects to it the same way as to
+     * the Mi robot (BlueAutoConnectLayer keeps names with "Mibot" or "Mi_Builder_C1B"; BlueService, the 6e400001 link) and
+     * drives its four outputs with the same 20-byte drive message (MIRockerCommand, 10 values, libMyGame.so):
+     * 55 02 02 00 [A] 00 [B] 00 00 [C] [D] 01 [servo] 01 [angle hi] [angle lo] [fraction]. Each speed is 128 for stop
+     * (the Off-road screen's form puts 80 80 in C and D when it does not use them). Without a servo the servo part is 0.
+     */
+    static byte[] driveC1(int a, int b, int c, int d, int servo, int angle) {
+        int v = Math.max(-32768, Math.min(32767, angle));
+        boolean sv = servo >= 0;
+        return frame(0x02, 0x02, 0x00, clampByte(a), 0, clampByte(b), 0, 0, clampByte(c), clampByte(d),
+                sv ? 1 : 0, sv ? servo & 0xFF : 0, sv ? 1 : 0, sv ? (v >> 8) & 0xFF : 0, sv ? v & 0xFF : 0, 0);
+    }
+
+    /** Build 324: all four C1 outputs stopped, servo part off. */
+    static byte[] stopC1() {
+        return driveC1(CENTRE, CENTRE, CENTRE, CENTRE, -1, 0);
+    }
+
     /** Build 317: a servo angle from a control value (-1..1) in the range lo..hi, the way the official slider does it. */
     static int servoAngle(float v, int lo, int hi) {
         float p = Math.max(-1f, Math.min(1f, v));

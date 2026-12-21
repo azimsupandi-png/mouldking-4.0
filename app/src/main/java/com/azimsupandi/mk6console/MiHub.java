@@ -50,7 +50,9 @@ final class MiHub implements DirectHub {
     private boolean closed, linked, ready, writing, lowPower, liveNonZero;
     private int firstRetries;
     private long lastFrameAt, statSent;
-    private final float[] values = new float[3];
+    /** Build 324: a Mi Builder C1 (four outputs A-D and a servo on channel E) rather than a Mi robot 01 / 03. */
+    final boolean c1;
+    private final float[] values = new float[5];
     private final ArrayDeque<byte[]> once = new ArrayDeque<>();
     private int reading = MiProtocol.READ_THROTTLE_TURN;
     private long testUntil;
@@ -121,6 +123,12 @@ final class MiHub implements DirectHub {
     private boolean servoCentre = true;
 
     MiHub(Context context, String address, DirectHub.Listener listener) {
+        this(context, address, listener, false);
+    }
+
+    MiHub(Context context, String address, DirectHub.Listener listener, boolean c1) {
+        this.c1 = c1;
+        if (c1) rover = false;
         this.context = context;
         this.address = address;
         this.listener = listener;
@@ -133,6 +141,7 @@ final class MiHub implements DirectHub {
         try {
             org.json.JSONObject o = new org.json.JSONObject();
             o.put("mi", 1);
+            o.put("c1", c1 ? 1 : 0);
             o.put("mv", mv);
             o.put("bat", MiProtocol.batteryPercent(mv));
             long now = SystemClock.uptimeMillis();
@@ -179,7 +188,7 @@ final class MiHub implements DirectHub {
                     pump();
                 }
             }
-            boolean rv = q.optInt("rv", 1) != 0;
+            boolean rv = !c1 && q.optInt("rv", 1) != 0;
             if (rv != rover) {
                 ConnLog.add("Mi robot " + address + ": " + (rv ? "Rover, no balancing" : "balancing robot"));
                 rover = rv;
@@ -321,8 +330,12 @@ final class MiHub implements DirectHub {
         prog = null;
         if (closed || (!was && !"stopped".equals(why))) return;
         once.clear();
-        once.addLast(MiProtocol.stopAll());
-        once.addLast(MiProtocol.stop());
+        if (c1) {
+            once.addLast(MiProtocol.stopC1());
+        } else {
+            once.addLast(MiProtocol.stopAll());
+            once.addLast(MiProtocol.stop());
+        }
         // build 312: armed stays armed (mode 1); only a turn-by-angle test without arming goes back to mode 0
         // (build 313: the drive and program ways never leave mode 0)
         if (!arm && kind == 3) once.addLast(MiProtocol.mode(0));
@@ -427,8 +440,9 @@ final class MiHub implements DirectHub {
     public void update(float[] v) {
         lastFrameAt = SystemClock.uptimeMillis();
         boolean nz = false;
-        for (int i = 0; i < 3; i++) {
-            values[i] = v != null && i < v.length ? v[i] : 0f;
+        int n = c1 ? 5 : 3;
+        for (int i = 0; i < values.length; i++) {
+            values[i] = v != null && i < v.length && i < n ? v[i] : 0f;
             if (values[i] != 0f) nz = true;
         }
         liveNonZero = nz;
@@ -450,8 +464,8 @@ final class MiHub implements DirectHub {
         if (ready && gatt != null && rx != null) {
             once.clear();
             if (arm || (portKind == 3 && (portStage != 0 || portUntil > 0))) once.addLast(MiProtocol.mode(0));
-            once.addLast(MiProtocol.stop());
-            once.addLast(MiProtocol.stop());
+            once.addLast(c1 ? MiProtocol.stopC1() : MiProtocol.stop());
+            once.addLast(c1 ? MiProtocol.stopC1() : MiProtocol.stop());
             ConnLog.add("Mi robot " + address + ": stopping");
             writing = false;
             pumpNow();
@@ -481,7 +495,7 @@ final class MiHub implements DirectHub {
             for (int k = 0; k < 3; k++) {
                 boolean ok = false;
                 for (int t = 0; t < 6 && !ok; t++) {
-                    ok = write(MiProtocol.stop());
+                    ok = write(c1 ? MiProtocol.stopC1() : MiProtocol.stop());
                     if (!ok) sleep.accept(25L);
                 }
                 sleep.accept(20L);
@@ -562,6 +576,20 @@ final class MiHub implements DirectHub {
         if (rawUntil > now) return;
         // build 312: give the robot a moment after arming before the first drive message
         if (arm && now - armedAt < PORT_MODE_WAIT_MS) return;
+        if (c1) {
+            // build 324: each output gets its own speed; the servo (channel E) as on the 01 / 03 hubs
+            int a = MiProtocol.byteOf(values[0]), b = MiProtocol.byteOf(values[1]);
+            if (servoNo >= 0) {
+                float sv = values[4];
+                if (sv != 0f || servoCentre) servoAngle = MiProtocol.servoAngle(sv, servoLo, servoHi);
+            }
+            lastX = a;
+            lastY = b;
+            drive = MiProtocol.driveC1(a, b, MiProtocol.byteOf(values[2]), MiProtocol.byteOf(values[3]), servoNo, servoAngle);
+            statSent++;
+            pump();
+            return;
+        }
         int x, y;
         if (testUntil > now) {
             x = MiProtocol.CENTRE + TEST_OFFSET;
@@ -665,8 +693,13 @@ final class MiHub implements DirectHub {
         ConnLog.add("Mi robot " + address + ": linked");
         // build 315: a Rover connects exactly as ZiBrick does, the first app that moved a motor on Azim's Rover: no
         // 57 01 02 AA hello, the plain connect message, then balancing off (gains 0, not saved)
-        if (!rover) once.addLast(MiProtocol.hello());
-        if (rover) {
+        // build 324: the C1 does not balance: the plain connect message only (no hello, no balancing gains)
+        if (c1) {
+            once.addLast(MiProtocol.connect());
+        } else if (!rover) once.addLast(MiProtocol.hello());
+        if (c1) {
+            // nothing more
+        } else if (rover) {
             once.addLast(MiProtocol.connect());
             once.addLast(MiProtocol.pidAngle(0, 0));
             once.addLast(MiProtocol.pidSpeed(0, 0));

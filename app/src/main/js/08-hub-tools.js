@@ -215,7 +215,7 @@
     window.hAddrPaint();
   }
   // ---- Connect sheet (Home › Connect): set up to three hubs (type and module), find H4.0 / H6.0 hubs, then connect ----
-  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub'],[30,'Mi Robot Builder']];
+  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub'],[30,'Mi Robot Builder'],[31,'Mi Builder C1']];
   function wizOpen(){
     var old=document.getElementById('wizSheet');if(old) old.remove();
     var ov=document.createElement('div');ov.id='wizSheet';ov.className='gedit';

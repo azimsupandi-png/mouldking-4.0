@@ -2070,7 +2070,7 @@
     var s=activeSlots().filter(function(q){return isMi(q)})[0];if(s===undefined) return null;
     var a=s*PER,b=a+1,sv=miSv(s);
     // build 317: with a servo set, Turbo takes half its place and the servo meter (channel C) the other half
-    var tb=sv.n>=0?[{k:'b',c:a,w:1,g:[14,12,10,12]},{k:'f',c:a+2,w:1,lbl:'Servo '+miSvName(sv.n),g:[24,12,10,12]}]:[{k:'b',c:a,w:1,g:[14,12,20,12]}];
+    var tb=sv.n>=0?[{k:'b',c:a,w:1,g:[14,12,10,12]},{k:'f',c:miSvCh(s),w:1,lbl:'Servo '+miSvName(sv.n),g:[24,12,10,12]}]:[{k:'b',c:a,w:1,g:[14,12,20,12]}];
     return [{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'y'},g:[0,0,14,24]},{k:'f',c:a,w:1,g:[14,0,10,12]},{k:'f',c:b,w:1,g:[24,0,10,12]}]
       .concat(tb,[{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'x'},g:[34,0,14,24]}]);
   }
@@ -2496,6 +2496,8 @@
     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
   bdSetKind('s');
   if(/[?&]mk6test\b/.test(location.search)) window.__t={toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
+  // build 324: hub type helpers for the C1 tests
+  if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
   var sfIdle=$('#sfIdle'), sfWarn=$('#sfWarn');
   function syncSafety(){if(!sfIdle) return;sfIdle.value=String(C.safety.idle);sfWarn.value=String(C.safety.warn);if(sfRun)sfRun.value=String(C.safety.run)}
   sfIdle.addEventListener('change',function(){C.safety.idle=pickOf(sfIdle.value,[0,10,30,60,120],60);save()});

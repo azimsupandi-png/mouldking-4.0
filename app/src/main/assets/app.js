@@ -69,7 +69,7 @@ try{
   // has only 3 slots (1, 2 or 3 blinks), so a 4th 6.0 hub copies another; a model saved with 6 keeps hubs 1-3
   var HMAX=3, NMAX=18, PER=6, L='ABCDEF';
   // hub types a slot can have (6 first: the default). Build 273 adds 24 LEGO Technic Hub and 22 LEGO City Hub, build 287 25 LEGO Move Hub
-  var HUB_TYPES=[6,4,40,5,14,16,24,22,25,30];
+  var HUB_TYPES=[6,4,40,5,14,16,24,22,25,30,31];
   // hub names keep 6 places: an MK 6.0 M1 and an MK 4.0 M1 can both be on and each keeps its own name (hubNk)
   var HNAMES=[0,1,2,3,4,5];
   // saved spots in the wiring picture (C.pfp): the first 3 hubs keep their old keys (part i, hub 18+s, stacked part 21+i);
@@ -570,6 +570,8 @@ try{
     // build 316: Mi Stick setting: what each stick direction (up, down, left, right) does to motor A and B
     // (1 forward, -1 reverse, 0 off); the default is the official app's Rover setting
     d.mimap=cleanMimap(c.mimap);
+    // build 324: Tilt drive's own setting (Tilt setting page); it starts as the Stick setting was, so nothing changes
+    d.mitilt=cleanMimap(c.mitilt||c.mimap);
     d.misv=HSLOTS.map(function(k){return cleanMisv(Array.isArray(c.misv)?c.misv[k]:null)});
     d.mipw=HSLOTS.map(function(){return 0}); // build 319: Port test left the Mi box
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
@@ -777,9 +779,13 @@ try{
   function isSvT(t){return t==='sv'||t==='mk_sv'}
   function isMk4(s){return !!C.hubT&&(C.hubT[s]===4||C.hubT[s]===14||C.hubT[s]===40)}
   // a hub the app keeps a Bluetooth connection to: Mould King H4.0 / H6.0, or (build 273) a LEGO Powered Up / Control+ hub
-  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25||C.hubT[s]===30)}
+  function isHall(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16||C.hubT[s]===22||C.hubT[s]===24||C.hubT[s]===25||C.hubT[s]===30||C.hubT[s]===31)}
   // build 309: 30 = Xiaomi Mi Robot Builder controller (MITU Builder, Bluetooth name Mibot): A left wheel, B right wheel
-  function isMi(s){return !!C.hubT&&C.hubT[s]===30}
+  // build 324: 31 = Mi Builder C1 (Bluetooth name Mi_Builder_C1B): the same link and messages, outputs A-D, servo on channel E
+  function isMi(s){return !!C.hubT&&(C.hubT[s]===30||C.hubT[s]===31)}
+  function isC1(s){return !!C.hubT&&C.hubT[s]===31}
+  // build 324: the channel that drives a Mi hub's servo: C on the 01 / 03 hubs, E on the C1
+  function miSvCh(s){return s*PER+(isC1(s)?4:2)}
   // build 273: only the Mould King H4.0 / H6.0 hubs (stall protection, their own end stops)
   function isHH(s){return !!C.hubT&&(C.hubT[s]===14||C.hubT[s]===16)}
   // build 273: LEGO hubs: 24 = 4 ports (Technic Hub 88012), 22 = 2 ports (City Hub 88009, Technic Small Hub),
@@ -789,25 +795,27 @@ try{
   // build 287: a port whose motor is built into the hub (Move Hub A and B): it can't be changed or unplugged
   function isBuiltIn(i){return isMove((i/PER)|0)&&i%PER<2}
   // ports a hub has (channels after these do not exist)
-  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===30?3:t===22?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
+  function hubPorts(s){var t=C.hubT?C.hubT[s]:6;return t===30?3:t===31?5:t===22?2:t===4||t===14||t===40||t===24||t===25?4:t===5?5:6}
   // older Mould King 4.0 boxes (type 40): each port is only on or off (full power) in either direction
   function isOnOff(s){return !!C.hubT&&C.hubT[s]===40}
   // Mould King MK 5.0 tank module (type 5): A drive, B turret, C fire, D turn on the spot, E turret lock; no F
   function isMk5(s){return !!C.hubT&&C.hubT[s]===5}
-  function typeTag(s,mk){return isMi(s)?' \u00b7 Mi Robot Builder':isLego(s)?(C.hubT[s]===25?' · LEGO Move Hub':C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
+  function typeTag(s,mk){return isC1(s)?' \u00b7 Mi Builder C1':isMi(s)?' \u00b7 Mi Robot Builder':isLego(s)?(C.hubT[s]===25?' · LEGO Move Hub':C.hubT[s]===24?' · LEGO Control+':' · LEGO PoweredUp'):isMk5(s)?(mk?' · MK 5.0 tank':' · 5.0 tank'):isOnOff(s)?(mk?' · MK 4.0 on/off':' · 4.0 on/off'):isMk4(s)?(mk?' · MK 4.0':' · 4.0'):''}
   // build 273: hub type of a device from a Bluetooth scan: 16 H6.0 / 14 H4.0 (name YX-..), 24 LEGO Technic Hub, 25 Move Hub (build 287),
   // 22 LEGO City or Technic Small Hub (LEGO's manufacturer id 0397, then the hub kind in its second byte), else 0
   function scanHubType(r){var n=String(r&&r.n||'');if(/^YX-0[26]/i.test(n)) return 16;
     // build 309: the Mi Robot Builder calls itself Mibot (the Nordic UART service alone is too common to go by)
+    // build 324: the orange Mi Builder C1 calls itself Mi_Builder_C1B (the official app looks for that name)
+    if(/^mi_builder_c1/i.test(n)) return 31;
     if(/^mibot/i.test(n)||(/^(mi ?robot|mitu)/i.test(n)&&/6e400001-b5a3-f393-e0a9-e50e24dcca9e/i.test(String(r&&r.u||'')))) return 30;if(/^YX-\d/i.test(n)) return 14;
     var m=/0397:\s*[0-9A-F]{2}\s+([0-9A-F]{2})/i.exec(String(r&&r.m||''));
     if(m){var k=parseInt(m[1],16);return k===0x40?25:k===0x80?24:k===0x41||k===0x83?22:0}
     return /00001623-1212-efde-1623-785feabcd123/i.test(String(r&&r.u||''))?24:0}
-  function hubTypeName(t){return t===30?'Mi Robot Builder':t===25?'LEGO Move Hub':t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
+  function hubTypeName(t){return t===31?'Mi Builder C1':t===30?'Mi Robot Builder':t===25?'LEGO Move Hub':t===24?'LEGO Control+ hub':t===22?'LEGO PoweredUp hub':t===16?'H6.0 hub':t===14?'H4.0 hub':'hub'}
   function hubAddr(s){return C.hubA&&C.hubA[s]?C.hubA[s].a:''}
   // a Mould King 4.0 hub has ports A-D only, so its E and F channels do not exist
   function isActive(i){var s=(i/PER)|0;return slotOn(s)&&i%PER<hubPorts(s)}
-  function hubMods(){return activeSlots().map(function(s){return isMi(s)?'X2='+hubAddr(s):isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
+  function hubMods(){return activeSlots().map(function(s){return isMi(s)?(isC1(s)?'X4=':'X2=')+hubAddr(s):isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
@@ -847,7 +855,7 @@ try{
   // build 260: which hubNames entry a slot uses: its module number, or 3 + module when an earlier hub of another type has the same module
   // (an MK 6.0 M1 and an MK 4.0 M1 can both be on, and each keeps its own name)
   function hubNk(s){var m=C.hubs[s];if(!(m>=0)) return s;for(var t=0;t<s;t++) if(C.hubs[t]===m) return 3+m;return m}
-  function tagOf(i){var s=(i/PER)|0,sl=activeSlots(),lt=isMi(s)&&i%PER===2?'C/D':L[i%PER];if(sl.length<2) return lt;
+  function tagOf(i){var s=(i/PER)|0,sl=activeSlots(),lt=isMi(s)&&i===miSvCh(s)?(isC1(s)?'SV':'C/D'):L[i%PER];if(sl.length<2) return lt;
     var dup=sl.some(function(a){return sl.some(function(b){return a!==b&&C.hubs[a]===C.hubs[b]})})||sl.some(isHall);
     return lt+(dup?(s+1):(C.hubs[s]+1))}
 
@@ -1984,7 +1992,7 @@ try{
         m.val.setAttribute('fill',Math.abs(out)>80?'#ff6b6a':TXT);
         var aw=out>2?'\u25B2':out<-2?'\u25BC':'\u25CF';
         // build 317: a meter on a Mi hub's servo channel shows the servo's place in its turn range, left or right
-        var msv=c%PER===2&&isMi((c/PER)|0)?miSv((c/PER)|0):null;
+        var msv=isMi((c/PER)|0)&&c===miSvCh((c/PER)|0)?miSv((c/PER)|0):null;
         if(msv&&msv.n>=0){var ag=Math.round(msv.lo+(Math.max(-100,Math.min(100,out))/100+1)/2*(msv.hi-msv.lo));
           tx2=String(Math.abs(ag));if(m.val.textContent!==tx2) m.val.textContent=tx2;if(m.unit&&m.unit.textContent!=='SERVO ANGLE') m.unit.textContent='SERVO ANGLE';
           m.val.setAttribute('fill',TXT);aw=ag<-1?'\u25C0 LEFT':ag>1?'RIGHT \u25B6':'\u25CF'}
@@ -2198,7 +2206,7 @@ try{
     if(v==='own'&&!it.mp) it.mp=cleanMimap({u:[1,1,0],d:[-1,-1,0],l:[0,0,-1],r:[0,0,1]});
     save();if(typeof syncBoard==='function') syncBoard()}
   // a Mi hub's servo slot (channel C/D) is named by its servo number, as the official app's "Steering motor19"
-  function vehChName(v){var s=(v/PER)|0;try{if(v%PER===2&&typeof isMi==='function'&&isMi(s)){var n=miSv(s).n;if(n>=0) return 'Servo '+miSvName(n)}}catch(e){}return C.ch[v].name}
+  function vehChName(v){var s=(v/PER)|0;try{if(typeof isMi==='function'&&isMi(s)&&v===miSvCh(s)){var n=miSv(s).n;if(n>=0) return 'Servo '+miSvName(n)}}catch(e){}return C.ch[v].name}
   function vehBox(it,mk,again){
     if(!it.vh){it.vh=it.m==='tank'?'tank':'car';if(typeof it.c2!=='number') it.c2=-1}
     var box=mk('div','','wsf veh'),vl=mk('span','Vehicle','wsl');vl.appendChild(mk('i','NEW','veh-new'));box.appendChild(vl);
@@ -4456,26 +4464,28 @@ try{
   // build 316: Mi Controller: each Mi stick (and Tilt drive) gives a push; the Stick setting turns the pushes of all of
   // them into motor A and B (up, down, left, right each forward, reverse or off for each motor), as the official app does
   var MIMIX=[];
+  // build 324: each source can bring its own setting (Tilt drive has its own, the Tilt setting page); the shares add up
+  function miMapOf(T,i,x,y){return (y>0?y*(T.u[i]||0):-y*(T.d[i]||0))+(x>0?x*(T.r[i]||0):-x*(T.l[i]||0))}
+  function miMapSv(T){return !!T&&['u','d','l','r'].some(function(k){return T[k]&&T[k][2]})}
   function miMixOut(c,d){
-    var T=C.mimap||{u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]},x=0,y=0;
-    MIMIX.forEach(function(e){if(e.c===c&&e.d===d){x+=e.x;y+=e.y}});
-    x=clamp(x,-1,1);y=clamp(y,-1,1);
-    var mo=function(i){return clamp((y>0?y*T.u[i]:-y*T.d[i])+(x>0?x*T.r[i]:-x*T.l[i]),-1,1)}, z=(C.zone||100)/100, ma=mo(0), mb=mo(1);
+    var T0=C.mimap||{u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]},ma=0,mb=0,sv=0,useSv=miMapSv(C.mimap);
+    MIMIX.forEach(function(e){if(e.c===c&&e.d===d){var T=e.T||T0;ma+=miMapOf(T,0,e.x,e.y);mb+=miMapOf(T,1,e.x,e.y);sv+=miMapOf(T,2,e.x,e.y);if(e.T&&miMapSv(e.T)) useSv=true}});
+    var z=(C.zone||100)/100;ma=clamp(ma,-1,1);mb=clamp(mb,-1,1);sv=clamp(sv,-1,1);
     // Turbo held on either motor: the bigger of the two goes to full power and the other keeps its share, so the turn stays
     if(S.turbo&&(S.turbo[c]||(d>=0&&S.turbo[d]))){var mk=Math.max(Math.abs(ma),Math.abs(mb));if(mk>0){ma/=mk;mb/=mk}}
     setT(c,ma*z*100,false);if(d>=0) setT(d,mb*z*100,false);
     // build 317: the servo (channel C of the same Mi hub) takes its share of each push; no speed mode or Turbo on it
-    var sc=miSvOf(c);if(sc>=0){var sv=clamp((y>0?y*(T.u[2]||0):-y*(T.d[2]||0))+(x>0?x*(T.r[2]||0):-x*(T.l[2]||0)),-1,1);setT(sc,sv*100,false)}
+    var hs=(c/PER)|0,sc=isMi(hs)&&miSv(hs).n>=0&&useSv?miSvCh(hs):-1;if(sc>=0) setT(sc,sv*100,false)
   }
   // build 317: channel C of a Mi hub when that hub has a servo set and the Stick setting turns it, or -1
   function miSvOf(c){var s=(c/PER)|0;if(!isMi(s)||miSv(s).n<0) return -1;var T=C.mimap||{};
-    return ['u','d','l','r'].some(function(k){return T[k]&&T[k][2]})?s*PER+2:-1}
+    return ['u','d','l','r'].some(function(k){return T[k]&&T[k][2]})?miSvCh(s):-1}
   function miOwns(ch){return !!(C.board&&C.board.some(function(o){return o.mx&&(o.c===ch||o.d===ch)}))}
   function miMixAll(){var seen={};(C.board||[]).forEach(function(o){if(o.mx&&!seen[o.c+','+o.d]){seen[o.c+','+o.d]=1;miMixOut(o.c,o.d)}})}
-  function miMixSet(src,c,d,x,y){
+  function miMixSet(src,c,d,x,y,T){
     var e=null;for(var i=0;i<MIMIX.length;i++) if(MIMIX[i].src===src){e=MIMIX[i];break}
     if(!e){e={src:src};MIMIX.push(e)}
-    e.c=c;e.d=d;e.x=+x||0;e.y=+y||0;
+    e.c=c;e.d=d;e.x=+x||0;e.y=+y||0;e.T=T||null;
     miMixOut(c,d);
     MIMIX=MIMIX.filter(function(q){return q.x||q.y});
   }
@@ -7651,7 +7661,7 @@ try{
     var s=activeSlots().filter(function(q){return isMi(q)})[0];if(s===undefined) return null;
     var a=s*PER,b=a+1,sv=miSv(s);
     // build 317: with a servo set, Turbo takes half its place and the servo meter (channel C) the other half
-    var tb=sv.n>=0?[{k:'b',c:a,w:1,g:[14,12,10,12]},{k:'f',c:a+2,w:1,lbl:'Servo '+miSvName(sv.n),g:[24,12,10,12]}]:[{k:'b',c:a,w:1,g:[14,12,20,12]}];
+    var tb=sv.n>=0?[{k:'b',c:a,w:1,g:[14,12,10,12]},{k:'f',c:miSvCh(s),w:1,lbl:'Servo '+miSvName(sv.n),g:[24,12,10,12]}]:[{k:'b',c:a,w:1,g:[14,12,20,12]}];
     return [{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'y'},g:[0,0,14,24]},{k:'f',c:a,w:1,g:[14,0,10,12]},{k:'f',c:b,w:1,g:[24,0,10,12]}]
       .concat(tb,[{k:'j',c:a,d:b,m:'axis',w:1,mx:1,jc:{dz:0,sn:100,lm:100,ax:'x'},g:[34,0,14,24]}]);
   }
@@ -8077,6 +8087,8 @@ try{
     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
   bdSetKind('s');
   if(/[?&]mk6test\b/.test(location.search)) window.__t={toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
+  // build 324: hub type helpers for the C1 tests
+  if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
   var sfIdle=$('#sfIdle'), sfWarn=$('#sfWarn');
   function syncSafety(){if(!sfIdle) return;sfIdle.value=String(C.safety.idle);sfWarn.value=String(C.safety.warn);if(sfRun)sfRun.value=String(C.safety.run)}
   sfIdle.addEventListener('change',function(){C.safety.idle=pickOf(sfIdle.value,[0,10,30,60,120],60);save()});
@@ -9027,7 +9039,7 @@ try{
   function hubCardTitle(){
     var sl=activeSlots();if(!sl.length) return 'Mould King 6.0';
     var u=function(a){return a.filter(function(x,i){return a.indexOf(x)===i})};
-    var full=u(sl.map(function(s){var t=C.hubT[s];return isMi(s)?'Mi Robot Builder':isLego(s)?hubTypeName(t):t===16?'Mould King H6.0':t===14?'Mould King H4.0':isMk5(s)?'Mould King 5.0':isMk4(s)?'Mould King 4.0':'Mould King 6.0'}));
+    var full=u(sl.map(function(s){var t=C.hubT[s];return isC1(s)?'Mi Builder C1':isMi(s)?'Mi Robot Builder':isLego(s)?hubTypeName(t):t===16?'Mould King H6.0':t===14?'Mould King H4.0':isMk5(s)?'Mould King 5.0':isMk4(s)?'Mould King 4.0':'Mould King 6.0'}));
     if(full.length===1) return full[0];
     var br=u(sl.map(function(s){return isMi(s)?'Mi':isLego(s)?'LEGO':'Mould King'}));
     return br.length===1?br[0]+' hubs':br.join(' + ');
@@ -10201,7 +10213,7 @@ return API;
     window.hAddrPaint();
   }
   // ---- Connect sheet (Home › Connect): set up to three hubs (type and module), find H4.0 / H6.0 hubs, then connect ----
-  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub'],[30,'Mi Robot Builder']];
+  var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub'],[30,'Mi Robot Builder'],[31,'Mi Builder C1']];
   function wizOpen(){
     var old=document.getElementById('wizSheet');if(old) old.remove();
     var ov=document.createElement('div');ov.id='wizSheet';ov.className='gedit';
@@ -11369,12 +11381,14 @@ return API;
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
       var card=document.createElement('div');card.className='lg-hub mi-hub';
       var top=document.createElement('div');top.className='lg-top';
-      var nm=document.createElement('b');nm.textContent='Hub '+(s+1)+' \u00b7 Mi Robot Builder';top.appendChild(nm);
+      var nm=document.createElement('b');nm.textContent='Hub '+(s+1)+' \u00b7 '+(isC1(s)?'Mi Builder C1':'Mi Robot Builder');top.appendChild(nm);
       var st=document.createElement('span');st.className='lg-st';
       st.textContent=!S.connected?'Not connected':!ok?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%  \u00b7  '+(d.mv/1000).toFixed(2)+' V':'Battery: waiting');
       if(ok&&lgLowAt(d.bat)) st.classList.add('low');top.appendChild(st);card.appendChild(top);
       if(ok&&d.chg===1){var cw=document.createElement('p');cw.className='mi-warn';cw.textContent='Charger plugged in: the robot locks its motors until you unplug it.';card.appendChild(cw)}
-      var rv=miRover(s);
+      var rv=miRover(s),c1=isC1(s);
+      // build 324: the C1 does not balance and drives each output on its own: no Robot type, drive reading or test
+      if(c1){var cn=document.createElement('p');cn.className='mi-rv';cn.textContent='Motors on A, B, C and D, each driven on its own. A servo on any port is driven by channel SV.';card.appendChild(cn);miServoBox(card,s,d,ok);bx.appendChild(card);return}
       card.appendChild(lgSel('Robot type',MI_RV,rv?1:0,function(v){miSetRv(s,+v);toast(+v===1?'Rover: balancing off when connected, A left wheel, B right wheel.':'Balancing robot: switch the hub off and on to bring its balancing back.',4500)}));
       // build 319: how to use a balancing robot (hub 01 standing on two wheels), as sketched
       if(!rv){var bh=document.createElement('div');bh.className='mi-bal';bh.innerHTML='<b>Balancing robot</b> <span></span><ol><li></li><li></li><li></li><li></li></ol>';
@@ -11402,7 +11416,7 @@ return API;
       bx.appendChild(card)});
     // build 315: the drive reading note only for a balancing robot (a Rover has no drive reading test)
     var n0=document.createElement('p');n0.className='note';n0.textContent='Rover: motors on A and B, one servo on C or D.';
-    if(sl.some(function(s){return miRover(s)})) bx.appendChild(n0);
+    if(sl.some(function(s){return miRover(s)&&!isC1(s)})) bx.appendChild(n0);
     // build 319: the old drive reading and Port test notes left (the Balancing robot box says how)
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
@@ -11412,16 +11426,16 @@ return API;
   function miSvTest(s,w){var v=miSv(s),h=activeSlots().indexOf(s);if(!S.connected){toast('Connect the hub first.');return}
     if(S.estop){toast('Release E-Stop first.');return}if(v.n<0){toast('Set the servo number first.');return}
     var a=w<0?v.lo:w>0?v.hi:Math.round((v.lo+v.hi)/2),x=function(n){return ('0'+(n&255).toString(16)).slice(-2)};
-    var t='02 02 00 80 00 80 00 00 00 00 01 '+x(v.n)+' 01 '+x(a>>8)+' '+x(a)+' 00',ok=false;
+    var t='02 02 00 80 00 80 00 00 '+(isC1(s)?'80 80':'00 00')+' 01 '+x(v.n)+' 01 '+x(a>>8)+' '+x(a)+' 00',ok=false;
     try{ok=!!(NB&&NB.hubSendRaw&&NB.hubSendRaw(h,t))}catch(_){ok=false}
     toast(ok?'Servo '+miSvName(v.n)+' to '+a+'. After 3 seconds the sticks take it over again.':'Not sent.',3500);MI.k=''}
   function miServoBox(card,s,d,ok){
     var v=miSv(s),seen=ok&&Array.isArray(d.sv)?d.sv[2]:-1,w=document.createElement('div');w.className='mi-sv';
-    var hd=document.createElement('p');hd.className='mi-ph';hd.textContent='Servo (port C or D)';w.appendChild(hd);
+    var hd=document.createElement('p');hd.className='mi-ph';hd.textContent=isC1(s)?'Servo (channel SV)':'Servo (port C or D)';w.appendChild(hd);
     var f=document.createElement('div');f.className='mi-svf'+(v.n<0?' off':'');
     var dot=document.createElement('i');f.appendChild(dot);
     var nb=document.createElement('b');nb.textContent=v.n<0?'No servo':'Steering motor '+miSvName(v.n);f.appendChild(nb);
-    var sm=document.createElement('small');sm.textContent=v.n<0?'type its number below':seen===v.n?'the hub reports it':seen>=0?'the hub reports '+miSvName(seen):'on C or D';f.appendChild(sm);w.appendChild(f);
+    var sm=document.createElement('small');sm.textContent=v.n<0?'type its number below':seen===v.n?'the hub reports it':seen>=0?'the hub reports '+miSvName(seen):isC1(s)?'on any port':'on C or D';f.appendChild(sm);w.appendChild(f);
     // the number as the official app shows it after "Steering motor" (hex)
     var nr=document.createElement('label');nr.className='mi-svn';nr.textContent='Servo number';
     var ni=document.createElement('input');ni.className='txt';ni.type='text';ni.inputMode='text';ni.autocomplete='off';ni.spellcheck=false;ni.maxLength=2;
@@ -11491,12 +11505,12 @@ return API;
   function miWire(){var host=$('#wrHost'),all=!!store.prefs.wrall&&activeSlots().length>1,mi=!all&&isMi(WR.slot);
     var n=$('#wrMiNote');
     if(mi){if(host) host.hidden=true;if(!n&&host&&host.parentNode){n=document.createElement('div');n.id='wrMiNote';n.className='lg-hub mi-wire';host.parentNode.insertBefore(n,host)}
-      if(n){n.hidden=false;var k='mi'+WR.slot;if(n._k!==k){n._k=k;n.innerHTML='<b></b><p></p>';n.querySelector('b').textContent='Hub '+(WR.slot+1)+' \u00b7 Mi Robot Builder';
-        n.querySelector('p').textContent='Hub wiring has no picture of the Mi controller yet. Port A is the left wheel and port B the right wheel. Set the drive reading in Settings, Hubs.'}}}
+      if(n){n.hidden=false;var k='mi'+WR.slot;if(n._k!==k){n._k=k;n.innerHTML='<b></b><p></p>';var c1=isC1(WR.slot);n.querySelector('b').textContent='Hub '+(WR.slot+1)+' \u00b7 '+(c1?'Mi Builder C1':'Mi Robot Builder');
+        n.querySelector('p').textContent=c1?'Hub wiring has no picture of the C1 yet. Ports A, B, C and D are channels A to D; the servo is channel SV.':'Hub wiring has no picture of the Mi controller yet. Port A is the left wheel and port B the right wheel. Set the drive reading in Settings, Hubs.'}}}
     else if(n) n.hidden=true;
     // All hubs: a Mi hub's picture gives way to the same note
     if(all) [].forEach.call(document.querySelectorAll('#wrAll .wr-sub'),function(d,ix){var s=activeSlots()[ix];if(s==null||!isMi(s)||d._mi) return;d._mi=1;var pic=d.children[1];if(pic) pic.hidden=true;
-      var p=document.createElement('p');p.className='note';p.textContent='No picture of the Mi controller yet. A = left wheel, B = right wheel.';d.appendChild(p)});
+      var p=document.createElement('p');p.className='note';p.textContent=isC1(s)?'No picture of the C1 yet. Channels A to D are its ports, SV its servo.':'No picture of the Mi controller yet. A = left wheel, B = right wheel.';d.appendChild(p)});
   }
   (function(){var st=document.createElement('style');st.id='mi309css';st.textContent=
     '.mi-warn{margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(226,75,74,.12);color:#ff8a87;font-size:12.5px}'+
@@ -11531,7 +11545,7 @@ return API;
      Azim's video of the official app (Controller, Controller setting, Gyrostabilizer) and the approved sketches
      (sketch/mi-ctl): two round buttons beside Record on the sideways board, or in the Board header upright, open
      Stick setting (each stick direction to motor A and B) and Tilt drive (tilt the phone to drive). */
-  var MIC={set:null,tilt:null,tt:0,zero:null,cur:[0,0],slot:-1};
+  var MIC={set:null,tilt:null,ts:null,tt:0,zero:null,cur:[0,0],slot:-1};
   var MIC_IC={sl:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
     tilt:'<rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-20 12 12)"/><path d="M3 18a9 9 0 0 1 2-7"/><path d="M21 6a9 9 0 0 1-2 7"/>'};
   function micSlot(){var s=activeSlots().filter(function(q){return isMi(q)})[0];return s===undefined?-1:s}
@@ -11614,7 +11628,7 @@ return API;
   }
   // build 317: after a change, the servo goes back to the middle if no direction turns it any more, and the sticks' titles update
   function micMapChanged(){save();feedback('tap');micSetPaint();
-    var s=micSlot();if(s>=0&&isMi(s)&&miSvOf(s*PER)<0&&isActive(s*PER+2)) setT(s*PER+2,0,false);
+    var s=micSlot();if(s>=0&&isMi(s)&&miSvOf(s*PER)<0&&isActive(miSvCh(s))) setT(miSvCh(s),0,false);
     if(typeof syncBoard==='function') syncBoard()}
   window.mk6MiSetOpen=function(){micSetOpen()};
   function micSetClose(){if(!MIC.set) return false;MIC.set.remove();MIC.set=null;micPaintBtns();return true}
@@ -11639,6 +11653,10 @@ return API;
     if(NB&&NB.orient){try{NB.orient('lock')}catch(e){}}
     var o=micPage('micTilt','Tilt drive',hubLabel(s)+' \u00b7 tilt the phone to drive. Hold it flat to stop.');
     o.querySelector('.mic-x').addEventListener('click',micTiltClose);
+    // build 324 (Azim: no setting for motor A, B and the servo while tilting): a gear button beside the X opens Tilt setting
+    var gx=o.querySelector('.mic-x'),gb=document.createElement('button');gb.type='button';gb.className='mic-x mic-gear';gb.setAttribute('aria-label','Tilt setting');
+    gb.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+    gb.addEventListener('click',function(){feedback('tap');micTsOpen()});gx.parentNode.insertBefore(gb,gx);
     var w=document.createElement('div');w.className='mic-tilt';
     w.innerHTML='<div class="mic-side"><div class="mic-val"><i>MOTOR A</i><b class="y" data-o="a">0%</b></div><div class="mic-val"><i>MOTOR B</i><b class="y" data-o="b">0%</b></div></div>'+
       '<svg class="mic-rad" viewBox="0 0 260 260" aria-hidden="true"><defs><radialGradient id="micB" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#b37f00"/></radialGradient>'+
@@ -11653,6 +11671,7 @@ return API;
       '<div class="mic-side"><div class="mic-val"><i>FORWARD TILT</i><b data-o="f">0\u00b0</b></div><div class="mic-val"><i>SIDE TILT</i><b data-o="s">0\u00b0</b></div><button type="button" class="btn mic-flat">Set flat here</button></div>'+
       '<p class="mic-none" hidden>No tilt reading from this phone yet.</p>';
     o.appendChild(w);
+    if(miSv(s).n>=0){var sb=document.createElement('div');sb.className='mic-val';sb.innerHTML='<i></i><b class="y" data-o="v">0%</b>';sb.querySelector('i').textContent='SERVO '+miSvName(miSv(s).n);w.querySelector('.mic-side').appendChild(sb)}
     var rad=w.querySelector('.mic-rad'),ht=Math.max(140,Math.min(230,innerHeight-micTop()-62));rad.style.width=rad.style.height=ht+'px';
     w.querySelector('.mic-flat').addEventListener('click',function(){if(TILT.has){MIC.zero=micGrav();feedback('ok');toast('Flat is here now.')}});
     MIC.tilt=o;micPaintBtns();
@@ -11664,17 +11683,60 @@ return API;
     var none=o.querySelector('.mic-none');none.hidden=!!TILT.has;
     var x=0,y=0,g=[0,0];
     if(TILT.has){var r=micGrav();if(!MIC.zero) MIC.zero=r;g=[r[0]-MIC.zero[0],r[1]-MIC.zero[1]];x=micShape(g[0]);y=micShape(g[1])}
-    MIC.cur=[x,y];miMixSet('miTilt',a,b,x,y);
+    // build 324: Tilt drive's own setting; nothing moves while the Tilt setting page is open
+    if(MIC.ts){x=0;y=0}
+    MIC.cur=[x,y];miMixSet('miTilt',a,b,x,y,C.mitilt||cleanMimap(C.mimap));
     var bl=o.querySelector('.mic-ball'),R=100,px=130+x*R*0.9,py=130-y*R*0.9;bl.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');
     var wd=o.querySelector('.mic-wedge');
     if(x||y){var an=Math.atan2(-y,x),r1=116,p1=[130+r1*Math.cos(an-0.4),130+r1*Math.sin(an-0.4)],p2=[130+r1*Math.cos(an+0.4),130+r1*Math.sin(an+0.4)];
       wd.setAttribute('d','M130 130 L'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A'+r1+' '+r1+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' Z')}else wd.setAttribute('d','');
     var pc=function(v){v=Math.round(v||0);return (v>0?'+':'')+v+'%'};
-    o.querySelector('[data-o="a"]').textContent=pc(rt.t[a]);o.querySelector('[data-o="b"]').textContent=pc(rt.t[b]);
+    o.querySelector('[data-o="a"]').textContent=pc(rt.t[a]);o.querySelector('[data-o="b"]').textContent=pc(rt.t[b]);var vo=o.querySelector('[data-o="v"]');if(vo) vo.textContent=pc(rt.t[miSvCh(s)]);
     o.querySelector('[data-o="f"]').textContent=Math.round(g[1])+'\u00b0';o.querySelector('[data-o="s"]').textContent=Math.round(g[0])+'\u00b0';
   }
+  /* ---- build 324: Tilt setting (approved sketch sketch/mi-324): what each tilt does to motor A, motor B and the servo ---- */
+  var MIC_TDIR=[['u','Forward',0],['d','Back',180],['l','Left',270],['r','Right',90]];
+  function micTsOpen(){
+    var s=MIC.slot>=0?MIC.slot:micSlot();if(s<0) return;micTsClose();
+    var o=micPage('micTs','Tilt setting',hubLabel(s)+' \u00b7 what each tilt does to motor A, motor B and the servo');
+    if(MIC.tilt) o.style.top=MIC.tilt.style.top;
+    o.querySelector('.mic-x').addEventListener('click',micTsClose);
+    var card=document.createElement('div');card.className='mic-card';var g=document.createElement('div');g.className='mic-grid';
+    var hsv=miSv(s).n>=0;if(hsv) g.classList.add('mic-g3');
+    g.innerHTML='<span></span><span class="mic-hd">Motor A</span><span class="mic-hd">Motor B</span>'+(hsv?'<span class="mic-hd">Servo</span>':'');
+    MIC_TDIR.forEach(function(d){
+      var lab=document.createElement('span');lab.className='mic-dir';
+      lab.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path transform="rotate('+d[2]+' 10 10)" d="M10 3 17 14H3z"/></svg>';lab.appendChild(document.createTextNode(d[1]));g.appendChild(lab);
+      (hsv?[0,1,2]:[0,1]).forEach(function(i){
+        var sg=document.createElement('div');sg.className='mic-seg';sg.setAttribute('role','group');sg.setAttribute('aria-label',d[1]+' tilt, '+(i===2?'servo':'motor '+(i?'B':'A')));
+        (i<2?[[1,'Fwd','Forward'],[-1,'Rev','Reverse'],[0,'Off','Off']]:[[-1,'Left','Left'],[1,'Right','Right'],[0,'Off','Off']]).forEach(function(v){
+          var b=document.createElement('button');b.type='button';b.setAttribute('data-v',String(v[0]));b.setAttribute('aria-label',v[2]);if(v[0]===0) b.className='off';
+          if(i===2&&v[0]) b.innerHTML='<span class="mic-w"></span><span class="mic-a">'+(v[0]<0?'\u25c0':'\u25b6')+'</span>';
+          if(i===2&&v[0]) b.firstChild.textContent=v[1]; else b.textContent=v[1];
+          b.addEventListener('click',function(){C.mitilt=cleanMimap(C.mitilt||C.mimap);C.mitilt[d[0]][i]=v[0];micTsChanged()});
+          sg.appendChild(b)});
+        sg.setAttribute('data-k',d[0]+i);g.appendChild(sg)})});
+    card.appendChild(g);o.appendChild(card);
+    var row=document.createElement('div');row.className='mic-row mic-tsrow';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Reset (Rover)';
+    rs.addEventListener('click',function(){C.mitilt=cleanMimap(null);micTsChanged();toast('Tilt setting is back to the official app\u2019s Rover setting.')});row.appendChild(rs);
+    if(hsv){var rc=document.createElement('button');rc.type='button';rc.className='btn';rc.textContent='Reset (car + servo)';
+      rc.addEventListener('click',function(){C.mitilt=cleanMimap(MIMAPCAR);micTsChanged();toast('Car setting: tilt forward and back drives A and B, left and right turn the servo.')});row.appendChild(rc)}
+    var dn=document.createElement('button');dn.type='button';dn.className='btn pri';dn.textContent='Done';dn.addEventListener('click',micTsClose);row.appendChild(dn);
+    o.appendChild(row);
+    var nt=document.createElement('p');nt.className='veh-note';nt.textContent='Only for Tilt drive. Joysticks keep their own Joystick settings.';o.appendChild(nt);
+    MIC.ts=o;micTsPaint();
+  }
+  function micTsPaint(){
+    if(!MIC.ts) return;var m=C.mitilt||cleanMimap(C.mimap);
+    [].forEach.call(MIC.ts.querySelectorAll('.mic-seg'),function(sg){var k=sg.getAttribute('data-k'),v=m[k.charAt(0)][+k.charAt(1)];
+      [].forEach.call(sg.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===v))})});
+  }
+  function micTsChanged(){save();feedback('tap');micTsPaint()}
+  function micTsClose(){if(!MIC.ts) return false;MIC.ts.remove();MIC.ts=null;return true}
+  window.mk6TiltSetOpen=function(){micTsOpen()};
   function micTiltClose(){
-    if(!MIC.tilt) return false;clearInterval(MIC.tt);MIC.tt=0;
+    if(!MIC.tilt) return false;clearInterval(MIC.tt);MIC.tt=0;micTsClose();
     var s=MIC.slot;if(s>=0) miMixSet('miTilt',s*PER,s*PER+1,0,0);
     MIC.tilt.remove();MIC.tilt=null;MIC.slot=-1;micPaintBtns();
     try{tiltNative()}catch(e){}
@@ -11682,7 +11744,7 @@ return API;
     return true;
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden) micTiltClose()});
-  window.mk6MiClose=function(){return micSetClose()||micTiltClose()};
+  window.mk6MiClose=function(){return micTsClose()||micSetClose()||micTiltClose()};
   (function(){var st=document.createElement('style');st.textContent=
     '.mic-tb{display:none;align-items:center;gap:8px}html.mic-on.dash-l:not(.v2-dbopen) #dashBar > #micTbL:not([hidden]){display:inline-flex!important;margin:0 auto 0 8px}'+
     'html.mic-on.dash-l:not(.v2-dbopen) #dashBar > #dbRec{margin-right:0!important}'+
@@ -11714,6 +11776,11 @@ return API;
     'html #dashBar .mic-tb{flex:none!important;gap:8px}html #dashBar .mic-ib,html .wr-head .mic-ib{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important;border-radius:50%!important;margin:0!important}'+
     '.mic-row .btn.pri{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800}'+
     '.dtpl-in .btn[hidden]{display:none}'+
+    /* build 324: Tilt setting (gear beside the X; upright, one row of choices under each tilt; servo arrows on narrow screens) */
+    '.mic-h .mic-gear{margin-left:auto}.mic-h .mic-gear + .mic-x{margin-left:8px}.mic-a{display:none}'+
+    '@media (max-width:560px){#micTs .mic-grid.mic-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}#micTs .mic-grid>span:first-child{display:none}'+
+    '#micTs .mic-dir{grid-column:1/-1;margin-top:6px}#micTs .mic-seg button{padding:7px 0;font-size:12px}#micTs .mic-h small{display:none}#micTs .mic-h .mic-x{margin-left:auto}'+
+    '#micTs .mic-w{display:none}#micTs .mic-a{display:inline}#micTs .mic-row{flex-wrap:wrap}#micTs .mic-row .btn.pri{flex-basis:100%}}'+
     /* build 323 (Azim: line the icons up): upright, the Board lock beside Tilt drive is the same 44 px round button on one centre line */
     'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock{flex:0 0 44px;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important;border-radius:50%!important;border:2px solid #3a414d!important;background:radial-gradient(circle at 50% 35%,#2a303b,#14181f)!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important;display:inline-flex;align-items:center;justify-content:center;font-size:22px;margin:0!important;align-self:center}'+
     'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock svg{width:22px;height:22px}html:not(.dash-l) .wr-head #micTbP:not([hidden]){align-self:center;margin-right:0}';
@@ -11721,6 +11788,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:324,items:[["new","Mi Builder C1 (the orange hub, Bluetooth name Mi_Builder_C1B): Find hub lists it and it connects the same way as the Mi Robot Builder. Its four outputs are channels A, B, C and D, and a servo on any port is channel SV. Set the servo number in Settings, Hubs."],["new","Tilt drive: a gear button beside the X opens Tilt setting: what tilting forward, back, left and right does to motor A, motor B and the servo. It is only for Tilt drive."],["better","Tilt drive shows the servo value under Motor B when the hub has a servo."]]},
     {b:323,items:[["fix","Settings, Hubs & names: the hub card is called after the hubs in use (Mi Robot Builder, a LEGO hub or Mould King), not always Mould King 6.0."],["fix","Tilt drive keeps the screen as it is, upright or sideways, while it is open. The X gives rotation back to the phone."],["better","Drive, upright: the Board lock is the same round button as Tilt drive, on one line with it."]]},
     {b:322,items:[["fix","Joystick settings: a stick switched from Car to Tank and back to Car keeps its Steer channel (it was lost)."],["fix","Settings, Safety: the safety score follows a change at once."]]},
     {b:321,items:[["fix","Home, Hubs & names: the yellow + stays in the tab bar, as on every other page (it was hidden on this page since build 296)."]]},

@@ -122,7 +122,7 @@ final class HubLink {
         StringBuilder d = new StringBuilder();
         for (HubSpec.Hub h : s.hubs) {
             if (d.length() > 0) d.append(", ");
-            d.append(h.isMi() ? "Mi robot " + h.addr : h.isLego() ? "LEGO " + h.ports + "-port " + h.addr : h.isHall() ? "H" + h.ports + " " + h.addr : (Mk6Advertiser.isMk5Mod(h.adv) ? "5.0 tank" : Mk6Advertiser.isOnOffMod(h.adv) ? "4.0 on/off M" + (h.adv - 19) : h.adv >= Mk6Advertiser.MK4 ? "4.0 M" + (h.adv - 9) : "6.0 M" + (h.adv + 1)));
+            d.append(h.isMi() ? (h.ports == 5 ? "Mi Builder C1 " : "Mi robot ") + h.addr : h.isLego() ? "LEGO " + h.ports + "-port " + h.addr : h.isHall() ? "H" + h.ports + " " + h.addr : (Mk6Advertiser.isMk5Mod(h.adv) ? "5.0 tank" : Mk6Advertiser.isOnOffMod(h.adv) ? "4.0 on/off M" + (h.adv - 19) : h.adv >= Mk6Advertiser.MK4 ? "4.0 M" + (h.adv - 9) : "6.0 M" + (h.adv + 1)));
         }
         ConnLog.add("Link start: " + d);
         listener.onState("connecting");
@@ -153,7 +153,7 @@ final class HubLink {
                 }
             };
             // build 273: a LEGO hub's light shows its place in the model (Hub 1 blue, 2 green, 3 yellow)
-            DirectHub hh = h.isMi() ? new MiHub(context, h.addr, dl) : h.isLego() ? new LegoHub(context, h.addr, h.ports, i, dl) : new HallHub(context, h.addr, h.ports, dl);
+            DirectHub hh = h.isMi() ? new MiHub(context, h.addr, dl, h.ports == 5) : h.isLego() ? new LegoHub(context, h.addr, h.ports, i, dl) : new HallHub(context, h.addr, h.ports, dl);
             hallOf[i] = halls.size();
             halls.add(hh);
         }

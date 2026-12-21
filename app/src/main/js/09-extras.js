@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:324,items:[["new","Mi Builder C1 (the orange hub, Bluetooth name Mi_Builder_C1B): Find hub lists it and it connects the same way as the Mi Robot Builder. Its four outputs are channels A, B, C and D, and a servo on any port is channel SV. Set the servo number in Settings, Hubs."],["new","Tilt drive: a gear button beside the X opens Tilt setting: what tilting forward, back, left and right does to motor A, motor B and the servo. It is only for Tilt drive."],["better","Tilt drive shows the servo value under Motor B when the hub has a servo."]]},
     {b:323,items:[["fix","Settings, Hubs & names: the hub card is called after the hubs in use (Mi Robot Builder, a LEGO hub or Mould King), not always Mould King 6.0."],["fix","Tilt drive keeps the screen as it is, upright or sideways, while it is open. The X gives rotation back to the phone."],["better","Drive, upright: the Board lock is the same round button as Tilt drive, on one line with it."]]},
     {b:322,items:[["fix","Joystick settings: a stick switched from Car to Tank and back to Car keeps its Steer channel (it was lost)."],["fix","Settings, Safety: the safety score follows a change at once."]]},
     {b:321,items:[["fix","Home, Hubs & names: the yellow + stays in the tab bar, as on every other page (it was hidden on this page since build 296)."]]},

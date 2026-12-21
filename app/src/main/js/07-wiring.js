@@ -4,7 +4,7 @@
   function hubCardTitle(){
     var sl=activeSlots();if(!sl.length) return 'Mould King 6.0';
     var u=function(a){return a.filter(function(x,i){return a.indexOf(x)===i})};
-    var full=u(sl.map(function(s){var t=C.hubT[s];return isMi(s)?'Mi Robot Builder':isLego(s)?hubTypeName(t):t===16?'Mould King H6.0':t===14?'Mould King H4.0':isMk5(s)?'Mould King 5.0':isMk4(s)?'Mould King 4.0':'Mould King 6.0'}));
+    var full=u(sl.map(function(s){var t=C.hubT[s];return isC1(s)?'Mi Builder C1':isMi(s)?'Mi Robot Builder':isLego(s)?hubTypeName(t):t===16?'Mould King H6.0':t===14?'Mould King H4.0':isMk5(s)?'Mould King 5.0':isMk4(s)?'Mould King 4.0':'Mould King 6.0'}));
     if(full.length===1) return full[0];
     var br=u(sl.map(function(s){return isMi(s)?'Mi':isLego(s)?'LEGO':'Mould King'}));
     return br.length===1?br[0]+' hubs':br.join(' + ');

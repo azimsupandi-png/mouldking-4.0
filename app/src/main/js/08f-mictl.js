@@ -3,7 +3,7 @@
      Azim's video of the official app (Controller, Controller setting, Gyrostabilizer) and the approved sketches
      (sketch/mi-ctl): two round buttons beside Record on the sideways board, or in the Board header upright, open
      Stick setting (each stick direction to motor A and B) and Tilt drive (tilt the phone to drive). */
-  var MIC={set:null,tilt:null,tt:0,zero:null,cur:[0,0],slot:-1};
+  var MIC={set:null,tilt:null,ts:null,tt:0,zero:null,cur:[0,0],slot:-1};
   var MIC_IC={sl:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
     tilt:'<rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-20 12 12)"/><path d="M3 18a9 9 0 0 1 2-7"/><path d="M21 6a9 9 0 0 1-2 7"/>'};
   function micSlot(){var s=activeSlots().filter(function(q){return isMi(q)})[0];return s===undefined?-1:s}
@@ -86,7 +86,7 @@
   }
   // build 317: after a change, the servo goes back to the middle if no direction turns it any more, and the sticks' titles update
   function micMapChanged(){save();feedback('tap');micSetPaint();
-    var s=micSlot();if(s>=0&&isMi(s)&&miSvOf(s*PER)<0&&isActive(s*PER+2)) setT(s*PER+2,0,false);
+    var s=micSlot();if(s>=0&&isMi(s)&&miSvOf(s*PER)<0&&isActive(miSvCh(s))) setT(miSvCh(s),0,false);
     if(typeof syncBoard==='function') syncBoard()}
   window.mk6MiSetOpen=function(){micSetOpen()};
   function micSetClose(){if(!MIC.set) return false;MIC.set.remove();MIC.set=null;micPaintBtns();return true}
@@ -111,6 +111,10 @@
     if(NB&&NB.orient){try{NB.orient('lock')}catch(e){}}
     var o=micPage('micTilt','Tilt drive',hubLabel(s)+' \u00b7 tilt the phone to drive. Hold it flat to stop.');
     o.querySelector('.mic-x').addEventListener('click',micTiltClose);
+    // build 324 (Azim: no setting for motor A, B and the servo while tilting): a gear button beside the X opens Tilt setting
+    var gx=o.querySelector('.mic-x'),gb=document.createElement('button');gb.type='button';gb.className='mic-x mic-gear';gb.setAttribute('aria-label','Tilt setting');
+    gb.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+    gb.addEventListener('click',function(){feedback('tap');micTsOpen()});gx.parentNode.insertBefore(gb,gx);
     var w=document.createElement('div');w.className='mic-tilt';
     w.innerHTML='<div class="mic-side"><div class="mic-val"><i>MOTOR A</i><b class="y" data-o="a">0%</b></div><div class="mic-val"><i>MOTOR B</i><b class="y" data-o="b">0%</b></div></div>'+
       '<svg class="mic-rad" viewBox="0 0 260 260" aria-hidden="true"><defs><radialGradient id="micB" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#b37f00"/></radialGradient>'+
@@ -125,6 +129,7 @@
       '<div class="mic-side"><div class="mic-val"><i>FORWARD TILT</i><b data-o="f">0\u00b0</b></div><div class="mic-val"><i>SIDE TILT</i><b data-o="s">0\u00b0</b></div><button type="button" class="btn mic-flat">Set flat here</button></div>'+
       '<p class="mic-none" hidden>No tilt reading from this phone yet.</p>';
     o.appendChild(w);
+    if(miSv(s).n>=0){var sb=document.createElement('div');sb.className='mic-val';sb.innerHTML='<i></i><b class="y" data-o="v">0%</b>';sb.querySelector('i').textContent='SERVO '+miSvName(miSv(s).n);w.querySelector('.mic-side').appendChild(sb)}
     var rad=w.querySelector('.mic-rad'),ht=Math.max(140,Math.min(230,innerHeight-micTop()-62));rad.style.width=rad.style.height=ht+'px';
     w.querySelector('.mic-flat').addEventListener('click',function(){if(TILT.has){MIC.zero=micGrav();feedback('ok');toast('Flat is here now.')}});
     MIC.tilt=o;micPaintBtns();
@@ -136,17 +141,60 @@
     var none=o.querySelector('.mic-none');none.hidden=!!TILT.has;
     var x=0,y=0,g=[0,0];
     if(TILT.has){var r=micGrav();if(!MIC.zero) MIC.zero=r;g=[r[0]-MIC.zero[0],r[1]-MIC.zero[1]];x=micShape(g[0]);y=micShape(g[1])}
-    MIC.cur=[x,y];miMixSet('miTilt',a,b,x,y);
+    // build 324: Tilt drive's own setting; nothing moves while the Tilt setting page is open
+    if(MIC.ts){x=0;y=0}
+    MIC.cur=[x,y];miMixSet('miTilt',a,b,x,y,C.mitilt||cleanMimap(C.mimap));
     var bl=o.querySelector('.mic-ball'),R=100,px=130+x*R*0.9,py=130-y*R*0.9;bl.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');
     var wd=o.querySelector('.mic-wedge');
     if(x||y){var an=Math.atan2(-y,x),r1=116,p1=[130+r1*Math.cos(an-0.4),130+r1*Math.sin(an-0.4)],p2=[130+r1*Math.cos(an+0.4),130+r1*Math.sin(an+0.4)];
       wd.setAttribute('d','M130 130 L'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A'+r1+' '+r1+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' Z')}else wd.setAttribute('d','');
     var pc=function(v){v=Math.round(v||0);return (v>0?'+':'')+v+'%'};
-    o.querySelector('[data-o="a"]').textContent=pc(rt.t[a]);o.querySelector('[data-o="b"]').textContent=pc(rt.t[b]);
+    o.querySelector('[data-o="a"]').textContent=pc(rt.t[a]);o.querySelector('[data-o="b"]').textContent=pc(rt.t[b]);var vo=o.querySelector('[data-o="v"]');if(vo) vo.textContent=pc(rt.t[miSvCh(s)]);
     o.querySelector('[data-o="f"]').textContent=Math.round(g[1])+'\u00b0';o.querySelector('[data-o="s"]').textContent=Math.round(g[0])+'\u00b0';
   }
+  /* ---- build 324: Tilt setting (approved sketch sketch/mi-324): what each tilt does to motor A, motor B and the servo ---- */
+  var MIC_TDIR=[['u','Forward',0],['d','Back',180],['l','Left',270],['r','Right',90]];
+  function micTsOpen(){
+    var s=MIC.slot>=0?MIC.slot:micSlot();if(s<0) return;micTsClose();
+    var o=micPage('micTs','Tilt setting',hubLabel(s)+' \u00b7 what each tilt does to motor A, motor B and the servo');
+    if(MIC.tilt) o.style.top=MIC.tilt.style.top;
+    o.querySelector('.mic-x').addEventListener('click',micTsClose);
+    var card=document.createElement('div');card.className='mic-card';var g=document.createElement('div');g.className='mic-grid';
+    var hsv=miSv(s).n>=0;if(hsv) g.classList.add('mic-g3');
+    g.innerHTML='<span></span><span class="mic-hd">Motor A</span><span class="mic-hd">Motor B</span>'+(hsv?'<span class="mic-hd">Servo</span>':'');
+    MIC_TDIR.forEach(function(d){
+      var lab=document.createElement('span');lab.className='mic-dir';
+      lab.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path transform="rotate('+d[2]+' 10 10)" d="M10 3 17 14H3z"/></svg>';lab.appendChild(document.createTextNode(d[1]));g.appendChild(lab);
+      (hsv?[0,1,2]:[0,1]).forEach(function(i){
+        var sg=document.createElement('div');sg.className='mic-seg';sg.setAttribute('role','group');sg.setAttribute('aria-label',d[1]+' tilt, '+(i===2?'servo':'motor '+(i?'B':'A')));
+        (i<2?[[1,'Fwd','Forward'],[-1,'Rev','Reverse'],[0,'Off','Off']]:[[-1,'Left','Left'],[1,'Right','Right'],[0,'Off','Off']]).forEach(function(v){
+          var b=document.createElement('button');b.type='button';b.setAttribute('data-v',String(v[0]));b.setAttribute('aria-label',v[2]);if(v[0]===0) b.className='off';
+          if(i===2&&v[0]) b.innerHTML='<span class="mic-w"></span><span class="mic-a">'+(v[0]<0?'\u25c0':'\u25b6')+'</span>';
+          if(i===2&&v[0]) b.firstChild.textContent=v[1]; else b.textContent=v[1];
+          b.addEventListener('click',function(){C.mitilt=cleanMimap(C.mitilt||C.mimap);C.mitilt[d[0]][i]=v[0];micTsChanged()});
+          sg.appendChild(b)});
+        sg.setAttribute('data-k',d[0]+i);g.appendChild(sg)})});
+    card.appendChild(g);o.appendChild(card);
+    var row=document.createElement('div');row.className='mic-row mic-tsrow';
+    var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Reset (Rover)';
+    rs.addEventListener('click',function(){C.mitilt=cleanMimap(null);micTsChanged();toast('Tilt setting is back to the official app\u2019s Rover setting.')});row.appendChild(rs);
+    if(hsv){var rc=document.createElement('button');rc.type='button';rc.className='btn';rc.textContent='Reset (car + servo)';
+      rc.addEventListener('click',function(){C.mitilt=cleanMimap(MIMAPCAR);micTsChanged();toast('Car setting: tilt forward and back drives A and B, left and right turn the servo.')});row.appendChild(rc)}
+    var dn=document.createElement('button');dn.type='button';dn.className='btn pri';dn.textContent='Done';dn.addEventListener('click',micTsClose);row.appendChild(dn);
+    o.appendChild(row);
+    var nt=document.createElement('p');nt.className='veh-note';nt.textContent='Only for Tilt drive. Joysticks keep their own Joystick settings.';o.appendChild(nt);
+    MIC.ts=o;micTsPaint();
+  }
+  function micTsPaint(){
+    if(!MIC.ts) return;var m=C.mitilt||cleanMimap(C.mimap);
+    [].forEach.call(MIC.ts.querySelectorAll('.mic-seg'),function(sg){var k=sg.getAttribute('data-k'),v=m[k.charAt(0)][+k.charAt(1)];
+      [].forEach.call(sg.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===v))})});
+  }
+  function micTsChanged(){save();feedback('tap');micTsPaint()}
+  function micTsClose(){if(!MIC.ts) return false;MIC.ts.remove();MIC.ts=null;return true}
+  window.mk6TiltSetOpen=function(){micTsOpen()};
   function micTiltClose(){
-    if(!MIC.tilt) return false;clearInterval(MIC.tt);MIC.tt=0;
+    if(!MIC.tilt) return false;clearInterval(MIC.tt);MIC.tt=0;micTsClose();
     var s=MIC.slot;if(s>=0) miMixSet('miTilt',s*PER,s*PER+1,0,0);
     MIC.tilt.remove();MIC.tilt=null;MIC.slot=-1;micPaintBtns();
     try{tiltNative()}catch(e){}
@@ -154,7 +202,7 @@
     return true;
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden) micTiltClose()});
-  window.mk6MiClose=function(){return micSetClose()||micTiltClose()};
+  window.mk6MiClose=function(){return micTsClose()||micSetClose()||micTiltClose()};
   (function(){var st=document.createElement('style');st.textContent=
     '.mic-tb{display:none;align-items:center;gap:8px}html.mic-on.dash-l:not(.v2-dbopen) #dashBar > #micTbL:not([hidden]){display:inline-flex!important;margin:0 auto 0 8px}'+
     'html.mic-on.dash-l:not(.v2-dbopen) #dashBar > #dbRec{margin-right:0!important}'+
@@ -186,6 +234,11 @@
     'html #dashBar .mic-tb{flex:none!important;gap:8px}html #dashBar .mic-ib,html .wr-head .mic-ib{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important;border-radius:50%!important;margin:0!important}'+
     '.mic-row .btn.pri{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800}'+
     '.dtpl-in .btn[hidden]{display:none}'+
+    /* build 324: Tilt setting (gear beside the X; upright, one row of choices under each tilt; servo arrows on narrow screens) */
+    '.mic-h .mic-gear{margin-left:auto}.mic-h .mic-gear + .mic-x{margin-left:8px}.mic-a{display:none}'+
+    '@media (max-width:560px){#micTs .mic-grid.mic-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}#micTs .mic-grid>span:first-child{display:none}'+
+    '#micTs .mic-dir{grid-column:1/-1;margin-top:6px}#micTs .mic-seg button{padding:7px 0;font-size:12px}#micTs .mic-h small{display:none}#micTs .mic-h .mic-x{margin-left:auto}'+
+    '#micTs .mic-w{display:none}#micTs .mic-a{display:inline}#micTs .mic-row{flex-wrap:wrap}#micTs .mic-row .btn.pri{flex-basis:100%}}'+
     /* build 323 (Azim: line the icons up): upright, the Board lock beside Tilt drive is the same 44 px round button on one centre line */
     'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock{flex:0 0 44px;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important;border-radius:50%!important;border:2px solid #3a414d!important;background:radial-gradient(circle at 50% 35%,#2a303b,#14181f)!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important;display:inline-flex;align-items:center;justify-content:center;font-size:22px;margin:0!important;align-self:center}'+
     'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock svg{width:22px;height:22px}html:not(.dash-l) .wr-head #micTbP:not([hidden]){align-self:center;margin-right:0}';

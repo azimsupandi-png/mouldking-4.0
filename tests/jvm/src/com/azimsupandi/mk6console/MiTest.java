@@ -166,6 +166,18 @@ public final class MiTest {
         eq("part report number", MiProtocol.partNumber(rep), 0x19);
         eq("error reply is no part", MiProtocol.partNumber(MiProtocol.frame(0x01, 0x04, 0x00, 8)), -1);
         eq("lego unchanged", HubSpec.parse("L4=AA:BB:CC:DD:EE:02").hubs.get(0).isMi(), false);
+        // build 324: Mi Builder C1 (X4): five channels (A-D and the servo), the 20-byte drive message with C and D
+        HubSpec c1 = HubSpec.parse("X4=f3:7f:0c:70:db:ef");
+        eq("c1 parses", c1 != null, true);
+        eq("c1 is mi", c1.hubs.get(0).isMi(), true);
+        eq("c1 ports", c1.hubs.get(0).ports, 5);
+        eq("c1 address", c1.hubs.get(0).addr, "F3:7F:0C:70:DB:EF");
+        eq("c1 with a Mi robot", HubSpec.parse("X2=AA:BB:CC:DD:EE:01,X4=F3:7F:0C:70:DB:EF") != null, true);
+        eq("c1 stop frame", MiProtocol.hex(MiProtocol.stopC1()).startsWith("55 02 02 00 80 00 80 00 00 80 80 00 00 00 00 00 00"), true);
+        eq("c1 frame with servo", MiProtocol.hex(MiProtocol.driveC1(255, 1, 200, 60, 0x19, -100)).startsWith("55 02 02 00 ff 00 01 00 00 c8 3c 01 19 01 ff 9c 00"), true);
+        eq("c1 frame valid", MiProtocol.valid(MiProtocol.driveC1(128, 128, 128, 128, 0x19, 0)), true);
+        eq("c1 frame same length as the servo frame", MiProtocol.driveC1(128, 128, 128, 128, 0x19, 0).length, MiProtocol.driveServo(128, 128, 0x19, 0).length);
+        eq("c1 frame not blocked group", MiProtocol.blocked(0x02), false);
 
         if (fails > 0) {
             System.out.println(fails + " FAILED");

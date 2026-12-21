@@ -1107,7 +1107,7 @@
         m.val.setAttribute('fill',Math.abs(out)>80?'#ff6b6a':TXT);
         var aw=out>2?'\u25B2':out<-2?'\u25BC':'\u25CF';
         // build 317: a meter on a Mi hub's servo channel shows the servo's place in its turn range, left or right
-        var msv=c%PER===2&&isMi((c/PER)|0)?miSv((c/PER)|0):null;
+        var msv=isMi((c/PER)|0)&&c===miSvCh((c/PER)|0)?miSv((c/PER)|0):null;
         if(msv&&msv.n>=0){var ag=Math.round(msv.lo+(Math.max(-100,Math.min(100,out))/100+1)/2*(msv.hi-msv.lo));
           tx2=String(Math.abs(ag));if(m.val.textContent!==tx2) m.val.textContent=tx2;if(m.unit&&m.unit.textContent!=='SERVO ANGLE') m.unit.textContent='SERVO ANGLE';
           m.val.setAttribute('fill',TXT);aw=ag<-1?'\u25C0 LEFT':ag>1?'RIGHT \u25B6':'\u25CF'}
@@ -1321,7 +1321,7 @@
     if(v==='own'&&!it.mp) it.mp=cleanMimap({u:[1,1,0],d:[-1,-1,0],l:[0,0,-1],r:[0,0,1]});
     save();if(typeof syncBoard==='function') syncBoard()}
   // a Mi hub's servo slot (channel C/D) is named by its servo number, as the official app's "Steering motor19"
-  function vehChName(v){var s=(v/PER)|0;try{if(v%PER===2&&typeof isMi==='function'&&isMi(s)){var n=miSv(s).n;if(n>=0) return 'Servo '+miSvName(n)}}catch(e){}return C.ch[v].name}
+  function vehChName(v){var s=(v/PER)|0;try{if(typeof isMi==='function'&&isMi(s)&&v===miSvCh(s)){var n=miSv(s).n;if(n>=0) return 'Servo '+miSvName(n)}}catch(e){}return C.ch[v].name}
   function vehBox(it,mk,again){
     if(!it.vh){it.vh=it.m==='tank'?'tank':'car';if(typeof it.c2!=='number') it.c2=-1}
     var box=mk('div','','wsf veh'),vl=mk('span','Vehicle','wsl');vl.appendChild(mk('i','NEW','veh-new'));box.appendChild(vl);

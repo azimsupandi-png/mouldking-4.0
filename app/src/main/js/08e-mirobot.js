@@ -66,12 +66,14 @@
     sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
       var card=document.createElement('div');card.className='lg-hub mi-hub';
       var top=document.createElement('div');top.className='lg-top';
-      var nm=document.createElement('b');nm.textContent='Hub '+(s+1)+' \u00b7 Mi Robot Builder';top.appendChild(nm);
+      var nm=document.createElement('b');nm.textContent='Hub '+(s+1)+' \u00b7 '+(isC1(s)?'Mi Builder C1':'Mi Robot Builder');top.appendChild(nm);
       var st=document.createElement('span');st.className='lg-st';
       st.textContent=!S.connected?'Not connected':!ok?'Waiting for the hub\u2026':(d.bat>=0?'\ud83d\udd0b '+d.bat+'%  \u00b7  '+(d.mv/1000).toFixed(2)+' V':'Battery: waiting');
       if(ok&&lgLowAt(d.bat)) st.classList.add('low');top.appendChild(st);card.appendChild(top);
       if(ok&&d.chg===1){var cw=document.createElement('p');cw.className='mi-warn';cw.textContent='Charger plugged in: the robot locks its motors until you unplug it.';card.appendChild(cw)}
-      var rv=miRover(s);
+      var rv=miRover(s),c1=isC1(s);
+      // build 324: the C1 does not balance and drives each output on its own: no Robot type, drive reading or test
+      if(c1){var cn=document.createElement('p');cn.className='mi-rv';cn.textContent='Motors on A, B, C and D, each driven on its own. A servo on any port is driven by channel SV.';card.appendChild(cn);miServoBox(card,s,d,ok);bx.appendChild(card);return}
       card.appendChild(lgSel('Robot type',MI_RV,rv?1:0,function(v){miSetRv(s,+v);toast(+v===1?'Rover: balancing off when connected, A left wheel, B right wheel.':'Balancing robot: switch the hub off and on to bring its balancing back.',4500)}));
       // build 319: how to use a balancing robot (hub 01 standing on two wheels), as sketched
       if(!rv){var bh=document.createElement('div');bh.className='mi-bal';bh.innerHTML='<b>Balancing robot</b> <span></span><ol><li></li><li></li><li></li><li></li></ol>';
@@ -99,7 +101,7 @@
       bx.appendChild(card)});
     // build 315: the drive reading note only for a balancing robot (a Rover has no drive reading test)
     var n0=document.createElement('p');n0.className='note';n0.textContent='Rover: motors on A and B, one servo on C or D.';
-    if(sl.some(function(s){return miRover(s)})) bx.appendChild(n0);
+    if(sl.some(function(s){return miRover(s)&&!isC1(s)})) bx.appendChild(n0);
     // build 319: the old drive reading and Port test notes left (the Balancing robot box says how)
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
@@ -109,16 +111,16 @@
   function miSvTest(s,w){var v=miSv(s),h=activeSlots().indexOf(s);if(!S.connected){toast('Connect the hub first.');return}
     if(S.estop){toast('Release E-Stop first.');return}if(v.n<0){toast('Set the servo number first.');return}
     var a=w<0?v.lo:w>0?v.hi:Math.round((v.lo+v.hi)/2),x=function(n){return ('0'+(n&255).toString(16)).slice(-2)};
-    var t='02 02 00 80 00 80 00 00 00 00 01 '+x(v.n)+' 01 '+x(a>>8)+' '+x(a)+' 00',ok=false;
+    var t='02 02 00 80 00 80 00 00 '+(isC1(s)?'80 80':'00 00')+' 01 '+x(v.n)+' 01 '+x(a>>8)+' '+x(a)+' 00',ok=false;
     try{ok=!!(NB&&NB.hubSendRaw&&NB.hubSendRaw(h,t))}catch(_){ok=false}
     toast(ok?'Servo '+miSvName(v.n)+' to '+a+'. After 3 seconds the sticks take it over again.':'Not sent.',3500);MI.k=''}
   function miServoBox(card,s,d,ok){
     var v=miSv(s),seen=ok&&Array.isArray(d.sv)?d.sv[2]:-1,w=document.createElement('div');w.className='mi-sv';
-    var hd=document.createElement('p');hd.className='mi-ph';hd.textContent='Servo (port C or D)';w.appendChild(hd);
+    var hd=document.createElement('p');hd.className='mi-ph';hd.textContent=isC1(s)?'Servo (channel SV)':'Servo (port C or D)';w.appendChild(hd);
     var f=document.createElement('div');f.className='mi-svf'+(v.n<0?' off':'');
     var dot=document.createElement('i');f.appendChild(dot);
     var nb=document.createElement('b');nb.textContent=v.n<0?'No servo':'Steering motor '+miSvName(v.n);f.appendChild(nb);
-    var sm=document.createElement('small');sm.textContent=v.n<0?'type its number below':seen===v.n?'the hub reports it':seen>=0?'the hub reports '+miSvName(seen):'on C or D';f.appendChild(sm);w.appendChild(f);
+    var sm=document.createElement('small');sm.textContent=v.n<0?'type its number below':seen===v.n?'the hub reports it':seen>=0?'the hub reports '+miSvName(seen):isC1(s)?'on any port':'on C or D';f.appendChild(sm);w.appendChild(f);
     // the number as the official app shows it after "Steering motor" (hex)
     var nr=document.createElement('label');nr.className='mi-svn';nr.textContent='Servo number';
     var ni=document.createElement('input');ni.className='txt';ni.type='text';ni.inputMode='text';ni.autocomplete='off';ni.spellcheck=false;ni.maxLength=2;
@@ -188,12 +190,12 @@
   function miWire(){var host=$('#wrHost'),all=!!store.prefs.wrall&&activeSlots().length>1,mi=!all&&isMi(WR.slot);
     var n=$('#wrMiNote');
     if(mi){if(host) host.hidden=true;if(!n&&host&&host.parentNode){n=document.createElement('div');n.id='wrMiNote';n.className='lg-hub mi-wire';host.parentNode.insertBefore(n,host)}
-      if(n){n.hidden=false;var k='mi'+WR.slot;if(n._k!==k){n._k=k;n.innerHTML='<b></b><p></p>';n.querySelector('b').textContent='Hub '+(WR.slot+1)+' \u00b7 Mi Robot Builder';
-        n.querySelector('p').textContent='Hub wiring has no picture of the Mi controller yet. Port A is the left wheel and port B the right wheel. Set the drive reading in Settings, Hubs.'}}}
+      if(n){n.hidden=false;var k='mi'+WR.slot;if(n._k!==k){n._k=k;n.innerHTML='<b></b><p></p>';var c1=isC1(WR.slot);n.querySelector('b').textContent='Hub '+(WR.slot+1)+' \u00b7 '+(c1?'Mi Builder C1':'Mi Robot Builder');
+        n.querySelector('p').textContent=c1?'Hub wiring has no picture of the C1 yet. Ports A, B, C and D are channels A to D; the servo is channel SV.':'Hub wiring has no picture of the Mi controller yet. Port A is the left wheel and port B the right wheel. Set the drive reading in Settings, Hubs.'}}}
     else if(n) n.hidden=true;
     // All hubs: a Mi hub's picture gives way to the same note
     if(all) [].forEach.call(document.querySelectorAll('#wrAll .wr-sub'),function(d,ix){var s=activeSlots()[ix];if(s==null||!isMi(s)||d._mi) return;d._mi=1;var pic=d.children[1];if(pic) pic.hidden=true;
-      var p=document.createElement('p');p.className='note';p.textContent='No picture of the Mi controller yet. A = left wheel, B = right wheel.';d.appendChild(p)});
+      var p=document.createElement('p');p.className='note';p.textContent=isC1(s)?'No picture of the C1 yet. Channels A to D are its ports, SV its servo.':'No picture of the Mi controller yet. A = left wheel, B = right wheel.';d.appendChild(p)});
   }
   (function(){var st=document.createElement('style');st.id='mi309css';st.textContent=
     '.mi-warn{margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(226,75,74,.12);color:#ff8a87;font-size:12.5px}'+

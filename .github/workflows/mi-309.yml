@@ -65,6 +65,7 @@ jobs:
           async def go():
               async with g['async_playwright']() as p:
                   b = await p.chromium.launch()
+                  await g['t_b324_c1'](b)
                   await g['t_b323_fix'](b)
                   await g['t_b322_fix'](b)
                   await g['t_b321_plus'](b)
@@ -82,7 +83,7 @@ jobs:
 
       - name: Pictures at Azim's phone sizes
         if: always()
-        run: python tests/ui/shot_b323.py
+        run: python tests/ui/shot_b324.py
 
       - uses: actions/upload-artifact@v5
         if: always()
