@@ -41,6 +41,7 @@ async def one(b, W, H, D, fn, sk, name):
         print('CHECK', name, await pg.evaluate("[...document.querySelectorAll('#miBox .hst-row span')].map(e=>e.textContent).join(',')+' | port:'+!!document.querySelector('#miBox .mi-port')+' | help:'+!!document.querySelector('.sk319-help')"))
         over = await pg.evaluate("[...document.querySelectorAll('#miBox *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).length")
         print('OVER', name, over)
+        await pg.evaluate("[...document.querySelectorAll('body *')].filter(e=>getComputedStyle(e).position==='fixed'&&!e.contains(document.getElementById('miBox'))).forEach(e=>e.style.visibility='hidden')")
         await pg.locator('#miBox').screenshot(path=os.path.join(OUT, name), animations='disabled')
     else:
         await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(900)
