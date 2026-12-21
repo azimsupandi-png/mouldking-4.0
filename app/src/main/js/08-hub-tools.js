@@ -387,6 +387,8 @@
     {k:'ramp',t:'Acceleration smoothing at 30 or more',p:10,on:function(){return (C.ramp||0)>=30},go:'#ramp'}
   ];
   function sfScore(){var sc=0;SFI.forEach(function(x){if(x.on()) sc+=x.p});return sc}
+  // build 322: the Safety score follows a change at once (the full check saw it change only on the next timer tick)
+  ['sfIdle','sfRun','sfWarn','ramp'].forEach(function(id){var e=document.getElementById(id);if(e){e.addEventListener('change',function(){sfPaint(false)});e.addEventListener('input',function(){sfPaint(false)})}});
   function sfPaint(force){
     var box=$('#sfScore');if(!box) return;
     var key=SFI.map(function(x){return x.on()?1:0}).join('')+store.prefs.lang;if(!force&&box._k===key) return;box._k=key;

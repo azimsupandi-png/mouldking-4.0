@@ -320,7 +320,9 @@ try{
           if(!jo.mx){var jv=x.vh==='tank'||x.vh==='own'||x.vh==='car'?x.vh:(jo.m==='tank'?'tank':'car');jo.vh=jv;if(jv==='tank') jo.m='tank';else jo.m='axis';
             var j2=Math.round(+x.c2);jo.c2=j2>=0&&j2<NMAX&&j2!==ja&&j2!==jb?j2:-1;
             if(x.vh===undefined&&jv==='car'&&jo.c2<0&&C0Mi(ja)&&ja%PER===0&&jb===ja+2) jo.c2=ja+1;
-            if(jv==='own') jo.mp=cleanMimap(x.mp)}
+            if(jv==='own') jo.mp=cleanMimap(x.mp);
+            // build 322: a Tank keeps the steering channel it had as a Car, for when it goes back to Car
+            if(jv==='tank'){var js=Math.round(+x.sd);if(js>=0&&js<NMAX) jo.sd=js}}
           out.push(jo)}
       }else if(x.k==='d'){
         var da=Math.round(+x.c), db=Math.round(+x.d), dc=Math.round(+x.e), dd=Math.round(+x.f);

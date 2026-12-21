@@ -320,7 +320,9 @@ try{
           if(!jo.mx){var jv=x.vh==='tank'||x.vh==='own'||x.vh==='car'?x.vh:(jo.m==='tank'?'tank':'car');jo.vh=jv;if(jv==='tank') jo.m='tank';else jo.m='axis';
             var j2=Math.round(+x.c2);jo.c2=j2>=0&&j2<NMAX&&j2!==ja&&j2!==jb?j2:-1;
             if(x.vh===undefined&&jv==='car'&&jo.c2<0&&C0Mi(ja)&&ja%PER===0&&jb===ja+2) jo.c2=ja+1;
-            if(jv==='own') jo.mp=cleanMimap(x.mp)}
+            if(jv==='own') jo.mp=cleanMimap(x.mp);
+            // build 322: a Tank keeps the steering channel it had as a Car, for when it goes back to Car
+            if(jv==='tank'){var js=Math.round(+x.sd);if(js>=0&&js<NMAX) jo.sd=js}}
           out.push(jo)}
       }else if(x.k==='d'){
         var da=Math.round(+x.c), db=Math.round(+x.d), dc=Math.round(+x.e), dd=Math.round(+x.f);
@@ -2189,8 +2191,10 @@ try{
   var VEH_T=[['car','Car','Up/down drive. Left/right steer.'],['tank','Tank','Left wheel and right wheel. Turns on the spot.'],['own','Custom','Pick what each direction does.']];
   function vehSet(it,v){var was=it.vh;it.vh=v;it.m=v==='tank'?'tank':'axis';if(typeof it.c2!=='number') it.c2=-1;
     // a car's second motor becomes the tank's right wheel, and back (the steering channel is left to pick)
-    if(v==='tank'&&it.c2>=0){it.d=it.c2;it.c2=-1}
-    else if(was==='tank'&&v!=='tank'&&it.d>=0){it.c2=it.d;it.d=-1}
+    // build 322: the steering channel is kept aside while the stick is a Tank and comes back after (the full check found
+    // that Car, then Tank, then Car lost Steer)
+    if(v==='tank'&&was!=='tank'){if(it.c2>=0){it.sd=it.d;it.d=it.c2;it.c2=-1}}
+    else if(was==='tank'&&v!=='tank'&&it.d>=0){it.c2=it.d;var sd=typeof it.sd==='number'?it.sd:-1;it.d=sd>=0&&sd!==it.c&&sd!==it.c2?sd:-1;delete it.sd}
     if(v==='own'&&!it.mp) it.mp=cleanMimap({u:[1,1,0],d:[-1,-1,0],l:[0,0,-1],r:[0,0,1]});
     save();if(typeof syncBoard==='function') syncBoard()}
   // a Mi hub's servo slot (channel C/D) is named by its servo number, as the official app's "Steering motor19"
@@ -10359,6 +10363,8 @@ return API;
     {k:'ramp',t:'Acceleration smoothing at 30 or more',p:10,on:function(){return (C.ramp||0)>=30},go:'#ramp'}
   ];
   function sfScore(){var sc=0;SFI.forEach(function(x){if(x.on()) sc+=x.p});return sc}
+  // build 322: the Safety score follows a change at once (the full check saw it change only on the next timer tick)
+  ['sfIdle','sfRun','sfWarn','ramp'].forEach(function(id){var e=document.getElementById(id);if(e){e.addEventListener('change',function(){sfPaint(false)});e.addEventListener('input',function(){sfPaint(false)})}});
   function sfPaint(force){
     var box=$('#sfScore');if(!box) return;
     var key=SFI.map(function(x){return x.on()?1:0}).join('')+store.prefs.lang;if(!force&&box._k===key) return;box._k=key;
@@ -11699,6 +11705,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:322,items:[["fix","Joystick settings: a stick switched from Car to Tank and back to Car keeps its Steer channel (it was lost)."],["fix","Settings, Safety: the safety score follows a change at once."]]},
     {b:321,items:[["fix","Home, Hubs & names: the yellow + stays in the tab bar, as on every other page (it was hidden on this page since build 296)."]]},
     {b:320,items:[["fix","Models: no yellow ring on any card while its menu is open; the card stands above the dimmed page instead."],["fix","Mi Robot Builder, Settings, Hubs: picking Robot type or Drive reading shows the change at once (the Balancing robot how-to came only after a tap elsewhere)."]]},
     {b:319,items:[["fix","Models: the active model's card keeps only its red ring while its menu is open (the yellow ring no longer sits over it)."],["new","Mi Robot Builder, Settings, Hubs: Balancing robot shows how to use it (hub 01 on two wheels): wheels on A and B, the hub keeps its own balancing, Test drive reading, then a Car stick with Drive A and Steer B, or a Tank stick."],["fix","Mi box tidied: Port test, Arm motors, Write mode and the writes count are gone (test tools from builds 310 to 313). The app always talks to the hub the build 309 way, which drives your motors and servo."]]},

@@ -1314,8 +1314,10 @@
   var VEH_T=[['car','Car','Up/down drive. Left/right steer.'],['tank','Tank','Left wheel and right wheel. Turns on the spot.'],['own','Custom','Pick what each direction does.']];
   function vehSet(it,v){var was=it.vh;it.vh=v;it.m=v==='tank'?'tank':'axis';if(typeof it.c2!=='number') it.c2=-1;
     // a car's second motor becomes the tank's right wheel, and back (the steering channel is left to pick)
-    if(v==='tank'&&it.c2>=0){it.d=it.c2;it.c2=-1}
-    else if(was==='tank'&&v!=='tank'&&it.d>=0){it.c2=it.d;it.d=-1}
+    // build 322: the steering channel is kept aside while the stick is a Tank and comes back after (the full check found
+    // that Car, then Tank, then Car lost Steer)
+    if(v==='tank'&&was!=='tank'){if(it.c2>=0){it.sd=it.d;it.d=it.c2;it.c2=-1}}
+    else if(was==='tank'&&v!=='tank'&&it.d>=0){it.c2=it.d;var sd=typeof it.sd==='number'?it.sd:-1;it.d=sd>=0&&sd!==it.c&&sd!==it.c2?sd:-1;delete it.sd}
     if(v==='own'&&!it.mp) it.mp=cleanMimap({u:[1,1,0],d:[-1,-1,0],l:[0,0,-1],r:[0,0,1]});
     save();if(typeof syncBoard==='function') syncBoard()}
   // a Mi hub's servo slot (channel C/D) is named by its servo number, as the official app's "Steering motor19"
