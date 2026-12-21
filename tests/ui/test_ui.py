@@ -7475,6 +7475,8 @@ async def t_b324_c1(b):
     r = await pg.evaluate("[!!document.getElementById('micTs'),!!document.getElementById('micTilt')]")
     check('324 Done closes Tilt setting and leaves Tilt drive open', r == [False, True], r)
     await pg.evaluate("document.querySelector('#micTilt .mic-x:not(.mic-gear)').click()"); await pg.wait_for_timeout(200)
+    # the app writes its settings when it goes to the background (window.mk6Flush), as Android does before a restart
+    await pg.evaluate("window.mk6Flush&&window.mk6Flush()")
     await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__t.C.mitilt.u[0],__t.C.hubT[0]]")
     check('324 Tilt setting and the C1 hub type stay after a restart', r == [-1, 31], r)
