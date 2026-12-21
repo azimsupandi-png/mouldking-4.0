@@ -1,6 +1,9 @@
 name: Debug store restart (temporary)
 
 on:
+  push:
+    branches: [claude/project-thread-uq0low]
+    paths: ['tests/ui/shot_dbg_persist.py', '.github/workflows/dbg-persist.yml']
   workflow_dispatch:
 
 permissions:
