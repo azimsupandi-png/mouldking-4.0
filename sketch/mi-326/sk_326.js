@@ -6,13 +6,15 @@
   var css=document.createElement('style');
   css.textContent='.sk-hr{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}.sk-hr>span{color:#8a93a0;font-size:12px;font-weight:600;margin-right:2px}'+
     '.sk-hr .btn{min-height:36px;padding:0 14px;border-radius:999px;font-weight:700}.sk-hr .btn[aria-pressed=true]{background:#ffc400;color:#111;border-color:#ffc400}'+
-    '.veh-grid.sk4{grid-template-columns:auto repeat(4,minmax(0,1fr))!important}.veh-row.sk4o{flex-wrap:wrap}'+
-    '@media (max-width:560px){.veh-row.sk4o .ws-chb{flex:1 1 calc(50% - 6px)}}'+
+    '.veh-grid.sk4{grid-template-columns:auto repeat(4,minmax(0,1fr))!important}'+
+    '.veh-row.sk4o{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}.veh-row.sk4o .ws-chb:nth-of-type(3){grid-column:2}'+
+    '#chPop .chp-h .btn{white-space:nowrap;font-size:13px;padding-left:6px;padding-right:6px}'+
+    '@media (max-width:560px){.sk-hr>span{flex-basis:100%}.sk-hr .btn{padding:0 12px}}'+
     '#chPop .chp-g.sk5 .btn small{white-space:nowrap}';
   document.head.appendChild(css);
   function tilt(){var o=document.getElementById('micTs');if(!o||o._sk) return;o._sk=1;
     var r=document.createElement('div');r.className='sk-hr';r.innerHTML='<span>Tilt drive drives</span>';
-    [['Hub M1 \u00b7 Mi',0],['Hub M2 \u00b7 Mi',0],['Hub M3 \u00b7 C1',1]].forEach(function(h){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=h[0];b.setAttribute('aria-pressed',h[1]?'true':'false');r.appendChild(b)});
+    [['M1 \u00b7 Mi',0],['M2 \u00b7 Mi',0],['M3 \u00b7 C1',1]].forEach(function(h){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=h[0];b.setAttribute('aria-pressed',h[1]?'true':'false');r.appendChild(b)});
     var h=o.querySelector('.mic-h');h.parentNode.insertBefore(r,h.nextSibling)}
   function custom(){var bx=document.querySelector('#gEdit .veh');if(!bx||bx._sk) return;var g=bx.querySelector('.veh-grid');if(!g) return;bx._sk=1;
     var row=bx.querySelector('.veh-row'),ch=row.querySelectorAll('.ws-chb'),n=ch[ch.length-1].cloneNode(true);row.classList.add('sk4o');
@@ -20,9 +22,12 @@
     g.classList.add('sk4');var kids=[].slice.call(g.children),cols=4,out=[];
     // header: blank + 3 heads, then 4 x (dir + 3 segs)
     var hd=kids[3].cloneNode(true);hd.textContent='D3';g.insertBefore(hd,kids[4]);
-    for(var r=0;r<4;r++){var seg=kids[4+r*4+3],c=seg.cloneNode(true);[].forEach.call(c.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.classList.contains('off')))});seg.parentNode.insertBefore(c,seg.nextSibling)}}
+    for(var r=0;r<4;r++){var seg=kids[4+r*4+3],c=seg.cloneNode(true);[].forEach.call(c.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.classList.contains('off')))});seg.parentNode.insertBefore(c,seg.nextSibling)}
+    // four columns: the short words, as in Tilt setting
+    [].forEach.call(g.querySelectorAll('.mic-seg button'),function(b){b.textContent=b.textContent==='Forward'?'Fwd':b.textContent==='Reverse'?'Rev':b.textContent})}
   function pick(){var p=document.getElementById('chPop');if(!p) return;var hb=[].slice.call(p.querySelectorAll('.chp-h .btn'));if(!hb.length) return;
     hb.forEach(function(b,i){if(!b._sk){b._sk=1;b.appendChild(document.createTextNode(i===2?' \u00b7 C1':' \u00b7 Mi'))}});
+    var rr=p.querySelector('.chp-r');if(rr&&!rr._sk){rr._sk=1;var rb=rr.lastElementChild.cloneNode(true);rb.setAttribute('aria-pressed','false');rb.querySelector('span').textContent='Output 4';rb.querySelector('b').textContent='D3';rr.appendChild(rb)}
     var on=hb.findIndex(function(b){return b.getAttribute('aria-pressed')==='true'});if(on!==2) return;
     var g=p.querySelector('.chp-g');if(!g||g._sk) return;g._sk=1;g.classList.add('sk5');var t=[].slice.call(g.children);
     t[4].querySelector('b').textContent='SV';t[4].querySelector('small').textContent='Servo 19';t[5].remove()}
