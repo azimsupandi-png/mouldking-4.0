@@ -41,6 +41,12 @@ window.mk6SkSimple={
     [].forEach.call(document.querySelectorAll('[data-mic=sl]'),function(b){b.style.display='none'});
     [].forEach.call(document.querySelectorAll('#boardGrid .padw .bdw-h span'),function(sp){[].slice.call(sp.childNodes).forEach(function(n){if(n.nodeType===3&&n.nodeValue.trim()) n.nodeValue='Mi Tank \u00b7 Car'})});
     [].forEach.call(document.querySelectorAll('#boardGrid .padw .bdw-chip'),function(c){c.textContent='A+B'});
-    return 'ok'}
+    return 'ok'},
+  // after the finger moves: motor B drives with A (Car drives both), shown by copying the A meter into B's place
+  meters:function(){var ws=[...document.querySelectorAll('#boardGrid .mtrw')],a=ws[0],b=ws[1];if(!a||!b) return 'no meters';
+    var c=a.cloneNode(true);c.setAttribute('style',b.getAttribute('style')||'');c.className=b.className;
+    var t=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),n;while((n=t.nextNode())){if(n.nodeValue.trim()==='Pick Up') n.nodeValue='Right wheel'}
+    var ch=c.querySelector('.bdw-chip');var bc=b.querySelector('.bdw-chip');if(ch&&bc){ch.textContent=bc.textContent;ch.style.cssText=getComputedStyle(bc).cssText}
+    b.parentNode.replaceChild(c,b);return 'ok'}
 };
 })();

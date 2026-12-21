@@ -27,7 +27,9 @@ HI = ("window.__hi=[{mi:1,mv:12400,bat:94,chg:0,beat:1,rd:1,test:0,xy:[128,128],
 ERRS = []
 
 async def one(b, nm, W, H, D, board, fn, name):
-    ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D)
+    # the dialog opens from the upright board's edit mode; a sideways picture turns the phone after it is open
+    turn = fn == 'dlg' and W > H
+    ctx = await b.new_context(viewport={'width': H, 'height': W} if turn else {'width': W, 'height': H}, device_scale_factor=D)
     pg = await ctx.new_page()
     pg.on('pageerror', lambda e: ERRS.append(name + ': ' + str(e)))
     await pg.add_init_script(g['STUB'] + seed(board) + HI)
@@ -41,11 +43,14 @@ async def one(b, nm, W, H, D, board, fn, name):
     if fn == 'dlg':
         await pg.evaluate("__ed();var w=document.querySelector('#boardGrid .padw');[...w.querySelectorAll('.bdw-ed button')].find(b=>b.getAttribute('aria-label')==='Widget settings').click()"); await pg.wait_for_timeout(500)
         print('SK', name, await pg.evaluate("k=>window.mk6SkSimple.dlg(k)", 'mk' if board is MKB else 'mi'))
+        if turn:
+            await pg.set_viewport_size({'width': W, 'height': H}); await pg.wait_for_timeout(700)
     elif fn == 'board':
         print('SK', name, await pg.evaluate("window.mk6SkSimple.board()"))
         p1 = await pg.evaluate("(function(){var b=document.querySelector('.padw .pad').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,b.width/2]})()")
         await pg.mouse.move(p1[0], p1[1]); await pg.mouse.down(); await pg.mouse.move(p1[0] - p1[2] * 0.3, p1[1] - p1[2] * 0.45, steps=5)
         await pg.wait_for_timeout(900)
+        print('SK2', name, await pg.evaluate("window.mk6SkSimple.meters()"))
     await pg.wait_for_timeout(500)
     over = await pg.evaluate("(function(){return [...document.querySelectorAll('#gEdit *, .bdw')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className).slice(0,5)})()")
     print('CHECK', name, 'overflow:', over, 'dialog:', await pg.evaluate("!!document.querySelector('#gEdit .sks-cards')"))
