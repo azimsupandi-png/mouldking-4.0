@@ -7491,7 +7491,7 @@ async def t_b325_cd(b):
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
     seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'C1',cfg:{layout:'board',dgv:2,hubs:[0,-1,-1],hubT:[31,6,6],"
             "hubA:[{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C1B'},null,null],board:[{k:'j',c:0,d:4,m:'axis',w:1,vh:'car',c2:1,lbl:'C1 car',g:[0,0,16,24]}]}}],prefs:{seen:true}}))})();")
-    await pg.add_init_script(STUB + seed + "window.__hi=[];window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};")
+    await pg.add_init_script(STUB + seed + "window.__raw0=localStorage.getItem(\'mk6v2\');window.__sv=[];(function(){var si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===\'mk6v2\'){try{var j=JSON.parse(v),p=j.profiles.find(q=>q.id===j.active);window.__sv.push([(performance.now()|0),p.cfg.mitilt&&p.cfg.mitilt.u,(new Error().stack||\'\').split(\'\\n\').slice(2,5).join(\' | \').slice(0,300)])}catch(_){}}return si.apply(this,arguments)}})();window.__hi=[];window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};")
     await pg.goto(HTML + '?mk6test')
     await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
@@ -7506,7 +7506,7 @@ async def t_b325_cd(b):
     r = await pg.evaluate("(function(){var j=JSON.parse(localStorage.getItem('mk6v2'));var p=j.profiles.find(q=>q.id===j.active);return [p.cfg.mitilt&&p.cfg.mitilt.u,__t.C===p.cfg,__t.store.profiles.map(q=>q.id),j.active]})()")
     check('325 Motor C choice is written to the saved store', r[0] == [1, -1, 0, 1, 0], r)
     await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
-    r0 = await pg.evaluate("(function(){var j=JSON.parse(localStorage.getItem('mk6v2'));var p=j.profiles.find(q=>q.id===j.active);return p.cfg.mitilt&&p.cfg.mitilt.u})()")
+    r0 = await pg.evaluate("(function(){var j=JSON.parse(localStorage.getItem('mk6v2'));var p=j.profiles.find(q=>q.id===j.active);var w=window.__raw0?JSON.parse(window.__raw0):null;var wp=w&&w.profiles.find(q=>q.id===w.active);return [p.cfg.mitilt&&p.cfg.mitilt.u,wp&&wp.cfg.mitilt&&wp.cfg.mitilt.u,window.__sv||[]]})()")
     r = await pg.evaluate("__t.C.mitilt.u")
     if r != [1, -1, 0, 1, 0]: print('DEBUG 325 after reload, stored:', r0)
     check('325 Motor C choice stays after a restart', r == [1, -1, 0, 1, 0], r)
