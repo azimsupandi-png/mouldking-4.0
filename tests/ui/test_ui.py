@@ -3989,8 +3989,8 @@ async def t_swipegrp(b):
               var i=f.querySelector('input');i.value=String(v);i.dispatchEvent(new Event('input',{bubbles:true}))}""", [lab, v])
         await pg.evaluate("[...document.querySelectorAll('#gEdit .gact .btn')].find(b=>b.textContent==='Save').click()"); await pg.wait_for_timeout(300)
     labs = await pg.evaluate("""(()=>{var o=[];[0,1].forEach(i=>{__t.wsEdit(__t.C.board[i]);o.push([...document.querySelectorAll('#gEdit .wsl')].map(x=>x.textContent).join(','));document.getElementById('gEdit').remove()});return o})()""")
-    check('pair: Stick and XY pad settings: same list with drive mode; LED rails on the XY pad only',
-          labs[0] == 'Channels,Drive mode,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid'
+    check('pair: Stick settings start with the Vehicle (build 318), XY pad with channels and drive mode; LED rails on the XY pad only',
+          labs[0] == 'Vehicle,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid'
           and labs[1] == 'Channels,Drive mode,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid,LED rails', labs)
     # XY pad: axis lock + power limit shape what is sent
     await setf(1, [('Axis lock', 'Left / right')], [('Power limit', 50)])
@@ -4008,12 +4008,16 @@ async def t_swipegrp(b):
     v = await pg.evaluate("Math.round(__t.rt.t[0])"); await pg.mouse.up()
     check('pair: XY pad deadzone 30% ignores a small push', v == 0, v)
     # Stick: grid off; drive mode tank
-    await setf(0, [('Grid', 'Off'), ('Drive mode', 'Tank (2 motors)')])
+    await setf(0, [('Grid', 'Off')])
+    # build 318: the stick's drive mode is its Vehicle (Car, Tank, Custom), set at once by a tap on its card
+    async def veh(i, name):
+        await pg.evaluate("([i,n])=>{__t.wsEdit(__t.C.board[i]);[...document.querySelectorAll('#gEdit .veh-card')].find(b=>b.querySelector('b').textContent===n).click();var g=document.getElementById('gEdit');g&&g.remove()}", [i, name]); await pg.wait_for_timeout(300)
+    await veh(0, 'Tank')
     r = await pg.evaluate("var w=document.querySelectorAll('.bdw')[0];[w.querySelector('.pad').classList.contains('nog'),w.querySelectorAll('.brail').length,getComputedStyle(w.querySelector('.pad'),'::after').display,__t.C.board[0].m,w.querySelector('.bdw-h').textContent].join()")
-    check('pair: Stick grid off hides the cross and ring; drive mode Tank is saved; no LED rails', r == 'true,0,none,tank,A+Left wheel / Right wheel', r)
-    await setf(0, [('Drive mode', 'Car (drive + steer)')])
+    check('pair: Stick grid off hides the cross and ring; Vehicle Tank is saved; no LED rails', r == 'true,0,none,tank,A+BStick \u00b7 Tank', r)
+    await veh(0, 'Car')
     r = await pg.evaluate("__t.C.board[0].m")
-    check('pair: Stick drive mode back to Car (drive + steer)', r == 'axis', r)
+    check('pair: Stick Vehicle back to Car (drive + steer)', r == 'axis', r)
     # XY pad: drive mode tank mixes X/Y into left and right motor
     await setf(1, [('Drive mode', 'Tank (2 motors)')], [('Deadzone', 0)])
     xs = await (await pg.query_selector_all('.bdw svg.xwv'))[0].bounding_box(); await pg.mouse.move(xs['x'] + 1, xs['y'] + 1)
@@ -7371,7 +7375,7 @@ async def t_b316_mi(b):
         check(tag + ': the turn button turns the up/down stick to left/right', r == 'x,x', r)
         await pg.evaluate("document.querySelector('.padw .mi-rot').click()"); await pg.wait_for_timeout(400)
         # Stick setting
-        await pg.evaluate("[...document.querySelectorAll('.mic-tb:not([hidden]) [data-mic=sl]')].filter(b=>b.offsetParent)[0].click()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("mk6MiSetOpen()"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("(function(){var o=document.getElementById('micSet');if(!o) return null;return [o.querySelectorAll('.mic-seg').length,[...o.querySelectorAll('.mic-seg')].map(s=>s.querySelector('[aria-pressed=true]').textContent).join(',')]})()")
         check(tag + ': Stick setting opens with Up, Down, Left, Right for motor A and B, the official Rover setting', r == [8, 'Forward,Reverse,Reverse,Forward,Reverse,Reverse,Forward,Forward'], r)
         await pg.evaluate("document.querySelectorAll('#micSet .mic-seg')[1].querySelector('[data-v=\"0\"]').click()"); await pg.wait_for_timeout(200)
@@ -7443,7 +7447,7 @@ async def t_b317_servo(b):
         sv = [t for t in r if 'SERVO ANGLE' in t]
         check(tag + ': right on the stick turns the servo right, A and B stay at 0', len(sv) == 1 and 'RIGHT' in sv[0] and all(_re.search(r'(^|\s)0(\s|%|$)', t) for t in r if t not in sv), r)
         # Stick setting has the Servo column and the car preset
-        await pg.evaluate("[...document.querySelectorAll('.mic-tb:not([hidden]) [data-mic=sl]')].filter(b=>b.offsetParent)[0].click()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("mk6MiSetOpen()"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("(function(){var o=document.getElementById('micSet');return [o.querySelectorAll('.mic-seg').length,[...o.querySelectorAll('.mic-hd')].map(h=>h.textContent).join(','),[...o.querySelectorAll('.mic-row .btn')].map(b=>b.textContent).join('|')]})()")
         check(tag + ': Stick setting: Motor A, Motor B and Servo columns, Reset (car + servo)', r == [12, 'Motor A,Motor B,Servo', 'Reset (Rover)|Reset (car + servo)|Done'], r)
         over = await pg.evaluate("[...document.querySelectorAll('#micSet *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).length")
@@ -7460,10 +7464,69 @@ async def t_b317_servo(b):
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 
+async def t_b318_uni(b):
+    """Build 318: the universal joystick: Joystick settings > Vehicle (Car, Tank, Custom) with Drive and Steer, for every hub."""
+    for W, H in ((393, 873), (873, 393)):
+        land = W > H
+        ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1)
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        # Azim's own board (Dec 21): "Mi Tank" stick, Car, up/down A, left/right C/D (the servo), meters A, B, C/D
+        seed = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+                "{id:'m1',name:'Mi',cfg:{layout:'board',dgv:2,hubs:[0,-1,-1],hubT:[30,6,6],hubA:[{a:'C4:7F:51:00:00:09',n:'Mibot'},null,null],"
+                "board:[{k:'j',c:0,d:2,m:'axis',w:1,lbl:'Mi Tank',g:[0,0,16,24]},{k:'f',c:0,w:1,g:[16,0,10,12]},{k:'f',c:1,w:1,g:[26,0,10,12]},{k:'f',c:2,w:1,g:[16,12,10,12]}]}},"
+                "{id:'m2',name:'MK',cfg:{layout:'board',dgv:2,hubs:[0,-1,-1],hubT:[6,6,6],board:[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,16,24]}]}}],prefs:{seen:true}}))})();")
+        hi = ("window.__hi=[{mi:1,mv:12400,bat:94,chg:0,beat:1,rd:1,test:0,xy:[128,128],sv:[25,0,-1]}];"
+              "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(j){};")
+        await pg.add_init_script(STUB + seed + hi)
+        await pg.goto(HTML + '?mk6test')
+        await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1200)
+        tag = '318 %s' % ('sideways' if land else 'upright')
+        r = await pg.evaluate("(function(){var j=__t.C.board[0];return [j.vh,j.c,j.c2,j.d,j.m]})()")
+        check(tag + ': an old Mi Car stick becomes Vehicle Car with Drive A and B and Steer C/D', r == ['car', 0, 1, 2, 'axis'], r)
+        r = await pg.evaluate("(function(){var h=document.querySelector('#boardGrid .padw .bdw-h');return [h.querySelector('.bdw-chip').textContent,h.textContent]})()")
+        check(tag + ': the stick says A+B and Mi Tank \u00b7 Car', r[0] == 'A+B' and 'Mi Tank \u00b7 Car' in r[1], r)
+        r = await pg.evaluate("[...document.querySelectorAll('[data-mic=sl]')].length")
+        check(tag + ': no Stick setting button in the top bar any more', r == 0, r)
+        # Joystick settings: one place
+        await pg.evaluate("__t.wsEdit(__t.C.board[0])"); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("(function(){var g=document.getElementById('gEdit');return [[...g.querySelectorAll('.veh-card')].map(c=>c.querySelector('b').textContent+(c.classList.contains('on')?'*':'')).join(','),[...g.querySelectorAll('.veh-row')].map(r=>r.textContent.replace(/\\s+/g,' ')).join('|'),!!g.querySelector('.ws-ch'),[...g.querySelectorAll('.wsl')].map(l=>l.textContent).indexOf('Drive mode')]})()")
+        check(tag + ': Joystick settings: Vehicle Car/Tank/Custom, Drive A Left wheel + B Right wheel, Steer C/D, no Channels or Drive mode rows',
+              r[0] == 'Car*,Tank,Custom' and 'DriveALeft wheel' in r[1].replace(' ', '') and 'BRight wheel' in r[1] and 'SteerC/D' in r[1].replace(' ', '') and r[2] is False and r[3] == -1, r)
+        over = await pg.evaluate("[...document.querySelectorAll('#gEdit *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).length")
+        check(tag + ': Joystick settings fit the screen width', over == 0, over)
+        await pg.evaluate("document.getElementById('gEdit').remove()")
+        # up on the stick drives A and B together, left turns the servo
+        box = await pg.evaluate("(function(){var p=document.querySelector('.padw .pad');p.scrollIntoView({block:'center'});var q=p.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2,q.height/2]})()")
+        await pg.mouse.move(box[0], box[1]); await pg.mouse.down(); await pg.mouse.move(box[0] - box[2] * 0.5, box[1] - box[2] * 0.6, steps=5); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("[Math.round(__t.rt.t[0]),Math.round(__t.rt.t[1]),Math.round(__t.rt.t[2])]")
+        await pg.mouse.up(); await pg.wait_for_timeout(300)
+        r2 = await pg.evaluate("[Math.round(__t.rt.t[0]),Math.round(__t.rt.t[1]),Math.round(__t.rt.t[2])]")
+        check(tag + ': Car: up and left drives A and B the same and turns the servo left; let go stops all', r[0] > 20 and r[0] == r[1] and r[2] < -20 and r2 == [0, 0, 0], [r, r2])
+        # Tank: the second motor becomes the right wheel
+        await pg.evaluate("__t.wsEdit(__t.C.board[0]);[...document.querySelectorAll('#gEdit .veh-card')].find(b=>b.querySelector('b').textContent==='Tank').click()"); await pg.wait_for_timeout(400)
+        r = await pg.evaluate("(function(){var j=__t.C.board[0];return [j.vh,j.m,j.c,j.d,j.c2,document.querySelectorAll('#gEdit .veh-row').length]})()")
+        check(tag + ': Tank: left wheel A, right wheel B, one Drive row', r == ['tank', 'tank', 0, 1, -1, 1], r)
+        # Custom: the per-direction grid on the joystick itself
+        await pg.evaluate("[...document.querySelectorAll('#gEdit .veh-card')].find(b=>b.querySelector('b').textContent==='Custom').click()"); await pg.wait_for_timeout(400)
+        r = await pg.evaluate("[__t.C.board[0].vh,document.querySelectorAll('#gEdit .veh-grid .mic-seg').length,[...document.querySelectorAll('#gEdit .veh-grid .mic-hd')].map(h=>h.textContent).join(',')]")
+        check(tag + ': Custom: a grid of 4 directions x 3 outputs', r[0] == 'own' and r[1] == 12, r)
+        await pg.evaluate("[...document.querySelectorAll('#gEdit .veh-card')].find(b=>b.querySelector('b').textContent==='Car').click()"); await pg.wait_for_timeout(300)
+        await pg.evaluate("var g=document.getElementById('gEdit');g&&g.remove()")
+        # the same settings on a Mould King hub: Drive A (a second motor can be added), Steer B
+        await pg.evaluate("__t.switchProfile('m2')"); await pg.wait_for_timeout(800)
+        await pg.evaluate("__t.wsEdit(__t.C.board[0])"); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("(function(){var j=__t.C.board[0];return [j.vh,j.c2,[...document.querySelectorAll('#gEdit .veh-row')].map(r=>r.textContent.replace(/\\s+/g,'')).join('|')]})()")
+        check(tag + ': Mould King hub: the same Vehicle settings, Drive A, Steer B, no second motor added by itself', r[0] == 'car' and r[1] == -1 and 'Addasecondmotor' in r[2] and 'SteerB' in r[2], r)
+        check(tag + ': no page errors', not pg.errors, pg.errors[:3])
+        await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

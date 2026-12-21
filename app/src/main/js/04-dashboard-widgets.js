@@ -353,7 +353,7 @@
   }
   // ---- Edit mode pro: duplicate a widget, select several and move them together, TalkBack labels ----
   var BD_SEL=[];
-  function bdChans(){var u={};C.board.forEach(function(o){['c','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u[o[k]]=1});if(Array.isArray(o.t)) o.t.forEach(function(z){u[z.c]=1})});return u}
+  function bdChans(){var u={};C.board.forEach(function(o){['c','c2','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u[o[k]]=1});if(Array.isArray(o.t)) o.t.forEach(function(z){u[z.c]=1})});return u}
   function bdDup(it){
     if(it.k==='e'){toast('There is only one emergency stop.');return}
     var q=C.board.indexOf(it);if(q<0) return;
@@ -383,6 +383,9 @@
   function chRoles(it){
     var k=it.k,tk=it.m==='tank';
     if(k==='m') return (Array.isArray(it.t)?it.t:[]).map(function(z,j){return {k:'t'+j,l:'Channel '+(j+1)}});
+    // build 318: universal joystick: Car = Drive (one or two motors) + Steer; Custom = three outputs
+    if(k==='j'&&!it.mx&&it.vh==='own') return [{k:'c',l:'Output 1'},{k:'c2',l:'Output 2',none:1},{k:'d',l:'Output 3',none:1}];
+    if(k==='j'&&!it.mx&&!tk) return [{k:'c',l:'Drive'},{k:'c2',l:'Drive (second motor)',none:1},{k:'d',l:'Steer',none:1}];
     if(k==='j') return tk?[{k:'c',l:'Left motor'},{k:'d',l:'Right motor',none:1}]:[{k:'c',l:'Up / down'},{k:'d',l:'Left / right',none:1}];
     if(k==='d') return tk?[{k:'c',l:'Left stick: left motor'},{k:'d',l:'Left stick: right motor',none:1},{k:'e',l:'Right stick: left motor'},{k:'f',l:'Right stick: right motor',none:1}]
       :[{k:'c',l:'Left stick: up / down'},{k:'d',l:'Left stick: left / right',none:1},{k:'e',l:'Right stick: up / down'},{k:'f',l:'Right stick: left / right',none:1}];
@@ -398,7 +401,7 @@
   function chIsT(k){return /^t\d$/.test(k)}
   function chGet(it,k){if(chIsT(k)){var z=it.t[+k.charAt(1)];return z?z.c:-1}return typeof it[k]==='number'?it[k]:-1}
   function chPut(it,k,v){if(chIsT(k)){var j=+k.charAt(1);it.t[j].c=v;if(!j) it.c=v}else it[k]=v}
-  function chOfIt(o){var u=[];['c','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u.push(o[k])});
+  function chOfIt(o){var u=[];['c','c2','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u.push(o[k])});
     if(Array.isArray(o.cs)) o.cs.forEach(function(q){if(q>=0) u.push(q)});if(Array.isArray(o.t)) o.t.forEach(function(z){if(z&&typeof z.c==='number') u.push(z.c)});return u}
   function chUsers(v,me){var r=[];C.board.forEach(function(o){if(o!==me&&chOfIt(o).indexOf(v)>=0) r.push(chName(o))});return r}
   // the core change, no questions asked; false when it is not allowed
@@ -893,6 +896,10 @@
         el.classList.add('padw');
         var jmx=!!it.mx, jax=jmx&&it.jc&&it.jc.ax==='x'?'x':'y';
         bdHead(el,(it.m==='tank'?'Tank':'Stick')+' · '+tagOf(it.c)+(it.d>=0?'+'+tagOf(it.d):''),it,false);
+        // build 318: the universal joystick's title says its vehicle and its chip its drive channels (A+B)
+        if(!jmx&&it.vh){var vh0=el.querySelector('.bdw-h'),vsp=vh0&&vh0.querySelector('span'),vdr=(it.vh==='tank'?[it.c,it.d]:it.vh==='own'?[it.c,it.c2,it.d]:[it.c,it.c2]).filter(function(q){return q>=0});
+          if(vsp){var vch=vsp.querySelector('.bdw-chip');if(vch) vch.textContent=vdr.map(tagOf).join('+');
+            [].slice.call(vsp.childNodes).forEach(function(n){if(n.nodeType===3) n.remove()});vsp.appendChild(document.createTextNode((it.lbl||'Stick')+' \u00b7 '+({car:'Car',tank:'Tank',own:'Custom'})[it.vh]))}}
         var jhd=jmx&&el.querySelector('.bdw-h');if(jhd){var jsp=jhd.querySelector('span');if(jsp){var jT=C.mimap||{},jsv=miSvOf(it.c)>=0&&(jax==='x'?((jT.l||[])[2]||(jT.r||[])[2]):((jT.u||[])[2]||(jT.d||[])[2]))?' \u00b7 Servo':'';
           [].slice.call(jsp.childNodes).forEach(function(n){if(n.nodeType===3) n.nodeValue=(jax==='x'?'Left / right':'Up / down')+jsv})}}
         var tp=!jmx&&(C.tilt.all||!tiltTaken);if(!jmx) tiltTaken=true;
@@ -2477,7 +2484,7 @@
       case 'g':add(it.c,'l');break;
       case 'l':case 'a':add(it.c,'lt');break;
       case 't':add(it.c,it.y==='led'||it.y==='blink'?'lt':'m');break;
-      case 'j':case 'dp':add(it.c,'l');add(it.d,tank?'l':'sv');break;
+      case 'j':case 'dp':add(it.c,'l');add(it.c2,'l');add(it.d,it.vh==='own'?'m':tank?'l':'sv');break;
       case 'd':add(it.c,'l');add(it.d,tank?'l':'sv');add(it.e,'m');add(it.f,'m');break;
       case 'w':add(it.c,'m');add(it.d,'m');break;
       case 's':case 'b':case 'u':case 'y':case 'v':case 'xy':case 'xf':add(it.c,'m');if(it.k==='xy'||it.k==='xf') add(it.d,'m');break;

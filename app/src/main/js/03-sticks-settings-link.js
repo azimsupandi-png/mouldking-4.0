@@ -1735,10 +1735,17 @@
   function applyJoy(it,x,y){
     var va,vb;
     if(it.bi&&it.bi.mx){miMixSet(it,it.c,it.d,x,y);return}
+    var bo=it.bi||{},z=(C.zone||100)/100;
+    // build 318: universal joystick, Custom: each direction gives forward, reverse or off to output 1 and 2 and the
+    // third output (left, right or off), as the Mi Stick setting did
+    if(bo.vh==='own'&&bo.mp){var T=bo.mp,o=function(i){return clamp((y>0?y*T.u[i]:-y*T.d[i])+(x>0?x*T.r[i]:-x*T.l[i]),-1,1)*z*100};
+      setT(it.c,o(0),false);if(bo.c2>=0) setT(bo.c2,o(1),false);if(it.d>=0) setT(it.d,o(2),false);return}
     if(it.m==='axis'){va=y;vb=x}else{va=clamp(y+x,-1,1);vb=clamp(y-x,-1,1)}
-    va*=(C.zone||100)/100;vb*=(C.zone||100)/100;
+    va*=z;vb*=z;
     setT(it.c,va*100,false);
     if(it.d>=0) setT(it.d,vb*100,false);
+    // build 318: Car with a second drive motor: it runs with the first (use Reverse direction on its channel if mirrored)
+    if(it.m==='axis'&&bo.c2>=0) setT(bo.c2,va*100,false);
   }
   var BD_UNDO=[], BD_PADS=[], BD_GP=[], BD_SL=null;
   var LMODES=[{t:'OFF',v:0},{t:'LOW',v:30},{t:'MID',v:60},{t:'FULL',v:100},{t:'BLINK',v:100,blink:true}];

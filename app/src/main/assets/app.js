@@ -296,6 +296,8 @@ try{
   function cleanMisv(v){v=v||{};var n=Math.round(+v.n),lo=ci(v.lo,-100,100,-100),hi=ci(v.hi,-100,100,100);if(lo>=hi){lo=-100;hi=100}
     return {n:n>=-1&&n<=255?n:MISV0.n,lo:lo,hi:hi,ac:v.ac===0?0:1}}
   function miSv(s){return cleanMisv(C.misv&&C.misv[s])}
+  // build 318: is this channel on a Mi robot hub slot (during board cleanup the hub types may not be in C yet)
+  var CLEAN_HUBT=null;function C0Mi(ch){var t=(CLEAN_HUBT||(C&&C.hubT)||[])[(ch/PER)|0];return t===30}
   function cleanJc(j){
     if(!j||typeof j!=='object') return null;
     var o={dz:ci(j.dz,0,40,0),sn:ci(j.sn,0,150,100),lm:ci(j.lm,20,100,100),ax:(j.ax==='x'||j.ax==='y')?j.ax:'f'};
@@ -313,7 +315,13 @@ try{
         if(c>=0&&c<NMAX) out.push({k:x.k,c:c,w:w,hold:x.hold===true,v:x.v===true});
       }else if(x.k==='j'){
         var ja=Math.round(+x.c), jb=Math.round(+x.d);
-        if(ja>=0&&ja<NMAX&&jb>=-1&&jb<NMAX){var jo={k:'j',c:ja,d:jb,m:x.m==='tank'?'tank':'axis',w:w,hold:x.hold===true},jj=cleanJc(x.jc);if(jj) jo.jc=jj;if(x.sw===1||x.sw===true) jo.sw=1;if(+x.ng===1) jo.ng=1;if(+x.mx===1) jo.mx=1;out.push(jo)}
+        if(ja>=0&&ja<NMAX&&jb>=-1&&jb<NMAX){var jo={k:'j',c:ja,d:jb,m:x.m==='tank'?'tank':'axis',w:w,hold:x.hold===true},jj=cleanJc(x.jc);if(jj) jo.jc=jj;if(x.sw===1||x.sw===true) jo.sw=1;if(+x.ng===1) jo.ng=1;if(+x.mx===1) jo.mx=1;if(typeof x.lbl==='string'&&x.lbl.trim()) jo.lbl=x.lbl.replace(/\s+/g,' ').trim().slice(0,20);
+          // build 318: the universal joystick: vehicle (car, tank, custom), a second drive channel, a custom map
+          if(!jo.mx){var jv=x.vh==='tank'||x.vh==='own'||x.vh==='car'?x.vh:(jo.m==='tank'?'tank':'car');jo.vh=jv;if(jv==='tank') jo.m='tank';else jo.m='axis';
+            var j2=Math.round(+x.c2);jo.c2=j2>=0&&j2<NMAX&&j2!==ja&&j2!==jb?j2:-1;
+            if(x.vh===undefined&&jv==='car'&&jo.c2<0&&C0Mi(ja)&&ja%PER===0&&jb===ja+2) jo.c2=ja+1;
+            if(jv==='own') jo.mp=cleanMimap(x.mp)}
+          out.push(jo)}
       }else if(x.k==='d'){
         var da=Math.round(+x.c), db=Math.round(+x.d), dc=Math.round(+x.e), dd=Math.round(+x.f);
         if(da>=0&&da<NMAX&&dc>=0&&dc<NMAX&&db>=-1&&db<NMAX&&dd>=-1&&dd<NMAX){var dobj={k:'d',c:da,d:db,e:dc,f:dd,m:x.m==='tank'?'tank':'axis',w:2,hold:x.hold===true},dj=cleanJc(x.jc);if(dj) dobj.jc=dj;out.push(dobj)}
@@ -573,7 +581,7 @@ try{
     d.layout='board';
     // old 'Speed' setting (x0.4 / x0.7) multiplied the power limit; fold it in once and drop it
     if(c.speed==='slow'||c.speed==='normal') d.limit=Math.max(10,Math.round(d.limit*(c.speed==='slow'?0.4:0.7)));
-    d.board=cleanBoard(c.board);
+    CLEAN_HUBT=d.hubT||null;d.board=cleanBoard(c.board);CLEAN_HUBT=null;
     if(c.dgv!==2) d.board.forEach(function(it){if(it.g) it.g=it.g.map(function(q){return q*2})});
     var tl=(c.tilt&&typeof c.tilt==='object')?c.tilt:{};
     d.tilt={on:tl.on===true,sens:pickOf(tl.sens,[30,45,60],45),inv:tl.inv===true,all:tl.all===true,dz:Math.round(num(tl.dz,0,15,4)),ex:Math.round(num(tl.ex,0,80,0)),c0:(typeof tl.c0==='number'&&isFinite(tl.c0)&&Math.abs(tl.c0)<=180)?Math.round(tl.c0*10)/10:null};
@@ -2174,6 +2182,43 @@ try{
   var F_DTS={k:'dts',l:'Tick strength',ch:[0,1,2],lab:['Light','Medium','Strong'],only:true,def:1,g:function(it){return it.dts!=null?it.dts:1},s:function(it,v){if(v===1) delete it.dts; else it.dts=v},pv:function(o){detTick(0,0,{det:o.det,dts:o.dts},o.det!==0)}};
   ['s','st','n'].forEach(function(k){if(WSPEC[k]) WSPEC[k].f=WSPEC[k].f.concat([F_CURVE,F_OFF,F_TRIM,F_TB,F_WHY])});
   if(WSPEC.s) WSPEC.s.f=WSPEC.s.f.concat([F_DET,F_DTS]);
+  // build 318: the universal joystick's Vehicle section (Car, Tank, Custom) with its Drive and Steer channels
+  var VEH_IC={car:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="5" width="14" height="24" rx="4"/><path d="M6 9h4M24 9h4M6 25h4M24 25h4" stroke-width="3"/><path d="M17 2v4" stroke="#ffc400"/></svg>',
+    tank:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="7" width="14" height="20" rx="4"/><path d="M5 12v10M29 12v10" stroke-width="4"/></svg>',
+    own:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8h22M6 17h22M6 26h22M13 4v26M21 4v26"/></svg>'};
+  var VEH_T=[['car','Car','Up/down drive. Left/right steer.'],['tank','Tank','Left wheel and right wheel. Turns on the spot.'],['own','Custom','Pick what each direction does.']];
+  function vehSet(it,v){var was=it.vh;it.vh=v;it.m=v==='tank'?'tank':'axis';if(typeof it.c2!=='number') it.c2=-1;
+    // a car's second motor becomes the tank's right wheel, and back (the steering channel is left to pick)
+    if(v==='tank'&&it.c2>=0){it.d=it.c2;it.c2=-1}
+    else if(was==='tank'&&v!=='tank'&&it.d>=0){it.c2=it.d;it.d=-1}
+    if(v==='own'&&!it.mp) it.mp=cleanMimap({u:[1,1,0],d:[-1,-1,0],l:[0,0,-1],r:[0,0,1]});
+    save();if(typeof syncBoard==='function') syncBoard()}
+  function vehBox(it,mk,again){
+    if(!it.vh){it.vh=it.m==='tank'?'tank':'car';if(typeof it.c2!=='number') it.c2=-1}
+    var box=mk('div','','wsf veh');box.appendChild(mk('span','Vehicle','wsl'));
+    var cards=mk('div','','veh-cards');cards.setAttribute('role','radiogroup');cards.setAttribute('aria-label','Vehicle');
+    VEH_T.forEach(function(q){var b=mk('button','','veh-card'+(it.vh===q[0]?' on':''));b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',it.vh===q[0]?'true':'false');
+      b.innerHTML=VEH_IC[q[0]];b.appendChild(mk('b',q[1]));b.appendChild(mk('small',q[2]));
+      b.addEventListener('click',function(){if(it.vh===q[0]) return;vehSet(it,q[0]);feedback('tap');again()});cards.appendChild(b)});
+    box.appendChild(cards);
+    // the outputs: tap a chip to pick its channel (the same list as the channel chip on the widget)
+    var rows=it.vh==='tank'?[['Drive',[['c','Left wheel'],['d','Right wheel']]]]:it.vh==='own'?[['Outputs',[['c','Output 1'],['c2','Output 2'],['d','Output 3']]]]:[['Drive',[['c','Drive'],['c2','Second motor']]],['Steer',[['d','Steer']]]];
+    rows.forEach(function(rw){var r=mk('div','','veh-row');r.appendChild(mk('span',rw[0],'veh-rl'));
+      rw[1].forEach(function(o){var v=typeof it[o[0]]==='number'?it[o[0]]:-1,b=mk('button','','btn ws-chb');b.type='button';b.setAttribute('aria-label',rw[0]+': '+(v>=0?tagOf(v)+' '+C.ch[v].name:'none'));
+        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?C.ch[v].name:(o[0]==='c2'?'Add a second motor':'None'),'ws-chn'));
+        b.addEventListener('click',function(){chList(it,o[0],function(nv){chApply(it,o[0],nv,again)})});r.appendChild(b)});
+      box.appendChild(r)});
+    // Custom: what each direction does to each output (the old Mi Stick setting, now on the joystick itself)
+    if(it.vh==='own'){var T=it.mp||cleanMimap(null),g=mk('div','','mic-grid mic-g3 veh-grid'),nm=function(k){var v=it[k];return v>=0?tagOf(v):'\u2013'};
+      g.appendChild(mk('span',''));[['c','Output 1'],['c2','Output 2'],['d','Output 3']].forEach(function(o){g.appendChild(mk('span',nm(o[0]),'mic-hd'))});
+      [['u','Up'],['d','Down'],['l','Left'],['r','Right']].forEach(function(dr){g.appendChild(mk('span',dr[1],'mic-dir'));
+        [0,1,2].forEach(function(i){var sg=mk('div','','mic-seg');sg.setAttribute('role','group');sg.setAttribute('aria-label',dr[1]+', output '+(i+1));
+          [[1,'Forward'],[-1,'Reverse'],[0,'Off']].forEach(function(v){var b=mk('button',v[1],v[0]===0?'off':'');b.type='button';b.setAttribute('aria-pressed',String(T[dr[0]][i]===v[0]));
+            b.addEventListener('click',function(){it.mp=cleanMimap(it.mp);it.mp[dr[0]][i]=v[0];save();feedback('tap');again()});sg.appendChild(b)});
+          g.appendChild(sg)})});
+      box.appendChild(g)}
+    box.appendChild(mk('p','The same for Mould King, LEGO and Mi hubs. Drive takes one or two channels, Steer a servo or a steering motor.','veh-note'));
+    return box}
   function wsEdit(it){
     var sp=WSPEC[it.k];if(sp&&sp.byT) sp=sp.byT[it.t];if(!sp) return;
     var old=document.getElementById('gEdit');if(old) old.remove();
@@ -2181,8 +2226,10 @@ try{
     var bx=document.createElement('div');bx.className='gbox';ov.appendChild(bx);
     function mk(tag,txt,cls){var e=document.createElement(tag);if(txt) e.textContent=txt;if(cls) e.className=cls;return e}
     bx.appendChild(mk('h3',sp.t));
+    // build 318: the universal joystick: one place for every hub (Mould King, LEGO, Mi): the vehicle, then Drive and Steer
+    var VEH=it.k==='j'&&!it.mx;if(VEH) bx.appendChild(vehBox(it,mk,function(){ov.remove();wsEdit(it)}));
     // the widget's channels: tap one to pick from the named list (the change is made at once)
-    var CR=it.k==='lx'?[]:chRoles(it);
+    var CR=it.k==='lx'||VEH?[]:chRoles(it);
     if(CR.length){
       var cbx=mk('div','','wsf ws-ch');cbx.appendChild(mk('span',CR.length>1?'Channels':'Channel','wsl'));
       CR.forEach(function(r){
@@ -2200,6 +2247,7 @@ try{
     function dec(f){return f.st&&f.st<1?1:0}
     function clampF(f,v){v=+v;if(!isFinite(v)) return null;if(f.only) return v;v=Math.max(f.min,Math.min(f.max,v));return dec(f)?Math.round(v*10)/10:Math.round(v)}
     sp.f.forEach(function(f){
+      if(VEH&&f.k==='m') return;
       if(f.info){var ib=mk('div','','wsf wsinfo');ib.appendChild(mk('span',f.l,'wsl'));var it2=mk('div',f.info(it),'wsinfo-t');ib.appendChild(it2);bx.appendChild(ib);boxes[f.k]=ib;ib.refresh=function(){it2.textContent=f.info(it)};return}
       if(f.ed){
         vals[f.k]=f.g(it);var ebox=mk('div','','wsf');ebox.appendChild(mk('span',f.l,'wsl'));
@@ -4428,10 +4476,17 @@ try{
   function applyJoy(it,x,y){
     var va,vb;
     if(it.bi&&it.bi.mx){miMixSet(it,it.c,it.d,x,y);return}
+    var bo=it.bi||{},z=(C.zone||100)/100;
+    // build 318: universal joystick, Custom: each direction gives forward, reverse or off to output 1 and 2 and the
+    // third output (left, right or off), as the Mi Stick setting did
+    if(bo.vh==='own'&&bo.mp){var T=bo.mp,o=function(i){return clamp((y>0?y*T.u[i]:-y*T.d[i])+(x>0?x*T.r[i]:-x*T.l[i]),-1,1)*z*100};
+      setT(it.c,o(0),false);if(bo.c2>=0) setT(bo.c2,o(1),false);if(it.d>=0) setT(it.d,o(2),false);return}
     if(it.m==='axis'){va=y;vb=x}else{va=clamp(y+x,-1,1);vb=clamp(y-x,-1,1)}
-    va*=(C.zone||100)/100;vb*=(C.zone||100)/100;
+    va*=z;vb*=z;
     setT(it.c,va*100,false);
     if(it.d>=0) setT(it.d,vb*100,false);
+    // build 318: Car with a second drive motor: it runs with the first (use Reverse direction on its channel if mirrored)
+    if(it.m==='axis'&&bo.c2>=0) setT(bo.c2,va*100,false);
   }
   var BD_UNDO=[], BD_PADS=[], BD_GP=[], BD_SL=null;
   var LMODES=[{t:'OFF',v:0},{t:'LOW',v:30},{t:'MID',v:60},{t:'FULL',v:100},{t:'BLINK',v:100,blink:true}];
@@ -5873,7 +5928,7 @@ try{
   }
   // ---- Edit mode pro: duplicate a widget, select several and move them together, TalkBack labels ----
   var BD_SEL=[];
-  function bdChans(){var u={};C.board.forEach(function(o){['c','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u[o[k]]=1});if(Array.isArray(o.t)) o.t.forEach(function(z){u[z.c]=1})});return u}
+  function bdChans(){var u={};C.board.forEach(function(o){['c','c2','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u[o[k]]=1});if(Array.isArray(o.t)) o.t.forEach(function(z){u[z.c]=1})});return u}
   function bdDup(it){
     if(it.k==='e'){toast('There is only one emergency stop.');return}
     var q=C.board.indexOf(it);if(q<0) return;
@@ -5903,6 +5958,9 @@ try{
   function chRoles(it){
     var k=it.k,tk=it.m==='tank';
     if(k==='m') return (Array.isArray(it.t)?it.t:[]).map(function(z,j){return {k:'t'+j,l:'Channel '+(j+1)}});
+    // build 318: universal joystick: Car = Drive (one or two motors) + Steer; Custom = three outputs
+    if(k==='j'&&!it.mx&&it.vh==='own') return [{k:'c',l:'Output 1'},{k:'c2',l:'Output 2',none:1},{k:'d',l:'Output 3',none:1}];
+    if(k==='j'&&!it.mx&&!tk) return [{k:'c',l:'Drive'},{k:'c2',l:'Drive (second motor)',none:1},{k:'d',l:'Steer',none:1}];
     if(k==='j') return tk?[{k:'c',l:'Left motor'},{k:'d',l:'Right motor',none:1}]:[{k:'c',l:'Up / down'},{k:'d',l:'Left / right',none:1}];
     if(k==='d') return tk?[{k:'c',l:'Left stick: left motor'},{k:'d',l:'Left stick: right motor',none:1},{k:'e',l:'Right stick: left motor'},{k:'f',l:'Right stick: right motor',none:1}]
       :[{k:'c',l:'Left stick: up / down'},{k:'d',l:'Left stick: left / right',none:1},{k:'e',l:'Right stick: up / down'},{k:'f',l:'Right stick: left / right',none:1}];
@@ -5918,7 +5976,7 @@ try{
   function chIsT(k){return /^t\d$/.test(k)}
   function chGet(it,k){if(chIsT(k)){var z=it.t[+k.charAt(1)];return z?z.c:-1}return typeof it[k]==='number'?it[k]:-1}
   function chPut(it,k,v){if(chIsT(k)){var j=+k.charAt(1);it.t[j].c=v;if(!j) it.c=v}else it[k]=v}
-  function chOfIt(o){var u=[];['c','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u.push(o[k])});
+  function chOfIt(o){var u=[];['c','c2','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u.push(o[k])});
     if(Array.isArray(o.cs)) o.cs.forEach(function(q){if(q>=0) u.push(q)});if(Array.isArray(o.t)) o.t.forEach(function(z){if(z&&typeof z.c==='number') u.push(z.c)});return u}
   function chUsers(v,me){var r=[];C.board.forEach(function(o){if(o!==me&&chOfIt(o).indexOf(v)>=0) r.push(chName(o))});return r}
   // the core change, no questions asked; false when it is not allowed
@@ -6413,6 +6471,10 @@ try{
         el.classList.add('padw');
         var jmx=!!it.mx, jax=jmx&&it.jc&&it.jc.ax==='x'?'x':'y';
         bdHead(el,(it.m==='tank'?'Tank':'Stick')+' · '+tagOf(it.c)+(it.d>=0?'+'+tagOf(it.d):''),it,false);
+        // build 318: the universal joystick's title says its vehicle and its chip its drive channels (A+B)
+        if(!jmx&&it.vh){var vh0=el.querySelector('.bdw-h'),vsp=vh0&&vh0.querySelector('span'),vdr=(it.vh==='tank'?[it.c,it.d]:it.vh==='own'?[it.c,it.c2,it.d]:[it.c,it.c2]).filter(function(q){return q>=0});
+          if(vsp){var vch=vsp.querySelector('.bdw-chip');if(vch) vch.textContent=vdr.map(tagOf).join('+');
+            [].slice.call(vsp.childNodes).forEach(function(n){if(n.nodeType===3) n.remove()});vsp.appendChild(document.createTextNode((it.lbl||'Stick')+' \u00b7 '+({car:'Car',tank:'Tank',own:'Custom'})[it.vh]))}}
         var jhd=jmx&&el.querySelector('.bdw-h');if(jhd){var jsp=jhd.querySelector('span');if(jsp){var jT=C.mimap||{},jsv=miSvOf(it.c)>=0&&(jax==='x'?((jT.l||[])[2]||(jT.r||[])[2]):((jT.u||[])[2]||(jT.d||[])[2]))?' \u00b7 Servo':'';
           [].slice.call(jsp.childNodes).forEach(function(n){if(n.nodeType===3) n.nodeValue=(jax==='x'?'Left / right':'Up / down')+jsv})}}
         var tp=!jmx&&(C.tilt.all||!tiltTaken);if(!jmx) tiltTaken=true;
@@ -7997,7 +8059,7 @@ try{
       case 'g':add(it.c,'l');break;
       case 'l':case 'a':add(it.c,'lt');break;
       case 't':add(it.c,it.y==='led'||it.y==='blink'?'lt':'m');break;
-      case 'j':case 'dp':add(it.c,'l');add(it.d,tank?'l':'sv');break;
+      case 'j':case 'dp':add(it.c,'l');add(it.c2,'l');add(it.d,it.vh==='own'?'m':tank?'l':'sv');break;
       case 'd':add(it.c,'l');add(it.d,tank?'l':'sv');add(it.e,'m');add(it.f,'m');break;
       case 'w':add(it.c,'m');add(it.d,'m');break;
       case 's':case 'b':case 'u':case 'y':case 'v':case 'xy':case 'xf':add(it.c,'m');if(it.k==='xy'||it.k==='xf') add(it.d,'m');break;
@@ -11451,7 +11513,8 @@ return API;
   function micSlot(){var s=activeSlots().filter(function(q){return isMi(q)})[0];return s===undefined?-1:s}
   function micBtns(id){
     var w=document.createElement('span');w.className='mic-tb';w.id=id;
-    [['sl','Stick setting'],['tilt','Tilt drive']].forEach(function(x){
+    // build 318: Stick setting moved onto the joystick (Joystick settings > Vehicle > Custom); only Tilt drive stays here
+    [['tilt','Tilt drive']].forEach(function(x){
       var b=document.createElement('button');b.type='button';b.className='mic-ib';b.setAttribute('data-mic',x[0]);b.setAttribute('aria-label',x[1]);b.setAttribute('aria-pressed','false');
       b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+MIC_IC[x[0]]+'</svg>';
       b.addEventListener('click',function(e){e.stopPropagation();feedback('tap');if(x[0]==='sl') micSetToggle(); else micTiltToggle()});
@@ -11529,6 +11592,7 @@ return API;
   function micMapChanged(){save();feedback('tap');micSetPaint();
     var s=micSlot();if(s>=0&&isMi(s)&&miSvOf(s*PER)<0&&isActive(s*PER+2)) setT(s*PER+2,0,false);
     if(typeof syncBoard==='function') syncBoard()}
+  window.mk6MiSetOpen=function(){micSetOpen()};
   function micSetClose(){if(!MIC.set) return false;MIC.set.remove();MIC.set=null;micPaintBtns();return true}
 
   /* ---- Tilt drive ---- */
@@ -11606,6 +11670,10 @@ return API;
     '.mic-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}.mic-h b{color:#ffc400;text-transform:uppercase;letter-spacing:.06em;font-size:15px;border-left:4px solid #ffc400;padding-left:8px;white-space:nowrap}'+
     '.mic-h small{color:#8a93a0;font-size:12px;flex:1;min-width:0}.mic-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #3a414d;background:#14181f;color:#e8e8ea;display:flex;align-items:center;justify-content:center;padding:0}.mic-x .ic{width:20px;height:20px}'+
     '.mic-card{border-radius:22px;padding:6px 12px 8px;border:3px solid #9aa3b0;background:linear-gradient(180deg,#1d222b,#12151b)}'+
+    '.veh-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.veh-card{border:1px solid #3a414d;border-radius:14px;padding:10px 8px;background:#0f1217;text-align:left;color:#d5d9df;min-width:0;font:inherit}'+
+    '.veh-card b{display:block;font-size:14px;margin:6px 0 3px}.veh-card small{display:block;color:#8a93a0;font-size:11.5px;line-height:1.3}.veh-card.on{border-color:#ffc400;background:rgba(255,196,0,.1)}.veh-card.on b{color:#ffc400}.veh-card svg{width:34px;height:34px;display:block}'+
+    '.veh-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.veh-rl{width:44px;font-size:13px;font-weight:700;color:#d5d9df}.veh-row .ws-chb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:8px 10px}.veh-row .bdw-chip{position:static}'+
+    '.veh-grid{margin-top:10px}.veh-note{margin:8px 0 0;color:#8a93a0;font-size:12px}'+
     '.mic-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px 10px;align-items:center}.mic-grid.mic-g3{grid-template-columns:auto 1fr 1fr 1fr}.mic-hd{color:#8a93a0;font-size:12px;font-weight:600;text-align:center}'+
     '.mic-dir{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap}.mic-dir svg{width:18px;height:18px;fill:#ffd84a}'+
     '.mic-seg{display:flex;border:1px solid #3a414d;border-radius:12px;overflow:hidden;background:#0f1217;min-width:0}'+
@@ -11622,6 +11690,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:318,items:[["new","Universal joystick, the same for Mould King, LEGO and Mi hubs: Joystick settings start with Vehicle. Car: up/down drive, left/right steer, with one or two drive motors and a servo or steering motor. Tank: left wheel and right wheel. Custom: pick what each direction does."],["new","A Car stick on a Mi hub with its servo on C/D now drives motor A and B together. If one wheel turns the wrong way, switch on Reverse direction for its channel."],["new","The Stick setting button is gone from the top bar: Custom on the joystick takes its place."]]},
     {b:317,items:[["new","Mi servo (hubs 01 and 03): one servo on port C or D, as in the official app's Super controller. Settings, Hubs, Mi box, Servo: its number as the official app shows it after Steering motor (19 by default), turn range, back to centre when let go, and a Left, Centre, Right test."],["new","Stick setting has a Servo column (left, right or off for each direction) and Reset (car + servo): up and down drive A and B, left and right turn the servo."],["new","Mi Controller with a servo: Turbo takes half its place and a Servo meter shows where the servo is. The Mi hub now has a third channel, C/D, for the servo."]]},
     {b:316,items:[["new","Mi Controller for the Mi Robot Builder, as in the official app: in Edit board, Template, Mi Controller gives an up/down stick and a left/right stick, motor A and B meters and Turbo. Each stick has a button that turns it. Your own board stays as it is until you pick it."],["new","Stick setting: what up, down, left and right do to motor A and B (forward, reverse or off). Reset puts back the official app\u2019s Rover setting."],["new","Tilt drive: tilt the phone to drive the Mi robot. It starts flat where you hold it; Set flat here picks a new flat."]]},
     {b:315,items:[["fix","Mi Robot Builder Rover: connects exactly as ZiBrick does, the first app that moved a motor on a Rover here (no greeting message, the plain connect message, then balancing off). Motors go on A and B only: motors on C and D can make the joystick stop answering."]]},

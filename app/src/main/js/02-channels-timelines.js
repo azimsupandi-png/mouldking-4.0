@@ -1307,6 +1307,43 @@
   var F_DTS={k:'dts',l:'Tick strength',ch:[0,1,2],lab:['Light','Medium','Strong'],only:true,def:1,g:function(it){return it.dts!=null?it.dts:1},s:function(it,v){if(v===1) delete it.dts; else it.dts=v},pv:function(o){detTick(0,0,{det:o.det,dts:o.dts},o.det!==0)}};
   ['s','st','n'].forEach(function(k){if(WSPEC[k]) WSPEC[k].f=WSPEC[k].f.concat([F_CURVE,F_OFF,F_TRIM,F_TB,F_WHY])});
   if(WSPEC.s) WSPEC.s.f=WSPEC.s.f.concat([F_DET,F_DTS]);
+  // build 318: the universal joystick's Vehicle section (Car, Tank, Custom) with its Drive and Steer channels
+  var VEH_IC={car:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="5" width="14" height="24" rx="4"/><path d="M6 9h4M24 9h4M6 25h4M24 25h4" stroke-width="3"/><path d="M17 2v4" stroke="#ffc400"/></svg>',
+    tank:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="7" width="14" height="20" rx="4"/><path d="M5 12v10M29 12v10" stroke-width="4"/></svg>',
+    own:'<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8h22M6 17h22M6 26h22M13 4v26M21 4v26"/></svg>'};
+  var VEH_T=[['car','Car','Up/down drive. Left/right steer.'],['tank','Tank','Left wheel and right wheel. Turns on the spot.'],['own','Custom','Pick what each direction does.']];
+  function vehSet(it,v){var was=it.vh;it.vh=v;it.m=v==='tank'?'tank':'axis';if(typeof it.c2!=='number') it.c2=-1;
+    // a car's second motor becomes the tank's right wheel, and back (the steering channel is left to pick)
+    if(v==='tank'&&it.c2>=0){it.d=it.c2;it.c2=-1}
+    else if(was==='tank'&&v!=='tank'&&it.d>=0){it.c2=it.d;it.d=-1}
+    if(v==='own'&&!it.mp) it.mp=cleanMimap({u:[1,1,0],d:[-1,-1,0],l:[0,0,-1],r:[0,0,1]});
+    save();if(typeof syncBoard==='function') syncBoard()}
+  function vehBox(it,mk,again){
+    if(!it.vh){it.vh=it.m==='tank'?'tank':'car';if(typeof it.c2!=='number') it.c2=-1}
+    var box=mk('div','','wsf veh');box.appendChild(mk('span','Vehicle','wsl'));
+    var cards=mk('div','','veh-cards');cards.setAttribute('role','radiogroup');cards.setAttribute('aria-label','Vehicle');
+    VEH_T.forEach(function(q){var b=mk('button','','veh-card'+(it.vh===q[0]?' on':''));b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',it.vh===q[0]?'true':'false');
+      b.innerHTML=VEH_IC[q[0]];b.appendChild(mk('b',q[1]));b.appendChild(mk('small',q[2]));
+      b.addEventListener('click',function(){if(it.vh===q[0]) return;vehSet(it,q[0]);feedback('tap');again()});cards.appendChild(b)});
+    box.appendChild(cards);
+    // the outputs: tap a chip to pick its channel (the same list as the channel chip on the widget)
+    var rows=it.vh==='tank'?[['Drive',[['c','Left wheel'],['d','Right wheel']]]]:it.vh==='own'?[['Outputs',[['c','Output 1'],['c2','Output 2'],['d','Output 3']]]]:[['Drive',[['c','Drive'],['c2','Second motor']]],['Steer',[['d','Steer']]]];
+    rows.forEach(function(rw){var r=mk('div','','veh-row');r.appendChild(mk('span',rw[0],'veh-rl'));
+      rw[1].forEach(function(o){var v=typeof it[o[0]]==='number'?it[o[0]]:-1,b=mk('button','','btn ws-chb');b.type='button';b.setAttribute('aria-label',rw[0]+': '+(v>=0?tagOf(v)+' '+C.ch[v].name:'none'));
+        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?C.ch[v].name:(o[0]==='c2'?'Add a second motor':'None'),'ws-chn'));
+        b.addEventListener('click',function(){chList(it,o[0],function(nv){chApply(it,o[0],nv,again)})});r.appendChild(b)});
+      box.appendChild(r)});
+    // Custom: what each direction does to each output (the old Mi Stick setting, now on the joystick itself)
+    if(it.vh==='own'){var T=it.mp||cleanMimap(null),g=mk('div','','mic-grid mic-g3 veh-grid'),nm=function(k){var v=it[k];return v>=0?tagOf(v):'\u2013'};
+      g.appendChild(mk('span',''));[['c','Output 1'],['c2','Output 2'],['d','Output 3']].forEach(function(o){g.appendChild(mk('span',nm(o[0]),'mic-hd'))});
+      [['u','Up'],['d','Down'],['l','Left'],['r','Right']].forEach(function(dr){g.appendChild(mk('span',dr[1],'mic-dir'));
+        [0,1,2].forEach(function(i){var sg=mk('div','','mic-seg');sg.setAttribute('role','group');sg.setAttribute('aria-label',dr[1]+', output '+(i+1));
+          [[1,'Forward'],[-1,'Reverse'],[0,'Off']].forEach(function(v){var b=mk('button',v[1],v[0]===0?'off':'');b.type='button';b.setAttribute('aria-pressed',String(T[dr[0]][i]===v[0]));
+            b.addEventListener('click',function(){it.mp=cleanMimap(it.mp);it.mp[dr[0]][i]=v[0];save();feedback('tap');again()});sg.appendChild(b)});
+          g.appendChild(sg)})});
+      box.appendChild(g)}
+    box.appendChild(mk('p','The same for Mould King, LEGO and Mi hubs. Drive takes one or two channels, Steer a servo or a steering motor.','veh-note'));
+    return box}
   function wsEdit(it){
     var sp=WSPEC[it.k];if(sp&&sp.byT) sp=sp.byT[it.t];if(!sp) return;
     var old=document.getElementById('gEdit');if(old) old.remove();
@@ -1314,8 +1351,10 @@
     var bx=document.createElement('div');bx.className='gbox';ov.appendChild(bx);
     function mk(tag,txt,cls){var e=document.createElement(tag);if(txt) e.textContent=txt;if(cls) e.className=cls;return e}
     bx.appendChild(mk('h3',sp.t));
+    // build 318: the universal joystick: one place for every hub (Mould King, LEGO, Mi): the vehicle, then Drive and Steer
+    var VEH=it.k==='j'&&!it.mx;if(VEH) bx.appendChild(vehBox(it,mk,function(){ov.remove();wsEdit(it)}));
     // the widget's channels: tap one to pick from the named list (the change is made at once)
-    var CR=it.k==='lx'?[]:chRoles(it);
+    var CR=it.k==='lx'||VEH?[]:chRoles(it);
     if(CR.length){
       var cbx=mk('div','','wsf ws-ch');cbx.appendChild(mk('span',CR.length>1?'Channels':'Channel','wsl'));
       CR.forEach(function(r){
@@ -1333,6 +1372,7 @@
     function dec(f){return f.st&&f.st<1?1:0}
     function clampF(f,v){v=+v;if(!isFinite(v)) return null;if(f.only) return v;v=Math.max(f.min,Math.min(f.max,v));return dec(f)?Math.round(v*10)/10:Math.round(v)}
     sp.f.forEach(function(f){
+      if(VEH&&f.k==='m') return;
       if(f.info){var ib=mk('div','','wsf wsinfo');ib.appendChild(mk('span',f.l,'wsl'));var it2=mk('div',f.info(it),'wsinfo-t');ib.appendChild(it2);bx.appendChild(ib);boxes[f.k]=ib;ib.refresh=function(){it2.textContent=f.info(it)};return}
       if(f.ed){
         vals[f.k]=f.g(it);var ebox=mk('div','','wsf');ebox.appendChild(mk('span',f.l,'wsl'));

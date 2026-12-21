@@ -296,6 +296,8 @@ try{
   function cleanMisv(v){v=v||{};var n=Math.round(+v.n),lo=ci(v.lo,-100,100,-100),hi=ci(v.hi,-100,100,100);if(lo>=hi){lo=-100;hi=100}
     return {n:n>=-1&&n<=255?n:MISV0.n,lo:lo,hi:hi,ac:v.ac===0?0:1}}
   function miSv(s){return cleanMisv(C.misv&&C.misv[s])}
+  // build 318: is this channel on a Mi robot hub slot (during board cleanup the hub types may not be in C yet)
+  var CLEAN_HUBT=null;function C0Mi(ch){var t=(CLEAN_HUBT||(C&&C.hubT)||[])[(ch/PER)|0];return t===30}
   function cleanJc(j){
     if(!j||typeof j!=='object') return null;
     var o={dz:ci(j.dz,0,40,0),sn:ci(j.sn,0,150,100),lm:ci(j.lm,20,100,100),ax:(j.ax==='x'||j.ax==='y')?j.ax:'f'};
@@ -313,7 +315,13 @@ try{
         if(c>=0&&c<NMAX) out.push({k:x.k,c:c,w:w,hold:x.hold===true,v:x.v===true});
       }else if(x.k==='j'){
         var ja=Math.round(+x.c), jb=Math.round(+x.d);
-        if(ja>=0&&ja<NMAX&&jb>=-1&&jb<NMAX){var jo={k:'j',c:ja,d:jb,m:x.m==='tank'?'tank':'axis',w:w,hold:x.hold===true},jj=cleanJc(x.jc);if(jj) jo.jc=jj;if(x.sw===1||x.sw===true) jo.sw=1;if(+x.ng===1) jo.ng=1;if(+x.mx===1) jo.mx=1;out.push(jo)}
+        if(ja>=0&&ja<NMAX&&jb>=-1&&jb<NMAX){var jo={k:'j',c:ja,d:jb,m:x.m==='tank'?'tank':'axis',w:w,hold:x.hold===true},jj=cleanJc(x.jc);if(jj) jo.jc=jj;if(x.sw===1||x.sw===true) jo.sw=1;if(+x.ng===1) jo.ng=1;if(+x.mx===1) jo.mx=1;if(typeof x.lbl==='string'&&x.lbl.trim()) jo.lbl=x.lbl.replace(/\s+/g,' ').trim().slice(0,20);
+          // build 318: the universal joystick: vehicle (car, tank, custom), a second drive channel, a custom map
+          if(!jo.mx){var jv=x.vh==='tank'||x.vh==='own'||x.vh==='car'?x.vh:(jo.m==='tank'?'tank':'car');jo.vh=jv;if(jv==='tank') jo.m='tank';else jo.m='axis';
+            var j2=Math.round(+x.c2);jo.c2=j2>=0&&j2<NMAX&&j2!==ja&&j2!==jb?j2:-1;
+            if(x.vh===undefined&&jv==='car'&&jo.c2<0&&C0Mi(ja)&&ja%PER===0&&jb===ja+2) jo.c2=ja+1;
+            if(jv==='own') jo.mp=cleanMimap(x.mp)}
+          out.push(jo)}
       }else if(x.k==='d'){
         var da=Math.round(+x.c), db=Math.round(+x.d), dc=Math.round(+x.e), dd=Math.round(+x.f);
         if(da>=0&&da<NMAX&&dc>=0&&dc<NMAX&&db>=-1&&db<NMAX&&dd>=-1&&dd<NMAX){var dobj={k:'d',c:da,d:db,e:dc,f:dd,m:x.m==='tank'?'tank':'axis',w:2,hold:x.hold===true},dj=cleanJc(x.jc);if(dj) dobj.jc=dj;out.push(dobj)}
@@ -573,7 +581,7 @@ try{
     d.layout='board';
     // old 'Speed' setting (x0.4 / x0.7) multiplied the power limit; fold it in once and drop it
     if(c.speed==='slow'||c.speed==='normal') d.limit=Math.max(10,Math.round(d.limit*(c.speed==='slow'?0.4:0.7)));
-    d.board=cleanBoard(c.board);
+    CLEAN_HUBT=d.hubT||null;d.board=cleanBoard(c.board);CLEAN_HUBT=null;
     if(c.dgv!==2) d.board.forEach(function(it){if(it.g) it.g=it.g.map(function(q){return q*2})});
     var tl=(c.tilt&&typeof c.tilt==='object')?c.tilt:{};
     d.tilt={on:tl.on===true,sens:pickOf(tl.sens,[30,45,60],45),inv:tl.inv===true,all:tl.all===true,dz:Math.round(num(tl.dz,0,15,4)),ex:Math.round(num(tl.ex,0,80,0)),c0:(typeof tl.c0==='number'&&isFinite(tl.c0)&&Math.abs(tl.c0)<=180)?Math.round(tl.c0*10)/10:null};
