@@ -324,7 +324,9 @@ try{
           if(!jo.mx){var jv=x.vh==='tank'||x.vh==='own'||x.vh==='car'?x.vh:(jo.m==='tank'?'tank':'car');jo.vh=jv;if(jv==='tank') jo.m='tank';else jo.m='axis';
             var j2=Math.round(+x.c2);jo.c2=j2>=0&&j2<NMAX&&j2!==ja&&j2!==jb?j2:-1;
             if(x.vh===undefined&&jv==='car'&&jo.c2<0&&C0Mi(ja)&&ja%PER===0&&jb===ja+2) jo.c2=ja+1;
-            if(jv==='own') jo.mp=cleanMimap(x.mp);
+            if(jv==='own') jo.mp=cleanMitilt(x.mp);
+            // build 326: Custom's fourth output (shown when the model has a C1)
+            var j3=Math.round(+x.c3);if(jv==='own'&&j3>=0&&j3<NMAX&&j3!==ja&&j3!==jb&&j3!==jo.c2) jo.c3=j3;
             // build 322: a Tank keeps the steering channel it had as a Car, for when it goes back to Car
             if(jv==='tank'){var js=Math.round(+x.sd);if(js>=0&&js<NMAX) jo.sd=js}}
           out.push(jo)}
@@ -579,6 +581,8 @@ try{
     d.mimap=cleanMimap(c.mimap);
     // build 324: Tilt drive's own setting (Tilt setting page); it starts as the Stick setting was, so nothing changes
     d.mitilt=cleanMitilt(c.mitilt||c.mimap);
+    // build 326: the Mi hub Tilt drive drives (slot), -1 = the C1 if there is one, else the first Mi hub
+    d.mith=(+c.mith===0||+c.mith===1||+c.mith===2)&&+c.mith<HMAX?+c.mith:-1;
     d.misv=HSLOTS.map(function(k){return cleanMisv(Array.isArray(c.misv)?c.misv[k]:null)});
     d.mipw=HSLOTS.map(function(){return 0}); // build 319: Port test left the Mi box
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
@@ -791,6 +795,8 @@ try{
   // build 324: 31 = Mi Builder C1 (Bluetooth name Mi_Builder_C1B): the same link and messages, outputs A-D, servo on channel E
   function isMi(s){return !!C.hubT&&(C.hubT[s]===30||C.hubT[s]===31)}
   function isC1(s){return !!C.hubT&&C.hubT[s]===31}
+  // build 326: the model has a Mi Builder C1 in use (Custom joystick gets a fourth output)
+  function anyC1(){return activeSlots().some(function(s){return isC1(s)})}
   // build 324: the channel that drives a Mi hub's servo: C on the 01 / 03 hubs, E on the C1
   function miSvCh(s){return s*PER+(isC1(s)?4:2)}
   // build 273: only the Mould King H4.0 / H6.0 hubs (stall protection, their own end stops)

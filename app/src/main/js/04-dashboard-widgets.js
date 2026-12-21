@@ -353,7 +353,7 @@
   }
   // ---- Edit mode pro: duplicate a widget, select several and move them together, TalkBack labels ----
   var BD_SEL=[];
-  function bdChans(){var u={};C.board.forEach(function(o){['c','c2','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u[o[k]]=1});if(Array.isArray(o.t)) o.t.forEach(function(z){u[z.c]=1})});return u}
+  function bdChans(){var u={};C.board.forEach(function(o){['c','c2','c3','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u[o[k]]=1});if(Array.isArray(o.t)) o.t.forEach(function(z){u[z.c]=1})});return u}
   function bdDup(it){
     if(it.k==='e'){toast('There is only one emergency stop.');return}
     var q=C.board.indexOf(it);if(q<0) return;
@@ -384,7 +384,7 @@
     var k=it.k,tk=it.m==='tank';
     if(k==='m') return (Array.isArray(it.t)?it.t:[]).map(function(z,j){return {k:'t'+j,l:'Channel '+(j+1)}});
     // build 318: universal joystick: Car = Drive (one or two motors) + Steer; Custom = three outputs
-    if(k==='j'&&!it.mx&&it.vh==='own') return [{k:'c',l:'Output 1'},{k:'c2',l:'Output 2',none:1},{k:'d',l:'Output 3',none:1}];
+    if(k==='j'&&!it.mx&&it.vh==='own') return [{k:'c',l:'Output 1'},{k:'c2',l:'Output 2',none:1},{k:'d',l:'Output 3',none:1}].concat(anyC1()?[{k:'c3',l:'Output 4',none:1}]:[]);
     if(k==='j'&&!it.mx&&!tk) return [{k:'c',l:'Drive'},{k:'c2',l:'Drive (second motor)',none:1},{k:'d',l:'Steer',none:1}];
     if(k==='j') return tk?[{k:'c',l:'Left motor'},{k:'d',l:'Right motor',none:1}]:[{k:'c',l:'Up / down'},{k:'d',l:'Left / right',none:1}];
     if(k==='d') return tk?[{k:'c',l:'Left stick: left motor'},{k:'d',l:'Left stick: right motor',none:1},{k:'e',l:'Right stick: left motor'},{k:'f',l:'Right stick: right motor',none:1}]
@@ -401,7 +401,7 @@
   function chIsT(k){return /^t\d$/.test(k)}
   function chGet(it,k){if(chIsT(k)){var z=it.t[+k.charAt(1)];return z?z.c:-1}return typeof it[k]==='number'?it[k]:-1}
   function chPut(it,k,v){if(chIsT(k)){var j=+k.charAt(1);it.t[j].c=v;if(!j) it.c=v}else it[k]=v}
-  function chOfIt(o){var u=[];['c','c2','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u.push(o[k])});
+  function chOfIt(o){var u=[];['c','c2','c3','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u.push(o[k])});
     if(Array.isArray(o.cs)) o.cs.forEach(function(q){if(q>=0) u.push(q)});if(Array.isArray(o.t)) o.t.forEach(function(z){if(z&&typeof z.c==='number') u.push(z.c)});return u}
   function chUsers(v,me){var r=[];C.board.forEach(function(o){if(o!==me&&chOfIt(o).indexOf(v)>=0) r.push(chName(o))});return r}
   // the core change, no questions asked; false when it is not allowed
@@ -455,7 +455,7 @@
   function chMk(tag,txt,cls){var e=document.createElement(tag);if(txt) e.textContent=txt;if(cls) e.className=cls;return e}
   function chHubRow(slots,hub,fn){
     var hr=chMk('div','','chp-h');
-    slots.forEach(function(s){var b=chMk('button','','btn');b.type='button';b.appendChild(chMk('span','Hub'));b.appendChild(document.createTextNode(' M'+(C.hubs[s]+1)));
+    slots.forEach(function(s){var b=chMk('button','','btn');b.type='button';b.appendChild(chMk('span','Hub'));b.appendChild(document.createTextNode(' M'+(C.hubs[s]+1)+(isMi(s)?(isC1(s)?' \u00b7 C1':' \u00b7 Mi'):'')));if(isMi(s)) hr.classList.add('chp-mi');
       b.setAttribute('aria-pressed',String(s===hub));b.addEventListener('click',function(e){e.stopPropagation();fn(s)});hr.appendChild(b)});
     return hr;
   }
@@ -479,12 +479,14 @@
       }else bx.appendChild(chMk('div',role.l,'chp-t'));
       if(slots.length>1) bx.appendChild(chHubRow(slots,hub,function(s){hub=s;paint()}));
       var g=chMk('div','','chp-g');
-      for(var q=0;q<PER;q++)(function(i){
-        var b=chMk('button','','btn');b.type='button';b.appendChild(chMk('b',L[q]));b.appendChild(chMk('small',C.ch[i].name));
+      // build 326 (Azim: a C1 has four channels): a C1 shows its own channels only, A, B, C, D and the servo (SV)
+      var nq=isC1(hub)?5:PER;
+      for(var q=0;q<nq;q++)(function(i,q){
+        var b=chMk('button','','btn');b.type='button';b.appendChild(chMk('b',isC1(hub)&&i===miSvCh(hub)?'SV':L[q]));b.appendChild(chMk('small',vehChName(i)));
         var us=chUsers(i,it);if(us.length) b.classList.add('used');
         b.setAttribute('aria-pressed',String(i===cur));b.setAttribute('aria-label',tagOf(i)+' · '+C.ch[i].name);
         b.addEventListener('click',function(e){e.stopPropagation();close();chApply(it,rk,i)});g.appendChild(b);
-      })(hub*PER+q);
+      })(hub*PER+q,q);
       bx.appendChild(g);
       var ft=chMk('div','','chp-f');
       if(role.none){var nb=chMk('button','None','btn');nb.type='button';nb.setAttribute('aria-pressed',String(cur<0));nb.addEventListener('click',function(e){e.stopPropagation();close();chApply(it,rk,-1)});ft.appendChild(nb)}
@@ -514,7 +516,7 @@
       var ls=chMk('div','','chl-l');
       var row=function(i){
         var b=chMk('button','','chl-r');b.type='button';
-        b.appendChild(chMk('i',i>=0?tagOf(i):'–','bdw-chip'));b.appendChild(chMk('span',i>=0?C.ch[i].name:'None','chl-n'));
+        b.appendChild(chMk('i',i>=0?tagOf(i):'–','bdw-chip'));b.appendChild(chMk('span',i>=0?vehChName(i):'None','chl-n'));
         var us=i>=0?chUsers(i,it):[],em=chMk('em','','chl-u');
         if(i===cur){em.appendChild(chMk('span','✓ this widget'));em.className='chl-u me';b.classList.add('me')}
         else if(us.length){em.appendChild(chMk('span',us[0]));if(us.length>1) em.appendChild(document.createTextNode(' +'+(us.length-1)));em.className='chl-u used'}
@@ -522,7 +524,7 @@
         b.appendChild(em);b.setAttribute('aria-pressed',String(i===cur));
         b.addEventListener('click',function(){ov.remove();if(i!==cur) pick(i)});ls.appendChild(b);
       };
-      for(var q=0;q<PER;q++) row(hub*PER+q);
+      for(var q=0;q<(isC1(hub)?5:PER);q++) row(hub*PER+q);
       if(role.none) row(-1);
       bx.appendChild(ls);
       bx.appendChild(chMk('p','Channel settings (name, reverse, limit) stay with each channel.','note'));
@@ -897,7 +899,7 @@
         var jmx=!!it.mx, jax=jmx&&it.jc&&it.jc.ax==='x'?'x':'y';
         bdHead(el,(it.m==='tank'?'Tank':'Stick')+' · '+tagOf(it.c)+(it.d>=0?'+'+tagOf(it.d):''),it,false);
         // build 318: the universal joystick's title says its vehicle and its chip its drive channels (A+B)
-        if(!jmx&&it.vh){var vh0=el.querySelector('.bdw-h'),vsp=vh0&&vh0.querySelector('span'),vdr=(it.vh==='tank'?[it.c,it.d]:it.vh==='own'?[it.c,it.c2,it.d]:[it.c,it.c2]).filter(function(q){return q>=0});
+        if(!jmx&&it.vh){var vh0=el.querySelector('.bdw-h'),vsp=vh0&&vh0.querySelector('span'),vdr=(it.vh==='tank'?[it.c,it.d]:it.vh==='own'?[it.c,it.c2,it.d].concat(anyC1()?[it.c3]:[]):[it.c,it.c2]).filter(function(q){return q>=0});
           if(vsp){var vch=vsp.querySelector('.bdw-chip');if(vch&&it.vh!=='tank'&&it.c2>=0) vch.textContent=vdr.map(tagOf).join('+');
             // a stick with no name keeps its channel names as its title (build 158)
             if(it.lbl){[].slice.call(vsp.childNodes).forEach(function(n){if(n.nodeType===3) n.remove()});vsp.appendChild(document.createTextNode((it.lbl||'Stick')+' \u00b7 '+({car:'Car',tank:'Tank',own:'Custom'})[it.vh]))}}}
@@ -2485,7 +2487,7 @@
       case 'g':add(it.c,'l');break;
       case 'l':case 'a':add(it.c,'lt');break;
       case 't':add(it.c,it.y==='led'||it.y==='blink'?'lt':'m');break;
-      case 'j':case 'dp':add(it.c,'l');add(it.c2,'l');add(it.d,it.vh==='own'?'m':tank?'l':'sv');break;
+      case 'j':case 'dp':add(it.c,'l');add(it.c2,'l');add(it.d,it.vh==='own'?'m':tank?'l':'sv');if(it.vh==='own'&&anyC1()) add(it.c3,'m');break;
       case 'd':add(it.c,'l');add(it.d,tank?'l':'sv');add(it.e,'m');add(it.f,'m');break;
       case 'w':add(it.c,'m');add(it.d,'m');break;
       case 's':case 'b':case 'u':case 'y':case 'v':case 'xy':case 'xf':add(it.c,'m');if(it.k==='xy'||it.k==='xf') add(it.d,'m');break;

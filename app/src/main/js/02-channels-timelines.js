@@ -1318,7 +1318,7 @@
     // that Car, then Tank, then Car lost Steer)
     if(v==='tank'&&was!=='tank'){if(it.c2>=0){it.sd=it.d;it.d=it.c2;it.c2=-1}}
     else if(was==='tank'&&v!=='tank'&&it.d>=0){it.c2=it.d;var sd=typeof it.sd==='number'?it.sd:-1;it.d=sd>=0&&sd!==it.c&&sd!==it.c2?sd:-1;delete it.sd}
-    if(v==='own'&&!it.mp) it.mp=cleanMimap({u:[1,1,0],d:[-1,-1,0],l:[0,0,-1],r:[0,0,1]});
+    if(v==='own'&&!it.mp) it.mp=cleanMitilt({u:[1,1,0],d:[-1,-1,0],l:[0,0,-1],r:[0,0,1]});
     save();if(typeof syncBoard==='function') syncBoard()}
   // a Mi hub's servo slot (channel C/D) is named by its servo number, as the official app's "Steering motor19"
   function vehChName(v){var s=(v/PER)|0;try{if(typeof isMi==='function'&&isMi(s)&&v===miSvCh(s)){var n=miSv(s).n;if(n>=0) return 'Servo '+miSvName(n)}}catch(e){}return C.ch[v].name}
@@ -1331,20 +1331,23 @@
       b.addEventListener('click',function(){if(it.vh===q[0]) return;vehSet(it,q[0]);feedback('tap');again()});cards.appendChild(b)});
     box.appendChild(cards);
     // the outputs: tap a chip to pick its channel (the same list as the channel chip on the widget)
-    var rows=it.vh==='tank'?[['Drive',[['c','Left wheel'],['d','Right wheel']]]]:it.vh==='own'?[['Outputs',[['c','Output 1'],['c2','Output 2'],['d','Output 3']]]]:[['Drive',[['c','Drive'],['c2','Second motor']]],['Steer',[['d','Steer']]]];
-    rows.forEach(function(rw){var r=mk('div','','veh-row');r.appendChild(mk('span',rw[0],'veh-rl'));
+    // build 326 (approved sketch sketch/mi-326): with a C1 in the model, Custom has a fourth output
+    var o4=it.vh==='own'&&anyC1(),OUTS=[['c','Output 1'],['c2','Output 2'],['d','Output 3']].concat(o4?[['c3','Output 4']]:[]);
+    var rows=it.vh==='tank'?[['Drive',[['c','Left wheel'],['d','Right wheel']]]]:it.vh==='own'?[['Outputs',OUTS]]:[['Drive',[['c','Drive'],['c2','Second motor']]],['Steer',[['d','Steer']]]];
+    rows.forEach(function(rw){var r=mk('div','','veh-row'+(o4?' veh-o4':''));r.appendChild(mk('span',rw[0],'veh-rl'));
       rw[1].forEach(function(o){var v=typeof it[o[0]]==='number'?it[o[0]]:-1,b=mk('button','','btn ws-chb'),nmv=v>=0?vehChName(v):'';b.type='button';b.setAttribute('aria-label',rw[0]+': '+(v>=0?tagOf(v)+' '+nmv:'none'));
         b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?nmv:(o[0]==='c2'?'Add a second motor':'None'),'ws-chn'));
         b.addEventListener('click',function(){chList(it,o[0],function(nv){chApply(it,o[0],nv,again)})});r.appendChild(b)});
       box.appendChild(r)});
     // Custom: what each direction does to each output (the old Mi Stick setting, now on the joystick itself)
-    if(it.vh==='own'){var T=it.mp||cleanMimap(null),g=mk('div','','mic-grid mic-g3 veh-grid'),nm=function(k){var v=it[k];return v>=0?tagOf(v):'\u2013'};
-      g.appendChild(mk('span',''));[['c','Output 1'],['c2','Output 2'],['d','Output 3']].forEach(function(o){g.appendChild(mk('span',nm(o[0]),'mic-hd'))});
+    if(it.vh==='own'){var T=cleanMitilt(it.mp),g=mk('div','','mic-grid mic-g3 veh-grid'+(o4?' veh-g4':'')),nm=function(k){var v=it[k];return v>=0?tagOf(v):'\u2013'};
+      // four outputs: under each direction the outputs go two to a line, each with its channel above it, and the short words
+      if(!o4){g.appendChild(mk('span',''));OUTS.forEach(function(o){g.appendChild(mk('span',nm(o[0]),'mic-hd'))})}
       [['u','Up'],['d','Down'],['l','Left'],['r','Right']].forEach(function(dr){g.appendChild(mk('span',dr[1],'mic-dir'));
-        [0,1,2].forEach(function(i){var sg=mk('div','','mic-seg');sg.setAttribute('role','group');sg.setAttribute('aria-label',dr[1]+', output '+(i+1));
-          [[1,'Forward'],[-1,'Reverse'],[0,'Off']].forEach(function(v){var b=mk('button',v[1],v[0]===0?'off':'');b.type='button';b.setAttribute('aria-pressed',String(T[dr[0]][i]===v[0]));
-            b.addEventListener('click',function(){it.mp=cleanMimap(it.mp);it.mp[dr[0]][i]=v[0];save();feedback('tap');again()});sg.appendChild(b)});
-          g.appendChild(sg)})});
+        OUTS.forEach(function(o,i){var sg=mk('div','','mic-seg');sg.setAttribute('role','group');sg.setAttribute('aria-label',dr[1]+', output '+(i+1));sg.setAttribute('data-k',dr[0]+i);
+          [[1,o4?'Fwd':'Forward','Forward'],[-1,o4?'Rev':'Reverse','Reverse'],[0,'Off','Off']].forEach(function(v){var b=mk('button',v[1],v[0]===0?'off':'');b.type='button';b.setAttribute('aria-label',v[2]);b.setAttribute('aria-pressed',String(T[dr[0]][i]===v[0]));
+            b.addEventListener('click',function(){it.mp=cleanMitilt(it.mp);it.mp[dr[0]][i]=v[0];save();feedback('tap');again()});sg.appendChild(b)});
+          if(o4){var cell=mk('div','','mic-cell');cell.appendChild(mk('span',nm(o[0]),'mic-cap'));cell.appendChild(sg);g.appendChild(cell)}else g.appendChild(sg)})});
       box.appendChild(g)}
     box.appendChild(mk('p','The same for Mould King, LEGO and Mi hubs. Drive takes one or two channels, Steer a servo or a steering motor.','veh-note'));
     return box}

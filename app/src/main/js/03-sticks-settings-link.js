@@ -1747,7 +1747,7 @@
     // build 318: universal joystick, Custom: each direction gives forward, reverse or off to output 1 and 2 and the
     // third output (left, right or off), as the Mi Stick setting did
     if(bo.vh==='own'&&bo.mp){var T=bo.mp,o=function(i){return clamp((y>0?y*T.u[i]:-y*T.d[i])+(x>0?x*T.r[i]:-x*T.l[i]),-1,1)*z*100};
-      setT(it.c,o(0),false);if(bo.c2>=0) setT(bo.c2,o(1),false);if(it.d>=0) setT(it.d,o(2),false);return}
+      setT(it.c,o(0),false);if(bo.c2>=0) setT(bo.c2,o(1),false);if(it.d>=0) setT(it.d,o(2),false);if(bo.c3>=0&&anyC1()) setT(bo.c3,o(3),false);return}
     if(it.m==='axis'){va=y;vb=x}else{va=clamp(y+x,-1,1);vb=clamp(y-x,-1,1)}
     va*=z;vb*=z;
     setT(it.c,va*100,false);

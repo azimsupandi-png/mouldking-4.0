@@ -7,6 +7,9 @@
   var MIC_IC={sl:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
     tilt:'<rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-20 12 12)"/><path d="M3 18a9 9 0 0 1 2-7"/><path d="M21 6a9 9 0 0 1-2 7"/>'};
   function micSlot(){var s=activeSlots().filter(function(q){return isMi(q)})[0];return s===undefined?-1:s}
+  // build 326 (Azim's photo: Tilt setting showed the first Mibot with a C1 connected): the hub Tilt drive drives is
+  // the one picked on the Tilt setting page, else the C1 if there is one, else the first Mi hub
+  function micTiltSlot(){var s=C.mith;if(s>=0&&slotOn(s)&&isMi(s)) return s;var a=activeSlots().filter(function(q){return isMi(q)}),c=a.filter(function(q){return isC1(q)})[0];return c!==undefined?c:(a.length?a[0]:-1)}
   function micBtns(id){
     var w=document.createElement('span');w.className='mic-tb';w.id=id;
     // build 318: Stick setting moved onto the joystick (Joystick settings > Vehicle > Custom); only Tilt drive stays here
@@ -104,7 +107,7 @@
   function micShape(d){var a=Math.abs(d);if(a<=MIC_DZ) return 0;return (d<0?-1:1)*Math.min(1,(a-MIC_DZ)/(MIC_FULL-MIC_DZ))}
   function micTiltToggle(){if(MIC.tilt) micTiltClose(); else micTiltOpen()}
   function micTiltOpen(){
-    var s=micSlot();if(s<0) return;micSetClose();
+    var s=micTiltSlot();if(s<0) return;micSetClose();
     MIC.slot=s;MIC.zero=null;
     if(NB&&NB.tilt){try{NB.tilt(true)}catch(e){}}
     // build 323: the screen stays as it is (upright or sideways) while Tilt drive is open; X gives rotation back
@@ -137,7 +140,7 @@
   }
   function micTiltStep(){
     var o=MIC.tilt;if(!o) return;var s=MIC.slot,a=s*PER,b=a+1;
-    if(micSlot()!==s||document.hidden){micTiltClose();return}
+    if(micTiltSlot()!==s||document.hidden){micTiltClose();return}
     var none=o.querySelector('.mic-none');none.hidden=!!TILT.has;
     var x=0,y=0,g=[0,0];
     if(TILT.has){var r=micGrav();if(!MIC.zero) MIC.zero=r;g=[r[0]-MIC.zero[0],r[1]-MIC.zero[1]];x=micShape(g[0]);y=micShape(g[1])}
@@ -155,12 +158,18 @@
   /* ---- build 324: Tilt setting (approved sketch sketch/mi-324): what each tilt does to motor A, motor B and the servo ---- */
   var MIC_TDIR=[['u','Forward',0],['d','Back',180],['l','Left',270],['r','Right',90]];
   function micTsOpen(){
-    var s=MIC.slot>=0?MIC.slot:micSlot();if(s<0) return;micTsClose();
+    var s=MIC.slot>=0?MIC.slot:micTiltSlot();if(s<0) return;micTsClose();
     // build 325 (approved sketch sketch/mi-325): a Mi Builder C1 also has Motor C and Motor D columns
     var c1=isC1(s),hsv=miSv(s).n>=0;
     var o=micPage('micTs','Tilt setting',hubLabel(s)+' \u00b7 what each tilt does to '+(c1?'motors A to D'+(hsv?' and the servo':''):'motor A, motor B and the servo'));
     if(MIC.tilt) o.style.top=MIC.tilt.style.top;
     o.querySelector('.mic-x').addEventListener('click',micTsClose);
+    // build 326: which Mi hub Tilt drive drives, when the model has more than one
+    var mis=activeSlots().filter(function(q){return isMi(q)});
+    if(mis.length>1){var hr=document.createElement('div');hr.className='mic-hr';hr.innerHTML='<span>Tilt drive drives</span>';
+      mis.forEach(function(q){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent='M'+(C.hubs[q]+1)+' \u00b7 '+(isC1(q)?'C1':'Mi');b.setAttribute('aria-pressed',String(q===s));
+        b.addEventListener('click',function(){if(q===s) return;C.mith=q;save();feedback('tap');var tl=!!MIC.tilt;micTsClose();if(tl){micTiltClose();micTiltOpen()}micTsOpen()});hr.appendChild(b)});
+      o.appendChild(hr)}
     var card=document.createElement('div');card.className='mic-card';var g=document.createElement('div');g.className='mic-grid';
     var cols=c1?(hsv?[0,1,3,4,2]:[0,1,3,4]):(hsv?[0,1,2]:[0,1]),cn={0:'A',1:'B',3:'C',4:'D'};
     if(hsv||c1) g.classList.add('mic-g3');if(c1) g.classList.add(hsv?'mic-g5':'mic-g4');
@@ -228,6 +237,14 @@
     '.veh-card b{display:block;font-size:14px;margin:6px 0 3px}.veh-card small{display:block;color:#8a93a0;font-size:11.5px;line-height:1.3}.veh-card.on{border-color:#ffc400;background:rgba(255,196,0,.1)}.veh-card.on b{color:#ffc400}.veh-card svg{width:34px;height:34px;display:block}'+
     '.veh-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.veh-rl{width:44px;font-size:13px;font-weight:700;color:#d5d9df}.veh-row .ws-chb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:8px 10px}.veh-row .bdw-chip{position:static}'+
     '.veh-grid{margin-top:10px}.veh-note{margin:8px 0 0;color:#8a93a0;font-size:12px}'+
+    /* build 326 (approved sketch sketch/mi-326): Tilt setting hub row; Custom with four outputs (C1); C1 channel list */
+    '.mic-hr{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}.mic-hr>span{color:#8a93a0;font-size:12px;font-weight:600;margin-right:2px}'+
+    '.mic-hr .btn{min-height:36px;padding:0 14px;border-radius:999px;font-weight:700}.mic-hr .btn[aria-pressed=true]{background:#ffc400;color:#111;border-color:#ffc400}'+
+    '@media (max-width:560px){.mic-hr>span{flex-basis:100%}.mic-hr .btn{padding:0 12px}}'+
+    '.veh-row.veh-o4{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}.veh-row.veh-o4 .ws-chb:nth-of-type(3){grid-column:2}'+
+    '.veh-grid.veh-g4{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 10px}.veh-g4 .mic-dir{grid-column:1/-1;margin-top:6px}'+
+    '.veh-g4 .mic-cell{display:flex;flex-direction:column;gap:2px;min-width:0}.veh-g4 .mic-cap{display:block;font-size:11px;color:#8a93a0;font-weight:600;padding-left:4px}.veh-g4 .mic-seg button{padding:7px 0}'+
+    '#chPop .chp-h.chp-mi .btn{white-space:nowrap;font-size:13px;padding-left:6px;padding-right:6px}'+
     '.mic-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px 10px;align-items:center}.mic-grid.mic-g3{grid-template-columns:auto 1fr 1fr 1fr}.mic-hd{color:#8a93a0;font-size:12px;font-weight:600;text-align:center}'+
     '.mic-dir{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap}.mic-dir svg{width:18px;height:18px;fill:#ffd84a}'+
     '.mic-seg{display:flex;border:1px solid #3a414d;border-radius:12px;overflow:hidden;background:#0f1217;min-width:0}'+
