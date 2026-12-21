@@ -7257,23 +7257,15 @@ async def t_b309_mi(b):
         r = await pg.evaluate("(function(){var b=document.getElementById('miBox');return [b.hidden,b.querySelector('.lg-top b').textContent,b.querySelector('.lg-st').textContent,[...b.querySelectorAll('.hst-row')].filter(e=>/Drive/.test(e.textContent))[0].querySelector('select').value,document.getElementById('lgBox').hidden]})()")
         check('309 %dpx Settings, Hubs: the Mi box shows battery and volts, drive reading Throttle + turn, no LEGO box' % w, r[0] is False and 'Mi Robot Builder' in r[1] and '52%' in r[2] and '11.59 V' in r[2] and r[3] == '0' and r[4] is True, r)
         await pg.evaluate("window.__hi[0].wr=[120,0];window.__hi[0].wm=0"); await pg.wait_for_timeout(1800)
-        r = await pg.evaluate("(function(){var b=document.getElementById('miBox'),s=[...b.querySelectorAll('.hst-row')].map(e=>e.querySelector('span').textContent+'='+e.querySelector('select').value);return [s,(b.querySelector('.mi-wr')||{}).textContent]})()")
-        # build 313: settings saved by 311/312 (with response, armed) go back to build 309's way once
-        check('313 %dpx Arm motors Off and Write mode Without response by default (312 settings reset), and the writes count shows' % w, 'Arm motors=0' in r[0] and 'Write mode=1' in r[0] and 'Robot type=0' in r[0] and r[1] == 'Writes: 120 accepted \u00b7 0 refused', r)
-        r = await pg.evaluate("[__t.C.mi313,JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.mi313]")
-        check('313 %dpx the reset to build 309\'s way happens once and is saved' % w, r[0] == 1, r)
-        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Write mode/.test(e.textContent))[0].querySelector('select');e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
-        r = await pg.evaluate("[__t.C.miwm[0],JSON.parse(mk6HallCfg()).mi[0].wm]")
-        check('311 %dpx Write mode With response is kept and sent to the app' % w, r == [0, 0], r)
-        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Write mode/.test(e.textContent))[0].querySelector('select');e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
-        # build 312: Arm motors On is kept and sent; a typed message goes to the app
-        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Arm motors/.test(e.textContent))[0].querySelector('select');e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
-        r = await pg.evaluate("[__t.C.miarm[0],JSON.parse(mk6HallCfg()).mi[0].arm]")
-        check('312 %dpx Arm motors On is kept and sent to the app' % w, r == [1, 1], r)
-        await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Arm motors/.test(e.textContent))[0].querySelector('select');e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(500)
-        await pg.evaluate("window.MK6Bridge.hubSendRaw=function(h,t){window.__raw=[h,t];return true};var d=document.querySelector('#miBox .mi-raw');d.open=true;d.dispatchEvent(new Event('toggle'));var i=d.querySelector('input');i.value='02 05 01 01';i.dispatchEvent(new Event('input'));d.querySelector('button').click()"); await pg.wait_for_timeout(300)
-        r = await pg.evaluate("window.__raw")
-        check('312 %dpx Send a message passes the typed bytes to the app' % w, r == [0, '02 05 01 01'], r)
+        # build 319: the old test tools are gone; settings saved by 311/312 (with response, armed) are back to build 309's way
+        r = await pg.evaluate("(function(){var b=document.getElementById('miBox');return [[...b.querySelectorAll('.hst-row')].map(e=>e.querySelector('span').textContent).join(','),!!b.querySelector('.mi-port,.mi-wr,.mi-raw,.mi-chip'),__t.C.miwm[0],__t.C.miarm[0],JSON.parse(mk6HallCfg()).mi[0]]})()")
+        check('319 %dpx the Mi box has no Arm motors, Write mode, writes count or Port test, and talks the build 309 way' % w,
+              r[0] == 'Robot type,Drive reading' and r[1] is False and r[2] == 1 and r[3] == 0 and r[4]['wm'] == 1 and r[4]['arm'] == 0 and r[4]['pw'] == 0, r)
+        r = await pg.evaluate("(function(){var h=document.querySelector('#miBox .mi-bal');return h?[...h.querySelectorAll('li')].map(l=>l.textContent):[]})()")
+        check('319 %dpx Balancing robot shows how to use it: wheels A and B, the hub keeps its balancing, Test drive reading, Car Drive A Steer B or Tank' % w,
+              len(r) == 4 and 'right wheel on B' in r[0] and 'own balancing on' in r[1] and 'Test drive reading' in r[2] and 'Drive A, Steer B' in r[3] and 'Vehicle Tank' in r[3], r)
+        r = await pg.evaluate("[...document.querySelectorAll('#miBox p.note')].map(p=>p.textContent).join('|')")
+        check('319 %dpx the old Port test and drive reading notes are gone' % w, 'Port test' not in r and 'Plug the left wheel' not in r and 'never sends the two messages' in r, r)
         await pg.evaluate("document.querySelector('#miBox .mi-test .btn').click()"); await pg.wait_for_timeout(500)
         r = await pg.evaluate("[window.__test,[...document.querySelectorAll('#miBox .mi-ask .btn')].map(b=>b.textContent)]")
         check('309 %dpx Test drive reading asks the app for the test, then asks what the robot did' % w, r[0] == [0] and len(r[1]) == 3 and 'Only wheel A turned' in r[1][1], r)
@@ -7282,39 +7274,12 @@ async def t_b309_mi(b):
         check('309 %dpx Only wheel A turned sets Left wheel + right wheel and sends it to the app' % w, r[0] == 1 and r[1] == [{'h': 0, 'rd': 1, 'wm': 1, 'arm': 0, 'pw': 0, 'rv': 0, 'sn': 25, 'slo': -100, 'shi': 100, 'sac': 1}] and r[2] == '1' and r[3] is False, r)
         over = await pg.evaluate("(function(){var b=document.getElementById('miBox'),bw=b.getBoundingClientRect().right;return [...b.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>bw+1).map(e=>e.tagName+'.'+e.className)})()")
         check('309 %dpx nothing in the Mi box runs past its right edge' % w, over == [], over)
-        # build 310: port test (C and D try motor 3 and 4)
-        await pg.evaluate("window.MK6Bridge.hubMotorTest=function(h,id,d){window.__mt=(window.__mt||[]).concat([[h,id,d]]);return true}")
-        await pg.evaluate("[...document.querySelectorAll('#miBox .mi-chip')][2].click()"); await pg.wait_for_timeout(500)
-        await pg.evaluate("[...document.querySelectorAll('#miBox .mi-prow .btn')][0].click()"); await pg.wait_for_timeout(300)
-        await pg.evaluate("window.__hi[0].pt=[3,0,3];window.__hi[0].rx=['55 02 02 05 03 00 00 00 00 00 00 00 00 00 00 00 00 00 51 aa']"); await pg.wait_for_timeout(1500)
-        r = await pg.evaluate("[window.__mt,[...document.querySelectorAll('#miBox .mi-chip')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join(','),document.querySelector('#miBox .mi-pst').textContent,[...document.querySelectorAll('#miBox .mi-pans .btn')].map(b=>b.textContent).join('|'),document.querySelector('#miBox .mi-rx summary').textContent]")
-        check('310 %dpx port test: C sends motor 3 forward, the hub answer and what-did-you-see buttons show' % w, r[0] and r[0][-1] == [0, 3, 1] and r[1] == 'A:false,B:false,C?:true,D?:false' and 'motor 3 finished' in r[2] and r[3] == 'Port C turned|Another port turned|Nothing moved' and r[4] == 'Messages: > sent, < from the hub (1)', r)
-        await pg.evaluate("[...document.querySelectorAll('#miBox .mi-pans .btn')][2].click()"); await pg.wait_for_timeout(500)
-        await pg.evaluate("[...document.querySelectorAll('#miBox .mi-prow .btn')][2].click()"); await pg.wait_for_timeout(500)
-        r = await pg.evaluate("[document.querySelector('#miBox .mi-pres').textContent,window.__mt.slice(-1)[0]]")
-        check('310 %dpx port test: the result is kept and Stop sends dir 0' % w, '\u2717' in r[0] and r[0].startswith('Results: A') and r[1] == [0, 3, 0], r)
-        over = await pg.evaluate("(function(){var b=document.getElementById('miBox'),bw=b.getBoundingClientRect().right;return [...b.querySelectorAll('.mi-port *')].filter(e=>e.getBoundingClientRect().right>bw+1).map(e=>e.tagName+'.'+e.className)})()")
-        check('310 %dpx nothing in the port test runs past the box' % w, over == [], over)
-        # build 313: Port test way; A by drive message (auto), every port by program, and what each says
-        await pg.evaluate("window.__hi[0].pt=[0,0,-1,0];[...document.querySelectorAll('#miBox .mi-chip')][0].click()"); await pg.wait_for_timeout(1200)
-        r = await pg.evaluate("[[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Port test way/.test(e.textContent)).map(e=>e.querySelector('select').value),document.querySelector('#miBox .mi-pst').textContent]")
-        check('313 %dpx Port test way: auto by default, and port A sends the drive message' % w, r[0] == ['0'] and 'drive message' in r[1], r)
-        await pg.evaluate("window.__hi[0].pt=[1,2,-1,1];window.__hi[0].xy=[160,96]"); await pg.wait_for_timeout(1200)
-        r = await pg.evaluate("document.querySelector('#miBox .mi-pst').textContent")
-        check('313 %dpx port A running by drive message shows X and Y' % w, 'drive message X 160' in r and 'Y 96' in r, r)
-        await pg.evaluate("window.__hi[0].pt=[0,0,-1,0];window.__hi[0].xy=[128,128];var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Port test way/.test(e.textContent))[0].querySelector('select');e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(1200)
-        r = await pg.evaluate("[__t.C.mipw[0],JSON.parse(mk6HallCfg()).mi[0].pw,document.querySelector('#miBox .mi-pst').textContent]")
-        check('313 %dpx Program for every port is kept, sent to the app, and port A says it sends a program' % w, r[0] == 1 and r[1] == 1 and 'short program for motor 1' in r[2], r)
-        await pg.evaluate("window.__hi[0].pt=[1,1,-1,2]"); await pg.wait_for_timeout(1200)
-        r = await pg.evaluate("document.querySelector('#miBox .mi-pst').textContent")
-        check('313 %dpx a program being sent says so' % w, 'sending the program' in r, r)
-        await pg.evaluate("window.__hi[0].pt=[0,0,-1,0];var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Port test way/.test(e.textContent))[0].querySelector('select');e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(600)
-        over = await pg.evaluate("(function(){var b=document.getElementById('miBox'),bw=b.getBoundingClientRect().right;return [...b.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>bw+1).map(e=>e.tagName+'.'+e.className)})()")
-        check('313 %dpx nothing in the Mi box runs past its right edge with Port test way' % w, over == [], over)
         # build 314: Robot type Rover hides the drive reading and its test, shows the note and goes to the app
         await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Robot type/.test(e.textContent))[0].querySelector('select');e.value='1';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(800)
         r = await pg.evaluate("[__t.C.mirv[0],JSON.parse(mk6HallCfg()).mi[0].rv,[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Drive reading/.test(e.textContent)).length,!!document.querySelector('#miBox .mi-test'),(document.querySelector('#miBox .mi-rv')||{}).textContent||'']")
         check('314 %dpx Rover: kept, sent to the app, no drive reading or its test, and the note says balancing goes off' % w, r[0] == 1 and r[1] == 1 and r[2] == 0 and r[3] is False and 'Balancing is switched off' in r[4], r)
+        r = await pg.evaluate("[!!document.querySelector('#miBox .mi-bal'),[...document.querySelectorAll('#miBox p.note')].map(p=>p.textContent).join('|')]")
+        check('319 %dpx Rover: no Balancing robot box, and the note says motors on A and B, one servo on C or D' % w, r[0] is False and 'Rover: motors on A and B, one servo on C or D.' in r[1], r)
         over = await pg.evaluate("(function(){var b=document.getElementById('miBox'),bw=b.getBoundingClientRect().right;return [...b.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>bw+1).map(e=>e.tagName+'.'+e.className)})()")
         check('314 %dpx nothing in the Rover box runs past its right edge' % w, over == [], over)
         await pg.evaluate("var e=[...document.querySelectorAll('#miBox .hst-row')].filter(e=>/Robot type/.test(e.textContent))[0].querySelector('select');e.value='0';e.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(600)
@@ -7464,6 +7429,33 @@ async def t_b317_servo(b):
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 
+async def t_b319_ring(b):
+    """Build 319: on Models, the active model's card keeps only its red ring while its menu is open (Azim's photo:
+    a yellow ring sat over the red one)."""
+    for w, hgt in ((393, 873), (873, 393)):
+        ctx = await b.new_context(viewport={'width': w, 'height': hgt})
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        seed = ("(function(){localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'My board',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[6,6,6],board:[]}},"
+                "{id:'m2',name:'Truck',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[6,6,6],board:[]}}],prefs:{seen:true}}))})();")
+        await pg.add_init_script(STUB + seed)
+        await pg.goto(HTML + '?mk6test')
+        await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(800)
+        tag = '319 %s' % ('sideways' if w > hgt else 'upright')
+        r = await pg.evaluate("(function(){var c=document.querySelector('#mList .v2-mcard.v2on');return getComputedStyle(c).boxShadow})()")
+        check(tag + ': the active card has its red glow when no menu is open', '226, 75, 74' in r, r)
+        await pg.evaluate("window.mk6ModelMenu(0)"); await pg.wait_for_timeout(500)
+        r = await pg.evaluate("(function(){var c=document.querySelector('#mList .v2-mcard.mm-on');return c?[c.classList.contains('v2on'),getComputedStyle(c).boxShadow]:null})()")
+        check(tag + ': with its menu open the active card keeps only the red ring, no yellow ring over it', r and r[0] is True and '255, 196, 0' not in r[1] and '226, 75, 74' in r[1], r)
+        await pg.evaluate("window.mk6ModelMenu(1)"); await pg.wait_for_timeout(500)
+        r = await pg.evaluate("(function(){var c=document.querySelector('#mList .v2-mcard.mm-on');return c?[c.classList.contains('v2on'),getComputedStyle(c).boxShadow]:null})()")
+        check(tag + ': another card with its menu open still shows the yellow ring', r and r[0] is False and '255, 196, 0' in r[1], r)
+        check(tag + ': no page errors', pg.errors == [], pg.errors)
+        await ctx.close()
+
+
 async def t_b318_uni(b):
     """Build 318: the universal joystick: Joystick settings > Vehicle (Car, Tank, Custom) with Drive and Steer, for every hub."""
     for W, H in ((393, 873), (873, 393)):
@@ -7526,7 +7518,7 @@ async def t_b318_uni(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

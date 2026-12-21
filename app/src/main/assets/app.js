@@ -558,9 +558,9 @@ try{
     // build 312: Mi motors armed (mode 1) when connected: 1 on, 0 off
     // build 313: back to build 309's way by default (without response, not armed), the build whose joystick moved Azim's
     // motors; settings saved by 311 and 312 go back to it once (mi313)
-    var mi313=c.mi313===1;
-    d.miwm=HSLOTS.map(function(k){return mi313&&Array.isArray(c.miwm)&&+c.miwm[k]===0?0:1});
-    d.miarm=HSLOTS.map(function(k){return mi313&&Array.isArray(c.miarm)&&+c.miarm[k]===1?1:0});
+    // build 319: Arm motors and Write mode left the Mi box (test tools from 311-312): always build 309's way now
+    d.miwm=HSLOTS.map(function(){return 1});
+    d.miarm=HSLOTS.map(function(){return 0});
     d.mi313=1;
     // build 313: Mi port test way: 0 A, B by drive message and C, D by program; 1 program for every port; 2 turn by angle
     // build 314: Mi robot type: 1 Rover, no balancing (default: Azim's Rover JMJQR03IQI), 0 a robot that balances
@@ -569,7 +569,7 @@ try{
     // (1 forward, -1 reverse, 0 off); the default is the official app's Rover setting
     d.mimap=cleanMimap(c.mimap);
     d.misv=HSLOTS.map(function(k){return cleanMisv(Array.isArray(c.misv)?c.misv[k]:null)});
-    d.mipw=HSLOTS.map(function(k){var v=Array.isArray(c.mipw)?+c.mipw[k]:0;return v===1||v===2?v:0});
+    d.mipw=HSLOTS.map(function(){return 0}); // build 319: Port test left the Mi box
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
     d.pcl=[];for(var cq=0;cq<NMAX;cq++) d.pcl.push(Array.isArray(c.pcl)&&+c.pcl[cq]===50?50:20);
@@ -11356,10 +11356,14 @@ return API;
       if(ok&&d.chg===1){var cw=document.createElement('p');cw.className='mi-warn';cw.textContent='Charger plugged in: the robot locks its motors until you unplug it.';card.appendChild(cw)}
       var rv=miRover(s);
       card.appendChild(lgSel('Robot type',MI_RV,rv?1:0,function(v){miSetRv(s,+v);toast(+v===1?'Rover: balancing off when connected, A left wheel, B right wheel.':'Balancing robot: switch the hub off and on to bring its balancing back.',4500)}));
+      // build 319: how to use a balancing robot (hub 01 standing on two wheels), as sketched
+      if(!rv){var bh=document.createElement('div');bh.className='mi-bal';bh.innerHTML='<b>Balancing robot</b> <span></span><ol><li></li><li></li><li></li><li></li></ol>';
+        bh.querySelector('span').textContent='(hub 01 built on two wheels, as in the official app)';
+        ['Left wheel on A, right wheel on B. Unplug the charger.','Connect. The app leaves the hub\u2019s own balancing on.',
+         'Stand the robot up, leave space in front of it and press Test drive reading. If it rolls forward, keep Throttle + turn; if only wheel A turns, pick Left wheel + right wheel.',
+         'Joystick: Throttle + turn \u2192 Vehicle Car, Drive A, Steer B. Left wheel + right wheel \u2192 Vehicle Tank.'].forEach(function(t,k){bh.querySelectorAll('li')[k].textContent=t});
+        card.appendChild(bh)}
       if(rv){var rn=document.createElement('p');rn.className='mi-rv';rn.textContent='Balancing is switched off when the hub connects (not saved in the hub). Port A = left wheel, B = right wheel.';card.appendChild(rn)}
-      card.appendChild(lgSel('Arm motors',MI_ARM,C.miarm&&C.miarm[s]===1?1:0,function(v){miSetArm(s,+v);toast(+v===0?'Motors not armed, as in build 309.':'Motors armed when connected. In build 312 this stopped the joystick.',3500)}));
-      card.appendChild(lgSel('Write mode',MI_WM,C.miwm&&C.miwm[s]===0?0:1,function(v){miSetWm(s,+v);toast(+v===1?'Write mode: without response.':'Write mode: with response.',3000)}));
-      if(ok&&Array.isArray(d.wr)){var wr=document.createElement('p');wr.className='mi-wr';wr.textContent='Writes: '+d.wr[0]+' accepted \u00b7 '+d.wr[1]+' refused';if(d.wr[1]>0) wr.classList.add('bad');card.appendChild(wr)}
       if(!rv) card.appendChild(lgSel('Drive reading',MI_RD,rd,function(v){miSetRd(s,+v);MI.ask[s]=false;toast(+v===1?'Drive reading: left wheel + right wheel.':'Drive reading: throttle + turn.',3000)}));
       // the test, and after it the two answers
       var tr=document.createElement('div');tr.className='mi-test';
@@ -11375,15 +11379,11 @@ return API;
         nb.addEventListener('click',function(){MI.ask[s]=false;MI.k='';toast('Check that motors are on A and B, the charger is unplugged and the robot is switched on, then test again.',6000)});q.appendChild(nb);
         card.appendChild(q)}
       miServoBox(card,s,d,ok);
-      miPortBox(card,s,d,ok);
       bx.appendChild(card)});
     // build 315: the drive reading note only for a balancing robot (a Rover has no drive reading test)
-    var n0=document.createElement('p');n0.className='note';n0.textContent='Rover: plug motors into A and B only. Motors on C and D can make the joystick stop answering.';
+    var n0=document.createElement('p');n0.className='note';n0.textContent='Rover: motors on A and B, one servo on C or D.';
     if(sl.some(function(s){return miRover(s)})) bx.appendChild(n0);
-    var n1=document.createElement('p');n1.className='note';
-    n1.textContent='Plug the left wheel into A and the right wheel into B. Test drive reading sends X forward for 1 second with Y in the middle: give the robot space in front of it. If it rolls forward, keep Throttle + turn. If only wheel A turns, pick Left wheel + right wheel. A stick mixed to A and B drives the same way in both.';
-    var n3=document.createElement('p');n3.className='note';n3.textContent='Port test moves A or B with the drive message, the way the joystick moved them in build 309. C and D get a short program for motor 3 or 4, the way the official app moves a motor: that is a guess, so tell Claude what moved and send a picture of the Messages list.';
-    if(sl.some(function(s){return !miRover(s)})) bx.appendChild(n1);bx.appendChild(n3);
+    // build 319: the old drive reading and Port test notes left (the Balancing robot box says how)
     var n2=document.createElement('p');n2.className='note';n2.textContent='The app never sends the two messages that can start the motors by themselves or erase the robot\u2019s balance calibration.';bx.appendChild(n2);
   }
   // build 317: the servo on port C or D (one), as the official app's Steering setting: its number, its turn range, back to
@@ -11494,6 +11494,7 @@ return API;
     '.mi-tg{margin-left:auto;width:46px;height:26px;border-radius:13px;background:#3a414d;position:relative;flex:none;border:0;padding:0}.mi-tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#d5d9df;transition:left .15s}'+
     '.mi-tg[aria-checked="true"]{background:#ffc400}.mi-tg[aria-checked="true"]::after{left:23px;background:#111}'+
     '.mi-svt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.mi-svt .btn{min-height:40px}'+
+    '.mi-bal{margin:2px 0 10px;padding:10px 12px;border-radius:14px;background:rgba(255,196,0,.08);border:1px solid rgba(255,196,0,.35);font-size:13px;line-height:1.45}.mi-bal b{color:#ffc400}.mi-bal ol{margin:6px 0 0;padding-left:18px}.mi-bal li{margin:2px 0}'+
     '.mi-port{margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--line)}.mi-ph{margin:0 0 6px;font-size:13px;font-weight:700}'+
     '.mi-chips{display:flex;gap:6px;flex-wrap:wrap}.mi-chip{flex:1 1 0;min-width:44px;padding:6px 0!important;font-weight:700}.mi-chip.sel,.mi-pans .btn.sel{border-color:#ffd84a!important;color:#ffd84a}'+
     '.mi-prow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.mi-prow .btn{flex:1 1 auto;min-width:0;white-space:normal}.mi-stop{border-color:rgba(226,75,74,.6)!important;color:#ff8a87}'+

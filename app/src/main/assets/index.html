@@ -3368,6 +3368,8 @@ html .v2-mcard:not(.v2-madd):not(.mm-on),html .v2-mcard.v2on:not(.v2-madd):not(.
 /* build 277 (Azim 17 Dec): the model in use wears a red ring in the same metal style as the steel rim */
 html .v2-mcard.v2on:not(.v2-madd){background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#ffd0cf 0%,#f06b6a 26%,#b3261e 55%,#5c0f0c 72%,#f39291 100%) border-box}
 html .v2-mcard.v2on:not(.v2-madd):not(.mm-on){box-shadow:0 0 12px 1px rgba(226,75,74,.45),0 4px 10px rgba(0,0,0,.45)}
+/* build 319: the active model's card keeps only its red ring while its menu is open (no yellow ring over it) */
+html .v2-mcard.v2on.mm-on:not(.v2-madd){box-shadow:0 0 12px 1px rgba(226,75,74,.45),0 14px 30px rgba(0,0,0,.6)}
 }
 .shw{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(239,159,39,.12);border:1px solid rgba(239,159,39,.55);color:#f3d9ae;font-size:13px;line-height:1.35;display:grid;gap:6px}
 .shw[hidden]{display:none}.shw b{color:#ffcf6e;font-size:14px}.shw .shw-b{display:flex;flex-wrap:wrap;gap:8px}
