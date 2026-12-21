@@ -11611,9 +11611,8 @@ return API;
     o.querySelector('.mic-x').addEventListener('click',micSetClose);
     var card=document.createElement('div');card.className='mic-card';var g=document.createElement('div');g.className='mic-grid';
     // build 317: a third column for the servo when the hub has one set (Settings, Hubs)
-    var cols=c1?(hsv?[0,1,3,4,2]:[0,1,3,4]):(hsv?[0,1,2]:[0,1]),cn={0:'A',1:'B',3:'C',4:'D'};
-    if(hsv||c1) g.classList.add('mic-g3');if(c1) g.classList.add(hsv?'mic-g5':'mic-g4');
-    g.innerHTML='<span></span>'+cols.map(function(i){return '<span class="mic-hd">'+(i===2?'Servo':'Motor '+cn[i])+'</span>'}).join('');
+    var hsv=miSv(s).n>=0;if(hsv) g.classList.add('mic-g3');
+    g.innerHTML='<span></span><span class="mic-hd">Motor A</span><span class="mic-hd">Motor B</span>'+(hsv?'<span class="mic-hd">Servo</span>':'');
     MIC_DIR.forEach(function(d){
       var lab=document.createElement('span');lab.className='mic-dir';
       lab.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path transform="rotate('+d[2]+' 10 10)" d="M10 3 17 14H3z"/></svg>';lab.appendChild(document.createTextNode(d[1]));g.appendChild(lab);
@@ -11723,8 +11722,9 @@ return API;
     if(MIC.tilt) o.style.top=MIC.tilt.style.top;
     o.querySelector('.mic-x').addEventListener('click',micTsClose);
     var card=document.createElement('div');card.className='mic-card';var g=document.createElement('div');g.className='mic-grid';
-    var hsv=miSv(s).n>=0;if(hsv) g.classList.add('mic-g3');
-    g.innerHTML='<span></span><span class="mic-hd">Motor A</span><span class="mic-hd">Motor B</span>'+(hsv?'<span class="mic-hd">Servo</span>':'');
+    var cols=c1?(hsv?[0,1,3,4,2]:[0,1,3,4]):(hsv?[0,1,2]:[0,1]),cn={0:'A',1:'B',3:'C',4:'D'};
+    if(hsv||c1) g.classList.add('mic-g3');if(c1) g.classList.add(hsv?'mic-g5':'mic-g4');
+    g.innerHTML='<span></span>'+cols.map(function(i){return '<span class="mic-hd">'+(i===2?'Servo':'Motor '+cn[i])+'</span>'}).join('');
     MIC_TDIR.forEach(function(d){
       var lab=document.createElement('span');lab.className='mic-dir';
       lab.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path transform="rotate('+d[2]+' 10 10)" d="M10 3 17 14H3z"/></svg>';lab.appendChild(document.createTextNode(d[1]));g.appendChild(lab);
