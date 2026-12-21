@@ -7501,8 +7501,12 @@ async def t_b325_cd(b):
     r = await pg.evaluate("[__t.C.mitilt.u[3],document.querySelector('#micTs .mic-seg[data-k=\"u3\"] [aria-pressed=true]').textContent,__t.C.mitilt.u.length]")
     check('325 Forward tilt, Motor C: Fwd is saved and shown', r == [1, 'Fwd', 5], r)
     await pg.evaluate("window.mk6Flush&&window.mk6Flush()")
+    r = await pg.evaluate("(function(){var j=JSON.parse(localStorage.getItem('mk6v2'));var p=j.profiles.find(q=>q.id===j.active);return [p.cfg.mitilt&&p.cfg.mitilt.u,__t.C===p.cfg,__t.store.profiles.map(q=>q.id),j.active]})()")
+    check('325 Motor C choice is written to the saved store', r[0] == [1, -1, 0, 1, 0], r)
     await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
+    r0 = await pg.evaluate("(function(){var j=JSON.parse(localStorage.getItem('mk6v2'));var p=j.profiles.find(q=>q.id===j.active);return p.cfg.mitilt&&p.cfg.mitilt.u})()")
     r = await pg.evaluate("__t.C.mitilt.u")
+    if r != [1, -1, 0, 1, 0]: print('DEBUG 325 after reload, stored:', r0)
     check('325 Motor C choice stays after a restart', r == [1, -1, 0, 1, 0], r)
     for w, h in ((310, 690), (393, 873), (413, 924), (873, 393), (924, 413)):
         await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(300)
