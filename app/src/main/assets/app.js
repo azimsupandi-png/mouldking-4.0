@@ -9935,7 +9935,7 @@ return API;
   }
   function v2T(el,t){if(el&&el._v2t!==t){el._v2t=t;el.textContent=t}}
   // top pill: one ring per hub on this model. Colour = state (green active, amber pairing, red off air, grey off), arc = that hub's output now
-  var RING_TAG={6:'6.0',4:'4.0',5:'5.0',40:'O/O',14:'H4',16:'H6',24:'C+',22:'PU',25:'MH',30:'Mi'};
+  var RING_TAG={6:'6.0',4:'4.0',5:'5.0',40:'O/O',14:'H4',16:'H6',24:'C+',22:'PU',25:'MH',30:'Mi',31:'C1'};
   function v2Rings(pl,st,real){
     var box=pl.querySelector('.prings');if(!box) return;
     var sl=real?HSLOTS.filter(function(q){return C.hubs[q]>=0}):[];
@@ -11815,7 +11815,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:325,items:[["new","Tilt setting on a Mi Builder C1 has Motor C and Motor D too, so tilting can drive all four motors and the servo. Hubs 01 and 03 keep Motor A, Motor B and Servo."],["fix","Hubs & names: the Hub 3 card shows the third hub as soon as it is added, not None."],["fix","A C1 saved as a Mi Robot Builder hub before build 324 is now treated as a C1 (by its Bluetooth name)."]]},
+    {b:325,items:[["new","Tilt setting on a Mi Builder C1 has Motor C and Motor D too, so tilting can drive all four motors and the servo. Hubs 01 and 03 keep Motor A, Motor B and Servo."],["fix","Hubs & names: the Hub 3 card shows the third hub as soon as it is added, not None."],["fix","A C1 saved as a Mi Robot Builder hub before build 324 is now treated as a C1 (by its Bluetooth name)."],["fix","The hub rings at the top call a C1 \u201cC1\u201d, not 6.0."]]},
     {b:324,items:[["new","Mi Builder C1 (the orange hub, Bluetooth name Mi_Builder_C1B): Find hub lists it and it connects the same way as the Mi Robot Builder. Its four outputs are channels A, B, C and D, and a servo on any port is channel SV. Set the servo number in Settings, Hubs."],["new","Tilt drive: a gear button beside the X opens Tilt setting: what tilting forward, back, left and right does to motor A, motor B and the servo. It is only for Tilt drive."],["better","Tilt drive shows the servo value under Motor B when the hub has a servo."]]},
     {b:323,items:[["fix","Settings, Hubs & names: the hub card is called after the hubs in use (Mi Robot Builder, a LEGO hub or Mould King), not always Mould King 6.0."],["fix","Tilt drive keeps the screen as it is, upright or sideways, while it is open. The X gives rotation back to the phone."],["better","Drive, upright: the Board lock is the same round button as Tilt drive, on one line with it."]]},
     {b:322,items:[["fix","Joystick settings: a stick switched from Car to Tank and back to Car keeps its Steer channel (it was lost)."],["fix","Settings, Safety: the safety score follows a change at once."]]},

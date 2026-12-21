@@ -7454,6 +7454,8 @@ async def t_b325_cd(b):
     await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('h-hubs')"); await pg.wait_for_timeout(600)
     r = await pg.evaluate("[document.querySelector('.v2-hch h2').textContent,[...document.querySelectorAll('#hubSlots .v2-slot b')].map(e=>e.textContent)]")
     check('325 Hubs & names: the card says Mi hubs (01 and C1 mixed) and Hub 3 is the C1', r[0] == 'Mi hubs' and len(r[1]) == 2 and 'Mi Builder C1' in r[1][1], r)
+    r = await pg.evaluate("[...document.querySelectorAll('#v2Pill .pring b')].map(e=>e.textContent)")
+    check('325 the hub rings at the top say Mi, Mi, C1 (Azim\'s three hubs)', r == ['Mi', 'Mi', 'C1'], r)
     # take hub 3 away and add it back while the page stays open, as the Connect sheet does
     await pg.evaluate("__t.onHubChange(2,-1)"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[...document.querySelectorAll('#hubSlots .v2-slot small')].map(e=>e.textContent)")
