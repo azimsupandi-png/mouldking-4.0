@@ -3990,7 +3990,7 @@ async def t_swipegrp(b):
         await pg.evaluate("[...document.querySelectorAll('#gEdit .gact .btn')].find(b=>b.textContent==='Save').click()"); await pg.wait_for_timeout(300)
     labs = await pg.evaluate("""(()=>{var o=[];[0,1].forEach(i=>{__t.wsEdit(__t.C.board[i]);o.push([...document.querySelectorAll('#gEdit .wsl')].map(x=>x.textContent).join(','));document.getElementById('gEdit').remove()});return o})()""")
     check('pair: Stick settings start with the Vehicle (build 318), XY pad with channels and drive mode; LED rails on the XY pad only',
-          labs[0] == 'Vehicle,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid'
+          labs[0] == 'VehicleNEW,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid'
           and labs[1] == 'Channels,Drive mode,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid,LED rails', labs)
     # XY pad: axis lock + power limit shape what is sent
     await setf(1, [('Axis lock', 'Left / right')], [('Power limit', 50)])
@@ -4014,7 +4014,7 @@ async def t_swipegrp(b):
         await pg.evaluate("([i,n])=>{__t.wsEdit(__t.C.board[i]);[...document.querySelectorAll('#gEdit .veh-card')].find(b=>b.querySelector('b').textContent===n).click();var g=document.getElementById('gEdit');g&&g.remove()}", [i, name]); await pg.wait_for_timeout(300)
     await veh(0, 'Tank')
     r = await pg.evaluate("var w=document.querySelectorAll('.bdw')[0];[w.querySelector('.pad').classList.contains('nog'),w.querySelectorAll('.brail').length,getComputedStyle(w.querySelector('.pad'),'::after').display,__t.C.board[0].m,w.querySelector('.bdw-h').textContent].join()")
-    check('pair: Stick grid off hides the cross and ring; Vehicle Tank is saved; no LED rails', r == 'true,0,none,tank,A+BStick \u00b7 Tank', r)
+    check('pair: Stick grid off hides the cross and ring; Vehicle Tank is saved; no LED rails', r == 'true,0,none,tank,A+Left wheel / Right wheel', r)
     await veh(0, 'Car')
     r = await pg.evaluate("__t.C.board[0].m")
     check('pair: Stick Vehicle back to Car (drive + steer)', r == 'axis', r)

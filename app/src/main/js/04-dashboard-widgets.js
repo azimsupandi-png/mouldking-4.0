@@ -898,8 +898,9 @@
         bdHead(el,(it.m==='tank'?'Tank':'Stick')+' · '+tagOf(it.c)+(it.d>=0?'+'+tagOf(it.d):''),it,false);
         // build 318: the universal joystick's title says its vehicle and its chip its drive channels (A+B)
         if(!jmx&&it.vh){var vh0=el.querySelector('.bdw-h'),vsp=vh0&&vh0.querySelector('span'),vdr=(it.vh==='tank'?[it.c,it.d]:it.vh==='own'?[it.c,it.c2,it.d]:[it.c,it.c2]).filter(function(q){return q>=0});
-          if(vsp){var vch=vsp.querySelector('.bdw-chip');if(vch) vch.textContent=vdr.map(tagOf).join('+');
-            [].slice.call(vsp.childNodes).forEach(function(n){if(n.nodeType===3) n.remove()});vsp.appendChild(document.createTextNode((it.lbl||'Stick')+' \u00b7 '+({car:'Car',tank:'Tank',own:'Custom'})[it.vh]))}}
+          if(vsp){var vch=vsp.querySelector('.bdw-chip');if(vch&&it.vh!=='tank'&&it.c2>=0) vch.textContent=vdr.map(tagOf).join('+');
+            // a stick with no name keeps its channel names as its title (build 158)
+            if(it.lbl){[].slice.call(vsp.childNodes).forEach(function(n){if(n.nodeType===3) n.remove()});vsp.appendChild(document.createTextNode((it.lbl||'Stick')+' \u00b7 '+({car:'Car',tank:'Tank',own:'Custom'})[it.vh]))}}}
         var jhd=jmx&&el.querySelector('.bdw-h');if(jhd){var jsp=jhd.querySelector('span');if(jsp){var jT=C.mimap||{},jsv=miSvOf(it.c)>=0&&(jax==='x'?((jT.l||[])[2]||(jT.r||[])[2]):((jT.u||[])[2]||(jT.d||[])[2]))?' \u00b7 Servo':'';
           [].slice.call(jsp.childNodes).forEach(function(n){if(n.nodeType===3) n.nodeValue=(jax==='x'?'Left / right':'Up / down')+jsv})}}
         var tp=!jmx&&(C.tilt.all||!tiltTaken);if(!jmx) tiltTaken=true;
