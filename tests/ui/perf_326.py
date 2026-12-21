@@ -57,6 +57,21 @@ async def profile(cdp, coro, tag, top=14):
     tot = sum(self_.values()) or 1
     for k, v in sorted(self_.items(), key=lambda x: -x[1])[:top]:
         print('PROF', tag, '%5.1f%% %6.1fms' % (100 * v / tot, v / 1000), k)
+    # who calls the browser's own heavy helpers (querySelectorAll and the like): one level up, then two
+    par = {}
+    for n in p['nodes']:
+        for c in n.get('children', []): par[c] = n['id']
+    def nm(i):
+        cf = nodes[i]['callFrame']; return '%s:%d' % (cf['functionName'] or '(anon)', cf['lineNumber'] + 1)
+    up = {}
+    for i, s_ in enumerate(smp):
+        cf = nodes[s_]['callFrame']
+        if cf['url'] or cf['functionName'] in ('(idle)', '(program)', '(garbage collector)', '(root)'): continue
+        a = par.get(s_); b_ = par.get(a) if a else None
+        key = cf['functionName'] + ' <- ' + (nm(a) if a else '?') + ' <- ' + (nm(b_) if b_ else '?')
+        up[key] = up.get(key, 0) + (dts[i] if i < len(dts) else 0)
+    for k, v in sorted(up.items(), key=lambda x: -x[1])[:10]:
+        print('CALLER', tag, '%6.1fms' % (v / 1000), k)
 
 async def open_page(b, W, H, dpr, rate, touch=True):
     ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=dpr, has_touch=touch, is_mobile=touch)
@@ -118,11 +133,11 @@ async def edit(pg, cdp, tag, shot):
     await pg.evaluate("onHubState('off')"); await pg.wait_for_timeout(300)
     await pfStart(pg); t = await pg.evaluate("b=>{var t=performance.now();document.querySelector(b).click();return performance.now()-t}", btn); await pg.wait_for_timeout(400); r = await pfStop(pg)
     print('PERF', tag, 'edit on (dash=%s): click handler %.0f ms |' % (dash, t), evs(r['ev']))
-    if shot: await pg.screenshot(path=os.path.join(OUT, 'perf-%s-edit.jpg' % tag.replace(' ', '_').replace('/', '')), type='jpeg', quality=60)
+    if shot: await pg.screenshot(path=os.path.join(OUT, 'perf-%s-edit.jpg' % tag.replace(' ', '_').replace('/', '')), type='jpeg', quality=45)
     # what can be touched in edit mode, and how big it is
-    tg = await pg.evaluate("""(function(){var o=[];document.querySelectorAll('#boardGrid .bdw-ed button, #boardGrid .bdw-ed [role=button], #boardGrid .dw-rs, #boardGrid .bdw-ed .bdw-lbl, .db-bar button, #dbAdd, #dbTpl, #dbTidy, #dbEdit').forEach(function(e){var r=e.getBoundingClientRect();if(r.width<1||r.height<1) return;o.push([(e.getAttribute('aria-label')||e.title||e.className||e.textContent||'').toString().slice(0,22),Math.round(r.width),Math.round(r.height)])});return o})()""")
+    tg = await pg.evaluate("""(function(){var o=[];[...document.querySelectorAll('#boardGrid button,#boardGrid [role=button],#boardGrid .dw-rs,#boardGrid select,#boardGrid .bdw-lbl,#boardGrid .bdw-chip,button,[role=button],select')].filter(function(e){var r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&getComputedStyle(e).visibility!=='hidden'}).forEach(function(e){var r=e.getBoundingClientRect();if(r.width<1||r.height<1) return;o.push([(e.getAttribute('aria-label')||e.title||e.className||e.textContent||'').toString().slice(0,22),Math.round(r.width),Math.round(r.height)])});return o})()""")
     small = [x for x in tg if min(x[1], x[2]) < 40]
-    print('PERF', tag, 'edit targets: %d, under 40 px: %d' % (len(tg), len(small)), small[:16])
+    print('PERF', tag, 'edit targets: %d, under 40 px: %d' % (len(tg), len(small)), small[:30])
     # tap a widget to pick it (the whole board is redrawn), then drag it and drag its resize corner
     w = await pg.evaluate("(function(){var e=[...document.querySelectorAll('#boardGrid .bdw')].find(x=>x.getBoundingClientRect().width>40&&!x.querySelector('.pad,.stk'));if(!e) return null;var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
     if not w: print('PERF', tag, 'edit: no widget'); return
@@ -131,7 +146,7 @@ async def edit(pg, cdp, tag, shot):
     await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y, 'id': 2}]})
     await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(600)
     r = await pfStop(pg); print('PERF', tag, 'edit tap to pick:', evs(r['ev']), '| long tasks', r['lt'])
-    if shot: await pg.screenshot(path=os.path.join(OUT, 'perf-%s-picked.jpg' % tag.replace(' ', '_').replace('/', '')), type='jpeg', quality=60)
+    if shot: await pg.screenshot(path=os.path.join(OUT, 'perf-%s-picked.jpg' % tag.replace(' ', '_').replace('/', '')), type='jpeg', quality=45)
     for mode in ('move', 'resize'):
         w = await pg.evaluate("(function(){var e=document.querySelector('#boardGrid .bdw.sel')||[...document.querySelectorAll('#boardGrid .bdw')].find(x=>x.getBoundingClientRect().width>40&&!x.querySelector('.pad,.stk'));var r=e.getBoundingClientRect(),q=e.querySelector('.dw-rs');var s=q?q.getBoundingClientRect():null;return [r.left,r.top,r.width,r.height,s?[s.left+s.width/2,s.top+s.height/2,s.width]:null]})()")
         if mode == 'move': sx, sy = w[0] + w[2] * .5, w[1] + w[3] * .6
@@ -161,15 +176,16 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--enable-blink-features=LayoutInstabilityAPI'])
         for nm, (W, H, dpr) in LAY.items():
-            for rate in (1, 4):
+            if os.environ.get('PERF_QUICK') and 'land' not in nm: continue
+            for rate in ((1, 4) if not os.environ.get('PERF_QUICK') else (4,)):
                 tag = '%s cpu/%d' % (nm, rate)
                 try:
                     ctx, pg, cdp = await open_page(b, W, H, dpr, rate)
                     await css(pg, tag)
-                    await idle(pg, cdp, tag, ['home', 'drive', 'models', 'settings', 'h-hubs'] if rate == 4 else ['drive'])
+                    await idle(pg, cdp, tag, ['drive'] if os.environ.get('PERF_QUICK') else (['home', 'drive', 'models', 'settings', 'h-hubs'] if rate == 4 else ['drive']))
                     await stick(pg, cdp, tag, prof=(rate == 4))
                     if rate == 4: await lite(pg, cdp, tag)
-                    if 'land' in nm or rate == 4: await edit(pg, cdp, tag, shot=(rate == 1))
+                    if 'land' in nm or rate == 4: await edit(pg, cdp, tag, shot=('land' in nm and (rate == 1 or os.environ.get('PERF_QUICK'))))
                     if pg.errs: print('PERF', tag, 'page errors', pg.errs[:5])
                     await ctx.close()
                 except Exception as e:
@@ -185,7 +201,8 @@ async def main():
         except Exception as e:
             print('PERF idle profile FAILED', repr(e)[:300])
         await b.close()
+    import base64
     for f in sorted(os.listdir(OUT)):
-        if f.startswith('perf-'): print('SHOT', f)
+        if f.startswith('perf-'): print('SHOT', f, base64.b64encode(open(os.path.join(OUT, f), 'rb').read()).decode())
 
 asyncio.run(main())
