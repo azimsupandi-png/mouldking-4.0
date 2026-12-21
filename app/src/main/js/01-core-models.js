@@ -290,6 +290,10 @@ try{
   var MIMAP0={u:[1,-1,0],d:[-1,1,0],l:[-1,-1,0],r:[1,1,0]},MIMAPCAR={u:[1,-1,0],d:[-1,1,0],l:[0,0,-1],r:[0,0,1]};
   function cleanMimap(m){var o={};['u','d','l','r'].forEach(function(k){var v=m&&Array.isArray(m[k])?m[k]:MIMAP0[k];
     o[k]=[0,1,2].map(function(i){var q=Math.round(+v[i]);return q===1||q===-1||q===0?q:MIMAP0[k][i]})});return o}
+  // build 325 (Azim: "Tambah C dan D"): Tilt setting keeps two more values per direction, motor C and motor D (0 = off),
+  // used only by a Mi Builder C1; order is A, B, servo, C, D so the older three stay where they were
+  function cleanMitilt(m){var o=cleanMimap(m);['u','d','l','r'].forEach(function(k){var v=m&&Array.isArray(m[k])?m[k]:[];
+    [3,4].forEach(function(i){var q=Math.round(+v[i]);o[k][i]=q===1||q===-1?q:0})});return o}
   // build 317: the servo of a Mi hub (one, on port C or D): its number as the official app names it ("Steering motor19"
   // = 19, read as hex; -1 = no servo), its turn range (the official Rotation interval) and back to the middle when let go
   var MISV0={n:0x19,lo:-100,hi:100,ac:1};
@@ -554,6 +558,9 @@ try{
       al:lg0.al==='estop'?'estop':'msg',ds:lg0.ds===1?1:0,dl:idxOf(lg0.dl===undefined?-1:lg0.dl,-1,true),dr:idxOf(lg0.dr===undefined?-1:lg0.dr,-1,true),dk:pickOf(lg0.dk,[1,2,3],2),
       mk:(Array.isArray(lg0.mk)?lg0.mk:[]).filter(function(m){return m&&typeof m==='object'}).slice(0,6).map(function(m){return {c:pickOf(m.c,[0,1,2,3,4,5,6,7,8,9,10],3),a:['wait','slow','rev','stop','estop'].indexOf(m.a)>=0?m.a:'wait'}})};
     d.hubA=HSLOTS.map(function(k){var q=Array.isArray(c.hubA)&&c.hubA[k]||{};var a=typeof q.a==='string'&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(q.a)?q.a.toUpperCase():'';return {a:a,n:a&&typeof q.n==='string'?q.n.replace(/[\u0000-\u001f<>]/g,'').slice(0,12):''}});
+    // build 325 (Azim's photo: a C1 saved as a Mi Robot Builder hub before 324 knew the C1): the hub's saved Bluetooth name
+    // decides between the two Mi kinds (Mi_Builder_C1B = C1, Mibot = 01/03), as the official app tells them apart
+    HSLOTS.forEach(function(k){var n=d.hubA[k].n||'';if(d.hubT[k]===30&&/^mi_builder_c/i.test(n)) d.hubT[k]=31;else if(d.hubT[k]===31&&/^mibot/i.test(n)) d.hubT[k]=30});
     // build 309: Mi Robot Builder drive reading per hub slot: 0 throttle + turn (default), 1 left + right wheel
     d.mird=HSLOTS.map(function(k){return Array.isArray(c.mird)&&+c.mird[k]===1?1:0});
     // build 311: Mi write mode per hub slot: 0 with response, 1 without
@@ -571,7 +578,7 @@ try{
     // (1 forward, -1 reverse, 0 off); the default is the official app's Rover setting
     d.mimap=cleanMimap(c.mimap);
     // build 324: Tilt drive's own setting (Tilt setting page); it starts as the Stick setting was, so nothing changes
-    d.mitilt=cleanMimap(c.mitilt||c.mimap);
+    d.mitilt=cleanMitilt(c.mitilt||c.mimap);
     d.misv=HSLOTS.map(function(k){return cleanMisv(Array.isArray(c.misv)?c.misv[k]:null)});
     d.mipw=HSLOTS.map(function(){return 0}); // build 319: Port test left the Mi box
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);

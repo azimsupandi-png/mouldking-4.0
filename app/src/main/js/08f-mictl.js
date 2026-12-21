@@ -51,8 +51,9 @@
     o.querySelector('.mic-x').addEventListener('click',micSetClose);
     var card=document.createElement('div');card.className='mic-card';var g=document.createElement('div');g.className='mic-grid';
     // build 317: a third column for the servo when the hub has one set (Settings, Hubs)
-    var hsv=miSv(s).n>=0;if(hsv) g.classList.add('mic-g3');
-    g.innerHTML='<span></span><span class="mic-hd">Motor A</span><span class="mic-hd">Motor B</span>'+(hsv?'<span class="mic-hd">Servo</span>':'');
+    var cols=c1?(hsv?[0,1,3,4,2]:[0,1,3,4]):(hsv?[0,1,2]:[0,1]),cn={0:'A',1:'B',3:'C',4:'D'};
+    if(hsv||c1) g.classList.add('mic-g3');if(c1) g.classList.add(hsv?'mic-g5':'mic-g4');
+    g.innerHTML='<span></span>'+cols.map(function(i){return '<span class="mic-hd">'+(i===2?'Servo':'Motor '+cn[i])+'</span>'}).join('');
     MIC_DIR.forEach(function(d){
       var lab=document.createElement('span');lab.className='mic-dir';
       lab.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path transform="rotate('+d[2]+' 10 10)" d="M10 3 17 14H3z"/></svg>';lab.appendChild(document.createTextNode(d[1]));g.appendChild(lab);
@@ -143,7 +144,7 @@
     if(TILT.has){var r=micGrav();if(!MIC.zero) MIC.zero=r;g=[r[0]-MIC.zero[0],r[1]-MIC.zero[1]];x=micShape(g[0]);y=micShape(g[1])}
     // build 324: Tilt drive's own setting; nothing moves while the Tilt setting page is open
     if(MIC.ts){x=0;y=0}
-    MIC.cur=[x,y];miMixSet('miTilt',a,b,x,y,C.mitilt||cleanMimap(C.mimap));
+    MIC.cur=[x,y];miMixSet('miTilt',a,b,x,y,C.mitilt||cleanMitilt(C.mimap));
     var bl=o.querySelector('.mic-ball'),R=100,px=130+x*R*0.9,py=130-y*R*0.9;bl.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');
     var wd=o.querySelector('.mic-wedge');
     if(x||y){var an=Math.atan2(-y,x),r1=116,p1=[130+r1*Math.cos(an-0.4),130+r1*Math.sin(an-0.4)],p2=[130+r1*Math.cos(an+0.4),130+r1*Math.sin(an+0.4)];
@@ -156,7 +157,9 @@
   var MIC_TDIR=[['u','Forward',0],['d','Back',180],['l','Left',270],['r','Right',90]];
   function micTsOpen(){
     var s=MIC.slot>=0?MIC.slot:micSlot();if(s<0) return;micTsClose();
-    var o=micPage('micTs','Tilt setting',hubLabel(s)+' \u00b7 what each tilt does to motor A, motor B and the servo');
+    // build 325 (approved sketch sketch/mi-325): a Mi Builder C1 also has Motor C and Motor D columns
+    var c1=isC1(s),hsv=miSv(s).n>=0;
+    var o=micPage('micTs','Tilt setting',hubLabel(s)+' \u00b7 what each tilt does to '+(c1?'motors A to D'+(hsv?' and the servo':''):'motor A, motor B and the servo'));
     if(MIC.tilt) o.style.top=MIC.tilt.style.top;
     o.querySelector('.mic-x').addEventListener('click',micTsClose);
     var card=document.createElement('div');card.className='mic-card';var g=document.createElement('div');g.className='mic-grid';
@@ -165,28 +168,31 @@
     MIC_TDIR.forEach(function(d){
       var lab=document.createElement('span');lab.className='mic-dir';
       lab.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path transform="rotate('+d[2]+' 10 10)" d="M10 3 17 14H3z"/></svg>';lab.appendChild(document.createTextNode(d[1]));g.appendChild(lab);
-      (hsv?[0,1,2]:[0,1]).forEach(function(i){
-        var sg=document.createElement('div');sg.className='mic-seg';sg.setAttribute('role','group');sg.setAttribute('aria-label',d[1]+' tilt, '+(i===2?'servo':'motor '+(i?'B':'A')));
-        (i<2?[[1,'Fwd','Forward'],[-1,'Rev','Reverse'],[0,'Off','Off']]:[[-1,'Left','Left'],[1,'Right','Right'],[0,'Off','Off']]).forEach(function(v){
+      cols.forEach(function(i){
+        var sg=document.createElement('div');sg.className='mic-seg';sg.setAttribute('role','group');sg.setAttribute('aria-label',d[1]+' tilt, '+(i===2?'servo':'motor '+cn[i]));
+        (i!==2?[[1,'Fwd','Forward'],[-1,'Rev','Reverse'],[0,'Off','Off']]:[[-1,'Left','Left'],[1,'Right','Right'],[0,'Off','Off']]).forEach(function(v){
           var b=document.createElement('button');b.type='button';b.setAttribute('data-v',String(v[0]));b.setAttribute('aria-label',v[2]);if(v[0]===0) b.className='off';
           if(i===2&&v[0]) b.innerHTML='<span class="mic-w"></span><span class="mic-a">'+(v[0]<0?'\u25c0':'\u25b6')+'</span>';
           if(i===2&&v[0]) b.firstChild.textContent=v[1]; else b.textContent=v[1];
-          b.addEventListener('click',function(){C.mitilt=cleanMimap(C.mitilt||C.mimap);C.mitilt[d[0]][i]=v[0];micTsChanged()});
+          b.addEventListener('click',function(){C.mitilt=cleanMitilt(C.mitilt||C.mimap);C.mitilt[d[0]][i]=v[0];micTsChanged()});
           sg.appendChild(b)});
-        sg.setAttribute('data-k',d[0]+i);g.appendChild(sg)})});
+        sg.setAttribute('data-k',d[0]+i);
+        // narrow screens on a C1: each choice keeps a small label (A, B, C, D, Servo) above it
+        if(c1){var cell=document.createElement('div');cell.className='mic-cell';var cap=document.createElement('span');cap.className='mic-cap';cap.textContent=i===2?'Servo':cn[i];cell.appendChild(cap);cell.appendChild(sg);g.appendChild(cell)}
+        else g.appendChild(sg)})});
     card.appendChild(g);o.appendChild(card);
     var row=document.createElement('div');row.className='mic-row mic-tsrow';
     var rs=document.createElement('button');rs.type='button';rs.className='btn';rs.textContent='Reset (Rover)';
-    rs.addEventListener('click',function(){C.mitilt=cleanMimap(null);micTsChanged();toast('Tilt setting is back to the official app\u2019s Rover setting.')});row.appendChild(rs);
+    rs.addEventListener('click',function(){C.mitilt=cleanMitilt(null);micTsChanged();toast('Tilt setting is back to the official app\u2019s Rover setting.')});row.appendChild(rs);
     if(hsv){var rc=document.createElement('button');rc.type='button';rc.className='btn';rc.textContent='Reset (car + servo)';
-      rc.addEventListener('click',function(){C.mitilt=cleanMimap(MIMAPCAR);micTsChanged();toast('Car setting: tilt forward and back drives A and B, left and right turn the servo.')});row.appendChild(rc)}
+      rc.addEventListener('click',function(){C.mitilt=cleanMitilt(MIMAPCAR);micTsChanged();toast('Car setting: tilt forward and back drives A and B, left and right turn the servo.')});row.appendChild(rc)}
     var dn=document.createElement('button');dn.type='button';dn.className='btn pri';dn.textContent='Done';dn.addEventListener('click',micTsClose);row.appendChild(dn);
     o.appendChild(row);
     var nt=document.createElement('p');nt.className='veh-note';nt.textContent='Only for Tilt drive. Joysticks keep their own Joystick settings.';o.appendChild(nt);
     MIC.ts=o;micTsPaint();
   }
   function micTsPaint(){
-    if(!MIC.ts) return;var m=C.mitilt||cleanMimap(C.mimap);
+    if(!MIC.ts) return;var m=cleanMitilt(C.mitilt||C.mimap);
     [].forEach.call(MIC.ts.querySelectorAll('.mic-seg'),function(sg){var k=sg.getAttribute('data-k'),v=m[k.charAt(0)][+k.charAt(1)];
       [].forEach.call(sg.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===v))})});
   }
@@ -238,7 +244,10 @@
     '.mic-gear{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #3a414d;background:#14181f;color:#e8e8ea;display:flex;align-items:center;justify-content:center;padding:0;margin-left:auto}.mic-gear .ic{width:20px;height:20px}.mic-h .mic-gear + .mic-x{margin-left:8px}.mic-a{display:none}'+
     '@media (max-width:560px){#micTs .mic-grid.mic-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}#micTs .mic-grid>span:first-child{display:none}'+
     '#micTs .mic-dir{grid-column:1/-1;margin-top:6px}#micTs .mic-seg button{padding:7px 0;font-size:12px}#micTs .mic-h small{display:none}#micTs .mic-h .mic-x{margin-left:auto}'+
-    '#micTs .mic-w{display:none}#micTs .mic-a{display:inline}#micTs .mic-row{flex-wrap:wrap}#micTs .mic-row .btn.pri{flex-basis:100%}}'+
+    '#micTs .mic-w{display:none}#micTs .mic-a{display:inline}#micTs .mic-row{flex-wrap:wrap}#micTs .mic-row .btn.pri{flex-basis:100%}'+
+    '#micTs .mic-g4 .mic-hd,#micTs .mic-g5 .mic-hd{display:none}#micTs .mic-cell{display:flex;flex-direction:column;gap:2px;min-width:0}#micTs .mic-cap{display:block;font-size:11px;color:#8a93a0;font-weight:600;padding-left:4px}}'+
+    /* build 325: a C1 has four motors (and the servo) side by side on wide screens */
+    '#micTs .mic-grid.mic-g4{grid-template-columns:auto repeat(4,minmax(0,1fr))}#micTs .mic-grid.mic-g5{grid-template-columns:auto repeat(5,minmax(0,1fr))}.mic-cap{display:none}.mic-cell{min-width:0}'+
     /* build 323 (Azim: line the icons up): upright, the Board lock beside Tilt drive is the same 44 px round button on one centre line */
     'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock{flex:0 0 44px;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important;border-radius:50%!important;border:2px solid #3a414d!important;background:radial-gradient(circle at 50% 35%,#2a303b,#14181f)!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important;display:inline-flex;align-items:center;justify-content:center;font-size:22px;margin:0!important;align-self:center}'+
     'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock svg{width:22px;height:22px}html:not(.dash-l) .wr-head #micTbP:not([hidden]){align-self:center;margin-right:0}';

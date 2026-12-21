@@ -308,6 +308,8 @@
     if(RH()&&S.connected){NB.stop();S.connected=false;hubMsg='';live.textContent='Hub setup changed. Tap Connect hub to reconnect.'}
     last=null;
     syncAll();paintLink();save();
+    // build 325: the Hubs & names cards follow the change at once (Azim's photo: Hub 3 said None with three hubs on)
+    try{if(typeof V2!=='undefined'&&V2&&(V2.v==='home'||V2.v==='h-hubs')) v2Slots()}catch(_){}
   }
   // build 220: Module / Type chips stand in for the (hidden) selects
   function hubChips(){Array.prototype.forEach.call(document.querySelectorAll('.hchg[data-for]'),function(g){var sel=document.getElementById(g.getAttribute('data-for'));if(!sel) return;
@@ -1712,13 +1714,17 @@
   // build 324: each source can bring its own setting (Tilt drive has its own, the Tilt setting page); the shares add up
   function miMapOf(T,i,x,y){return (y>0?y*(T.u[i]||0):-y*(T.d[i]||0))+(x>0?x*(T.r[i]||0):-x*(T.l[i]||0))}
   function miMapSv(T){return !!T&&['u','d','l','r'].some(function(k){return T[k]&&T[k][2]})}
+  function miMapCD(T){return !!T&&['u','d','l','r'].some(function(k){return T[k]&&(T[k][3]||T[k][4])})}
   function miMixOut(c,d){
-    var T0=C.mimap||{u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]},ma=0,mb=0,sv=0,useSv=miMapSv(C.mimap);
-    MIMIX.forEach(function(e){if(e.c===c&&e.d===d){var T=e.T||T0;ma+=miMapOf(T,0,e.x,e.y);mb+=miMapOf(T,1,e.x,e.y);sv+=miMapOf(T,2,e.x,e.y);if(e.T&&miMapSv(e.T)) useSv=true}});
-    var z=(C.zone||100)/100;ma=clamp(ma,-1,1);mb=clamp(mb,-1,1);sv=clamp(sv,-1,1);
-    // Turbo held on either motor: the bigger of the two goes to full power and the other keeps its share, so the turn stays
-    if(S.turbo&&(S.turbo[c]||(d>=0&&S.turbo[d]))){var mk=Math.max(Math.abs(ma),Math.abs(mb));if(mk>0){ma/=mk;mb/=mk}}
+    var T0=C.mimap||{u:[1,-1],d:[-1,1],l:[-1,-1],r:[1,1]},ma=0,mb=0,sv=0,mc=0,md=0,useSv=miMapSv(C.mimap),useCD=false;
+    MIMIX.forEach(function(e){if(e.c===c&&e.d===d){var T=e.T||T0;ma+=miMapOf(T,0,e.x,e.y);mb+=miMapOf(T,1,e.x,e.y);sv+=miMapOf(T,2,e.x,e.y);if(e.T&&miMapSv(e.T)) useSv=true;
+      // build 325: motor C and D of a Mi Builder C1 take their share when the source's own setting turns them
+      if(e.T&&miMapCD(e.T)){useCD=true;mc+=miMapOf(e.T,3,e.x,e.y);md+=miMapOf(e.T,4,e.x,e.y)}}});
+    var z=(C.zone||100)/100;ma=clamp(ma,-1,1);mb=clamp(mb,-1,1);sv=clamp(sv,-1,1);mc=clamp(mc,-1,1);md=clamp(md,-1,1);
+    // Turbo held on either motor: the biggest goes to full power and the others keep their share, so the turn stays
+    if(S.turbo&&(S.turbo[c]||(d>=0&&S.turbo[d]))){var mk=Math.max(Math.abs(ma),Math.abs(mb),Math.abs(mc),Math.abs(md));if(mk>0){ma/=mk;mb/=mk;mc/=mk;md/=mk}}
     setT(c,ma*z*100,false);if(d>=0) setT(d,mb*z*100,false);
+    var hc=(c/PER)|0;if(useCD&&isC1(hc)&&c===hc*PER){setT(c+2,mc*z*100,false);setT(c+3,md*z*100,false)}
     // build 317: the servo (channel C of the same Mi hub) takes its share of each push; no speed mode or Turbo on it
     var hs=(c/PER)|0,sc=isMi(hs)&&miSv(hs).n>=0&&useSv?miSvCh(hs):-1;if(sc>=0) setT(sc,sv*100,false)
   }

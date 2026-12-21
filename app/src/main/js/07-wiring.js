@@ -810,7 +810,7 @@ return API;
    var td=document.getElementById('wrTidy');if(td) td.addEventListener('click',function(){var n=wrVis().length;wrVis().forEach(function(w,q){w.tidy(q===n-1?function(){toast('Tidied: each part back on its side of the hub.')}:null)})})}
 
   function v2Slots(){
-    var box=$('#hubSlots');if(!box) return;box.innerHTML='';
+    var box=$('#hubSlots');if(!box) return;box.innerHTML='';v2Slots._sig=C.hubs.join(',')+'|'+C.hubT.join(',');
     for(var s=1;s<HMAX;s++){
       var sel=$('#hub'+s);if(!sel) continue;
       var on=C.hubs[s]>=0;
@@ -947,6 +947,9 @@ return API;
     v2T($('#hubSub'),'● '+txt+(n>1?' · '+n+' hubs':''));
     v2T($('.v2-hch h2'),hubCardTitle()); // build 287: a LEGO hub is not called Mould King 6.0; build 323: the card names the real hub brand (LEGO, Mi, Mould King)
     if(V2.v==='home'||V2.v==='h-hubs') v2HubRows();
+    // build 325 (Azim's photo: Hub 3 still said None with three hubs connected): the hub cards follow every hub change,
+    // whichever sheet or page made it
+    var hsig=C.hubs.join(',')+'|'+C.hubT.join(',');if((V2.v==='home'||V2.v==='h-hubs')&&hsig!==v2Slots._sig) v2Slots();
     if(V2.v==='home'||V2.v==='h-wire'||V2.v==='h-bud') WIRE.tick();
     v2Alerts();
     v2Gfx(st);
