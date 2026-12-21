@@ -1,0 +1,32 @@
+name: Speed check (measure only, no APK, no release)
+
+# Azim: "app terasa berat, kurang responsive" and "Susah nak edit dalam landscape dashbord".
+# Measures the real page at his two phone sizes; prints PERF lines and keeps a few pictures.
+on:
+  push:
+    branches: [claude/project-thread-lqd1fz]
+    paths: ['tests/ui/perf_326.py', '.github/workflows/perf-326.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Measure
+        run: python tests/ui/perf_326.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-326
+          path: tests/ui/shots/perf-*.jpg
