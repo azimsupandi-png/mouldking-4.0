@@ -2750,7 +2750,7 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
 .mm-pop button:hover,.mm-pop button:focus-visible{background:rgba(255,196,0,.12);color:#ffd84a}
 .mm-pop button .ic{width:18px;height:18px;flex:none}
 .mm-pop button.del{color:#ff8a8a}
-.v2-mcard.mm-on{transform:scale(.95);box-shadow:0 0 0 3px rgba(255,196,0,.6),0 14px 30px rgba(0,0,0,.6);position:relative;z-index:9501;transition:transform .15s}
+.v2-mcard.mm-on{transform:scale(.95);box-shadow:0 14px 30px rgba(0,0,0,.6);position:relative;z-index:9501;transition:transform .15s}
 .mm-pop button.warn{background:rgba(226,75,74,.18);color:#ff8a8a}
 .v2-mcard .v2-pin{position:absolute;top:8px;right:8px;z-index:2;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.6);color:#ffd84a;font-size:13px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.mm-pop{animation:none}}
@@ -3368,7 +3368,8 @@ html .v2-mcard:not(.v2-madd):not(.mm-on),html .v2-mcard.v2on:not(.v2-madd):not(.
 /* build 277 (Azim 17 Dec): the model in use wears a red ring in the same metal style as the steel rim */
 html .v2-mcard.v2on:not(.v2-madd){background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#ffd0cf 0%,#f06b6a 26%,#b3261e 55%,#5c0f0c 72%,#f39291 100%) border-box}
 html .v2-mcard.v2on:not(.v2-madd):not(.mm-on){box-shadow:0 0 12px 1px rgba(226,75,74,.45),0 4px 10px rgba(0,0,0,.45)}
-/* build 319: the active model's card keeps only its red ring while its menu is open (no yellow ring over it) */
+/* build 319: the active model's card keeps only its red ring while its menu is open. Build 320: no card gets a yellow ring
+   for an open menu (Azim: "Bug, gelang kuning"); the card stands above the dimmed page instead */
 html .v2-mcard.v2on.mm-on:not(.v2-madd){box-shadow:0 0 12px 1px rgba(226,75,74,.45),0 14px 30px rgba(0,0,0,.6)}
 }
 .shw{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(239,159,39,.12);border:1px solid rgba(239,159,39,.55);color:#f3d9ae;font-size:13px;line-height:1.35;display:grid;gap:6px}

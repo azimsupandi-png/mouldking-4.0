@@ -79,7 +79,7 @@ jobs:
 
       - name: Pictures at Azim's phone sizes
         if: always()
-        run: python tests/ui/shot_b319.py
+        run: python tests/ui/shot_b320.py
 
       - uses: actions/upload-artifact@v5
         if: always()

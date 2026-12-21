@@ -41,9 +41,12 @@
   // drive a Rover do, and sends left wheel + right wheel) or a robot that balances on two wheels
   var MI_RV=[[1,'Rover (no balancing)'],[0,'Balancing robot']];
   function miRover(s){return !(C.mirv&&C.mirv[s]===0)}
-  function miSetRv(s,v){if(!Array.isArray(C.mirv)) C.mirv=[1,1,1];C.mirv[s]=v===0?0:1;save();if(S.connected) sendHallCfg();MI.k=''}
+  // build 320: a pick in the Mi box shows its result at once (Azim: the Balancing robot box came only after a tap
+  // elsewhere, because the box is not redrawn while one of its lists still has focus)
+  function miRepaintNow(){var a=document.activeElement,bx=$('#miBox');if(a&&bx&&bx.contains(a)&&a.tagName==='SELECT') a.blur();miBoxPaint()}
+  function miSetRv(s,v){if(!Array.isArray(C.mirv)) C.mirv=[1,1,1];C.mirv[s]=v===0?0:1;save();if(S.connected) sendHallCfg();MI.k='';miRepaintNow()}
   function miSlots(){return activeSlots().filter(function(s){return isMi(s)})}
-  function miSetRd(s,v){if(!Array.isArray(C.mird)) C.mird=[0,0,0];C.mird[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
+  function miSetRd(s,v){if(!Array.isArray(C.mird)) C.mird=[0,0,0];C.mird[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k='';miRepaintNow()}
   function miTest(s){
     var h=activeSlots().indexOf(s);
     if(!S.connected){toast('Connect the hub first.');return}
