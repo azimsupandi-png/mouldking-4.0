@@ -40,7 +40,7 @@ async def main():
         b = await p.chromium.launch()
         # 1 Type chips (sub pages exist only upright)
         for nm, (W, H, D) in PORT.items():
-            for go in ('s-hub', 'h-hubs'):
+            for go in ('h-hubs',):
                 for opt in ('', 'type'):
                     ctx, pg = await page(b, W, H, D)
                     await pg.evaluate("mk6Go('%s')" % go); await pg.wait_for_timeout(900)

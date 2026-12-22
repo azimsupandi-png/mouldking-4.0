@@ -5,7 +5,7 @@
 (function(){
   var opt=window.__skOpt||'type';
   function addC1(){[0,1,2].forEach(function(s){var sel=document.getElementById('hubT'+s);if(!sel||sel.querySelector('option[value="31"]')) return;
-    var o=document.createElement('option');o.value='31';o.textContent='Mi Builder C1';sel.appendChild(o);sel.value=String(C.hubT[s])});
+    var o=document.createElement('option');o.value='31';o.textContent='Mi Builder C1';sel.appendChild(o);if(sel.value==='') sel.value='31'});
     if(window.mk6HubChips) window.mk6HubChips()}
   if(opt==='type'){addC1();setInterval(addC1,300)}
   if(opt==='err'){
@@ -24,7 +24,7 @@
     var h=document.createElement('b');h.textContent='Mibot \u00b7 C4:7F:51:00:00:0A';w.appendChild(h);
     var p=document.createElement('p');p.className='wn-sub';p.style.margin='0';p.textContent='All three hub rows are taken. Which hub does it replace?';w.appendChild(p);
     [['Hub 1','Mibot \u00b7 CB:AC:19:F8:40:8A'],['Hub 2','Mibot \u00b7 DA:DD:EF:76:24:33'],['Hub 3','Mi_Builder_C \u00b7 F3:7F:0C:70:DB:EF']].forEach(function(r){
-      var b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='display:flex;justify-content:space-between;gap:10px;text-align:left;white-space:normal';
+      var b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;white-space:normal;height:auto;min-height:48px;padding:8px 16px';
       var a=document.createElement('b');a.textContent=r[0];var s=document.createElement('small');s.textContent=r[1];s.style.opacity='.75';b.appendChild(a);b.appendChild(s);w.appendChild(b)});
     var c=document.createElement('button');c.type='button';c.className='btn';c.textContent='Cancel';w.appendChild(c);
     var anchor=bx.querySelector('.v2-ins');(anchor&&anchor.parentNode===bx?bx.insertBefore(w,anchor.nextSibling):bx.appendChild(w));
