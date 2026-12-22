@@ -679,7 +679,7 @@ async def t_mk4oo(b):
       s('hubT0','40');s('hub1','1');s('hubT1','40');s('hub2','0');s('hubT2','4');return [__t.C.hubs.slice(),__t.C.hubT.slice()]})()""")
     check('MK4OO two on/off boxes and a 4.0 speed hub M1 can be used together', r == [[0, 1, 0], [40, 40, 4]], r)
     r = await pg.evaluate("[...document.getElementById('hubT0').options].map(o=>o.value)")
-    check('MK4OO hub type list offers MK 4.0 on/off', r == ['6', '4', '40', '5', '14', '16', '24', '22', '25', '30'], r)
+    check('MK4OO hub type list offers MK 4.0 on/off', r == ['6', '4', '40', '5', '14', '16', '24', '22', '25', '30', '31'], r)
     await pg.evaluate("document.getElementById('hubConn').click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("__calls.filter(c=>c.startsWith('start:'))")
     check('MK4OO connect sends 20+module for an on/off box', r[-1:] == ['start:20,21,10'], r)
@@ -4298,7 +4298,7 @@ async def t_b220(b):
     # hubs
     await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[[...document.querySelectorAll('.hchg[data-for=hub0] button')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')).join(','),document.querySelectorAll('.hchg[data-for=hubT0] button').length,getComputedStyle(document.getElementById('hub0')).display]")
-    check('220 hubs: module chips mirror the select, ten type chips (with LEGO Control+, PoweredUp, Move Hub and Mi Robot Builder), select hidden', r == ['M1:true,M2:false,M3:false', 10, 'none'], r)
+    check('220 hubs: module chips mirror the select, eleven type chips (with LEGO Control+, PoweredUp, Move Hub, Mi Robot Builder and Mi Builder C1), select hidden', r == ['M1:true,M2:false,M3:false', 11, 'none'], r)
     await pg.locator('.hchg[data-for=hub1] button[data-v="1"]').click(); await pg.wait_for_timeout(250)
     r = await pg.evaluate("[__t.C.hubs[1],document.querySelector('.hchg[data-for=hub1] button[data-v=\"1\"]').getAttribute('aria-checked'),getComputedStyle(document.querySelector('#hubC1 .hubc-t')).display!=='none']")
     check('220 hubs: tapping M2 on hub 2 turns it on and shows Type', r == [1, 'true', True], r)
