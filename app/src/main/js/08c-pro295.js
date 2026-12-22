@@ -34,6 +34,9 @@
    ".v2-pill.p2lg .p2pr{display:block;flex:none;width:32px;height:32px}.v2-pill.p2lg .p2pr svg{display:block;font-family:var(--f-mono)}"+
    ".v2-pill.p2lg .p2nm{display:flex;flex-direction:column;min-width:0;line-height:1.15}.v2-pill.p2lg .p2nm b{font:700 13px var(--f-body);color:#f0f2f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v2-pill.p2lg .p2nm small{font:600 11px var(--f-body);color:#5fd3aa}"+
    ".v2-pill.p2lg .pbats{margin-left:auto;gap:6px}.v2-pill.p2lg .pbat{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;border:1px solid #2f3540;background:#14181f;color:#aab1bb;font:700 11.5px var(--f-body)}"+
+   ".v2-pill .p2hb{display:none}.v2-pill.p2lg.p2mh .p2pr,.v2-pill.p2lg.p2mh .p2nm,.v2-pill.p2lg.p2mh .phbat{display:none!important}"+
+   ".v2-pill.p2lg.p2mh .p2hb{display:inline-flex;align-items:center;gap:6px;flex:none}.v2-pill .p2hr{display:inline-flex;flex-direction:column;align-items:center;flex:none;line-height:1}"+
+   ".v2-pill .p2hr svg{width:34px;height:34px;display:block;font-family:var(--f-mono)}.v2-pill .p2hr em{font:800 9px var(--f-body);font-style:normal;color:#aab1bb;margin-top:-1px}"+
    ".v2-pill.p2lg .pbat.low{color:#ffa3a2;border-color:rgba(226,75,74,.7);background:rgba(226,75,74,.14)}"+
    ".hlw.p2t .hl-ring{fill:none;stroke:#3a414c;stroke-width:1;stroke-opacity:1}.hlw.p2t .hl-rt{fill:#7d8694;fill-opacity:1;font:600 9px var(--f-mono)}.hlw.p2t .hl-x{stroke:#2c323c;stroke-opacity:1}.hlw.p2t .hl-tr{fill:#ffc400}"+
    ".hlw.p2t .hl-stop{stroke:#E24B4A;stroke-width:2.5;stroke-dasharray:none;filter:url(#p2gl)}.hlw.p2t .hl-stop.off{stroke:#5a6270;stroke-width:1.5;stroke-dasharray:4 4;filter:none}"+
@@ -108,6 +111,13 @@
   window.p2Pill=function(pl,hbl){var on=!!(S.connected&&hbl>=0);pl.classList.toggle('p2lg',on);
     var r=pl.querySelector('.p2pr');if(!r){r=document.createElement('span');r.className='p2pr';r.setAttribute('aria-hidden','true');var n=document.createElement('span');n.className='p2nm';n.innerHTML='<b></b><small></small>';
       var pr=pl.querySelector('.prings');pl.insertBefore(r,pr);pl.insertBefore(n,pr)}
+    // build 329 (Azim's pick A): with two or more LEGO / Mi hubs, one battery ring per hub with its kind under it
+    var hw=pl.querySelector('.p2hb');if(!hw){hw=document.createElement('span');hw.className='p2hb';hw.setAttribute('aria-hidden','true');pl.insertBefore(hw,pl.querySelector('.prings'))}
+    var hs=[];if(on){var dd=(typeof LK!=='undefined'&&LK.d)||{};activeSlots().forEach(function(q,h){var d=lgInf(h);if(d&&(d.lego||d.mi)) hs.push({q:q,b:d.bat>=0?d.bat:-1,al:!dd.alive||dd.alive[h]!==0})})}
+    var mh=hs.length>1;pl.classList.toggle('p2mh',mh);
+    if(mh) p2Set(hw,hs.map(function(x){var low=x.al&&lgLowAt(x.b),c=!x.al||low?'#E24B4A':x.b<0?'#5a6270':x.b<=40?'#EF9F27':'#1D9E75';
+      return '<span class="p2hr" data-q="'+x.q+'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="rgba(150,160,175,.25)" stroke-width="4"/>'+(x.al&&x.b>0?'<path d="'+p2Arc(20,20,15,0,Math.max(4,x.b*3.6))+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>':!x.al?'<circle cx="20" cy="20" r="15" fill="none" stroke="'+c+'" stroke-width="4"/>':'')+
+        '<text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+(!x.al||low?'#ff8a89':'#eef0f2')+'">'+(!x.al?'!':x.b<0?'\u2013':x.b)+'</text></svg><em>'+((typeof RING_TAG!=='undefined'&&RING_TAG[C.hubT[x.q]])||'Hub')+'</em></span>'}).join(''));
     if(!on) return;var s=-1;activeSlots().forEach(function(q,h){var d=lgInf(h);if(d&&(d.lego||d.mi)&&d.bat===hbl&&s<0) s=q});
     var low=lgLowAt(hbl),c=low?'#E24B4A':hbl<=40?'#EF9F27':'#1D9E75';
     p2Set(r,'<svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(150,160,175,.25)" stroke-width="4"/>'+(hbl>0?'<path d="'+p2Arc(20,20,16,0,Math.max(4,hbl*3.6))+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" filter="url(#p2gl)"/>':'')+

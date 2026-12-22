@@ -7436,6 +7436,56 @@ async def t_b317_servo(b):
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 
+async def t_b329_rings(b):
+    """Build 329 (Azim, Dec 22: "Top panel rebuild. Status 3 hub tak nampak", then picked sketch A "cincin bateri"):
+    with three Mi hubs the top pill shows one battery ring per hub (84, 88, 46) with its kind under it (Mi, Mi, C1),
+    instead of only the emptiest hub; the phone battery stays; it fits at both phones and 310 px, upright and sideways.
+    A hub off air shows a red ring with !. One hub keeps the single ring and name as before."""
+    seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'Three Mi',cfg:{layout:'board',dgv:2,hubs:[0,1,2],hubT:[30,30,31],"
+            "hubA:[{a:'C4:7F:51:00:00:09',n:'Mibot'},{a:'C4:7F:51:00:00:0A',n:'Mibot'},{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C1B'}],board:[{k:'j',c:0,c2:6,d:2,m:'axis',w:1,vh:'car',lbl:'Mi car',g:[0,0,16,24]}]}}],prefs:{seen:true}}))})();")
+    hi = ("window.__hi=[{mi:1,mv:12270,bat:84,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]},{mi:1,mv:12350,bat:88,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[-1,0,-1]},"
+          "{mi:1,c1:1,mv:11470,bat:46,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}];window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(j){};"
+          "window.__alive=[1,1,1];window.MK6Bridge.stats=function(){return JSON.stringify({mode:'parallel',hubs:3,ok:20,fail:0,frames:22,watchdog:0,up:9000,lastFrameAgo:30,tx:1,err:0,errAgo:-1,mods:[0,1,2],alive:__alive,lat:60})};")
+    for w, h in ((873, 393), (924, 413), (393, 873), (413, 924), (310, 690)):
+        ctx = await b.new_context(viewport={'width': w, 'height': h})
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        await pg.add_init_script(STUB + seed + hi)
+        await pg.goto(HTML + '?mk6test')
+        await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1500)
+        q = """(function(){var p=document.getElementById('v2Pill'),R=p.getBoundingClientRect(),rs=[...p.querySelectorAll('.p2hr')],vis=e=>e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;
+          var nx=p.nextElementSibling;while(nx&&!vis(nx)) nx=nx.nextElementSibling;
+          return {mh:p.classList.contains('p2mh'),n:rs.map(r=>r.querySelector('text').textContent),k:rs.map(r=>r.querySelector('em').textContent),
+            inside:rs.every(r=>{var b=r.getBoundingClientRect();return b.left>=R.left&&b.right<=R.right+.5&&b.width>=30}),fit:R.right<=innerWidth&&R.left>=0&&(!nx||R.right<=nx.getBoundingClientRect().left+.5),
+            name:vis(p.querySelector('.p2nm')),hub:vis(p.querySelector('.phbat')),phone:vis(p.querySelector('.pbat'))}})()"""
+        r = await pg.evaluate(q)
+        check('329 top pill at %dx%d: rings 84 88 46 with Mi Mi C1, inside the pill, phone battery kept' % (w, h),
+              r['mh'] and r['n'] == ['84', '88', '46'] and r['k'] == ['Mi', 'Mi', 'C1'] and r['inside'] and r['fit'] and not r['name'] and not r['hub'] and r['phone'], r)
+        if w == 873:
+            await pg.evaluate("window.__alive=[1,0,1]"); await pg.wait_for_timeout(2500)
+            r = await pg.evaluate(q)
+            check('329 a hub off air shows ! in its ring', r['n'] == ['84', '!', '46'], r)
+            await pg.evaluate("window.__alive=[1,1,1];window.__hi[1].bat=15;window.__hi[1].mv=10900;__t.store.prefs.lowBat=20"); await pg.wait_for_timeout(2500)
+            r = await pg.evaluate("[...document.querySelectorAll('#v2Pill .p2hr')].map(x=>x.querySelector('text').getAttribute('fill'))")
+            check('329 a low hub battery is red', r and r[1] == '#ff8a89' and r[0] == '#eef0f2', r)
+        check('329 no page errors at %dx%d' % (w, h), pg.errors == [], pg.errors)
+        await ctx.close()
+    # one Mi hub: the single ring and its name, as before
+    seed1 = seed.replace("hubs:[0,1,2],hubT:[30,30,31]", "hubs:[0,-1,-1],hubT:[30,6,6]")
+    ctx = await b.new_context(viewport={'width': 873, 'height': 393})
+    pg = await ctx.new_page(); pg.errors = []
+    await pg.add_init_script(STUB + seed1 + hi.replace("window.__alive=[1,1,1]", "window.__alive=[1]"))
+    await pg.goto(HTML + '?mk6test')
+    await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate("(function(){var p=document.getElementById('v2Pill');return [p.classList.contains('p2lg'),p.classList.contains('p2mh'),getComputedStyle(p.querySelector('.p2nm')).display!=='none']})()")
+    check('329 one hub keeps the single ring and its name', r == [True, False, True], r)
+    await ctx.close()
+
+
 async def t_b328_fix(b):
     """Build 328 (Azim, Dec 22, three Mi hubs connected): the quick panel names each hub by its kind (Mi, Mi, C1, not 6.0)
     and its E-Stop stays in view with three hubs, upright and sideways, on both phones and at 310 px."""
@@ -7878,7 +7928,7 @@ async def t_b318_uni(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)
