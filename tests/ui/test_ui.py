@@ -7443,7 +7443,7 @@ async def t_b331_tune(b):
     strip comes out; Clear empties it; the strip, tab, instrument and octave are kept with the widget."""
     seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'Tune',cfg:{layout:'board',dgv:2,hubs:[0,1,2],hubT:[30,6,31],"
             "hubA:[{a:'C4:7F:51:00:00:09',n:'Mibot'},null,{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C1B'}],board:[{k:'j',c:0,c2:6,d:1,m:'axis',w:1,vh:'car',lbl:'Mi car',g:[0,0,14,24]},"
-            "{k:'dr',c:0,w:2,g:[14,0,17,24]},{k:'mu',c:12,w:2,g:[31,0,17,24]}]}}],prefs:{seen:true}}))})();")
+            "{k:'dk',c:0,w:2,g:[14,0,17,24]},{k:'mu',c:12,w:2,g:[31,0,17,24]}]}}],prefs:{seen:true}}))})();")
     hi = ("window.__hi=[{mi:1,mv:12270,bat:84,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]},{},{mi:1,c1:1,mv:11470,bat:46,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}];"
           "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(j){};"
           "window.__tune=[];window.__tuneAns=900;window.MK6Bridge.hubTune=function(h,c,t){__tune.push([h,c,t]);return __tuneAns};")
@@ -7458,7 +7458,7 @@ async def t_b331_tune(b):
         await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
         await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
         await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1500)
-        r = await pg.evaluate("[[...document.querySelectorAll('#boardGrid .bdw[data-k=dr] .bdw-h, #boardGrid .bdw[data-k=mu] .bdw-h')].map(e=>e.textContent.trim()),document.querySelectorAll('.tn-p').length,[...document.querySelectorAll('.tn-tb button')].map(e=>e.textContent),document.querySelectorAll('.tn-pk button').length,document.querySelector('.tn-sel').textContent]")
+        r = await pg.evaluate("[[...document.querySelectorAll('#boardGrid .bdw[data-k=dk] .bdw-h, #boardGrid .bdw[data-k=mu] .bdw-h')].map(e=>e.textContent.trim()),document.querySelectorAll('.tn-p').length,[...document.querySelectorAll('.tn-tb button')].map(e=>e.textContent),document.querySelectorAll('.tn-pk button').length,document.querySelector('.tn-sel').textContent]")
         check('331 Drums and Music on the board at %dx%d (heads name the hub, Kit tab with 6 pads, 7 keys, Piano)' % (w, h),
               r[0] == ['Drums \u00b7 Hub 1 (Mi)', 'Music \u00b7 Hub 3 (C1)'] and r[1] == 6 and r[2] == ['Kit', 'Toms', 'Cymbal', 'Latin', 'More'] and r[3] == 7 and 'Piano' in r[4], r)
         if w in (393, 310):
@@ -7469,22 +7469,22 @@ async def t_b331_tune(b):
             r = await pg.evaluate("(function(){var t=[...document.querySelectorAll('.tn-tb button')];var c=0;t.forEach(b=>{b.click();c+=document.querySelectorAll('.tn-p').length});t[0].click();return c})()")
             check('331 the five drum tabs hold 47 drum sounds', r == 47, r)
             await pg.evaluate("(function(){var p=[...document.querySelectorAll('.tn-p')];p.find(e=>e.textContent==='Bass drum').click();p.find(e=>e.textContent==='Snare').click();p.find(e=>e.textContent==='Bass drum').click()})()"); await pg.wait_for_timeout(100)
-            r = await pg.evaluate("[[...document.querySelectorAll('.bdw[data-k=dr] .tn-st button:not(.e)')].map(e=>e.textContent),__t.C.board.find(o=>o.k==='dr').q,document.querySelector('.bdw[data-k=dr] .tn-ft').textContent]")
+            r = await pg.evaluate("[[...document.querySelectorAll('.bdw[data-k=dk] .tn-st button:not(.e)')].map(e=>e.textContent),__t.C.board.find(o=>o.k==='dk').q,document.querySelector('.bdw[data-k=dk] .tn-ft').textContent]")
             check('331 drum pads fill the strip (Bass, Snare, Bass), kept with the widget', r == [['Bass', 'Snare', 'Bass'], [35, 38, 35], '3 hits \u00b7 tap pads to fill the beat, then Play'], r)
-            await pg.evaluate("document.querySelector('.bdw[data-k=dr] .tn-pl').click()"); await pg.wait_for_timeout(100)
-            r = await pg.evaluate("[__tune.slice(),document.querySelector('.bdw[data-k=dr] .tn-pl').disabled,__t.C.mitunew]")
+            await pg.evaluate("document.querySelector('.bdw[data-k=dk] .tn-pl').click()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("[__tune.slice(),document.querySelector('.bdw[data-k=dk] .tn-pl').disabled,__t.C.mitunew]")
             check('331 Play sends the beat to hub 1 as one program (0.3 s a hit), Play waits while it plays', r == [[[0, 'd35,d38,d35', 3]], True, 1], r)
             await pg.wait_for_timeout(1000)
-            r = await pg.evaluate("document.querySelector('.bdw[data-k=dr] .tn-pl').textContent")
+            r = await pg.evaluate("document.querySelector('.bdw[data-k=dk] .tn-pl').textContent")
             check('331 Play comes back when the hub has played the beat', r == '\u25b6 Play', r)
-            await pg.evaluate("[...document.querySelectorAll('.bdw[data-k=dr] .tn-st button:not(.e)')][1].click()"); await pg.wait_for_timeout(100)
-            r = await pg.evaluate("__t.C.board.find(o=>o.k==='dr').q")
+            await pg.evaluate("[...document.querySelectorAll('.bdw[data-k=dk] .tn-st button:not(.e)')][1].click()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("__t.C.board.find(o=>o.k==='dk').q")
             check('331 a hit tapped in the strip comes out', r == [35, 35], r)
             await pg.evaluate("(function(){var p=[...document.querySelectorAll('.tn-p')];for(var i=0;i<9;i++) p[3].click()})()"); await pg.wait_for_timeout(100)
-            r = await pg.evaluate("__t.C.board.find(o=>o.k==='dr').q.length")
+            r = await pg.evaluate("__t.C.board.find(o=>o.k==='dk').q.length")
             check('331 the beat holds at most 8 hits', r == 8, r)
-            await pg.evaluate("document.querySelector('.bdw[data-k=dr] .tn-cl').click()"); await pg.wait_for_timeout(100)
-            r = await pg.evaluate("[__t.C.board.find(o=>o.k==='dr').q.length,document.querySelectorAll('.bdw[data-k=dr] .tn-st button.e').length]")
+            await pg.evaluate("document.querySelector('.bdw[data-k=dk] .tn-cl').click()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("[__t.C.board.find(o=>o.k==='dk').q.length,document.querySelectorAll('.bdw[data-k=dk] .tn-st button.e').length]")
             check('331 Clear empties the beat (8 empty steps)', r == [0, 8], r)
             # music: violin, high octave, Do and So; Play goes to the C1 (hub 3), 0.4 s a note
             await pg.evaluate("(function(){var s=document.querySelector('.tn-sel select');s.value='7';s.dispatchEvent(new Event('change'));[...document.querySelectorAll('.tn-oc button')].find(e=>e.textContent==='High').click();var k=[...document.querySelectorAll('.tn-pk button')];k[0].click();k[4].click()})()"); await pg.wait_for_timeout(100)
@@ -7504,7 +7504,7 @@ async def t_b331_tune(b):
             r = await pg.evaluate("(function(){var o=__t.C.board.find(o=>o.k==='mu');return [o.n,o.o,o.q]})()")
             check('331 instrument, octave and tune stay after a restart', r == [7, 2, [72, 79]], r)
             # picker: Drums and Music under Lights & buttons, Mi hub channels only
-            r = await pg.evaluate("(function(){var a=document.getElementById('bdTDR'),s=document.getElementById('bdTMU');a.click();var o=[...document.getElementById('bdTarget').options].map(x=>+x.value);return [a.getAttribute('data-cat'),s.getAttribute('data-cat'),o.length>0&&o.every(v=>Math.floor(v/6)!==1)]})()")
+            r = await pg.evaluate("(function(){var a=document.getElementById('bdTDK'),s=document.getElementById('bdTMU');a.click();var o=[...document.getElementById('bdTarget').options].map(x=>+x.value);return [a.getAttribute('data-cat'),s.getAttribute('data-cat'),o.length>0&&o.every(v=>Math.floor(v/6)!==1)]})()")
             check('331 picker: Drums and Music in Lights & buttons, listing only Mi hub channels', r == ['light', 'light', True], r)
         check('331 no page errors at %dx%d' % (w, h), pg.errors == [], pg.errors)
         await ctx.close()

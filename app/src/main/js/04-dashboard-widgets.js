@@ -32,7 +32,7 @@
     if(k==='sw') return L?[12,16]:[24,19];
     if(k==='hn') return L?[10,14]:[24,19]; // build 330: Mi hub Horn
     if(k==='sd') return L?[24,14]:[48,22]; // build 330: Mi hub Sounds
-    if(k==='dr') return L?[17,24]:[48,26]; // build 331: Mi hub Drums
+    if(k==='dk') return L?[17,24]:[48,26]; // build 331: Mi hub Drums
     if(k==='mu') return L?[17,24]:[48,24]; // build 331: Mi hub Music
     if(NWKIND[k]) return nwSize(it,L);
     if(k==='tl') return L?[18,12]:[24,12];
@@ -1003,7 +1003,7 @@
         // build 330: Mi hub Horn and Sounds
         if(!isActive(it.c)) return;
         sndWidget(el,it,w);
-      }else if(it.k==='dr'||it.k==='mu'){
+      }else if(it.k==='dk'||it.k==='mu'){
         // build 331: Mi hub Drums and Music
         if(!isActive(it.c)) return;
         tuneWidget(el,it,w);
@@ -2438,7 +2438,7 @@
     else if(bdK==='pd') C.board.push({k:'pd',c:n[0],w:2});
     else if(bdK==='jg') C.board.push({k:'jg',c:n[0],w:2,n:0});
     else if(bdK==='b') C.board.push({k:'b',c:n[0],w:ww});
-    else if(bdK==='hn'||bdK==='sd'||bdK==='dr'||bdK==='mu'){if(!isMi(Math.floor(n[0]/PER))){bdNote.textContent='Pick a channel of a Mi Robot Builder hub.';return}C.board.push(bdK==='hn'?{k:'hn',c:n[0],w:ww}:{k:bdK,c:n[0],w:2})}
+    else if(bdK==='hn'||bdK==='sd'||bdK==='dk'||bdK==='mu'){if(!isMi(Math.floor(n[0]/PER))){bdNote.textContent='Pick a channel of a Mi Robot Builder hub.';return}C.board.push(bdK==='hn'?{k:'hn',c:n[0],w:ww}:{k:bdK,c:n[0],w:2})}
     else if(bdK==='a') C.board.push({k:'a',c:n[0],w:ww,s:20});
     else if(bdK==='y'||bdK==='v') C.board.push({k:bdK,c:n[0],w:ww,p:Math.round(+$('#bdTgPow').value)||50,d:bdK==='y'?4:1});
     else if(bdK==='f'||bdK==='i'||bdK==='k'){var bp=bdPre(),bo={k:bdK,c:n[0],w:ww};if(bdK==='f'&&bp.nd) bo.nd=1;C.board.push(bo)}

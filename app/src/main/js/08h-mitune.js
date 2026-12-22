@@ -1,6 +1,6 @@
   // ---- Build 331 (Azim, Dec 22: deep dive, "Lakar 331", then "A · Jalur lagu" on sketch sketch/mi-331) ----
   // The Mi hub's MIDI sounds, which only a short program can play (official app op 0x2B): 47 drums (General MIDI notes
-  // 35..81 on channel 9) and 9 instruments x 21 notes (MIDI 48..83). Two board widgets, Drums 'dr' and Music 'mu', bound
+  // 35..81 on channel 9) and 9 instruments x 21 notes (MIDI 48..83). Two board widgets, Drums 'dk' and Music 'mu', bound
   // to the hub of their channel: taps fill a tune strip (8 hits / 20 notes), Play sends it as one program (NB.hubTune).
   // Each Play replaces the program saved on the hub. (lists made on first use: the board can be drawn before this part)
   var TUNE_D0=null;
@@ -19,10 +19,10 @@
   function miTunePlay(s,it,btn,done){
     if(!isMi(s)){toast('Drums and music play on a Mi Robot Builder hub.');return}
     if(!S.connected){toast('Connect the hub first.');return}
-    var q=Array.isArray(it.q)?it.q:[];if(!q.length){toast(it.k==='dr'?'Tap pads to fill the beat first.':'Tap keys to write the tune first.');return}
+    var q=Array.isArray(it.q)?it.q:[];if(!q.length){toast(it.k==='dk'?'Tap pads to fill the beat first.':'Tap keys to write the tune first.');return}
     if((TUNE_BUSY[s]||0)>Date.now()){toast('The hub is still playing the last tune.');return}
-    var csv=q.map(function(v){return it.k==='dr'?'d'+v:'i'+(it.n||0)+':'+v}).join(','),h=activeSlots().indexOf(s),ms=-1;
-    try{ms=NB&&NB.hubTune?+NB.hubTune(h,csv,it.k==='dr'?3:4):-1}catch(_){ms=-1}
+    var csv=q.map(function(v){return it.k==='dk'?'d'+v:'i'+(it.n||0)+':'+v}).join(','),h=activeSlots().indexOf(s),ms=-1;
+    try{ms=NB&&NB.hubTune?+NB.hubTune(h,csv,it.k==='dk'?3:4):-1}catch(_){ms=-1}
     if(ms===-2){toast('Stop driving first: the tune goes to the hub as a short program.');return}
     if(!(ms>0)){toast('Not sent: the hub is not ready yet.');return}
     feedback('tap');TUNE_BUSY[s]=Date.now()+ms;
@@ -64,16 +64,16 @@
           (function(i){b.addEventListener('click',function(){if(bdEditing) return;it.q.splice(i,1);save();paint()})})(k)}
         else{b.className='e';b.textContent=String(k+1);b.tabIndex=-1;b.setAttribute('aria-hidden','true')}
         st.appendChild(b)}
-      ft.textContent=it.k==='dr'?q.length+(q.length===1?' hit':' hits')+' \u00b7 tap pads to fill the beat, then Play':q.length+' of '+max+' notes \u00b7 tap keys to write the tune, then Play'}
+      ft.textContent=it.k==='dk'?q.length+(q.length===1?' hit':' hits')+' \u00b7 tap pads to fill the beat, then Play':q.length+' of '+max+' notes \u00b7 tap keys to write the tune, then Play'}
     cl.addEventListener('click',function(){if(bdEditing) return;it.q=[];save();paint()});
     pl.addEventListener('click',function(){if(bdEditing) return;miTunePlay(s,it,pl)});
     sb.appendChild(tn);sb.appendChild(ft);paint();
-    return function(v){if(!Array.isArray(it.q)) it.q=[];if(it.q.length>=max){toast(it.k==='dr'?'The beat is full (8 hits): tap a hit to take it out, or Play.':'The tune is full (20 notes): tap a note to take it out, or Play.');return}it.q.push(v);save();paint()}}
+    return function(v){if(!Array.isArray(it.q)) it.q=[];if(it.q.length>=max){toast(it.k==='dk'?'The beat is full (8 hits): tap a hit to take it out, or Play.':'The tune is full (20 notes): tap a note to take it out, or Play.');return}it.q.push(v);save();paint()}}
   function tuneWidget(el,it,w){
     var s=Math.floor(it.c/PER);
-    bdHead(el,(it.k==='dr'?'Drums':'Music')+' \u00b7 '+sndHubLbl(s),it,false);
+    bdHead(el,(it.k==='dk'?'Drums':'Music')+' \u00b7 '+sndHubLbl(s),it,false);
     var sb=document.createElement('div');sb.className='tn-w';el.appendChild(sb);
-    if(it.k==='dr'){
+    if(it.k==='dk'){
       var tb=document.createElement('div');tb.className='tn-tb';tb.setAttribute('role','tablist');tb.setAttribute('aria-label','Drum groups');
       var pd=document.createElement('div');pd.className='tn-pd';
       var tab=tuneDrums().some(function(g){return g[0]===it.t})?it.t:'kit',add=null;
@@ -84,7 +84,7 @@
           b.addEventListener('click',function(){if(bdEditing) return;tuneHit(b);add(p[1])});pd.appendChild(b)})}
       tuneDrums().forEach(function(g){var t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.setAttribute('data-t',g[0]);t.textContent=g[1];tuneStop(t);
         t.addEventListener('click',function(){tab=g[0];if(it.t!==tab){it.t=tab;save()}paint()});tb.appendChild(t)});
-      add=tuneStrip(sb,it,s,8,tuneDrumShort);paint();w.dr=sb;return}
+      add=tuneStrip(sb,it,s,8,tuneDrumShort);paint();w.dk=sb;return}
     var row=document.createElement('div');row.className='tn-row';
     var sel=document.createElement('span');sel.className='tn-sel';
     var lab=document.createElement('span');lab.innerHTML='<em>Instrument</em>';var nm=document.createTextNode(tuneIns()[it.n||0]);lab.appendChild(nm);

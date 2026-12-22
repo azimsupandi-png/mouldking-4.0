@@ -289,7 +289,7 @@ try{
     if(!g.every(function(q){return isFinite(q)})||g[0]<0||g[1]<0||g[2]<mn[0]||g[3]<mn[1]||g[0]+g[2]>gx||g[1]+g[3]>gy) return null;
     return g;
   }
-  var DMIN={hn:[8,10],sd:[18,12],dr:[16,14],mu:[16,14],cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
+  var DMIN={hn:[8,10],sd:[18,12],dk:[16,14],mu:[16,14],cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
   function ci(v,lo,hi,def){v=Math.round(+v);return (v>=lo&&v<=hi)?v:def}
   // build 316: Mi Stick setting (Up, Down, Left, Right to motor A and B), the official app's Rover values by default
   // build 317: a third value per direction for the servo (-1 left, 1 right, 0 off); the car setting turns it left and right
@@ -353,10 +353,10 @@ try{
       }else if(x.k==='b'){
         var bcn=Math.round(+x.c);
         if(bcn>=0&&bcn<NMAX) out.push({k:'b',c:bcn,w:w});
-      }else if(x.k==='dr'||x.k==='mu'){
+      }else if(x.k==='dk'||x.k==='mu'){
         // build 331: Mi hub Drums and Music (tune strip kept: drum notes 35..81 up to 8, notes 48..83 up to 20)
         var tuc=Math.round(+x.c);
-        if(tuc>=0&&tuc<NMAX){var tuo={k:x.k,c:tuc,w:2},dr=x.k==='dr';
+        if(tuc>=0&&tuc<NMAX){var tuo={k:x.k,c:tuc,w:2},dr=x.k==='dk';
           var tq=Array.isArray(x.q)?x.q.map(function(v){return Math.round(+v)}).filter(function(v){return dr?(v>=35&&v<=81):[48,50,52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77,79,81,83].indexOf(v)>=0}).slice(0,dr?8:20):[];
           if(tq.length) tuo.q=tq;
           if(dr){if(['toms','cym','latin','more'].indexOf(x.t)>=0) tuo.t=x.t}
@@ -4456,7 +4456,7 @@ try{
   var bdSel=[$('#bdTarget'),$('#bdTarget2'),$('#bdTarget3'),$('#bdTarget4')];
   var bdFields=[$('#bdF1'),$('#bdF2'),$('#bdF3'),$('#bdF4')], bdLbl=[$('#bdL1'),$('#bdL2'),$('#bdL3'),$('#bdL4')];
   var bdModeF=$('#bdFM'), bdMode=$('#bdMode'), bdWideChk=$('#bdWideChk'), bdSpring=$('#bdSpring'), bdSpringL=$('#bdSpringL');
-  var bdTypes=[['cam',$('#bdTCAM')],['pv',$('#bdTPV')],['hl',$('#bdTHL')],['rk',$('#bdTRK')],['sw',$('#bdTSW')],['wn',$('#bdTWN')],['dm',$('#bdTDM')],['pd',$('#bdTPD')],['jg',$('#bdTJG')],['tl',$('#bdTTL')],['s',$('#bdTS')],['j',$('#bdTJ')],['d',$('#bdTD')],['m',$('#bdTM')],['l',$('#bdTL')],['t',$('#bdTT')],['b',$('#bdTB')],['hn',$('#bdTHN')],['sd',$('#bdTSD')],['dr',$('#bdTDR')],['mu',$('#bdTMU')],['a',$('#bdTA')],['y',$('#bdTY')],['f',$('#bdTF')],['f',$('#bdTFN')],['lx',$('#bdTXmx')],['lx',$('#bdTXeq')],['lx',$('#bdTXts')],['lx',$('#bdTXgi')],['lx',$('#bdTXlp')],['lx',$('#bdTXtk')],['i',$('#bdTI')],['k',$('#bdTK')],['n',$('#bdTN')],['rs',$('#bdTRS')],['g',$('#bdTG')],['st',$('#bdTST')],['lv',$('#bdTLV')],['dp',$('#bdTDP')],['xy',$('#bdTXY')],['xf',$('#bdTXF')],['ro',$('#bdTRO')],['ax',$('#bdTAX')],['z',$('#bdTZ')],['e',$('#bdTE')],['ps',$('#bdTPS')]];
+  var bdTypes=[['cam',$('#bdTCAM')],['pv',$('#bdTPV')],['hl',$('#bdTHL')],['rk',$('#bdTRK')],['sw',$('#bdTSW')],['wn',$('#bdTWN')],['dm',$('#bdTDM')],['pd',$('#bdTPD')],['jg',$('#bdTJG')],['tl',$('#bdTTL')],['s',$('#bdTS')],['j',$('#bdTJ')],['d',$('#bdTD')],['m',$('#bdTM')],['l',$('#bdTL')],['t',$('#bdTT')],['b',$('#bdTB')],['hn',$('#bdTHN')],['sd',$('#bdTSD')],['dk',$('#bdTDK')],['mu',$('#bdTMU')],['a',$('#bdTA')],['y',$('#bdTY')],['f',$('#bdTF')],['f',$('#bdTFN')],['lx',$('#bdTXmx')],['lx',$('#bdTXeq')],['lx',$('#bdTXts')],['lx',$('#bdTXgi')],['lx',$('#bdTXlp')],['lx',$('#bdTXtk')],['i',$('#bdTI')],['k',$('#bdTK')],['n',$('#bdTN')],['rs',$('#bdTRS')],['g',$('#bdTG')],['st',$('#bdTST')],['lv',$('#bdTLV')],['dp',$('#bdTDP')],['xy',$('#bdTXY')],['xf',$('#bdTXF')],['ro',$('#bdTRO')],['ax',$('#bdTAX')],['z',$('#bdTZ')],['e',$('#bdTE')],['ps',$('#bdTPS')]];
   var bdRat=(typeof document.querySelectorAll==='function')?[].slice.call(document.querySelectorAll('.bdRat')):[$('.bdRat'),$('.bdRat'),$('.bdRat'),$('.bdRat')], bdMixRow=$('#bdMixRow');
   bdRat.forEach(function(sel){[100,75,50,25,-25,-50,-75,-100].forEach(function(v){bdOpt(sel,String(v),(v>0?'+':'')+v+'%')});sel.value='100'});
   var BPRE={bdTFN:{nd:1},bdTXmx:{t:'mx'},bdTXeq:{t:'eq'},bdTXts:{t:'ts'},bdTXgi:{t:'gi'},bdTXlp:{t:'lp'},bdTXtk:{t:'tk'}}, bdBtn=null, bdK='s', bdEditing=false, bdPick=null, bdPickAt=0, bdW=[], dashAdd=false;
@@ -4465,7 +4465,7 @@ try{
     if(!bdSel[0]) return;
     var chans=activeIdx(), tank=bdMode.value==='tank';
     var n=(bdK==='e'||bdK==='dm'||bdK==='z'||bdK==='pv'||bdK==='hl'||bdK==='rk'||bdK==='rs'||bdK==='ps'||bdK==='tl')?0:(bdK==='j'||bdK==='w'||bdK==='dp'||bdK==='xy'||bdK==='xf'||bdK==='cam')?2:(bdK==='d'||bdK==='m'?4:1);
-    var L=bdK==='hn'||bdK==='sd'||bdK==='dr'||bdK==='mu'?['Mi hub (channel)']:bdK==='w'?['Output A','Output B']:bdK==='cam'?['Speed (bar & number)','Steering (path lines)']:bdK==='xy'?['X (left / right)','Y (up / down)']:bdK==='xf'?['Left side','Right side']:bdK==='ro'||bdK==='ax'?['Channel']:bdK==='sw'?['Swing channel']:bdK==='wn'?['Winch channel']:bdK==='pd'?['Drive channel']:bdK==='jg'?['Channel']:(bdK==='l'||bdK==='t'||bdK==='b'||bdK==='g'||bdK==='st'||bdK==='lv'||bdK==='n'||bdK==='a'||bdK==='y'||bdK==='f'||bdK==='i'||bdK==='k')?[bdK==='l'?'Light channel':'Channel']:bdK==='m'?['Channel 1','Channel 2','Channel 3','Channel 4']:((bdK==='s')?['Channel']:
+    var L=bdK==='hn'||bdK==='sd'||bdK==='dk'||bdK==='mu'?['Mi hub (channel)']:bdK==='w'?['Output A','Output B']:bdK==='cam'?['Speed (bar & number)','Steering (path lines)']:bdK==='xy'?['X (left / right)','Y (up / down)']:bdK==='xf'?['Left side','Right side']:bdK==='ro'||bdK==='ax'?['Channel']:bdK==='sw'?['Swing channel']:bdK==='wn'?['Winch channel']:bdK==='pd'?['Drive channel']:bdK==='jg'?['Channel']:(bdK==='l'||bdK==='t'||bdK==='b'||bdK==='g'||bdK==='st'||bdK==='lv'||bdK==='n'||bdK==='a'||bdK==='y'||bdK==='f'||bdK==='i'||bdK==='k')?[bdK==='l'?'Light channel':'Channel']:bdK==='m'?['Channel 1','Channel 2','Channel 3','Channel 4']:((bdK==='s')?['Channel']:
       (bdK==='dp'?(tank?['Left motor','Right motor']:['Drive','Steer']):
       (bdK==='j'?(tank?['Left motor','Right motor']:['Drive','Steer']):
       (tank?['Left stick: Left motor','Left stick: Right motor','Right stick: Left motor','Right stick: Right motor']:
@@ -4480,9 +4480,9 @@ try{
       var none=((bdK==='j'||bdK==='d'||bdK==='dp'||bdK==='cam')&&(q===1||q===3))||(bdK==='m'&&q>=1);
       if(none) bdOpt(sel,'-1','None');
       // build 330: Horn and Sounds list the channels of the Mi hubs only
-      (bdK==='hn'||bdK==='sd'||bdK==='dr'||bdK==='mu'?chans.filter(function(i){return isMi(Math.floor(i/PER))}):chans).forEach(function(i){bdOpt(sel,String(i),tagOf(i)+' · '+C.ch[i].name)});
+      (bdK==='hn'||bdK==='sd'||bdK==='dk'||bdK==='mu'?chans.filter(function(i){return isMi(Math.floor(i/PER))}):chans).forEach(function(i){bdOpt(sel,String(i),tagOf(i)+' · '+C.ch[i].name)});
       if(bdK==='m'){sel.value=(q===0&&chans.length)?String(chans[0]):'-1'}
-      else if(bdK==='hn'||bdK==='sd'||bdK==='dr'||bdK==='mu'){if(sel.options.length) sel.value=sel.options[0].value}
+      else if(bdK==='hn'||bdK==='sd'||bdK==='dk'||bdK==='mu'){if(sel.options.length) sel.value=sel.options[0].value}
       else if(chans.length>q) sel.value=String(chans[q]);
     });
     bdModeF.hidden=!(bdK==='j'||bdK==='d'||bdK==='dp');
@@ -5668,7 +5668,7 @@ try{
     if(k==='sw') return L?[12,16]:[24,19];
     if(k==='hn') return L?[10,14]:[24,19]; // build 330: Mi hub Horn
     if(k==='sd') return L?[24,14]:[48,22]; // build 330: Mi hub Sounds
-    if(k==='dr') return L?[17,24]:[48,26]; // build 331: Mi hub Drums
+    if(k==='dk') return L?[17,24]:[48,26]; // build 331: Mi hub Drums
     if(k==='mu') return L?[17,24]:[48,24]; // build 331: Mi hub Music
     if(NWKIND[k]) return nwSize(it,L);
     if(k==='tl') return L?[18,12]:[24,12];
@@ -6639,7 +6639,7 @@ try{
         // build 330: Mi hub Horn and Sounds
         if(!isActive(it.c)) return;
         sndWidget(el,it,w);
-      }else if(it.k==='dr'||it.k==='mu'){
+      }else if(it.k==='dk'||it.k==='mu'){
         // build 331: Mi hub Drums and Music
         if(!isActive(it.c)) return;
         tuneWidget(el,it,w);
@@ -8074,7 +8074,7 @@ try{
     else if(bdK==='pd') C.board.push({k:'pd',c:n[0],w:2});
     else if(bdK==='jg') C.board.push({k:'jg',c:n[0],w:2,n:0});
     else if(bdK==='b') C.board.push({k:'b',c:n[0],w:ww});
-    else if(bdK==='hn'||bdK==='sd'||bdK==='dr'||bdK==='mu'){if(!isMi(Math.floor(n[0]/PER))){bdNote.textContent='Pick a channel of a Mi Robot Builder hub.';return}C.board.push(bdK==='hn'?{k:'hn',c:n[0],w:ww}:{k:bdK,c:n[0],w:2})}
+    else if(bdK==='hn'||bdK==='sd'||bdK==='dk'||bdK==='mu'){if(!isMi(Math.floor(n[0]/PER))){bdNote.textContent='Pick a channel of a Mi Robot Builder hub.';return}C.board.push(bdK==='hn'?{k:'hn',c:n[0],w:ww}:{k:bdK,c:n[0],w:2})}
     else if(bdK==='a') C.board.push({k:'a',c:n[0],w:ww,s:20});
     else if(bdK==='y'||bdK==='v') C.board.push({k:bdK,c:n[0],w:ww,p:Math.round(+$('#bdTgPow').value)||50,d:bdK==='y'?4:1});
     else if(bdK==='f'||bdK==='i'||bdK==='k'){var bp=bdPre(),bo={k:bdK,c:n[0],w:ww};if(bdK==='f'&&bp.nd) bo.nd=1;C.board.push(bo)}
@@ -12018,7 +12018,7 @@ return API;
     var t=card.querySelector('.lg-top');card.insertBefore(d,t?t.nextSibling:card.firstChild)}
   // ---- Build 331 (Azim, Dec 22: deep dive, "Lakar 331", then "A · Jalur lagu" on sketch sketch/mi-331) ----
   // The Mi hub's MIDI sounds, which only a short program can play (official app op 0x2B): 47 drums (General MIDI notes
-  // 35..81 on channel 9) and 9 instruments x 21 notes (MIDI 48..83). Two board widgets, Drums 'dr' and Music 'mu', bound
+  // 35..81 on channel 9) and 9 instruments x 21 notes (MIDI 48..83). Two board widgets, Drums 'dk' and Music 'mu', bound
   // to the hub of their channel: taps fill a tune strip (8 hits / 20 notes), Play sends it as one program (NB.hubTune).
   // Each Play replaces the program saved on the hub. (lists made on first use: the board can be drawn before this part)
   var TUNE_D0=null;
@@ -12037,10 +12037,10 @@ return API;
   function miTunePlay(s,it,btn,done){
     if(!isMi(s)){toast('Drums and music play on a Mi Robot Builder hub.');return}
     if(!S.connected){toast('Connect the hub first.');return}
-    var q=Array.isArray(it.q)?it.q:[];if(!q.length){toast(it.k==='dr'?'Tap pads to fill the beat first.':'Tap keys to write the tune first.');return}
+    var q=Array.isArray(it.q)?it.q:[];if(!q.length){toast(it.k==='dk'?'Tap pads to fill the beat first.':'Tap keys to write the tune first.');return}
     if((TUNE_BUSY[s]||0)>Date.now()){toast('The hub is still playing the last tune.');return}
-    var csv=q.map(function(v){return it.k==='dr'?'d'+v:'i'+(it.n||0)+':'+v}).join(','),h=activeSlots().indexOf(s),ms=-1;
-    try{ms=NB&&NB.hubTune?+NB.hubTune(h,csv,it.k==='dr'?3:4):-1}catch(_){ms=-1}
+    var csv=q.map(function(v){return it.k==='dk'?'d'+v:'i'+(it.n||0)+':'+v}).join(','),h=activeSlots().indexOf(s),ms=-1;
+    try{ms=NB&&NB.hubTune?+NB.hubTune(h,csv,it.k==='dk'?3:4):-1}catch(_){ms=-1}
     if(ms===-2){toast('Stop driving first: the tune goes to the hub as a short program.');return}
     if(!(ms>0)){toast('Not sent: the hub is not ready yet.');return}
     feedback('tap');TUNE_BUSY[s]=Date.now()+ms;
@@ -12082,16 +12082,16 @@ return API;
           (function(i){b.addEventListener('click',function(){if(bdEditing) return;it.q.splice(i,1);save();paint()})})(k)}
         else{b.className='e';b.textContent=String(k+1);b.tabIndex=-1;b.setAttribute('aria-hidden','true')}
         st.appendChild(b)}
-      ft.textContent=it.k==='dr'?q.length+(q.length===1?' hit':' hits')+' \u00b7 tap pads to fill the beat, then Play':q.length+' of '+max+' notes \u00b7 tap keys to write the tune, then Play'}
+      ft.textContent=it.k==='dk'?q.length+(q.length===1?' hit':' hits')+' \u00b7 tap pads to fill the beat, then Play':q.length+' of '+max+' notes \u00b7 tap keys to write the tune, then Play'}
     cl.addEventListener('click',function(){if(bdEditing) return;it.q=[];save();paint()});
     pl.addEventListener('click',function(){if(bdEditing) return;miTunePlay(s,it,pl)});
     sb.appendChild(tn);sb.appendChild(ft);paint();
-    return function(v){if(!Array.isArray(it.q)) it.q=[];if(it.q.length>=max){toast(it.k==='dr'?'The beat is full (8 hits): tap a hit to take it out, or Play.':'The tune is full (20 notes): tap a note to take it out, or Play.');return}it.q.push(v);save();paint()}}
+    return function(v){if(!Array.isArray(it.q)) it.q=[];if(it.q.length>=max){toast(it.k==='dk'?'The beat is full (8 hits): tap a hit to take it out, or Play.':'The tune is full (20 notes): tap a note to take it out, or Play.');return}it.q.push(v);save();paint()}}
   function tuneWidget(el,it,w){
     var s=Math.floor(it.c/PER);
-    bdHead(el,(it.k==='dr'?'Drums':'Music')+' \u00b7 '+sndHubLbl(s),it,false);
+    bdHead(el,(it.k==='dk'?'Drums':'Music')+' \u00b7 '+sndHubLbl(s),it,false);
     var sb=document.createElement('div');sb.className='tn-w';el.appendChild(sb);
-    if(it.k==='dr'){
+    if(it.k==='dk'){
       var tb=document.createElement('div');tb.className='tn-tb';tb.setAttribute('role','tablist');tb.setAttribute('aria-label','Drum groups');
       var pd=document.createElement('div');pd.className='tn-pd';
       var tab=tuneDrums().some(function(g){return g[0]===it.t})?it.t:'kit',add=null;
@@ -12102,7 +12102,7 @@ return API;
           b.addEventListener('click',function(){if(bdEditing) return;tuneHit(b);add(p[1])});pd.appendChild(b)})}
       tuneDrums().forEach(function(g){var t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.setAttribute('data-t',g[0]);t.textContent=g[1];tuneStop(t);
         t.addEventListener('click',function(){tab=g[0];if(it.t!==tab){it.t=tab;save()}paint()});tb.appendChild(t)});
-      add=tuneStrip(sb,it,s,8,tuneDrumShort);paint();w.dr=sb;return}
+      add=tuneStrip(sb,it,s,8,tuneDrumShort);paint();w.dk=sb;return}
     var row=document.createElement('div');row.className='tn-row';
     var sel=document.createElement('span');sel.className='tn-sel';
     var lab=document.createElement('span');lab.innerHTML='<em>Instrument</em>';var nm=document.createTextNode(tuneIns()[it.n||0]);lab.appendChild(nm);
@@ -12493,8 +12493,8 @@ return API;
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTHN:'hn',bdTSD:'sd',bdTDR:'dr',bdTMU:'mu',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','hn','sd','dr','mu'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
+    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTHN:'hn',bdTSD:'sd',bdTDK:'dk',bdTMU:'mu',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','hn','sd','dk','mu'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -12535,7 +12535,7 @@ return API;
       case 'b': o=pill(8,6,32,12,'TURBO');break;
       case 'hn': o='<circle cx="24" cy="12" r="9" fill="'+Y+'"/><path d="M19.5 11h2l4.5-3v8l-4.5-3h-2z" fill="'+D+'"/><path d="M27.5 10c.8.8.8 3.2 0 4" fill="none" stroke="'+D+'" stroke-width="1"/>';break;
       case 'sd': [0,1,2,3].forEach(function(q){o+='<rect x="'+(9+q*8)+'" y="5" width="6.5" height="6" rx="1.5" fill="#2a303b" stroke="'+S+'" stroke-width=".4"/><rect x="'+(9+q*8)+'" y="13" width="6.5" height="6" rx="1.5" fill="'+(q===1?Y:'#2a303b')+'" stroke="'+S+'" stroke-width=".4"/>'});break;
-      case 'dr': [0,1,2].forEach(function(q){o+='<circle cx="'+(14+q*10)+'" cy="9" r="4" fill="'+(q===1?Y:'#2a303b')+'" stroke="'+S+'" stroke-width=".4"/>'});o+='<rect x="9" y="16" width="30" height="4" rx="2" fill="#2fd17a"/>';break;
+      case 'dk': [0,1,2].forEach(function(q){o+='<circle cx="'+(14+q*10)+'" cy="9" r="4" fill="'+(q===1?Y:'#2a303b')+'" stroke="'+S+'" stroke-width=".4"/>'});o+='<rect x="9" y="16" width="30" height="4" rx="2" fill="#2fd17a"/>';break;
       case 'mu': [0,1,2,3,4,5].forEach(function(q){o+='<rect x="'+(9+q*5.2)+'" y="4" width="4.6" height="12" rx="1" fill="'+(q===3?Y:'#e9ecf0')+'"/>'});o+='<rect x="9" y="18" width="30" height="3" rx="1.5" fill="'+Y+'"/>';break;
       case 'w': o=pill(4,7,12,10,'◀')+pill(18,7,12,10,'■','#ffc400','#c00')+pill(32,7,12,10,'▶');break;
       case 'a': o='<circle cx="24" cy="12" r="8.5" fill="none" stroke="'+S+'" stroke-width="1.2"/><path d="M24 7v5l3.4 2" stroke="'+Y+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>';break;
