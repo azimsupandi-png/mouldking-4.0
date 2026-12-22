@@ -11,7 +11,7 @@
   if(opt==='err'){
     onHubState('error');
     var msg='Hub 3 \u00b7 C1 failed';
-    var t=document.getElementById('toast');t.textContent='Hub 3 (Mi Builder C1, F3:7F:0C:70:DB:EF) did not answer, so all hubs stopped. Switch it on, hold it near the phone and tap Connect again.';t.classList.remove('t-has');t.hidden=false;t.style.display='';
+    var t=document.getElementById('toast');t.textContent='Hub 3 (C1) did not answer, so all hubs stopped. Switch it on and tap Connect again.';t.classList.remove('t-has');t.hidden=false;t.style.display='';
     setInterval(function(){var pl=document.getElementById('v2Pill');if(!pl) return;var x=pl.querySelector('.ptx');if(x&&x.textContent!==msg) x.textContent=msg;
       var r=pl.querySelectorAll('.pring');if(r[2]&&r[2].getAttribute('data-st')!=='lost') r[2].setAttribute('data-st','lost');
       var lt=document.getElementById('linkText');if(lt&&lt.textContent!==msg) lt.textContent=msg;
