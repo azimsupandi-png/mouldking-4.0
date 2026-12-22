@@ -7707,7 +7707,14 @@ async def t_b325_cd(b):
     r = await pg.evaluate("(function(){var j=JSON.parse(localStorage.getItem('mk6v2'));var p=j.profiles.find(q=>q.id===j.active);return [p.cfg.mitilt&&p.cfg.mitilt.u,__t.C===p.cfg,__t.store.profiles.map(q=>q.id),j.active]})()")
     check('325 Motor C choice is written to the saved store', r[0] == [1, -1, 0, 1, 0], r)
     # Chromium hands localStorage writes to its storage process a moment later; a reload at once can read the older copy
+    # (or none): wait until a second page of the same origin reads the choice (build 334: flaky before, as 331's was)
     await pg.wait_for_timeout(1500)
+    p2 = await ctx.new_page()
+    await p2.goto('file://' + os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'licenses', 'material-symbols.txt'))
+    for _ in range(40):
+        if await p2.evaluate("(function(){try{var j=JSON.parse(localStorage.getItem('mk6v2')||'{}');var p=(j.profiles||[]).find(function(q){return q.id===j.active});return !!(p&&p.cfg.mitilt&&p.cfg.mitilt.u&&p.cfg.mitilt.u[3]===1)}catch(e){return false}})()"): break
+        await p2.wait_for_timeout(250)
+    await p2.close()
     # the seed script runs again on reload: tell it not to write the first model again (it only checks the store)
     await pg.evaluate("sessionStorage.setItem('mk6noseed','1')")
     await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)

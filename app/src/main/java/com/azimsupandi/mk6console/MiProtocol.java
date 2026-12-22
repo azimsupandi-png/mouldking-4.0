@@ -157,6 +157,18 @@ final class MiProtocol {
     }
 
     /**
+     * Build 334: the hub's state (55 01 05 00 n; the official app's MIProgrommerCommand, sent by BlueService::SwitchState).
+     * The official Controller screen (JoystickLayer) and the C1 Off-road screen (SuvsCarLayer) stop the motors and set
+     * state 7 before driving; the programming screens leave the hub in other states (0x0A, 0x0B; MK6's 313 port test and
+     * 331 tune programs used 0x0C) and nothing else brings it back.
+     */
+    static final int STATE_CONTROL = 7;
+
+    static byte[] state(int n) {
+        return frame(0x01, 0x05, 0x00, n & 0xFF);
+    }
+
+    /**
      * Build 310: controller mode (55 02 05 01 m). 1 = single-motor mode (each motor on its own, balancing off), 0 = back.
      * GitMarkLab: motors take single-motor commands only after mode 1 and about a second's wait. Not the blocked
      * group 5: this one is group 2, type 5.
