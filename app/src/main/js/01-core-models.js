@@ -300,7 +300,7 @@ try{
     if(!g.every(function(q){return isFinite(q)})||g[0]<0||g[1]<0||g[2]<mn[0]||g[3]<mn[1]||g[0]+g[2]>gx||g[1]+g[3]>gy) return null;
     return g;
   }
-  var DMIN={hn:[8,10],sd:[18,12],dk:[16,14],mu:[16,14],cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
+  var DMIN={cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
   function ci(v,lo,hi,def){v=Math.round(+v);return (v>=lo&&v<=hi)?v:def}
   // build 316: Mi Stick setting (Up, Down, Left, Right to motor A and B), the official app's Rover values by default
   // build 317: a third value per direction for the servo (-1 left, 1 right, 0 off); the car setting turns it left and right
@@ -364,19 +364,6 @@ try{
       }else if(x.k==='b'){
         var bcn=Math.round(+x.c);
         if(bcn>=0&&bcn<NMAX) out.push({k:'b',c:bcn,w:w});
-      }else if(x.k==='dk'||x.k==='mu'){
-        // build 331: Mi hub Drums and Music (tune strip kept: drum notes 35..81 up to 8, notes 48..83 up to 20)
-        var tuc=Math.round(+x.c);
-        if(tuc>=0&&tuc<NMAX){var tuo={k:x.k,c:tuc,w:2},dr=x.k==='dk';
-          var tq=Array.isArray(x.q)?x.q.map(function(v){return Math.round(+v)}).filter(function(v){return dr?(v>=35&&v<=81):[48,50,52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77,79,81,83].indexOf(v)>=0}).slice(0,dr?8:20):[];
-          if(tq.length) tuo.q=tq;
-          if(dr){if(['toms','cym','latin','more'].indexOf(x.t)>=0) tuo.t=x.t}
-          else{var tin=Math.round(+x.n);if(tin>=1&&tin<=8) tuo.n=tin;if(x.o===0||x.o===2) tuo.o=x.o}
-          out.push(tuo)}
-      }else if(x.k==='hn'||x.k==='sd'){
-        // build 330: Mi hub Horn and Sounds (the channel says which hub plays them)
-        var sdc=Math.round(+x.c);
-        if(sdc>=0&&sdc<NMAX){var sdo={k:x.k,c:sdc,w:x.k==='sd'?2:w};if(x.k==='sd'&&['normal','dino','piano'].indexOf(x.t)>=0) sdo.t=x.t;out.push(sdo)}
       }else if(x.k==='t'){
         var tcn=Math.round(+x.c), tp=Math.round(+x.p);
         if(tcn>=0&&tcn<NMAX) out.push({k:'t',c:tcn,w:x.y==='dir'?2:w,y:['led','latch','dir'].indexOf(x.y)>=0?x.y:'led',p:(tp>=5&&tp<=100)?tp:100});
@@ -615,8 +602,6 @@ try{
     d.mith=(+c.mith===0||+c.mith===1||+c.mith===2)&&+c.mith<HMAX?+c.mith:-1;
     d.misv=HSLOTS.map(function(k){return cleanMisv(Array.isArray(c.misv)?c.misv[k]:null)});
     d.mipw=HSLOTS.map(function(){return 0}); // build 319: Port test left the Mi box
-    // build 330: Mi hub speaker volume 0..15, -1 = not set (the hub keeps its own)
-    d.mivol=HSLOTS.map(function(k){var v=Array.isArray(c.mivol)?Math.round(+c.mivol[k]):-1;return v>=0&&v<=15?v:-1});
     d.hubs=cleanHubs(Array.isArray(c.hubs)?c.hubs:[num(c.mod,0,2,0),-1,-1],d.hubT);
     d.pfp={};if(c.pfp&&typeof c.pfp==='object') Object.keys(c.pfp).forEach(function(q){var v=c.pfp[q],n=+q;if(pfOk(n)&&Array.isArray(v)&&isFinite(v[0])&&isFinite(v[1])) d.pfp[n]=[Math.max(0,Math.min(1360,+v[0])),Math.max(0,Math.min(1560,+v[1]))]});
     d.pcl=[];for(var cq=0;cq<NMAX;cq++) d.pcl.push(Array.isArray(c.pcl)&&+c.pcl[cq]===50?50:20);

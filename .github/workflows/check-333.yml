@@ -1,0 +1,46 @@
+name: Build 333 checks (look against 332, tests; no APK, no release)
+
+# Azim: "Buang semua sound widget permanently". Compares and tests only.
+on:
+  push:
+    branches: [claude/project-thread-lqd1fz]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Look against 332 (all pages, both phones, 310 px, old sound boards, turning the phone)
+        run: |
+          git worktree add /tmp/old 62dbb1a
+          OLD=/tmp/old python tests/ui/shot_look332.py
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Page memory-leak test
+        run: python tests/ui/test_leak.py
+      - name: UI tests on the minified app.js
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py

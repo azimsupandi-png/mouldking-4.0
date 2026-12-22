@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:333,items:[["better","Sound is gone, as Azim asked: the Horn, Sounds, Drums and Music widgets and the Speaker volume in Settings \u203a Hubs are removed for good. A board that had them opens without them; its other widgets stay where they were."]]},
     {b:332,items:[["better","Smoother while you drive: the app no longer makes the phone work out the whole screen again in the middle of a frame (pad arrows, dead-zone ring and stick reach are measured only when a size changes). Nothing on screen looks different."],["better","Upright, the screen updates lighter: the hint that hides while the Connection lost banner shows no longer checks the whole page at every update."],["fix","Tests: a restart in the Drums and Music and the Sounds tests no longer writes the first model again."]]},
     {b:331,items:[["new","Mi hubs play drums and music: a Drums widget (47 drum sounds in five groups) and a Music widget (9 instruments, 21 notes). Tap pads or keys to fill the strip, then Play: the hub plays it as one short program, as Azim picked (sketch 331, way A). Each Play replaces the program saved on the hub. Add them from Edit board \u203a Lights & buttons."]]},
     {b:330,items:[["new","Mi hubs make sound: a Horn widget (the hub\u2019s own horn) and a Sounds widget with the hub\u2019s 23 named sounds in four groups (Robot, Normal, Dinosaur, Piano), as Azim picked (sketch 330). Add them from Edit board \u203a Lights & buttons."],["new","Settings \u203a Hubs: Speaker volume (0 to 15) for each Mi hub, with Test sound. The hub gets it again each time it connects."]]},
@@ -373,8 +374,8 @@
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTHN:'hn',bdTSD:'sd',bdTDK:'dk',bdTMU:'mu',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','hn','sd','dk','mu'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
+    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -413,10 +414,6 @@
       case 'l': o=pill(8,7,32,10,'',null)+'<circle cx="14" cy="12" r="3.4" fill="'+R+'"/>'+'<text x="27" y="13.6" font-size="4.4" font-weight="900" text-anchor="middle" fill="#c5ccd6">OFF</text>';break;
       case 't': o=pill(12,7,24,10,'','#ffc400')+'<circle cx="31" cy="12" r="3.6" fill="#1b1b1b"/>';break;
       case 'b': o=pill(8,6,32,12,'TURBO');break;
-      case 'hn': o='<circle cx="24" cy="12" r="9" fill="'+Y+'"/><path d="M19.5 11h2l4.5-3v8l-4.5-3h-2z" fill="'+D+'"/><path d="M27.5 10c.8.8.8 3.2 0 4" fill="none" stroke="'+D+'" stroke-width="1"/>';break;
-      case 'sd': [0,1,2,3].forEach(function(q){o+='<rect x="'+(9+q*8)+'" y="5" width="6.5" height="6" rx="1.5" fill="#2a303b" stroke="'+S+'" stroke-width=".4"/><rect x="'+(9+q*8)+'" y="13" width="6.5" height="6" rx="1.5" fill="'+(q===1?Y:'#2a303b')+'" stroke="'+S+'" stroke-width=".4"/>'});break;
-      case 'dk': [0,1,2].forEach(function(q){o+='<circle cx="'+(14+q*10)+'" cy="9" r="4" fill="'+(q===1?Y:'#2a303b')+'" stroke="'+S+'" stroke-width=".4"/>'});o+='<rect x="9" y="16" width="30" height="4" rx="2" fill="#2fd17a"/>';break;
-      case 'mu': [0,1,2,3,4,5].forEach(function(q){o+='<rect x="'+(9+q*5.2)+'" y="4" width="4.6" height="12" rx="1" fill="'+(q===3?Y:'#e9ecf0')+'"/>'});o+='<rect x="9" y="18" width="30" height="3" rx="1.5" fill="'+Y+'"/>';break;
       case 'w': o=pill(4,7,12,10,'◀')+pill(18,7,12,10,'■','#ffc400','#c00')+pill(32,7,12,10,'▶');break;
       case 'a': o='<circle cx="24" cy="12" r="8.5" fill="none" stroke="'+S+'" stroke-width="1.2"/><path d="M24 7v5l3.4 2" stroke="'+Y+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>';break;
       case 'y': o='<path d="M8 20 L20 20 L34 5 L40 5" stroke="'+Y+'" stroke-width="1.6" fill="none"/>';break;

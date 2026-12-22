@@ -47,12 +47,6 @@ interface DirectHub {
     default boolean motorTest(int id, int dir) { return false; }
     /** Build 312: Mi Robot Builder: send a message the user typed as hex (blocked groups refused). */
     default boolean sendRaw(String hex) { return false; }
-    /** Build 330: Mi Robot Builder: play one of the hub's own sounds (1..63); works while driving. */
-    default boolean sound(int n) { return false; }
-    /** Build 330: Mi Robot Builder: speaker volume 0..15. */
-    default boolean volume(int v) { return false; }
-    /** Build 331: Mi Robot Builder: play a tune as a short program (MiProtocol steps); ms until done, -1 no, -2 moving. */
-    default int tune(int[] steps, int tenths) { return -1; }
     /** Servo {lo, hi, speed %, centre} and end stops {hi, lo} per port in position units, null = off. */
     void configure(double[][] servoCfg, int[][] endCfg);
     void setStallMode(int mode);

@@ -358,79 +358,6 @@ final class MiHub implements DirectHub {
         return true;
     }
 
-    /**
-     * Build 330: one of the hub's own sounds. Unlike a typed message it goes between the drive messages without pausing
-     * them, as the official app puts its horn between the stick messages.
-     */
-    @Override
-    public boolean sound(int n) {
-        if (!linked || closed) return false;
-        once.addLast(MiProtocol.sound(n));
-        pump();
-        return true;
-    }
-
-    /** Build 331: a tune sent as a short program: its messages, the next one, and until when the hub plays it. */
-    private byte[][] tuneMsgs;
-    private int tuneAt;
-    private long tuneUntil;
-
-    /**
-     * Build 331: play a tune (drums or instrument notes) on the hub as a short program, a message at a time with build
-     * 313's pauses. Only while the robot stands still; drive messages wait until the tune has played (or a control moves).
-     */
-    @Override
-    public int tune(int[] steps, int tenths) {
-        if (!linked || closed || steps == null || steps.length == 0) return -1;
-        long now = SystemClock.uptimeMillis();
-        if (liveNonZero || portUntil > 0 || testUntil > now) return -2;
-        main.removeCallbacks(tuneStep);
-        tuneMsgs = MiProtocol.tuneProgram(steps, tenths);
-        tuneAt = 0;
-        long up = 0;
-        for (int i = 0; i < tuneMsgs.length; i++) up += MiProtocol.programGap(i, tuneMsgs.length);
-        int n = Math.min(MiProtocol.TUNE_MAX, steps.length);
-        long play = up + (long) n * Math.max(1, Math.min(50, tenths)) * 100L + 600L;
-        tuneUntil = now + play;
-        once.clear();
-        drive = null;
-        ConnLog.add("Mi robot " + address + ": tune of " + n + " step" + (n == 1 ? "" : "s") + " as a program");
-        main.post(tuneStep);
-        return (int) play;
-    }
-
-    private final Runnable tuneStep = new Runnable() {
-        @Override
-        public void run() {
-            if (closed || tuneMsgs == null || tuneAt >= tuneMsgs.length) return;
-            once.addLast(tuneMsgs[tuneAt]);
-            pump();
-            long gap = MiProtocol.programGap(tuneAt, tuneMsgs.length);
-            tuneAt++;
-            if (tuneAt < tuneMsgs.length) main.postDelayed(this, gap);
-        }
-    };
-
-    private void endTune(String why) {
-        if (tuneUntil == 0 && tuneMsgs == null) return;
-        main.removeCallbacks(tuneStep);
-        boolean mid = tuneMsgs != null && tuneAt < tuneMsgs.length;
-        tuneMsgs = null;
-        tuneUntil = 0;
-        if (mid) once.clear();
-        ConnLog.add("Mi robot " + address + ": tune " + why);
-    }
-
-    /** Build 330: speaker volume 0..15. */
-    @Override
-    public boolean volume(int v) {
-        if (!linked || closed) return false;
-        once.addLast(MiProtocol.volume(v));
-        ConnLog.add("Mi robot " + address + ": speaker volume " + Math.max(0, Math.min(15, v)));
-        pump();
-        return true;
-    }
-
     @Override public boolean isLinked() { return linked && !closed; }
     @Override public boolean isMoving() { return liveNonZero || testUntil > SystemClock.uptimeMillis() || portUntil > 0; }
     @Override public long sent() { return statSent; }
@@ -522,7 +449,6 @@ final class MiHub implements DirectHub {
         // a control moved: the reading test and the port test give way at once
         if (nz) testUntil = 0;
         if (nz && portUntil > 0) endPort("stopped by a control");
-        if (nz && tuneUntil > 0) endTune("stopped by a control");
         if (nz && lowPower) setIdle(false);
     }
 
@@ -535,7 +461,6 @@ final class MiHub implements DirectHub {
         main.removeCallbacks(portTurn);
         main.removeCallbacks(portEnd);
         main.removeCallbacks(progStep);
-        main.removeCallbacks(tuneStep);
         if (ready && gatt != null && rx != null) {
             once.clear();
             if (arm || (portKind == 3 && (portStage != 0 || portUntil > 0))) once.addLast(MiProtocol.mode(0));
@@ -559,9 +484,6 @@ final class MiHub implements DirectHub {
         main.removeCallbacks(portTurn);
         main.removeCallbacks(portEnd);
         main.removeCallbacks(progStep);
-        main.removeCallbacks(tuneStep);
-        tuneMsgs = null;
-        tuneUntil = 0;
         portStage = 0;
         portUntil = 0;
         if (closed || !linked || gatt == null) return;
@@ -652,12 +574,6 @@ final class MiHub implements DirectHub {
         }
         // build 313: a moment's quiet after a typed message
         if (rawUntil > now) return;
-        // build 331: while a tune goes up and plays, no drive message in between
-        if (tuneUntil > now) return;
-        if (tuneUntil > 0) {
-            tuneUntil = 0;
-            tuneMsgs = null;
-        }
         // build 312: give the robot a moment after arming before the first drive message
         if (arm && now - armedAt < PORT_MODE_WAIT_MS) return;
         if (c1) {

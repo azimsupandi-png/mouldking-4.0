@@ -241,71 +241,6 @@ final class MiProtocol {
                 frame(0x01, 0x03, 0x01, 1, 2, 8, 1, 0, 0, 0, 0)};
     }
 
-    // ---------- build 331: the hub's MIDI sounds, played by a short program (official app, op 0x2B) ----------
-
-    /** Build 331: the official app's 9 instruments (General MIDI program numbers, MidiElement's table). */
-    static final int[] TUNE_INSTRUMENTS = {0, 10, 32, 24, 64, 72, 13, 40, 46};
-    /** Build 331: at most 20 notes, as the official music editor allows. */
-    static final int TUNE_MAX = 20;
-
-    /** Build 331: one tune step: a drum (General MIDI drum note 35..81) ... */
-    static int drumStep(int note) {
-        return Math.max(35, Math.min(81, note));
-    }
-
-    /** ... or a note (48..83) on one of {@link #TUNE_INSTRUMENTS} (index 0..8). */
-    static int noteStep(int instrument, int note) {
-        int i = Math.max(0, Math.min(TUNE_INSTRUMENTS.length - 1, instrument));
-        return 0x10000 | (TUNE_INSTRUMENTS[i] << 8) | Math.max(48, Math.min(83, note));
-    }
-
-    /** Build 331: one 14-byte program statement in its message (55 02 07 00 + statement); id in bytes 12 and 13. */
-    static byte[] statement(int id, int... b) {
-        int[] d = new int[14];
-        for (int i = 0; b != null && i < b.length && i < 12; i++) d[i] = b[i] & 0xFF;
-        d[12] = (id >> 8) & 0xFF;
-        d[13] = id & 0xFF;
-        return frame(0x02, 0x07, 0x00, d);
-    }
-
-    /**
-     * Build 331: the messages that play a tune on the hub as a program, in the build 313 upload (enter programming,
-     * block begin, statements, block end, run twice). Statements as the official app makes them: PROGRAM START (A1 01),
-     * then per step a MIDI note (2B 00 instrument note 7F channel; drums: instrument 0, channel 9, as the official
-     * percussion block) and a pause in tenths (A4 01 hi lo, the official delay_100ms), then PROGRAM END (A2).
-     */
-    static byte[][] tuneProgram(int[] steps, int tenths) {
-        int n = steps == null ? 0 : Math.min(TUNE_MAX, steps.length);
-        int t = Math.max(1, Math.min(50, tenths));
-        java.util.List<byte[]> st = new java.util.ArrayList<>();
-        int id = 1;
-        st.add(statement(id, 0xA1, 1));
-        for (int k = 0; k < n; k++) {
-            int s = steps[k];
-            id++;
-            if ((s & 0x10000) != 0) st.add(statement(id, 0x2B, 0, (s >> 8) & 0xFF, Math.max(48, Math.min(83, s & 0xFF)), 0x7F, 0));
-            else st.add(statement(id, 0x2B, 0, 0, drumStep(s & 0xFF), 0x7F, 9));
-            st.add(statement(id, 0xA4, 1, (t >> 8) & 0xFF, t & 0xFF, 0));
-        }
-        st.add(statement(id, 0xA2));
-        int c = st.size();
-        byte[][] out = new byte[c + 5][];
-        out[0] = frame(0x01, 0x05, 0x00, 0x0C);
-        out[1] = frame(0x01, 0x03, 0x00, 1, 2, 7, 1, (c >> 24) & 0xFF, (c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF);
-        for (int i = 0; i < c; i++) out[2 + i] = st.get(i);
-        out[c + 2] = frame(0x01, 0x03, 0x01, 1, 2, 7, 1, (c >> 24) & 0xFF, (c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF);
-        out[c + 3] = frame(0x01, 0x03, 0x00, 1, 2, 8, 1, 0, 0, 0, 0);
-        out[c + 4] = frame(0x01, 0x03, 0x01, 1, 2, 8, 1, 0, 0, 0, 0);
-        return out;
-    }
-
-    /** Build 331: the pause after message i of a program of len messages, in ms (build 313's gaps). */
-    static long programGap(int i, int len) {
-        if (i == 0) return 300L;
-        if (i == 1 || i >= len - 3) return 150L;
-        return 120L;
-    }
-
     /** Build 313: the pause after each message of {@link #motorProgram}, in ms (as GitMarkLab's tool waits). */
     static final long[] PROGRAM_GAPS = {300L, 150L, 120L, 120L, 120L, 150L, 150L, 150L};
 
@@ -315,15 +250,7 @@ final class MiProtocol {
         return m[4] & 0xFF;
     }
 
-    /**
-     * Build 330: play one of the hub's own stored sounds (the official app's MIFireVolumeCommand: 55 02 02 02 n; its
-     * Controller horn is 22). Numbers 1..63 are let through; the hub's library holds at least 1..38.
-     */
-    static byte[] sound(int n) {
-        return frame(0x02, 0x02, 0x02, Math.max(1, Math.min(63, n)));
-    }
-
-    /** Speaker volume 0..15 (the official app's MIVolumeCommand: 55 02 03 00 v, written only up to 15). */
+    /** Speaker volume 0..15. */
     static byte[] volume(int v) {
         return frame(0x02, 0x03, 0x00, Math.max(0, Math.min(15, v)));
     }

@@ -332,23 +332,6 @@ final class HubLink {
         return hh != null && hh.sendRaw(hex);
     }
 
-    /** Build 330: Mi Robot Builder: play a sound / set the speaker volume (h = position of the hub in the hub list). */
-    boolean sound(int h, int n) {
-        DirectHub hh = hallAt(h);
-        return hh != null && hh.sound(n);
-    }
-
-    boolean volume(int h, int v) {
-        DirectHub hh = hallAt(h);
-        return hh != null && hh.volume(v);
-    }
-
-    /** Build 331: Mi Robot Builder: play a tune (drums or notes) as a short program. */
-    int tune(int h, int[] steps, int tenths) {
-        DirectHub hh = hallAt(h);
-        return hh == null ? -1 : hh.tune(steps, tenths);
-    }
-
     /** Build 268: ask where a smart motor is; the answer goes to the PosListener. */
     void requestPosition(int h, int port) {
         DirectHub hh = hallAt(h);
