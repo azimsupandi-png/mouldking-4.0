@@ -2270,6 +2270,9 @@
   // build 242: E-Stop hits hard: the screen edge flashes red, the widgets shake and then dim
   (function(){var fl=document.createElement('div');fl.id='esFlash';fl.setAttribute('aria-hidden','true');document.body.appendChild(fl);var R=document.documentElement,tm=0;
     var bn=$('#esBanner');if(bn) new MutationObserver(function(){R.classList.toggle('es-on',!bn.hidden)}).observe(bn,{attributes:true,attributeFilter:['hidden']});
+    // build 332 (speed): "hide the hint while the connection-lost banner shows" as a class on the page (lost-on); the CSS
+    // body:has(#lostBanner:not([hidden])) made the browser check the whole page at every style update
+    var lbn=$('#lostBanner');if(lbn){var lbf=function(){R.classList.toggle('lost-on',!lbn.hidden)};new MutationObserver(lbf).observe(lbn,{attributes:true,attributeFilter:['hidden']});lbf()}
     var _se=setEstop;setEstop=function(on){var hit=on&&!S.estop;var r=_se.apply(this,arguments);
       if(hit&&!rmOn()){R.classList.remove('es-hit');void fl.offsetWidth;R.classList.add('es-hit');clearTimeout(tm);tm=setTimeout(function(){R.classList.remove('es-hit')},1000)}return r}})();
 })();
@@ -2400,7 +2403,7 @@ try{
       var p=l[n], kn=p.querySelector('.knob');if(!kn||!p.isConnected) continue;prep(p);
       var tr=kn.style.transform||'';if(p._tr===tr&&p._pk!==undefined) continue;p._tr=tr;var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(tr), dx=0, dy=0;
       if(m){dx=+m[1];dy=+m[2]}
-      var now=Date.now();if(!p._R||now-p._Rt>1500){var pw=p.offsetWidth;p._R=pw?Math.max(8,(pw-kn.offsetWidth*0.6)/2-7):0;p._Rt=now}var R=p._R||8;
+      if(!p._R||p._Rg!==window.__mk6RG){var pw=p.offsetWidth;p._R=pw?Math.max(8,(pw-kn.offsetWidth*0.6)/2-7):0;p._Rg=window.__mk6RG}var R=p._R||8;
       var x=Math.max(-1,Math.min(1,dx/R)), y=Math.max(-1,Math.min(1,-dy/R));
       var v={pu:y>0?y:0,pd:y<0?-y:0,pr:x>0?x:0,pl:x<0?-x:0}, key='';
       for(var k in v){v[k]=v[k]<0.05?0:Math.min(1,0.25+v[k]*0.75);key+=v[k].toFixed(2)}

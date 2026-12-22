@@ -1921,7 +1921,9 @@
   function paintPads(){
     BD_PADS.forEach(function(p){
       if(!p.jp.isConnected) return;
-      var nowD=Date.now();if(!p.Dt||nowD-p.Dt>400){p.Dt=nowD;padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc)}
+      // build 332 (speed): the dead-zone ring is measured again only when the window size or the dead zone changes (it
+      // was every 0.4 s, which made the browser work out the styles again in the middle of a frame)
+      var dzk=window.__mk6RG+'|'+(p.bi&&p.bi.jc?p.bi.jc.dz:'');if(p.dzk!==dzk){padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc);if(p.jp.__dzr) p.dzk=dzk}
       // build 316: a Mi Controller stick is a push, not a channel: another stick or Turbo on motor A and B does not move its knob
       if(p.it.bi&&p.it.bi.mx) return;
       if(p.busy()){if(p.kn.classList.contains('kglow')) p.kn.classList.remove('kglow');p.lx=null;return}
@@ -1932,7 +1934,7 @@
       x=Math.round(x*100)/100;y=Math.round(y*100)/100;
       if(x===p.lx&&y===p.ly) return;
       p.lx=x;p.ly=y;
-      var nowR=Date.now();if(!p.R||nowR-p.Rt>1500){p.R=Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7);p.Rt=nowR}var R=p.R;
+      if(!p.R||p.Rg!==window.__mk6RG){var pjw=p.jp.offsetWidth;p.R=pjw?Math.max(8,(pjw-p.kn.offsetWidth*0.6)/2-7):0;p.Rg=window.__mk6RG}var R=p.R||8;
       p.kn.classList.toggle('rest',x===0&&y===0);
       p.kn.style.transform='translate('+(x*R)+'px,'+(-y*R)+'px)';
       var gm=Math.min(1,Math.hypot(x,y));p.kn.classList.toggle('kglow',gm>0.02);p.kn.style.setProperty('--g',gm.toFixed(2));

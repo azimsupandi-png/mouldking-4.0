@@ -413,4 +413,6 @@
   function bxReset(){var b=$('#lgRemBox');if(b) b._k=''}
   // reconnect a chosen remote when the app starts, and keep its panel fresh while the Gamepad screen is open
   setTimeout(function(){var r=lgrO();if(r.on&&r.a) lgrConnect(true);else lgrPaint()},1500);
-  setInterval(function(){if(!document.hidden&&$('#lgRemBox')&&$('#lgRemBox').offsetParent!==null) lgrPaint()},3000);
+  // build 332 (speed): whether the box is on screen comes from an IntersectionObserver (no measuring every 3 s)
+  var lgrVis=null;try{var lgrBx=$('#lgRemBox');if(lgrBx&&window.IntersectionObserver){lgrVis=false;new IntersectionObserver(function(es){var v=es[es.length-1].isIntersecting;if(v&&!lgrVis) lgrPaint();lgrVis=v}).observe(lgrBx)}}catch(_){lgrVis=null}
+  setInterval(function(){if(document.hidden) return;var b=$('#lgRemBox');if(!b) return;if(lgrVis===null?b.offsetParent!==null:lgrVis) lgrPaint()},3000);

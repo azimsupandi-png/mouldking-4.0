@@ -283,7 +283,9 @@ try{
   // while the board is drawn (once per widget), so the answer is kept until the window really changes size
   var DLAND=null;
   function dashLand(){if(DLAND===null) DLAND=window.innerWidth>window.innerHeight;return DLAND}
-  function dlandReset(){DLAND=null}
+  // build 332: a number that goes up each time the window changes size, so a size kept by a widget is read again only then
+  window.__mk6RG=1;
+  function dlandReset(){DLAND=null;window.__mk6RG++}
   window.addEventListener('resize',dlandReset,true);window.addEventListener('orientationchange',dlandReset,true);
   try{var DLMQ=matchMedia('(orientation: landscape)');if(DLMQ.addEventListener) DLMQ.addEventListener('change',dlandReset);else if(DLMQ.addListener) DLMQ.addListener(dlandReset)}catch(_){}
   if(window.visualViewport) try{visualViewport.addEventListener('resize',dlandReset)}catch(_){}
@@ -4720,7 +4722,9 @@ try{
   function paintPads(){
     BD_PADS.forEach(function(p){
       if(!p.jp.isConnected) return;
-      var nowD=Date.now();if(!p.Dt||nowD-p.Dt>400){p.Dt=nowD;padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc)}
+      // build 332 (speed): the dead-zone ring is measured again only when the window size or the dead zone changes (it
+      // was every 0.4 s, which made the browser work out the styles again in the middle of a frame)
+      var dzk=window.__mk6RG+'|'+(p.bi&&p.bi.jc?p.bi.jc.dz:'');if(p.dzk!==dzk){padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc);if(p.jp.__dzr) p.dzk=dzk}
       // build 316: a Mi Controller stick is a push, not a channel: another stick or Turbo on motor A and B does not move its knob
       if(p.it.bi&&p.it.bi.mx) return;
       if(p.busy()){if(p.kn.classList.contains('kglow')) p.kn.classList.remove('kglow');p.lx=null;return}
@@ -4731,7 +4735,7 @@ try{
       x=Math.round(x*100)/100;y=Math.round(y*100)/100;
       if(x===p.lx&&y===p.ly) return;
       p.lx=x;p.ly=y;
-      var nowR=Date.now();if(!p.R||nowR-p.Rt>1500){p.R=Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7);p.Rt=nowR}var R=p.R;
+      if(!p.R||p.Rg!==window.__mk6RG){var pjw=p.jp.offsetWidth;p.R=pjw?Math.max(8,(pjw-p.kn.offsetWidth*0.6)/2-7):0;p.Rg=window.__mk6RG}var R=p.R||8;
       p.kn.classList.toggle('rest',x===0&&y===0);
       p.kn.style.transform='translate('+(x*R)+'px,'+(-y*R)+'px)';
       var gm=Math.min(1,Math.hypot(x,y));p.kn.classList.toggle('kglow',gm>0.02);p.kn.style.setProperty('--g',gm.toFixed(2));
@@ -10982,7 +10986,9 @@ return API;
   function bxReset(){var b=$('#lgRemBox');if(b) b._k=''}
   // reconnect a chosen remote when the app starts, and keep its panel fresh while the Gamepad screen is open
   setTimeout(function(){var r=lgrO();if(r.on&&r.a) lgrConnect(true);else lgrPaint()},1500);
-  setInterval(function(){if(!document.hidden&&$('#lgRemBox')&&$('#lgRemBox').offsetParent!==null) lgrPaint()},3000);
+  // build 332 (speed): whether the box is on screen comes from an IntersectionObserver (no measuring every 3 s)
+  var lgrVis=null;try{var lgrBx=$('#lgRemBox');if(lgrBx&&window.IntersectionObserver){lgrVis=false;new IntersectionObserver(function(es){var v=es[es.length-1].isIntersecting;if(v&&!lgrVis) lgrPaint();lgrVis=v}).observe(lgrBx)}}catch(_){lgrVis=null}
+  setInterval(function(){if(document.hidden) return;var b=$('#lgRemBox');if(!b) return;if(lgrVis===null?b.offsetParent!==null:lgrVis) lgrPaint()},3000);
 
   // ---- Build 295 (Azim, Dec 18: "Buat semua. No.9 guna gambar yg diberi"): the 11 build 280 LEGO widgets, rebuilt to match the
   // approved pro sketches (sketch/s280pro/sk280.js). The sketch is the spec: same cards, icons (Lucide), colours and layout, now fed
@@ -11398,7 +11404,7 @@ return API;
       '.hubc-s select,.hubcards select,.hubcards .txt{min-width:0;max-width:100%}'+
       '.lg-vi{grid-template-columns:repeat(3,minmax(0,1fr))}.lg-vi span,.lg-vi b{overflow:hidden;text-overflow:ellipsis}'+
       // build 297: the red HUB LINK LOST bar sits above the tab bar, not under it
-      'html[data-v]:not(.dash) #lostBanner{bottom:calc(var(--nav-h,68px) + 32px + env(safe-area-inset-bottom,0px));z-index:95}body:has(#lostBanner:not([hidden])) .hint1{display:none!important}'+
+      'html[data-v]:not(.dash) #lostBanner{bottom:calc(var(--nav-h,68px) + 32px + env(safe-area-inset-bottom,0px));z-index:95}html.lost-on .hint1{display:none!important}'+
       // cards that touched: a clear gap between the stacked pro cards in the LEGO hubs box
       '.lgbox>.p2{margin:14px 0}.lgbox>.p2+.p2{margin-top:16px}'+
       // proposal 1: the (i)/x sits beside its own note, a long label goes above a full-width list, + and its hint stay on Home,
@@ -14398,6 +14404,9 @@ return API;
   // build 242: E-Stop hits hard: the screen edge flashes red, the widgets shake and then dim
   (function(){var fl=document.createElement('div');fl.id='esFlash';fl.setAttribute('aria-hidden','true');document.body.appendChild(fl);var R=document.documentElement,tm=0;
     var bn=$('#esBanner');if(bn) new MutationObserver(function(){R.classList.toggle('es-on',!bn.hidden)}).observe(bn,{attributes:true,attributeFilter:['hidden']});
+    // build 332 (speed): "hide the hint while the connection-lost banner shows" as a class on the page (lost-on); the CSS
+    // body:has(#lostBanner:not([hidden])) made the browser check the whole page at every style update
+    var lbn=$('#lostBanner');if(lbn){var lbf=function(){R.classList.toggle('lost-on',!lbn.hidden)};new MutationObserver(lbf).observe(lbn,{attributes:true,attributeFilter:['hidden']});lbf()}
     var _se=setEstop;setEstop=function(on){var hit=on&&!S.estop;var r=_se.apply(this,arguments);
       if(hit&&!rmOn()){R.classList.remove('es-hit');void fl.offsetWidth;R.classList.add('es-hit');clearTimeout(tm);tm=setTimeout(function(){R.classList.remove('es-hit')},1000)}return r}})();
 })();
@@ -14528,7 +14537,7 @@ try{
       var p=l[n], kn=p.querySelector('.knob');if(!kn||!p.isConnected) continue;prep(p);
       var tr=kn.style.transform||'';if(p._tr===tr&&p._pk!==undefined) continue;p._tr=tr;var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(tr), dx=0, dy=0;
       if(m){dx=+m[1];dy=+m[2]}
-      var now=Date.now();if(!p._R||now-p._Rt>1500){var pw=p.offsetWidth;p._R=pw?Math.max(8,(pw-kn.offsetWidth*0.6)/2-7):0;p._Rt=now}var R=p._R||8;
+      if(!p._R||p._Rg!==window.__mk6RG){var pw=p.offsetWidth;p._R=pw?Math.max(8,(pw-kn.offsetWidth*0.6)/2-7):0;p._Rg=window.__mk6RG}var R=p._R||8;
       var x=Math.max(-1,Math.min(1,dx/R)), y=Math.max(-1,Math.min(1,-dy/R));
       var v={pu:y>0?y:0,pd:y<0?-y:0,pr:x>0?x:0,pl:x<0?-x:0}, key='';
       for(var k in v){v[k]=v[k]<0.05?0:Math.min(1,0.25+v[k]*0.75);key+=v[k].toFixed(2)}

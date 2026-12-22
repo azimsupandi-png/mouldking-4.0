@@ -283,7 +283,9 @@ try{
   // while the board is drawn (once per widget), so the answer is kept until the window really changes size
   var DLAND=null;
   function dashLand(){if(DLAND===null) DLAND=window.innerWidth>window.innerHeight;return DLAND}
-  function dlandReset(){DLAND=null}
+  // build 332: a number that goes up each time the window changes size, so a size kept by a widget is read again only then
+  window.__mk6RG=1;
+  function dlandReset(){DLAND=null;window.__mk6RG++}
   window.addEventListener('resize',dlandReset,true);window.addEventListener('orientationchange',dlandReset,true);
   try{var DLMQ=matchMedia('(orientation: landscape)');if(DLMQ.addEventListener) DLMQ.addEventListener('change',dlandReset);else if(DLMQ.addListener) DLMQ.addListener(dlandReset)}catch(_){}
   if(window.visualViewport) try{visualViewport.addEventListener('resize',dlandReset)}catch(_){}
