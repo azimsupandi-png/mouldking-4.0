@@ -5,7 +5,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'test_ui.py'), encoding='utf-8').read().rsplit('asyncio.run(main())', 1)[0]
 old = """            await pg.evaluate("sessionStorage.setItem('mk6noseed','1')"); await pg.reload()"""
 new = """            print('DBG before', await pg.evaluate("(function(){var s=JSON.parse(localStorage.getItem('mk6v2')||'{}');var p=(s.profiles||[])[0]||{};return JSON.stringify(((p.cfg||{}).board||[]).filter(o=>o.k==='mu'))+' mem '+JSON.stringify(__t.C.board.filter(o=>o.k==='mu'))+' active '+s.active+' n '+(s.profiles||[]).length})()"))
-            await pg.evaluate("window.__dbgW=[];var _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='mk6v2') __dbgW.push((new Error().stack||'').split('\\\\n').slice(1,4).join(' / '));return _si.apply(this,arguments)}")
             await pg.evaluate("sessionStorage.setItem('mk6noseed','1')"); await pg.reload()"""
 assert src.count(old) == 1
 src = src.replace(old, new)
