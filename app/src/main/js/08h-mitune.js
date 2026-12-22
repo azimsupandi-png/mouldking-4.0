@@ -10,10 +10,11 @@
     ['latin','Latin',[['Bongo hi',60,'Bongo'],['Bongo lo',61,'Bongo lo'],['Conga mute',62,'Conga m'],['Conga open',63,'Conga'],['Conga lo',64,'Conga lo'],['Timbale hi',65,'Timb hi'],['Timbale lo',66,'Timb lo'],['Agogo hi',67,'Agogo'],['Agogo lo',68,'Agogo lo']]],
     ['more','More',[['Tambourine',54,'Tamb'],['Cowbell',56,'Cowbell'],['Vibraslap',58,'Vibra'],['Cabasa',69,'Cabasa'],['Maracas',70,'Maracas'],['Whistle',71,'Whistle'],['Long whistle',72,'Whistle 2'],['Guiro',73,'Guiro'],['Long guiro',74,'Guiro 2'],['Claves',75,'Claves'],['Block hi',76,'Block'],['Block lo',77,'Block lo'],['Cuica mute',78,'Cuica'],['Cuica open',79,'Cuica 2'],['Triangle',80,'Tri'],['Triangle open',81,'Tri 2']]]])}
   function tuneDrumShort(n){var o='';tuneDrums().forEach(function(g){g[2].forEach(function(p){if(p[1]===n) o=p[2]})});return o||String(n)}
-  var TUNE_INS=['Piano','Music box','Bass','Guitar','Sax','Piccolo','Xylophone','Violin','Harp'];
-  var TUNE_KEYS=['Do','Re','Mi','Fa','So','La','Ti'], TUNE_NOTES=[48,50,52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77,79,81,83];
-  function tuneNoteName(m){var i=TUNE_NOTES.indexOf(m);return i<0?String(m):TUNE_KEYS[i%7]}
-  var TUNE_BUSY={}; // hub slot -> until (ms) while a tune goes up and plays
+  function tuneIns(){return ['Piano','Music box','Bass','Guitar','Sax','Piccolo','Xylophone','Violin','Harp']}
+  function tuneKeys(){return ['Do','Re','Mi','Fa','So','La','Ti']}
+  function tuneNotes(){return [48,50,52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77,79,81,83]}
+  function tuneNoteName(m){var i=tuneNotes().indexOf(m);return i<0?String(m):tuneKeys()[i%7]}
+  var TUNE_BUSY={}; // hub slot -> until (ms) while a tune goes up and plays (used only after a tap, when this part has run)
   // send the strip of the widget to the Mi hub in slot s as one program; drums 0.3 s and notes 0.4 s a step
   function miTunePlay(s,it,btn,done){
     if(!isMi(s)){toast('Drums and music play on a Mi Robot Builder hub.');return}
@@ -86,9 +87,9 @@
       add=tuneStrip(sb,it,s,8,tuneDrumShort);paint();w.dr=sb;return}
     var row=document.createElement('div');row.className='tn-row';
     var sel=document.createElement('span');sel.className='tn-sel';
-    var lab=document.createElement('span');lab.innerHTML='<em>Instrument</em>';var nm=document.createTextNode(TUNE_INS[it.n||0]);lab.appendChild(nm);
-    var sl=document.createElement('select');sl.setAttribute('aria-label','Instrument');TUNE_INS.forEach(function(x,i){var o=document.createElement('option');o.value=String(i);o.textContent=x;sl.appendChild(o)});sl.value=String(it.n||0);
-    sl.addEventListener('change',function(){it.n=+sl.value||0;nm.nodeValue=TUNE_INS[it.n];save()});tuneStop(sl);
+    var lab=document.createElement('span');lab.innerHTML='<em>Instrument</em>';var nm=document.createTextNode(tuneIns()[it.n||0]);lab.appendChild(nm);
+    var sl=document.createElement('select');sl.setAttribute('aria-label','Instrument');tuneIns().forEach(function(x,i){var o=document.createElement('option');o.value=String(i);o.textContent=x;sl.appendChild(o)});sl.value=String(it.n||0);
+    sl.addEventListener('change',function(){it.n=+sl.value||0;nm.nodeValue=tuneIns()[it.n];save()});tuneStop(sl);
     sel.appendChild(lab);sel.appendChild(document.createTextNode('\u25be'));sel.appendChild(sl);
     var oc=document.createElement('span');oc.className='tn-oc';var o=it.o===0||it.o===2?it.o:1;
     var pk=document.createElement('div');pk.className='tn-pk';
@@ -96,7 +97,7 @@
       b.addEventListener('click',function(){o=i;if(it.o!==o){it.o=o;save()}[].slice.call(oc.children).forEach(function(y,j){y.setAttribute('aria-pressed',String(j===o))})});oc.appendChild(b)});
     row.appendChild(sel);row.appendChild(oc);sb.appendChild(row);sb.appendChild(pk);
     var add2=tuneStrip(sb,it,s,20,tuneNoteName);
-    TUNE_KEYS.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.textContent=k;tuneStop(b);
-      b.addEventListener('click',function(){if(bdEditing) return;tuneHit(b);add2(TUNE_NOTES[o*7+i])});
+    tuneKeys().forEach(function(k,i){var b=document.createElement('button');b.type='button';b.textContent=k;tuneStop(b);
+      b.addEventListener('click',function(){if(bdEditing) return;tuneHit(b);add2(tuneNotes()[o*7+i])});
       b.setAttribute('aria-label',k);pk.appendChild(b)});
     w.mu=sb}
