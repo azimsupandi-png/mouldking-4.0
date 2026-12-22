@@ -253,7 +253,7 @@
         if(tap&&ev.type==='pointerup'&&BD_SEL.length&&mode==='mv'){var si=BD_SEL.indexOf(it);if(si>=0){if(BD_SEL.length>1) BD_SEL.splice(si,1)}else BD_SEL.push(it);
           bdPick=it;bdPickAt=Date.now();syncBoard();toast(BD_SEL.length+' selected');return}
         if(tap&&ev.type==='pointerup'&&MSZ&&mode==='mv'){if(MSZ.src===it) matchEnd();else matchApply(it,el);return}
-        if(tap&&ev.type==='pointerup'){bdPick=(bdPick===it&&mode==='mv')?null:it;bdPickAt=Date.now();syncBoard();return}
+        if(tap&&ev.type==='pointerup'){var np=(bdPick===it&&mode==='mv')?null:it;if(!dashRepick(np)){bdPick=np;bdPickAt=Date.now();syncBoard()}return}
         if(grp){
           if(gd[0]||gd[1]){var snp=JSON.parse(JSON.stringify(C.board));grp.forEach(function(m){snp[C.board.indexOf(m.o)][DG.k]=m.g0.slice()});
             BD_UNDO.push({board:snp,msg:'Group move undone.'});if(BD_UNDO.length>20)BD_UNDO.shift();
@@ -279,6 +279,18 @@
       el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
       e.preventDefault();
     });
+  }
+  // build 327 (speed): sideways, tapping a widget to pick it changes only the old and the new picked widget (their tools
+  // and yellow outline) instead of drawing the whole board again. False = not possible here, so the caller draws it all.
+  function dashRepick(np){
+    if(!dashOn()||!bdEditing||BD_SEL.length||MSZ) return false;
+    var old=bdPick,todo=[];
+    [old,np].forEach(function(o){if(!todo||!o||todo.some(function(t){return t.it===o})) return;var w=null;bdW.forEach(function(x){if(x.it===o) w=x});
+      var ed=w&&w.el&&w.el.isConnected&&w.el.querySelector('.bdw-ed');if(!ed) {todo=null;return}if(todo) todo.push({it:o,el:w.el,ed:ed})});
+    if(!todo) return false;
+    bdPick=np;bdPickAt=Date.now();
+    todo.forEach(function(t){t.ed.replaceWith(bdToolbar(t.it));t.el.classList.toggle('sel',t.it===bdPick)});
+    return true;
   }
   // Match size: pick a widget, then tap others to give them its size (where there is room)
   var MSZ=null;
@@ -826,6 +838,8 @@
     var lastP='',lastR='',lastRec='';
     var upd=function(){
       if(!el.isConnected){if(wifi&&el.__wOn) el.__wStop();return}
+      // build 327 (speed): off screen or app in the background: look again in 0.4 s instead of every frame
+      if(document.hidden||el.offsetParent===null){setTimeout(function(){requestAnimationFrame(upd)},400);return}
       if(wifi&&el.__wOn&&v.naturalWidth&&!msg.hidden){msg.hidden=true;clearTimeout(wt);CAM.lastSeen=Date.now()}
       var sp=it.c>=0?(rt.t[it.c]||0):0,sr=it.d>=0?(rt.t[it.d]||0):0;
       if(rail){var L=rail.children,h=RN,qn=Math.round(Math.abs(sp)/100*h);for(var j=0;j<h;j++){var f=j<qn?(sp<0?PAL.b:(j/h<.6?PAL.g:j/h<.85?PAL.o:PAL.r)):'rgba(200,205,215,.25)';if(L[h-1-j].__f!==f){L[h-1-j].__f=f;L[h-1-j].style.background=f}}}
@@ -1485,7 +1499,7 @@
         pcv.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;if(window.mk6SimNew) pst=window.mk6SimNew()});
         var pvLoop=function(t){
           if(!el.isConnected) return;
-          if(!document.hidden&&el.offsetParent!==null&&pst&&window.mk6SimStep){var dt=plast?Math.min(.05,(t-plast)/1000):0;plast=t;window.mk6SimStep(pst,pcv,dt)} else plast=0;
+          if(!document.hidden&&el.offsetParent!==null&&pst&&window.mk6SimStep){var dt=plast?Math.min(.05,(t-plast)/1000):0;plast=t;window.mk6SimStep(pst,pcv,dt)} else{plast=0;setTimeout(function(){requestAnimationFrame(pvLoop)},400);return}
           requestAnimationFrame(pvLoop)};
         requestAnimationFrame(pvLoop);
       }else if(it.k==='z'){

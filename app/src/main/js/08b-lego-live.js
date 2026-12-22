@@ -149,7 +149,7 @@
   function lgChSen(){var sig=activeIdx().filter(window.mk6IsSenCh).join(',');
     if(sig!==LG.chSig){var old=(LG.chSig||'').split(',').filter(Boolean).map(Number);LG.chSig=sig;
       activeIdx().filter(function(i){return old.indexOf(i)>=0||sig.split(',').indexOf(String(i))>=0}).forEach(function(i){if(window.mk6SyncCh) window.mk6SyncCh(i)})}
-    [].forEach.call(document.querySelectorAll('.ch-sen'),function(sb){if(!sb.hidden&&sb.offsetParent!==null) window.mk6SenPaint(sb,+sb.getAttribute('data-i'))});
+    if(sig) [].forEach.call(document.querySelectorAll('.ch-sen'),function(sb){if(!sb.hidden&&sb.offsetParent!==null) window.mk6SenPaint(sb,+sb.getAttribute('data-i'))});
     lgSenSync()}
   window.mk6LgSenRows=lgSenRows;
 
@@ -268,6 +268,8 @@
     // build 291: with no reading the meter says why (not connected, no hub with a tilt sensor, or the hub has sent none yet), and a tap says it too
     sv.addEventListener('click',function(e){if(LG.tilt||drag) return;e.stopPropagation();toast(hlWhy(true),4000);feedback('tap')});
     var loop=function(){if(!el.isConnected) return;
+      // build 327 (speed): off screen or app in the background: look again in 0.4 s instead of every frame
+      if(document.hidden||el.offsetParent===null){setTimeout(function(){requestAnimationFrame(loop)},400);return}
       if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?(LG.tiltWait=0,t.x+'|'+t.y):'none|'+hlWhy())+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col')+b.classList.contains('big');
         if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col')&&!b.classList.contains('big');lv.textContent=col?'Level':z?'Level again':'Level here';drg.textContent=col?'Ring':'Drag red ring';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];

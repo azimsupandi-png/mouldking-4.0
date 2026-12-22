@@ -9,6 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, 'test_ui.py'), encoding='utf-8').read().rsplit('asyncio.run(main())', 1)[0]
 g = {'__file__': os.path.join(HERE, 'test_ui.py'), '__name__': 'perf'}
 exec(compile(src, 'test_ui.py', 'exec'), g)
+if os.environ.get('PERF_ROOT'): g['HTML'] = 'file://' + os.path.join(os.environ['PERF_ROOT'], 'app', 'src', 'main', 'assets', 'index.html')
+WHO = os.environ.get('PERF_WHO', 'new')
 OUT = os.path.join(HERE, 'shots'); os.makedirs(OUT, exist_ok=True)
 LAY = {'oppo-port': (413, 924, 3), 'oppo-land': (924, 413, 3), 'redmi-port': (393, 873, 2.75), 'redmi-land': (873, 393, 2.75)}
 BOARD = [{'k': 'j', 'c': 0, 'd': 2, 'm': 'car', 'w': 1, 'lbl': 'Drive', 'g': [0, 0, 16, 24]},
@@ -99,7 +101,7 @@ async def idle(pg, cdp, tag, pages):
     for v in pages:
         await pg.evaluate("v=>mk6Go(v)", v); await pg.wait_for_timeout(1500)
         a = await metrics(cdp); await pfStart(pg); await pg.wait_for_timeout(4000); r = await pfStop(pg); b = await metrics(cdp)
-        print('PERF', tag, 'idle', v, diff(a, b, 4.0), '|', frames(r['fr']), '| long tasks', len(r['lt']), max(r['lt'] or [0]), 'ms')
+        print('PERF', WHO, tag, 'idle', v, diff(a, b, 4.0), '|', frames(r['fr']), '| long tasks', len(r['lt']), max(r['lt'] or [0]), 'ms')
 
 async def stick(pg, cdp, tag, secs=3.0, prof=False):
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1200)
@@ -118,7 +120,7 @@ async def stick(pg, cdp, tag, secs=3.0, prof=False):
     if prof: await profile(cdp, drive(), tag + ' stick')
     else: await drive()
     r = await pfStop(pg); b = await metrics(cdp)
-    print('PERF', tag, 'stick (%s)' % box[4][:30], diff(a, b, secs), '|', frames(r['fr']), '|', evs(r['ev']), '| long tasks', len(r['lt']), max(r['lt'] or [0]), 'ms')
+    print('PERF', WHO, tag, 'stick (%s)' % box[4][:30], diff(a, b, secs), '|', frames(r['fr']), '|', evs(r['ev']), '| long tasks', len(r['lt']), max(r['lt'] or [0]), 'ms')
 
 async def lite(pg, cdp, tag):
     # the same joystick drag with the app's own "lite" level 3 (fewer effects), to see what the effects cost
@@ -145,7 +147,7 @@ async def edit(pg, cdp, tag, shot):
     await pfStart(pg)
     await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y, 'id': 2}]})
     await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(600)
-    r = await pfStop(pg); print('PERF', tag, 'edit tap to pick:', evs(r['ev']), '| long tasks', r['lt'])
+    r = await pfStop(pg); print('PERF', WHO, tag, 'edit tap to pick:', evs(r['ev']), '| long tasks', r['lt'])
     if shot: await pg.screenshot(path=os.path.join(OUT, 'perf-%s-picked.jpg' % tag.replace(' ', '_').replace('/', '')), type='jpeg', quality=45)
     for mode in ('move', 'resize'):
         w = await pg.evaluate("(function(){var e=document.querySelector('#boardGrid .bdw.sel')||[...document.querySelectorAll('#boardGrid .bdw')].find(x=>x.getBoundingClientRect().width>40&&!x.querySelector('.pad,.stk'));var r=e.getBoundingClientRect(),q=e.querySelector('.dw-rs');var s=q?q.getBoundingClientRect():null;return [r.left,r.top,r.width,r.height,s?[s.left+s.width/2,s.top+s.height/2,s.width]:null]})()")
@@ -161,7 +163,7 @@ async def edit(pg, cdp, tag, shot):
         await profile(cdp, go(), tag + ' edit ' + mode, top=8)
         await pg.wait_for_timeout(500); r = await pfStop(pg); b = await metrics(cdp)
         moved = await pg.evaluate("(function(){var e=document.querySelector('#boardGrid .bdw.sel');return e?e.getAttribute('style').slice(0,80):'-'})()")
-        print('PERF', tag, 'edit', mode, diff(a, b, 1.2), '|', frames(r['fr']), '|', evs(r['ev']), '| long tasks', r['lt'], '| after:', moved, '| corner', w[4] and round(w[4][2]))
+        print('PERF', WHO, tag, 'edit', mode, diff(a, b, 1.2), '|', frames(r['fr']), '|', evs(r['ev']), '| long tasks', r['lt'], '| after:', moved, '| corner', w[4] and round(w[4][2]))
     await pg.evaluate("b=>document.querySelector(b).click()", btn)
 
 async def css(pg, tag):

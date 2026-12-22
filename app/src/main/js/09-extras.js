@@ -718,8 +718,12 @@
     t.addEventListener('click',function(e){if(e.target.closest('.v2-phx')){var x=$('#mPhotoX');if(x) x.click();return}var p=$('#mPhoto');if(p) p.click()});
     box.appendChild(t);
   })();
+  var v2MiIc={};
   function v2MiPaint(){
-    Array.prototype.forEach.call(document.querySelectorAll('#mIcons .v2-icb'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ic')===(C.icon||'')))});
+    // build 327 (speed): the icon buttons are marked again only when the icon or the icon list changes
+    var mic=document.getElementById('mIcons');
+    if(mic&&(v2MiIc.ic!==(C.icon||'')||v2MiIc.f!==mic.firstElementChild||v2MiIc.n!==mic.childElementCount)){v2MiIc={ic:C.icon||'',f:mic.firstElementChild,n:mic.childElementCount};
+      Array.prototype.forEach.call(mic.querySelectorAll('.v2-icb'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ic')===(C.icon||'')))})}
     var px=$('#mPhotoX');if(px) px.hidden=!C.photo;
     var pt=$('#mPhotoT');if(pt){pt.classList.toggle('has-ph',!!C.photo);var im=pt.querySelector('.v2-phi');if(C.photo){if(!im){im=document.createElement('img');im.className='v2-phi';im.alt='';pt.insertBefore(im,pt.firstChild)}if(im.getAttribute('src')!==C.photo) im.src=C.photo}else if(im) im.remove();pt.setAttribute('aria-pressed',String(!!C.photo));pt.setAttribute('aria-label',C.photo?'Change photo':'Choose photo')}
     // the knob next to the model name shows the photo or icon
@@ -1031,13 +1035,15 @@
     b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();pkOpen(s)});
     s.addEventListener('change',function(){pkSync(b)});pkSync(b)}
   var PKN=0,PKT=0,PKW=0;
-  function pkAll(){var nw=Date.now();if(nw-PKT>1000){if(PKN>40&&!PKW){PKW=1;try{mk6Err('Picker','refreshed '+PKN+' times in 1 s')}catch(_){}}PKN=0;PKT=nw}PKN++;[].forEach.call(document.querySelectorAll(PK_SCOPE),pkMake);[].forEach.call(document.querySelectorAll('.pk-btn'),pkSync)}
-  window.mk6Pick=pkAll;
+  function pkAll(){var nw=Date.now();if(nw-PKT>1000){if(PKN>40&&!PKW){PKW=1;try{mk6Err('Picker','refreshed '+PKN+' times in 1 s')}catch(_){}}PKN=0;PKT=nw}PKN++;var nw2=Date.now();if(!pkAll.at||nw2-pkAll.at>1900||pkAll.force){pkAll.at=nw2;pkAll.force=0;[].forEach.call(document.querySelectorAll(PK_SCOPE),pkMake)}[].slice.call(PK_BTNS).forEach(pkSync)}
+  // build 327 (speed): a live list of the picker buttons, so keeping their labels in step does not search the whole page
+  var PK_BTNS=document.getElementsByClassName('pk-btn');
+  window.mk6Pick=function(){pkAll.force=1;pkAll()};
   // build 267: only a new list (select) needs a picker button; text that changes every frame (a slider's value, the live
   // stick numbers) no longer refreshes all pickers 60 times a second ("Picker · refreshed 63 times in 1 s")
   (function(){var raf=0,seen=[];var mo=new MutationObserver(function(ms){if(raf) return;
       for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];
-        if(n.nodeType===1&&(n.tagName==='SELECT'||(n.querySelector&&n.querySelector('select')))){raf=requestAnimationFrame(function(){raf=0;pkAll()});return}}}});
+        if(n.nodeType===1&&(n.tagName==='SELECT'||(n.querySelector&&n.querySelector('select')))){raf=requestAnimationFrame(function(){raf=0;pkAll.force=1;pkAll()});return}}}});
     function watch(){['#padCard','.tke'].forEach(function(q){var e=document.querySelector(q);if(e&&seen.indexOf(e)<0){seen.push(e);mo.observe(e,{childList:true,subtree:true})}})}
     watch();pkAll();uiEvery(function(){watch();pkAll()},400)})();
   uiEvery(function(){if(V2.v==='safety') SELCH.forEach(function(f){f()})},700);

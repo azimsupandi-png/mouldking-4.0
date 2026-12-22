@@ -43,7 +43,13 @@ function pcolInk(c){return c===PCOL.D?'#141414':'#ffffff'}
       if(c){e.style.background=c;e.style.color=pcolInk(c);if(e.classList.contains('tag')) e.style.borderLeftColor=c}
       else{e.style.background='';e.style.color='';e.style.borderLeftColor=''}}}
   function soon(){if(!q) q=requestAnimationFrame(paint)}
-  try{new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+  // build 327 (speed): a meter's number changing every frame no longer makes a search of the whole page (about 6,000
+  // elements) every frame; only a change in or around a channel tag does
+  var SEL='.bdw-chip,.ch-head .tag';
+  function near(n){if(n&&n.nodeType===3) n=n.parentNode;return !!(n&&n.nodeType===1&&n.closest&&n.closest(SEL))}
+  function hit(rs){for(var i=0;i<rs.length;i++){var r=rs[i];if(near(r.target)) return true;var a=r.addedNodes;
+    for(var j=0;a&&j<a.length;j++){var n=a[j];if(n.nodeType===1&&(n.matches(SEL)||n.querySelector(SEL))) return true}}return false}
+  try{new MutationObserver(function(rs){if(!q&&hit(rs)) soon()}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
   if(document.readyState!=='loading') soon();else document.addEventListener('DOMContentLoaded',soon);
 })();
 

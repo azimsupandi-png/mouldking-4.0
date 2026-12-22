@@ -43,7 +43,13 @@ function pcolInk(c){return c===PCOL.D?'#141414':'#ffffff'}
       if(c){e.style.background=c;e.style.color=pcolInk(c);if(e.classList.contains('tag')) e.style.borderLeftColor=c}
       else{e.style.background='';e.style.color='';e.style.borderLeftColor=''}}}
   function soon(){if(!q) q=requestAnimationFrame(paint)}
-  try{new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+  // build 327 (speed): a meter's number changing every frame no longer makes a search of the whole page (about 6,000
+  // elements) every frame; only a change in or around a channel tag does
+  var SEL='.bdw-chip,.ch-head .tag';
+  function near(n){if(n&&n.nodeType===3) n=n.parentNode;return !!(n&&n.nodeType===1&&n.closest&&n.closest(SEL))}
+  function hit(rs){for(var i=0;i<rs.length;i++){var r=rs[i];if(near(r.target)) return true;var a=r.addedNodes;
+    for(var j=0;a&&j<a.length;j++){var n=a[j];if(n.nodeType===1&&(n.matches(SEL)||n.querySelector(SEL))) return true}}return false}
+  try{new MutationObserver(function(rs){if(!q&&hit(rs)) soon()}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
   if(document.readyState!=='loading') soon();else document.addEventListener('DOMContentLoaded',soon);
 })();
 
@@ -5866,7 +5872,7 @@ try{
         if(tap&&ev.type==='pointerup'&&BD_SEL.length&&mode==='mv'){var si=BD_SEL.indexOf(it);if(si>=0){if(BD_SEL.length>1) BD_SEL.splice(si,1)}else BD_SEL.push(it);
           bdPick=it;bdPickAt=Date.now();syncBoard();toast(BD_SEL.length+' selected');return}
         if(tap&&ev.type==='pointerup'&&MSZ&&mode==='mv'){if(MSZ.src===it) matchEnd();else matchApply(it,el);return}
-        if(tap&&ev.type==='pointerup'){bdPick=(bdPick===it&&mode==='mv')?null:it;bdPickAt=Date.now();syncBoard();return}
+        if(tap&&ev.type==='pointerup'){var np=(bdPick===it&&mode==='mv')?null:it;if(!dashRepick(np)){bdPick=np;bdPickAt=Date.now();syncBoard()}return}
         if(grp){
           if(gd[0]||gd[1]){var snp=JSON.parse(JSON.stringify(C.board));grp.forEach(function(m){snp[C.board.indexOf(m.o)][DG.k]=m.g0.slice()});
             BD_UNDO.push({board:snp,msg:'Group move undone.'});if(BD_UNDO.length>20)BD_UNDO.shift();
@@ -5892,6 +5898,18 @@ try{
       el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
       e.preventDefault();
     });
+  }
+  // build 327 (speed): sideways, tapping a widget to pick it changes only the old and the new picked widget (their tools
+  // and yellow outline) instead of drawing the whole board again. False = not possible here, so the caller draws it all.
+  function dashRepick(np){
+    if(!dashOn()||!bdEditing||BD_SEL.length||MSZ) return false;
+    var old=bdPick,todo=[];
+    [old,np].forEach(function(o){if(!todo||!o||todo.some(function(t){return t.it===o})) return;var w=null;bdW.forEach(function(x){if(x.it===o) w=x});
+      var ed=w&&w.el&&w.el.isConnected&&w.el.querySelector('.bdw-ed');if(!ed) {todo=null;return}if(todo) todo.push({it:o,el:w.el,ed:ed})});
+    if(!todo) return false;
+    bdPick=np;bdPickAt=Date.now();
+    todo.forEach(function(t){t.ed.replaceWith(bdToolbar(t.it));t.el.classList.toggle('sel',t.it===bdPick)});
+    return true;
   }
   // Match size: pick a widget, then tap others to give them its size (where there is room)
   var MSZ=null;
@@ -6439,6 +6457,8 @@ try{
     var lastP='',lastR='',lastRec='';
     var upd=function(){
       if(!el.isConnected){if(wifi&&el.__wOn) el.__wStop();return}
+      // build 327 (speed): off screen or app in the background: look again in 0.4 s instead of every frame
+      if(document.hidden||el.offsetParent===null){setTimeout(function(){requestAnimationFrame(upd)},400);return}
       if(wifi&&el.__wOn&&v.naturalWidth&&!msg.hidden){msg.hidden=true;clearTimeout(wt);CAM.lastSeen=Date.now()}
       var sp=it.c>=0?(rt.t[it.c]||0):0,sr=it.d>=0?(rt.t[it.d]||0):0;
       if(rail){var L=rail.children,h=RN,qn=Math.round(Math.abs(sp)/100*h);for(var j=0;j<h;j++){var f=j<qn?(sp<0?PAL.b:(j/h<.6?PAL.g:j/h<.85?PAL.o:PAL.r)):'rgba(200,205,215,.25)';if(L[h-1-j].__f!==f){L[h-1-j].__f=f;L[h-1-j].style.background=f}}}
@@ -7098,7 +7118,7 @@ try{
         pcv.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;if(window.mk6SimNew) pst=window.mk6SimNew()});
         var pvLoop=function(t){
           if(!el.isConnected) return;
-          if(!document.hidden&&el.offsetParent!==null&&pst&&window.mk6SimStep){var dt=plast?Math.min(.05,(t-plast)/1000):0;plast=t;window.mk6SimStep(pst,pcv,dt)} else plast=0;
+          if(!document.hidden&&el.offsetParent!==null&&pst&&window.mk6SimStep){var dt=plast?Math.min(.05,(t-plast)/1000):0;plast=t;window.mk6SimStep(pst,pcv,dt)} else{plast=0;setTimeout(function(){requestAnimationFrame(pvLoop)},400);return}
           requestAnimationFrame(pvLoop)};
         requestAnimationFrame(pvLoop);
       }else if(it.k==='z'){
@@ -8740,8 +8760,11 @@ try{
   }
   window.mk6First=v2First;
   (function(){var m=document.querySelector('main'),q=0;if(!m||!window.MutationObserver) return;
+    // build 327 (speed): v2First measures the page, so it runs again only for a change near the top of the page
+    // (main and the three wrapper levels it looks at), not for every number that changes deep inside a card
+    function top4(t){for(var d=0;t&&d<5;d++){if(t===m) return true;t=t.parentElement}return false}
     new MutationObserver(function(recs){if(q) return;
-      for(var i=0;i<recs.length;i++){var t=recs[i].target;if(!(t.closest&&t.closest('#boardGrid'))){q=requestAnimationFrame(function(){q=0;v2First()});return}}
+      for(var i=0;i<recs.length;i++){var t=recs[i].target;if(!(t.closest&&t.closest('#boardGrid'))&&top4(t)){q=requestAnimationFrame(function(){q=0;v2First()});return}}
     }).observe(m,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
     addEventListener('resize',function(){if(!q) q=requestAnimationFrame(function(){q=0;v2First()})});
     setTimeout(v2First,0)})();
@@ -10367,7 +10390,10 @@ return API;
   // build 233: Animations setting. On = always animate, Off = never, Auto = follow the phone.
   // The CSS motion rules sit in @media (prefers-reduced-motion:…) blocks; we switch those blocks on or off.
   function rmOn(){var a=store.prefs.anim;if(a==='on') return false;if(a==='off') return true;return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+  var animDone=null;
   function animApply(){var a=store.prefs.anim||'on';document.documentElement.setAttribute('data-anim',a);
+    // build 327 (speed): the 3,800 CSS rules are read again only when the setting changes, not every 250 ms
+    if(animDone===a) return;animDone=a;
     [].forEach.call(document.styleSheets,function(sh){var rs;try{rs=sh.cssRules}catch(_){return}
       [].forEach.call(rs||[],function(r){if(!r.media||r.type!==4) return;if(r._mk6o==null) r._mk6o=r.media.mediaText;var o=r._mk6o,m=/^\(prefers-reduced-motion:\s*(reduce|no-preference)\)$/.exec(o.replace(/\s+/g,' ').trim());if(!m) return;
         var t=a==='auto'?o:((m[1]==='reduce')===(a==='off')?'all':'not all');if(r.media.mediaText!==t) r.media.mediaText=t})})}
@@ -10654,7 +10680,7 @@ return API;
   function lgChSen(){var sig=activeIdx().filter(window.mk6IsSenCh).join(',');
     if(sig!==LG.chSig){var old=(LG.chSig||'').split(',').filter(Boolean).map(Number);LG.chSig=sig;
       activeIdx().filter(function(i){return old.indexOf(i)>=0||sig.split(',').indexOf(String(i))>=0}).forEach(function(i){if(window.mk6SyncCh) window.mk6SyncCh(i)})}
-    [].forEach.call(document.querySelectorAll('.ch-sen'),function(sb){if(!sb.hidden&&sb.offsetParent!==null) window.mk6SenPaint(sb,+sb.getAttribute('data-i'))});
+    if(sig) [].forEach.call(document.querySelectorAll('.ch-sen'),function(sb){if(!sb.hidden&&sb.offsetParent!==null) window.mk6SenPaint(sb,+sb.getAttribute('data-i'))});
     lgSenSync()}
   window.mk6LgSenRows=lgSenRows;
 
@@ -10773,6 +10799,8 @@ return API;
     // build 291: with no reading the meter says why (not connected, no hub with a tilt sensor, or the hub has sent none yet), and a tap says it too
     sv.addEventListener('click',function(e){if(LG.tilt||drag) return;e.stopPropagation();toast(hlWhy(true),4000);feedback('tap')});
     var loop=function(){if(!el.isConnected) return;
+      // build 327 (speed): off screen or app in the background: look again in 0.4 s instead of every frame
+      if(document.hidden||el.offsetParent===null){setTimeout(function(){requestAnimationFrame(loop)},400);return}
       if(!document.hidden&&el.offsetParent!==null){var g=lgO(),t=LG.tilt,lim=g.tip||0,z=g.zero,k=(t?(LG.tiltWait=0,t.x+'|'+t.y):'none|'+hlWhy())+'|'+lim+'|'+(z?z.join(','):'')+'|'+LG.tip+'|'+!!drag+'|'+b.classList.contains('col')+b.classList.contains('big');
         if(k!==k0){k0=k;clr.hidden=!z;var col=b.classList.contains('col')&&!b.classList.contains('big');lv.textContent=col?'Level':z?'Level again':'Level here';drg.textContent=col?'Ring':'Drag red ring';clr.textContent=col?'\u2715':'Clear level';clr.setAttribute('aria-label','Clear level');if(!drag) stopAt(lim);
           if(!t){bub.setAttribute('transform','translate(160 108)');b.classList.add('idle');b.classList.remove('warn','stop');tr.forEach(function(c){c.setAttribute('opacity',0)});hist=[];
@@ -11251,6 +11279,8 @@ return API;
     b.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-rk]');if(!t) return;e.stopPropagation();LG.trip=0;P2.top=0;P2.sum=0;P2.n=0;feedback('tap');toast('Trip set to 0.',1500);k0=''});
     b.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('[data-rk]')) e.stopPropagation()});
     var loop=function(){if(!el.isConnected) return;
+      // build 327 (speed): off screen or app in the background: look again in 0.4 s instead of every frame
+      if(document.hidden||el.offsetParent===null){setTimeout(function(){requestAnimationFrame(loop)},400);return}
       if(!document.hidden&&el.offsetParent!==null){var g=lgO(),i=lgDrv(),km=i>=0?window.mk6LgKmh(i):null,real=km!=null;
         if(real&&km>.05){P2.sum+=km;P2.n++;if(km>P2.top) P2.top=km}
         var v=real?km:0,mx=10,key=[v.toFixed(1),real,g.wheel,Math.round(LG.trip*1000),i,P2.top.toFixed(1),b.clientWidth,b.clientHeight].join('|');
@@ -12560,8 +12590,12 @@ return API;
     t.addEventListener('click',function(e){if(e.target.closest('.v2-phx')){var x=$('#mPhotoX');if(x) x.click();return}var p=$('#mPhoto');if(p) p.click()});
     box.appendChild(t);
   })();
+  var v2MiIc={};
   function v2MiPaint(){
-    Array.prototype.forEach.call(document.querySelectorAll('#mIcons .v2-icb'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ic')===(C.icon||'')))});
+    // build 327 (speed): the icon buttons are marked again only when the icon or the icon list changes
+    var mic=document.getElementById('mIcons');
+    if(mic&&(v2MiIc.ic!==(C.icon||'')||v2MiIc.f!==mic.firstElementChild||v2MiIc.n!==mic.childElementCount)){v2MiIc={ic:C.icon||'',f:mic.firstElementChild,n:mic.childElementCount};
+      Array.prototype.forEach.call(mic.querySelectorAll('.v2-icb'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ic')===(C.icon||'')))})}
     var px=$('#mPhotoX');if(px) px.hidden=!C.photo;
     var pt=$('#mPhotoT');if(pt){pt.classList.toggle('has-ph',!!C.photo);var im=pt.querySelector('.v2-phi');if(C.photo){if(!im){im=document.createElement('img');im.className='v2-phi';im.alt='';pt.insertBefore(im,pt.firstChild)}if(im.getAttribute('src')!==C.photo) im.src=C.photo}else if(im) im.remove();pt.setAttribute('aria-pressed',String(!!C.photo));pt.setAttribute('aria-label',C.photo?'Change photo':'Choose photo')}
     // the knob next to the model name shows the photo or icon
@@ -12873,13 +12907,15 @@ return API;
     b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();pkOpen(s)});
     s.addEventListener('change',function(){pkSync(b)});pkSync(b)}
   var PKN=0,PKT=0,PKW=0;
-  function pkAll(){var nw=Date.now();if(nw-PKT>1000){if(PKN>40&&!PKW){PKW=1;try{mk6Err('Picker','refreshed '+PKN+' times in 1 s')}catch(_){}}PKN=0;PKT=nw}PKN++;[].forEach.call(document.querySelectorAll(PK_SCOPE),pkMake);[].forEach.call(document.querySelectorAll('.pk-btn'),pkSync)}
-  window.mk6Pick=pkAll;
+  function pkAll(){var nw=Date.now();if(nw-PKT>1000){if(PKN>40&&!PKW){PKW=1;try{mk6Err('Picker','refreshed '+PKN+' times in 1 s')}catch(_){}}PKN=0;PKT=nw}PKN++;var nw2=Date.now();if(!pkAll.at||nw2-pkAll.at>1900||pkAll.force){pkAll.at=nw2;pkAll.force=0;[].forEach.call(document.querySelectorAll(PK_SCOPE),pkMake)}[].slice.call(PK_BTNS).forEach(pkSync)}
+  // build 327 (speed): a live list of the picker buttons, so keeping their labels in step does not search the whole page
+  var PK_BTNS=document.getElementsByClassName('pk-btn');
+  window.mk6Pick=function(){pkAll.force=1;pkAll()};
   // build 267: only a new list (select) needs a picker button; text that changes every frame (a slider's value, the live
   // stick numbers) no longer refreshes all pickers 60 times a second ("Picker · refreshed 63 times in 1 s")
   (function(){var raf=0,seen=[];var mo=new MutationObserver(function(ms){if(raf) return;
       for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];
-        if(n.nodeType===1&&(n.tagName==='SELECT'||(n.querySelector&&n.querySelector('select')))){raf=requestAnimationFrame(function(){raf=0;pkAll()});return}}}});
+        if(n.nodeType===1&&(n.tagName==='SELECT'||(n.querySelector&&n.querySelector('select')))){raf=requestAnimationFrame(function(){raf=0;pkAll.force=1;pkAll()});return}}}});
     function watch(){['#padCard','.tke'].forEach(function(q){var e=document.querySelector(q);if(e&&seen.indexOf(e)<0){seen.push(e);mo.observe(e,{childList:true,subtree:true})}})}
     watch();pkAll();uiEvery(function(){watch();pkAll()},400)})();
   uiEvery(function(){if(V2.v==='safety') SELCH.forEach(function(f){f()})},700);

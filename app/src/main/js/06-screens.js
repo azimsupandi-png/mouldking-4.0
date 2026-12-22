@@ -76,8 +76,11 @@
   }
   window.mk6First=v2First;
   (function(){var m=document.querySelector('main'),q=0;if(!m||!window.MutationObserver) return;
+    // build 327 (speed): v2First measures the page, so it runs again only for a change near the top of the page
+    // (main and the three wrapper levels it looks at), not for every number that changes deep inside a card
+    function top4(t){for(var d=0;t&&d<5;d++){if(t===m) return true;t=t.parentElement}return false}
     new MutationObserver(function(recs){if(q) return;
-      for(var i=0;i<recs.length;i++){var t=recs[i].target;if(!(t.closest&&t.closest('#boardGrid'))){q=requestAnimationFrame(function(){q=0;v2First()});return}}
+      for(var i=0;i<recs.length;i++){var t=recs[i].target;if(!(t.closest&&t.closest('#boardGrid'))&&top4(t)){q=requestAnimationFrame(function(){q=0;v2First()});return}}
     }).observe(m,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
     addEventListener('resize',function(){if(!q) q=requestAnimationFrame(function(){q=0;v2First()})});
     setTimeout(v2First,0)})();

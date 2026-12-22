@@ -340,7 +340,10 @@
   // build 233: Animations setting. On = always animate, Off = never, Auto = follow the phone.
   // The CSS motion rules sit in @media (prefers-reduced-motion:…) blocks; we switch those blocks on or off.
   function rmOn(){var a=store.prefs.anim;if(a==='on') return false;if(a==='off') return true;return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+  var animDone=null;
   function animApply(){var a=store.prefs.anim||'on';document.documentElement.setAttribute('data-anim',a);
+    // build 327 (speed): the 3,800 CSS rules are read again only when the setting changes, not every 250 ms
+    if(animDone===a) return;animDone=a;
     [].forEach.call(document.styleSheets,function(sh){var rs;try{rs=sh.cssRules}catch(_){return}
       [].forEach.call(rs||[],function(r){if(!r.media||r.type!==4) return;if(r._mk6o==null) r._mk6o=r.media.mediaText;var o=r._mk6o,m=/^\(prefers-reduced-motion:\s*(reduce|no-preference)\)$/.exec(o.replace(/\s+/g,' ').trim());if(!m) return;
         var t=a==='auto'?o:((m[1]==='reduce')===(a==='off')?'all':'not all');if(r.media.mediaText!==t) r.media.mediaText=t})})}

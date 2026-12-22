@@ -332,6 +332,8 @@
     b.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-rk]');if(!t) return;e.stopPropagation();LG.trip=0;P2.top=0;P2.sum=0;P2.n=0;feedback('tap');toast('Trip set to 0.',1500);k0=''});
     b.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('[data-rk]')) e.stopPropagation()});
     var loop=function(){if(!el.isConnected) return;
+      // build 327 (speed): off screen or app in the background: look again in 0.4 s instead of every frame
+      if(document.hidden||el.offsetParent===null){setTimeout(function(){requestAnimationFrame(loop)},400);return}
       if(!document.hidden&&el.offsetParent!==null){var g=lgO(),i=lgDrv(),km=i>=0?window.mk6LgKmh(i):null,real=km!=null;
         if(real&&km>.05){P2.sum+=km;P2.n++;if(km>P2.top) P2.top=km}
         var v=real?km:0,mx=10,key=[v.toFixed(1),real,g.wheel,Math.round(LG.trip*1000),i,P2.top.toFixed(1),b.clientWidth,b.clientHeight].join('|');

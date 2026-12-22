@@ -1,18 +1,39 @@
-name: Speed check (measure only, no APK, no release)
+name: Build 327 checks (speed, same look, tests; no APK, no release)
 
-# Azim: "app terasa berat, kurang responsive" and "Susah nak edit dalam landscape dashbord".
-# Measures the real page at his two phone sizes; prints PERF lines and keeps a few pictures.
+# Azim: "app terasa berat, kurang responsive"; he picked "Tanpa ubah rupa dahulu".
 on:
   push:
     branches: [claude/project-thread-lqd1fz]
-    paths: ['tests/ui/perf_326.py', '.github/workflows/perf-326.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  perf:
+  look-and-speed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: app.js matches its parts
+        run: python3 tools/join_js.py --check
+      - name: Build 326 copy to compare with
+        run: git worktree add /tmp/old 798aee5
+      - name: Same look as 326
+        run: OLD=/tmp/old python tests/ui/same_look_327.py
+      - name: Speed, 326
+        run: PERF_QUICK=1 PERF_ROOT=/tmp/old PERF_WHO=old python tests/ui/perf_326.py | grep -v '^SHOT'
+      - name: Speed, this branch
+        run: PERF_QUICK=1 PERF_WHO=new python tests/ui/perf_326.py | grep -v '^SHOT'
+  tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -23,10 +44,9 @@ jobs:
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
-      - name: Measure
-        run: PERF_QUICK=1 python tests/ui/perf_326.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: perf-326
-          path: tests/ui/shots/perf-*.jpg
+      - name: Page memory-leak test
+        run: python tests/ui/test_leak.py
+      - name: UI tests on the minified app.js
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py
