@@ -179,6 +179,11 @@ public final class MiTest {
         eq("c1 frame same length as the servo frame", MiProtocol.driveC1(128, 128, 128, 128, 0x19, 0).length, MiProtocol.driveServo(128, 128, 0x19, 0).length);
         eq("c1 frame not blocked group", MiProtocol.blocked(0x02), false);
 
+        // build 334: the control state, as the official app's SwitchState(7) (MIProgrommerCommand: 55 01 05 00 n)
+        eq("control state 7", MiProtocol.hex(MiProtocol.state(MiProtocol.STATE_CONTROL)).toUpperCase().substring(0, 14), "55 01 05 00 07");
+        eq("control state frame valid, 20 bytes, ends AA", MiProtocol.valid(MiProtocol.state(7)) && MiProtocol.state(7).length == 20 && (MiProtocol.state(7)[19] & 0xFF) == 0xAA, true);
+        eq("state group 1 not blocked", MiProtocol.blocked(0x01), false);
+
         if (fails > 0) {
             System.out.println(fails + " FAILED");
             System.exit(1);

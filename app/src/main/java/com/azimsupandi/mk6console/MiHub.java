@@ -706,6 +706,12 @@ final class MiHub implements DirectHub {
         } else {
             once.addLast(MiProtocol.connect());
         }
+        // build 334: as the official Controller screen does before driving: stop, then the control state (7) twice, so a
+        // hub left in a program state (for example by a build 331 tune) takes the drive messages again
+        once.addLast(c1 ? MiProtocol.stopC1() : MiProtocol.stop());
+        once.addLast(MiProtocol.state(MiProtocol.STATE_CONTROL));
+        once.addLast(MiProtocol.state(MiProtocol.STATE_CONTROL));
+        ConnLog.add("Mi robot " + address + ": control state 7 sent");
         if (arm) {
             once.addLast(MiProtocol.mode(1));
             armedAt = SystemClock.uptimeMillis();
