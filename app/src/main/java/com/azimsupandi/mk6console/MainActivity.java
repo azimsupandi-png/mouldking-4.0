@@ -1618,6 +1618,37 @@ public class MainActivity extends Activity {
             return out[0];
         }
 
+        /** Build 330: Mi Robot Builder: play one of the hub's own sounds (h = hub position, n = sound number). */
+        @JavascriptInterface
+        public boolean hubSound(int h, int n) {
+            return onUi(() -> mk6.sound(h, n), h);
+        }
+
+        /** Build 330: Mi Robot Builder: speaker volume 0..15. */
+        @JavascriptInterface
+        public boolean hubVolume(int h, int v) {
+            return onUi(() -> mk6.volume(h, v), h);
+        }
+
+        private boolean onUi(java.util.function.BooleanSupplier f, int h) {
+            if (h < 0 || h > 5) return false;
+            final boolean[] out = {false};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    out[0] = f.getAsBoolean();
+                } finally {
+                    done.countDown();
+                }
+            });
+            try {
+                done.await(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return out[0];
+        }
+
         /** Build 312: Mi Robot Builder: send a message typed as hex (bytes after 0x55); blocked groups refused. */
         @JavascriptInterface
         public boolean hubSendRaw(int h, String hex) {

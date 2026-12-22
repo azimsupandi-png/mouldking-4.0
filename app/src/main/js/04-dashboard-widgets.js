@@ -30,6 +30,8 @@
     if(k==='ro') return L?[10,12]:[14,12];
     if(k==='ax') return L?[10,12]:[14,12];
     if(k==='sw') return L?[12,16]:[24,19];
+    if(k==='hn') return L?[10,14]:[24,19]; // build 330: Mi hub Horn
+    if(k==='sd') return L?[24,14]:[48,22]; // build 330: Mi hub Sounds
     if(NWKIND[k]) return nwSize(it,L);
     if(k==='tl') return L?[18,12]:[24,12];
     if(k==='lv') return L?[8,14]:[10,14];
@@ -995,6 +997,10 @@
         var lvl=document.createElement('div');lvl.className='lvl';lvl.setAttribute('aria-hidden','true');
         for(var li=0;li<4;li++){var lq=document.createElement('i');lvl.appendChild(lq)}
         lb.appendChild(lvl);w.lvl=lvl;
+      }else if(it.k==='hn'||it.k==='sd'){
+        // build 330: Mi hub Horn and Sounds
+        if(!isActive(it.c)) return;
+        sndWidget(el,it,w);
       }else if(it.k==='b'){
         var bc=it.c;
         if(!isActive(bc)) return;
@@ -2426,6 +2432,7 @@
     else if(bdK==='pd') C.board.push({k:'pd',c:n[0],w:2});
     else if(bdK==='jg') C.board.push({k:'jg',c:n[0],w:2,n:0});
     else if(bdK==='b') C.board.push({k:'b',c:n[0],w:ww});
+    else if(bdK==='hn'||bdK==='sd'){if(!isMi(Math.floor(n[0]/PER))){bdNote.textContent='Pick a channel of a Mi Robot Builder hub.';return}C.board.push(bdK==='hn'?{k:'hn',c:n[0],w:ww}:{k:'sd',c:n[0],w:2})}
     else if(bdK==='a') C.board.push({k:'a',c:n[0],w:ww,s:20});
     else if(bdK==='y'||bdK==='v') C.board.push({k:bdK,c:n[0],w:ww,p:Math.round(+$('#bdTgPow').value)||50,d:bdK==='y'?4:1});
     else if(bdK==='f'||bdK==='i'||bdK==='k'){var bp=bdPre(),bo={k:bdK,c:n[0],w:ww};if(bdK==='f'&&bp.nd) bo.nd=1;C.board.push(bo)}
@@ -2516,6 +2523,7 @@
   if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
   // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
   if(window.__t){window.__t.miMixSet=miMixSet;window.__t.onHubChange=onHubChange;window.__t.cleanMitilt=cleanMitilt}
+  if(window.__t){window.__t.syncBoard=syncBoard;window.__t.miVolOf=miVolOf}
   var sfIdle=$('#sfIdle'), sfWarn=$('#sfWarn');
   function syncSafety(){if(!sfIdle) return;sfIdle.value=String(C.safety.idle);sfWarn.value=String(C.safety.warn);if(sfRun)sfRun.value=String(C.safety.run)}
   sfIdle.addEventListener('change',function(){C.safety.idle=pickOf(sfIdle.value,[0,10,30,60,120],60);save()});

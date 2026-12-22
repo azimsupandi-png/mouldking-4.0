@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:330,items:[["new","Mi hubs make sound: a Horn widget (the hub\u2019s own horn) and a Sounds widget with the hub\u2019s 23 named sounds in four groups (Robot, Normal, Dinosaur, Piano), as Azim picked (sketch 330). Add them from Edit board \u203a Lights & buttons."],["new","Settings \u203a Hubs: Speaker volume (0 to 15) for each Mi hub, with Test sound. The hub gets it again each time it connects."]]},
     {b:329,items:[["new","Top pill: with two or three hubs it shows a battery ring for every hub, with its kind under it (Mi, C1, LEGO), so you see all of them at once. A hub off air shows a red ring with !. Azim picked this look (sketch A)."]]},
     {b:328,items:[["fix","The app no longer closes by itself (crash) when hubs are connected or disconnected while one of them is still connecting. Found from Azim\u2019s Error log with three Mi hubs."],["fix","Quick panel (pull the top pill down): with three hubs E-Stop is always in view, also with the phone sideways; the panel scrolls."],["fix","Quick panel: each hub ring says its own kind (Mi, C1, LEGO and so on), not 6.0."]]},
     {b:327,items:[["better","Lighter and quicker: while you drive, the app does about half the work it did (the channel tag colours no longer search the whole page on every change, and checks that ran four times a second now run only when something changes). Nothing on screen looks different."],["better","Sideways board editing: tapping a widget to pick it changes only that widget and the one picked before, instead of drawing the whole board again."],["better","Camera, Practice view, tilt meter and speed card rest while they are off screen."]]},
@@ -370,8 +371,8 @@
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
+    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTHN:'hn',bdTSD:'sd',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b','hn','sd'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -410,6 +411,8 @@
       case 'l': o=pill(8,7,32,10,'',null)+'<circle cx="14" cy="12" r="3.4" fill="'+R+'"/>'+'<text x="27" y="13.6" font-size="4.4" font-weight="900" text-anchor="middle" fill="#c5ccd6">OFF</text>';break;
       case 't': o=pill(12,7,24,10,'','#ffc400')+'<circle cx="31" cy="12" r="3.6" fill="#1b1b1b"/>';break;
       case 'b': o=pill(8,6,32,12,'TURBO');break;
+      case 'hn': o='<circle cx="24" cy="12" r="9" fill="'+Y+'"/><path d="M19.5 11h2l4.5-3v8l-4.5-3h-2z" fill="'+D+'"/><path d="M27.5 10c.8.8.8 3.2 0 4" fill="none" stroke="'+D+'" stroke-width="1"/>';break;
+      case 'sd': [0,1,2,3].forEach(function(q){o+='<rect x="'+(9+q*8)+'" y="5" width="6.5" height="6" rx="1.5" fill="#2a303b" stroke="'+S+'" stroke-width=".4"/><rect x="'+(9+q*8)+'" y="13" width="6.5" height="6" rx="1.5" fill="'+(q===1?Y:'#2a303b')+'" stroke="'+S+'" stroke-width=".4"/>'});break;
       case 'w': o=pill(4,7,12,10,'◀')+pill(18,7,12,10,'■','#ffc400','#c00')+pill(32,7,12,10,'▶');break;
       case 'a': o='<circle cx="24" cy="12" r="8.5" fill="none" stroke="'+S+'" stroke-width="1.2"/><path d="M24 7v5l3.4 2" stroke="'+Y+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>';break;
       case 'y': o='<path d="M8 20 L20 20 L34 5 L40 5" stroke="'+Y+'" stroke-width="1.6" fill="none"/>';break;

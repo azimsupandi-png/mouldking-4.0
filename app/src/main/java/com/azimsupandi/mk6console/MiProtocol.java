@@ -250,7 +250,15 @@ final class MiProtocol {
         return m[4] & 0xFF;
     }
 
-    /** Speaker volume 0..15. */
+    /**
+     * Build 330: play one of the hub's own stored sounds (the official app's MIFireVolumeCommand: 55 02 02 02 n; its
+     * Controller horn is 22). Numbers 1..63 are let through; the hub's library holds at least 1..38.
+     */
+    static byte[] sound(int n) {
+        return frame(0x02, 0x02, 0x02, Math.max(1, Math.min(63, n)));
+    }
+
+    /** Speaker volume 0..15 (the official app's MIVolumeCommand: 55 02 03 00 v, written only up to 15). */
     static byte[] volume(int v) {
         return frame(0x02, 0x03, 0x00, Math.max(0, Math.min(15, v)));
     }

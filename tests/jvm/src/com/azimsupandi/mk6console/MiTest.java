@@ -179,6 +179,14 @@ public final class MiTest {
         eq("c1 frame same length as the servo frame", MiProtocol.driveC1(128, 128, 128, 128, 0x19, 0).length, MiProtocol.driveServo(128, 128, 0x19, 0).length);
         eq("c1 frame not blocked group", MiProtocol.blocked(0x02), false);
 
+        // build 330: the hub's own sounds (official app MIFireVolumeCommand; Controller horn = 22) and the volume
+        eq("sound 22 (horn)", MiProtocol.hex(MiProtocol.sound(22)).substring(0, 14), "55 02 02 02 16");
+        eq("sound frame valid", MiProtocol.valid(MiProtocol.sound(5)), true);
+        eq("sound 0 sent as 1", MiProtocol.hex(MiProtocol.sound(0)).substring(0, 14), "55 02 02 02 01");
+        eq("sound frame 20 bytes, ends AA", MiProtocol.sound(38).length == 20 && (MiProtocol.sound(38)[19] & 0xFF) == 0xAA, true);
+        eq("volume 7", MiProtocol.hex(MiProtocol.volume(7)).substring(0, 14), "55 02 03 00 07");
+        eq("volume below 0 is 0", MiProtocol.hex(MiProtocol.volume(-3)).substring(0, 14), "55 02 03 00 00");
+
         if (fails > 0) {
             System.out.println(fails + " FAILED");
             System.exit(1);

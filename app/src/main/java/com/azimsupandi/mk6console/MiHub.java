@@ -358,6 +358,28 @@ final class MiHub implements DirectHub {
         return true;
     }
 
+    /**
+     * Build 330: one of the hub's own sounds. Unlike a typed message it goes between the drive messages without pausing
+     * them, as the official app puts its horn between the stick messages.
+     */
+    @Override
+    public boolean sound(int n) {
+        if (!linked || closed) return false;
+        once.addLast(MiProtocol.sound(n));
+        pump();
+        return true;
+    }
+
+    /** Build 330: speaker volume 0..15. */
+    @Override
+    public boolean volume(int v) {
+        if (!linked || closed) return false;
+        once.addLast(MiProtocol.volume(v));
+        ConnLog.add("Mi robot " + address + ": speaker volume " + Math.max(0, Math.min(15, v)));
+        pump();
+        return true;
+    }
+
     @Override public boolean isLinked() { return linked && !closed; }
     @Override public boolean isMoving() { return liveNonZero || testUntil > SystemClock.uptimeMillis() || portUntil > 0; }
     @Override public long sent() { return statSent; }
