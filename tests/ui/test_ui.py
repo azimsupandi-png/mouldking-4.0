@@ -7464,6 +7464,11 @@ async def t_b330_sound(b):
         r = await pg.evaluate(fit)
         check('330 sound buttons fit inside their widgets, no text cut at %dx%d' % (w, h), r == [0, 0], r)
         if w == 873:
+            try:
+                await pg.wait_for_function("__vol.length>0", timeout=5000)  # sent within a second or two of the hub's first report
+            except Exception:
+                pass
+            await pg.wait_for_timeout(1200)
             r = await pg.evaluate("__vol.slice()")
             check('330 the saved speaker volume (7) goes to the Mi hub when it connects; the Mould King hub gets none', r == [[0, 7]], r)
             await pg.evaluate("document.querySelector('.snd-hn button').click()"); await pg.wait_for_timeout(100)
