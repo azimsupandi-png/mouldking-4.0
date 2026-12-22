@@ -5,7 +5,7 @@
 (function(){
   var opt=window.__skOpt||'type';
   function addC1(){[0,1,2].forEach(function(s){var sel=document.getElementById('hubT'+s);if(!sel||sel.querySelector('option[value="31"]')) return;
-    var o=document.createElement('option');o.value='31';o.textContent='Mi Builder C1';sel.appendChild(o);if(sel.value==='') sel.value='31'});
+    var o=document.createElement('option');o.value='31';o.textContent='Mi Builder C1';var was=sel.value;sel.appendChild(o);sel.value=s===2?'31':was});
     if(window.mk6HubChips) window.mk6HubChips()}
   if(opt==='type'){addC1();setInterval(addC1,300)}
   if(opt==='err'){
