@@ -4724,7 +4724,9 @@ try{
       if(!p.jp.isConnected) return;
       // build 332 (speed): the dead-zone ring is measured again only when the window size or the dead zone changes (it
       // was every 0.4 s, which made the browser work out the styles again in the middle of a frame)
-      var dzk=window.__mk6RG+'|'+(p.bi&&p.bi.jc?p.bi.jc.dz:'');if(p.dzk!==dzk){padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc);if(p.jp.__dzr) p.dzk=dzk}
+      // a ResizeObserver tells when this pad's size changes (it measures after layout, so nothing is forced)
+      if(!p.ro&&window.ResizeObserver){try{p.ro=new ResizeObserver(function(){if(!p.jp.isConnected){p.ro.disconnect();return}p.rz=(p.rz||0)+1;p.Rg=-1})}catch(_){p.ro=null}if(p.ro) p.ro.observe(p.jp)}
+      var dzk=window.__mk6RG+'|'+(p.rz||0)+'|'+(p.bi&&p.bi.jc?p.bi.jc.dz:'');if(p.dzk!==dzk){padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc);if(p.jp.__dzr) p.dzk=dzk}
       // build 316: a Mi Controller stick is a push, not a channel: another stick or Turbo on motor A and B does not move its knob
       if(p.it.bi&&p.it.bi.mx) return;
       if(p.busy()){if(p.kn.classList.contains('kglow')) p.kn.classList.remove('kglow');p.lx=null;return}
@@ -14537,6 +14539,7 @@ try{
       var p=l[n], kn=p.querySelector('.knob');if(!kn||!p.isConnected) continue;prep(p);
       var tr=kn.style.transform||'';if(p._tr===tr&&p._pk!==undefined) continue;p._tr=tr;var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(tr), dx=0, dy=0;
       if(m){dx=+m[1];dy=+m[2]}
+      if(!p._ro&&window.ResizeObserver){try{p._ro=new ResizeObserver(function(){if(!p.isConnected){p._ro.disconnect();return}p._Rg=-1});p._ro.observe(p)}catch(_){}}
       if(!p._R||p._Rg!==window.__mk6RG){var pw=p.offsetWidth;p._R=pw?Math.max(8,(pw-kn.offsetWidth*0.6)/2-7):0;p._Rg=window.__mk6RG}var R=p._R||8;
       var x=Math.max(-1,Math.min(1,dx/R)), y=Math.max(-1,Math.min(1,-dy/R));
       var v={pu:y>0?y:0,pd:y<0?-y:0,pr:x>0?x:0,pl:x<0?-x:0}, key='';
