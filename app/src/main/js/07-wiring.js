@@ -900,7 +900,7 @@ return API;
     var d=LK.d||{},act=activeIdx();
     sl.forEach(function(q,ix){var r=box.children[ix];if(!r) return;var mx=0;
       for(var i=q*PER;i<q*PER+PER;i++) if(act.indexOf(i)>=0) mx=Math.max(mx,Math.abs(rt.o[i]||0));
-      var al=!d.alive||d.alive[ix]!==0,rs=st==='off'?'off':st==='busy'?'busy':al?'on':'lost';
+      var al=!d.alive||d.alive[ix]!==0,rs=st==='off'?(S.failHub===q?'lost':'off'):st==='busy'?'busy':al?'on':'lost';
       if(r.getAttribute('data-st')!==rs) r.setAttribute('data-st',rs);
       var lv=rs==='on'&&mx>0?(mx<=55?'g':mx<=80?'o':'r'):'';if((r._lv||'')!==lv){r._lv=lv;r.setAttribute('data-lv',lv)}
       var da=(rs==='on'?Math.round(mx):0)+' 100',a=r.querySelector('.ra');if(a._da!==da){a._da=da;a.setAttribute('stroke-dasharray',da)}});

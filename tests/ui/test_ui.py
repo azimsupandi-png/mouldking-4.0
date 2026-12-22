@@ -7436,6 +7436,61 @@ async def t_b317_servo(b):
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 
+async def t_b335_c1fix(b):
+    """Build 335 (Azim's check of 333, then "Bina 335" on sketch mi-335): Hubs & names Type has Mi Builder C1 and a hub
+    named Mi_Builder_C stays a C1 (no swap to Mi Robot Builder); "error:2" from the link names Hub 3 in the top pill,
+    turns its ring red and says what happened; Connect hubs > Find keeps a hub already in a row there and asks which
+    row a new hub replaces when all three are taken."""
+    seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'Three Mi',cfg:{layout:'board',dgv:2,hubs:[0,1,2],hubT:[30,30,31],"
+            "hubA:[{a:'CB:AC:19:F8:40:8A',n:'Mibot'},{a:'DA:DD:EF:76:24:33',n:'Mibot'},{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C'}],board:[{k:'j',c:0,c2:1,m:'axis',w:1,vh:'tank',g:[0,0,16,24]}]}}],prefs:{seen:true}}))})();")
+    devs = ("window.__devs=[{n:'Mibot',a:'C4:7F:51:00:00:0A',r:-47,u:'6e400001-b5a3-f393-e0a9-e50e24dcca9e',m:''},"
+            "{n:'Mibot',a:'CB:AC:19:F8:40:8A',r:-55,u:'6e400001-b5a3-f393-e0a9-e50e24dcca9e',m:''}];")
+    for w, h in ((413, 924), (310, 690), (924, 413)):
+        ctx = await b.new_context(viewport={'width': w, 'height': h})
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        await pg.add_init_script(STUB + seed + devs)
+        await pg.goto(HTML + '?mk6test')
+        await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        if h > w:
+            await pg.evaluate("mk6Go('h-hubs')"); await pg.wait_for_timeout(700)
+            q = "[...document.querySelectorAll('.hchg[data-for=hubT2] button')].map(b=>b.textContent+(b.getAttribute('aria-checked')==='true'?'*':''))"
+            r = await pg.evaluate(q)
+            check('335 Hub 3 Type shows Mi Builder C1 picked at %dx%d' % (w, h), 'Mi Builder C1*' in r and 'Mi Robot Builder' in r, r)
+            await pg.evaluate("[...document.querySelectorAll('.hchg[data-for=hubT2] button')].find(b=>b.textContent==='Mi Robot Builder').click()"); await pg.wait_for_timeout(400)
+            r = [await pg.evaluate(q), await pg.evaluate("__t.C.hubT.slice(0,3)"), await pg.evaluate("document.getElementById('toast').textContent")]
+            check('335 a hub named Mi_Builder_C stays a C1 when Mi Robot Builder is tapped', 'Mi Builder C1*' in r[0] and r[1] == [30, 30, 31] and 'stays a C1' in r[2], r)
+        await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1200)
+        await pg.evaluate("__t.store.prefs.relink=false;onHubState('connecting');onHubState('error:2')"); await pg.wait_for_timeout(900)
+        r = await pg.evaluate("(function(){var p=document.getElementById('v2Pill');return [p.querySelector('.ptx').textContent,[...p.querySelectorAll('.pring')].map(x=>x.getAttribute('data-st')),document.getElementById('toast').textContent,document.getElementById('toast').hidden]})()")
+        check('335 error:2 names Hub 3 C1 in the pill, red ring, message at %dx%d' % (w, h),
+              r[0] == 'Hub 3 \u00b7 C1 failed' and r[1][2] == 'lost' and r[1][0] == 'off' and 'Hub 3 (C1) did not answer' in r[2] and not r[3], r)
+        await pg.evaluate("onHubState('connecting')"); await pg.wait_for_timeout(500)
+        r = await pg.evaluate("[...document.querySelectorAll('#v2Pill .pring')].map(x=>x.getAttribute('data-st'))")
+        check('335 the red ring goes when connecting again', 'lost' not in r, r)
+        await pg.evaluate("onHubState('error')"); await pg.wait_for_timeout(500)
+        r = await pg.evaluate("document.querySelector('#v2Pill .ptx').textContent")
+        check('335 a plain error still says Bluetooth error', r == 'Bluetooth error', r)
+        if h > w:
+            await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(500)
+            await pg.evaluate("document.getElementById('hubGo').click()"); await pg.wait_for_timeout(400)
+            await pg.evaluate("[...document.querySelectorAll('#wizSheet button')].find(b=>/Find/.test(b.textContent)).click()"); await pg.wait_for_timeout(1200)
+            await pg.evaluate("[...document.querySelectorAll('#wizSheet .v2-ins li')].find(l=>/CB:AC/.test(l.textContent)).click()"); await pg.wait_for_timeout(400)
+            r = [await pg.evaluate("__t.C.hubA.slice(0,3).map(x=>x.a)"), await pg.evaluate("!!document.querySelector('#wizSheet .wz-ask')"), await pg.evaluate("document.getElementById('toast').textContent")]
+            check('335 a hub already in Hub 1 stays there (no swap)', r[0] == ['CB:AC:19:F8:40:8A', 'DA:DD:EF:76:24:33', 'F3:7F:0C:70:DB:EF'] and not r[1] and 'already' in r[2], r)
+            await pg.evaluate("[...document.querySelectorAll('#wizSheet button')].find(b=>/Find/.test(b.textContent)).click()"); await pg.wait_for_timeout(1200)
+            await pg.evaluate("[...document.querySelectorAll('#wizSheet .v2-ins li')].find(l=>/C4:7F/.test(l.textContent)).click()"); await pg.wait_for_timeout(400)
+            r = await pg.evaluate("(function(){var a=document.querySelector('#wizSheet .wz-ask');if(!a) return null;var bx=a.getBoundingClientRect();return [[...a.querySelectorAll('button')].map(b=>b.textContent),bx.left>=0&&bx.right<=innerWidth+.5]})()")
+            check('335 all rows taken: the sheet asks which hub a new hub replaces at %dx%d' % (w, h),
+                  r and len(r[0]) == 4 and r[0][0].startswith('Hub 1') and r[0][2].startswith('Hub 3') and r[0][3] == 'Cancel' and r[1], r)
+            await pg.evaluate("[...document.querySelectorAll('#wizSheet .wz-ask button')][1].click()"); await pg.wait_for_timeout(400)
+            r = [await pg.evaluate("__t.C.hubA.slice(0,3).map(x=>x.a)"), await pg.evaluate("!!document.querySelector('#wizSheet .wz-ask')")]
+            check('335 picking Hub 2 puts the new hub there only', r[0] == ['CB:AC:19:F8:40:8A', 'C4:7F:51:00:00:0A', 'F3:7F:0C:70:DB:EF'] and not r[1], r)
+        check('335 no page errors at %dx%d' % (w, h), pg.errors == [], pg.errors)
+        await ctx.close()
+
+
 async def t_b333_nosound(b):
     """Build 333 (Azim, Dec 22: "Buang semua sound widget permanently", then "Buang juga" for Speaker volume): the Horn,
     Sounds, Drums and Music widgets and the Speaker volume of build 330/331 are gone. A board saved with them opens
@@ -7968,7 +8023,7 @@ async def t_b318_uni(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

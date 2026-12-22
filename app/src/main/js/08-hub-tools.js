@@ -251,10 +251,25 @@
     var ul=mk('ul',null,'v2-ins');ul.hidden=true;
     var sb=btn('Find H4.0 / H6.0 / LEGO hubs',scan);
     bx.appendChild(sb);bx.appendChild(ul);
-    // a found H hub goes to the H hub row still waiting for an address, else to a free row, else to Hub 1
-    function slotFor(){
-      var s=activeSlots().filter(function(k){return isHall(k)&&!hubAddr(k)})[0];if(s!=null) return s;
-      for(var k=1;k<HMAX;k++) if(C.hubs[k]<0) return k;return 0;
+    // a found H hub goes to the H hub row still waiting for an address, else to a free row
+    // build 335 (Azim's check of 333): a hub already in a row stays there, and with every row taken the sheet asks which
+    // row it replaces (it used to go to Hub 1 without a word, even when it was already Hub 2)
+    function slotFor(a){
+      var h=HSLOTS.filter(function(k){return C.hubs[k]>=0&&hubAddr(k)===a})[0];if(h!=null) return {s:h,same:true};
+      var s=activeSlots().filter(function(k){return isHall(k)&&!hubAddr(k)})[0];if(s!=null) return {s:s};
+      for(var k=1;k<HMAX;k++) if(C.hubs[k]<0) return {s:k};return null;
+    }
+    function useRow(s,a,nm,ty){C.hubA[s]={a:a,n:nm};onHubChange(s,C.hubs[s]>=0?C.hubs[s]:0,ty);paintRows();toast('Hub '+(s+1)+': '+nm)}
+    function askRow(a,nm,ty){
+      var old=bx.querySelector('.wz-ask');if(old) old.remove();
+      var w=mk('div',null,'wz-ask');var h=document.createElement('b');h.textContent=nm+' \u00b7 '+a;w.appendChild(h);
+      w.appendChild(mk('p','All three hub rows are taken. Which hub does it replace?','wn-sub'));
+      HSLOTS.forEach(function(k){if(C.hubs[k]<0) return;var b=document.createElement('button');b.type='button';b.className='btn';
+        var t=document.createElement('b');t.textContent='Hub '+(k+1);var m=document.createElement('small');var ad=hubAddr(k);
+        m.textContent=ad?((C.hubA[k].n||hubTypeName(C.hubT[k]))+' \u00b7 '+ad):tr2('no hub chosen');b.appendChild(t);b.appendChild(m);
+        b.addEventListener('click',function(){w.remove();ul.hidden=true;useRow(k,a,nm,ty)});w.appendChild(b)});
+      w.appendChild(btn('Cancel',function(){w.remove();ul.hidden=true}));
+      ul.parentNode.insertBefore(w,ul.nextSibling);try{w.scrollIntoView({block:'nearest'})}catch(_){}
     }
     function paint(){
       var d={list:[]};try{d=NB&&NB.scanResults?JSON.parse(NB.scanResults()||'{}'):d}catch(_){}
@@ -264,9 +279,11 @@
         var ty=scanHubType(r),nm=r.n||hubTypeName(ty);
         var b=document.createElement('b');b.textContent=nm+' · '+r.a;li.appendChild(b);
         var sm=document.createElement('small');sm.textContent=(ty>=22?hubTypeName(ty)+' · ':'')+r.r+' dBm';li.appendChild(sm);
-        var pick=function(){var s=slotFor();
-          C.hubA[s]={a:String(r.a).toUpperCase(),n:nm};onHubChange(s,C.hubs[s]>=0?C.hubs[s]:0,ty);
-          stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');ul.hidden=true;paintRows();toast('Hub '+(s+1)+': '+nm)};
+        var pick=function(){var a=String(r.a).toUpperCase(),t=slotFor(a);
+          stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');
+          if(!t){askRow(a,nm,ty);return}
+          ul.hidden=true;if(t.same){toast('Hub '+(t.s+1)+' is already '+nm+'.');return}
+          useRow(t.s,a,nm,ty)};
         li.addEventListener('click',pick);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});ul.appendChild(li)});
       if(!hubs.length){var e=document.createElement('li');e.textContent=tr2(d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0, LEGO or Mi Robot Builder hub found. Switch it on, close the Mould King, LEGO or Mi app and try again.');ul.appendChild(e)}
       if(!d.scanning&&timer){clearInterval(timer);timer=0;sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs')}
@@ -274,6 +291,7 @@
     function scan(){
       if(timer){stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');ul.hidden=true;return}
       if(!(NB&&NB.scanStart)){toast('Finding a hub works in the Android app.');return}
+      var wa=bx.querySelector('.wz-ask');if(wa) wa.remove();
       try{NB.scanStart()}catch(_){}
       sb.textContent=tr2('Stop');timer=setInterval(paint,800);setTimeout(paint,300);
     }

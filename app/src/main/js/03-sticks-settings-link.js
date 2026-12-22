@@ -299,6 +299,11 @@
     if(nt[s]===5&&v>0) toast(tr2('An MK 5.0 tank module has no module numbers: it always uses M1.'));
     var was=C.hubT[s];
     var h=C.hubs.slice();h[s]=v;if(ty) C.hubT[s]=ty;
+    // build 335 (Azim's check of 333: his C1 turned into a Mi Robot Builder, then back after a restart): the hub's Bluetooth
+    // name decides between the two Mi kinds at once, as it already does when the app starts (Mi_Builder_C = C1, Mibot = 01/03)
+    var hn=(C.hubA&&C.hubA[s]&&C.hubA[s].n)||'';
+    if(C.hubT[s]===30&&/^mi_builder_c/i.test(hn)){C.hubT[s]=31;if(ty===30) toast(tr2('Hub')+' '+(s+1)+' is a Mi Builder C1 (its Bluetooth name is '+hn+'), so it stays a C1.',5000)}
+    else if(C.hubT[s]===31&&/^mibot/i.test(hn)){C.hubT[s]=30;if(ty===31) toast(tr2('Hub')+' '+(s+1)+' is a Mi Robot Builder (its Bluetooth name is '+hn+'), so it stays one.',5000)}
     if(C.hubT[s]===5&&was!==5) mk5Names(s);
     // build 273: LEGO hubs are told apart by their Bluetooth address, so two can share a module number
     for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&!isLego(s)&&!isMi(s)) h[t]=-1;
@@ -790,7 +795,14 @@
     if(kp==='on'||kp==='off'){var w=kp==='on';if(AWK.on!==w){AWK.on=w;try{NB&&NB.keepAwake&&NB.keepAwake(w)}catch(_){}}return}
     if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
     AWK.tm=setTimeout(function(){if(S.connected) return;AWK.on=false;try{NB&&NB.keepAwake&&NB.keepAwake(false)}catch(_){}},120000)}
+  // build 335: "error:2" from the link = the third hub of the list (hubMods order) failed
+  function hubKindTag(q){return isC1(q)?'C1':isMi(q)?'Mi':isLego(q)?'LEGO':isHH(q)?'H'+(C.hubT[q]-10)+'.0':''}
+  function hubFailText(q){var k=hubKindTag(q);return 'Hub '+(q+1)+(k?' ('+k+')':'')+' did not answer, so all hubs stopped. Switch it on and tap Connect again.'}
+  window.mk6HubFailText=hubFailText;
   window.onHubState=function(s){
+    s=String(s);var fm=/^error:(\d+)$/.exec(s);
+    if(fm){var fsl=activeSlots()[+fm[1]];S.failHub=fsl!==undefined?fsl:-1;s='error'}
+    else if(s==='connecting'||s==='ready'||s==='error') S.failHub=-1;
     setTimeout(function(){awake(!!S.connected)},0);
     if(!RH()&&s!=='stopped') return;
     last=null;
@@ -807,8 +819,13 @@
     else{
       wantLink=false;if(store.prefs.linkOn){store.prefs.linkOn=false;save()}
       var was=S.connected&&(s==='error');
-      S.connected=false;hubMsg=HUB_TEXT[s]||'Error';live.textContent=hubMsg;stopPlay(true);feedback('lost');
+      S.connected=false;hubMsg=HUB_TEXT[s]||'Error';
+      // build 335: the hub that failed is named in the pill and in a message (the link still stops every hub)
+      var fh=s==='error'&&S.failHub>=0?S.failHub:-1,fk=fh>=0?hubKindTag(fh):'';
+      if(fh>=0) hubMsg='Hub '+(fh+1)+(fk?' \u00b7 '+fk:'')+' failed';
+      live.textContent=hubMsg;stopPlay(true);feedback('lost');
       if(was){var lb2=$('#lostBanner');if(lb2){lb2.hidden=false;if(toastEl){clearTimeout(toastTimer);toastEl.hidden=true}}else toast('Hub link lost. Motors stopped.',6000)} // build 297: the red banner alone, not a toast with the same words on top of it
+      if(fh>=0) toast(hubFailText(fh),8000)
     }
     paintLink();
     // safety lock: nothing moves until every control is at rest

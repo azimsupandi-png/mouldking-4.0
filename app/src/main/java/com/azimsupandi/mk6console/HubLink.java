@@ -134,7 +134,7 @@ final class HubLink {
             DirectHub.Listener dl = new DirectHub.Listener() {
                 @Override
                 public void onState(DirectHub hub, int state, String msg) {
-                    hallState(hub, state, msg);
+                    hallState(hub, pos, state, msg);
                 }
 
                 @Override
@@ -205,15 +205,25 @@ final class HubLink {
         }
     }
 
-    private void hallState(DirectHub hub, int state, String msg) {
+    // Build 335 (Azim's photo: "Bluetooth error" with three Mi hubs, but which one?): the page is told which hub of the
+    // list failed ("error:2" = the third hub), so it can name it. Every hub is still stopped, as before.
+    private void hallState(DirectHub hub, int pos, int state, String msg) {
         if (state == DirectHub.ACTIVE) {
             hallReady++;
             checkReady();
         } else if (state == DirectHub.CLOSED) {
             hallDone++;
-            if (msg != null && !stopping) problem("error");
+            if (msg != null && !stopping) {
+                if (!silent) ConnLog.add("Hub " + (pos + 1) + " of the list failed: " + msg);
+                problem(errorOf(pos));
+            }
             else checkStopped();
         }
+    }
+
+    /** Build 335: the state for a failed hub, "error:" and its place in the hub list (0 = first). */
+    static String errorOf(int pos) {
+        return pos >= 0 ? "error:" + pos : "error";
     }
 
     /** A hub failed: tell the page once, then take everything down without a "stopped" event. */

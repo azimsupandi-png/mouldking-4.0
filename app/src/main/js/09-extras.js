@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:335,items:[["fix","Hubs & names: Type has Mi Builder C1. A hub whose Bluetooth name is Mi_Builder_C stays a C1 (it no longer turns into a Mi Robot Builder and back after a restart), so Custom joysticks get all four C1 outputs."],["better","When one hub does not answer, the top pill names it (for example Hub 3 \u00b7 C1 failed), its ring turns red and a message says what to do. Every hub still stops."],["fix","Connect hubs \u203a Find: a hub already in a row stays there, and when all three rows are taken the app asks which hub it replaces (it used to replace Hub 1 without asking)."]]},
     {b:334,items:[["fix","Mi hubs (01, 03 and C1): when a hub connects, the app now stops it and switches it to control mode first, as the official app\u2019s Controller does. A hub left in program mode (for example after a Drums or Music Play in build 331 or 332) takes the joystick again. Nothing on screen changes."]]},
     {b:333,items:[["better","Sound is gone, as Azim asked: the Horn, Sounds, Drums and Music widgets and the Speaker volume in Settings \u203a Hubs are removed for good. A board that had them opens without them; its other widgets stay where they were."]]},
     {b:332,items:[["better","Smoother while you drive: the app no longer makes the phone work out the whole screen again in the middle of a frame (pad arrows, dead-zone ring and stick reach are measured only when a size changes). Nothing on screen looks different."],["better","Upright, the screen updates lighter: the hint that hides while the Connection lost banner shows no longer checks the whole page at every update."],["fix","Tests: a restart in the Drums and Music and the Sounds tests no longer writes the first model again."]]},
@@ -1254,11 +1255,13 @@
   (function(){
     var orig=window.onHubState;if(!orig) return;
     window.onHubState=function(st){
-      var was=!!S.connected;orig(st);
+      // build 335: "error:2" names the hub that failed; the reconnect tries treat it as any link error
+      var raw=String(st);st=/^error:\d+$/.test(raw)?'error':raw;
+      var was=!!S.connected;orig(raw);
       if(st==='ready'){if(RC.on){RC.on=false;clearInterval(RC.iv);RC.iv=0;toast('Hub reconnected.');rcPaint();nhPaint()}return}
       if(st==='connecting') return;
       if(RC.on&&!S.connected&&!RC.iv){rcNext();return}
-      if(!RC.on&&was&&st==='error'&&store.prefs.relink&&RH()&&S.bt!==false&&!S.estop){RC.on=true;RC.n=0;var lb=$('#lostBanner');if(lb) lb.hidden=true;toast('Hub link lost. Motors stopped.',6000);rcNext()}
+      if(!RC.on&&was&&st==='error'&&store.prefs.relink&&RH()&&S.bt!==false&&!S.estop){RC.on=true;RC.n=0;var lb=$('#lostBanner');if(lb) lb.hidden=true;toast(S.failHub>=0&&window.mk6HubFailText?window.mk6HubFailText(S.failHub):'Hub link lost. Motors stopped.',6000);rcNext()}
     };
   })();
   window.mk6Rc=function(){return {on:RC.on,n:RC.n,left:RC.left}};

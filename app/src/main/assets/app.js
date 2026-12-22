@@ -3087,6 +3087,11 @@ try{
     if(nt[s]===5&&v>0) toast(tr2('An MK 5.0 tank module has no module numbers: it always uses M1.'));
     var was=C.hubT[s];
     var h=C.hubs.slice();h[s]=v;if(ty) C.hubT[s]=ty;
+    // build 335 (Azim's check of 333: his C1 turned into a Mi Robot Builder, then back after a restart): the hub's Bluetooth
+    // name decides between the two Mi kinds at once, as it already does when the app starts (Mi_Builder_C = C1, Mibot = 01/03)
+    var hn=(C.hubA&&C.hubA[s]&&C.hubA[s].n)||'';
+    if(C.hubT[s]===30&&/^mi_builder_c/i.test(hn)){C.hubT[s]=31;if(ty===30) toast(tr2('Hub')+' '+(s+1)+' is a Mi Builder C1 (its Bluetooth name is '+hn+'), so it stays a C1.',5000)}
+    else if(C.hubT[s]===31&&/^mibot/i.test(hn)){C.hubT[s]=30;if(ty===31) toast(tr2('Hub')+' '+(s+1)+' is a Mi Robot Builder (its Bluetooth name is '+hn+'), so it stays one.',5000)}
     if(C.hubT[s]===5&&was!==5) mk5Names(s);
     // build 273: LEGO hubs are told apart by their Bluetooth address, so two can share a module number
     for(var t=0;t<HMAX;t++) if(t!==s&&v>=0&&h[t]===v&&C.hubT[t]===C.hubT[s]&&!isLego(s)&&!isMi(s)) h[t]=-1;
@@ -3578,7 +3583,14 @@ try{
     if(kp==='on'||kp==='off'){var w=kp==='on';if(AWK.on!==w){AWK.on=w;try{NB&&NB.keepAwake&&NB.keepAwake(w)}catch(_){}}return}
     if(on){if(AWK.on!==true){AWK.on=true;try{NB&&NB.keepAwake&&NB.keepAwake(true)}catch(_){}}return}
     AWK.tm=setTimeout(function(){if(S.connected) return;AWK.on=false;try{NB&&NB.keepAwake&&NB.keepAwake(false)}catch(_){}},120000)}
+  // build 335: "error:2" from the link = the third hub of the list (hubMods order) failed
+  function hubKindTag(q){return isC1(q)?'C1':isMi(q)?'Mi':isLego(q)?'LEGO':isHH(q)?'H'+(C.hubT[q]-10)+'.0':''}
+  function hubFailText(q){var k=hubKindTag(q);return 'Hub '+(q+1)+(k?' ('+k+')':'')+' did not answer, so all hubs stopped. Switch it on and tap Connect again.'}
+  window.mk6HubFailText=hubFailText;
   window.onHubState=function(s){
+    s=String(s);var fm=/^error:(\d+)$/.exec(s);
+    if(fm){var fsl=activeSlots()[+fm[1]];S.failHub=fsl!==undefined?fsl:-1;s='error'}
+    else if(s==='connecting'||s==='ready'||s==='error') S.failHub=-1;
     setTimeout(function(){awake(!!S.connected)},0);
     if(!RH()&&s!=='stopped') return;
     last=null;
@@ -3595,8 +3607,13 @@ try{
     else{
       wantLink=false;if(store.prefs.linkOn){store.prefs.linkOn=false;save()}
       var was=S.connected&&(s==='error');
-      S.connected=false;hubMsg=HUB_TEXT[s]||'Error';live.textContent=hubMsg;stopPlay(true);feedback('lost');
+      S.connected=false;hubMsg=HUB_TEXT[s]||'Error';
+      // build 335: the hub that failed is named in the pill and in a message (the link still stops every hub)
+      var fh=s==='error'&&S.failHub>=0?S.failHub:-1,fk=fh>=0?hubKindTag(fh):'';
+      if(fh>=0) hubMsg='Hub '+(fh+1)+(fk?' \u00b7 '+fk:'')+' failed';
+      live.textContent=hubMsg;stopPlay(true);feedback('lost');
       if(was){var lb2=$('#lostBanner');if(lb2){lb2.hidden=false;if(toastEl){clearTimeout(toastTimer);toastEl.hidden=true}}else toast('Hub link lost. Motors stopped.',6000)} // build 297: the red banner alone, not a toast with the same words on top of it
+      if(fh>=0) toast(hubFailText(fh),8000)
     }
     paintLink();
     // safety lock: nothing moves until every control is at rest
@@ -10000,7 +10017,7 @@ return API;
     var d=LK.d||{},act=activeIdx();
     sl.forEach(function(q,ix){var r=box.children[ix];if(!r) return;var mx=0;
       for(var i=q*PER;i<q*PER+PER;i++) if(act.indexOf(i)>=0) mx=Math.max(mx,Math.abs(rt.o[i]||0));
-      var al=!d.alive||d.alive[ix]!==0,rs=st==='off'?'off':st==='busy'?'busy':al?'on':'lost';
+      var al=!d.alive||d.alive[ix]!==0,rs=st==='off'?(S.failHub===q?'lost':'off'):st==='busy'?'busy':al?'on':'lost';
       if(r.getAttribute('data-st')!==rs) r.setAttribute('data-st',rs);
       var lv=rs==='on'&&mx>0?(mx<=55?'g':mx<=80?'o':'r'):'';if((r._lv||'')!==lv){r._lv=lv;r.setAttribute('data-lv',lv)}
       var da=(rs==='on'?Math.round(mx):0)+' 100',a=r.querySelector('.ra');if(a._da!==da){a._da=da;a.setAttribute('stroke-dasharray',da)}});
@@ -10317,10 +10334,25 @@ return API;
     var ul=mk('ul',null,'v2-ins');ul.hidden=true;
     var sb=btn('Find H4.0 / H6.0 / LEGO hubs',scan);
     bx.appendChild(sb);bx.appendChild(ul);
-    // a found H hub goes to the H hub row still waiting for an address, else to a free row, else to Hub 1
-    function slotFor(){
-      var s=activeSlots().filter(function(k){return isHall(k)&&!hubAddr(k)})[0];if(s!=null) return s;
-      for(var k=1;k<HMAX;k++) if(C.hubs[k]<0) return k;return 0;
+    // a found H hub goes to the H hub row still waiting for an address, else to a free row
+    // build 335 (Azim's check of 333): a hub already in a row stays there, and with every row taken the sheet asks which
+    // row it replaces (it used to go to Hub 1 without a word, even when it was already Hub 2)
+    function slotFor(a){
+      var h=HSLOTS.filter(function(k){return C.hubs[k]>=0&&hubAddr(k)===a})[0];if(h!=null) return {s:h,same:true};
+      var s=activeSlots().filter(function(k){return isHall(k)&&!hubAddr(k)})[0];if(s!=null) return {s:s};
+      for(var k=1;k<HMAX;k++) if(C.hubs[k]<0) return {s:k};return null;
+    }
+    function useRow(s,a,nm,ty){C.hubA[s]={a:a,n:nm};onHubChange(s,C.hubs[s]>=0?C.hubs[s]:0,ty);paintRows();toast('Hub '+(s+1)+': '+nm)}
+    function askRow(a,nm,ty){
+      var old=bx.querySelector('.wz-ask');if(old) old.remove();
+      var w=mk('div',null,'wz-ask');var h=document.createElement('b');h.textContent=nm+' \u00b7 '+a;w.appendChild(h);
+      w.appendChild(mk('p','All three hub rows are taken. Which hub does it replace?','wn-sub'));
+      HSLOTS.forEach(function(k){if(C.hubs[k]<0) return;var b=document.createElement('button');b.type='button';b.className='btn';
+        var t=document.createElement('b');t.textContent='Hub '+(k+1);var m=document.createElement('small');var ad=hubAddr(k);
+        m.textContent=ad?((C.hubA[k].n||hubTypeName(C.hubT[k]))+' \u00b7 '+ad):tr2('no hub chosen');b.appendChild(t);b.appendChild(m);
+        b.addEventListener('click',function(){w.remove();ul.hidden=true;useRow(k,a,nm,ty)});w.appendChild(b)});
+      w.appendChild(btn('Cancel',function(){w.remove();ul.hidden=true}));
+      ul.parentNode.insertBefore(w,ul.nextSibling);try{w.scrollIntoView({block:'nearest'})}catch(_){}
     }
     function paint(){
       var d={list:[]};try{d=NB&&NB.scanResults?JSON.parse(NB.scanResults()||'{}'):d}catch(_){}
@@ -10330,9 +10362,11 @@ return API;
         var ty=scanHubType(r),nm=r.n||hubTypeName(ty);
         var b=document.createElement('b');b.textContent=nm+' · '+r.a;li.appendChild(b);
         var sm=document.createElement('small');sm.textContent=(ty>=22?hubTypeName(ty)+' · ':'')+r.r+' dBm';li.appendChild(sm);
-        var pick=function(){var s=slotFor();
-          C.hubA[s]={a:String(r.a).toUpperCase(),n:nm};onHubChange(s,C.hubs[s]>=0?C.hubs[s]:0,ty);
-          stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');ul.hidden=true;paintRows();toast('Hub '+(s+1)+': '+nm)};
+        var pick=function(){var a=String(r.a).toUpperCase(),t=slotFor(a);
+          stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');
+          if(!t){askRow(a,nm,ty);return}
+          ul.hidden=true;if(t.same){toast('Hub '+(t.s+1)+' is already '+nm+'.');return}
+          useRow(t.s,a,nm,ty)};
         li.addEventListener('click',pick);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});ul.appendChild(li)});
       if(!hubs.length){var e=document.createElement('li');e.textContent=tr2(d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0, LEGO or Mi Robot Builder hub found. Switch it on, close the Mould King, LEGO or Mi app and try again.');ul.appendChild(e)}
       if(!d.scanning&&timer){clearInterval(timer);timer=0;sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs')}
@@ -10340,6 +10374,7 @@ return API;
     function scan(){
       if(timer){stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');ul.hidden=true;return}
       if(!(NB&&NB.scanStart)){toast('Finding a hub works in the Android app.');return}
+      var wa=bx.querySelector('.wz-ask');if(wa) wa.remove();
       try{NB.scanStart()}catch(_){}
       sb.textContent=tr2('Stop');timer=setInterval(paint,800);setTimeout(paint,300);
     }
@@ -11901,6 +11936,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:335,items:[["fix","Hubs & names: Type has Mi Builder C1. A hub whose Bluetooth name is Mi_Builder_C stays a C1 (it no longer turns into a Mi Robot Builder and back after a restart), so Custom joysticks get all four C1 outputs."],["better","When one hub does not answer, the top pill names it (for example Hub 3 \u00b7 C1 failed), its ring turns red and a message says what to do. Every hub still stops."],["fix","Connect hubs \u203a Find: a hub already in a row stays there, and when all three rows are taken the app asks which hub it replaces (it used to replace Hub 1 without asking)."]]},
     {b:334,items:[["fix","Mi hubs (01, 03 and C1): when a hub connects, the app now stops it and switches it to control mode first, as the official app\u2019s Controller does. A hub left in program mode (for example after a Drums or Music Play in build 331 or 332) takes the joystick again. Nothing on screen changes."]]},
     {b:333,items:[["better","Sound is gone, as Azim asked: the Horn, Sounds, Drums and Music widgets and the Speaker volume in Settings \u203a Hubs are removed for good. A board that had them opens without them; its other widgets stay where they were."]]},
     {b:332,items:[["better","Smoother while you drive: the app no longer makes the phone work out the whole screen again in the middle of a frame (pad arrows, dead-zone ring and stick reach are measured only when a size changes). Nothing on screen looks different."],["better","Upright, the screen updates lighter: the hint that hides while the Connection lost banner shows no longer checks the whole page at every update."],["fix","Tests: a restart in the Drums and Music and the Sounds tests no longer writes the first model again."]]},
@@ -13154,11 +13190,13 @@ return API;
   (function(){
     var orig=window.onHubState;if(!orig) return;
     window.onHubState=function(st){
-      var was=!!S.connected;orig(st);
+      // build 335: "error:2" names the hub that failed; the reconnect tries treat it as any link error
+      var raw=String(st);st=/^error:\d+$/.test(raw)?'error':raw;
+      var was=!!S.connected;orig(raw);
       if(st==='ready'){if(RC.on){RC.on=false;clearInterval(RC.iv);RC.iv=0;toast('Hub reconnected.');rcPaint();nhPaint()}return}
       if(st==='connecting') return;
       if(RC.on&&!S.connected&&!RC.iv){rcNext();return}
-      if(!RC.on&&was&&st==='error'&&store.prefs.relink&&RH()&&S.bt!==false&&!S.estop){RC.on=true;RC.n=0;var lb=$('#lostBanner');if(lb) lb.hidden=true;toast('Hub link lost. Motors stopped.',6000);rcNext()}
+      if(!RC.on&&was&&st==='error'&&store.prefs.relink&&RH()&&S.bt!==false&&!S.estop){RC.on=true;RC.n=0;var lb=$('#lostBanner');if(lb) lb.hidden=true;toast(S.failHub>=0&&window.mk6HubFailText?window.mk6HubFailText(S.failHub):'Hub link lost. Motors stopped.',6000);rcNext()}
     };
   })();
   window.mk6Rc=function(){return {on:RC.on,n:RC.n,left:RC.left}};
