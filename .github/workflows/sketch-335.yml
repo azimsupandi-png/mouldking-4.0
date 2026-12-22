@@ -1,0 +1,27 @@
+name: Build 335 sketches (C1 type, hub that failed, Connect row)
+
+# Pictures only (no APK, no release): Tilt setting and the C1 test box,
+# printed into the log.
+on:
+  push:
+    branches: [claude/project-thread-uq0low]
+    paths: ['sketch/mi-335/**', 'tests/ui/shot_335.py', '.github/workflows/sketch-335.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Take the pictures
+        run: python tests/ui/shot_335.py
