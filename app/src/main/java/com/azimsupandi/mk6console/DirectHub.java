@@ -51,6 +51,8 @@ interface DirectHub {
     default boolean sound(int n) { return false; }
     /** Build 330: Mi Robot Builder: speaker volume 0..15. */
     default boolean volume(int v) { return false; }
+    /** Build 331: Mi Robot Builder: play a tune as a short program (MiProtocol steps); ms until done, -1 no, -2 moving. */
+    default int tune(int[] steps, int tenths) { return -1; }
     /** Servo {lo, hi, speed %, centre} and end stops {hi, lo} per port in position units, null = off. */
     void configure(double[][] servoCfg, int[][] endCfg);
     void setStallMode(int mode);

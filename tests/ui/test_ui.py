@@ -326,7 +326,7 @@ async def t_twelve(b):
     check('9 size: a widget can be made 2x1', 'w2' in r, r)
     # 10 gallery: picture cards and category tabs
     r = await pg.evaluate("var t=[...document.querySelectorAll('.v2-gtabs .btn')].find(b=>b.textContent==='Meters');t.click();[document.querySelectorAll('.bd-types .gt svg').length,[...document.querySelectorAll('.bd-types > .btn')].filter(b=>!b.hidden).length]")
-    check('10 gallery: 44 picture cards (build 251 adds Winch, Safety hold, Pedals, Fine step; 280 adds Tilt meter; 295 adds Real speed; 307 removes Switch (SPDT); 330 adds Mi Horn and Sounds), Meters tab shows 11', r == [44, 11], r)
+    check('10 gallery: 44 picture cards (build 251 adds Winch, Safety hold, Pedals, Fine step; 280 adds Tilt meter; 295 adds Real speed; 307 removes Switch (SPDT); 330 adds Mi Horn and Sounds; 331 Drums and Music), Meters tab shows 11', r == [46, 11], r)
     await pg.evaluate("__ed()")
     # 8 model colour persists and tints the board
     await pg.evaluate("mk6Go('medit');document.querySelectorAll('#swatches .sw')[2].click()")
@@ -7436,6 +7436,80 @@ async def t_b317_servo(b):
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 
+async def t_b331_tune(b):
+    """Build 331 (Azim, Dec 22: deep dive, "Lakar 331", then "A · Jalur lagu"): a Drums widget (47 drum sounds in Kit,
+    Toms, Cymbal, Latin, More) and a Music widget (9 instruments, Low/Mid/High x 7 keys). Taps fill a strip (8 hits /
+    20 notes); Play sends the strip to the hub of the widget's channel as one program (hubTune); a hit tapped in the
+    strip comes out; Clear empties it; the strip, tab, instrument and octave are kept with the widget."""
+    seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'Tune',cfg:{layout:'board',dgv:2,hubs:[0,1,2],hubT:[30,6,31],"
+            "hubA:[{a:'C4:7F:51:00:00:09',n:'Mibot'},null,{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C1B'}],board:[{k:'j',c:0,c2:6,d:1,m:'axis',w:1,vh:'car',lbl:'Mi car',g:[0,0,14,24]},"
+            "{k:'dr',c:0,w:2,g:[14,0,17,24]},{k:'mu',c:12,w:2,g:[31,0,17,24]}]}}],prefs:{seen:true}}))})();")
+    hi = ("window.__hi=[{mi:1,mv:12270,bat:84,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]},{},{mi:1,c1:1,mv:11470,bat:46,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}];"
+          "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(j){};"
+          "window.__tune=[];window.__tuneAns=900;window.MK6Bridge.hubTune=function(h,c,t){__tune.push([h,c,t]);return __tuneAns};")
+    fit = """(function(){var bad=[...document.querySelectorAll('.tn-p,.tn-pk button,.tn-pl,.tn-cl,.tn-st button,.tn-tb button,.tn-oc button,.tn-sel')].filter(e=>{var r=e.getBoundingClientRect(),w=e.closest('.bdw').getBoundingClientRect();return r.width<16||r.height<14||r.right>w.right+1||r.bottom>w.bottom+1||r.left<w.left-1}).map(e=>e.className+':'+e.textContent);
+      var cut=[...document.querySelectorAll('.tn-tb button,.tn-oc button,.tn-pl')].filter(e=>e.scrollWidth>e.clientWidth+1).length;return [bad.slice(0,6),cut]})()"""
+    for w, h in ((873, 393), (924, 413), (393, 873), (413, 924), (310, 690)):
+        ctx = await b.new_context(viewport={'width': w, 'height': h})
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        await pg.add_init_script(STUB + seed + hi)
+        await pg.goto(HTML + '?mk6test')
+        await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1500)
+        r = await pg.evaluate("[[...document.querySelectorAll('#boardGrid .bdw[data-k=dr] .bdw-h, #boardGrid .bdw[data-k=mu] .bdw-h')].map(e=>e.textContent.trim()),document.querySelectorAll('.tn-p').length,[...document.querySelectorAll('.tn-tb button')].map(e=>e.textContent),document.querySelectorAll('.tn-pk button').length,document.querySelector('.tn-sel').textContent]")
+        check('331 Drums and Music on the board at %dx%d (heads name the hub, Kit tab with 6 pads, 7 keys, Piano)' % (w, h),
+              r[0] == ['Drums \u00b7 Hub 1 (Mi)', 'Music \u00b7 Hub 3 (C1)'] and r[1] == 6 and r[2] == ['Kit', 'Toms', 'Cymbal', 'Latin', 'More'] and r[3] == 7 and 'Piano' in r[4], r)
+        if w in (393, 310):
+            await pg.evaluate("[...document.querySelectorAll('.tn-tb button')].find(e=>e.textContent==='More').click()"); await pg.wait_for_timeout(150)
+        r = await pg.evaluate(fit)
+        check('331 drum pads, keys, strip and Play fit inside their widgets, no text cut at %dx%d' % (w, h), r == [[], 0], r)
+        if w == 873:
+            r = await pg.evaluate("(function(){var t=[...document.querySelectorAll('.tn-tb button')];var c=0;t.forEach(b=>{b.click();c+=document.querySelectorAll('.tn-p').length});t[0].click();return c})()")
+            check('331 the five drum tabs hold 47 drum sounds', r == 47, r)
+            await pg.evaluate("(function(){var p=[...document.querySelectorAll('.tn-p')];p.find(e=>e.textContent==='Bass drum').click();p.find(e=>e.textContent==='Snare').click();p.find(e=>e.textContent==='Bass drum').click()})()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("[[...document.querySelectorAll('.bdw[data-k=dr] .tn-st button:not(.e)')].map(e=>e.textContent),__t.C.board.find(o=>o.k==='dr').q,document.querySelector('.bdw[data-k=dr] .tn-ft').textContent]")
+            check('331 drum pads fill the strip (Bass, Snare, Bass), kept with the widget', r == [['Bass', 'Snare', 'Bass'], [35, 38, 35], '3 hits \u00b7 tap pads to fill the beat, then Play'], r)
+            await pg.evaluate("document.querySelector('.bdw[data-k=dr] .tn-pl').click()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("[__tune.slice(),document.querySelector('.bdw[data-k=dr] .tn-pl').disabled,__t.C.mitunew]")
+            check('331 Play sends the beat to hub 1 as one program (0.3 s a hit), Play waits while it plays', r == [[[0, 'd35,d38,d35', 3]], True, 1], r)
+            await pg.wait_for_timeout(1000)
+            r = await pg.evaluate("document.querySelector('.bdw[data-k=dr] .tn-pl').textContent")
+            check('331 Play comes back when the hub has played the beat', r == '\u25b6 Play', r)
+            await pg.evaluate("[...document.querySelectorAll('.bdw[data-k=dr] .tn-st button:not(.e)')][1].click()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("__t.C.board.find(o=>o.k==='dr').q")
+            check('331 a hit tapped in the strip comes out', r == [35, 35], r)
+            await pg.evaluate("(function(){var p=[...document.querySelectorAll('.tn-p')];for(var i=0;i<9;i++) p[3].click()})()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("__t.C.board.find(o=>o.k==='dr').q.length")
+            check('331 the beat holds at most 8 hits', r == 8, r)
+            await pg.evaluate("document.querySelector('.bdw[data-k=dr] .tn-cl').click()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("[__t.C.board.find(o=>o.k==='dr').q.length,document.querySelectorAll('.bdw[data-k=dr] .tn-st button.e').length]")
+            check('331 Clear empties the beat (8 empty steps)', r == [0, 8], r)
+            # music: violin, high octave, Do and So; Play goes to the C1 (hub 3), 0.4 s a note
+            await pg.evaluate("(function(){var s=document.querySelector('.tn-sel select');s.value='7';s.dispatchEvent(new Event('change'));[...document.querySelectorAll('.tn-oc button')].find(e=>e.textContent==='High').click();var k=[...document.querySelectorAll('.tn-pk button')];k[0].click();k[4].click()})()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("(function(){var o=__t.C.board.find(o=>o.k==='mu');return [o.n,o.o,o.q,document.querySelector('.tn-sel').textContent,[...document.querySelectorAll('.bdw[data-k=mu] .tn-st button:not(.e)')].map(e=>e.textContent),document.querySelector('.bdw[data-k=mu] .tn-ft').textContent]})()")
+            check('331 Music: Violin, High, Do and So written (notes 72 and 79), kept with the widget', r[0:3] == [7, 2, [72, 79]] and 'Violin' in r[3] and r[4:] == [['Do', 'So'], '2 of 20 notes \u00b7 tap keys to write the tune, then Play'], r)
+            await pg.evaluate("document.querySelector('.bdw[data-k=mu] .tn-pl').click()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("__tune[__tune.length-1]")
+            check('331 Play sends the tune to the C1 (hub 3) with the violin (index 7), 0.4 s a note', r == [2, 'i7:72,i7:79', 4], r)
+            # driving: the hub refuses (-2) and nothing is marked as playing
+            await pg.wait_for_timeout(1000)
+            await pg.evaluate("__tuneAns=-2;document.querySelector('.bdw[data-k=mu] .tn-pl').click()"); await pg.wait_for_timeout(100)
+            r = await pg.evaluate("[document.querySelector('.bdw[data-k=mu] .tn-pl').disabled,(document.querySelector('.toast')||{}).textContent||document.body.innerText.includes('Stop driving first')]")
+            check('331 while driving the tune is not sent and Play stays ready', r[0] is False and bool(r[1]), r)
+            # kept after a restart
+            await pg.evaluate("mk6Flush&&mk6Flush()"); await pg.wait_for_timeout(1500)
+            await pg.evaluate("sessionStorage.setItem('mk6noseed','1')"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(600)
+            r = await pg.evaluate("(function(){var o=__t.C.board.find(o=>o.k==='mu');return [o.n,o.o,o.q]})()")
+            check('331 instrument, octave and tune stay after a restart', r == [7, 2, [72, 79]], r)
+            # picker: Drums and Music under Lights & buttons, Mi hub channels only
+            r = await pg.evaluate("(function(){var a=document.getElementById('bdTDR'),s=document.getElementById('bdTMU');a.click();var o=[...document.getElementById('bdTarget').options].map(x=>+x.value);return [a.getAttribute('data-cat'),s.getAttribute('data-cat'),o.length>0&&o.every(v=>Math.floor(v/6)!==1)]})()")
+            check('331 picker: Drums and Music in Lights & buttons, listing only Mi hub channels', r == ['light', 'light', True], r)
+        check('331 no page errors at %dx%d' % (w, h), pg.errors == [], pg.errors)
+        await ctx.close()
+
+
 async def t_b330_sound(b):
     """Build 330 (Azim, Dec 22: sound study, "Ketiga-tiganya", then "Bina 330" on sketch sketch/mi-330): a Horn widget
     (sound 22, the official Controller horn), a Sounds widget (23 named sounds in Robot, Normal, Dinosaur, Piano) and a
@@ -7996,7 +8070,7 @@ async def t_b318_uni(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b330_sound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b331_tune, t_b330_sound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

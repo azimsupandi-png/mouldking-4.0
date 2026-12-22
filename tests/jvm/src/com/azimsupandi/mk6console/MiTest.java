@@ -187,6 +187,27 @@ public final class MiTest {
         eq("volume 7", MiProtocol.hex(MiProtocol.volume(7)).substring(0, 14), "55 02 03 00 07");
         eq("volume below 0 is 0", MiProtocol.hex(MiProtocol.volume(-3)).substring(0, 14), "55 02 03 00 00");
 
+        // build 331: tunes as a short program (official app: A1 start, 2B MIDI note, A4 pause in tenths, A2 end)
+        byte[][] tp = MiProtocol.tuneProgram(new int[]{MiProtocol.drumStep(36), MiProtocol.noteStep(0, 60)}, 3);
+        eq("tune: 2 steps = 5 + 1+2*2+1 messages", tp.length, 11);
+        eq("tune: enter programming", MiProtocol.hex(tp[0]).toUpperCase().startsWith("55 01 05 00 0C"), true);
+        eq("tune: begin with 6 statements", MiProtocol.hex(tp[1]).toUpperCase().startsWith("55 01 03 00 01 02 07 01 00 00 00 06"), true);
+        eq("tune: program start", MiProtocol.hex(tp[2]).toUpperCase().startsWith("55 02 07 00 A1 01"), true);
+        eq("tune: drum 36 on channel 9", MiProtocol.hex(tp[3]).toUpperCase().startsWith("55 02 07 00 2B 00 00 24 7F 09"), true);
+        eq("tune: pause 3 tenths", MiProtocol.hex(tp[4]).toUpperCase().startsWith("55 02 07 00 A4 01 00 03 00"), true);
+        eq("tune: piano note 60 on channel 0", MiProtocol.hex(tp[5]).toUpperCase().startsWith("55 02 07 00 2B 00 00 3C 7F 00"), true);
+        eq("tune: statement ids", (tp[2][17] & 0xFF) + "," + (tp[3][17] & 0xFF) + "," + (tp[4][17] & 0xFF) + "," + (tp[5][17] & 0xFF) + "," + (tp[7][17] & 0xFF), "1,2,2,3,3");
+        eq("tune: program end", MiProtocol.hex(tp[7]).toUpperCase().startsWith("55 02 07 00 A2"), true);
+        eq("tune: block end", MiProtocol.hex(tp[8]).toUpperCase().startsWith("55 01 03 01 01 02 07 01 00 00 00 06"), true);
+        eq("tune: run", MiProtocol.hex(tp[9]).toUpperCase().startsWith("55 01 03 00 01 02 08 01") && MiProtocol.hex(tp[10]).toUpperCase().startsWith("55 01 03 01 01 02 08 01"), true);
+        boolean allOk = true;
+        for (byte[] m : tp) allOk &= m != null && MiProtocol.valid(m);
+        eq("tune: every message valid", allOk, true);
+        eq("tune: violin is GM 40", MiProtocol.noteStep(7, 72) >> 8 & 0xFF, 40);
+        eq("tune: drum note kept in 35..81", MiProtocol.drumStep(90) + "," + MiProtocol.drumStep(10), "81,35");
+        eq("tune: at most 20 steps", MiProtocol.tuneProgram(new int[25], 3).length, 5 + 2 + 40);
+        eq("program gaps as build 313", MiProtocol.programGap(0, 11) + "," + MiProtocol.programGap(1, 11) + "," + MiProtocol.programGap(5, 11) + "," + MiProtocol.programGap(10, 11), "300,150,120,150");
+
         if (fails > 0) {
             System.out.println(fails + " FAILED");
             System.exit(1);

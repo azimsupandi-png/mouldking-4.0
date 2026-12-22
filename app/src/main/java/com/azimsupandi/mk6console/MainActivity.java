@@ -1630,6 +1630,47 @@ public class MainActivity extends Activity {
             return onUi(() -> mk6.volume(h, v), h);
         }
 
+        /**
+         * Build 331: Mi Robot Builder: play a tune as a short program. steps: comma list, "d36" a drum note, "i0:60"
+         * instrument index 0..8 and note; tenths per step. Answers ms until done, -1 not sent, -2 robot moving.
+         */
+        @JavascriptInterface
+        public int hubTune(int h, String steps, int tenths) {
+            if (h < 0 || h > 5 || steps == null || steps.length() > 400) return -1;
+            java.util.List<Integer> l = new java.util.ArrayList<>();
+            try {
+                for (String p : steps.split(",")) {
+                    p = p.trim();
+                    if (p.startsWith("d")) l.add(MiProtocol.drumStep(Integer.parseInt(p.substring(1))));
+                    else if (p.startsWith("i") && p.indexOf(':') > 1) {
+                        int c = p.indexOf(':');
+                        l.add(MiProtocol.noteStep(Integer.parseInt(p.substring(1, c)), Integer.parseInt(p.substring(c + 1))));
+                    }
+                    if (l.size() >= MiProtocol.TUNE_MAX) break;
+                }
+            } catch (NumberFormatException e) {
+                return -1;
+            }
+            if (l.isEmpty()) return -1;
+            int[] a = new int[l.size()];
+            for (int i = 0; i < a.length; i++) a[i] = l.get(i);
+            final int[] out = {-1};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    out[0] = mk6.tune(h, a, tenths);
+                } finally {
+                    done.countDown();
+                }
+            });
+            try {
+                done.await(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return out[0];
+        }
+
         private boolean onUi(java.util.function.BooleanSupplier f, int h) {
             if (h < 0 || h > 5) return false;
             final boolean[] out = {false};
