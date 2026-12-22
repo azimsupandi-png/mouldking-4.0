@@ -11903,11 +11903,13 @@ return API;
   // sounds: 55 02 02 02 n (the official app's MIFireVolumeCommand; its Controller horn is sound 22), and takes a speaker
   // volume 0..15: 55 02 03 00 v (MIVolumeCommand). Sound names and groups as in the official app's sound list.
   // Two board widgets (Horn 'hn', Sounds 'sd', bound to the hub of their channel) and a Speaker volume in the Mi box.
-  var SND_G=[['robot','Robot',[['Speedup',1,'bolt'],['Transform',2,'cube'],['Laser',5,'laser'],['Broken',6,'crack'],['Bomb',7,'bomb'],['Horn',22,'horn'],['Engine',23,'engine']]],
+  // (the board can be drawn before this part runs, so the lists are made on first use)
+  var SND_G0=null,SND_IC0=null;
+  function sndG(){return SND_G0||(SND_G0=[['robot','Robot',[['Speedup',1,'bolt'],['Transform',2,'cube'],['Laser',5,'laser'],['Broken',6,'crack'],['Bomb',7,'bomb'],['Horn',22,'horn'],['Engine',23,'engine']]],
     ['normal','Normal',[['Gun',4,'gun'],['Doorbell',12,'bell'],['Sing',3,'note'],['Alarm',13,'siren']]],
     ['dino','Dinosaur',[['Angry',8,'dino'],['Breath',9,'dino'],['Play',10,'dino'],['Injured',11,'dino']]],
-    ['piano','Piano',[['Do',14],['Re',15],['Mi',16],['Fa',17],['So',18],['La',19],['Ti',20],['Do\u2032',21]]]];
-  var SND_IC={horn:'<path d="M5 13h3l8-5v12l-8-5H5z" fill="currentColor"/><path d="M19 10c1.5 1.2 1.5 4.8 0 6M21.5 8c3 2.5 3 7.5 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    ['piano','Piano',[['Do',14],['Re',15],['Mi',16],['Fa',17],['So',18],['La',19],['Ti',20],['Do\u2032',21]]]])}
+  function sndIc(){return SND_IC0||(SND_IC0={horn:'<path d="M5 13h3l8-5v12l-8-5H5z" fill="currentColor"/><path d="M19 10c1.5 1.2 1.5 4.8 0 6M21.5 8c3 2.5 3 7.5 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     bolt:'<path d="M14 3 6 15h6l-2 8 8-12h-6z" fill="currentColor"/>',cube:'<path d="m13 3 8 4.5v9L13 21l-8-4.5v-9z M5 7.5l8 4.5 8-4.5M13 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
     laser:'<path d="M3 13h9M14 13h9M13 4v6M13 16v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="13" r="2.5" fill="currentColor"/>',
     crack:'<path d="M5 5h16v16H5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m12 5-2 6 4 2-3 8" fill="none" stroke="currentColor" stroke-width="1.8"/>',
@@ -11916,8 +11918,8 @@ return API;
     gun:'<path d="M3 9h17v4h-7l-2 6H7l1-6H3z" fill="currentColor"/>',bell:'<path d="M7 17V11a6 6 0 0 1 12 0v6l2 2H5z" fill="currentColor"/><circle cx="13" cy="21.5" r="1.8" fill="currentColor"/>',
     note:'<path d="M10 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="18" r="2.6" fill="currentColor"/><circle cx="18" cy="16" r="2.6" fill="currentColor"/>',
     siren:'<path d="M7 19v-6a6 6 0 0 1 12 0v6z" fill="currentColor"/><path d="M5 21h16M13 3v2M5 7l1.5 1.5M21 7l-1.5 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
-    dino:'<path d="M4 20c0-6 3-9 8-9h2l2-5 4 1-1 4h2v3h-4l-1 6h-2v-3h-4l-1 3H7z" fill="currentColor"/>'};
-  function sndSvg(k,s){return '<svg viewBox="0 0 26 26" width="'+(s||22)+'" height="'+(s||22)+'" aria-hidden="true">'+(SND_IC[k]||'')+'</svg>'}
+    dino:'<path d="M4 20c0-6 3-9 8-9h2l2-5 4 1-1 4h2v3h-4l-1 6h-2v-3h-4l-1 3H7z" fill="currentColor"/>'})}
+  function sndSvg(k,s){return '<svg viewBox="0 0 26 26" width="'+(s||22)+'" height="'+(s||22)+'" aria-hidden="true">'+(sndIc()[k]||'')+'</svg>'}
   function sndHubLbl(s){return 'Hub '+(s+1)+' ('+(isC1(s)?'C1':'Mi')+')'}
   // play sound n on the Mi hub in slot s (works while driving; the drive messages are not paused)
   function miSoundPlay(s,n){
@@ -11932,7 +11934,7 @@ return API;
   function miVolSend(s){var v=miVolOf(s);if(v<0||!S.connected||!isMi(s)) return false;var h=activeSlots().indexOf(s);try{return !!(NB&&NB.hubVolume&&NB.hubVolume(h,v))}catch(_){return false}}
   function miVolSet(s,v){v=Math.max(0,Math.min(15,Math.round(v)));if(!Array.isArray(C.mivol)) C.mivol=HSLOTS.map(function(){return -1});C.mivol[s]=v;save();miVolSend(s)}
   // a hub that connects gets its saved volume once
-  var SNDV={};
+  var SNDV={}; // (made before the first connect)
   setInterval(function(){if(!S.connected){SNDV={};return}
     activeSlots().forEach(function(s,h){if(!isMi(s)||SNDV[s]||miVolOf(s)<0) return;var d=lgInf(h);if(d&&d.mi&&miVolSend(s)) SNDV[s]=1})},1000);
   (function(){var st=document.createElement('style');st.textContent=
@@ -11967,17 +11969,17 @@ return API;
     var sb=document.createElement('div');sb.className='snd-sb';
     var tb=document.createElement('div');tb.className='snd-tb';tb.setAttribute('role','tablist');tb.setAttribute('aria-label','Sound groups');
     var body=document.createElement('div');body.style.cssText='flex:1;min-height:0;display:flex';
-    var tab=SND_G.some(function(g){return g[0]===it.t})?it.t:'robot';
+    var tab=sndG().some(function(g){return g[0]===it.t})?it.t:'robot';
     function paint(){
       [].slice.call(tb.children).forEach(function(x){x.setAttribute('aria-selected',String(x.getAttribute('data-t')===tab))});
-      body.innerHTML='';var g=SND_G.filter(function(q){return q[0]===tab})[0];
+      body.innerHTML='';var g=sndG().filter(function(q){return q[0]===tab})[0];
       var box=document.createElement('div');box.className=tab==='piano'?'snd-pk':'snd-gr';box.style.flex='1';
       g[2].forEach(function(n){var t=document.createElement('button');t.type='button';t.className=tab==='piano'?'':'snd-t';t.setAttribute('data-n',n[1]);
         t.innerHTML=(tab==='piano'?'':sndSvg(n[2]));t.appendChild(document.createTextNode(n[0]));t.setAttribute('aria-label',n[0]+' (sound '+n[1]+')');
         t.addEventListener('pointerdown',function(e){e.stopPropagation()});
         t.addEventListener('click',function(){if(bdEditing) return;sndHit(t);miSoundPlay(s,n[1])});box.appendChild(t)});
       body.appendChild(box)}
-    SND_G.forEach(function(g){var t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.setAttribute('data-t',g[0]);t.textContent=g[1];
+    sndG().forEach(function(g){var t=document.createElement('button');t.type='button';t.setAttribute('role','tab');t.setAttribute('data-t',g[0]);t.textContent=g[1];
       t.addEventListener('pointerdown',function(e){e.stopPropagation()});
       t.addEventListener('click',function(){tab=g[0];if(it.t!==tab){it.t=tab;save()}paint()});tb.appendChild(t)});
     var ft=document.createElement('p');ft.className='snd-ft';ft.textContent='Tap a sound: the hub plays it from its own speaker';
