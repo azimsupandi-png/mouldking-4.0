@@ -26,6 +26,7 @@ async def page(b, W, H, D, tab, go, mode='tune'):
     await pg.add_script_tag(content=SK)
     await pg.wait_for_timeout(700)
     await pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(e=>{e.hidden=true;e.style.display='none'})")
+    await pg.evaluate("[...document.querySelectorAll('body *')].filter(e=>e.children.length==0&&/Tap \\+ to make/.test(e.textContent)).forEach(e=>{(e.closest('[class]')||e).style.display='none'})")
     return ctx, pg
 
 async def main():
@@ -37,6 +38,9 @@ async def main():
                 print('BOARD', nm, tab, mode, await pg.evaluate("[...document.querySelectorAll('#boardGrid .bdw')].map(w=>{var r=w.getBoundingClientRect();return [w.dataset.k,Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]})"),
                       await pg.evaluate("(function(){var t=[...document.querySelectorAll('.sk-p,.sk-pk b,.sk-pl,.sk-st i,.sk-tb b,.sk-oc b')];return t.filter(e=>{var r=e.getBoundingClientRect(),w=e.closest('.bdw').getBoundingClientRect();return r.right>w.right+1||r.bottom>w.bottom+1||r.width<16||r.height<14}).map(e=>e.className+':'+e.textContent).slice(0,8)})()"))
                 await pg.screenshot(path=os.path.join(OUT, 's331-drive-%s-%s-%s.png' % (mode, tab, nm)), animations='disabled')
+                if 'port' in nm:
+                    await pg.evaluate("var w=[...document.querySelectorAll('#boardGrid .bdw[data-k=b]')][1];w&&w.scrollIntoView({block:'center'})"); await pg.wait_for_timeout(400)
+                    await pg.screenshot(path=os.path.join(OUT, 's331-music-%s-%s-%s.png' % (mode, tab, nm)), animations='disabled')
                 if tab == 'kit' and 'port' in nm:
                     await pg.screenshot(path=os.path.join(OUT, 's331-drivefull-%s.png' % nm), animations='disabled', full_page=True)
                 await ctx.close()
