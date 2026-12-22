@@ -7500,6 +7500,14 @@ async def t_b331_tune(b):
             check('331 while driving the tune is not sent and Play stays ready', r[0] is False and bool(r[1]), r)
             # kept after a restart
             await pg.evaluate("mk6Flush&&mk6Flush()"); await pg.wait_for_timeout(1500)
+            # Chromium hands localStorage writes to its storage process a moment later: wait until a second page of the
+            # same origin reads the tune, so the reload cannot start from the older copy (build 332: flaky before)
+            p2 = await ctx.new_page()
+            await p2.goto('file://' + os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'licenses', 'material-symbols.txt'))
+            for _ in range(40):
+                if await p2.evaluate("(function(){try{var s=JSON.parse(localStorage.getItem('mk6v2')||'{}');var o=((s.profiles||[])[0]||{}).cfg.board.find(function(o){return o.k==='mu'});return !!(o&&o.n===7&&o.o===2)}catch(e){return false}})()"): break
+                await p2.wait_for_timeout(250)
+            await p2.close()
             await pg.evaluate("sessionStorage.setItem('mk6noseed','1')"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(600)
             r = await pg.evaluate("(function(){var o=__t.C.board.find(o=>o.k==='mu');return [o.n,o.o,o.q]})()")
             check('331 instrument, octave and tune stay after a restart', r == [7, 2, [72, 79]], r)
