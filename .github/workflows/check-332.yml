@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   study:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -40,6 +41,7 @@ jobs:
         if: always()
         run: PERF_QUICK=1 PERF_WHO=new python tests/ui/perf_326.py | grep -v '^SHOT'
   look:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -56,7 +58,29 @@ jobs:
         run: |
           git worktree add /tmp/old d426512
           OLD=/tmp/old python tests/ui/shot_look332.py
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Tune restart test, this branch
+        run: python tests/ui/shot_dbg332.py
+      - name: Tune restart test, 331
+        if: always()
+        run: |
+          git worktree add /tmp/old d426512
+          cp tests/ui/shot_dbg332.py /tmp/old/tests/ui/
+          python /tmp/old/tests/ui/shot_dbg332.py | sed 's/^/OLD /'
   tests:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
