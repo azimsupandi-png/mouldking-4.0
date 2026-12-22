@@ -280,9 +280,11 @@ try{
   }
   var DG={x:48,y:24,k:'g'};
   // build 332 (speed): reading the window size makes the browser lay the whole page out first; it is asked many times
-  // while the board is drawn (once per widget), so the answer is kept until the window really changes size
+  // while the board is drawn (once per widget), so the answer is kept for the rest of that piece of work
+  // (kept only until the current piece of work ends, so a turn of the phone is seen at once, as before)
   var DLAND=null;
-  function dashLand(){if(DLAND===null) DLAND=window.innerWidth>window.innerHeight;return DLAND}
+  function dlandClear(){DLAND=null}
+  function dashLand(){if(DLAND===null){DLAND=window.innerWidth>window.innerHeight;if(window.queueMicrotask) queueMicrotask(dlandClear);else Promise.resolve().then(dlandClear)}return DLAND}
   // build 332: a number that goes up each time the window changes size, so a size kept by a widget is read again only then
   window.__mk6RG=1;
   function dlandReset(){DLAND=null;window.__mk6RG++}
