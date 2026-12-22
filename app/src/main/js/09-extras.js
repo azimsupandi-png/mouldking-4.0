@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:328,items:[["fix","The app no longer closes by itself (crash) when hubs are connected or disconnected while one of them is still connecting. Found from Azim\u2019s Error log with three Mi hubs."],["fix","Quick panel (pull the top pill down): with three hubs E-Stop is always in view, also with the phone sideways; the panel scrolls."],["fix","Quick panel: each hub ring says its own kind (Mi, C1, LEGO and so on), not 6.0."]]},
     {b:327,items:[["better","Lighter and quicker: while you drive, the app does about half the work it did (the channel tag colours no longer search the whole page on every change, and checks that ran four times a second now run only when something changes). Nothing on screen looks different."],["better","Sideways board editing: tapping a widget to pick it changes only that widget and the one picked before, instead of drawing the whole board again."],["better","Camera, Practice view, tilt meter and speed card rest while they are off screen."]]},
     {b:326,items:[["new","A Mi Builder C1 has its four channels everywhere: the joystick Custom setting gets a fourth output, and the channel list of a C1 shows A, B, C, D and its servo (SV) only."],["new","Tilt setting: with more than one Mi hub, pick the hub Tilt drive drives (M1, M2, M3). With a C1 in the model it takes the C1 by itself."],["better","Custom with four outputs puts two outputs to a line under each direction, so no button is cut short."]]},
     {b:325,items:[["new","Tilt setting on a Mi Builder C1 has Motor C and Motor D too, so tilting can drive all four motors and the servo. Hubs 01 and 03 keep Motor A, Motor B and Servo."],["fix","Hubs & names: the Hub 3 card shows the third hub as soon as it is added, not None."],["fix","A C1 saved as a Mi Robot Builder hub before build 324 is now treated as a C1 (by its Bluetooth name)."],["fix","The hub rings at the top call a C1 \u201cC1\u201d, not 6.0."]]},
@@ -553,6 +554,10 @@
 
   // ---- 11 · Quick settings: pull the status pill down (or hold it) ----
   var v2QS=null;
+  // build 328 (Azim: hidden button): with three hubs the panel is taller than a phone held sideways; it scrolls, and
+  // E-Stop stays at its bottom edge, always in view
+  (function(){var st=document.createElement('style');st.textContent='.qs-in{max-height:calc(100vh - 16px - env(safe-area-inset-top,0px));max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}'+
+    '.qs-es{position:sticky;bottom:0;z-index:1;box-shadow:0 -12px 0 var(--panel),0 6px 0 var(--panel)}';document.head.appendChild(st)})();
   function v2QuickOpen(){
     if(v2QS) return;
     var ov=document.createElement('div');ov.className='v2-qs';ov.id='v2QS';
@@ -568,7 +573,7 @@
     (function(){var sl=activeSlots();if(!sl.length) return;var d={};try{d=(LK&&LK.d)||{}}catch(_){}
       var w=document.createElement('div');w.className='qs-hubs';
       sl.forEach(function(s,k){var st=!S.connected?'off':(!d.alive||d.alive[k]!==0)?'on':'lost',r=document.createElement('div');r.className='qs-hub qs-'+st;
-        r.innerHTML='<i></i><b></b><span></span>';var ty=C.hubT&&C.hubT[s]===4?'4.0':C.hubT&&C.hubT[s]===5?'5.0':'6.0';r.querySelector('i').textContent=ty;
+        r.innerHTML='<i></i><b></b><span></span>';var ty=(C.hubT&&RING_TAG[C.hubT[s]])||'6.0';r.querySelector('i').textContent=ty; // build 328: Mi, C1, LEGO and H hubs by their own tag (Azim's photo: three Mi hubs said 6.0)
         r.querySelector('b').textContent='Hub '+(s+1);r.querySelector('span').textContent=st==='on'?'Active':st==='lost'?'Not found':'Off';w.appendChild(r)});
       ov.querySelector('.qs-in').insertBefore(w,g)})();
     tile('bt','Bluetooth',S.bt!==false,function(){$('#btBtn').click()});

@@ -166,7 +166,7 @@ final class HubLink {
         }
         if (silent) return;
         applyConfig();
-        for (DirectHub hh : halls) hh.connect();
+        for (DirectHub hh : new ArrayList<>(halls)) hh.connect();
         if (am.length == 0 && halls.isEmpty()) problem("error");
     }
 
@@ -224,9 +224,12 @@ final class HubLink {
         teardown();
     }
 
+    // Build 328 (Azim's crash, ConcurrentModificationException on main): closing or connecting a hub can call back at once
+    // (a hub that is not connected yet hangs up straight away), and the last call back clears the list while the loop is
+    // still walking it. Every loop that calls into the hubs walks a copy of the list.
     private void teardown() {
         if (adv != null && adv.isActive()) adv.stop();
-        for (DirectHub hh : halls) hh.close();
+        for (DirectHub hh : new ArrayList<>(halls)) hh.close();
         if ((adv == null || !adv.isActive()) && hallDone >= halls.size()) finish();
     }
 
@@ -243,7 +246,7 @@ final class HubLink {
         ConnLog.add("Link stop requested");
         if (adv != null && adv.isActive()) adv.stop();
         else advDone = true;
-        for (DirectHub hh : halls) hh.close();
+        for (DirectHub hh : new ArrayList<>(halls)) hh.close();
         checkStopped();
     }
 
@@ -276,7 +279,7 @@ final class HubLink {
 
     void destroy() {
         if (adv != null) adv.destroy();
-        for (DirectHub hh : halls) hh.close();
+        for (DirectHub hh : new ArrayList<>(halls)) hh.close();
         running = false;
         stopping = false;
     }
@@ -385,14 +388,14 @@ final class HubLink {
      */
     boolean quietForPad(long ms) {
         if (!running || stopping || silent || adv == null) return false;
-        for (DirectHub hh : halls) if (hh.isMoving()) return false;
+        for (DirectHub hh : new ArrayList<>(halls)) if (hh.isMoving()) return false;
         return adv.quiet(ms);
     }
 
     /** Flat frame: hub i channel j at index i*6+j in the order of the hubs given to start(), -100..100. */
     void setIdle(boolean on) {
         if (adv != null) adv.setIdle(on);
-        for (DirectHub hh : halls) hh.setIdle(on);
+        for (DirectHub hh : new ArrayList<>(halls)) hh.setIdle(on);
     }
 
     void setFrame(int[] frame) {
@@ -430,7 +433,7 @@ final class HubLink {
                     o.put("ok", 0).put("fail", 0).put("watchdog", 0).put("tx", JSONObject.NULL).put("err", 0).put("errAgo", -1);
                 }
                 long ok = o.optLong("ok", 0);
-                for (DirectHub hh : halls) ok += hh.sent();
+                for (DirectHub hh : new ArrayList<>(halls)) ok += hh.sent();
                 o.put("ok", ok);
                 o.put("frames", statFrames);
                 o.put("hubs", n);
