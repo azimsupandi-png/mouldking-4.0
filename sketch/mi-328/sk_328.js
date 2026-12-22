@@ -18,7 +18,7 @@
     '.sk-c .sk-tg{width:26px;height:26px;border-radius:50%;border:2px solid #1D9E75;display:grid;place-items:center;font:800 9px var(--f-body);color:#e8e8ea;flex:none}'+
     '.sk-c .nm{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.15}.sk-c .nm b{font:700 12px var(--f-body);color:#f0f2f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sk-c .nm small{font:600 10.5px var(--f-body)}'+
     '.sk-c .bt{flex:none;font:800 13px var(--f-mono,monospace);color:#eef0f2}.sk-c .bar{height:4px;border-radius:2px;background:rgba(150,160,175,.2);margin-top:3px;overflow:hidden}.sk-c .bar i{display:block;height:100%}'+
-    '.sk-c .nm b u{text-decoration:none}@media (max-width:560px){.sk-c .nm b u{display:none}.sk-c{gap:5px;padding:4px 6px}.sk-c .bt{font-size:12px}.sk-c .sk-tg{width:24px;height:24px}}@media (max-width:360px){html.skB .sk-ch{padding:0 6px;gap:3px;font-size:11px}html.skB .sk-ch i{display:none}html.skB #v2Pill .pbats{display:none!important}}';
+    '.sk-c .nm b u{text-decoration:none}@media (max-width:560px){.sk-c .nm b u{display:none}.sk-c{gap:5px;padding:4px 6px}.sk-c .bt{font-size:12px}.sk-c .sk-tg{width:24px;height:24px}}@media (max-width:360px){html.skB .sk-ch{padding:0 6px;gap:3px;font-size:11px}html.skB .sk-ch i{display:none}html.skB #v2Pill .pbats{display:none!important}.sk-c .bt,.sk-c .ac{display:none}.sk-c .pc{display:inline!important}}.sk-c .pc{display:none}';
   document.head.appendChild(css);
   function pill(){var pl=document.getElementById('v2Pill');if(!pl||pl.getAttribute('data-st')!=='on') return;
     if(opt==='C'){strip(pl);return}
@@ -33,7 +33,7 @@
   function strip(pl){if(document.querySelector('.sk-st')) return;var bar=pl.closest('.bar')||pl.parentNode.parentNode;
     var s=document.createElement('div');s.className='sk-st';
     H.forEach(function(h,k){var c=document.createElement('div');c.className='sk-c';var cl=col(h);
-      c.innerHTML='<span class="sk-tg" style="border-color:'+cl+'">'+h.t+'</span><span class="nm"><b></b><small style="color:'+(h.st==='on'?'#5fd3aa':'#ff8a88')+'">'+(h.st==='on'?'Active':'Not found')+'</small><span class="bar"><i style="width:'+h.b+'%;background:'+cl+'"></i></span></span><span class="bt">'+h.b+'%</span>';
+      c.innerHTML='<span class="sk-tg" style="border-color:'+cl+'">'+h.t+'</span><span class="nm"><b></b><small style="color:'+(h.st==='on'?'#5fd3aa':'#ff8a88')+'">'+(h.st==='on'?'<span class="ac">Active</span><span class="pc">'+h.b+'%</span>':'Not found')+'</small><span class="bar"><i style="width:'+h.b+'%;background:'+cl+'"></i></span></span><span class="bt">'+h.b+'%</span>';
       var b=c.querySelector('b');b.textContent='Hub '+(k+1);var u=document.createElement('u');u.textContent=' \u00b7 '+h.n;b.appendChild(u);s.appendChild(c)});
     bar.appendChild(s)}
   setInterval(pill,200);pill();
