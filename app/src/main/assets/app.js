@@ -14539,7 +14539,8 @@ try{
       var p=l[n], kn=p.querySelector('.knob');if(!kn||!p.isConnected) continue;prep(p);
       var tr=kn.style.transform||'';if(p._tr===tr&&p._pk!==undefined) continue;p._tr=tr;var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(tr), dx=0, dy=0;
       if(m){dx=+m[1];dy=+m[2]}
-      if(!p._ro&&window.ResizeObserver){try{p._ro=new ResizeObserver(function(){if(!p.isConnected){p._ro.disconnect();return}p._Rg=-1});p._ro.observe(p)}catch(_){}}
+      // (its own name _rzo: _ro on a pad is the mark of the joystick scale observer)
+      if(!p._rzo&&window.ResizeObserver){try{p._rzo=new ResizeObserver(function(){if(!p.isConnected){p._rzo.disconnect();return}p._Rg=-1});p._rzo.observe(p)}catch(_){}}
       if(!p._R||p._Rg!==window.__mk6RG){var pw=p.offsetWidth;p._R=pw?Math.max(8,(pw-kn.offsetWidth*0.6)/2-7):0;p._Rg=window.__mk6RG}var R=p._R||8;
       var x=Math.max(-1,Math.min(1,dx/R)), y=Math.max(-1,Math.min(1,-dy/R));
       var v={pu:y>0?y:0,pd:y<0?-y:0,pr:x>0?x:0,pl:x<0?-x:0}, key='';
