@@ -7441,7 +7441,7 @@ async def t_b331_tune(b):
     Toms, Cymbal, Latin, More) and a Music widget (9 instruments, Low/Mid/High x 7 keys). Taps fill a strip (8 hits /
     20 notes); Play sends the strip to the hub of the widget's channel as one program (hubTune); a hit tapped in the
     strip comes out; Clear empties it; the strip, tab, instrument and octave are kept with the widget."""
-    seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'Tune',cfg:{layout:'board',dgv:2,hubs:[0,1,2],hubT:[30,6,31],"
+    seed = ("(function(){if(localStorage.getItem('mk6v2')||sessionStorage.getItem('mk6noseed')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'Tune',cfg:{layout:'board',dgv:2,hubs:[0,1,2],hubT:[30,6,31],"
             "hubA:[{a:'C4:7F:51:00:00:09',n:'Mibot'},null,{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C1B'}],board:[{k:'j',c:0,c2:6,d:1,m:'axis',w:1,vh:'car',lbl:'Mi car',g:[0,0,14,24]},"
             "{k:'dk',c:0,w:2,g:[14,0,17,24]},{k:'mu',c:12,w:2,g:[31,0,17,24]}]}}],prefs:{seen:true}}))})();")
     hi = ("window.__hi=[{mi:1,mv:12270,bat:84,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]},{},{mi:1,c1:1,mv:11470,bat:46,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}];"
@@ -7515,7 +7515,7 @@ async def t_b330_sound(b):
     (sound 22, the official Controller horn), a Sounds widget (23 named sounds in Robot, Normal, Dinosaur, Piano) and a
     Speaker volume 0-15 for each Mi hub in Settings > Hubs. Sounds go to the hub of the widget's channel; a Mould King
     hub gets none; the saved volume is sent when the hub connects."""
-    seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'Sound',cfg:{layout:'board',dgv:2,hubs:[0,1,2],hubT:[30,6,31],mivol:[7,-1,-1],"
+    seed = ("(function(){if(localStorage.getItem('mk6v2')||sessionStorage.getItem('mk6noseed')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'Sound',cfg:{layout:'board',dgv:2,hubs:[0,1,2],hubT:[30,6,31],mivol:[7,-1,-1],"
             "hubA:[{a:'C4:7F:51:00:00:09',n:'Mibot'},null,{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C1B'}],board:[{k:'j',c:0,c2:6,d:1,m:'axis',w:1,vh:'car',lbl:'Mi car',g:[0,0,14,24]},"
             "{k:'hn',c:0,w:1,g:[14,0,10,24]},{k:'sd',c:1,w:2,g:[24,0,24,24]}]}}],prefs:{seen:true}}))})();")
     hi = ("window.__hi=[{mi:1,mv:12270,bat:84,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]},{},{mi:1,c1:1,mv:11470,bat:46,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}];"
