@@ -4,7 +4,7 @@ name: Pre-release APK (work branch)
 # It does not touch the "latest" release or the public update feed (mk6-console-releases), so phones are not offered it.
 on:
   push:
-    branches: [widgets-263, opencrown-268, claude/project-thread-sdbq6g, claude/project-thread-j1ezmv, claude/project-thread-l2g8pw, claude/project-thread-5gugd7, claude/project-thread-e2s6im, claude/project-thread-uq0low]
+    branches: [widgets-263, opencrown-268, claude/project-thread-sdbq6g, claude/project-thread-j1ezmv, claude/project-thread-l2g8pw, claude/project-thread-5gugd7, claude/project-thread-e2s6im, claude/project-thread-uq0low, claude/project-thread-lqd1fz]
     # sketches and picture scripts only: no APK, no release
     paths-ignore: ['sketch/**', 'tests/ui/shot_*.py', '.github/workflows/**']
   workflow_dispatch:
