@@ -10,7 +10,7 @@ NEW = os.path.dirname(os.path.dirname(HERE)); OLD = os.environ['OLD']
 src = open(os.path.join(HERE, 'test_ui.py'), encoding='utf-8').read().rsplit('asyncio.run(main())', 1)[0]
 g = {'__file__': os.path.join(HERE, 'test_ui.py'), '__name__': 'look'}
 exec(compile(src, 'test_ui.py', 'exec'), g)
-P = {}; exec(compile(open(os.path.join(HERE, 'perf_326.py')).read().rsplit('asyncio.run(main())', 1)[0].replace("exec(compile(src, 'test_ui.py', 'exec'), g)", "pass"), 'perf', 'exec'), P)
+P = {'__file__': os.path.join(HERE, 'perf_326.py'), '__name__': 'perfmod'}; exec(compile(open(os.path.join(HERE, 'perf_326.py')).read().rsplit('asyncio.run(main())', 1)[0].replace("exec(compile(src, 'test_ui.py', 'exec'), g)", "pass"), 'perf', 'exec'), P)
 FREEZE = "addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';document.head.appendChild(s)});Date.now=(function(){var t0=1766390400000,r0=performance.now();return function(){return t0+(performance.now()-r0)}})();"
 PAGES = ['home', 'drive', 'models', 'settings', 'h-hubs', 's-disp', 'm-ch', 'h-wire', 'd-rec', 'safety']
 async def shots(b, root, W, H, tag):

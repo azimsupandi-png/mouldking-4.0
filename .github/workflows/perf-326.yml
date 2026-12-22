@@ -30,8 +30,10 @@ jobs:
       - name: Same look as 326
         run: OLD=/tmp/old python tests/ui/same_look_327.py
       - name: Speed, 326
+        if: always()
         run: PERF_QUICK=1 PERF_ROOT=/tmp/old PERF_WHO=old python tests/ui/perf_326.py | grep -v '^SHOT'
       - name: Speed, this branch
+        if: always()
         run: PERF_QUICK=1 PERF_WHO=new python tests/ui/perf_326.py | grep -v '^SHOT'
   tests:
     runs-on: ubuntu-latest
