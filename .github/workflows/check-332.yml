@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -21,5 +23,53 @@ jobs:
         run: |
           pip install playwright pillow
           python -m playwright install --with-deps chromium
-      - name: Study
+      - name: app.js matches its parts
+        run: python3 tools/join_js.py --check
+      - name: Study, this branch
         run: python tests/ui/shot_deep332.py
+      - name: Study, build 331
+        if: always()
+        run: |
+          git worktree add /tmp/old d426512
+          cp tests/ui/shot_deep332.py tests/ui/perf_326.py /tmp/old/tests/ui/
+          python /tmp/old/tests/ui/shot_deep332.py | sed 's/^/OLD /'
+      - name: Speed, 331
+        if: always()
+        run: PERF_QUICK=1 PERF_ROOT=/tmp/old PERF_WHO=old python tests/ui/perf_326.py | grep -v '^SHOT'
+      - name: Speed, this branch
+        if: always()
+        run: PERF_QUICK=1 PERF_WHO=new python tests/ui/perf_326.py | grep -v '^SHOT'
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Same look as 331 (all pages, both phones, 310 px, sound widgets, turning the phone)
+        run: |
+          git worktree add /tmp/old d426512
+          OLD=/tmp/old python tests/ui/shot_look332.py
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Page memory-leak test
+        run: python tests/ui/test_leak.py
+      - name: UI tests on the minified app.js
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py

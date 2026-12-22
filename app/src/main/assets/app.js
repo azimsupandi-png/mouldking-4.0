@@ -279,7 +279,14 @@ try{
     return out;
   }
   var DG={x:48,y:24,k:'g'};
-  function dashLand(){return window.innerWidth>window.innerHeight}
+  // build 332 (speed): reading the window size makes the browser lay the whole page out first; it is asked many times
+  // while the board is drawn (once per widget), so the answer is kept until the window really changes size
+  var DLAND=null;
+  function dashLand(){if(DLAND===null) DLAND=window.innerWidth>window.innerHeight;return DLAND}
+  function dlandReset(){DLAND=null}
+  window.addEventListener('resize',dlandReset,true);window.addEventListener('orientationchange',dlandReset,true);
+  try{var DLMQ=matchMedia('(orientation: landscape)');if(DLMQ.addEventListener) DLMQ.addEventListener('change',dlandReset);else if(DLMQ.addListener) DLMQ.addListener(dlandReset)}catch(_){}
+  if(window.visualViewport) try{visualViewport.addEventListener('resize',dlandReset)}catch(_){}
   function dashSetMode(){var l=dashLand();DG.x=l?48:24;DG.y=l?24:48;DG.k=l?'g':'gp';return l}
   function dmin(it){if(it.k==='i'&&(it.hz||it.v)) return [10,5];if((it.k==='s'||it.k==='m')&&it.v) return [6,12];if(it.k==='y'&&it.sc) return [14,10];return DMIN[it.k]||[3,3]}
   function cleanG(g,k,gx,gy,v){
@@ -14516,10 +14523,12 @@ try{
     var nw0=Date.now();if(!PL||pgen!==window.__bdGen||nw0-pT>1000){pgen=window.__bdGen;pT=nw0;PL=document.querySelectorAll('.pad')}
     var l=PL;
     for(var n=0;n<l.length;n++){
-      var p=l[n], kn=p.querySelector('.knob');if(!kn||!p.offsetWidth) continue;prep(p);
+      // build 332 (speed): no size read here every 40 ms (it made the browser work out the styles again in the middle of
+      // each frame while a stick moves); a hidden pad just gets its arrows set, which shows nothing
+      var p=l[n], kn=p.querySelector('.knob');if(!kn||!p.isConnected) continue;prep(p);
       var tr=kn.style.transform||'';if(p._tr===tr&&p._pk!==undefined) continue;p._tr=tr;var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(tr), dx=0, dy=0;
       if(m){dx=+m[1];dy=+m[2]}
-      var now=Date.now();if(!p._R||now-p._Rt>1500){p._R=Math.max(8,(p.offsetWidth-kn.offsetWidth*0.6)/2-7);p._Rt=now}var R=p._R;
+      var now=Date.now();if(!p._R||now-p._Rt>1500){var pw=p.offsetWidth;p._R=pw?Math.max(8,(pw-kn.offsetWidth*0.6)/2-7):0;p._Rt=now}var R=p._R||8;
       var x=Math.max(-1,Math.min(1,dx/R)), y=Math.max(-1,Math.min(1,-dy/R));
       var v={pu:y>0?y:0,pd:y<0?-y:0,pr:x>0?x:0,pl:x<0?-x:0}, key='';
       for(var k in v){v[k]=v[k]<0.05?0:Math.min(1,0.25+v[k]*0.75);key+=v[k].toFixed(2)}

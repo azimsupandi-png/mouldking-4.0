@@ -279,7 +279,14 @@ try{
     return out;
   }
   var DG={x:48,y:24,k:'g'};
-  function dashLand(){return window.innerWidth>window.innerHeight}
+  // build 332 (speed): reading the window size makes the browser lay the whole page out first; it is asked many times
+  // while the board is drawn (once per widget), so the answer is kept until the window really changes size
+  var DLAND=null;
+  function dashLand(){if(DLAND===null) DLAND=window.innerWidth>window.innerHeight;return DLAND}
+  function dlandReset(){DLAND=null}
+  window.addEventListener('resize',dlandReset,true);window.addEventListener('orientationchange',dlandReset,true);
+  try{var DLMQ=matchMedia('(orientation: landscape)');if(DLMQ.addEventListener) DLMQ.addEventListener('change',dlandReset);else if(DLMQ.addListener) DLMQ.addListener(dlandReset)}catch(_){}
+  if(window.visualViewport) try{visualViewport.addEventListener('resize',dlandReset)}catch(_){}
   function dashSetMode(){var l=dashLand();DG.x=l?48:24;DG.y=l?24:48;DG.k=l?'g':'gp';return l}
   function dmin(it){if(it.k==='i'&&(it.hz||it.v)) return [10,5];if((it.k==='s'||it.k==='m')&&it.v) return [6,12];if(it.k==='y'&&it.sc) return [14,10];return DMIN[it.k]||[3,3]}
   function cleanG(g,k,gx,gy,v){

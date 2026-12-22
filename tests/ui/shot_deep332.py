@@ -38,7 +38,7 @@ async def startup_profile(b, W, H):
     c = await pg.evaluate(CENSUS); print('CENSUS elements', c[0])
     for r in c[1]: print('CENSUS', r)
     await ctx.close()
-CATS = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.stack', 'blink.user_timing']
+CATS = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.stack', 'blink.user_timing', 'disabled-by-default-blink.debug']
 def forced(trace, tag):
     ev = json.loads(trace)['traceEvents'] if isinstance(trace, (bytes, str)) else trace
     by = collections.Counter(); dur = collections.Counter(); kinds = collections.Counter()
@@ -50,6 +50,15 @@ def forced(trace, tag):
         top = ' <- '.join('%s:%d' % (f.get('functionName') or '(anon)', (f.get('lineNumber') or 0) + 1) for f in st[:3])
         by[e['name'] + ' ' + top] += 1; dur[e['name'] + ' ' + top] += e.get('dur', 0)
     print('FORCED', tag, dict(kinds))
+    ec = [((e.get('args') or {}).get('elementCount') or ((e.get('args') or {}).get('data') or {}).get('elementCount') or 0) for e in ev if e.get('name') == 'UpdateLayoutTree']
+    ec = [x for x in ec if x]
+    if ec: ec.sort(); print('RESTYLE', tag, 'elements per restyle: n %d, median %d, p90 %d, max %d, total %d' % (len(ec), ec[len(ec) // 2], ec[int(len(ec) * .9)], ec[-1], sum(ec)))
+    ss = collections.Counter(); sa = collections.Counter()
+    for e in ev:
+        if e.get('name') != 'SelectorStats': continue
+        for r in ((e.get('args') or {}).get('selector_stats') or {}).get('selector_timings', []):
+            ss[r.get('selector')] += r.get('elapsed (us)', 0); sa[r.get('selector')] += r.get('match_attempts', 0)
+    for k, v in ss.most_common(20): print('SELECTOR', tag, '%7.1fms attempts %d' % (v / 1000, sa[k]), (k or '')[:150])
     for k, n in by.most_common(25): print('FORCED', tag, n, 'x', '%.1fms' % (dur[k] / 1000), k)
 async def traced(b, W, H, tag, board=None, hi=None):
     ctx = await b.new_context(viewport={'width': W, 'height': H}, has_touch=True, is_mobile=True)
