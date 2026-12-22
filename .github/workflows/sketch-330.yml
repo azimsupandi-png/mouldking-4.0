@@ -24,4 +24,4 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
       - name: Take the pictures
-        run: python tests/ui/shot_330.py
+        run: python tests/ui/shot_330b.py

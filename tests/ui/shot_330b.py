@@ -21,7 +21,12 @@ async def page(b, W, H, D, tab, go):
     pg = await ctx.new_page()
     pg.on('pageerror', lambda e: ERRS.append(str(e)))
     await pg.add_init_script(g['STUB'] + SEED + HI + "window.__skTab='%s';" % tab + "window.MK6Bridge.hubSound=function(){return true};window.MK6Bridge.hubVolume=function(){return true};")
-    await pg.goto(g['HTML'] + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    pg.on('console', lambda m: ERRS.append('console: ' + m.text) if m.type in ('error', 'warning') else None)
+    await pg.goto(g['HTML'] + '?mk6test')
+    try:
+        await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    except Exception as e:
+        print('NOT READY', ERRS[:10]); raise
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
     await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('%s')" % go); await pg.wait_for_timeout(1500)
     if tab == 'piano': await pg.evaluate("[...document.querySelectorAll('.snd-tb button')].find(e=>e.textContent==='Piano').click()")
