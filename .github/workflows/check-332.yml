@@ -77,7 +77,7 @@ jobs:
         if: always()
         run: |
           git worktree add /tmp/old d426512
-          cp tests/ui/shot_dbg332.py /tmp/old/tests/ui/
+          cp tests/ui/shot_dbg332.py tests/ui/dbg_hook.js /tmp/old/tests/ui/
           python /tmp/old/tests/ui/shot_dbg332.py | sed 's/^/OLD /'
   tests:
     if: false
