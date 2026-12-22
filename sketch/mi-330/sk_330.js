@@ -26,8 +26,8 @@
     '.sk-hn button span{display:flex;flex-direction:column;align-items:center;gap:2px}.sk-hn small{font:600 10.5px var(--f-body);color:#8a93a0;text-align:center}'+
     '.sk-sb{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:2px 2px 4px}'+
     '.sk-tb{display:flex;gap:4px;padding:3px;border-radius:999px;background:#0e1116;box-shadow:inset 0 0 0 1px #262c35}.sk-tb b{flex:1;text-align:center;padding:4px 2px;border-radius:999px;font:700 11px var(--f-body);color:#8a93a0;white-space:nowrap}.sk-tb b.on{background:#ffc400;color:#1a1300}'+
-    '.sk-gr{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;align-content:stretch}'+
-    '.sk-t{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:#14181f;box-shadow:inset 0 0 0 1px #2a3039;color:#e8e8ea;font:700 10.5px var(--f-body);padding:4px 2px;overflow:hidden;white-space:nowrap}'+
+    '.sk-gr{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:5px;align-content:stretch}'+
+    '.sk-t{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:#14181f;box-shadow:inset 0 0 0 1px #2a3039;color:#e8e8ea;font:700 10.5px var(--f-body);padding:4px 2px;overflow:hidden;white-space:nowrap}'+
     '.sk-t svg{color:#ffc400}.sk-t.hit{background:rgba(255,196,0,.16);box-shadow:inset 0 0 0 1.5px #ffc400}'+
     '.sk-pk{flex:1;min-height:0;display:flex;gap:4px}.sk-pk b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:6px;border-radius:6px 6px 10px 10px;background:linear-gradient(180deg,#f3f4f6,#cfd3d9);color:#2a2f36;font:800 11px var(--f-body);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}.sk-pk b.hit{background:linear-gradient(180deg,#ffe27a,#ffc400)}'+
     '.sk-ft{font:600 10px var(--f-body);color:#8a93a0;text-align:center}'+
@@ -37,12 +37,12 @@
     '.sk-vb{display:flex;align-items:center;gap:8px;margin-top:8px}.sk-vb button{flex:none}.sk-vb small{font:600 11px var(--f-body);color:#8a93a0}';
   document.head.appendChild(css);
   function head(w,t){var h=w.querySelector('.bdw-h span');if(h){[].slice.call(h.childNodes).forEach(function(n){if(n.nodeType===3) n.nodeValue=''});h.insertBefore(document.createTextNode(t),h.firstChild)}
-    w.querySelectorAll('.bt-chip').forEach(function(x){x.remove()})}
+    w.querySelectorAll('.bt-chip,.bdw-h .bdw-chip').forEach(function(x){x.style.display='none'})}
   function board(){var ws=[].slice.call(document.querySelectorAll('#boardGrid .bdw[data-k=b]'));if(ws.length<2||ws[0]._sk) return;
     var h=ws[0],s=ws[1];h._sk=s._sk=1;
-    head(h,'Horn \u00b7 M1');var q=h.querySelector('.qbtn');if(q) q.remove();
+    head(h,'Horn \u00b7 Hub 1 (Mi)');var q=h.querySelector('.qbtn');if(q) q.remove();
     var hn=document.createElement('div');hn.className='sk-hn';hn.innerHTML='<button type="button"><span>'+svg('horn',34)+'HORN</span></button><small>Plays the hub\u2019s own horn</small>';h.appendChild(hn);
-    head(s,'Sounds \u00b7 M1');q=s.querySelector('.qbtn');if(q) q.remove();
+    head(s,'Sounds \u00b7 Hub 1 (Mi)');q=s.querySelector('.qbtn');if(q) q.remove();
     var sb=document.createElement('div');sb.className='sk-sb';
     sb.innerHTML='<div class="sk-tb">'+[['robot','Robot'],['normal','Normal'],['dino','Dinosaur'],['piano','Piano']].map(function(t){return '<b class="'+(t[0]===TAB?'on':'')+'">'+t[1]+'</b>'}).join('')+'</div>';
     if(TAB==='piano'){sb.innerHTML+='<div class="sk-pk">'+G.piano.map(function(n,k){return '<b class="'+(k===2?'hit':'')+'">'+n[0]+'</b>'}).join('')+'</div>'}
