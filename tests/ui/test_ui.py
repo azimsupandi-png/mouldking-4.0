@@ -827,6 +827,8 @@ async def t_fix5(b):
     pf = ['l', 'l', 'lt'] + [''] * 15
     await pg.evaluate("(t)=>window.onImportText(t)", _j.dumps({'app': 'MK6 Console', 'version': 1, 'profiles': [{'name': 'LightMotor', 'cfg': {'ch': ch, 'pf': pf}}]}))
     await pg.evaluate("(()=>{const p=__t.store.profiles.find(x=>x.name==='LightMotor');__t.switchProfile(p.id)})()")
+    # build 338: a model change while connected restarts the hub link with the new model's hubs
+    await pg.evaluate("onHubState('stopped')"); await pg.wait_for_timeout(300); await pg.evaluate("onHubState('ready')")
     await pg.wait_for_timeout(300)
     r = await pg.evaluate("[0,1,2].map(i=>__t.C.ch[i].kind)")
     check('ports drawn with a motor are motor channels after loading, LED lights stay lights', r == ['slider', 'slider', 'light'], r)

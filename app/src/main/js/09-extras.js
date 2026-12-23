@@ -1,7 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:338,items:[["fixed","Changing model while hubs are connected: the old model's hubs are disconnected first, then the new model's hubs are connected."],["fixed","Tilt meter on the sideways board: the clear button no longer sits on the Ring button."]]},
+    {b:338,items:[["fix","Changing model while hubs are connected: the old model's hubs are disconnected first, then the new model's hubs are connected."],["fix","Tilt meter on the sideways board: the clear button no longer sits on the Ring button."]]},
     {b:337,items:[["better","Faster tab light: the light under the tabs reaches the new tab and flashes in about half the time. It looks the same."]]},
     {b:336,items:[["better","Faster: the Drive board and the Models cards are all in within about half a second (was about one second). Opening a page under Settings or Home no longer moves the tab light again after the page slides in. Nothing else looks different."]]},
     {b:335,items:[["fix","Hubs & names: Type has Mi Builder C1. A hub whose Bluetooth name is Mi_Builder_C stays a C1 (it no longer turns into a Mi Robot Builder and back after a restart), so Custom joysticks get all four C1 outputs."],["better","When one hub does not answer, the top pill names it (for example Hub 3 \u00b7 C1 failed), its ring turns red and a message says what to do. Every hub still stops."],["fix","Connect hubs \u203a Find: a hub already in a row stays there, and when all three rows are taken the app asks which hub it replaces (it used to replace Hub 1 without asking)."]]},
