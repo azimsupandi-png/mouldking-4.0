@@ -1,0 +1,26 @@
+name: Animation sketches (GitHub study idea 7)
+
+# Pictures only (no APK, no release): still frames of 6 animation ideas on the real app, printed into the log.
+on:
+  push:
+    branches: [claude/sketch-anim7]
+    paths: ['sketch/anim-7/**', 'tests/ui/shot_anim7.py', '.github/workflows/sketch-anim7.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Take the pictures
+        run: python tests/ui/shot_anim7.py
