@@ -3157,9 +3157,13 @@ try{
     if(window.mk6PadEditSlot&&window.mk6PadEditSlot()) window.mk6PadEdit(0);
     S.rec=null;stopPlay(false);
     if(typeof labelEdit==='function'&&profLabel&&!profLabel.hidden){profLabel.hidden=true;prof.hidden=false;profRen.textContent='\u270e'}
+    // build 338 (Azim: "setiap kali hendak tukar models, BT akan putus & mula scanning untuk hub dari model yg baru"):
+    // a hub link that is on belongs to the old model, so it is stopped here and started again with the new model's hubs
+    var relink=RH()&&S.connected&&id!==store.active;
     store.active=id;C=p.cfg;recSel=null;recNote='';
     Object.keys(MUTE).forEach(function(k){delete MUTE[k]});
     zeroAll();last=null;
+    if(relink) modelRelink();
     syncAll();paintRec();save();
     if(window.mk6GpeModel) window.mk6GpeModel();
     // safety lock: the new model starts only once every control is at rest
@@ -3587,8 +3591,31 @@ try{
   function hubKindTag(q){return isC1(q)?'C1':isMi(q)?'Mi':isLego(q)?'LEGO':isHH(q)?'H'+(C.hubT[q]-10)+'.0':''}
   function hubFailText(q){var k=hubKindTag(q);return 'Hub '+(q+1)+(k?' ('+k+')':'')+' did not answer, so all hubs stopped. Switch it on and tap Connect again.'}
   window.mk6HubFailText=hubFailText;
+  // build 338: model change while a hub link is on: stop the old model's hubs, wait for the link to say "stopped"
+  // (the phone cannot start a new link while the old one is closing), then connect the new model's hubs
+  var MSW={on:false,tm:0};
+  function modelRelink(){
+    clearTimeout(MSW.tm);MSW.on=true;wantLink=false;relinkTries=0;
+    try{NB.stop()}catch(_){}
+    S.connected=false;hubMsg='Changing hubs\u2026';stopPlay(true);if(store.prefs.linkOn){store.prefs.linkOn=false;save()}
+    // the link said nothing for 4 s: start the new model's hubs anyway
+    MSW.tm=setTimeout(function(){if(MSW.on) modelRelinkGo()},4000);
+  }
+  function modelRelinkGo(){
+    clearTimeout(MSW.tm);MSW.on=false;
+    if(!RH()||S.connected||S.estop||S.bt===false||bdEditing){hubMsg='';paintLink();return}
+    var nm=(activeProfile()||{}).name||'this model';
+    if(!activeSlots().length||!hubsReady()){hubMsg='';paintLink();live.textContent='Hubs stopped for the model change.';return}
+    sendHall();zeroAll();last=null;wantLink=true;hubMsg='Pairing\u2026';S.connected=true;
+    try{NB.start(hubMods())}catch(e){S.connected=false;hubMsg='';wantLink=false}
+    paintLink();if(S.connected){lkArm();toast('Model changed: connecting the hubs of '+nm+'. Motors are at zero.',4000)}
+  }
+  window.mk6ModelRelink=function(){return {on:MSW.on}};
   window.onHubState=function(s){
     s=String(s);var fm=/^error:(\d+)$/.exec(s);
+    // build 338: the old model's link has closed after a model change: connect the new model's hubs
+    if(MSW.on&&(s==='stopped'||s==='error'||fm)){S.failHub=-1;S.connected=false;hubMsg='';setTimeout(modelRelinkGo,150);return}
+    if(MSW.on&&(s==='connecting'||s==='ready')) return;
     if(fm){var fsl=activeSlots()[+fm[1]];S.failHub=fsl!==undefined?fsl:-1;s='error'}
     else if(s==='connecting'||s==='ready'||s==='error') S.failHub=-1;
     setTimeout(function(){awake(!!S.connected)},0);
@@ -11432,7 +11459,8 @@ return API;
       '.hlw.col:not(.big) .hl-chip{grid-area:2/1/3/4;justify-self:center}.hlw.col:not(.big) .hl-kvs{grid-area:3/1/4/4;margin-top:2px}.hlw.col:not(.big) .hl-info>small{grid-area:4/1/5/4}'+
       '.hlw.col:not(.big) .hl-row button{position:relative;z-index:2;align-self:end;margin:0!important;font-size:10px!important;padding:2px 7px!important;line-height:1.2;min-width:0}'+
       '.hlw.col:not(.big) .hl-lv{grid-area:1/1/2/2;justify-self:start}.hlw.col:not(.big) .hl-drg{grid-area:1/3/2/4;justify-self:end}'+
-      '.hlw.col:not(.big) .hl-clr{grid-area:1/3/2/4;justify-self:end;align-self:end;margin-bottom:21px!important;padding:2px 6px!important}';
+      // build 338 (Azim's photo): the clear cross sat on Ring, because the button rule's margin:0 won over its own margin; now it sits above Ring
+      '.hlw.col:not(.big) .hl-row .hl-clr{grid-area:1/3/2/4;justify-self:end;align-self:end;margin-bottom:21px!important;padding:2px 6px!important}';
     (function(){var st=document.createElement('style');st.id='hs296css';st.textContent=HCSS;document.head.appendChild(st)})();
   })();
   // ---- Build 309: Xiaomi Mi Robot Builder (hub type 30): Settings › Hubs box, the drive reading test, Hub wiring note ----
@@ -11936,6 +11964,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:338,items:[["fixed","Changing model while hubs are connected: the old model's hubs are disconnected first, then the new model's hubs are connected."],["fixed","Tilt meter on the sideways board: the clear button no longer sits on the Ring button."]]},
     {b:337,items:[["better","Faster tab light: the light under the tabs reaches the new tab and flashes in about half the time. It looks the same."]]},
     {b:336,items:[["better","Faster: the Drive board and the Models cards are all in within about half a second (was about one second). Opening a page under Settings or Home no longer moves the tab light again after the page slides in. Nothing else looks different."]]},
     {b:335,items:[["fix","Hubs & names: Type has Mi Builder C1. A hub whose Bluetooth name is Mi_Builder_C stays a C1 (it no longer turns into a Mi Robot Builder and back after a restart), so Custom joysticks get all four C1 outputs."],["better","When one hub does not answer, the top pill names it (for example Hub 3 \u00b7 C1 failed), its ring turns red and a message says what to do. Every hub still stops."],["fix","Connect hubs \u203a Find: a hub already in a row stays there, and when all three rows are taken the app asks which hub it replaces (it used to replace Hub 1 without asking)."]]},

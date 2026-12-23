@@ -7436,6 +7436,86 @@ async def t_b317_servo(b):
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 
+async def t_b338_tilt(b):
+    """Build 338 (Azim's photo): on the sideways board the Tilt meter's clear cross sat on Ring; no button may cover
+    another button or a reading, at both phones sideways."""
+    E = ",'','','','','','','','','','','',''"
+    seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+            "{id:'m1',name:'Lego Control+',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[24,6,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},null,null],pf:['lg_l','lg_xl','lg_m','lg_m','',''" + E + "],"
+            "lg:{guard:true,tip:25,btn:'estop',wheel:94,drv:0,sd:0,sc:-1,sa:'estop',zero:[0,0]},"
+            "board:[{k:'hl',w:2},{k:'rk',w:2},{k:'k',c:3,w:1},{k:'k',c:1,w:1},{k:'k',c:0,w:1},{k:'k',c:2,w:1}]}}],prefs:{seen:true}}))})();")
+    hi = ("window.__hi=[{lego:1,bat:100,rssi:-50,dev:[46,47,48,48],spd:[0,0,0,0],pos:[0,0,0,0],stall:[0,0,0,0],btn:0,tilt:[0,0],tip:0}];"
+          "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(j){};")
+    ovl = """(function(){var out=[];document.querySelectorAll('.hlw').forEach(function(w){if(w.offsetParent===null) return;
+      var bs=[].slice.call(w.querySelectorAll('.hl-row button,.hl-kv')).filter(function(e){return !e.hidden&&e.offsetParent!==null&&getComputedStyle(e).visibility!=='hidden'});
+      var rs=bs.map(function(e){var r=e.getBoundingClientRect();return [(e.textContent||'').trim().slice(0,10),r]});
+      for(var i=0;i<rs.length;i++) for(var j=i+1;j<rs.length;j++){var a=rs[i][1],b=rs[j][1];var x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>1&&y>1) out.push(rs[i][0]+' x '+rs[j][0])}
+      out.unshift(w.className+':'+rs.length)});return out})()"""
+    for w, h, d in ((924, 413, 3), (873, 393, 2.75)):
+        ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=d)
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        await pg.add_init_script(STUB + seed + hi)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(2500)
+        r = await pg.evaluate(ovl)
+        check('338 sideways Tilt meter at %dx%d: Level, Ring, clear and the readings all shown, none on another' % (w, h), len(r) == 1 and 'col' in r[0] and r[0].endswith(':6'), r)
+        check('338 no page errors at %dx%d' % (w, h), pg.errors == [], pg.errors)
+        await ctx.close()
+
+
+async def t_b338_relink(b):
+    """Build 338 (Azim's video): changing model while hubs are connected stops the old model's hubs and, once the link
+    has closed, connects the new model's hubs (before, the new model drove through the old model's link)."""
+    ctx = await b.new_context(viewport={'width': 413, 'height': 924})
+    pg = await ctx.new_page(); pg.errors = []
+    pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+    seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
+            "{id:'m1',name:'Xiaomi Hub',cfg:{layout:'board',dgv:2,hubs:[0,1,-1],hubT:[30,31,6],hubA:[{a:'CB:AC:19:F8:40:8A',n:'Mibot'},{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C1B'},null],board:[{k:'s',c:0,w:1}]}},"
+            "{id:'m2',name:'Lego Control+',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[24,6,6],hubA:[{a:'90:84:2B:00:00:01',n:'Technic Hub'},null,null],board:[{k:'s',c:0,w:1}]}},"
+            "{id:'m3',name:'No address',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[24,6,6],hubA:[null,null,null],board:[{k:'s',c:0,w:1}]}},"
+            "{id:'m4',name:'Mould King',cfg:{layout:'board',hubs:[0,-1,-1],hubT:[6,6,6],board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true}}))})();")
+    await pg.add_init_script(STUB + seed)
+    await pg.goto(HTML + '?mk6test')
+    await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();mk6Go('home')")
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(300)
+    st = await pg.evaluate("__calls.filter(c=>/^(start|stop)/.test(c))")
+    check('338 Xiaomi model connects its own hubs', len(st) == 1 and st[0].startswith('start:'), st)
+    first = st[0]
+    await pg.evaluate("__calls.length=0;__t.switchProfile('m2')"); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__calls.filter(c=>/^(start|stop)/.test(c)),__t.S.connected,mk6ModelRelink().on]")
+    check('338 model change stops the old model\'s hubs first, and waits for the link to close', r[0] == ['stop'] and r[1] is False and r[2] is True, r)
+    await pg.evaluate("onHubState('stopped')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[__calls.filter(c=>/^(start|stop)/.test(c)),__t.S.connected,mk6ModelRelink().on,document.getElementById('toast').textContent]")
+    check('338 once closed, the new model\'s hubs are connected (a new hub list), with a note', len(r[0]) == 2 and r[0][1].startswith('start:') and r[0][1] != first and r[1] is True and r[2] is False and 'Lego Control+' in r[3], r)
+    await pg.evaluate("onHubState('ready')"); await pg.wait_for_timeout(200)
+    check('338 the new model\'s link reports ready', await pg.evaluate("__t.S.connected") is True)
+    # the link never says "stopped": the new hubs are started after 4 s anyway
+    await pg.evaluate("__calls.length=0;__t.switchProfile('m4')"); await pg.wait_for_timeout(4400)
+    r = await pg.evaluate("[__calls.filter(c=>/^(start|stop)/.test(c)),__t.S.connected]")
+    check('338 no word from the link: the new model\'s hubs start after 4 s', r[0][0] == 'stop' and len(r[0]) == 2 and r[0][1].startswith('start:') and r[1] is True, r)
+    await pg.evaluate("onHubState('ready')"); await pg.wait_for_timeout(200)
+    # a model whose hub has no Bluetooth address: the old hubs stop and nothing else starts
+    await pg.evaluate("__calls.length=0;__t.switchProfile('m3');onHubState('stopped')"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[__calls.filter(c=>/^(start|stop)/.test(c)),__t.S.connected]")
+    check('338 a model with no hub address: old hubs stop, nothing new starts', r == [['stop'], False], r)
+    # not connected: changing model touches no link
+    await pg.evaluate("__calls.length=0;__t.switchProfile('m1')"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("__calls.filter(c=>/^(start|stop)/.test(c))")
+    check('338 not connected: a model change starts and stops nothing', r == [], r)
+    # the Models page card does the same
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(200)
+    await pg.evaluate("__calls.length=0;mk6Go('models')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("(function(){var c=[...document.querySelectorAll('.v2-mcard')].find(e=>/Lego Control/.test(e.textContent));var m=c&&(c.querySelector('.v2-mmain')||c);m.click()})()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("onHubState('stopped')"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[__t.store.active,__calls.filter(c=>/^(start|stop)/.test(c))]")
+    check('338 a tap on a model card in Models changes hubs too', r[0] == 'm2' and r[1][:1] == ['stop'] and len(r[1]) == 2, r)
+    check('338 no page errors', pg.errors == [], pg.errors)
+    await ctx.close()
+
+
 async def t_b337_light(b):
     """Build 337 (Azim: "Percepatkan juga"): the tab light lands on the new tab and pulses in about half the time
     (the same rod, ring and pulse)."""
@@ -8076,7 +8156,7 @@ async def t_b318_uni(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

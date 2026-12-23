@@ -34,6 +34,7 @@
       '.hlw.col:not(.big) .hl-chip{grid-area:2/1/3/4;justify-self:center}.hlw.col:not(.big) .hl-kvs{grid-area:3/1/4/4;margin-top:2px}.hlw.col:not(.big) .hl-info>small{grid-area:4/1/5/4}'+
       '.hlw.col:not(.big) .hl-row button{position:relative;z-index:2;align-self:end;margin:0!important;font-size:10px!important;padding:2px 7px!important;line-height:1.2;min-width:0}'+
       '.hlw.col:not(.big) .hl-lv{grid-area:1/1/2/2;justify-self:start}.hlw.col:not(.big) .hl-drg{grid-area:1/3/2/4;justify-self:end}'+
-      '.hlw.col:not(.big) .hl-clr{grid-area:1/3/2/4;justify-self:end;align-self:end;margin-bottom:21px!important;padding:2px 6px!important}';
+      // build 338 (Azim's photo): the clear cross sat on Ring, because the button rule's margin:0 won over its own margin; now it sits above Ring
+      '.hlw.col:not(.big) .hl-row .hl-clr{grid-area:1/3/2/4;justify-self:end;align-self:end;margin-bottom:21px!important;padding:2px 6px!important}';
     (function(){var st=document.createElement('style');st.id='hs296css';st.textContent=HCSS;document.head.appendChild(st)})();
   })();
