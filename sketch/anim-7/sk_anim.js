@@ -20,7 +20,7 @@
   var st={};
 
   /* ---------- 1 list: delete the second model card ---------- */
-  function hideTips(){var best=null;[].slice.call(document.querySelectorAll('#scrModels *')).forEach(function(e){if(/^\s*Hold a model for/.test(e.textContent)&&(!best||best.contains(e))) best=e});if(best) best.style.visibility='hidden'}
+  function hideTips(){var best=null;[].slice.call(document.querySelectorAll('body *')).forEach(function(e){if(/^\s*Hold a model for/.test(e.textContent)&&(!best||best.contains(e))) best=e});if(best) best.style.visibility='hidden'}
   function fList(p){
     hideTips();
     if(!st.list){var cs0=cards();if(cs0.length<2) return 'no cards';

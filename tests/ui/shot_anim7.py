@@ -38,6 +38,8 @@ async def shot(b, idea, size, p):
     await pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(e=>{e.hidden=true;e.style.display='none'})")
     await pg.add_script_tag(content=SK)
     res = 'base'
+    if idea == 'list':  # the one-time "Hold a model" tip is hidden in every list frame
+        await pg.wait_for_timeout(600); await pg.evaluate("[...document.querySelectorAll('body *')].filter(e=>/^\\s*Hold a model for/.test(e.textContent)).pop()?.style.setProperty('visibility','hidden')")
     if not (p == 0 and idea in ('list', 'view')):
         res = await pg.evaluate("skFrame('%s',%s)" % (idea, p))
         await pg.wait_for_timeout(250)
