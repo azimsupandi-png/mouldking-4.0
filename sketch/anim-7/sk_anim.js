@@ -2,7 +2,7 @@
    Each idea is drawn on the real app page as a still frame: window.skFrame(opt, p) sets the moment p (0..1) of the animation.
    list     My models: a deleted card fades and shrinks, the cards after it slide into the gap (idea: formkit/auto-animate, MIT)
    view     My models -> Model settings: the tapped card grows into the page (idea: View Transitions, WICG)
-   connect  Home: the hub is drawn line by line while it pairs, then fills green (idea: NextGTI/ble-rc-controller car_decal, MIT)
+   connect  Home: the hub picture appears from left to right as the hub pairs, then glows green (idea: NextGTI/ble-rc-controller car_decal, MIT)
    confetti Home: a short burst when all three tests pass (idea: catdad/canvas-confetti, ISC)
    speed    Drive › Practice view: streaks flow past the model, more and longer with speed (idea: NextGTI particles.dart, MIT)
    empty    Drive with no hub: the Connect card shows the hub, a finger holding its button 2 s, then the light blinking (idea: LottieFiles/dotlottie-web, MIT)
@@ -20,18 +20,23 @@
   var st={};
 
   /* ---------- 1 list: delete the second model card ---------- */
+  function hideTips(){[].slice.call(document.querySelectorAll('#scrModels *')).forEach(function(e){if(e.children.length===0&&/Hold a model for/.test(e.textContent)){var t=e.closest('[class]')||e;t.style.visibility='hidden'}})}
   function fList(p){
-    var cs=st.list||(st.list=cards());if(cs.length<2) return 'no cards';
-    var t=cs[1];
-    cs.forEach(function(c){c.style.transform='';c.style.opacity='';c.style.display='';c.style.transition='none'});
+    hideTips();
+    var cs0=cards();if(cs0.length<2) return 'no cards';
+    var grid=cs0[0].parentElement,cs=[].slice.call(grid.children).filter(vis);
+    var t=cs0[1];
+    if(!st.list){st.list={before:cs.map(function(c){return c.getBoundingClientRect()}),h0:grid.getBoundingClientRect().height};
+      t.style.display='none';st.list.after=cs.map(function(c){return c.getBoundingClientRect()});st.list.h1=grid.getBoundingClientRect().height;t.style.display=''}
+    var L=st.list;
+    cs.forEach(function(c){c.style.transform='';c.style.opacity='';c.style.boxShadow='';c.style.transition='none'});grid.style.height='';grid.style.overflow='';
     if(p<=0) return 'ok';
-    var before=cs.map(function(c){return c.getBoundingClientRect()});
-    if(p<.45){var q=ease(p/.45);t.style.opacity=String(1-q*.85);t.style.transform='scale('+(1-.08*q)+')';t.style.boxShadow='0 0 0 2px rgba(226,75,74,'+(.9*(1-q))+')';return 'ok'}
+    if(p<.45){var q=ease(p/.45);t.style.opacity=String(1-q*.85);t.style.transform='scale('+(1-.1*q)+')';t.style.boxShadow='0 0 0 2px rgba(226,75,74,'+(.9*(1-q*.5))+')';return 'ok'}
     t.style.display='none';
-    var after=cs.map(function(c){return c.getBoundingClientRect()});
-    var q=ease(Math.min(1,(p-.45)/.55));
-    cs.forEach(function(c,i){if(c===t) return;var dx=before[i].left-after[i].left,dy=before[i].top-after[i].top;
-      c.style.transform='translate('+(dx*(1-q)).toFixed(1)+'px,'+(dy*(1-q)).toFixed(1)+'px)'});
+    var q2=ease(Math.min(1,(p-.45)/.55));
+    cs.forEach(function(c,i){if(c===t) return;var dx=L.before[i].left-L.after[i].left,dy=L.before[i].top-L.after[i].top;
+      c.style.transform='translate('+(dx*(1-q2)).toFixed(1)+'px,'+(dy*(1-q2)).toFixed(1)+'px)'});
+    if(p<1){grid.style.height=lerp(L.h0,L.h1,q2).toFixed(1)+'px';grid.style.overflow='visible'}
     return 'ok'
   }
 
@@ -42,7 +47,10 @@
     var V=st.view;
     var scr=[].slice.call(document.querySelectorAll('.v2-scr')).filter(vis)[0];
     var ov=document.getElementById('skViewOv');
-    if(p>=1){if(ov) ov.remove();if(scr) scr.style.opacity='';return 'ok'}
+    var bg=document.getElementById('skViewBg');
+    if(p>=1){if(ov) ov.remove();if(bg) bg.remove();if(scr) scr.style.opacity='';return 'ok'}
+    if(!bg){bg=document.createElement('div');bg.id='skViewBg';var pl=document.getElementById('v2Pill');var top=pl?pl.getBoundingClientRect().bottom+6:56;
+      bg.style.cssText='position:fixed;left:0;right:0;bottom:0;top:'+top+'px;z-index:8990;pointer-events:none;background:#131519';document.body.appendChild(bg)}
     var tgt=null;if(scr){var kids=[].slice.call(scr.children).filter(function(e){return vis(e)&&e.getBoundingClientRect().height>40});tgt=kids[0]}
     var tr=tgt?tgt.getBoundingClientRect():{left:12,top:80,width:innerWidth-24,height:160};
     var q=ease(p);
@@ -50,36 +58,28 @@
       ov.innerHTML=V.html;var inner=ov.firstElementChild;inner.style.margin='0';inner.style.width='100%';inner.style.height='100%';inner.style.boxSizing='border-box';document.body.appendChild(ov)}
     ov.style.left=lerp(V.r.l,tr.left,q)+'px';ov.style.top=lerp(V.r.t,tr.top,q)+'px';ov.style.width=lerp(V.r.w,tr.width,q)+'px';ov.style.height=lerp(V.r.h,Math.max(tr.height,V.r.h),q)+'px';
     ov.style.opacity=String(1-Math.max(0,(q-.6)/.4));
-    if(scr) scr.style.opacity=String(Math.min(1,q*1.2));
+    bg.style.opacity=String(Math.max(0,1-q*1.25));
     return 'ok'
   }
 
-  /* ---------- 3 connect: the hub drawn while it pairs ---------- */
-  function hubSvg(){
-    var w=document.createElement('div');w.id='skHubDraw';w.style.cssText='display:flex;align-items:center;gap:14px;padding:10px 14px;margin:0 0 10px;border-radius:16px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)';
-    var s=sv('svg',{viewBox:'0 0 120 78',width:'120',height:'78'},null);w.appendChild(s);
-    var parts=[];
-    parts.push(sv('rect',{x:6,y:8,width:108,height:52,rx:10,fill:'none'},s));
-    parts.push(sv('rect',{x:16,y:18,width:40,height:22,rx:5,fill:'none'},s));
-    parts.push(sv('circle',{cx:92,cy:29,r:9,fill:'none'},s));
-    for(var i=0;i<6;i++) parts.push(sv('rect',{x:12+i*17,y:60,width:11,height:10,rx:2,fill:'none'},s));
-    var led=sv('circle',{cx:92,cy:29,r:3.2,fill:BLU,opacity:0},s);
-    parts.forEach(function(e){e.setAttribute('stroke','#e8e8ea');e.setAttribute('stroke-width','2');e.setAttribute('stroke-linejoin','round')});
-    var lab=document.createElement('div');lab.style.cssText='display:flex;flex-direction:column;gap:2px;min-width:0';
-    var b=document.createElement('b');b.textContent='Hub 1 · Mould King 6.0';var sm=document.createElement('small');sm.style.opacity='.75';lab.appendChild(b);lab.appendChild(sm);w.appendChild(lab);
-    return {w:w,parts:parts,led:led,lab:b,sub:sm};
-  }
+  /* ---------- 3 connect: the hub picture on Home appears as the hubs pair ---------- */
+  function homePic(){var best=null,ba=0;[].slice.call(document.querySelectorAll('#scrHome img, #scrHome svg image')).forEach(function(e){if(!vis(e)) return;var r=e.getBoundingClientRect();if(r.width*r.height>ba){ba=r.width*r.height;best=e}});return best}
   function fConnect(p){
-    var H=st.hub;
-    if(!H){H=st.hub=hubSvg();var host=[].slice.call(document.querySelectorAll('#scrHome > .card, #scrHome .card')).filter(vis)[0];
-      if(!host) return 'no host';host.insertBefore(H.w,host.firstChild);H.parts.forEach(function(e){var L=Math.ceil(e.getTotalLength?e.getTotalLength():200);e.__L=L;e.setAttribute('stroke-dasharray',L+' '+L)})}
     var done=p>=1;
-    onHubState(done?'ready':'connecting');
-    var n=H.parts.length;
-    H.parts.forEach(function(e,i){var a=i/n*.6,q=Math.max(0,Math.min(1,(p-a)/.4));e.setAttribute('stroke-dashoffset',String(e.__L*(1-q)));
-      e.setAttribute('stroke',done?GRN:'#e8e8ea');e.setAttribute('fill',done&&i<1?'rgba(29,158,117,.12)':'none')});
-    H.led.setAttribute('opacity',done?'1':(p>.7?'.5':'0'));H.led.setAttribute('fill',done?GRN:BLU);
-    H.sub.textContent=done?'Connected':'Pairing… '+Math.round(p*100)+'%';
+    if(!st.conn){st.conn=1;onHubState(done?'ready':'connecting');if(done) mk6Go('home')}
+    var img=homePic();if(!img) return 'no picture';
+    var r=img.getBoundingClientRect();
+    var ov=document.getElementById('skHubDraw');
+    if(done){if(ov) ov.remove();img.style.opacity='';img.style.filter='drop-shadow(0 0 14px rgba(29,158,117,.85))';return 'ok'}
+    img.style.opacity='.22';img.style.filter='grayscale(1)';
+    if(!ov){ov=document.createElement('div');ov.id='skHubDraw';ov.style.cssText='position:fixed;z-index:50;pointer-events:none;overflow:hidden';
+      var c=img.cloneNode(true);c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;opacity:1;filter:none;object-fit:'+getComputedStyle(img).objectFit;ov.appendChild(c);
+      var ln=document.createElement('div');ln.className='skScan';ln.style.cssText='position:absolute;top:0;bottom:0;width:3px;background:'+YEL+';box-shadow:0 0 12px 3px rgba(255,196,0,.7)';ov.appendChild(ln);
+      document.body.appendChild(ov)}
+    ov.style.left=r.left+'px';ov.style.top=r.top+'px';ov.style.width=r.width+'px';ov.style.height=r.height+'px';
+    var q=Math.max(.02,Math.min(1,p));
+    ov.firstChild.style.clipPath='inset(0 '+((1-q)*100).toFixed(1)+'% 0 0)';
+    ov.querySelector('.skScan').style.left=(q*r.width-1.5).toFixed(1)+'px';
     return 'ok'
   }
 
@@ -104,7 +104,7 @@
   }
 
   /* ---------- 5 speed: streaks in the Practice view ---------- */
-  function pvBox(){return [].slice.call(document.querySelectorAll('#boardGrid > .bdw')).filter(function(e){return vis(e)&&/Practice view/.test(e.textContent)})[0]}
+  function pvBox(){return [].slice.call(document.querySelectorAll('#boardGrid > .bdw')).filter(function(e){return vis(e)&&/PRACTICE|tap to put the model/i.test(e.textContent)})[0]}
   function fSpeed(p){
     var bx=pvBox();if(!bx) return 'no practice view';
     var cv=bx.querySelector('#skStreak');
@@ -126,8 +126,8 @@
   function fEmpty(p){
     var ic=document.querySelector('#bdNoHub .bl-ic');if(!ic) return 'no card';
     var s=ic.querySelector('#skEmpty');
-    if(!s){ic.innerHTML='';ic.style.width='88px';ic.style.height='72px';ic.style.background='none';ic.style.boxShadow='none';
-      s=sv('svg',{id:'skEmpty',viewBox:'0 0 88 72',width:'88',height:'72'},ic);
+    if(!s){ic.innerHTML='';['width','height','min-width','min-height'].forEach(function(k){ic.style.setProperty(k,(k.indexOf('width')>=0?'96px':'78px'),'important')});ic.style.setProperty('background','none','important');ic.style.setProperty('box-shadow','none','important');ic.style.setProperty('border-radius','0','important');
+      s=sv('svg',{id:'skEmpty',viewBox:'0 0 88 72',width:'96',height:'78',style:'width:96px!important;height:78px!important;max-width:none!important;max-height:none!important'},ic);
       sv('rect',{x:4,y:22,width:80,height:42,rx:9,fill:'#1a1f27',stroke:'#e8e8ea','stroke-width':'2'},s);
       for(var i=0;i<6;i++) sv('rect',{x:9+i*12.5,y:64,width:8,height:6,rx:1.5,fill:'none',stroke:'#8b8f98','stroke-width':'1.5'},s);
       sv('circle',{id:'skBtn',cx:62,cy:43,r:9,fill:'#2a303a',stroke:'#e8e8ea','stroke-width':'2'},s);

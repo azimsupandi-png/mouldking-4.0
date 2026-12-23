@@ -9,7 +9,7 @@ OUT = os.path.join(HERE, 'shots_a7'); os.makedirs(OUT, exist_ok=True)
 SK = open(os.path.join(HERE, '..', '..', 'sketch', 'anim-7', 'sk_anim.js'), encoding='utf-8').read()
 SIZES = {'redmi-port': (393, 873), 'oppo-port': (413, 924), 'narrow-port': (310, 690), 'redmi-land': (873, 393), 'oppo-land': (924, 413)}
 SEED = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
-        "{id:'m1',name:'Race car',cfg:{layout:'board',hubs:[0],board:[{k:'pv'},{k:'j',c:0,d:1,m:'axis'}]}},"
+        "{id:'m1',name:'Race car',cfg:{layout:'board',hubs:[0],pf:['xl','xl','sv','lt'],wckAt:Date.now(),calAt:Date.now(),board:[{k:'pv'},{k:'j',c:0,d:1,m:'axis'}]}},"
         "{id:'m2',name:'Bulldozer',cfg:{layout:'board',hubs:[0]}},{id:'m3',name:'Tower crane',cfg:{layout:'board',hubs:[0]}},"
         "{id:'m4',name:'Mi Rover',cfg:{layout:'board',hubs:[0]}}],prefs:{seen:true}}))})();")
 # idea: (page setup JS, frames for the main size, mid frame for the other sizes, needs a linked hub)
@@ -43,7 +43,7 @@ async def shot(b, idea, size, p):
         await pg.wait_for_timeout(250)
         res = await pg.evaluate("skFrame('%s',%s)" % (idea, p))  # again, after the page settles (pill text, layout)
     await pg.wait_for_timeout(200)
-    info = await pg.evaluate("""(function(){var out=[];['#skHubDraw','#skEmpty','#skStreak','#skViewOv','#skSpd'].forEach(function(q){var e=document.querySelector(q);if(!e) return;
+    info = await pg.evaluate("""(function(){var out=[];['#skHubDraw','#skEmpty','#skStreak','#skViewOv','#skSpd','#skConf'].forEach(function(q){var e=document.querySelector(q);if(!e) return;
         var r=e.getBoundingClientRect();out.push([q,Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom),r.right<=innerWidth+1&&r.left>=-1])});
         var over=[].slice.call(document.querySelectorAll('#bdNoHub b,#bdNoHub p,#skHubDraw b,#skHubDraw small')).filter(function(e){return e.offsetParent&&e.scrollWidth>e.clientWidth+1}).map(function(e){return e.textContent.slice(0,30)});
         var pill=document.querySelector('#v2Pill .ptx');return {el:out,clip:over,pill:pill?pill.textContent:''}})()""")
@@ -58,7 +58,8 @@ async def main():
         for idea, (_, frames, mid, _) in IDEAS.items():
             for p in frames:
                 await shot(b, idea, 'redmi-port', p)
-            for size in ('oppo-port', 'narrow-port', 'redmi-land', 'oppo-land'):
+            # My models, Model settings and Home are upright pages only (sideways the app shows Drive)
+            for size in ('oppo-port', 'narrow-port') + (() if idea in ('list', 'view', 'connect') else ('redmi-land', 'oppo-land')):
                 await shot(b, idea, size, mid)
         await b.close()
     print('errors:', ERRS[:10])
