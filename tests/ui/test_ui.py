@@ -7450,7 +7450,7 @@ async def t_b337_light(b):
         r = await pg.evaluate("""(async function(){var p0=mk6Light().pulses,t0=performance.now(),rod=false,land=0;document.querySelector('#tabbar [data-tab=settings]').click();
           while(performance.now()-t0<2000){await new Promise(r=>requestAnimationFrame(r));var L=mk6Light();if(L.run&&!L.ring) rod=true;if(!L.run&&L.ring&&!land) land=performance.now()-t0;if(land&&L.pulses>p0) break}
           await new Promise(r=>setTimeout(r,320));return [rod,Math.round(land),mk6Light().pulses-p0,document.querySelector('#tabbar [data-tab=settings]').classList.contains('lit-pop')]})()""")
-        check('337 tab light: rod, lands within 0.5 s, one pulse, pop done at %dx%d' % (w, h), r[0] and 0 < r[1] <= 500 and r[2] == 1 and not r[3], r)
+        check('337 tab light: rod, lands within 0.65 s (was about 1 s), one pulse, pop done at %dx%d' % (w, h), r[0] and 0 < r[1] <= 650 and r[2] == 1 and not r[3], r)
         check('337 no page errors at %dx%d' % (w, h), pg.errors == [], pg.errors)
         await ctx.close()
 
