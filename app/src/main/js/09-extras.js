@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:337,items:[["better","Faster tab light: the light under the tabs reaches the new tab and flashes in about half the time. It looks the same."]]},
     {b:336,items:[["better","Faster: the Drive board and the Models cards are all in within about half a second (was about one second). Opening a page under Settings or Home no longer moves the tab light again after the page slides in. Nothing else looks different."]]},
     {b:335,items:[["fix","Hubs & names: Type has Mi Builder C1. A hub whose Bluetooth name is Mi_Builder_C stays a C1 (it no longer turns into a Mi Robot Builder and back after a restart), so Custom joysticks get all four C1 outputs."],["better","When one hub does not answer, the top pill names it (for example Hub 3 \u00b7 C1 failed), its ring turns red and a message says what to do. Every hub still stops."],["fix","Connect hubs \u203a Find: a hub already in a row stays there, and when all three rows are taken the app asks which hub it replaces (it used to replace Hub 1 without asking)."]]},
     {b:334,items:[["fix","Mi hubs (01, 03 and C1): when a hub connects, the app now stops it and switches it to control mode first, as the official app\u2019s Controller does. A hub left in program mode (for example after a Drums or Music Play in build 331 or 332) takes the joystick again. Nothing on screen changes."]]},
@@ -1143,9 +1144,9 @@
     tb.insertBefore(sv,tb.firstChild);tb.classList.add('has-light');
     var core=sv.querySelector('.light__core'),halo=sv.querySelector('.light__halo'),pul=sv.querySelector('.light__pulse'),due=false,np=0;
     // build 236: a pulse of light the moment the ring closes on its new tab
-    function pulse(){if(RM.matches||!pul.animate) return;np++;var on=tb.querySelector('button[data-tab][aria-pressed="true"],#tabPlus[aria-pressed="true"]');if(on&&on.dataset.tab){on.classList.remove('lit-pop');void on.offsetWidth;on.classList.add('lit-pop');setTimeout(function(){on.classList.remove('lit-pop')},500)}pul.setAttribute('cx',vert?cy:to);pul.setAttribute('cy',vert?to:cy);pul.setAttribute('r',TR);
-      try{pul.animate([{transform:'scale(1)',opacity:.7},{transform:'scale(1.75)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});
-        halo.animate([{opacity:.12},{opacity:.42,offset:.25},{opacity:.12}],{duration:480,easing:'ease-out'})}catch(_){}}
+    function pulse(){if(RM.matches||!pul.animate) return;np++;var on=tb.querySelector('button[data-tab][aria-pressed="true"],#tabPlus[aria-pressed="true"]');if(on&&on.dataset.tab){on.classList.remove('lit-pop');void on.offsetWidth;on.classList.add('lit-pop');setTimeout(function(){on.classList.remove('lit-pop')},300)}pul.setAttribute('cx',vert?cy:to);pul.setAttribute('cy',vert?to:cy);pul.setAttribute('r',TR);
+      try{pul.animate([{transform:'scale(1)',opacity:.7},{transform:'scale(1.75)',opacity:0}],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)'});
+        halo.animate([{opacity:.12},{opacity:.42,offset:.25},{opacity:.12}],{duration:280,easing:'ease-out'})}catch(_){}}
     var R=17,TR=17,ax=0,bx=0,av=0,bv=0,to=0,from=0,cy=0,vert=false,run=false,last=0,ready=false,drag=null,noClick=0;
     var RM={get matches(){return rmOn()}};
     function tabs(){return [].filter.call(tb.querySelectorAll('button[data-tab]'),function(b){return b.offsetParent&&/^(home|drive|models|settings)$/.test(b.getAttribute('data-tab'))})}
@@ -1156,8 +1157,9 @@
       else d='M'+(cy-R)+','+l+'V'+r+'A'+R+','+R+' 0 0 0 '+(cy+R)+','+r+'V'+l+'A'+R+','+R+' 0 0 0 '+(cy-R)+','+l+'Z';
       core.setAttribute('d',d);halo.setAttribute('d',d);sv.style.setProperty('--speed',Math.min(6,g/22).toFixed(2))}
     function step(h){var trip=Math.abs(to-from)||1;
-      av+=(-235*(ax-to)-22*av)*h;ax+=av*h;
-      var home=1-ease(Math.abs(bx-to)/trip),KB=62+155*home,CB=2*Math.sqrt(KB)*0.95;
+      // build 337 (Azim: "Percepatkan juga"): the same two springs, about twice as fast (stiffness x3.5, the same bounce)
+      av+=(-822*(ax-to)-41*av)*h;ax+=av*h;
+      var home=1-ease(Math.abs(bx-to)/trip),KB=(62+155*home)*3.5,CB=2*Math.sqrt(KB)*0.95;
       bv+=(-KB*(bx-to)-CB*bv)*h;bx+=bv*h;R+=(TR-R)*Math.min(1,h*12)}
     function loop(t){var dt=Math.min(0.05,(t-last)/1000||0.016);last=t;var n=Math.max(1,Math.ceil(dt/(1/120)));for(var i=0;i<n;i++) step(dt/n);draw();if(due&&!drag&&Math.abs(ax-bx)<1&&Math.abs(bx-to)<2){due=false;pulse()}
       if(!drag&&Math.abs(ax-to)<0.3&&Math.abs(bx-to)<0.3&&Math.abs(av)<2&&Math.abs(bv)<2&&Math.abs(R-TR)<0.3){ax=bx=to;R=TR;av=bv=0;draw();run=false;return}

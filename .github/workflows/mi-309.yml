@@ -65,6 +65,7 @@ jobs:
           async def go():
               async with g['async_playwright']() as p:
                   b = await p.chromium.launch()
+                  await g['t_b337_light'](b)
                   await g['t_b336_fast'](b)
                   await g['t_b335_c1fix'](b)
                   await g['t_b333_nosound'](b)
