@@ -48,7 +48,7 @@ async def main():
                     for t in ('drive', 'models', 'settings', 'home'):
                         await run(pg, 'tab -> ' + t, tab % t)
                     await run(pg, 'page Settings > Connection', "mk6Go('settings')"); await run(pg, 'open sub page s-hub', "mk6Go('s-hub')")
-                    await run(pg, 'back to Settings', "history.length>1?history.back():mk6Go('settings')")
+                    await run(pg, 'back to Settings', "mk6Go('settings')")
                     await run(pg, 'Hubs & names page', "mk6Go('h-hubs')")
                     await run(pg, 'Home again', tab % 'home')
                     await run(pg, 'Connect hubs sheet open', "document.getElementById('hubGo').click()")
