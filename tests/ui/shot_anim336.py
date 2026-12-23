@@ -24,9 +24,10 @@ REC = """window.__af={fr:[],on:false,t0:0,first:0};
 window.__afRun=function(){return document.getAnimations().filter(function(a){var t=a.effect&&a.effect.getComputedTiming?a.effect.getComputedTiming():{};return a.playState==='running'&&t.iterations!==Infinity}).map(function(a){var e=a.effect&&a.effect.target;return (a.animationName||a.transitionProperty||'anim')+'@'+(e?(e.id||e.className||e.tagName):'')})};"""
 async def run(pg, name, js, wait=3000):
     await pg.evaluate("__af.fr=[];__af.first=0;__af.t0=performance.now();__af.on=true;" + js)
-    t = await pg.evaluate("""(async function(lim){var t0=__af.t0,seen=[];while(performance.now()-t0<lim){await new Promise(r=>requestAnimationFrame(r));var r=__afRun();r.forEach(x=>{if(seen.indexOf(x)<0) seen.push(x)});if(!r.length&&performance.now()-t0>60) break}
-      __af.on=false;var fr=__af.fr.slice().sort((a,b)=>a-b),n=fr.length;return {settle:Math.round(performance.now()-t0),first:Math.round(__af.first),n:n,med:n?Math.round(fr[n>>1]):0,max:n?Math.round(fr[n-1]):0,j33:fr.filter(x=>x>33).length,j50:fr.filter(x=>x>50).length,anims:seen.slice(0,6)}})(%d)""" % wait)
+    t = await pg.evaluate("""(async function(lim){var t0=__af.t0,seen=[],lastR=[];while(performance.now()-t0<lim){await new Promise(r=>requestAnimationFrame(r));var r=__afRun();r.forEach(x=>{if(seen.indexOf(x)<0) seen.push(x)});if(r.length) lastR=[Math.round(performance.now()-t0)].concat(r.slice(0,5));if(!r.length&&performance.now()-t0>60) break}
+      __af.on=false;var fr=__af.fr.slice().sort((a,b)=>a-b),n=fr.length;return {settle:Math.round(performance.now()-t0),first:Math.round(__af.first),n:n,med:n?Math.round(fr[n>>1]):0,max:n?Math.round(fr[n-1]):0,j33:fr.filter(x=>x>33).length,j50:fr.filter(x=>x>50).length,anims:seen.slice(0,6),last:lastR}})(%d)""" % wait)
     print('ANIM %-26s settle %4d ms, first frame %3d ms, frames %3d (median %2d ms, slowest %3d ms, >33ms %d, >50ms %d) %s' % (name, t['settle'], t['first'], t['n'], t['med'], t['max'], t['j33'], t['j50'], t['anims']))
+    print('     last still running:', t['last'])
     await pg.wait_for_timeout(250)
     return t
 
