@@ -1,0 +1,36 @@
+name: Build 339 check (tests, full page check, animation frames)
+
+# Runs only on the check branch, before the same commits go to the work branch that builds the APK.
+# Pictures and results are printed into the log. No APK, no release.
+on:
+  push:
+    branches: [claude/b339-check]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: app.js matches its parts
+        run: python3 tools/join_js.py --check
+      - name: Animation frames
+        run: python tests/ui/shot_339.py
+      - name: Full page check (every page, both phones, 310 px)
+        run: python tests/ui/shot_audit321.py | grep -v '^SHOT'
+      - name: Page memory-leak test
+        run: python tests/ui/test_leak.py
+      - name: UI tests on the minified app.js
+        run: |
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py 2>&1 | tail -60

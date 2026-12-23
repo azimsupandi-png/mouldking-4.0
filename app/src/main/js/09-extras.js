@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:339,items:[["better","My models moves instead of jumping, as Azim picked (sketch 7, ideas 1 and 2): when you delete a model, its card fades and shrinks and the cards under it slide into the gap; Model settings from a card's menu grows out of that card. Animations Off in Settings turns both off."]]},
     {b:338,items:[["fix","Changing model while hubs are connected: the old model's hubs are disconnected first, then the new model's hubs are connected."],["fix","Tilt meter on the sideways board: the clear button no longer sits on the Ring button."]]},
     {b:337,items:[["better","Faster tab light: the light under the tabs reaches the new tab and flashes in about half the time. It looks the same."]]},
     {b:336,items:[["better","Faster: the Drive board and the Models cards are all in within about half a second (was about one second). Opening a page under Settings or Home no longer moves the tab light again after the page slides in. Nothing else looks different."]]},
