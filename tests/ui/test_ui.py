@@ -2904,17 +2904,10 @@ async def t_pro2(b):
       return [document.querySelectorAll('.mc-ghost').length,[...document.querySelectorAll('#mList > *,#scrModels > .m-bkl')].filter(e=>e.getAnimations().length).length]})()""")
     check('339 Animations Off: Delete shows no fading copy and no sliding', r == [0, 0], r)
     await pg.evaluate("document.querySelector('.undo-t .btn').click()"); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("""(function(){var cs=[...document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)')],i=cs.findIndex(c=>c.classList.contains('v2on'));mk6ModelMenu(Math.max(0,i));
-      document.querySelector('.mm-pop [data-a=set]').click();return [document.documentElement.getAttribute('data-v'),document.querySelectorAll('.mc-grow,.mc-grow-bg').length]})()""")
-    check('339 Animations Off: Model settings from the card menu opens with no growing card', r == ['medit', 0], r)
-    await pg.evaluate("__t.store.prefs.anim='on';mk6Go('models')"); await pg.wait_for_timeout(900)
+    await pg.evaluate("__t.store.prefs.anim='on'")
     r = await pg.evaluate("""(function(){var a=__t.store.active;var cs=[...document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)')],i=cs.findIndex(c=>c.classList.contains('v2on'));mk6ModelMenu(Math.max(0,i));
-      document.querySelector('.mm-pop [data-a=set]').click();var o=document.querySelector('.mc-grow');
-      return [document.documentElement.getAttribute('data-v'),!!o,document.querySelectorAll('.mc-grow-bg').length,!!(o&&o.querySelector('.v2-mcard b')),__t.store.active===a]})()""")
-    check('339 Model settings from the card menu: the card grows into the page', r == ['medit', True, 1, True, True], r)
-    await pg.wait_for_timeout(900)
-    r = await pg.evaluate("[document.querySelectorAll('.mc-grow,.mc-grow-bg').length,document.documentElement.getAttribute('data-v')]")
-    check('339 Model settings: the growing card is gone after 0.9 s and the page stays', r == [0, 'medit'], r)
+      document.querySelector('.mm-pop [data-a=set]').click();return [document.documentElement.getAttribute('data-v'),document.querySelectorAll('.mc-grow,.mc-grow-bg').length,__t.store.active===a]})()""")
+    check('340 Model settings from the card menu opens straight away, with no growing card (Azim took it out)', r == ['medit', 0, True], r)
     await pg.evaluate("if(window.__an339===undefined) delete __t.store.prefs.anim; else __t.store.prefs.anim=window.__an339;mk6Go('models')"); await pg.wait_for_timeout(300)
     # P9
     await pg.evaluate("window.__calls.length=0;mk6Go('settings');var e=document.getElementById('sNew');e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));document.getElementById('sHC').click();document.getElementById('sHC').click()")

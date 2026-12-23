@@ -8995,7 +8995,7 @@ try{
     qr:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M16 12h1"/><path d="M12 21v-1"/>',
     dup:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     del:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
-  // ---- build 339 (Azim picked sketch 7.1 and 7.2): My models moves instead of jumping ----
+  // ---- build 339 (Azim picked sketch 7.1; 7.2, the card growing into Model settings, was taken out again in build 340) ----
   // 7.1 Delete: the deleted card fades and shrinks, the cards and the rows under them slide into the gap (idea: formkit/auto-animate, MIT).
   //     The list itself changes at once (Undo and the tests see the new list straight away); only the look catches up, in under half a second.
   function mcKey(c){return c.classList.contains('v2-madd')?'+add':c.getAttribute('data-pid')}
@@ -9015,21 +9015,6 @@ try{
     document.body.appendChild(g);var done=function(){if(g.parentNode) g.remove()};
     try{var a=g.animate([{opacity:1,transform:'scale(.95)',boxShadow:'0 0 0 2px rgba(226,75,74,.9)'},{opacity:0,transform:'scale(.88)',boxShadow:'0 0 0 2px rgba(226,75,74,.45)'}],{duration:170,easing:'ease-in',fill:'forwards'});a.onfinish=done}catch(_){done()}
     setTimeout(done,700)}
-  // 7.2 Model settings from the card menu: the card grows into the page (idea: View Transitions, WICG). A plain tap still opens Drive, as before.
-  function mcGrow(card){if(rmOn()||!card.animate) return null;var r=card.getBoundingClientRect();if(!r.width) return null;var c=mcClone(card);
-    return function(){if(V2.v!=='medit') return;
-      var sec=document.querySelector('main > section.model'),tgt=sec?[].filter.call(sec.children,function(e){return e.getClientRects().length&&e.getBoundingClientRect().height>40})[0]:null;
-      var tr=tgt?tgt.getBoundingClientRect():{left:12,top:80,width:innerWidth-24,height:160};
-      var pl=$('#v2Pill'),top=pl?pl.getBoundingClientRect().bottom+6:56;
-      var bg=document.createElement('div');bg.className='mc-grow-bg';bg.style.cssText='position:fixed;left:0;right:0;bottom:0;top:'+top+'px;z-index:8990;pointer-events:none;background:var(--bg,#12161A)';
-      var ov=document.createElement('div');ov.className='mc-grow';ov.setAttribute('aria-hidden','true');
-      ov.style.cssText='position:fixed;z-index:9000;overflow:hidden;pointer-events:none;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.45);left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
-      c.style.margin='0';c.style.width='100%';c.style.height='100%';c.style.boxSizing='border-box';ov.appendChild(c);
-      document.body.appendChild(bg);document.body.appendChild(ov);
-      var D=320,E='cubic-bezier(.65,0,.35,1)',h1=Math.max(tr.height,r.height),end=function(){if(ov.parentNode) ov.remove();if(bg.parentNode) bg.remove()};
-      try{var a=ov.animate([{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:1},{opacity:1,offset:.6},{left:tr.left+'px',top:tr.top+'px',width:tr.width+'px',height:h1+'px',opacity:0}],{duration:D,easing:E,fill:'forwards'});
-        bg.animate([{opacity:1},{opacity:0,offset:.8},{opacity:0}],{duration:D,easing:E,fill:'forwards'});a.onfinish=end}catch(_){end()}
-      setTimeout(end,D+500)}}
   var MM=null;
   function mmClose(){if(!MM) return;MM.card.classList.remove('mm-on');MM.dim.remove();MM.pop.remove();document.removeEventListener('keydown',MM.esc);MM=null}
   function mmOpen(card,p,kb){mmClose();if(V2.v!=='models') return;
@@ -9048,7 +9033,7 @@ try{
     var armed=0;
     pop.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');
       if(a==='pin'){if(p.cfg){p.cfg.fav=!p.cfg.fav;save();feedback('tick')}mmClose();v2Models();return}
-      if(a==='set'){var gr=mcGrow(card);mmClose();if(p.id!==store.active) switchProfile(p.id);v2Go('medit');if(gr) gr();return}
+      if(a==='set'){mmClose();if(p.id!==store.active) switchProfile(p.id);v2Go('medit');return} // build 340: no growing card (Azim: not to his taste)
       if(a==='qr'){mmClose();if(p.id!==store.active) switchProfile(p.id);if(window.mk6QrShow) window.mk6QrShow();return}
       if(a==='dup'){mmClose();if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
         var cp={id:uid(),name:(p.name||'Model')+' copy',cfg:sanitizeCfg(JSON.parse(JSON.stringify(p.cfg||{})))};if(cp.cfg) cp.cfg.fav=false;
@@ -12000,6 +11985,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:340,items:[["better","Model settings opens straight away again from a card's menu: the growing card from build 339 is gone, as Azim asked. Deleting a model still slides the other cards into the gap."]]},
     {b:339,items:[["better","My models moves instead of jumping, as Azim picked (sketch 7, ideas 1 and 2): when you delete a model, its card fades and shrinks and the cards under it slide into the gap; Model settings from a card's menu grows out of that card. Animations Off in Settings turns both off."]]},
     {b:338,items:[["fix","Changing model while hubs are connected: the old model's hubs are disconnected first, then the new model's hubs are connected."],["fix","Tilt meter on the sideways board: the clear button no longer sits on the Ring button."]]},
     {b:337,items:[["better","Faster tab light: the light under the tabs reaches the new tab and flashes in about half the time. It looks the same."]]},

@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:340,items:[["better","Model settings opens straight away again from a card's menu: the growing card from build 339 is gone, as Azim asked. Deleting a model still slides the other cards into the gap."]]},
     {b:339,items:[["better","My models moves instead of jumping, as Azim picked (sketch 7, ideas 1 and 2): when you delete a model, its card fades and shrinks and the cards under it slide into the gap; Model settings from a card's menu grows out of that card. Animations Off in Settings turns both off."]]},
     {b:338,items:[["fix","Changing model while hubs are connected: the old model's hubs are disconnected first, then the new model's hubs are connected."],["fix","Tilt meter on the sideways board: the clear button no longer sits on the Ring button."]]},
     {b:337,items:[["better","Faster tab light: the light under the tabs reaches the new tab and flashes in about half the time. It looks the same."]]},
