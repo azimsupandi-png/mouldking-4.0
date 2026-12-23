@@ -7963,6 +7963,16 @@ async def t_b324_c1(b):
     await pg.evaluate("document.querySelector('#micTilt .mic-x:not(.mic-gear)').click()"); await pg.wait_for_timeout(200)
     # the app writes its settings when it goes to the background (window.mk6Flush), as Android does before a restart
     await pg.evaluate("window.mk6Flush&&window.mk6Flush();sessionStorage.setItem('mk6noseed','1')")
+    # Chromium hands localStorage writes to its storage process a moment later; a reload at once can read the older copy
+    # (build 338: flaky three times on Dec 23): wait until a second page of the same origin reads the choice, as 325 does
+    await pg.wait_for_timeout(1500)
+    p2 = await ctx.new_page()
+    await p2.goto('file://' + os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'licenses', 'material-symbols.txt'))
+    for _ in range(40):
+        if await p2.evaluate("(function(){try{var j=JSON.parse(localStorage.getItem('mk6v2')||'{}');var p=(j.profiles||[]).find(function(q){return q.id===j.active});return !!(p&&p.cfg.mitilt&&p.cfg.mitilt.u&&p.cfg.mitilt.u[0]===-1&&p.cfg.hubT[0]===31)}catch(e){return false}})()"):
+            break
+        await p2.wait_for_timeout(250)
+    await p2.close()
     await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__t.C.mitilt.u[0],__t.C.hubT[0]]")
     check('324 Tilt setting and the C1 hub type stay after a restart', r == [-1, 31], r)
