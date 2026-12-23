@@ -2,6 +2,9 @@ name: Build 338 pictures (Tilt meter buttons)
 
 # Pictures only (no APK, no release), printed into the log.
 on:
+  push:
+    branches: [claude/project-thread-uq0low]
+    paths: ['tests/ui/shot_338.py', '.github/workflows/shot-338.yml']
   workflow_dispatch:
     inputs:
       tag:

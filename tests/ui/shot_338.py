@@ -7,7 +7,7 @@ src = open(os.path.join(HERE, 'test_ui.py'), encoding='utf-8').read().rsplit('as
 g = {'__file__': os.path.join(HERE, 'test_ui.py'), '__name__': 'shots'}
 exec(compile(src, 'test_ui.py', 'exec'), g)
 OUT = os.path.join(HERE, 'shots'); os.makedirs(OUT, exist_ok=True)
-TAG = sys.argv[1] if len(sys.argv) > 1 else 'now'
+TAG = (sys.argv[1] if len(sys.argv) > 1 else '') or 'before'
 SIZES = {'oppo-land': (924, 413, 3), 'redmi-land': (873, 393, 2.75), 'oppo-port': (413, 924, 3), 'redmi-port': (393, 873, 2.75), 'narrow-port': (310, 690, 2)}
 E = ",'','','','','','','','','','','',''"
 SEED = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:["
