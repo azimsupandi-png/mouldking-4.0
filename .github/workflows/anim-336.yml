@@ -1,0 +1,26 @@
+name: Animation check (all main animations, CPU slowed 4x)
+
+# Measures only (no APK, no release): prints ANIM lines into the log.
+on:
+  push:
+    branches: [claude/project-thread-uq0low]
+    paths: ['tests/ui/shot_anim336.py', '.github/workflows/anim-336.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  anim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Measure
+        run: python tests/ui/shot_anim336.py
