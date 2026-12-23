@@ -3306,8 +3306,8 @@ html.es-on #boardGrid > .bdw:not(.v2-es){filter:saturate(.35) brightness(.72);tr
 @media (orientation:landscape){#boardGrid:not(.bd-okh):not(.bd-in) > .bdw{opacity:0}}
 @media (orientation:portrait){#boardGrid:not(.bd-okv):not(.bd-in) > .bdw{opacity:0}}
 #boardGrid.bd-in > .bdw{will-change:transform,opacity}
-#boardGrid.bd-in > .bdw.bd-on::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 2px rgba(235,240,248,.7),0 0 16px 2px rgba(235,240,248,.28);opacity:0;animation:bdPulse .5s ease-out both;will-change:opacity}
-#boardGrid.bd-in > .bdw.bd-on{animation:bdIn .42s cubic-bezier(.22,.8,.3,1) both}
+#boardGrid.bd-in > .bdw.bd-on::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 2px rgba(235,240,248,.7),0 0 16px 2px rgba(235,240,248,.28);opacity:0;animation:bdPulse .32s ease-out both;will-change:opacity}
+#boardGrid.bd-in > .bdw.bd-on{animation:bdIn .3s cubic-bezier(.22,.8,.3,1) both}
 html:not(.dash) #boardGrid.bd-in > .bdw.bd-on{--bdx:0px;--bdy:-16px}
 html.dash #boardGrid.bd-in > .bdw.bd-on{--bdx:-26px;--bdy:0px}
 @keyframes bdIn{from{opacity:0;transform:translate(var(--bdx),var(--bdy))}to{opacity:1;transform:none}}
@@ -3316,7 +3316,7 @@ html.dash #boardGrid.bd-in > .bdw.bd-on{--bdx:-26px;--bdy:0px}
    drawn just outside the frame on its own layer was cut away and never showed. Now the metal frame itself lights up instead,
    in portrait and landscape alike: a silver edge and glow drawn by the widget's own filter, which its clipping does not cut. */
 html #boardGrid.bd-in > .bdw.bd-on::after{content:none}
-html #boardGrid.bd-in > .bdw.bd-on{animation:bdIn .42s cubic-bezier(.22,.8,.3,1) both,bdGlow .5s ease-out both}
+html #boardGrid.bd-in > .bdw.bd-on{animation:bdIn .3s cubic-bezier(.22,.8,.3,1) both,bdGlow .32s ease-out both}
 @keyframes bdGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(235,240,248,0)) drop-shadow(0 0 0 rgba(235,240,248,0)) drop-shadow(0 0 0 rgba(235,240,248,0))}
   30%{filter:drop-shadow(0 0 1px rgba(235,240,248,.95)) drop-shadow(0 0 1.5px rgba(235,240,248,.8)) drop-shadow(0 0 10px rgba(235,240,248,.4))}}
 html.es-hit #esFlash{animation:esFl .95s ease-out both}
@@ -3350,15 +3350,15 @@ main .wr-head #unU,main .wr-head #unR,.wr-head .un-dk{width:36px!important;heigh
 @media (prefers-reduced-motion:no-preference){
 #nhWeek.wk-grow .nh-wkb span{transform-origin:bottom;animation:wkGrow .6s cubic-bezier(.25,1.35,.5,1) both}
 @keyframes wkGrow{from{transform:scaleY(0)}to{transform:none}}
-#mList .v2-mcard.mc-on{animation:mcIn .42s cubic-bezier(.22,.8,.3,1) both}
-#mList .v2-mcard.mc-on::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 2px rgba(235,240,248,.75),inset 0 0 18px 2px rgba(235,240,248,.22);opacity:0;animation:bdPulse .5s ease-out both}
+#mList .v2-mcard.mc-on{animation:mcIn .3s cubic-bezier(.22,.8,.3,1) both}
+#mList .v2-mcard.mc-on::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 2px rgba(235,240,248,.75),inset 0 0 18px 2px rgba(235,240,248,.22);opacity:0;animation:bdPulse .32s ease-out both}
 @keyframes mcIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
 /* fix on build 250 (MK6-duet): the My Models card pulse was a second ring drawn inside the card's frame; now the card's own
    frame lights up instead, the same silver edge and glow as the Dashboard widgets. */
 html #mList .v2-mcard.mc-on::after{content:none}
-html #mList .v2-mcard.mc-on{animation:mcIn .42s cubic-bezier(.22,.8,.3,1) both,bdGlow .5s ease-out both}
+html #mList .v2-mcard.mc-on{animation:mcIn .3s cubic-bezier(.22,.8,.3,1) both,bdGlow .32s ease-out both}
 /* the New model tile has no fill, so a filter glow would blur its words; its dashed frame lights up with a shadow on the frame instead */
-html #mList .v2-mcard.v2-madd.mc-on{animation:mcIn .42s cubic-bezier(.22,.8,.3,1) both,mdGlow .5s ease-out both}
+html #mList .v2-mcard.v2-madd.mc-on{animation:mcIn .3s cubic-bezier(.22,.8,.3,1) both,mdGlow .32s ease-out both}
 @keyframes mdGlow{0%,100%{box-shadow:0 0 0 0 rgba(235,240,248,0),0 0 0 0 rgba(235,240,248,0)}
   30%{box-shadow:0 0 0 1px rgba(235,240,248,.85),0 0 10px 0 rgba(235,240,248,.4)}}
 /* My Models (MK6-duet, Azim 13 Dec): no colour bar on top and no coloured ring on the model in use; every card wears the same

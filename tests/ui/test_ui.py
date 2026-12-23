@@ -7436,6 +7436,40 @@ async def t_b317_servo(b):
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 
+async def t_b336_fast(b):
+    """Build 336 (Azim: "Check animation, a bit slow", "Check semua", then "Percepatkan"): the Drive board and the Models
+    cards are all in within about 0.6 s (was about 1.2 s), and a sub page keeps its tab light still (no spring and no pop
+    after the page slides in)."""
+    for w, h in ((413, 924), (393, 873)):
+        ctx = await b.new_context(viewport={'width': w, 'height': h})
+        pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+        await pg.add_init_script(STUB)
+        await pg.goto(HTML + '?mk6test')
+        await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();localStorage.setItem('mk6hint_plus','1');document.querySelectorAll('.hint1').forEach(h=>h.remove())")
+        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(600)
+        t = await pg.evaluate("""(async function(){var g=document.getElementById('boardGrid'),t0=performance.now(),seen=false;mk6Go('drive');
+          while(performance.now()-t0<2500){await new Promise(r=>requestAnimationFrame(r));if(g.classList.contains('bd-in')) seen=true;else if(seen) break}
+          return [seen,Math.round(performance.now()-t0)]})()""")
+        check('336 Drive board in within 0.75 s at %dx%d' % (w, h), t[0] and t[1] <= 750, t)
+        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(600)
+        t = await pg.evaluate("""(async function(){var l=document.getElementById('mList'),t0=performance.now(),seen=false;mk6Go('models');
+          while(performance.now()-t0<2500){await new Promise(r=>requestAnimationFrame(r));var n=l.querySelectorAll('.mc-on,.mc-wait').length;if(n) seen=true;else if(seen) break}
+          return [seen,Math.round(performance.now()-t0),[...l.querySelectorAll('.v2-mcard')].every(c=>+getComputedStyle(c).opacity===1)]})()""")
+        check('336 Models cards in within 0.75 s and fully shown at %dx%d' % (w, h), t[0] and t[1] <= 750 and t[2], t)
+        await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(1500)
+        p0 = await pg.evaluate("mk6Light().pulses")
+        await pg.evaluate("mk6Go('s-hub')"); await pg.wait_for_timeout(120)
+        r = await pg.evaluate("[mk6Light().run,mk6Light().ring]")
+        await pg.wait_for_timeout(700)
+        check('336 a sub page keeps the tab light still (no spring, no pop) at %dx%d' % (w, h), r == [False, True] and await pg.evaluate("mk6Light().pulses") == p0, [r, p0, await pg.evaluate("mk6Light().pulses")])
+        await pg.evaluate("document.querySelector('#tabbar [data-tab=home]').click()"); await pg.wait_for_timeout(1500)
+        check('336 a real tab change still springs and pops once at %dx%d' % (w, h), await pg.evaluate("mk6Light().pulses") == p0 + 1, await pg.evaluate("mk6Light().pulses"))
+        check('336 no page errors at %dx%d' % (w, h), pg.errors == [], pg.errors)
+        await ctx.close()
+
+
 async def t_b335_c1fix(b):
     """Build 335 (Azim's check of 333, then "Bina 335" on sketch mi-335): Hubs & names Type has Mi Builder C1 and a hub
     named Mi_Builder_C stays a C1 (no swap to Mi Robot Builder); "error:2" from the link names Hub 3 in the top pill,
@@ -8023,7 +8057,7 @@ async def t_b318_uni(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)

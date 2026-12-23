@@ -11936,6 +11936,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:336,items:[["better","Faster: the Drive board and the Models cards are all in within about half a second (was about one second). Opening a page under Settings or Home no longer moves the tab light again after the page slides in. Nothing else looks different."]]},
     {b:335,items:[["fix","Hubs & names: Type has Mi Builder C1. A hub whose Bluetooth name is Mi_Builder_C stays a C1 (it no longer turns into a Mi Robot Builder and back after a restart), so Custom joysticks get all four C1 outputs."],["better","When one hub does not answer, the top pill names it (for example Hub 3 \u00b7 C1 failed), its ring turns red and a message says what to do. Every hub still stops."],["fix","Connect hubs \u203a Find: a hub already in a row stays there, and when all three rows are taken the app asks which hub it replaces (it used to replace Hub 1 without asking)."]]},
     {b:334,items:[["fix","Mi hubs (01, 03 and C1): when a hub connects, the app now stops it and switches it to control mode first, as the official app\u2019s Controller does. A hub left in program mode (for example after a Drums or Music Play in build 331 or 332) takes the joystick again. Nothing on screen changes."]]},
     {b:333,items:[["better","Sound is gone, as Azim asked: the Horn, Sounds, Drums and Music widgets and the Speaker volume in Settings \u203a Hubs are removed for good. A board that had them opens without them; its other widgets stay where they were."]]},
@@ -13102,7 +13103,9 @@ return API;
       if(a===to&&tr===TR) return;TR=tr;from=bx;to=a;due=true;kick()}
     function sync(jump){var on=tb.querySelector('button[data-tab][aria-pressed="true"],#tabPlus[aria-pressed="true"]');sv.style.display=on&&on.offsetParent?'':'none';if(on&&on.offsetParent&&!drag) aim(on,jump)}
     window.mk6Light=function(){return {ax:ax,bx:bx,to:to,run:run,ring:Math.abs(ax-bx)<0.5,r:R,pulses:np}};
-    new MutationObserver(function(){sync(false)}).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+    // build 336 (Azim: "Percepatkan"): a sub page keeps its tab, so the light stays put there (no spring and no pop after the page slides in)
+    var lastOn=null;
+    new MutationObserver(function(){var on=tb.querySelector('button[data-tab][aria-pressed="true"],#tabPlus[aria-pressed="true"]');var same=!!on&&on===lastOn;lastOn=on;sync(same)}).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
     var lw=0;window.addEventListener('resize',function(){var w=tb.clientWidth+'x'+tb.clientHeight;if(w===lw) return;lw=w;if(!run) sync(true)});
     setTimeout(function(){sync(true)},0);uiEvery(function(){if(!run&&!drag) sync(true)},2000);
     // drag the light along the bar
@@ -14157,11 +14160,11 @@ return API;
     function play(){var l=$('#mList');if(!l||rmOn()) return;tms.forEach(clearTimeout);tms=[];
       var cs=[].filter.call(l.querySelectorAll('.v2-mcard'),function(c){return c.getClientRects().length}).map(function(c){var r=c.getBoundingClientRect();return [c,Math.round(r.top/20),r.left]})
         .filter(function(x){return x[1]*20<innerHeight+40}).sort(function(a,b){return (a[1]-b[1])||(a[2]-b[2])});
-      var n=cs.length,st=n>1?Math.min(80,560/(n-1)):0;
+      var n=cs.length,st=n>1?Math.min(35,240/(n-1)):0; // build 336 (Azim: "Percepatkan"): all cards in within about half a second
       [].forEach.call(l.querySelectorAll('.v2-mcard.mc-wait'),function(c){if(!cs.some(function(x){return x[0]===c})) c.classList.remove('mc-wait')});
       cs.forEach(function(x){x[0].classList.remove('mc-on');x[0].classList.add('mc-wait')});
-      cs.forEach(function(x,i){tms.push(setTimeout(function(){x[0].classList.remove('mc-wait');void x[0].offsetWidth;x[0].classList.add('mc-on');tms.push(setTimeout(function(){x[0].classList.remove('mc-on')},560))},Math.round(i*st)))});
-      tms.push(setTimeout(function(){cs.forEach(function(x){x[0].classList.remove('mc-wait')})},1400))}
+      cs.forEach(function(x,i){tms.push(setTimeout(function(){x[0].classList.remove('mc-wait');void x[0].offsetWidth;x[0].classList.add('mc-on');tms.push(setTimeout(function(){x[0].classList.remove('mc-on')},380))},Math.round(i*st)))});
+      tms.push(setTimeout(function(){cs.forEach(function(x){x[0].classList.remove('mc-wait')})},800))}
     new MutationObserver(function(){var v=R.getAttribute('data-v');if(v==='models'&&was!=='models') requestAnimationFrame(play);was=v}).observe(R,{attributes:true,attributeFilter:['data-v']});
     // build 266: back to upright from the sideways board (the page stays Models while the board shows), the cards step in again.
     // They are held back in the resize itself, before the first upright frame is painted, so none shows still first.
@@ -14191,9 +14194,9 @@ return API;
         .sort(function(p,q){return (p.e-q.e)||(p.o-q.o)}).map(function(x){return x.w});
       W.forEach(function(w){w.classList.remove('bd-on');w.classList.add('bd-wait')});
       g.classList.add('bd-in');g.classList.remove('bd-pre');clearTimeout(pre);
-      var n=W.length,step=n>1?Math.min(70,560/(n-1)):0; // last widget starts by 0.56 s and ends by 1 s
+      var n=W.length,step=n>1?Math.min(35,240/(n-1)):0; // build 336 (Azim: "Percepatkan"): last widget starts by 0.24 s and ends by about 0.55 s
       W.forEach(function(w,i){tms.push(setTimeout(function(){if(me!==gen) return;w.classList.remove('bd-wait');void w.offsetWidth;w.classList.add('bd-on')},Math.round(i*step)))});
-      clr=setTimeout(function(){if(me!==gen) return;okNow();g.classList.remove('bd-in');W.forEach(function(w){w.classList.remove('bd-on','bd-wait')});W=[]},Math.round((n-1)*step)+480)}
+      clr=setTimeout(function(){if(me!==gen) return;okNow();g.classList.remove('bd-in');W.forEach(function(w){w.classList.remove('bd-on','bd-wait')});W=[]},Math.round((n-1)*step)+340)}
     var dsh=R.classList.contains('dash');
     new MutationObserver(function(){var v=R.getAttribute('data-v'),d=R.classList.contains('dash');
       // build 244: turning the phone sideways (or back) also brings the board in
@@ -14201,7 +14204,7 @@ return API;
       if((v==='drive'&&was!=='drive')||(d!==dsh&&(d||v==='drive'))) hold();was=v;dsh=d}).observe(R,{attributes:true,attributeFilter:['data-v','class']});
     function hold(){if(rmOn()){okAll();return}stop();g.classList.add('bd-pre');clearTimeout(pre);pre=setTimeout(function(){g.classList.remove('bd-pre');if(!g.classList.contains('bd-in')) okNow()},1500);wait()}
     var lastL=innerWidth>innerHeight;window.addEventListener('resize',function(){var l=innerWidth>innerHeight;if(l!==lastL){lastL=l;if(R.getAttribute('data-v')==='drive'||R.classList.contains('dash')) hold();else okNow()}});
-    function wait(){clearTimeout(settle);settle=setTimeout(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){rise()})})},90)}
+    function wait(){clearTimeout(settle);settle=setTimeout(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){rise()})})},40)}
     window.addEventListener('resize',function(){if(g.classList.contains('bd-pre')) wait()});
     window.mk6Rise=rise})();
   // build 242: E-Stop hits hard: the screen edge flashes red, the widgets shake and then dim
