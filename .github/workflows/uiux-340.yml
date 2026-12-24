@@ -1,0 +1,29 @@
+name: UI/UX check of build 340 (pictures and numbers only)
+
+# Read-only look at build 340: no APK, no release. Results are printed into the log.
+on:
+  push:
+    branches: [claude/project-thread-d9wjxi]
+    paths: ['tests/uiux340/**', '.github/workflows/uiux-340.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install Playwright (Chromium)
+        run: |
+          cd tests/uiux340 && npm init -y >/dev/null && npm i playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Look at every page
+        run: |
+          cd tests/uiux340 && node audit.js
+          echo "RESJSON $(base64 -w0 res.json)"
+          for f in out/*.jpg; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
