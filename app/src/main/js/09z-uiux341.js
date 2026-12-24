@@ -1,6 +1,7 @@
 
 // ---- Build 341 (Azim: "Buat 1,2 & 3", from the approved sketches in mk6-uiux-340/lakaran) ----
-// Fix 2: dial and gauge text (SVG) is never drawn smaller than 12 px on screen, whatever the widget size.
+// Build 342: the build 341 floor that drew dial and meter text (SVG) at 12 px or more is gone: it made the text
+//   overlap its arc and the XY pad labels in Azim's board (photos Dec 24). Widget drawings are back to their 340 sizes.
 // Fix 3: the text symbols used as icons (battery, timer, arrows, stop square, tick, cross, warning) are drawn with Lucide.
 //        The symbol stays in the text (inside the icon's <title>), so code that reads textContent sees the same words.
 (function(){
@@ -43,27 +44,13 @@
     while((n=w.nextNode())) if(RX.test(n.nodeValue)) a.push(n);
     a.forEach(swapText);
   }
-  // SVG text: rendered size = font size x the drawing's scale on screen.
-  var pend=[],raf=0;
-  function floorText(t){
-    if(!t.isConnected) return;var sv=t.ownerSVGElement;if(!sv||!sv.getScreenCTM) return;var m=sv.getScreenCTM();if(!m) return;
-    var k=Math.abs(m.a);if(!k) return;
-    var base=t.__uxfs;if(base==null){t.style.fontSize='';base=parseFloat(getComputedStyle(t).fontSize)||0;t.__uxfs=base}
-    if(!base) return;
-    if(base*k<11.95) t.style.fontSize=(12/k).toFixed(2)+'px';else if(t.style.fontSize) t.style.fontSize='';
-  }
-  function run(){raf=0;var a=pend;pend=[];a.forEach(function(x){
-    if(x.nodeType===1){if(x.tagName==='text'||x.tagName==='tspan') floorText(x);else if(x.querySelectorAll){var q=x.querySelectorAll('text');for(var i=0;i<q.length;i++) floorText(q[i])}}})}
-  function queue(n){pend.push(n);if(!raf) raf=requestAnimationFrame(run)}
   function start(){
-    swapIn(document.body);queue(document.body);
+    swapIn(document.body);
     try{new MutationObserver(function(ms){
       for(var i=0;i<ms.length;i++){var r=ms[i];
         if(r.type==='characterData'){if(RX.test(r.target.nodeValue||'')) swapText(r.target);continue}
-        for(var j=0;j<r.addedNodes.length;j++){var n=r.addedNodes[j];swapIn(n);if(n.nodeType===1&&(n.namespaceURI===SVGNS||n.querySelector&&n.querySelector('text'))) queue(n)}}
+        for(var j=0;j<r.addedNodes.length;j++) swapIn(r.addedNodes[j])}
     }).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(_){}
-    try{new MutationObserver(function(){queue(document.body)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-v']})}catch(_){}
-    window.addEventListener('resize',function(){queue(document.body)});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start);else start();
 })();

@@ -3634,6 +3634,10 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
 .lcx{display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;vertical-align:-.16em;margin:0 .1em;line-height:1}
 .lcx svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .lcx.f svg{fill:currentColor}
+/* ===== Build 342 (Azim's photos, Dec 24) =====
+   Drag in edit mode: widgets that switch channel pairs by a sideways swipe carry an inline touch-action:pan-y, which beat
+   the edit rule, so a finger moving a little up or down made the browser scroll and cancel the drag (widget let go). */
+:root.dash .dw.dw-ed{touch-action:none!important}
 </style>
 </head>
 <body>

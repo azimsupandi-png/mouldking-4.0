@@ -14,8 +14,8 @@ const G = { // landscape grid 48 x 24 (g), upright grid 24 x 48 (gp)
   ab: [[0, 6, 12, 18], [0, 0, 12, 14]], e: [[12, 12, 12, 12], [0, 32, 12, 12]], f: [[24, 12, 12, 12], [12, 32, 12, 12]], cd: [[36, 6, 12, 18], [12, 0, 12, 14]] };
 const W_ = (o, k) => Object.assign(o, { g: G[k][0], gp: G[k][1] });
 const B = [
-  W_({ k: 'i', c: 0, w: 1, lbl: 'Left wheel' }, 'a'), W_({ k: 'f', c: 1, w: 1, lbl: 'Right wheel' }, 'b'),
-  W_({ k: 'f', c: 3, w: 1, lbl: 'Scoop' }, 'd'), W_({ k: 'i', c: 2, w: 1, lbl: 'Arm' }, 'c'),
+  W_({ k: 'i', c: 0, hz: 1, w: 1, lbl: 'Left wheel' }, 'a'), W_({ k: 'f', c: 1, w: 1, lbl: 'Right wheel' }, 'b'),
+  W_({ k: 'f', c: 3, w: 1, lbl: 'Scoop' }, 'd'), W_({ k: 'i', c: 2, hz: 1, w: 1, lbl: 'Arm' }, 'c'),
   W_({ k: 'xy', c: 0, d: 1, w: 1, sw: 1, lbl: 'Left wheel / Right wheel' }, 'ab'), W_({ k: 'n', c: 4, w: 1, lbl: 'Winch' }, 'e'),
   W_({ k: 'n', c: 5, w: 1, lbl: 'Lights' }, 'f'), W_({ k: 'xy', c: 2, d: 3, w: 1, sw: 1, lbl: 'Arm / Scoop' }, 'cd')];
 const SEED = "localStorage.setItem('mk6v2'," + JSON.stringify(JSON.stringify({ active: 'm1', profiles: [{ id: 'm1', name: 'My board',
@@ -34,7 +34,8 @@ const shot = async (pg, n, full) => { const f = path.join(OUT, n + '.jpg'); awai
       await pg.addInitScript(cfg.STUB + SEED);
       await pg.route('**/*', q => q.request().url().startsWith('http') ? q.abort() : q.continue());
       await pg.goto(HTML); await pg.waitForFunction('window.mk6Ready===true', null, { timeout: 15000 });
-      await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove());mk6Go('drive')");
+      await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove());window.MK6Bridge.send=function(){};mk6Go('home');var hc=document.getElementById('hubConn');hc&&hc.click();onHubState('ready')");
+      await pg.waitForTimeout(700); await pg.evaluate("mk6Go('drive')");
       await pg.waitForTimeout(1500);
       await shot(pg, V + '-' + sz + '-drive', !land);
       // widget text that spills out of its drawing or sits on another text
@@ -56,12 +57,9 @@ const shot = async (pg, n, full) => { const f = path.join(OUT, n + '.jpg'); awai
         const tap = async (x, y) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await pg.waitForTimeout(60); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(500); };
         const ctr = sel => pg.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, sel);
         const editing = () => pg.evaluate(() => !!document.querySelector('.dw.dw-ed'));
-        let c = await ctr('#dbEdit'); r.edit = [];
-        if (c) { await tap(c[0], c[1]); r.edit.push(await editing()); await shot(pg, V + '-' + sz + '-edit'); r.barEdit = await bar();
-          c = await ctr('#dbEdit'); if (c) { const vis = await pg.evaluate(() => { const e = document.getElementById('dbEdit'); const q = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && q.width > 2; });
-            if (vis) { await tap(c[0], c[1]); r.edit.push(await editing()); } else r.edit.push('edit button hidden in edit mode'); }
-          if (await editing() === false) { c = await ctr('#dbEdit'); await tap(c[0], c[1]); }
-        }
+        r.edit = []; let c = await ctr('#dbMore'); if (c) { await tap(c[0], c[1]); await shot(pg, V + '-' + sz + '-more'); r.barMore = await bar(); }
+        c = await ctr('#dbEdit');
+        if (c) { await tap(c[0], c[1]); r.edit.push(await editing()); await shot(pg, V + '-' + sz + '-edit'); r.barEdit = await bar(); }
         // real touch drag of the first widget: 2 columns right and 2 rows down, finger moving the whole time
         if (await editing()) {
           await pg.evaluate(() => { window.__pc = []; ['pointercancel', 'pointerup', 'lostpointercapture'].forEach(n => window.addEventListener(n, e => window.__pc.push(n), true)); });
@@ -74,8 +72,12 @@ const shot = async (pg, n, full) => { const f = path.join(OUT, n + '.jpg'); awai
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(500);
           r.drag = await pg.evaluate(id => window.__pc.slice(), st.id);
           r.dragGrid = await pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.board.map(o => (o.g || []).join(',')).join(' '); } catch (e) { return 'x'; } });
-          // picker: + Add
-          const ad = await ctr('#dbAdd'); if (ad) { await tap(ad[0], ad[1]); await pg.waitForTimeout(500); await shot(pg, V + '-' + sz + '-picker'); }
+          // picker: + Add, then close it, then Done (leave edit) by a real tap
+          const ad = await ctr('#dbAdd'); if (ad) { await tap(ad[0], ad[1]); await pg.waitForTimeout(500); await shot(pg, V + '-' + sz + '-picker');
+            r.pickL = await pg.evaluate(() => [...document.querySelectorAll('.bd-types button')].filter(b => b.offsetWidth).map(b => b.textContent.trim().slice(0, 14) + ':' + b.offsetHeight).slice(0, 60));
+            const x = await ctr('#bdAddX'); if (x) await tap(x[0], x[1]); }
+          r.barEdit2 = await bar();
+          c = await ctr('#dbEdit'); if (c) { await tap(c[0], c[1]); r.edit.push(await editing()); await shot(pg, V + '-' + sz + '-done'); }
         }
       } else {
         await pg.evaluate("document.getElementById('bdEdit')&&document.getElementById('bdEdit').click()"); await pg.waitForTimeout(500);
