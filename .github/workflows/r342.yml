@@ -1,0 +1,25 @@
+name: Build 342 repro (Azim's board, old vs new, read only)
+on:
+  push:
+    branches: [claude/project-thread-d9wjxi]
+    paths: ['app/**', 'tests/uiux340/r342.js', '.github/workflows/r342.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: |
+          git worktree add /tmp/old 0ef43aa
+          cd tests/uiux340 && npm init -y >/dev/null && npm i playwright@latest
+          npx playwright install --with-deps chromium || echo "use system chrome"
+          node r342.js /tmp/old ../.. | tail -c 20000
+          echo "RESJSON $(base64 -w0 res342.json)"
+          cd out-342 && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done
