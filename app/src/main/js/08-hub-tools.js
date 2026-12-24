@@ -492,12 +492,12 @@
   var TAPD=null;
   document.addEventListener('pointerdown',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('.v2-li:not(.v2-sw), .v2-scr .btn, #cols .card .btn, .gbox .btn, .v2-mmain, .v2-ib, #tabbar button');
-    TAPD=(!b||b.disabled||b.closest('#boardGrid')||b.id==='sFbS')?null:{b:b,x:e.clientX,y:e.clientY,id:e.pointerId,sy:scrollY};
+    TAPD=(!b||b.disabled||b.closest('#boardGrid')||b.id==='sFbS')?null:{b:b,x:e.clientX,y:e.clientY,id:e.pointerId,sy:scrollY,t:Date.now()};
   },true);
   document.addEventListener('pointermove',function(e){if(TAPD&&e.pointerId===TAPD.id&&Math.abs(e.clientX-TAPD.x)+Math.abs(e.clientY-TAPD.y)>10) TAPD=null},true);
   document.addEventListener('pointercancel',function(){TAPD=null},true);
   document.addEventListener('pointerup',function(e){var d=TAPD;TAPD=null;
-    if(!d||e.pointerId!==d.id||Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>10||Math.abs(scrollY-d.sy)>4||d.b.disabled||!d.b.isConnected) return;feedback('tap');
+    if(!d||e.pointerId!==d.id||Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>10||Math.abs(scrollY-d.sy)>4||d.b.disabled||!d.b.isConnected||Date.now()-d.t>450) return;feedback('tap');  // a hold of 450 ms or more is a long press: it vibrates by itself
   },true);
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.v2-sw');if(b) setTimeout(function(){feedback('tick')},0)},true);
   // build 273: every animated control outside the board gives a vibration with its movement:
