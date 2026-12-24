@@ -20,8 +20,8 @@ jobs:
           node-version: '22'
       - name: Install Playwright (Chromium)
         run: |
-          cd tests/uiux340 && npm init -y >/dev/null && npm i playwright@1.57.0
-          npx playwright install --with-deps chromium
+          cd tests/uiux340 && npm init -y >/dev/null && npm i playwright@latest
+          npx playwright install --with-deps chromium || echo "use system chrome"
       - name: Look at every page
         run: |
           cd tests/uiux340 && node audit.js

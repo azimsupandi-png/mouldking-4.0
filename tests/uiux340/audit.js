@@ -47,7 +47,7 @@ const MEASURE = `(() => {
 })()`;
 
 (async () => {
-  const b = await chromium.launch();
+  let b; try { b = await chromium.launch(); } catch (e) { console.log('fallback chrome'); b = await chromium.launch({ channel: 'chrome' }); }
   const all = {};
   for (const [nm, [W, H, dpr]] of Object.entries(LAY)) {
     for (const mode of ['mk', 'mi']) {
