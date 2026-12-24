@@ -17,7 +17,7 @@ const FONTS_AFTER = [FF('MK Plex', 'IBMPlexSans-Regular.ttf', 400), FF('MK Plex'
 const FONTS_PHONE = ":root,html{--f-body:Roboto,sans-serif!important;--f-mono:'Roboto Mono',monospace!important;--f-display:'Roboto Condensed',Roboto,sans-serif!important}body{font-family:Roboto,sans-serif}";
 const WIDE = ":root,html{--f-body:'DejaVu Sans',sans-serif!important;--f-display:'DejaVu Sans Condensed','DejaVu Sans',sans-serif!important}body{font-family:'DejaVu Sans',sans-serif}";
 
-const SIZES = { 'redmi-port': [393, 873, 2], 'oppo-port': [413, 924, 1.5], 'redmi-land': [873, 393, 1.5], 'oppo-land': [924, 413, 1.5], 'narrow-port': [310, 690, 2] };
+const SIZES = { 'redmi-port': [393, 873, 2], 'oppo-port': [413, 924, 1.25], 'redmi-land': [873, 393, 1.25], 'oppo-land': [924, 413, 1.25], 'narrow-port': [310, 690, 2] };
 // fix -> pages [mode, page, scroll target]
 const FIX = {
   f1: [['mi', 'drive', null], ['mk', 'm-ch', '.stp'], ['mk', 'safety', '#limit'], ['mi', 'h-hubs', null]],
@@ -105,7 +105,7 @@ async function goPage(pg, v, sel) {
             const stats = await pg.evaluate(() => __ux.stats());
             const key = [fx, sz, mode + '-' + v, side].join('|');
             res[key] = { ...info, ...stats, errs: pg.errs.slice(0, 3) };
-            await pg.screenshot({ path: path.join(OUT, `${fx}-${sz}-${mode}-${v}-${side}.jpg`), type: 'jpeg', quality: 72 });
+            await pg.screenshot({ path: path.join(OUT, `${fx}-${sz}-${mode}-${v}-${side}.jpg`), type: 'jpeg', quality: 66 });
           } catch (e) { res[[fx, sz, mode + '-' + v, side].join('|')] = { fail: String(e).slice(0, 200) }; }
           await ctx.close();
         }
@@ -117,7 +117,7 @@ async function goPage(pg, v, sel) {
     const [ctx, pg] = await open(b, 310, 690, 2, mode, WIDE);
     try { await goPage(pg, v, sel); let info = {}; if (side === 'after') info = await pg.evaluate(() => __ux.fix2());
       res[['f2wide', 'narrow-port', mode + '-' + v, side].join('|')] = { ...info, ...(await pg.evaluate(() => __ux.stats())) };
-      await pg.screenshot({ path: path.join(OUT, `f2wide-narrow-port-${mode}-${v}-${side}.jpg`), type: 'jpeg', quality: 72 });
+      await pg.screenshot({ path: path.join(OUT, `f2wide-narrow-port-${mode}-${v}-${side}.jpg`), type: 'jpeg', quality: 66 });
     } catch (e) { res[['f2wide', 'narrow-port', mode + '-' + v, side].join('|')] = { fail: String(e).slice(0, 200) }; }
     await ctx.close();
   }

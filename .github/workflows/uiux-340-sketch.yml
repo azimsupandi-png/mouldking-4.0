@@ -24,14 +24,11 @@ jobs:
           npx playwright install --with-deps chromium || echo "use system chrome"
           sudo apt-get install -y -q fonts-roboto fonts-roboto-unhinted fonts-ibm-plex fonts-dejavu-extra >/dev/null || true
           mkdir -p fonts
-          cp /usr/share/fonts/opentype/ibm-plex/IBMPlexSans-{Regular,Medium,SemiBold,Bold}.otf fonts/ 2>/dev/null || true
-          cp /usr/share/fonts/opentype/ibm-plex/IBMPlexMono-{Regular,SemiBold}.otf fonts/ 2>/dev/null || true
+          for f in Sans-Regular Sans-Medium Sans-SemiBold Sans-Bold Mono-Regular Mono-SemiBold; do fam=$(echo $f | cut -d- -f1 | tr A-Z a-z)
+            curl -fsSL -o fonts/IBMPlex$f.ttf https://raw.githubusercontent.com/IBM/plex/master/packages/plex-$fam/fonts/complete/ttf/IBMPlex$f.ttf || find / -name "IBMPlex$f.*tf" -exec cp {} fonts/ \; 2>/dev/null || true; done
           for w in Regular Medium SemiBold Bold; do curl -fsSL -o fonts/BarlowCondensed-$w.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-$w.ttf || true; done
           ls -la fonts; fc-list | grep -ciE "roboto" || true
       - name: Make the sketches
         run: cd tests/uiux340 && node sketch.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sketch-340
-          path: tests/uiux340/out-sketch
-          retention-days: 7
+      - name: Print the pictures
+        run: cd tests/uiux340/out-sketch && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done

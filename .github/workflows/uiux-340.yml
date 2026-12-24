@@ -4,7 +4,7 @@ name: UI/UX check of build 340 (pictures and numbers only)
 on:
   push:
     branches: [claude/project-thread-d9wjxi]
-    paths: ['tests/uiux340/**', '.github/workflows/uiux-340.yml']
+    paths: ['tests/uiux340/audit.js', '.github/workflows/uiux-340.yml']
   workflow_dispatch:
 
 permissions:
