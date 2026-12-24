@@ -254,6 +254,12 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         registerBackCallback();
         if (BuildConfig.DEBUG && getIntent() != null && getIntent().getBooleanExtra("mk6_bktest", false)) backupSelfTest();
+        if (BuildConfig.DEBUG && getIntent() != null && getIntent().getBooleanExtra("mk6_pick", false)) {
+            Intent pi = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pi.addCategory(Intent.CATEGORY_OPENABLE);
+            pi.setType("*/*");
+            startActivityForResult(pi, REQ_IMPORT);
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 28) {
             try {
@@ -800,18 +806,35 @@ public class MainActivity extends Activity {
                 }
                 notifyFile("export", "ok");
             } else {
-                String text = readLimited(uri);
+                String text = null;
+                Exception readErr = null;
+                try {
+                    text = readLimited(uri);
+                } catch (Exception e) {
+                    readErr = e;
+                }
+                if (text == null) {
+                    // build 342: one of our own backups can still be read through the media store by its name
+                    String nm = shownName(uri);
+                    if (nm != null && nm.matches("MK6_backup_.*\\.json")) {
+                        String own = readOwnBackup(nm);
+                        if (own != null) { text = own; ConnLog.add("Import: read " + nm + " from Download/MK6/backup"); }
+                    }
+                }
+                if (text == null && readErr != null) throw readErr;
                 if (text == null) {
                     ConnLog.add("Import: could not read the file (missing, or over 1 MB)");
                     notifyFile("import", "fail");
                     return;
                 }
                 ConnLog.add("Import: read " + text.length() + " characters");
+                if (BuildConfig.DEBUG) android.util.Log.i("MK6TEST", "import read " + text.length() + " from " + uri);
                 String js = "window.onImportText&&window.onImportText(" + JSONObject.quote(text) + ")";
                 web.post(() -> web.evaluateJavascript(js, null));
             }
         } catch (Exception e) {
             lastFileWhy = e.getClass().getSimpleName();
+            if (BuildConfig.DEBUG) android.util.Log.i("MK6TEST", kind + " failed " + e + " from " + uri);
             ConnLog.add(kind + " failed: " + e.getClass().getSimpleName() + (e.getMessage() != null ? " " + e.getMessage() : "") + " (" + uri.getAuthority() + ")");
             notifyFile(kind, "fail");
         }
@@ -1143,6 +1166,15 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             bkLog("find", e);
         }
+        // Android names our file "MK6_backup_<day> (1).json" when another file (not ours, e.g. from before a reinstall)
+        // already has the name: find that one too, so the same day's backups do not pile up as (2), (3)...
+        if (name.endsWith(".json")) try (Cursor c = cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.MediaColumns._ID},
+                MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
+                new String[]{BK_DIR, name.substring(0, name.length() - 5) + " (%).json"}, MediaStore.MediaColumns.DATE_MODIFIED + " DESC")) {
+            if (c != null && c.moveToFirst()) return ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0));
+        } catch (Exception e) {
+            bkLog("find (n)", e);
+        }
         return null;
     }
     private boolean writeBytes(ContentResolver cr, Uri u, byte[] bytes) {
@@ -1240,6 +1272,17 @@ public class MainActivity extends Activity {
             android.util.Log.i("MK6TEST", "readback=" + (json2.equals(back) ? "same" : "DIFFERENT " + back));
             android.util.Log.i("MK6TEST", "done");
         }).start();
+    }
+
+    /** The file's name as the picker shows it, or null. */
+    private String shownName(Uri uri) {
+        try (Cursor c = getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) return c.getString(0);
+        } catch (Exception ignored) {
+        }
+        String last = uri.getLastPathSegment();
+        if (last != null && last.contains("/")) last = last.substring(last.lastIndexOf('/') + 1);
+        return last;
     }
 
     /** Text of one of our own backups (for the self-test and a restore that does not need the file picker). */
