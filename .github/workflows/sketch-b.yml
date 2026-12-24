@@ -1,0 +1,22 @@
+name: Group B sketches (real app, read only)
+on:
+  push:
+    branches: [claude/project-thread-d9wjxi]
+    paths: ['tests/uiux340/sketchB.js', '.github/workflows/sketch-b.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sketch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: |
+          cd tests/uiux340 && npm init -y >/dev/null && npm i playwright@latest
+          npx playwright install --with-deps chromium || echo "use system chrome"
+          node sketchB.js | tail -c 8000
+          echo "RESJSON $(base64 -w0 resB.json)"
+          cd out-b && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done
