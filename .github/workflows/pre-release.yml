@@ -6,7 +6,7 @@ on:
   push:
     branches: [widgets-263, opencrown-268, claude/project-thread-sdbq6g, claude/project-thread-j1ezmv, claude/project-thread-l2g8pw, claude/project-thread-5gugd7, claude/project-thread-e2s6im, claude/project-thread-uq0low, claude/project-thread-lqd1fz, claude/project-thread-d9wjxi]
     # sketches and picture scripts only: no APK, no release
-    paths-ignore: ['sketch/**', 'tests/ui/shot_*.py', '.github/workflows/**']
+    paths-ignore: ['sketch/**', 'tests/ui/shot_*.py', '.github/workflows/**', 'tests/uiux340/**']
   workflow_dispatch:
 
 permissions:
