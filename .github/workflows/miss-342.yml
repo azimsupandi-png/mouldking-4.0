@@ -1,0 +1,21 @@
+name: Build 342 tap overlap details (read only)
+on:
+  push:
+    branches: [claude/project-thread-d9wjxi]
+    paths: ['tests/uiux340/miss342.js', '.github/workflows/miss-342.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  miss:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: |
+          cd tests/uiux340 && npm init -y >/dev/null && npm i playwright@latest
+          npx playwright install --with-deps chromium || echo "use system chrome"
+          node miss342.js | grep '^MISS'
+          cd out-miss && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done
