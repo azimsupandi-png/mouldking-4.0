@@ -40,4 +40,5 @@ jobs:
             echo "== pass 4: a file of today's name made by another app (shell)"; D=$(adb shell date +%F | tr -d '\r'); adb shell "for f in /sdcard/Download/MK6/backup/*; do rm -f \"\$f\"; done"; adb uninstall com.azimsupandi.mk6console; adb install -r app/build/outputs/apk/debug/app-debug.apk; adb shell mkdir -p /sdcard/Download/MK6/backup; adb shell "echo foreign > /sdcard/Download/MK6/backup/MK6_backup_$D.json"; sleep 3; adb logcat -c; adb shell am start -W -n com.azimsupandi.mk6console/.MainActivity --ez mk6_bktest true; sleep 25; adb logcat -d -s MK6TEST:I | tail -8
             echo "== files"; adb shell ls -la /sdcard/Download/MK6/backup/
             echo "== pick a backup with the file picker (Restore from backup)"; sh tests/emu/pick.sh
+            echo "== real touch drag sideways (edit mode)"; adb install -r app/build/outputs/apk/debug/app-debug.apk; adb shell am start -W -n com.azimsupandi.mk6console/.MainActivity; python3 tests/emu/drag.py
             echo "== conn log lines"; adb logcat -d | grep -i "backup" | tail -15 || true

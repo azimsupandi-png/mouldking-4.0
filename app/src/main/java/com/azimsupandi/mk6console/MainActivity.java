@@ -420,6 +420,7 @@ public class MainActivity extends Activity {
                 pageReady = true;
                 deliverModel();
                 deliverShared();
+                debugJs(getIntent());
             }
 
             /**
@@ -482,6 +483,16 @@ public class MainActivity extends Activity {
         readModelExtra(intent);
         deliverModel();
         readSharedFile(intent);
+        if (pageReady) debugJs(intent);
+    }
+
+    /** Debug builds only (CI on an emulator): run the JS in extra "mk6_js" and log its result (tag MK6TEST). */
+    private void debugJs(Intent i) {
+        if (!BuildConfig.DEBUG || i == null || web == null) return;
+        String js = i.getStringExtra("mk6_js");
+        if (js == null) return;
+        i.removeExtra("mk6_js");
+        web.postDelayed(() -> web.evaluateJavascript(js, v -> android.util.Log.i("MK6TEST", "js=" + v)), i.getIntExtra("mk6_delay", 0));
     }
 
     @Override
