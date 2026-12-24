@@ -2,7 +2,7 @@ name: Build 342 repro (Azim's board, old vs new, read only)
 on:
   push:
     branches: [claude/project-thread-d9wjxi]
-    paths: ['app/**', 'tests/uiux340/r342.js', '.github/workflows/r342.yml']
+    paths: ['tests/uiux340/r342.js', '.github/workflows/r342.yml']
   workflow_dispatch:
 permissions:
   contents: read

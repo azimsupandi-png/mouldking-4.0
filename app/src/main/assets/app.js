@@ -10633,9 +10633,17 @@ return API;
   (function(){var i=$('#setSearch');if(i){i.addEventListener('input',srDraw);i.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=$('#setRes .sr-it');if(f){e.preventDefault();f.click()}}})}})();
   v2Click('#sTour',function(){v2Go('home');setTimeout(guideOpen,120)});
   // ---- Motion & haptics: a light tap on app buttons (not on the driving widgets) ----
+  // build 345 (Azim: "Terasa vibration semasa scrolling"): this tap fired the moment a finger landed, so a scroll that started
+  // on a row or a card vibrated too. It now waits for the finger to lift without moving; a scroll ends in pointercancel (or moves), so it stays quiet.
+  var TAPD=null;
   document.addEventListener('pointerdown',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('.v2-li:not(.v2-sw), .v2-scr .btn, #cols .card .btn, .gbox .btn, .v2-mmain, .v2-ib, #tabbar button');
-    if(!b||b.disabled||b.closest('#boardGrid')||b.id==='sFbS') return;feedback('tap');
+    TAPD=(!b||b.disabled||b.closest('#boardGrid')||b.id==='sFbS')?null:{b:b,x:e.clientX,y:e.clientY,id:e.pointerId,sy:scrollY};
+  },true);
+  document.addEventListener('pointermove',function(e){if(TAPD&&e.pointerId===TAPD.id&&Math.abs(e.clientX-TAPD.x)+Math.abs(e.clientY-TAPD.y)>10) TAPD=null},true);
+  document.addEventListener('pointercancel',function(){TAPD=null},true);
+  document.addEventListener('pointerup',function(e){var d=TAPD;TAPD=null;
+    if(!d||e.pointerId!==d.id||Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>10||Math.abs(scrollY-d.sy)>4||d.b.disabled||!d.b.isConnected) return;feedback('tap');
   },true);
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.v2-sw');if(b) setTimeout(function(){feedback('tick')},0)},true);
   // build 273: every animated control outside the board gives a vibration with its movement:
@@ -12000,6 +12008,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:345,items:[["fix","Scrolling a page no longer vibrates when your finger starts on a row, card or button. The tap vibration now comes when you lift your finger after a tap; long press and warnings vibrate as before."]]},
     {b:344,items:[["fix","Back up now and Restore from backup work with bigger files: model photos made a backup pass the old 1 MB limit, so Back up now failed and Restore said it could not read the file. Files up to 16 MB now work."],["fix","A control set to Stay no longer keeps the motors at 0 with no way out: the top pill says Centre controls to start, and a tap on it puts every control back to 0."],["better","A tap on the greyed Edit, Reset or model list says why: Stop the hub to edit the board."],["better","Dials read better: % POWER is bigger, and the XY pad's channel names are bigger, in the pad's free corners."]]},
     {b:342,items:[["fix","Sideways bar: Edit, Done and Exit work again. In 341 the Lock button's invisible touch area covered the whole open bar, so a tap there locked the board instead."],["fix","Moving a widget sideways in Edit no longer lets go of it when your finger drifts up or down."],["fix","Meter and dial text (100 % POWER, XY pad labels, the Message strip preview) is back to its 340 size, so it no longer runs over the arc or the pad."],["fix","Widget names in Add a widget stay on one line, also with Text size Large."],["fix","Back up now: writes over today's file of its own, or saves under today's name with the time added when Android refuses the name; when it still fails, the message says why. Restore says why a file could not be read."]]},
     {b:341,items:[["better","Easier to tap: every button, chip and slider now has a touch area of at least 48 px. Most look the same; a few rows (Channel settings, Safety, chips, name boxes, TURBO and winch buttons) are a little taller."],["better","Easier to read: no text is smaller than 12 px, longer sentences are 14 px, and grey labels are brighter."],["better","The app's own fonts (IBM Plex and Barlow Condensed) are now inside the app, and the battery, timer, arrow, stop, tick, cross and warning symbols are Lucide icons."]]},

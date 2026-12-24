@@ -487,9 +487,17 @@
   (function(){var i=$('#setSearch');if(i){i.addEventListener('input',srDraw);i.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=$('#setRes .sr-it');if(f){e.preventDefault();f.click()}}})}})();
   v2Click('#sTour',function(){v2Go('home');setTimeout(guideOpen,120)});
   // ---- Motion & haptics: a light tap on app buttons (not on the driving widgets) ----
+  // build 345 (Azim: "Terasa vibration semasa scrolling"): this tap fired the moment a finger landed, so a scroll that started
+  // on a row or a card vibrated too. It now waits for the finger to lift without moving; a scroll ends in pointercancel (or moves), so it stays quiet.
+  var TAPD=null;
   document.addEventListener('pointerdown',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('.v2-li:not(.v2-sw), .v2-scr .btn, #cols .card .btn, .gbox .btn, .v2-mmain, .v2-ib, #tabbar button');
-    if(!b||b.disabled||b.closest('#boardGrid')||b.id==='sFbS') return;feedback('tap');
+    TAPD=(!b||b.disabled||b.closest('#boardGrid')||b.id==='sFbS')?null:{b:b,x:e.clientX,y:e.clientY,id:e.pointerId,sy:scrollY};
+  },true);
+  document.addEventListener('pointermove',function(e){if(TAPD&&e.pointerId===TAPD.id&&Math.abs(e.clientX-TAPD.x)+Math.abs(e.clientY-TAPD.y)>10) TAPD=null},true);
+  document.addEventListener('pointercancel',function(){TAPD=null},true);
+  document.addEventListener('pointerup',function(e){var d=TAPD;TAPD=null;
+    if(!d||e.pointerId!==d.id||Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>10||Math.abs(scrollY-d.sy)>4||d.b.disabled||!d.b.isConnected) return;feedback('tap');
   },true);
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.v2-sw');if(b) setTimeout(function(){feedback('tick')},0)},true);
   // build 273: every animated control outside the board gives a vibration with its movement:

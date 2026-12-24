@@ -1,0 +1,24 @@
+name: Build 345 scroll vibration check (old vs new, read only)
+on:
+  push:
+    branches: [claude/project-thread-d9wjxi]
+    paths: ['tests/uiux340/check345.js', '.github/workflows/check-345.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sketch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: |
+          git worktree add /tmp/old 741fdb7
+          cd tests/uiux340 && npm init -y >/dev/null && npm i playwright@latest
+          npx playwright install --with-deps chromium || echo "use system chrome"
+          node check345.js /tmp/old ../.. | tail -c 30000
+          echo "RESJSON $(base64 -w0 res345.json)"
