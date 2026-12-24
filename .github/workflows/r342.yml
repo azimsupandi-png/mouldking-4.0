@@ -17,9 +17,9 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          git worktree add /tmp/old 0ef43aa
+          git worktree add /tmp/old ${OLD:-90d6f7a}
           cd tests/uiux340 && npm init -y >/dev/null && npm i playwright@latest
           npx playwright install --with-deps chromium || echo "use system chrome"
-          node r342.js /tmp/old ../.. | tail -c 20000
+          NAMES=b341,b342 node r342.js /tmp/old ../.. | tail -c 20000
           echo "RESJSON $(base64 -w0 res342.json)"
           cd out-342 && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done

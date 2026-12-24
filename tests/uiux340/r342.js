@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'cfg.json'), 'utf8'));
 const OUT = path.join(__dirname, 'out-342'); fs.mkdirSync(OUT, { recursive: true });
 const ROOTS = process.argv.slice(2).map(r => path.resolve(r));
-const NAMES = ['old', 'new'];
+const NAMES = (process.env.NAMES || 'old,new').split(',');
 // Azim's board from his photos: 3 hubs (6.0, 4.0, 6.0), LED meters A and C, XY pads A/B and C/D, meters B and D, dials E and F
 const G = { // landscape grid 48 x 24 (g), upright grid 24 x 48 (gp)
   a: [[0, 0, 12, 6], [12, 26, 12, 6]], b: [[12, 0, 12, 12], [12, 14, 12, 12]], d: [[24, 0, 12, 12], [0, 14, 12, 12]], c: [[36, 0, 12, 6], [0, 26, 12, 6]],
@@ -89,7 +89,14 @@ const shot = async (pg, n, full) => { const f = path.join(OUT, n + '.jpg'); awai
         const editing = () => pg.evaluate(() => !!document.querySelector('.dw.dw-ed'));
         // editing needs the hubs stopped (by design: Edit is greyed while a hub runs); stop, hide the hint, then edit
         await pg.evaluate("onHubState('stopped');var x=document.querySelector('#bdNoHub .bl-x');x&&x.click()"); await pg.waitForTimeout(600);
-        r.edit = []; let c = await ctr('#dbMore'); if (c) { await tap(c[0], c[1]); await shot(pg, V + '-' + sz + '-more'); r.barMore = await bar(); }
+        r.edit = []; let c = await ctr('#dbMore'); if (c) { await tap(c[0], c[1]); r.barMore = await bar();
+          // paint where a tap along the open bar really lands: red = the Lock button, green = the button under the finger
+          await pg.evaluate(() => { const b = document.getElementById('dashBar').getBoundingClientRect(); const o = document.createElement('div'); o.id = 'tapmap'; o.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647';
+            for (let x = 0; x < innerWidth; x += 3) { const y = b.top + b.height / 2; const t = document.elementFromPoint(x, y); const btn = t && t.closest('button,select'); if (!btn || !btn.closest('#dashBar')) continue;
+              const mine = (() => { const q = btn.getBoundingClientRect(); return x >= q.left && x <= q.right; })(); const d = document.createElement('i');
+              d.style.cssText = 'position:fixed;left:' + x + 'px;top:' + (y + 14) + 'px;width:3px;height:8px;background:' + (btn.id === 'dbLock' && !mine ? '#e24b4a' : '#1d9e75'); o.appendChild(d); }
+            document.body.appendChild(o); });
+          await shot(pg, V + '-' + sz + '-more'); await pg.evaluate("document.getElementById('tapmap').remove()"); }
         c = await ctr('#dbEdit');
         if (c) { await tap(c[0], c[1]); r.edit.push(await editing()); await shot(pg, V + '-' + sz + '-edit'); r.barEdit = await bar(); }
         // real touch drag of the first widget: 2 columns right and 2 rows down, finger moving the whole time
