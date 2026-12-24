@@ -5954,7 +5954,7 @@ async def t_b268_oc(b):
     await pg.evaluate("window.MK6Bridge.licence=function(n){return n==='opencrown.txt'?'MIT License\\nCopyright (c) 2026 matakobrynky':''};document.getElementById('sLic').click()"); await pg.wait_for_timeout(200)
     await pg.evaluate("document.querySelector('.lic-list button').click()"); await pg.wait_for_timeout(100)
     r = await pg.evaluate("[document.querySelectorAll('.lic-list button').length, document.querySelector('.lic-txt').textContent]")
-    check('268 Open-source licences lists Open Crown first with its MIT text', r[0] == 6 and 'matakobrynky' in r[1], r)
+    check('268 Open-source licences lists Open Crown first with its MIT text', r[0] == 8 and 'matakobrynky' in r[1], r)
     check('268 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 

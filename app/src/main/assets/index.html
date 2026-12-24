@@ -3606,11 +3606,12 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
 /* ===== Build 341 (Azim: "Buat 1,2 & 3", from the approved sketches in mk6-uiux-340/lakaran) =====
    1. Touch areas 48 px: an invisible layer around small controls, so a finger hits them; the look stays the same.
       Where two layers would overlap, the control grows a little instead (summary rows, Safety rows, chips, name boxes). */
-html body :is(.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,#dbRec){position:relative}
-html body :is(.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,#dbRec,#dbMore,#dbLock,.bl-x)::after{
+html body :is(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock){position:relative}
+html body :is(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,#dbMore,#dbLock,.bl-x)::after{
   content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;pointer-events:auto}
 html body .bdw-chip.tap{position:relative}
-html body .bdw-chip.tap::before{content:"";position:absolute;left:50%;top:-18px;bottom:-14px;width:max(100%,48px);transform:translateX(-50%)}
+html body .bdw-chip.tap::before{content:"";position:absolute;left:50%;top:-12px;bottom:-20px;width:max(100%,48px);transform:translateX(-50%)}
+html body .bdw-h span{overflow:clip;overflow-clip-margin:24px}
 html body .qa-sw::before,html body .mi-tg::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%)}
 html body #chCard .track .stp.dec::after,html body .track .stp.dec::after{content:"";position:absolute;top:0;bottom:0;left:-22px;right:0}
 html body #chCard .track .stp.inc::after,html body .track .stp.inc::after{content:"";position:absolute;top:0;bottom:0;left:0;right:-22px}
@@ -3620,13 +3621,14 @@ html body .sel-chips button,html body .hchg button,html body .set-qk button,html
 html body .ch-head input.name,html body input.name{min-height:44px;box-sizing:border-box}
 html body :is(.v2-search input,#mSearch,#setSearch){min-height:44px;align-self:stretch}
 html body :is(.adv,.set,#calCard,.set-row,.gbox) input[type=range]{min-height:48px}
-html body .bdw .qbtn,html body .bdw .qbtn.turbo{min-height:44px}
-:root[data-skin="studs"] .bdw .qbtn.lbtn{height:44px;min-height:44px}
-:root .bdw .tgd,:root:not(.dash) .bdw .tgd{height:44px}
+html body .bdw .qbtn,html body .bdw .qbtn.turbo{min-height:48px}
+:root[data-skin="studs"] .bdw .qbtn.lbtn{height:48px;min-height:48px}
+:root .bdw .tgd,:root:not(.dash) .bdw .tgd{height:48px}
 /* 2. Text: nothing under 12 px (done across the CSS), sentences at 14 px, grey labels brighter. */
 html body .bl-c p,html body .ns-d,html body .set-note,html body .qr-in p,html body .rp-hint,html body .wd-how{font-size:14px}
 html body .bl-c small{font-size:13px;color:#a7b0bc}
-html body .off ~ .nh-grid .nh-chip{opacity:.85}
+html body .off ~ .nh-grid .nh-chip,html body .nh-pic.off ~ .nh-grid .nh-chip{opacity:1}
+html body .nh-chip.idle em{color:#aab4be}
 html body .nh-chip em.nh-off{color:#b3bcc8}
 /* 3. Icons that were text symbols are drawn with Lucide (see 09z-uiux341.js). */
 .lcx{display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;vertical-align:-.16em;margin:0 .1em;line-height:1}

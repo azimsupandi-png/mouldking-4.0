@@ -109,6 +109,7 @@ async function goPage(pg, v, sel) {
             let info = {};
             if (fx === 'f1') info = await pg.evaluate(() => __ux.real());
             const stats = await pg.evaluate(() => __ux.stats());
+            const c1 = await pg.evaluate('window.__lcxN||0'); await pg.waitForTimeout(1500); stats.churn = (await pg.evaluate('window.__lcxN||0')) - c1;
             const key = [fx, sz, mode + '-' + v, side].join('|');
             res[key] = { ...info, ...stats, errs: pg.errs.slice(0, 3) };
             await pg.evaluate("document.querySelectorAll('.hint1,.toast,#toast').forEach(e=>{e.style.display='none'})");

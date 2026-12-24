@@ -33,7 +33,7 @@
     var f=document.createDocumentFragment(),last=0;RXG.lastIndex=0;var m;
     while((m=RXG.exec(s))){if(m.index>last) f.appendChild(document.createTextNode(s.slice(last,m.index)));f.appendChild(icon(m[0]));last=m.index+m[0].length}
     if(last<s.length) f.appendChild(document.createTextNode(s.slice(last)));
-    if(t.parentNode) t.parentNode.replaceChild(f,t);
+    if(t.parentNode){t.parentNode.replaceChild(f,t);window.__lcxN=(window.__lcxN||0)+1}
   }
   function swapIn(root){
     if(!root) return;
