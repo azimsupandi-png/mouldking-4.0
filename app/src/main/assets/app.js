@@ -3481,7 +3481,7 @@ try{
   }
   function importText(text){
     ioApply.hidden=true;ioText.hidden=true;
-    if(typeof text!=='string'||text.length>1500000){ioMsg.textContent='That file is too large to import.';return}
+    if(typeof text!=='string'||text.length>17000000){ioMsg.textContent='That file is too large to import.';return}
     var data;
     try{data=JSON.parse(text)}catch(e){ioMsg.textContent='That is not valid model data.';return}
     var list=data&&Array.isArray(data.profiles)?data.profiles:(data&&data.cfg?[data]:null);
@@ -11985,6 +11985,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:343,items:[["fix","Back up now and Restore from backup work with bigger files: model photos made a backup pass the old 1 MB limit, so Back up now failed and Restore said it could not read the file. Files up to 16 MB now work."]]},
     {b:342,items:[["fix","Sideways bar: Edit, Done and Exit work again. In 341 the Lock button's invisible touch area covered the whole open bar, so a tap there locked the board instead."],["fix","Moving a widget sideways in Edit no longer lets go of it when your finger drifts up or down."],["fix","Meter and dial text (100 % POWER, XY pad labels, the Message strip preview) is back to its 340 size, so it no longer runs over the arc or the pad."],["fix","Widget names in Add a widget stay on one line, also with Text size Large."],["fix","Back up now: writes over today's file of its own, or saves under today's name with the time added when Android refuses the name; when it still fails, the message says why. Restore says why a file could not be read."]]},
     {b:341,items:[["better","Easier to tap: every button, chip and slider now has a touch area of at least 48 px. Most look the same; a few rows (Channel settings, Safety, chips, name boxes, TURBO and winch buttons) are a little taller."],["better","Easier to read: no text is smaller than 12 px, longer sentences are 14 px, and grey labels are brighter."],["better","The app's own fonts (IBM Plex and Barlow Condensed) are now inside the app, and the battery, timer, arrow, stop, tick, cross and warning symbols are Lucide icons."]]},
     {b:340,items:[["better","Model settings opens straight away again from a card's menu: the growing card from build 339 is gone, as Azim asked. Deleting a model still slides the other cards into the gap."]]},

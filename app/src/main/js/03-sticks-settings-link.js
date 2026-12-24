@@ -693,7 +693,7 @@
   }
   function importText(text){
     ioApply.hidden=true;ioText.hidden=true;
-    if(typeof text!=='string'||text.length>1500000){ioMsg.textContent='That file is too large to import.';return}
+    if(typeof text!=='string'||text.length>17000000){ioMsg.textContent='That file is too large to import.';return}
     var data;
     try{data=JSON.parse(text)}catch(e){ioMsg.textContent='That is not valid model data.';return}
     var list=data&&Array.isArray(data.profiles)?data.profiles:(data&&data.cfg?[data]:null);

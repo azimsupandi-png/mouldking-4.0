@@ -90,7 +90,10 @@ public class MainActivity extends Activity {
     private static final String RELEASE_API = "https://api.github.com/repos/azimsupandi-png/mk6-console-releases/releases/tags/latest";
     private static final String MODEL_ID = "[A-Za-z0-9_-]{1,40}";
     private static final String BACKUP_NAME = "MK6-Console-backup.json";
-    private static final int MAX_IMPORT_BYTES = 1024 * 1024;
+    /* Build 343 (Azim: "Could not read that file (over 1 MB)"): model photos travel inside backups and model files
+       (up to about 600 KB each), so a backup with two photos passed the old 1 MB limit and both Back up now and Restore
+       refused it. Files up to 16 MB are now read, written and shared. */
+    private static final int MAX_IMPORT_BYTES = 16 * 1024 * 1024;
     private static final int MAX_WALLPAPER_PX = 1600;
     private static final long TILT_MIN_MS = 16L;
 
@@ -834,7 +837,7 @@ public class MainActivity extends Activity {
                 }
                 if (text == null && readErr != null) throw readErr;
                 if (text == null) {
-                    ConnLog.add("Import: could not read the file (missing, or over 1 MB)");
+                    ConnLog.add("Import: could not read the file (missing, or over 16 MB)");
                     notifyFile("import", "fail");
                     return;
                 }
@@ -1065,7 +1068,7 @@ public class MainActivity extends Activity {
             int n;
             while ((n = in.read(buf)) > 0) {
                 bos.write(buf, 0, n);
-                if (bos.size() > MAX_IMPORT_BYTES) { lastFileWhy = "over 1 MB"; return null; }
+                if (bos.size() > MAX_IMPORT_BYTES) { lastFileWhy = "over 16 MB"; return null; }
             }
             return new String(bos.toByteArray(), StandardCharsets.UTF_8);
         }
@@ -1273,14 +1276,17 @@ public class MainActivity extends Activity {
             String json = "{\"app\":\"mk6console\",\"version\":3,\"profiles\":[{\"name\":\"Test\",\"cfg\":{}}],\"t\":" + System.currentTimeMillis() + "}";
             boolean a = writeDatedBackup(json, name, 4);
             android.util.Log.i("MK6TEST", "first=" + a + " why=" + lastBackupWhy);
-            String json2 = json.replace("Test", "Test two");
+            // build 343: the second backup is 3 MB, like a backup with model photos (the old limit was 1 MB)
+            StringBuilder big = new StringBuilder(3200000);
+            while (big.length() < 3000000) big.append("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
+            String json2 = json.replace("Test", "Test two").replace("\"cfg\":{}", "\"cfg\":{\"photo\":\"data:image/jpeg;base64," + big + "\"}");
             boolean b = writeDatedBackup(json2, name, 4);
             android.util.Log.i("MK6TEST", "second=" + b + " why=" + lastBackupWhy);
             JSONArray l = listDatedBackups();
             android.util.Log.i("MK6TEST", "list=" + l);
             String back = null;
             try { back = readOwnBackup(l.length() > 0 ? l.getJSONObject(0).getString("n") : name); } catch (Exception ignored) { }
-            android.util.Log.i("MK6TEST", "readback=" + (json2.equals(back) ? "same" : "DIFFERENT " + back));
+            android.util.Log.i("MK6TEST", "readback=" + (json2.equals(back) ? "same " + json2.length() + " chars" : "DIFFERENT " + (back == null ? "null" : back.length() + " chars")));
             android.util.Log.i("MK6TEST", "done");
         }).start();
     }
@@ -2084,7 +2090,7 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 try {
                     byte[] bytes = android.util.Base64.decode(b64 == null ? "" : b64, android.util.Base64.DEFAULT);
-                    if (bytes.length == 0 || bytes.length > 4 * MAX_IMPORT_BYTES) throw new IOException("size");
+                    if (bytes.length == 0 || bytes.length > 4 * 1024 * 1024) throw new IOException("size");
                     File dir = ShareProvider.dir(MainActivity.this);
                     File[] old = dir.listFiles();
                     if (old != null) for (File f : old) //noinspection ResultOfMethodCallIgnored
