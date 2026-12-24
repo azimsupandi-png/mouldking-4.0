@@ -118,6 +118,11 @@ const shot = async (pg, n, full) => { const f = path.join(OUT, n + '.jpg'); awai
         r.pick = await pg.evaluate(() => [...document.querySelectorAll('.bd-types button')].filter(b => b.offsetWidth).map(b => { const cs = getComputedStyle(b); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
           const sp = b.querySelector('span:last-child,b') || b; return b.textContent.trim().slice(0, 16) + ':' + Math.round(b.offsetHeight) + ':' + (sp.scrollWidth > sp.clientWidth + 1 ? 'clip' : ''); }).filter(s => /clip|Message|Turn|Steering|Swing|Dial sel/.test(s)));
       }
+      if (!land) { // Settings > Text size Large (120 %): picker names 1.2x bigger, then let the app react
+        await pg.evaluate(() => { const st = document.createElement('style'); st.textContent = '.bd-types.v2-gal2 .gl{font-size:14.4px}'; document.head.appendChild(st); dispatchEvent(new Event('resize')); });
+        await pg.waitForTimeout(500); await shot(pg, V + '-' + sz + '-picker120');
+        r.wrap120 = await pg.evaluate(() => [...document.querySelectorAll('.bd-types.v2-gal2 .gl')].filter(g => g.offsetWidth && g.getBoundingClientRect().height > parseFloat(getComputedStyle(g).fontSize) * 1.8).map(g => g.textContent.trim()));
+      }
       r.err = errs; await ctx.close();
     }
   }

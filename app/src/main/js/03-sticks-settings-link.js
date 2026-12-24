@@ -717,7 +717,7 @@
   window.onFileResult=function(kind,result){
     if(result==='ok') ioMsg.textContent='Models saved to file.';
     else if(result==='cancel') ioMsg.textContent='Cancelled.';
-    else ioMsg.textContent=kind==='export'?'Could not save the file.':'Could not read that file.';
+    else{var fw='';try{fw=NB&&NB.fileWhy?String(NB.fileWhy()||''):''}catch(_){}ioMsg.textContent=(kind==='export'?'Could not save the file':'Could not read that file')+(fw?' ('+fw.slice(0,40)+')':'')+'.'}
     if(result!=='cancel') try{toast(ioMsg.textContent,4000)}catch(_){}
   };
   $('#exBtn').addEventListener('click',function(){
@@ -1328,7 +1328,7 @@
     if(ev==='resume'){resumeAt=Date.now();tiltNative()}
     if(ev==='notilt') toast('This phone has no tilt sensor.',5000);
     if(ev==='backupok'){store.prefs.lastBackup=Date.now();save();bkPaint();if(bkManual) toast('Backup saved to Download/MK6/backup.',4000);bkManual=false}
-    if(ev==='backupfail'){if(bkManual) toast('Backup failed. Use Export models instead.',5000);bkManual=false}
+    if(ev==='backupfail'){if(bkManual){var bw='';try{bw=NB&&NB.backupWhy?String(NB.backupWhy()||''):''}catch(_){}toast('Backup failed'+(bw?' ('+bw.slice(0,60)+')':'')+'. Use Export models instead.',6000)}bkManual=false}
     if(ev==='bt1'){S.bt=true;if(!S.connected&&(hubMsg===HUB_TEXT.off||hubMsg===HUB_TEXT.btoff)){hubMsg='';paintLink()}paintBt();
       // Bluetooth is back: bring the hub link back (channels at zero) if it was on when Bluetooth went off
       if(S.relinkBt&&store.prefs.relink&&RH()&&!S.connected&&!S.estop){S.relinkBt=false;zeroAll();setTimeout(function(){if(!S.connected&&S.bt!==false&&!bdEditing){link.click();toast('Bluetooth is back. Reconnecting the hub. Motors are at zero.',4000)}},800)}

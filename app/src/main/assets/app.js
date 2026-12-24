@@ -3505,7 +3505,7 @@ try{
   window.onFileResult=function(kind,result){
     if(result==='ok') ioMsg.textContent='Models saved to file.';
     else if(result==='cancel') ioMsg.textContent='Cancelled.';
-    else ioMsg.textContent=kind==='export'?'Could not save the file.':'Could not read that file.';
+    else{var fw='';try{fw=NB&&NB.fileWhy?String(NB.fileWhy()||''):''}catch(_){}ioMsg.textContent=(kind==='export'?'Could not save the file':'Could not read that file')+(fw?' ('+fw.slice(0,40)+')':'')+'.'}
     if(result!=='cancel') try{toast(ioMsg.textContent,4000)}catch(_){}
   };
   $('#exBtn').addEventListener('click',function(){
@@ -4116,7 +4116,7 @@ try{
     if(ev==='resume'){resumeAt=Date.now();tiltNative()}
     if(ev==='notilt') toast('This phone has no tilt sensor.',5000);
     if(ev==='backupok'){store.prefs.lastBackup=Date.now();save();bkPaint();if(bkManual) toast('Backup saved to Download/MK6/backup.',4000);bkManual=false}
-    if(ev==='backupfail'){if(bkManual) toast('Backup failed. Use Export models instead.',5000);bkManual=false}
+    if(ev==='backupfail'){if(bkManual){var bw='';try{bw=NB&&NB.backupWhy?String(NB.backupWhy()||''):''}catch(_){}toast('Backup failed'+(bw?' ('+bw.slice(0,60)+')':'')+'. Use Export models instead.',6000)}bkManual=false}
     if(ev==='bt1'){S.bt=true;if(!S.connected&&(hubMsg===HUB_TEXT.off||hubMsg===HUB_TEXT.btoff)){hubMsg='';paintLink()}paintBt();
       // Bluetooth is back: bring the hub link back (channels at zero) if it was on when Bluetooth went off
       if(S.relinkBt&&store.prefs.relink&&RH()&&!S.connected&&!S.estop){S.relinkBt=false;zeroAll();setTimeout(function(){if(!S.connected&&S.bt!==false&&!bdEditing){link.click();toast('Bluetooth is back. Reconnecting the hub. Motors are at zero.',4000)}},800)}
@@ -14617,8 +14617,19 @@ try{
     while((n=w.nextNode())) if(RX.test(n.nodeValue)) a.push(n);
     a.forEach(swapText);
   }
+  // Build 342: widget picker names stay on one line at any text size (Settings > Text size Large made "Turn signals",
+  // "Message strip" and "Steering wheel" wrap onto two lines). A name that does not fit gets smaller, down to 9 px,
+  // and only wraps if even that is too wide.
+  var fitQ=0;
+  function fitNames(){fitQ=0;var a=document.querySelectorAll('.bd-types.v2-gal2 .gl');for(var i=0;i<a.length;i++){var g=a[i];if(!g.offsetWidth) continue;
+    g.style.fontSize='';g.style.whiteSpace='nowrap';var f=parseFloat(getComputedStyle(g).fontSize)||12;
+    for(var t=0;t<4&&g.scrollWidth>g.clientWidth+1&&f>9;t++){f=Math.max(9,Math.floor(f*g.clientWidth/g.scrollWidth*10)/10);g.style.fontSize=f+'px'}
+    if(g.scrollWidth>g.clientWidth+1) g.style.whiteSpace=''}}
+  function fitSoon(){if(!fitQ) fitQ=requestAnimationFrame(fitNames)}
   function start(){
     swapIn(document.body);
+    try{var ro=new ResizeObserver(fitSoon);document.querySelectorAll('.bd-types').forEach(function(b){ro.observe(b)})}catch(_){}
+    window.addEventListener('resize',fitSoon);
     try{new MutationObserver(function(ms){
       for(var i=0;i<ms.length;i++){var r=ms[i];
         if(r.type==='characterData'){if(RX.test(r.target.nodeValue||'')) swapText(r.target);continue}

@@ -44,8 +44,19 @@
     while((n=w.nextNode())) if(RX.test(n.nodeValue)) a.push(n);
     a.forEach(swapText);
   }
+  // Build 342: widget picker names stay on one line at any text size (Settings > Text size Large made "Turn signals",
+  // "Message strip" and "Steering wheel" wrap onto two lines). A name that does not fit gets smaller, down to 9 px,
+  // and only wraps if even that is too wide.
+  var fitQ=0;
+  function fitNames(){fitQ=0;var a=document.querySelectorAll('.bd-types.v2-gal2 .gl');for(var i=0;i<a.length;i++){var g=a[i];if(!g.offsetWidth) continue;
+    g.style.fontSize='';g.style.whiteSpace='nowrap';var f=parseFloat(getComputedStyle(g).fontSize)||12;
+    for(var t=0;t<4&&g.scrollWidth>g.clientWidth+1&&f>9;t++){f=Math.max(9,Math.floor(f*g.clientWidth/g.scrollWidth*10)/10);g.style.fontSize=f+'px'}
+    if(g.scrollWidth>g.clientWidth+1) g.style.whiteSpace=''}}
+  function fitSoon(){if(!fitQ) fitQ=requestAnimationFrame(fitNames)}
   function start(){
     swapIn(document.body);
+    try{var ro=new ResizeObserver(fitSoon);document.querySelectorAll('.bd-types').forEach(function(b){ro.observe(b)})}catch(_){}
+    window.addEventListener('resize',fitSoon);
     try{new MutationObserver(function(ms){
       for(var i=0;i<ms.length;i++){var r=ms[i];
         if(r.type==='characterData'){if(RX.test(r.target.nodeValue||'')) swapText(r.target);continue}

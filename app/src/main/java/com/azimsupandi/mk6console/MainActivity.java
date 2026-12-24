@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
+import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -27,6 +28,7 @@ import android.hardware.input.InputManager;
 import android.media.AudioManager;
 import android.media.ExifInterface;
 import android.net.Uri;
+import android.os.ParcelFileDescriptor;
 import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
 import java.net.HttpURLConnection;
@@ -251,6 +253,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         registerBackCallback();
+        if (BuildConfig.DEBUG && getIntent() != null && getIntent().getBooleanExtra("mk6_bktest", false)) backupSelfTest();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 28) {
             try {
@@ -786,6 +789,7 @@ public class MainActivity extends Activity {
             return;
         }
         Uri uri = data.getData();
+        lastFileWhy = "";
         try {
             if (requestCode == REQ_EXPORT) {
                 String text = pendingExport != null ? pendingExport : "";
@@ -807,7 +811,8 @@ public class MainActivity extends Activity {
                 web.post(() -> web.evaluateJavascript(js, null));
             }
         } catch (Exception e) {
-            ConnLog.add(kind + " failed: " + e.getClass().getSimpleName() + (e.getMessage() != null ? " " + e.getMessage() : ""));
+            lastFileWhy = e.getClass().getSimpleName();
+            ConnLog.add(kind + " failed: " + e.getClass().getSimpleName() + (e.getMessage() != null ? " " + e.getMessage() : "") + " (" + uri.getAuthority() + ")");
             notifyFile(kind, "fail");
         }
     }
@@ -1008,15 +1013,25 @@ public class MainActivity extends Activity {
         }
     }
 
+    volatile String lastFileWhy = "";
     private String readLimited(Uri uri) throws IOException {
-        try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) return null;
+        InputStream in0;
+        try {
+            in0 = getContentResolver().openInputStream(uri);
+        } catch (IOException | RuntimeException e) {
+            // build 342: some file pickers hand over a document that only opens as a file descriptor
+            ConnLog.add("Read: openInputStream " + e.getClass().getSimpleName() + ", trying the file descriptor");
+            android.content.res.AssetFileDescriptor afd = getContentResolver().openAssetFileDescriptor(uri, "r");
+            in0 = afd != null ? afd.createInputStream() : null;
+        }
+        try (InputStream in = in0) {
+            if (in == null) { lastFileWhy = "no data"; return null; }
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) > 0) {
                 bos.write(buf, 0, n);
-                if (bos.size() > MAX_IMPORT_BYTES) return null;
+                if (bos.size() > MAX_IMPORT_BYTES) { lastFileWhy = "over 1 MB"; return null; }
             }
             return new String(bos.toByteArray(), StandardCharsets.UTF_8);
         }
@@ -1106,45 +1121,137 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Dated backups in Download/MK6/backup: writes one file, keeps the newest "keep" files of ours. */
+    /** Dated backups in Download/MK6/backup: writes one file, keeps the newest "keep" files of ours.
+     *  Build 342 (Azim: "backup cannot be done"): an existing file of ours with that name is written over in place
+     *  (no delete + insert); if Android will not create the name (a file of that name the app does not own, for
+     *  example from before a reinstall), the backup gets the same day's name with the time added; "wt" falls back to
+     *  "w" + truncate (some phones refuse "wt"); every failing step is written to the connection log, and the reason
+     *  goes to the app's message. */
     private static final String BK_DIR = Environment.DIRECTORY_DOWNLOADS + "/MK6/backup/";
-    private boolean writeDatedBackup(String json, String name, int keep) {
-        if (json == null || name == null || Build.VERSION.SDK_INT < 29) return false;
-        if (!name.matches("MK6_backup_[0-9]{4}-[0-9]{2}-[0-9]{2}\\.json")) return false;
-        try {
-            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-            if (bytes.length == 0 || bytes.length > MAX_IMPORT_BYTES) return false;
-            ContentResolver cr = getContentResolver();
-            Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-            try {
-                cr.delete(collection,
-                        MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?",
-                        new String[]{name, BK_DIR});
-            } catch (RuntimeException ignored) {
-            }
-            ContentValues v = new ContentValues();
-            v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-            v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
-            v.put(MediaStore.MediaColumns.RELATIVE_PATH, BK_DIR);
-            Uri item = cr.insert(collection, v);
-            if (item == null) return false;
-            try (OutputStream os = cr.openOutputStream(item, "wt")) {
-                if (os == null) return false;
+    volatile String lastBackupWhy = "";
+    private void bkLog(String step, Exception e) {
+        String why = step + ": " + e.getClass().getSimpleName() + (e.getMessage() != null ? " " + e.getMessage() : "");
+        if (why.length() > 160) why = why.substring(0, 160);
+        lastBackupWhy = why;
+        ConnLog.add("Backup " + why);
+    }
+    private Uri ownBackup(ContentResolver cr, String name) {
+        try (Cursor c = cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[]{MediaStore.MediaColumns._ID},
+                MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                new String[]{BK_DIR, name}, null)) {
+            if (c != null && c.moveToFirst()) return ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0));
+        } catch (Exception e) {
+            bkLog("find", e);
+        }
+        return null;
+    }
+    private boolean writeBytes(ContentResolver cr, Uri u, byte[] bytes) {
+        try (OutputStream os = cr.openOutputStream(u, "wt")) {
+            if (os == null) throw new IOException("no stream (wt)");
+            os.write(bytes);
+            return true;
+        } catch (Exception e) {
+            bkLog("write wt", e);
+        }
+        try (ParcelFileDescriptor pfd = cr.openFileDescriptor(u, "w")) {
+            if (pfd == null) throw new IOException("no file (w)");
+            try (FileOutputStream os = new FileOutputStream(pfd.getFileDescriptor())) {
+                os.getChannel().truncate(0);
                 os.write(bytes);
-            }
-            // keep the newest ones (names sort by date)
-            JSONArray all = listDatedBackups();
-            for (int i = Math.max(1, keep); i < all.length(); i++) {
-                try {
-                    cr.delete(collection,
-                            MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?",
-                            new String[]{all.getJSONObject(i).getString("n"), BK_DIR});
-                } catch (Exception ignored) {
-                }
+                os.getFD().sync();
             }
             return true;
         } catch (Exception e) {
+            bkLog("write w", e);
+        }
+        return false;
+    }
+    private Uri newBackup(ContentResolver cr, String name) {
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, BK_DIR);
+        try {
+            Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (u == null) lastBackupWhy = "insert: refused";
+            return u;
+        } catch (Exception e) {
+            bkLog("insert", e);
+            return null;
+        }
+    }
+    boolean writeDatedBackup(String json, String name, int keep) {
+        lastBackupWhy = "";
+        if (json == null || name == null) { lastBackupWhy = "no data"; return false; }
+        if (Build.VERSION.SDK_INT < 29) { lastBackupWhy = "needs Android 10"; return false; }
+        if (!name.matches("MK6_backup_[0-9]{4}-[0-9]{2}-[0-9]{2}\\.json")) { lastBackupWhy = "bad name"; return false; }
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length == 0 || bytes.length > MAX_IMPORT_BYTES) { lastBackupWhy = "too large (" + (bytes.length / 1024) + " KB)"; ConnLog.add("Backup: " + lastBackupWhy); return false; }
+        ContentResolver cr = getContentResolver();
+        String saved = name;
+        boolean ok = false;
+        Uri item = ownBackup(cr, name);
+        if (item != null) ok = writeBytes(cr, item, bytes);
+        if (!ok) {
+            if (item != null) try { cr.delete(item, null, null); } catch (Exception e) { bkLog("delete", e); }
+            item = newBackup(cr, name);
+            if (item == null) {
+                saved = name.replace(".json", "_" + new java.text.SimpleDateFormat("HHmmss", Locale.US).format(new java.util.Date()) + ".json");
+                item = newBackup(cr, saved);
+            }
+            if (item != null) {
+                ok = writeBytes(cr, item, bytes);
+                if (!ok) try { cr.delete(item, null, null); } catch (Exception ignored) { }
+            }
+        }
+        if (!ok) {
+            ConnLog.add("Backup failed: " + lastBackupWhy);
             return false;
+        }
+        // keep the newest ones (names sort by date)
+        JSONArray all = listDatedBackups();
+        for (int i = Math.max(1, keep); i < all.length(); i++) {
+            try {
+                cr.delete(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                        MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?",
+                        new String[]{all.getJSONObject(i).getString("n"), BK_DIR});
+            } catch (Exception ignored) {
+            }
+        }
+        ConnLog.add("Backup saved: " + saved + " (" + Math.max(1, bytes.length / 1024) + " KB)");
+        return true;
+    }
+
+    /** Debug builds only (CI on an emulator): back up twice under today's name, read it back, list. Log tag MK6TEST. */
+    private void backupSelfTest() {
+        new Thread(() -> {
+            String d = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date());
+            String name = "MK6_backup_" + d + ".json";
+            String json = "{\"app\":\"mk6console\",\"version\":3,\"profiles\":[{\"name\":\"Test\",\"cfg\":{}}],\"t\":" + System.currentTimeMillis() + "}";
+            boolean a = writeDatedBackup(json, name, 4);
+            android.util.Log.i("MK6TEST", "first=" + a + " why=" + lastBackupWhy);
+            String json2 = json.replace("Test", "Test two");
+            boolean b = writeDatedBackup(json2, name, 4);
+            android.util.Log.i("MK6TEST", "second=" + b + " why=" + lastBackupWhy);
+            JSONArray l = listDatedBackups();
+            android.util.Log.i("MK6TEST", "list=" + l);
+            String back = null;
+            try { back = readOwnBackup(l.length() > 0 ? l.getJSONObject(0).getString("n") : name); } catch (Exception ignored) { }
+            android.util.Log.i("MK6TEST", "readback=" + (json2.equals(back) ? "same" : "DIFFERENT " + back));
+            android.util.Log.i("MK6TEST", "done");
+        }).start();
+    }
+
+    /** Text of one of our own backups (for the self-test and a restore that does not need the file picker). */
+    String readOwnBackup(String name) {
+        if (Build.VERSION.SDK_INT < 29 || name == null) return null;
+        Uri u = ownBackup(getContentResolver(), name);
+        if (u == null) return null;
+        try {
+            return readLimited(u);
+        } catch (Exception e) {
+            ConnLog.add("Backup read " + name + ": " + e.getClass().getSimpleName());
+            return null;
         }
     }
 
@@ -2107,6 +2214,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void backupTo(String json, String name, int keep) {
             new Thread(() -> notifyApp(writeDatedBackup(json, name, keep) ? "backupok" : "backupfail")).start();
+        }
+
+        /** Build 342: why the last backup or file read failed, in a few words ("" when it did not fail). */
+        @JavascriptInterface
+        public String backupWhy() {
+            return lastBackupWhy == null ? "" : lastBackupWhy;
+        }
+
+        @JavascriptInterface
+        public String fileWhy() {
+            return lastFileWhy == null ? "" : lastFileWhy;
         }
 
         @JavascriptInterface
