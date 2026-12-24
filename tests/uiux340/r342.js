@@ -21,6 +21,36 @@ const B = [
 const SEED = "localStorage.setItem('mk6v2'," + JSON.stringify(JSON.stringify({ active: 'm1', profiles: [{ id: 'm1', name: 'My board',
   cfg: { layout: 'board', hubs: [0, 1, 2], hubT: [6, 4, 6], board: B, dgv: 2 } }], prefs: { seen: true } })) + ");";
 const SIZES = { 'oppo-port': [413, 924], 'oppo-land': [924, 413], 'redmi-land': [873, 393], 'narrow-port': [310, 690], 'narrow-land': [690, 310] };
+
+// Every page: a tap at the centre of each visible control must reach that control (not an invisible layer of another one)
+const MISS = `(()=>{const INT='button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=switch],[role=slider],[role=checkbox],[role=radio],.bdw-chip.tap';
+ const vis=e=>{if(e.closest('[hidden],[aria-hidden=true]'))return false;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05||cs.pointerEvents==='none')return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth};
+ const nm=e=>e?(e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/)[0]:'')):'none';
+ const out=[];document.querySelectorAll(INT).forEach(e=>{if(!vis(e)||e.disabled)return;const r=e.getBoundingClientRect();const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+  if(!t||t===e||e.contains(t)||t.contains(e))return;const lab=e.labels&&[...e.labels].some(l=>l.contains(t));if(lab)return;const tb=t.closest(INT);if(tb&&tb!==e)out.push(nm(e)+'>'+nm(tb))});return [...new Set(out)]})()`;
+async function tapAll(br, V, HTML) {
+  const res = {};
+  for (const [sz, [W, H]] of Object.entries({ 'oppo-port': [413, 924], 'narrow-port': [310, 690], 'oppo-land': [924, 413], 'narrow-land': [690, 310] })) {
+    for (const mode of ['mk', 'mi']) {
+      const ctx = await br.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage(); pg.on('dialog', d => d.dismiss());
+      await pg.addInitScript(cfg.STUB + (mode === 'mi' ? cfg.MISEED + cfg.HI : SEED));
+      await pg.route('**/*', q => q.request().url().startsWith('http') ? q.abort() : q.continue());
+      await pg.goto(HTML); await pg.waitForFunction('window.mk6Ready===true', null, { timeout: 15000 }); await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()");
+      await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');var h=document.getElementById('hubConn');h&&h.click();onHubState('ready')"); await pg.waitForTimeout(700);
+      const pages = W > H ? ['drive', 'drive+more'] : cfg.PAGES;
+      for (const v of pages) {
+        try { await pg.evaluate(v => { document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e => e.remove()); mk6Go(v.split('+')[0]); if (v.endsWith('+more')) { const m = document.getElementById('dbMore'); m && m.click(); } }, v); await pg.waitForTimeout(500);
+          await pg.evaluate("document.querySelectorAll('details').forEach(d=>{if(d.closest('.v2-scr:not([hidden])')) d.open=true})"); await pg.waitForTimeout(120);
+          for (let k = 0; k < 4; k++) { (await pg.evaluate(MISS)).forEach(m => { res[m] = res[m] || []; const t = sz + ':' + mode + ':' + v; if (res[m].length < 4 && !res[m].includes(t)) res[m].push(t); });
+            const more = await pg.evaluate(() => { const s = document.scrollingElement; const y = s.scrollTop; s.scrollTop += innerHeight * .8; return s.scrollTop !== y; }); if (!more) break; await pg.waitForTimeout(150); }
+          await pg.evaluate('document.scrollingElement.scrollTop=0');
+        } catch (e) { res['FAIL ' + v] = [String(e).slice(0, 80)]; }
+      }
+      await ctx.close();
+    }
+  }
+  return res;
+}
 const RES = {};
 const shot = async (pg, n, full) => { const f = path.join(OUT, n + '.jpg'); await pg.screenshot({ path: f, type: 'jpeg', quality: 62, fullPage: !!full }); };
 (async () => {
@@ -57,6 +87,8 @@ const shot = async (pg, n, full) => { const f = path.join(OUT, n + '.jpg'); awai
         const tap = async (x, y) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await pg.waitForTimeout(60); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(500); };
         const ctr = sel => pg.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, sel);
         const editing = () => pg.evaluate(() => !!document.querySelector('.dw.dw-ed'));
+        // editing needs the hubs stopped (by design: Edit is greyed while a hub runs); stop, hide the hint, then edit
+        await pg.evaluate("onHubState('stopped');var x=document.querySelector('#bdNoHub .bl-x');x&&x.click()"); await pg.waitForTimeout(600);
         r.edit = []; let c = await ctr('#dbMore'); if (c) { await tap(c[0], c[1]); await shot(pg, V + '-' + sz + '-more'); r.barMore = await bar(); }
         c = await ctr('#dbEdit');
         if (c) { await tap(c[0], c[1]); r.edit.push(await editing()); await shot(pg, V + '-' + sz + '-edit'); r.barEdit = await bar(); }
@@ -89,6 +121,7 @@ const shot = async (pg, n, full) => { const f = path.join(OUT, n + '.jpg'); awai
       r.err = errs; await ctx.close();
     }
   }
+  for (let vi = 0; vi < ROOTS.length; vi++) RES['tap:' + NAMES[vi]] = await tapAll(br, NAMES[vi], 'file://' + path.join(ROOTS[vi], 'app/src/main/assets/index.html') + '?mk6test');
   await br.close();
   fs.writeFileSync(path.join(__dirname, 'res342.json'), JSON.stringify(RES));
   console.log(JSON.stringify(RES, null, 1).slice(0, 20000));

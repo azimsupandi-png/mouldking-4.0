@@ -3606,8 +3606,8 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
 /* ===== Build 341 (Azim: "Buat 1,2 & 3", from the approved sketches in mk6-uiux-340/lakaran) =====
    1. Touch areas 48 px: an invisible layer around small controls, so a finger hits them; the look stays the same.
       Where two layers would overlap, the control grows a little instead (summary rows, Safety rows, chips, name boxes). */
-html body :is(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock){position:relative}
-html body :is(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,#dbMore,#dbLock,.bl-x)::after{
+:where(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,.bl-x){position:relative}
+html body :is(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,.bl-x)::after{
   content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;pointer-events:auto}
 html body .bdw-chip.tap{position:relative}
 html body .bdw-chip.tap::before{content:"";position:absolute;left:50%;top:-12px;bottom:-20px;width:max(100%,48px);transform:translateX(-50%)}
@@ -3638,6 +3638,10 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
    Drag in edit mode: widgets that switch channel pairs by a sideways swipe carry an inline touch-action:pan-y, which beat
    the edit rule, so a finger moving a little up or down made the browser scroll and cancel the drag (widget let go). */
 :root.dash .dw.dw-ed{touch-action:none!important}
+/* Touch layers (build 341 fix 1): the "position:relative" that holds each invisible layer to its own button now has no
+   weight (:where), so a button placed by another rule keeps its place. The sideways bar's More and Lock buttons lost
+   their layer: when the bar opened they were no longer positioned, so Lock's layer spread over the whole bar and every
+   tap there (Edit, Done, Exit) locked the board instead. */
 </style>
 </head>
 <body>
