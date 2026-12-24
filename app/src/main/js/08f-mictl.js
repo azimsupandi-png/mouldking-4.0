@@ -232,9 +232,9 @@
     '.mic-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}.mic-h b{color:#ffc400;text-transform:uppercase;letter-spacing:.06em;font-size:15px;border-left:4px solid #ffc400;padding-left:8px;white-space:nowrap}'+
     '.mic-h small{color:#8a93a0;font-size:12px;flex:1;min-width:0}.mic-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #3a414d;background:#14181f;color:#e8e8ea;display:flex;align-items:center;justify-content:center;padding:0}.mic-x .ic{width:20px;height:20px}'+
     '.mic-card{border-radius:22px;padding:6px 12px 8px;border:3px solid #9aa3b0;background:linear-gradient(180deg,#1d222b,#12151b)}'+
-    '.veh-new{display:inline-block;background:#ffc400;color:#111;font:700 9px/1 system-ui,sans-serif;padding:2px 4px;border-radius:6px;letter-spacing:.04em;margin-left:6px;vertical-align:middle;font-style:normal}'+
+    '.veh-new{display:inline-block;background:#ffc400;color:#111;font:700 12px/1 system-ui,sans-serif;padding:2px 4px;border-radius:6px;letter-spacing:.04em;margin-left:6px;vertical-align:middle;font-style:normal}'+
     '.veh-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.veh-card{border:1px solid #3a414d;border-radius:14px;padding:10px 8px;background:#0f1217;text-align:left;color:#d5d9df;min-width:0;font:inherit}'+
-    '.veh-card b{display:block;font-size:14px;margin:6px 0 3px}.veh-card small{display:block;color:#8a93a0;font-size:11.5px;line-height:1.3}.veh-card.on{border-color:#ffc400;background:rgba(255,196,0,.1)}.veh-card.on b{color:#ffc400}.veh-card svg{width:34px;height:34px;display:block}'+
+    '.veh-card b{display:block;font-size:14px;margin:6px 0 3px}.veh-card small{display:block;color:#8a93a0;font-size:12px;line-height:1.3}.veh-card.on{border-color:#ffc400;background:rgba(255,196,0,.1)}.veh-card.on b{color:#ffc400}.veh-card svg{width:34px;height:34px;display:block}'+
     '.veh-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.veh-rl{width:44px;font-size:13px;font-weight:700;color:#d5d9df}.veh-row .ws-chb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:8px 10px}.veh-row .bdw-chip{position:static}'+
     '.veh-grid{margin-top:10px}.veh-note{margin:8px 0 0;color:#8a93a0;font-size:12px}'+
     /* build 326 (approved sketch sketch/mi-326): Tilt setting hub row; Custom with four outputs (C1); C1 channel list */
@@ -243,7 +243,7 @@
     '@media (max-width:560px){.mic-hr>span{flex-basis:100%}.mic-hr .btn{padding:0 12px}}'+
     '.veh-row.veh-o4{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}.veh-row.veh-o4 .ws-chb:nth-of-type(3){grid-column:2}'+
     '.veh-grid.veh-g4{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 10px}.veh-g4 .mic-dir{grid-column:1/-1;margin-top:6px}'+
-    '.veh-g4 .mic-cell{display:flex;flex-direction:column;gap:2px;min-width:0}.veh-g4 .mic-cap{display:block;font-size:11px;color:#8a93a0;font-weight:600;padding-left:4px}.veh-g4 .mic-seg button{padding:7px 0}'+
+    '.veh-g4 .mic-cell{display:flex;flex-direction:column;gap:2px;min-width:0}.veh-g4 .mic-cap{display:block;font-size:12px;color:#8a93a0;font-weight:600;padding-left:4px}.veh-g4 .mic-seg button{padding:7px 0}'+
     '#chPop .chp-h.chp-mi .btn{white-space:nowrap;font-size:13px;padding-left:6px;padding-right:6px}'+
     '.mic-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px 10px;align-items:center}.mic-grid.mic-g3{grid-template-columns:auto 1fr 1fr 1fr}.mic-hd{color:#8a93a0;font-size:12px;font-weight:600;text-align:center}'+
     '.mic-dir{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap}.mic-dir svg{width:18px;height:18px;fill:#ffd84a}'+
@@ -252,7 +252,7 @@
     '.mic-seg button+button{border-left:1px solid #3a414d}.mic-seg button[aria-pressed="true"]{background:#ffc400;color:#111;font-weight:700}.mic-seg button.off[aria-pressed="true"]{background:#5b6474;color:#fff}'+
     '.mic-row{display:flex;gap:10px;margin-top:8px}.mic-row .btn{flex:1;min-height:40px}'+
     '.mic-tilt{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.mic-side{display:flex;flex-direction:column;gap:8px;min-width:120px}'+
-    '.mic-val{border-radius:14px;background:#12151b;border:1px solid #2b303a;padding:8px 10px;text-align:center}.mic-val i{display:block;font-style:normal;color:#8a93a0;font-size:11px;font-weight:600}'+
+    '.mic-val{border-radius:14px;background:#12151b;border:1px solid #2b303a;padding:8px 10px;text-align:center}.mic-val i{display:block;font-style:normal;color:#8a93a0;font-size:12px;font-weight:600}'+
     '.mic-val b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.mic-val b.y{color:#ffd84a}.mic-none{flex-basis:100%;text-align:center;color:#ff8a87;margin:0}'+
     'html #dashBar .mic-tb{flex:none!important;gap:8px}html #dashBar .mic-ib,html .wr-head .mic-ib{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important;border-radius:50%!important;margin:0!important}'+
     '.mic-row .btn.pri{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800}'+
@@ -262,7 +262,7 @@
     '@media (max-width:560px){#micTs .mic-grid.mic-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}#micTs .mic-grid>span:first-child{display:none}'+
     '#micTs .mic-dir{grid-column:1/-1;margin-top:6px}#micTs .mic-seg button{padding:7px 0;font-size:12px}#micTs .mic-h small{display:none}#micTs .mic-h .mic-x{margin-left:auto}'+
     '#micTs .mic-w{display:none}#micTs .mic-a{display:inline}#micTs .mic-row{flex-wrap:wrap}#micTs .mic-row .btn.pri{flex-basis:100%}'+
-    '#micTs .mic-grid.mic-g4,#micTs .mic-grid.mic-g5{grid-template-columns:repeat(3,minmax(0,1fr))}#micTs .mic-g4 .mic-hd,#micTs .mic-g5 .mic-hd{display:none}#micTs .mic-cell{display:flex;flex-direction:column;gap:2px;min-width:0}#micTs .mic-cap{display:block;font-size:11px;color:#8a93a0;font-weight:600;padding-left:4px}}'+
+    '#micTs .mic-grid.mic-g4,#micTs .mic-grid.mic-g5{grid-template-columns:repeat(3,minmax(0,1fr))}#micTs .mic-g4 .mic-hd,#micTs .mic-g5 .mic-hd{display:none}#micTs .mic-cell{display:flex;flex-direction:column;gap:2px;min-width:0}#micTs .mic-cap{display:block;font-size:12px;color:#8a93a0;font-weight:600;padding-left:4px}}'+
     /* build 325: a C1 has four motors (and the servo) side by side on wide screens */
     '@media (min-width:561px){#micTs .mic-grid.mic-g4{grid-template-columns:auto repeat(4,minmax(0,1fr))}#micTs .mic-grid.mic-g5{grid-template-columns:auto repeat(5,minmax(0,1fr))}}.mic-cap{display:none}.mic-cell{min-width:0}'+
     /* build 323 (Azim: line the icons up): upright, the Board lock beside Tilt drive is the same 44 px round button on one centre line */

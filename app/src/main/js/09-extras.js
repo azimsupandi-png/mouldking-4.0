@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:341,items:[["better","Easier to tap: every button, chip and slider now has a touch area of at least 48 px. Most look the same; a few rows (Channel settings, Safety, chips, name boxes, TURBO and winch buttons) are a little taller."],["better","Easier to read: no text is smaller than 12 px, longer sentences are 14 px, and grey labels are brighter."],["better","The app's own fonts (IBM Plex and Barlow Condensed) are now inside the app, and the battery, timer, arrow, stop, tick, cross and warning symbols are Lucide icons."]]},
     {b:340,items:[["better","Model settings opens straight away again from a card's menu: the growing card from build 339 is gone, as Azim asked. Deleting a model still slides the other cards into the gap."]]},
     {b:339,items:[["better","My models moves instead of jumping, as Azim picked (sketch 7, ideas 1 and 2): when you delete a model, its card fades and shrinks and the cards under it slide into the gap; Model settings from a card's menu grows out of that card. Animations Off in Settings turns both off."]]},
     {b:338,items:[["fix","Changing model while hubs are connected: the old model's hubs are disconnected first, then the new model's hubs are connected."],["fix","Tilt meter on the sideways board: the clear button no longer sits on the Ring button."]]},
@@ -1835,7 +1836,7 @@
   function alkUnlock(){alkClose();ALK_ON=false;R2.classList.remove('alk');ALK.away=0;try{if(window.mk6ArmLock) window.mk6ArmLock()}catch(_){}try{v2Paint()}catch(_){}feedback('ok')}
   // ---- Build 268: Settings › About › Open-source licences (the texts in assets/licenses, read through the Android app) ----
   var LICS=[['opencrown.txt','Open Crown','MIT · matakobrynky · H-hub protocol, servo, stall'],['mkconnect-python.txt','mkconnect-python','MIT · J0EK3R · MK 6.0 / 4.0 advertising'],
-    ['bluetooth-protocols.txt','bluetooth-protocols','MIT · J0EK3R · MK 5.0 tank module'],['node-poweredup.txt','node-poweredup','MIT · Nathan Kellenicki · LEGO Powered Up protocol'],['lucide.txt','Lucide','ISC · icons'],['material-symbols.txt','Material Symbols','Apache 2.0 · model icons']];
+    ['bluetooth-protocols.txt','bluetooth-protocols','MIT · J0EK3R · MK 5.0 tank module'],['node-poweredup.txt','node-poweredup','MIT · Nathan Kellenicki · LEGO Powered Up protocol'],['lucide.txt','Lucide','ISC · icons'],['material-symbols.txt','Material Symbols','Apache 2.0 · model icons'],['ibm-plex.txt','IBM Plex','OFL 1.1 · app font'],['barlow.txt','Barlow Condensed','OFL 1.1 · titles font']];
   function licSheet(){var o=document.querySelector('.lic-dlg');if(o) o.remove();
     var d=document.createElement('div');d.className='kid-dlg lic-dlg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Open-source licences');
     d.innerHTML='<div class="kid-in"><div class="kid-h"><b>Open-source licences</b></div><p class="note">MK6 Console is its own code, written with these projects as references. Their licences in full:</p><div class="lic-list"></div><pre class="lic-txt" hidden></pre></div>';
@@ -2450,7 +2451,7 @@ try{
   function start(){
     if(on) return;on=true;last=0;dts=[];
     el=document.createElement('div');el.id='perfHud';
-    el.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;font:11px/1.35 monospace;white-space:pre;background:rgba(0,0,0,.78);color:#9fe870;padding:3px 8px;border-radius:6px;max-width:92vw';
+    el.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;font:12px/1.35 monospace;white-space:pre;background:rgba(0,0,0,.78);color:#9fe870;padding:3px 8px;border-radius:6px;max-width:92vw';
     document.body.appendChild(el);
     var bar=document.createElement('div');bar.id='perfBar';
     bar.style.cssText='position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;gap:6px;font:12px monospace';

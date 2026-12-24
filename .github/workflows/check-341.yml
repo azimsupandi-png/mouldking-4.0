@@ -1,0 +1,47 @@
+name: Build 341 check (tests, full page check, pictures of the built app)
+
+# Before the APK: the same tests as the pre-release, the full page check, the UI/UX numbers and pictures of build 341
+# at the sketch pages and sizes. Results and pictures are printed into the log. No APK, no release.
+on:
+  push:
+    branches: [claude/project-thread-d9wjxi]
+    paths: ['app/**', 'BUILD', 'tests/uiux340/built.js', '.github/workflows/check-341.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          cd tests/uiux340 && npm init -y >/dev/null && npm i playwright@latest && (npx playwright install chromium || true)
+      - name: app.js matches its parts
+        run: python3 tools/join_js.py --check
+      - name: Page memory-leak test
+        run: python tests/ui/test_leak.py
+      - name: UI tests on the minified app.js
+        run: |
+          cp app/src/main/assets/app.js /tmp/app.plain.js
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          MK6_MIN=1 python tests/ui/test_ui.py 2>&1 | grep -v '^PASS' | tail -80
+          cp /tmp/app.plain.js app/src/main/assets/app.js
+      - name: Full page check (every page, both phones, 310 px)
+        run: python tests/ui/shot_audit321.py | grep -v '^SHOT'
+      - name: UI/UX numbers on every page
+        run: cd tests/uiux340 && node audit.js && echo "RESJSON $(base64 -w0 res.json)"
+      - name: Pictures of build 341 at the sketch pages and sizes
+        run: |
+          cd tests/uiux340 && node built.js
+          cd out-built && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done

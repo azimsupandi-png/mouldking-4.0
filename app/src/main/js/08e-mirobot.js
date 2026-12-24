@@ -200,7 +200,7 @@
   (function(){var st=document.createElement('style');st.id='mi309css';st.textContent=
     '.mi-warn{margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(226,75,74,.12);color:#ff8a87;font-size:12.5px}'+
     '.mi-test{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:8px 0 2px}.mi-test .btn{flex:none}'+
-    '.mi-xy{font:600 11.5px var(--f-mono,monospace);color:var(--muted)}'+
+    '.mi-xy{font:600 12px var(--f-mono,monospace);color:var(--muted)}'+
     '.mi-ask{margin:8px 0 2px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}.mi-ask p{margin:0 0 6px;font-size:13px;font-weight:600}'+
     '.mi-ask .btn{display:block;width:100%;margin:6px 0 0;white-space:normal;text-align:left}'+
     '.mi-sv{margin:10px 0 2px;padding-top:10px;border-top:1px solid var(--line)}.mi-ph2{font-weight:600!important}'+
@@ -219,9 +219,9 @@
     '.mi-prow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.mi-prow .btn{flex:1 1 auto;min-width:0;white-space:normal}.mi-stop{border-color:rgba(226,75,74,.6)!important;color:#ff8a87}'+
     '.mi-pst{margin:8px 0 0;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.mi-pres{margin:6px 0 0;font:600 12px var(--f-mono,monospace);color:var(--muted)}'+
     '.mi-pans{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}.mi-pans .btn{white-space:normal;text-align:left}'+
-    '.mi-rx{margin:8px 0 0;font-size:12.5px}.mi-rx summary{cursor:pointer;color:var(--muted)}.mi-rx pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px var(--f-mono,monospace);color:var(--muted)}'+
+    '.mi-rx{margin:8px 0 0;font-size:12.5px}.mi-rx summary{cursor:pointer;color:var(--muted)}.mi-rx pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px var(--f-mono,monospace);color:var(--muted)}'+
     '.mi-rawr{display:flex;gap:6px;margin:6px 0 0}.mi-rawr input{flex:1 1 auto;min-width:0;font:12px var(--f-mono,monospace)}.mi-rawr .btn{flex:none}'+
     '.mi-rv{margin:2px 0 6px;font-size:12.5px;color:var(--muted)}'+
-    '.mi-wr{margin:4px 0 2px;font:600 11.5px var(--f-mono,monospace);color:var(--muted)}.mi-wr.bad{color:#ff8a87}'+
+    '.mi-wr{margin:4px 0 2px;font:600 12px var(--f-mono,monospace);color:var(--muted)}.mi-wr.bad{color:#ff8a87}'+
     '.mi-wire{margin:8px 0}.mi-wire p{margin:6px 0 0;font-size:13px;color:var(--muted)}';
     document.head.appendChild(st)})();
