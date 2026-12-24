@@ -34,7 +34,8 @@ const state = pg => pg.evaluate(() => { const p = document.getElementById('v2Pil
     const r = { before: await state(pg) };
     await pg.evaluate("window.mk6ArmLock()"); await pg.waitForTimeout(700);   // the lock armed again (link ready, model switch)
     r.locked = await state(pg); await shot(pg, 'a4-' + sz + '-1-locked');
-    const pb = await pg.evaluate(() => { document.getElementById('v2Pill').scrollIntoView({ block: 'nearest' }); const q = document.getElementById('v2Pill').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+    await pg.evaluate(() => document.getElementById('v2Pill').scrollIntoView({ block: 'nearest' })); await pg.waitForTimeout(700);
+    const pb = await pg.evaluate(() => { const q = document.getElementById('v2Pill').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
     r.hit = await pg.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.id || e.className.baseVal || e.className) + ' in ' + (e.closest('#v2Pill') ? 'pill' : 'other') : null; }, pb);
     r.ev = await pg.evaluate(() => { window.__ev = []; const p = document.getElementById('v2Pill'); ['pointerdown', 'pointerup', 'click'].forEach(n => p.addEventListener(n, e => window.__ev.push(n + (e.defaultPrevented ? '!' : '')))); document.addEventListener('click', e => window.__ev.push('doc-click:' + (e.target.id || e.target.tagName)), true); return 1; });
     await pg.touchscreen.tap(pb[0], pb[1]); await pg.waitForTimeout(900); r.ev = await pg.evaluate(() => window.__ev);
