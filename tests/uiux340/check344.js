@@ -53,6 +53,17 @@ const state = pg => pg.evaluate(() => { const p = document.getElementById('v2Pil
     RES['a2-' + sz] = { id, q, toast: await pg.evaluate(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.trim() : ''; }) };
     await shot(pg, 'a2-' + sz); await ctx.close();
   }
+  // B4: % POWER and XY labels, measured as in the sketch (text out of its card, or on other text)
+  const MEAS = `(()=>{const o=[];document.querySelectorAll('.dw svg text, .bdw svg text').forEach(t=>{if(t.getAttribute('display')==='none'||!t.textContent.trim())return;const a=t.getBoundingClientRect();const c=t.closest('.dw,.bdw').getBoundingClientRect();
+  if(a.left<c.left||a.right>c.right||a.top<c.top||a.bottom>c.bottom)o.push('out '+t.textContent);t.closest('svg').querySelectorAll('text').forEach(u=>{if(u===t||u.getAttribute('display')==='none'||!u.textContent.trim())return;const b=u.getBoundingClientRect();
+  if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1&&t.textContent<u.textContent)o.push('on '+t.textContent+'|'+u.textContent)})});
+  const px=[...document.querySelectorAll('.dw svg text, .bdw svg text')].filter(t=>/POWER|^[A-F]\\d$/.test(t.textContent.trim())).slice(0,6).map(t=>t.textContent.trim()+':'+Math.round(t.getBoundingClientRect().height*.8));
+  return {spill:[...new Set(o)],px}})()`;
+  for (const [sz, W, H] of [['oppo-port', 413, 924], ['oppo-land', 924, 413], ['redmi-port', 393, 873], ['redmi-land', 873, 393], ['narrow-port', 310, 690]]) {
+    const { ctx, pg } = await page(br, W, H, seed(B, [6, 4, 6]));
+    if (W < H) await pg.evaluate("var g=document.getElementById('boardGrid');g&&g.scrollIntoView({block:'start'})");
+    await pg.waitForTimeout(400); RES['b4-' + sz] = await pg.evaluate(MEAS); await shot(pg, 'b4-' + sz); await ctx.close();
+  }
   // A3: Hubs & names title with two Mi hubs and a C1
   { const { ctx, pg } = await page(br, 393, 873, seed(B, [30, 30, 31])); await pg.evaluate("mk6Go('h-hubs')"); await pg.waitForTimeout(900);
     RES['a3'] = await pg.evaluate(() => { const h = document.querySelector('.v2-hch h2'); return h ? h.textContent : null; }); await shot(pg, 'a3-redmi-hubs'); await ctx.close(); }

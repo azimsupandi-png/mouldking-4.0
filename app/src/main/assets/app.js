@@ -1559,7 +1559,7 @@ try{
       var gx=sv('line',{y1:Y0+6,y2:Y0+H-6,stroke:'rgba(245,197,24,.45)','stroke-dasharray':'4 4'},svg),gy=sv('line',{x1:X0+6,x2:X0+W-6,stroke:'rgba(245,197,24,.45)','stroke-dasharray':'4 4'},svg);
       var LX=[],LY=[],N=20;
       if(!it.nr){for(i=0;i<N;i++){LX.push(sv('rect',{x:X0+4+i*(W-8)/N+1,y:Y0+H+12,width:(W-8)/N-2,height:9,rx:2,fill:OFF},svg));LY.push(sv('rect',{x:X0-26,y:Y0+4+i*(H-8)/N+1,width:9,height:(H-8)/N-2,rx:2,fill:OFF},svg))}
-        txt({x:X0+W+12,y:Y0+H+20,'font-size':12,'font-weight':800,fill:'#cfd4db'},tagOf(it.c));txt({x:X0-26,y:Y0-2,'font-size':12,'font-weight':800,fill:'#cfd4db'},tagOf(it.d))}
+        txt({x:258,y:233,'font-size':16,'font-weight':800,fill:'#cfd4db'},tagOf(it.c));txt({x:25,y:15,'font-size':16,'font-weight':800,fill:'#cfd4db'},tagOf(it.d))/* build 344 (sketch B4): 12 to 16, in the free corners */}
       var kn=jknob(R),dx=0,dy=0,pid=null,pse={};
       function rail(L,val,horiz){var n=L.length,h=n/2,q=Math.round(Math.abs(val)/100*h);L.forEach(function(r,j){var ix=horiz?j:n-1-j,on=val>=0?(ix>=h&&ix<h+q):(ix<h&&ix>=h-q),p=Math.abs(ix<h?h-ix:ix-h+1)/h*100,f=on?(val<0?PAL.b:col(p)):(ix===h||ix===h-1?'rgba(200,208,220,.3)':OFF);if(r.__f!==f){r.__f=f;r.setAttribute('fill',f)}})}
       function place(x,y){var px=cx+x/100*MV,py=cy-y/100*MV;kn.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');gx.setAttribute('x1',px);gx.setAttribute('x2',px);gy.setAttribute('y1',py);gy.setAttribute('y2',py);gx.style.opacity=gy.style.opacity=(Math.abs(x)>1||Math.abs(y)>1)?1:0;var kg=kn.firstChild,gv=Math.min(1,Math.max(Math.abs(x),Math.abs(y))/60);gv=Math.round(gv*10)/10;if(kg&&kg.__g!==gv){kg.__g=gv;kg.setAttribute('opacity',(.55*gv).toFixed(2))}}
@@ -1784,6 +1784,9 @@ try{
       m.arw=T({'text-anchor':'middle',fill:PAL.g});
       m.val=T({'class':'mv','text-anchor':'middle','font-weight':800,fill:TXT});
       m.unit=T({'text-anchor':'middle','font-weight':700,fill:MUT,'letter-spacing':'.18em'},'% POWER');
+      // build 344 (Azim picked sketch B4): % POWER 1.6x bigger with tighter letters, a little lower; other units (KM/H, SERVO ANGLE) as before
+      m.uf0=7;m.uy0=0;m.ufit=function(){var p=m.unit.textContent==='% POWER',f=p?m.uf0*1.6:m.uf0,ls=p?'.06em':'.18em';
+        if(m.unit.getAttribute('letter-spacing')!==ls) m.unit.setAttribute('letter-spacing',ls);m.unit.setAttribute('font-size',p?f.toFixed(1):String(m.uf0));m.unit.setAttribute('y',(m.uy0+(p?m.uf0*.35:0)).toFixed(1))};
       m.sub=T({'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#5aa2e6'});
       m.spB=sv('rect',{rx:4,fill:'rgba(0,0,0,.28)'},svg);
       m.sp=sv('polyline',{fill:'none',stroke:'#ffd84a','stroke-width':1.8,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
@@ -1800,7 +1803,7 @@ try{
         var big=R2>=40,fs=Math.max(8,Math.min(64,big?hr*.62:r*.55,(hr-hw)*2*.86/2.4));
         m.val.setAttribute('font-size',fs.toFixed(0));m.val.setAttribute('x',cx);m.val.setAttribute('y',(cy+fs*.32).toFixed(1));
         m.arw.setAttribute('display',big?'inline':'none');m.arw.setAttribute('font-size',(fs*.36).toFixed(0));m.arw.setAttribute('x',cx);m.arw.setAttribute('y',(cy-fs*.52).toFixed(1));
-        m.unit.setAttribute('display',big?'inline':'none');m.unit.setAttribute('font-size',Math.max(7,fs*.2).toFixed(0));m.unit.setAttribute('x',cx);m.unit.setAttribute('y',(cy+fs*.32+Math.max(9,fs*.34)).toFixed(1));
+        m.unit.setAttribute('display',big?'inline':'none');m.uf0=+Math.max(7,fs*.2).toFixed(0);m.uy0=+(cy+fs*.32+Math.max(9,fs*.34)).toFixed(1);m.unit.setAttribute('x',cx);m.ufit();
         m.sub.setAttribute('display',R2<28?'none':'inline');m.sub.setAttribute('x',cx);m.sub.setAttribute('y',(cy+fs*.32+(big?Math.max(9,fs*.34)+13:15)).toFixed(1));
         // 5-second mini graph under the gauge: shown whenever it fits (also on the sideways board, where cards are short)
         m.spX=cx-R2*.42;m.spW=R2*.84;m.spY=cy+R2*.86;m.spH=R2*.2;
@@ -2033,7 +2036,7 @@ try{
         // build 317: a meter on a Mi hub's servo channel shows the servo's place in its turn range, left or right
         var msv=isMi((c/PER)|0)&&c===miSvCh((c/PER)|0)?miSv((c/PER)|0):null;
         if(msv&&msv.n>=0){var ag=Math.round(msv.lo+(Math.max(-100,Math.min(100,out))/100+1)/2*(msv.hi-msv.lo));
-          tx2=String(Math.abs(ag));if(m.val.textContent!==tx2) m.val.textContent=tx2;if(m.unit&&m.unit.textContent!=='SERVO ANGLE') m.unit.textContent='SERVO ANGLE';
+          tx2=String(Math.abs(ag));if(m.val.textContent!==tx2) m.val.textContent=tx2;if(m.unit&&m.unit.textContent!=='SERVO ANGLE'){m.unit.textContent='SERVO ANGLE';if(m.ufit) m.ufit()}
           m.val.setAttribute('fill',TXT);aw=ag<-1?'\u25C0 LEFT':ag>1?'RIGHT \u25B6':'\u25CF'}
         if(m.arw.textContent!==aw){m.arw.textContent=aw;m.arw.setAttribute('fill',out<-2?PAL.b:out>2?PAL.g:'#5a626e')}
         var sb=MUTE[c]?tr2('muted'):it.km?(m.R2>=40?'':'km/h'):diff?((it.sh?'of ':'hub ')+(oth<0?'\u2212':'')+Math.abs(Math.round(oth))):(m.R2>=40?'':'%');if(msv&&msv.n>=0&&sb==='%') sb='';if(m.sub.textContent!==sb) m.sub.textContent=sb;
@@ -2056,7 +2059,7 @@ try{
   // build 280: a LEGO motor that counts its turns gives the real speed (wheel size in Settings › Hubs); others show the estimate
   function kmReal(c){return c!=null&&window.mk6LgKmh?window.mk6LgKmh(c):null}
   function kmTx(it,out,c){var r=kmReal(c),v=r!=null?r:Math.abs(out)/100*it.km;return v<10?v.toFixed(1):String(Math.round(v))}
-  function kmUnit(m,it,c,def){if(!m.unit) return;var u=it.km?(kmReal(c)!=null?'KM/H':'KM/H \u2248'):def;if(m.unit.textContent!==u) m.unit.textContent=u}
+  function kmUnit(m,it,c,def){if(!m.unit) return;var u=it.km?(kmReal(c)!=null?'KM/H':'KM/H \u2248'):def;if(m.unit.textContent!==u){m.unit.textContent=u;if(m.ufit) m.ufit()}}
   function dirRow(el,w,it,act){
     var row=document.createElement('div');row.className='tgdir';
     var bs=[];
@@ -11997,7 +12000,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:343,items:[["fix","Back up now and Restore from backup work with bigger files: model photos made a backup pass the old 1 MB limit, so Back up now failed and Restore said it could not read the file. Files up to 16 MB now work."]]},
+    {b:344,items:[["fix","Back up now and Restore from backup work with bigger files: model photos made a backup pass the old 1 MB limit, so Back up now failed and Restore said it could not read the file. Files up to 16 MB now work."],["fix","A control set to Stay no longer keeps the motors at 0 with no way out: the top pill says Centre controls to start, and a tap on it puts every control back to 0."],["better","A tap on the greyed Edit, Reset or model list says why: Stop the hub to edit the board."],["better","Dials read better: % POWER is bigger, and the XY pad's channel names are bigger, in the pad's free corners."]]},
     {b:342,items:[["fix","Sideways bar: Edit, Done and Exit work again. In 341 the Lock button's invisible touch area covered the whole open bar, so a tap there locked the board instead."],["fix","Moving a widget sideways in Edit no longer lets go of it when your finger drifts up or down."],["fix","Meter and dial text (100 % POWER, XY pad labels, the Message strip preview) is back to its 340 size, so it no longer runs over the arc or the pad."],["fix","Widget names in Add a widget stay on one line, also with Text size Large."],["fix","Back up now: writes over today's file of its own, or saves under today's name with the time added when Android refuses the name; when it still fails, the message says why. Restore says why a file could not be read."]]},
     {b:341,items:[["better","Easier to tap: every button, chip and slider now has a touch area of at least 48 px. Most look the same; a few rows (Channel settings, Safety, chips, name boxes, TURBO and winch buttons) are a little taller."],["better","Easier to read: no text is smaller than 12 px, longer sentences are 14 px, and grey labels are brighter."],["better","The app's own fonts (IBM Plex and Barlow Condensed) are now inside the app, and the battery, timer, arrow, stop, tick, cross and warning symbols are Lucide icons."]]},
     {b:340,items:[["better","Model settings opens straight away again from a card's menu: the growing card from build 339 is gone, as Azim asked. Deleting a model still slides the other cards into the gap."]]},
