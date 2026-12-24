@@ -13638,8 +13638,10 @@ return API;
       var on=!!o&&(lt?!neg:(neg===(side<0)))&&kk<n,col=on?(kk<5?'g':kk<8?'y':'r'):'';if(e.getAttribute('data-c')!==col) e.setAttribute('data-c',col)})
   }
   // build 159: every button, row and switch gives the same short tap (widgets on the board keep their own feel)
+  // build 345: a click after a hold of 450 ms or more ends a long press, which vibrated already
+  var HOLD={d:0,u:0,l:false};document.addEventListener('pointerdown',function(){HOLD.d=Date.now();HOLD.l=false},true);document.addEventListener('pointerup',function(){HOLD.u=Date.now();HOLD.l=HOLD.u-HOLD.d>450},true);
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,.btn,.v2-li,[role=switch],[role=button]');
-    if(!b||b.disabled||b.closest('.bdw,.bk-cv,.nh-tabs,.gp-tabs,.gp-pads,#sFbS')) return;mk6Hap('tap')},true); // build 273: the sliding pills give their own 'slide'
+    if(!b||b.disabled||b.closest('.bdw,.bk-cv,.nh-tabs,.gp-tabs,.gp-pads,#sFbS')||(HOLD.l&&Date.now()-HOLD.u<600)) return;mk6Hap('tap')},true); // build 273: the sliding pills give their own 'slide'
   v2Click('#nhSwitch',function(){v2Go('models')});
   window.mk6Nh={paint:nhPaint,close:nhSheetClose,open:nhSheet,isOpen:function(){return !!NH.sh}};
   nhPaint();
