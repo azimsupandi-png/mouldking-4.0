@@ -34,7 +34,7 @@ const state = pg => pg.evaluate(() => { const p = document.getElementById('v2Pil
     const r = { before: await state(pg) };
     await pg.evaluate("window.mk6ArmLock()"); await pg.waitForTimeout(700);   // the lock armed again (link ready, model switch)
     r.locked = await state(pg); await shot(pg, 'a4-' + sz + '-1-locked');
-    const pb = await pg.evaluate(() => { const q = document.getElementById('v2Pill').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+    const pb = await pg.evaluate(() => { document.getElementById('v2Pill').scrollIntoView({ block: 'nearest' }); const q = document.getElementById('v2Pill').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
     await pg.touchscreen.tap(pb[0], pb[1]); await pg.waitForTimeout(900);
     r.after = await state(pg); await shot(pg, 'a4-' + sz + '-2-tapped');
     RES['a4-' + sz] = r; await ctx.close();
@@ -45,7 +45,7 @@ const state = pg => pg.evaluate(() => { const p = document.getElementById('v2Pil
     const id = W > H ? 'dbEdit' : 'bdEdit';
     if (W > H) { await pg.evaluate("var x=document.querySelector('#bdNoHub .bl-x');x&&x.click();document.getElementById('dbMore').click()"); await pg.waitForTimeout(400); }
     else { await pg.evaluate("var g=document.getElementById('boardGrid');g&&g.scrollIntoView({block:'start'})"); await pg.waitForTimeout(300); }
-    const q = await pg.evaluate(i => { const b = document.getElementById(i); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return { dis: b.disabled, vis: r.width > 0, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+    const q = await pg.evaluate(i => { const b = document.getElementById(i); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { dis: b.disabled, vis: r.width > 0, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
     if (q && q.vis) { await pg.touchscreen.tap(q.x, q.y); await pg.waitForTimeout(500); }
     RES['a2-' + sz] = { id, q, toast: await pg.evaluate(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.trim() : ''; }) };
     await shot(pg, 'a2-' + sz); await ctx.close();
