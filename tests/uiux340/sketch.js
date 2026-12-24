@@ -44,10 +44,7 @@ const LIB = `window.__ux={
  box(r,col,txt){const d=document.createElement('div');d.style.cssText='position:fixed;box-sizing:border-box;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border:2px solid '+col+';background:'+col.replace(')',',.16)').replace('rgb','rgba')+';border-radius:6px';if(txt){const s=document.createElement('span');s.textContent=txt;s.style.cssText='position:absolute;left:0;top:-15px;font:700 11px/14px sans-serif;color:#fff;background:'+col+';padding:0 3px;border-radius:3px;white-space:nowrap';d.appendChild(s)}this.ovl().appendChild(d)},
  // FIX 1: every control gets at least a 48 px touch area; the look stays the same (invisible padding).
  fix1(after){const ints=[...document.querySelectorAll(this.INT)].filter(e=>this.vis(e)&&!e.disabled);const RED='rgb(226,75,74)',GRN='rgb(29,158,117)',AMB='rgb(239,159,39)';
-  let st=document.getElementById('uxf1');if(after&&!st){st=document.createElement('style');st.id='uxf1';document.head.appendChild(st)}
-  const rules=[];ints.forEach((e,i)=>{const r=e.getBoundingClientRect();if(Math.min(r.width,r.height)>=47.5)return;if(!after)return;const px=Math.max(0,(48-r.width)/2),py=Math.max(0,(48-r.height)/2);e.__hit=[px,py];e.setAttribute('data-uxh',i);
-   rules.push('[data-uxh="'+i+'"]{position:'+(getComputedStyle(e).position==='static'?'relative':getComputedStyle(e).position)+'}[data-uxh="'+i+'"]::before{content:"";position:absolute;left:'+(-px)+'px;right:'+(-px)+'px;top:'+(-py)+'px;bottom:'+(-py)+'px}')});
-  if(after)st.textContent=rules.join('');
+  ints.forEach(e=>{const r=e.getBoundingClientRect();if(!after||Math.min(r.width,r.height)>=47.5)return;e.__hit=[Math.max(0,(48-r.width)/2),Math.max(0,(48-r.height)/2)]});
   const hs=ints.map(e=>[e,this.hit(e)]);let bad=0,clash=0;
   hs.forEach(([e,r],i)=>{const m=Math.min(r.width,r.height);if(!after){if(m<47.5){bad++;this.box(r,RED,m<32?Math.round(r.width)+'x'+Math.round(r.height):'')}return}
    if(!e.__hit)return;let hit=false;hs.forEach(([f,q],j)=>{if(j===i||f.contains(e)||e.contains(f))return;const ix=Math.min(r.right,q.right)-Math.max(r.left,q.left),iy=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(ix>2&&iy>2)hit=true});
@@ -56,7 +53,7 @@ const LIB = `window.__ux={
  fix2(){let n12=0,n14=0,nc=0,nd=0;this.texts().forEach(e=>{const cs=getComputedStyle(e);const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
    if(e instanceof SVGElement){const r=e.getBoundingClientRect(),fs=parseFloat(cs.fontSize),seen=r.height/1.15;if(seen>0&&seen<11.9){const k=12/seen;e.style.fontSize=(fs*k)+'px';n12++}}
    else{const fs=parseFloat(cs.fontSize);if(fs<11.9){e.style.setProperty('font-size','12px','important');n12++}else if(fs<13.9&&own.length>24&&!/^(BUTTON|LABEL)$/.test(e.tagName)&&!e.closest('button,.v2-nav')){e.style.setProperty('font-size','14px','important');n14++}}});
-  this.texts().forEach(e=>{if(e.closest('button:disabled,[aria-disabled=true]'))return;const cs=getComputedStyle(e),fs=parseFloat(cs.fontSize),big=fs>=24||(fs>=18.66&&+cs.fontWeight>=700),need=big?3:4.5;if(this.ratio(e)>=need)return;
+  this.texts().forEach(e=>{if(e.closest('button:disabled,[aria-disabled=true]'))return;const cs=getComputedStyle(e),fs=parseFloat(cs.fontSize),big=fs>=24||(fs>=18.66&&+cs.fontWeight>=700),need=big?3:4.5;if(this.ratio(e)>=need)return;const fg0=this.parse(cs.color);if(!fg0||Math.max(...fg0.slice(0,3))-Math.min(...fg0.slice(0,3))>40)return;if(/text/.test(cs.backgroundClip+cs.webkitBackgroundClip)||(cs.webkitTextFillColor&&cs.webkitTextFillColor!==cs.color))return;if(e.closest('.estop,[class*=estop],[class*=e-stop]'))return;
    for(let a=e;a&&a!==document.body;a=a.parentElement){const o=+getComputedStyle(a).opacity;if(o<.8){a.style.setProperty('opacity','.8','important');nd++}}
    const fg=this.parse(getComputedStyle(e).color),bg=this.bg(e),light=this.lum(bg)<.4;let c=fg.slice(0,3);for(let s=0;s<40&&this.ratio(e)<need;s++){c=c.map(v=>light?v+(255-v)*.08:v*.92);e.style.setProperty('color','rgb('+c.map(Math.round).join(',')+')','important')}nc++});
   return{n12,n14,nc,nd}},
@@ -105,6 +102,7 @@ async function goPage(pg, v, sel) {
             const stats = await pg.evaluate(() => __ux.stats());
             const key = [fx, sz, mode + '-' + v, side].join('|');
             res[key] = { ...info, ...stats, errs: pg.errs.slice(0, 3) };
+            await pg.evaluate("document.querySelectorAll('.hint1,.toast,#toast').forEach(e=>{e.style.display='none'})");
             await pg.screenshot({ path: path.join(OUT, `${fx}-${sz}-${mode}-${v}-${side}.jpg`), type: 'jpeg', quality: 66 });
           } catch (e) { res[[fx, sz, mode + '-' + v, side].join('|')] = { fail: String(e).slice(0, 200) }; }
           await ctx.close();
@@ -117,7 +115,7 @@ async function goPage(pg, v, sel) {
     const [ctx, pg] = await open(b, 310, 690, 2, mode, WIDE);
     try { await goPage(pg, v, sel); let info = {}; if (side === 'after') info = await pg.evaluate(() => __ux.fix2());
       res[['f2wide', 'narrow-port', mode + '-' + v, side].join('|')] = { ...info, ...(await pg.evaluate(() => __ux.stats())) };
-      await pg.screenshot({ path: path.join(OUT, `f2wide-narrow-port-${mode}-${v}-${side}.jpg`), type: 'jpeg', quality: 66 });
+      await pg.evaluate("document.querySelectorAll('.hint1,.toast,#toast').forEach(e=>{e.style.display='none'})"); await pg.screenshot({ path: path.join(OUT, `f2wide-narrow-port-${mode}-${v}-${side}.jpg`), type: 'jpeg', quality: 66 });
     } catch (e) { res[['f2wide', 'narrow-port', mode + '-' + v, side].join('|')] = { fail: String(e).slice(0, 200) }; }
     await ctx.close();
   }
