@@ -23,11 +23,14 @@ for mode in ['before342', 'build342']:
  var d=[].slice.call(document.querySelectorAll('.dw.dw-ed'))[5];if(!d)return 'no widget';var q=d.getBoundingClientRect();window.__d=d;window.__q0=[q.left,q.top];
  return JSON.stringify({x:(q.left+q.width/2)*devicePixelRatio,y:(q.top+q.height/2)*devicePixelRatio,ta:getComputedStyle(d).touchAction,lbl:d.textContent.slice(0,12),dpr:devicePixelRatio})})()""" % json.dumps(css), 0, 4)
     print(mode, 'start', r)
-    try: o = json.loads(json.loads(r))
+    try: o = json.loads(r)
     except Exception: print('bad', r); continue
     # the WebView fills the screen sideways; finger moves right and a bit down over 1.2 s, like a real drag
     x, y = int(o['x']), int(o['y'])
-    subprocess.run(['adb', 'shell', 'input', 'swipe', str(x), str(y), str(x + 260), str(y + 140), '1200'])
+    # like a finger: a little down first, then right and down, 30 steps over about 1.5 s
+    pts = [(x, y + 4), (x + 1, y + 10), (x + 3, y + 16)] + [(x + 3 + i * 9, y + 16 + i * 4) for i in range(1, 28)]
+    cmd = 'input motionevent DOWN %d %d; ' % (x, y) + ''.join('sleep 0.05; input motionevent MOVE %d %d; ' % p for p in pts) + 'input motionevent UP %d %d' % pts[-1]
+    subprocess.run(['adb', 'shell', cmd])
     time.sleep(1.5)
     print(mode, 'events', run("JSON.stringify({ev:window.__ev,moving:window.__d.classList.contains('moving')})", 0, 4))
     run("location.reload();'r'", 0, 2); time.sleep(8)
