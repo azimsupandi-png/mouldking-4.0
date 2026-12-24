@@ -188,10 +188,19 @@
   }
   // arm the lock; it lets go at once when everything is already at rest
   function lkArm(){
-    S.lock=true;lkStep();
+    S.lock=true;S.lkTold=false;lkStep();
     if(S.lock){lkPill();try{live.textContent='Release controls to start'}catch(_){}}
   }
   window.mk6ArmLock=function(){lkArm();return !!S.lock};
+  // build 344 (Azim: "Let go to start... apa maknanya?"): a control set to stay where it is (or a cruise value) does not come back
+  // when the finger lifts, so letting go cannot free the lock. lkStay() tells the top pill to say so; lkZero() (a tap on the pill)
+  // puts every motor control back to 0, which never starts a motor by itself.
+  function lkStayCh(){var o={};(C.board||[]).forEach(function(it){if(!(it.hold||it.hd||it.tm)) return;
+    (it.t?it.t.map(function(z){return z.c}):[it.c,it.d,it.e,it.f]).forEach(function(q){if(q!=null&&q>=0) o[q]=1})});return o}
+  function lkStay(){if(!S.lock) return false;var st=lkStayCh();
+    for(var i=0;i<NMAX;i++) if(isActive(i)&&!isLight(i)&&Math.abs(+crzT(i)||0)>1&&(st[i]||rt.t[i]===0)) return true;return false}
+  function lkZero(){CRZ.v={};for(var i=0;i<NMAX;i++) if(!isLight(i)&&rt.t[i]!==0){delete RAMP[i];setT(i,0,false)}lkArm();return !S.lock}
+  window.mk6LkStay=lkStay;window.mk6LkZero=lkZero;
   function outStep(){
     var vals=new Array(NMAX),dmg=dmGate();
     lkStep();

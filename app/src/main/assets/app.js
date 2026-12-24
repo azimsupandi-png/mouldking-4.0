@@ -1103,10 +1103,19 @@ try{
   }
   // arm the lock; it lets go at once when everything is already at rest
   function lkArm(){
-    S.lock=true;lkStep();
+    S.lock=true;S.lkTold=false;lkStep();
     if(S.lock){lkPill();try{live.textContent='Release controls to start'}catch(_){}}
   }
   window.mk6ArmLock=function(){lkArm();return !!S.lock};
+  // build 344 (Azim: "Let go to start... apa maknanya?"): a control set to stay where it is (or a cruise value) does not come back
+  // when the finger lifts, so letting go cannot free the lock. lkStay() tells the top pill to say so; lkZero() (a tap on the pill)
+  // puts every motor control back to 0, which never starts a motor by itself.
+  function lkStayCh(){var o={};(C.board||[]).forEach(function(it){if(!(it.hold||it.hd||it.tm)) return;
+    (it.t?it.t.map(function(z){return z.c}):[it.c,it.d,it.e,it.f]).forEach(function(q){if(q!=null&&q>=0) o[q]=1})});return o}
+  function lkStay(){if(!S.lock) return false;var st=lkStayCh();
+    for(var i=0;i<NMAX;i++) if(isActive(i)&&!isLight(i)&&Math.abs(+crzT(i)||0)>1&&(st[i]||rt.t[i]===0)) return true;return false}
+  function lkZero(){CRZ.v={};for(var i=0;i<NMAX;i++) if(!isLight(i)&&rt.t[i]!==0){delete RAMP[i];setT(i,0,false)}lkArm();return !S.lock}
+  window.mk6LkStay=lkStay;window.mk6LkZero=lkZero;
   function outStep(){
     var vals=new Array(NMAX),dmg=dmGate();
     lkStep();
@@ -10085,7 +10094,10 @@ return API;
       var cn=0;if(st==='busy'){var dd=(typeof LK!=='undefined'&&LK.d)||{};if(dd.alive) cn=dd.alive.filter(function(x){return x===1||x===true}).length}
       var ptx=st==='busy'&&real?('Connecting'+(activeSlots().length>1?' · '+cn+'/'+activeSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
       // safety lock (after connect, a model switch or a gamepad reconnect): say what lets the outputs start
-      var lkd=st==='on'&&!!S.lock;if(lkd) ptx='Let go to start';if(pl.getAttribute('data-lock')!==(lkd?'1':'0')) pl.setAttribute('data-lock',lkd?'1':'0');
+      var lkd=st==='on'&&!!S.lock,lks=lkd&&lkStay();if(lkd) ptx=lks?'Centre controls to start':'Let go to start';
+      // build 344: a Stay control holds the lock: say once how to free it
+      if(lks&&!S.lkTold){S.lkTold=true;toast('A control set to Stay is holding the start lock. Tap the top pill to put every control back to 0.',6000)}
+      if(pl.getAttribute('data-lks')!==(lks?'1':'0')) pl.setAttribute('data-lks',lks?'1':'0');if(pl.getAttribute('data-lock')!==(lkd?'1':'0')) pl.setAttribute('data-lock',lkd?'1':'0');
       if(st==='on'&&pl._st&&pl._st!=='on'){pl.classList.remove('v2-pulse');void pl.offsetWidth;pl.classList.add('v2-pulse')}
       pl._st=st;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');
@@ -11170,7 +11182,7 @@ return API;
     var low=lgLowAt(hbl),c=low?'#E24B4A':hbl<=40?'#EF9F27':'#1D9E75';
     p2Set(r,'<svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(150,160,175,.25)" stroke-width="4"/>'+(hbl>0?'<path d="'+p2Arc(20,20,16,0,Math.max(4,hbl*3.6))+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" filter="url(#p2gl)"/>':'')+
       '<text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+(low?'#ff8a89':'#eef0f2')+'">'+hbl+'</text></svg>');
-    v2T(pl.querySelector('.p2nm b'),s>=0?p2HubName(s):'LEGO hub');v2T(pl.querySelector('.p2nm small'),pl.getAttribute('data-lock')==='1'?'Let go to start':'Connected')};
+    v2T(pl.querySelector('.p2nm b'),s>=0?p2HubName(s):'LEGO hub');v2T(pl.querySelector('.p2nm small'),pl.getAttribute('data-lock')==='1'?(pl.getAttribute('data-lks')==='1'?'Centre controls to start':'Let go to start'):'Connected')};
   function p2BatCard(s,h,d,now){var b=d.bat,lim=store.prefs.lowBat||0,low=lgLowAt(b),fc=low?'p2cr':b<=40?'p2ca':'p2cg',col=low?'#ff7b7a':b<=40?'#ffc56b':'#5fd3aa';
     var cells='',fill=b/10;for(var i=0;i<10;i++){var x=12+i*28;cells+='<rect x="'+x+'" y="14" width="25" height="46" rx="5" fill="rgba(150,160,175,.13)"/>';
       var w=Math.max(0,Math.min(1,fill-i))*25;if(w>0) cells+='<rect x="'+x+'" y="14" width="'+w.toFixed(1)+'" height="46" rx="5" fill="url(#'+fc+')" filter="url(#p2gl)"/>'}
@@ -14272,6 +14284,20 @@ return API;
     var lbn=$('#lostBanner');if(lbn){var lbf=function(){R.classList.toggle('lost-on',!lbn.hidden)};new MutationObserver(lbf).observe(lbn,{attributes:true,attributeFilter:['hidden']});lbf()}
     var _se=setEstop;setEstop=function(on){var hit=on&&!S.estop;var r=_se.apply(this,arguments);
       if(hit&&!rmOn()){R.classList.remove('es-hit');void fl.offsetWidth;R.classList.add('es-hit');clearTimeout(tm);tm=setTimeout(function(){R.classList.remove('es-hit')},1000)}return r}})();
+  // build 344 (Azim: "Cannot edit & quit edit in landscape"): Edit, Reset and the model list are greyed while a hub runs,
+  // and a greyed button said nothing when tapped. A tap on one now says why.
+  // (pointerdown and touchstart both, since a WebView may not send one of them to a disabled button)
+  (function(){var last=0;function why(e){
+    var b=e.target&&e.target.closest&&e.target.closest('#dbEdit,#dbReset,#dbModel,#bdEdit');if(!b||!b.disabled) return;
+    var now=Date.now();if(now-last<1500) return;last=now;
+    toast(store.prefs.bdlock&&!(S.connected&&RH())?'Board locked. Tap the lock to unlock.':'Stop the hub to edit the board.')}
+    document.addEventListener('pointerdown',why,true);document.addEventListener('touchstart',why,{capture:true,passive:true})})();
+  // build 344 (A4): while the start lock waits, a tap on the top pill puts every motor control back to 0 (it no longer stops the hub then;
+  // a hold or pull on the pill still opens the hub panel with Stop)
+  (function(){var pl=$('#v2Pill');if(!pl) return;pl.addEventListener('click',function(e){
+    if(pl.getAttribute('data-lock')!=='1'||!S.lock||!S.connected) return;e.stopImmediatePropagation();e.preventDefault();
+    var ok=window.mk6LkZero&&window.mk6LkZero();feedback('ok');try{v2Paint()}catch(_){}
+    toast(ok?'Every control is back at 0. Output on.':'Every control is back at 0. Let go of the gamepad to start.')},true)})();
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 

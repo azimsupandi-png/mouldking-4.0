@@ -920,7 +920,10 @@ return API;
       var cn=0;if(st==='busy'){var dd=(typeof LK!=='undefined'&&LK.d)||{};if(dd.alive) cn=dd.alive.filter(function(x){return x===1||x===true}).length}
       var ptx=st==='busy'&&real?('Connecting'+(activeSlots().length>1?' · '+cn+'/'+activeSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
       // safety lock (after connect, a model switch or a gamepad reconnect): say what lets the outputs start
-      var lkd=st==='on'&&!!S.lock;if(lkd) ptx='Let go to start';if(pl.getAttribute('data-lock')!==(lkd?'1':'0')) pl.setAttribute('data-lock',lkd?'1':'0');
+      var lkd=st==='on'&&!!S.lock,lks=lkd&&lkStay();if(lkd) ptx=lks?'Centre controls to start':'Let go to start';
+      // build 344: a Stay control holds the lock: say once how to free it
+      if(lks&&!S.lkTold){S.lkTold=true;toast('A control set to Stay is holding the start lock. Tap the top pill to put every control back to 0.',6000)}
+      if(pl.getAttribute('data-lks')!==(lks?'1':'0')) pl.setAttribute('data-lks',lks?'1':'0');if(pl.getAttribute('data-lock')!==(lkd?'1':'0')) pl.setAttribute('data-lock',lkd?'1':'0');
       if(st==='on'&&pl._st&&pl._st!=='on'){pl.classList.remove('v2-pulse');void pl.offsetWidth;pl.classList.add('v2-pulse')}
       pl._st=st;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');

@@ -2288,6 +2288,20 @@
     var lbn=$('#lostBanner');if(lbn){var lbf=function(){R.classList.toggle('lost-on',!lbn.hidden)};new MutationObserver(lbf).observe(lbn,{attributes:true,attributeFilter:['hidden']});lbf()}
     var _se=setEstop;setEstop=function(on){var hit=on&&!S.estop;var r=_se.apply(this,arguments);
       if(hit&&!rmOn()){R.classList.remove('es-hit');void fl.offsetWidth;R.classList.add('es-hit');clearTimeout(tm);tm=setTimeout(function(){R.classList.remove('es-hit')},1000)}return r}})();
+  // build 344 (Azim: "Cannot edit & quit edit in landscape"): Edit, Reset and the model list are greyed while a hub runs,
+  // and a greyed button said nothing when tapped. A tap on one now says why.
+  // (pointerdown and touchstart both, since a WebView may not send one of them to a disabled button)
+  (function(){var last=0;function why(e){
+    var b=e.target&&e.target.closest&&e.target.closest('#dbEdit,#dbReset,#dbModel,#bdEdit');if(!b||!b.disabled) return;
+    var now=Date.now();if(now-last<1500) return;last=now;
+    toast(store.prefs.bdlock&&!(S.connected&&RH())?'Board locked. Tap the lock to unlock.':'Stop the hub to edit the board.')}
+    document.addEventListener('pointerdown',why,true);document.addEventListener('touchstart',why,{capture:true,passive:true})})();
+  // build 344 (A4): while the start lock waits, a tap on the top pill puts every motor control back to 0 (it no longer stops the hub then;
+  // a hold or pull on the pill still opens the hub panel with Stop)
+  (function(){var pl=$('#v2Pill');if(!pl) return;pl.addEventListener('click',function(e){
+    if(pl.getAttribute('data-lock')!=='1'||!S.lock||!S.connected) return;e.stopImmediatePropagation();e.preventDefault();
+    var ok=window.mk6LkZero&&window.mk6LkZero();feedback('ok');try{v2Paint()}catch(_){}
+    toast(ok?'Every control is back at 0. Output on.':'Every control is back at 0. Let go of the gamepad to start.')},true)})();
 })();
 }catch(e){try{console.error(e)}catch(_){}}
 

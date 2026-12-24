@@ -122,7 +122,7 @@
     var low=lgLowAt(hbl),c=low?'#E24B4A':hbl<=40?'#EF9F27':'#1D9E75';
     p2Set(r,'<svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(150,160,175,.25)" stroke-width="4"/>'+(hbl>0?'<path d="'+p2Arc(20,20,16,0,Math.max(4,hbl*3.6))+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" filter="url(#p2gl)"/>':'')+
       '<text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+(low?'#ff8a89':'#eef0f2')+'">'+hbl+'</text></svg>');
-    v2T(pl.querySelector('.p2nm b'),s>=0?p2HubName(s):'LEGO hub');v2T(pl.querySelector('.p2nm small'),pl.getAttribute('data-lock')==='1'?'Let go to start':'Connected')};
+    v2T(pl.querySelector('.p2nm b'),s>=0?p2HubName(s):'LEGO hub');v2T(pl.querySelector('.p2nm small'),pl.getAttribute('data-lock')==='1'?(pl.getAttribute('data-lks')==='1'?'Centre controls to start':'Let go to start'):'Connected')};
   function p2BatCard(s,h,d,now){var b=d.bat,lim=store.prefs.lowBat||0,low=lgLowAt(b),fc=low?'p2cr':b<=40?'p2ca':'p2cg',col=low?'#ff7b7a':b<=40?'#ffc56b':'#5fd3aa';
     var cells='',fill=b/10;for(var i=0;i<10;i++){var x=12+i*28;cells+='<rect x="'+x+'" y="14" width="25" height="46" rx="5" fill="rgba(150,160,175,.13)"/>';
       var w=Math.max(0,Math.min(1,fill-i))*25;if(w>0) cells+='<rect x="'+x+'" y="14" width="'+w.toFixed(1)+'" height="46" rx="5" fill="url(#'+fc+')" filter="url(#p2gl)"/>'}
