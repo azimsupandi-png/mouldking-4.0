@@ -8976,8 +8976,8 @@ async def t_b355_top(b):
         r = await pg.evaluate("(()=>{var o=[];['home','models','settings','d-rec'].forEach(v=>{mk6Go(v);if(%s('#dRec')) o.push(v)});return o})()" % SEE); check('B355 Record shows on Drive only' + z, r == [], r)
         # Eco / Normal / Sport on Home
         await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(500)
-        r = await pg.evaluate("[%s('#nhHero')[3]<=%s('#dMode')[1],document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp'),document.getElementById('nhSub').textContent.split(' \\u00b7 ').pop(),[...document.querySelectorAll('#dMode button')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height>=44)]" % (R, R))
-        check('B355 Home: Eco, Normal, Sport under the model, Sport lit, whole words' + z, r == [True, '2', 'Sport 100%', True], r)
+        r = await pg.evaluate("[%s('#nhPic')[3]<=%s('#dMode')[1]&&%s('#dMode')[3]<%s('#tabbar')[1],document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp'),document.getElementById('nhSub').textContent.split(' \\u00b7 ').pop(),[...document.querySelectorAll('#dMode button')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height>=44)]" % (R, R, R, R))
+        check('B355 Home: Eco, Normal, Sport right under the picture, on screen without a scroll, Sport lit, whole words' + z, r == [True, '2', 'Sport 100%', True], r)
         await tap(pg, '#dMode [data-lp="0"]'); await pg.wait_for_timeout(500)
         r = await pg.evaluate("(()=>{__t.rt.t[6]=100;return new Promise(r=>setTimeout(()=>{var o=Math.round(__t.rt.o[6]);__t.rt.t[6]=0;r([__t.C.limit,o,document.getElementById('nhSub').textContent.split(' \\u00b7 ').pop(),document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')])},900))})()")
         check('B355 a tap on Eco on Home: the motor gets 40%' + z, r == [40, 40, 'Eco 40%', '0'], r)

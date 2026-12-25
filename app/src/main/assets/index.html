@@ -1367,8 +1367,8 @@ html.dash-l .v2-pill{min-height:36px}
 
 /* ---------- 3 · drive mode (Home) + play time chip (Drive) ---------- */
 #dMode{display:none}
-html[data-v=home]:not(.dash) #scrHome > #dMode{display:flex!important}
-.v2-dmode{align-items:center;gap:10px}
+html[data-v=home]:not(.dash) #dMode{display:flex}
+.v2-dmode{align-items:center;gap:10px;margin:12px 14px 0}
 .v2-seg3{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border:1px solid var(--line);border-radius:20px;background:var(--well)}
 .v2-seg3 button{border:0;background:none;color:var(--fg);font:700 13px var(--f-body);cursor:pointer}
 .v2-seg3 button[aria-pressed=true]{background:var(--acc);color:#1b1b1b}
@@ -3729,6 +3729,8 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
     <section class="card nh-hero" id="nhHero" aria-label="Model and hub">
       <div class="nh-pic" id="nhPic"><img id="nhImg" src="img/pf/hubpic.webp" alt=""><button class="nh-sw" type="button" id="nhSwitch" aria-label="Switch model"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg></button><select id="dPick" aria-label="Model" hidden></select>
         <div class="nh-cap"><small>MODEL</small><b id="nhName"></b><em id="nhSub"></em></div></div>
+      <!-- build 355 (Azim): Eco / Normal / Sport moved here from Drive -->
+      <div class="v2-dmode" id="dMode"><div class="v2-seg3" role="group" aria-label="Drive mode"><button type="button" data-lp="0" aria-pressed="false">Eco<small class="dm-p"></small></button><button type="button" data-lp="1" aria-pressed="false">Normal<small class="dm-p"></small></button><button type="button" data-lp="2" aria-pressed="false">Sport<small class="dm-p"></small></button></div></div>
       <div class="nh-conn" id="nhConn" hidden><i aria-hidden="true"></i><span><b>Hub not connected</b><small>Hold the hub button for 2&nbsp;sec, then tap Connect</small></span><button class="nh-cbtn" id="nhConnGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Connect</button></div>
       <div class="nh-setup" id="nhSetup" hidden>
         <div class="ns-hd"><b>Set up this model</b><span class="ns-pc"><b class="ns-p">0%</b><small class="ns-of">STEP 1 OF 3</small></span><button class="nh-sx" type="button" aria-label="Hide setup steps">×</button></div>
@@ -3738,8 +3740,6 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
       <div class="nh-tabs" id="nhTabs" role="tablist" aria-label="Hub" hidden></div>
       <div class="nh-grid" id="nhChips"></div>
     </section>
-    <!-- build 355 (Azim): Eco / Normal / Sport moved here from Drive -->
-    <div class="v2-dmode" id="dMode"><div class="v2-seg3" role="group" aria-label="Drive mode"><button type="button" data-lp="0" aria-pressed="false">Eco<small class="dm-p"></small></button><button type="button" data-lp="1" aria-pressed="false">Normal<small class="dm-p"></small></button><button type="button" data-lp="2" aria-pressed="false">Sport<small class="dm-p"></small></button></div></div>
     <div class="nh-sum" id="nhSum" hidden><div><small>LAST DRIVE</small><b id="nhSumL">—</b></div><div><small>TODAY</small><b id="nhSumT">—</b></div><div><small>E-STOPS</small><b id="nhSumE">0</b></div><div class="nh-wk" id="nhWeek" hidden></div></div>
     <div class="nh-tools" id="nhTools">
       <div class="v2-grp nh-grp">Hub tools</div>
