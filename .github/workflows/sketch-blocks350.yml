@@ -6,12 +6,12 @@ on:
 permissions:
   contents: read
 jobs:
-  new:
+  py:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        t: ['t_b350_run', 't_b350_stop', 't_b350_edit', 't_b349_wire', 't_b349_boxes', 't_b348_touch,t_b347_sens,t_b346_stop,t_b346_prog,t_seq2']
+        run: [ui 1/8, ui 2/8, ui 3/8, ui 4/8, ui 5/8, ui 6/8, ui 7/8, ui 8/8, leak, audit]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -20,7 +20,13 @@ jobs:
       - run: |
           python3 tools/join_js.py --check
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-          MK6_ONLY=${{ matrix.t }} python tests/ui/test_ui.py
+          set -- ${{ matrix.run }}
+          case $1 in
+            ui) npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+                MK6_MIN=1 MK6_PART=$2 python tests/ui/test_ui.py;;
+            leak) python tests/ui/test_leak.py;;
+            audit) python tests/ui/shot_audit321.py;;
+          esac
   pictures:
     runs-on: ubuntu-latest
     strategy:
@@ -37,13 +43,3 @@ jobs:
           ONLY=${{ matrix.ideas }} node shots.js
           echo "RESJSON $(base64 -w0 res.json)"
           cd out && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done
-  apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v5
-      - run: chmod +x gradlew && node tests/prog/test_prog.js && ./gradlew --no-daemon assembleRelease
