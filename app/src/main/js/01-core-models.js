@@ -275,6 +275,8 @@ try{
   // build 352: until and until-or-after share t:'until' (u = give up waiting after u seconds) · end: the whole program ends here
   //        rnd {d,u} wait between d and u seconds · fol {c,a 0 left/right 1 forward/back,p} the motor follows the phone's tilt · condition stk {c}
   //        off:1 on a step or a "when" stack: turned off, skipped with everything inside it (pgOnly)
+  // build 354: note {tx} a heading for the reader, never run (pgOnly takes it out) · servo {c,v degrees} · condition lean {v 0 left 1 right
+  //        2 forward 3 back 4 any way}: the LEGO hub's own tilt · fo:1 on a step with others inside: folded to one row in the editor only
   // k on run and light = [offset, length]: a piece of a longer block that a repeat zone cut, so its soft start stays as it was
   var PG_MAXN=400,PG_MAXD=14,PG_MAXS=20;
   function pgR2(v){return Math.round(v*100)/100}
@@ -285,11 +287,12 @@ try{
       if(q.k==='tilt') return {k:'tilt',v:pickOf(q.v,[0,1,2,3],0)};
       if(q.k==='dist') {var ds={k:'dist',c:ch(q.c,0),v:Math.round(num(q.v,1,25,10))};if(+q.o===1) ds.o=1;return ds}
       if(q.k==='stk') return {k:'stk',c:ch(q.c,0)};
+      if(q.k==='lean') return {k:'lean',v:pickOf(q.v,[0,1,2,3,4],0)};
       if(q.k==='cnt') return {k:'cnt',v:Math.round(num(q.v,1,999,5))};
       if(q.k==='col') return {k:'col',c:ch(q.c,0),v:Math.round(num(q.v,0,10,9))};
       return null};
     var list=function(a,dep){var o=[];if(!Array.isArray(a)||dep>PG_MAXD) return o;
-      for(var i=0;i<a.length&&left>0;i++){var q=step(a[i],dep);if(!q) continue;if(a[i].off) q.off=1;o.push(q);if(q.t==='for'||q.t==='end') break}return o};
+      for(var i=0;i<a.length&&left>0;i++){var q=step(a[i],dep);if(!q) continue;if(a[i].off) q.off=1;if(a[i].fo&&q.s) q.fo=1;o.push(q);if(q.t==='for'||q.t==='end') break}return o};
     var step=function(q,dep){if(!q||typeof q!=='object') return null;left--;var o=null;
       if(q.t==='run'||q.t==='light'){o={t:q.t,c:ch(q.c,0),p:q.t==='run'?Math.round(num(q.p,-100,100,60)):Math.round(num(q.p,0,100,+q.p<0?0:100)),d:dur(q.d,1),e:pickOf(q.e,[0,1,2],0)};
         if(q.t==='light') o.m=pickOf(q.m,[0,1,2,3],0);
@@ -300,6 +303,8 @@ try{
       else if(q.t==='drive'){var jl=pgCleanJ(q.j);if(jl) o={t:'drive',j:jl,m:pickOf(q.m,[0,1,2,3],0),p:Math.round(num(q.p,1,100,60)),d:dur(q.d,1)}}
       else if(q.t==='until'){o={t:'until',q:cond(q.q)};if(q.u!=null) o.u=dur(q.u,5)}
       else if(q.t==='end') o={t:'end'};
+      else if(q.t==='note') o={t:'note',tx:pgText(q.tx)||'Note'};
+      else if(q.t==='servo') o={t:'servo',c:ch(q.c,-1),v:Math.round(num(q.v,-3600,3600,0))};
       else if(q.t==='rnd') o={t:'rnd',d:dur(q.d,1),u:dur(q.u,4)};
       else if(q.t==='fol') o={t:'fol',c:ch(q.c,0),a:+q.a===1?1:0,p:Math.round(num(q.p,1,100,60))};
       else if(q.t==='tap') o={t:'tap',tx:pgText(q.tx)};
@@ -365,9 +370,9 @@ try{
   // the program of a saved item: its own blocks, or the ones worked out from the original sequence (kept until that changes)
   function pgOf(q){if(q.pg) return q.pg;var k=JSON.stringify([q.tk,q.loop,q.reps])+'|'+C.ch.map(function(c){return c.kind==='light'?1:0}).join(''),h=PGC&&PGC.get(q);
     if(h&&h.k===k) return h.p;var p=pgConv(q);if(PGC) PGC.set(q,{k:k,p:p});return p}
-  // build 352: what is left when the blocks that are turned off (and all inside them) are taken out; the numbers (_n) stay
-  function pgOnly(l){var any=function(a){return a.some(function(q){return q.off||q.s&&any(q.s)||q.x&&any(q.x)})};if(!any(l)) return l;
-    return l.filter(function(q){return !q.off}).map(function(q){if(!q.s&&!q.x) return q;var o=Object.assign({},q);if(q.s) o.s=pgOnly(q.s);if(q.x) o.x=pgOnly(q.x);return o})}
+  // build 352: what is left when the blocks that are turned off (and all inside them) and the notes are taken out; the numbers (_n) stay
+  function pgOnly(l){var any=function(a){return a.some(function(q){return q.off||q.t==='note'||q.s&&any(q.s)||q.x&&any(q.x)})};if(!any(l)) return l;
+    return l.filter(function(q){return !q.off&&q.t!=='note'}).map(function(q){if(!q.s&&!q.x) return q;var o=Object.assign({},q);if(q.s) o.s=pgOnly(q.s);if(q.x) o.x=pgOnly(q.x);return o})}
   function pgOffs(pg){var n=0;pg.s.forEach(function(k){if(k.off) n++;pgEach(k.s,function(q){if(q.off) n++})});return n}
   function pgMain(pg){return pg.s.filter(function(k){return k.h&&!k.off}).map(function(k){var s=pgOnly(k.s);return s===k.s?k:Object.assign({},k,{s:s})}).filter(function(k){return k.s.length})}
   function pgTaps(pg){return pgMain(pg).filter(function(k){return k.h!==2})}
@@ -426,11 +431,12 @@ try{
   // build 350: also in the programs it runs; why = something that must be put right first (id = the program itself)
   // build 351: n, sn, tn = the number of the block each of them comes from, so the editor can mark it red
   function pgNeeds(pg0,id){var pg=pgNum(JSON.parse(JSON.stringify(pg0))),o={tilt:false,sen:[],why:'',n:null,sn:[],tn:null},done={},path=id?[id]:[],no=function(t,n){if(!o.why){o.why=t;o.n=n}};
-    var sen=function(k,c,n){if(!o.sen.some(function(x){return x[0]===k&&x[1]===c})){o.sen.push([k,c]);o.sn.push(n)}},cond=function(c,pn){if(!c||c.k==='cnt') return;var n=pn!=null?pn:c._n;if(c.k==='tilt'){if(!o.tilt) o.tn=n;o.tilt=true}else sen(c.k,c.c,n)};
+    var sen=function(k,c,n){if(!o.sen.some(function(x){return x[0]===k&&x[1]===c})){o.sen.push([k,c]);o.sn.push(n)}},cond=function(c,pn){if(!c||c.k==='cnt') return;var n=pn!=null?pn:c._n;if(c.k==='tilt'){if(!o.tilt) o.tn=n;o.tilt=true}else sen(c.k,c.k==='lean'?-1:c.c,n)};
     var look=function(l,pn){l.forEach(function(k){if(k.h===2){if(k.q) cond(k.q,pn);else no('Put a sensor block in \u201cwhen\u201d first.',pn!=null?pn:k._n)}
       pgEach(k.s,function(q){var n=pn!=null?pn:q._n;if(q.q) cond(q.q,pn);else if(q.t==='until'||q.t==='ru') no('Put a sensor block in \u201cuntil\u201d first.',n);
         if(q.t==='if2'){if(q.r) cond(q.r,pn);if(!q.q||!q.r) no('Put a sensor block in both rows of \u201cif\u201d first.',n)}
         if(q.t==='turn'&&q.v) sen('ang',q.c,n);
+        if(q.t==='servo'){var sw=pgSvWhy(q.c);if(sw) no(sw,n)}
         if(q.t==='fol'){if(!o.tilt) o.tn=n;o.tilt=true}
         if(q.t!=='prog') return;if(!q.id){no('Choose a program in the \u201crun\u201d block.',n);return}
         var u=pgBy(q.id);if(!u){no('A program in a \u201crun\u201d block was deleted. Choose another one.',n);return}
@@ -463,7 +469,27 @@ try{
   function pgHeld(R,c){if(!R.sk[c]) return false;pgStuck(R,c);return !!(R.sk[c]&&R.sk[c].rel)}
   function pgStkUse(c){var R=S.play&&S.play.pg;return !!(R&&R.sen.some(function(x){return x[0]==='stk'&&x[1]===c}))}
   var PG_STK=20;
-  function pgSenWhy(l){for(var i=0;i<l.length;i++){l.bad=i;if(l[i][0]==='stk'){var sw=pgStkWhy(l[i][1]);if(sw) return sw;continue}if(l[i][0]==='ang'){var aw=pgAngWhy(l[i][1]);if(aw) return aw;continue}
+  // ---- build 354: the servo block ----
+  // A servo channel's value -100..100 is a place in its own range, not a power. In degrees: {lo, hi, mid, ac: 0 = it stays where it is at
+  // value 0 (Mi hub, "back to the middle" off)}; null = this channel is not a servo. A Mi hub has its own servo channel; on a hub that
+  // knows angles (LEGO, H4.0, H6.0) a port set as Servo. Mould King 6.0 and 4.0 only take power.
+  function pgSvR(c){var s=(c/PER)|0,h=C.ch[c];if(!(c>=0)||!h||!isActive(c)) return null;
+    if(isMi(s)){var v=miSv(s);return c===miSvCh(s)&&v.n>=0?{lo:v.lo,hi:v.hi,mid:(v.lo+v.hi)/2,ac:v.ac}:null}
+    if(!isHall(s)||h.hm!==1) return null;var lo=Math.min(h.ha,h.hb),hi=Math.max(h.ha,h.hb);
+    return hi>lo?{lo:lo,hi:hi,mid:h.hcen!=null&&h.hcen>=lo&&h.hcen<=hi?h.hcen:(lo+hi)/2,ac:1}:null}
+  function pgSvWhy(c){if(pgSvR(c)) return '';var s=(c/PER)|0;if(!(c>=0)) return 'Choose a servo in the \u201cservo\u201d block first.';
+    if(!isActive(c)) return tagOf(c)+' is not on a hub of this model. Choose another servo in the block.';
+    if(isMi(s)) return c!==miSvCh(s)?tagOf(c)+' is a motor output of the Mi hub. Its servo is '+tagOf(miSvCh(s))+'.':'The servo of this Mi hub is off. Type its number in Settings \u203a Hubs & connection.';
+    if(isHall(s)) return tagOf(c)+' is not set as a servo. Set it to Servo (position) in Channels & motors.';
+    return tagOf(c)+' is on a hub that only takes power, not a position (Mould King 6.0 and 4.0), so a servo block cannot move it.'}
+  // the channel value that puts it at d degrees, inside its range. Reverse on the channel turns the sides round, as for a stick.
+  function pgSvPct(c,d){var r=pgSvR(c);if(!r) return 0;var inv=!!C.ch[c].inv;d=Math.max(r.lo,Math.min(r.hi,inv?-d:d));
+    var p=Math.round((d<r.mid?(d-r.mid)/(r.mid-r.lo):d>r.mid?(d-r.mid)/(r.hi-r.mid):0)*100);
+    // with "back to the middle" off a 0 means "stay": 1% from the middle is the nearest place that can be asked for
+    if(!p&&!r.ac) p=1;return (inv?-p:p)||0}
+  // a servo block holds this channel now: its value is a place, so power limits and curves leave it alone (goalOf)
+  function pgSvOn(i){var R=S.play&&S.play.pg,a=R&&R.act[i];return !!(a&&a.sv!=null)}
+  function pgSenWhy(l){for(var i=0;i<l.length;i++){l.bad=i;if(l[i][0]==='stk'){var sw=pgStkWhy(l[i][1]);if(sw) return sw;continue}if(l[i][0]==='ang'){var aw=pgAngWhy(l[i][1]);if(aw) return aw;continue}if(l[i][0]==='lean'){var nw=lgLeanWhy();if(nw) return nw;continue}
       var c=l[i][1],nm=l[i][0]==='dist'?'distance sensor':'colour sensor',at=nm+' on '+tagOf(c);
       if(!S.connected) return 'Connect the hub first: it uses the '+at+'.';
       if(!isLego((c/PER)|0)) return tagOf(c)+' is not on a LEGO hub, so it has no '+nm+'.';
@@ -476,6 +502,7 @@ try{
     return ''}
   function pgTilt(R){if(!TILT.has||TILT.g===R.g0) return null;var g=micGrav();if(!R.z) R.z=g;return [g[0]-R.z[0],g[1]-R.z[1]]}
   function pgTrue(R,q){if(!q) return false;if(q.k==='cnt') return R.cnt>=q.v;if(q.k==='stk') return pgStuck(R,q.c);
+    if(q.k==='lean'){var w=lgLean(),t=PG_TILT;return !!w&&(q.v===4?Math.max(Math.abs(w.x),Math.abs(w.y))>t:q.v===0?w.x<-t:q.v===1?w.x>t:q.v===2?w.y<-t:w.y>t)}
     if(q.k==='tilt'){var g=pgTilt(R);return !!g&&(q.v===0?g[0]<-PG_TILT:q.v===1?g[0]>PG_TILT:q.v===2?g[1]>PG_TILT:g[1]<-PG_TILT)}
     var v=lgSen(q.c);if(!v) return false;return q.k==='dist'?(q.o?v.d<0||v.d>=q.v*10:v.d>=0&&v.d<q.v*10):v.c===q.v}
   var PG_TILT=15;
@@ -506,6 +533,7 @@ try{
     if(q.t==='run'||q.t==='light'){if(q.m===3) delete R.act[q.c];else R.act[q.c]={p:q.p,e:q.e,m:q.m,d:q.d,k:q.k,t0:th.at,t1:th.at+q.d};th.at+=q.d;th.leaf=q}
     else if(q.t==='wait'){th.at+=q.d;th.leaf=q}
     else if(q.t==='set') R.act[q.c]={p:q.p,e:0,m:0,d:0,t0:th.at,t1:Infinity};
+    else if(q.t==='servo') R.act[q.c]={sv:q.v,p:0,e:0,m:0,d:0,t0:th.at,t1:Infinity};
     else if(q.t==='rnd'){var lo=Math.min(q.d,q.u),hi=Math.max(q.d,q.u);th.rd=Math.min(hi,lo+Math.round(Math.random()*(hi-lo)*10)/10);th.at+=th.rd;th.leaf=q}
     else if(q.t==='fol') R.act[q.c]={fol:q.a,p:q.p,e:0,m:0,d:0,t0:th.at,t1:Infinity};
     // everything ends: every row, every "when", and the program that runs this one
@@ -541,7 +569,7 @@ try{
     dead.forEach(function(t){t.dead=1;t.st.forEach(function(f){if(f.k==='prog') pgEnd(R,f.wh)})});R.th=R.th.filter(function(t){return !t.dead});R.taps=R.taps.filter(function(t){return !t.dead})}
   // the tap a program waits for; the oldest one first
   function pgTapGo(R){var th=R.taps.shift();if(th) th.at=R.T}
-  function pgVal(R,c,T){var a=R.act[c];if(a&&a.fol!=null){var g=pgTilt(R);return g?Math.round(micShape(g[a.fol])*a.p)||0:0}return !a||T>=a.t1-1e-9?0:pgShape(a,Math.max(0,T-a.t0))}
+  function pgVal(R,c,T){var a=R.act[c];if(a&&a.sv!=null) return pgSvPct(+c,a.sv);if(a&&a.fol!=null){var g=pgTilt(R);return g?Math.round(micShape(g[a.fol])*a.p)||0:0}return !a||T>=a.t1-1e-9?0:pgShape(a,Math.max(0,T-a.t0))}
   // what it is doing now, in words, and which blocks to light up
   function pgNow(R,T,now){var on=[],ids=[],rep=null,wait=false,of=0,rw=0;
     Object.keys(R.act).forEach(function(c){var a=R.act[c];if(T<a.t1&&a.p&&isActive(+c)) on.push(+c)});on.sort(function(a,b){return a-b});

@@ -20,7 +20,7 @@
   function lgTacho(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_TACHO.indexOf(d.dev[i%PER])>=0)}
   function lgOn(){return !!(NB&&NB.hubInfo)&&S.connected&&RH()&&activeSlots().some(function(s){return isHall(s)})}
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
-  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0||!!(S.play&&S.play.pg&&S.play.pg.sen.length)||!!(PGE&&PGE.el&&PGE.see&&(PGE.see.sen.length||PGE.see.stk.length))||p2Fast()}
+  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0||!!(S.play&&S.play.pg&&S.play.pg.sen.length)||!!(PGE&&PGE.el&&PGE.see&&(PGE.see.sen.length||PGE.see.stk.length||PGE.see.lean))||p2Fast()}
   function lgPoll(){
     // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
     var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
@@ -219,6 +219,11 @@
   // and leaves a short fading trail; the red dashed ring is the tip-over stop, its knob dragged in or out to change it (15 to 45 deg,
   // past the edge is off); "Level here" makes the model's present lean read 0 (the tip-over stop counts from there too).
   var HL_K=2.2,HL_R=88,HL_C=[160,108];
+  // build 354, for programs: how the model leans now (degrees from "Level here", or from the hub's own level), from the first LEGO hub
+  // that reports it: x right, y front up. null = no fresh answer; why in words.
+  function lgLean(){var a=LG&&S.connected&&LG.good&&Date.now()-LG.goodAt<900?LG.good.filter(function(d){return d&&d.lego&&Array.isArray(d.tilt)}):[];return a.length?hlLean({x:+a[0].tilt[0]||0,y:+a[0].tilt[1]||0}):null}
+  function lgLeanWhy(){if(!activeSlots().some(function(s){return C.hubT[s]===24||C.hubT[s]===25})) return 'Only a LEGO Technic Hub or Move Hub can tell how the model leans. This model has none.';
+    if(!S.connected) return 'Connect the hub first: it uses the tilt sensor in the LEGO hub.';return lgLean()?'':'No tilt reading from the LEGO hub.'}
   function hlLean(t){var z=lgO().zero||[0,0];return {x:t.x-z[0],y:t.y-z[1]}}
   // build 291: why the tilt meter has no reading (long: the toast on a tap)
   function hlWhy(long){var sl=activeSlots(),tl=sl.some(function(s){return C.hubT[s]===24||C.hubT[s]===25});

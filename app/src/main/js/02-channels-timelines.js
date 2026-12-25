@@ -148,7 +148,8 @@
     if(c.la&&lightAuto(i)) mo=Math.max(mo,Math.round(ledOut(c.bright||100)));
     return mo;
   }
-  function goalOf(i){if(MUTE[i]) return 0;return isLight(i)?lightGoal(i):motorGoal(i,crzT(i),true)}
+  // build 354: a servo block asks for a place, not a power: only the servo's own trim is added
+  function goalOf(i){if(MUTE[i]) return 0;if(pgSvOn(i)) return clamp100(rt.t[i]+trimAt(i,rt.t[i]));return isLight(i)?lightGoal(i):motorGoal(i,crzT(i),true)}
   function goalOfAt(i,t){return isLight(i)?t:motorGoal(i,t,false)}
   // what the hub gets at a full 100% request; meters mark it
   function hubMax(i){
@@ -212,7 +213,7 @@
       var hold=S.estop||(S.lock&&!isLight(i))||(S.outOff&&(!S.outMsk||S.outMsk[i%PER]))||dmHolds(i,dmg);
       var goal=hold?0:goalOf(i);
       // build 292: a track marker under the colour sensor can wait, slow down, reverse or stop the motors
-      if(!hold&&goal&&window.mk6MkF) goal=Math.round(goal*window.mk6MkF(i));
+      if(!hold&&goal&&window.mk6MkF&&!pgSvOn(i)) goal=Math.round(goal*window.mk6MkF(i));
       if(hold) rt.o[i]=0;
       var d=goal-rt.o[i];
       rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;
