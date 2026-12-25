@@ -13,15 +13,23 @@ async def main():
             for _ in range(2): await cdp.send('HeapProfiler.collectGarbage')
             print('N',i,(await cdp.send('Memory.getDOMCounters'))['nodes'],await pg.evaluate("document.querySelectorAll('*').length"))
         print('DIS',await pg.evaluate("__dis"))
-        try:
-            d=await cdp.send('DOM.getDetachedDomNodes')
-            def walk(n):
-                a=n.get('attributes',[]);return n['nodeName']+'.'+dict(zip(a[::2],a[1::2])).get('class','')[:40]+'('+','.join(walk(c) for c in n.get('children',[]))[:300]+')'
-            c={}
-            for x in d['detachedNodes']:
-                k=walk(x['treeNode']);c[k]=c.get(k,0)+1
-            for k,v in sorted(c.items(),key=lambda q:-q[1])[:40]: print('DET',v,k[:300])
-        except Exception as e: print('DET err',str(e)[:300])
+        ch=[];cdp.on('HeapProfiler.addHeapSnapshotChunk',lambda e:ch.append(e['chunk']));await cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False});await pg.wait_for_timeout(500)
+        h=json.loads(''.join(ch));m=h['snapshot']['meta'];nf=len(m['node_fields']);ef=len(m['edge_fields']);N=h['nodes'];E=h['edges'];S=h['strings'];ec=m['node_fields'].index('edge_count');n=len(N)//nf
+        st=[0]*(n+1)
+        for k in range(n): st[k+1]=st[k]+N[k*nf+ec]
+        et=m['edge_types'][0];par=[-1]*n;pe=[0]*n;par[0]=0;q=[0]
+        for x in q:
+            for e in range(st[x],st[x+1]):
+                if et[E[e*ef]]=='weak': continue
+                t=E[e*ef+2]//nf
+                if par[t]<0: par[t]=x;pe[t]=e;q.append(t)
+        nm=lambda k:S[N[k*nf+1]][:90];c=0
+        for k in range(n):
+            if par[k]>=0 and 'blocklyToolboxCategory' in nm(k) and 'Detached' in nm(k) and c<9:
+                c+=1;x=k;o=[]
+                while x and len(o)<16:
+                    e=pe[x];o.append(nm(x)+' <-'+(str(E[e*ef+1]) if et[E[e*ef]] in('element','hidden') else S[E[e*ef+1]][:40]));x=par[x]
+                print('PTH',' || '.join(o))
         await ctx.close()
         ctx,pg=await g['page'](b,413,924,touch=True);await pg.goto(g['HTML']+'?mk6test');await pg.wait_for_function('window.mk6Ready===true');cdp=await ctx.new_cdp_session(pg)
         await pg.evaluate("__t.C.seq=[{id:'s1',name:'Dig',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[0],z:null,mk:[]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')");await pg.wait_for_timeout(400)
@@ -36,6 +44,6 @@ async def main():
             await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':200,'y':a[1]}]})
             for i in range(1,15): await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':200+(end-200)*i/14,'y':a[1]}]});await pg.wait_for_timeout(16)
             await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(450);print('F2',end,(await pg.evaluate(fly))[:4],await pg.evaluate(st))
-            await cat(1);print('F3',end,(await pg.evaluate(fly))[:4],await pg.evaluate(st),await pg.evaluate("__ev.splice(0).join(' | ')"))
+            await cat(1);print('F3',end,pg.errors[-2:],(await pg.evaluate(fly))[:4],await pg.evaluate(st),await pg.evaluate("__ev.splice(0).join(' | ')"))
         await b.close()
 asyncio.run(main())
