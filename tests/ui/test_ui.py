@@ -6582,7 +6582,8 @@ async def t_b268_oc(b):
     await pg.evaluate("document.querySelector('#chCard .pre .btn[data-v=\"0\"]').click()")
     # Hub wiring: the open port's Channel settings button
     await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(500)
-    await pg.mouse.click(93, 228); await pg.wait_for_timeout(400)
+    xy = await pg.evaluate("(()=>{var r=document.getElementById('wrHost').shadowRoot.querySelector('.slot[data-p=B]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    await pg.mouse.click(*xy); await pg.wait_for_timeout(400)
     r = await pg.evaluate("(()=>{var b=document.querySelector('#wrPanel .wr-chset');if(!b||document.getElementById('wrPanel').hidden) return 'no panel';b.click();return 'ok'})()")
     await pg.wait_for_timeout(300)
     check('268 Hub wiring › Channel settings opens that channel on Channels & motors', r == 'ok' and await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'm-ch', r)
