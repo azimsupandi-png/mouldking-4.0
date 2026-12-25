@@ -74,7 +74,7 @@
         return {type:this.SHAPES.NOTCH,width:w,height:h,pathLeft:p(1),pathRight:p(-1)}}
     }
     // build 354: a folded block has a straight side, not the library's torn edge
-    Cp.prototype.makeJaggedTeeth=function(){return {height:0,width:0,path:''}};
+    Cp.prototype.makeJaggedTeeth=function(){return {height:3,width:0,path:''}}; // 3 = corner (12) less the row above it (9)
     class Rd extends B.zelos.Renderer{makeConstants_(){return new Cp()}}
     B.blockRendering.register('mk6pg',Rd);
     // a finger sliding along the list of blocks scrolls it; only a pull out of the list picks a block up
