@@ -1927,6 +1927,100 @@ async def t_b346_prog(b):
     check('B346 programs: no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+async def t_b349_wire(b):
+    # Build 349 (Azim: "Check wiring pada setiap block. Buat ujian sentuhan pada setiap setting di block"): every choice in every box, by touch,
+    # lands in the right place of the saved program; then every kind of block drives the right output with that value
+    ctx, pg = await page(b, 413, 924, True)
+    await pg.add_init_script("window.__hi=[{lego:1,bat:80,rssi:-50,dev:[46,46,0,37],spd:[0,0,0,0],pos:[0,0,null,null],stall:[0,0,0,0],btn:0,tilt:null,tip:0,sen:[null,null,null,[9,200]],sa:[-1,-1,-1,-1]},null];window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(j){};window.MK6Bridge.send=function(f){window.__last=f}")
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("""__t.C.hubs=[0,1,-1,-1,-1,-1];__t.C.hubT=[24,6,6,6,6,6];__t.C.hubA=[{a:'90:84:2B:00:00:01',n:'Technic Hub'},null,null];__t.C.ch.forEach((c,i)=>c.kind=i===10||i===11?'light':'motor');
+      window.__set=s=>{__t.C.seq=[{id:'a1',name:'Test',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:s}]}}];__t.save();__t.switchProfile(__t.store.active)};
+      window.__pg=()=>{var s=JSON.parse(JSON.stringify(__t.cleanPg(__t.C.seq[0].pg).s[0].s));return s};mk6Go('d-seq')"""); await pg.wait_for_timeout(500)
+    W1 = "s:[{t:'wait',d:1}]"
+    spec = [("{t:'run',c:0,p:60,d:2,e:0}", {'C': 'c', 'P': 'p', 'D': 'd'}), ("{t:'run',c:0,p:60,d:2,e:1}", {'C': 'c', 'P': 'p', 'D': 'd', 'E': 'e'}), ("{t:'set',c:0,p:50}", {'C': 'c', 'P': 'p'}), ("{t:'stop',c:-1}", {'C': 'c'}),
+            ("{t:'light',c:11,p:100,d:2,e:0,m:1}", {'C': 'c', 'M': 'm', 'D': 'd'}), ("{t:'light',c:11,p:60,d:2,e:1,m:0}", {'C': 'c', 'P': 'p', 'M': 'm', 'D': 'd', 'E': 'e'}), ("{t:'wait',d:1}", {'D': 'd'}), ("{t:'rep',n:3," + W1 + "}", {'N': 'n'}),
+            ("{t:'if',q:{k:'tilt',v:1}," + W1 + "}", {'V': 'q.v'}), ("{t:'if',q:{k:'dist',c:3,v:10}," + W1 + "}", {'C': 'q.c', 'V': 'q.v'}), ("{t:'if',q:{k:'col',c:3,v:9}," + W1 + "}", {'C': 'q.c', 'V': 'q.v'})]
+    async def tapon(js):
+        q = await pg.evaluate("(()=>{var e=" + js + ";if(!e) return null;if(e.scrollIntoView) e.scrollIntoView({block:'nearest'});var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+        if q: await pg.touchscreen.tap(*q); await pg.wait_for_timeout(230)
+        return bool(q)
+    total = 0
+    for step, keys in spec:
+        await pg.evaluate("__set([" + step + "])"); await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=10000); await pg.wait_for_timeout(300)
+        typ = await pg.evaluate("(()=>{window.__F=n=>__t.pge().ws.getAllBlocks(true).filter(b=>b.type!=='p_start'&&b.type!=='p_if'&&!(b.type==='p_wait'&&__t.pge().ws.getAllBlocks().length>2)).map(b=>b.getField(n)).find(Boolean);return __F('%s').getSourceBlock().type})()" % list(keys)[0])
+        for f, key in keys.items():
+            bad = []; n = 0
+            async def saved(): 
+                await pg.wait_for_timeout(160); return await pg.evaluate("(()=>{var s=__pg()[0];return [s.%s,JSON.stringify(s,(k,v)=>k==='%s'&&v!==null&&typeof v!=='object'?0:v),+__F('%s').getValue()]})()" % (key, key.split('.')[-1], f))
+            base = (await saved())[1]
+            async def opened(): return await tapon("__F('%s').getSvgRoot()" % f) and await pg.evaluate("document.querySelectorAll('.pk-ov').length") == 1
+            opts = await pg.evaluate("(f=>f.getOptions?f.getOptions(false).map(o=>o[1]):null)(__F('%s'))" % f)
+            if opts:
+                for o in opts[1:] + opts[:1]:
+                    n += 1; ok = await opened() and await tapon("document.querySelector('.pk-ov .pk-it:not(.pk-rc)[data-v=\"%s\"]')" % o); s = await saved()
+                    if not ok or s != [int(o), base, int(o)] or await pg.evaluate("!!document.querySelector('.pk-ov')"): bad.append([o, ok, s])
+                    await pg.evaluate("document.querySelector('.pk-ov')&&mk6Back()")
+            else:
+                if not await opened(): bad.append('did not open')
+                v0 = (await saved())[0]; st = await pg.evaluate("+document.querySelector('.pgn-r').step"); st = st if st < 1 else 1
+                for d, nm in ((1, 'plus'), (-1, 'minus')):
+                    n += 1; await tapon("document.querySelector('.pgn-v [data-d=\"%d\"]')" % d); s = await saved()
+                    if abs(s[0] - (v0 + (st if d > 0 else 0))) > 0.001 or s[1] != base: bad.append([nm, v0, s])
+                for q in await pg.evaluate("[...document.querySelectorAll('.pgn-c button')].map(b=>b.dataset.v)"):
+                    n += 1; await tapon("document.querySelector('.pgn-c [data-v=\"%s\"]')" % q); s = await saved()
+                    if s[0] != float(q) or s[1] != base: bad.append(['chip', q, s])
+                # the slider: its far right is the slider's highest value; then a typed number
+                e = await pg.evaluate("(()=>{var r=document.querySelector('.pgn-r'),q=r.getBoundingClientRect();return [q.right-3,q.top+q.height/2,+r.max]})()"); n += 1; await pg.touchscreen.tap(e[0], e[1]); await pg.wait_for_timeout(250); s = await saved()
+                if s[0] != e[2] or s[1] != base: bad.append(['slider', e[2], s])
+                n += 1; await pg.locator('.pgn-v input').fill('7'); await tapon("document.querySelector('.pgn-ok')"); s = await saved()
+                if s[0] != 7 or s[1] != base or await pg.evaluate("!!document.querySelector('.pk-ov')"): bad.append(['typed', s])
+            total += n; check('B349 %s, box %s: all %d choices by touch are saved in the right place, nothing else changes' % (typ, key, n), n > 0 and not bad, bad[:4])
+        # closed and opened again: the box still shows it
+        a = await pg.evaluate("JSON.stringify(__pg())"); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(150); await pg.evaluate("__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq');document.getElementById('seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=10000); await pg.wait_for_timeout(200)
+        z = await pg.evaluate("[JSON.stringify(__pg()),JSON.stringify(Object.fromEntries(%s.map(k=>[k,+__F(k).getValue()])))]" % json.dumps(list(keys))); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(100)
+        check('B349 %s: closed and opened again, the same settings' % typ, a == z[0], [a, z])
+    print('   choices touched:', total)
+    # ---- what reaches the hub: r = rows of [ms, 12 channels, frame] ----
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2300)
+    async def run(steps, ms, during=None):
+        await pg.evaluate("__t.stopPlay(true);__set([" + steps + "]);window.__r=[];window.__t0=performance.now();clearInterval(window.__ri);window.__ri=setInterval(()=>__r.push([performance.now()-__t0,__t.rt.t.slice(0,12),window.__last,!!__t.S.play]),20);__t.runSeq('a1')")
+        if during: await during()
+        await pg.wait_for_timeout(ms); r = await pg.evaluate("(clearInterval(__ri),__r)"); await pg.evaluate("__t.stopPlay(true)"); await pg.wait_for_timeout(120); return r
+    def on(r, c): return [x[0] for x in r if x[1][c]]
+    def vals(r, c): return sorted(set(x[1][c] for x in r))
+    def span(r, c): o = on(r, c); return (o[-1] - o[0]) / 1000 if o else 0
+    near = lambda a, z, t=0.15: abs(a - z) <= t
+    seen = {}
+    for c in (0, 1, 2, 6, 7, 8, 9):
+        r = await run("{t:'run',c:%d,p:100,d:.4,e:0}" % c, 650); fr = [x[2].split(',') for x in r if x[1][c] and x[2]]; seen[c] = sorted(set(i for f in fr for i, v in enumerate(f) if float(v or 0) != 0)) if fr else []
+        if any(on(r, k) for k in range(12) if k != c) or not on(r, c): seen[c] = 'wrong ' + str([k for k in range(12) if on(r, k)])
+    check('B349 run: each motor choice moves that motor only, on its own hub output', all(isinstance(v, list) and len(v) == 1 for v in seen.values()) and len(set(str(v) for v in seen.values())) == 7, seen)
+    r = await run("{t:'run',c:0,p:-45,d:1.2,e:0},{t:'run',c:1,p:30,d:.5,e:0}", 2100); check('B349 run: power, direction and time; the next block waits its turn', vals(r, 0) == [-45, 0] and vals(r, 1) == [0, 30] and near(span(r, 0), 1.2) and near(span(r, 1), .5) and near((on(r, 1)[0] - on(r, 0)[0]) / 1000, 1.2), [vals(r, 0), span(r, 0), span(r, 1)])
+    a = await run("{t:'run',c:0,p:80,d:2,e:1}", 2200); z = await run("{t:'run',c:0,p:80,d:2,e:2}", 2200); q = await run("{t:'run',c:0,p:80,d:2,e:0}", 2200)
+    up = lambda r: next(x[0] for x in r if x[1][0] >= 72) - next(x[0] for x in r if x[1][0] > 0)
+    check('B349 soft and slow: the start is gradual, slow more than soft, even is at once', len(vals(a, 0)) > 6 and len(vals(z, 0)) > 12 and vals(q, 0) == [0, 80] and 100 < up(a) < 420 and 600 < up(z) < 1150, [up(a), up(z), len(vals(a, 0)), len(vals(z, 0)), vals(q, 0)])
+    r = await run("{t:'set',c:0,p:35},{t:'set',c:7,p:-20},{t:'wait',d:.6},{t:'stop',c:0},{t:'wait',d:.6},{t:'stop',c:-1},{t:'wait',d:.4}", 1900); check('B349 keep and stop: keep holds on, stop A ends A only, stop all motors ends the rest', vals(r, 0) == [0, 35] and vals(r, 7) == [-20, 0] and near(span(r, 0), .6) and near(span(r, 7), 1.2), [span(r, 0), span(r, 7)])
+    r = await run("{t:'set',c:11,p:70},{t:'set',c:0,p:35},{t:'wait',d:.4},{t:'stop',c:-1},{t:'wait',d:.5}", 1100); check('B349 stop all motors leaves the lights on', near(span(r, 0), .4) and near(span(r, 11), .9), [span(r, 0), span(r, 11)])
+    o = await run("{t:'light',c:11,p:60,d:.8,e:0,m:0}", 1000); k = await run("{t:'light',c:10,p:100,d:2,e:0,m:1}", 2200); u = await run("{t:'light',c:11,p:100,d:2.4,e:0,m:2}", 2600); f = await run("{t:'set',c:11,p:90},{t:'wait',d:.4},{t:'light',c:11,p:100,d:.5,e:0,m:3},{t:'wait',d:.2}", 1300)
+    flips = sum(1 for i in range(1, len(k)) if (k[i][1][10] > 0) != (k[i - 1][1][10] > 0))
+    check('B349 light: on with its brightness, blink, pulse and off, on the chosen light', vals(o, 11) == [0, 60] and near(span(o, 11), .8) and vals(k, 10) == [0, 100] and not on(k, 11) and flips >= 4 and len(vals(u, 11)) > 12 and near(span(f, 11), .4), [vals(o, 11), span(o, 11), vals(k, 10), flips, len(vals(u, 11)), span(f, 11)])
+    r = await run("{t:'wait',d:.7},{t:'rep',n:3,s:[{t:'run',c:0,p:50,d:.3,e:0},{t:'wait',d:.3}]}", 2900); g = [i for i in range(1, len(r)) if r[i][1][0] and not r[i - 1][1][0]]; check('B349 wait and repeat: 0.7 s first, then three times', len(g) == 3 and near((r[g[0]][0]) / 1000, .7, .2) and near((r[g[2]][0] - r[g[0]][0]) / 1000, 1.2), [len(g), [r[i][0] for i in g]])
+    r = await run("{t:'for',s:[{t:'run',c:0,p:50,d:.2,e:0},{t:'wait',d:.2}]}", 2600); g = [i for i in range(1, len(r)) if r[i][1][0] and not r[i - 1][1][0]]; check('B349 repeat until stopped goes on until Stop', 5 <= len(g) <= 7 and r[-1][3], len(g))
+    r = await run("{t:'all',s:[{t:'run',c:0,p:50,d:1,e:0},{t:'grp',s:[{t:'wait',d:.4},{t:'run',c:1,p:40,d:.4,e:0}]}]},{t:'run',c:6,p:20,d:.3,e:0}", 1700); check('B349 at the same time and one by one: B runs inside A, the next block after both', near((on(r, 1)[0] - on(r, 0)[0]) / 1000, .4) and near(span(r, 1), .4) and near((on(r, 6)[0] - on(r, 0)[0]) / 1000, 1.0), [span(r, 0), span(r, 1)])
+    IF = "{t:'for',s:[{t:'if',q:%s,s:[{t:'set',c:0,p:11}],x:[{t:'set',c:0,p:22}]},{t:'wait',d:.1}]}"
+    async def cond(q, js): # what A does before and after js
+        await pg.evaluate("__t.stopPlay(true);__set([" + IF % q + "]);__t.runSeq('a1')"); await pg.wait_for_timeout(450); a = await pg.evaluate("__t.rt.t[0]"); await pg.evaluate(js); await pg.wait_for_timeout(500); z = await pg.evaluate("__t.rt.t[0]"); await pg.evaluate("__t.stopPlay(true)"); await pg.wait_for_timeout(100); return [a, z]
+    await pg.evaluate("window.__g=[0,0,0];window.__ti=setInterval(()=>onTilt(__g[0],__g[1],0),20)"); r = {}
+    for v, g in ((0, '[6,0]'), (1, '[-6,0]'), (2, '[0,-6]'), (3, '[0,6]')):
+        for v2 in range(4):
+            r['%d%d' % (v, v2)] = await cond("{k:'tilt',v:%d}" % v2, "__g=" + g); await pg.evaluate("__g=[0,0]"); await pg.wait_for_timeout(60)
+    check('B349 phone tilts left, right, forward, back: only the chosen way counts', all(r['%d%d' % (v, w)] == [22, 11 if v == w else 22] for v in range(4) for w in range(4)), r)
+    r = [await cond("{k:'dist',c:3,v:%d}" % v, "__hi[0].sen[3]=[9,%d]" % mm) + [await pg.evaluate("(__hi[0].sen[3]=[9,200],1)")] for v, mm in ((10, 95), (10, 105), (5, 60), (20, 190), (20, 199))]; check('B349 closer than: the number is in cm', [x[:2] for x in r] == [[22, 11], [22, 22], [22, 22], [22, 11], [22, 11]], r)
+    await pg.evaluate("__hi[0].sen[3]=[255,200]"); r = []
+    for v in (0, 3, 5, 6, 7, 9, 10): r.append((await cond("{k:'col',c:3,v:%d}" % v, "__hi[0].sen[3]=[%d,200]" % v)) + (await cond("{k:'col',c:3,v:%d}" % v, "__hi[0].sen[3]=[%d,200]" % (4 if v != 4 else 2)))[1:]); await pg.evaluate("__hi[0].sen[3]=[255,200]")
+    check('B349 sees a colour: only that colour counts', all(x == [22, 11, 22] for x in r), r)
+    check('B349 wiring: no JS errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
 async def t_b349_boxes(b):
     # Build 349 (Azim: "Setting tidak boleh ditekan"): a real tap on every kind of box opens its sheet, the sheet stays, and a choice in it is taken
     steps = "[{t:'run',c:0,p:60,d:2,e:0},{t:'run',c:0,p:60,d:2,e:1},{t:'set',c:0,p:50},{t:'stop',c:-1},{t:'light',c:5,p:100,d:2,e:0,m:1},{t:'light',c:0,p:60,d:2,e:0,m:0},{t:'wait',d:1},{t:'if',q:{k:'tilt',v:1},s:[]},{t:'if',q:{k:'dist',c:3,v:10},s:[]},{t:'if',q:{k:'col',c:3,v:9},s:[]},{t:'rep',n:3,s:[]}]"
@@ -8346,7 +8440,7 @@ async def t_b318_uni(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168
             TESTS = [t for t in TESTS if t.__name__ in os.environ['MK6_ONLY'].split(',')]
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
