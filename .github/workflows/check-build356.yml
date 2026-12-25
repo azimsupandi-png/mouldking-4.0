@@ -1,18 +1,40 @@
-name: Build 356 spacing measurement (real app, no release)
+name: Build 356 check (real app, no release)
 on:
   push:
     branches: [claude/project-thread-8kjx75]
-    paths: ['tests/ui/gaps356.py', '.github/workflows/check-build356.yml']
+    paths: ['app/**', 'tests/**', '.github/workflows/check-build356.yml']
 permissions:
   contents: read
+concurrency:
+  group: check356
+  cancel-in-progress: true
 jobs:
-  gaps:
+  py:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [new, gaps, pics, ui 1/8, ui 2/8, ui 3/8, ui 4/8, ui 5/8, ui 6/8, ui 7/8, ui 8/8, leak, audit]
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: |
+          python3 tools/join_js.py --check
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-          python tests/ui/gaps356.py
+          set -- ${{ matrix.run }}
+          case $1 in
+            new) MK6_ONLY=t_b356_gaps,t_b355_top python tests/ui/test_ui.py;;
+            gaps) python tests/ui/gaps356.py;;
+            pics) mkdir old && git archive f91b6cf app/src/main/assets | tar x -C old
+                  OLD=old python tests/ui/shot_gap356.py;;
+            ui) npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+                MK6_MIN=1 MK6_PART=$2 python tests/ui/test_ui.py;;
+            leak) python tests/ui/test_leak.py;;
+            audit) python tests/ui/shot_audit321.py;;
+          esac
+      - if: always() && matrix.run == 'pics'
+        run: cd tests/ui/shots && for f in g356-*.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done

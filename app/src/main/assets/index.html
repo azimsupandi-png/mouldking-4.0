@@ -3642,6 +3642,24 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
    Drag in edit mode: widgets that switch channel pairs by a sideways swipe carry an inline touch-action:pan-y, which beat
    the edit rule, so a finger moving a little up or down made the browser scroll and cancel the drag (widget let go). */
 :root.dash .dw.dw-ed{touch-action:none!important}
+/* ===== Build 356 (Azim: "Optimize jarak, rujuk page2 yg lain") =====
+   One spacing for every upright page, the one My models and Settings already had, measured on the letters:
+   top bar to title 15 px, title to what follows 18 px; inside a card, edge to title 22 px, title to content 15 px.
+   Buttons on a title's line no longer make that line taller; their 48 px touch areas stay (tests: t_b356_gaps). */
+html[data-v]:not(.dash) main > #subHead:not([hidden]){height:44px;margin-top:-8px!important;margin-bottom:-10px}
+html body #subHead .v2-ib::after{top:calc(50% + 2px)}
+html body #subHead #subDone{position:relative;height:40px;min-height:40px;padding-block:0}
+html body #subHead #subDone::after{content:"";position:absolute;left:0;right:0;top:-2px;height:48px}
+.wr-head{margin-bottom:10px}
+.wr-head h2{margin:0}
+.wr-head .wr-lock,.wr-head .wr-lock[aria-pressed]{margin-block:-16px}
+html body .wr-head .wr-lock::after{top:calc(50% - 4px)}
+main .wr-head #unU,main .wr-head #unR,.wr-head .un-dk{margin-block:-10px}
+#wrCard .wr-tabs{margin-top:0}
+.tp-name{margin-top:0}
+html[data-v=s-disp] main .v-1st.v2-thl,html[data-v=s-disp] main .v-1st .v2-thl:first-child{margin-top:0}
+#ioCard > h2{margin-top:2px}
+.pb-h + .note{margin-top:4px!important}
 /* Touch layers (build 341 fix 1): the "position:relative" that holds each invisible layer to its own button now has no
    weight (:where), so a button placed by another rule keeps its place. The sideways bar's More and Lock buttons lost
    their layer: when the bar opened they were no longer positioned, so Lock's layer spread over the whole bar and every

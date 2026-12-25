@@ -16,6 +16,7 @@ async def snap(b, html, nm, state):
     if state == 'kids': await pg.evaluate("__t.store.prefs.kid={on:true,lim:40,pin:'2580'};__t.save()"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true')
     await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('%s')" % ('home' if state == 'home' else 'drive')); await pg.wait_for_timeout(1500)
     if state == 'home': await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(1500)  # a hub that connects opens Drive by itself
+    if state.startswith('p-'): await pg.evaluate("v=>mk6Go(v)", state[2:]); await pg.wait_for_timeout(1000)
     if state == 'rakam': await pg.evaluate("(document.getElementById(innerWidth>innerHeight?'dbRec':'dRec')).click()"); await pg.wait_for_timeout(300); await pg.evaluate("__t.S.rec.start-=83000"); await pg.wait_for_timeout(700)
     await pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(e=>e.hidden=true)"); await pg.wait_for_timeout(300)
     im = await pg.screenshot(animations='disabled'); await ctx.close()
