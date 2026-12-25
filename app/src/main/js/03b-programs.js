@@ -66,7 +66,7 @@
       constructor(v,a,b,p,u,o){super(v,a,b,p);this.u_=u;this.o_=o}
       initView(){super.initView();cls(this,'fv')}
       getText_(){return this.getValue()+(this.u_||'')}
-      showEditor_(){pgeNum(this)}
+      showEditor_(){pgeOwn();pgeNum(this)}
     }
     // a list box opens the app's own list; a channel that is not in the model any more is kept as it is
     class Lst extends B.FieldDropdown{
@@ -74,7 +74,7 @@
       initView(){super.initView();cls(this,'fd')}
       getOptions(c){var o=super.getOptions(c),v=this.value_;if(this.t_==='ch'&&v!=null&&!o.some(function(q){return q[1]===v})) o=o.concat([+v>=0&&+v<NMAX?(this.ttl==='Sensor port'?[tagOf(+v),String(v)]:pgeOpt(+v)):[String(v),String(v)]]);return o}
       doClassValidation_(v){return this.t_==='ch'?(/^-?\d+$/.test(v)?String(v):null):super.doClassValidation_(v)}
-      showEditor_(){pgeList(this)}
+      showEditor_(){pgeOwn();pgeList(this)}
     }
     var ch=function(f,ttl){var x=new Lst(f,'ch');x.ttl=ttl||'Channel';return x},drop=function(l,ttl){var x=new Lst(l,'');x.ttl=ttl;return x};
     var P=function(lo){return new Num(60,lo==null?-100:lo,100,1,'%',{t:lo===0?'Brightness':'Power',a:lo==null?-100:lo,b:100,s:5,c:lo===0?[0,25,50,75,100]:[-100,-50,0,50,100]})};
@@ -257,6 +257,11 @@
       var nw=Date.now();if(lit.length&&nw-(PGE.touch||0)>2500&&nw-(PGE.sc||0)>500){PGE.sc=nw;pgeShow(ws.getBlockById(lit[0]))}}}
 
   // ---- the two sheets behind the boxes ----
+  // build 349: a sheet opens as the finger lifts; the phone then sends the rest of that same tap (mouse down, click) to whatever
+  // is now under the finger: the sheet's dark backdrop, which closed it at once, or one of its rows. That leftover is dropped.
+  function pgeOwn(){var K=['mousedown','mouseup','click'],tm,eat=function(e){if(e.target.closest&&e.target.closest('.pk-ov')){e.stopPropagation();e.preventDefault()}},
+      off=function(){clearTimeout(tm);K.forEach(function(k){window.removeEventListener(k,eat,true)});window.removeEventListener('pointerdown',off,true)};
+    K.forEach(function(k){window.addEventListener(k,eat,true)});window.addEventListener('pointerdown',off,true);tm=setTimeout(off,600)}
   function pgeList(f){var s=document.createElement('select');s.setAttribute('aria-label',f.ttl||'Choose');
     f.getOptions(false).forEach(function(q){var o=document.createElement('option'),c=+q[1];o.value=q[1];o.textContent=f.t_==='ch'&&c>=0?tagOf(c)+' \u00b7 '+tkName(c):String(q[0]).charAt(0).toUpperCase()+String(q[0]).slice(1);s.appendChild(o)});
     s.value=f.getValue();s.addEventListener('change',function(){if(PGE.ws) f.setValue(s.value)});feedback('tap');pkOpen(s)}

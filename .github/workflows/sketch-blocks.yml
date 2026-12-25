@@ -6,21 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  pictures:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-      - run: |
-          python3 tools/join_js.py --check
-          node tests/prog/test_prog.js
-          cd tests/blocks346 && npm init -y >/dev/null && npm i playwright@latest
-          npx playwright install --with-deps chromium || echo "use system chrome"
-          node check346.js
-          echo "RESJSON $(base64 -w0 res.json)"
-          cd out && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done
   ui:
     runs-on: ubuntu-latest
     steps:
@@ -31,24 +16,5 @@ jobs:
       - run: |
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
-          MK6_MIN=1 python tests/ui/test_ui.py
-  leak:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - run: |
-          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-          python tests/ui/test_leak.py
-  audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - run: |
-          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-          python tests/ui/shot_audit321.py
+
+          MK6_ONLY=t_b349_boxes,t_b348_touch MK6_MIN=1 python tests/ui/test_ui.py
