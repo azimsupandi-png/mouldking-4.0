@@ -259,7 +259,7 @@
   // ---- the two sheets behind the boxes ----
   // build 349: a sheet opens as the finger lifts; the phone then sends the rest of that same tap (mouse down, click) to whatever
   // is now under the finger: the sheet's dark backdrop, which closed it at once, or one of its rows. That leftover is dropped.
-  function pgeOwn(){var K=['mousedown','mouseup','click'],tm,eat=function(e){if(e.target.closest&&e.target.closest('.pk-ov')){e.stopPropagation();e.preventDefault()}},
+  function pgeOwn(){var K=['mousedown','mouseup','click'],tm,eat=function(e){if(e.isTrusted&&e.target.closest&&e.target.closest('.pk-ov')){e.stopPropagation();e.preventDefault()}},
       off=function(){clearTimeout(tm);K.forEach(function(k){window.removeEventListener(k,eat,true)});window.removeEventListener('pointerdown',off,true)};
     K.forEach(function(k){window.addEventListener(k,eat,true)});window.addEventListener('pointerdown',off,true);tm=setTimeout(off,600)}
   function pgeList(f){var s=document.createElement('select');s.setAttribute('aria-label',f.ttl||'Choose');

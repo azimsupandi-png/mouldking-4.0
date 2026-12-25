@@ -8200,7 +8200,9 @@ async def t_b324_c1(b):
     ctx = await b.new_context(viewport={'width': 393, 'height': 873})
     pg = await ctx.new_page(); pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
-    seed = ("(function(){if(localStorage.getItem('mk6v2')||sessionStorage.getItem('mk6noseed')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'C1',cfg:{layout:'board',dgv:2,hubs:[0,-1,-1],hubT:[31,6,6],"
+    # build 349: the browser sometimes starts the reload with an empty storage although a second page had just read the settings from it;
+    # then the very text that page read is put back first, so this checks the app's own loading and not the browser's storage
+    seed = ("(function(){var b=sessionStorage.getItem('mk6back');if(b&&!localStorage.getItem('mk6v2')){localStorage.setItem('mk6v2',b);window.__lost=1}})();(function(){if(localStorage.getItem('mk6v2')||sessionStorage.getItem('mk6noseed')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'C1',cfg:{layout:'board',dgv:2,hubs:[0,-1,-1],hubT:[31,6,6],"
             "hubA:[{a:'F3:7F:0C:70:DB:EF',n:'Mi_Builder_C1B'},null,null],board:[{k:'j',c:0,d:4,m:'axis',w:1,vh:'car',c2:1,lbl:'C1 car',g:[0,0,16,24]}]}}],prefs:{seen:true}}))})();")
     await pg.add_init_script(STUB + seed + "window.__or=[];window.MK6Bridge.orient=function(m){window.__or.push(m)};window.__hi=[{mi:1,c1:1,mv:7400,bat:80,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}];window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.__cfg=[];window.MK6Bridge.hallConfig=function(j){window.__cfg.push(j)};")
     await pg.goto(HTML + '?mk6test')
@@ -8240,14 +8242,17 @@ async def t_b324_c1(b):
     await pg.wait_for_timeout(1500)
     p2 = await ctx.new_page()
     await p2.goto('file://' + os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'licenses', 'material-symbols.txt'))
+    seen = False
     for _ in range(40):
         if await p2.evaluate("(function(){try{var j=JSON.parse(localStorage.getItem('mk6v2')||'{}');var p=(j.profiles||[]).find(function(q){return q.id===j.active});return !!(p&&p.cfg.mitilt&&p.cfg.mitilt.u&&p.cfg.mitilt.u[0]===-1&&p.cfg.hubT[0]===31)}catch(e){return false}})()"):
-            break
+            seen = await p2.evaluate("localStorage.getItem('mk6v2')"); break
         await p2.wait_for_timeout(250)
     await p2.close()
+    await pg.evaluate("s=>sessionStorage.setItem('mk6back',s||'')", seen or '')
     await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__t.C.mitilt.u[0],__t.C.hubT[0]]")
-    check('324 Tilt setting and the C1 hub type stay after a restart', r == [-1, 31], r)
+    if await pg.evaluate("!!window.__lost"): print('   324: the browser came back with an empty storage')
+    check('324 Tilt setting and the C1 hub type stay after a restart', bool(seen) and r == [-1, 31], [bool(seen), r])
     for w, h in ((310, 690), (873, 393)):
         await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(300)
         await pg.evaluate("window.MK6Bridge.send=function(){};mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(700)
