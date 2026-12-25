@@ -5253,7 +5253,7 @@ try{
         return {type:this.SHAPES.NOTCH,width:w,height:h,pathLeft:p(1),pathRight:p(-1)}}
     }
     // build 354: a folded block has a straight side, not the library's torn edge
-    Cp.prototype.makeJaggedTeeth=function(){return {height:3,width:0,path:''}}; // 3 = corner (12) less the row above it (9)
+    Cp.prototype.makeJaggedTeeth=function(){return {height:6,width:0,path:''}}; // 6 = the corners (12 and 12) less the rows above and below (9 and 9)
     class Rd extends B.zelos.Renderer{makeConstants_(){return new Cp()}}
     B.blockRendering.register('mk6pg',Rd);
     // a finger sliding along the list of blocks scrolls it; only a pull out of the list picks a block up
@@ -5505,7 +5505,7 @@ try{
   // what a folded block is: "repeat 3\u00d7", "if tilts left"
   function pgeFoldTx(b){var q=function(k){var x=b.getInputTargetBlock(k);return pgeCt(x&&x.outputConnection&&pgeCq(x))},y=b.type.slice(2),
       t=y==='rep'?'repeat '+b.getFieldValue('N')+'\u00d7':y==='ru'?'repeat until '+q('B'):y==='for'?'repeat until stopped':y==='all'?'at the same time':y==='grp'?'one by one':'if '+q('B')+(y==='if2'?(b.getFieldValue('O')==='1'?' or ':' and ')+q('C'):'');
-    return t.length>25?t.slice(0,24).trim()+'\u2026':t}
+    var m=innerWidth<340?20:25;return t.length>m?t.slice(0,m-1).trim()+'\u2026':t}
   // the library writes a folded block's words again each time it draws the block (from toString); so it gets ours, and never sees a change
   function pgeFoldStr(n){if(!this.isCollapsed()) return Blockly.Block.prototype.toString.call(this,n);var E=Blockly.Events,t=pgeFoldTx(this),f=this.getField(Blockly.COLLAPSED_FIELD_NAME);
     if(f&&f.getValue()!==t){E.disable();try{f.setValue(t)}finally{E.enable()}}return t}
@@ -5551,7 +5551,12 @@ try{
     Blockly.svgResize(PGE.ws);pgeMsg()}
   // build 347: messages stand above the block groups, not on them
   function pgeMsg(){var t=PGE.el&&PGE.ws&&$('.blocklyToolbox',PGE.el),f=t&&PGE.ws.getFlyout();if(f&&f.isVisible()) t=$('.blocklyToolboxFlyout',PGE.el)||t;document.documentElement.style.setProperty('--pge-b',t&&!PGE.land?Math.round(innerHeight-t.getBoundingClientRect().top+10)+'px':'20px')}
-  function pgeDrop(){var ws=PGE.ws;if(PGE.mo){PGE.mo.disconnect();PGE.mo=null}PGE.ws=null;clearTimeout(PGE.sv);if(ws) try{ws.dispose()}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}}}
+  function pgeDrop(){var ws=PGE.ws;if(PGE.mo){PGE.mo.disconnect();PGE.mo=null}PGE.ws=null;clearTimeout(PGE.sv);var fm=ws&&Blockly.getFocusManager();
+    // build 354: a held block's menu belongs to the block the library has the focus on. Let go of it first: a block of a closed editor kept the
+    // focus, and in the next one every menu had only Info.
+    if(fm) try{fm.focusTree(ws)}catch(_){}
+    if(ws) try{ws.dispose()}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}}
+    if(fm){fm.focusedNode=null;fm.previouslyFocusedNode=null;fm.isUpdatingFocusedNode=false}}
   function pgeClose(){var el=PGE.el;if(!el) return false;pgeSave();clearInterval(PGE.t);window.removeEventListener('resize',pgeSize);pgeDrop();pgeBadOff();el.remove();PGE.el=null;PGE.q=null;PGE.lit=[];if(PGE.see&&PGE.see.tilt){PGE.see=null;tiltNative()}PGE.see=null;PGE.tz=null;
     document.documentElement.classList.remove('pge-open');save();syncSeq();return true}
   function pgeBack(){if(!PGE.el) return false;if(PGE.ws&&PGE.ws.getFlyout&&PGE.ws.getFlyout()&&PGE.ws.getFlyout().isVisible()){PGE.ws.getToolbox().clearSelection();return true}return pgeClose()}
