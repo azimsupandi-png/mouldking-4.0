@@ -2570,7 +2570,9 @@ html.pge-open .toast{z-index:9700}
 html.pge-open.pge-bad .toast{border-left:6px solid #e5483f}
 .pge-c{display:inline-flex;gap:6px;align-items:center;flex:none;background:#222831;color:#fff;border-radius:9px;padding:4px 9px;font-weight:700;white-space:nowrap}
 .pge-c i{font-style:normal;font-weight:500;color:#b9bec7}.pge-c.y{background:#17906a}.pge-c.y i{color:#fff}.pge-c.no{color:#ffb4ae}
-.pge-foot{overflow:hidden;gap:6px}.pge-ti .pge-c{margin-left:6px}
+/* what does not fit beside the running text drops out whole */
+.pge-foot{height:36px;overflow:hidden;flex-wrap:wrap;align-content:flex-start;gap:12px 6px}.pge-foot>*{height:26px}.pge-foot>.ic{height:26px}.pge-foot>span:not(.pge-c){line-height:26px;max-width:calc(100% - 24px)}
+.pge.land .pge-ti{display:flex;flex-wrap:wrap;justify-content:flex-end;height:28px;gap:12px 6px;overflow:hidden}.pge-ti>span{line-height:26px;height:28px;padding-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.pge-ti>.pge-c{padding:0 9px;height:27px}
 .pgi{overflow:hidden}.pgi-b{overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#d5d9df;font-size:15px;line-height:1.45}
 .pgi-b p{margin:0 2px 10px}.pgi-b h4{margin:14px 2px 6px;color:#ffd84a;font:700 13px var(--f-body);letter-spacing:.02em}
 .pgi-b ol{margin:0 0 4px;padding:0 2px 0 26px}.pgi-b li{margin:0 0 6px}.pgi-b li::marker{color:#ffd84a;font-weight:700}

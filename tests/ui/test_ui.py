@@ -2100,6 +2100,7 @@ async def t_b351_info(b):
             miss = [x for x in SAY.get(ty, []) if not r or x not in r['t']]
             if not r or not r['fit'] or not r['wide'] or not r['pic'] or 'url' not in r['fill'] or r['li'] < 2 or r['read'] < 90 or miss or 'undefined' in r['t'] or 'null' in r['t'] or 'NaN' in r['t']: bad.append([ty, miss, r])
             # four ways to close: Done, x, Back, the dark part
+            if not r: bad[-1] += [m, c, await pg.evaluate("document.querySelector('.pk-ov')?document.querySelector('.pk-ov').innerText.slice(0,80):''")]; await pg.evaluate("document.querySelector('.pk-ov')&&mk6Back();__t.pge().ws.hideChaff()"); await pg.wait_for_timeout(200); continue
             if i % 4 == 0: await pg.evaluate("document.querySelector('.pgi .pgn-ok').click()")
             elif i % 4 == 1: await pg.evaluate("document.querySelector('.pgi .win-x').click()")
             elif i % 4 == 2: await pg.evaluate("mk6Back()")
@@ -2117,7 +2118,7 @@ async def t_b351_new(b):
             await pg.evaluate("document.querySelector('.pge')&&(mk6Back(),mk6Back());mk6Go('d-seq');__hi[0].sen[3]=[1,200]"); await pg.wait_for_timeout(450)
             await pg.evaluate("document.getElementById('seqNew').scrollIntoView({block:'center'})"); c = await pg.evaluate("(()=>{var r=document.getElementById('seqNew').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await pg.touchscreen.tap(*c); await pg.wait_for_timeout(500)
             r = await pg.evaluate("(()=>{var o=document.querySelector('.pk-ov');if(!o) return null;var i=[...o.querySelectorAll('.pk-it')],q=i[%d].getBoundingClientRect();return [i.length,i.filter(e=>e.disabled).length,o.querySelector('h3').textContent,q.left+q.width/2,q.top+q.height/2]})()" % i)
-            if not r or r[:3] != [6, 0, 'New program']: bad.append([nm, r]); continue
+            if not r or r[:3] != [6, 0, 'New program']: bad.append([nm, r, c, await pg.evaluate("(c=>{var e=document.elementFromPoint(c[0],c[1]);return [e&&(e.id||e.className||e.tagName),document.documentElement.dataset.v,document.getElementById('seqNew').disabled]})([%f,%f])" % tuple(c))]); continue
             await pg.touchscreen.tap(r[3], r[4]); await pg.wait_for_function("!!__t.pge().ws", timeout=9000); await pg.wait_for_timeout(300)
             s = await pg.evaluate("(()=>{var q=__t.C.seq[__t.C.seq.length-1],o=[],f=l=>l.forEach(x=>{o.push(x.t);x.s&&f(x.s)});(q.pg?q.pg.s:[]).forEach(k=>f(k.s||[]));return [q.name,o.join(),document.querySelector('.pge-nm').value===q.name,!!document.querySelector('.pge'),q.id]})()"); got.append(s[:2])
             if nm not in s[0] or s[1] != kinds or not s[2] or not s[3]: bad.append([nm, s])

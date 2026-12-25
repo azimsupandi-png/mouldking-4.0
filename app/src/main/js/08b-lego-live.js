@@ -49,6 +49,7 @@
 
   // ---- 2 · Hub wiring fills itself from the motors the LEGO hub reports ----
   function lgFill(){
+    if(document.documentElement.classList.contains('pge-bad')) return; // the reason a program did not start stays readable; the ports are filled in after it
     activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d||!d.lego||!isLego(s)||!Array.isArray(d.dev)) return;
       // wait until the hub has reported every port (they come one by one), so one note covers them all
       var key=d.dev.join(','),now=Date.now();if(LG.found[s]===key) return;

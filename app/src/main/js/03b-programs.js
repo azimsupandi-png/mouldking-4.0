@@ -352,7 +352,7 @@
     var ch=has&&!S.estop?pgeChips():'',dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,t,ch,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
     if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);
       var r=$('.pge-run',el);if(r._on!==on){r._on=on;r.innerHTML=pgeI(on?'square':'play')+(on?'Stop':'Play');r.classList.toggle('stop',on)}r.disabled=dis;
-      var ft=ch&&!on?ch:pgeI(on?'square':'clock')+'<span>'+t+'</span>'+ch;$('.pge-foot',el).innerHTML=ft;$('.pge-ti',el).innerHTML=ch&&!on?ch:t+ch;
+      var ft=ch&&!on?ch:pgeI(on?'square':'clock')+'<span>'+t+'</span>'+ch;$('.pge-foot',el).innerHTML=ft;$('.pge-ti',el).innerHTML=ch&&!on?ch:'<span>'+t+'</span>'+ch;
       $('[data-a=undo]',el).disabled=!(ws&&ws.getUndoStack().length);$('[data-a=redo]',el).disabled=!(ws&&ws.getRedoStack().length)}
     if(!ws) return;
     // light up what runs now; if the blocks were changed since it started, the old numbers no longer fit and nothing lights up
