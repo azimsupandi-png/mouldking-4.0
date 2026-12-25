@@ -63,14 +63,32 @@ jobs:
       - name: Page memory-leak test (switch screens 30 rounds; heap, DOM nodes, listeners, timers stay level)
         run: python tests/ui/test_leak.py
 
+  # Every UI test, in 8 parts side by side; the APK is built only when all of them pass.
+  ui:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: ['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8']
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (Chromium)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
       # Once, on the minified app.js (what the APK ships); the plain run found nothing the minified run missed.
       - name: UI tests on the minified app.js (fake Android bridge - clicks, hold, idle, graphics, sharing, 360 px)
         run: |
           npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
-          MK6_MIN=1 python tests/ui/test_ui.py
+          MK6_MIN=1 MK6_PART=${{ matrix.part }} python tests/ui/test_ui.py
 
   build:
-    needs: test
+    needs: [test, ui]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
