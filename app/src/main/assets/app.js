@@ -4103,7 +4103,7 @@ try{
   var SQSEL={reps:seqReps,speed:seqSpeed,delay:seqDelay},sqMenuEl=null;
   function sqEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function sqMeta(q){if(!pgHas(q)) return 'Empty · no blocks yet';var n=pgCount(pgOf(q));
-    return n+' block'+(n===1?'':'s')+' · '+pgLenTx(q)+(!q.pg&&q.tk.b.length?' · made from your sequence':'')}
+    return n+' block'+(n===1?'':'s')+' · '+pgLenTx(q)}
   // build 228: start an empty sequence from a ready pattern
   function sqTpl(q,t){var act=activeIdx(),mot=act.filter(function(i){return C.ch[i].kind!=='light'}),lit=act.filter(function(i){return C.ch[i].kind==='light'});
     var m=mot.length?mot[0]:act[0],l=lit.length?lit[0]:(act[2]!=null?act[2]:act[0]),b=[],nm='';
@@ -4118,7 +4118,7 @@ try{
     var cnt=$('#sqCount');if(cnt) cnt.textContent=C.seq.length?(C.seq.length+' · tap ▶ to run'):'';
     if(!C.seq.length){L.innerHTML='<div class="sq-none">No programs yet. Tap + New to make one.</div>'}
     else L.innerHTML=C.seq.map(function(q){var on=cur&&q.id===cur.id;
-      return '<div class="sq-it" role="listitem" tabindex="0" data-id="'+sqEsc(q.id)+'" aria-current="'+(on?'true':'false')+'"><span class="sq-ic">'+SQI+'</span><span class="sq-tx"><b>'+sqEsc(q.name||'(unnamed)')+'</b><small>'+sqEsc(sqMeta(q))+'</small></span>'+
+      return '<div class="sq-it" role="listitem" tabindex="0" data-id="'+sqEsc(q.id)+'" aria-current="'+(on?'true':'false')+'"><span class="sq-ic">'+SQI+'</span><span class="sq-tx"><b>'+sqEsc(q.name||'(unnamed)')+'</b><small>'+sqEsc(sqMeta(q))+(!q.pg&&q.tk.b.length?'<i class="sq-from"> · made from your sequence</i>':'')+'</small></span>'+
         (pgHas(q)?'':'<button class="sq-add" type="button">+ Add blocks</button><small class="sq-tpll">Or start from a pattern</small><span class="sq-tpl"><button type="button" data-t="bf">Back &amp; forth</button><button type="button" data-t="bl">Blink lights</button><button type="button" data-t="cl">Crane lift</button></span>')+'<button class="sq-pl" type="button" aria-label="Run '+sqEsc(q.name||'program')+'">'+SQPLAY+'</button><button class="sq-mo" type="button" aria-label="More for '+sqEsc(q.name||'program')+'">'+SQMORE+'</button></div>'}).join('');
     var sf=$('#sqFind');if(!sf&&L.parentNode){sf=document.createElement('label');sf.className='v2-search sq-find';sf.id='sqFind';sf.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input type="search" autocomplete="off" aria-label="Search programs">';L.parentNode.insertBefore(sf,L);
       sf.querySelector('input').addEventListener('input',function(){var v=this.value.trim().toLowerCase();[].forEach.call(document.querySelectorAll('#sqList .sq-it'),function(it){var n=(it.querySelector('.sq-tx b')||{}).textContent||'';it.hidden=!!v&&n.toLowerCase().indexOf(v)<0})})}
@@ -5006,6 +5006,11 @@ try{
     }
     class Rd extends B.zelos.Renderer{makeConstants_(){return new Cp()}}
     B.blockRendering.register('mk6pg',Rd);
+    // a finger sliding along the list of blocks scrolls it; only a pull out of the list picks a block up
+    var G=B.Gesture.prototype,drag0=G.updateIsDragging;
+    G.updateIsDragging=function(e){var f=this.flyout,d=this.currentDragDeltaXY;
+      if(f&&d&&f.isScrollable()&&(f.horizontalLayout?Math.abs(d.x)>Math.abs(d.y):Math.abs(d.y)>Math.abs(d.x))){this.calledUpdateIsDragging=true;this.updateIsDraggingWorkspace();return}
+      return drag0.call(this,e)};
     var cls=function(f,c){var g=f.getSvgRoot();if(g) g.classList.add(c)};
     // a number box shows its unit inside and opens the app's own number sheet
     class Num extends B.FieldNumber{
@@ -5018,7 +5023,7 @@ try{
     class Lst extends B.FieldDropdown{
       constructor(o,t){super(o);this.t_=t;this.maxDisplayLength=16}
       initView(){super.initView();cls(this,'fd')}
-      getOptions(c){var o=super.getOptions(c),v=this.value_;if(this.t_==='ch'&&v!=null&&!o.some(function(q){return q[1]===v})) o=o.concat([+v>=0&&+v<NMAX?pgeOpt(+v):[String(v),String(v)]]);return o}
+      getOptions(c){var o=super.getOptions(c),v=this.value_;if(this.t_==='ch'&&v!=null&&!o.some(function(q){return q[1]===v})) o=o.concat([+v>=0&&+v<NMAX?(this.ttl==='Sensor port'?[tagOf(+v),String(v)]:pgeOpt(+v)):[String(v),String(v)]]);return o}
       doClassValidation_(v){return this.t_==='ch'?(/^-?\d+$/.test(v)?String(v):null):super.doClassValidation_(v)}
       showEditor_(){pgeList(this)}
     }

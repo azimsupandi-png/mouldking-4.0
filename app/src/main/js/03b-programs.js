@@ -55,6 +55,11 @@
     }
     class Rd extends B.zelos.Renderer{makeConstants_(){return new Cp()}}
     B.blockRendering.register('mk6pg',Rd);
+    // a finger sliding along the list of blocks scrolls it; only a pull out of the list picks a block up
+    var G=B.Gesture.prototype,drag0=G.updateIsDragging;
+    G.updateIsDragging=function(e){var f=this.flyout,d=this.currentDragDeltaXY;
+      if(f&&d&&f.isScrollable()&&(f.horizontalLayout?Math.abs(d.x)>Math.abs(d.y):Math.abs(d.y)>Math.abs(d.x))){this.calledUpdateIsDragging=true;this.updateIsDraggingWorkspace();return}
+      return drag0.call(this,e)};
     var cls=function(f,c){var g=f.getSvgRoot();if(g) g.classList.add(c)};
     // a number box shows its unit inside and opens the app's own number sheet
     class Num extends B.FieldNumber{
@@ -67,7 +72,7 @@
     class Lst extends B.FieldDropdown{
       constructor(o,t){super(o);this.t_=t;this.maxDisplayLength=16}
       initView(){super.initView();cls(this,'fd')}
-      getOptions(c){var o=super.getOptions(c),v=this.value_;if(this.t_==='ch'&&v!=null&&!o.some(function(q){return q[1]===v})) o=o.concat([+v>=0&&+v<NMAX?pgeOpt(+v):[String(v),String(v)]]);return o}
+      getOptions(c){var o=super.getOptions(c),v=this.value_;if(this.t_==='ch'&&v!=null&&!o.some(function(q){return q[1]===v})) o=o.concat([+v>=0&&+v<NMAX?(this.ttl==='Sensor port'?[tagOf(+v),String(v)]:pgeOpt(+v)):[String(v),String(v)]]);return o}
       doClassValidation_(v){return this.t_==='ch'?(/^-?\d+$/.test(v)?String(v):null):super.doClassValidation_(v)}
       showEditor_(){pgeList(this)}
     }

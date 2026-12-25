@@ -1782,7 +1782,7 @@ async def t_b168(b):
         fly = "(()=>{var b=__t.pge().ws.getFlyout().getWorkspace().getTopBlocks(true)[0],q=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect();return [q.left+18,q.top+q.height/2]})()"
         cnt = "__t.pge().ws.getAllBlocks().length"
         await cat(3); n0 = await pg.evaluate(cnt); a = await pg.evaluate(fly)
-        await drag(a, [a[0] - (0 if axis == 'y' else 120), a[1] - (120 if axis == 'y' else 0)] if axis == 'y' else [max(4, a[0] - 120), a[1]])
+        await drag(a, [a[0], a[1] - 95] if axis == 'y' else [4, a[1]])
         a2 = await pg.evaluate(fly); n1 = await pg.evaluate(cnt)
         check('B168 the block list scrolls by finger (%s) and a swipe adds nothing' % axis, n0 == 1 and n1 == 1 and (a[1] - a2[1] > 20 if axis == 'y' else a[0] - a2[0] > 20 or a2[0] < 20), [n0, n1, a, a2])
         await cat(1)
@@ -4466,7 +4466,7 @@ async def t_b223(b):
     check('223 picker: Back closes the list and stays on Gamepad', await pg.evaluate("[!document.querySelector('.pk-sh'),document.documentElement.getAttribute('data-v')]") == [True, 'm-pad'], '')
     # program editor: a channel box on a block opens the same picker
     await pg.evaluate("mk6Go('d-seq');document.getElementById('seqNew').click();__t.C.seq[__t.C.seq.length-1].tk.b=[{c:0,t:0,d:1,p:60,e:0,m:0}];document.getElementById('seqBlocks').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000)
-    await pg.wait_for_timeout(300); await pg.locator('.pge .fd').first.click(); await pg.wait_for_timeout(400)
+    await pg.wait_for_timeout(300); await pg.evaluate("__t.pge().ws.getAllBlocks(true).find(b=>b.type==='p_run').getField('C').getSvgRoot().id='tRunCh'"); await pg.click('#tRunCh'); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[!!document.querySelector('.pk-sh'),(document.querySelector('.pk-sh h3')||{}).textContent]")
     check('223 program editor: a channel box opens the picker', r == [True, 'Channel'], r)
     n = await pg.evaluate("document.querySelectorAll('.pk-sh .pk-it').length")
@@ -4682,8 +4682,8 @@ async def t_b228(b):
     check('228 Tests tiles say when', r == ['3 d ago', 'Today'], r)
     await pg.evaluate("__t.C.seq=[];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(500)
     await pg.evaluate("document.querySelector('#sqList .sq-tpl [data-t=bf]').click()"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[__t.C.seq[0].name,__t.C.seq[0].tk.b.length]")
-    check('228 start a sequence from Back and forth', r == ['Back and forth', 2], r)
+    r = await pg.evaluate("[__t.C.seq[0].name,__t.C.seq[0].pg.s[0].s.filter(q=>q.t==='run').length]")
+    check('228 start a program from Back and forth', r == ['Back and forth', 2], r)
     await pg.evaluate("for(var i=0;i<6;i++) document.getElementById('seqNew').click()"); await pg.wait_for_timeout(300)
     check('228 sequence search shows with 6 or more', await pg.evaluate(f"{vis}('#sqFind')"))
     await pg.fill('#sqFind input','forth'); await pg.wait_for_timeout(200)
@@ -4950,7 +4950,7 @@ async def t_b239(b):
     check('239 count beside the title', await pg.evaluate("document.getElementById('qaCount').textContent") == '2')
     await pg.evaluate("document.querySelector('#quick .qa-t').click()"); await pg.wait_for_timeout(500)
     r = await pg.evaluate("(()=>{var t=document.querySelectorAll('#quick .qa-t');return [t[0].classList.contains('on'),t[0].querySelector('.qg').textContent,+getComputedStyle(t[0]).getPropertyValue('--p')>0,t[1].disabled]})()")
-    check('239 playing: tile lit, stop key, progress line moves, others wait', r == [True, '\u25a0', True, True], r)
+    check('239 playing: tile lit, stop key, no progress line for an endless program, others wait', r == [True, '\u25a0', False, True], r)
     await pg.evaluate("document.querySelector('#quick .qa-t').click()"); await pg.wait_for_timeout(200)
     await pg.evaluate("document.getElementById('qaEdit').click()"); await pg.wait_for_timeout(500)
     check('239 Edit opens Drive tools > Quick actions', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'd-qa')
