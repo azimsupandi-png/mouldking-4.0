@@ -1981,8 +1981,13 @@ async def t_b347_sens(b):
         await pg.evaluate("__clr();__inf([46,46,0,0],[null,null,null,null]);mk6Go('d-seq');(()=>{var s=document.getElementById('seqSel');if(s){s.value='w1';s.dispatchEvent(new Event('change'))}})();document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=10000); await pg.wait_for_timeout(300)
         await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(500)
         r = await pg.evaluate("""(()=>{var t=document.getElementById('toast'),q=t.getBoundingClientRect(),b=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),k=document.querySelector('.pge-run').getBoundingClientRect();
-          var hit=(a,c)=>a.left<c.right&&c.left<a.right&&a.top<c.bottom&&c.top<a.bottom;return [__st()[0],t.hidden,hit(q,b),hit(q,k),q.left>=0&&q.right<=innerWidth,getComputedStyle(t).pointerEvents,t.textContent.slice(0,20)]})()""")
+          var hit=(a,c)=>a.left<c.right&&c.left<a.right&&a.top<c.bottom&&c.top<a.bottom;return [__st()[0],t.hidden,hit(q,b),hit(q,k),q.left>=0&&q.right<=innerWidth,getComputedStyle(t).pointerEvents,t.textContent.slice(0,21)]})()""")
         check('B347 editor %dx%d: the message is clear of the block groups and Play, and lets taps through' % (w, h), r == [False, False, False, False, True, 'none', 'Program not started. '], r)
+        if h > w:
+            for i in (1, 3, 4):
+                await pg.evaluate("(i=>{var e=document.querySelectorAll('.pge .blocklyToolboxCategory')[i],q=e.getBoundingClientRect(),o={bubbles:true,clientX:q.left+9,clientY:q.top+9,pointerId:1,button:0};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o))})(%d)" % i); await pg.wait_for_timeout(250)
+                r = await pg.evaluate("(()=>{__t.toast('A message with some words that is long enough for two lines on a phone',3000);var t=document.getElementById('toast').getBoundingClientRect(),f=__t.pge().ws.getFlyout(),b=document.querySelector('.pge .blocklyToolboxFlyout').getBoundingClientRect();return [f.isVisible(),t.bottom<=b.top+1,Math.round(t.bottom),Math.round(b.top)]})()")
+                check('B347 editor %dx%d: a message stands above the open list of blocks too (%d)' % (w, h, i), r[:2] == [True, True], r)
         await pg.evaluate("mk6Back();mk6Back()"); await pg.wait_for_timeout(200)
     check('B347 no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()

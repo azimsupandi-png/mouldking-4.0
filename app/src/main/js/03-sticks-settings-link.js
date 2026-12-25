@@ -581,6 +581,7 @@
     if(pv) toast('Preview on the screen only. The hub is not connected, so nothing moves.',3500);
     S.play={preview:pv,rec:rec,start:performance.now()+((opts&&opts.delay)||0)*1000-((opts&&opts.from)||0),idx:0,seq:(opts&&opts.seq)||null,tl:(opts&&opts.tl)||null,rid:(opts&&opts.rid)||null,pg:opts&&opts.pg?pgNew(opts.pg,opts.speed):null,loop:opts&&opts.loop!==undefined?!!opts.loop:undefined,reps:(opts&&opts.reps)||1};
     if(S.play.pg&&S.play.pg.tilt) tiltNative();
+    if(S.play.pg&&S.play.pg.sen.length) LG.nextAt=0; // from now on the hub is asked five times a second
     paintRec();syncLock();
   }
   function stopPlay(zero){
