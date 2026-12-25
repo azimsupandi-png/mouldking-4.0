@@ -1937,10 +1937,12 @@ async def t_b348_touch(b):
         await pg.evaluate("__t.C.seq=[{id:'a1',name:'All',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:" + allb + "}]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
         await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=10000); await pg.wait_for_timeout(300)
         async def T(t, x=0, y=0): await cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [] if t == 'touchEnd' else [{'x': x, 'y': y}]})
+        async def place(ty):  # the block's icon in the middle of the screen; the workspace settles a moment after it scrolls
+            await pg.evaluate("(ty=>{var W=__t.pge().ws;W.centerOnBlock(W.getAllBlocks(true).find(b=>b.type===ty).id)})('%s')" % ty); await pg.wait_for_timeout(250)
+            return await pg.evaluate("(ty=>{var i=__t.pge().ws.getAllBlocks(true).find(b=>b.type===ty).getSvgRoot().querySelector('image').getBoundingClientRect();return [i.left+i.width/2,i.top+i.height/2]})('%s')" % ty)
         types = await pg.evaluate("[...new Set(__t.pge().ws.getAllBlocks(true).map(b=>b.type))]"); bad = []; n = 0
         for ty in types:
-            at = await pg.evaluate("""(ty=>{var W=__t.pge().ws,b=W.getAllBlocks(true).find(b=>b.type===ty);W.centerOnBlock(b.id);var i=b.getSvgRoot().querySelector('image').getBoundingClientRect();return [i.left+i.width/2,i.top+i.height/2]})('%s')""" % ty)
-            await pg.wait_for_timeout(120); await T('touchStart', *at); await pg.wait_for_timeout(120); r = await pg.evaluate(look); await T('touchEnd'); await pg.wait_for_timeout(450)
+            at = await place(ty); await T('touchStart', *at); await pg.wait_for_timeout(120); r = await pg.evaluate(look); await T('touchEnd'); await pg.wait_for_timeout(450)
             r2 = await pg.evaluate(look); n += len(r)
             if any(x != 'none|none|none' for x in r + r2) or len(r) != 1: bad.append([ty, r, r2])
             for _ in range(4):  # a tap on a row opens its sheet: close it before the next block
@@ -1948,14 +1950,14 @@ async def t_b348_touch(b):
                 await pg.wait_for_timeout(250)
         check('B348 every kind of block keeps its colours when touched (%dx%d)' % (w, h), len(types) >= 15 and n >= 15 and not bad, [len(types), n, bad[:3]])
         # hold: the menu; drag: still the block's own colours
-        at = await pg.evaluate("(()=>{var W=__t.pge().ws,b=W.getAllBlocks(true).find(b=>b.type==='p_set');W.centerOnBlock(b.id);var i=b.getSvgRoot().querySelector('image').getBoundingClientRect();return [i.left+i.width/2,i.top+i.height/2]})()"); await pg.wait_for_timeout(200)
+        at = await place('p_set')
         await T('touchStart', *at); await pg.wait_for_timeout(1000); r = await pg.evaluate("""(()=>{var m=document.querySelector('.pge .blocklyWidgetDiv .blocklyMenu');if(!m) return null;var q=m.getBoundingClientRect(),i=[...m.querySelectorAll('.blocklyMenuItem')];
           return [i.map(e=>e.innerText.trim()),i.every(e=>e.getBoundingClientRect().height>=44),getComputedStyle(m).backgroundColor,q.left>=0&&q.top>=0&&q.right<=innerWidth&&q.bottom<=innerHeight]})()"""); p = await pg.evaluate(look); await T('touchEnd'); await pg.wait_for_timeout(200)
         check('B348 long press: a dark menu that fits, with rows to tap (%dx%d)' % (w, h), bool(r) and r[0] == ['Duplicate', 'Delete Block'] and r[1:] == [True, 'rgb(27, 32, 40)', True] and p == ['none|none|none'], [r, p])
         n0 = await pg.evaluate("__t.pge().ws.getAllBlocks().length"); it = await pg.evaluate("(()=>{var i=[...document.querySelectorAll('.pge .blocklyMenuItem')].find(e=>/Dup/.test(e.innerText));if(!i) return null;var q=i.getBoundingClientRect();return [q.left+20,q.top+q.height/2]})()")
         if it: await pg.touchscreen.tap(*it)
         await pg.wait_for_timeout(400); n1 = await pg.evaluate("__t.pge().ws.getAllBlocks().length"); check('B348 Duplicate in the menu works (%dx%d)' % (w, h), n1 == n0 + 1, [n0, n1, it])
-        at = await pg.evaluate("(()=>{var W=__t.pge().ws,b=W.getAllBlocks(true).find(b=>b.type==='p_all');W.centerOnBlock(b.id);var i=b.getSvgRoot().querySelector('image').getBoundingClientRect();return [i.left+i.width/2,i.top+i.height/2]})()"); await pg.wait_for_timeout(200)
+        at = await place('p_all')
         await T('touchStart', *at)
         for k in range(1, 9): await T('touchMove', at[0] + 6 * k, at[1] + 4 * k); await pg.wait_for_timeout(16)
         r = await pg.evaluate("[__t.pge().ws.isDragging()," + look + "]"); await T('touchEnd'); await pg.wait_for_timeout(300)
