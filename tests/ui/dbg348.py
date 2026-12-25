@@ -1,6 +1,6 @@
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(__file__))
-from test_ui import *
+P=os.path.join(os.path.dirname(os.path.abspath(__file__)),'test_ui.py');__file__=P;exec(open(P).read().rsplit('asyncio.run(main())',1)[0])
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
