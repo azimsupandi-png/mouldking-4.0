@@ -5257,9 +5257,11 @@ try{
     class Rd extends B.zelos.Renderer{makeConstants_(){return new Cp()}}
     B.blockRendering.register('mk6pg',Rd);
     // a finger sliding along the list of blocks scrolls it; only a pull out of the list picks a block up
-    var G=B.Gesture.prototype,drag0=G.updateIsDragging;
+    // build 354: the greyed servo block cannot be taken; a tap says what it needs
+    var G=B.Gesture.prototype,drag0=G.updateIsDragging,click0=G.doBlockClick,noSv=function(g){var b=g.flyout&&g.targetBlock;return !!b&&b.type==='p_servo'&&b.hasDisabledReason('NOHUB')};
+    G.doBlockClick=function(){if(!noSv(this)) return click0.call(this);toast('This model has no servo. A servo block needs a Mi hub with a servo, or a LEGO motor set to Servo in Channels & motors. Mould King 6.0 only takes power, not a position.',7000)};
     G.updateIsDragging=function(e){var f=this.flyout,d=this.currentDragDeltaXY;
-      if(f&&d&&f.isScrollable()&&(f.horizontalLayout?Math.abs(d.x)>Math.abs(d.y):Math.abs(d.y)>Math.abs(d.x))){this.calledUpdateIsDragging=true;this.updateIsDraggingWorkspace();return}
+      if(f&&d&&f.isScrollable()&&(noSv(this)||(f.horizontalLayout?Math.abs(d.x)>Math.abs(d.y):Math.abs(d.y)>Math.abs(d.x)))){this.calledUpdateIsDragging=true;this.updateIsDraggingWorkspace();return}
       return drag0.call(this,e)};
     var cls=function(f,c){var g=f.getSvgRoot();if(g) g.classList.add(c)};
     // a number box shows its unit inside and opens the app's own number sheet
@@ -5353,6 +5355,7 @@ try{
     sen('p_col','palette',function(r){r.appendField(ch(pgeSen,'Sensor port'),'C').appendField('sees').appendField(drop([9,7,6,3,8,10,0,1,2,4,5].map(function(i){return [LG_COL[i],String(i)]}),'Colour'),'V')});
     sen('p_stk','lock',function(r){r.appendField(ch(pgeMot),'C').appendField('is stuck')});
     sen('p_cnt','hash',function(r){r.appendField('count reaches').appendField(CN(5,1),'V')});
+    Object.keys(B.Blocks).forEach(function(k){if(PGFOLD.test(k)) B.Blocks[k].toString=pgeFoldStr});
     var S={};Object.keys(PGK).forEach(function(k){S['k_'+k]={colourPrimary:PGK[k]}});
     PGE.theme=B.Theme.defineTheme('mk6pg',{base:B.Themes.Zelos,blockStyles:S,startHats:false,fontStyle:{family:'"IBM Plex Sans",sans-serif',weight:'700',size:12.5},
       componentStyles:{workspaceBackgroundColour:'#10141a',toolboxBackgroundColour:'#171b22',flyoutBackgroundColour:'#161b22',flyoutOpacity:1,scrollbarColour:'#4a5363'}});
@@ -5402,9 +5405,11 @@ try{
       return o};
     return {blocks:{languageVersion:0,blocks:pg.s.map(function(k){var b;if(k.h===2){b=mk('p_when',{},k.q?{B:{block:cond(k.q)}}:{});if(k.off) b.disabledReasons=['OFF'];var w=link(k.s);if(w) b.next={block:w}}else if(k.q) b=cond(k.q);else{b=link(k.s);if(k.h){var h=mk('p_start');if(b) h.next={block:b};b=h}}if(!b) return null;b.x=k.x;b.y=k.y;return b}).filter(Boolean)}};
   }
+  // a sensor block as a condition
+  function pgeCq(b){var F=function(b,k){return +b.getFieldValue(k)};return b.type==='p_tilt'?{k:'tilt',v:F(b,'V')}:b.type==='p_dist'?(F(b,'O')?{k:'dist',c:F(b,'C'),v:F(b,'V'),o:1}:{k:'dist',c:F(b,'C'),v:F(b,'V')}):b.type==='p_cnt'?{k:'cnt',v:F(b,'V')}:b.type==='p_stk'?{k:'stk',c:F(b,'C')}:b.type==='p_lean'?{k:'lean',v:F(b,'V')}:{k:'col',c:F(b,'C'),v:F(b,'V')}}
   // reads the blocks back; ids[n] is the block with number n, counted in the same order as the runner counts (pgNew)
   function pgeRead(ws){var ids=[],at={},F=function(b,k){return +b.getFieldValue(k)};
-    var cond=function(b){if(!b) return null;ids.push(b.id);return at[b.id]=b.type==='p_tilt'?{k:'tilt',v:F(b,'V')}:b.type==='p_dist'?(F(b,'O')?{k:'dist',c:F(b,'C'),v:F(b,'V'),o:1}:{k:'dist',c:F(b,'C'),v:F(b,'V')}):b.type==='p_cnt'?{k:'cnt',v:F(b,'V')}:b.type==='p_stk'?{k:'stk',c:F(b,'C')}:b.type==='p_lean'?{k:'lean',v:F(b,'V')}:{k:'col',c:F(b,'C'),v:F(b,'V')}};
+    var cond=function(b){if(!b) return null;ids.push(b.id);return at[b.id]=pgeCq(b)};
     var list=function(b){var o=[];while(b){o.push(one(b));b=b.getNextBlock()}return o};
     var one=function(b){var q=one1(b);if(b.hasDisabledReason('OFF')) q.off=1;if(b.isCollapsed()&&q.s) q.fo=1;return q};
     var one1=function(b){var t=b.type,q;ids.push(b.id);
@@ -5462,7 +5467,7 @@ try{
     el.addEventListener('pointerdown',function(e){PGE.dn=[e.clientX,e.clientY,!!(e.target.closest&&e.target.closest('.blocklyFlyout'))];PGE.touch=Date.now();PGE.tap=0;
       // a block touched in the list keeps the focus; hand it back first, or the library refuses to show the next group
       if(PGE.ws&&e.target.closest&&e.target.closest('.blocklyToolbox')) try{var fm=Blockly.getFocusManager(),fl=PGE.ws.getFlyout();if(fl&&fm.getFocusedTree()===fl.getWorkspace()) fm.focusTree(PGE.ws)}catch(_){}},true);
-    el.addEventListener('pointerup',function(e){var d=PGE.dn;PGE.up=[e.clientX,e.clientY];PGE.tap=d&&d[2]&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<10?Date.now():0;if(PGE.tap) pgeNoSrv(e.target)},true);
+    el.addEventListener('pointerup',function(e){var d=PGE.dn;PGE.up=[e.clientX,e.clientY];PGE.tap=d&&d[2]&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<10?Date.now():0},true);
     PGE.t=setInterval(pgePaint,90);pgePaint();
     var go=function(B){if(PGE.el!==el) return;
       if(!B){pgeClose();toast('The block editor could not open on this phone. Update Android System WebView in the Play Store, then try again.',6000);return}
@@ -5470,8 +5475,6 @@ try{
     var font=document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 16px "IBM Plex Sans"'),new Promise(function(r){setTimeout(r,400)})]).catch(function(){}):Promise.resolve();
     font.then(function(){libLoad('vendor/blockly.min.js','Blockly',go)});
   }
-  // build 354: a tap on the greyed servo block in the list says what it needs
-  function pgeNoSrv(t){var f=PGE.ws&&PGE.ws.getFlyout(),w=f&&f.getWorkspace();if(w) w.getTopBlocks(false).forEach(function(b){if(b.type==='p_servo'&&b.hasDisabledReason('NOHUB')&&b.getSvgRoot().contains(t)) toast('This model has no servo. A servo block needs a Mi hub with a servo, or a LEGO motor set to Servo in Channels & motors. Mould King 6.0 only takes power, not a position.',7000)})}
   function pgeBuild(pg){
     var el=PGE.el,B=Blockly,land=PGE.land,box=$('.pge-ws',el),lego=pgeLego(),srv=activeIdx().some(function(i){return !!pgSvR(i)}),yes=function(t){return {kind:'block',type:t}},no=function(t){return {kind:'block',type:t,disabledReasons:['NOHUB']}};box.innerHTML='';el.classList.toggle('land',land);
     var cats=PGCAT.map(function(c){return {kind:'category',name:c[0],colour:PGK[c[1]],contents:c[1]==='sense'&&!lego?[{kind:'block',type:'p_tilt'},{kind:'label',text:'Need a LEGO hub:'}].concat(['p_lean','p_dist','p_col','p_stk'].map(no)):c[1]==='motor'&&!srv?c[3].filter(function(t){return t!=='p_servo'}).map(yes).concat([{kind:'label',text:'Needs a servo:'},no('p_servo')]):c[3].map(yes)}});
@@ -5499,12 +5502,17 @@ try{
   function pgeIn(b){var n=0,go=function(x){for(;x;x=x.getNextBlock()){n++;kids(x)}},kids=function(x){['S','E'].forEach(function(k){if(x.getInput(k)) go(x.getInputTargetBlock(k))})};kids(b);return n}
   function pgeFold(b,on){if(!PGE.ws||!b||b.isCollapsed()===on) return;var E=Blockly.Events,g=E.getGroup();E.setGroup(true);try{b.setCollapsed(on)}finally{E.setGroup(g)}pgeFolds();pgeMark();feedback('tap');pgeShow(b)}
   function pgeFoldAll(pg){var r=pgeRead(PGE.ws),p=pgNum(JSON.parse(JSON.stringify(pg))),E=Blockly.Events;E.disable();try{p.s.forEach(function(k){pgEach(k.s,function(q){if(!q.fo) return;var b=PGE.ws.getBlockById(r.ids[q._n]);if(b&&PGFOLD.test(b.type)&&pgeIn(b)) b.setCollapsed(true)})})}finally{E.enable()}}
-  // the words on every folded block: "repeat 3\u00d7", "4 blocks" and an arrow
-  function pgeFolds(){var ws=PGE.ws,at=null,E=Blockly.Events;if(ws) ws.getAllBlocks(false).forEach(function(b){if(!b.isCollapsed()) return;at=at||pgeRead(ws).at;var q=at[b.id]||{},n=pgeIn(b),i=b.getInput(Blockly.COLLAPSED_INPUT_NAME),f=b.getField(Blockly.COLLAPSED_FIELD_NAME);if(!i||!f) return;
-      var t=q.t==='rep'?'repeat '+q.n+'\u00d7':q.t==='ru'?'repeat until '+pgeCt(q.q):q.t==='for'?'repeat until stopped':q.t==='all'?'at the same time':q.t==='grp'?'one by one':q.t==='if2'?'if '+pgeCt(q.q)+(q.o?' or ':' and ')+pgeCt(q.r):'if '+pgeCt(q.q);
-      if(t.length>25) t=t.slice(0,24).trim()+'\u2026';
-      E.disable();try{if(!b.getField('_n')){i.insertFieldAt(0,PGE.icon({p_if:'git-branch',p_ife:'git-branch',p_if2:'git-branch',p_for:'infinity',p_all:'layers',p_grp:'arrow-down'}[b.type]||'repeat','flow'));i.appendField(new Blockly.FieldLabel(''),'_n').appendField(PGE.icon('chev','flow'))}
-        if(f.getValue()!==t) f.setValue(t);t=n+(n===1?' block':' blocks');if(b.getField('_n').getValue()!==t) b.getField('_n').setValue(t)}finally{E.enable()}})}
+  // what a folded block is: "repeat 3\u00d7", "if tilts left"
+  function pgeFoldTx(b){var q=function(k){var x=b.getInputTargetBlock(k);return pgeCt(x&&x.outputConnection&&pgeCq(x))},y=b.type.slice(2),
+      t=y==='rep'?'repeat '+b.getFieldValue('N')+'\u00d7':y==='ru'?'repeat until '+q('B'):y==='for'?'repeat until stopped':y==='all'?'at the same time':y==='grp'?'one by one':'if '+q('B')+(y==='if2'?(b.getFieldValue('O')==='1'?' or ':' and ')+q('C'):'');
+    return t.length>25?t.slice(0,24).trim()+'\u2026':t}
+  // the library writes a folded block's words again each time it draws the block (from toString); so it gets ours, and never sees a change
+  function pgeFoldStr(n){if(!this.isCollapsed()) return Blockly.Block.prototype.toString.call(this,n);var E=Blockly.Events,t=pgeFoldTx(this),f=this.getField(Blockly.COLLAPSED_FIELD_NAME);
+    if(f&&f.getValue()!==t){E.disable();try{f.setValue(t)}finally{E.enable()}}return t}
+  // the picture, the number of blocks and the arrow on every folded block
+  function pgeFolds(){var ws=PGE.ws,E=Blockly.Events;if(ws) ws.getAllBlocks(false).forEach(function(b){if(!b.isCollapsed()) return;var n=pgeIn(b),i=b.getInput(Blockly.COLLAPSED_INPUT_NAME);if(!i) return;n+=n===1?' block':' blocks';
+      E.disable();try{if(!b.getField('_n')){i.insertFieldAt(0,PGE.icon({p_if:'git-branch',p_ife:'git-branch',p_if2:'git-branch',p_for:'infinity',p_all:'layers',p_grp:'arrow-down'}[b.type]||'repeat','flow'));i.appendField(new Blockly.FieldLabel(n),'_n').appendField(PGE.icon('chev','flow'))}
+        else if(b.getField('_n').getValue()!==n) b.getField('_n').setValue(n)}finally{E.enable()}})}
   // the block that shows for b: b itself, or the outermost folded block it is in
   function pgeVis(b){var o=b;for(var x=b;x;x=x.getSurroundParent()) if(x.isCollapsed()) o=x;return o}
   function pgeEvent(e){var ws=PGE.ws;if(!ws) return;
