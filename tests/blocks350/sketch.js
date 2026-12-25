@@ -3,7 +3,7 @@ const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '../uiux340/cfg.json
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true }); const RES = {}, ERR = [];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const E0 = { b: [], l: [], z: null, mk: [] }, q0 = { loop: false, reps: 1, speed: 1, delay: 0, tk: E0 };
-const seed = o => "localStorage.setItem('mk6v2'," + JSON.stringify(JSON.stringify({ active: 'm1', profiles: [{ id: 'm1', name: 'My board', cfg: { layout: 'board', hubs: [0, 1, 2], hubT: o.lego ? [25, 4, 6] : [6, 4, 6], board: o.lego ? B.filter(q => q.c < 4 && !(q.d > 2)) : B, dgv: 2, ch: ['Left wheel', 'Right wheel', 'Arm', 'Scoop', 'Winch', 'Lights'].map((name, i) => ({ name, kind: i === 5 ? 'light' : 'motor' })), seq: [{ id: 'sq1', name: o.name || 'My program', pg: { v: 1, s: [{ x: 10, y: 10, h: 1, s: [{ t: 'wait', d: 1 }] }] }, ...q0 }] } }], prefs: { seen: true } })) + ");";
+const seed = o => "localStorage.setItem('mk6v2'," + JSON.stringify(JSON.stringify({ active: 'm1', profiles: [{ id: 'm1', name: 'My board', cfg: { layout: 'board', hubs: [0, 1, 2], hubT: o.lego ? [25, 4, 6] : [6, 4, 6], board: o.lego ? B.filter(q => q.c < 4 && !(q.d > 2)) : B, dgv: 2, ch: ['Left wheel', 'Right wheel', 'Arm', 'Scoop', 'Winch', 'Lights'].map((name, i) => ({ name, kind: i === 5 ? 'light' : 'motor' })), seq: [{ id: 'sq1', name: o.name || 'My program', pg: { v: 1, s: [{ x: 10, y: 10, h: 1, s: [{ t: 'wait', d: o.board ? 600 : 1 }] }] }, ...q0 }] } }], prefs: { seen: true } })) + ");";
 // little program language: [type, fields, {input: list or cond}]
 const link = l => l.reduceRight((n, b) => { const j = mk(b); if (n) j.next = { block: n }; return j; }, null);
 const mk = b => { const j = { type: 'p_' + b[0], fields: b[1] || {} }; if (b[2]) { j.inputs = {}; for (const k in b[2]) j.inputs[k] = { block: k === 'B' ? mk(b[2][k]) : link(b[2][k]) }; } return j; };
@@ -28,6 +28,7 @@ const step = b => { const f = b[1] || {}, i = b[2] || {}, n = k => +f[k], c = q 
 async function editor(p, o) { const { pg } = p;
   await pg.evaluate(([j, l]) => { if (j) window.__sk = j; if (l) __t.C.seq[0].pg = { v: 1, s: l }; }, [o.now ? null : prog(...o.st), o.now ? o.st.map(l => ({ x: 10, y: l.y || 10, h: 1, s: l.slice(1).map(step) })) : null]);
   await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.waitForFunction("__t.pge().ws", null, { timeout: 8000 }); await pg.waitForTimeout(600);
+  await pg.addStyleTag({ content: '#toast{display:none!important}' });
   if (o.foot) await pg.evaluate(f => { document.querySelector('.pge-foot span').innerHTML = f; document.querySelector('.pge-ti').innerHTML = f; }, o.foot);
   const r = await pg.evaluate(() => { const w = document.querySelector('.pge-ws').getBoundingClientRect(); return __t.pge().ws.getAllBlocks(true).map(b => { const q = b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(); return [b.type, Math.round(q.left - w.left), Math.round(w.right - q.right), Math.round(q.height)]; }).filter(x => /drive|until|tap|prog|when|ramp|turn/.test(x[0]) || x[2] < 0); });
   if (o.act) await o.act(pg, p); await pg.waitForTimeout(350); return r; }
@@ -50,7 +51,7 @@ P['2-use'] = { st: [[S, keep(0, 60), keep(1, 60), ['until', {}, { B: tilt(3) }],
 const T3 = [[S, all(run(0, 60, 2), run(1, 60, 2)), wait(0.5), run(2, 40, 1.5), light(1, 2), stop]];
 P['3-now'] = { now: 1, st: T3, act: menu(0) }; P['3-new'] = { st: T3, foot: 'Takes 6 s', act: menu(1) }; P['3-use'] = { st: T3, act: async pg => { await lit('p_run', '<b>Testing</b> · C1 Arm, this block only', 2)(pg); } };
 // 4 when
-const drv = [S, ['rep', { N: 3 }, { S: [all(run(0, 60, 2), run(1, 60, 2)), all(run(0, -60, 2), run(1, -60, 2))] }], stop];
+const drv = [S, ['rep', { N: 3 }, { S: [run(0, 60, 2), run(0, -60, 2)] }], stop];
 P['4-now'] = { now: 1, st: [drv], act: cat(0) };
 const W4 = [drv, at(400, [['when', {}, { B: tilt(0) }], run(2, 40, 1), light(1, 2)])]; P['4-new'] = { st: W4, foot: 'Listens until you tap Stop' }; P['4-use'] = { st: W4, foot: 'Listens until you tap Stop', act: cat(0) };
 // 5 wait for tap
@@ -58,11 +59,11 @@ P['5-now'] = { now: 1, st: [[S, all(run(0, 60, 2), run(1, 60, 2)), stop, wait(10
 P['5-new'] = { st: [[S, all(run(0, 60, 2), run(1, 60, 2)), stop, ['tap', { T: 'Load the bricks' }], run(2, 40, 1.5), all(run(0, -60, 2), run(1, -60, 2)), stop]], foot: 'Waits for your tap' }; P['5-use'] = { board: 1 };
 // 6 ramp
 P['6-now'] = { now: 1, st: [[S, run(0, 20, 1), run(0, 40, 1), run(0, 60, 1), run(0, 80, 1), run(0, 80, 5), run(0, 60, 1), run(0, 40, 1), run(0, 20, 1), stop]] };
-const ramp = (P, Q, D) => ['ramp', { C: '0', P, Q, D }], R6 = [[S, ramp(0, 80, 4), run(0, 80, 5), ramp(80, 0, 4), stop]]; P['6-new'] = { st: R6, foot: 'Takes 13 s' }; P['6-use'] = { st: R6, foot: 'Takes 13 s', act: field('p_ramp', 'Q') };
+const ramp = (P, Q, D) => ['ramp', { C: '0', P, Q, D }], R6 = [[S, ramp(0, 80, 4), run(0, 80, 5), ramp(80, 0, 3), stop]]; P['6-new'] = { st: R6, foot: 'Takes 12 s' }; P['6-use'] = { st: R6, foot: 'Takes 12 s', act: field('p_ramp', 'Q') };
 // 7 run a program
 const dig = [all(run(0, 60, 2), run(1, 60, 2)), run(2, 40, 1.5)];
 P['7-now'] = { now: 1, st: [[S, ...dig, light(1, 2), ...dig, light(1, 2), ...dig, stop]] };
-const R7 = [[S, ['prog', { Q: '0' }], light(1, 2), ['prog', { Q: '1' }], light(1, 2), ['prog', { Q: '2' }], stop]]; P['7-new'] = { st: R7, foot: 'Takes 21 s' }; P['7-use'] = { st: R7, foot: 'Takes 21 s', act: field('p_prog', 'Q') };
+const R7 = [[S, ['prog', { Q: '0' }], light(1, 2), ['prog', { Q: '0' }], light(1, 2), ['prog', { Q: '0' }], stop]]; P['7-new'] = { st: R7, foot: 'Takes 14.5 s' }; P['7-use'] = { st: R7, foot: 'Takes 14.5 s', act: field('p_prog', 'Q') };
 // 8 degrees
 P['8-now'] = { now: 1, lego: 1, st: [[S, run(0, 40, 0.7), wait(1), run(0, -40, 0.7), stop]] };
 const tn = V => ['turn', { C: '0', V, P: 40 }], R8 = [[S, tn(90), wait(1), tn(-90), stop]]; P['8-new'] = { lego: 1, st: R8, foot: 'How long it takes depends on the motor' }; P['8-use'] = { lego: 1, st: R8, foot: 'How long it takes depends on the motor', act: field('p_turn', 'V') };
@@ -70,7 +71,7 @@ const tn = V => ['turn', { C: '0', V, P: 40 }], R8 = [[S, tn(90), wait(1), tn(-9
   let br; try { br = await chromium.launch(); } catch (e) { br = await chromium.launch({ channel: 'chrome' }); }
   const Z = { oppo: [413, 924], redmi: [393, 873], narrow: [310, 690], oppoL: [924, 413] }, jobs = [];
   for (const n in P) for (const z in Z) { if (ONLY && !ONLY.includes(n[0])) continue; if (/now/.test(n) && z !== 'oppo') continue;
-    jobs.push(async () => { const o = { ...P[n], n: n + '-' + z }; let p; try { p = await page(br, ...Z[z], o); if (o.board) await bar(p.pg); else RES[o.n] = await editor(p, o); } catch (e) { ERR.push(o.n + ' ' + String(e).slice(0, 300)); } if (p) { await p.pg.waitForTimeout(200); await p.pg.screenshot({ path: path.join(OUT, o.n + '.jpg'), type: 'jpeg', quality: 80 }); await p.ctx.close(); } }); }
+    jobs.push(async () => { const o = { ...P[n], n: n + '-' + z }; let p; try { p = await page(br, ...Z[z], o); if (o.board) { await p.pg.evaluate("document.querySelector('#quick .qa-t').click()"); await p.pg.waitForTimeout(400); await bar(p.pg); }; else RES[o.n] = await editor(p, o); } catch (e) { ERR.push(o.n + ' ' + String(e).slice(0, 300)); } if (p) { await p.pg.waitForTimeout(200); await p.pg.screenshot({ path: path.join(OUT, o.n + '.jpg'), type: 'jpeg', quality: 80 }); await p.ctx.close(); } }); }
   let ix = 0; await Promise.all(Array.from({ length: 5 }, async () => { while (ix < jobs.length) await jobs[ix++](); }));
   await br.close(); fs.writeFileSync(path.join(__dirname, 'res.json'), JSON.stringify({ RES, ERR })); console.log(JSON.stringify({ ERR }));
 })();

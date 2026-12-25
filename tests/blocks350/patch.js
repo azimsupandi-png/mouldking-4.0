@@ -21,7 +21,7 @@ rep("    [['p_if',0],['p_ife',1]]", `
     def('p_turn','motor','rotate-cw',function(b,r){r.appendField('turn').appendField(ch(pgeMot),'C').appendField(new Num(90,-3600,3600,1,'\\u00b0',{t:'Turn',a:-360,b:360,s:5,c:[45,90,180,360]}),'V').appendField(P(1),'P');chain(b)});
     def('p_tap','flow','pointer',function(b,r){r.appendField('wait for tap').appendField(new Txt('Load the bricks'),'T');chain(b)});
     def('p_prog','flow','puzzle',function(b,r){r.appendField('run').appendField(drop([['Dig and dump','0'],['Load the truck','1'],['Park','2']],'Program'),'Q');chain(b)});
-    B.Blocks.p_until={init:function(){this.setStyle('k_flow');this.appendValueInput('B').setCheck('Boolean').appendField(icon('hourglass','flow')).appendField('wait until');chain(this);paint(this,'flow')}};
+    B.Blocks.p_until={init:function(){this.setStyle('k_flow');this.appendValueInput('B').setCheck('Boolean').appendField(icon('hourglass','flow')).appendField('until');chain(this);paint(this,'flow')}};
     B.Blocks.p_when={init:function(){this.setStyle('k_start');this.appendValueInput('B').setCheck('Boolean').appendField(icon('zap','start')).appendField('when');this.setNextStatement(true);paint(this,'start')}};
     [['p_if',0],['p_ife',1]]`);
 rep("B.serialization.workspaces.load(pgeJson(pg),ws,", "B.serialization.workspaces.load(window.__sk||pgeJson(pg),ws,");
