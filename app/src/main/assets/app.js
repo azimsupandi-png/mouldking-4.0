@@ -5234,7 +5234,8 @@ try{
       this.appendValueInput('C').setCheck('Boolean').appendField(drop([['and','0'],['or','1']],'Both or one of them'),'O');this.appendStatementInput('S');chain(this);paint(this,'flow')}};
     def('p_cadd','flow','hash',function(b,r){r.appendField('count').appendField(drop([['+1','1'],['\u22121','-1']],'Count'),'V');chain(b)});
     def('p_cset','flow','hash',function(b,r){r.appendField('set count to').appendField(CN(0,0),'V');chain(b)});
-    // hold a block: what it is and how it works
+    // hold a block: what it is and how it works. The library's own Inline Inputs would pull a block out of shape, so it goes.
+    if(B.ContextMenuRegistry.registry.getItem('blockInline')) B.ContextMenuRegistry.registry.unregister('blockInline');
     B.ContextMenuRegistry.registry.register({id:'pgi',weight:99,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Info'},preconditionFn:function(s){return s.block&&PGI_INFO[s.block.type]?'enabled':'hidden'},callback:function(s){pgeOwn();pgeInfo(s.block)}});
     // hold a block: try it alone, or start the program from it
     [['Run this block only',0],['Run from here',1]].forEach(function(q){B.ContextMenuRegistry.registry.register({id:'pgt'+q[1],weight:q[1]*.1,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return q[0]},
