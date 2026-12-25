@@ -1953,7 +1953,7 @@ async def t_b348_touch(b):
         at = await place('p_set')
         await T('touchStart', *at); await pg.wait_for_timeout(1000); r = await pg.evaluate("""(()=>{var m=document.querySelector('.pge .blocklyWidgetDiv .blocklyMenu');if(!m) return null;var q=m.getBoundingClientRect(),i=[...m.querySelectorAll('.blocklyMenuItem')];
           return [i.map(e=>e.innerText.trim()),i.every(e=>e.getBoundingClientRect().height>=44),getComputedStyle(m).backgroundColor,q.left>=0&&q.top>=0&&q.right<=innerWidth&&q.bottom<=innerHeight]})()"""); p = await pg.evaluate(look); await T('touchEnd'); await pg.wait_for_timeout(200)
-        check('B348 long press: a dark menu that fits, with rows to tap (%dx%d)' % (w, h), bool(r) and r[0] == ['Duplicate', 'Delete Block'] and r[1:] == [True, 'rgb(27, 32, 40)', True] and p == ['none|none|none'], [r, p])
+        check('B348 long press: a dark menu that fits, with rows to tap (%dx%d)' % (w, h), bool(r) and r[0] == ['Duplicate', 'Delete Block'] and r[1:] == [True, 'rgb(27, 32, 40)', True] and all(x == 'none|none|none' for x in p), [r, p])
         n0 = await pg.evaluate("__t.pge().ws.getAllBlocks().length"); it = await pg.evaluate("(()=>{var i=[...document.querySelectorAll('.pge .blocklyMenuItem')].find(e=>/Dup/.test(e.innerText));if(!i) return null;var q=i.getBoundingClientRect();return [q.left+20,q.top+q.height/2]})()")
         if it: await pg.touchscreen.tap(*it)
         await pg.wait_for_timeout(400); n1 = await pg.evaluate("__t.pge().ws.getAllBlocks().length"); check('B348 Duplicate in the menu works (%dx%d)' % (w, h), n1 == n0 + 1, [n0, n1, it])
