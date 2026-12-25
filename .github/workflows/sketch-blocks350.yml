@@ -2,7 +2,7 @@ name: Build 350 check (real app, no release)
 on:
   push:
     branches: [claude/project-thread-mzgfmn]
-    paths: ['app/**', 'tests/**', '.github/workflows/sketch-blocks350.yml']
+    paths: ['app/**', 'tests/**', '!tests/blocks351/**', '.github/workflows/sketch-blocks350.yml']
 permissions:
   contents: read
 jobs:
