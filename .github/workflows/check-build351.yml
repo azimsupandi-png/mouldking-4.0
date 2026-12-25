@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [t_b351_run, t_b351_info, t_b351_new, t_b350_edit, 't_b350_stop,t_b349_wire', 't_b349_boxes,t_b348_touch']
+        t: [t_xw, t_b351_run, t_b351_info, t_b351_new, t_b350_edit, 't_b350_stop,t_b349_wire', 't_b349_boxes,t_b348_touch']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

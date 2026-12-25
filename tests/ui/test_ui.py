@@ -2082,7 +2082,7 @@ async def t_b351_info(b):
     # Build 351 (Azim: "tekan lama di block akan ada tambahan menu info ... popup info tentang block tersebut berserta jalan kerja"): every kind of block, held by finger
     ALL = "[{t:'run',c:0,p:60,d:2,e:0},{t:'run',c:0,p:-60,d:2,e:1},{t:'set',c:0,p:50},{t:'stop',c:-1},{t:'light',c:11,p:100,d:2,e:0,m:1},{t:'light',c:11,p:60,d:2,e:2,m:0},{t:'wait',d:1.5},{t:'drive',j:__J,m:2,p:55,d:2},{t:'ramp',c:0,p:0,z:80,d:4},{t:'turn',c:0,v:-90,p:40},{t:'tap',tx:'Load the bricks'},{t:'prog',id:'b2'},{t:'until',q:{k:'tilt',v:1}},{t:'if',q:{k:'dist',c:3,v:12,o:1},s:[]},{t:'if',q:{k:'col',c:3,v:9},s:[],x:[]},{t:'if2',o:1,q:{k:'tilt',v:0},r:{k:'dist',c:3,v:7},s:[{t:'wait',d:1}]},{t:'ru',q:{k:'cnt',v:6},s:[{t:'cadd',v:1}]},{t:'cset',v:4},{t:'rep',n:7,s:[{t:'wait',d:1}]},{t:'all',s:[{t:'grp',s:[{t:'wait',d:1}]}]},{t:'for',s:[{t:'wait',d:1}]}]"
     SAY = {'p_run': ['A1 ', '60%', '2 s'], 'p_runs': ['backward at 60%', '0.3 s'], 'p_set': ['50%'], 'p_stop': ['Every motor'], 'p_light': ['blinks'], 'p_lights': ['60%', '1 s'], 'p_wait': ['1.5 s'], 'p_drive': ['A1 + B1', 'turn left', '55%'], 'p_ramp': ['0%', '80%', '4 s'], 'p_turn': ['90\u00b0 backward', '40%'], 'p_tap': ['Load the bricks'], 'p_prog': ['Dig'], 'p_until': ['tilts right'], 'p_if': ['D1 reads over 12 cm'], 'p_ife': ['D1 sees red', 'else'], 'p_if2': ['tilts left, or D1 reads under 7 cm'], 'p_ru': ['the count is 6 or more'], 'p_cset': ['becomes 4'], 'p_cadd': ['up by 1'], 'p_rep': ['7 times'], 'p_when': ['tilts back'], 'p_tilt': ['15\u00b0'], 'p_dist': ['D1', '12 cm or more'], 'p_col': ['D1', 'red'], 'p_cnt': ['6 or more']}
-    for (w, h) in ((413, 924), (393, 873), (310, 690), (924, 413), (873, 393)):
+    async def size(w, h):
         z = '(%dx%d)' % (w, h); ctx, pg = await b350_page(b, w, h); cdp = await ctx.new_cdp_session(pg)
         async def T(t, x=0, y=0): await cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [] if t == 'touchEnd' else [{'x': x, 'y': y}]})
         await b350_open(pg, "__set(%s,[{x:10,y:2900,h:2,q:{k:'tilt',v:3},s:[{t:'wait',d:1}]}],[__mk('b2','Dig',[{t:'wait',d:1}])])" % ALL); a = await pg.evaluate("JSON.stringify(__pg())")
@@ -2109,11 +2109,12 @@ async def t_b351_info(b):
             if await pg.evaluate("!!document.querySelector('.pk-ov')||!document.querySelector('.pge')"): bad.append([ty, 'close', i % 4]); break
         check('B351 Info by finger on every kind of block, near the top and near the bottom: the menu and the popup fit, the picture shows, the steps use its own values ' + z, not bad, bad[:3])
         r = await pg.evaluate("JSON.stringify(__pg())"); check('B351 looking at Info changes nothing in the program ' + z, a == r, [a[:200], r[:200]]); check('B351 Info: no JS errors ' + z, not pg.errors, pg.errors[:3]); await ctx.close()
+    await asyncio.gather(size(413, 924), size(924, 413), size(310, 690)); await asyncio.gather(size(393, 873), size(873, 393))
 
 async def t_b351_new(b):
     # Build 351: + New opens the ready programs; each one opens in the editor, runs, and is saved; the new blocks go in by a tap
     for (w, h) in ((413, 924), (310, 690)):
-        z = '(%dx%d)' % (w, h); ctx, pg = await b350_page(b, w, h); await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(600); bad = []; got = []
+        z = '(%dx%d)' % (w, h); ctx, pg = await b350_page(b, w, h); await pg.add_style_tag(content='#toast{pointer-events:none!important}'); await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(600); bad = []; got = []
         for i, (nm, kinds) in enumerate((('Program', ''), ('Stop at a wall', 'set,set,until,stop,drive,stop'), ('Patrol', 'for,drive,wait,drive,wait'), ('Lift and lower', 'run,wait,run,stop'), ('Tilt to lift', 'run,run'), ('Count 5 laps', 'cset,set,set,until,stop,light,cadd'))):
             await pg.evaluate("document.querySelector('.pge')&&(mk6Back(),mk6Back());mk6Go('d-seq');__hi[0].sen[3]=[1,200]"); await pg.wait_for_timeout(450)
             await pg.evaluate("document.getElementById('seqNew').scrollIntoView({block:'center'})"); c = await pg.evaluate("(()=>{var r=document.getElementById('seqNew').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await pg.touchscreen.tap(*c); await pg.wait_for_timeout(500)
@@ -3047,8 +3048,10 @@ async def t_xw(b):
     await pg.wait_for_timeout(2500)
     r = await pg.evaluate("(window.__last||'').split(',').map(Number).slice(0,2)")
     check('XY pad: dragging up-right drives X (A) and Y (B) forward', r[0] > 50 and r[1] > 50, r)
+    await pg.evaluate("window.__xs=[];window.__x0=performance.now();window.__xi=setInterval(()=>{var v=(window.__last||'').split(',').slice(0,2).join('/');if(!__xs.length||__xs[__xs.length-1][1]!==v) __xs.push([Math.round(performance.now()-__x0),v])},20)")
     await pe(XY, 'pointerup', 230, 50)
     await pg.wait_for_timeout(2500)
+    print('   XY trace', await pg.evaluate("JSON.stringify(__xs.slice(-14))"))
     r = await pg.evaluate("(window.__last||'').split(',').map(Number).slice(0,2)")
     check('XY pad: letting go returns both to 0', r == [0, 0], r)
     XF = "#boardGrid .bdw[data-k=xf] svg"
