@@ -177,6 +177,37 @@ public final class LegoTest {
         eq("correction capped", LegoProtocol.straight(0.5f, 0.5f, 90, 3)[1], 0.65f);
         eq("device names", LegoProtocol.deviceName(20) + "/" + LegoProtocol.deviceName(60), "voltage/hub temperature");
 
+        // build 350: turn by degrees
+        LegoProtocol.Turn tu = new LegoProtocol.Turn();
+        eq("no turn: as usual", tu.step(50, 10, null, 0), 0);
+        tu.arm(90, true);
+        eq("an old push never starts it", tu.step(50, 10, null, 0) + " " + tu.step(-50, 10, null, 50) + " " + tu.state(), "1 1 1");
+        eq("0 makes it ready", tu.step(0, 10, null, 100) + " " + tu.state(), "1 2");
+        eq("a push starts it", tu.step(-40, 10, null, 200) + " " + tu.state() + " " + tu.target(), "2 3 -80");
+        eq("sent again: the same place", tu.step(-60, -30, null, 300) + " " + tu.target(), "2 -80");
+        tu.look(-79, 390, 400);
+        eq("still moving: not there yet", tu.state(), 3);
+        tu.look(-79, 390, 500);
+        eq("there when it stands still", tu.state(), 4);
+        eq("held until 0", tu.step(-40, -80, null, 600) + " " + tu.step(0, -80, null, 700) + " " + tu.state(), "2 0 0");
+        tu.arm(90, true); tu.step(0, 0, null, 0); tu.step(40, 0, null, 10);
+        eq("0 in the middle stops it", tu.step(0, 30, null, 60) + " " + tu.state(), "0 0");
+        eq("and it does not start again", tu.step(40, 30, null, 90), 0);
+        tu.arm(90, true); tu.step(0, 0, null, 0); tu.step(40, 0, null, 10);
+        tu.look(83, 300, 500); int early = tu.state(); tu.look(83, 300, 710);
+        eq("a loaded motor may stop a little short", early + " " + tu.state(), "3 4");
+        tu.arm(90, true); tu.step(0, 0, null, 0); tu.step(40, 0, null, 10); tu.look(60, 300, 9000);
+        eq("far from the place is not there", tu.state(), 3);
+        tu.arm(360, true); tu.step(0, 0, new int[]{100, -50}, 0); tu.step(40, 0, new int[]{100, -50}, 10);
+        eq("the app's end stops hold", tu.target(), 100);
+        tu.arm(360, true); tu.step(0, 0, new int[]{100, -50}, 0); tu.step(-40, 0, new int[]{100, -50}, 10);
+        eq("the other end too", tu.target(), -50);
+        tu.arm(90, false);
+        eq("cannot: stays at 0", tu.step(40, null, null, 0) + " " + tu.state(), "1 5");
+        tu.arm(0, true);
+        eq("0 degrees forgets it", tu.step(40, 0, null, 0) + " " + tu.state(), "0 0");
+        eq("turn message", LegoProtocol.hex(LegoProtocol.gotoAngle(0, -80, 40)), "0E 00 81 00 11 0D B0 FF FF FF 28 64 7F 00");
+
         // hub list text
         HubSpec s = HubSpec.parse("L4=90:84:2b:00:00:01,L2=90:84:2B:00:00:02,0");
         eq("lego spec parses", s != null, true);

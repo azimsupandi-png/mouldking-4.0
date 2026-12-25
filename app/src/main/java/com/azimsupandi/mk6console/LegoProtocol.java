@@ -95,6 +95,52 @@ final class LegoProtocol {
     }
 
     /**
+     * Build 350: one turn by degrees ("turn A1 90 deg" in a program). The hub's own position control does the turn, to a fixed
+     * place, so sending the command again never turns further. The app's value for the port gives direction and speed: it must
+     * be seen at 0 first (an old value never starts a turn), and any 0 after that ends the turn.
+     */
+    static final class Turn {
+        static final int NONE = 0, WAIT = 1, READY = 2, TURNING = 3, DONE = 4, CANNOT = 5;
+        private int state, degrees, target;
+        private long startedAt;
+
+        int state() { return state; }
+        int target() { return target; }
+        void arm(int deg, boolean can) { degrees = Math.min(3600, Math.abs(deg)); state = deg == 0 ? NONE : can ? WAIT : CANNOT; }
+        void clear() { state = NONE; }
+
+        /** The power wanted now (-100..100) goes in; what to do comes out: 0 = as usual, 1 = keep the motor at 0, 2 = go to target(). */
+        int step(int want, Integer pos, int[] ends, long now) {
+            switch (state) {
+                case NONE: return 0;
+                case CANNOT: return 1;
+                case WAIT:
+                    if (want == 0) state = READY;
+                    return 1;
+                case READY:
+                    if (want == 0) return 1;
+                    if (pos == null) { state = CANNOT; return 1; }
+                    target = pos + (want > 0 ? degrees : -degrees);
+                    if (ends != null) target = want > 0 ? Math.max(pos, Math.min(target, ends[0])) : Math.min(pos, Math.max(target, ends[1]));
+                    startedAt = now;
+                    state = TURNING;
+                    return 2;
+                default:
+                    if (want == 0) { state = NONE; return 0; }
+                    return 2;
+            }
+        }
+
+        /** Looks at the position: there when close and standing still (a loaded motor may stop a few degrees short). */
+        void look(Integer pos, long posAt, long now) {
+            if (state != TURNING || pos == null) return;
+            long still = now - Math.max(posAt, startedAt);
+            int off = Math.abs(pos - target);
+            if (off <= 4 && still >= 100L || off <= 10 && still >= 400L) state = DONE;
+        }
+    }
+
+    /**
      * Build 347: is a sensor still answering? Sensors report only when their reading changes, so silence alone says nothing.
      * The app asks for the value when a sensor has been quiet; once the hub has answered five such questions in a row (soon enough
      * not to be a chance change), a missing answer means the reading is old. A hub that does not answer them is never called silent.

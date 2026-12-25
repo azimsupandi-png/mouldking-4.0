@@ -79,7 +79,9 @@ final class LegoHub implements DirectHub {
     private final int[][] sensor = new int[6][];
     /** build 347: tells a sensor that stopped answering from one whose reading simply stays the same */
     private final LegoProtocol.SensorLife[] life = new LegoProtocol.SensorLife[6];
-    { for (int i = 0; i < 6; i++) life[i] = new LegoProtocol.SensorLife(); }
+    /** build 350: turns by degrees, port by port */
+    private final LegoProtocol.Turn[] turn = new LegoProtocol.Turn[6];
+    { for (int i = 0; i < 6; i++) { life[i] = new LegoProtocol.SensorLife(); turn[i] = new LegoProtocol.Turn(); } }
     private int[] tilt;
     private int tipLimit;
     private boolean tipped;
@@ -172,6 +174,9 @@ final class LegoHub implements DirectHub {
             org.json.JSONArray sa = new org.json.JSONArray();
             for (int i = 0; i < ports; i++) sa.put(i < 6 && sensor[i] != null ? life[i].age(now) : -1);
             o.put("sa", sa);
+            org.json.JSONArray tn = new org.json.JSONArray();
+            for (int i = 0; i < ports; i++) tn.put(i < 6 ? turn[i].state() : 0);
+            o.put("tn", tn);
             o.put("btn", button ? 1 : 0);
             o.put("tilt", tilt == null ? org.json.JSONObject.NULL : new org.json.JSONArray().put(tilt[0]).put(tilt[1]));
             o.put("tip", tipped ? 1 : 0);
@@ -319,6 +324,19 @@ final class LegoHub implements DirectHub {
         });
     }
 
+    /** Build 350: "turn by degrees" of a program: armed here, started by the next push after a 0 (see LegoProtocol.Turn). */
+    @Override
+    public void turnBy(int port, int degrees) {
+        if (port < 0 || port >= ports || port >= 6) return;
+        main.post(() -> {
+            if (!linked || closed) return;
+            turn[port].arm(degrees, LegoProtocol.isTacho(types[port]) && servo[port] == null && pos[port] != null && !(port == feP && feStage <= 2));
+            // the next value is sent again, whatever the motor had before
+            sentPower[port] = Integer.MIN_VALUE;
+            if (degrees != 0) ConnLog.add("LEGO hub " + address + ": turn port " + (char) ('A' + port) + " by " + degrees + " deg" + (turn[port].state() == LegoProtocol.Turn.CANNOT ? " not possible" : " from " + pos[port]));
+        });
+    }
+
     private void feStart(int power) {
         long now = SystemClock.uptimeMillis();
         feAt = now;
@@ -405,7 +423,7 @@ final class LegoHub implements DirectHub {
     private void checkStall(long now) {
         if (!guard) return;
         for (int i = 0; i < ports; i++) {
-            if (stalled[i] || servo[i] != null || i == feP && feStage <= 2 || !LegoProtocol.isTacho(types[i])) continue;
+            if (stalled[i] || turn[i].state() == LegoProtocol.Turn.DONE || servo[i] != null || i == feP && feStage <= 2 || !LegoProtocol.isTacho(types[i])) continue;
             int p = sentPower[i];
             boolean running = p != LegoProtocol.BRAKE && p != Integer.MIN_VALUE && Math.abs(p) >= STALL_MIN_POWER;
             if (!running) { powerSince[i] = 0; continue; }
@@ -676,6 +694,20 @@ final class LegoHub implements DirectHub {
             // build 287: a sensor port gets no power (the sensor's own light is set by its mode)
             if (LegoProtocol.isSensor(types[i])) continue;
             int want = LegoProtocol.limit(LegoProtocol.powerOf(values[i]), pos[i], ends[i]);
+            // build 350: a turn by degrees: the hub goes to one place by itself; any 0 (Stop, E-Stop, lost app) ends it below
+            int tw = i < 6 ? turn[i].step(LegoProtocol.powerOf(values[i]), pos[i], ends[i], now) : 0;
+            if (tw == 2) {
+                want = LegoProtocol.powerOf(values[i]);
+                allZero = false;
+                if (force || want != sentPower[i]) {
+                    sentPower[i] = want;
+                    endAt[i] = 0;
+                    enqueue("P" + i, LegoProtocol.gotoAngle(i, turn[i].target(), Math.abs(want)));
+                    any = true;
+                }
+                continue;
+            }
+            if (tw == 1) want = 0;
             if (want != 0 && want != LegoProtocol.BRAKE) allZero = false;
             if (force || want != sentPower[i]) {
                 int was = sentPower[i];
@@ -732,6 +764,7 @@ final class LegoHub implements DirectHub {
                 long now = SystemClock.uptimeMillis();
                 checkStall(now);
                 feTick(now);
+                for (int i = 0; i < ports && i < 6; i++) turn[i].look(pos[i], posAt[i], now);
                 for (int i = 0; i < ports && i < 6; i++) {
                     // build 347: a quiet sensor is asked for its value
                     if (LegoProtocol.isSensor(types[i]) && life[i].ask(now)) enqueue("Q" + i, LegoProtocol.askValue(i));
@@ -915,7 +948,7 @@ final class LegoHub implements DirectHub {
                 // build 287: readings from a colour / distance sensor as they change
                 enqueue("S" + m.port, LegoProtocol.inputFormat(m.port, LegoProtocol.sensorMode(m.value), 1, true));
             }
-            if (m.port < 6) { absWait[m.port] = false; absOn[m.port] = false; }
+            if (m.port < 6) { absWait[m.port] = false; absOn[m.port] = false; turn[m.port].clear(); }
             if (m.event != 0 && LegoProtocol.isTacho(m.value)) {
                 // position reports every 2 degrees: for servo, Zero here and the app's end stops
                 enqueue("F" + m.port, LegoProtocol.inputFormat(m.port, LegoProtocol.MODE_POSITION, 2, true));
@@ -942,12 +975,13 @@ final class LegoHub implements DirectHub {
         posAt[port] = now;
         if (moveAnchor[port] == null || Math.abs(deg - moveAnchor[port]) >= STALL_DEG) { moveAnchor[port] = deg; lastMoveAt[port] = now; }
         pos[port] = deg;
+        if (port < 6) turn[port].look(deg, now, now);
         if (posWanted[port]) {
             posWanted[port] = false;
             listener.onPosition(this, port, deg);
         }
         // app end stops: brake at once when a running motor reaches an end
-        if (ends[port] != null && servo[port] == null && !(port == feP && feStage <= 2)) {
+        if (ends[port] != null && servo[port] == null && (port >= 6 || turn[port].state() < LegoProtocol.Turn.TURNING) && !(port == feP && feStage <= 2)) {
             int want = LegoProtocol.limit(LegoProtocol.powerOf(values[port]), deg, ends[port]);
             if (want != sentPower[port]) {
                 sentPower[port] = want;

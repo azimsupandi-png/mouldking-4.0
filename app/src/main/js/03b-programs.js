@@ -26,6 +26,11 @@
     'layers':'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
     'arrow-down':'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
     'puzzle':'<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/>',
+    'car':'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+    'hourglass':'<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+    'pointer':'<path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+    'trend':'<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+    'zap':'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
     'clock':'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     'plus':'<path d="M5 12h14"/><path d="M12 5v14"/>',
     'minus':'<path d="M5 12h14"/>'
@@ -33,13 +38,19 @@
   function pgeI(k){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+PGI[k]+'</svg>'}
   // colour of each kind of block, and the groups along the bottom (sideways: on the left)
   var PGK={start:'#b98a00',motor:'#2f7fd0',light:'#c06a10',flow:'#8a55cf',sense:'#17906a'};
-  var PGCAT=[['Start','start','play',['p_start']],['Motors','motor','cog',['p_run','p_runs','p_set','p_stop']],['Lights','light','lightbulb',['p_light','p_lights']],['Flow','flow','repeat',['p_wait','p_rep','p_for','p_all','p_grp','p_if','p_ife']],['Sensors','sense','smartphone',['p_tilt','p_dist','p_col']]];
+  var PGCAT=[['Start','start','play',['p_start','p_when']],['Motors','motor','cog',['p_drive','p_run','p_runs','p_set','p_stop','p_ramp','p_turn']],['Lights','light','lightbulb',['p_light','p_lights']],['Flow','flow','repeat',['p_wait','p_until','p_tap','p_prog','p_rep','p_for','p_all','p_grp','p_if','p_ife']],['Sensors','sense','smartphone',['p_tilt','p_dist','p_col']]];
   // the channels a box can pick; whatever the block already holds stays in the list, also when its hub is not in the model
   function pgeOpt(c){return [tagOf(c)+' '+tkName(c),String(c)]}
   function pgeMot(){var a=activeIdx(),m=a.filter(function(i){return !tkLight(i)});m=m.length?m:a;return (m.length?m:[0]).map(pgeOpt)}
   function pgeLit(){var a=activeIdx(),m=a.filter(tkLight);m=m.length?m:a;return (m.length?m:[0]).map(pgeOpt)}
   function pgeAll(){return pgeMot().concat(activeIdx().filter(tkLight).map(pgeOpt)).filter(function(q,i,l){return l.findIndex(function(x){return x[1]===q[1]})===i})}
   function pgeSen(){var p=lgSenPorts();if(!p.length) p=activeIdx().filter(function(i){return isLego((i/PER)|0)});return (p.length?p:[3]).map(function(i){return [tagOf(i),String(i)]})}
+  // build 350: the joysticks of the board for the drive block, and the programs a "run" block can choose (never one that leads back here)
+  function pgeJoy(){return pgDrives().map(function(j){return [pgDriveTx(j),JSON.stringify(j)]})}
+  function pgeJoyTx(v){try{return pgDriveTx(JSON.parse(v))}catch(_){return 'motors'}}
+  function pgeProgs(){var me=PGE.q&&PGE.q.id,back=function(id,seen){if(id===me) return true;if(seen[id]) return false;seen[id]=1;var u=pgBy(id),r=false;if(u) pgMain(pgOf(u)).forEach(function(k){pgEach(k.s,function(q){if(q.t==='prog'&&q.id&&back(q.id,seen)) r=true})});return r};
+    var l=C.seq.filter(function(x){return !back(x.id,{})}).map(function(x){return [x.name||'(unnamed)',x.id]});return l.length?l:[['no other program','-']]}
+  function pgeProgTx(v){var u=pgBy(v);return u?u.name||'(unnamed)':'choose'}
   function pgeLego(){return activeSlots().some(function(s){return isLego(s)})}
   function pgeMix(c,k,p){var h=function(x){return [1,3,5].map(function(i){return parseInt(x.substr(i,2),16)})},a=h(c),b=h(k);return 'rgb('+a.map(function(v,i){return Math.round(v*p+b[i]*(1-p))}).join(',')+')'}
 
@@ -72,10 +83,19 @@
     class Lst extends B.FieldDropdown{
       constructor(o,t){super(o);this.t_=t;this.maxDisplayLength=16}
       initView(){super.initView();cls(this,'fd')}
-      getOptions(c){var o=super.getOptions(c),v=this.value_;if(this.t_==='ch'&&v!=null&&!o.some(function(q){return q[1]===v})) o=o.concat([+v>=0&&+v<NMAX?(this.ttl==='Sensor port'?[tagOf(+v),String(v)]:pgeOpt(+v)):[String(v),String(v)]]);return o}
-      doClassValidation_(v){return this.t_==='ch'?(/^-?\d+$/.test(v)?String(v):null):super.doClassValidation_(v)}
+      getOptions(c){var o=super.getOptions(c),v=this.value_;if(this.un){if(v!=null&&!o.some(function(q){return q[1]===v})) o=o.concat([[this.un(v),v]]);return o}
+        if(this.t_==='ch'&&v!=null&&!o.some(function(q){return q[1]===v})) o=o.concat([+v>=0&&+v<NMAX?(this.ttl==='Sensor port'?[tagOf(+v),String(v)]:pgeOpt(+v)):[String(v),String(v)]]);return o}
+      doClassValidation_(v){return this.un?(typeof v==='string'&&v?v:null):this.t_==='ch'?(/^-?\d+$/.test(v)?String(v):null):super.doClassValidation_(v)}
       showEditor_(){pgeOwn();pgeList(this)}
     }
+    // a message box opens a sheet to type in
+    class Txt extends B.FieldTextInput{
+      constructor(v){super(v);this.maxDisplayLength=18}
+      initView(){super.initView();cls(this,'fv')}
+      showEditor_(){pgeOwn();pgeTxt(this)}
+    }
+    var own=function(f,ttl,un){class Own extends Lst{constructor(){super(f,'');this.un=un}}Own.prototype.un=un;var x=new Own();x.ttl=ttl;return x};
+    var PP=function(v){return new Num(v||60,1,100,1,'%',{t:'Power',a:5,b:100,s:5,c:[25,50,75,100]})};
     var ch=function(f,ttl){var x=new Lst(f,'ch');x.ttl=ttl||'Channel';return x},drop=function(l,ttl){var x=new Lst(l,'');x.ttl=ttl;return x};
     var P=function(lo){return new Num(60,lo==null?-100:lo,100,1,'%',{t:lo===0?'Brightness':'Power',a:lo==null?-100:lo,b:100,s:5,c:lo===0?[0,25,50,75,100]:[-100,-50,0,50,100]})};
     var D=function(v){return new Num(v||2,0.1,600,0.1,' s',{t:'Time',a:0.1,b:10,s:0.1,c:[0.5,1,2,3,5]})};
@@ -98,6 +118,17 @@
     def('p_for','flow','infinity',function(b,r){r.appendField('repeat until stopped');b.appendStatementInput('S');b.setPreviousStatement(true)});
     def('p_all','flow','layers',function(b,r){r.appendField('at the same time');b.appendStatementInput('S');chain(b)});
     def('p_grp','flow','arrow-down',function(b,r){r.appendField('one by one');b.appendStatementInput('S');chain(b)});
+    // build 350 (Azim: "Bina semua"): drive, ramp, turn, tap, run a program, until, when
+    def('p_drive','motor','car',function(b,r){r.appendField(own(pgeJoy,'Which joystick',pgeJoyTx),'J').appendField(drop([['forward','0'],['back','1'],['turn left','2'],['turn right','3']],'Drive'),'M').appendField(PP(),'P').appendField(D(),'D');chain(b)});
+    def('p_ramp','motor','trend',function(b,r){var a=P(),z=P();a.setValue(0);z.setValue(80);r.appendField(ch(pgeMot),'C').appendField(a,'P').appendField('to').appendField(z,'Q').appendField(D(4),'D');chain(b)});
+    def('p_turn','motor','rotate-cw',function(b,r){r.appendField('turn').appendField(ch(pgeMot),'C').appendField(new Num(90,-3600,3600,1,'\u00b0',{t:'Turn',a:-360,b:360,s:5,c:[45,90,180,360]}),'V').appendField(PP(40),'P');chain(b)});
+    def('p_tap','flow','pointer',function(b,r){r.appendField('wait for tap').appendField(new Txt('Tap to go on'),'T');chain(b)});
+    def('p_prog','flow','puzzle',function(b,r){r.appendField('run').appendField(own(pgeProgs,'Program',pgeProgTx),'Q');chain(b)});
+    [['p_until','flow','hourglass','until'],['p_when','start','zap','when']].forEach(function(q){B.Blocks[q[0]]={init:function(){this.setStyle('k_'+q[1]);this.appendValueInput('B').setCheck('Boolean').appendField(icon(q[2],q[1])).appendField(q[3]);
+      if(q[0]==='p_until') this.setPreviousStatement(true);this.setNextStatement(true);paint(this,q[1])}}});
+    // hold a block: try it alone, or start the program from it
+    [['Run this block only',0],['Run from here',1]].forEach(function(q){B.ContextMenuRegistry.registry.register({id:'pgt'+q[1],weight:q[1]*.1,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return q[0]},
+      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_when'?'hidden':S.play||S.rec||S.estop?'disabled':'enabled'},callback:function(s){pgeTry(s.block,q[1])}})});
     [['p_if',0],['p_ife',1]].forEach(function(q){B.Blocks[q[0]]={init:function(){this.setStyle('k_flow');this.appendValueInput('B').setCheck('Boolean').appendField(icon('git-branch','flow')).appendField('if');this.appendStatementInput('S');
       if(q[1]){this.appendDummyInput().appendField('else');this.appendStatementInput('E')}chain(this);paint(this,'flow')}}});
     var sen=function(t,ico,f){def(t,'sense',ico,function(b,r){f(r);b.setOutput(true,'Boolean')})};
@@ -128,6 +159,12 @@
       else if(q.t==='set') o=mk('p_set',{C:c,P:q.p});
       else if(q.t==='stop') o=mk('p_stop',{C:c});
       else if(q.t==='wait') o=mk('p_wait',{D:q.d});
+      else if(q.t==='drive') o=mk('p_drive',{J:JSON.stringify(q.j),M:String(q.m),P:q.p,D:q.d});
+      else if(q.t==='until') o=mk('p_until',{},q.q?{B:{block:cond(q.q)}}:{});
+      else if(q.t==='tap') o=mk('p_tap',{T:q.tx||'Tap to go on'});
+      else if(q.t==='ramp') o=mk('p_ramp',{C:c,P:q.p,Q:q.z,D:q.d});
+      else if(q.t==='prog') o=mk('p_prog',{Q:q.id||'-'});
+      else if(q.t==='turn') o=mk('p_turn',{C:c,V:q.v,P:q.p});
       else if(q.t==='rep') o=mk('p_rep',{N:q.n},inp({},'S',q.s));
       else if(q.t==='for') o=mk('p_for',{},inp({},'S',q.s));
       else if(q.t==='all') o=mk('p_all',{},inp({},'S',q.s));
@@ -135,28 +172,35 @@
       else if(q.t==='if'){var i=inp({},'S',q.s);if(q.q) i.B={block:cond(q.q)};if(q.x) inp(i,'E',q.x);o=mk(q.x?'p_ife':'p_if',{},i)}
       if(o&&q.k) o.data=JSON.stringify([q.k[0],q.k[1],q.d]);
       return o};
-    return {blocks:{languageVersion:0,blocks:pg.s.map(function(k){var b;if(k.q) b=cond(k.q);else{b=link(k.s);if(k.h){var h=mk('p_start');if(b) h.next={block:b};b=h}}if(!b) return null;b.x=k.x;b.y=k.y;return b}).filter(Boolean)}};
+    return {blocks:{languageVersion:0,blocks:pg.s.map(function(k){var b;if(k.h===2){b=mk('p_when',{},k.q?{B:{block:cond(k.q)}}:{});var w=link(k.s);if(w) b.next={block:w}}else if(k.q) b=cond(k.q);else{b=link(k.s);if(k.h){var h=mk('p_start');if(b) h.next={block:b};b=h}}if(!b) return null;b.x=k.x;b.y=k.y;return b}).filter(Boolean)}};
   }
   // reads the blocks back; ids[n] is the block with number n, counted in the same order as the runner counts (pgNew)
-  function pgeRead(ws){var ids=[],F=function(b,k){return +b.getFieldValue(k)};
+  function pgeRead(ws){var ids=[],at={},F=function(b,k){return +b.getFieldValue(k)};
     var cond=function(b){if(!b) return null;ids.push(b.id);return b.type==='p_tilt'?{k:'tilt',v:F(b,'V')}:b.type==='p_dist'?{k:'dist',c:F(b,'C'),v:F(b,'V')}:{k:'col',c:F(b,'C'),v:F(b,'V')}};
     var list=function(b){var o=[];while(b){o.push(one(b));b=b.getNextBlock()}return o};
     var one=function(b){var t=b.type,q;ids.push(b.id);
+      if(t==='p_until') return at[b.id]={t:'until',q:cond(b.getInputTargetBlock('B'))};
       if(t==='p_run'||t==='p_runs') q={t:'run',c:F(b,'C'),p:F(b,'P'),d:F(b,'D'),e:t==='p_runs'?F(b,'E'):0};
       else if(t==='p_light') q={t:'light',c:F(b,'C'),p:100,d:F(b,'D'),e:0,m:F(b,'M')};
       else if(t==='p_lights') q={t:'light',c:F(b,'C'),p:F(b,'P'),d:F(b,'D'),e:F(b,'E'),m:F(b,'M')};
       else if(t==='p_set') q={t:'set',c:F(b,'C'),p:F(b,'P')};
       else if(t==='p_stop') q={t:'stop',c:F(b,'C')};
       else if(t==='p_wait') q={t:'wait',d:F(b,'D')};
+      else if(t==='p_drive'){var J=null;try{J=JSON.parse(b.getFieldValue('J'))}catch(_){}q={t:'drive',j:J||pgDrives()[0],m:F(b,'M'),p:F(b,'P'),d:F(b,'D')}}
+      else if(t==='p_tap') q={t:'tap',tx:pgText(b.getFieldValue('T'))};
+      else if(t==='p_ramp') q={t:'ramp',c:F(b,'C'),p:F(b,'P'),z:F(b,'Q'),d:F(b,'D')};
+      else if(t==='p_prog'){var pi=b.getFieldValue('Q');q={t:'prog',id:pi==='-'?'':pi}}
+      else if(t==='p_turn') q={t:'turn',c:F(b,'C'),v:F(b,'V'),p:F(b,'P')};
       else if(t==='p_rep') q={t:'rep',n:F(b,'N'),s:list(b.getInputTargetBlock('S'))};
       else if(t==='p_if'||t==='p_ife'){q={t:'if',q:cond(b.getInputTargetBlock('B')),s:list(b.getInputTargetBlock('S'))};if(t==='p_ife') q.x=list(b.getInputTargetBlock('E'))}
       else q={t:t.slice(2),s:list(b.getInputTargetBlock('S'))};
       if(b.data){try{var k=JSON.parse(b.data);if(k[2]===q.d&&(q.e||q.m)) q.k=[k[0],k[1]]}catch(_){}}
-      return q};
+      return at[b.id]=q};
     var out=ws.getTopBlocks(true).filter(function(b){return !b.isInsertionMarker()}).map(function(b){var p=b.getRelativeToSurfaceXY(),k={x:Math.round(p.x),y:Math.round(p.y)};
       if(b.outputConnection){k.q=cond(b);return k}
+      if(b.type==='p_when'){ids.push(b.id);k.h=2;k.q=cond(b.getInputTargetBlock('B'));k.s=list(b.getNextBlock());return k}
       if(b.type==='p_start'){ids.push(b.id);k.h=1;k.s=list(b.getNextBlock())}else k.s=list(b);return k});
-    return {pg:{v:1,s:out},ids:ids}}
+    return {pg:{v:1,s:out},ids:ids,at:at}}
 
   // ---- the page ----
   function pgeOpen(){
@@ -219,7 +263,8 @@
   // a tap (not a drag) on a block in the list puts it at the end of the program; before a last "stop all motors"
   function pgeAttach(b,grp){if(!b||b.getParent()||b.type==='p_start') return;var ws=PGE.ws,E=Blockly.Events,g0=E.getGroup();E.setGroup(grp||true);
     try{
-      if(b.outputConnection){var h=ws.getAllBlocks(true).filter(function(x){return (x.type==='p_if'||x.type==='p_ife')&&!x.getInputTargetBlock('B')})[0];if(h) h.getInput('B').connection.connect(b.outputConnection)}
+      if(b.outputConnection){var h=ws.getAllBlocks(true).filter(function(x){return /^p_(if|ife|until|when)$/.test(x.type)&&!x.getInputTargetBlock('B')})[0];if(h) h.getInput('B').connection.connect(b.outputConnection)}
+      else if(b.type==='p_when'){var low=0;ws.getTopBlocks(false).forEach(function(x){if(x!==b){var p=x.getRelativeToSurfaceXY();low=Math.max(low,p.y+x.getHeightWidth().height)}});var me=b.getRelativeToSurfaceXY();b.moveBy(10-me.x,low+34-me.y)}
       else{var st=ws.getTopBlocks(true).filter(function(x){return x.type==='p_start'})[0],c=st&&st.nextConnection,x=st;
         while(c&&c.targetBlock()){x=c.targetBlock();if(x.type==='p_stop'&&!x.getNextBlock()&&x.getFieldValue('C')==='-1'&&b.nextConnection&&b.type!=='p_stop') break;c=x.nextConnection||(x.type==='p_for'?x.getInput('S').connection:null)}
         if(c) c.connect(b.previousConnection)}
@@ -240,10 +285,30 @@
   // another model, a deleted program: the editor closes instead of writing into the wrong place
   function pgeSync(){if(PGE&&PGE.el&&PGE.q&&C.seq.indexOf(PGE.q)<0){PGE.ws&&clearTimeout(PGE.sv);var q=PGE.q;PGE.q=null;pgeDrop();pgeClose();q=null}}
   function pgeRun(){var q=PGE.q;if(!q) return;if(S.play&&S.play.seq===q.id){stopPlay(true);pgePaint();return}
-    pgeSave();if(PGE.ws) PGE.ws.hideChaff();pgeMsg();if(S.estop){toast('Release E-Stop first.');return}if(S.play||S.rec){toast('Something else is playing.');return}noteInput();runSeq(q.id);pgePaint()}
+    pgeSave();pgeRunAs()}
+  // build 350: hold a block: "Run this block only", or "Run from here": what is left of its row of blocks, then what follows the block around it
+  function pgeTry(b,rest){var ws=PGE.ws,q=PGE.q;if(!b||!ws||!q) return;pgeSave();var r=pgeRead(ws),ids=[],out=[];
+    var take=function(x){return r.at[x.id]},after=function(x){for(var o=[];x;x=x.getNextBlock()) o.push(x);return o};
+    if(!rest){out=[take(b)];if(/^p_(set|stop)$/.test(b.type)) out.push({t:'wait',d:1})}
+    else for(var c=b;c;){var top=c;while(top.getPreviousBlock()&&top.getPreviousBlock().getNextBlock()===top) top=top.getPreviousBlock();
+      var up=top.getPreviousBlock(),end=!up||up.type==='p_start'||up.type==='p_when';
+      if(c===b) out.push(take(b));
+      // the other rows of "at the same time" are not what follows
+      if(end||up.type!=='p_all') after(c.getNextBlock()).forEach(function(x){out.push(take(x))});
+      if(end) break;
+      if(up.type==='p_for'){out.push(take(up));break}
+      if(up.type==='p_rep'&&take(up).n>1){var o=Object.assign({},take(up));o.n--;o._of=up.id;out.push(o)}
+      c=up}
+    out=out.filter(Boolean);if(!out.length) return;
+    // which block on the screen each step is (the same count as pgNew)
+    var id=function(s){for(var k in r.at) if(r.at[k]===s) return k;return s._of||''},cnt=function(s,orig){ids.push(id(orig));if(s.q) ids.push('');[['s',orig],['x',orig]].forEach(function(p){(s[p[0]]||[]).forEach(function(z,i){cnt(z,(orig&&orig[p[0]]||[])[i]||z)})})};
+    ids.push('');out.forEach(function(s){cnt(s,s)});
+    pgeRunAs({pg:cleanPg({v:1,s:[{x:0,y:0,h:1,s:out}]}),ids:ids,t:pgeSay(b)+(rest?', from here':', this block only')})}
+  function pgeSay(b){var f=function(k){var x=b.getField(k);return x?x.getText():''};return f('C')||(b.type==='p_drive'?f('J')+' '+f('M'):b.type==='p_prog'?f('Q'):b.inputList[0].fieldRow.filter(function(x){return x instanceof Blockly.FieldLabel}).map(function(x){return x.getText()}).join(' '))}
+  function pgeRunAs(test){if(PGE.ws) PGE.ws.hideChaff();pgeMsg();if(S.estop){toast('Release E-Stop first.');return}if(S.play||S.rec){toast('Something else is playing.');return}noteInput();runSeq(PGE.q.id,test);pgePaint()}
   function pgePaint(){var el=PGE.el,q=PGE.q;if(!el||!q) return;var on=!!(S.play&&S.play.seq===q.id),n=on?progNow(true):null,ws=PGE.ws;
     var has=pgHas(q),l=has&&!on?pgLen(pgOf(q)):null,s=l?l.s/(q.speed||1):0;
-    var t=on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.inf?'Runs until you tap Stop':l.v?'How long it takes depends on the sensor':'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
+    var t=on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
     var dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,t,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
     if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);
       var r=$('.pge-run',el);if(r._on!==on){r._on=on;r.innerHTML=pgeI(on?'square':'play')+(on?'Stop':'Play');r.classList.toggle('stop',on)}r.disabled=dis;
@@ -251,7 +316,7 @@
       $('[data-a=undo]',el).disabled=!(ws&&ws.getUndoStack().length);$('[data-a=redo]',el).disabled=!(ws&&ws.getRedoStack().length)}
     if(!ws) return;
     // light up what runs now; if the blocks were changed since it started, the old numbers no longer fit and nothing lights up
-    if(on&&PGE.R!==S.play.pg){PGE.R=S.play.pg;PGE.map=JSON.stringify(pgOf(q))===PGE.R.sig?PGE.ids.slice():[]}
+    if(on&&PGE.R!==S.play.pg){PGE.R=S.play.pg;PGE.map=S.play.test?S.play.test.ids:JSON.stringify(pgOf(q))===PGE.R.sig?PGE.ids.slice():[]}
     var lit=on?n.ids.map(function(i){return PGE.map[i]}).filter(Boolean):[];if(!on) PGE.R=null;
     if(lit.join()!==PGE.lit.join()){PGE.lit.concat(lit).forEach(function(id){var b=ws.getBlockById(id);if(b) b.getSvgRoot().classList.toggle('now',lit.indexOf(id)>=0)});PGE.lit=lit;
       var nw=Date.now();if(lit.length&&nw-(PGE.touch||0)>2500&&nw-(PGE.sc||0)>500){PGE.sc=nw;pgeShow(ws.getBlockById(lit[0]))}}}
@@ -263,8 +328,14 @@
       off=function(){clearTimeout(tm);K.forEach(function(k){window.removeEventListener(k,eat,true)});window.removeEventListener('pointerdown',off,true)};
     K.forEach(function(k){window.addEventListener(k,eat,true)});window.addEventListener('pointerdown',off,true);tm=setTimeout(off,600)}
   function pgeList(f){var s=document.createElement('select');s.setAttribute('aria-label',f.ttl||'Choose');
-    f.getOptions(false).forEach(function(q){var o=document.createElement('option'),c=+q[1];o.value=q[1];o.textContent=f.t_==='ch'&&c>=0?tagOf(c)+' \u00b7 '+tkName(c):String(q[0]).charAt(0).toUpperCase()+String(q[0]).slice(1);s.appendChild(o)});
+    f.getOptions(false).forEach(function(q){var o=document.createElement('option'),c=+q[1];o.value=q[1];o.textContent=f.t_==='ch'&&c>=0?tagOf(c)+' \u00b7 '+tkName(c):f.un?q[0]+(f.name==='J'?pgeKind(q[1]):''):String(q[0]).charAt(0).toUpperCase()+String(q[0]).slice(1);s.appendChild(o)});
     s.value=f.getValue();s.addEventListener('change',function(){if(PGE.ws) f.setValue(s.value)});feedback('tap');pkOpen(s)}
+  function pgeKind(v){try{return JSON.parse(v).some(function(e){return e[5]})?' \u00b7 Car':' \u00b7 Tank'}catch(_){return ''}}
+  function pgeTxt(f){if(!PGE.ws) return;feedback('tap');pkClose();var ov=document.createElement('div');ov.className='pk-ov';
+    ov.innerHTML='<div class="pk-sh pgn" role="dialog" aria-modal="true" aria-label="Message"><div class="pk-gr" aria-hidden="true"></div><h3>Message</h3><input class="pgn-t" type="text" maxlength="30" autocomplete="off" aria-label="Message"><button type="button" class="btn pri pgn-ok">Done</button></div>';
+    var sh=ov.firstChild,inp=$('.pgn-t',sh);inp.value=f.getValue();var close=function(){ov.remove()};
+    inp.addEventListener('input',function(){if(PGE.ws) f.setValue(pgText(inp.value)||'Tap to go on')});inp.addEventListener('focus',function(){inp.select()});inp.addEventListener('keydown',function(e){if(e.key==='Enter') close()});
+    ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.pgn-ok')) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)}
   function pgeNum(f){var o=f.o_,ws=PGE.ws,E=Blockly.Events,grp='n'+Date.now(),b=f.getSourceBlock(),c=b&&b.getField('C'),ch=c?+c.getValue():-1;if(!ws) return;feedback('tap');pkClose();
     var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh pgn" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><div class="pgn-v"><button type="button" data-d="-1" aria-label="Less">'+pgeI('minus')+'</button><label><input type="text" autocomplete="off"><span></span></label><button type="button" data-d="1" aria-label="More">'+pgeI('plus')+'</button></div><input class="pgn-r" type="range"><div class="pgn-c"></div><button type="button" class="btn pri pgn-ok">Done</button></div>';
     var sh=ov.firstChild,ttl=o.t+(ch>=0&&o.t!=='Distance'?' \u00b7 '+tagOf(ch)+' '+tkName(ch):'');$('h3',sh).textContent=ttl;sh.setAttribute('aria-label',ttl);

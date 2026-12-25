@@ -1743,6 +1743,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> mk6.findEnds(h, port));
         }
 
+        /** Build 350: LEGO hubs: the next push on this port turns the motor by this many degrees; 0 forgets it. */
+        @JavascriptInterface
+        public void hubTurn(int h, int port, int degrees) {
+            if (h < 0 || h > 5 || port < 0 || port > 5 || degrees < 0 || degrees > 3600) return;
+            runOnUiThread(() -> mk6.turnBy(h, port, degrees));
+        }
+
         /** Build 309: Mi Robot Builder: one-second drive test (X forward, Y in the middle). False when it can't run now. */
         @JavascriptInterface
         public boolean hubTest(int h) {

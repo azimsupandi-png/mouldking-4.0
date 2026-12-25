@@ -324,6 +324,12 @@ final class HubLink {
         if (hh != null) hh.findEnds(port);
     }
 
+    /** Build 350: a turn by degrees on a LEGO motor (h = position of the hub in the hub list; 0 degrees forgets it). */
+    void turnBy(int h, int port, int degrees) {
+        DirectHub hh = hallAt(h);
+        if (hh != null) hh.turnBy(port, degrees);
+    }
+
     /** Build 309: the Mi Robot Builder drive test (h = position of the hub in the hub list). False when it can't run now. */
     boolean test(int h) {
         DirectHub hh = hallAt(h);
