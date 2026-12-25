@@ -18,13 +18,15 @@
 .pg .blocklyToolbox,.pg .blocklyToolboxDiv{background:#171b22!important;color:#e8e8ea!important}
 .pg .blocklyFlyoutBackground{fill:#1b212a!important;fill-opacity:1!important}
 .pg .blocklyToolboxCategoryContainer{outline:none}
-.pg .blocklyToolboxCategory{height:56px!important;min-width:58px;margin:4px 2px!important;padding:4px 6px!important;border:0!important;border-radius:12px;display:flex!important;align-items:center;justify-content:center;background:none!important}
+.pg .blocklyToolboxCategory{height:56px!important;min-width:0;width:100%;margin:4px 0!important;padding:4px 2px!important;border:0!important;border-radius:12px;display:flex!important;align-items:center;justify-content:center;background:none!important}
 .pg .blocklyToolboxCategory.blocklyToolboxSelected{background:#2a313d!important}
-.pg .blocklyTreeRowContentContainer,.pg .blocklyToolboxCategory>div{display:flex!important;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+.pg .blocklyTreeRowContentContainer{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:3px;pointer-events:none}
 .pg .pgc{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff}
 .pg .pgc .ic{width:17px;height:17px}
 .pg .blocklyToolboxCategoryLabel,.pg .blocklyTreeLabel{font:600 12px var(--f-body)!important;color:#e8e8ea!important;padding:0!important;margin:0!important}
-.pg .blocklyToolboxCategoryGroup{display:flex;flex-direction:row;flex-wrap:nowrap}
+.pg .blocklyToolboxCategoryGroup{display:flex;flex-direction:row;flex-wrap:nowrap;width:100%}.pg:not(.land) .blocklyToolboxCategoryContainer{flex:1 1 0;min-width:0}.pg.land .blocklyToolbox{width:70px}
+.pg-ti{font-size:13px;color:#b9bec7;padding:0 8px;white-space:nowrap}.pg-ti b{color:#ffd84a}
+.pg.land .pg-foot{display:none}
 .pg.land .blocklyToolboxCategoryGroup{flex-direction:column}
 .pg.land .blocklyToolboxCategory{height:auto!important;min-height:48px;margin:2px 3px!important}
 .pg.land .pgc{width:24px;height:24px}
