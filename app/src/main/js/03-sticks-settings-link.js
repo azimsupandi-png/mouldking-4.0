@@ -2,7 +2,7 @@
   var TILT={g:[0,0],has:false,zero:null,ang:null,deg:0}, BD_TILT={cur:null};
   window.onTilt=function(x,y,ang){TILT.g=[+x||0,+y||0];TILT.has=true;TILT.ang=ang;};
   function gyroAny(){return !!(C.board&&C.board.some(function(o){return o.k==='st'&&o.gy}))}
-  function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)))}catch(e){}} }
+  function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&PGE.see&&PGE.see.tilt)))}catch(e){}} }
   if(typeof window.addEventListener==='function'){
     window.addEventListener('devicemotion',function(e){
       var a=e&&e.accelerationIncludingGravity;
@@ -614,17 +614,17 @@
     if(p.seen&&now-p.seen>2500){stopPlay(true);toast('Program stopped: the app was paused.',4000);return}
     var R=p.pg,i,dt=p.seen?now-p.seen:0,why;p.seen=now;
     // build 347: a program that uses a sensor never runs on without its reading
-    if(R.sen.length&&(why=pgSenWhy(R.sen))){progLost(why);return}
+    if(R.sen.length&&(why=pgSenWhy(R.sen))){progLost(why,false,R.sn[R.sen.bad]);return}
     if(R.tilt){
       if(TILT.g!==R.gl){R.gl=TILT.g;R.tw=0}else R.tw+=Math.min(100,dt);
       if(R.gl===R.g0){ // the first tilt reading is on its way: the clock waits, motors at 0
-        if(R.tw>1500){progLost('This phone gives no tilt reading.',true);return}
+        if(R.tw>1500){progLost('This phone gives no tilt reading.',true,R.tn);return}
         p.start+=dt;for(i=0;i<NMAX;i++) setT(i,0,false,true);return}
-      if(R.tw>1000){progLost('The phone tilt reading stopped.');return}}
+      if(R.tw>1000){progLost('The phone tilt reading stopped.',false,R.tn);return}}
     var el=now-p.start;
     if(el<0){for(i=0;i<NMAX;i++) setT(i,0,false,true);return}
     var T=el/1000*R.sp;pgStep(R,T,now);
-    if(R.turns.length&&(why=pgTurns(R,T,now))){progLost(why);return}
+    if(R.turns.length&&(why=pgTurns(R,T,now))){progLost(why,false,R.bad);return}
     if(R.done&&T>=R.end-1e-9){stopPlay(true);if(window.mk6PadEv) window.mk6PadEv('seq');return}
     for(i=0;i<NMAX;i++) setT(i,isActive(i)?pgVal(R,i,T):0,false,true);
     pgtPaint();pgBar();
@@ -637,13 +637,13 @@
   function pgTurns(R,T,now){var why='',inf=null;
     R.turns=R.turns.filter(function(t){var nm=tagOf(t.c)+' '+C.ch[t.c].name,gone=t.th.dead||R.act[t.c]!==t.a;
       if(gone){pgTurnOff(t);if(!t.th.dead) t.th.at=T;return false}
-      if(!t.st){if(!(NB&&NB.hubTurn)){why='Turning by degrees works in the Android app.';return true}t.st=1;t.at=now;pgTurnAsk(t,Math.abs(t.v));return true}
+      if(!t.st){if(!(NB&&NB.hubTurn)){why=(R.bad=t.n,'Turning by degrees works in the Android app.');return true}t.st=1;t.at=now;pgTurnAsk(t,Math.abs(t.v));return true}
       if(!inf) try{inf=JSON.parse(NB.hubInfo()||'[]')}catch(_){inf=[]}
       var d=inf[hallIdx(t.c)],n=d&&Array.isArray(d.tn)?d.tn[t.c%PER]:-1;
-      if(t.st===1){if(n===2){t.st=2;t.at=now;t.a.p=t.p}else if(n===5||now-t.at>2000) why=nm+' cannot turn by degrees now.';return true}
+      if(t.st===1){if(n===2){t.st=2;t.at=now;t.a.p=t.p}else if(n===5||now-t.at>2000) why=(R.bad=t.n,nm+' cannot turn by degrees now.');return true}
       if(n===4){delete R.act[t.c];t.th.at=T;t.st=0;return false}
       if(n===3) t.on=1;
-      if((t.on&&n!==3&&n!==-1)||now-t.at>3000+Math.abs(t.v)/Math.abs(t.p)*400) why=nm+' did not reach '+t.v+'\u00b0. It may be stuck.';
+      if((t.on&&n!==3&&n!==-1)||now-t.at>3000+Math.abs(t.v)/Math.abs(t.p)*400) why=(R.bad=t.n,nm+' did not reach '+t.v+'\u00b0. It may be stuck.');
       return true});
     return why}
   // the bar a program shows while it waits for a tap: Stop is always beside Continue
@@ -653,14 +653,14 @@
       b.addEventListener('click',function(e){var x=e.target.closest('button');if(!x||!S.play||!S.play.pg) return;noteInput();if(x.classList.contains('s')){stopPlay(true);feedback('ok')}else{pgTapGo(S.play.pg);feedback('tap');pgBar()}pgtPaint();if(PGE.el) pgePaint()});
       document.body.appendChild(b);feedback('tap')}
     if(b._th!==th){b._th=th;$('b',b).textContent=th.leaf.tx||'Tap to go on';$('small',b).textContent=(S.play.rec.name||'Program')+' is waiting'}}
-  function progLost(why,no){stopPlay(true);feedback('warn');toast((no?'Program not started. ':'Program stopped. ')+why,6000);if(PGE&&PGE.el) pgePaint()}
+  function progLost(why,no,n){var p=S.play,ids=p&&pgeIds(p.seq,p.test,p.pg);stopPlay(true);pgeBad(ids,n);feedback('warn');toast((no?'Program not started. ':'Program stopped. ')+why,6000);if(PGE&&PGE.el) pgePaint()}
   // the app left the screen: a program never goes on by itself in the background
   document.addEventListener('visibilitychange',function(){if(document.hidden&&S.play&&S.play.pg) stopPlay(true)});
   // what the running program is doing, for its tile and the editor: {t text, ids blocks, f 0..1 or -1}
   function progNow(name){var p=S.play;if(!p||!p.pg) return null;var now=performance.now(),el=now-p.start;
     if(el<0) return {t:'Starts in '+Math.ceil(-el/1000)+' s',ids:[],f:-1,w:1};
     var n=pgNow(p.pg,el/1000*p.pg.sp,now),t=n.on.length===1&&name?tagOf(n.on[0])+' '+C.ch[n.on[0]].name:n.on.slice(0,3).map(tagOf).join(' + ')+(n.on.length>3?' +'+(n.on.length-3):'');
-    return {t:n.tap?'Waiting for your tap':t||(n.wait?'Waiting':'Checking'),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
+    return {t:(n.tap?'Waiting for your tap':t||(n.wait?'Waiting':'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
   function stepRecord(now){
     if(!S.rec) return;
     var el=now-S.rec.start;
@@ -1143,9 +1143,9 @@
     if(S.play||S.rec||S.estop||!pgHas(sq)) return;
     // build 350: test = {pg one block or the rest from a block, ids, t words}: the same way to start, the same stops
     var pg=test?test.pg:pgOf(sq),l=pgLen(pg),nd=pgNeeds(pg,id);
-    if(nd.why){feedback('warn');toast('Program not started. '+nd.why,6000);return false}
+    if(nd.why){feedback('warn');toast('Program not started. '+nd.why,6000);pgeBad(pgeIds(id,test),nd.n);return false}
     // build 347: every way to start a program comes through here: no sensor reading, no start
-    if(nd.sen.length){if(S.connected){LG.nextAt=0;lgPoll()}var why=pgSenWhy(nd.sen);if(why){feedback('warn');toast('Program not started. '+why,6000);return false}}
+    if(nd.sen.length){if(S.connected){LG.nextAt=0;lgPoll()}var why=pgSenWhy(nd.sen);if(why){feedback('warn');toast('Program not started. '+why,6000);pgeBad(pgeIds(id,test),nd.sn[nd.sen.bad]);return false}}
     startPlay({id:sq.id,name:sq.name,dur:l.inf||l.v?0:Math.max(1,l.s*1000/(sq.speed||1)),pts:[]},{seq:id,pg:pg,speed:sq.speed,delay:test?0:sq.delay,test:test||null});
   }
   function syncSeq(){
@@ -1176,11 +1176,12 @@
   seqReps.addEventListener('change',function(){var c=seqCur();if(c){c.reps=pickOf(seqReps.value,[1,2,3,5,10],1);save()}});
   seqSpeed.addEventListener('change',function(){var c=seqCur();if(c){c.speed=pickOf(seqSpeed.value,[0.5,0.75,1,1.5,2],1);save();paintSeqInfo()}});
   seqDelay.addEventListener('change',function(){var c=seqCur();if(c){c.delay=pickOf(seqDelay.value,[0,1,2,3,5,10],0);save()}});
-  $('#seqNew').addEventListener('click',function(){
+  $('#seqNew').addEventListener('click',function(){feedback('tap');pgxOpen()});
+  function seqAdd(){
     if(C.seq.length>=MAX_SEQ) return;
     var n={id:uid(),name:'Program '+(C.seq.length+1),loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:activeIdx().slice(0,4),z:null,mk:[]}};
-    C.seq.push(n);seqCur_=n.id;save();syncSeq();
-  });
+    C.seq.push(n);seqCur_=n.id;save();syncSeq();return n;
+  }
   $('#seqDup').addEventListener('click',function(){
     var c=seqCur();if(!c||C.seq.length>=MAX_SEQ) return;
     var n=JSON.parse(JSON.stringify(c));n.id=uid();n.name=(c.name+' copy').slice(0,24);

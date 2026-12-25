@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:351,items:[["new","Program: hold any block and tap Info. It shows what the block does, how it works step by step with the values you set, an example, and which hub or sensor it needs."],["new","Program, new blocks: repeat until, if with two sensors (and, or), a counter (set count, count +1, count reaches), and distance under or over."],["new","Program: a block that keeps a program from starting, or that stops it, gets a red edge."],["new","Program: the distance, colour and tilt your sensors see now show under the blocks, green when a block's condition is met."],["new","+ New: start from a ready program and change it, or from a blank one."]]},
     {b:350,items:[["new","Program, new blocks: drive two wheels with one block, wait until a sensor or a tilt, wait for your tap, power that changes little by little, run another program, and turn a LEGO motor by degrees."],["new","Program: \u201cwhen\u201d starts blocks by itself when the phone tilts or a LEGO sensor sees something, while the program runs."],["new","Program: hold a block to run only that block, or to run from there."]]},
     {b:349,items:[["fix","Block editor: the boxes on a block (channel, power, time, light) open and stay open when tapped. The sheet used to close again at once, because the end of the same tap landed on it."]]},
     {b:348,items:[["fix","Block editor: a block you touch, hold or drag no longer turns solid yellow. It keeps its colours and boxes and gets a thin white edge."],["better","The long-press menu (Duplicate, Delete Block) has the app's dark look and rows that are easier to tap."]]},
@@ -1243,7 +1244,7 @@
   (function(){
     var r=$('#dtRec');if(r) r.addEventListener('click',function(){v2Go('d-rec')});
     var t=$('#dtTilt');if(t) t.addEventListener('click',function(){v2Go('m-tilt')});
-    var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length){var n=$('#seqNew');if(n&&!n.disabled) n.click()}v2Go('d-seq')});
+    var q=$('#dtSeq');if(q) q.addEventListener('click',function(){if(!C.seq.length){var n=$('#seqNew');if(n&&!n.disabled) seqAdd()}v2Go('d-seq')});
   })();
 
   // ---- build 203 · 5: when the hub link drops, try again up to 5 times with a countdown (motors stay at 0) ----
