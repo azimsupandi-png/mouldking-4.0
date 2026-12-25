@@ -1860,7 +1860,11 @@ try{
       function from(e){var p=pt(e);var x=Math.max(-100,Math.min(100,(p.x-cx)/MV*100)),y=Math.max(-100,Math.min(100,-(p.y-cy)/MV*100));var jx=it.jc&&it.jc.ax;if(jx==='x') y=0;if(jx==='y') x=0;return [x,y]}
       function send(x,y){noteInput();delete RAMP[it.c];delete RAMP[it.d];var sh=jshape(x/100,y/100,it.jc),a=sh[0],b=sh[1];if(it.m==='tank'){a=clamp(sh[1]+sh[0],-1,1);b=clamp(sh[1]-sh[0],-1,1)}setT(it.c,a*100*z(),false);setT(it.d,b*100*z(),false)}
       svg.style.touchAction='none';
-      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||S.play) return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(_){}var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
+      // build 353 (Azim): only a touch that lands inside the silver frame (its round corners too) drives the pad. The LED rails, the
+      // letters and the empty space around it do nothing by themselves, so a slide there changes the pair (swPairs) and the knob stays still.
+      var FX=X0-6,FY=Y0-6,FW=W+12,FH=H+12,FR=22;
+      svg.__in=function(e){var p=pt(e),qx=Math.max(FX+FR-p.x,p.x-(FX+FW-FR),0),qy=Math.max(FY+FR-p.y,p.y-(FY+FH-FR),0);return qx*qx+qy*qy<=FR*FR};
+      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||S.play||!svg.__in(e)) return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(_){}var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
       svg.addEventListener('pointermove',function(e){if(e.pointerId!==pid) return;var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
       ['pointerup','pointercancel'].forEach(function(ev){svg.addEventListener(ev,function(e){if(e.pointerId!==pid) return;pid=null;if(!it.hd){send(0,0);stkEnd(pse,0)}})});
       var sx=0,sy=0;
@@ -6924,10 +6928,14 @@ try{
     var dg=document.createElement('div');dg.className='dialdots';
     prs.forEach(function(pr,qi){var di=document.createElement('i');if(qi===cur) di.className='on';di.title=tagOf(pr[0])+(pr[1]>=0?'+'+tagOf(pr[1]):'');if(qi>0&&((pr[0]/PER)|0)!==((prs[qi-1][0]/PER)|0)) di.style.marginLeft='6px';dg.appendChild(di)});
     el.appendChild(dg);
-    var sx=null,sy=0;el.style.touchAction='pan-y';
-    el.addEventListener('pointerdown',function(e){if(bdEditing||(e.target.closest&&e.target.closest(ctl))){sx=null;return}sx=e.clientX;sy=e.clientY});
+    // build 353: on the XY pad only the silver frame is the control (svg.__in); a slide on the LED rails or the empty space beside it is a swipe.
+    // One finger makes the swipe, and none starts while another finger holds the control.
+    var sx=null,sy=0,sid=null,cid=null;el.style.touchAction='pan-y';
+    el.addEventListener('pointerdown',function(e){var c=e.target.closest&&e.target.closest(ctl);if(c&&c.__in&&!c.__in(e)) c=null;
+      if(c) cid=e.pointerId;
+      if(bdEditing||c||(cid!==null&&cid!==e.pointerId&&GPD[cid])){sx=null;return}sx=e.clientX;sy=e.clientY;sid=e.pointerId});
     el.addEventListener('pointerup',function(e){
-      if(sx===null) return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+      if(sx===null||e.pointerId!==sid) return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
       if(Math.abs(dx)>36&&Math.abs(dx)>1.6*Math.abs(dy)&&!S.estop&&!S.play){
         if([it.c,it.d].some(function(c){return c>=0&&Math.abs(rt.t[c]||0)>1})&&!it.hold&&!it.hd) return;
         var nx=(cur+(dx<0?1:prs.length-1))%prs.length,np=prs[nx];
@@ -12577,6 +12585,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:353,items:[["fix","XY pad: only a touch inside the silver frame moves it. With Swipe to other pairs on, a slide outside the frame changes the channels and the knob stays still."]]},
     {b:352,items:[["new","Program, new blocks: until with a time limit, end the program, a wait of a different length each time, a motor that follows the tilt of the phone, and a LEGO motor that is stuck."],["new","Program: hold a block and tap Turn off this block. It turns grey and is skipped, without deleting it. Hold it again to turn it back on."]]},
     {b:351,items:[["new","Program: hold any block and tap Info. It shows what the block does, how it works step by step with the values you set, an example, and which hub or sensor it needs."],["new","Program, new blocks: repeat until, if with two sensors (and, or), a counter (set count, count +1, count reaches), and distance under or over."],["new","Program: a block that keeps a program from starting, or that stops it, gets a red edge."],["new","Program: the distance, colour and tilt your sensors see now show under the blocks, green when a block's condition is met."],["new","+ New: start from a ready program and change it, or from a blank one."]]},
     {b:350,items:[["new","Program, new blocks: drive two wheels with one block, wait until a sensor or a tilt, wait for your tap, power that changes little by little, run another program, and turn a LEGO motor by degrees."],["new","Program: \u201cwhen\u201d starts blocks by itself when the phone tilts or a LEGO sensor sees something, while the program runs."],["new","Program: hold a block to run only that block, or to run from there."]]},

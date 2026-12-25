@@ -651,7 +651,11 @@
       function from(e){var p=pt(e);var x=Math.max(-100,Math.min(100,(p.x-cx)/MV*100)),y=Math.max(-100,Math.min(100,-(p.y-cy)/MV*100));var jx=it.jc&&it.jc.ax;if(jx==='x') y=0;if(jx==='y') x=0;return [x,y]}
       function send(x,y){noteInput();delete RAMP[it.c];delete RAMP[it.d];var sh=jshape(x/100,y/100,it.jc),a=sh[0],b=sh[1];if(it.m==='tank'){a=clamp(sh[1]+sh[0],-1,1);b=clamp(sh[1]-sh[0],-1,1)}setT(it.c,a*100*z(),false);setT(it.d,b*100*z(),false)}
       svg.style.touchAction='none';
-      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||S.play) return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(_){}var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
+      // build 353 (Azim): only a touch that lands inside the silver frame (its round corners too) drives the pad. The LED rails, the
+      // letters and the empty space around it do nothing by themselves, so a slide there changes the pair (swPairs) and the knob stays still.
+      var FX=X0-6,FY=Y0-6,FW=W+12,FH=H+12,FR=22;
+      svg.__in=function(e){var p=pt(e),qx=Math.max(FX+FR-p.x,p.x-(FX+FW-FR),0),qy=Math.max(FY+FR-p.y,p.y-(FY+FH-FR),0);return qx*qx+qy*qy<=FR*FR};
+      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||S.play||!svg.__in(e)) return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(_){}var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
       svg.addEventListener('pointermove',function(e){if(e.pointerId!==pid) return;var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
       ['pointerup','pointercancel'].forEach(function(ev){svg.addEventListener(ev,function(e){if(e.pointerId!==pid) return;pid=null;if(!it.hd){send(0,0);stkEnd(pse,0)}})});
       var sx=0,sy=0;

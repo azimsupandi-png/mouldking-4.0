@@ -8769,10 +8769,91 @@ async def t_b318_uni(b):
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 
+async def t_b353_frame(b):
+    """Build 353 (Azim, Dec 26): a touch outside the XY pad's silver frame never moves the knob or sends power; with Swipe to
+    other pairs on, a slide there changes the pair. A drag that starts inside goes on past the frame. Real touch events."""
+    STATE = ("(()=>{const w=document.querySelector('#boardGrid .bdw[data-k=xy]'),k=w.querySelector('g.xy-kn').getAttribute('transform').match(/[-\\d.]+/g).map(Number);"
+             "return {k:[k[0]-158,k[1]-112],c:__t.C.board.find(x=>x.k==='xy').c,mx:window.__mx||0,y:scrollY}})()")
+    for W, H in ((924, 413), (413, 924), (873, 393), (393, 873), (310, 690)):
+        tag = '353 %dx%d' % (W, H)
+        ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=2, has_touch=True, is_mobile=True)
+        pg = await ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.add_init_script(STUB)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+        cdp = await ctx.new_cdp_session(pg)
+        async def tch(kind, pts):
+            await cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, x, y in pts]})
+        async def show(it):
+            await pg.evaluate("""([a,d])=>{__t.C.layout='board';__t.C.dash=d;__t.C.zone=100;__t.C.board=__t.cleanBoard(a);__t.syncBoard();onHubState('ready');mk6Go('drive');window.scrollTo(0,0)}""",
+                              [[it, {'k': 'j', 'c': 4, 'd': 5, 'm': 'axis', 'w': 1}], W > H])
+            await pg.wait_for_timeout(900)
+            await pg.evaluate("document.querySelector('#boardGrid .bdw[data-k=xy]').scrollIntoView({block:'center'});if(!window.__mxi) window.__mxi=setInterval(()=>{window.__mx=Math.max(window.__mx||0,...[0,1,2,3].map(c=>Math.abs(__t.rt.t[c]||0)))},4)")
+            await pg.wait_for_timeout(200)
+            await pg.evaluate("window.__mx=0")
+            return await pg.evaluate("""(()=>{const s=document.querySelector('#boardGrid svg.xwv[data-k=xy]'),b=s.getBoundingClientRect(),m=s.getScreenCTM(),P=(x,y)=>{const p=s.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(m);return [q.x,q.y]};
+              const j=document.querySelector('#boardGrid .pad'),jr=j&&j.getBoundingClientRect();
+              return {b:[b.left,b.top,b.right,b.bottom],f0:P(52,6),f1:P(264,218),c:P(158,112),u:m.a,j:jr?[jr.left+jr.width/2,jr.top+jr.height/2,jr.width]:null}})()""")
+        async def slide(x0, y0, x1, y1):
+            await tch('touchStart', [(1, x0, y0)])
+            for k in range(1, 7):
+                await tch('touchMove', [(1, x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6)]); await pg.wait_for_timeout(16)
+            mid = await pg.evaluate(STATE)
+            await tch('touchEnd', []); await pg.wait_for_timeout(500)
+            return mid, await pg.evaluate(STATE)
+        still = lambda s: abs(s['k'][0]) < .5 and abs(s['k'][1]) < .5 and s['mx'] == 0
+        for nm, extra in (('rails on', {}), ('rails off', {'nr': 1})):
+            it = dict({'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'sw': 1}, **extra)
+            # slide from each side outside the frame
+            q = await show(it); X0, Y0 = q['f0']; X1, Y1 = q['f1']; L, T, R, B = q['b']; cy = q['c'][1]; cx = q['c'][0]
+            sides = {'left': (X0 - 4, cy, X0 - 4 + 70, cy), 'right': (X1 + 3, cy, X1 + 3 - 70, cy), 'below': (cx + 35, Y1 + 5, cx - 35, Y1 + 5), 'above': (cx + 35, Y0 - 3, cx - 35, Y0 - 3),
+                     'corner': (X1 - 1.5 * q['u'], Y1 - 1.5 * q['u'], X1 - 75, Y1)}
+            for side, (x0, y0, x1, y1) in sides.items():
+                if side != 'corner' and not (L < x0 < R and T < y0 < B): continue
+                await show(it); mid, end = await slide(x0, y0, x1, y1)
+                check('%s %s: a slide that starts %s the frame changes the pair, knob still, power 0' % (tag, nm, side), still(mid) and still(end) and (end['c'] not in (0, 2) if side == 'left' else end['c'] == 2), [mid, end])
+        # swipe off: outside does nothing at all
+        q = await show({'k': 'xy', 'c': 0, 'd': 1, 'w': 1}); X0, X1, cy, cx = q['f0'][0], q['f1'][0], q['c'][1], q['c'][0]
+        mid, end = await slide(X0 - 5, cy, cx + 40, cy)
+        check(tag + ' swipe off: a slide from outside does nothing, even over the pad', still(mid) and still(end) and end['c'] == 0, [mid, end])
+        # inside, out past the frame and on
+        q = await show({'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'sw': 1}); X1, cy, cx = q['f1'][0], q['c'][1], q['c'][0]
+        await tch('touchStart', [(1, cx, cy)]); await tch('touchMove', [(1, cx + 33 * q['u'], cy)]); await pg.wait_for_timeout(120)
+        a = await pg.evaluate("[Math.round(__t.rt.t[0]),Math.round(__t.rt.t[1])]")
+        await tch('touchMove', [(1, X1 + 12, cy)]); await pg.wait_for_timeout(120); c = await pg.evaluate("[Math.round(__t.rt.t[0]),Math.round(__t.rt.t[1])]")
+        await tch('touchMove', [(1, X1 + 12, cy - 33 * q['u'])]); await pg.wait_for_timeout(120); d = await pg.evaluate("[Math.round(__t.rt.t[0]),Math.round(__t.rt.t[1])]")
+        await tch('touchEnd', []); await pg.wait_for_timeout(500); e = await pg.evaluate("[Math.round(__t.rt.t[0]),Math.round(__t.rt.t[1]),__t.C.board[0].c]")
+        check(tag + ': a drag that starts inside drives on past the frame, stops when let go, pair unchanged', abs(a[0] - 50) <= 2 and c == [100, 0] and d[0] == 100 and abs(d[1] - 50) <= 2 and e == [0, 0, 0], [a, c, d, e])
+        # a press just inside the frame still drives
+        q = await show({'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'sw': 1})
+        await tch('touchStart', [(1, q['f1'][0] - 3 * q['u'], q['c'][1])]); await pg.wait_for_timeout(120); a = await pg.evaluate("[Math.round(__t.rt.t[0]),Math.round(__t.rt.t[1])]"); await tch('touchEnd', []); await pg.wait_for_timeout(400)
+        check(tag + ': a press on the frame itself still drives', a == [100, 0], a)
+        # the pad held at its centre by one finger, a second finger slides beside it: the pair must not change under the first
+        q = await show({'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'sw': 1}); x0, cx, cy = q['f0'][0] - 5, q['c'][0], q['c'][1]
+        await tch('touchStart', [(1, cx, cy)]); await tch('touchStart', [(1, cx, cy), (2, x0, cy)])
+        for k in range(1, 6): await tch('touchMove', [(1, cx, cy), (2, x0 + 14 * k, cy)])
+        await tch('touchEnd', [(1, cx, cy)]); await pg.wait_for_timeout(100); await tch('touchEnd', []); await pg.wait_for_timeout(400)
+        r = await pg.evaluate("[__t.C.board[0].c,__t.rt.t[0]||0]")
+        check(tag + ': no pair change while another finger holds the pad', r == [0, 0], r)
+        # another widget held (Joystick, E and F) while a finger slides beside the pad (both on the screen: sideways)
+        if W > H:
+            q = await show({'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'sw': 1}); jx, jy, jw = q['j']; x0, cy = q['f1'][0] + 4, q['c'][1]
+            h = (1, jx, jy - jw * .3)
+            await tch('touchStart', [(1, jx, jy)]); await tch('touchMove', [h]); await tch('touchStart', [h, (2, x0, cy)])
+            for k in range(1, 6): await tch('touchMove', [h, (2, x0 - 14 * k, cy)]); await pg.wait_for_timeout(16)
+            held = await pg.evaluate("Math.max(Math.abs(__t.rt.t[4]||0),Math.abs(__t.rt.t[5]||0))"); s1 = await pg.evaluate(STATE)
+            await tch('touchEnd', [h]); await pg.wait_for_timeout(150)
+            held2 = await pg.evaluate("Math.max(Math.abs(__t.rt.t[4]||0),Math.abs(__t.rt.t[5]||0))")
+            await tch('touchEnd', []); await pg.wait_for_timeout(500); s2 = await pg.evaluate(STATE)
+            check(tag + ': with the Joystick held, a slide beside the pad changes the pair and the Joystick keeps driving', held > 20 and abs(held - held2) < 3 and still(s1) and s2['c'] == 2, [held, held2, s1, s2])
+        check(tag + ': no page errors', not errs, errs[:3])
+        await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
             k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]
         if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168

@@ -675,10 +675,14 @@
     var dg=document.createElement('div');dg.className='dialdots';
     prs.forEach(function(pr,qi){var di=document.createElement('i');if(qi===cur) di.className='on';di.title=tagOf(pr[0])+(pr[1]>=0?'+'+tagOf(pr[1]):'');if(qi>0&&((pr[0]/PER)|0)!==((prs[qi-1][0]/PER)|0)) di.style.marginLeft='6px';dg.appendChild(di)});
     el.appendChild(dg);
-    var sx=null,sy=0;el.style.touchAction='pan-y';
-    el.addEventListener('pointerdown',function(e){if(bdEditing||(e.target.closest&&e.target.closest(ctl))){sx=null;return}sx=e.clientX;sy=e.clientY});
+    // build 353: on the XY pad only the silver frame is the control (svg.__in); a slide on the LED rails or the empty space beside it is a swipe.
+    // One finger makes the swipe, and none starts while another finger holds the control.
+    var sx=null,sy=0,sid=null,cid=null;el.style.touchAction='pan-y';
+    el.addEventListener('pointerdown',function(e){var c=e.target.closest&&e.target.closest(ctl);if(c&&c.__in&&!c.__in(e)) c=null;
+      if(c) cid=e.pointerId;
+      if(bdEditing||c||(cid!==null&&cid!==e.pointerId&&GPD[cid])){sx=null;return}sx=e.clientX;sy=e.clientY;sid=e.pointerId});
     el.addEventListener('pointerup',function(e){
-      if(sx===null) return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+      if(sx===null||e.pointerId!==sid) return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
       if(Math.abs(dx)>36&&Math.abs(dx)>1.6*Math.abs(dy)&&!S.estop&&!S.play){
         if([it.c,it.d].some(function(c){return c>=0&&Math.abs(rt.t[c]||0)>1})&&!it.hold&&!it.hd) return;
         var nx=(cur+(dx<0?1:prs.length-1))%prs.length,np=prs[nx];
