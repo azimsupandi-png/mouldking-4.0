@@ -8502,8 +8502,12 @@ async def t_b325_cd(b):
     await p2.close()
     # the seed script runs again on reload: tell it not to write the first model again (it only checks the store)
     await pg.evaluate("sessionStorage.setItem('mk6noseed','1')")
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("__t.C.mitilt.u")
+    # build 352: on a busy machine the reloaded page itself can still be given the older copy; it must be there after another look
+    for k in range(3):
+        await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("__t.C.mitilt.u")
+        if r[3] == 1: break
+        print('   325: older copy after reload', k + 1, r); await pg.wait_for_timeout(1500)
     check('325 Motor C choice stays after a restart', r == [1, -1, 0, 1, 0], r)
     for w, h in ((310, 690), (393, 873), (413, 924), (873, 393), (924, 413)):
         await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(300)

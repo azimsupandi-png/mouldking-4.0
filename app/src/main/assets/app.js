@@ -460,7 +460,7 @@ try{
   // after a stop or a turn-round the channel stays at 0 until the hub has let go (pgHeld), so the next block is not blocked too.
   function pgStuck(R,c){if(!pgStall(c)){if(R.sk) delete R.sk[c];return false}if(!R.sk) return true;
     var v=Math.sign(pgVal(R,c,R.T)),s=R.sk[c]||(R.sk[c]={v:v,rel:!v});if(v!==s.v) s.rel=true;return !s.rel}
-  function pgHeld(R,c){return !!(R.sk[c]&&R.sk[c].rel)}
+  function pgHeld(R,c){if(!R.sk[c]) return false;pgStuck(R,c);return !!(R.sk[c]&&R.sk[c].rel)}
   function pgStkUse(c){var R=S.play&&S.play.pg;return !!(R&&R.sen.some(function(x){return x[0]==='stk'&&x[1]===c}))}
   var PG_STK=20;
   function pgSenWhy(l){for(var i=0;i<l.length;i++){l.bad=i;if(l[i][0]==='stk'){var sw=pgStkWhy(l[i][1]);if(sw) return sw;continue}if(l[i][0]==='ang'){var aw=pgAngWhy(l[i][1]);if(aw) return aw;continue}
