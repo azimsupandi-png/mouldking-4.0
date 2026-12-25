@@ -1646,7 +1646,7 @@
     if(!b){var bi=document.querySelector('.bar-in');if(bi){b=document.createElement('button');b.type='button';b.id='kidBadge';b.className='kid-badge';
       b.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /><path d="M15 12h.01" /><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /><path d="M9 12h.01" /></svg><span></span>';
       b.addEventListener('click',function(){kidExit()});var pl=$('#v2Pill');bi.insertBefore(b,pl?pl.nextSibling:bi.firstChild)}}
-    if(b){b.hidden=!on;b.querySelector('span').textContent='Kids · '+(k.lim||40)+'%';b.setAttribute('aria-label','Kids mode, '+(k.lim||40)+'%. Tap to leave (PIN).')}
+    if(b){b.hidden=!on;b.querySelector('span').innerHTML='<i>Kids · </i>'+(+k.lim||40)+'%';b.setAttribute('aria-label','Kids mode, '+(k.lim||40)+'%. Tap to leave (PIN).')}
   }
   function kidClose(){if(KIDD.el){KIDD.el.remove();KIDD.el=null}}
   // a sheet with an optional power slider and a 4-digit PIN pad

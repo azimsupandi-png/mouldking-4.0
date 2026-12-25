@@ -8970,9 +8970,9 @@ async def t_b355_top(b):
         await pg.evaluate("document.querySelector('#v2Pill .ptx')._v2t=null"); await pg.wait_for_timeout(300)
         w0 = await pg.evaluate(R + "('#dRec')"); await tap(pg, '#dRec'); await pg.wait_for_timeout(1000)
         r = await pg.evaluate("[!!__t.S.rec,document.querySelector('#dRec span').textContent,document.getElementById('dRec').getAttribute('aria-pressed')]"); w1 = await pg.evaluate(R + "('#dRec')")
-        x = await pg.evaluate("(()=>{__t.S.rec.start-=12*60000+34000;return new Promise(r=>setTimeout(()=>{var s=document.querySelector('#dRec span').getBoundingClientRect(),b=document.getElementById('dRec').getBoundingClientRect(),h=document.querySelector('.bar').getBoundingClientRect();r([document.querySelector('#dRec span').textContent,s.left>=b.left-1&&s.right<=b.right+1,s.bottom<=h.bottom])},700))})()")
-        check('B355 a tap records: the time shows under the circle, the button keeps its place and size' + z, r[0] and r[1].startswith('0:0') and r[2] == 'true' and w0 == w1 and x[0].startswith('12:3') and x[1] and x[2], [r, w0, w1, x])
-        await pg.evaluate("__t.S.rec.start+=12*60000+34000"); await tap(pg, '#dRec'); check('B355 a second tap stops it' + z, await pg.evaluate("!__t.S.rec"), '')
+        x = await pg.evaluate("(()=>{__t.S.rec.start-=74000;return new Promise(r=>setTimeout(()=>{var s=document.querySelector('#dRec span').getBoundingClientRect(),b=document.getElementById('dRec').getBoundingClientRect(),h=document.querySelector('.bar').getBoundingClientRect();r([document.querySelector('#dRec span').textContent,s.left>=b.left-1&&s.right<=b.right+1,s.bottom<=h.bottom])},700))})()")
+        check('B355 a tap records: the time shows under the circle, the button keeps its place and size' + z, r[0] and r[1].startswith('0:0') and r[2] == 'true' and w0 == w1 and x[0].startswith('1:1') and x[1] and x[2], [r, w0, w1, x])
+        await pg.evaluate("__t.S.rec.start+=74000"); await tap(pg, '#dRec'); check('B355 a second tap stops it' + z, await pg.evaluate("!__t.S.rec"), '')
         r = await pg.evaluate("(()=>{var o=[];['home','models','settings','d-rec'].forEach(v=>{mk6Go(v);if(%s('#dRec')) o.push(v)});return o})()" % SEE); check('B355 Record shows on Drive only' + z, r == [], r)
         # Eco / Normal / Sport on Home
         await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(500)

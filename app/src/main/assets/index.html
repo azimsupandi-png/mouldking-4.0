@@ -2630,10 +2630,17 @@ html.dash .pgt{min-height:0}
 /* build 355: Record in the top bar, at its right end. Always 48 px wide: the time stands under the circle while it records,
    so the hub pill beside it never moves. Sideways the bar keeps its own Record button (#dbRec). */
 html #dRec{display:none}
-html[data-v=drive]:not(.dash) #dRec{display:inline-flex;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:0;width:48px;height:42px;padding:0;margin-right:-8px;font:700 12px/1 var(--f-body);font-variant-numeric:tabular-nums;color:var(--fg)}
+html[data-v=drive]:not(.dash) #dRec{display:inline-flex;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:0;width:48px;height:42px;padding:0;margin-right:-8px;font:700 12px/1 var(--f-body);font-variant-numeric:tabular-nums}
+#dRec{color:var(--fg)}
 #dRec[aria-pressed="true"]{color:#ff8a8a}
 #dRec .db-ri{width:30px;height:30px}
 #dRec[aria-pressed="true"] .db-ri{width:26px;height:26px}
+/* kids mode, upright Drive: the pill, the Kids badge and Record share the bar, so the badge shows only its face and the limit;
+   on a narrow screen the pill keeps its hub rings */
+html.kid[data-v=drive]:not(.dash) .kid-badge{padding:0 9px;margin-left:2px}
+html.kid[data-v=drive]:not(.dash) .kid-badge i{display:none}
+.kid-badge i{font-style:normal}
+@media (max-width:360px){html.kid[data-v=drive]:not(.dash) .v2-pill :is(.pbats,.psig){display:none!important}}
 .rp-pick{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--well);margin:0 0 12px}
 .rp-pick > .ic:first-child{color:#E24B4A;flex:none}
 .rp-pick select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:none;border:0;color:var(--fg);font:600 15px var(--f-body);min-height:50px;padding:0 24px 0 0}
