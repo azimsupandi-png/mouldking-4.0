@@ -25,11 +25,11 @@ async def main():
                 if par[t]<0: par[t]=x;pe[t]=e;q.append(t)
         nm=lambda k:S[N[k*nf+1]][:90];c=0
         for k in range(n):
-            if par[k]>=0 and 'blocklyToolboxCategory' in nm(k) and 'Detached' in nm(k) and c<9:
+            if 'blocklyToolboxCategoryContainer' in nm(k) and '<' in nm(k) and c<14:
                 c+=1;x=k;o=[]
                 while x and len(o)<16:
                     e=pe[x];o.append(nm(x)+' <-'+(str(E[e*ef+1]) if et[E[e*ef]] in('element','hidden') else S[E[e*ef+1]][:40]));x=par[x]
-                print('PTH',' || '.join(o))
+                print('PTH',par[k]>=0,nm(k),' || '.join(o),[ (et[E[e*ef]],nm(y)) for y in range(n) for e in range(st[y],st[y+1]) if E[e*ef+2]//nf==k][:6] if c in(1,2,5) else '')
         await ctx.close()
         ctx,pg=await g['page'](b,413,924,touch=True);await pg.goto(g['HTML']+'?mk6test');await pg.wait_for_function('window.mk6Ready===true');cdp=await ctx.new_cdp_session(pg)
         await pg.evaluate("__t.C.seq=[{id:'s1',name:'Dig',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[0],z:null,mk:[]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')");await pg.wait_for_timeout(400)
