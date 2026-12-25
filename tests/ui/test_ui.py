@@ -5822,8 +5822,9 @@ async def t_b250a(b):
     await pg.evaluate("document.getElementById('nhSum').click()"); await pg.wait_for_timeout(80)
     r = await pg.evaluate("(()=>{var w=document.getElementById('nhWeek'),s=w.querySelector('.nh-wkb span:last-child')||w.querySelector('.nh-wkb span');return [w.hidden,w.classList.contains('wk-grow'),getComputedStyle(s).animationName]})()")
     check('250 Home: week bars grow in when the week opens', r == [False, True, 'wkGrow'], r)
-    await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(60)
+    # watch the list before the page opens: on a slow machine the first card stepped in before a watcher added 60 ms later
     await pg.evaluate("window.__mo=[];new MutationObserver(m=>m.forEach(x=>{var e=x.target;if(e.classList.contains('mc-on')&&!e.__s){e.__s=1;var r=e.getBoundingClientRect();__mo.push([Math.round(r.top/20),Math.round(r.left)])}})).observe(document.getElementById('mList'),{subtree:true,attributes:true,attributeFilter:['class']})")
+    await pg.evaluate("mk6Go('models')")
     await pg.wait_for_timeout(1500)
     o = await pg.evaluate("__mo")
     r = await pg.evaluate("[document.querySelectorAll('#mList .mc-wait, #mList .mc-on').length,[...document.querySelectorAll('#mList .v2-mcard')].every(c=>+getComputedStyle(c).opacity===1)]")
