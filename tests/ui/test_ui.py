@@ -326,7 +326,7 @@ async def t_twelve(b):
     check('9 size: a widget can be made 2x1', 'w2' in r, r)
     # 10 gallery: picture cards and category tabs
     r = await pg.evaluate("var t=[...document.querySelectorAll('.v2-gtabs .btn')].find(b=>b.textContent==='Meters');t.click();[document.querySelectorAll('.bd-types .gt svg').length,[...document.querySelectorAll('.bd-types > .btn')].filter(b=>!b.hidden).length]")
-    check('10 gallery: 42 picture cards (build 251 adds Winch, Safety hold, Pedals, Fine step; 280 adds Tilt meter; 295 adds Real speed; 307 removes Switch (SPDT); 330/331 added Mi Horn, Sounds, Drums and Music, 333 removed them), Meters tab shows 11', r == [42, 11], r)
+    check('10 gallery: 43 picture cards (346 adds Program; build 251 adds Winch, Safety hold, Pedals, Fine step; 280 adds Tilt meter; 295 adds Real speed; 307 removes Switch (SPDT); 330/331 added Mi Horn, Sounds, Drums and Music, 333 removed them), Meters tab shows 11', r == [43, 11], r)
     await pg.evaluate("__ed()")
     # 8 model colour persists and tints the board
     await pg.evaluate("mk6Go('medit');document.querySelectorAll('#swatches .sw')[2].click()")
@@ -4554,7 +4554,7 @@ async def t_b226(b):
     check('226 empty drive tools show Record / + New / + Add pills', r == ['true:● Record', 'true:+ New', 'true:+ Add'], r)
     await pg.evaluate("mk6Go('d-seq')"); await pg.wait_for_timeout(300); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1200)
     r = await pg.evaluate("[document.getElementById('dtSeq').classList.contains('dt-new'),document.querySelector('#dtSeq small').textContent]")
-    check('226 a tool with content shows its count again', r == [False, '1 sequence'], r)
+    check('226 a tool with content shows its count again', r == [False, '1 program'], r)
     await pg.evaluate("mk6GpTab('t');mk6Go('m-pad')"); await pg.wait_for_timeout(800)
     r = await pg.evaluate("(()=>{var h=document.getElementById('gpHow');return [!!h&&!h.hidden&&!!h.offsetParent,h?h.querySelectorAll('li').length:0]})()")
     check('226 no gamepad: pairing guide shows (on any tab)', r == [True, 3], r)
