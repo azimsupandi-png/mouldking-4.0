@@ -8,6 +8,9 @@ permissions:
 jobs:
   pictures:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        ideas: ['1,2', '3,4', '5,6', '7,8']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -17,6 +20,6 @@ jobs:
           cd tests/blocks350 && node patch.js
           npm init -y >/dev/null && npm i playwright@latest
           npx playwright install --with-deps chromium || echo "use system chrome"
-          node sketch.js
+          ONLY=${{ matrix.ideas }} node sketch.js
           echo "RESJSON $(base64 -w0 res.json)"
           cd out && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done
