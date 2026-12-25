@@ -201,6 +201,8 @@
   function pgeEvent(e){var ws=PGE.ws;if(!ws) return;
     if(e.type==='drag'){PGE.el.classList.toggle('drag',!!e.isStart);return}
     if(e.type==='click'&&e.targetType==='block'){pgeRow(e.blockId);return}
+    // each group of blocks opens at its first block
+    if(e.type==='toolbox_item_select'){var fl=ws.getFlyout();if(e.newItem&&fl&&fl.scrollToStart) fl.scrollToStart();return}
     if(e.isUiEvent) return;
     if(e.type==='create'&&PGE.tap&&Date.now()-PGE.tap<700){PGE.tap=0;pgeAttach(ws.getBlockById(e.blockId),e.group)}
     clearTimeout(PGE.sv);PGE.sv=setTimeout(pgeSave,120)}
