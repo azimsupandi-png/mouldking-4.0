@@ -49,3 +49,25 @@
 .pgt-n{font-size:13px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .pgt-s{font-size:12px;color:#b9bec7;text-align:center;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgt-p{height:4px;border-radius:2px;background:#2b323d;overflow:hidden;flex:none}.pgt-p i{display:block;height:100%;width:42%;background:#ffd84a}
+/* three looks */
+.ds .pgc{color:var(--c)!important;background:color-mix(in srgb,var(--c) 18%,#12161d)!important;width:32px!important;height:32px!important}
+.ds .pgc .ic{width:20px!important;height:20px!important}
+.ds .blocklyText{fill:#f1f3f6!important}
+.ds .blocklyDropdownText{fill:#fff!important}
+.ds-a .pg-ws,.ds-c .pg-ws{border-color:#59616f}
+.ds-a .blocklyMainBackground{fill:#0f1318!important}
+.ds-a .pgc{border:1px solid #59616f;border-radius:7px!important;box-shadow:inset 0 -3px 0 var(--c)}
+.ds-a .fv>rect.blocklyFieldRect{fill:#07090c!important;stroke:#3c4552!important;stroke-width:1.4px!important}
+.ds-a .fv>text{fill:#ffd84a!important}
+.ds-a .fp>rect,.ds-a .fd>rect{fill:#12161d!important;stroke:var(--pc,#59616f)!important;stroke-width:2px!important}
+.ds-a .ds-now>.blocklyPath{stroke:#ffd84a!important;stroke-width:4px!important;filter:drop-shadow(0 0 7px rgba(255,216,74,.85))}
+.ds-b .pgc{border:2px solid var(--c);border-radius:50%!important}
+.ds-b .fv>rect.blocklyFieldRect{fill:#05070a!important;stroke:none!important}
+.ds-b .fv>text{fill:#fff!important}
+.ds-b .fp>rect,.ds-b .fd>rect{fill:color-mix(in srgb,var(--pc,#59616f) 45%,#0b0e13)!important;stroke:var(--pc,#59616f)!important;stroke-width:1.6px!important}
+.ds-b .ds-now>.blocklyPath{fill:#12649c!important;stroke:#eaf7ff!important;stroke-width:3px!important;filter:drop-shadow(0 0 9px #45b4ff)}
+.ds-c .pgc{color:#fff!important;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 75%,#000))!important;border-radius:11px!important;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 40%,#000)}
+.ds-c .fv>rect.blocklyFieldRect{fill:#f7f3e6!important;stroke:rgba(0,0,0,.4)!important;stroke-width:1.4px!important}
+.ds-c .fv>text{fill:#1a1d23!important}
+.ds-c .fp>rect,.ds-c .fd>rect{fill:rgba(0,0,0,.34)!important;stroke:rgba(255,255,255,.28)!important;stroke-width:1.2px!important}
+.ds-c .ds-now>.blocklyPath{stroke:#ffd84a!important;stroke-width:4.5px!important;filter:drop-shadow(0 0 8px rgba(255,216,74,.95))}

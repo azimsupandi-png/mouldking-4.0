@@ -32,6 +32,7 @@ async function editor(p, o) {
   let br; try { br = await chromium.launch(); } catch (e) { br = await chromium.launch({ channel: 'chrome' }); }
   const S = { oppo: [413, 924], redmi: [393, 873], narrow: [310, 690], oppoL: [924, 413], redmiL: [873, 393], narrowL: [690, 310] };
   const one = async (n, sz, o, f) => { const p = await page(br, ...S[sz], o); try { RES[n + '-' + sz] = await f(p); } catch (e) { ERR.push(n + sz + ' ' + e); } await shot(p.pg, n + '-' + sz); await p.ctx.close(); };
+  if (process.env.ROUND === '1') {
   // now: the Sequence editor of build 345
   for (const z of ['oppo', 'oppoL']) await one('now', z, {}, async p => { await p.pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await p.pg.waitForTimeout(600); return 1; });
   for (const z of Object.keys(S)) {
@@ -58,8 +59,13 @@ async function editor(p, o) {
     const b = await pg.evaluate(() => { const f = Blockly.getMainWorkspace().getFlyout().getWorkspace().getTopBlocks(true)[0]; const q = f.getSvgRoot().getBoundingClientRect(); return [q.left + 12, q.top + q.height / 2, Blockly.getMainWorkspace().getAllBlocks().length]; });
     await T('touchStart', b[0], b[1]); for (let i = 1; i <= 14; i++) { await T('touchMove', b[0] + i * 6, b[1] - i * 22); await pg.waitForTimeout(16); } await shot(pg, 'touch-drag'); await T('touchEnd'); await pg.waitForTimeout(400);
     RES.touch = { cat: c, before: b[2], after: await pg.evaluate(() => Blockly.getMainWorkspace().getAllBlocks().length) }; await shot(pg, 'touch-after'); await p.ctx.close(); }
+  } else for (const d of ['a', 'b', 'c']) for (const [n, o] of [['edit', {}], ['pick', { cat: 1 }], ['run', { run: 1 }]]) for (const z of n === 'pick' ? ['oppo'] : ['oppo', 'narrow'])
+    await one(d + '-' + n, z, {}, async p => { await p.pg.addStyleTag({ content: CSS }); for (const f of ['blockly_compressed.js', 'msg/en.js']) await p.pg.addScriptTag({ content: BL(f) });
+      for (const f of ['convert.js', 'designs.js']) await p.pg.addScriptTag({ content: fs.readFileSync(path.join(__dirname, f), 'utf8') });
+      const r = await p.pg.evaluate(([I, M, T, q]) => window.dsOpen(I, M, T, q), [ICO, MEDIA, TK, Object.assign({ d }, o)]); await p.pg.waitForTimeout(600); return r; });
   // sheets for Azim (Malay captions)
-  const SH = [['1-editor-tegak', '1 · Editor blok, telefon tegak', 4, [['now-oppo', 'SEKARANG', 'Sequence build 345'], ['edit-oppo', 'CADANGAN', 'Sequence yang sama jadi blok'], ['pick-oppo', 'PILIH BLOK', 'Sentuh kumpulan, seret blok ke atas'], ['run-oppo', 'BERJALAN', 'Blok yang sedang jalan menyala']]],
+  const L2 = (d, n, t) => ['reka-' + n, t, 3, [[d + '-edit-oppo', 'SUSUN', 'Program Dig and dump'], [d + '-pick-oppo', 'PILIH BLOK', 'Seret blok dari senarai motor'], [d + '-run-oppo', 'BERJALAN', 'Blok yang sedang jalan menyala']]];
+  const SH = process.env.ROUND !== '1' ? [L2('a', '1-panel-led', '1 · Panel LED'), L2('b', '2-neon', '2 · Neon'), L2('c', '3-butang-timbul', '3 · Butang timbul')] : [['1-editor-tegak', '1 · Editor blok, telefon tegak', 4, [['now-oppo', 'SEKARANG', 'Sequence build 345'], ['edit-oppo', 'CADANGAN', 'Sequence yang sama jadi blok'], ['pick-oppo', 'PILIH BLOK', 'Sentuh kumpulan, seret blok ke atas'], ['run-oppo', 'BERJALAN', 'Blok yang sedang jalan menyala']]],
     ['2-editor-melintang', '2 · Editor blok, telefon melintang', 2, [['now-oppoL', 'SEKARANG', 'Sequence build 345'], ['edit-oppoL', 'CADANGAN', 'Kumpulan blok di sebelah kiri'], ['pick-oppoL', 'PILIH BLOK', 'Seret blok keluar dari senarai'], ['run-oppoL', 'BERJALAN', 'Butang Play jadi Stop']]],
     ['3-papan-drive-tegak', '3 · Mula dan henti dari papan Drive, tegak', 2, [['drive-idle-oppo', 'SEDIA', 'Widget Program, sentuh untuk mula'], ['drive-run-oppo', 'BERJALAN', 'Butang yang sama jadi Stop']]],
     ['4-papan-drive-melintang', '4 · Mula dan henti dari papan Drive, melintang', 1, [['drive-idle-oppoL', 'SEDIA', 'Widget Program, sentuh untuk mula'], ['drive-run-oppoL', 'BERJALAN', 'Butang yang sama jadi Stop']]],
