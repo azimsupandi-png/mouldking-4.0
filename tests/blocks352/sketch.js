@@ -20,6 +20,7 @@ async function page(br, W, H, o) {
   await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim,.tp-tip').forEach(e=>e.remove());window.MK6Bridge.send=function(){};window.__hi=[{lego:1,bat:80,rssi:-50,dev:[39,39,0,37],spd:[0,0,0,0],pos:[0,0,0,null],stall:[0,0,0,0],btn:0,tilt:null,tip:0,sen:[null,null,null,[-1,200]],sa:[-1,-1,-1,-1]},null,null];" + (o.lego ? "window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)}" : ''));
   await pg.evaluate("mk6Go('home');var h=document.getElementById('hubConn');h&&h.click();onHubState('ready')"); await pg.waitForTimeout(500);
   await pg.evaluate("mk6Go('drive')"); await pg.waitForTimeout(1100);
+  await pg.evaluate('window.onTilt&&window.onTilt(0,0,0)');
   await pg.evaluate(() => [...document.querySelectorAll('body *')].forEach(e => { if (!e.children.length && /^Tap \+ to make/.test(e.textContent.trim())) (e.closest('[class*=tip],[class*=coach]') || e).style.display = 'none'; })); return { ctx, pg, W, H };
 }
 // "now" pictures use the untouched app: the program goes in as saved steps, never through the patched copy
@@ -50,30 +51,30 @@ const say = t => async pg => { await pg.evaluate(t => { const s = document.creat
 const DM = 'How long it takes depends on the sensor', inf = 'Runs until you tap Stop';
 // 1 until with a time limit
 P['1-now'] = { now: 1, lego: 1, st: [[S, keep(0, 60), until(dist()), stop, light(1, 2)]] };
-P['1-new'] = { lego: 1, st: [[S, keep(0, 60), ['untl', { D: 5 }, { B: dist() }], stop, light(1, 2)]], keepFoot: 1 };
-P['1-use'] = { st: [[S, drive(0, 60, 1), ['untl', { D: 10 }, { B: tilt(3) }], drive(1, 50, 1), stop]], keepFoot: 1 };
+P['1-new'] = { lego: 1, st: [[S, keep(0, 60), ['untl', { D: 5 }, { B: dist() }], stop, light(1, 2)]], foot: DM };
+P['1-use'] = { st: [[S, drive(0, 60, 1), ['untl', { D: 10 }, { B: tilt(3) }], drive(1, 50, 1), stop]], foot: DM };
 // 2 end the program
 P['2-now'] = { now: 1, lego: 1, st: [[S, ['for', {}, { S: [run(0, 60, 1), ['if', {}, { B: dist(), S: [stop] }]] }]]] };
-P['2-new'] = { lego: 1, st: [[S, ['for', {}, { S: [run(0, 60, 1), ['if', {}, { B: dist(), S: [['end']] }]] }]]], keepFoot: 1 };
-P['2-use'] = { st: [[S, ['for', {}, { S: [run(0, 60, 1), run(0, -60, 1)] }]], at(330, [['when', {}, { B: tilt(3) }], ['end']])], keepFoot: 1 };
+P['2-new'] = { lego: 1, st: [[S, ['for', {}, { S: [run(0, 60, 1), ['if', {}, { B: dist(), S: [['end']] }]] }]]], foot: inf };
+P['2-use'] = { st: [[S, ['for', {}, { S: [run(0, 60, 1), run(0, -60, 1)] }]], at(330, [['when', {}, { B: tilt(3) }], ['end']])], foot: inf };
 // 3 a motor that is stuck
 P['3-now'] = { now: 1, lego: 1, st: [[S, run(2, 40, 3), wait(1), run(2, -40, 3)]] };
-P['3-new'] = { lego: 1, st: [[S, keep(2, 40), ['until', {}, { B: ['stk', { C: '2' }] }], stop, wait(1), run(2, -40, 1)]], keepFoot: 1 };
-P['3-use'] = { lego: 1, st: [[S, keep(0, 50), keep(1, 50)], at(260, [['when', {}, { B: ['stk', { C: '0' }] }], stop, drive(1, 50, 1)])], keepFoot: 1 };
+P['3-new'] = { lego: 1, st: [[S, keep(2, 40), ['until', {}, { B: ['stk', { C: '2' }] }], stop, wait(1), run(2, -40, 1)]], foot: DM };
+P['3-use'] = { lego: 1, st: [[S, keep(0, 50), keep(1, 50)], at(260, [['when', {}, { B: ['stk', { C: '0' }] }], stop, drive(1, 50, 1)])], foot: 'Listens until you tap Stop' };
 // 4 a motor that follows the phone
 P['4-now'] = { now: 1, st: [[S, ['for', {}, { S: [['ife', {}, { B: tilt(0), S: [run(2, -60, 0.5)], E: [['if', {}, { B: tilt(1), S: [run(2, 60, 0.5)] }]] }]] }]]] };
-P['4-new'] = { st: [[S, ['fol', { C: '2', A: '0', P: 60 }], ['tap', { T: 'Finished?' }], stop]], keepFoot: 1 };
-P['4-use'] = { st: [[S, ['fol', { C: '0', A: '1', P: 80 }], ['fol', { C: '2', A: '0', P: 40 }], ['tap', { T: 'Finished?' }], stop]], act: field('p_fol', 'A'), keepFoot: 1 };
+P['4-new'] = { st: [[S, ['fol', { C: '2', A: '0', P: 60 }], ['tap', { T: 'Finished?' }], stop]], foot: 'Waits for your tap' };
+P['4-use'] = { st: [[S, ['fol', { C: '0', A: '1', P: 80 }], ['fol', { C: '2', A: '0', P: 40 }], ['tap', { T: 'Finished?' }], stop]], act: field('p_fol', 'A'), foot: 'Waits for your tap' };
 // 5 switch a block off without deleting it
 const T5 = [[S, light(1, 2), run(0, 60, 2), drive(0, 60, 2), run(2, 40, 1), stop]];
 const off = pg => pg.evaluate(() => { const b = __t.pge().ws.getAllBlocks(true).filter(b => b.type === 'p_drive')[0]; const s = document.createElement('style'); s.textContent = '.pge .bk.skoff>.blocklyPath:not(.blocklyPathSelected){fill:#2a303a!important;stroke:#5a6473!important;stroke-dasharray:6 5;filter:none!important}.pge .bk.skoff>:not(.blocklyPath):not(.bk){opacity:.45}'; document.head.appendChild(s); b.getSvgRoot().classList.add('skoff'); });
 const more = async (pg, p) => { await menu()(pg, p); await pg.evaluate(() => { const m = document.querySelector('.blocklyContextMenu'), r = [...m.querySelectorAll('.blocklyMenuItem')], c = r[2].cloneNode(true); (c.querySelector('.blocklyMenuItemContent') || c).textContent = 'Turn off this block'; r[2].after(c); const d = m.closest('.blocklyWidgetDiv'); d.style.height = m.scrollHeight + 2 + 'px'; const h = m.scrollHeight + 10; if (d.getBoundingClientRect().top + h > innerHeight) d.style.top = innerHeight - h + 'px'; }); };
 P['5-now'] = { now: 1, st: T5, act: menu() };
-P['5-new'] = { st: T5, act: more, keepFoot: 1 };
+P['5-new'] = { st: T5, act: more, foot: 'Takes 7 s' };
 P['5-use'] = { st: T5, act: off, foot: 'Takes 5 s \u00b7 1 block off' };
 // 6 a wait that differs each time
 P['6-now'] = { now: 1, st: [[S, ['for', {}, { S: [drive(0, 60, 1), wait(2), drive(2, 50, 0.5), wait(2)] }]]] };
-P['6-new'] = { st: [[S, ['for', {}, { S: [drive(0, 60, 1), ['wrnd', { D: 1, E: 4 }], drive(2, 50, 0.5), ['wrnd', { D: 0.5, E: 2 }]] }]]], keepFoot: 1 };
+P['6-new'] = { st: [[S, ['for', {}, { S: [drive(0, 60, 1), ['wrnd', { D: 1, E: 4 }], drive(2, 50, 0.5), ['wrnd', { D: 0.5, E: 2 }]] }]]], foot: inf };
 P['6-use'] = { st: [[S, ['for', {}, { S: [['wrnd', { D: 1, E: 5 }], light(1, 1), ['wrnd', { D: 1, E: 5 }], run(2, 30, 0.5)] }]]], act: lit('p_wrnd', '<b>Running</b> \u00b7 Waiting 3.2 s') };
 (async () => {
   let br; try { br = await chromium.launch(); } catch (e) { br = await chromium.launch({ channel: 'chrome' }); }
