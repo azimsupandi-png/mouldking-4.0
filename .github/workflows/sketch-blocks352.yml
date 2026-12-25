@@ -1,0 +1,26 @@
+name: Block ideas 352 (sketches, no release)
+on:
+  push:
+    branches: [claude/project-thread-mzgfmn]
+    paths: ['tests/blocks352/**', '.github/workflows/sketch-blocks352.yml']
+permissions:
+  contents: read
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ideas: ['1,2', '3,4', '5,6']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: |
+          cd tests/blocks352 && node patch.js
+          npm init -y >/dev/null && npm i playwright@latest
+          npx playwright install --with-deps chromium || echo "use system chrome"
+          ONLY=${{ matrix.ideas }} node sketch.js
+          echo "RESJSON $(base64 -w0 res.json)"
+          cd out && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done

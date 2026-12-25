@@ -2,7 +2,7 @@ name: Build 351 check (real app, no release)
 on:
   push:
     branches: [claude/project-thread-mzgfmn]
-    paths: ['app/**', 'tests/**', '.github/workflows/check-build351.yml']
+    paths: ['app/**', 'tests/**', '!tests/blocks352/**', '.github/workflows/check-build351.yml']
 permissions:
   contents: read
 jobs:
