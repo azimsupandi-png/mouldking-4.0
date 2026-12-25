@@ -2578,7 +2578,10 @@ html.pge-open.pge-bad .toast{border-left:6px solid #e5483f}
 .pgi-b ol{margin:0 0 4px;padding:0 2px 0 26px}.pgi-b li{margin:0 0 6px}.pgi-b li::marker{color:#ffd84a;font-weight:700}
 .pgi-p.pge{position:relative;inset:auto;z-index:auto;display:flex;justify-content:center;align-items:center;padding:12px;margin:0 0 12px;border-radius:14px;background:#10141a;border:1px solid #2b313c}
 .pgi-p .injectionDiv{position:static;width:auto;height:auto;overflow:visible;display:block;max-width:100%}.pgi-p svg.blocklySvg{position:static;display:block;background:none;max-width:100%;pointer-events:none;cursor:default}
-.pgi .pgn-ok{margin-top:12px;flex:none}[data-ui=light] .pgi-b{color:#2b313c}[data-ui=light] .pgi-b h4{color:#7a5b00}
+.pgi .pgn-ok{margin-top:12px;flex:none}
+/* sideways: the picture on the left, the steps beside it */
+@media(orientation:landscape) and (max-height:520px){.pk-sh.pgi{max-width:min(820px,96vw);max-height:94vh}.pgi-b{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:18px;align-content:start}.pgi-b>*{grid-column:2}.pgi-p.pge{grid-column:1;grid-row:1/span 7;align-self:start;position:sticky;top:0}.pgi .pgn-ok{min-height:44px;margin-top:8px}}
+[data-ui=light] .pgi-b{color:#2b313c}[data-ui=light] .pgi-b h4{color:#7a5b00}
 .pge .blocklyFlyout .blocklyDisabledPattern,.pge .blocklyFlyout .blocklyDisabled{opacity:.45}
 .pge .blocklyToolbox,.pge .blocklyToolboxDiv{background:#171b22!important;color:#e8e8ea!important}
 .pge .blocklyToolboxCategoryContainer{outline:none}
