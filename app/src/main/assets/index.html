@@ -3648,16 +3648,16 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
    Buttons on a title's line no longer make that line taller; their 48 px touch areas stay (tests: t_b356_gaps). */
 html[data-v]:not(.dash) main > #subHead:not([hidden]){height:44px;margin-top:-8px!important;margin-bottom:-10px}
 html body #subHead .v2-ib::after{top:calc(50% + 2px)}
-html body #subHead #subDone{position:relative;height:40px;min-height:40px;padding-block:0}
-html body #subHead #subDone::after{content:"";position:absolute;left:0;right:0;top:-2px;height:48px}
+html body #subHead #subDone{position:relative;height:36px!important;min-height:36px!important;padding-block:0!important}
+html body #subHead #subDone::after{content:"";position:absolute;left:0;right:0;top:-4px;height:48px}
 .wr-head{margin-bottom:10px}
 .wr-head h2{margin:0}
-.wr-head .wr-lock,.wr-head .wr-lock[aria-pressed]{margin-block:-16px}
-html body .wr-head .wr-lock::after{top:calc(50% - 4px)}
+.wr-head .wr-lock,.wr-head .wr-lock[aria-pressed]{margin-block:-18px -14px}
+html body .wr-head .wr-lock::after{top:calc(50% - 2px)}
 main .wr-head #unU,main .wr-head #unR,.wr-head .un-dk{margin-block:-10px}
 #wrCard .wr-tabs{margin-top:0}
-.tp-name{margin-top:0}
-html[data-v=s-disp] main .v-1st.v2-thl,html[data-v=s-disp] main .v-1st .v2-thl:first-child{margin-top:0}
+main #scrTpl > h2 + .tp-name{margin-top:-4px}
+html[data-v=s-disp] #scrSet > .v2-thl.sg-d{line-height:9px;margin-bottom:12px}
 #ioCard > h2{margin-top:2px}
 .pb-h + .note{margin-top:4px!important}
 /* Touch layers (build 341 fix 1): the "position:relative" that holds each invisible layer to its own button now has no
