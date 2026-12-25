@@ -111,7 +111,7 @@
     // the raised keys: a gradient in block units, so a tall block shines on its first row only, and a hard edge under it
     var gr='',css='';Object.keys(PGK).forEach(function(k){var c=PGK[k];
       gr+='<linearGradient id="pgg-'+k+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="56">'+[[0,pgeMix(c,'#ffffff',.72)],[.07,pgeMix(c,'#ffffff',.86)],[.5,c],[1,pgeMix(c,'#000000',.8)]].map(function(q){return '<stop offset="'+q[0]+'" stop-color="'+q[1]+'"/>'}).join('')+'</linearGradient>';
-      css+='.pge .k-'+k+'>.blocklyPath{fill:url(#pgg-'+k+')!important;stroke:'+pgeMix(c,'#000000',.5)+'!important;stroke-width:1.4px!important;filter:drop-shadow(0 3px 0 '+pgeMix(c,'#000000',.38)+')}'});
+      css+='.pge .k-'+k+'>.blocklyPath:not(.blocklyPathSelected){fill:url(#pgg-'+k+')!important;stroke:'+pgeMix(c,'#000000',.5)+'!important;stroke-width:1.4px!important;filter:drop-shadow(0 3px 0 '+pgeMix(c,'#000000',.38)+')}'});
     var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('aria-hidden','true');sv.setAttribute('style','position:absolute;width:0;height:0');sv.innerHTML='<defs>'+gr+'</defs>';document.body.appendChild(sv);
     var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   }

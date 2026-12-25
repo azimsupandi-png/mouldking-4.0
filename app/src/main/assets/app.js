@@ -5089,7 +5089,7 @@ try{
     // the raised keys: a gradient in block units, so a tall block shines on its first row only, and a hard edge under it
     var gr='',css='';Object.keys(PGK).forEach(function(k){var c=PGK[k];
       gr+='<linearGradient id="pgg-'+k+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="56">'+[[0,pgeMix(c,'#ffffff',.72)],[.07,pgeMix(c,'#ffffff',.86)],[.5,c],[1,pgeMix(c,'#000000',.8)]].map(function(q){return '<stop offset="'+q[0]+'" stop-color="'+q[1]+'"/>'}).join('')+'</linearGradient>';
-      css+='.pge .k-'+k+'>.blocklyPath{fill:url(#pgg-'+k+')!important;stroke:'+pgeMix(c,'#000000',.5)+'!important;stroke-width:1.4px!important;filter:drop-shadow(0 3px 0 '+pgeMix(c,'#000000',.38)+')}'});
+      css+='.pge .k-'+k+'>.blocklyPath:not(.blocklyPathSelected){fill:url(#pgg-'+k+')!important;stroke:'+pgeMix(c,'#000000',.5)+'!important;stroke-width:1.4px!important;filter:drop-shadow(0 3px 0 '+pgeMix(c,'#000000',.38)+')}'});
     var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('aria-hidden','true');sv.setAttribute('style','position:absolute;width:0;height:0');sv.innerHTML='<defs>'+gr+'</defs>';document.body.appendChild(sv);
     var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   }
@@ -12174,6 +12174,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:348,items:[["fix","Block editor: a block you touch, hold or drag no longer turns solid yellow. It keeps its colours and boxes and gets a thin white edge."],["better","The long-press menu (Duplicate, Delete Block) has the app's dark look and rows that are easier to tap."]]},
     {b:347,items:[["fix","A program with a distance or colour block no longer drives on when the LEGO sensor gives no reading. It does not start and says why (unplugged, wrong port, a hub without that sensor, no reading yet), and a running program stops when the reading is lost. The same for phone tilt."],["better","In the block editor, messages show above the block groups and let taps through."]]},
     {b:346,items:[["new","Programs take the place of sequences: colour blocks you drag together, as Azim picked (Butang timbul). Motors, lights, wait, repeat, repeat until stopped, at the same time, if and else, phone tilt, and distance or colour with a LEGO hub."],["new","Program widget (Edit board, Add a widget, Drive): one big button that starts and stops a program."],["better","Your saved sequences became programs with the same timing. Their originals are kept: the \u22ee menu brings one back after you change its blocks."],["better","Quick actions, gamepad buttons, voice and recordings run programs now. A program without an end shows Repeats until stopped, and tapping it again stops it."]]},
     {b:345,items:[["fix","Scrolling a page no longer vibrates when your finger starts on a row, card or button. The tap vibration now comes when you lift your finger after a tap; long press and warnings vibrate as before."]]},

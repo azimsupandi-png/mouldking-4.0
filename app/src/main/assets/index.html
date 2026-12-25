@@ -2557,7 +2557,15 @@ html.pge-open .toast{z-index:9700}
 .pge .fv>rect.blocklyFieldRect{fill:#f7f3e6!important;stroke:rgba(0,0,0,.4)!important;stroke-width:1.4px!important}
 .pge .fv>text{fill:#1a1d23!important}
 .pge .fd>rect{fill:rgba(0,0,0,.34)!important;stroke:rgba(255,255,255,.28)!important;stroke-width:1.2px!important}
-.pge .bk.now>.blocklyPath{stroke:#ffd84a!important;stroke-width:4.5px!important;filter:drop-shadow(0 0 8px rgba(255,216,74,.95))!important}
+/* build 348: the touched block keeps its colours and gets a thin white edge (the library lays a second, filled copy over it) */
+.pge .bk>.blocklyPath.blocklyPathSelected{fill:none!important;stroke:#fff!important;stroke-width:2.4px!important;filter:none!important;pointer-events:none}
+/* its long-press menu, in the app's look */
+.pge .blocklyWidgetDiv .blocklyMenu{background:#1b2028;border:1px solid #343a43;border-radius:14px;padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.6)}
+.pge .blocklyWidgetDiv .blocklyMenuItem{color:#e8e8ea;font:600 15px var(--f-body)!important;min-height:48px;display:flex;align-items:center;padding:0 16px;border-radius:10px}
+.pge .blocklyWidgetDiv .blocklyMenuItemHighlight{background:#2a313d}
+.pge .blocklyWidgetDiv .blocklyMenuItemDisabled{color:#7d8593}
+.pge .blocklyWidgetDiv .blocklyShortcut{display:none}
+.pge .bk.now>.blocklyPath:not(.blocklyPathSelected){stroke:#ffd84a!important;stroke-width:4.5px!important;filter:drop-shadow(0 0 8px rgba(255,216,74,.95))!important}
 .pge .blocklyFlyout .blocklyDisabledPattern,.pge .blocklyFlyout .blocklyDisabled{opacity:.45}
 .pge .blocklyToolbox,.pge .blocklyToolboxDiv{background:#171b22!important;color:#e8e8ea!important}
 .pge .blocklyToolboxCategoryContainer{outline:none}
