@@ -705,7 +705,7 @@ return API;
    if(C.ss){C.ss.st=f(C.ss.st);C.ss.th=f(C.ss.th)}
    if(C.cal){if(C.cal.sel) C.cal.sel=C.cal.sel.map(f);if(C.cal.a>=0) C.cal.a=f(C.cal.a);if(C.cal.b>=0) C.cal.b=f(C.cal.b)}
    ['pad','pad2'].forEach(function(pk){var P=C[pk];if(!P) return;if(P.trig>=0) P.trig=f(P.trig);['ls','rs'].forEach(function(q){if(P[q]){if(P[q].a>=0) P[q].a=f(P[q].a);if(P[q].b>=0) P[q].b=f(P[q].b)}});Object.keys(P.map||{}).forEach(function(b){var m=/^([frlt])(\d{1,2})$/.exec(P.map[b]);if(m) P.map[b]=m[1]+f(+m[2])})});
-   (C.seq||[]).forEach(function(q){(q.steps||[]).forEach(function(st){if(st.ch>=0) st.ch=f(st.ch)});if(q.tk){q.tk.b.forEach(function(st){st.c=f(st.c)});q.tk.l=q.tk.l.map(f)}});
+   (C.seq||[]).forEach(function(q){(q.steps||[]).forEach(function(st){if(st.ch>=0) st.ch=f(st.ch)});if(q.tk){q.tk.b.forEach(function(st){st.c=f(st.c)});q.tk.l=q.tk.l.map(f)}if(q.pg) pgSwap(q.pg,f)});
    (C.tl||[]).forEach(function(q){(q.lanes||[]).forEach(function(l){l.c=f(l.c)})});
    (C.rec||[]).forEach(function(r){(r.pts||[]).forEach(function(p){var a=p[i+1];p[i+1]=p[j+1];p[j+1]=a})});
    var TWO={j:1,d:1,w:1,xy:1,xf:1,dp:1,lx:1};
@@ -913,7 +913,7 @@ return API;
     v2T($('#dName'),profLbl(activeProfile()));
     if(typeof dbRecPaint==='function') dbRecPaint();
     if(v2FR) v2T(v2FR.querySelector('small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
-    if(v2FS) v2T(v2FS.querySelector('small'),C.seq.length+(C.seq.length===1?' sequence':' sequences'));
+    if(v2FS) v2T(v2FS.querySelector('small'),C.seq.length+(C.seq.length===1?' program':' programs'));
     var pl=$('#v2Pill');
     if(pl){
       var many=real&&activeSlots().length>1;

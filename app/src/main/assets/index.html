@@ -2518,119 +2518,84 @@ html[data-font=sys] body{font-family:var(--f-body)}
 html.dash .pvx{aspect-ratio:auto;flex:1;min-height:0}
 .pvx canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 .pvx .v2-simhint{pointer-events:none}
-/* ===== Sequence editor (build 166): library · tracks · inspector ===== */
-html.tk-open .toast{z-index:9100}
-.tke{position:fixed;inset:0;z-index:9000;display:grid;grid-template-columns:168px minmax(0,1fr) 220px;grid-template-rows:auto minmax(0,1fr) 38px;gap:6px;
-  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
-  background:radial-gradient(900px 300px at 40% 0%,rgba(255,196,0,.06),transparent 60%),radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 1.2px) 0 0/16px 16px,#0a0d11;color:#e8e8ea;font-family:var(--f-body,sans-serif)}
-.tke[hidden]{display:none}
-.tk-i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
-.tk-i.g{color:#3fe0a6}.tk-i.y{color:#ffd84a}
-.tk-top{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:6px;border-radius:14px;background:rgba(23,27,34,.85);border:1px solid rgba(255,255,255,.07);min-width:0}
-.tk-ib{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:#1b2028;border:1px solid #2e3440;color:#cfd3da;padding:0}
-.tk-ib:disabled{opacity:.35}
-.tk-sel{height:40px;min-width:0;width:170px;flex:0 1 170px;border-radius:12px;padding:0 10px;background:#1b2028;border:1px solid #2e3440;color:#e8e8ea;font:800 14px var(--f-body,sans-serif)}
-.tk-chips{display:flex;gap:6px;align-items:center;flex:none}
-.tk-chip{height:36px;min-width:36px;border-radius:18px;padding:0 11px;display:flex;align-items:center;justify-content:center;gap:6px;font:700 13px var(--f-body,sans-serif);color:#cfd3da;background:#141820;border:1px solid #2e3440}
-.tk-chip.on{color:#ffd84a;border-color:rgba(255,216,74,.55);background:rgba(255,196,0,.1)}
-.tk-chip.tk-zb{padding:0;width:36px}
-.tk-sp{flex:1;min-width:0}
-.tk-hub{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:16px;font:700 12px var(--f-body,sans-serif);color:#aab1bb;background:#0b0d11;border:1px solid #2e3440;flex:none}
-.tk-hub .tk-i{width:15px;height:15px}.tk-hub.on{color:#3fe0a6;border-color:#1f3b31}
-.tk-run{height:42px;flex:none;border:0;border-radius:13px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:7px;font:900 15px var(--f-body,sans-serif);color:#141414;background:linear-gradient(180deg,#ffd54a,#f2b600);box-shadow:0 6px 16px rgba(255,196,0,.3)}
-.tk-run .ic svg{width:16px;height:16px}.tk-run .t{font:700 12px var(--f-mono,monospace);padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.16)}
-.tk-run.stop{background:linear-gradient(180deg,#ff6b6a,#c7302f);color:#fff;box-shadow:0 6px 16px rgba(226,75,74,.35)}
-.tk-run:disabled{opacity:.45}
-.tk-lib,.tk-ins,.tk-main{border-radius:14px;background:rgba(23,27,34,.85);border:1px solid rgba(255,255,255,.07);min-height:0;min-width:0}
-.tk-lib{padding:8px;overflow-y:auto}
-.tk-ph{display:flex;align-items:center;gap:6px;font:900 12px var(--f-body,sans-serif);letter-spacing:.12em;color:#ffd84a;margin:2px 2px 8px}
-.tk-ph .tk-i{width:15px;height:15px}.tk-ph.g{color:#3fe0a6}
-.tk-grp{font:900 12px var(--f-body,sans-serif);letter-spacing:.1em;color:#8a93a0;margin:8px 2px 5px}
-.tk-li{width:100%;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 8px;border-radius:10px;margin-bottom:5px;font:700 12.5px var(--f-body,sans-serif);color:#e8e8ea;background:#1b2029;border:1px solid #2e3440;text-align:left;touch-action:pan-x pan-y}
-.tk-li i{font-style:normal;min-width:26px;height:22px;padding:0 3px;box-sizing:border-box;border-radius:6px;display:grid;place-items:center;font:900 12px var(--f-body,sans-serif);color:#fff;flex:none}
-.tk-li b{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk-li em{font-style:normal;color:#ffd84a;font-weight:900}
-.tk-lc{touch-action:manipulation}
-.tk-main{overflow:hidden;position:relative}
-.tk-sc{position:absolute;inset:0;overflow:auto;scrollbar-width:thin}
-.tk-cv{position:relative;min-height:100%}
-.tk-rul{position:sticky;top:0;z-index:4;height:24px;background:#151920;border-bottom:1px solid #2e3440;font:700 12px var(--f-mono,monospace);color:#8a93a0;cursor:col-resize;touch-action:none}
-.tk-rn{position:sticky;left:0;width:92px;height:100%;background:#151920;z-index:2}
-.tk-rul span{position:absolute;top:4px;transform:translateX(-50%);pointer-events:none}
-.tk-rul i{position:absolute;bottom:0;width:1px;height:5px;background:#3a414c;pointer-events:none}
-.tk-mk{position:absolute;top:0;height:24px;display:flex;align-items:center;gap:2px;padding:0 4px 0 0;border:0;background:none;color:#ffd84a;font:800 12px var(--f-body,sans-serif);transform:translateX(-2px);z-index:3}
-.tk-mk .tk-i{width:13px;height:13px}.tk-mk b{background:#151920;padding:0 2px}.tk-mk.sel b{background:#ffc400;color:#141414;border-radius:4px}
-.tk-ln{display:flex;height:46px;align-items:center}
-.tk-lnm{position:sticky;left:0;z-index:2;width:92px;flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 6px;box-sizing:border-box;background:#171b22;border-right:1px solid #2a303a;font-size:12px}
-.tk-lnm i{font-style:normal;min-width:26px;height:20px;padding:0 3px;box-sizing:border-box;border-radius:6px;display:grid;place-items:center;font:900 12px var(--f-body,sans-serif);color:#fff;flex:none}
-.tk-lnm span{display:flex;flex-direction:column;min-width:0}.tk-lnm b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk-lnm small{font-size:12px;color:#8a93a0}
-.tk-tr{position:relative;flex:1;height:38px;margin:0 0 0 0;border-top:1px solid rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.03);background:rgba(255,255,255,.02)}
-.tk-b{position:absolute;top:3px;bottom:3px;border-radius:9px;padding:2px 8px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
-  color:#fff;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 78%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.35)}
-.tk-b b{font:800 12px var(--f-body,sans-serif);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}.tk-b small{font:700 12px var(--f-mono,monospace);opacity:.85;white-space:nowrap}
-.tk-b.tiny{padding:0}.tk-b.tiny b,.tk-b.tiny small{display:none}
-.tk-b.ease:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 18%,transparent 82%,rgba(0,0,0,.35));pointer-events:none}
-.tk-b.sel{outline:2px solid #fff;outline-offset:1px;padding-left:12px;padding-right:12px}
-.tk-b.sel:after{content:"";position:absolute;inset:30% 3px;border-left:3px solid #fff;border-right:3px solid #fff;border-radius:2px;pointer-events:none}
-.tk-b.tk-on{box-shadow:0 0 0 2px #ffd84a,0 0 16px rgba(255,216,74,.7)}
-.tk-b.tk-dn{opacity:.45}
-.tk-zone{position:absolute;top:26px;border:1.5px dashed rgba(63,224,166,.6);border-radius:10px;background:rgba(63,224,166,.05);z-index:3;box-sizing:border-box;touch-action:none;pointer-events:none}
-.tk-zone b{position:absolute;bottom:-9px;left:8px;font:900 12px var(--f-body,sans-serif);letter-spacing:.08em;color:#3fe0a6;background:#151920;padding:0 4px;pointer-events:auto;cursor:grab}
-.tk-zone .zh{position:absolute;top:0;bottom:0;width:18px;pointer-events:none;cursor:ew-resize}.tk-zone.sel .zh{pointer-events:auto}.tk-zone .zh.l{left:-9px}.tk-zone .zh.r{right:-9px}
-.tk-zone.sel{border-color:#3fe0a6;background:rgba(63,224,166,.1)}
-.tk-zone.sel .zh:after{content:"";position:absolute;left:7px;top:40%;bottom:40%;width:4px;border-radius:2px;background:#3fe0a6}
-.tk-phl{position:absolute;top:0;left:0;width:2px;margin-left:-1px;background:#ffc400;box-shadow:0 0 10px #ffc400;z-index:5;pointer-events:none}
-.tk-phl:before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid #ffc400}
-.tk-phl b{position:absolute;top:12px;left:6px;font:800 12px var(--f-mono,monospace);color:#ffd84a;white-space:nowrap;background:rgba(10,13,17,.8);padding:0 3px;border-radius:3px}
-.tk-addl{position:sticky;left:98px;margin:8px 0 10px;height:34px;border-radius:10px;border:1.5px dashed #3a414c;background:none;color:#8a93a0;display:flex;align-items:center;justify-content:center;gap:6px;font:700 12px var(--f-body,sans-serif);max-width:420px}
-.tk-ins{padding:10px;overflow-y:auto;font-size:12.5px}
-.tk-ih{display:flex;align-items:center;gap:8px;margin:0 2px 8px}.tk-ih i{font-style:normal;min-width:28px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:6px;display:grid;place-items:center;font:900 12px var(--f-body,sans-serif);color:#fff}.tk-ih b{font-size:14px}
-.tk-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 2px 4px;color:#cfd3da}
-.tk-row>b{color:#ffd84a;font:800 13px var(--f-mono,monospace)}
-.tk-rng{width:100%;accent-color:var(--c,#ffc400);min-height:30px;margin:0}
-.tk-stp{display:flex;align-items:center;gap:6px}.tk-stp b{min-width:48px;text-align:center;color:#ffd84a;font:800 12.5px var(--f-mono,monospace)}
-.tk-stp button{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#1b2029;border:1px solid #2e3440;color:#e8e8ea;padding:0}
-.tk-stp .tk-i{width:15px;height:15px}
-.tk-seg{display:flex;gap:3px;padding:2px;border-radius:11px;background:#141820;border:1px solid #2e3440;margin:2px}
-.tk-seg button{flex:1;min-height:32px;border:0;border-radius:9px;background:none;color:#aab1bb;font:800 12px var(--f-body,sans-serif)}
-.tk-seg button[aria-pressed=true]{background:#ffc400;color:#141414}
-.tk-chsel{flex:1;min-width:0;max-width:140px;height:34px;border-radius:10px;background:#1b2029;border:1px solid #2e3440;color:#e8e8ea;font:700 12px var(--f-body,sans-serif);padding:0 6px}
-.tk-acts{display:flex;gap:6px;margin-top:10px}.tk-acts button{flex:1;min-height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;background:#1b2029;border:1px solid #2e3440;color:#cfd3da;font:800 12px var(--f-body,sans-serif)}
-.tk-acts .tk-i{width:15px;height:15px}.tk-acts button.del{color:#ff8a8a;border-color:rgba(226,75,74,.45)}
-.tk-hint{font-size:12px;line-height:1.45;color:#8a93a0;margin:10px 2px 0;padding:8px;border-radius:9px;background:rgba(255,255,255,.03)}.tk-hint.g{color:#3fe0a6}
-.tk-mn{width:100%;box-sizing:border-box;margin:2px 0 4px}
-.tk-lv{display:flex;align-items:center;gap:7px;margin:7px 2px;font-size:12px}
-.tk-lv i{font-style:normal;min-width:26px;height:20px;padding:0 3px;box-sizing:border-box;border-radius:6px;display:grid;place-items:center;font:900 12px var(--f-body,sans-serif);color:#fff;flex:none}
-.tk-bar{flex:1;height:9px;border-radius:5px;background:rgba(150,160,175,.22);position:relative;overflow:hidden}.tk-bar s{position:absolute;top:0;bottom:0;left:50%;width:0;border-radius:5px}
-.tk-lv b{width:42px;text-align:right;font:800 12px var(--f-mono,monospace);color:#ffd84a}
-.tk-pb{height:5px;border-radius:3px;background:rgba(150,160,175,.25);margin:4px 2px;overflow:hidden}.tk-pb i{display:block;height:100%;width:0;background:#ffc400}
-.tk-foot{grid-column:1/4;display:flex;align-items:center;gap:12px;padding:0 6px 0 12px;border-radius:12px;background:rgba(23,27,34,.85);border:1px solid rgba(255,255,255,.07);font-size:12px;color:#8a93a0;min-width:0}
-.tk-fi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tk-fi b{color:#e8e8ea}.tk-fi b.g{color:#3fe0a6}
-.tk-prog{flex:1;max-width:320px;height:5px;border-radius:3px;background:rgba(150,160,175,.25);overflow:hidden}.tk-prog i{display:block;height:100%;width:0;background:#ffc400}
-.tk-add{margin-left:auto;height:30px;border:0;border-radius:15px;padding:0 14px;display:flex;align-items:center;gap:5px;background:#ffc400;color:#141414;font:900 12.5px var(--f-body,sans-serif)}
-.tk-add .tk-i{width:15px;height:15px}
-.tk-ghost{position:fixed;z-index:9500;width:40px;height:30px;margin:-15px 0 0 -20px;border-radius:9px;display:grid;place-items:center;color:#fff;font:900 12px var(--f-body,sans-serif);box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:none;opacity:.92}
-.tk-pop{position:fixed;z-index:9400;width:220px;padding:6px;border-radius:14px;background:#232832;border:1px solid #4a515d;box-shadow:0 16px 36px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:4px}
-.tk-pop button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 8px;border:0;border-radius:10px;background:#1b2029;color:#e8e8ea;font:700 13px var(--f-body,sans-serif);text-align:left}
-.tk-pop i{font-style:normal;min-width:26px;height:20px;border-radius:6px;display:grid;place-items:center;font:900 12px var(--f-body,sans-serif);color:#fff}
-/* narrower landscape: slimmer side panels, shorter labels */
-@media (max-width:900px){.tke{grid-template-columns:132px minmax(0,1fr) 196px}.tk-sel{width:130px;flex-basis:130px}.tk-chip[data-a=loop] span{display:none}.tk-chip[data-a=loop]{padding:0;width:36px}.tk-run .t{display:none}.tk-hub span{display:none}}
-/* upright phone: tracks full width, inspector under them, library as a row at the bottom */
-@media (max-width:700px) and (orientation:portrait){
- .tke{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
- .tk-top{grid-column:1;flex-wrap:wrap;row-gap:6px}
- .tk-top:after{content:"";order:6;flex-basis:100%;height:0}
- .tk-top [data-a=back]{order:1}.tk-sel{order:2;flex:1 1 60px;width:auto}.tk-top [data-a=undo]{order:3}.tk-top [data-a=redo]{order:4}.tk-pause{order:5}.tk-run{order:5}
- .tk-chips{order:7}.tk-sp{order:8}.tk-hub{order:9}
- .tk-run .t{display:none}
- .tk-main{grid-row:2}
- .tk-ins{grid-row:3;max-height:42vh}
- .tk-lib{grid-row:4;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px}
- .tk-lib .tk-ph,.tk-lib .tk-grp{display:none}
- .tk-chs,.tk-ctl{display:flex;gap:6px;flex:none}
- .tk-li{width:auto;flex:none;margin:0;min-height:44px;touch-action:pan-x}.tk-li b{display:none}.tk-li em{display:none}.tk-lc b{display:none}
- .tk-foot{display:none}
- .tk-lnm{width:64px}.tk-lnm small{display:none}.tk-rn{width:64px}
-}
+/* ===== build 346 · Programs: block editor (look "Butang timbul"), number sheet, Program tile ===== */
+html.pge-open .toast{z-index:9700}
+.pge{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;color:#e8e8ea;font-family:var(--f-body);
+  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));background:repeating-linear-gradient(45deg,#11151a 0 6px,#0d1014 6px 12px)}
+.pge *{box-sizing:border-box}
+.pge .ic,.pgn .ic,.pgt .ic,.bdw-h .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pge-top{display:flex;align-items:center;gap:6px;padding:6px;border-radius:14px;background:rgba(23,27,34,.95);border:1px solid rgba(255,255,255,.07);flex:none}
+.pge-ib{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;background:#1b2028;border:1px solid #2e3440;color:#cfd3da;padding:0;position:relative}
+.pge-ib::after,.pge-run::after{content:"";position:absolute;inset:-2px}
+.pge-ib:disabled{color:#5d6674}
+.pge-nm{flex:1 1 0;min-width:0;height:44px;border-radius:12px;border:1px solid #2e3440;background:#141820;padding:0 12px;font:700 15px var(--f-body);color:#e8e8ea;text-overflow:ellipsis;outline:none}
+.pge-nm:focus{border-color:#ffc400}
+.pge-run{height:44px;flex:none;border:0;border-radius:13px;padding:0 16px;display:flex;align-items:center;gap:8px;font:800 15px var(--f-body);color:#141414;background:linear-gradient(180deg,#ffd54a,#f2b600);position:relative}
+.pge-run .ic{fill:currentColor;width:16px;height:16px}
+.pge-run.stop{background:linear-gradient(180deg,#d93f3e,#b32625);color:#fff}
+.pge-run:disabled{opacity:.45}
+.pge.on .pge-ur{display:none}
+.pge-ws{flex:1 1 0;min-height:0;position:relative;border-radius:14px;overflow:hidden;border:1px solid #59616f;background:#10141a}
+.pge-wait{margin:0;position:absolute;inset:0;display:grid;place-items:center;color:#b9bec7;font-size:14px}
+.pge-foot{flex:none;display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;border-radius:12px;background:rgba(23,27,34,.95);border:1px solid rgba(255,255,255,.07);font-size:13px;color:#b9bec7}
+.pge-foot span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pge-foot b,.pge-ti b{color:#ffd84a}.pge-foot .ic{width:17px;height:17px;color:#ffd84a}
+.pge.on .pge-foot .ic{color:#ff8b8a}
+.pge-ti{display:none;font-size:13px;color:#b9bec7;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.pge.land .pge-ti{display:block}.pge.land .pge-foot{display:none}
+@media(max-width:360px){.pge-ur{width:40px}.pge-run{padding:0 11px;gap:6px}.pge-nm{padding:0 8px;font-size:14px}}
+.pge .blocklySvg{background:#10141a}
+.pge .blocklyMainBackground{stroke:none}
+.pge .injectionDiv,.pge .blocklySvg,.pge .blocklyToolbox,.pge .blocklyFlyout{touch-action:none}
+.pge .blocklyText,.pge .blocklyFlyoutLabelText{font-family:"IBM Plex Sans",sans-serif!important;font-weight:700!important;fill:#f1f3f6!important}
+.pge .blocklyFlyoutLabelText{fill:#b9bec7!important;font-size:13px!important}
+.pge .blocklyDropdownText{fill:#fff!important}
+.pge .blocklyFlyoutBackground{fill:#161b22!important;fill-opacity:1!important}
+.pge .blocklyScrollbarHandle{fill:#4a5363!important}
+.pge .fv>rect.blocklyFieldRect{fill:#f7f3e6!important;stroke:rgba(0,0,0,.4)!important;stroke-width:1.4px!important}
+.pge .fv>text{fill:#1a1d23!important}
+.pge .fd>rect{fill:rgba(0,0,0,.34)!important;stroke:rgba(255,255,255,.28)!important;stroke-width:1.2px!important}
+.pge .bk.now>.blocklyPath{stroke:#ffd84a!important;stroke-width:4.5px!important;filter:drop-shadow(0 0 8px rgba(255,216,74,.95))!important}
+.pge .blocklyFlyout .blocklyDisabledPattern,.pge .blocklyFlyout .blocklyDisabled{opacity:.45}
+.pge .blocklyToolbox,.pge .blocklyToolboxDiv{background:#171b22!important;color:#e8e8ea!important}
+.pge .blocklyToolboxCategoryContainer{outline:none}
+.pge .blocklyToolboxCategoryGroup{display:flex;flex-direction:row;flex-wrap:nowrap;width:100%}
+.pge:not(.land) .blocklyToolboxCategoryContainer{flex:1 1 0;min-width:0}
+.pge .blocklyToolboxCategory{flex-direction:column!important;gap:3px;height:56px!important;min-width:0;width:100%;margin:4px 0!important;padding:4px 2px!important;border:0!important;border-radius:12px;display:flex!important;align-items:center;justify-content:center;background:none!important}
+.pge .blocklyToolboxCategory.blocklyToolboxSelected{background:#2a313d!important}
+.pge .blocklyTreeRowContentContainer{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:3px;pointer-events:none}
+.pge .blocklyToolboxCategoryLabel,.pge .blocklyTreeLabel{font:600 12px var(--f-body)!important;color:#e8e8ea!important;padding:0!important;margin:0!important}
+.pgec{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 75%,#000));box-shadow:0 3px 0 color-mix(in srgb,var(--c) 40%,#000)}
+.pge.land .blocklyToolbox{width:70px}
+.pge.land .blocklyToolboxCategoryGroup{flex-direction:column}
+.pge.land .blocklyToolboxCategory{height:auto!important;min-height:48px;margin:2px 3px!important}
+/* number sheet */
+.pgn-v{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin:4px 0 14px}
+.pgn-v button{height:56px;border-radius:16px;border:1px solid #343a43;background:#1d2229;color:#ffd84a;display:grid;place-items:center;padding:0}
+.pgn-v label{height:56px;border-radius:16px;background:#f7f3e6;color:#1a1d23;display:flex;align-items:center;justify-content:center;gap:4px;font:800 24px var(--f-body);min-width:0}
+.pgn-v input{width:3.2em;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:right;padding:0;outline:none;box-shadow:none}
+.pgn-r{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;background:none}
+.pgn-r::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffc400 var(--f,0%),#2b323d var(--f,0%))}
+.pgn-r::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#d8dde5 55%,#9aa3b0);border:2px solid #0d1015}
+.pgn-c{display:flex;gap:8px;margin:8px 0 14px}
+.pgn-c button{flex:1 1 0;min-width:0;height:48px;border-radius:12px;border:1px solid #343a43;background:#1d2229;color:#e8e8ea;font:700 14px var(--f-body);padding:0 2px;white-space:nowrap}
+.pgn-c button[aria-pressed=true]{border-color:#ffc400;color:#ffd84a;background:rgba(255,196,0,.12)}
+.pgn-ok{min-height:48px;width:100%}
+/* Program tile */
+.bdw[data-k=pg]{display:flex;flex-direction:column}
+.bdw[data-k=pg] .bdw-h .ic{width:14px;height:14px;color:#ffd84a;vertical-align:-2px;margin-right:6px}
+.pgt{flex:1;min-height:96px;width:100%;display:flex;flex-direction:column;gap:4px;background:none;border:0;padding:2px 0 0;color:#e8e8ea;font-family:var(--f-body);touch-action:manipulation}
+html.dash .pgt{min-height:0}
+.pgt-b{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size;width:100%}
+.pgt-k{width:min(100cqw,100cqh,92px);height:min(100cqw,100cqh,92px);border-radius:50%;border:3px solid #0d1015;display:grid;place-items:center;color:#141414;background:radial-gradient(circle at 35% 28%,#ffe27a,#f2b600 60%,#b98600);box-shadow:0 0 0 2px #59616f,0 6px 16px rgba(0,0,0,.5)}
+.pgt-k .ic{width:42%;height:42%;fill:currentColor}
+.pgt.on .pgt-k{color:#fff;background:radial-gradient(circle at 35% 28%,#ff8584,#d93f3e 60%,#8d1d1c);box-shadow:0 0 0 2px #59616f,0 0 18px rgba(226,75,74,.65)}
+.pgt.dis .pgt-k{filter:grayscale(.8) brightness(.6)}
+.bdw.pgt-on{border-color:#d93f3e!important}
+.pgt-n{font-size:13px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:100%}
+.pgt-s{font-size:12px;color:#b9bec7;text-align:center;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pgt-p{height:4px;border-radius:2px;background:#2b323d;overflow:hidden;flex:none;display:block;width:100%}
+.pgt-p i{display:block;height:100%;background:#ffd84a;transform-origin:0 50%;transform:scaleX(0)}
 
 /* build 205 · Record & replay */
 #dRec{display:inline-flex;align-items:center;gap:6px;width:auto;min-width:44px;padding:0 6px;font:700 14px var(--f-body);font-variant-numeric:tabular-nums;color:#e8e8ea}
@@ -2873,8 +2838,6 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
 .sq-ic svg{width:22px;height:22px;fill:none;stroke:#ffc400;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sq-tx{flex:1;min-width:0}.sq-tx b{display:block;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sq-tx small{display:block;color:#8a93a0;font-size:12px;margin-top:2px}
-.sq-tl{display:block;position:relative;height:8px;margin-top:7px;border-radius:4px;background:rgba(150,160,175,.14);overflow:hidden}
-.sq-tl i{position:absolute;top:0;bottom:0;border-radius:3px;opacity:.9}
 .sq-pl{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(180deg,#ffd84a,#ffc400);display:grid;place-items:center;flex:none;cursor:pointer;box-shadow:0 4px 12px rgba(255,196,0,.22)}
 .sq-pl svg{width:18px;height:18px;fill:#111}
 .sq-pl:disabled{background:#2a2f37;box-shadow:none}.sq-pl:disabled svg{fill:#6b7380}
@@ -3948,17 +3911,17 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
     <button class="v2-li" type="button" id="mCh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg><span>Channels &amp; motors <small class="li-sub">Reverse speed, servo, end stops</small></span></button>
     <div class="rec-row v2-share"><button class="btn v2-icbtn" id="mShare" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg><span>Share this model</span></button></div>
     <button class="btn v2-icbtn m-qr" id="mQr" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg><span>Share as a code</span></button>
-    <p class="note v2-sharen">Sends the model as a file (board, channels, recordings and sequences). Your friend opens it with MK6 Console, or scans the code (recordings stay on this phone).</p>
+    <p class="note v2-sharen">Sends the model as a file (board, channels, recordings and programs). Your friend opens it with MK6 Console, or scans the code (recordings stay on this phone).</p>
     <button class="btn v2-icbtn m-dup" id="profNew" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Duplicate this model</span></button>
-    <div class="m-danger"><h4>Danger zone</h4><p>Deletes this model with its board, recordings and sequences.</p>
+    <div class="m-danger"><h4>Danger zone</h4><p>Deletes this model with its board, recordings and programs.</p>
       <button class="btn del v2-icbtn" id="profDel" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Delete this model</span></button></div>
   </section>
 
   <section class="card" id="qaCard" aria-label="Quick actions">
-    <p class="v2-hint">Pick which sequences and recordings show as a button on the Drive screen.</p>
+    <p class="v2-hint">Pick which programs and recordings show as a button on the Drive screen.</p>
     <div id="qaList"></div>
-    <div class="v2-empty qa-empty" id="qaNone" hidden><span class="qa-eic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span><b>No quick buttons yet</b><p>A quick button plays a sequence or a recording from the Drive screen with one tap.</p>
-      <div class="rec-row"><button class="btn pri" id="qaNewSeq" type="button">New sequence</button><button class="btn" id="qaGoRec" type="button">Record a drive</button></div></div>
+    <div class="v2-empty qa-empty" id="qaNone" hidden><span class="qa-eic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span><b>No quick buttons yet</b><p>A quick button runs a program or a recording from the Drive screen with one tap.</p>
+      <div class="rec-row"><button class="btn pri" id="qaNewSeq" type="button">New program</button><button class="btn" id="qaGoRec" type="button">Record a drive</button></div></div>
   </section>
   <section class="card" id="quickCard" aria-label="Quick actions" hidden>
     <div class="qa-hd"><h2>Quick actions</h2><span class="qa-n" id="qaCount"></span><button type="button" class="qa-ed" id="qaEdit" aria-label="Choose quick actions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>Edit</button></div>
@@ -4047,7 +4010,7 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
         <button class="btn v2-dbkeep db-rec" id="dbRec" type="button" aria-pressed="false" aria-label="Record"><svg class="db-ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="db-led" cx="12" cy="12" r="4.5"/></svg><span></span></button>
         <button class="btn v2-dbkeep db-mic" id="dbMic" type="button" aria-pressed="false" aria-label="Voice command" hidden><svg class="db-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
         <button class="btn" id="dbEdit" type="button" aria-pressed="false" aria-label="Edit board"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span class="db-bl">Edit</span></button>
-        <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (sequences)"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span class="db-bl">Blocks</span></button>
+        <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (programs)"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span class="db-bl">Blocks</span></button>
         <button class="btn" id="dbAdd" type="button" aria-pressed="false" aria-label="Add widget" hidden>+ Add</button>
         <button class="btn" id="dbTpl" type="button" aria-label="Layout templates" hidden>Template</button>
         <button class="btn" id="dbTidy" type="button" aria-label="Tidy up widgets" hidden>Tidy</button>
@@ -4096,6 +4059,7 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
           <button class="btn" id="bdTPD" type="button" aria-pressed="false">Pedals</button>
           <button class="btn" id="bdTJG" type="button" aria-pressed="false">Fine step</button>
           <button class="btn" id="bdTTL" type="button" aria-pressed="false">Timeline</button>
+          <button class="btn" id="bdTPG" type="button" aria-pressed="false">Program</button>
           <button class="btn" id="bdTZ" type="button" aria-pressed="false">Session timer</button>
           <button class="btn" id="bdTPV" type="button" aria-pressed="false">Practice view</button>
           <button class="btn" id="bdTHL" type="button" aria-pressed="false">Tilt meter</button>
@@ -4163,23 +4127,21 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
         <p class="note">Touch and hold the joystick with one thumb. Up and down drives. Tilt the phone left or right like a steering wheel to steer. It works with the left joystick, or the first joystick on the Board. Hold the phone upright or sideways, not flat.</p>
       </section>
 
-        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" aria-pressed="false"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Sequences</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button><button class="v2-li nh-li" type="button" id="dtVoice" aria-pressed="false"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span>Voice commands</span><small>Off</small></button></div><div class="vcl dt-vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
+        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" aria-pressed="false"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Programs</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button><button class="v2-li nh-li" type="button" id="dtVoice" aria-pressed="false"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span>Voice commands</span><small>Off</small></button></div><div class="vcl dt-vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
       <section class="card" id="seqCard">
-        <h2>Sequences</h2>
-        <div class="sq-hd"><b>Your sequences</b><small id="sqCount"></small></div>
+        <h2>Programs</h2>
+        <div class="sq-hd"><b>Your programs</b><small id="sqCount"></small></div>
         <div class="sq-list" id="sqList" role="list"></div>
         <div class="sq-set" id="sqSet">
           <div class="sq-hd"><b id="sqSetT">Settings</b></div>
-          <label class="sq-nl"><span>Name</span><input class="txt sq-name" id="seqName" type="text" maxlength="24" autocomplete="off" aria-label="Sequence name" placeholder="Name"></label>
-          <div class="sq-chips" role="group" aria-label="Sequence settings">
-            <button class="sq-chip" type="button" data-k="reps"><span>Repeat</span><b></b></button>
+          <label class="sq-nl"><span>Name</span><input class="txt sq-name" id="seqName" type="text" maxlength="24" autocomplete="off" aria-label="Program name" placeholder="Name"></label>
+          <div class="sq-chips" role="group" aria-label="Program settings">
             <button class="sq-chip" type="button" data-k="speed"><span>Speed</span><b></b></button>
             <button class="sq-chip" type="button" data-k="delay"><span>Start</span><b></b></button>
-            <button class="sq-chip" type="button" data-k="loop" role="switch"><span>Loop</span><b></b></button>
           </div>
           <p class="rec-stat" id="seqInfo"></p>
         </div>
-        <div class="sq-cta"><button class="btn" id="seqNew" type="button">+ New</button><button class="btn pri" id="seqBlocks" type="button">Open editor</button></div>
+        <div class="sq-cta"><button class="btn" id="seqNew" type="button">+ New</button><button class="btn pri" id="seqBlocks" type="button">Open blocks</button></div>
         <p class="rec-stat" id="seqNote"></p>
         <div class="sq-old" hidden><select id="seqSel"></select><label class="check" for="seqLoop"><input id="seqLoop" type="checkbox">Loop</label><label>Repeat<select id="seqReps"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="5">5x</option><option value="10">10x</option></select></label><label>Speed<select id="seqSpeed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1">1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label><label>Start after<select id="seqDelay"><option value="0">Now</option><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option></select></label><button class="btn pri" id="seqRun" type="button">Run</button><button class="btn" id="seqDup" type="button">Copy</button><button class="btn del" id="seqDel" type="button">Delete</button></div>
       </section>
@@ -4347,7 +4309,7 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
           <input class="txt" id="recName" type="text" maxlength="24" autocomplete="off" aria-label="Recording name" placeholder="Name">
           <button class="btn del rp-del" id="recDel" type="button" aria-label="Delete recording"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Delete</span></button>
         </div>
-        <button class="v2-li rp-li" id="recToSeq" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span>Edit as a sequence</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="v2-li rp-li" id="recToSeq" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span>Make a program</span><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
         <label class="v2-li rp-li rp-q" for="recQuick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg><span>Show as a quick button</span><input id="recQuick" type="checkbox"><i class="tg" aria-hidden="true"></i></label>
         <details class="rp-ed" id="recEd"><summary class="v2-li rp-li"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg><span>Edit recording</span><small>Speed · trim · join</small><svg class="ic v2ch rp-cd" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div class="rp-er"><div class="rp-eh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><b>Speed</b></div><div class="rp-ec"><select id="recSpd" aria-label="Speed"><option value="0.5">Half speed</option><option value="0.75">Slower (0.75x)</option><option value="1.5">Faster (1.5x)</option><option value="2">Double speed</option></select><button class="btn" id="recSpdGo" type="button">Save as new</button></div></div>

@@ -4,7 +4,7 @@
   V2IC.phone="<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />";V2IC.pad="<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> <line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> <line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> <line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> <path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />";
   function v2Ic(k,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+(V2IC[k]||'')+'</svg>'}
   var V2PARENT={'h-prob':'home','h-help':'home','h-wire':'home','h-bud':'home','h-cal':'home','h-wck':'home','h-diag':'home','h-hubs':'home','d-rec':'drive','d-seq':'drive','d-qa':'drive','s-disp':'settings','s-saf':'settings','s-snd':'settings','s-hub':'settings','s-vib':'settings','s-bat':'settings','s-abt':'settings',medit:'models','m-ch':'medit',tpl:'models',safety:'s-saf',backup:'settings','m-tilt':'drive','m-pad':'drive','m-app':'settings','m-log':'drive'};
-  var V2TITLE={'h-prob':'Tests','h-help':'Something wrong?','h-wire':'Hub wiring','h-bud':'Tests','h-cal':'Tests','h-wck':'Tests','h-diag':'Link diagnostics','h-hubs':'Hubs & names','d-rec':'Record & replay','d-seq':'Sequences','d-qa':'Quick actions','s-disp':'Display','s-saf':'Safety','s-snd':'Sound','s-hub':'Connection','s-vib':'Vibration','s-bat':'Battery','s-abt':'Help & about',medit:'Model settings','m-ch':'Channels & motors',tpl:'Templates',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App','m-log':'Frames sent'};
+  var V2TITLE={'h-prob':'Tests','h-help':'Something wrong?','h-wire':'Hub wiring','h-bud':'Tests','h-cal':'Tests','h-wck':'Tests','h-diag':'Link diagnostics','h-hubs':'Hubs & names','d-rec':'Record & replay','d-seq':'Programs','d-qa':'Quick actions','s-disp':'Display','s-saf':'Safety','s-snd':'Sound','s-hub':'Connection','s-vib':'Vibration','s-bat':'Battery','s-abt':'Help & about',medit:'Model settings','m-ch':'Channels & motors',tpl:'Templates',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App','m-log':'Frames sent'};
   var V2UI={};try{V2UI=JSON.parse(localStorage.getItem('mk6ui')||'{}')||{}}catch(_){V2UI={}}
   function v2UiSave(){try{localStorage.setItem('mk6ui',JSON.stringify(V2UI))}catch(_){}}
   function v2Tab(v){if(/^h-/.test(v)) return 'home';if(/^d-/.test(v)||v==='m-tilt'||v==='m-pad'||v==='m-log') return 'drive';return (v==='home'||v==='drive')?v:(v==='models'||v==='medit'||v==='tpl'||v==='m-ch')?'models':'settings'}
@@ -103,7 +103,7 @@
     if(window.mk6RcMenuClose&&window.mk6RcMenuClose()) return true;
     if(window.mk6LpMenuClose&&window.mk6LpMenuClose()) return true;
     if(window.mk6CalSheet&&window.mk6CalSheet()) return true;
-    if(TK.el&&!TK.el.hidden){var pp=TK.el.querySelector('.tk-pop');if(pp) pp.remove(); else if(TK.sel){TK.sel=null;tkRender()} else tkClose();return true}
+    if(pgeBack()) return true;
     var dl=['#dashTpl','#jcDlg','#lxDlg'].map(function(q){return $(q)}).filter(function(e){return e&&!e.hidden});
     if(dl.length){dl[0].hidden=true;return true}
     if(TLE){tlClose();return true}
@@ -168,7 +168,7 @@
     h.addEventListener('click',function(){var o=!card.classList.contains('open');card.classList.toggle('open',o);h.setAttribute('aria-expanded',String(o));V2UI[key]=o;v2UiSave()});
     return h;
   }
-  var v2FR=v2Fold($('#recCard'),'fRec','rec','Record & replay'), v2FS=v2Fold($('#seqCard'),'fSeq','seq','Sequences');
+  var v2FR=v2Fold($('#recCard'),'fRec','rec','Record & replay'), v2FS=v2Fold($('#seqCard'),'fSeq','seq','Programs');
   
 
   // Hub module numbers and names (existing rows) sit on the Hub screen under "Hub numbers & names"

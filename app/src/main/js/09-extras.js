@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:346,items:[["new","Programs take the place of sequences: colour blocks you drag together, as Azim picked (Butang timbul). Motors, lights, wait, repeat, repeat until stopped, at the same time, if and else, phone tilt, and distance or colour with a LEGO hub."],["new","Program widget (Edit board, Add a widget, Drive): one big button that starts and stops a program."],["better","Your saved sequences became programs with the same timing. Their originals are kept: the \u22ee menu brings one back after you change its blocks."],["better","Quick actions, gamepad buttons, voice and recordings run programs now. A program without an end shows Repeats until stopped, and tapping it again stops it."]]},
     {b:345,items:[["fix","Scrolling a page no longer vibrates when your finger starts on a row, card or button. The tap vibration now comes when you lift your finger after a tap; long press and warnings vibrate as before."]]},
     {b:344,items:[["fix","Back up now and Restore from backup work with bigger files: model photos made a backup pass the old 1 MB limit, so Back up now failed and Restore said it could not read the file. Files up to 16 MB now work."],["fix","A control set to Stay no longer keeps the motors at 0 with no way out: the top pill says Centre controls to start, and a tap on it puts every control back to 0."],["better","A tap on the greyed Edit, Reset or model list says why: Stop the hub to edit the board."],["better","Dials read better: % POWER is bigger, and the XY pad's channel names are bigger, in the pad's free corners."]]},
     {b:342,items:[["fix","Sideways bar: Edit, Done and Exit work again. In 341 the Lock button's invisible touch area covered the whole open bar, so a tap there locked the board instead."],["fix","Moving a widget sideways in Edit no longer lets go of it when your finger drifts up or down."],["fix","Meter and dial text (100 % POWER, XY pad labels, the Message strip preview) is back to its 340 size, so it no longer runs over the arc or the pad."],["fix","Widget names in Add a widget stay on one line, also with Text size Large."],["fix","Back up now: writes over today's file of its own, or saves under today's name with the time added when Android refuses the name; when it still fails, the message says why. Restore says why a file could not be read."]]},
@@ -385,8 +386,8 @@
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','sw','wn','pd','jg'],light:['l','t','b'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
+    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTPG:'pg',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','pg','sw','wn','pd','jg'],light:['l','t','b'],meter:['cam','pv','hl','rk','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -444,6 +445,7 @@
       case 'sw': o=ring(24,12,10,.35,Y)+'<rect x="20.5" y="9" width="7" height="8" rx="1.5" fill="'+Y+'"/><rect x="23" y="2.5" width="2" height="8" rx=".8" fill="'+Y+'" transform="rotate(35 24 13)"/>';break;
       case 'ax': o='<circle cx="24" cy="10.5" r="8.5" fill="#4a4e54" stroke="#0b0b0b" stroke-width=".7"/>';[[0,-4],[4,0],[0,4],[-4,0]].forEach(function(q){o+='<circle cx="'+(24+q[0])+'" cy="'+(10.5+q[1])+'" r="1.6" fill="#16181b" stroke="#c9ced6" stroke-width=".5"/>'});o+='<circle cx="24" cy="10.5" r="1.9" fill="#95571E"/><rect x="23.5" y="9.2" width="1" height="2.6" fill="#1b1208"/><rect x="22.7" y="10" width="2.6" height="1" fill="#1b1208"/>';for(var ax=0;ax<8;ax++) o+='<rect x="'+(14.4+ax*2.5+(ax>3?.6:0))+'" y="20.4" width="1.8" height="2.4" rx=".4" fill="'+(ax>3&&ax<7?(ax>5?PAL.o:PAL.g):'#2e3540')+'"/>';break;
       case 'ro': o='<circle cx="24" cy="12" r="10.5" fill="'+D+'" stroke="'+S+'" stroke-width=".6"/>';[0,120,240].forEach(function(a){o+='<path d="M24 12 L22.6 3.5 Q24 2.4 25.4 3.5Z" fill="#c9ced6" transform="rotate('+a+' 24 12)"/>'});o+='<circle cx="24" cy="12" r="2" fill="'+Y+'"/>';break;
+      case 'pg': o='<circle cx="24" cy="12" r="9.5" fill="#f2b600" stroke="#0d1015" stroke-width="1.4"/><path d="M21 7.4v9.2l7.4-4.6z" fill="#141414"/>';break;
       case 'hl': o='<rect x="10" y="3" width="28" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 16h20" stroke="#5a6270" stroke-width=".8"/><path d="M15 14l18 -4" stroke="#ffc400" stroke-width="1.4"/><circle cx="24" cy="12" r="2" fill="#ffc400"/>';break;
       case 'rk': o='<path d="M11 18a13 13 0 0 1 26 0" fill="none" stroke="#3a414c" stroke-width="3"/><path d="M11 18a13 13 0 0 1 9-12.4" fill="none" stroke="#1D9E75" stroke-width="3"/><path d="M20 5.6a13 13 0 0 1 8 0" fill="none" stroke="#EF9F27" stroke-width="3"/><path d="M24 18l-5-8" stroke="#ffc400" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="18" r="2" fill="#ffd84a"/>';break;
       case 'pv': o='<rect x="6" y="3" width="36" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 17q6-10 14-6" fill="none" stroke="#ffd84a" stroke-width="1" stroke-dasharray="1.5 2"/><rect x="27" y="7" width="9" height="5" rx="1.5" fill="#ffc400" transform="rotate(-20 31 9)"/>';break;
@@ -1013,7 +1015,7 @@
   }
   ['zoneSel','sfIdle','sfRun','sfWarn'].forEach(selChips);
   // ---- build 223 · picker sheet: the native dropdowns on Gamepad, the sequence editor and the Drive model chip open a list from the bottom ----
-  var PK_SCOPE='#padCard select:not(#gpCopy),#tkEd select,.tke select,#dPick',pkOpenEl=null;
+  var PK_SCOPE='#padCard select:not(#gpCopy),#tkEd select,#dPick',pkOpenEl=null;
   function pkTitle(s){var t=s.getAttribute('aria-label');if(t) return t;var lb=s.closest('label');if(lb){var c=lb.cloneNode(true);[].forEach.call(c.querySelectorAll('select,option,button'),function(x){x.remove()});t=c.textContent.trim();if(t) return t}
     var p=s.previousElementSibling;return p&&p.textContent.trim()?p.textContent.trim().slice(0,60):'Choose'}
   function pkTag(txt){var m=/^([A-F])(\d)?\+?\s*[·:\-]\s*(.+)$/.exec(txt);return m?{tag:m[1]+(m[2]||''),name:m[3],col:pcolOf(m[1])}:null}
@@ -1066,7 +1068,7 @@
   (function(){var raf=0,seen=[];var mo=new MutationObserver(function(ms){if(raf) return;
       for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];
         if(n.nodeType===1&&(n.tagName==='SELECT'||(n.querySelector&&n.querySelector('select')))){raf=requestAnimationFrame(function(){raf=0;pkAll.force=1;pkAll()});return}}}});
-    function watch(){['#padCard','.tke'].forEach(function(q){var e=document.querySelector(q);if(e&&seen.indexOf(e)<0){seen.push(e);mo.observe(e,{childList:true,subtree:true})}})}
+    function watch(){['#padCard'].forEach(function(q){var e=document.querySelector(q);if(e&&seen.indexOf(e)<0){seen.push(e);mo.observe(e,{childList:true,subtree:true})}})}
     watch();pkAll();uiEvery(function(){watch();pkAll()},400)})();
   uiEvery(function(){if(V2.v==='safety') SELCH.forEach(function(f){f()})},700);
   // Gamepad page: four tabs (Sticks, Buttons, Triggers, Feedback); 'all' shows every section
@@ -1233,7 +1235,7 @@
       if(Math.abs(e.clientX-d.x)>12||Math.abs(e.clientY-d.y)>12||tabAt(e)!==d.b) return;
       var t=d.b.getAttribute('data-gt');if(GPTAB===t) return;GPSEQ++;GPTAB=t;try{gpTabApply()}catch(x){try{mk6Err('Gamepad tab',x)}catch(_){}}},true)})();
   setTimeout(gpTabApply,0);
-  // Drive tools open their page straight away: Record starts recording, Sequences makes the first sequence if there is none
+  // Drive tools open their page straight away: Record starts recording, Programs makes the first program if there is none
   (function(){
     var r=$('#dtRec');if(r) r.addEventListener('click',function(){v2Go('d-rec')});
     var t=$('#dtTilt');if(t) t.addEventListener('click',function(){v2Go('m-tilt')});
@@ -1368,8 +1370,9 @@
     try{var A=sanitizeCfg(JSON.parse(JSON.stringify(out))),B=sanitizeCfg(JSON.parse(JSON.stringify(cfg))),ok=true;
       Object.keys(A).concat(Object.keys(B)).forEach(function(k){if(!same(A[k],B[k])) ok=false});if(ok) return out}catch(_){}
     return cfg}
-  function qrPayload(p){var cfg=JSON.parse(JSON.stringify(p.cfg||{}));cfg.rec=[];
-    (cfg.seq||[]).forEach(function(q){if(q&&q.rec) delete q.rec});
+  // build 346: a program changed in the editor also carries its original sequence; that copy is left out only when the code would be too big
+  function qrPayload(p,small){var cfg=JSON.parse(JSON.stringify(p.cfg||{}));cfg.rec=[];
+    (cfg.seq||[]).forEach(function(q){if(q&&q.rec) delete q.rec;if(small&&q&&q.pg&&q.tk) q.tk={b:[],l:[],z:null,mk:[]}});
     cfg=qrSlim(cfg);
     var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:cfg}]});
     return zip(json).then(function(b){return 'MK6M1:'+b64u(b)})}
@@ -1384,12 +1387,12 @@
     winX(inn,close,'x');winOpen(sh,close);return sh}
   function qrShow(){var p=activeProfile();if(!p) return;
     qrSheet(function(inn,close){
-      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Hubs, channels, board and sequences come along; recordings stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
+      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Hubs, channels, board and programs come along; recordings stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
       inn.querySelector('h3').textContent=tr2('Share')+' “'+profLbl(p)+'”';
       inn.querySelector('[data-a=x]').addEventListener('click',close);
       inn.querySelector('[data-a=f]').addEventListener('click',function(){close();var b=$('#mShare');if(b) b.click()});
       var box=inn.querySelector('.qr-box'),st=inn.querySelector('.qr-st');st.textContent='Making the code…';
-      qrPayload(p).then(function(txt){
+      qrPayload(p).then(function(txt){return txt.length>QR_MAX?qrPayload(p,true):txt}).then(function(txt){
         if(txt.length>QR_MAX){box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
         libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q){st.textContent='Could not make the code.';return}
           var qr=q(0,'L');qr.addData(txt,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});box.setAttribute('data-len',txt.length);st.textContent='';window.mk6QrText=txt})
@@ -1571,7 +1574,7 @@
     var drc=$('#dtRec'),ron=!!S.rec;if(drc&&drc.getAttribute('aria-pressed')!==String(ron)) drc.setAttribute('aria-pressed',String(ron));
     if(ron){var el=Math.floor((performance.now()-S.rec.start)/1000);v2T($('#dtRec small'),'● '+Math.floor(el/60)+':'+('0'+el%60).slice(-2))}
     else v2T($('#dtRec small'),C.rec.length?C.rec.length+(C.rec.length===1?' recording':' recordings'):'● Record');
-    v2T($('#dtSeq small'),C.seq.length?C.seq.length+(C.seq.length===1?' sequence':' sequences'):'+ New');
+    v2T($('#dtSeq small'),C.seq.length?C.seq.length+(C.seq.length===1?' program':' programs'):'+ New');
     var qn=C.seq.filter(function(q){return !q.nq}).length+C.rec.filter(function(q){return q.btn}).length;v2T($('#dtQa small'),qn?qn+(qn===1?' button':' buttons'):'+ Add');
     // build 226 · 2: an empty tool shows a yellow pill to start straight away
     [['#dtRec',!ron&&!C.rec.length],['#dtSeq',!C.seq.length],['#dtQa',!qn]].forEach(function(q){var e=$(q[0]);if(e&&e.classList.contains('dt-new')!==q[1]) e.classList.toggle('dt-new',q[1])});
@@ -1615,7 +1618,7 @@
       if(a==='test'){
         if(NH.tt) return;
         if(!S.connected){toast('Connect the hub first.');return}
-        if(S.estop||S.play||S.rec){toast('Release E-Stop and stop any sequence or recording first.');return}
+        if(S.estop||S.play||S.rec){toast('Release E-Stop and stop any program or recording first.');return}
         b.setAttribute('aria-pressed','true');
         noteInput();setT(i,c.kind==='light'?100:C.testPwr,false);feedback('ok');
         NH.tt=setTimeout(function(){NH.tt=0;setT(i,0,false);if(NH.sh) NH.sh.p.querySelector('[data-a=test]').setAttribute('aria-pressed','false')},1500);
@@ -1689,7 +1692,7 @@
   function kidStart(){
     kidSheet(true,function(lim,pin){store.prefs.kid={on:true,lim:lim,pin:pin};save();kidPaint();
       if(bdEditing){var be=$('#bdEdit');if(be) be.click()}
-      if(TK.el&&!TK.el.hidden) tkClose();
+      pgeClose();
       v2Go('drive');toast('Kids mode on: every channel is limited to '+lim+'%.',3500);feedback('ok')});
   }
   function kidExit(){
@@ -1841,7 +1844,7 @@
   function alkUnlock(){alkClose();ALK_ON=false;R2.classList.remove('alk');ALK.away=0;try{if(window.mk6ArmLock) window.mk6ArmLock()}catch(_){}try{v2Paint()}catch(_){}feedback('ok')}
   // ---- Build 268: Settings › About › Open-source licences (the texts in assets/licenses, read through the Android app) ----
   var LICS=[['opencrown.txt','Open Crown','MIT · matakobrynky · H-hub protocol, servo, stall'],['mkconnect-python.txt','mkconnect-python','MIT · J0EK3R · MK 6.0 / 4.0 advertising'],
-    ['bluetooth-protocols.txt','bluetooth-protocols','MIT · J0EK3R · MK 5.0 tank module'],['node-poweredup.txt','node-poweredup','MIT · Nathan Kellenicki · LEGO Powered Up protocol'],['lucide.txt','Lucide','ISC · icons'],['material-symbols.txt','Material Symbols','Apache 2.0 · model icons'],['ibm-plex.txt','IBM Plex','OFL 1.1 · app font'],['barlow.txt','Barlow Condensed','OFL 1.1 · titles font']];
+    ['bluetooth-protocols.txt','bluetooth-protocols','MIT · J0EK3R · MK 5.0 tank module'],['node-poweredup.txt','node-poweredup','MIT · Nathan Kellenicki · LEGO Powered Up protocol'],['lucide.txt','Lucide','ISC · icons'],['blockly.txt','Blockly','Apache 2.0 \u00b7 Raspberry Pi Foundation \u00b7 program blocks'],['material-symbols.txt','Material Symbols','Apache 2.0 · model icons'],['ibm-plex.txt','IBM Plex','OFL 1.1 · app font'],['barlow.txt','Barlow Condensed','OFL 1.1 · titles font']];
   function licSheet(){var o=document.querySelector('.lic-dlg');if(o) o.remove();
     var d=document.createElement('div');d.className='kid-dlg lic-dlg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Open-source licences');
     d.innerHTML='<div class="kid-in"><div class="kid-h"><b>Open-source licences</b></div><p class="note">MK6 Console is its own code, written with these projects as references. Their licences in full:</p><div class="lic-list"></div><pre class="lic-txt" hidden></pre></div>';
@@ -1931,8 +1934,8 @@
       return g}
     var CAPS={};
     function caps(){try{CAPS=NB&&NB.padCaps?JSON.parse(NB.padCaps()||'{}'):{}}catch(_){CAPS={}}return CAPS}
-    var EVN=[['estop','E-Stop'],['free','E-Stop off'],['link','Hub lost'],['weak','Weak signal'],['mode','Mode change'],['rec','Recording'],['seq','Sequence done']];
-    var ACT=[['','Nothing'],['estop','E-Stop'],['stop','Stop all channels'],['mode','Next drive mode'],['seq1','Quick sequence 1'],['seq2','Quick sequence 2'],['rec','Record / stop recording']];
+    var EVN=[['estop','E-Stop'],['free','E-Stop off'],['link','Hub lost'],['weak','Weak signal'],['mode','Mode change'],['rec','Recording'],['seq','Program done']];
+    var ACT=[['','Nothing'],['estop','E-Stop'],['stop','Stop all channels'],['mode','Next drive mode'],['seq1','Quick program 1'],['seq2','Quick program 2'],['rec','Record / stop recording']];
     var SW=['#ffc400','#1D9E75','#3b8fe0','#E24B4A','#9b6cf0','#ffffff'];
     var MODECOL=['#1D9E75','#3b8fe0','#E24B4A'];
     // ---- vibration ----
@@ -1996,7 +1999,7 @@
     // ---- touchpad ----
     var TP={ct:0};
     function tpSync(){var g=cfg().tp;try{NB&&NB.padTouch&&NB.padTouch(!!g.on)}catch(_){}}
-    function quick(n){var l=(C.seq||[]).filter(function(x){return !x.nq&&x.tk&&x.tk.b.length});var q=l[n];if(!q){toast(tr2('No quick sequence there.'));return}
+    function quick(n){var l=(C.seq||[]).filter(function(x){return !x.nq&&x.tk&&pgHas(x)});var q=l[n];if(!q){toast(tr2('No quick program there.'));return}
       if(!S.connected){toast(tr2('Connect the hub first.'));return}if(typeof runSeq==='function') runSeq(q.id)}
     function nextMode(d){var lm=store.prefs.lim||[];if(!lm.length) return;var i=(modeIdx()+(d||1)+lm.length)%lm.length,b=document.getElementById('limP'+i);if(b){b.click();v2Mode(true);toast(tr2(MDN[i]||'Mode'),1200)}}
     function pow(d){C.limit=Math.max(10,Math.min(100,(C.limit||100)+d));save();if(typeof syncSettings==='function') syncSettings();v2Mode(true);toast(tr2('Power')+' '+C.limit+'%',1200)}

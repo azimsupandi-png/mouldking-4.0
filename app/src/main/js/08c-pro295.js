@@ -308,7 +308,7 @@
 
   // ---- 5 · the green hub button: the job it runs ----
   var P2JOBS=[['estop','octagon-x','E-Stop','Every motor stops at once','r'],['stop','circle-stop','Stop all','Motors ease to a stop',''],['mode','skip-forward','Next drive mode','Eco, Normal, Sport',''],
-    ['seq1','list-video','Quick sequence','Runs your saved sequence',''],['seq2','list-video','Quick sequence 2','Runs your second sequence',''],['rec','circle-dot','Record','Start or stop recording',''],['','x','Nothing','The button does nothing here','']];
+    ['seq1','list-video','Quick program','Runs your saved program',''],['seq2','list-video','Quick program 2','Runs your second program',''],['rec','circle-dot','Record','Start or stop recording',''],['','x','Nothing','The button does nothing here','']];
   var P2BTN={24:[352,297,1000,839],25:[347,250,1000,653],22:[305,300,1000,918]};
   var P2J=null;
   function p2JobEl(){if(P2J) return P2J;P2J=document.createElement('div');P2J.className='p2';

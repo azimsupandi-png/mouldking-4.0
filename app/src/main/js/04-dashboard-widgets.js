@@ -32,6 +32,7 @@
     if(k==='sw') return L?[12,16]:[24,19];
     if(NWKIND[k]) return nwSize(it,L);
     if(k==='tl') return L?[18,12]:[24,12];
+    if(k==='pg') return L?[10,12]:[12,13]; // build 346: Program tile
     if(k==='lv') return L?[8,14]:[10,14];
     if(k==='dp') return L?[12,14]:[16,14];
     if(k==='g') return L?[24,6]:[24,7];
@@ -546,7 +547,7 @@
     ov.addEventListener('click',function(e){if(e.target===ov) ov.remove()});
     document.body.appendChild(ov);
   }
-  var KNAME={wn:'Winch',dm:'Safety hold',pd:'Pedals',jg:'Fine step',sw:'Swing angle',tl:'Timeline',s:'Slider',j:'Joystick',d:'Dual joystick',b:'Button',t:'Toggle',m:'Meter',f:'Arc meter',g:'Gear',lv:'Lever',st:'Steering wheel',e:'Emergency stop',xy:'XY pad',xf:'Crossfader',ro:'Rotor',ax:'Motor axle',a:'Light'};
+  var KNAME={wn:'Winch',dm:'Safety hold',pd:'Pedals',jg:'Fine step',sw:'Swing angle',tl:'Timeline',pg:'Program',s:'Slider',j:'Joystick',d:'Dual joystick',b:'Button',t:'Toggle',m:'Meter',f:'Arc meter',g:'Gear',lv:'Lever',st:'Steering wheel',e:'Emergency stop',xy:'XY pad',xf:'Crossfader',ro:'Rotor',ax:'Motor axle',a:'Light'};
   function bdA11y(el,it){
     var hs=el.querySelector('.bdw-h > span'), nm=(it.lbl)||(hs&&(hs.title||hs.textContent))||KNAME[it.k]||'Widget';
     if(it.lbl&&KNAME[it.k]) nm=it.lbl+', '+KNAME[it.k];
@@ -572,6 +573,7 @@
     },!it.hold]);
     if(it.k==='d') defs.push(['\u2699','Joystick settings',function(){jcShow(it)}]);
     if(it.k==='tl') defs.push(['\u223F','Edit timeline',function(){tlEdit(it)}]);
+    if(it.k==='pg') defs.push(['\u2699','Choose program',function(){pgtPick(it)}]);
     if(dashOn()&&it[DG.k]) defs.push(['\u25A3','Match size',function(){matchStart(it)}]);
     if(it.k==='g'||it.k==='lv') defs.push(['\u2699','Gear settings',function(){gearEdit(it)}]);
     else if(WSPEC[it.k]) defs.push(['\u2699','Widget settings',function(){wsEdit(it)}]);
@@ -1486,6 +1488,9 @@
         // build 295 (pro sketch 6): real km/h from a LEGO motor's own turns, with the trip
         bdHead(el,'',it,false);
         if(window.p2RkBuild) window.p2RkBuild(el,it);
+      }else if(it.k==='pg'){
+        // build 346 (sketch 3): starts and stops one program
+        w.pgt=pgtBuild(el,it);
       }else if(it.k==='pv'){
         // build 164: practice view on the board, the same virtual model as the Practice card
         bdHead(el,'Practice view',it,false);
@@ -2413,7 +2418,7 @@
   $('#bdAdd').addEventListener('click',function(){
     if(C.board.length>=16){bdNote.textContent='The board is full (16 controls).';return}
     var v=bdSel.map(function(s){return s.value});
-    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rk'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
+    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rk'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&bdK!=='pg'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
     var ww=bdWideChk.checked?2:1, m=bdMode.value==='tank'?'tank':'axis', n=v.map(function(x){return Math.round(+x)});
     var hd=!bdSpring.checked;
     if(bdK==='w'){
@@ -2459,6 +2464,7 @@
     else if(bdK==='pv') C.board.push({k:'pv',w:2});
     else if(bdK==='hl') C.board.push({k:'hl',w:ww});
     else if(bdK==='rk') C.board.push({k:'rk',w:ww});
+    else if(bdK==='pg'){var npg={k:'pg',w:ww,q:pgtFree()};C.board.push(npg);if(C.seq.length>1) setTimeout(function(){if(C.board.indexOf(npg)>=0) pgtPick(npg)},350)}
     else if(bdK==='ps') C.board.push({k:'ps',w:ww,hd:500,md:0,o0:1,o1:1,o2:1,o3:1,o4:1,o5:1});
     else if(bdK==='rs') C.board.push({k:'rs',w:ww,p:100,ns:6,s:0});
     else if(bdK==='t'){
@@ -2511,7 +2517,7 @@
     wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
   bdSetKind('s');
-  if(/[?&]mk6test\b/.test(location.search)) window.__t={toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
+  if(/[?&]mk6test\b/.test(location.search)) window.__t={toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
   // build 324: hub type helpers for the C1 tests
   if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
   // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests

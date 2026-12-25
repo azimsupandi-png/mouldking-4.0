@@ -1,12 +1,12 @@
-name: Block editor sketches (real app, read only)
+name: Block editor check (real app, no release)
 on:
   push:
     branches: [claude/project-thread-muy9ch]
-    paths: ['tests/blocks346/**', '.github/workflows/sketch-blocks.yml']
+    paths: ['app/**', 'tests/**', '.github/workflows/sketch-blocks.yml']
 permissions:
   contents: read
 jobs:
-  sketch:
+  pictures:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -14,8 +14,10 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          cd tests/blocks346 && npm init -y >/dev/null && npm i playwright@latest blockly@13.5.1
+          python3 tools/join_js.py --check
+          node tests/prog/test_prog.js
+          cd tests/blocks346 && npm init -y >/dev/null && npm i playwright@latest
           npx playwright install --with-deps chromium || echo "use system chrome"
-          node sketch.js
+          node check346.js
           echo "RESJSON $(base64 -w0 res.json)"
           cd out && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done

@@ -168,7 +168,7 @@ try{
       steps=seqNorm(steps);
       // build 166: sequences are tracks (one per channel) of timed blocks; older step lists are turned into tracks once
       var tk=(x.tk&&typeof x.tk==='object')?cleanTk(x.tk):stepsToTk(steps);
-      out.push({id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Sequence').slice(0,24),loop:x.loop===true,reps:pickOf(x.reps,[1,2,3,5,10],1),speed:pickOf(x.speed,[0.5,0.75,1,1.5,2],1),delay:pickOf(x.delay,[0,1,2,3,5,10],0),nq:x.nq===true?true:undefined,tk:tk});
+      out.push({id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Program').slice(0,24),loop:x.loop===true,reps:pickOf(x.reps,[1,2,3,5,10],1),speed:pickOf(x.speed,[0.5,0.75,1,1.5,2],1),delay:pickOf(x.delay,[0,1,2,3,5,10],0),nq:x.nq===true?true:undefined,tk:tk,pg:x.pg?cleanPg(x.pg)||undefined:undefined});
     });
     return out;
   }
@@ -259,6 +259,144 @@ try{
     var dur=Math.max(1,pts[pts.length-1][0]);
     return {id:sq.id,name:sq.name,dur:dur,pts:pts};
   }
+  // ---- Programs (build 346, Azim: "Ganti terus"): blocks in place of sequences ----
+  // A sequence keeps its own data (tk, loop, reps) untouched as the original copy. While its blocks have not been changed the
+  // program is worked out from that copy each time (pgOf), so older builds, backups and shared models still open it; the first
+  // change in the editor saves the blocks beside it as q.pg = {v:1,s:[stack...]}.
+  // stack = {x,y,h:1 when it starts with "when tapped",s:[step...]} or {x,y,q:condition} for a loose sensor block
+  // steps: run {c,p,d,e} · keep {t:'set',c,p} · stop {c, -1 = all motors} · light {c,m 0 on 1 blink 2 pulse 3 off,d,p,e} · wait {d}
+  //        rep {n,s} · for {s} until stopped · all {s} each step at the same time · grp {s} one by one · if {q,s,x}
+  // k on run and light = [offset, length]: a piece of a longer block that a repeat zone cut, so its soft start stays as it was
+  var PG_MAXN=400,PG_MAXD=14,PG_MAXS=20;
+  function pgR2(v){return Math.round(v*100)/100}
+  function cleanPg(x){
+    if(!x||typeof x!=='object'||!Array.isArray(x.s)) return null;
+    var left=PG_MAXN,ch=function(v,d){v=Math.round(+v);return v>=0&&v<NMAX?v:d},dur=function(v,d){return r1(num(v,0.1,600,d))};
+    var cond=function(q){if(!q||typeof q!=='object') return null;
+      if(q.k==='tilt') return {k:'tilt',v:pickOf(q.v,[0,1,2,3],0)};
+      if(q.k==='dist') return {k:'dist',c:ch(q.c,0),v:Math.round(num(q.v,1,25,10))};
+      if(q.k==='col') return {k:'col',c:ch(q.c,0),v:Math.round(num(q.v,0,10,9))};
+      return null};
+    var list=function(a,dep){var o=[];if(!Array.isArray(a)||dep>PG_MAXD) return o;
+      for(var i=0;i<a.length&&left>0;i++){var q=step(a[i],dep);if(!q) continue;o.push(q);if(q.t==='for') break}return o};
+    var step=function(q,dep){if(!q||typeof q!=='object') return null;left--;var o=null;
+      if(q.t==='run'||q.t==='light'){o={t:q.t,c:ch(q.c,0),p:q.t==='run'?Math.round(num(q.p,-100,100,60)):Math.round(num(q.p,0,100,+q.p<0?0:100)),d:dur(q.d,1),e:pickOf(q.e,[0,1,2],0)};
+        if(q.t==='light') o.m=pickOf(q.m,[0,1,2,3],0);
+        if(Array.isArray(q.k)&&+q.k[1]>0&&+q.k[0]>=0&&+q.k[0]+o.d<=+q.k[1]+0.05) o.k=[r1(+q.k[0]),r1(+q.k[1])]}
+      else if(q.t==='set') o={t:'set',c:ch(q.c,0),p:Math.round(num(q.p,-100,100,60))};
+      else if(q.t==='stop') o={t:'stop',c:+q.c===-1?-1:ch(q.c,-1)};
+      else if(q.t==='wait') o={t:'wait',d:dur(q.d,1)};
+      else if(q.t==='rep') o={t:'rep',n:Math.round(num(q.n,1,99,3)),s:list(q.s,dep+1)};
+      else if(q.t==='for'||q.t==='all'||q.t==='grp') o={t:q.t,s:list(q.s,dep+1)};
+      else if(q.t==='if'){o={t:'if',q:cond(q.q),s:list(q.s,dep+1)};if(Array.isArray(q.x)) o.x=list(q.x,dep+1)}
+      return o};
+    var out=[];x.s.slice(0,PG_MAXS).forEach(function(k){if(!k||typeof k!=='object') return;var o={x:Math.round(num(k.x,-9999,9999,10)),y:Math.round(num(k.y,-9999,9999,10))};
+      if(k.q){o.q=cond(k.q);if(o.q) out.push(o);return}
+      if(k.h) o.h=1;o.s=list(k.s,0);if(o.h||o.s.length) out.push(o)});
+    return {v:1,s:out};
+  }
+  // ---- a sequence's tracks become blocks with exactly the same timing ----
+  function pgSpan(bl,a,z){var out=[],t=a,i=0;bl=bl.slice().sort(function(p,q){return p.t-q.t||p.c-q.c});
+    var wait=function(o,d){if(d>0.049) o.push({t:'wait',d:r1(d)})};
+    var one=function(q){var lt=tkLight(q.c),o={t:lt?'light':'run',c:q.c,p:lt?Math.max(0,q.p):q.p,d:q.d,e:q.e||0};if(lt) o.m=q.m||0;if(q.k&&(o.e||o.m)) o.k=q.k;return o};
+    while(i<bl.length){var cl=[bl[i]],e=bl[i].t+bl[i].d;i++;
+      while(i<bl.length&&bl[i].t<e-0.049){cl.push(bl[i]);e=Math.max(e,bl[i].t+bl[i].d);i++}
+      var s=cl[0].t;wait(out,s-t);
+      if(cl.length===1) out.push(one(cl[0]));
+      else if(cl.every(function(q){return Math.abs(q.t-s)<0.05})) out.push({t:'all',s:cl.map(one)});
+      else{var by={},ks=[];cl.forEach(function(q){if(!by[q.c]){by[q.c]=[];ks.push(q.c)}by[q.c].push(q)});
+        out.push({t:'all',s:ks.map(function(c){var o=[],u=s;by[c].forEach(function(q){wait(o,q.t-u);o.push(one(q));u=q.t+q.d});return o.length===1?o[0]:{t:'grp',s:o}})})}
+      t=e}
+    wait(out,z-t);return out}
+  function pgSteps(tk){var end=tkEnd(tk),z=tk.z&&tk.z.b<=end+0.05?tk.z:null,b=tk.b;if(!z) return pgSpan(b,0,end);
+    // a block that crosses the edge of the repeat zone is cut there; its pieces remember where they were in the whole block
+    var o=[];b.forEach(function(q){var p=[{c:q.c,t:q.t,d:q.d,p:q.p,e:q.e,m:q.m,o:0}];[z.a,z.b].forEach(function(x){var r=[];p.forEach(function(s){
+        if(s.t<x-0.049&&s.t+s.d>x+0.049){r.push({c:s.c,t:s.t,d:r1(x-s.t),p:s.p,e:s.e,m:s.m,o:s.o},{c:s.c,t:x,d:r1(s.t+s.d-x),p:s.p,e:s.e,m:s.m,o:r1(s.o+x-s.t)})}else r.push(s)});p=r});
+      if(p.length>1) p.forEach(function(s){s.k=[s.o,q.d]});o=o.concat(p)});
+    var inn=function(a,e){return o.filter(function(q){return q.t>=a-0.049&&q.t+q.d<=e+0.049})};
+    return pgSpan(inn(0,z.a),0,z.a).concat([{t:'rep',n:z.n,s:pgSpan(inn(z.a,z.b),z.a,z.b)}],z.b<end-0.049?pgSpan(inn(z.b,end),z.b,end):[])}
+  function pgConv(q){var s=[];
+    if(q.tk&&q.tk.b.length){s=pgSteps(q.tk);
+      if(q.loop) s=[{t:'for',s:s}];else{if(q.reps>1) s=[{t:'rep',n:q.reps,s:s}];s.push({t:'stop',c:-1})}}
+    return {v:1,s:[{x:10,y:10,h:1,s:s}]}}
+  var PGC=typeof WeakMap==='function'?new WeakMap():null;
+  // the program of a saved item: its own blocks, or the ones worked out from the original sequence (kept until that changes)
+  function pgOf(q){if(q.pg) return q.pg;var k=JSON.stringify([q.tk,q.loop,q.reps])+'|'+C.ch.map(function(c){return c.kind==='light'?1:0}).join(''),h=PGC&&PGC.get(q);
+    if(h&&h.k===k) return h.p;var p=pgConv(q);if(PGC) PGC.set(q,{k:k,p:p});return p}
+  function pgMain(pg){return pg.s.filter(function(k){return k.h&&k.s.length})}
+  function pgHas(q){return pgMain(pgOf(q)).length>0}
+  function pgEach(l,f){(l||[]).forEach(function(q){f(q);if(q.s) pgEach(q.s,f);if(q.x) pgEach(q.x,f)})}
+  function pgCount(pg){var n=0;pg.s.forEach(function(k){if(k.q){n++;return}if(k.h) n++;pgEach(k.s,function(q){n++;if(q.q) n++})});return n}
+  function pgChans(pg){var o=[];pgMain(pg).forEach(function(k){pgEach(k.s,function(q){if(q.c>=0&&o.indexOf(q.c)<0) o.push(q.c)})});return o.sort(function(a,b){return a-b})}
+  // how long it takes: {s seconds, inf runs until stopped, v depends on a sensor}
+  function pgLen(pg){
+    var seq=function(l){var r={s:0,inf:false,v:false};l.forEach(function(q){var a=one(q);r.s+=a.s;r.inf=r.inf||a.inf;r.v=r.v||a.v});return r};
+    var one=function(q){var a,b;
+      if(q.t==='run'||q.t==='light'||q.t==='wait') return {s:q.d,inf:false,v:false};
+      if(q.t==='rep'){a=seq(q.s);return {s:a.s*q.n,inf:a.inf,v:a.v}}
+      if(q.t==='for'){a=seq(q.s);return {s:0,inf:true,v:a.v}}
+      if(q.t==='grp') return seq(q.s);
+      if(q.t==='all'){var m={s:0,inf:false,v:false};q.s.forEach(function(x){a=one(x);m.s=Math.max(m.s,a.s);m.inf=m.inf||a.inf;m.v=m.v||a.v});return m}
+      if(q.t==='if'){a=seq(q.s);b=seq(q.x||[]);return {s:Math.max(a.s,b.s),inf:a.inf||b.inf,v:a.v||b.v||a.inf!==b.inf||Math.abs(a.s-b.s)>0.001}}
+      return {s:0,inf:false,v:false}};
+    var m={s:0,inf:false,v:false};pgMain(pg).forEach(function(k){var a=seq(k.s);m.s=Math.max(m.s,a.s);m.inf=m.inf||a.inf;m.v=m.v||a.v});m.s=pgR2(m.s);return m}
+  function pgLenTx(q){var l=pgLen(pgOf(q)),s=l.s/(q.speed||1);return l.inf?'Repeats until stopped':l.v?'Depends on the sensor':s<60?r1(s).toFixed(1)+' s':fmtTime(s*1000)}
+  // channels i and j trade places in a program too
+  function pgSwap(pg,f){var c=function(q){if(q&&q.c>=0) q.c=f(q.c)};pg.s.forEach(function(k){c(k.q);pgEach(k.s,function(q){c(q);c(q.q)})})}
+
+  // ---- running a program: on the phone, step by step, with its own clock so timing never drifts ----
+  // T is program time in seconds (real time x speed). Every row that runs at the same time is a thread; the last block started
+  // on a channel drives it. A block's value over time (soft start, blink, pulse) is the same sum the sequences used.
+  function pgShape(a,t){var k=1,L=a.d,r=a.e===1?0.3:a.e===2?1:0;if(a.k){t+=a.k[0];L=a.k[1]}
+    if(r){r=Math.min(r,L/2);k=Math.max(0,Math.min(1,t/r,(L-t)/r))}
+    if(a.m===1) k*=(Math.floor(t/0.5+1e-9)%2)?0:1;else if(a.m===2) k*=0.3+0.7*(0.5-0.5*Math.cos(t/1.2*2*Math.PI));
+    return Math.round(a.p*k)||0}
+  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),n=0,R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,g0:TILT.g,z:null,sig:JSON.stringify(pg0)};
+    // blocks numbered in reading order: the editor knows them by the same numbers
+    pg.s.forEach(function(k){if(k.q){n++;return}if(k.h) n++;var go=function(l){l.forEach(function(q){q._n=n++;if(q.q){n++;if(q.q.k==='tilt') R.tilt=true}if(q.s) go(q.s);if(q.x) go(q.x)})};go(k.s)});
+    pgMain(pg).forEach(function(k){R.th.push({at:0,st:[{l:k.s,i:0}],kids:0,up:null})});
+    return R}
+  function pgTilt(R){if(!TILT.has||TILT.g===R.g0) return null;var g=micGrav();if(!R.z) R.z=g;return [g[0]-R.z[0],g[1]-R.z[1]]}
+  function pgTrue(R,q){if(!q) return false;
+    if(q.k==='tilt'){var g=pgTilt(R);return !!g&&(q.v===0?g[0]<-PG_TILT:q.v===1?g[0]>PG_TILT:q.v===2?g[1]>PG_TILT:g[1]<-PG_TILT)}
+    var v=lgSen(q.c);if(!v) return false;return q.k==='dist'?v.d>=0&&v.d<q.v*10:v.c===q.v}
+  var PG_TILT=15;
+  function pgStep(R,T,now){var ops=0,E=1e-9;
+    if(R.tilt) pgTilt(R);
+    while(!R.done){var th=null,i;
+      for(i=0;i<R.th.length;i++){var x=R.th[i];if(!x.kids&&x.at<=T+E&&(!th||x.at<th.at-E)) th=x}
+      if(!th) return;
+      // a safety net: far too many steps at one moment go on a little later, so the screen never freezes
+      if(++ops>4000){R.th.forEach(function(q){if(!q.kids&&q.at<=T+E) q.at=T+0.05*R.sp});return}
+      pgOp(R,th,now)}}
+  function pgOp(R,th,now){var f=th.st[th.st.length-1],q;
+    if(!f){R.th.splice(R.th.indexOf(th),1);
+      if(th.up){th.up.next=Math.max(th.up.next,th.at);if(!--th.up.kids) th.up.at=th.up.next}
+      else{R.end=Math.max(R.end,th.at);if(!R.th.length) R.done=true}
+      return}
+    if(f.i>=f.l.length){
+      if(f.k==='for'){if(th.at-f.t0<1e-9){th.at+=0.05*R.sp;th.leaf=null}f.t0=th.at;f.i=0;f.n++;return}
+      if(f.k==='rep'&&++f.n<f.of){f.i=0;return}
+      th.st.pop();return}
+    q=f.l[f.i++];R.hot[q._n]=now||0;
+    if(q.t==='run'||q.t==='light'){if(q.m===3) delete R.act[q.c];else R.act[q.c]={p:q.p,e:q.e,m:q.m,d:q.d,k:q.k,t0:th.at,t1:th.at+q.d};th.at+=q.d;th.leaf=q}
+    else if(q.t==='wait'){th.at+=q.d;th.leaf=q}
+    else if(q.t==='set') R.act[q.c]={p:q.p,e:0,m:0,d:0,t0:th.at,t1:Infinity};
+    else if(q.t==='stop'){if(q.c>=0) delete R.act[q.c];else Object.keys(R.act).forEach(function(c){if(!tkLight(c)) delete R.act[c]})}
+    else if(q.t==='rep') th.st.push({k:'rep',l:q.s,i:0,n:0,of:q.n,t0:th.at});
+    else if(q.t==='for') th.st.push({k:'for',l:q.s,i:0,n:0,t0:th.at});
+    else if(q.t==='grp') th.st.push({l:q.s,i:0});
+    else if(q.t==='if') th.st.push({l:pgTrue(R,q.q)?q.s:q.x||[],i:0});
+    else if(q.t==='all'&&q.s.length){th.kids=q.s.length;th.next=th.at;th.leaf=null;
+      var at=R.th.indexOf(th)+1;q.s.forEach(function(x,i){R.th.splice(at+i,0,{at:th.at,st:[{l:[x],i:0}],kids:0,up:th})})}}
+  function pgVal(R,c,T){var a=R.act[c];return !a||T>=a.t1-1e-9?0:pgShape(a,Math.max(0,T-a.t0))}
+  // what it is doing now, in words, and which blocks to light up
+  function pgNow(R,T,now){var on=[],ids=[],rep=null,wait=false;
+    Object.keys(R.act).forEach(function(c){var a=R.act[c];if(T<a.t1&&a.p&&isActive(+c)) on.push(+c)});on.sort(function(a,b){return a-b});
+    R.th.forEach(function(th){if(!th.kids&&th.leaf&&th.at>T){ids.push(th.leaf._n);if(th.leaf.t==='wait') wait=true;
+      if(!rep) for(var x=th;x&&!rep;x=x.up) for(var i=x.st.length-1;i>=0&&!rep;i--) if(x.st[i].k==='rep') rep=[x.st[i].n+1,x.st[i].of]}});
+    Object.keys(R.hot).forEach(function(n){if(now-R.hot[n]<260&&ids.indexOf(+n)<0) ids.push(+n)});
+    return {on:on,ids:ids,rep:rep,wait:wait}}
   function cleanRecs(r){
     var out=[];
     if(!Array.isArray(r)) return out;
@@ -300,7 +438,7 @@ try{
     if(!g.every(function(q){return isFinite(q)})||g[0]<0||g[1]<0||g[2]<mn[0]||g[3]<mn[1]||g[0]+g[2]>gx||g[1]+g[3]>gy) return null;
     return g;
   }
-  var DMIN={cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
+  var DMIN={cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],pg:[8,9],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
   function ci(v,lo,hi,def){v=Math.round(+v);return (v>=lo&&v<=hi)?v:def}
   // build 316: Mi Stick setting (Up, Down, Left, Right to motor A and B), the official app's Rover values by default
   // build 317: a third value per direction for the servo (-1 left, 1 right, 0 off); the car setting turns it left and right
@@ -392,6 +530,8 @@ try{
           out.push(xo)}
       }else if(x.k==='tl'){
         if(typeof x.tl==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x.tl)) out.push({k:'tl',w:w,tl:x.tl});
+      }else if(x.k==='pg'){
+        out.push({k:'pg',w:w,q:typeof x.q==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x.q)?x.q:''});
       }else if(x.k==='sw'){
         var swc=Math.round(+x.c);
         if(swc>=0&&swc<NMAX){var swo={k:'sw',c:swc,w:w},q;
@@ -488,7 +628,7 @@ try{
         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
         if(it0.k==='s'){if([0,1,3].indexOf(x.det)>=0) it0.det=x.det;if(x.dts===0||x.dts===2) it0.dts=x.dts}
         if(g1) it0.g=g1;
-        if(['e','z','pv','hl','rk','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl'].indexOf(it0.k)<0){
+        if(['e','z','pv','hl','rk','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl','pg'].indexOf(it0.k)<0){
           if(x.inv===1||x.inv===true) it0.inv=1;
           var cp0=Math.round(+x.cap);if(cp0>=10&&cp0<100) it0.cap=cp0;
           if(it0.k==='s'){var sn0=Math.round(+x.snap);if([5,10,25].indexOf(sn0)>=0) it0.snap=sn0}
