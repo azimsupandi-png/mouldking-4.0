@@ -8860,7 +8860,7 @@ try{
     wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
   bdSetKind('s');
-  if(/[?&]mk6test\b/.test(location.search)) window.__t={toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
+  if(/[?&]mk6test\b/.test(location.search)) window.__t={crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
   // build 324: hub type helpers for the C1 tests
   if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
   // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
@@ -9460,7 +9460,7 @@ try{
     if(v==='d-rec'||v==='d-seq'){var fc=$(v==='d-rec'?'#recCard':'#seqCard');if(fc) fc.classList.add('open')}
     if(v==='d-seq'&&!C.seq.length){var sn=$('#seqNew');if(sn&&!sn.disabled) seqAdd()}
     if(v==='home'&&window.mk6Nh) window.mk6Nh.paint();
-    if(v==='drive') v2Pick();
+    if(v==='home') v2Pick();
     if(v==='m-pad') v2GpDraw();
     if(v==='m-tilt'){TLX.k='';TLX.ck='';syncTiltUi()}
     if(v==='backup') bkPaint();
@@ -9555,7 +9555,6 @@ try{
   Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){var from=V2.v;v2Go(b.dataset.go);if(/^s-/.test(from)&&V2PARENT[b.dataset.go]!==from&&V2.v===b.dataset.go) V2BACK={v:b.dataset.go,to:from}})});
   v2Click('#subBack',function(){v2Go(v2Up()||'home')});
   v2Click('#subDone',function(){v2Go('drive')});
-  v2Click('#dEdit',function(){v2Go('medit')});
   v2Click('#hubConn',v2Conn);
   v2Click('#hubOff',function(){if(S.connected) v2Conn()});
   // top bar: one pill = Bluetooth | status | battery; tap it to connect (or to open Bluetooth when it is off)
@@ -9567,7 +9566,7 @@ try{
     bi.insertBefore(b,bi.firstChild);
   })();
 
-  // ---- 2 · Drive: model chip picker, quick record, Record / Sequences fold away ----
+  // ---- 2 · the model list kids mode opens on Home (build 355; it was the model chip on Drive); Record / Sequences fold away ----
   function v2Pick(){
     var s=$('#dPick');if(!s) return;s.innerHTML='';
     store.profiles.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=profLbl(p);if(p.id===store.active) o.selected=true;s.appendChild(o)});
@@ -10746,7 +10745,6 @@ return API;
     var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
     var st=!S.connected?'off':busy?'busy':'on';
     var nm=(C.hubNames&&C.hubNames[hubNk(0)])||'', n=activeSlots().length;
-    v2T($('#dName'),profLbl(activeProfile()));
     if(typeof dbRecPaint==='function') dbRecPaint();
     if(v2FR) v2T(v2FR.querySelector('small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
     if(v2FS) v2T(v2FS.querySelector('small'),C.seq.length+(C.seq.length===1?' program':' programs'));
@@ -12676,6 +12674,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:355,items:[["better","Drive, upright, has more room, as Azim drew it: the model name, the pencil and the Cruise button are gone, and Record sits in the top bar."],["better","Eco, Normal and Sport moved to Home, under the model. Hold one to change its power, as before."],["better","Change model on Home (the arrows on the picture) or in Models. Model settings: Models, then the model\u2019s menu."],["better","Cruise can still be a gamepad button. It switches itself off when that gamepad goes."]]},
     {b:354,items:[["new","Program: hold a repeat, if or at the same time block and tap Fold. Its blocks show as one row, and a long program is easier to read. Tap the row to open it. It runs just the same."],["new","Program, new blocks: a note to mark the parts of a program, a servo that turns to a place in degrees (Mi hubs, or a LEGO motor set as a servo), and model leans (LEGO Technic Hub and Move Hub)."]]},
     {b:353,items:[["fix","XY pad: only a touch inside the silver frame moves it. With Swipe to other pairs on, a slide outside the frame changes the channels and the knob stays still."]]},
     {b:352,items:[["new","Program, new blocks: until with a time limit, end the program, a wait of a different length each time, a motor that follows the tilt of the phone, and a LEGO motor that is stuck."],["new","Program: hold a block and tap Turn off this block. It turns grey and is skipped, without deleting it. Hold it again to turn it back on."]]},
@@ -12959,7 +12958,7 @@ return API;
   })();
 
   // =====================================================================================
-  // ---- 3 · Drive mode on the Drive screen: Eco / Normal / Sport (= the three power profiles) ----
+  // ---- 3 · Drive mode: Eco / Normal / Sport (= the three power profiles); on Home since build 355, before that on Drive ----
   (function(){
     var row=$('#dMode');if(!row) return;
     Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){b.addEventListener('click',function(){
@@ -12972,7 +12971,7 @@ return API;
     Array.prototype.forEach.call(row.querySelectorAll('[data-lp]'),function(b){var i=+b.getAttribute('data-lp');var on=C.limit===lm[i].l;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on));var sm=b.querySelector('.dm-p');if(sm) v2T(sm,lm[i].l+'%')});
   }
 
-  // build 163: hold Eco / Normal / Sport (Drive row or Model settings) to change that mode's power and smoothing
+  // build 163: hold Eco / Normal / Sport (Home row or Model settings) to change that mode's power and smoothing
   var MDN=['Eco','Normal','Sport'],mdPop=null;
   function mdClose(){if(mdPop){mdPop.remove();mdPop=null;document.removeEventListener('pointerdown',mdOut,true)}}
   function mdOut(e){if(mdPop&&!mdPop.contains(e.target)) mdClose()}
@@ -13304,8 +13303,8 @@ return API;
     {t:'Welcome to MK6 Console',b:'Drive up to three Mould King 6.0 hubs from your phone. This guide shows the real buttons, step by step.',welcome:true},
     {v:'home',q:'#v2Pill',t:'Connect',b:'Turn the hub on, then tap Connect hub at the top. The same pill shows the hub and phone battery.'},
     {v:'home',q:'#nhHero',t:'Your model',b:'Your model and its ports. Tap a port to test it, rename it or reverse it. Hub tools (wiring, power budget, calibration) are in the list below.'},
+    {v:'home',q:'#dMode',t:'Drive mode',b:'Tap Eco, Normal or Sport to limit the power. Hold one to change its value.'},
     {v:'drive',q:'#boardGrid > .bdw:not(.v2-es):not([data-k=ps])',t:'Drive',b:'Move the controls to drive. Lift your finger and they go back to 0.'},
-    {v:'drive',q:'#dMode',t:'Drive mode',b:'Tap Eco, Normal or Sport to limit the power. Hold one to change its value.'},
     {v:'drive',q:'#boardGrid > .bdw.v2-es, #v2Pill',t:'E-Stop',b:'Press Volume Up or the E-Stop button to stop every motor at once. Tap the red banner to release.'},
     {v:'drive',q:'#bdEdit, #dbEdit',t:'Arrange the board',b:'Tap Edit to add, move or resize widgets. Turn the phone sideways for the dashboard; ••• › Template arranges your widgets in one tap.'},
     {v:'drive',q:'#tabbar [data-tab=models]',t:'Your models',b:'Make your own board, start from a template, or share a model with a friend.'}
@@ -13351,16 +13350,18 @@ return API;
   window.addEventListener('resize',function(){if(v2Co.el) v2CoPlace()});
   // =====================================================================================
   // =====================================================================================
-  // ---- 2 · Cruise: hold a control, tap Cruise, let go: the value stays until you touch that control again ----
+  // ---- 2 · Cruise: hold a control, press the gamepad's Cruise button, let go: the value stays until you touch that control again ----
+  // build 355: the Cruise button on Drive is gone (Azim). Only a gamepad button set to Cruise switches it on, so it never stays on
+  // without one: the gamepad gone, switched off, or that button given another job (another model too) ends it.
+  function crzWay(){var pk=padPick();return [0,1].some(function(k){var c=pk[k]&&padCfg(k),m=(c&&c.on&&c.map)||{};return Object.keys(m).some(function(b){return m[b]==='cz'})})}
   function v2Cruise(){
     if(CRZ.on){crzOff();toast('Cruise off. Held controls go back to 0.');v2CrzPaint();return}
+    if(!crzWay()) return;
     if(!S.connected){toast('Connect the hub first.');return}
     CRZ.on=true;CRZ.v={};feedback('ok');
-    toast('Cruise on: a control you let go of keeps its value. Bring it back to the middle to stop it. Steering and lights still return.',5000);v2CrzPaint();
+    toast('Cruise on: a control you let go of keeps its value. Bring it back to the middle to stop it, or press the Cruise button again. Steering and lights still return.',5000);v2CrzPaint();
   }
   function v2CrzPaint(){
-    var ks=Object.keys(CRZ.v),lab=CRZ.on?(ks.length===1?'Cruise '+Math.abs(Math.round(CRZ.v[ks[0]]))+'%':ks.length?'Cruise \u00b7 '+ks.length:'Cruise on'):'Cruise';
-    ['#dCruise'].forEach(function(q){var b=$(q);if(!b) return;if(b.getAttribute('aria-pressed')!==String(CRZ.on)) b.setAttribute('aria-pressed',String(CRZ.on));var sp=b.querySelector('span')||b;v2T(sp,lab)});
     // widgets whose channel is being held by cruise show the held value
     var bg=$('#boardGrid');if(!bg) return;
     Array.prototype.forEach.call(bg.children,function(el){
@@ -13370,8 +13371,7 @@ return API;
       if((el.getAttribute('data-crz')||'')!==tx){if(tx) el.setAttribute('data-crz',tx);else el.removeAttribute('data-crz')}
     });
   }
-  uiEvery(function(){if(CRZ.on||document.querySelector('#boardGrid [data-crz]')) v2CrzPaint()},150);
-  v2Click('#dCruise',v2Cruise);
+  uiEvery(function(){if(CRZ.on&&!crzWay()){crzOff();toast('Cruise off: its gamepad button is gone. Held controls go back to 0.')}if(CRZ.on||document.querySelector('#boardGrid [data-crz]')) v2CrzPaint()},150);
   // build 260: a gamepad button can switch Cruise on and off
   window.mk6Cruise=v2Cruise;
 
@@ -13399,19 +13399,6 @@ return API;
   var V2MI={"car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" />", "dig": "<path d=\"M21.56 4.56a1.5 1.5 0 0 1 0 2.122l-.47.47a3 3 0 0 1-4.212-.03 3 3 0 0 1 0-4.243l.44-.44a1.5 1.5 0 0 1 2.121 0z\" /><path d=\"M3 22a1 1 0 0 1-1-1v-3.586a1 1 0 0 1 .293-.707l3.355-3.355a1.205 1.205 0 0 1 1.704 0l3.296 3.296a1.205 1.205 0 0 1 0 1.704l-3.355 3.355a1 1 0 0 1-.707.293z\" /><path d=\"m9 15 7.879-7.878\" />", "crane": "<path d=\"M12 12H5a2 2 0 0 0-2 2v5\" /><path d=\"M15 19h7\" /><path d=\"M16 19V2\" /><path d=\"M6 12V7a2 2 0 0 1 2-2h2.172a2 2 0 0 1 1.414.586l3.828 3.828A2 2 0 0 1 16 10.828\" /><path d=\"M7 19h4\" /><circle cx=\"13\" cy=\"19\" r=\"2\" /><circle cx=\"5\" cy=\"19\" r=\"2\" />", "truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M15 18H9\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" />", "tractor": "<path d=\"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20\" /><path d=\"M16 18h-5\" /><path d=\"M18 5a1 1 0 0 0-1 1v5.573\" /><path d=\"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246\" /><path d=\"M4 11V4\" /><path d=\"M7 15h.01\" /><path d=\"M8 10.1V4\" /><circle cx=\"18\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"15\" r=\"5\" />", "boat": "<path d=\"M10 2v15\" /><path d=\"M7 22a4 4 0 0 1-4-4 1 1 0 0 1 1-1h16a1 1 0 0 1 1 1 4 4 0 0 1-4 4z\" /><path d=\"M9.159 2.46a1 1 0 0 1 1.521-.193l9.977 8.98A1 1 0 0 1 20 13H4a1 1 0 0 1-.824-1.567z\" />"};
   var V2MIN={car:'Car',dig:'Loader',crane:'Forklift',truck:'Truck',tractor:'Tractor',boat:'Sailboat'};
   function v2MiSvg(k){return '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">'+V2MI[k]+'</svg>'}
-  function v2Avatar(cfg,big){
-    if(cfg&&cfg.photo) return '<span class="v2-av'+(big?' big':'')+'"><img alt="" src="'+cfg.photo+'"></span>';
-    if(cfg&&cfg.icon&&V2MI[cfg.icon]) return '<span class="v2-av ic'+(big?' big':'')+'">'+v2MiSvg(cfg.icon)+'</span>';
-    // no photo or icon: the model's initials
-    var ini=v2Ini(profLbl(activeProfile()||{}));
-    return ini?'<span class="v2-av ini'+(big?' big':'')+'">'+ini+'</span>':'';
-  }
-  function v2Ini(n){
-    var w=String(n||'').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).filter(Boolean);
-    if(!w.length) return '';
-    var s=w.length>1?w[0].charAt(0)+w[1].charAt(0):w[0].slice(0,2);
-    return s.toUpperCase().replace(/[<>&"']/g,'');
-  }
   (function(){
     var box=$('#mIcons');if(!box) return;
     [''].concat(Object.keys(V2MI)).forEach(function(k){
@@ -13433,10 +13420,6 @@ return API;
       Array.prototype.forEach.call(mic.querySelectorAll('.v2-icb'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ic')===(C.icon||'')))})}
     var px=$('#mPhotoX');if(px) px.hidden=!C.photo;
     var pt=$('#mPhotoT');if(pt){pt.classList.toggle('has-ph',!!C.photo);var im=pt.querySelector('.v2-phi');if(C.photo){if(!im){im=document.createElement('img');im.className='v2-phi';im.alt='';pt.insertBefore(im,pt.firstChild)}if(im.getAttribute('src')!==C.photo) im.src=C.photo}else if(im) im.remove();pt.setAttribute('aria-pressed',String(!!C.photo));pt.setAttribute('aria-label',C.photo?'Change photo':'Choose photo')}
-    // the knob next to the model name shows the photo or icon
-    var sig=(C.photo?C.photo.length:0)+'|'+(C.icon||'')+'|'+store.active+'|'+profLbl(activeProfile()||{});
-    Array.prototype.forEach.call(document.querySelectorAll('.v2-mchip .v2-knob, #scrHome .v2-knob'),function(kn){
-      if(kn._sig===sig) return;kn._sig=sig;var av=v2Avatar(C,!kn.classList.contains('sm'));kn.innerHTML=av?av:'';kn.classList.toggle('has-av',!!av)});
   }
   var v2PhotoWant=false;
   function v2PhotoSet(url){
@@ -13613,7 +13596,7 @@ return API;
       if(store.prefs.voice){if(!(NB&&NB.voiceStart)) toast('Voice commands need the Android app.');else if(!avail()) toast('No speech recogniser on this phone.',3000);else{try{NB.voicePrep&&NB.voicePrep()}catch(_){}}}feedback('tap')});
     paint();
   })();
-  // the record button on the dashboard: the same in landscape (#dbRec) and portrait (#dRec)
+  // the record button on the dashboard: the same in landscape (#dbRec) and portrait (#dRec, in the top bar)
   function dbRecPaint(){var on=!!S.rec;document.documentElement.classList.toggle('db-recing',on);
     var t=on?Math.floor((performance.now()-S.rec.start)/1000):0,tx=on?(Math.floor(t/60)+':'+('0'+t%60).slice(-2)):'';
     ['#dbRec','#dRec'].forEach(function(q){var b=$(q);if(!b) return;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on));v2T(b.querySelector('span'),tx);
@@ -13697,8 +13680,8 @@ return API;
     s.addEventListener('change',paint);lb.insertAdjacentElement('afterend',g);paint();SELCH.push(paint);
   }
   ['zoneSel','sfIdle','sfRun','sfWarn'].forEach(selChips);
-  // ---- build 223 · picker sheet: the native dropdowns on Gamepad, the sequence editor and the Drive model chip open a list from the bottom ----
-  var PK_SCOPE='#padCard select:not(#gpCopy),#tkEd select,#dPick',pkOpenEl=null;
+  // ---- build 223 · picker sheet: the native dropdowns on Gamepad, the sequence editor open a list from the bottom ----
+  var PK_SCOPE='#padCard select:not(#gpCopy),#tkEd select',pkOpenEl=null;
   function pkTitle(s){var t=s.getAttribute('aria-label');if(t) return t;var lb=s.closest('label');if(lb){var c=lb.cloneNode(true);[].forEach.call(c.querySelectorAll('select,option,button'),function(x){x.remove()});t=c.textContent.trim();if(t) return t}
     var p=s.previousElementSibling;return p&&p.textContent.trim()?p.textContent.trim().slice(0,60):'Choose'}
   function pkTag(txt){var m=/^([A-F])(\d)?\+?\s*[·:\-]\s*(.+)$/.exec(txt);return m?{tag:m[1]+(m[2]||''),name:m[3],col:pcolOf(m[1])}:null}
@@ -13735,7 +13718,6 @@ return API;
     var cur=list.querySelector('[aria-selected="true"]');if(cur){cur.scrollIntoView({block:'center'});cur.focus()}}
   window.mk6PickClose=pkClose;
   function pkMake(s){if(s._pk||s.hidden||s.classList.contains('sel-hid')) return;s._pk=1;
-    if(s.id==='dPick'){s.classList.add('pk-sel-ov');var lb=s.closest('label');if(lb) lb.addEventListener('click',function(e){e.preventDefault();pkOpen(s)});return}
     var b=document.createElement('button');b.type='button';b.className='pk-btn';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',pkTitle(s));
     b.innerHTML='<span class="pk-l"></span><svg class="pk-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';b._sel=s;
     s.classList.add('pk-sel');s.tabIndex=-1;if(s.parentElement) s.parentElement.classList.add('pk-host');if(s.classList.contains('pmt')) b.classList.add('pk-pmt');s.insertAdjacentElement('afterend',b);
@@ -14215,7 +14197,7 @@ return API;
     var p=activeProfile()||{};
     v2T($('#nhName'),profLbl(p));
     var md=document.querySelector('#dMode [aria-pressed=true]'),nCh=activeIdx().length;
-    v2T($('#nhSub'),sl.length+(sl.length===1?' hub':' hubs')+' · '+nCh+(nCh===1?' channel':' channels')+(md?' · '+md.textContent.trim():''));
+    v2T($('#nhSub'),sl.length+(sl.length===1?' hub':' hubs')+' · '+nCh+(nCh===1?' channel':' channels')+' · '+(md?MDN[+md.getAttribute('data-lp')]+' ':'Limit ')+C.limit+'%');
     // hub tabs (two or three hubs)
     // build 272: the tabs stay put when another hub is chosen, so the yellow pill can slide to it (index in --gi)
     var tb=$('#nhTabs'),tk=sl.join(',')+'|'+(S.connected?1:0)+'|'+sl.map(function(s){return (C.hubNames&&C.hubNames[hubNk(s)])||''}).join('|');
@@ -14321,7 +14303,8 @@ return API;
   var HOLD={d:0,u:0,l:false};document.addEventListener('pointerdown',function(){HOLD.d=Date.now();HOLD.l=false},true);document.addEventListener('pointerup',function(){HOLD.u=Date.now();HOLD.l=HOLD.u-HOLD.d>450},true);
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,.btn,.v2-li,[role=switch],[role=button]');
     if(!b||b.disabled||b.closest('.bdw,.bk-cv,.nh-tabs,.gp-tabs,.gp-pads,#sFbS')||(HOLD.l&&Date.now()-HOLD.u<600)) return;mk6Hap('tap')},true); // build 273: the sliding pills give their own 'slide'
-  v2Click('#nhSwitch',function(){v2Go('models')});
+  // build 355: kids mode has no Models page, so the model list opens here (it was the model chip on Drive)
+  v2Click('#nhSwitch',function(){if(kidOn()){v2Pick();pkOpen($('#dPick'));return}v2Go('models')});
   window.mk6Nh={paint:nhPaint,close:nhSheetClose,open:nhSheet,isOpen:function(){return !!NH.sh}};
   nhPaint();
 

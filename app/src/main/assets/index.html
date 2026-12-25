@@ -1141,7 +1141,7 @@ html[data-v=models]:not(.dash) main > #scrModels,
 html[data-v=tpl]:not(.dash) main > #scrTpl,
 html[data-v=settings]:not(.dash) main > #scrSet,
 html[data-v=medit]:not(.dash) main > section.model{display:block!important}
-html[data-v=drive]:not(.dash) main > #dHead{display:flex!important}
+html[data-v=drive]:not(.dash) main > #dPlay:not([hidden]){display:flex!important;width:max-content;margin-left:auto}
 html[data-v=drive]:not(.dash) main > #quickCard:not([hidden]){display:block!important}
 html[data-v]:not(.dash) main > #cols{display:block!important}
 html[data-v]:not(.dash) #cols > .card,html[data-v]:not(.dash) #cols .stack > .card{display:none!important}
@@ -1153,7 +1153,7 @@ html[data-v=drive]:not(.dash) #cols > #chCard:not([hidden]),html[data-v=drive]:n
 html[data-v=drive]:not(.dash) #cols #recCard{order:5}html[data-v=drive]:not(.dash) #cols #seqCard{order:6}
 html[data-v=drive]:not(.dash) #cols:not(.board) > #boardCard,html[data-v=drive]:not(.dash) #cols.board > #chCard{display:none!important}
 html[data-v=drive]:not(.dash) #cols > .card,html[data-v=drive]:not(.dash) #cols .stack > .card{width:100%;max-width:none}
-html.dash .v2-scr,html.dash #subHead,html.dash .v2-nav,html.dash #dHead{display:none!important}
+html.dash .v2-scr,html.dash #subHead,html.dash .v2-nav{display:none!important}
 html[data-v]:not(.dash) main > * + *{margin-top:14px}
 html[data-v=drive]:not(.dash) main > #cols{margin-top:10px}
 /* ---------- minimalist icons (style 1) ---------- */
@@ -1184,14 +1184,7 @@ html[data-v=home]:not(.dash) main > #scrHome{display:flex!important;flex-directi
 .v2-mrow .v2-grow b{display:block;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2-mrow .v2-grow small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .v2-grow{flex:1 1 auto;min-width:0}
-.v2-knob{flex:none;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a6376,#2a303b 60%,#14181f);box-shadow:0 0 0 2px #0d1015,0 3px 6px rgba(0,0,0,.5)}
-.v2-knob.sm{width:22px;height:22px}
-/* ---------- 2 · Drive: model chip, edit, record; folding Record / Sequences ---------- */
-.v2-dhead{align-items:center;gap:6px}
-.v2-mchip{position:relative;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px 0 10px;border:1px solid var(--line);border-radius:23px;background:var(--well);color:var(--fg);cursor:pointer}
-.v2-mchip b{flex:1 1 auto;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v2-mchip .ic{width:18px;height:18px;color:var(--muted)}
-.v2-mchip select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+/* ---------- 2 · Drive: folding Record / Sequences ---------- */
 .v2-fold > .v2-foldh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:-4px 0;padding:0;border:0;background:none;color:var(--fg);font:700 15px var(--f-body);text-align:left;cursor:pointer}
 .v2-fold > .v2-foldh span{flex:1 1 auto}
 .v2-fold > .v2-foldh small{font-size:12px;font-weight:600;color:var(--muted)}
@@ -1372,10 +1365,10 @@ html[data-cb] .pring[data-st=on] .rt{stroke:rgba(86,180,233,.55)}html[data-cb] .
 .v2-pill:active{background:var(--panel)}
 html.dash-l .v2-pill{min-height:36px}
 
-/* ---------- 3 · drive mode row + play time chip ---------- */
+/* ---------- 3 · drive mode (Home) + play time chip (Drive) ---------- */
 #dMode{display:none}
-html[data-v=drive]:not(.dash) main > #dMode{display:flex!important}
-.v2-dmode{align-items:center;gap:10px;margin-top:10px!important}
+html[data-v=home]:not(.dash) #scrHome > #dMode{display:flex!important}
+.v2-dmode{align-items:center;gap:10px}
 .v2-seg3{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border:1px solid var(--line);border-radius:20px;background:var(--well)}
 .v2-seg3 button{border:0;background:none;color:var(--fg);font:700 13px var(--f-body);cursor:pointer}
 .v2-seg3 button[aria-pressed=true]{background:var(--acc);color:#1b1b1b}
@@ -1390,7 +1383,6 @@ html[data-v=drive]:not(.dash) main > #dMode{display:flex!important}
 .bdw-trim b{min-width:30px;text-align:center;font:800 12px var(--f-mono,monospace);color:#8a93a0;cursor:pointer}.bdw-trim b.on{color:#ffd84a}
 /* ---------- 8 · model colour (widgets of this model; E-Stop, START/STOP, lights and meters keep their colours) ---------- */
 /* build 241: the model colour no longer turns the board widgets (it shifted channel tags and meters too); it shows on the model card only */
-html[data-macc] .v2-mchip .v2-knob.sm,html[data-macc] #scrHome .v2-mrow .v2-knob{box-shadow:0 0 0 2px var(--macc),0 3px 6px rgba(0,0,0,.5)}
 .v2-mcard.v2on{border-color:var(--mc,var(--acc));box-shadow:0 0 0 1px var(--mc,var(--acc))}
 .swatches{margin-top:4px}.swatches .sw{width:28px;height:28px;flex:none}
 /* ---------- 10 · widget gallery ---------- */
@@ -1432,10 +1424,7 @@ html[data-macc] .v2-mchip .v2-knob.sm,html[data-macc] #scrHome .v2-mrow .v2-knob
 .co-x{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.co-x:empty{display:none}
 .co-nav{display:flex;align-items:center;gap:8px}.co-nav #gNext{min-width:110px}
 @media (prefers-reduced-motion:reduce){.co-hand,.co-hole{animation:none}}
-/* ---------- 2 · cruise ---------- */
-.v2-cruise{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--well);color:var(--fg);font:700 13px var(--f-body);cursor:pointer}
-.v2-cruise .ic{width:18px;height:18px}
-.v2-cruise[aria-pressed=true] {background:var(--acc);border-color:var(--acc);color:#1b1b1b}
+/* ---------- 2 · cruise (gamepad button only since build 355) ---------- */
 html.dash-l:not(.v2-dbopen) #dashBar > .btn.v2-dbkeep{display:inline-flex!important}
 :root:not(#a).dash-l #dashBar{transform:none!important;justify-content:safe center!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;box-sizing:border-box}
 /* the ••• (options) button sits at the far right end of the bar; the other buttons stay centred */
@@ -1503,11 +1492,6 @@ html[data-ui=light]:not(.dash) .lx-lb.on{background:#fff4c2;border-color:#d9a400
 .v2-icb{width:56px;height:56px;background:#14181f!important;border-color:#2b303a!important;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--well);color:var(--muted);cursor:pointer}
 .v2-icb .ic{width:24px;height:24px}.v2-icb .mi{width:30px;height:30px;fill:#ffc400}.v2-icb[aria-pressed=true] .mi{filter:drop-shadow(0 0 4px rgba(255,196,0,.45))}.v2-icb[aria-pressed=true]{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .v2-noic{font-weight:800}
-.v2-knob.has-av{display:grid;place-items:center;overflow:hidden;background:#1d222b}
-.v2-av.ini{background:linear-gradient(135deg,#ffc400,#c26a00);color:#1a1406;font:800 15px/1 var(--f-body);letter-spacing:-.02em;box-shadow:inset 0 2px 3px rgba(255,255,255,.45)}
-.v2-knob.sm .v2-av.ini{font-size:12px;letter-spacing:-.04em}
-.v2-av{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden}
-.v2-av img{width:100%;height:100%;object-fit:cover}.v2-av.ic{color:#ffd84a}.v2-av.ic .ic{width:68%;height:68%}.v2-av.ic .mi{width:62%;height:62%;fill:#ffc400}
 svg.mi{fill:none!important;stroke:#ffc400;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .v2-thw{position:relative}.v2-mph{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:10px}
 .v2-mbadge{position:absolute;left:6px;top:6px;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:rgba(11,13,17,.85);color:#ffd84a}.v2-mbadge .ic{width:18px;height:18px}
@@ -2174,7 +2158,7 @@ main .card > h2 + *{margin-top:10px}
 .kid-badge{display:none;align-items:center;gap:6px;height:34px;margin-left:8px;padding:0 12px;border-radius:999px;border:1px solid rgba(155,108,240,.7);background:rgba(155,108,240,.2);color:#d9c8ff;font:800 12px var(--f-body,sans-serif);flex:none}
 .kid-badge .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 html.kid .kid-badge:not([hidden]){display:inline-flex}
-html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid #tabPlus,html.kid #bdEdit,html.kid #dEdit,html.kid #dbMore,html.kid #recCard,html.kid #seqCard,html.kid #bdLock,html.kid #profNew,html.kid #profDel{display:none!important}
+html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid #tabPlus,html.kid #bdEdit,html.kid #dbMore,html.kid #recCard,html.kid #seqCard,html.kid #bdLock,html.kid #profNew,html.kid #profDel{display:none!important}
 .kid-dlg{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:12px;background:rgba(6,8,11,.75);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .kid-in{width:min(340px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:22px;background:linear-gradient(180deg,#1d222b,#12151b);border:1px solid rgba(155,108,240,.45);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#e8e8ea}
 .kid-h{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;margin-bottom:8px}
@@ -2643,9 +2627,13 @@ html.dash .pgt{min-height:0}
 .pgt-p i{display:block;height:100%;background:#ffd84a;transform-origin:0 50%;transform:scaleX(0)}
 
 /* build 205 · Record & replay */
-#dRec{display:inline-flex;align-items:center;gap:6px;width:auto;min-width:44px;padding:0 6px;font:700 14px var(--f-body);font-variant-numeric:tabular-nums;color:#e8e8ea}
+/* build 355: Record in the top bar, at its right end. Always 48 px wide: the time stands under the circle while it records,
+   so the hub pill beside it never moves. Sideways the bar keeps its own Record button (#dbRec). */
+html #dRec{display:none}
+html[data-v=drive]:not(.dash) #dRec{display:inline-flex;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:0;width:48px;height:42px;padding:0;margin-right:-8px;font:700 12px/1 var(--f-body);font-variant-numeric:tabular-nums;color:var(--fg)}
 #dRec[aria-pressed="true"]{color:#ff8a8a}
-#dRec .db-ri{width:28px;height:28px}
+#dRec .db-ri{width:30px;height:30px}
+#dRec[aria-pressed="true"] .db-ri{width:26px;height:26px}
 .rp-pick{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--well);margin:0 0 12px}
 .rp-pick > .ic:first-child{color:#E24B4A;flex:none}
 .rp-pick select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:none;border:0;color:var(--fg);font:600 15px var(--f-body);min-height:50px;padding:0 24px 0 0}
@@ -3405,7 +3393,6 @@ html[data-ui=light] .shw{color:#5a3b00;background:rgba(239,159,39,.14)}html[data
 :root.dash #bdShare{display:none}
 /* build 257: Drive starts close under the top bar (Azim's (b)): 8 px, was 30 px (16 px page top + 14 px gap) */
 html[data-v=drive]:not(.dash) main{padding-top:8px}
-html[data-v=drive]:not(.dash) main > #dHead{margin-top:0!important}
 /* build 258: the same close start on every page and sub-page (8 px under the top bar); the first block shown takes no top margin */
 html[data-v]:not(.dash) main{padding-top:8px}
 html[data-v]:not(.dash) main .v-1st{margin-top:0!important}
@@ -3616,8 +3603,8 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
 /* ===== Build 341 (Azim: "Buat 1,2 & 3", from the approved sketches in mk6-uiux-340/lakaran) =====
    1. Touch areas 48 px: an invisible layer around small controls, so a finger hits them; the look stays the same.
       Where two layers would overlap, the control grows a little instead (summary rows, Safety rows, chips, name boxes). */
-:where(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,.bl-x){position:relative}
-html body :is(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.v2-cruise,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,.bl-x)::after{
+:where(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,.bl-x){position:relative}
+html body :is(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,.bl-x)::after{
   content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;pointer-events:auto}
 html body .bdw-chip.tap{position:relative}
 html body .bdw-chip.tap::before{content:"";position:absolute;left:50%;top:-12px;bottom:-20px;width:max(100%,48px);transform:translateX(-50%)}
@@ -3627,7 +3614,7 @@ html body #chCard .track .stp.dec::after,html body .track .stp.dec::after{conten
 html body #chCard .track .stp.inc::after,html body .track .stp.inc::after{content:"";position:absolute;top:0;bottom:0;left:0;right:-22px}
 html body .adv summary{min-height:44px}
 html body .sf-it{min-height:44px}
-html body .sel-chips button,html body .hchg button,html body .set-qk button,html body .gpe-evs button,html body .gpe-sw button,html body .nh-cbtn,html body .v2-cruise,html body .cal-opt,html body .sq-chip{min-height:44px}
+html body .sel-chips button,html body .hchg button,html body .set-qk button,html body .gpe-evs button,html body .gpe-sw button,html body .nh-cbtn,html body .cal-opt,html body .sq-chip{min-height:44px}
 html body .ch-head input.name,html body input.name{min-height:48px;box-sizing:border-box}
 html body :is(.v2-search input,#mSearch,#setSearch){min-height:44px;align-self:stretch}
 html body :is(.adv,.set,#calCard,.set-row,.gbox) input[type=range]{min-height:48px}
@@ -3670,6 +3657,8 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
     <button class="pill hubbtn" id="link" type="button" aria-pressed="true" data-st="on" title="Turn the hub link on or off"><span class="orb" aria-hidden="true"></span><span id="linkText">Simulation on</span></button>
     <!-- E-Stop is the Volume Up key now; the button stays (hidden) as the page's E-Stop switch -->
     <button class="estop" id="estop" type="button" aria-pressed="false" aria-label="Emergency stop" hidden>E-Stop</button>
+    <!-- build 355 (Azim): Record sits in the top bar, on the upright Drive page -->
+    <button class="v2-ib v2-recb db-rec" id="dRec" type="button" aria-label="Record" aria-pressed="false"><svg class="db-ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="db-led" cx="12" cy="12" r="4.5"/></svg><span></span></button>
   </div>
   <div id="lostBanner" role="alert" hidden>HUB LINK LOST · motors stopped. Tap to dismiss.</div>
   <div class="bar-banner" id="esBanner" role="alert" hidden>E-Stop is on (Volume Up). Every channel is locked at 0. Tap here to release.</div>
@@ -3731,7 +3720,7 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
       <div class="ts-rows" id="wckMore"><button class="v2-li nh-li ts-row" id="tsLights" type="button"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span class="tl">Blink all lights</span></button><button class="v2-li nh-li ts-row ts-qr cal-q" id="wckQuiet" type="button" hidden aria-pressed="false"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg></span><span class="tl">Quiet mode</span><small>30% power</small><i class="tg" aria-hidden="true"></i></button></div>
     </section>
     <section class="card nh-hero" id="nhHero" aria-label="Model and hub">
-      <div class="nh-pic" id="nhPic"><img id="nhImg" src="img/pf/hubpic.webp" alt=""><button class="nh-sw" type="button" id="nhSwitch" aria-label="Switch model"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg></button>
+      <div class="nh-pic" id="nhPic"><img id="nhImg" src="img/pf/hubpic.webp" alt=""><button class="nh-sw" type="button" id="nhSwitch" aria-label="Switch model"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg></button><select id="dPick" aria-label="Model" hidden></select>
         <div class="nh-cap"><small>MODEL</small><b id="nhName"></b><em id="nhSub"></em></div></div>
       <div class="nh-conn" id="nhConn" hidden><i aria-hidden="true"></i><span><b>Hub not connected</b><small>Hold the hub button for 2&nbsp;sec, then tap Connect</small></span><button class="nh-cbtn" id="nhConnGo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>Connect</button></div>
       <div class="nh-setup" id="nhSetup" hidden>
@@ -3742,6 +3731,8 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
       <div class="nh-tabs" id="nhTabs" role="tablist" aria-label="Hub" hidden></div>
       <div class="nh-grid" id="nhChips"></div>
     </section>
+    <!-- build 355 (Azim): Eco / Normal / Sport moved here from Drive -->
+    <div class="v2-dmode" id="dMode"><div class="v2-seg3" role="group" aria-label="Drive mode"><button type="button" data-lp="0" aria-pressed="false">Eco<small class="dm-p"></small></button><button type="button" data-lp="1" aria-pressed="false">Normal<small class="dm-p"></small></button><button type="button" data-lp="2" aria-pressed="false">Sport<small class="dm-p"></small></button></div></div>
     <div class="nh-sum" id="nhSum" hidden><div><small>LAST DRIVE</small><b id="nhSumL">—</b></div><div><small>TODAY</small><b id="nhSumT">—</b></div><div><small>E-STOPS</small><b id="nhSumE">0</b></div><div class="nh-wk" id="nhWeek" hidden></div></div>
     <div class="nh-tools" id="nhTools">
       <div class="v2-grp nh-grp">Hub tools</div>
@@ -3842,18 +3833,9 @@ html body .nh-chip em.nh-off{color:#b3bcc8}
     <details class="card v2-adv v2-lk" id="hubAdv"><summary><span>Hub numbers &amp; names</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><div id="hubRows"></div></details>
   </section>
 
-  <!-- 2 · Drive header: model chip, edit, quick record -->
+  <!-- 2 · Drive: the board starts right under the top bar (build 355). Record is in the top bar, Eco / Normal / Sport on Home -->
   <div class="dw-strip dp-strip" id="dPause" hidden role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><span class="dp-tx"></span><button class="btn dp-go" type="button">Resume</button><button class="btn dp-x" type="button">Stop</button></div>
-  <div class="v2-dhead" id="dHead">
-    <label class="v2-mchip"><span class="v2-knob sm" aria-hidden="true"></span><b id="dName"></b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg><select id="dPick" aria-label="Model"></select></label>
-    <button class="v2-ib" id="dEdit" type="button" aria-label="Model settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></button>
-    <button class="v2-ib v2-recb db-rec" id="dRec" type="button" aria-label="Record" aria-pressed="false"><svg class="db-ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="db-led" cx="12" cy="12" r="4.5"/></svg><span></span></button>
-  </div>
-  <div class="v2-dmode" id="dMode">
-    <div class="v2-seg3" role="group" aria-label="Drive mode"><button type="button" data-lp="0" aria-pressed="false">Eco<small class="dm-p"></small></button><button type="button" data-lp="1" aria-pressed="false">Normal<small class="dm-p"></small></button><button type="button" data-lp="2" aria-pressed="false">Sport<small class="dm-p"></small></button></div>
-    <button class="v2-cruise" id="dCruise" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg><span>Cruise</span></button>
-    <span class="v2-ptime" id="dPlay" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg><b></b></span>
-  </div>
+  <span class="v2-ptime" id="dPlay" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></svg><b></b></span>
   <div class="card v2-sim" id="dSim" hidden><canvas id="simCv" aria-label="Practice: virtual model"></canvas><span class="v2-simtag">Practice</span><small class="v2-simhint">tap to put the model back in the middle</small></div>
 
   <!-- 3 · Models (gallery) -->

@@ -910,7 +910,6 @@ return API;
     var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
     var st=!S.connected?'off':busy?'busy':'on';
     var nm=(C.hubNames&&C.hubNames[hubNk(0)])||'', n=activeSlots().length;
-    v2T($('#dName'),profLbl(activeProfile()));
     if(typeof dbRecPaint==='function') dbRecPaint();
     if(v2FR) v2T(v2FR.querySelector('small'),C.rec.length+(C.rec.length===1?' recording':' recordings'));
     if(v2FS) v2T(v2FS.querySelector('small'),C.seq.length+(C.seq.length===1?' program':' programs'));

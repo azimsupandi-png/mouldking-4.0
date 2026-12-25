@@ -310,7 +310,7 @@ async def t_twelve(b):
     await pg.evaluate("document.querySelector('#dMode [data-lp=\"0\"]').click()")
     await pg.wait_for_timeout(300)
     r = await pg.evaluate("[document.querySelector('#dMode [data-lp=\"0\"]').getAttribute('aria-pressed'),document.getElementById('limP0').getAttribute('aria-pressed')]")
-    check('3 drive mode: Eco on the Drive screen sets the Eco profile', r == ['true', 'true'], r)
+    check('3 drive mode: Eco (on Home since 355) sets the Eco profile', r == ['true', 'true'], r)
     # 7 live meter follows the output
     await pg.evaluate("document.querySelector('#dMode [data-lp=\"2\"]').click();var r=document.querySelector('#boardGrid input[type=range]');r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));r.value=80;r.dispatchEvent(new Event('input',{bubbles:true}))")
     await pg.wait_for_timeout(600)
@@ -2615,8 +2615,8 @@ async def t_b163(b):
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     r = await pg.evaluate("[document.querySelector('#limS0').textContent,JSON.stringify(__t.store.prefs.lim.map(x=>x.l))]")
     check('163 Limits: first profile button says Eco; defaults 40/85/100', r[0] == 'Eco' and r[1] == '[40,85,100]', r)
-    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500)
-    bb = await pg.evaluate("(()=>{var r=document.querySelector('#dMode [data-lp=\"1\"]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(500)
+    bb = await pg.evaluate("(()=>{var q=document.querySelector('#dMode [data-lp=\"1\"]');q.scrollIntoView({block:'center'});var r=q.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
     await pg.mouse.move(bb[0], bb[1]); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[!!document.querySelector('.md-pop'),document.querySelector('.md-pop b')&&document.querySelector('.md-pop b').textContent,document.querySelector('.md-rl')&&document.querySelector('.md-rl').value]")
     check('163 holding Normal opens its editor with 85%', r == [True, 'Normal', '85'], r)
@@ -3003,11 +3003,13 @@ async def t_inview(b):
 
 async def t_seven(b):
     ctx, pg = await page(b)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
     SL = "document.querySelector('#boardGrid .bdw[data-k=s] input[type=range]')"
     await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')")
     await pg.wait_for_timeout(300)
-    # 2 cruise (latch): tap Cruise, push A to 70 and let go -> A keeps going; bring it near 0 and let go -> stops
-    await pg.evaluate("document.getElementById('dCruise').click()")
+    # 2 cruise (latch): press the gamepad's Cruise button (the button on Drive went in 355), push A to 70 and let go -> A keeps going; bring it near 0 and let go -> stops
+    CZ = "new Promise(r=>{__p1.buttons[2]={pressed:true,value:1};setTimeout(()=>{__p1.buttons[2]={pressed:false,value:0};setTimeout(r,250)},250)})"
+    await pg.evaluate(PADS2 + ";__t.C.pad.on=true;__t.C.pad.map={2:'cz'}"); await pg.wait_for_timeout(400); await pg.evaluate(CZ)
     await pg.evaluate(SL+".dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));var r="+SL+";r.value=70;r.dispatchEvent(new Event('input',{bubbles:true}))")
     await pg.wait_for_timeout(200)
     await pg.evaluate("var r="+SL+";r.value=0;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))")
@@ -3018,9 +3020,9 @@ async def t_seven(b):
     await pg.wait_for_timeout(200)
     await pg.evaluate("var r="+SL+";r.value=0;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))")
     await pg.wait_for_timeout(1500)
-    r = await pg.evaluate("[+(window.__last||'0').split(',')[0],document.getElementById('dCruise').getAttribute('aria-pressed')]")
+    r = await pg.evaluate("[+(window.__last||'0').split(',')[0],String(__t.crz().on)]")
     check('2 cruise: bringing the control back to the middle stops it, cruise stays on', r == [0, 'true'], r)
-    await pg.evaluate("document.getElementById('dCruise').click()")
+    await pg.evaluate(CZ); await pg.evaluate("__t.C.pad.map={};navigator.getGamepads=()=>[]"); await pg.wait_for_timeout(200)
     # 3 steering eases at speed: B at full while A runs at 100 -> B reduced to 55%
     await pg.evaluate("mk6Go('medit');document.getElementById('ssOn').click();document.getElementById('ssSt').value='1';document.getElementById('ssSt').dispatchEvent(new Event('change'));document.getElementById('ssTh').value='0';document.getElementById('ssTh').dispatchEvent(new Event('change'));mk6Go('drive')")
     await pg.wait_for_timeout(200)
@@ -3050,8 +3052,8 @@ async def t_seven(b):
     # 8 icon shows on the gallery card and the model chip
     await pg.evaluate("mk6Go('medit');document.querySelector('#mIcons [data-ic=crane]').click();mk6Go('models')")
     await pg.wait_for_timeout(400)
-    r = await pg.evaluate("[!!document.querySelector('#mList .v2-mbadge'),document.querySelector('.v2-mchip .v2-knob').classList.contains('has-av')]")
-    check('8 model icon on the gallery card and the model chip', r == [True, True], r)
+    r = await pg.evaluate("[!!document.querySelector('#mList .v2-mbadge'),!!document.querySelector('.v2-mchip')]")
+    check('8 model icon on the gallery card; no model chip on Drive (355)', r == [True, False], r)
     check('no JS errors (seven)', not pg.errors, pg.errors[:3])
     await ctx.close()
     # 7 simulator in practice mode
@@ -4538,16 +4540,10 @@ async def t_rings(b):
     await pg.wait_for_timeout(1500)
     r = await pg.evaluate("[...document.querySelectorAll('#v2Pill .pring')].map(r=>[r.getAttribute('data-lv')||'',parseInt(r.querySelector('.ra').getAttribute('stroke-dasharray'))])")
     check('the ring of the hub that runs fills with its output, the others stay empty', r[0][0] in ('g', 'o') and r[0][1] > 30 and r[1] == ['', 0] and r[2] == ['', 0], r)
-    r = await pg.evaluate("[...document.querySelectorAll('.v2-mchip .v2-knob, #scrHome .v2-knob')].map(k=>k.textContent)")
-    check('model without photo or icon shows its initials', len(r) > 0 and all(x == 'BE' for x in r), r)
     await pg.evaluate("__t.switchProfile('m3');mk6Go('home')")
     await pg.wait_for_timeout(600)
-    r = await pg.evaluate("[[...document.querySelectorAll('.v2-mchip .v2-knob, #scrHome .v2-knob')].map(k=>k.textContent),[...document.querySelectorAll('#v2Pill .pring')].length]")
-    check('one-word model gets its first two letters; a model on one hub gets one ring', r[0] and all(x == 'CR' for x in r[0]) and r[1] == 1, r)
-    await pg.evaluate("__t.switchProfile('m2');mk6Go('home')")
-    await pg.wait_for_timeout(600)
-    r = await pg.evaluate("[...document.querySelectorAll('.v2-mchip .v2-knob, #scrHome .v2-knob')].map(k=>!!k.querySelector('svg.mi')&&!k.querySelector('.ini'))")
-    check('a model icon still shows instead of initials', r and all(r), r)
+    r = await pg.evaluate("[...document.querySelectorAll('#v2Pill .pring')].length")
+    check('a model on one hub gets one ring', r == 1, r)
     check('rings no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
@@ -5812,13 +5808,13 @@ async def t_b250a(b):
     ctx, pg = await page(b, 384, 854, True)
     await pg.add_init_script("var _d=new Date();localStorage.setItem('mk6drv',JSON.stringify({d:_d.getFullYear()+'-'+(_d.getMonth()+1)+'-'+_d.getDate(),days:{},today:16*60000,last:12*60000,es:2}));localStorage.setItem('mk6hint_plus','1')")
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
-    await pg.evaluate("(()=>{var S=__t.store,p=S.profiles[0];['B','C','D'].forEach((n,i)=>{var q=JSON.parse(JSON.stringify(p));q.id='px'+i;q.name=n;S.profiles.push(q)});__t.save();__t.switchProfile(S.active);mk6Go('drive')})()"); await pg.wait_for_timeout(1300)
+    await pg.evaluate("(()=>{var S=__t.store,p=S.profiles[0];['B','C','D'].forEach((n,i)=>{var q=JSON.parse(JSON.stringify(p));q.id='px'+i;q.name=n;S.profiles.push(q)});__t.save();__t.switchProfile(S.active);mk6Go('home')})()"); await pg.wait_for_timeout(1300)
     r = await pg.evaluate("new Promise(res=>{var s=[...document.querySelectorAll('.v2-seg3')].find(x=>x.getClientRects().length),p=s.querySelector('.sg-pill'),e=[...s.querySelectorAll('button')].find(x=>x.textContent.trim().startsWith('Eco'));e.click();requestAnimationFrame(()=>res([s.classList.contains('pl-run'),getComputedStyle(p).display,Math.abs(p.getBoundingClientRect().left-e.getBoundingClientRect().left)>3]))})")
     check('250 drive mode: the pill is on its way to Eco (not a jump)', r == [True, 'block', True], r)
     await pg.wait_for_timeout(700)
     r = await pg.evaluate("(()=>{var s=[...document.querySelectorAll('.v2-seg3')].find(x=>x.getClientRects().length);return [s.classList.contains('pl-run'),getComputedStyle(s.querySelector('button[aria-pressed=true]')).backgroundColor!=='rgba(0, 0, 0, 0)']})()")
     check('250 drive mode: pill lands, the chosen button is lit as before', r == [False, True], r)
-    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(250)
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(250)
     mid = await pg.evaluate("document.getElementById('nhSumT').textContent")
     await pg.wait_for_timeout(900)
     end = await pg.evaluate("[document.getElementById('nhSumL').textContent,document.getElementById('nhSumT').textContent,document.getElementById('nhSumE').textContent]")
@@ -6192,8 +6188,8 @@ async def t_b257_share(b):
 async def t_b257_fit(b):
     """257 pick 9 and Azim's (b): labels fit, Drive starts close under the top bar."""
     ctx, pg = await b251_page(b, "[{k:'sw',c:3,w:1,dps:90,a:-120,ps:[0,91,-150]},{k:'s',c:0,w:1}]")
-    r = await pg.evaluate("(()=>{var b=document.querySelector('.bar-in')||document.querySelector('header'),h=document.getElementById('dHead');return Math.round(h.getBoundingClientRect().top-b.getBoundingClientRect().bottom)})()")
-    check('257 (b): the model row sits 12 px or less under the top bar (was about 30 px)', 0 <= r <= 12, r)
+    r = await pg.evaluate("(()=>{var b=document.querySelector('.bar-in')||document.querySelector('header'),h=document.getElementById('boardCard');return Math.round(h.getBoundingClientRect().top-b.getBoundingClientRect().bottom)})()")
+    check('257 (b): the board (the model row until 355) sits 12 px or less under the top bar (was about 30 px)', 0 <= r <= 12, r)
     for w, h in ((390, 844), (858, 384), (360, 740)):
         await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(500)
         r = await pg.evaluate("[...document.querySelectorAll('#boardGrid .swp-p span')].filter(s=>s.offsetParent).map(s=>[s.textContent,s.scrollWidth<=s.clientWidth+1])")
@@ -8943,10 +8939,98 @@ async def t_b353_frame(b):
         check(tag + ': no page errors', not errs, errs[:3])
         await ctx.close()
 
+async def t_b355_top(b):
+    """Build 355 (Azim's marked photo of Drive): the model name, pencil and Cruise go, Record sits in the top bar, Eco / Normal / Sport on Home.
+    By finger at his two phones, narrow screens with wide letters, upright and sideways."""
+    seed = """(function(){if(window.name==='s355') return;window.name='s355';localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'MkV Control+',cfg:{layout:'board',limit:100,ramp:0,hubs:[0,1,2],hubT:[40,6,4],board:[{k:'s',c:6,w:1},{k:'xy',c:0,d:1,w:1}]}},{id:'m2',name:'Tow truck',cfg:{layout:'board',limit:40,ramp:0,board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true,wn:99,tour:true}}))})();"""
+    R = "(q=>{var e=document.querySelector(q);if(!e||!e.getClientRects().length) return null;var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*10)/10)})"
+    SEE = "(q=>{var e=document.querySelector(q);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'})"
+    async def tap(pg, q):
+        x, y = await pg.evaluate("(()=>{var e=document.querySelector('%s');e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()" % q); await pg.touchscreen.tap(x, y); await pg.wait_for_timeout(350)
+    for w, h, wide in ((413, 924, 0), (393, 873, 0), (320, 700, 1), (300, 660, 1)):
+        z = f' ({w}x{h}{", wide letters" if wide else ""})'
+        ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = await ctx.new_page(); pg.errors = []
+        pg.on('pageerror', lambda e: pg.errors.append(str(e))); await pg.add_init_script(STUB + seed)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        if wide: await pg.add_style_tag(content='body *{letter-spacing:.06em!important}')
+        await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1200)
+        r = await pg.evaluate("['#dHead','#dEdit','#dCruise','.v2-mchip'].filter(q=>document.querySelector(q)).concat(%s('#dMode')?['dMode']:[])" % SEE)
+        check('B355 Drive: model name, pencil, Cruise and Eco / Normal / Sport are gone' + z, r == [], r)
+        r = await pg.evaluate("Math.round(%s('#boardCard')[1]-%s('.bar')[3])" % (R, R)); check('B355 Drive: the board starts right under the top bar' + z, 0 <= r <= 12, r)
+        # Record: in the bar, 48 px for the finger, clear of the hub pill, whatever the pill says and while it records
+        HIT = "(()=>{var e=document.getElementById('dRec'),r=e.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,on=(a,c)=>{var t=document.elementFromPoint(a,c);return !!t&&e.contains(t)},n=0,m=0;for(var i=-24;i<24;i++){n+=on(x+i+.5,y)?1:0;m+=on(x,y+i+.5)?1:0}return [n,m]})()"
+        GAP = "(()=>{var p=document.getElementById('v2Pill'),q=[...p.querySelectorAll('*')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().right),r=document.getElementById('dRec').getBoundingClientRect(),b=document.querySelector('.bar').getBoundingClientRect(),k=document.getElementById('kidBadge'),kr=k&&k.getClientRects().length?k.getBoundingClientRect():null;return [Math.round(r.left-Math.max(p.getBoundingClientRect().right,...q)),r.top>=b.top&&r.bottom<=b.bottom,Math.round(innerWidth-r.right),kr?Math.round(r.left-kr.right):null]})()"
+        n = await pg.evaluate(HIT); g = await pg.evaluate(GAP)
+        check('B355 Record in the top bar: 48 px touch area, clear of the hub pill' + z, min(n) >= 47 and g[0] >= 4 and g[1] and g[2] >= 0, [n, g])
+        bad = []
+        for t in ('Centre controls to start', 'Connecting \\u00b7 1/3', 'Hub 3 \\u00b7 C1 failed'):
+            q = await pg.evaluate("(()=>{document.querySelector('#v2Pill .ptx').textContent='%s';return %s})()" % (t, GAP))
+            if q[0] < 4 or q[2] < 0: bad.append([t, q])
+        check('B355 Record stays clear of the pill with long messages too' + z, not bad, bad)
+        await pg.evaluate("document.querySelector('#v2Pill .ptx')._v2t=null"); await pg.wait_for_timeout(300)
+        w0 = await pg.evaluate(R + "('#dRec')"); await tap(pg, '#dRec'); await pg.wait_for_timeout(1000)
+        r = await pg.evaluate("[!!__t.S.rec,document.querySelector('#dRec span').textContent,document.getElementById('dRec').getAttribute('aria-pressed')]"); w1 = await pg.evaluate(R + "('#dRec')")
+        x = await pg.evaluate("(()=>{__t.S.rec.start-=12*60000+34000;return new Promise(r=>setTimeout(()=>{var s=document.querySelector('#dRec span').getBoundingClientRect(),b=document.getElementById('dRec').getBoundingClientRect(),h=document.querySelector('.bar').getBoundingClientRect();r([document.querySelector('#dRec span').textContent,s.left>=b.left-1&&s.right<=b.right+1,s.bottom<=h.bottom])},700))})()")
+        check('B355 a tap records: the time shows under the circle, the button keeps its place and size' + z, r[0] and r[1].startswith('0:0') and r[2] == 'true' and w0 == w1 and x[0].startswith('12:3') and x[1] and x[2], [r, w0, w1, x])
+        await pg.evaluate("__t.S.rec.start+=12*60000+34000"); await tap(pg, '#dRec'); check('B355 a second tap stops it' + z, await pg.evaluate("!__t.S.rec"), '')
+        r = await pg.evaluate("(()=>{var o=[];['home','models','settings','d-rec'].forEach(v=>{mk6Go(v);if(%s('#dRec')) o.push(v)});return o})()" % SEE); check('B355 Record shows on Drive only' + z, r == [], r)
+        # Eco / Normal / Sport on Home
+        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(500)
+        r = await pg.evaluate("[%s('#nhHero')[3]<=%s('#dMode')[1],document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp'),document.getElementById('nhSub').textContent.split(' \\u00b7 ').pop(),[...document.querySelectorAll('#dMode button')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height>=44)]" % (R, R))
+        check('B355 Home: Eco, Normal, Sport under the model, Sport lit, whole words' + z, r == [True, '2', 'Sport 100%', True], r)
+        await tap(pg, '#dMode [data-lp="0"]'); await pg.wait_for_timeout(500)
+        r = await pg.evaluate("(()=>{__t.rt.t[6]=100;return new Promise(r=>setTimeout(()=>{var o=Math.round(__t.rt.o[6]);__t.rt.t[6]=0;r([__t.C.limit,o,document.getElementById('nhSub').textContent.split(' \\u00b7 ').pop(),document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')])},900))})()")
+        check('B355 a tap on Eco on Home: the motor gets 40%' + z, r == [40, 40, 'Eco 40%', '0'], r)
+        await pg.evaluate("__t.C.limit=70;__t.save();mk6Go('home')"); await pg.wait_for_timeout(900)
+        r = await pg.evaluate("[document.querySelectorAll('#dMode [aria-pressed=true]').length,document.getElementById('nhSub').textContent.split(' \\u00b7 ').pop()]"); check('B355 a power limit of its own (70%): no mode lit, Home says the real limit' + z, r == [0, 'Limit 70%'], r)
+        await tap(pg, '#dMode [data-lp="1"]'); await pg.wait_for_timeout(700)
+        if w == 413:
+            # kept after a restart, and per model
+            await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(500)
+            a = await pg.evaluate("[__t.C.limit,document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')]"); await pg.evaluate("__t.switchProfile('m2');mk6Go('home')"); await pg.wait_for_timeout(900)
+            a += await pg.evaluate("[__t.C.limit,document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')]"); check('B355 the drive mode is kept after a restart, each model its own', a == [85, '1', 40, '0'], a)
+            await tap(pg, '#nhSwitch'); r = await pg.evaluate("document.documentElement.getAttribute('data-v')"); check('B355 Home: the arrows on the picture open Models', r == 'models', r)
+            # daily play time: its clock stays on Drive
+            await pg.evaluate("__t.switchProfile('m1');__t.store.prefs.playLim=20;__t.save();mk6Go('drive')"); await pg.wait_for_timeout(900)
+            r = await pg.evaluate("[%s('#dPlay'),document.querySelector('#dPlay b').textContent,%s('#dPlay')[3]<=%s('#boardCard')[1]]" % (SEE, R, R)); check('B355 a play time limit: the time left still shows on Drive', r == [True, '20:00', True], r)
+            await pg.evaluate("__t.store.prefs.playLim=0;__t.save()")
+        # kids mode: the badge joins the bar; the model list opens on Home without the PIN
+        await pg.evaluate("__t.store.prefs.kid={on:true,lim:40,pin:'2580'};__t.save();window.name='s355'"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        if wide: await pg.add_style_tag(content='body *{letter-spacing:.06em!important}')
+        await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1200)
+        g = await pg.evaluate(GAP); n = await pg.evaluate(HIT); kb = await pg.evaluate("(()=>{var p=document.getElementById('v2Pill'),m=Math.max(...[...p.querySelectorAll('*')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().right));return Math.round(document.getElementById('kidBadge').getBoundingClientRect().left-m)})()")
+        check('B355 kids mode: pill, Kids badge and Record side by side, nothing on top of another' + z, g[2] >= 0 and g[3] is not None and g[3] >= 0 and min(n) >= 47 and kb >= 0, [g, n, kb])
+        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(400); await tap(pg, '#nhSwitch')
+        a = await pg.evaluate("[!!document.querySelector('.kid-dlg'),[...document.querySelectorAll('.pk-it')].map(e=>e.textContent)]"); await pg.evaluate("[...document.querySelectorAll('.pk-it')].find(e=>e.textContent==='Tow truck'&&e.getAttribute('aria-selected')!=='true'||e.getAttribute('aria-selected')!=='true').click()"); await pg.wait_for_timeout(500)
+        a += await pg.evaluate("[__t.store.active,document.documentElement.classList.contains('kid')]"); check('B355 kids mode: the model list opens on Home, no PIN' + z, a[0] is False and a[1] == ['MkV Control+', 'Tow truck'] and a[3] is True, a)
+        await pg.evaluate("__t.store.prefs.kid={on:false};__t.save()")
+        check('B355 no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
+    for w, h in ((924, 413), (873, 393)):
+        ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = await ctx.new_page(); await pg.add_init_script(STUB + seed)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1200)
+        r = await pg.evaluate("[%s('#dRec'),%s('#dbRec'),%s('#dMode'),%s('#v2Pill')[2]<=%s('#dbRec')[0]]" % (SEE, SEE, SEE, R, R)); check(f'B355 sideways ({w}x{h}): one Record button, in its old place', r == [False, True, False, True], r); await ctx.close()
+
+async def t_b355_cruise(b):
+    # Build 355: no Cruise button on the screen, so Cruise never stays on when the gamepad button that switches it is gone
+    ctx, pg = await b251_page(b, "[{k:'s',c:0,w:1}]"); await pg.evaluate(PADS2 + ";__t.C.pad.on=true;__t.C.pad.ru=0;__t.C.pad.map={2:'cz'}"); await pg.wait_for_timeout(500)
+    press = "new Promise(r=>{__p1.buttons[2]={pressed:true,value:1};setTimeout(()=>{__p1.buttons[2]={pressed:false,value:0};setTimeout(r,250)},250)})"
+    SL = "document.querySelector('#boardGrid input[type=range]')"
+    async def hold():
+        await pg.evaluate(press); a = await pg.evaluate("__t.crz().on")
+        await pg.evaluate("(()=>{var r=" + SL + ";r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));r.value=70;r.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>{r.value=0;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))},150)})()"); await pg.wait_for_timeout(1000)
+        return [a, await pg.evaluate("[__t.crz().v[0],Math.round(__t.rt.o[0])]")]
+    END = "[__t.crz().on,Math.round(__t.rt.o[0]),document.getElementById('toast').textContent.slice(0,10)]"
+    a = await hold(); await pg.evaluate(press); await pg.wait_for_timeout(500); r = await pg.evaluate(END); check('B355 Cruise: the gamepad button switches it on and off', a == [True, [70, 70]] and r == [False, 0, 'Cruise off'], [a, r])
+    a = await hold(); await pg.evaluate("navigator.getGamepads=()=>[]"); await pg.wait_for_timeout(700); r = await pg.evaluate(END); check('B355 Cruise: the gamepad gone, it switches off and the motor stops', a == [True, [70, 70]] and r == [False, 0, 'Cruise off'], [a, r])
+    await pg.evaluate(PADS2); await pg.wait_for_timeout(500); a = await hold(); await pg.evaluate("__t.C.pad.map={2:'z'}"); await pg.wait_for_timeout(700); r = await pg.evaluate(END); check('B355 Cruise: its button given another job, it switches off', a == [True, [70, 70]] and r[:2] == [False, 0], [a, r])
+    await pg.evaluate("__t.C.pad.map={2:'cz'}"); await pg.wait_for_timeout(300); a = await hold(); await pg.evaluate("__t.C.pad.on=false"); await pg.wait_for_timeout(700); r = await pg.evaluate(END); check('B355 Cruise: the gamepad switched off in the app, it switches off', a == [True, [70, 70]] and r[:2] == [False, 0], [a, r])
+    r = await pg.evaluate("[mk6Cruise(),__t.crz().on,JSON.stringify(localStorage).indexOf('\"crz')]"); check('B355 Cruise: never on without a gamepad button, never saved', r[1:] == [False, -1], r)
+    check('B355 Cruise: no JS errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
             k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]
         if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168

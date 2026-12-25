@@ -45,7 +45,7 @@
     if(v==='d-rec'||v==='d-seq'){var fc=$(v==='d-rec'?'#recCard':'#seqCard');if(fc) fc.classList.add('open')}
     if(v==='d-seq'&&!C.seq.length){var sn=$('#seqNew');if(sn&&!sn.disabled) seqAdd()}
     if(v==='home'&&window.mk6Nh) window.mk6Nh.paint();
-    if(v==='drive') v2Pick();
+    if(v==='home') v2Pick();
     if(v==='m-pad') v2GpDraw();
     if(v==='m-tilt'){TLX.k='';TLX.ck='';syncTiltUi()}
     if(v==='backup') bkPaint();
@@ -140,7 +140,6 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){var from=V2.v;v2Go(b.dataset.go);if(/^s-/.test(from)&&V2PARENT[b.dataset.go]!==from&&V2.v===b.dataset.go) V2BACK={v:b.dataset.go,to:from}})});
   v2Click('#subBack',function(){v2Go(v2Up()||'home')});
   v2Click('#subDone',function(){v2Go('drive')});
-  v2Click('#dEdit',function(){v2Go('medit')});
   v2Click('#hubConn',v2Conn);
   v2Click('#hubOff',function(){if(S.connected) v2Conn()});
   // top bar: one pill = Bluetooth | status | battery; tap it to connect (or to open Bluetooth when it is off)
@@ -152,7 +151,7 @@
     bi.insertBefore(b,bi.firstChild);
   })();
 
-  // ---- 2 · Drive: model chip picker, quick record, Record / Sequences fold away ----
+  // ---- 2 · the model list kids mode opens on Home (build 355; it was the model chip on Drive); Record / Sequences fold away ----
   function v2Pick(){
     var s=$('#dPick');if(!s) return;s.innerHTML='';
     store.profiles.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=profLbl(p);if(p.id===store.active) o.selected=true;s.appendChild(o)});
