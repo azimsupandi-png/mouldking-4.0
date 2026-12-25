@@ -1940,10 +1940,12 @@ async def t_b348_touch(b):
         types = await pg.evaluate("[...new Set(__t.pge().ws.getAllBlocks(true).map(b=>b.type))]"); bad = []; n = 0
         for ty in types:
             at = await pg.evaluate("""(ty=>{var W=__t.pge().ws,b=W.getAllBlocks(true).find(b=>b.type===ty);W.centerOnBlock(b.id);var i=b.getSvgRoot().querySelector('image').getBoundingClientRect();return [i.left+i.width/2,i.top+i.height/2]})('%s')""" % ty)
-            await pg.wait_for_timeout(120); await T('touchStart', *at); await pg.wait_for_timeout(120); r = await pg.evaluate(look); await T('touchEnd'); await pg.wait_for_timeout(200)
-            r2 = await pg.evaluate(look); n += len(r2)
-            if any(x != 'none|none|none' for x in r + r2) or len(r2) != 1: bad.append([ty, r, r2])
-            await pg.evaluate("document.querySelector('.pk-ov')&&mk6Back()"); await pg.wait_for_timeout(120)
+            await pg.wait_for_timeout(120); await T('touchStart', *at); await pg.wait_for_timeout(120); r = await pg.evaluate(look); await T('touchEnd'); await pg.wait_for_timeout(450)
+            r2 = await pg.evaluate(look); n += len(r)
+            if any(x != 'none|none|none' for x in r + r2) or len(r) != 1: bad.append([ty, r, r2])
+            for _ in range(4):  # a tap on a row opens its sheet: close it before the next block
+                if not await pg.evaluate("!!document.querySelector('.pk-ov')&&(mk6Back(),true)"): break
+                await pg.wait_for_timeout(250)
         check('B348 every kind of block keeps its colours when touched (%dx%d)' % (w, h), len(types) >= 15 and n >= 15 and not bad, [len(types), n, bad[:3]])
         # hold: the menu; drag: still the block's own colours
         at = await pg.evaluate("(()=>{var W=__t.pge().ws,b=W.getAllBlocks(true).find(b=>b.type==='p_set');W.centerOnBlock(b.id);var i=b.getSvgRoot().querySelector('image').getBoundingClientRect();return [i.left+i.width/2,i.top+i.height/2]})()"); await pg.wait_for_timeout(200)
