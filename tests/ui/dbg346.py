@@ -29,10 +29,13 @@ async def main():
         fly="(()=>{var W=__t.pge().ws,f=W.getFlyout(),b=f.getWorkspace().getTopBlocks(true)[0],q=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),x=[q.left+18,q.top+q.height/2],h=document.elementFromPoint(x[0],x[1]);return [x[0],x[1],b.type,f.isVisible(),h&&h.outerHTML.slice(0,160),!!W.isDragging(),W.getAllBlocks().length]})()"
         async def cat(i):
             c=await pg.evaluate("i=>{var q=document.querySelectorAll('.pge .blocklyToolboxCategory')[i].getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]}",i);await pg.touchscreen.tap(*c);await pg.wait_for_timeout(450)
-        await cat(3);a=await pg.evaluate(fly);print('F1',a)
-        await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':a[0],'y':a[1]}]})
-        for i in range(1,15): await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':a[0]+(4-a[0])*i/14,'y':a[1]}]});await pg.wait_for_timeout(16)
-        await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(450);print('F2',await pg.evaluate(fly))
-        await cat(1);a=await pg.evaluate(fly);print('F3',a);await pg.touchscreen.tap(a[0],a[1]);await pg.wait_for_timeout(700);print('F4',await pg.evaluate(fly));print('SHOT dbg.jpg '+base64.b64encode(await pg.screenshot(type='jpeg',quality=60)).decode())
+        st="(()=>{var W=__t.pge().ws;return [W.getGesture&&!!W.currentGesture_,Blockly.Gesture.inProgress&&Blockly.Gesture.inProgress(),W.getToolbox().getSelectedItem()&&W.getToolbox().getSelectedItem().getName(),W.getFlyout().getWorkspace().currentGesture_&&1]})()"
+        await pg.evaluate("window.__ev=[];['pointerdown','pointerup','pointercancel','click'].forEach(k=>document.addEventListener(k,e=>__ev.push(k+' '+Math.round(e.clientX)+' '+(e.target.getAttribute&&e.target.getAttribute('class')||e.target.nodeName).slice(0,30)),true))")
+        for end in (30,20,4):
+            await cat(3);a=await pg.evaluate(fly);print('F1',end,a[:4],await pg.evaluate(st))
+            await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':200,'y':a[1]}]})
+            for i in range(1,15): await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':200+(end-200)*i/14,'y':a[1]}]});await pg.wait_for_timeout(16)
+            await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(450);print('F2',end,(await pg.evaluate(fly))[:4],await pg.evaluate(st))
+            await cat(1);print('F3',end,(await pg.evaluate(fly))[:4],await pg.evaluate(st),await pg.evaluate("__ev.splice(0).join(' | ')"))
         await b.close()
 asyncio.run(main())
