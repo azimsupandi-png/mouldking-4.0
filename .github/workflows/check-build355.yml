@@ -2,7 +2,7 @@ name: Build 355 check (real app, no release)
 on:
   push:
     branches: [claude/project-thread-8kjx75]
-    paths: ['app/**', 'tests/**', '.github/workflows/check-build355.yml']
+    paths: ['app/**', 'tests/ui/test_ui.py', '.github/workflows/check-build355.yml']
 permissions:
   contents: read
 concurrency:
