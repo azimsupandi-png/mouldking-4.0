@@ -60,14 +60,14 @@
 .ds-a .fv>rect.blocklyFieldRect{fill:#07090c!important;stroke:#3c4552!important;stroke-width:1.4px!important}
 .ds-a .fv>text{fill:#ffd84a!important}
 .ds-a .fp>rect,.ds-a .fd>rect{fill:#12161d!important;stroke:var(--pc,#59616f)!important;stroke-width:2px!important}
-.ds-a .ds-now>.blocklyPath{stroke:#ffd84a!important;stroke-width:4px!important;filter:drop-shadow(0 0 7px rgba(255,216,74,.85))}
+.ds.ds-a .bk.ds-now>.blocklyPath{stroke:#ffd84a!important;stroke-width:4px!important;filter:drop-shadow(0 0 7px rgba(255,216,74,.85))}
 .ds-b .pgc{border:2px solid var(--c);border-radius:50%!important}
 .ds-b .fv>rect.blocklyFieldRect{fill:#05070a!important;stroke:none!important}
 .ds-b .fv>text{fill:#fff!important}
 .ds-b .fp>rect,.ds-b .fd>rect{fill:color-mix(in srgb,var(--pc,#59616f) 45%,#0b0e13)!important;stroke:var(--pc,#59616f)!important;stroke-width:1.6px!important}
-.ds-b .ds-now>.blocklyPath{fill:#12649c!important;stroke:#eaf7ff!important;stroke-width:3px!important;filter:drop-shadow(0 0 9px #45b4ff)}
+.ds.ds-b .bk.ds-now>.blocklyPath{fill:#12649c!important;stroke:#eaf7ff!important;stroke-width:3px!important;filter:drop-shadow(0 0 9px #45b4ff)}
 .ds-c .pgc{color:#fff!important;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 75%,#000))!important;border-radius:11px!important;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 40%,#000)}
 .ds-c .fv>rect.blocklyFieldRect{fill:#f7f3e6!important;stroke:rgba(0,0,0,.4)!important;stroke-width:1.4px!important}
 .ds-c .fv>text{fill:#1a1d23!important}
 .ds-c .fp>rect,.ds-c .fd>rect{fill:rgba(0,0,0,.34)!important;stroke:rgba(255,255,255,.28)!important;stroke-width:1.2px!important}
-.ds-c .ds-now>.blocklyPath{stroke:#ffd84a!important;stroke-width:4.5px!important;filter:drop-shadow(0 0 8px rgba(255,216,74,.95))}
+.ds.ds-c .bk.ds-now>.blocklyPath{stroke:#ffd84a!important;stroke-width:4.5px!important;filter:drop-shadow(0 0 8px rgba(255,216,74,.95))}

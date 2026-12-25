@@ -13,6 +13,7 @@
       constructor() { super(4); this.MIN_BLOCK_HEIGHT = 56; this.FIELD_BORDER_RECT_HEIGHT = 40; this.FIELD_DROPDOWN_BORDER_RECT_HEIGHT = 40; this.CORNER_RADIUS = D === 'a' ? 5 : D === 'b' ? 14 : 12; this.FIELD_BORDER_RECT_RADIUS = D === 'a' ? 5 : D === 'b' ? 20 : 11;
         this.NOTCH_WIDTH = D === 'a' ? 28 : D === 'b' ? 34 : 38; this.NOTCH_HEIGHT = D === 'c' ? 9 : 7; this.FIELD_DROPDOWN_COLOURED_DIV = false; this.START_HAT_HEIGHT = 22; this.START_HAT_WIDTH = 96;
         this.STATEMENT_INPUT_PADDING_LEFT = D === 'b' ? 18 : 16; this.EMPTY_STATEMENT_INPUT_HEIGHT = 32; this.BOTTOM_ROW_MIN_HEIGHT = 18; this.BOTTOM_ROW_AFTER_STATEMENT_MIN_HEIGHT = 22; }
+      setFontConstants_(t) { super.setFontConstants_(t); this.FIELD_BORDER_RECT_HEIGHT = 40; this.FIELD_DROPDOWN_BORDER_RECT_HEIGHT = 40; this.TOP_ROW_MIN_HEIGHT = 9; this.TOP_ROW_PRECEDES_STATEMENT_MIN_HEIGHT = 9; this.BOTTOM_ROW_MIN_HEIGHT = 9; }
       makeNotch() { const w = this.NOTCH_WIDTH, h = this.NOTCH_HEIGHT; const p = s => D === 'a' ? `l ${s * 6},${h} h ${s * (w - 12)} l ${s * 6},${-h} ` : D === 'b' ? `c ${s * 6},0 ${s * 6},${h} ${s * w / 2},${h} c ${s * (w / 2 - 6)},0 ${s * (w / 2 - 6)},${-h} ${s * w / 2},${-h} ` : `c ${s * 4},0 ${s * 3},${h} ${s * 11},${h} h ${s * (w - 22)} c ${s * 8},0 ${s * 7},${-h} ${s * 11},${-h} `;
         return { type: this.SHAPES.NOTCH, width: w, height: h, pathLeft: p(1), pathRight: p(-1) }; }
     }
@@ -24,7 +25,7 @@
       initView() { super.initView(); fCls(this, 'fv'); if (this.bar_ && D === 'a') { this.led_ = Blockly.utils.dom.createSvgElement('g', { 'class': 'fled' }, this.fieldGroup_); for (let i = 0; i < 6; i++) Blockly.utils.dom.createSvgElement('rect', { width: 5, height: 18, rx: 1.5 }, this.led_); } }
       getText_() { return this.isBeingEdited_ ? null : this.getValue() + (this.u_ || ''); }
       updateSize_(m) { super.updateSize_(m); if (!this.led_) return; const w = this.size_.width, v = Math.round(Math.abs(this.getValue()) / 100 * 6); this.size_ = new Blockly.utils.Size(w + 48, this.size_.height); this.positionBorderRect_();
-        [...this.led_.children].forEach((r, i) => { r.setAttribute('x', w + i * 7); r.setAttribute('y', 11); r.setAttribute('fill', i < v ? (i < 4 ? '#1fd08f' : i < 5 ? '#EF9F27' : '#E24B4A') : 'rgba(150,160,175,.28)'); }); } }
+        [...this.led_.children].forEach((r, i) => { r.setAttribute('x', w + i * 7); r.setAttribute('y', (this.size_.height - 18) / 2); r.setAttribute('fill', i < v ? (i < 4 ? '#1fd08f' : i < 5 ? '#EF9F27' : '#E24B4A') : 'rgba(150,160,175,.28)'); }); } }
     class Port extends Blockly.FieldDropdown { initView() { super.initView(); fCls(this, 'fp'); this.pc_(); } doValueUpdate_(v) { super.doValueUpdate_(v); this.pc_(); }
       pc_() { const g = this.getSvgRoot(); if (g) g.style.setProperty('--pc', PORT[+this.getValue()] || '#59616f'); } }
     class Drop extends Blockly.FieldDropdown { initView() { super.initView(); fCls(this, 'fd'); } }
@@ -49,7 +50,7 @@
       '<button class="pg-run' + (o.run ? ' stop' : '') + '">' + ic(I, o.run ? 'square' : 'play') + (o.run ? 'Stop' : 'Play') + '</button></div><div class="pg-ws"></div><div class="pg-foot">' + (o.run ? ic(I, 'square') + '<span><b>Running</b> · C1 Arm, repeat 2 of 3</span>' : ic(I, 'clock') + '<span>Takes 14.5 s</span>') + '</div>';
     document.body.appendChild(el); Blockly.Scrollbar.scrollbarThickness = 7;
     const ws = Blockly.inject(el.querySelector('.pg-ws'), { renderer: 'mk6' + D, theme, media, sounds: false, horizontalLayout: true, toolboxPosition: 'end', trashcan: false, grid: D === 'b' ? { spacing: 28, length: 2, colour: '#27303c', snap: false } : undefined,
-      move: { scrollbars: true, drag: true, wheel: false }, zoom: { pinch: true, controls: false, startScale: .86, minScale: .4, maxScale: 1.6 }, toolbox: { kind: 'categoryToolbox', contents: cats.map(c => ({ kind: 'category', name: c[0], colour: H[c[1]], contents: c[3].map(t => ({ kind: 'block', type: t })) })) } });
+      move: { scrollbars: true, drag: true, wheel: false }, zoom: { pinch: true, controls: false, startScale: innerWidth < 340 ? (D === 'a' ? .72 : .8) : .86, minScale: .4, maxScale: 1.6 }, toolbox: { kind: 'categoryToolbox', contents: cats.map(c => ({ kind: 'category', name: c[0], colour: H[c[1]], contents: c[3].map(t => ({ kind: 'block', type: t })) })) } });
     // the paint: gradients in block units, so a tall block keeps its shine on the first row only
     const df = ws.getParentSvg().querySelector('defs'); const mix = (c, k, p) => { const h = x => [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16)), a = h(c), b = h(k); return 'rgb(' + a.map((v, i) => Math.round(v * p + b[i] * (1 - p))).join(',') + ')'; };
     const st = document.createElement('style'); let css = '', gr = '';
@@ -70,6 +71,6 @@
     if (o.cat != null) ws.getToolbox().selectItemByPosition(o.cat);
     const q = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
     const f = ws.getAllBlocks().filter(b => b.type === 'p_run')[1];
-    return { prog: q(ws.getTopBlocks()[0].getSvgRoot()), ws: q(el.querySelector('.pg-ws')), row: q(f.getSvgRoot().querySelector('.blocklyPath')), fields: ['C', 'P', 'D'].map(n => q(f.getField(n).getSvgRoot())) };
+    const cc = ws.getRenderer().getConstants(); return { top: cc.TOP_ROW_MIN_HEIGHT, bot: cc.BOTTOM_ROW_MIN_HEIGHT, fh: f.getField('D').getSize().height, bh: f.height, prog: q(ws.getTopBlocks()[0].getSvgRoot()), ws: q(el.querySelector('.pg-ws')), row: q(f.getSvgRoot().querySelector('.blocklyPath')), fields: ['C', 'P', 'D'].map(n => q(f.getField(n).getSvgRoot())) };
   };
 })();
