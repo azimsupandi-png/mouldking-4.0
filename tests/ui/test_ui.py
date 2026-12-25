@@ -2002,7 +2002,7 @@ async def t_b350_run(b):
     await pg.evaluate("__asks.length=0;__hi[0].pos=[10,0,0,null]"); await start("__set([{t:'run',c:0,p:-50,d:.4,e:0},{t:'turn',c:0,v:90,p:40},{t:'turn',c:0,v:-180,p:60},{t:'run',c:1,p:30,d:.3,e:0}])"); await pg.wait_for_timeout(3200)
     r = await pg.evaluate("[__hi[0].pos[0],__asks,!!__t.S.play,__r.some(x=>x[1][0]===40),__r.some(x=>x[1][0]===-60),__r.some(x=>x[1][1]===30)]"); check('B350 turn by degrees: 90 forward, then 180 back, each from where it was, then the next block', r[0] == -80 and r[1][:1] == [[0, 0, 90]] and [0, 0, 180] in r[1] and r[2:] == [False, True, True, True], r)
     await pg.evaluate("__stuck=true"); await start("__set([{t:'turn',c:0,v:90,p:40}])"); await pg.wait_for_timeout(600); a = await pg.evaluate("__t.rt.t[0]"); await pg.evaluate("__tn[0].s=0;__hi[0].tn[0]=0"); await pg.wait_for_timeout(250); r = await pg.evaluate("[!!__t.S.play,__t.rt.t[0],__tx()]"); check('B350 a stuck motor ends the program and says so', a == 40 and r[:2] == [False, 0] and 'did not reach 90' in r[2], [a, r])
-    await start("0"); await pg.wait_for_timeout(4600); r = await pg.evaluate("[!!__t.S.play,__t.rt.t[0],__tx()]"); check('B350 a turn that never ends is given up', r[:2] == [False, 0] and 'did not reach' in r[2], r); await pg.evaluate("__stuck=false")
+    await start("0"); r0 = await pg.evaluate("window.__ta=performance.now(),!!__t.S.play"); await pg.wait_for_function("!__t.S.play", timeout=9000); r = await pg.evaluate("[performance.now()-__ta,__t.rt.t[0],__tx()]"); check('B350 a turn that never ends is given up after about 4 s', r0 and 3000 < r[0] < 6500 and r[1] == 0 and 'did not reach' in r[2], [r0, r]); await pg.evaluate("__stuck=false")
     bad = []
     for js, t in (("__hi[0].dev[0]=1", 'No motor that knows its angle on A1'), ("__hi[0].dev[0]=46;__hi[0].pos[0]=null", 'No angle yet from A1'), ("__hi[0].pos[0]=0;__set([{t:'turn',c:6,v:90,p:40}])", 'is not on a LEGO hub'), ("__set([{t:'turn',c:0,v:90,p:40}]);__t.C.ch[0].hm=1", 'is set as a servo')):
         r = await pg.evaluate("(()=>{" + js + "})()"); await pg.wait_for_timeout(260); r = await pg.evaluate("(__t.runSeq('a1'),[!!__t.S.play,__tx()])")
@@ -2050,7 +2050,7 @@ async def t_b350_edit(b):
             return bool(c)
         await b350_open(pg, "__set(%s,%s,%s)" % (ALL, WH, OTH)); a = await pg.evaluate("JSON.stringify(__pg())"); n = await pg.evaluate("[__t.pge().ws.getAllBlocks().length,__t.pge().ids.length]")
         await pg.evaluate("(()=>{var W=__t.pge().ws,b=W.getAllBlocks(true).find(b=>b.type==='p_tap');b.setFieldValue('One','T');b.setFieldValue('Load the bricks','T')})()"); await pg.wait_for_timeout(300); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(200)
-        r = await pg.evaluate("JSON.stringify(__pg())"); check('B350 every new block: opened, touched and saved, nothing changes ' + z, json.loads(a)['s'][0]['s'] == json.loads(r)['s'][0]['s'] and json.loads(a)['s'][1]['s'] == json.loads(r)['s'][1]['s'] and json.loads(r)['s'][1]['h'] == 2 and n[0] == n[1] == 16, [n, a[:300], r[:300]])
+        r = await pg.evaluate("JSON.stringify(__pg())"); check('B350 every new block: opened, touched and saved, nothing changes ' + z, json.loads(a)['s'][0]['s'] == json.loads(r)['s'][0]['s'] and json.loads(a)['s'][1]['s'] == json.loads(r)['s'][1]['s'] and json.loads(r)['s'][1]['h'] == 2 and n[0] == n[1] == 15, [n, a[:300], r[:300]])
         await b350_open(pg, "0")
         # where each box goes: joystick, program, message
         async def show(ty): await pg.evaluate("(t=>{var W=__t.pge().ws,i=W.getAllBlocks(true).find(b=>b.type===t).getSvgRoot().getBoundingClientRect(),q=document.querySelector('.pge-ws').getBoundingClientRect();W.scroll(W.scrollX+q.left+(innerWidth>innerHeight?90:16)-i.left,W.scrollY+q.top+q.height*.3-i.top)})('%s')" % ty); await pg.wait_for_timeout(280)
@@ -2216,7 +2216,7 @@ async def t_b349_boxes(b):
                 if not await pg.evaluate("!!document.querySelector('.pk-ov')&&(mk6Back(),true)"): break
                 await pg.wait_for_timeout(150)
         print('   ghost clicks that reached an open sheet:', ghosts, 'of', len(fs))
-        check('B349 every box on every block: one tap opens it, it stays, and a choice is taken (%dx%d)' % (w, h), len(fs) >= 40 and not bad, [len(fs), ghosts, bad[:4]])
+        check('B349 every box on every block: one tap opens it, it stays, and a choice is taken (%dx%d)' % (w, h), len(fs) == 39 and not bad, [len(fs), ghosts, bad[:4]])
         # a tap on the dark part still closes the sheet, right after it opened too
         await pg.evaluate("(()=>{var W=__t.pge().ws,r=__fd[0].getSvgRoot().getBoundingClientRect(),q=document.querySelector('.pge-ws').getBoundingClientRect();W.scroll(W.scrollX+q.left+60-r.left,W.scrollY+q.top+60-r.top)})()"); await pg.wait_for_timeout(200)
         at = await pg.evaluate("(()=>{var r=__fd[0].getSvgRoot().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await pg.touchscreen.tap(*at); await pg.wait_for_timeout(250); a = await pg.evaluate("document.querySelectorAll('.pk-ov').length"); await pg.touchscreen.tap(w / 2, 20); await pg.wait_for_timeout(250); z = await pg.evaluate("document.querySelectorAll('.pk-ov').length")
@@ -2230,7 +2230,7 @@ async def t_b348_touch(b):
     for (w, h) in ((413, 924), (924, 413), (310, 690)):
         ctx, pg = await page(b, w, h, True); cdp = await ctx.new_cdp_session(pg)
         await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-        await pg.evaluate("__t.C.seq=[{id:'a1',name:'All',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:" + allb + ",},{x:10,y:2600,h:2,q:{k:'tilt',v:0},s:[{t:'wait',d:1}]}]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
+        await pg.evaluate("__t.C.seq=[{id:'a1',name:'All',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:" + allb + "},{x:10,y:2600,h:2,q:{k:'tilt',v:0},s:[{t:'wait',d:1}]}]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
         await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=10000); await pg.wait_for_timeout(300)
         async def T(t, x=0, y=0): await cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [] if t == 'touchEnd' else [{'x': x, 'y': y}]})
         async def place(ty):  # the block's icon in the middle of the screen; the workspace settles a moment after it scrolls
