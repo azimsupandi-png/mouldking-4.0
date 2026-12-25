@@ -13,23 +13,22 @@ async def main():
             for _ in range(2): await cdp.send('HeapProfiler.collectGarbage')
             print('N',i,(await cdp.send('Memory.getDOMCounters'))['nodes'],await pg.evaluate("document.querySelectorAll('*').length"))
         print('DIS',await pg.evaluate("__dis"))
-        ch=[];cdp.on('HeapProfiler.addHeapSnapshotChunk',lambda e:ch.append(e['chunk']));await cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False});await pg.wait_for_timeout(500)
-        h=json.loads(''.join(ch));m=h['snapshot']['meta'];nf=len(m['node_fields']);ef=len(m['edge_fields']);N=h['nodes'];E=h['edges'];S=h['strings'];ec=m['node_fields'].index('edge_count');n=len(N)//nf
-        st=[0]*(n+1)
-        for k in range(n): st[k+1]=st[k]+N[k*nf+ec]
-        et=m['edge_types'][0];par=[-1]*n;pe=[0]*n;par[0]=0;q=[0]
-        for x in q:
-            for e in range(st[x],st[x+1]):
-                if et[E[e*ef]]=='weak': continue
-                t=E[e*ef+2]//nf
-                if par[t]<0: par[t]=x;pe[t]=e;q.append(t)
-        nm=lambda k:S[N[k*nf+1]][:90];c=0
-        for k in range(n):
-            if 'blocklyToolboxCategoryContainer' in nm(k) and '<' in nm(k) and c<14:
-                c+=1;x=k;o=[]
-                while x and len(o)<16:
-                    e=pe[x];o.append(nm(x)+' <-'+(str(E[e*ef+1]) if et[E[e*ef]] in('element','hidden') else S[E[e*ef+1]][:40]));x=par[x]
-                print('PTH',par[k]>=0,nm(k),' || '.join(o),[ (et[E[e*ef]],nm(y)) for y in range(n) for e in range(st[y],st[y+1]) if E[e*ef+2]//nf==k][:6] if c in(1,2,5) else '')
+        print('LS',await pg.evaluate("""new Promise(r=>{var o=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>o.push(e.sources.map(s=>s.node?(s.node.className&&s.node.className.baseVal!==undefined?s.node.className.baseVal:s.node.className)||s.node.nodeName:null).join('+')))).observe({type:'layout-shift',buffered:true})}catch(e){o.push(String(e))}setTimeout(()=>r(o.slice(-14)),400)})"""))
+        for i in range(8,12):
+            await pg.evaluate("mk6Go('d-seq');document.getElementById('seqBlocks').click()");await pg.wait_for_selector('.pge .blocklyToolboxCategory');await pg.wait_for_timeout(60)
+            await pg.evaluate("document.querySelector('.pge').style.display='none'");await pg.evaluate("mk6Back()");await pg.wait_for_timeout(100)
+            for _ in range(2): await cdp.send('HeapProfiler.collectGarbage')
+            print('N',i,(await cdp.send('Memory.getDOMCounters'))['nodes'])
+        for i in range(12,16):
+            await pg.evaluate("mk6Go('d-seq');document.getElementById('seqBlocks').click()");await pg.wait_for_function("__t.pge().ws")
+            await pg.evaluate("mk6Back()");await pg.wait_for_timeout(100)
+            for _ in range(2): await cdp.send('HeapProfiler.collectGarbage')
+            print('N',i,(await cdp.send('Memory.getDOMCounters'))['nodes'])
+        for i in range(16,20):
+            await pg.evaluate("mk6Go('d-seq');document.getElementById('seqBlocks').click()");await pg.wait_for_function("__t.pge().ws");await pg.wait_for_timeout(900)
+            await pg.evaluate("mk6Back()");await pg.wait_for_timeout(100)
+            for _ in range(2): await cdp.send('HeapProfiler.collectGarbage')
+            print('N',i,(await cdp.send('Memory.getDOMCounters'))['nodes'])
         await ctx.close()
         ctx,pg=await g['page'](b,413,924,touch=True);await pg.goto(g['HTML']+'?mk6test');await pg.wait_for_function('window.mk6Ready===true');cdp=await ctx.new_cdp_session(pg)
         await pg.evaluate("__t.C.seq=[{id:'s1',name:'Dig',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[0],z:null,mk:[]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')");await pg.wait_for_timeout(400)
