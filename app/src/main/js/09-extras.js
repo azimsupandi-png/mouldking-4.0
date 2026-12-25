@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:350,items:[["new","Program, new blocks: drive two wheels with one block, wait until a sensor or a tilt, wait for your tap, power that changes little by little, run another program, and turn a LEGO motor by degrees."],["new","Program: \u201cwhen\u201d starts blocks by itself when the phone tilts or a LEGO sensor sees something, while the program runs."],["new","Program: hold a block to run only that block, or to run from there."]]},
     {b:349,items:[["fix","Block editor: the boxes on a block (channel, power, time, light) open and stay open when tapped. The sheet used to close again at once, because the end of the same tap landed on it."]]},
     {b:348,items:[["fix","Block editor: a block you touch, hold or drag no longer turns solid yellow. It keeps its colours and boxes and gets a thin white edge."],["better","The long-press menu (Duplicate, Delete Block) has the app's dark look and rows that are easier to tap."]]},
     {b:347,items:[["fix","A program with a distance or colour block no longer drives on when the LEGO sensor gives no reading. It does not start and says why (unplugged, wrong port, a hub without that sensor, no reading yet), and a running program stops when the reading is lost. The same for phone tilt."],["better","In the block editor, messages show above the block groups and let taps through."]]},

@@ -1789,7 +1789,7 @@ async def t_b168(b):
         if not await pg.evaluate("__t.pge().ws.getFlyout().isVisible()"): await cat(1)
         await pg.touchscreen.tap(*(await pg.evaluate(fly))); await pg.wait_for_timeout(700)
         r = await pg.evaluate("[" + cnt + ",JSON.stringify(__t.C.seq[0].pg&&__t.C.seq[0].pg.s.map(k=>[k.h,k.s.map(q=>[q.t,q.c,q.p,q.d])]))]")
-        check('B168 a tap on a block in the list (%s) adds it under "when tapped"' % axis, r == [2, '[[1,[["run",0,60,2]]]]'], r)
+        check('B168 a tap on a block in the list (%s) adds it under "when tapped"' % axis, r == [2, '[[1,[["drive",null,60,2]]]]'], r)
         await cat(1)
         if not await pg.evaluate("__t.pge().ws.getFlyout().isVisible()"): await cat(1)
         a = await pg.evaluate(fly); await drag(a, [a[0] + 230, a[1] + 60] if axis == 'y' else [a[0] + 60, a[1] - 200])
