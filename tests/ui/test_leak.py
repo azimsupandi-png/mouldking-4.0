@@ -66,7 +66,7 @@ async def main():
                 await pg.wait_for_timeout(30)
             # build 346: the block editor is built when it opens and must be gone again when it closes
             await pg.evaluate("mk6Go('d-seq');document.getElementById('seqBlocks').click()")
-            await pg.wait_for_selector('.pge .blocklyToolboxCategory', timeout=10000)
+            await pg.wait_for_function("!!document.querySelector('.pge .blocklyToolboxCategory')", timeout=10000)  # true/false only: a handle to the element would keep it alive
             await pg.wait_for_timeout(60)
             await pg.evaluate("mk6Back()")
             await pg.wait_for_timeout(30)

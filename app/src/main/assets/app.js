@@ -5182,10 +5182,7 @@ try{
     if(a&&a.tagName==='INPUT'&&(el.contains(a)||a.closest('.pk-ov'))) return;
     if((innerWidth>innerHeight)!==PGE.land){pgeSave();var pg=pgeRead(PGE.ws).pg;pgeDrop();PGE.land=!PGE.land;pgeBuild(cleanPg(pg));return}
     Blockly.svgResize(PGE.ws)}
-  function pgeDrop(){var ws=PGE.ws,el=PGE.el;PGE.ws=null;clearTimeout(PGE.sv);if(!ws) return;var ct=el?[].slice.call(el.querySelectorAll('.blocklyToolboxCategoryContainer')):[];
-    try{ws.dispose()}catch(_){}
-    // the library keeps hold of a closed group button: empty it, so opening the editor many times does not fill the memory
-    ct.forEach(function(c){c.textContent='';c.remove()})}
+  function pgeDrop(){var ws=PGE.ws;PGE.ws=null;clearTimeout(PGE.sv);if(ws) try{ws.dispose()}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}}}
   function pgeClose(){var el=PGE.el;if(!el) return false;pgeSave();clearInterval(PGE.t);window.removeEventListener('resize',pgeSize);pgeDrop();el.remove();PGE.el=null;PGE.q=null;PGE.lit=[];
     document.documentElement.classList.remove('pge-open');save();syncSeq();return true}
   function pgeBack(){if(!PGE.el) return false;if(PGE.ws&&PGE.ws.getFlyout&&PGE.ws.getFlyout()&&PGE.ws.getFlyout().isVisible()){PGE.ws.getToolbox().clearSelection();return true}return pgeClose()}
