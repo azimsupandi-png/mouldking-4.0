@@ -8833,7 +8833,7 @@ async def t_b353_frame(b):
         q = await show({'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'sw': 1}); x0, cx, cy = q['f0'][0] - 5, q['c'][0], q['c'][1]
         await tch('touchStart', [(1, cx, cy)]); await tch('touchStart', [(1, cx, cy), (2, x0, cy)])
         for k in range(1, 6): await tch('touchMove', [(1, cx, cy), (2, x0 + 14 * k, cy)])
-        await tch('touchEnd', [(1, cx, cy)]); await pg.wait_for_timeout(100); await tch('touchEnd', []); await pg.wait_for_timeout(400)
+        await tch('touchMove', [(1, cx, cy)]); await pg.wait_for_timeout(100); await tch('touchEnd', [])  # a point left out = that finger lifted; await pg.wait_for_timeout(400)
         r = await pg.evaluate("[__t.C.board[0].c,__t.rt.t[0]||0]")
         check(tag + ': no pair change while another finger holds the pad', r == [0, 0], r)
         # another widget held (Joystick, E and F) while a finger slides beside the pad (both on the screen: sideways)
@@ -8843,10 +8843,10 @@ async def t_b353_frame(b):
             await tch('touchStart', [(1, jx, jy)]); await tch('touchMove', [h]); await tch('touchStart', [h, (2, x0, cy)])
             for k in range(1, 6): await tch('touchMove', [h, (2, x0 - 14 * k, cy)]); await pg.wait_for_timeout(16)
             held = await pg.evaluate("Math.max(Math.abs(__t.rt.t[4]||0),Math.abs(__t.rt.t[5]||0))"); s1 = await pg.evaluate(STATE)
-            await tch('touchEnd', [h]); await pg.wait_for_timeout(150)
+            await pg.evaluate("window.__ups=[];addEventListener('pointerup',e=>__ups.push(e.pointerId),true)"); await tch('touchMove', [h]); await pg.wait_for_timeout(150); ups = await pg.evaluate('__ups.length')
             held2 = await pg.evaluate("Math.max(Math.abs(__t.rt.t[4]||0),Math.abs(__t.rt.t[5]||0))")
             await tch('touchEnd', []); await pg.wait_for_timeout(500); s2 = await pg.evaluate(STATE)
-            check(tag + ': with the Joystick held, a slide beside the pad changes the pair and the Joystick keeps driving', held > 20 and abs(held - held2) < 3 and still(s1) and s2['c'] == 2, [held, held2, s1, s2])
+            check(tag + ': with the Joystick held, a slide beside the pad changes the pair and the Joystick keeps driving', held > 20 and abs(held - held2) < 3 and still(s1) and s2['c'] == 2 and ups == 1, [held, held2, ups, s1, s2])
         check(tag + ': no page errors', not errs, errs[:3])
         await ctx.close()
 
