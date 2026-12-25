@@ -1,0 +1,23 @@
+name: XY pad touch area pictures
+on:
+  push:
+    branches: [claude/sketch-xytouch-dcqagg]
+    paths: ['tests/ui/shot_xytouch.py', '.github/workflows/sketch-xytouch.yml']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: python tests/ui/shot_xytouch.py > xytouch-out.txt 2>&1 || true
+      - run: |
+          mkdir -p sketch/xytouch && cp xytouch-out.txt tests/ui/shots/xyt-*.png sketch/xytouch/ || true
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -f sketch/xytouch && git commit -m "XY pad touch area pictures" && git push
