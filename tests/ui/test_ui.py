@@ -1939,7 +1939,7 @@ async def t_b348_touch(b):
         async def T(t, x=0, y=0): await cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [] if t == 'touchEnd' else [{'x': x, 'y': y}]})
         async def place(ty):  # the block's icon in the middle of the screen; the workspace settles a moment after it scrolls
             await pg.evaluate("(ty=>{var W=__t.pge().ws;W.centerOnBlock(W.getAllBlocks(true).find(b=>b.type===ty).id)})('%s')" % ty); await pg.wait_for_timeout(250)
-            return await pg.evaluate("(ty=>{var i=__t.pge().ws.getAllBlocks(true).find(b=>b.type===ty).getSvgRoot().querySelector('image').getBoundingClientRect();return [i.left+i.width/2,i.top+i.height/2]})('%s')" % ty)
+            return await pg.evaluate("(ty=>{var i=__t.pge().ws.getAllBlocks(true).find(b=>b.type===ty).inputList[0].fieldRow[0].getSvgRoot().getBoundingClientRect();return [i.left+i.width/2,i.top+i.height/2]})('%s')" % ty)
         types = await pg.evaluate("[...new Set(__t.pge().ws.getAllBlocks(true).map(b=>b.type))]"); bad = []; n = 0
         for ty in types:
             at = await place(ty); await T('touchStart', *at); await pg.wait_for_timeout(120); r = await pg.evaluate(look); await T('touchEnd'); await pg.wait_for_timeout(450)

@@ -60,7 +60,7 @@ const cat = (pg, i) => pg.evaluate(i => { const q = document.querySelectorAll('.
     await pg.click('.pge [data-a=undo]'); await pg.waitForTimeout(300); R.afterUndo = await n(); R.back = await pg.evaluate("[mk6Back(),!!document.querySelector('.pge')]"); return R; });
   // build 348: how a block looks while a finger is on it, after a tap, held, and on the move (Azim's video: it went solid yellow)
   for (const z of A) for (const m of ['tap', 'hold', 'drag']) one('hand-' + m, z, {}, async (pg, p) => { await open(pg); const cdp = await p.ctx.newCDPSession(pg), T = (t, x, y) => cdp.send('Input.dispatchTouchEvent', { type: t, touchPoints: t === 'touchEnd' ? [] : [{ x, y }] });
-    const at = await pg.evaluate("(m=>{var b=__t.pge().ws.getAllBlocks(true).find(b=>b.type===(m==='drag'?'p_rep':'p_run')),q=b.getSvgRoot().querySelector('image').getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]})('" + m + "')");
+    const at = await pg.evaluate("(m=>{var b=__t.pge().ws.getAllBlocks(true).find(b=>b.type===(m==='drag'?'p_rep':'p_run')),q=b.inputList[0].fieldRow[0].getSvgRoot().getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]})('" + m + "')");
     await T('touchStart', ...at); if (m === 'hold') await pg.waitForTimeout(1000); if (m === 'drag') for (let i = 1; i < 10; i++) { await T('touchMove', at[0] + 7 * i, at[1] + 5 * i); await pg.waitForTimeout(16); } if (m === 'tap') { await T('touchEnd'); await pg.waitForTimeout(400); await pg.evaluate("document.querySelector('.pk-ov')&&mk6Back()"); } await pg.waitForTimeout(250); });
   // several pages at once, each in its own context
   const par = 5; let ix = 0; await Promise.all(Array.from({ length: par }, async () => { while (ix < jobs.length) await jobs[ix++](); }));
