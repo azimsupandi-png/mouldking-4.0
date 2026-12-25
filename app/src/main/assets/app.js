@@ -5559,7 +5559,7 @@ try{
     [g].concat([].slice.call(g.querySelectorAll('*'))).forEach(function(e){e.removeAttribute('id');e.removeAttribute('data-id');e.removeAttribute('tabindex');e.classList.remove('now','bad','blocklySelected','blocklyActiveFocus','blocklyPassiveFocus')});
     [].forEach.call(g.querySelectorAll('.blocklyPathSelected'),function(e){e.remove()});g.removeAttribute('transform');g.removeAttribute('style');
     var ij=document.createElement('div');ij.className=($('.injectionDiv',PGE.el)||{className:'injectionDiv'}).className;var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','blocklySvg');sv.appendChild(g);ij.appendChild(sv);box.appendChild(ij);
-    var q=g.getBBox(),w=q.width+8,h=q.height+12,k=Math.min(1,(box.clientWidth-26)/w,170/h);sv.setAttribute('viewBox',[q.x-4,q.y-4,w,h].join(' '));sv.setAttribute('width',Math.round(w*k));sv.setAttribute('height',Math.round(h*k))}
+    var q=g.getBBox(),w=q.width+8,h=q.height+12,k=Math.min(1,(box.clientWidth-26)/w,155/h);sv.setAttribute('viewBox',[q.x-4,q.y-4,w,h].join(' '));sv.setAttribute('width',Math.round(w*k));sv.setAttribute('height',Math.round(h*k))}
 
   // ---- build 351: + New: a blank program, or a ready one to change ----
   var PGX=[['Blank program'],['Drive and stop at a wall',1,'Stop at a wall'],['Patrol back and forth',0,'Patrol'],['Lift, wait, lower',0,'Lift and lower'],['Tilt left to raise the arm',0,'Tilt to lift'],['Count 5 laps',1,'Count 5 laps']];
