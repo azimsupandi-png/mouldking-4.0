@@ -21,3 +21,13 @@ jobs:
           node check346.js
           echo "RESJSON $(base64 -w0 res.json)"
           cd out && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          MK6_PAR=6 MK6_ONLY=t_b346_stop,t_b346_prog,t_b168,t_seq2,t_b159,t_b155,t_b219,t_b223,t_b227,t_b231,t_b239,t_b203,t_b180,t_b268_oc,t_b200,t_b232,t_b228 python tests/ui/test_ui.py

@@ -1762,149 +1762,171 @@ async def t_b169(b):
     await ctx.close()
 
 async def t_b168(b):
-    # Build 168: the library scrolls with a finger (landscape up/down, portrait sideways); a swipe adds nothing, a tap still adds
-    for (w, h, axis) in ((915, 380, 'y'), (390, 760, 'x')):
+    # Build 346 (was the sequence library, build 168): the list of blocks works with a finger, upright and sideways:
+    # scrolling it adds nothing, a tap adds one block to the program, a drag places one, dropping a block on the list deletes it
+    for (w, h, axis) in ((915, 380, 'y'), (413, 924, 'x')):
         ctx, pg = await page(b, w, h, touch=True)
         await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
         await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
         await pg.evaluate("__t.C.seq=[{id:'s1',name:'Dig',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[0],z:null,mk:[]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
-        await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(600)
-        g = await pg.evaluate("(()=>{var l=document.querySelector('.tk-lib');return [l.scrollHeight-l.clientHeight,l.scrollWidth-l.clientWidth,document.querySelectorAll('.tk-li').length]})()")
-        if axis == 'y':
-            # three hubs: all 18 channels listed; scroll to the end by finger and tap hub 3's last channel
-            await pg.evaluate("document.querySelector('.tke [data-a=back]').click();__t.C.hubs=[1,2,3];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(500)
-            await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(600)
-            n = await pg.evaluate("document.querySelectorAll('.tk-li[data-c]').length")
-            lb = await pg.evaluate("(()=>{var r=document.querySelector('.tk-lib').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*0.75]})()")
-            cdp0 = await ctx.new_cdp_session(pg)
-            for _ in range(6):
-                await cdp0.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': lb[0], 'y': lb[1]}]})
-                for i in range(1, 13):
-                    await cdp0.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': lb[0], 'y': lb[1] - i * 12}]}); await pg.wait_for_timeout(16)
-                await cdp0.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(250)
-            last = await pg.evaluate("(()=>{var l=document.querySelector('.tk-lib'),e=[...document.querySelectorAll('.tk-li[data-c]')].pop(),r=e.getBoundingClientRect(),q=l.getBoundingClientRect();return [r.top>=q.top&&r.bottom<=q.bottom+1,e.textContent,e.getAttribute('data-c')]})()")
-            await pg.tap('.tk-li[data-c="%s"]' % last[2]); await pg.wait_for_timeout(300)
-            r = await pg.evaluate("__t.C.seq[0].tk.b.map(q=>q.c)")
-            check('B168 three hubs: 18 channels, scroll down by finger to hub 3 and tap it', n == 18 and last[0] and r == [17], [n, last, r])
-            await pg.evaluate("document.querySelector('.tke [data-a=back]').click();__t.C.hubs=[1,-1,-1];__t.C.seq[0].tk.b=[];__t.C.seq[0].tk.l=[0];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(500)
-            await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(600)
-            g = await pg.evaluate("(()=>{var l=document.querySelector('.tk-lib');return [l.scrollHeight-l.clientHeight,l.scrollWidth-l.clientWidth,document.querySelectorAll('.tk-li').length]})()")
-        it = await pg.evaluate("(()=>{var r=document.querySelector('.tk-li[data-c]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+        await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000); await pg.wait_for_timeout(300)
         cdp = await ctx.new_cdp_session(pg)
-        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': it[0], 'y': it[1]}]})
-        for i in range(1, 13):
-            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': it[0] - (i * 10 if axis == 'x' else 0), 'y': it[1] - (i * 10 if axis == 'y' else 0)}]}); await pg.wait_for_timeout(16)
-        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-        await pg.wait_for_timeout(400)
-        r = await pg.evaluate("(()=>{var l=document.querySelector('.tk-lib');return [l.scrollTop,l.scrollLeft,__t.C.seq[0].tk.b.length,!!document.querySelector('.tk-ghost')]})()")
-        moved = r[0] if axis == 'y' else r[1]
-        check('B168 library scrolls by finger (%s) and a swipe adds nothing' % axis, (g[0] > 0 if axis == 'y' else g[1] > 0) and moved > 20 and r[2] == 0 and not r[3], [g, r])
-        await pg.evaluate("document.querySelector('.tk-lib').scrollTo(0,0)"); await pg.wait_for_timeout(100)
-        await pg.tap('.tk-li[data-c="0"]'); await pg.wait_for_timeout(300)
-        r = await pg.evaluate("__t.C.seq[0].tk.b.length")
-        check('B168 a tap on a channel (%s) still adds one block' % axis, r == 1, r)
-        if axis == 'y':
-            # long press picks the channel up; drop it on the tracks
-            tr = await pg.evaluate("(()=>{var r=document.querySelector('.tk-main').getBoundingClientRect();return [r.left+r.width*0.6,r.top+r.height*0.6]})()")
-            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': it[0], 'y': it[1]}]})
-            await pg.wait_for_timeout(500)
-            g1 = await pg.evaluate("!!document.querySelector('.tk-ghost')")
-            for i in range(1, 11):
-                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': it[0] + (tr[0] - it[0]) * i / 10, 'y': it[1] + (tr[1] - it[1]) * i / 10}]}); await pg.wait_for_timeout(16)
-            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(300)
-            r = await pg.evaluate("[__t.C.seq[0].tk.b.length,!!document.querySelector('.tk-ghost'),document.querySelector('.tk-lib').scrollTop]")
-            # the inspector scrolls by finger too
-            ip = await pg.evaluate("(()=>{var l=document.querySelector('.tk-ins'),r=l.querySelector('.tk-ih').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2+40,l.scrollHeight-l.clientHeight]})()")
-            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': ip[0], 'y': ip[1]}]})
-            for i in range(1, 13):
-                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': ip[0], 'y': ip[1] - i * 10}]}); await pg.wait_for_timeout(16)
-            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(300)
-            r2 = await pg.evaluate("document.querySelector('.tk-ins').scrollTop")
-            check('B168 inspector scrolls by finger', ip[2] > 0 and r2 > 20, [ip, r2])
-            check('B168 long press picks a channel up and drops it on the tracks', g1 and r[0] == 2 and not r[1] and r[2] == 0, [g1, r])
+        async def drag(a, z, n=14):
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': a[0], 'y': a[1]}]})
+            for i in range(1, n + 1):
+                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': a[0] + (z[0] - a[0]) * i / n, 'y': a[1] + (z[1] - a[1]) * i / n}]}); await pg.wait_for_timeout(16)
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(450)
+        async def cat(i):
+            c = await pg.evaluate("i=>{var q=document.querySelectorAll('.pge .blocklyToolboxCategory')[i].getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]}", i)
+            await pg.touchscreen.tap(*c); await pg.wait_for_timeout(450)
+        fly = "(()=>{var b=__t.pge().ws.getFlyout().getWorkspace().getTopBlocks(true)[0],q=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect();return [q.left+18,q.top+q.height/2]})()"
+        cnt = "__t.pge().ws.getAllBlocks().length"
+        await cat(3); n0 = await pg.evaluate(cnt); a = await pg.evaluate(fly)
+        await drag(a, [a[0] - (0 if axis == 'y' else 120), a[1] - (120 if axis == 'y' else 0)] if axis == 'y' else [max(4, a[0] - 120), a[1]])
+        a2 = await pg.evaluate(fly); n1 = await pg.evaluate(cnt)
+        check('B168 the block list scrolls by finger (%s) and a swipe adds nothing' % axis, n0 == 1 and n1 == 1 and (a[1] - a2[1] > 20 if axis == 'y' else a[0] - a2[0] > 20 or a2[0] < 20), [n0, n1, a, a2])
+        await cat(1)
+        if not await pg.evaluate("__t.pge().ws.getFlyout().isVisible()"): await cat(1)
+        await pg.touchscreen.tap(*(await pg.evaluate(fly))); await pg.wait_for_timeout(700)
+        r = await pg.evaluate("[" + cnt + ",JSON.stringify(__t.C.seq[0].pg&&__t.C.seq[0].pg.s.map(k=>[k.h,k.s.map(q=>[q.t,q.c,q.p,q.d])]))]")
+        check('B168 a tap on a block in the list (%s) adds it under "when tapped"' % axis, r == [2, '[[1,[["run",0,60,2]]]]'], r)
+        await cat(1)
+        if not await pg.evaluate("__t.pge().ws.getFlyout().isVisible()"): await cat(1)
+        a = await pg.evaluate(fly); await drag(a, [a[0] + 230, a[1] + 60] if axis == 'y' else [a[0] + 60, a[1] - 200])
+        n3 = await pg.evaluate(cnt)
+        q = await pg.evaluate("(()=>{var b=__t.pge().ws.getAllBlocks(true).pop(),q=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect();return [[q.left+18,q.top+q.height/2],[t.left+t.width/2,t.top+t.height/2]]})()")
+        await drag(q[0], q[1]); n4 = await pg.evaluate(cnt)
+        await pg.evaluate("document.querySelector('.pge [data-a=undo]').click()"); await pg.wait_for_timeout(300); n5 = await pg.evaluate(cnt)
+        check('B168 a drag places a block, a drop on the list deletes it, Undo brings it back (%s)' % axis, [n3, n4, n5] == [3, 2, 3], [n3, n4, n5])
+        # the boxes are lower than 48 px, so a tap beside them on the same row opens the nearest one
+        q = await pg.evaluate("(()=>{var b=__t.pge().ws.getAllBlocks(true)[1],q=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),f=b.getField('D').getSvgRoot().getBoundingClientRect();return [f.right-4,q.top+4]})()")
+        await pg.touchscreen.tap(*q); await pg.wait_for_timeout(400)
+        r = await pg.evaluate("(document.querySelector('.pgn h3')||{}).textContent||''"); check('B346 a tap beside a box opens it (%s)' % axis, r.startswith('Time'), r)
+        await pg.evaluate("(()=>{var i=document.querySelector('.pgn-v input');i.value='3.5';i.dispatchEvent(new Event('input'));i.dispatchEvent(new Event('change'));document.querySelector('.pgn-c button').parentNode;document.querySelector('.pgn-ok').click()})()"); await pg.wait_for_timeout(400)
+        r = await pg.evaluate("[__t.C.seq[0].pg.s[0].s[0].d,!!document.querySelector('.pgn')]"); check('B346 a typed time is saved (%s)' % axis, r == [3.5, False], r)
+        sm = await pg.evaluate("[...document.querySelectorAll('.pge button,.pge .blocklyToolboxCategory')].filter(e=>e.offsetWidth).map(e=>{var q=e.getBoundingClientRect(),a=getComputedStyle(e,'::after'),x=a.content!=='none'&&a.position==='absolute'?4:0;return [e.textContent||e.getAttribute('aria-label'),q.width+x,q.height+x]}).filter(q=>q[1]<44||q[2]<47.5)")
+        check('B346 editor buttons have a 48 px touch height (%s)' % axis, not sm, sm)
+        check('B168 no JS errors (%s)' % axis, not pg.errors, pg.errors[:3])
         await ctx.close()
 
 async def t_seq2(b):
-    # Build 166: sequence editor redesign: tracks per channel, timed blocks, inspector, zone, markers, live view, recording -> sequence
-    ctx, pg = await page(b, 915, 410)
+    # Older sequences (steps, build 166 tracks) still open; build 346 shows and runs them as blocks
+    ctx, pg = await page(b, 413, 924)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
-    # an older step list turns into tracks with the same timing; a repeat becomes the zone
     r = await pg.evaluate("""(()=>{var c=__t.cleanSeqs([{id:'o',name:'Old',steps:[{ch:0,pwr:50,dur:1},{ch:1,pwr:30,dur:2,par:true},{ch:-1,dur:1},{ch:-2,pwr:3,dur:0.1},{ch:2,pwr:100,dur:0.5},{ch:-3,dur:0.1},{ch:0,pwr:-50,dur:1}]}])[0];
       return [c.tk.b.map(q=>q.c+'@'+q.t+'/'+q.d+':'+q.p).join(' '),JSON.stringify(c.tk.z),'steps' in c]})()""")
     check('SEQ old steps become tracks (together, wait gap, repeat zone)', r == ['0@0/1:50 1@0/2:30 2@3/0.5:100 0@3.5/1:-50', '{"a":3,"b":3.5,"n":3}', False], r)
-    # compiled run: zone plays 3 times, so channel 0 starts going backwards at 3.5 + 1.0 s
     r = await pg.evaluate("""(()=>{var sq=__t.cleanSeqs([{id:'o',name:'Old',tk:{b:[{c:0,t:0,d:1,p:50},{c:2,t:3,d:0.5,p:100},{c:0,t:3.5,d:1,p:-50}],z:{a:3,b:3.5,n:3}}}])[0];
       var rec=__t.compileSeq(sq),at=function(ms){var v=null;rec.pts.forEach(p=>{if(p[0]<=ms) v=p});return v};return [rec.dur,at(500)[1],at(3100)[3],at(4400)[3],at(4400)[1],at(4600)[3],at(4600)[1],at(5500)[1]]})()""")
     check('SEQ compile: zone plays 3 times, later blocks move on, ends at 0', r == [5500, 50, 100, 100, 0, 0, -50, 0], r)
-    await pg.evaluate("__t.C.ch[5].kind='light';__t.C.seq=[{id:'s1',name:'Dig',loop:false,reps:1,speed:1,delay:0,tk:{b:[{c:0,t:0,d:2,p:80,e:0,m:0},{c:5,t:0,d:3,p:70,e:0,m:1}],l:[0,5],z:null,mk:[]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
-    r = await pg.evaluate("(()=>{var rec=__t.compileSeq(__t.C.seq[0]),at=function(ms){var v=null;rec.pts.forEach(p=>{if(p[0]<=ms) v=p});return v[6]};return [at(200),at(700),at(1200)]})()")
-    check('SEQ light block blinks every half second', r == [70, 0, 70], r)
-    await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(600)
-    vis = "(s=>{var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0})"
-    r = await pg.evaluate(f"[{vis}('.tke'),{vis}('.tk-lib'),{vis}('.tk-main'),{vis}('.tk-ins'),document.querySelectorAll('.tk-ln').length,document.querySelectorAll('.tk-b').length,document.querySelector('.tk-run .t').textContent]")
-    check('SEQ editor: library, tracks and inspector; 2 tracks, 2 blocks, length on Play', r == [True, True, True, True, 2, 2, '3.0 s'], r)
-    # tap a channel in the library: a block lands at the yellow line on its track (after the existing one if busy)
-    await pg.click('.tk-li[data-c="1"]'); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("[document.querySelectorAll('.tk-ln').length,JSON.stringify(__t.C.seq[0].tk.b.filter(q=>q.c===1).map(q=>[q.t,q.d,q.p])),!!document.querySelector('.tk-b.sel'),document.querySelector('.tk-ins .tk-ih b').textContent]")
-    check('SEQ tapping a channel adds a block on a new track and selects it', r[0] == 3 and r[1] == '[[0,1,50]]' and r[2], r)
-    await pg.click('.tk-li[data-c="0"]'); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("JSON.stringify(__t.C.seq[0].tk.b.filter(q=>q.c===0).map(q=>[q.t,q.d]))")
-    check('SEQ a busy track gets the new block right after the last one', r == '[[0,2],[2,1]]', r)
-    # inspector: power slider, steppers, ease, delete, undo / redo
-    await pg.evaluate("(()=>{var r=document.querySelector('.tk-rng');r.value=-40;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(150)
-    await pg.click('[data-st="d"][data-d="0.1"]'); await pg.click('[data-st="d"][data-d="0.1"]'); await pg.wait_for_timeout(100)
-    await pg.click('[data-sg="e"][data-v="1"]'); await pg.wait_for_timeout(100)
-    r = await pg.evaluate("JSON.stringify(__t.C.seq[0].tk.b.filter(q=>q.c===0)[1])")
-    check('SEQ inspector sets power, length and ease', r == '{"c":0,"t":2,"d":1.2,"p":-40,"e":1,"m":0}', r)
-    await pg.click('.tk-top [data-a="undo"]'); await pg.wait_for_timeout(100)
-    r1 = await pg.evaluate("__t.C.seq[0].tk.b.filter(q=>q.c===0)[1]&&__t.C.seq[0].tk.b.filter(q=>q.c===0)[1].e")
-    await pg.click('.tk-top [data-a="redo"]'); await pg.wait_for_timeout(100)
-    r2 = await pg.evaluate("__t.C.seq[0].tk.b.filter(q=>q.c===0)[1].e")
-    check('SEQ undo and redo', r1 == 0 and r2 == 1, [r1, r2])
-    # drag the selected block to the right: it snaps to 0.1 s and never overlaps
-    box = await pg.evaluate("(()=>{var q=__t.C.seq[0].tk.b.filter(q=>q.c===0)[1],i=__t.C.seq[0].tk.b.indexOf(q),r=document.querySelector('.tk-b[data-i=\"'+i+'\"]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,__t.C.seq[0].tk.b.length]})()")
-    pps = await pg.evaluate("document.querySelector('.tk-b').getBoundingClientRect().width/2")
-    await pg.mouse.move(box[0], box[1]); await pg.mouse.down(); await pg.mouse.move(box[0] + pps, box[1], steps=6); await pg.mouse.up(); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("JSON.stringify(__t.C.seq[0].tk.b.filter(q=>q.c===0).map(q=>q.t))")
-    check('SEQ dragging a block moves it in time (snapped)', r in ('[0,2.9]', '[0,3]', '[0,3.1]'), r)
-    # drag it left into the first block: it stops at the edge
-    box = await pg.evaluate("(()=>{var q=__t.C.seq[0].tk.b.filter(q=>q.c===0)[1],i=__t.C.seq[0].tk.b.indexOf(q),r=document.querySelector('.tk-b[data-i=\"'+i+'\"]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
-    await pg.mouse.move(box[0], box[1]); await pg.mouse.down(); await pg.mouse.move(box[0] - pps * 3, box[1], steps=8); await pg.mouse.up(); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("JSON.stringify(__t.C.seq[0].tk.b.filter(q=>q.c===0).map(q=>[q.t,q.d]))")
-    check('SEQ blocks on one track never overlap', r == '[[0,2],[2,1.2]]', r)
-    # zone, marker, insert 1 s at the yellow line
-    await pg.click('.tk-lc[data-a="zone"]'); await pg.wait_for_timeout(150)
-    await pg.click('[data-sg="n"][data-v="3"]'); await pg.wait_for_timeout(100)
-    r = await pg.evaluate("[JSON.stringify(__t.C.seq[0].tk.z),!!document.querySelector('.tk-zone.sel'),document.querySelector('.tk-zone b').textContent]")
-    check('SEQ repeat zone around the selected block, 3×', r == ['{"a":2,"b":3.2,"n":3}', True, 'REPEAT 3×'], r)
-    await pg.evaluate("(()=>{var r=document.querySelector('.tk-rul').getBoundingClientRect(),t=document.querySelector('.tk-tr').getBoundingClientRect();window.__rx=[t.left,r.top+r.height/2]})()")
-    rx = await pg.evaluate("window.__rx"); await pg.mouse.click(rx[0] + pps, rx[1]); await pg.wait_for_timeout(100)
-    await pg.click('.tk-lc[data-a="mark"]'); await pg.wait_for_timeout(100)
-    await pg.click('.tk-lc[data-a="wait"]'); await pg.wait_for_timeout(100)
-    r = await pg.evaluate("[JSON.stringify(__t.C.seq[0].tk.mk),JSON.stringify(__t.C.seq[0].tk.b.filter(q=>q.c===0).map(q=>q.t)),JSON.stringify(__t.C.seq[0].tk.z)]")
-    check('SEQ ruler moves the yellow line; marker; Insert 1 s pushes later blocks, zone and marker', r == ['[{"t":2,"n":"M1"}]', '[0,3]', '{"a":3,"b":4.2,"n":3}'], r)
-    # play: live view, blocks light up, Stop
-    await pg.evaluate("document.querySelector('.tk-ins').scrollTop=0"); await pg.click('.tk-run'); await pg.wait_for_timeout(700)
-    r = await pg.evaluate("[!!__t.S.play,document.querySelector('.tk-run .l').textContent,!!document.querySelector('.tk-ins.tk-lvbox .tk-lv'),document.querySelectorAll('.tk-b.tk-on').length>0,!document.querySelector('.tk-pause').hidden]")
-    check('SEQ Play from the yellow line: live view, running blocks glow, Pause and Stop', r == [True, 'Stop', True, True, True], r)
-    await pg.click('.tk-pause'); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("[!!__t.S.play,document.querySelector('.tk-run .l').textContent,!document.querySelector('.tk-ins.tk-lvbox')]")
-    check('SEQ Pause stops and keeps the yellow line', r == [False, 'Play', True], r)
-    # portrait: everything fits, library becomes a row
-    await pg.set_viewport_size({'width': 360, 'height': 780}); await pg.wait_for_timeout(400)
-    r = await pg.evaluate("(()=>{var t=document.querySelector('.tk-top'),out=[...t.children].some(x=>{var q=x.getBoundingClientRect();return q.width&&(q.right>innerWidth+1||q.left<-1)});var L=document.querySelector('.tk-lib').getBoundingClientRect(),M=document.querySelector('.tk-main').getBoundingClientRect();return [out,L.top>M.bottom,M.height>150]})()")
-    check('SEQ portrait: top bar fits, tracks above, library row at the bottom', r == [False, True, True], r)
-    await pg.evaluate("window.mk6Back();window.mk6Back()"); await pg.wait_for_timeout(200)
-    check('SEQ Back closes the editor', await pg.evaluate("document.querySelector('.tke').hidden"), '')
-    # a recording becomes a sequence
+    await pg.evaluate("""__t.C.ch[5].kind='light';__t.C.seq=[{id:'s1',name:'Dig',loop:false,reps:2,speed:1,delay:0,tk:{b:[{c:0,t:0,d:2,p:80,e:0,m:0},{c:1,t:1,d:2,p:40,e:1,m:0},{c:5,t:3.5,d:1,p:70,e:0,m:1}],l:[0,1,5],z:null,mk:[{t:1,n:'M1'}]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"""); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("(()=>{var rec=__t.compileSeq(__t.C.seq[0]),at=function(ms){var v=null;rec.pts.forEach(p=>{if(p[0]<=ms) v=p});return v[6]};return [at(3700),at(4200)]})()")
+    check('SEQ light block blinks every half second', r == [70, 0], r)
+    tk0 = await pg.evaluate("JSON.stringify([__t.C.seq[0].tk,__t.C.seq[0].reps])")
+    r = await pg.evaluate("[JSON.stringify(__t.pgOf(__t.C.seq[0]).s[0].s),!!__t.C.seq[0].pg,document.querySelector('#sqList small').textContent]")
+    check('B346 a saved sequence shows as blocks: repeat, overlap side by side, soft start, light with its brightness', r[0] == '[{"t":"rep","n":2,"s":[{"t":"all","s":[{"t":"run","c":0,"p":80,"d":2,"e":0},{"t":"grp","s":[{"t":"wait","d":1},{"t":"run","c":1,"p":40,"d":2,"e":1}]}]},{"t":"wait","d":0.5},{"t":"light","c":5,"p":70,"d":1,"e":0,"m":1}]},{"t":"stop","c":-1}]' and r[1] is False and r[2] == '10 blocks · 9.0 s · made from your sequence', r)
+    await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[__t.pge().ws.getAllBlocks().length,document.querySelector('.pge-foot').textContent,document.querySelector('.pge-nm').value,JSON.stringify([__t.C.seq[0].tk,__t.C.seq[0].reps])]")
+    check('B346 the editor shows the same blocks and how long they take; opening it changes nothing', r[0] == 10 and r[1] == 'Takes 9 s' and r[2] == 'Dig' and r[3] == tk0, r)
+    # Play in the editor: the running block lights up, Play turns to Stop, the board gets the values
+    await pg.click('.pge-run'); await pg.wait_for_timeout(700)
+    r = await pg.evaluate("[__t.rt.t[0],__t.rt.t[1],document.querySelector('.pge-run').textContent,document.querySelector('.pge-foot').textContent,document.querySelectorAll('.pge .bk.now').length>0]")
+    check('B346 Play runs the program and lights up the running block', r[0] == 80 and r[1] == 0 and r[2] == 'Stop' and r[3].startswith('Running') and 'repeat 1 of 2' in r[3] and r[4], r)
+    await pg.wait_for_timeout(1200)
+    r = await pg.evaluate("[__t.rt.t[0],__t.rt.t[1]]"); check('B346 the second motor starts 1 s later while the first still runs', r == [80, 40], r)
+    await pg.click('.pge-run'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[!!__t.S.play,__t.rt.t[0],__t.rt.o[0],document.querySelector('.pge-run').textContent]"); check('B346 Stop in the editor stops at once', r == [False, 0, 0, 'Play'], r)
+    # a change saves the blocks beside the untouched original; undo, redo; back to the original from the menu
+    await pg.evaluate("(()=>{var W=__t.pge().ws,b=W.getAllBlocks(true).find(b=>b.type==='p_run');b.setFieldValue(-30,'P')})()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[JSON.stringify([__t.C.seq[0].tk,__t.C.seq[0].reps]),__t.C.seq[0].pg.s[0].s[0].s[0].s[0].p]"); check('B346 a changed program keeps the original sequence', r[0] == tk0 and r[1] == -30, r)
+    await pg.evaluate("document.querySelector('.pge [data-a=undo]').click()"); await pg.wait_for_timeout(350); r1 = await pg.evaluate("__t.C.seq[0].pg.s[0].s[0].s[0].s[0].p")
+    await pg.evaluate("document.querySelector('.pge [data-a=redo]').click()"); await pg.wait_for_timeout(350); r2 = await pg.evaluate("__t.C.seq[0].pg.s[0].s[0].s[0].s[0].p")
+    check('SEQ undo and redo', [r1, r2] == [80, -30], [r1, r2])
+    r = await pg.evaluate("(()=>{var c=__t.cleanSeqs(JSON.parse(JSON.stringify(__t.C.seq)))[0];return JSON.stringify(c)===JSON.stringify(__t.cleanSeqs([c])[0])&&JSON.stringify(c.pg)===JSON.stringify(__t.C.seq[0].pg)})()"); check('B346 a program is saved and read back the same', r, r)
+    # turning the phone keeps the program and moves the block list to the left
+    await pg.set_viewport_size({'width': 924, 'height': 413}); await pg.wait_for_timeout(600)
+    r = await pg.evaluate("(()=>{var t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),w=document.querySelector('.pge-ws').getBoundingClientRect();return [__t.pge().ws.getAllBlocks().length,t.left-w.left<4,t.height>t.width,getComputedStyle(document.querySelector('.pge-foot')).display,[...document.querySelector('.pge-top').children].every(x=>{var q=x.getBoundingClientRect();return !q.width||q.right<=innerWidth})]})()")
+    check('B346 sideways: same blocks, the block list on the left, the top bar fits', r == [10, True, True, 'none', True], r)
+    await pg.set_viewport_size({'width': 310, 'height': 690}); await pg.wait_for_timeout(600)
+    r = await pg.evaluate("[[...document.querySelector('.pge-top').children].every(x=>{var q=x.getBoundingClientRect();return !q.width||q.right<=innerWidth}),document.querySelector('.pge-nm').offsetWidth>=50,document.querySelectorAll('.blocklyToolboxCategory').length]"); check('SEQ narrow phone: the top bar fits', r == [True, True, 5], r)
+    await pg.set_viewport_size({'width': 413, 'height': 924}); await pg.wait_for_timeout(500)
+    await pg.evaluate("window.mk6Back()"); await pg.wait_for_timeout(300)
+    check('SEQ Back closes the editor', await pg.evaluate("[!document.querySelector('.pge'),document.documentElement.getAttribute('data-v')]") == [True, 'd-seq'], '')
+    await pg.locator('#sqList .sq-mo').first.click(); await pg.wait_for_timeout(150); await pg.locator('.sq-menu button[data-a=orig]').click(); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("[!!__t.C.seq[0].pg,JSON.stringify([__t.C.seq[0].tk,__t.C.seq[0].reps]),mk6Undo()]"); check('B346 Back to the original sequence, with Undo', r[0] is False and r[1] == tk0 and r[2] == 'Back to the original sequence', r)
+    # a recording becomes a program
     await pg.evaluate("__t.C.rec=[{id:'r1',name:'Take 1',dur:3000,pts:[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[500,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1500,62,-40,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[2500,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[3000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-rec')"); await pg.wait_for_timeout(400)
-    await pg.evaluate("document.getElementById('recToSeq').click()"); await pg.wait_for_timeout(400)
-    r = await pg.evaluate("[__t.C.seq.length,JSON.stringify(__t.C.seq[__t.C.seq.length-1].tk.b.map(q=>[q.c,q.t,q.d,q.p])),!document.querySelector('.tke').hidden]")
-    check('SEQ "Edit as a sequence" turns a recording into blocks and opens the editor', r == [2, '[[0,0.5,2,60],[1,1.5,1,-40]]', True], r)
+    await pg.evaluate("document.getElementById('recToSeq').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.C.seq.length,JSON.stringify(__t.C.seq[__t.C.seq.length-1].pg.s[0].s),!!document.querySelector('.pge')]")
+    check('SEQ a recording turns into blocks and opens the editor', r == [2, '[{"t":"wait","d":0.5},{"t":"all","s":[{"t":"run","c":0,"p":60,"d":2,"e":0},{"t":"grp","s":[{"t":"wait","d":1},{"t":"run","c":1,"p":-40,"d":1,"e":0}]}]},{"t":"stop","c":-1}]', True], r)
+    # changing model closes the editor, never writes into the other model
+    await pg.evaluate("(()=>{var s=__t.store,p=JSON.parse(JSON.stringify(s.profiles[0]));p.id='m9x';p.name='Two';p.cfg.seq=[];s.profiles.push(p);__t.switchProfile('m9x')})()"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[!!document.querySelector('.pge'),__t.C.seq.length]"); check('B346 another model closes the editor and stays as it was', r == [False, 0], r)
     check('SEQ no JS errors', not pg.errors, pg.errors[:3])
     await ctx.close()
 
+ENDLESS = "{id:'e1',name:'Round and round',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:[{t:'set',c:0,p:70},{t:'for',s:[{t:'run',c:1,p:40,d:0.5,e:0},{t:'wait',d:0.3}]}]}]}}"
+async def t_b346_stop(b):
+    # Build 346: every way to stop ends a running program at once, also one that repeats until stopped, and nothing starts it again by itself
+    for (w, h) in ((413, 924), (924, 413)):
+        ctx, pg = await page(b, w, h)
+        await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(700)
+        await pg.evaluate("__t.C.seq=[" + ENDLESS + "];__t.C.board.push({k:'pg',w:1,q:'e1'});__t.save();(()=>{var s=__t.store,p=JSON.parse(JSON.stringify(s.profiles.find(x=>x.id===s.active)));p.id='mtwo';p.name='Two';s.profiles.push(p)})();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(700)
+        await pg.evaluate("window.__hid=false;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hid})")
+        ways = [('Stop on the quick button', "document.querySelector('#quick .qa-t').click()"), ('the Program tile', "document.querySelector('.pgt').click()"), ('E-Stop', "__t.setEstop(true)"),
+                ('losing the hub', "onHubState('lost')"), ('Bluetooth off', "onAppEvent('btoff')"), ('the app in the background', "__hid=true;document.dispatchEvent(new Event('visibilitychange'))"), ('changing the model', "__t.switchProfile('mtwo')")]
+        for (nm, js) in ways:
+            await pg.evaluate("__hid=false;document.dispatchEvent(new Event('visibilitychange'));__t.setEstop(false);if(!__t.S.connected){document.getElementById('hubConn').click();onHubState('ready')}"); await pg.wait_for_timeout(500)
+            await pg.evaluate("__t.runSeq('e1')"); await pg.wait_for_timeout(1700)
+            r0 = await pg.evaluate("[!!__t.S.play,__t.rt.t[0]]")
+            r1 = await pg.evaluate("(()=>{" + js + ";return [!!__t.S.play,__t.rt.t[0],__t.rt.t[1]]})()"); await pg.wait_for_timeout(500)
+            r2 = await pg.evaluate("[!!__t.S.play,__t.rt.t[0],__t.rt.t[1],__t.rt.o[0],__t.rt.o[1]]")
+            check('B346 %s stops an endless program (%d px)' % (nm, w), r0 == [True, 70] and r1 == [False, 0, 0] and r2 == [False, 0, 0, 0, 0], [r0, r1, r2])
+        r = await pg.evaluate("(()=>{__t.setEstop(true);__t.runSeq('e1');return !!__t.S.play})()"); check('B346 a program cannot start under E-Stop (%d px)' % w, r is False, r)
+        check('B346 stop: no JS errors (%d px)' % w, not pg.errors, pg.errors[:3])
+        await ctx.close()
+
+async def t_b346_prog(b):
+    # Build 346: Program widget, Quick actions with programs, gamepad / channel swap / share code / old backups
+    ctx, pg = await page(b, 413, 924)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(700)
+    # a model file from an older build: sequence with tracks, one hidden from Quick actions
+    old = "[{id:'a1',name:'Dig',loop:false,reps:2,speed:2,delay:0,tk:{b:[{c:0,t:0,d:4,p:60,e:0,m:0}],l:[0],z:null,mk:[]}},{id:'a2',name:'Hidden one',nq:true,loop:true,reps:1,speed:1,delay:0,tk:{b:[{c:1,t:0,d:1,p:30,e:0,m:0}],l:[1],z:null,mk:[]}}," + ENDLESS + "]"
+    await pg.evaluate("__t.C.seq=" + old + ";__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(600)
+    r = await pg.evaluate("[...document.querySelectorAll('#quick .qa-t')].map(t=>t.querySelector('b').textContent+'/'+[...t.querySelectorAll('small span')].map(x=>x.textContent).join('/'))")
+    check('B346 Quick actions: shown and hidden choices kept, endless program says so', r == ['Dig/4 blocks/4.0 s', 'Round and round/5 blocks/Repeats until stopped'], r)
+    r = await pg.evaluate("[JSON.stringify(__t.pgOf(__t.C.seq[1]).s[0].s),__t.C.seq[1].nq]"); check('B346 a looping sequence becomes repeat until stopped', r == ['[{"t":"for","s":[{"t":"run","c":1,"p":30,"d":1,"e":0}]}]', True], r)
+    await pg.evaluate("document.querySelectorAll('#quick .qa-t')[1].click()"); await pg.wait_for_timeout(600)
+    r = await pg.evaluate("(()=>{var t=document.querySelectorAll('#quick .qa-t');return [t[1].classList.contains('on'),t[1].style.getPropertyValue('--p'),t[0].disabled,t[1].querySelector('.qg').textContent]})()"); check('B346 endless quick button: Stop key, no progress line, others wait', r == [True, '', True, '\u25a0'], r)
+    await pg.evaluate("document.querySelectorAll('#quick .qa-t')[1].click()"); await pg.wait_for_timeout(200); check('B346 tapping it again stops', await pg.evaluate("!__t.S.play&&__t.rt.t[0]===0"), '')
+    await pg.evaluate("document.querySelectorAll('#quick .qa-t')[0].click()"); await pg.wait_for_timeout(700)
+    r = await pg.evaluate("[+document.querySelector('#quick .qa-t').style.getPropertyValue('--p')]"); check('B346 a program with an end shows its progress', 0.05 < r[0] < 0.6, r)
+    await pg.wait_for_timeout(4200); check('B346 speed 2 and repeat 2: 8 s of blocks end after 4 s', await pg.evaluate("!__t.S.play&&__t.rt.t[0]===0"), '')
+    # the widget: add it, choose its program, run, progress, keep after a restart
+    n = await pg.evaluate("(()=>{document.getElementById('bdTPG').click();document.getElementById('bdAdd').click();return __t.C.board.filter(o=>o.k==='pg').map(o=>o.q)})()"); await pg.wait_for_timeout(700)
+    r = await pg.evaluate("[!!document.querySelector('.pk-sh'),document.querySelectorAll('.pk-sh .pk-it').length]"); check('B346 a new Program widget asks which program', n == ['a1'] and r == [True, 3], [n, r])
+    await pg.locator('.pk-sh .pk-it').nth(2).click(); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[__t.C.board.filter(o=>o.k==='pg')[0].q,document.querySelector('.pgt').innerText.replace(/\\s+/g,' ').trim()]"); check('B346 the tile takes the chosen program', r == ['e1', 'Round and round Tap to start'], r)
+    await pg.evaluate("(()=>{var e=document.getElementById('bdEdit');if(document.querySelector('.bdw-ed,.bd-edit'))e.click()})()"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("(()=>{var c=__t.cleanBoard([{k:'pg',w:1,q:'e1'},{k:'pg',w:1,q:'<x>'}]);return JSON.stringify(c.map(o=>[o.k,o.q]))})()"); check('B346 the widget is saved with its program', r == '[["pg","e1"],["pg",""]]', r)
+    await pg.evaluate("if(!__t.S.play) document.querySelector('.pgt').click()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[!!__t.S.play,document.querySelector('.pgt').classList.contains('on'),document.querySelector('.pgt-s').textContent,document.querySelector('.pgt').getAttribute('aria-label')]"); check('B346 the tile runs it and says what moves', r[0] and r[1] and 'A' in r[2] and r[3].startswith('Stop'), r)
+    await pg.evaluate("document.querySelector('.pgt').click()"); await pg.wait_for_timeout(200); check('B346 the same tile stops it', await pg.evaluate("!__t.S.play"), '')
+    # swapped plugs, share code, both old and new builds
+    r = await pg.evaluate("(()=>{__t.swapCh(0,1);var q=__t.C.seq;return [q[0].tk.b[0].c,JSON.stringify(q[2].pg.s[0].s.map(x=>x.c)),q[2].pg.s[0].s[1].s[0].c]})()"); check('B346 swapped plugs change the program too', r == [1, '[1,null]', 0], r)
+    r = await pg.evaluate("(async()=>{mk6QrShow();for(var i=0;i<40&&!window.mk6QrText;i++) await new Promise(r=>setTimeout(r,100));var got=null;window.onSharedModel=function(j){got=JSON.parse(j)};await mk6QrAccept(window.mk6QrText);var s=__t.cleanSeqs(got.profiles[0].cfg.seq);return [s.length,JSON.stringify(s[2].pg)===JSON.stringify(__t.C.seq[2].pg),s[0].tk.b.length,!!s[0].pg]})()"); check('B346 a model code carries the programs', r == [3, True, 1, False], r)
+    r = await pg.evaluate("document.querySelectorAll('#gpMap option').length&&[...document.querySelectorAll('#gpMap option')].some(o=>o.textContent==='Run: Dig')"); check('B346 gamepad buttons still offer Run: name', bool(r), r)
+    # a sensor block without a LEGO hub counts as "no" and never stops the app
+    await pg.evaluate("__t.C.seq=[{id:'w1',name:'Wall',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:0,y:0,h:1,s:[{t:'for',s:[{t:'if',q:{k:'dist',c:3,v:10},s:[{t:'stop',c:-1}],x:[{t:'set',c:0,p:55}]}]}]}]}}];__t.syncSeq();__t.runSeq('w1')"); await pg.wait_for_timeout(600)
+    check('B346 no sensor reading: the else side runs', await pg.evaluate("__t.rt.t[0]===55"), ''); await pg.evaluate("__t.stopPlay(true)")
+    # phone tilt: the way the phone is held at the start is level
+    await pg.evaluate("__t.C.seq[0].pg.s[0].s[0].s[0].q={k:'tilt',v:1};onTilt(0,0,0);__t.runSeq('w1')"); await pg.wait_for_timeout(200)
+    await pg.evaluate("onTilt(0.1,0,0)"); await pg.wait_for_timeout(300); a = await pg.evaluate("__t.rt.t[0]"); await pg.evaluate("onTilt(-6,0,0)"); await pg.wait_for_timeout(300); z = await pg.evaluate("__t.rt.t[0]"); check('B346 phone tilt to the right is seen', a == 55 and z == 0, [a, z]); await pg.evaluate("__t.stopPlay(true)")
+    check('B346 programs: no JS errors', not pg.errors, pg.errors[:3])
+    await ctx.close()
 
 async def t_b164(b):
     # Build 164: arrange my widgets, Settings sub-pages, tour, faster start
@@ -2054,9 +2076,9 @@ async def t_b155(b):
     check('155 the row opens the page', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'h-wire', '')
     # Drive tools
     await pg.evaluate("__t.C.seq=[{id:'s1',name:'S',loop:false,reps:1,speed:1,delay:0,steps:[{ch:0,pwr:50,dur:.5,par:false}]}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(300)
-    await pg.wait_for_function("/sequence/.test(document.querySelector('#dtSeq small').textContent)", timeout=3000)
+    await pg.wait_for_function("/program/.test(document.querySelector('#dtSeq small').textContent)", timeout=3000)
     r = await pg.evaluate(f"[{vis}('#dTools'),{vis}('#recCard'),{vis}('#seqCard'),document.querySelector('#dtSeq small').textContent]")
-    check('155 Drive: Record and Sequences are rows under the board', r[0] and not r[1] and not r[2] and 'sequence' in r[3], r)
+    check('155 Drive: Record and Sequences are rows under the board', r[0] and not r[1] and not r[2] and 'program' in r[3], r)
     await pg.evaluate("document.getElementById('dtSeq').click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate(f"[document.documentElement.getAttribute('data-v'),{vis}('#seqCard'),{vis}('#seqBlocks'),{vis}('#dTools')]")
     check('155 Sequences opens its page with its controls', r == ['d-seq', True, True, False], r)
@@ -4260,23 +4282,20 @@ async def t_b219(b):
     await pg.evaluate("mk6Go('d-seq')"); await pg.wait_for_timeout(400)
     await pg.evaluate("document.getElementById('seqNew').click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[document.querySelectorAll('#sqList .sq-it').length,__t.C.seq.length,document.querySelector('#sqList .sq-it[aria-current=true] b').textContent,getComputedStyle(document.querySelector('.sq-old')).display]")
-    check('219 one card per sequence, the new one is picked, old form hidden', r[0] == r[1] and r[0] >= 2 and r[2] == 'Sequence %d' % r[1] and r[3] == 'none', r)
+    check('219 one card per sequence, the new one is picked, old form hidden', r[0] == r[1] and r[0] >= 2 and r[2] == 'Program %d' % r[1] and r[3] == 'none', r)
     await pg.locator('#sqList .sq-it .sq-tx').first.click(); await pg.wait_for_timeout(200)
     r = await pg.evaluate("document.querySelector('#sqList .sq-it').getAttribute('aria-current')")
     check('219 tapping a card picks it', r == 'true', r)
-    await pg.locator('#sqSet .sq-chip[data-k=reps]').click(); await pg.wait_for_timeout(100)
     await pg.locator('#sqSet .sq-chip[data-k=speed]').click(); await pg.wait_for_timeout(100)
-    r = await pg.evaluate("[__t.C.seq[0].reps,__t.C.seq[0].speed,document.querySelector('#sqSet .sq-chip[data-k=reps] b').textContent,document.querySelector('#sqSet .sq-chip[data-k=speed] b').textContent]")
-    check('219 Repeat / Speed chips step to the next value and save', r == [2, 1.5, '2×', '1.5×'], r)
-    await pg.locator('#sqSet .sq-chip[data-k=loop]').click(); await pg.wait_for_timeout(100)
-    r = await pg.evaluate("[__t.C.seq[0].loop,document.querySelector('#sqSet .sq-chip[data-k=reps]').disabled,document.querySelector('#sqList .sq-it small').textContent]")
-    check('219 Loop chip turns loop on and locks Repeat', r[0] is True and r[1] is True, r)
+    await pg.locator('#sqSet .sq-chip[data-k=delay]').click(); await pg.wait_for_timeout(100)
+    r = await pg.evaluate("[__t.C.seq[0].speed,__t.C.seq[0].delay,document.querySelector('#sqSet .sq-chip[data-k=speed] b').textContent,document.querySelector('#sqSet .sq-chip[data-k=delay] b').textContent,document.querySelectorAll('#sqSet .sq-chip').length]")
+    check('219 Speed / Start chips step to the next value and save; Repeat and Loop are blocks now', r == [1.5, 1, '1.5×', '1 s', 2], r)
     r = await pg.evaluate("document.querySelector('#sqList .sq-pl').disabled")
     check('219 ▶ is off for a sequence with no blocks', r is True, r)
-    await pg.evaluate("__t.C.seq[0].tk.b=[{c:0,t:0,d:1,p:60,e:0,m:0},{c:1,t:0.5,d:1,p:-40,e:0,m:0}];__t.C.seq[0].loop=false;document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("__t.C.seq[0].tk.b=[{c:0,t:0,d:1,p:60,e:0,m:0},{c:1,t:0.5,d:1,p:-40,e:0,m:0}];__t.C.seq[0].loop=false;document.getElementById('seqBlocks').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000)
     await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[document.querySelectorAll('#sqList .sq-it')[0].querySelectorAll('.sq-tl i').length,document.querySelector('#sqList .sq-pl').disabled]")
-    check('219 mini timeline shows each block; ▶ is ready', r == [2, False], r)
+    r = await pg.evaluate("[document.querySelectorAll('#sqList .sq-it')[0].querySelector('small').textContent,document.querySelector('#sqList .sq-pl').disabled]")
+    check('219 the card says how many blocks and how long; ▶ is ready', r[0].startswith('7 blocks · 1.0 s') and r[1] is False, r)
     n0 = await pg.evaluate("__t.C.seq.length")
     await pg.locator('#sqList .sq-mo').first.click(); await pg.wait_for_timeout(150)
     r = await pg.evaluate("[...document.querySelectorAll('.sq-menu button')].map(b=>b.textContent).join(',')")
@@ -4445,16 +4464,15 @@ async def t_b223(b):
     await pg.locator('#gpLsA + .pk-btn').click(); await pg.wait_for_timeout(200)
     await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(150)
     check('223 picker: Back closes the list and stays on Gamepad', await pg.evaluate("[!document.querySelector('.pk-sh'),document.documentElement.getAttribute('data-v')]") == [True, 'm-pad'], '')
-    # sequence editor
-    await pg.evaluate("mk6Go('d-seq');document.getElementById('seqNew').click();__t.C.seq[__t.C.seq.length-1].tk.b=[{c:0,t:0,d:1,p:60,e:0,m:0}];document.getElementById('seqBlocks').click()"); await pg.wait_for_timeout(400)
-    await pg.locator('.tk-b').first.click(); await pg.wait_for_timeout(400)
-    r = await pg.evaluate("(()=>{var s=document.querySelector('.tke .tk-chsel');return s?[s.classList.contains('pk-sel'),!!(s.nextElementSibling&&s.nextElementSibling.classList.contains('pk-btn'))]:null})()")
-    check('223 sequence editor: channel dropdown is a picker', r == [True, True], r)
-    await pg.evaluate("document.querySelector('.tke .tk-chsel + .pk-btn').click()"); await pg.wait_for_timeout(250)
+    # program editor: a channel box on a block opens the same picker
+    await pg.evaluate("mk6Go('d-seq');document.getElementById('seqNew').click();__t.C.seq[__t.C.seq.length-1].tk.b=[{c:0,t:0,d:1,p:60,e:0,m:0}];document.getElementById('seqBlocks').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000)
+    await pg.wait_for_timeout(300); await pg.locator('.pge .fd').first.click(); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[!!document.querySelector('.pk-sh'),(document.querySelector('.pk-sh h3')||{}).textContent]")
+    check('223 program editor: a channel box opens the picker', r == [True, 'Channel'], r)
     n = await pg.evaluate("document.querySelectorAll('.pk-sh .pk-it').length")
-    await pg.evaluate("[...document.querySelectorAll('.pk-sh .pk-it')].find(b=>b.getAttribute('aria-selected')!=='true').click()"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("__t.C.seq[__t.C.seq.length-1].tk.b[0].c")
-    check('223 sequence editor: picking a channel moves the block', n >= 2 and r != 0, [n, r])
+    await pg.evaluate("[...document.querySelectorAll('.pk-sh .pk-it')].find(b=>b.getAttribute('aria-selected')!=='true').click()"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(__t.C.seq[__t.C.seq.length-1].pg||{s:[{s:[{c:0}]}]}).s[0].s[0].c")
+    check('223 program editor: picking a channel changes the block', n >= 2 and r != 0, [n, r])
     check('223 no page errors', not pg.errors, pg.errors[:2])
     await ctx.close()
 
@@ -4585,8 +4603,8 @@ async def t_b227(b):
     r = await pg.evaluate("!!document.querySelector('#sqList .sq-add')")
     check('227 empty sequence has + Add blocks', r)
     await pg.evaluate("document.querySelector('#sqList .sq-add').click()"); await pg.wait_for_timeout(400)
-    check('227 + Add blocks opens the editor', await pg.evaluate("!!document.querySelector('.tke')"))
-    await pg.evaluate("document.querySelector('.tke [data-a=back]')&&document.querySelector('.tke [data-a=back]').click()"); await pg.wait_for_timeout(200)
+    check('227 + Add blocks opens the editor', await pg.evaluate("!!document.querySelector('.pge')"))
+    await pg.evaluate("document.querySelector('.pge [data-a=back]')&&document.querySelector('.pge [data-a=back]').click()"); await pg.wait_for_timeout(200)
     await pg.evaluate("mk6Go('h-diag')"); await pg.wait_for_timeout(300)
     check('227 diagnostics status says No link', await pg.evaluate("document.querySelector('#dgStat [data-k=a] em').textContent") == 'No link')
     await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(2300)
@@ -4928,7 +4946,7 @@ async def t_b239(b):
       C.seq=[{id:'s1',name:'Blink lights',tk:{b:[{c:2,t:0,d:0.5,p:100},{c:3,t:0.5,d:0.5,p:100}],l:[],mk:[]},loop:true},{id:'s2',name:'Dig',tk:{b:[{c:0,t:0,d:2,p:60},{c:1,t:2,d:1.5,p:-50}],l:[],mk:[]},reps:2}];
       __t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"""); await pg.wait_for_timeout(900)
     r = await pg.evaluate("[...document.querySelectorAll('#quick .qa-t')].map(t=>[t.querySelector('b').textContent,[...t.querySelectorAll('small span')].map(x=>x.textContent).join('/'),[...t.querySelectorAll('.qc')].map(x=>x.textContent).join(''),t.querySelector('.qg').textContent])")
-    check('239 tiles: name, blocks, length, loop or repeats, channels, play key', r == [['Blink lights', '2 blocks/1.0 s/Loop', 'CD', '\u25b6'], ['Dig', '2 blocks/3.5 s/\u00d72', 'AB', '\u25b6']], r)
+    check('239 tiles: name, blocks, length, loop or repeats, channels, play key', r == [['Blink lights', '4 blocks/Repeats until stopped', 'CD', '\u25b6'], ['Dig', '5 blocks/7.0 s', 'AB', '\u25b6']], r)
     check('239 count beside the title', await pg.evaluate("document.getElementById('qaCount').textContent") == '2')
     await pg.evaluate("document.querySelector('#quick .qa-t').click()"); await pg.wait_for_timeout(500)
     r = await pg.evaluate("(()=>{var t=document.querySelectorAll('#quick .qa-t');return [t[0].classList.contains('on'),t[0].querySelector('.qg').textContent,+getComputedStyle(t[0]).getPropertyValue('--p')>0,t[1].disabled]})()")
@@ -5954,7 +5972,7 @@ async def t_b268_oc(b):
     await pg.evaluate("window.MK6Bridge.licence=function(n){return n==='opencrown.txt'?'MIT License\\nCopyright (c) 2026 matakobrynky':''};document.getElementById('sLic').click()"); await pg.wait_for_timeout(200)
     await pg.evaluate("document.querySelector('.lic-list button').click()"); await pg.wait_for_timeout(100)
     r = await pg.evaluate("[document.querySelectorAll('.lic-list button').length, document.querySelector('.lic-txt').textContent]")
-    check('268 Open-source licences lists Open Crown first with its MIT text', r[0] == 8 and 'matakobrynky' in r[1], r)
+    check('268 Open-source licences lists Open Crown first with its MIT text', r[0] == 9 and 'matakobrynky' in r[1], r)
     check('268 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 
@@ -8190,7 +8208,9 @@ async def t_b318_uni(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168
+            TESTS = [t for t in TESTS if t.__name__ in os.environ['MK6_ONLY'].split(',')]
         # tests spend most of their time waiting, so several run at once (MK6_PAR, default 4; 1 = one by one)
         par = max(1, int(os.environ.get('MK6_PAR', '4')))
         sem = asyncio.Semaphore(par)
