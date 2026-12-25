@@ -40,9 +40,7 @@ jobs:
           python-version: '3.12'
       - run: |
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-          MK6_ONLY=${{ matrix.t }} python tests/ui/test_ui.py || X=1
-          if [ ${{ matrix.t }} = t_xw ]; then git fetch -q --unshallow; git checkout -q 623a002 -- app; echo '--- build 350'; MK6_ONLY=t_xw python tests/ui/test_ui.py; fi
-          exit ${X:-0}
+          MK6_ONLY=${{ matrix.t }} python tests/ui/test_ui.py
   pictures:
     runs-on: ubuntu-latest
     strategy:

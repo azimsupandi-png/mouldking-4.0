@@ -3048,10 +3048,11 @@ async def t_xw(b):
     await pg.wait_for_timeout(2500)
     r = await pg.evaluate("(window.__last||'').split(',').map(Number).slice(0,2)")
     check('XY pad: dragging up-right drives X (A) and Y (B) forward', r[0] > 50 and r[1] > 50, r)
-    await pg.evaluate("window.__xs=[];window.__x0=performance.now();window.__xi=setInterval(()=>{var v=(window.__last||'').split(',').slice(0,2).join('/');if(!__xs.length||__xs[__xs.length-1][1]!==v) __xs.push([Math.round(performance.now()-__x0),v])},20)")
     await pe(XY, 'pointerup', 230, 50)
-    await pg.wait_for_timeout(2500)
-    print('   XY trace', await pg.evaluate("JSON.stringify(__xs.slice(-14))"))
+    # the ramp down itself takes 2.5 s (the same in builds 350 and 351), so wait for the 0 and then see that it stays
+    try: await pg.wait_for_function("(window.__last||'').split(',').slice(0,2).join()==='0,0'", timeout=4500)
+    except Exception: pass
+    await pg.wait_for_timeout(300)
     r = await pg.evaluate("(window.__last||'').split(',').map(Number).slice(0,2)")
     check('XY pad: letting go returns both to 0', r == [0, 0], r)
     XF = "#boardGrid .bdw[data-k=xf] svg"
