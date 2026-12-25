@@ -624,9 +624,10 @@
     var el=now-p.start;
     if(el<0){for(i=0;i<NMAX;i++) setT(i,0,false,true);return}
     var T=el/1000*R.sp;pgStep(R,T,now);
+    if(R.why){progLost(R.why,false,R.whyN);return}
     if(R.turns.length&&(why=pgTurns(R,T,now))){progLost(why,false,R.bad);return}
     if(R.done&&T>=R.end-1e-9){stopPlay(true);if(window.mk6PadEv) window.mk6PadEv('seq');return}
-    for(i=0;i<NMAX;i++) setT(i,isActive(i)?pgVal(R,i,T):0,false,true);
+    for(i=0;i<NMAX;i++) setT(i,isActive(i)&&!pgHeld(R,i)?pgVal(R,i,T):0,false,true);
     pgtPaint();pgBar();
   }
   // build 350: "turn A1 90°": the hub itself turns the motor to the angle and holds it (LegoProtocol.Turn). The app's own value for the
@@ -660,7 +661,7 @@
   function progNow(name){var p=S.play;if(!p||!p.pg) return null;var now=performance.now(),el=now-p.start;
     if(el<0) return {t:'Starts in '+Math.ceil(-el/1000)+' s',ids:[],f:-1,w:1};
     var n=pgNow(p.pg,el/1000*p.pg.sp,now),t=n.on.length===1&&name?tagOf(n.on[0])+' '+C.ch[n.on[0]].name:n.on.slice(0,3).map(tagOf).join(' + ')+(n.on.length>3?' +'+(n.on.length-3):'');
-    return {t:(n.tap?'Waiting for your tap':t||(n.wait?'Waiting':'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
+    return {t:(n.tap?'Waiting for your tap':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
   function stepRecord(now){
     if(!S.rec) return;
     var el=now-S.rec.start;

@@ -98,7 +98,7 @@
         q.push([now,pw,sp,Math.round((d.ma||0))]);while(q.length&&now-q[0][0]>11000) q.shift();
         // 3 · a port that has just been stopped by the guard: keep the last 3 s of it for the alert card
         var st=Array.isArray(d.stall)&&d.stall[p]===1;
-        if(st&&!P2.stallSeen[i]){P2.stall={i:i,s:s,p:p,t:now,ty:ty,h:q.filter(function(x){return now-x[0]<=3200}).slice()};P2.stallHide=0}
+        if(st&&!P2.stallSeen[i]&&!pgStkUse(i)){P2.stall={i:i,s:s,p:p,t:now,ty:ty,h:q.filter(function(x){return now-x[0]<=3200}).slice()};P2.stallHide=0}
         P2.stallSeen[i]=st}});
   }
   // the hub polls faster (5 a second) while a graph is on screen or a LEGO motor has power

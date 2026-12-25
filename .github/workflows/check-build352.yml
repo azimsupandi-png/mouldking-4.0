@@ -1,8 +1,8 @@
-name: Build 351 check (real app, no release)
+name: Build 352 check (real app, no release)
 on:
   push:
     branches: [claude/project-thread-mzgfmn]
-    paths: ['app/**', 'tests/**', '!tests/blocks352/**', '.github/workflows/check-build351.yml']
+    paths: ['app/**', 'tests/**', '.github/workflows/check-build352.yml']
 permissions:
   contents: read
 jobs:
@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [t_xw, t_b351_run, t_b351_info, t_b351_new, t_b350_edit, 't_b350_stop,t_b349_wire', 't_b349_boxes,t_b348_touch']
+        t: [t_xw, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_edit, 't_b350_stop,t_b349_wire', 't_b349_boxes,t_b348_touch']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          cd tests/blocks351 && npm init -y >/dev/null && npm i playwright@latest
+          cd tests/blocks352 && npm init -y >/dev/null && npm i playwright@latest
           npx playwright install --with-deps chromium || echo "use system chrome"
           ONLY=${{ matrix.ideas }} node shots.js
           echo "RESJSON $(base64 -w0 res.json)"
