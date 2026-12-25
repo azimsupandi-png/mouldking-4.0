@@ -3365,8 +3365,8 @@ async def t_clean91(b):
     r = await pg.evaluate("[!!document.querySelector('section.model details.adv'),!!document.getElementById('lStd'),!!document.getElementById('profWiz'),!!document.getElementById('profTest'),document.querySelectorAll('#mIcons svg.mi').length,document.querySelector('#mIcons [data-ic=car]').getBoundingClientRect().height]")
     check('model settings: no Advanced (layout, wizard, test hub); 6 picture icons, 62 px tiles (build 242 grid)', r == [False, False, False, False, 6, 62], r)
     await pg.evaluate("document.querySelector('#mIcons [data-ic=tractor]').click()"); await pg.wait_for_timeout(200)
-    r = await pg.evaluate("[__t.C.icon,document.querySelectorAll('.v2-av.ic svg.mi').length>0]")
-    check('picked picture icon is saved and shown on the model knob', r == ['tractor', True], r)
+    r = await pg.evaluate("[__t.C.icon,document.querySelector('#mIcons [data-ic=tractor]').getAttribute('aria-pressed')]")
+    check('picked picture icon is saved and marked (its place on the Models card is checked in t_seven)', r == ['tractor', 'true'], r)
     r = await pg.evaluate("""(function(){var o=localStorage.setItem;localStorage.setItem=function(k){if(k==='mk6v2'){var e=new Error('QuotaExceededError');e.name='QuotaExceededError';throw e}return o.apply(this,arguments)};
       document.querySelector('#mIcons [data-ic=car]').click();try{mk6Flush()}catch(_){}localStorage.setItem=o;return document.getElementById('toast').textContent})()""")
     check('a save that fails (storage full) is reported instead of lost quietly', 'storage is full' in r, r)
