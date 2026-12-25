@@ -15,18 +15,20 @@
     if(g.al!=='estop') g.al='msg';if(g.ds!==1) g.ds=0;if(g.dl==null) g.dl=-1;if(g.dr==null) g.dr=-1;if(!(g.dk>=1&&g.dk<=3)) g.dk=2;if(!Array.isArray(g.mk)) g.mk=[];return g}
   function lgInf(h){var a=LG.info[h];return a&&typeof a==='object'?a:null}
   function lgOf(i){var s=(i/PER)|0,h=activeSlots().indexOf(s);return h<0?null:lgInf(h)}
+  // build 347: for programs: the hub's last answer, kept for a moment when the phone was too busy to ask (then the list is empty)
+  function lgFresh(i){var h=activeSlots().indexOf((i/PER)|0),d=LG&&LG.good&&h>=0&&Date.now()-LG.goodAt<900?LG.good[h]:null;return d&&d.lego?d:null}
   function lgTacho(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_TACHO.indexOf(d.dev[i%PER])>=0)}
   function lgOn(){return !!(NB&&NB.hubInfo)&&S.connected&&RH()&&activeSlots().some(function(s){return isHall(s)})}
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
-  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0||p2Fast()}
+  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0||!!(S.play&&S.play.pg&&S.play.pg.sen.length)||p2Fast()}
   function lgPoll(){
     // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
     var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
     lgChSen();
     var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(lgFast()?200:1000);
-    if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;LG.mk=null;hwHide();p2Tick(now);return}
+    if(!lgOn()){LG.good=null;if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;LG.mk=null;hwHide();p2Tick(now);return}
     var a=[];try{a=JSON.parse(NB.hubInfo()||'[]')}catch(_){a=[]}if(!Array.isArray(a)) a=[];
-    LG.info=a;
+    LG.info=a;if(a.length){LG.good=a;LG.goodAt=now}
     lgFill();lgTrip(now);lgWatch(now);lgSenWatch();lgMkWatch(now);hwCheck();
     LG.tilt=null;a.some(function(d,h){if(d&&Array.isArray(d.tilt)){LG.tilt={x:+d.tilt[0]||0,y:+d.tilt[1]||0,h:h};return true}return false});
     [].forEach.call(document.querySelectorAll('#hubList .v2-hb'),function(el,ix){lgRowPaint(el,ix)});

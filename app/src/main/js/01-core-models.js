@@ -351,11 +351,26 @@ try{
     if(r){r=Math.min(r,L/2);k=Math.max(0,Math.min(1,t/r,(L-t)/r))}
     if(a.m===1) k*=(Math.floor(t/0.5+1e-9)%2)?0:1;else if(a.m===2) k*=0.3+0.7*(0.5-0.5*Math.cos(t/1.2*2*Math.PI));
     return Math.round(a.p*k)||0}
-  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),n=0,R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,g0:TILT.g,z:null,sig:JSON.stringify(pg0)};
+  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),n=0,R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,sen:[],tw:0,g0:TILT.g,gl:TILT.g,z:null,sig:JSON.stringify(pg0)};
     // blocks numbered in reading order: the editor knows them by the same numbers
-    pg.s.forEach(function(k){if(k.q){n++;return}if(k.h) n++;var go=function(l){l.forEach(function(q){q._n=n++;if(q.q){n++;if(q.q.k==='tilt') R.tilt=true}if(q.s) go(q.s);if(q.x) go(q.x)})};go(k.s)});
+    pg.s.forEach(function(k){if(k.q){n++;return}if(k.h) n++;var go=function(l){l.forEach(function(q){q._n=n++;if(q.q) n++;if(q.s) go(q.s);if(q.x) go(q.x)})};go(k.s)});
     pgMain(pg).forEach(function(k){R.th.push({at:0,st:[{l:k.s,i:0}],kids:0,up:null})});
+    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;
     return R}
+  // build 347: what a program listens to: phone tilt, and [kind, channel] for every LEGO sensor block that can run
+  function pgNeeds(pg){var o={tilt:false,sen:[]};pgMain(pg).forEach(function(k){pgEach(k.s,function(q){if(!q.q) return;if(q.q.k==='tilt'){o.tilt=true;return}
+    if(!o.sen.some(function(x){return x[0]===q.q.k&&x[1]===q.q.c})) o.sen.push([q.q.k,q.q.c])})});return o}
+  // build 347: why a sensor block cannot be trusted now ('' = it has a fresh reading). No reading is never taken as "nothing there".
+  function pgSenWhy(l){for(var i=0;i<l.length;i++){var c=l[i][1],nm=l[i][0]==='dist'?'distance sensor':'colour sensor',at=nm+' on '+tagOf(c);
+      if(!S.connected) return 'Connect the hub first: it uses the '+at+'.';
+      if(!isLego((c/PER)|0)) return tagOf(c)+' is not on a LEGO hub, so it has no '+nm+'.';
+      if(!isActive(c)) return 'This hub has no port '+tagOf(c)+' for the '+nm+'.';
+      var d=lgFresh(c),p=c%PER,ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0;
+      if(!d) return 'No answer from the hub about the '+at+'.';
+      if(ty!==37&&ty!==(l[i][0]==='dist'?62:61)) return 'No '+at+'. Plug it in, or change the port in the block.';
+      if(!Array.isArray(d.sen)||!Array.isArray(d.sen[p])) return 'No reading yet from the '+at+'.';
+      if(Array.isArray(d.sa)&&d.sa[p]>2500) return 'The '+at+' stopped answering.'}
+    return ''}
   function pgTilt(R){if(!TILT.has||TILT.g===R.g0) return null;var g=micGrav();if(!R.z) R.z=g;return [g[0]-R.z[0],g[1]-R.z[1]]}
   function pgTrue(R,q){if(!q) return false;
     if(q.k==='tilt'){var g=pgTilt(R);return !!g&&(q.v===0?g[0]<-PG_TILT:q.v===1?g[0]>PG_TILT:q.v===2?g[1]>PG_TILT:g[1]<-PG_TILT)}

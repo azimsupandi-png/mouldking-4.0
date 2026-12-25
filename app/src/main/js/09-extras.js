@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:347,items:[["fix","A program with a distance or colour block no longer drives on when the LEGO sensor gives no reading. It does not start and says why (unplugged, wrong port, a hub without that sensor, no reading yet), and a running program stops when the reading is lost. The same for phone tilt."],["better","In the block editor, messages show above the block groups and let taps through."]]},
     {b:346,items:[["new","Programs take the place of sequences: colour blocks you drag together, as Azim picked (Butang timbul). Motors, lights, wait, repeat, repeat until stopped, at the same time, if and else, phone tilt, and distance or colour with a LEGO hub."],["new","Program widget (Edit board, Add a widget, Drive): one big button that starts and stops a program."],["better","Your saved sequences became programs with the same timing. Their originals are kept: the \u22ee menu brings one back after you change its blocks."],["better","Quick actions, gamepad buttons, voice and recordings run programs now. A program without an end shows Repeats until stopped, and tapping it again stops it."]]},
     {b:345,items:[["fix","Scrolling a page no longer vibrates when your finger starts on a row, card or button. The tap vibration now comes when you lift your finger after a tap; long press and warnings vibrate as before."]]},
     {b:344,items:[["fix","Back up now and Restore from backup work with bigger files: model photos made a backup pass the old 1 MB limit, so Back up now failed and Restore said it could not read the file. Files up to 16 MB now work."],["fix","A control set to Stay no longer keeps the motors at 0 with no way out: the top pill says Centre controls to start, and a tap on it puts every control back to 0."],["better","A tap on the greyed Edit, Reset or model list says why: Stop the hub to edit the board."],["better","Dials read better: % POWER is bigger, and the XY pad's channel names are bigger, in the pad's free corners."]]},
@@ -897,7 +898,7 @@
       [/\b(record|recording)\b/,function(){var was=!!S.rec;if(!recToggleDash()) return '';return was?'Recording stopped':'Recording'}],
       [/\b(replay|play back|playback)\b/,function(){if(S.play){stopPlay(true);return 'Replay stopped'}startPlay(null,{loop:S.loop});return 'Replay'}],
       [/\brun (.+)$/,function(m){var q=m[1].trim(),sq=(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase()===q})[0]||(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase().indexOf(q)>=0})[0];
-        if(!sq) return '';runSeq(sq.id);return 'Run '+sq.name}],
+        if(!sq) return '';return runSeq(sq.id)===false?false:'Run '+sq.name}],
       [/\b(forward|forwards|go|ahead|drive)\b/,function(){var c=drvCh();if(c<0) return '';setT(c,50,false);return tagOf(c)+' forward 50%'}],
       [/\b(back|backward|backwards|reverse)\b/,function(){var c=drvCh();if(c<0) return '';setT(c,-50,false);return tagOf(c)+' back 50%'}],
       [/\b(faster|speed up|more)\b/,function(){var c=drvCh();if(c<0) return '';var v=rt.t[c]||0,d=v<0?-1:1;v=d*Math.min(100,Math.abs(v)+20);setT(c,v,false);return tagOf(c)+' '+Math.abs(v)+'%'}],
@@ -910,7 +911,7 @@
       for(var a=0;a<alts.length;a++){var t=String(alts[a]||'').toLowerCase().replace(/[.,!?]/g,'').trim();if(!t) continue;
         for(var k=0;k<CMDS.length;k++){var m=CMDS[k][0].exec(t);if(!m) continue;
           if(k>1&&(S.estop||S.play)&&!/^(record|replay)/.test(t)){toast(S.estop?'E-Stop is on: say "release" first.':'Stop the replay first.',2600);return t}
-          noteInput();var done=CMDS[k][1](m);
+          noteInput();var done=CMDS[k][1](m);if(done===false) return t; // it said why itself
           if(done){toast('✓ '+done,1800);feedback('ok');return t}
         }
       }

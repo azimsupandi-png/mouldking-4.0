@@ -611,14 +611,23 @@
   // build 346: a program (blocks). The phone works out every channel each tick; if the app was asleep for a while it stops instead of catching up.
   function stepProg(p,now){
     if(p.seen&&now-p.seen>2500){stopPlay(true);toast('Program stopped: the app was paused.',4000);return}
-    p.seen=now;
-    var el=now-p.start,R=p.pg,i;
+    var R=p.pg,i,dt=p.seen?now-p.seen:0,why;p.seen=now;
+    // build 347: a program that uses a sensor never runs on without its reading
+    if(R.sen.length&&(why=pgSenWhy(R.sen))){progLost(why);return}
+    if(R.tilt){
+      if(TILT.g!==R.gl){R.gl=TILT.g;R.tw=0}else R.tw+=Math.min(100,dt);
+      if(R.gl===R.g0){ // the first tilt reading is on its way: the clock waits, motors at 0
+        if(R.tw>1500){progLost('This phone gives no tilt reading.',true);return}
+        p.start+=dt;for(i=0;i<NMAX;i++) setT(i,0,false,true);return}
+      if(R.tw>1000){progLost('The phone tilt reading stopped.');return}}
+    var el=now-p.start;
     if(el<0){for(i=0;i<NMAX;i++) setT(i,0,false,true);return}
     var T=el/1000*R.sp;pgStep(R,T,now);
     if(R.done&&T>=R.end-1e-9){stopPlay(true);if(window.mk6PadEv) window.mk6PadEv('seq');return}
     for(i=0;i<NMAX;i++) setT(i,isActive(i)?pgVal(R,i,T):0,false,true);
     pgtPaint();
   }
+  function progLost(why,no){stopPlay(true);feedback('warn');toast((no?'Program not started. ':'Program stopped. ')+why,6000);if(PGE&&PGE.el) pgePaint()}
   // the app left the screen: a program never goes on by itself in the background
   document.addEventListener('visibilitychange',function(){if(document.hidden&&S.play&&S.play.pg) stopPlay(true)});
   // what the running program is doing, for its tile and the editor: {t text, ids blocks, f 0..1 or -1}
@@ -1106,7 +1115,9 @@
     if(S.play&&S.play.seq===id){stopPlay(true);setSeqNote('');return}
     setSeqNote('');
     if(S.play||S.rec||S.estop||!pgHas(sq)) return;
-    var pg=pgOf(sq),l=pgLen(pg);
+    var pg=pgOf(sq),l=pgLen(pg),nd=pgNeeds(pg);
+    // build 347: every way to start a program comes through here: no sensor reading, no start
+    if(nd.sen.length){if(S.connected){LG.nextAt=0;lgPoll()}var why=pgSenWhy(nd.sen);if(why){feedback('warn');toast('Program not started. '+why,6000);return false}}
     startPlay({id:sq.id,name:sq.name,dur:l.inf||l.v?0:Math.max(1,l.s*1000/(sq.speed||1)),pts:[]},{seq:id,pg:pg,speed:sq.speed,delay:sq.delay});
   }
   function syncSeq(){

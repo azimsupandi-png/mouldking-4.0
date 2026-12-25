@@ -351,11 +351,26 @@ try{
     if(r){r=Math.min(r,L/2);k=Math.max(0,Math.min(1,t/r,(L-t)/r))}
     if(a.m===1) k*=(Math.floor(t/0.5+1e-9)%2)?0:1;else if(a.m===2) k*=0.3+0.7*(0.5-0.5*Math.cos(t/1.2*2*Math.PI));
     return Math.round(a.p*k)||0}
-  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),n=0,R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,g0:TILT.g,z:null,sig:JSON.stringify(pg0)};
+  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),n=0,R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,sen:[],tw:0,g0:TILT.g,gl:TILT.g,z:null,sig:JSON.stringify(pg0)};
     // blocks numbered in reading order: the editor knows them by the same numbers
-    pg.s.forEach(function(k){if(k.q){n++;return}if(k.h) n++;var go=function(l){l.forEach(function(q){q._n=n++;if(q.q){n++;if(q.q.k==='tilt') R.tilt=true}if(q.s) go(q.s);if(q.x) go(q.x)})};go(k.s)});
+    pg.s.forEach(function(k){if(k.q){n++;return}if(k.h) n++;var go=function(l){l.forEach(function(q){q._n=n++;if(q.q) n++;if(q.s) go(q.s);if(q.x) go(q.x)})};go(k.s)});
     pgMain(pg).forEach(function(k){R.th.push({at:0,st:[{l:k.s,i:0}],kids:0,up:null})});
+    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;
     return R}
+  // build 347: what a program listens to: phone tilt, and [kind, channel] for every LEGO sensor block that can run
+  function pgNeeds(pg){var o={tilt:false,sen:[]};pgMain(pg).forEach(function(k){pgEach(k.s,function(q){if(!q.q) return;if(q.q.k==='tilt'){o.tilt=true;return}
+    if(!o.sen.some(function(x){return x[0]===q.q.k&&x[1]===q.q.c})) o.sen.push([q.q.k,q.q.c])})});return o}
+  // build 347: why a sensor block cannot be trusted now ('' = it has a fresh reading). No reading is never taken as "nothing there".
+  function pgSenWhy(l){for(var i=0;i<l.length;i++){var c=l[i][1],nm=l[i][0]==='dist'?'distance sensor':'colour sensor',at=nm+' on '+tagOf(c);
+      if(!S.connected) return 'Connect the hub first: it uses the '+at+'.';
+      if(!isLego((c/PER)|0)) return tagOf(c)+' is not on a LEGO hub, so it has no '+nm+'.';
+      if(!isActive(c)) return 'This hub has no port '+tagOf(c)+' for the '+nm+'.';
+      var d=lgFresh(c),p=c%PER,ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0;
+      if(!d) return 'No answer from the hub about the '+at+'.';
+      if(ty!==37&&ty!==(l[i][0]==='dist'?62:61)) return 'No '+at+'. Plug it in, or change the port in the block.';
+      if(!Array.isArray(d.sen)||!Array.isArray(d.sen[p])) return 'No reading yet from the '+at+'.';
+      if(Array.isArray(d.sa)&&d.sa[p]>2500) return 'The '+at+' stopped answering.'}
+    return ''}
   function pgTilt(R){if(!TILT.has||TILT.g===R.g0) return null;var g=micGrav();if(!R.z) R.z=g;return [g[0]-R.z[0],g[1]-R.z[1]]}
   function pgTrue(R,q){if(!q) return false;
     if(q.k==='tilt'){var g=pgTilt(R);return !!g&&(q.v===0?g[0]<-PG_TILT:q.v===1?g[0]>PG_TILT:q.v===2?g[1]>PG_TILT:g[1]<-PG_TILT)}
@@ -3551,14 +3566,23 @@ try{
   // build 346: a program (blocks). The phone works out every channel each tick; if the app was asleep for a while it stops instead of catching up.
   function stepProg(p,now){
     if(p.seen&&now-p.seen>2500){stopPlay(true);toast('Program stopped: the app was paused.',4000);return}
-    p.seen=now;
-    var el=now-p.start,R=p.pg,i;
+    var R=p.pg,i,dt=p.seen?now-p.seen:0,why;p.seen=now;
+    // build 347: a program that uses a sensor never runs on without its reading
+    if(R.sen.length&&(why=pgSenWhy(R.sen))){progLost(why);return}
+    if(R.tilt){
+      if(TILT.g!==R.gl){R.gl=TILT.g;R.tw=0}else R.tw+=Math.min(100,dt);
+      if(R.gl===R.g0){ // the first tilt reading is on its way: the clock waits, motors at 0
+        if(R.tw>1500){progLost('This phone gives no tilt reading.',true);return}
+        p.start+=dt;for(i=0;i<NMAX;i++) setT(i,0,false,true);return}
+      if(R.tw>1000){progLost('The phone tilt reading stopped.');return}}
+    var el=now-p.start;
     if(el<0){for(i=0;i<NMAX;i++) setT(i,0,false,true);return}
     var T=el/1000*R.sp;pgStep(R,T,now);
     if(R.done&&T>=R.end-1e-9){stopPlay(true);if(window.mk6PadEv) window.mk6PadEv('seq');return}
     for(i=0;i<NMAX;i++) setT(i,isActive(i)?pgVal(R,i,T):0,false,true);
     pgtPaint();
   }
+  function progLost(why,no){stopPlay(true);feedback('warn');toast((no?'Program not started. ':'Program stopped. ')+why,6000);if(PGE&&PGE.el) pgePaint()}
   // the app left the screen: a program never goes on by itself in the background
   document.addEventListener('visibilitychange',function(){if(document.hidden&&S.play&&S.play.pg) stopPlay(true)});
   // what the running program is doing, for its tile and the editor: {t text, ids blocks, f 0..1 or -1}
@@ -4046,7 +4070,9 @@ try{
     if(S.play&&S.play.seq===id){stopPlay(true);setSeqNote('');return}
     setSeqNote('');
     if(S.play||S.rec||S.estop||!pgHas(sq)) return;
-    var pg=pgOf(sq),l=pgLen(pg);
+    var pg=pgOf(sq),l=pgLen(pg),nd=pgNeeds(pg);
+    // build 347: every way to start a program comes through here: no sensor reading, no start
+    if(nd.sen.length){if(S.connected){LG.nextAt=0;lgPoll()}var why=pgSenWhy(nd.sen);if(why){feedback('warn');toast('Program not started. '+why,6000);return false}}
     startPlay({id:sq.id,name:sq.name,dur:l.inf||l.v?0:Math.max(1,l.s*1000/(sq.speed||1)),pts:[]},{seq:id,pg:pg,speed:sq.speed,delay:sq.delay});
   }
   function syncSeq(){
@@ -5149,7 +5175,7 @@ try{
     B.Events.disable();try{B.serialization.workspaces.load(pgeJson(pg),ws,{recordUndo:false})}finally{B.Events.enable()}
     ws.clearUndo();ws.scroll(4,4);
     var r=pgeRead(ws);PGE.ids=r.ids;PGE.last=JSON.stringify(r.pg);PGE.R=null;PGE.lit=[];PGE.key='';
-    ws.addChangeListener(pgeEvent);pgePaint();
+    ws.addChangeListener(pgeEvent);pgePaint();pgeMsg();
   }
   function pgeEvent(e){var ws=PGE.ws;if(!ws) return;
     if(e.type==='drag'){PGE.el.classList.toggle('drag',!!e.isStart);return}
@@ -5181,7 +5207,9 @@ try{
     // the keyboard makes the window low and wide for a moment: that is not a turn of the phone
     if(a&&a.tagName==='INPUT'&&(el.contains(a)||a.closest('.pk-ov'))) return;
     if((innerWidth>innerHeight)!==PGE.land){pgeSave();var pg=pgeRead(PGE.ws).pg;pgeDrop();PGE.land=!PGE.land;pgeBuild(cleanPg(pg));return}
-    Blockly.svgResize(PGE.ws)}
+    Blockly.svgResize(PGE.ws);pgeMsg()}
+  // build 347: messages stand above the block groups, not on them
+  function pgeMsg(){var t=PGE.el&&$('.blocklyToolbox',PGE.el);document.documentElement.style.setProperty('--pge-b',t&&!PGE.land?Math.round(innerHeight-t.getBoundingClientRect().top+10)+'px':'20px')}
   function pgeDrop(){var ws=PGE.ws;PGE.ws=null;clearTimeout(PGE.sv);if(ws) try{ws.dispose()}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}}}
   function pgeClose(){var el=PGE.el;if(!el) return false;pgeSave();clearInterval(PGE.t);window.removeEventListener('resize',pgeSize);pgeDrop();el.remove();PGE.el=null;PGE.q=null;PGE.lit=[];
     document.documentElement.classList.remove('pge-open');save();syncSeq();return true}
@@ -10803,18 +10831,20 @@ return API;
     if(g.al!=='estop') g.al='msg';if(g.ds!==1) g.ds=0;if(g.dl==null) g.dl=-1;if(g.dr==null) g.dr=-1;if(!(g.dk>=1&&g.dk<=3)) g.dk=2;if(!Array.isArray(g.mk)) g.mk=[];return g}
   function lgInf(h){var a=LG.info[h];return a&&typeof a==='object'?a:null}
   function lgOf(i){var s=(i/PER)|0,h=activeSlots().indexOf(s);return h<0?null:lgInf(h)}
+  // build 347: for programs: the hub's last answer, kept for a moment when the phone was too busy to ask (then the list is empty)
+  function lgFresh(i){var h=activeSlots().indexOf((i/PER)|0),d=LG&&LG.good&&h>=0&&Date.now()-LG.goodAt<900?LG.good[h]:null;return d&&d.lego?d:null}
   function lgTacho(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_TACHO.indexOf(d.dev[i%PER])>=0)}
   function lgOn(){return !!(NB&&NB.hubInfo)&&S.connected&&RH()&&activeSlots().some(function(s){return isHall(s)})}
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
-  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0||p2Fast()}
+  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0||!!(S.play&&S.play.pg&&S.play.pg.sen.length)||p2Fast()}
   function lgPoll(){
     // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
     var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
     lgChSen();
     var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(lgFast()?200:1000);
-    if(!lgOn()){if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;LG.mk=null;hwHide();p2Tick(now);return}
+    if(!lgOn()){LG.good=null;if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;LG.mk=null;hwHide();p2Tick(now);return}
     var a=[];try{a=JSON.parse(NB.hubInfo()||'[]')}catch(_){a=[]}if(!Array.isArray(a)) a=[];
-    LG.info=a;
+    LG.info=a;if(a.length){LG.good=a;LG.goodAt=now}
     lgFill();lgTrip(now);lgWatch(now);lgSenWatch();lgMkWatch(now);hwCheck();
     LG.tilt=null;a.some(function(d,h){if(d&&Array.isArray(d.tilt)){LG.tilt={x:+d.tilt[0]||0,y:+d.tilt[1]||0,h:h};return true}return false});
     [].forEach.call(document.querySelectorAll('#hubList .v2-hb'),function(el,ix){lgRowPaint(el,ix)});
@@ -12143,6 +12173,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:347,items:[["fix","A program with a distance or colour block no longer drives on when the LEGO sensor gives no reading. It does not start and says why (unplugged, wrong port, a hub without that sensor, no reading yet), and a running program stops when the reading is lost. The same for phone tilt."],["better","In the block editor, messages show above the block groups and let taps through."]]},
     {b:346,items:[["new","Programs take the place of sequences: colour blocks you drag together, as Azim picked (Butang timbul). Motors, lights, wait, repeat, repeat until stopped, at the same time, if and else, phone tilt, and distance or colour with a LEGO hub."],["new","Program widget (Edit board, Add a widget, Drive): one big button that starts and stops a program."],["better","Your saved sequences became programs with the same timing. Their originals are kept: the \u22ee menu brings one back after you change its blocks."],["better","Quick actions, gamepad buttons, voice and recordings run programs now. A program without an end shows Repeats until stopped, and tapping it again stops it."]]},
     {b:345,items:[["fix","Scrolling a page no longer vibrates when your finger starts on a row, card or button. The tap vibration now comes when you lift your finger after a tap; long press and warnings vibrate as before."]]},
     {b:344,items:[["fix","Back up now and Restore from backup work with bigger files: model photos made a backup pass the old 1 MB limit, so Back up now failed and Restore said it could not read the file. Files up to 16 MB now work."],["fix","A control set to Stay no longer keeps the motors at 0 with no way out: the top pill says Centre controls to start, and a tap on it puts every control back to 0."],["better","A tap on the greyed Edit, Reset or model list says why: Stop the hub to edit the board."],["better","Dials read better: % POWER is bigger, and the XY pad's channel names are bigger, in the pad's free corners."]]},
@@ -13039,7 +13070,7 @@ return API;
       [/\b(record|recording)\b/,function(){var was=!!S.rec;if(!recToggleDash()) return '';return was?'Recording stopped':'Recording'}],
       [/\b(replay|play back|playback)\b/,function(){if(S.play){stopPlay(true);return 'Replay stopped'}startPlay(null,{loop:S.loop});return 'Replay'}],
       [/\brun (.+)$/,function(m){var q=m[1].trim(),sq=(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase()===q})[0]||(C.seq||[]).filter(function(x){return (x.name||'').toLowerCase().indexOf(q)>=0})[0];
-        if(!sq) return '';runSeq(sq.id);return 'Run '+sq.name}],
+        if(!sq) return '';return runSeq(sq.id)===false?false:'Run '+sq.name}],
       [/\b(forward|forwards|go|ahead|drive)\b/,function(){var c=drvCh();if(c<0) return '';setT(c,50,false);return tagOf(c)+' forward 50%'}],
       [/\b(back|backward|backwards|reverse)\b/,function(){var c=drvCh();if(c<0) return '';setT(c,-50,false);return tagOf(c)+' back 50%'}],
       [/\b(faster|speed up|more)\b/,function(){var c=drvCh();if(c<0) return '';var v=rt.t[c]||0,d=v<0?-1:1;v=d*Math.min(100,Math.abs(v)+20);setT(c,v,false);return tagOf(c)+' '+Math.abs(v)+'%'}],
@@ -13052,7 +13083,7 @@ return API;
       for(var a=0;a<alts.length;a++){var t=String(alts[a]||'').toLowerCase().replace(/[.,!?]/g,'').trim();if(!t) continue;
         for(var k=0;k<CMDS.length;k++){var m=CMDS[k][0].exec(t);if(!m) continue;
           if(k>1&&(S.estop||S.play)&&!/^(record|replay)/.test(t)){toast(S.estop?'E-Stop is on: say "release" first.':'Stop the replay first.',2600);return t}
-          noteInput();var done=CMDS[k][1](m);
+          noteInput();var done=CMDS[k][1](m);if(done===false) return t; // it said why itself
           if(done){toast('✓ '+done,1800);feedback('ok');return t}
         }
       }

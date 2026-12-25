@@ -88,6 +88,52 @@ final class LegoProtocol {
         return type == DEV_COLOR_DISTANCE ? MODE_COLOR_AND_DISTANCE : 0;
     }
 
+    /** Build 347: asks for a port's value now (port information request, type 0); the hub answers with a port value. */
+    static final int PORT_INFO_REQUEST = 0x21;
+    static byte[] askValue(int port) {
+        return msg(PORT_INFO_REQUEST, port, 0x00);
+    }
+
+    /**
+     * Build 347: is a sensor still answering? Sensors report only when their reading changes, so silence alone says nothing.
+     * The app asks for the value when a sensor has been quiet; once the hub has answered five such questions in a row (soon enough
+     * not to be a chance change), a missing answer means the reading is old. A hub that does not answer them is never called silent.
+     */
+    static final class SensorLife {
+        static final long QUIET_MS = 700L, ANSWER_MS = 300L;
+        static final int PROVEN = 5;
+        private long at, askedAt;
+        private int answered, refused;
+        private boolean waiting, seen;
+
+        void reset() { at = 0; askedAt = 0; answered = 0; refused = 0; waiting = false; seen = false; }
+
+        /** true: ask the sensor now. */
+        boolean ask(long now) {
+            if (refused >= 3) return false;
+            if (seen && now - at < QUIET_MS || askedAt > 0 && now - askedAt < QUIET_MS) return false;
+            if (waiting && answered < PROVEN) answered = 0;
+            askedAt = now;
+            waiting = true;
+            return true;
+        }
+
+        void reading(long now) {
+            if (waiting && seen && answered < PROVEN) answered = now - askedAt < ANSWER_MS ? answered + 1 : 0;
+            waiting = false;
+            at = now;
+            seen = true;
+        }
+
+        /** the hub refused the question: after three it is not asked again, and silence means nothing. */
+        void refuse() {
+            if (++refused >= 3) answered = 0;
+        }
+
+        /** ms since the last reading, or -1 when that says nothing. */
+        long age(long now) { return seen && answered >= PROVEN ? now - at : -1; }
+    }
+
     /** Build 287: a sensor report as {colour, distance in mm}: colour 0-10 (LEGO's numbers) or -1 for none, distance -1 for none. */
     static int[] sensorOf(int type, byte[] raw) {
         if (raw == null || raw.length < 1) return null;

@@ -77,6 +77,9 @@ final class LegoHub implements DirectHub {
     private int tiltType;
     /** build 287: the last reading of a sensor on each port: {colour, distance mm}, null when no sensor */
     private final int[][] sensor = new int[6][];
+    /** build 347: tells a sensor that stopped answering from one whose reading simply stays the same */
+    private final LegoProtocol.SensorLife[] life = new LegoProtocol.SensorLife[6];
+    { for (int i = 0; i < 6; i++) life[i] = new LegoProtocol.SensorLife(); }
     private int[] tilt;
     private int tipLimit;
     private boolean tipped;
@@ -165,6 +168,10 @@ final class LegoHub implements DirectHub {
             org.json.JSONArray sn = new org.json.JSONArray();
             for (int i = 0; i < ports; i++) sn.put(i < sensor.length && sensor[i] != null ? new org.json.JSONArray().put(sensor[i][0]).put(sensor[i][1]) : org.json.JSONObject.NULL);
             o.put("sen", sn);
+            // build 347: how old each reading is (ms), -1 when the hub cannot tell
+            org.json.JSONArray sa = new org.json.JSONArray();
+            for (int i = 0; i < ports; i++) sa.put(i < 6 && sensor[i] != null ? life[i].age(now) : -1);
+            o.put("sa", sa);
             o.put("btn", button ? 1 : 0);
             o.put("tilt", tilt == null ? org.json.JSONObject.NULL : new org.json.JSONArray().put(tilt[0]).put(tilt[1]));
             o.put("tip", tipped ? 1 : 0);
@@ -726,6 +733,8 @@ final class LegoHub implements DirectHub {
                 checkStall(now);
                 feTick(now);
                 for (int i = 0; i < ports && i < 6; i++) {
+                    // build 347: a quiet sensor is asked for its value
+                    if (LegoProtocol.isSensor(types[i]) && life[i].ask(now)) enqueue("Q" + i, LegoProtocol.askValue(i));
                     // build 292: the hub ramp is over: coast, brake or hold
                     if (endAt[i] > 0 && now >= endAt[i]) { endAt[i] = 0; if (sentPower[i] == 0) enqueue("P" + i, endOf(i)); }
                     // no answer from mode 3: count from where it is, as before
@@ -835,7 +844,7 @@ final class LegoHub implements DirectHub {
                     else if (m.port >= 0 && m.port < ports && m.port < sensor.length && LegoProtocol.isSensor(types[m.port])) {
                         // build 287: colour & distance sensor reading
                         int[] r = LegoProtocol.sensorOf(types[m.port], m.raw);
-                        if (r != null) sensor[m.port] = r;
+                        if (r != null) { sensor[m.port] = r; life[m.port].reading(SystemClock.uptimeMillis()); }
                     }
                     else if (m.port >= 0 && m.port < types.length && types[m.port] == LegoProtocol.DEV_REMOTE_BUTTON) {
                         // build 280: the LEGO remote's + / red / - buttons
@@ -870,6 +879,7 @@ final class LegoHub implements DirectHub {
                     }
                     break;
                 case LegoProtocol.ERROR:
+                    if (m.event == LegoProtocol.PORT_INFO_REQUEST) for (LegoProtocol.SensorLife q : life) q.refuse();
                     ConnLog.add("LEGO hub " + address + ": hub error " + m.value + " for message " + Integer.toHexString(m.event));
                     break;
                 default:
@@ -900,7 +910,7 @@ final class LegoHub implements DirectHub {
         }
         if (m.port < ports) {
             pos[m.port] = null;
-            if (m.port < sensor.length) sensor[m.port] = null;
+            if (m.port < sensor.length) { sensor[m.port] = null; life[m.port].reset(); }
             if (m.event != 0 && LegoProtocol.isSensor(m.value)) {
                 // build 287: readings from a colour / distance sensor as they change
                 enqueue("S" + m.port, LegoProtocol.inputFormat(m.port, LegoProtocol.sensorMode(m.value), 1, true));

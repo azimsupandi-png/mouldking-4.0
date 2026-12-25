@@ -116,6 +116,31 @@ public final class LegoTest {
         eq("technic distance", java.util.Arrays.toString(LegoProtocol.sensorOf(62, b(0x2C, 0x01))), "[-1, 300]");
         eq("is sensor", LegoProtocol.isSensor(37) && LegoProtocol.isSensor(62) && !LegoProtocol.isSensor(39), true);
         eq("sensor mode", LegoProtocol.sensorMode(37) + " " + LegoProtocol.sensorMode(61), "8 0");
+        // build 347: a sensor that stopped answering, told from one whose reading stays the same
+        eq("ask a port's value", LegoProtocol.hex(LegoProtocol.askValue(3)), "05 00 21 03 00");
+        LegoProtocol.SensorLife sl = new LegoProtocol.SensorLife();
+        eq("no reading yet: ask", sl.ask(1000) + " " + sl.ask(1300) + " " + sl.age(1300), "true false -1");
+        sl.reading(1400);
+        long t0 = 1400;
+        for (int k = 0; k < 5; k++) {
+            eq("same reading: not asked while fresh, age unknown yet " + k, sl.ask(t0 + 600) + " " + sl.age(t0 + 600), "false -1");
+            eq("quiet: asked " + k, sl.ask(t0 + 700), true);
+            t0 += 750;
+            sl.reading(t0);
+        }
+        eq("the hub answers: the age counts", sl.age(t0 + 100), 100L);
+        eq("asked again when quiet", sl.ask(t0 + 700) + " " + sl.ask(t0 + 1400) + " " + sl.ask(t0 + 2100), "true true true");
+        eq("no answer: the reading gets old", sl.age(t0 + 2600), 2600L);
+        sl.reading(t0 + 2700);
+        eq("it answers again: fresh", sl.age(t0 + 2710), 10L);
+        sl.reset();
+        eq("unplugged: nothing known", sl.age(t0 + 9000), -1L);
+        LegoProtocol.SensorLife mute = new LegoProtocol.SensorLife();
+        mute.reading(100);
+        for (long k = 800; k < 9000; k += 700) mute.ask(k);
+        eq("a hub that never answers questions is not called silent", mute.age(9000), -1L);
+        for (int k = 0; k < 3; k++) mute.refuse();
+        eq("a hub that refuses is not asked again", mute.ask(20000), false);
         eq("move motor counts turns", LegoProtocol.isTacho(39), true);
 
         // build 292: hub warnings, hub ramp, end states, the motor's own zero, readings, heading and drive straight
