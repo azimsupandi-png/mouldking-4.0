@@ -257,13 +257,18 @@
     B.setParentContainer(el);
     var ws=PGE.ws=B.inject(box,{renderer:'mk6pg',theme:PGE.theme,media:'vendor/',sounds:false,horizontalLayout:!land,toolboxPosition:land?'start':'end',trashcan:false,comments:false,collapse:false,disable:false,maxBlocks:380,
       move:{scrollbars:true,drag:true,wheel:true},zoom:{pinch:true,controls:false,wheel:false,startScale:innerWidth<340||land?.8:.86,minScale:.4,maxScale:1.6},toolbox:{kind:'categoryToolbox',contents:cats}});
-    ws.configureContextMenu=function(o){o.length=0};
+    ws.configureContextMenu=function(o){o.length=0};pgeMenuFit();
     [].forEach.call(el.querySelectorAll('.blocklyToolboxCategory'),function(r,i){var h=r.querySelector('.blocklyToolboxCategoryIcon,.blocklyTreeIcon'),d=document.createElement('span');d.className='pgec';d.style.setProperty('--c',PGK[PGCAT[i][1]]);d.innerHTML=pgeI(PGCAT[i][2]);if(h) h.replaceWith(d);else r.insertBefore(d,r.firstChild)});
     B.Events.disable();try{B.serialization.workspaces.load(pgeJson(pg),ws,{recordUndo:false})}finally{B.Events.enable()}
     ws.clearUndo();ws.scroll(4,4);
     var r=pgeRead(ws);PGE.ids=r.ids;PGE.last=JSON.stringify(r.pg);PGE.R=null;PGE.lit=[];PGE.key='';pgeBadOff();
     ws.addChangeListener(pgeEvent);pgePaint();pgeMsg();
   }
+  // build 351: sideways the library cuts the menu of a held block off above the finger; here it always shows whole, beside the finger
+  function pgeMenuFit(){var d=PGE.el&&$('.blocklyWidgetDiv',PGE.el);if(PGE.mo) PGE.mo.disconnect();if(!d||!window.MutationObserver) return;
+    PGE.mo=new MutationObserver(function(){var m=$('.blocklyContextMenu',d);if(!m||m._fit) return;var h=m.scrollHeight+2,r=d.getBoundingClientRect();if(!h||!r.width&&!m.offsetWidth) return;if(parseFloat(d.style.height)>=h-3) return;m._fit=1;
+      h=Math.min(h,innerHeight-8);var w=m.offsetWidth,x=parseFloat(d.style.left)||0;d.style.height=h+'px';d.style.top=Math.max(4,Math.min(innerHeight-h-4,(parseFloat(d.style.top)||0)))+'px';d.style.left=Math.max(4,Math.min(innerWidth-w-4,x+30))+'px'});
+    PGE.mo.observe(d,{attributes:true,attributeFilter:['style'],childList:true,subtree:true})}
   function pgeEvent(e){var ws=PGE.ws;if(!ws) return;
     if(e.type==='drag'){PGE.el.classList.toggle('drag',!!e.isStart);return}
     if(e.type==='click'&&e.targetType==='block'){pgeRow(e.blockId);return}
@@ -299,7 +304,7 @@
     Blockly.svgResize(PGE.ws);pgeMsg()}
   // build 347: messages stand above the block groups, not on them
   function pgeMsg(){var t=PGE.el&&PGE.ws&&$('.blocklyToolbox',PGE.el),f=t&&PGE.ws.getFlyout();if(f&&f.isVisible()) t=$('.blocklyToolboxFlyout',PGE.el)||t;document.documentElement.style.setProperty('--pge-b',t&&!PGE.land?Math.round(innerHeight-t.getBoundingClientRect().top+10)+'px':'20px')}
-  function pgeDrop(){var ws=PGE.ws;PGE.ws=null;clearTimeout(PGE.sv);if(ws) try{ws.dispose()}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}}}
+  function pgeDrop(){var ws=PGE.ws;if(PGE.mo){PGE.mo.disconnect();PGE.mo=null}PGE.ws=null;clearTimeout(PGE.sv);if(ws) try{ws.dispose()}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}}}
   function pgeClose(){var el=PGE.el;if(!el) return false;pgeSave();clearInterval(PGE.t);window.removeEventListener('resize',pgeSize);pgeDrop();pgeBadOff();el.remove();PGE.el=null;PGE.q=null;PGE.lit=[];if(PGE.see&&PGE.see.tilt){PGE.see=null;tiltNative()}PGE.see=null;PGE.tz=null;
     document.documentElement.classList.remove('pge-open');save();syncSeq();return true}
   function pgeBack(){if(!PGE.el) return false;if(PGE.ws&&PGE.ws.getFlyout&&PGE.ws.getFlyout()&&PGE.ws.getFlyout().isVisible()){PGE.ws.getToolbox().clearSelection();return true}return pgeClose()}
