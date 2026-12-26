@@ -38,7 +38,10 @@
     if(!b){b=b7Btn('b7-skip','');b.id='bdSkipGo';b.addEventListener('click',nhSkipGo);go.after(b)}
     if(b.hidden!==!can) b.hidden=!can;if(can) v2T(b,'Drive without '+nhNames(Object.keys(out)))}
   // true when the card is in view: then a message with the same words is not needed on top of it
-  function nhFailShow(){var bx=$('#bdNoHub');if(!bx) return false;bx.classList.remove('gone');nhFailPaint();return typeof V2!=='undefined'&&V2&&V2.v==='drive'&&C.layout==='board'&&!!C.board.length&&!bdEditing}
+  function nhFailShow(){var bx=$('#bdNoHub');if(!bx) return false;bx.classList.remove('gone');nhFailPaint();var on=typeof V2!=='undefined'&&V2&&V2.v==='drive'&&C.layout==='board'&&!!C.board.length&&!bdEditing;
+    // on a short screen, or a board scrolled down, the card comes into view by itself
+    if(on) setTimeout(function(){var c=bx.querySelector('.bl-c'),r=c.getBoundingClientRect();if(r.height&&(r.top<56||r.bottom>innerHeight-(dashOn()?0:90))) c.scrollIntoView({block:'center'})},60);
+    return on}
   function nhSkipGo(){if(S.connected||S.failHub<0) return;if(bdEditing){toast('Finish editing first, then connect the hub.');return}
     if(S.bt===false){$('#btBtn').click();return}
     var o=nhSkipSet();if(!activeSlots().some(function(s){return !o[s]})) return;if(RC.on) rcStop();

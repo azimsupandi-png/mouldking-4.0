@@ -1710,7 +1710,7 @@
   // ---- long notes fold to one line with an (i) button that opens them (checked on every screen as it is shown) ----
   function noteFold(){
     [].forEach.call(document.querySelectorAll('main .note, main p:not(.rec-stat)'),function(e){
-      if(e.classList.contains('nf')||e.classList.contains('set-note')||e.closest('.nf-row,.kid-dlg,.bke,.v2-empty,.gp-padsn')||e.textContent.trim().length<=110) return;
+      if(e.classList.contains('nf')||e.classList.contains('sq-fr')||e.classList.contains('set-note')||e.closest('.nf-row,.kid-dlg,.bke,.v2-empty,.gp-padsn')||e.textContent.trim().length<=110) return;
       var r=e.getBoundingClientRect();if(!r.width) return;
       var w=document.createElement('div');w.className='nf-row';e.parentNode.insertBefore(w,e);w.appendChild(e);e.classList.add('nf');
       var b=document.createElement('button');b.type='button';b.className='nf-i';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Show more');w.appendChild(b);

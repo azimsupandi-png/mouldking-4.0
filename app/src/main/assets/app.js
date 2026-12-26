@@ -12815,7 +12815,10 @@ return API;
     if(!b){b=b7Btn('b7-skip','');b.id='bdSkipGo';b.addEventListener('click',nhSkipGo);go.after(b)}
     if(b.hidden!==!can) b.hidden=!can;if(can) v2T(b,'Drive without '+nhNames(Object.keys(out)))}
   // true when the card is in view: then a message with the same words is not needed on top of it
-  function nhFailShow(){var bx=$('#bdNoHub');if(!bx) return false;bx.classList.remove('gone');nhFailPaint();return typeof V2!=='undefined'&&V2&&V2.v==='drive'&&C.layout==='board'&&!!C.board.length&&!bdEditing}
+  function nhFailShow(){var bx=$('#bdNoHub');if(!bx) return false;bx.classList.remove('gone');nhFailPaint();var on=typeof V2!=='undefined'&&V2&&V2.v==='drive'&&C.layout==='board'&&!!C.board.length&&!bdEditing;
+    // on a short screen, or a board scrolled down, the card comes into view by itself
+    if(on) setTimeout(function(){var c=bx.querySelector('.bl-c'),r=c.getBoundingClientRect();if(r.height&&(r.top<56||r.bottom>innerHeight-(dashOn()?0:90))) c.scrollIntoView({block:'center'})},60);
+    return on}
   function nhSkipGo(){if(S.connected||S.failHub<0) return;if(bdEditing){toast('Finish editing first, then connect the hub.');return}
     if(S.bt===false){$('#btBtn').click();return}
     var o=nhSkipSet();if(!activeSlots().some(function(s){return !o[s]})) return;if(RC.on) rcStop();
@@ -14628,7 +14631,7 @@ return API;
   // ---- long notes fold to one line with an (i) button that opens them (checked on every screen as it is shown) ----
   function noteFold(){
     [].forEach.call(document.querySelectorAll('main .note, main p:not(.rec-stat)'),function(e){
-      if(e.classList.contains('nf')||e.classList.contains('set-note')||e.closest('.nf-row,.kid-dlg,.bke,.v2-empty,.gp-padsn')||e.textContent.trim().length<=110) return;
+      if(e.classList.contains('nf')||e.classList.contains('sq-fr')||e.classList.contains('set-note')||e.closest('.nf-row,.kid-dlg,.bke,.v2-empty,.gp-padsn')||e.textContent.trim().length<=110) return;
       var r=e.getBoundingClientRect();if(!r.width) return;
       var w=document.createElement('div');w.className='nf-row';e.parentNode.insertBefore(w,e);w.appendChild(e);e.classList.add('nf');
       var b=document.createElement('button');b.type='button';b.className='nf-i';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Show more');w.appendChild(b);
