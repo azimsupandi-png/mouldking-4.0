@@ -70,7 +70,7 @@
   function pgeJoyTx(v){try{return pgDriveTx(JSON.parse(v))}catch(_){return 'motors'}}
   function pgeProgs(){var me=PGE.q&&PGE.q.id,back=function(id,seen){if(id===me) return true;if(seen[id]) return false;seen[id]=1;var u=pgBy(id),r=false;if(u) pgMain(pgOf(u)).forEach(function(k){pgEach(k.s,function(q){if(q.t==='prog'&&q.id&&back(q.id,seen)) r=true})});return r};
     var l=C.seq.filter(function(x){return !back(x.id,{})}).map(function(x){return [x.name||'(unnamed)',x.id]});return l.length?l:[['no other program','-']]}
-  function pgeProgTx(v){var u=pgBy(v);return u?u.name||'(unnamed)':'choose'}
+  function pgeProgTx(v){var u=pgBy(v);return v==='example'&&!u?'Dig and dump':u?u.name||'(unnamed)':'choose'}
   function pgeLego(){return activeSlots().some(function(s){return isLego(s)})}
   function pgeMix(c,k,p){var h=function(x){return [1,3,5].map(function(i){return parseInt(x.substr(i,2),16)})},a=h(c),b=h(k);return 'rgb('+a.map(function(v,i){return Math.round(v*p+b[i]*(1-p))}).join(',')+')'}
 
@@ -566,15 +566,18 @@
   function pgeInfoAll(){return Object.keys(PGI_INFO)}
   Object.assign(PGI_INFO,qInfo());
   function pgeInfo(b){if(!PGE.ws) return;var o=pgiOf(b);if(!o) return;feedback('tap');pkClose();
-    var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh pgn pgi" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><div class="pgi-b" tabindex="0"><div class="pgi-p pge" aria-hidden="true"></div><p></p><h4>How it works</h4><ol></ol><h4>Example</h4><p></p><h4>Needs</h4><p></p></div><button type="button" class="btn pri pgn-ok">Done</button></div>';
-    var sh=ov.firstChild,ps=sh.querySelectorAll('.pgi-b > p');$('h3',sh).textContent=o.n;sh.setAttribute('aria-label','Info: '+o.n);ps[0].textContent=o.w;ps[1].textContent=o.e;ps[2].textContent=o.d;
+    var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh pgn pgi" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><div class="pgi-b" tabindex="0"><div class="pgi-p pge" aria-hidden="true"></div><p></p><h4>How it works</h4><ol></ol><h4>Example</h4><p></p><div class="pgi-x pge" aria-hidden="true"></div><h4>Needs</h4><p></p></div><button type="button" class="btn pri pgn-ok">Done</button></div>';
+    var sh=ov.firstChild,ps=sh.querySelectorAll('.pgi-b > p');$('h3',sh).textContent=o.n;sh.setAttribute('aria-label','Info: '+o.n);ps[0].textContent=o.w;ps[2].textContent=o.d;
     o.h.forEach(function(t){var li=document.createElement('li');li.textContent=t;$('ol',sh).appendChild(li)});
     var close=function(){ov.remove()};ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.pgn-ok')) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close);
+    var ex=pgxOf(b.type,b,pgeRead(b.workspace).at[b.id]);ps[1].textContent=ex?ex.t:o.e;
+    try{if(ex) pgxPic(ex.pg,$('.pgi-x',sh));else $('.pgi-x',sh).remove()}catch(e){$('.pgi-x',sh).remove();ps[1].textContent=o.e;try{mk6Err('Example',String(e&&e.message||e))}catch(_){}}
     try{pgiPic(b,$('.pgi-p',sh))}catch(e){$('.pgi-p',sh).remove();try{mk6Err('Info',String(e&&e.message||e))}catch(_){}}}
-  // the held block itself as a picture: a copy without the blocks under it
-  function pgiPic(b,box){var root=b.getSvgRoot(),nx=b.getNextBlock(),m=nx&&nx.getSvgRoot();if(m) m.setAttribute('data-nx','1');var g=root.cloneNode(true);if(m) m.removeAttribute('data-nx');var r=g.querySelector('[data-nx]');if(r) r.remove();
+  function pgiCopy(b){var g=b.getSvgRoot().cloneNode(true);
     [g].concat([].slice.call(g.querySelectorAll('*'))).forEach(function(e){e.removeAttribute('id');e.removeAttribute('data-id');e.removeAttribute('tabindex');e.classList.remove('now','bad','blocklySelected','blocklyActiveFocus','blocklyPassiveFocus')});
-    [].forEach.call(g.querySelectorAll('.blocklyPathSelected'),function(e){e.remove()});g.removeAttribute('transform');g.removeAttribute('style');
+    [].forEach.call(g.querySelectorAll('.blocklyPathSelected'),function(e){e.remove()});g.removeAttribute('transform');g.removeAttribute('style');return g}
+  // the held block itself as a picture: a copy without the blocks under it
+  function pgiPic(b,box){var nx=b.getNextBlock(),m=nx&&nx.getSvgRoot();if(m) m.setAttribute('data-nx','1');var g=pgiCopy(b);if(m) m.removeAttribute('data-nx');var r=g.querySelector('[data-nx]');if(r) r.remove();
     var ij=document.createElement('div');ij.className=($('.injectionDiv',PGE.el)||{className:'injectionDiv'}).className;var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','blocklySvg');sv.appendChild(g);ij.appendChild(sv);box.appendChild(ij);
     var q=g.getBBox(),w=q.width+8,h=q.height+12,k=Math.min(1,(box.clientWidth-26)/w,155/h);sv.setAttribute('viewBox',[q.x-4,q.y-4,w,h].join(' '));sv.setAttribute('width',Math.round(w*k));sv.setAttribute('height',Math.round(h*k))}
 
