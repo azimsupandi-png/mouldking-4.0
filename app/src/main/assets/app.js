@@ -278,12 +278,12 @@ try{
   // build 354: note {tx} a heading for the reader, never run (pgOnly takes it out) · servo {c,v degrees} · condition lean {v 0 left 1 right
   //        2 forward 3 back 4 any way}: the LEGO hub's own tilt · fo:1 on a step with others inside: folded to one row in the editor only
   // k on run and light = [offset, length]: a piece of a longer block that a repeat zone cut, so its soft start stays as it was
-  var PG_MAXN=400,PG_MAXD=14,PG_MAXS=20;
+  var PG_MAXN=400,PG_MAXD=14,PG_MAXS=60;
   function pgR2(v){return Math.round(v*100)/100}
   function cleanPg(x){
     if(!x||typeof x!=='object'||!Array.isArray(x.s)) return null;
     var left=PG_MAXN,ch=function(v,d){v=Math.round(+v);return v>=0&&v<NMAX?v:d},dur=function(v,d){return r1(num(v,0.1,600,d))};
-    var cond=function(q){if(!q||typeof q!=='object') return null;
+    var cond=function(q){if(!q||typeof q!=='object') return null;if(!OLD[q.k]) return qClean(q,true,E9,0);
       if(q.k==='tilt') return {k:'tilt',v:pickOf(q.v,[0,1,2,3],0)};
       if(q.k==='dist') {var ds={k:'dist',c:ch(q.c,0),v:Math.round(num(q.v,1,25,10))};if(+q.o===1) ds.o=1;return ds}
       if(q.k==='stk') return {k:'stk',c:ch(q.c,0)};
@@ -291,6 +291,7 @@ try{
       if(q.k==='cnt') return {k:'cnt',v:Math.round(num(q.v,1,999,5))};
       if(q.k==='col') return {k:'col',c:ch(q.c,0),v:Math.round(num(q.v,0,10,9))};
       return null};
+    var OLD={tilt:1,dist:1,stk:1,lean:1,cnt:1,col:1},E9={left:function(n){return n?(left-=n):left},cond:cond,ch:ch,old:OLD};
     var list=function(a,dep){var o=[];if(!Array.isArray(a)||dep>PG_MAXD) return o;
       for(var i=0;i<a.length&&left>0;i++){var q=step(a[i],dep);if(!q) continue;if(a[i].off) q.off=1;if(a[i].fo&&q.s) q.fo=1;o.push(q);if(q.t==='for'||q.t==='end') break}return o};
     var step=function(q,dep){if(!q||typeof q!=='object') return null;left--;var o=null;
@@ -318,12 +319,16 @@ try{
       else if(q.t==='rep') o={t:'rep',n:Math.round(num(q.n,1,99,3)),s:list(q.s,dep+1)};
       else if(q.t==='for'||q.t==='all'||q.t==='grp') o={t:q.t,s:list(q.s,dep+1)};
       else if(q.t==='if'){o={t:'if',q:cond(q.q),s:list(q.s,dep+1)};if(Array.isArray(q.x)) o.x=list(q.x,dep+1)}
+      else if(q.t==='call') o=qCall(q,E9);
+      else if(qS(q.t)) o=qStep(qS(q.t),q,E9,list,dep);
       return o};
     var out=[];x.s.slice(0,PG_MAXS).forEach(function(k){if(!k||typeof k!=='object') return;var o={x:Math.round(num(k.x,-9999,9999,10)),y:Math.round(num(k.y,-9999,9999,10))};
       if(k.h===2){o.h=2;if(k.off) o.off=1;o.q=cond(k.q);o.s=list(k.s,0);out.push(o);return}
-      if(k.q){o.q=cond(k.q);if(o.q) out.push(o);return}
+      if(k.h===3){o.h=3;if(k.off) o.off=1;o.m=qName(k.m,'message1');o.s=list(k.s,0);out.push(o);return}
+      if(k.h===4){if(!qId(k.id)) return;o.h=4;o.id=k.id;o.n=qName(k.n,'my block');o.a=qArgs(k.a);o.s=list(k.s,0);out.push(o);return}
+      if(k.q){o.q=OLD[k.q.k]||(qK(k.q.k)||{}).b?cond(k.q):qClean(k.q,false,E9,0);if(o.q) out.push(o);return}
       if(k.h) o.h=1;o.s=list(k.s,0);if(o.h||o.s.length) out.push(o)});
-    return {v:1,s:out};
+    var ret={v:1,s:out},va=qNames(x.va,60),li=qNames(x.li,30);if(va.length) ret.va=va;if(li.length) ret.li=li;return ret;
   }
   function pgText(x){return String(x==null?'':x).replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,30)}
   function pgCleanJ(j){if(!Array.isArray(j)) return null;var o=[],f=function(v){return Math.round(num(v,-100,100,0))};
@@ -374,23 +379,27 @@ try{
   function pgOnly(l){var any=function(a){return a.some(function(q){return q.off||q.t==='note'||q.s&&any(q.s)||q.x&&any(q.x)})};if(!any(l)) return l;
     return l.filter(function(q){return !q.off&&q.t!=='note'}).map(function(q){if(!q.s&&!q.x) return q;var o=Object.assign({},q);if(q.s) o.s=pgOnly(q.s);if(q.x) o.x=pgOnly(q.x);return o})}
   function pgOffs(pg){var n=0;pg.s.forEach(function(k){if(k.off) n++;pgEach(k.s,function(q){if(q.off) n++})});return n}
-  function pgMain(pg){return pg.s.filter(function(k){return k.h&&!k.off}).map(function(k){var s=pgOnly(k.s);return s===k.s?k:Object.assign({},k,{s:s})}).filter(function(k){return k.s.length})}
-  function pgTaps(pg){return pgMain(pg).filter(function(k){return k.h!==2})}
+  function pgMain(pg){var cl=null;return pg.s.filter(function(k){return k.h&&!k.off&&(k.h!==4||(cl=cl||qCalled(pg))[k.id])}).map(function(k){var s=pgOnly(k.s);return s===k.s?k:Object.assign({},k,{s:s})}).filter(function(k){return k.s.length})}
+  function pgTaps(pg){return pgMain(pg).filter(function(k){return k.h===1})}
   function pgBy(id){return (C.seq||[]).filter(function(x){return x.id===id})[0]||null}
-  function pgHas(q){return pgMain(pgOf(q)).length>0}
+  function pgHas(q){return pgMain(pgOf(q)).some(function(k){return k.h<3})}
   function pgEach(l,f){(l||[]).forEach(function(q){f(q);if(q.s) pgEach(q.s,f);if(q.x) pgEach(q.x,f)})}
-  function pgCount(pg){var n=0;pg.s.forEach(function(k){if(k.q) n++;if(k.q&&k.h!==2) return;if(k.h) n++;pgEach(k.s,function(q){n++;if(q.q) n++;if(q.r) n++})});return n}
-  function pgChans(pg){var o=[];pgMain(pg).forEach(function(k){pgEach(k.s,function(q){(q.t==='drive'?q.j.map(function(e){return e[0]}):[q.c]).forEach(function(c){if(c>=0&&o.indexOf(c)<0) o.push(c)})})});return o.sort(function(a,b){return a-b})}
+  function pgCount(pg){var n=0;pg.s.forEach(function(k){if(k.q) n++;if(k.q&&k.h!==2) return;if(k.h) n++;pgEach(k.s,function(q){n++;pgXs(q,function(){n++})})});return n}
+  function pgChans(pg){var o=[];pgMain(pg).forEach(function(k){pgEach(k.s,function(q){(q.j?q.j.map(function(e){return e[0]}):[q.c]).forEach(function(c){if(c>=0&&o.indexOf(c)<0) o.push(c)})})});return o.sort(function(a,b){return a-b})}
   // how long it takes: {s seconds, inf runs until stopped, v depends on something: w = '' sensor, tap, motor, when}
   function pgLen(pg,mem){
     mem=mem||{};var W='',ends=0,ww=function(w){if(!W||w==='tap') W=w};
     var seq=function(l){var r={s:0,inf:false,v:false};l.forEach(function(q){var a=one(q);r.s+=a.s;r.inf=r.inf||a.inf;r.v=r.v||a.v});return r};
     var one=function(q){var a,b;
       if(q.t==='run'||q.t==='light'||q.t==='wait'||q.t==='drive'||q.t==='ramp') return {s:q.d,inf:false,v:false};
+      if(q.t==='vrun'||q.t==='vdrv'||q.t==='vwait'){var wd=q.t==='vwait'?q.w.a:q.w.b;if(typeof wd!=='object') return {s:qLim(wd,0,3600),inf:false,v:false};ww('values');return {s:0,inf:false,v:true}}
+      if(q.t==='vrep'){a=seq(q.s);if(typeof q.w.a!=='object') return {s:a.s*Math.round(qLim(q.w.a,0,9999)),inf:a.inf,v:a.v};ww('values');return {s:0,inf:a.inf,v:true}}
+      if(q.t==='ask'||q.t==='call'||(q.t==='msg'&&q.o===1)){ww(q.t==='ask'?'answer':'values');return {s:0,inf:false,v:true}}
+      if(q.t==='endt'){ends+=2;return {s:0,inf:false,v:true}}
       if(q.t==='rnd'){ww('rnd');return {s:(q.d+q.u)/2,inf:false,v:true}}
       if(q.t==='end') ends++;
       if(q.t==='ru'){a=seq(q.s);ww(q.q&&q.q.k==='cnt'?'count':'sensor');return {s:0,inf:a.inf,v:true}}
-      if(q.t==='until'||q.t==='tap'||q.t==='turn'){ww(q.t==='tap'?'tap':q.t==='turn'?'motor':q.q&&q.q.k==='cnt'?'count':'sensor');return {s:0,inf:false,v:true}}
+      if(q.t==='until'||q.t==='tap'||q.t==='turn'||q.t==='vturn'){ww(q.t==='tap'?'tap':q.t!=='until'?'motor':q.q&&q.q.k==='cnt'?'count':'sensor');return {s:0,inf:false,v:true}}
       if(q.t==='prog'){var u=pgBy(q.id);if(!u) return {s:0,inf:false,v:false};
         if(!mem[q.id]){mem[q.id]={s:0,inf:false,v:false};var z=pgLen({s:pgTaps(pgOf(u))},mem);mem[q.id]={s:z.s/(u.speed||1),inf:z.inf,v:z.v,w:z.w,e:z.e}}
         if(mem[q.id].e) ends+=2;
@@ -401,12 +410,12 @@ try{
       if(q.t==='all'){var m={s:0,inf:false,v:false};q.s.forEach(function(x){a=one(x);m.s=Math.max(m.s,a.s);m.inf=m.inf||a.inf;m.v=m.v||a.v});return m}
       if(q.t==='if'||q.t==='if2'){a=seq(q.s);b=seq(q.x||[]);return {s:Math.max(a.s,b.s),inf:a.inf||b.inf,v:a.v||b.v||a.inf!==b.inf||Math.abs(a.s-b.s)>0.001}}
       return {s:0,inf:false,v:false}};
-    var m={s:0,inf:false,v:false};pgMain(pg).forEach(function(k){var a=seq(k.s);m.s=Math.max(m.s,a.s);m.inf=m.inf||a.inf;m.v=m.v||a.v;if(k.h===2) m.on=m.inf=true});m.s=pgR2(m.s);m.w=m.on?'when':W==='sensor'?'':W;m.e=ends>0;
+    var m={s:0,inf:false,v:false};pgMain(pg).forEach(function(k){if(k.h===4) return;var a=seq(k.s);if(k.h===3){m.v=true;W=W||'values';return}m.s=Math.max(m.s,a.s);m.inf=m.inf||a.inf;m.v=m.v||a.v;if(k.h===2) m.on=m.inf=true});m.s=pgR2(m.s);m.w=m.on?'when':W==='sensor'?'':W;m.e=ends>0;
     // an "end the program" that is not simply the last block: it can end at any moment
     var top=pgMain(pg);if(ends&&!(ends===1&&top.length===1&&!m.on&&top[0].s[top[0].s.length-1].t==='end')){m.v=true;m.inf=false;m.w='end'}return m}
-  function pgLenTx(q){var l=pgLen(pgOf(q)),s=l.s/(q.speed||1);return l.w==='end'?'Until a block ends it':l.w==='when'?'Listens until stopped':l.inf?'Repeats until stopped':l.v?(l.w==='tap'?'Waits for your tap':l.w==='motor'?'Depends on the motor':l.w==='count'?'Depends on the count':l.w==='rnd'?'Different each time':'Depends on the sensor'):s<60?r1(s).toFixed(1)+' s':fmtTime(s*1000)}
+  function pgLenTx(q){var l=pgLen(pgOf(q)),s=l.s/(q.speed||1);return l.w==='end'?'Until a block ends it':l.w==='when'?'Listens until stopped':l.inf?'Repeats until stopped':l.v?(l.w==='tap'?'Waits for your tap':l.w==='motor'?'Depends on the motor':l.w==='count'?'Depends on the count':l.w==='rnd'?'Different each time':l.w==='values'?'Depends on the values':l.w==='answer'?'Waits for your answer':'Depends on the sensor'):s<60?r1(s).toFixed(1)+' s':fmtTime(s*1000)}
   // channels i and j trade places in a program too
-  function pgSwap(pg,f){var c=function(q){if(q&&q.c>=0) q.c=f(q.c);if(q&&q.t==='drive') q.j.forEach(function(e){e[0]=f(e[0])})};pg.s.forEach(function(k){c(k.q);pgEach(k.s,function(q){c(q);c(q.q);c(q.r)})})}
+  function pgSwap(pg,f){var c=function(q){if(q&&q.c>=0) q.c=f(q.c);if(q&&q.j) q.j.forEach(function(e){e[0]=f(e[0])})};pg.s.forEach(function(k){pgXd(k.q,c);pgEach(k.s,function(q){c(q);pgXs(q,c)})})}
 
   // ---- running a program: on the phone, step by step, with its own clock so timing never drifts ----
   // T is program time in seconds (real time x speed). Every row that runs at the same time is a thread; the last block started
@@ -418,31 +427,34 @@ try{
   // blocks numbered in reading order (_n), conditions too: the editor knows them by the same numbers
   function pgNum(pg){var n=0,go=function(l){l.forEach(function(q){q._n=n++;if(q.q) q.q._n=n++;if(q.r) q.r._n=n++;if(q.s) go(q.s);if(q.x) go(q.x)})};
     pg.s.forEach(function(k){if(k.q&&k.h!==2){k._n=n++;return}if(k.h) k._n=n++;if(k.q) k.q._n=n++;go(k.s)});return pg}
-  function pgCounts(pg){var y=false,c=function(q){if(q&&q.k==='cnt') y=true};pgMain(pg).forEach(function(k){c(k.q);pgEach(k.s,function(q){if(q.t==='cset'||q.t==='cadd') y=true;c(q.q);c(q.r)})});return y}
-  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,sen:[],tw:0,g0:TILT.g,gl:TILT.g,z:null,sig:JSON.stringify(pg0),wh:[],taps:[],turns:[],sub:{},T:0,cnt:0,uc:pgCounts(pg0),sk:{},why:'',whyN:null};
+  function pgCounts(pg){var y=false,c=function(q){if(q&&(q.k==='cnt'||q.k==='num')) y=true};pgMain(pg).forEach(function(k){pgXd(k.q,c);pgEach(k.s,function(q){if(q.t==='cset'||q.t==='cadd') y=true;pgXs(q,c)})});return y}
+  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,sen:[],tw:0,g0:TILT.g,gl:TILT.g,z:null,sig:JSON.stringify(pg0),wh:[],taps:[],turns:[],sub:{},T:0,cnt:0,uc:pgCounts(pg0),sk:{},why:'',whyN:null,va:Object.create(null),li:Object.create(null),hid:{},ans:'',tm:0,xt:0,xo:0,rc:[],df:{},asks:[],cur:null,vn:{v:(pg0.va||[]).slice(),l:(pg0.li||[]).slice()}};
     pgNum(pg);
-    pgMain(pg).forEach(function(k){if(k.h===2) R.wh.push({q:k.q,s:k.s,was:false,busy:false});else R.th.push({at:0,st:[{l:k.s,i:0}],kids:0,up:null})});
+    pgMain(pg).forEach(function(k){if(k.h===2) R.wh.push({q:k.q,s:k.s,was:false,busy:false});else if(k.h===3) R.rc.push({m:k.m,s:k.s});else if(k.h===4) R.df[k.id]=k;else R.th.push({at:0,st:[{l:k.s,i:0}],kids:0,up:null})});
     // the programs it runs, as they are now, each at its own speed
-    var sub=function(p){pgMain(p).forEach(function(k){pgEach(k.s,function(q){if(q.t!=='prog'||R.sub[q.id]) return;var u=pgBy(q.id);if(!u) return;var c=JSON.parse(JSON.stringify(pgOf(u))),v=u.speed||1;R.sub[q.id]=c;if(pgCounts(c)) R.uc=true;
-      if(v!==1) pgMain(c).forEach(function(y){pgEach(y.s,function(z){if(z.d) z.d/=v;if(z.u) z.u/=v;if(z.k) z.k=[z.k[0]/v,z.k[1]/v]})});sub(c)})})};sub(pg);
+    var sub=function(p){pgMain(p).forEach(function(k){pgEach(k.s,function(q){if(q.t!=='prog'||R.sub[q.id]) return;var u=pgBy(q.id);if(!u) return;var c=JSON.parse(JSON.stringify(pgOf(u))),v=u.speed||1;R.sub[q.id]=c;if(pgCounts(c)) R.uc=true;pgMain(c).forEach(function(y){if(y.h===4) R.df[y.id]=y});['va','li'].forEach(function(z){(c[z]||[]).forEach(function(n){var l=R.vn[z.charAt(0)];if(l.indexOf(n)<0) l.push(n)})});
+      if(v!==1) pgMain(c).forEach(function(y){pgEach(y.s,function(z){if(z.w) z.sp=v;if(z.d) z.d/=v;if(z.u) z.u/=v;if(z.k) z.k=[z.k[0]/v,z.k[1]/v]})});sub(c)})})};sub(pg);
     var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;R.sn=nd.sn;R.tn=nd.tn;
     return R}
   // build 347: what a program listens to: phone tilt, and [kind, channel] for every LEGO sensor block that can run
   // build 350: also in the programs it runs; why = something that must be put right first (id = the program itself)
   // build 351: n, sn, tn = the number of the block each of them comes from, so the editor can mark it red
   function pgNeeds(pg0,id){var pg=pgNum(JSON.parse(JSON.stringify(pg0))),o={tilt:false,sen:[],why:'',n:null,sn:[],tn:null},done={},path=id?[id]:[],no=function(t,n){if(!o.why){o.why=t;o.n=n}};
-    var sen=function(k,c,n){if(!o.sen.some(function(x){return x[0]===k&&x[1]===c})){o.sen.push([k,c]);o.sn.push(n)}},cond=function(c,pn){if(!c||c.k==='cnt') return;var n=pn!=null?pn:c._n;if(c.k==='tilt'){if(!o.tilt) o.tn=n;o.tilt=true}else sen(c.k,c.k==='lean'?-1:c.c,n)};
+    var sen=function(k,c,n){if(!o.sen.some(function(x){return x[0]===k&&x[1]===c})){o.sen.push([k,c]);o.sn.push(n)}},cond=function(c,pn){if(!c||c.k==='cnt') return;if(qK(c.k)){deep(c,pn!=null?pn:c._n);return}var n=pn!=null?pn:c._n;if(c.k==='tilt'){if(!o.tilt) o.tn=n;o.tilt=true}else sen(c.k,c.k==='lean'?-1:c.c,n)};
+    var tl=function(n){if(!o.tilt) o.tn=n;o.tilt=true},deep=function(x,n){pgXd(x,function(y){qNeedX(y,{tilt:function(){tl(n)},sen:function(k,c){sen(k,c,n)},cond:function(z){cond(z,n)}})})},defs={};pg.s.forEach(function(k){if(k.h===4) defs[k.id]=1});
     var look=function(l,pn){l.forEach(function(k){if(k.h===2){if(k.q) cond(k.q,pn);else no('Put a sensor block in \u201cwhen\u201d first.',pn!=null?pn:k._n)}
       pgEach(k.s,function(q){var n=pn!=null?pn:q._n;if(q.q) cond(q.q,pn);else if(q.t==='until'||q.t==='ru') no('Put a sensor block in \u201cuntil\u201d first.',n);
         if(q.t==='if2'){if(q.r) cond(q.r,pn);if(!q.q||!q.r) no('Put a sensor block in both rows of \u201cif\u201d first.',n)}
-        if(q.t==='turn'&&q.v) sen('ang',q.c,n);
-        if(q.t==='servo'){var sw=pgSvWhy(q.c);if(sw) no(sw,n)}
+        if((q.t==='turn'&&q.v)||q.t==='vturn') sen('ang',q.c,n);
+        if(q.w) Object.keys(q.w).forEach(function(z){deep(q.w[z],n)});
+        if(q.t==='call'&&!defs[q.id]) no('Your block \u201c'+q.n+'\u201d has no \u201cdefine\u201d any more. Take this block out, or make it again.',n);
+        if(q.t==='servo'||q.t==='vsrv'){var sw=pgSvWhy(q.c);if(sw) no(sw,n)}
         if(q.t==='fol'){if(!o.tilt) o.tn=n;o.tilt=true}
         if(q.t!=='prog') return;if(!q.id){no('Choose a program in the \u201crun\u201d block.',n);return}
         var u=pgBy(q.id);if(!u){no('A program in a \u201crun\u201d block was deleted. Choose another one.',n);return}
         if(path.indexOf(q.id)>=0){no('\u201c'+(u.name||'Program')+'\u201d runs itself. Choose another program in the \u201crun\u201d block.',n);return}
         if(done[q.id]) return;var p=pgOf(u);if(!pgTaps(p).length){no('\u201c'+(u.name||'Program')+'\u201d has no blocks under \u201cwhen tapped\u201d.',n);return}
-        path.push(q.id);look(pgMain(p),n);path.pop();done[q.id]=1})})};
+        p.s.forEach(function(k){if(k.h===4) defs[k.id]=1});path.push(q.id);look(pgMain(p),n);path.pop();done[q.id]=1})})};
     look(pgMain(pg));return o}
   // build 347: why a sensor block cannot be trusted now ('' = it has a fresh reading). No reading is never taken as "nothing there".
   function pgAngWhy(c){var A=tagOf(c)+' '+((C.ch[c]&&C.ch[c].name)||''),p=c%PER;
@@ -489,7 +501,7 @@ try{
     if(!p&&!r.ac) p=1;return (inv?-p:p)||0}
   // a servo block holds this channel now: its value is a place, so power limits and curves leave it alone (goalOf)
   function pgSvOn(i){var R=S.play&&S.play.pg,a=R&&R.act[i];return !!(a&&a.sv!=null)}
-  function pgSenWhy(l){for(var i=0;i<l.length;i++){l.bad=i;if(l[i][0]==='stk'){var sw=pgStkWhy(l[i][1]);if(sw) return sw;continue}if(l[i][0]==='ang'){var aw=pgAngWhy(l[i][1]);if(aw) return aw;continue}if(l[i][0]==='lean'){var nw=lgLeanWhy();if(nw) return nw;continue}
+  function pgSenWhy(l){for(var i=0;i<l.length;i++){l.bad=i;if(l[i][0]==='stk'){var sw=pgStkWhy(l[i][1]);if(sw) return sw;continue}if(l[i][0]==='ang'){var aw=pgAngWhy(l[i][1]);if(aw) return aw;continue}if(l[i][0]==='pos'){var pw=pgPosWhy(l[i][1]);if(pw) return pw;continue}if(l[i][0]==='lean'){var nw=lgLeanWhy();if(nw) return nw;continue}
       var c=l[i][1],nm=l[i][0]==='dist'?'distance sensor':'colour sensor',at=nm+' on '+tagOf(c);
       if(!S.connected) return 'Connect the hub first: it uses the '+at+'.';
       if(!isLego((c/PER)|0)) return tagOf(c)+' is not on a LEGO hub, so it has no '+nm+'.';
@@ -501,22 +513,22 @@ try{
       if(Array.isArray(d.sa)&&d.sa[p]>2500) return 'The '+at+' stopped answering.'}
     return ''}
   function pgTilt(R){if(!TILT.has||TILT.g===R.g0) return null;var g=micGrav();if(!R.z) R.z=g;return [g[0]-R.z[0],g[1]-R.z[1]]}
-  function pgTrue(R,q){if(!q) return false;if(q.k==='cnt') return R.cnt>=q.v;if(q.k==='stk') return pgStuck(R,q.c);
+  function pgTrue(R,q){if(!q) return false;if(qK(q.k)) return qYes(R,q)===true;if(q.k==='cnt') return R.cnt>=q.v;if(q.k==='stk') return pgStuck(R,q.c);
     if(q.k==='lean'){var w=lgLean(),t=PG_TILT;return !!w&&(q.v===4?Math.max(Math.abs(w.x),Math.abs(w.y))>t:q.v===0?w.x<-t:q.v===1?w.x>t:q.v===2?w.y<-t:w.y>t)}
     if(q.k==='tilt'){var g=pgTilt(R);return !!g&&(q.v===0?g[0]<-PG_TILT:q.v===1?g[0]>PG_TILT:q.v===2?g[1]>PG_TILT:g[1]<-PG_TILT)}
     var v=lgSen(q.c);if(!v) return false;return q.k==='dist'?(q.o?v.d<0||v.d>=q.v*10:v.d>=0&&v.d<q.v*10):v.c===q.v}
   var PG_TILT=15;
   function pgStep(R,T,now){var ops=0,E=1e-9;
-    R.T=T;if(R.tilt) pgTilt(R);R.sen.forEach(function(x){if(x[0]==='stk') pgStuck(R,x[1])});
+    R.T=R.xt=T;R.xo=0;R.cur=null;if(R.tilt) pgTilt(R);R.sen.forEach(function(x){if(x[0]==='stk') pgStuck(R,x[1])});
     // build 350: "when" starts its blocks as its condition becomes true; not again until it was false, nor while they still run
     R.wh.forEach(function(w){var v=pgTrue(R,w.q);if(v&&!w.was&&!w.busy){w.busy=true;R.th.push({at:T,st:[{l:w.s,i:0}],kids:0,up:null,wh:w,pn:w.pn})}w.was=v});
-    while(!R.done){var th=null,i;
+    while(!R.done&&!R.why){var th=null,i;
       for(i=0;i<R.th.length;i++){var x=R.th[i];if(!x.kids&&x.at<=T+E&&(!th||x.at<th.at-E)) th=x}
       if(!th) return;
       // a safety net: far too many steps at one moment go on a little later, so the screen never freezes
-      if(++ops>4000){R.th.forEach(function(q){if(!q.kids&&q.at<=T+E) q.at=T+0.05*R.sp});return}
+      if(++ops+R.xo>4000){R.th.forEach(function(q){if(!q.kids&&q.at<=T+E) q.at=T+0.05*R.sp});return}
       pgOp(R,th,now)}}
-  function pgOp(R,th,now){var f=th.st[th.st.length-1],q;
+  function pgOp(R,th,now){var f=th.st[th.st.length-1],q;R.cur=th;R.xt=th.at;
     if(!f){R.th.splice(R.th.indexOf(th),1);
       if(th.wh&&!th.up) th.wh.busy=false;
       if(th.up){th.up.next=Math.max(th.up.next,th.at);if(!--th.up.kids) th.up.at=th.up.next}
@@ -530,7 +542,7 @@ try{
       if(f.k==='prog') pgEnd(R,f.wh);
       th.st.pop();return}
     q=f.l[f.i++];R.hot[pgNo(th,q)]=now||0;
-    if(q.t==='run'||q.t==='light'){if(q.m===3) delete R.act[q.c];else R.act[q.c]={p:q.p,e:q.e,m:q.m,d:q.d,k:q.k,t0:th.at,t1:th.at+q.d};th.at+=q.d;th.leaf=q}
+    if(q.t==='run'||q.t==='light'){if(q.m===3) delete R.act[q.c];else R.act[q.c]={p:q.p,e:q.e,m:q.m,d:q.d,k:q.k,t0:th.at,t1:th.at+q.d,th:th};th.at+=q.d;th.leaf=q}
     else if(q.t==='wait'){th.at+=q.d;th.leaf=q}
     else if(q.t==='set') R.act[q.c]={p:q.p,e:0,m:0,d:0,t0:th.at,t1:Infinity};
     else if(q.t==='servo') R.act[q.c]={sv:q.v,p:0,e:0,m:0,d:0,t0:th.at,t1:Infinity};
@@ -539,8 +551,8 @@ try{
     // everything ends: every row, every "when", and the program that runs this one
     else if(q.t==='end'){R.th=[];R.wh=[];R.taps=[];R.act={};R.end=th.at;R.done=true}
     else if(q.t==='stop'){Object.keys(R.sk).forEach(function(c){if(q.c<0||+c===q.c) R.sk[c].rel=true});if(q.c>=0) delete R.act[q.c];else Object.keys(R.act).forEach(function(c){if(!tkLight(c)) delete R.act[c]})}
-    else if(q.t==='ramp'){R.act[q.c]={p:q.p,z:q.z,e:0,m:0,d:q.d,t0:th.at,t1:th.at+q.d};th.at+=q.d;th.leaf=q}
-    else if(q.t==='drive'){q.j.forEach(function(e){R.act[e[0]]={p:e[5]?e[1+q.m]:Math.round(e[1+q.m]*q.p/100),e:0,m:0,d:q.d,t0:th.at,t1:th.at+q.d}});th.at+=q.d;th.leaf=q}
+    else if(q.t==='ramp'){R.act[q.c]={p:q.p,z:q.z,e:0,m:0,d:q.d,t0:th.at,t1:th.at+q.d,th:th};th.at+=q.d;th.leaf=q}
+    else if(q.t==='drive'){q.j.forEach(function(e){R.act[e[0]]={p:e[5]?e[1+q.m]:Math.round(e[1+q.m]*q.p/100),e:0,m:0,d:q.d,t0:th.at,t1:th.at+q.d,th:th}});th.at+=q.d;th.leaf=q}
     else if(q.t==='until'){if(pgTrue(R,q.q)) th.uq=null;else{if(th.uq!==q){th.uq=q;th.u0=th.at}
       if(q.u&&th.at-th.u0>=q.u-1e-9) th.uq=null;
       else{f.i--;th.leaf=q;
@@ -548,9 +560,9 @@ try{
         if(!q.u&&q.q&&q.q.k==='stk'&&th.at-th.u0>=PG_STK*R.sp&&!R.why){R.why=tagOf(q.q.c)+' did not get stuck within '+PG_STK+' s. Use \u201cuntil \u2026 or after\u201d to choose the time.';R.whyN=pgNo(th,q)}
         th.at=Math.max(th.at,R.T)+0.05*R.sp;if(q.u) th.at=Math.min(th.at,th.u0+q.u)}}}
     else if(q.t==='tap'){th.at=Infinity;th.leaf=q;R.taps.push(th)}
-    else if(q.t==='turn'){if(q.v){var ta=R.act[q.c]={p:0,e:0,m:0,d:0,t0:th.at,t1:Infinity};R.turns.push({th:th,a:ta,c:q.c,v:q.v,p:q.v<0?-q.p:q.p,st:0,n:pgNo(th,q)});th.at=Infinity;th.leaf=q}}
+    else if(q.t==='turn'){if(q.v) pgTurnGo(R,th,q,q.v)}
     else if(q.t==='prog'){var sb=R.sub[q.id];if(sb&&th.st.length<200){var no=pgNo(th,q),wl=pgMain(sb).filter(function(k){return k.h===2}).map(function(k){return {q:k.q,s:k.s,was:false,busy:false,pn:no}});
-      R.wh=R.wh.concat(wl);th.st.push({k:'prog',l:[],i:0,wh:wl});pgFork(R,th,pgTaps(sb).map(function(k){return k.s}),no)}}
+      R.wh=R.wh.concat(wl);pgMain(sb).forEach(function(k){if(k.h===3){var rc={m:k.m,s:k.s,pn:no,sub:1};rc.wh=rc;wl.push(rc);R.rc.push(rc)}});th.st.push({k:'prog',l:[],i:0,wh:wl});pgFork(R,th,pgTaps(sb).map(function(k){return k.s}),no,1)}}
     else if(q.t==='cset') R.cnt=q.v;
     else if(q.t==='cadd') R.cnt=Math.max(0,Math.min(9999,R.cnt+q.v));
     else if(q.t==='ru') th.st.push({k:'ru',l:q.s,i:0,n:0,q:q.q,step:q,t0:th.at});
@@ -559,14 +571,16 @@ try{
     else if(q.t==='for') th.st.push({k:'for',l:q.s,i:0,n:0,t0:th.at});
     else if(q.t==='grp') th.st.push({l:q.s,i:0});
     else if(q.t==='if') th.st.push({l:pgTrue(R,q.q)?q.s:q.x||[],i:0});
-    else if(q.t==='all'&&q.s.length) pgFork(R,th,q.s.map(function(x){return [x]}),th.pn)}
-  function pgFork(R,th,ls,pn){if(!ls.length) return;th.kids=ls.length;th.next=th.at;th.leaf=null;
-    var at=R.th.indexOf(th)+1;ls.forEach(function(l,i){R.th.splice(at+i,0,{at:th.at,st:[{l:l,i:0}],kids:0,up:th,wh:th.wh,pn:pn})})}
+    else if(q.t==='all'&&q.s.length) pgFork(R,th,q.s.map(function(x){return [x]}),th.pn);
+    else qOp(R,th,q)}
+  function pgTurnGo(R,th,q,v){var ta=R.act[q.c]={p:0,e:0,m:0,d:0,t0:th.at,t1:Infinity};R.turns.push({th:th,a:ta,c:q.c,v:v,p:v<0?-q.p:q.p,st:0,n:pgNo(th,q)});th.at=Infinity;th.leaf=q}
+  function pgFork(R,th,ls,pn,top){if(!ls.length) return;if(R.th.length+ls.length>600){R.why='Too many rows run at the same time.';R.whyN=pn!=null?pn:null;return}th.kids=ls.length;th.next=th.at;th.leaf=null;
+    var at=R.th.indexOf(th)+1;ls.forEach(function(l,i){R.th.splice(at+i,0,top?{at:th.at,st:[{l:l,i:0}],kids:0,up:th,wh:th.wh,pn:pn,top:1}:{at:th.at,st:[{l:l,i:0}],kids:0,up:th,wh:th.wh,pn:pn})})}
   // the number of a block for the editor: everything inside another program lights up the block that runs it
   function pgNo(th,q){return th.pn!=null?th.pn:q._n}
   // a program that ran as a step is over: its "when" blocks stop listening, and what they still ran ends
-  function pgEnd(R,wl){if(!wl||!wl.length) return;R.wh=R.wh.filter(function(w){return wl.indexOf(w)<0});var dead=R.th.filter(function(t){return wl.indexOf(t.wh)>=0});if(!dead.length) return;
-    dead.forEach(function(t){t.dead=1;t.st.forEach(function(f){if(f.k==='prog') pgEnd(R,f.wh)})});R.th=R.th.filter(function(t){return !t.dead});R.taps=R.taps.filter(function(t){return !t.dead})}
+  function pgEnd(R,wl){if(!wl||!wl.length) return;R.wh=R.wh.filter(function(w){return wl.indexOf(w)<0});if(R.rc.length) R.rc=R.rc.filter(function(w){return wl.indexOf(w)<0});var dead=R.th.filter(function(t){return wl.indexOf(t.wh)>=0});if(!dead.length) return;
+    dead.forEach(function(t){t.dead=1;t.st.forEach(function(f){if(f.k==='prog') pgEnd(R,f.wh)});var u=t.rc&&t.up;if(u&&dead.indexOf(u)<0&&!--u.kids) u.at=Math.max(u.next,R.xt)});R.th=R.th.filter(function(t){return !t.dead});R.taps=R.taps.filter(function(t){return !t.dead});R.asks=R.asks.filter(function(t){return !t.dead})}
   // the tap a program waits for; the oldest one first
   function pgTapGo(R){var th=R.taps.shift();if(th) th.at=R.T}
   function pgVal(R,c,T){var a=R.act[c];if(a&&a.sv!=null) return pgSvPct(+c,a.sv);if(a&&a.fol!=null){var g=pgTilt(R);return g?Math.round(micShape(g[a.fol])*a.p)||0:0}return !a||T>=a.t1-1e-9?0:pgShape(a,Math.max(0,T-a.t0))}
@@ -575,10 +589,10 @@ try{
     Object.keys(R.act).forEach(function(c){var a=R.act[c];if(T<a.t1&&a.p&&isActive(+c)) on.push(+c)});on.sort(function(a,b){return a-b});
     // the count it waits for; a wait asks again every 0.05 s, so its time may be just behind
     R.th.forEach(function(th){if(!of&&!th.kids&&th.leaf&&th.leaf.t==='until'&&th.leaf.q&&th.leaf.q.k==='cnt'&&th.at>T-0.3*R.sp) of=th.leaf.q.v});
-    R.th.forEach(function(th){if(!th.kids&&th.leaf&&th.at>T){ids.push(pgNo(th,th.leaf));if(th.leaf.t==='wait'||th.leaf.t==='until'||th.leaf.t==='rnd') wait=true;if(th.leaf.t==='rnd'&&!rw) rw=th.rd/R.sp;for(var y=th.st.length-1;y>=0&&!of;y--) if(th.st[y].k==='ru'&&th.st[y].q&&th.st[y].q.k==='cnt') of=th.st[y].q.v;
+    R.th.forEach(function(th){if(!th.kids&&th.leaf&&th.at>T){ids.push(pgNo(th,th.leaf));if(th.leaf.t==='wait'||th.leaf.t==='until'||th.leaf.t==='rnd'||th.leaf.t==='vwait') wait=true;if(th.leaf.t==='rnd'&&!rw) rw=th.rd/R.sp;for(var y=th.st.length-1;y>=0&&!of;y--) if(th.st[y].k==='ru'&&th.st[y].q&&th.st[y].q.k==='cnt') of=th.st[y].q.v;
       if(!rep) for(var x=th;x&&!rep;x=x.up) for(var i=x.st.length-1;i>=0&&!rep;i--) if(x.st[i].k==='rep') rep=[x.st[i].n+1,x.st[i].of]}});
     Object.keys(R.hot).forEach(function(n){if(now-R.hot[n]<260&&ids.indexOf(+n)<0) ids.push(+n)});
-    return {on:on,ids:ids,rep:rep,wait:wait||R.wh.length>0,rw:rw,cnt:R.uc?'count '+R.cnt+(of?' of '+of:''):'',tap:R.taps.length?R.taps[0].leaf.tx||'Tap to go on':''}}
+    return {on:on,ids:ids,rep:rep,wait:wait||R.wh.length>0,rw:rw,cnt:R.uc?'count '+R.cnt+(of?' of '+of:''):'',tap:R.taps.length?R.taps[0].leaf.tx||'Tap to go on':'',ask:R.asks.length>0}}
   function cleanRecs(r){
     var out=[];
     if(!Array.isArray(r)) return out;
@@ -1245,7 +1259,7 @@ try{
      S.play.own  {channel: 1} the channels the program uses, with those of the programs it runs
      A recording, a timeline or a program set to Asleep locks every channel, as before. */
   var REV0={},SKIPKEEP=false,BDMK='';
-  function pgOwn(R){var o={},add=function(pg){pgChans(pg).forEach(function(c){o[c]=1})};add({s:R.th.map(function(t){return {h:1,s:t.st[0].l}}).concat(R.wh.map(function(w){return {h:2,s:w.s}}))});Object.keys(R.sub).forEach(function(k){add(R.sub[k])});return o}
+  function pgOwn(R){var o={},add=function(pg){pgChans(pg).forEach(function(c){o[c]=1})};add({s:R.th.map(function(t){return {h:1,s:t.st[0].l}}).concat(R.wh.map(function(w){return {h:2,s:w.s}}),R.rc.map(function(w){return {h:2,s:w.s}}),Object.keys(R.df).map(function(k){return {h:2,s:R.df[k].s}}))});Object.keys(R.sub).forEach(function(k){add(R.sub[k])});return o}
   // every control is locked (a recording, a timeline, a program set to Asleep)
   function plkA(){return !!S.play&&!S.play.fr}
   // channel i belongs to what is playing now
@@ -1312,6 +1326,240 @@ try{
       if(!off&&!own){if(t) t.remove();return}
       if(!t){t=document.createElement('span');w.el.appendChild(t)}
       t.className='b7-tag '+(off?'off':'own');t.innerHTML=off?'':pgeI('puzzle');t.appendChild(document.createTextNode(off?'Hub '+(((ch[0]/PER)|0)+1)+' is off':'Program'))})}
+  /* ---------- build 359: values in programs (Azim: "Integrate all scratch code 3.0 ke dalam app mk6") ----------
+     Blocks that hold other blocks: numbers, text, yes/no, variables, lists, messages and your own blocks.
+     One table (qT) describes every new block: its words, its boxes, how it is saved. The editor, cleaning and copying read it.
+     A value is a number, a text, or {k:kind, ...}. Kinds with a yes/no answer are conditions, beside tilt, dist, col, cnt, stk and lean.
+     A new step keeps its values in w = {a:value, b:value...}; n = the name of a variable, list, message or own block.
+     New stacks: h:3 "when I receive" {m}, h:4 "define" {id, n, a:[{i, n, k: n number, t text, b yes/no}]}.
+     pg.va and pg.li hold the names of the variables and lists. Every run starts with variables at 0 and lists empty.
+     Parts of a row in the table: 'words', {i:input, s: n % s d t b, v:first value}, {f:'o', l:[[words, value]], t:title}, {n:'n', of:va li ms ar ab},
+     {c:mot all sen srv}, {j:1} the joystick, {p:power box}, '\n' a new line. */
+  var Q_LEN=200,Q_LIST=500;
+  function qT(){if(qT.t) return qT.t;
+    var LR=[['left/right','0'],['forward/back','1']],T={
+      // ---- steps ----
+      q_msg:{t:'msg',g:'start',ic:'radio',p:['broadcast',{n:'n',of:'ms'},{f:'o',l:[['and go on','0'],['and wait','1']],t:'After sending'}]},
+      q_set:{t:'vset',g:'motor',ic:'rotate-cw',p:['keep',{c:'all'},{i:'a',s:'%',v:60}]},
+      q_run:{t:'vrun',g:'motor',ic:'cog',p:[{c:'mot'},{i:'a',s:'%',v:60},{i:'b',s:'s',v:2}]},
+      q_drv:{t:'vdrv',g:'motor',ic:'car',p:[{j:1},{f:'o',l:[['forward','0'],['back','1'],['turn left','2'],['turn right','3']],t:'Drive'},'\n',{i:'a',s:'%',v:60},{i:'b',s:'s',v:2}]},
+      q_turn:{t:'vturn',g:'motor',ic:'rotate-cw',p:['turn',{c:'mot'},{i:'a',s:'d',v:90},{p:40}]},
+      q_srv:{t:'vsrv',g:'motor',ic:'servo',p:['servo',{c:'srv'},'to',{i:'a',s:'d',v:45}]},
+      q_wait:{t:'vwait',g:'flow',ic:'timer',p:['wait',{i:'a',s:'s',v:1}]},
+      q_rep:{t:'vrep',g:'flow',ic:'repeat',p:['repeat',{i:'a',s:'n',v:10},'times'],S:1},
+      q_endt:{t:'endt',g:'flow',ic:'flag',p:['stop',{f:'o',l:[['this script','1'],['other scripts','2']],t:'Stop'}]},
+      q_ask:{t:'ask',g:'sense',ic:'ask',p:['ask',{i:'a',s:'t',v:'How fast?'},'and wait']},
+      q_tmr:{t:'tmr0',g:'sense',ic:'alarm',p:['reset timer']},
+      q_vset:{t:'var',g:'data',p:['set',{n:'n',of:'va'},'to',{i:'a',s:'t',v:'0'}]},
+      q_vadd:{t:'vadd',g:'data',p:['change',{n:'n',of:'va'},'by',{i:'a',s:'n',v:1}]},
+      q_vsee:{t:'vsee',g:'data',p:[{f:'o',l:[['show','1'],['hide','0']],t:'Variable'},'variable',{n:'n',of:'va'}]},
+      q_ladd:{t:'ladd',g:'list',p:['add',{i:'a',s:'t',v:'thing'},'to',{n:'n',of:'li'}]},
+      q_ldel:{t:'ldel',g:'list',p:['delete',{i:'a',s:'n',v:1},'of',{n:'n',of:'li'}]},
+      q_lclr:{t:'lclr',g:'list',p:['delete all of',{n:'n',of:'li'}]},
+      q_lins:{t:'lins',g:'list',p:['insert',{i:'a',s:'t',v:'thing'},'at',{i:'b',s:'n',v:1},'\n','of',{n:'n',of:'li'}]},
+      q_lrep:{t:'lrep',g:'list',p:['replace item',{i:'a',s:'n',v:1},'\n','of',{n:'n',of:'li'},'with',{i:'b',s:'t',v:'thing'}]},
+      q_lsee:{t:'lsee',g:'list',p:[{f:'o',l:[['show','1'],['hide','0']],t:'List'},'list',{n:'n',of:'li'}]},
+      // ---- yes/no ----
+      q_cmp:{k:'cmp',b:1,g:'math',p:[{i:'a',s:'t',v:''},{f:'o',l:[['<','0'],['=','1'],['>','2']],t:'Compare'},{i:'b',s:'t',v:'50'}]},
+      q_and:{k:'and',b:1,g:'math',p:[{i:'a',s:'b'},{f:'o',l:[['and','0'],['or','1']],t:'Both or one of them'},{i:'b',s:'b'}]},
+      q_not:{k:'not',b:1,g:'math',p:['not',{i:'a',s:'b'}]},
+      q_has:{k:'has',b:1,g:'math',p:[{i:'a',s:'t',v:'apple'},'contains',{i:'b',s:'t',v:'a'},'?']},
+      q_lhas:{k:'lhas',b:1,g:'list',p:[{n:'n',of:'li'},'contains',{i:'a',s:'t',v:'thing'},'?']},
+      q_argb:{k:'argb',b:1,g:'mine',p:[{n:'n',of:'ab'}]},
+      // ---- numbers and text ----
+      q_op:{k:'op',g:'math',p:[{i:'a',s:'n',v:0},{f:'o',l:[['+','0'],['\u2212','1'],['\u00d7','2'],['\u00f7','3']],t:'Sum'},{i:'b',s:'n',v:0}]},
+      q_rnd:{k:'rnd',g:'math',p:['pick random',{i:'a',s:'n',v:1},'to',{i:'b',s:'n',v:10}]},
+      q_mod:{k:'mod',g:'math',p:[{i:'a',s:'n',v:10},'mod',{i:'b',s:'n',v:3}]},
+      q_round:{k:'round',g:'math',p:['round',{i:'a',s:'n',v:0}]},
+      q_fn:{k:'fn',g:'math',p:[{f:'o',l:['abs','floor','ceiling','sqrt','sin','cos','tan','asin','acos','atan','ln','log','e ^','10 ^'].map(function(n,i){return [n,String(i)]}),t:'Function'},'of',{i:'a',s:'n',v:0}]},
+      q_join:{k:'join',g:'math',p:['join',{i:'a',s:'t',v:'apple '},{i:'b',s:'t',v:'banana'}]},
+      q_let:{k:'let',g:'math',p:['letter',{i:'a',s:'n',v:1},'of',{i:'b',s:'t',v:'apple'}]},
+      q_len:{k:'len',g:'math',p:['length of',{i:'a',s:'t',v:'apple'}]},
+      q_var:{k:'var',g:'data',p:[{n:'n',of:'va'}]},
+      q_list:{k:'list',g:'list',p:[{n:'n',of:'li'}]},
+      q_item:{k:'item',g:'list',p:['item',{i:'a',s:'n',v:1},'of',{n:'n',of:'li'}]},
+      q_idx:{k:'idx',g:'list',p:['item # of',{i:'a',s:'t',v:'thing'},'in',{n:'n',of:'li'}]},
+      q_llen:{k:'llen',g:'list',p:['length of',{n:'n',of:'li'}]},
+      q_arg:{k:'arg',g:'mine',p:[{n:'n',of:'ar'}]},
+      q_ans:{k:'ans',g:'sense',p:['answer']},
+      q_timer:{k:'timer',g:'sense',p:['timer']},
+      q_now:{k:'now',g:'sense',p:['current',{f:'o',l:['year','month','date','day of week','hour','minute','second'].map(function(n,i){return [n,String(i)]}),t:'Current'}]},
+      q_days:{k:'days',g:'sense',p:['days since 2000']},
+      q_num:{k:'num',g:'sense',p:['count']},
+      q_ptl:{k:'ptl',g:'sense',p:['phone tilt',{f:'o',l:LR,t:'Phone tilt'}]},
+      q_pow:{k:'pow',g:'sense',p:['power of',{c:'all'}]},
+      q_sd:{k:'sd',g:'sense',lg:1,p:['distance',{c:'sen'}]},
+      q_sc:{k:'sc',g:'sense',lg:1,p:['colour',{c:'sen'}]},
+      q_ang:{k:'ang',g:'sense',lg:1,p:['angle of',{c:'mot'}]},
+      q_mtl:{k:'mtl',g:'sense',lg:1,p:['model tilt',{f:'o',l:LR,t:'Model tilt'}]}
+    };
+    qT.k={};qT.s={};Object.keys(T).forEach(function(y){var d=T[y];d.y=y;if(d.k) qT.k[d.k]=d;else qT.s[d.t]=d});return qT.t=T}
+  function qK(k){qT();return qT.k[k]}
+  function qS(t){qT();return Object.prototype.hasOwnProperty.call(qT.s,t)?qT.s[t]:null}
+  function qIn(d){return d.p.filter(function(p){return p.i})}
+  function qName(x,d){x=String(x==null?'':x).replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,20).trim();return x||d||''}
+  function qFirst(of){return {va:'my variable',li:'my list',ms:'message1',ar:'number',ab:'yes'}[of]}
+  // ---- cleaning what was saved: x a value or a condition; e = {left, cond} of cleanPg ----
+  function qClean(x,yes,e,deep){
+    if(!x||typeof x!=='object'){if(yes) return null;return typeof x==='number'?(isFinite(x)?x:0):x==null?0:String(x).replace(/[\u0000-\u001f\u007f]+/g,' ').slice(0,30)}
+    if(deep>40||e.left()<=0) return yes?null:0;
+    if(e.old[x.k]) return yes?e.cond(x):0;
+    var d=typeof x.k==='string'&&Object.prototype.hasOwnProperty.call((qT(),qT.k),x.k)?qT.k[x.k]:null;if(!d||!!d.b!==!!yes) return yes?null:0;
+    e.left(1);var o={k:d.k};qPut(d,x,o,e);qIn(d).forEach(function(p){o[p.i]=qClean(x[p.i],p.s==='b',e,(deep||0)+1)});return o}
+  // everything of a row that is not a value
+  function qPut(d,x,o,e){d.p.forEach(function(p){
+    if(p.f) o[p.f]=pickOf(x[p.f],p.l.map(function(q){return +q[1]}),+p.l[0][1]);
+    else if(p.n) o.n=qName(x.n,qFirst(p.of));
+    else if(p.c) o.c=e.ch(x.c,p.c==='srv'?-1:0);
+    else if(p.p) o.p=Math.round(num(x.p,1,100,p.p));
+    else if(p.j) o.j=pgCleanJ(x.j)})}
+  function qStep(d,q,e,list,dep){var o={t:d.t};qPut(d,q,o,e);if(o.j===null) return null;var I=qIn(d);
+    if(I.length){o.w={};I.forEach(function(p){o.w[p.i]=qClean(q.w&&q.w[p.i],p.s==='b',e,0)})}
+    if(d.S) o.s=list(q.s,dep+1);return o}
+  function qArgs(a){var o=[],ids={},nm={};(Array.isArray(a)?a:[]).slice(0,6).forEach(function(z){if(!z||typeof z!=='object') return;var i=String(z.i||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,12),n=qName(z.n);if(!i||!n||ids[i]||nm[n.toLowerCase()]) return;ids[i]=nm[n.toLowerCase()]=1;o.push({i:i,n:n,k:z.k==='b'?'b':z.k==='t'?'t':'n'})});return o}
+  function qId(x){return typeof x==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(x)?x:''}
+  // a call of an own block: its values by the id of each box; what kind each is comes from the definition
+  function qCall(q,e){var o={t:'call',id:qId(q.id),n:qName(q.n,'my block'),w:{}};if(q.w&&typeof q.w==='object') Object.keys(q.w).slice(0,6).forEach(function(i){var k=i.replace(/[^A-Za-z0-9_-]/g,'').slice(0,12),v=q.w[i];if(!k||k==='__proto__') return;
+      var yes=v===null||!!(v&&typeof v==='object'&&(e.old[v.k]||(qK(v.k)||{}).b));o.w[k]=qClean(v,yes,e,0)});return o}
+  function qNames(a,max){var o=[],s={};(Array.isArray(a)?a:[]).forEach(function(n){n=qName(n);if(n&&!s['$'+n]&&o.length<max){s['$'+n]=1;o.push(n)}});return o}
+  // ---- walking: f sees every value and condition inside a step, or inside one value ----
+  function pgXd(x,f){if(!x||typeof x!=='object') return;f(x);var d=qK(x.k);if(d) qIn(d).forEach(function(p){pgXd(x[p.i],f)})}
+  function pgXs(q,f){pgXd(q.q,f);pgXd(q.r,f);if(q.w) Object.keys(q.w).forEach(function(k){pgXd(q.w[k],f)})}
+
+  // ---- working values out, the way Scratch does: text that looks like a number is one; anything else counts as 0 ----
+  function qN(v){if(typeof v==='number') return v!==v?0:v;if(v===true) return 1;if(!v||!String(v).trim()) return 0;v=Number(v);return v!==v?0:v}
+  // a number for a motor, a time or a count: never endless, never outside lo..hi
+  function qLim(v,lo,hi){v=qN(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):0}
+  function qTx(v){if(typeof v==='number') return !isFinite(v)?(v>0?'Infinity':v<0?'-Infinity':'NaN'):String(Math.round(v*1e6)/1e6);return v==null?'':String(v)}
+  function qCmp(a,b){var bl=function(x){return typeof x!=='number'&&!String(x).trim()},n=bl(a)?NaN:Number(a),m=bl(b)?NaN:Number(b);
+    if(n!==n||m!==m){var s=qTx(a).toLowerCase(),t=qTx(b).toLowerCase();return s<t?-1:s>t?1:0}return n===m?0:n-m}
+  function qRand(a,b){a=qN(a);b=qN(b);var lo=Math.min(a,b),hi=Math.max(a,b);if(!isFinite(lo)||!isFinite(hi)) return 0;
+    return lo===Math.floor(lo)&&hi===Math.floor(hi)?lo+Math.floor(Math.random()*(hi-lo+1)):lo+Math.random()*(hi-lo)}
+  function qFn(o,x){var d=Math.PI/180,r=function(v){return Math.round(v*1e10)/1e10},t;
+    switch(o){case 0:return Math.abs(x);case 1:return Math.floor(x);case 2:return Math.ceil(x);case 3:return Math.sqrt(x);case 4:return r(Math.sin(x*d));case 5:return r(Math.cos(x*d));
+      case 6:t=((x%360)+360)%360;return t===90?Infinity:t===270?-Infinity:r(Math.tan(x*d));case 7:return Math.asin(x)/d;case 8:return Math.acos(x)/d;case 9:return Math.atan(x)/d;case 10:return Math.log(x);case 11:return Math.log10(x);case 12:return Math.exp(x);default:return Math.pow(10,x)}}
+  // the place in a list a number means, from 1; 0 = none. "last" and "random" work too.
+  function qAt(v,n){var s=typeof v==='string'?v.trim().toLowerCase():'';if(s==='last') return n;if(s==='random'||s==='any') return n?1+Math.floor(Math.random()*n):0;v=Math.floor(qN(v));return v>=1&&v<=n?v:0}
+  function qVar(R,n){return Object.prototype.hasOwnProperty.call(R.va,n)?R.va[n]:0}
+  function qList(R,n){return Object.prototype.hasOwnProperty.call(R.li,n)?R.li[n]:(R.li[n]=[])}
+  // what an own block was given: looked up in the nearest call this row is in
+  function qArg(R,n){for(var t=R.cur;t;t=t.top?null:t.up) for(var i=t.st.length-1;i>=0;i--) if(t.st[i].ar) return Object.prototype.hasOwnProperty.call(t.st[i].ar,n)?t.st[i].ar[n]:0;return 0}
+  function qBig(R,n){R.xo+=1+(n>>4)}
+  function qV(R,x){
+    if(x===null||x===undefined) return 0;if(typeof x!=='object') return x;R.xo++;var a,b,l,i;
+    switch(x.k){
+      case 'op':a=qN(qV(R,x.a));b=qN(qV(R,x.b));return x.o===0?a+b:x.o===1?a-b:x.o===2?a*b:a/b;
+      case 'rnd':return qRand(qV(R,x.a),qV(R,x.b));
+      case 'mod':a=qN(qV(R,x.a));b=qN(qV(R,x.b));i=a%b;return i/b<0?i+b:i;
+      case 'round':return Math.round(qN(qV(R,x.a)));
+      case 'fn':return qFn(x.o,qN(qV(R,x.a)));
+      case 'join':a=(qTx(qV(R,x.a))+qTx(qV(R,x.b))).slice(0,Q_LEN);qBig(R,a.length);return a;
+      case 'let':i=Math.floor(qN(qV(R,x.a)));b=qTx(qV(R,x.b));return i>=1&&i<=b.length?b.charAt(i-1):'';
+      case 'len':return qTx(qV(R,x.a)).length;
+      case 'var':return qVar(R,x.n);
+      case 'list':l=qList(R,x.n);qBig(R,l.length*4);return qListTx(l);
+      case 'item':l=qList(R,x.n);i=qAt(qV(R,x.a),l.length);return i?l[i-1]:'';
+      case 'idx':l=qList(R,x.n);a=qV(R,x.a);qBig(R,l.length*2);for(i=0;i<l.length;i++) if(qCmp(l[i],a)===0) return i+1;return 0;
+      case 'llen':return qList(R,x.n).length;
+      case 'arg':a=qArg(R,x.n);return a===true?1:a===false?0:a;
+      case 'ans':return R.ans;
+      case 'timer':return Math.max(0,Math.round((R.xt-R.tm)/R.sp*1000)/1000);
+      case 'now':var d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate(),d.getDay()+1,d.getHours(),d.getMinutes(),d.getSeconds()][x.o];
+      case 'days':var t=new Date(),z=new Date(2000,0,1);return (t-z-(t.getTimezoneOffset()-z.getTimezoneOffset())*60000)/86400000;
+      case 'num':return R.cnt;
+      case 'ptl':a=pgTilt(R);return a?Math.round(a[x.o]):0;
+      case 'mtl':a=lgLean();return a?Math.round(x.o?-a.y:a.x):0;
+      case 'pow':return isActive(x.c)?pgVal(R,x.c,R.xt):0;
+      case 'sd':a=lgSen(x.c);return !a||a.d<0?Q_FAR:r1(a.d/10);
+      case 'sc':a=lgSen(x.c);return a&&a.c>=0&&a.c<LG_COL.length?LG_COL[a.c].toLowerCase():'none';
+      case 'ang':a=lgFresh(x.c);return a&&Array.isArray(a.pos)&&a.pos[x.c%PER]!=null?a.pos[x.c%PER]:0}
+    return 0}
+  // a distance sensor with nothing in front of it
+  var Q_FAR=99;
+  // a list as text: single letters stand together, longer things apart, as in Scratch
+  function qListTx(l){return l.map(qTx).join(l.every(function(v){return qTx(v).length===1})?'':' ').slice(0,Q_LEN)}
+  // a yes/no block; undefined = not one of these
+  function qYes(R,x){R.xo=(R.xo||0)+1;
+    switch(x.k){
+      case 'cmp':var c=qCmp(qV(R,x.a),qV(R,x.b));return x.o===0?c<0:x.o===1?c===0:c>0;
+      case 'and':return x.o?pgTrue(R,x.a)||pgTrue(R,x.b):pgTrue(R,x.a)&&pgTrue(R,x.b);
+      case 'not':return !pgTrue(R,x.a);
+      case 'has':return qTx(qV(R,x.a)).toLowerCase().indexOf(qTx(qV(R,x.b)).toLowerCase())>=0;
+      case 'lhas':var l=qList(R,x.n),v=qV(R,x.a);qBig(R,l.length*2);return l.some(function(z){return qCmp(z,v)===0});
+      case 'argb':var a=qArg(R,x.n);return a===true||(typeof a==='number'?a!==0:!!a&&a!=='0'&&String(a).toLowerCase()!=='false')}
+    return undefined}
+
+  // ---- the steps ----
+  function qStop(R,why,th,q){if(!R.why){R.why=why;R.whyN=pgNo(th,q)}}
+  function qRow(R,th){var t=th;while(t.up&&!t.top) t=t.up;return t}
+  // ends the rows f says, with every row they are waiting for; what they had set to run for a time stops, what was kept on stays on
+  function qKill(R,f){var d=R.th.filter(f),more=d.length>0;if(!more) return;
+    while(more){more=false;R.th.forEach(function(t){if(d.indexOf(t)<0&&t.up&&!t.rc&&d.indexOf(t.up)>=0){d.push(t);more=true}})}
+    d.forEach(function(t){t.dead=1});
+    d.forEach(function(t){t.st.forEach(function(x){if(x.k==='prog') pgEnd(R,x.wh)});if(t.wh&&!t.up) t.wh.busy=false;
+      var u=t.up;if(u&&!u.dead&&u.kids>0&&!--u.kids) u.at=Math.max(u.next,R.xt)});
+    R.th.forEach(function(t){if(t.up&&t.up.dead) t.up=null});
+    R.th=R.th.filter(function(t){return !t.dead});R.taps=R.taps.filter(function(t){return !t.dead});R.asks=R.asks.filter(function(t){return !t.dead});
+    Object.keys(R.act).forEach(function(c){var a=R.act[c];if(a.th&&a.th.dead&&a.t1!==Infinity) delete R.act[c]});
+    R.turns.forEach(function(t){if(t.th.dead&&R.act[t.c]===t.a) delete R.act[t.c]})}
+  function qOver(R,at){R.end=Math.max(R.end,at);if(!R.th.length&&!R.wh.length) R.done=true}
+  // "stop this script": in an own block only that block ends and its caller goes on
+  function qEndRow(R,th){for(var t=th;t;t=t.top?null:t.up) for(var i=t.st.length-1;i>=0;i--) if(t.st[i].ar){
+        if(t!==th||t.kids) qKill(R,function(x){return x.up===t&&!x.rc});
+        t.st.slice(i).forEach(function(x){if(x.k==='prog') pgEnd(R,x.wh)});t.st.length=i;t.kids=0;t.leaf=null;t.at=Math.max(th.at,R.xt);return}
+    var r=qRow(R,th),at=th.at;qKill(R,function(x){return x===r});qOver(R,at)}
+  function qSend(R,th,q){var rs=R.rc.filter(function(r){return r.m===q.n}),at=th.at;if(!rs.length) return;
+    // a script that is still running starts again from the top
+    qKill(R,function(t){return !!t.rc&&rs.indexOf(t.rc)>=0});var wait=q.o===1&&!th.dead;
+    rs.forEach(function(r){R.th.push({at:at,st:[{l:r.s,i:0}],kids:0,up:wait?th:null,top:1,rc:r,wh:r.wh,pn:r.pn})});
+    if(wait){th.kids=rs.length;th.next=at;th.leaf=q}}
+  function qDeep(th){var n=0;for(var t=th;t;t=t.up) n+=t.st.length;return n}
+  // one step; false = not one of these
+  function qOp(R,th,q){var w=q.w,a,l,i;if(!w&&!qS(q.t)&&q.t!=='call') return false;
+    var sec=function(x){return Math.round(qLim(qV(R,x),0,3600)*1000)/1000/(q.sp||1)},pw=function(x){return Math.round(qLim(qV(R,x),-100,100))};
+    switch(q.t){
+      case 'vset':R.act[q.c]={p:pw(w.a),e:0,m:0,d:0,t0:th.at,t1:Infinity};return true;
+      case 'vrun':a=pw(w.a);i=sec(w.b);if(i>0){R.act[q.c]={p:a,e:0,m:0,d:i,t0:th.at,t1:th.at+i,th:th};th.at+=i;th.leaf=q}return true;
+      case 'vdrv':a=pw(w.a);i=sec(w.b);if(i>0){q.j.forEach(function(e){R.act[e[0]]={p:e[5]?(a?e[1+q.o]:0):Math.round(e[1+q.o]*a/100),e:0,m:0,d:i,t0:th.at,t1:th.at+i,th:th}});th.at+=i;th.leaf=q}return true;
+      case 'vturn':a=Math.round(qLim(qV(R,w.a),-3600,3600));if(a) pgTurnGo(R,th,q,a);return true;
+      case 'vsrv':R.act[q.c]={sv:Math.round(qLim(qV(R,w.a),-3600,3600)),p:0,e:0,m:0,d:0,t0:th.at,t1:Infinity};return true;
+      case 'vwait':i=sec(w.a);if(i>0){th.at+=i;th.leaf=q}return true;
+      case 'vrep':i=Math.round(qLim(qV(R,w.a),0,9999));if(i>0) th.st.push({k:'rep',l:q.s,i:0,n:0,of:i,t0:th.at});return true;
+      case 'msg':qSend(R,th,q);return true;
+      case 'endt':if(q.o===1) qEndRow(R,th);else{a=qRow(R,th);qKill(R,function(t){return qRow(R,t)!==a&&!qAbove(a,t)})}return true;
+      case 'ask':th.ak=qTx(qV(R,w.a));th.at=Infinity;th.leaf=q;R.asks.push(th);return true;
+      case 'tmr0':R.tm=th.at;return true;
+      case 'var':a=qV(R,w.a);R.va[q.n]=typeof a==='string'?a.slice(0,Q_LEN):a;return true;
+      case 'vadd':R.va[q.n]=qN(qVar(R,q.n))+qN(qV(R,w.a));return true;
+      case 'vsee':R.hid['v'+q.n]=!q.o;return true;
+      case 'lsee':R.hid['l'+q.n]=!q.o;return true;
+      case 'ladd':l=qList(R,q.n);a=qV(R,w.a);if(l.length<Q_LIST) l.push(a);return true;
+      case 'ldel':l=qList(R,q.n);a=qV(R,w.a);if(typeof a==='string'&&a.trim().toLowerCase()==='all') l.length=0;else if((i=qAt(a,l.length))){l.splice(i-1,1);qBig(R,l.length)}return true;
+      case 'lclr':qList(R,q.n).length=0;return true;
+      case 'lins':l=qList(R,q.n);a=qV(R,w.a);i=qV(R,w.b);if(l.length<Q_LIST){i=typeof i==='string'&&i.trim().toLowerCase()==='last'?l.length+1:qAt(i,l.length+1);if(i){l.splice(i-1,0,a);qBig(R,l.length)}}return true;
+      case 'lrep':l=qList(R,q.n);i=qAt(qV(R,w.a),l.length);a=qV(R,w.b);if(i) l[i-1]=a;return true;
+      case 'call':var d=R.df[q.id];if(!d) return true;if(qDeep(th)>150){qStop(R,'\u201c'+d.n+'\u201d runs itself again and again without an end.',th,q);return true}
+        a=Object.create(null);d.a.forEach(function(z){var v=w[z.i];a[z.n]=z.k==='b'?pgTrue(R,v):qV(R,v)});th.st.push({l:d.s,i:0,ar:a});return true}
+    return false}
+  // t is a row that a waits inside of (a broadcast that waits for a)
+  function qAbove(a,t){for(var x=a.up;x;x=x.up) if(x===t) return true;return false}
+  // the answer that was typed goes to the row that asked first
+  function pgAnswer(R,v){var th=R.asks.shift();if(th){R.ans=String(v==null?'':v).slice(0,Q_LEN);th.at=R.T}}
+  // ---- what must be there before it starts: sensors, own blocks, a servo ----
+  function qNeedX(x,o){if(x.k==='ptl') o.tilt();else if(x.k==='sd') o.sen('dist',x.c);else if(x.k==='sc') o.sen('col',x.c);else if(x.k==='ang') o.sen('pos',x.c);else if(x.k==='mtl') o.sen('lean',-1);
+    else if(x.k==='tilt'||x.k==='dist'||x.k==='col'||x.k==='stk'||x.k==='lean') o.cond(x)}
+  function pgPosWhy(c){var A=tagOf(c)+' '+((C.ch[c]&&C.ch[c].name)||''),p=c%PER;
+    if(!S.connected) return 'Connect the hub first: it uses the angle of '+A+'.';
+    if(!isLego((c/PER)|0)||!isActive(c)) return A+' is not on a LEGO hub, so its angle is not known.';
+    var d=lgFresh(c);if(!d) return 'No answer from the hub about '+A+'.';
+    if(!Array.isArray(d.dev)||LG_TACHO.indexOf(d.dev[p])<0) return 'No motor that knows its angle on '+tagOf(c)+'.';
+    return Array.isArray(d.pos)&&d.pos[p]!=null?'':'No angle yet from '+A+'.'}
+  // own blocks that some row calls
+  function qCalled(pg){var o={};pg.s.forEach(function(k){pgEach(k.s,function(q){if(q.t==='call') o[q.id]=1})});return o}
+  // a value in words, for a folded block and for Info
+  function qW(x){if(x==null) return '\u2026';if(typeof x!=='object') return x===''?'\u201c\u201d':String(x);var d=qK(x.k);if(!d) return pgeCt(x);
+    var s=d.p.map(function(p){return typeof p==='string'?(p==='\n'?'':p):p.i?qW(x[p.i]):p.f?p.l.filter(function(q){return +q[1]===x[p.f]})[0][0]:p.n?x.n:p.c?tagOf(x.c):''}).filter(Boolean).join(' ').replace(/ \?/,'?');
+    return qIn(d).length?'('+s+')':s}
   /* ---------- Power curve ---------- */
   /* Response curve: 5 points (0,0) (25,a) (50,b) (75,c) (100,100), joined by a smooth curve that never goes backwards. */
   var CVPRE=[['Linear',[25,50,75]],['Fine',[8,22,48]],['Very fine',[3,12,38]],['Fast',[45,72,90]],['S-curve',[12,50,88]],['Soft start',[10,28,55]]];
@@ -3858,7 +4106,7 @@ try{
       return true});
     return why}
   // the bar a program shows while it waits for a tap: Stop is always beside Continue
-  function pgBar(){var R=S.play&&S.play.pg,th=R&&!S.play.paused&&R.taps[0],b=$('#pgBar');if(!th){if(b) b.remove();return}
+  function pgBar(){var R=S.play&&S.play.pg,ak=R&&!S.play.paused&&!R.taps[0]&&R.asks[0],th=R&&!S.play.paused&&(R.taps[0]||ak),b=$('#pgBar');if(b&&(!th||!!ak!==!!b._ak)){b.remove();b=null}if(!th) return;if(ak){qAskBar(b,ak);return}
     if(!b){b=document.createElement('div');b.id='pgBar';b.setAttribute('role','alertdialog');b.setAttribute('aria-label','The program waits for your tap');
       b.innerHTML='<span class="i">'+pgeI('pointer')+'</span><span class="t"><b></b><small></small></span><button type="button" class="s" aria-label="Stop the program">'+pgeI('square')+'</button><button type="button" class="c">Continue</button>';
       b.addEventListener('click',function(e){var x=e.target.closest('button');if(!x||!S.play||!S.play.pg) return;noteInput();if(x.classList.contains('s')){stopPlay(true);feedback('ok')}else{pgTapGo(S.play.pg);feedback('tap');pgBar()}pgtPaint();if(PGE.el) pgePaint()});
@@ -3872,7 +4120,7 @@ try{
     if(p.paused) return {t:'Paused',z:1,ids:el<0?[]:pgNow(p.pg,el/1000*p.pg.sp,now).ids,f:p.rec.dur?Math.max(0,Math.min(1,el/p.rec.dur)):-1,s:Math.max(0,el/1000)};
     if(el<0) return {t:'Starts in '+Math.ceil(-el/1000)+' s',ids:[],f:-1,w:1};
     var n=pgNow(p.pg,el/1000*p.pg.sp,now),t=n.on.length===1&&name?tagOf(n.on[0])+' '+C.ch[n.on[0]].name:n.on.slice(0,3).map(tagOf).join(' + ')+(n.on.length>3?' +'+(n.on.length-3):'');
-    return {t:(n.tap?'Waiting for your tap':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
+    return {t:(n.tap?'Waiting for your tap':n.ask?'Waiting for your answer':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
   function stepRecord(now){
     if(!S.rec) return;
     var el=now-S.rec.start;
@@ -5318,14 +5566,22 @@ try{
     'chev':'<path d="m9 18 6-6-6-6"/>',
     'servo':'<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/><circle cx="12" cy="18" r="1.6"/>',
     'lean':'<path d="M3 20h18"/><path d="m5 16 11-7 3 5-11 5z"/>',
+    'calc':'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+    'vari':'<path d="M8 21s-4-3-4-9 4-9 4-9"/><path d="M16 3s4 3 4 9-4 9-4 9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    'blocks':'<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>',
+    'radio':'<path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/>',
+    'ask':'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+    'alarm':'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/>',
+    'pencil':'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    'trash':'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     'clock':'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     'plus':'<path d="M5 12h14"/><path d="M12 5v14"/>',
     'minus':'<path d="M5 12h14"/>'
   };
   function pgeI(k){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+PGI[k]+'</svg>'}
   // colour of each kind of block, and the groups along the bottom (sideways: on the left)
-  var PGK={note:'#5b6473',start:'#b98a00',motor:'#2f7fd0',light:'#c06a10',flow:'#8a55cf',sense:'#17906a'};
-  var PGCAT=[['Start','start','play',['p_start','p_when','p_note']],['Motors','motor','cog',['p_drive','p_run','p_runs','p_set','p_servo','p_stop','p_ramp','p_turn','p_fol']],['Lights','light','lightbulb',['p_light','p_lights']],['Flow','flow','repeat',['p_wait','p_wrnd','p_until','p_untl','p_tap','p_prog','p_end','p_rep','p_ru','p_for','p_all','p_grp','p_if','p_ife','p_if2','p_cadd','p_cset']],['Sensors','sense','smartphone',['p_tilt','p_lean','p_dist','p_col','p_stk','p_cnt']]];
+  var PGK={note:'#5b6473',start:'#b98a00',motor:'#2f7fd0',light:'#c06a10',flow:'#8a55cf',sense:'#17906a',math:'#5c8a1c',data:'#c4482a',list:'#a8435a',mine:'#b83a86'};
+  var PGCAT=[['Start','start','play',['p_start','p_when','p_note']],['Motors','motor','cog',['p_drive','p_run','p_runs','p_set','p_servo','p_stop','p_ramp','p_turn','p_fol']],['Lights','light','lightbulb',['p_light','p_lights']],['Flow','flow','repeat',['p_wait','p_wrnd','p_until','p_untl','p_tap','p_prog','p_end','p_rep','p_ru','p_for','p_all','p_grp','p_if','p_ife','p_if2','p_cadd','p_cset']],['Sensors','sense','smartphone',['p_tilt','p_lean','p_dist','p_col','p_stk','p_cnt']],['Math','math','calc',[]],['Data','data','vari',[]],['Mine','mine','blocks',[]]];
   // the channels a box can pick; whatever the block already holds stays in the list, also when its hub is not in the model
   function pgeOpt(c){return [tagOf(c)+' '+tkName(c),String(c)]}
   function pgeMot(){var a=activeIdx(),m=a.filter(function(i){return !tkLight(i)});m=m.length?m:a;return (m.length?m:[0]).map(pgeOpt)}
@@ -5358,7 +5614,7 @@ try{
     B.blockRendering.register('mk6pg',Rd);
     // a finger sliding along the list of blocks scrolls it; only a pull out of the list picks a block up
     // build 354: the greyed servo block cannot be taken; a tap says what it needs
-    var G=B.Gesture.prototype,drag0=G.updateIsDragging,click0=G.doBlockClick,noSv=function(g){var b=g.flyout&&g.targetBlock;return !!b&&b.type==='p_servo'&&b.hasDisabledReason('NOHUB')};
+    var G=B.Gesture.prototype,drag0=G.updateIsDragging,click0=G.doBlockClick,noSv=function(g){var b=g.flyout&&g.targetBlock;return !!b&&(b.type==='p_servo'||b.type==='q_srv')&&b.hasDisabledReason('NOHUB')};
     G.doBlockClick=function(){if(!noSv(this)) return click0.call(this);toast('This model has no servo. A servo block needs a Mi hub with a servo, or a LEGO motor set to Servo in Channels & motors. Mould King 6.0 only takes power, not a position.',7000)};
     G.updateIsDragging=function(e){var f=this.flyout,d=this.currentDragDeltaXY;
       if(f&&d&&f.isScrollable()&&(noSv(this)||(f.horizontalLayout?Math.abs(d.x)>Math.abs(d.y):Math.abs(d.y)>Math.abs(d.x)))){this.calledUpdateIsDragging=true;this.updateIsDraggingWorkspace();return}
@@ -5439,13 +5695,13 @@ try{
     // hold a block: turn it off without deleting it. What is inside it goes with it; from in there the outer one is turned back on.
     var offOf=function(b){for(var x=b,o=null;x;x=x.getSurroundParent()) if(x.hasDisabledReason('OFF')) o=x;return o};
     B.ContextMenuRegistry.registry.register({id:'pgo',weight:3,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(s){var o=offOf(s.block);return !o?'Turn off this block':o===s.block?'Turn on this block':'Turn on the block around it'},
-      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_note'?'hidden':'enabled'},callback:function(s){var o=offOf(s.block);(o||s.block).setDisabledReason(!o,'OFF');feedback('tap')}});
+      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_note'||b.type==='q_def'?'hidden':'enabled'},callback:function(s){var o=offOf(s.block);(o||s.block).setDisabledReason(!o,'OFF');feedback('tap')}});
     // hold a block: what it is and how it works. The library's own Inline Inputs would pull a block out of shape, so it goes.
     if(B.ContextMenuRegistry.registry.getItem('blockInline')) B.ContextMenuRegistry.registry.unregister('blockInline');
     B.ContextMenuRegistry.registry.register({id:'pgi',weight:99,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Info'},preconditionFn:function(s){return s.block&&PGI_INFO[s.block.type]?'enabled':'hidden'},callback:function(s){pgeOwn();pgeInfo(s.block)}});
     // hold a block: try it alone, or start the program from it
     [['Run this block only',0],['Run from here',1]].forEach(function(q){B.ContextMenuRegistry.registry.register({id:'pgt'+q[1],weight:q[1]*.1,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return q[0]},
-      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_when'||b.type==='p_end'||(b.type==='p_note'&&!q[1])?'hidden':offOf(b)||S.play||S.rec||S.estop?'disabled':'enabled'},callback:function(s){pgeTry(s.block,q[1])}})});
+      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_when'||b.type==='q_recv'||b.type==='q_def'||b.type==='p_end'||(b.type==='p_note'&&!q[1])?'hidden':offOf(b)||S.play||S.rec||S.estop?'disabled':'enabled'},callback:function(s){pgeTry(s.block,q[1])}})});
     [['p_if',0],['p_ife',1]].forEach(function(q){B.Blocks[q[0]]={init:function(){this.setStyle('k_flow');this.appendValueInput('B').setCheck('Boolean').appendField(icon('git-branch','flow')).appendField('if');this.appendStatementInput('S');
       if(q[1]){this.appendDummyInput().appendField('else');this.appendStatementInput('E')}chain(this);paint(this,'flow')}}});
     var sen=function(t,ico,f){def(t,'sense',ico,function(b,r){f(r);b.setOutput(true,'Boolean')})};
@@ -5455,6 +5711,7 @@ try{
     sen('p_col','palette',function(r){r.appendField(ch(pgeSen,'Sensor port'),'C').appendField('sees').appendField(drop([9,7,6,3,8,10,0,1,2,4,5].map(function(i){return [LG_COL[i],String(i)]}),'Colour'),'V')});
     sen('p_stk','lock',function(r){r.appendField(ch(pgeMot),'C').appendField('is stuck')});
     sen('p_cnt','hash',function(r){r.appendField('count reaches').appendField(CN(5,1),'V')});
+    qDefs({B:B,icon:icon,paint:paint,chain:chain,ch:ch,drop:drop,own:own,Num:Num,Txt:Txt,PP:PP});
     Object.keys(B.Blocks).forEach(function(k){if(PGFOLD.test(k)) B.Blocks[k].toString=pgeFoldStr});
     var S={};Object.keys(PGK).forEach(function(k){S['k_'+k]={colourPrimary:PGK[k]}});
     PGE.theme=B.Theme.defineTheme('mk6pg',{base:B.Themes.Zelos,blockStyles:S,startHats:false,fontStyle:{family:'"IBM Plex Sans",sans-serif',weight:'700',size:12.5},
@@ -5473,7 +5730,7 @@ try{
     var mk=function(t,f,inp){var j={type:t,fields:f||{}};if(inp) j.inputs=inp;return j};
     var link=function(l){var a=l.map(one).filter(Boolean);for(var i=a.length-2;i>=0;i--) a[i].next={block:a[i+1]};return a[0]};
     var inp=function(o,k,l){var b=link(l);if(b) o[k]={block:b};return o};
-    var cond=function(q){return q.k==='tilt'?mk('p_tilt',{V:String(q.v)}):q.k==='dist'?mk('p_dist',{C:String(q.c),O:q.o?'1':'0',V:q.v}):q.k==='cnt'?mk('p_cnt',{V:q.v}):q.k==='stk'?mk('p_stk',{C:String(q.c)}):q.k==='lean'?mk('p_lean',{V:String(q.v)}):mk('p_col',{C:String(q.c),V:String(q.v)})};
+    var cond=function(q){return qK(q.k)?qXJ(q,cond):q.k==='tilt'?mk('p_tilt',{V:String(q.v)}):q.k==='dist'?mk('p_dist',{C:String(q.c),O:q.o?'1':'0',V:q.v}):q.k==='cnt'?mk('p_cnt',{V:q.v}):q.k==='stk'?mk('p_stk',{C:String(q.c)}):q.k==='lean'?mk('p_lean',{V:String(q.v)}):mk('p_col',{C:String(q.c),V:String(q.v)})};
     var one=function(q){var o,c=String(q.c);
       if(q.t==='run') o=q.e?mk('p_runs',{C:c,P:q.p,D:q.d,E:String(q.e)}):mk('p_run',{C:c,P:q.p,D:q.d});
       else if(q.t==='light') o=(q.p!==100||q.e)&&q.m!==3?mk('p_lights',{C:c,P:q.p,M:String(q.m),D:q.d,E:String(q.e)}):mk('p_light',{C:c,M:String(q.m),D:q.d});
@@ -5500,19 +5757,22 @@ try{
       else if(q.t==='all') o=mk('p_all',{},inp({},'S',q.s));
       else if(q.t==='grp') o=mk('p_grp',{},inp({},'S',q.s));
       else if(q.t==='if'){var i=inp({},'S',q.s);if(q.q) i.B={block:cond(q.q)};if(q.x) inp(i,'E',q.x);o=mk(q.x?'p_ife':'p_if',{},i)}
+      else if(q.t==='call') o=qCallJ(q,cond);
+      else if(qS(q.t)){o=qRowJ(qS(q.t),q,q.w,cond);if(q.s) o.inputs=inp(o.inputs||{},'S',q.s)}
       if(o&&q.off) o.disabledReasons=['OFF'];
       if(o&&q.k) o.data=JSON.stringify([q.k[0],q.k[1],q.d]);
       return o};
-    return {blocks:{languageVersion:0,blocks:pg.s.map(function(k){var b;if(k.h===2){b=mk('p_when',{},k.q?{B:{block:cond(k.q)}}:{});if(k.off) b.disabledReasons=['OFF'];var w=link(k.s);if(w) b.next={block:w}}else if(k.q) b=cond(k.q);else{b=link(k.s);if(k.h){var h=mk('p_start');if(b) h.next={block:b};b=h}}if(!b) return null;b.x=k.x;b.y=k.y;return b}).filter(Boolean)}};
+    return {blocks:{languageVersion:0,blocks:pg.s.map(function(k){var b;if(k.h===2){b=mk('p_when',{},k.q?{B:{block:cond(k.q)}}:{});if(k.off) b.disabledReasons=['OFF'];var w=link(k.s);if(w) b.next={block:w}}else if(k.h===3||k.h===4){b=k.h===3?mk('q_recv',{N:k.m}):{type:'q_def',extraState:{id:k.id,n:k.n,a:k.a}};if(k.off) b.disabledReasons=['OFF'];var w2=link(k.s);if(w2) b.next={block:w2}}else if(k.q) b=cond(k.q);else{b=link(k.s);if(k.h){var h=mk('p_start');if(b) h.next={block:b};b=h}}if(!b) return null;b.x=k.x;b.y=k.y;return b}).filter(Boolean)}};
   }
   // a sensor block as a condition
-  function pgeCq(b){var F=function(b,k){return +b.getFieldValue(k)};return b.type==='p_tilt'?{k:'tilt',v:F(b,'V')}:b.type==='p_dist'?(F(b,'O')?{k:'dist',c:F(b,'C'),v:F(b,'V'),o:1}:{k:'dist',c:F(b,'C'),v:F(b,'V')}):b.type==='p_cnt'?{k:'cnt',v:F(b,'V')}:b.type==='p_stk'?{k:'stk',c:F(b,'C')}:b.type==='p_lean'?{k:'lean',v:F(b,'V')}:{k:'col',c:F(b,'C'),v:F(b,'V')}}
+  function pgeCq(b,at){if(qT()[b.type]) return qRead(b,at);var F=function(b,k){return +b.getFieldValue(k)};return b.type==='p_tilt'?{k:'tilt',v:F(b,'V')}:b.type==='p_dist'?(F(b,'O')?{k:'dist',c:F(b,'C'),v:F(b,'V'),o:1}:{k:'dist',c:F(b,'C'),v:F(b,'V')}):b.type==='p_cnt'?{k:'cnt',v:F(b,'V')}:b.type==='p_stk'?{k:'stk',c:F(b,'C')}:b.type==='p_lean'?{k:'lean',v:F(b,'V')}:{k:'col',c:F(b,'C'),v:F(b,'V')}}
   // reads the blocks back; ids[n] is the block with number n, counted in the same order as the runner counts (pgNew)
   function pgeRead(ws){var ids=[],at={},F=function(b,k){return +b.getFieldValue(k)};
-    var cond=function(b){if(!b) return null;ids.push(b.id);return at[b.id]=pgeCq(b)};
+    var cond=function(b){if(!b) return null;ids.push(b.id);return at[b.id]=pgeCq(b,at)};
     var list=function(b){var o=[];while(b){o.push(one(b));b=b.getNextBlock()}return o};
     var one=function(b){var q=one1(b);if(b.hasDisabledReason('OFF')) q.off=1;if(b.isCollapsed()&&q.s) q.fo=1;return q};
     var one1=function(b){var t=b.type,q;ids.push(b.id);
+      if(t.charAt(0)==='q'){q=qReadRow(b,at);if(b.getInput('S')) q.s=list(b.getInputTargetBlock('S'));return at[b.id]=q}
       if(t==='p_until') return at[b.id]={t:'until',q:cond(b.getInputTargetBlock('B'))};
       if(t==='p_untl') return at[b.id]={t:'until',q:cond(b.getInputTargetBlock('B')),u:F(b,'D')};
       if(t==='p_run'||t==='p_runs') q={t:'run',c:F(b,'C'),p:F(b,'P'),d:F(b,'D'),e:t==='p_runs'?F(b,'E'):0};
@@ -5543,8 +5803,9 @@ try{
     var out=ws.getTopBlocks(true).filter(function(b){return !b.isInsertionMarker()}).map(function(b){var p=b.getRelativeToSurfaceXY(),k={x:Math.round(p.x),y:Math.round(p.y)};
       if(b.outputConnection){k.q=cond(b);return k}
       if(b.type==='p_when'){ids.push(b.id);k.h=2;if(b.hasDisabledReason('OFF')) k.off=1;k.q=cond(b.getInputTargetBlock('B'));k.s=list(b.getNextBlock());return k}
+      if(b.type==='q_recv'||b.type==='q_def'){ids.push(b.id);at[b.id]=k;if(b.hasDisabledReason('OFF')) k.off=1;if(b.type==='q_recv'){k.h=3;k.m=b.getFieldValue('N')}else{k.h=4;k.id=b.d_.id;k.n=b.d_.n;k.a=b.d_.a}k.s=list(b.getNextBlock());return k}
       if(b.type==='p_start'){ids.push(b.id);k.h=1;k.s=list(b.getNextBlock())}else k.s=list(b);return k});
-    return {pg:{v:1,s:out},ids:ids,at:at}}
+    var pg={v:1,s:out},va=qUsed('va'),li=qUsed('li');if(va.length) pg.va=va;if(li.length) pg.li=li;return {pg:pg,ids:ids,at:at}}
 
   // ---- the page ----
   function pgeOpen(){
@@ -5578,10 +5839,10 @@ try{
   function pgeBuild(pg){
     var el=PGE.el,B=Blockly,land=PGE.land,box=$('.pge-ws',el),lego=pgeLego(),srv=activeIdx().some(function(i){return !!pgSvR(i)}),yes=function(t){return {kind:'block',type:t}},no=function(t){return {kind:'block',type:t,disabledReasons:['NOHUB']}};box.innerHTML='';el.classList.toggle('land',land);
     var cats=PGCAT.map(function(c){return {kind:'category',name:c[0],colour:PGK[c[1]],contents:c[1]==='sense'&&!lego?[{kind:'block',type:'p_tilt'},{kind:'label',text:'Need a LEGO hub:'}].concat(['p_lean','p_dist','p_col','p_stk'].map(no)):c[1]==='motor'&&!srv?c[3].filter(function(t){return t!=='p_servo'}).map(yes).concat([{kind:'label',text:'Needs a servo:'},no('p_servo')]):c[3].map(yes)}});
-    B.setParentContainer(el);
+    qOpen(pg);cats=qCats(cats,lego,srv);B.setParentContainer(el);
     var ws=PGE.ws=B.inject(box,{renderer:'mk6pg',theme:PGE.theme,media:'vendor/',sounds:false,horizontalLayout:!land,toolboxPosition:land?'start':'end',trashcan:false,comments:false,collapse:false,disable:false,maxBlocks:380,
       move:{scrollbars:true,drag:true,wheel:true},zoom:{pinch:true,controls:false,wheel:false,startScale:innerWidth<340||land?.8:.86,minScale:.4,maxScale:1.6},toolbox:{kind:'categoryToolbox',contents:cats}});
-    ws.configureContextMenu=function(o){o.length=0};pgeMenuFit();
+    ws.configureContextMenu=function(o){o.length=0};pgeMenuFit();qWs(ws);
     [].forEach.call(el.querySelectorAll('.blocklyToolboxCategory'),function(r,i){var h=r.querySelector('.blocklyToolboxCategoryIcon,.blocklyTreeIcon'),d=document.createElement('span');d.className='pgec';d.style.setProperty('--c',PGK[PGCAT[i][1]]);d.innerHTML=pgeI(PGCAT[i][2]);if(h) h.replaceWith(d);else r.insertBefore(d,r.firstChild)});
     B.Events.disable();try{B.serialization.workspaces.load(pgeJson(pg),ws,{recordUndo:false})}finally{B.Events.enable()}
     pgeFoldAll(pg);ws.clearUndo();ws.scroll(4,4);
@@ -5596,15 +5857,15 @@ try{
   // build 352: a block that is turned off, or stands inside one, is drawn grey with a dashed edge
   function pgeOff(){if(PGE.ws) PGE.ws.getAllBlocks(false).forEach(function(b){b.getSvgRoot().classList.toggle('off',b.hasDisabledReason('OFF')||b.getInheritedDisabled())})}
   // ---- build 354: fold: a block with others inside shown as one row. Only the picture changes: the program holds the same steps. ----
-  var PGFOLD=/^p_(rep|ru|for|all|grp|if|ife|if2)$/;
-  function pgeCt(q){return !q?'\u2026':q.k==='tilt'?'tilts '+['left','right','forward','back'][q.v]:q.k==='lean'?'model leans '+['left','right','forward','back','any way'][q.v]:q.k==='stk'?tagOf(q.c)+' is stuck':q.k==='cnt'?'count reaches '+q.v:tagOf(q.c)+(q.k==='dist'?(q.o?' over ':' under ')+q.v+' cm':' sees '+LG_COL[q.v].toLowerCase())}
+  var PGFOLD=/^(p_(rep|ru|for|all|grp|if|ife|if2)|q_rep)$/;
+  function pgeCt(q){return !q?'\u2026':qK(q.k)?qW(q).replace(/^\((.*)\)$/,'$1'):q.k==='tilt'?'tilts '+['left','right','forward','back'][q.v]:q.k==='lean'?'model leans '+['left','right','forward','back','any way'][q.v]:q.k==='stk'?tagOf(q.c)+' is stuck':q.k==='cnt'?'count reaches '+q.v:tagOf(q.c)+(q.k==='dist'?(q.o?' over ':' under ')+q.v+' cm':' sees '+LG_COL[q.v].toLowerCase())}
   // how many blocks are inside, at every depth (sensor blocks not counted)
   function pgeIn(b){var n=0,go=function(x){for(;x;x=x.getNextBlock()){n++;kids(x)}},kids=function(x){['S','E'].forEach(function(k){if(x.getInput(k)) go(x.getInputTargetBlock(k))})};kids(b);return n}
   function pgeFold(b,on){if(!PGE.ws||!b||b.isCollapsed()===on) return;var E=Blockly.Events,g=E.getGroup();E.setGroup(true);try{b.setCollapsed(on)}finally{E.setGroup(g)}pgeFolds();pgeMark();feedback('tap');pgeShow(b)}
   function pgeFoldAll(pg){var r=pgeRead(PGE.ws),p=pgNum(JSON.parse(JSON.stringify(pg))),E=Blockly.Events;E.disable();try{p.s.forEach(function(k){pgEach(k.s,function(q){if(!q.fo) return;var b=PGE.ws.getBlockById(r.ids[q._n]);if(b&&PGFOLD.test(b.type)&&pgeIn(b)) b.setCollapsed(true)})})}finally{E.enable()}}
   // what a folded block is: "repeat 3\u00d7", "if tilts left"
   function pgeFoldTx(b){var q=function(k){var x=b.getInputTargetBlock(k);return pgeCt(x&&x.outputConnection&&pgeCq(x))},y=b.type.slice(2),
-      t=y==='rep'?'repeat '+b.getFieldValue('N')+'\u00d7':y==='ru'?'repeat until '+q('B'):y==='for'?'repeat until stopped':y==='all'?'at the same time':y==='grp'?'one by one':'if '+q('B')+(y==='if2'?(b.getFieldValue('O')==='1'?' or ':' and ')+q('C'):'');
+      t=b.type==='q_rep'?'repeat '+qW(qReadRow(b,{}).w.a)+' times':y==='rep'?'repeat '+b.getFieldValue('N')+'\u00d7':y==='ru'?'repeat until '+q('B'):y==='for'?'repeat until stopped':y==='all'?'at the same time':y==='grp'?'one by one':'if '+q('B')+(y==='if2'?(b.getFieldValue('O')==='1'?' or ':' and ')+q('C'):'');
     var m=innerWidth<340?20:25;return t.length>m?t.slice(0,m-1).trim()+'\u2026':t}
   // the library writes a folded block's words again each time it draws the block (from toString); so it gets ours, and never sees a change
   function pgeFoldStr(n){if(!this.isCollapsed()) return Blockly.Block.prototype.toString.call(this,n);var E=Blockly.Events,t=pgeFoldTx(this),f=this.getField(Blockly.COLLAPSED_FIELD_NAME);
@@ -5617,14 +5878,14 @@ try{
   function pgeVis(b){var o=b;for(var x=b;x;x=x.getSurroundParent()) if(x.isCollapsed()) o=x;return o}
   function pgeEvent(e){var ws=PGE.ws;if(!ws) return;
     if(e.type==='drag'){PGE.el.classList.toggle('drag',!!e.isStart);return}
-    if(e.type==='click'&&e.targetType==='block'){var cb=ws.getBlockById(e.blockId);if(cb&&cb.isCollapsed()) pgeFold(cb,false);else pgeRow(e.blockId);return}
+    if(e.type==='click'&&e.targetType==='block'){var cb=ws.getBlockById(e.blockId);if(cb&&cb.isShadow()&&cb.type==='x_a') cb=cb.getParent();if(cb) PGE.cur=cb.id;if(cb&&cb.isCollapsed()) pgeFold(cb,false);else if(cb&&cb.type==='q_def') qDefEd(cb);else pgeRow(e.blockId);return}
     // each group of blocks opens at its first block
     if(e.type==='toolbox_item_select'){var fl=ws.getFlyout();if(e.newItem&&fl&&fl.scrollToStart) fl.scrollToStart();pgeMsg();return}
     if(e.isUiEvent) return;
     // folding is no change to the program: the red edge stays, on the block that shows
     if(e.type==='change'&&e.element==='collapsed') pgeMark();else pgeBadOff();pgeOff();pgeFolds();
     if(e.type==='create'&&PGE.tap&&Date.now()-PGE.tap<700){PGE.tap=0;pgeAttach(ws.getBlockById(e.blockId),e.group)}
-    clearTimeout(PGE.sv);PGE.sv=setTimeout(pgeSave,120)}
+    PGE.va0=null;clearTimeout(PGE.sv);PGE.sv=setTimeout(pgeSave,120)}
   // blocks are saved only after a real change, so a program made from an old sequence stays tied to it until then
   function pgeSave(){clearTimeout(PGE.sv);var ws=PGE.ws,q=PGE.q;if(!ws||!q) return;if(ws.isDragging()){PGE.sv=setTimeout(pgeSave,200);return}
     var r=pgeRead(ws),j=JSON.stringify(r.pg);PGE.ids=r.ids;if(j===PGE.last) return;PGE.last=j;q.pg=cleanPg(r.pg);save();pgePaint();pgtPaint()}
@@ -5636,17 +5897,17 @@ try{
   // a tap (not a drag) on a block in the list puts it at the end of the program; before a last "stop all motors"
   function pgeAttach(b,grp){if(!b||b.getParent()||b.type==='p_start') return;var ws=PGE.ws,E=Blockly.Events,g0=E.getGroup();E.setGroup(grp||true);
     try{
-      if(b.outputConnection){var h=ws.getAllBlocks(true).filter(function(x){return /^p_(if|ife|if2|ru|until|untl|when)$/.test(x.type)&&!x.hasDisabledReason('OFF')&&!x.getInheritedDisabled()&&(!x.getInputTargetBlock('B')||(x.type==='p_if2'&&!x.getInputTargetBlock('C')))&&!pgeVis(x).isCollapsed()})[0];if(h) h.getInput(h.getInputTargetBlock('B')?'C':'B').connection.connect(b.outputConnection)}
-      else if(b.type==='p_when'){var low=0;ws.getTopBlocks(false).forEach(function(x){if(x!==b){var p=x.getRelativeToSurfaceXY();low=Math.max(low,p.y+x.getHeightWidth().height)}});var me=b.getRelativeToSurfaceXY();b.moveBy(10-me.x,low+34-me.y)}
+      if(b.outputConnection){var hl=qHole(b);if(hl) hl.connect(b.outputConnection);else if(b.outputConnection.getCheck()&&b.outputConnection.getCheck().indexOf('Boolean')<0) toast('Drag it into a number or text box of another block.',3000)}
+      else if(!b.previousConnection){var low=0;ws.getTopBlocks(false).forEach(function(x){if(x!==b){var p=x.getRelativeToSurfaceXY();low=Math.max(low,p.y+x.getHeightWidth().height)}});var me=b.getRelativeToSurfaceXY();b.moveBy(10-me.x,low+34-me.y)}
       else{var st=ws.getTopBlocks(true).filter(function(x){return x.type==='p_start'})[0],c=st&&st.nextConnection,x=st;
         while(c&&c.targetBlock()){x=c.targetBlock();if(x.type==='p_for'&&x.isCollapsed()) x.setCollapsed(false);if(x.type==='p_end'&&b.nextConnection) break;if(x.type==='p_stop'&&!x.getNextBlock()&&x.getFieldValue('C')==='-1'&&b.nextConnection&&b.type!=='p_stop') break;c=x.nextConnection||(x.type==='p_for'?x.getInput('S').connection:null)}
         if(c) c.connect(b.previousConnection)}
-      pgeShow(b)}finally{E.setGroup(g0)}}
+      PGE.cur=b.id;pgeShow(b)}finally{E.setGroup(g0)}}
   function pgeShow(b){if(!b||!PGE.ws) return;b=pgeVis(b);var r=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),w=$('.pge-ws',PGE.el).getBoundingClientRect(),low=w.bottom-(PGE.land?20:90);
     if(r.top<w.top+4||Math.min(r.bottom,r.top+60)>low){var s=PGE.ws.scrollY+(w.top+(low-w.top)*.4-r.top);PGE.ws.scroll(PGE.ws.scrollX,Math.min(4,s))}}
   function pgeSize(){var el=PGE.el;if(!el||!PGE.ws) return;var a=document.activeElement;
     // the keyboard makes the window low and wide for a moment: that is not a turn of the phone
-    if(a&&a.tagName==='INPUT'&&(el.contains(a)||a.closest('.pk-ov'))) return;
+    if(a&&a.tagName==='INPUT'&&(el.contains(a)||a.closest('.pk-ov')||a.closest('#pgBar'))) return;
     if((innerWidth>innerHeight)!==PGE.land){pgeSave();var pg=pgeRead(PGE.ws).pg;pgeDrop();PGE.land=!PGE.land;pgeBuild(cleanPg(pg));return}
     Blockly.svgResize(PGE.ws);pgeMsg()}
   // build 347: messages stand above the block groups, not on them
@@ -5667,9 +5928,9 @@ try{
   // build 350: hold a block: "Run this block only", or "Run from here": what is left of its row of blocks, then what follows the block around it
   function pgeTry(b,rest){var ws=PGE.ws,q=PGE.q;if(!b||!ws||!q) return;pgeSave();var r=pgeRead(ws),ids=[],out=[];
     var take=function(x){return r.at[x.id]},after=function(x){for(var o=[];x;x=x.getNextBlock()) o.push(x);return o};
-    if(!rest){out=[take(b)];if(/^p_(set|stop|cset|cadd|fol|servo)$/.test(b.type)) out.push({t:'wait',d:b.type==='p_fol'?5:1})}
+    if(!rest){out=[take(b)];if(/^(p_(set|stop|cset|cadd|fol|servo)|q_(set|srv|vset|vadd|ladd|ldel|lclr|lins|lrep|msg))$/.test(b.type)) out.push({t:'wait',d:b.type==='p_fol'?5:1})}
     else for(var c=b;c;){var top=c;while(top.getPreviousBlock()&&top.getPreviousBlock().getNextBlock()===top) top=top.getPreviousBlock();
-      var up=top.getPreviousBlock(),end=!up||up.type==='p_start'||up.type==='p_when';
+      var up=top.getPreviousBlock(),end=!up||/^(p_start|p_when|q_recv|q_def)$/.test(up.type);
       if(c===b) out.push(take(b));
       // the other rows of "at the same time" are not what follows
       if(end||up.type!=='p_all') after(c.getNextBlock()).forEach(function(x){out.push(take(x))});
@@ -5678,13 +5939,16 @@ try{
       // the round is finished first, then its question decides: enough, or all of it again
       if(up.type==='p_ru') out.push({t:'if',q:take(up).q,s:[],x:[take(up)],_of:up.id});
       if(up.type==='p_rep'&&take(up).n>1){var o=Object.assign({},take(up));o.n--;o._of=up.id;out.push(o)}
+      if(up.type==='q_rep'){var o2=Object.assign({},take(up));o2.w={a:{k:'op',o:1,a:o2.w.a,b:1}};o2._of=up.id;out.push(o2)}
       c=up}
     out=out.filter(Boolean);if(!out.length) return;if(!pgOnly(out).length){toast('No block to run after this note.');return}
     // which block on the screen each step is (the same count as pgNew)
     var id=function(s){for(var k in r.at) if(r.at[k]===s) return k;return s._of||''},cnt=function(s,orig){ids.push(id(orig));if(s.q) ids.push(id(s.q));if(s.r) ids.push(id(s.r));[['s',orig],['x',orig]].forEach(function(p){(s[p[0]]||[]).forEach(function(z,i){cnt(z,(orig&&orig[p[0]]||[])[i]||z)})})};
     ids.push('');out.forEach(function(s){cnt(s,s)});
-    pgeRunAs({pg:cleanPg({v:1,s:[{x:0,y:0,h:1,s:out}]}),ids:ids,t:pgeSay(b)+(rest?', from here':', this block only')})}
-  function pgeSay(b){var f=function(k){var x=b.getField(k);return x?x.getText():''};return f('C')||(b.type==='p_drive'?f('J')+' '+f('M'):b.type==='p_prog'?f('Q'):b.type==='p_note'?f('T'):b.inputList[0].fieldRow.filter(function(x){return x instanceof Blockly.FieldLabel}).map(function(x){return x.getText()}).join(' '))}
+    // build 359: the own blocks and the \u201cwhen I receive\u201d scripts come along, in case it uses them
+    var ex=r.pg.s.filter(function(k){return k.h===3||k.h===4});ex.forEach(function(k){ids.push(id(k));k.s.forEach(function(s){cnt(s,s)})});
+    pgeRunAs({pg:cleanPg({v:1,s:[{x:0,y:0,h:1,s:out}].concat(ex),va:r.pg.va,li:r.pg.li}),ids:ids,t:pgeSay(b)+(rest?', from here':', this block only')})}
+  function pgeSay(b){var f=function(k){var x=b.getField(k);return x?x.getText():''};return f('C')||(b.type.charAt(0)==='q'?qSay(b):b.type==='p_drive'?f('J')+' '+f('M'):b.type==='p_prog'?f('Q'):b.type==='p_note'?f('T'):b.inputList[0].fieldRow.filter(function(x){return x instanceof Blockly.FieldLabel}).map(function(x){return x.getText()}).join(' '))}
   function pgeRunAs(test){pgeBadOff();if(PGE.ws) PGE.ws.hideChaff();pgeMsg();if(S.estop){toast('Release E-Stop first.');return}if(S.play||S.rec){toast('Something else is playing.');return}noteInput();runSeq(PGE.q.id,test);pgePaint()}
   // ---- build 351: a block that keeps the program from starting, or that stops it, gets a red edge until something changes ----
   function pgeIds(id,test,R){if(!PGE||!PGE.el||!PGE.ws||!PGE.q||PGE.q.id!==id) return null;return test?test.ids:R&&R===PGE.R?PGE.map:PGE.ids}
@@ -5694,15 +5958,17 @@ try{
     document.documentElement.classList.add('pge-bad');PGE.badT=setTimeout(function(){document.documentElement.classList.remove('pge-bad')},6000);pgeShow(b)}
   // what the sensors of this program see now: {tilt, sen [ports], q [conditions]}; null without a sensor block
   function pgeSee(){var q=PGE.q,pg=pgOf(q);if(PGE.see&&PGE.see.pg===pg) return PGE.see.q.length?PGE.see:null;
-    var o={pg:pg,q:[],sen:[],stk:[],tilt:false},add=function(c){if(!c||c.k==='cnt') return;o.q.push(c);if(c.k==='lean') o.lean=true;else if(c.k==='stk'){if(o.stk.indexOf(c.c)<0) o.stk.push(c.c)}else if(c.k!=='tilt'&&o.sen.indexOf(c.c)<0) o.sen.push(c.c)};
+    var o={pg:pg,q:[],sen:[],stk:[],pos:[],tilt:false},add=function(c){if(!c||c.k==='cnt') return;if(qK(c.k)){qSee(c,o);return}o.q.push(c);if(c.k==='lean') o.lean=true;else if(c.k==='stk'){if(o.stk.indexOf(c.c)<0) o.stk.push(c.c)}else if(c.k!=='tilt'&&o.sen.indexOf(c.c)<0) o.sen.push(c.c)};
     // a motor that follows the phone shows the phone too; k f is no condition
-    pg.s.forEach(function(k){if(k.off) return;add(k.q);pgEach(pgOnly(k.s||[]),function(s){add(s.q);add(s.r);if(s.t==='fol') o.q.push({k:'f'})})});o.tilt=o.q.length>0;var was=!!(PGE.see&&PGE.see.tilt);PGE.see=o;if(was!==o.tilt) tiltNative();if(o.sen.length||o.stk.length||o.lean) LG.nextAt=0;return o.q.length?o:null}
-  function pgeChips(){var s=pgeSee();if(!s) return '';var R=S.play&&S.play.pg&&S.play.seq===PGE.q.id?S.play.pg:null,out='',chip=function(n,v,on,no){out+='<span class="pge-c'+(on?' y':no?' no':'')+'"><i>'+tkEsc(n)+'</i>'+tkEsc(v)+'</span>'},yes=function(k,c){return s.q.some(function(q){return q.k===k&&(c==null||q.c===c)&&pgTrue(R||{cnt:0},q)})};
+    pg.s.forEach(function(k){if(k.off) return;pgXd(k.q,add);pgEach(pgOnly(k.s||[]),function(s){pgXs(s,add);if(s.t==='fol') o.q.push({k:'f'})})});o.tilt=o.q.length>0;var was=!!(PGE.see&&PGE.see.tilt);PGE.see=o;if(was!==o.tilt) tiltNative();if(o.sen.length||o.stk.length||o.lean||o.pos.length) LG.nextAt=0;return o.q.length?o:null}
+  function pgeChips(){return pgeChips1()+qVaChips()}
+  function pgeChips1(){var s=pgeSee();if(!s) return '';var R=S.play&&S.play.pg&&S.play.seq===PGE.q.id?S.play.pg:null,out='',chip=function(n,v,on,no){out+='<span class="pge-c'+(on?' y':no?' no':'')+'"><i>'+tkEsc(n)+'</i>'+tkEsc(v)+'</span>'},yes=function(k,c){return s.q.some(function(q){return q.k===k&&(c==null||q.c===c)&&pgTrue(R||{cnt:0},q)})};
     s.sen.forEach(function(c){var A=tagOf(c),d=lgFresh(c),ty=d&&Array.isArray(d.dev)?d.dev[c%PER]|0:0,k=ty===61?'col':ty===62?'dist':s.q.some(function(q){return q.k==='dist'&&q.c===c})?'dist':'col';
       if(pgSenWhy([[k,c]])){chip(A,'no reading',false,true);return}var v=lgSen(c);if(!v) return;
       if(ty!==61) chip(A,v.d>=0?r1(v.d/10)+' cm':'far',yes('dist',c));
       if(ty!==62) chip(s.sen.length>1||ty===61?A+' colour':'Colour',v.c>=0&&v.c<LG_COL.length?LG_COL[v.c].toLowerCase():'none',yes('col',c))});
     s.stk.forEach(function(c){var A=tagOf(c),no=!!pgStkWhy(c);chip(A,no?'no reading':pgStuck(R||{},c)?'stuck':'not stuck',!no&&pgStuck(R||{},c),no)});
+    s.pos.forEach(function(c){var no=!!pgPosWhy(c);chip(tagOf(c),no?'no reading':lgFresh(c).pos[c%PER]+'\u00b0',false,no)});
     // the model: the LEGO hub's own tilt
     if(s.lean){var h=lgLean(),hw=!h?'':h.x<-PG_TILT?'left':h.x>PG_TILT?'right':h.y<-PG_TILT?'forward':h.y>PG_TILT?'back':'level';chip('Model',hw||'no reading',!!h&&yes('lean'),!h)}
     // the phone: against how it was held when the program started, or when the first reading came
@@ -5713,10 +5979,10 @@ try{
     var has=pgHas(q),l=has&&!on?pgLen(pgOf(q)):null,s=l?l.s/(q.speed||1):0;
     // build 357: paused, and how the last run of these same blocks ended when it was not the end or your own Stop
     var pz=on&&!!S.play.paused,lr=!on&&has&&!S.estop?runLast(q.id):null;if(lr&&(lr.k!=='fault'||lr.sg!==runSig(pgOf(q)))) lr=null;
-    var t=pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
+    var vc=!S.estop&&!!qVaChips(),t=on&&!pz&&!S.play.test&&vc?'<b>Running</b>':pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':l.w==='answer'?'Waits for your answer':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
     var of=on||S.estop?0:pgOffs(pgOf(q)),ch=has&&!S.estop?pgeChips():'';if(of){if(ch) ch+='<span class="pge-c"><i>Off</i>'+of+'</span>';else t+=' \u00b7 '+of+(of>1?' blocks off':' block off')}
     var dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,pz,t,ch,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
-    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('flt',!!lr);
+    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('flt',!!lr);el.classList.toggle('va',vc);
       var r=$('.pge-run',el);if(r._on!==on){r._on=on;r.innerHTML=pgeI(on?'square':'play')+(on?'<span class="b7-vh">Stop</span>':'Play');r.setAttribute('aria-label',on?'Stop':'Play');r.classList.toggle('stop',on)}r.disabled=dis;
       var pa=$('.pge-pa',el);if(pa.hidden===on) pa.hidden=!on;if(on&&pa._z!==pz){pa._z=pz;pa.innerHTML=pgeI(pz?'play':'pause')+(pz?'Go on':'Pause')}
       var ft=ch&&!on&&!lr?ch:pgeI(pz?'pause':on?'square':lr?'alert':'clock')+'<span>'+t+'</span>'+ch;$('.pge-foot',el).innerHTML=ft;$('.pge-ti',el).innerHTML=ch&&!on&&!lr?ch:(pz||lr?ft:'<span>'+t+'</span>'+ch);
@@ -5738,12 +6004,12 @@ try{
     K.forEach(function(k){window.addEventListener(k,eat,true)});window.addEventListener('pointerdown',off,true);tm=setTimeout(off,600)}
   function pgeList(f){var s=document.createElement('select');s.setAttribute('aria-label',f.ttl||'Choose');
     f.getOptions(false).forEach(function(q){var o=document.createElement('option'),c=+q[1];o.value=q[1];o.textContent=f.t_==='ch'&&c>=0?tagOf(c)+' \u00b7 '+tkName(c):f.un?q[0]+(f.name==='J'?pgeKind(q[1]):''):String(q[0]).charAt(0).toUpperCase()+String(q[0]).slice(1);s.appendChild(o)});
-    s.value=f.getValue();s.addEventListener('change',function(){if(PGE.ws) f.setValue(s.value)});feedback('tap');pkOpen(s)}
+    if(f.nm) qCmdRows(f,s);s.value=f.getValue();s.addEventListener('change',function(){if(PGE.ws&&!(f.nm&&qCmd(f,s.value))) f.setValue(s.value)});feedback('tap');pkOpen(s)}
   function pgeKind(v){try{return JSON.parse(v).some(function(e){return e[5]})?' \u00b7 Car':' \u00b7 Tank'}catch(_){return ''}}
-  function pgeTxt(f){if(!PGE.ws) return;var nt=f.getSourceBlock()&&f.getSourceBlock().type==='p_note',ttl=nt?'Note':'Message';feedback('tap');pkClose();var ov=document.createElement('div');ov.className='pk-ov';
+  function pgeTxt(f){if(!PGE.ws) return;var st=f.getSourceBlock()?f.getSourceBlock().type:'',nt=st==='p_note',xt=st==='x_t',ttl=nt?'Note':xt?'Text or number':'Message';feedback('tap');pkClose();var ov=document.createElement('div');ov.className='pk-ov';
     ov.innerHTML='<div class="pk-sh pgn" role="dialog" aria-modal="true" aria-label="'+ttl+'"><div class="pk-gr" aria-hidden="true"></div><h3>'+ttl+'</h3><input class="pgn-t" type="text" maxlength="30" autocomplete="off" aria-label="'+ttl+'"><button type="button" class="btn pri pgn-ok">Done</button></div>';
     var sh=ov.firstChild,inp=$('.pgn-t',sh);inp.value=f.getValue();var close=function(){ov.remove()};
-    inp.addEventListener('input',function(){if(PGE.ws) f.setValue(pgText(inp.value)||(nt?'Note':'Tap to go on'))});inp.addEventListener('focus',function(){inp.select()});inp.addEventListener('keydown',function(e){if(e.key==='Enter') close()});
+    inp.addEventListener('input',function(){if(PGE.ws) f.setValue(xt?inp.value.slice(0,30):pgText(inp.value)||(nt?'Note':'Tap to go on'))});inp.addEventListener('focus',function(){inp.select()});inp.addEventListener('keydown',function(e){if(e.key==='Enter') close()});
     ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.pgn-ok')) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)}
   // build 354: a servo's sheet goes over its own range, with the ends, the middle and halfway as quick values
   function pgeSvO(o,c){var r=pgSvR(c);if(!r) return o;var R=Math.round;return {t:o.t,sv:1,a:R(r.lo),b:R(r.hi),s:r.hi-r.lo>400?10:r.hi-r.lo>40?5:1,c:[r.lo,(r.lo+r.mid)/2,r.mid,(r.mid+r.hi)/2,r.hi].map(R).filter(function(v,i,l){return l.indexOf(v)===i})}}
@@ -5766,8 +6032,8 @@ try{
   // v: field texts · A channel in words · q the step as saved · C1, C2 its conditions in words. Each entry gives
   // n name, w what it does, h how it works, e an example, d what it needs.
   var PGI_ANY='Any hub.',PGI_LN='A LEGO Technic Hub or Move Hub: its own tilt sensor.',PGI_LG='A LEGO hub with a colour and distance sensor.',PGI_SK='A LEGO hub and a LEGO motor that knows its angle.',PGI_TL='The phone\'s own tilt sensor. Works with any hub.';
-  function pgiCond(q){if(!q) return '';return q.k==='tilt'?'the phone tilts '+['left','right','forward','back'][q.v]:q.k==='lean'?'the model leans '+['left','right','forward','back','any way'][q.v]:q.k==='stk'?tagOf(q.c)+' is stuck':q.k==='dist'?tagOf(q.c)+' reads '+(q.o?'over ':'under ')+q.v+' cm':q.k==='col'?tagOf(q.c)+' sees '+LG_COL[q.v].toLowerCase():'the count is '+q.v+' or more'}
-  function pgiNeed(l){var k=l.filter(Boolean).map(function(q){return q.k}),o=[];if(k.indexOf('dist')>=0||k.indexOf('col')>=0) o.push(PGI_LG);if(k.indexOf('stk')>=0) o.push(PGI_SK);if(k.indexOf('lean')>=0) o.push(PGI_LN);if(k.indexOf('tilt')>=0) o.push(PGI_TL);if(!k.length) return 'A sensor block inside it.';return o.join(' ')||PGI_ANY}
+  function pgiCond(q){if(!q) return '';return qK(q.k)?qW(q).replace(/^\((.*)\)$/,'$1'):q.k==='tilt'?'the phone tilts '+['left','right','forward','back'][q.v]:q.k==='lean'?'the model leans '+['left','right','forward','back','any way'][q.v]:q.k==='stk'?tagOf(q.c)+' is stuck':q.k==='dist'?tagOf(q.c)+' reads '+(q.o?'over ':'under ')+q.v+' cm':q.k==='col'?tagOf(q.c)+' sees '+LG_COL[q.v].toLowerCase():'the count is '+q.v+' or more'}
+  function pgiNeed(l){var k=[],o=[];l.forEach(function(x){pgXd(x,function(q){k.push({ptl:'tilt',sd:'dist',sc:'col',ang:'stk',mtl:'lean'}[q.k]||q.k)})});if(k.indexOf('dist')>=0||k.indexOf('col')>=0) o.push(PGI_LG);if(k.indexOf('stk')>=0) o.push(PGI_SK);if(k.indexOf('lean')>=0) o.push(PGI_LN);if(k.indexOf('tilt')>=0) o.push(PGI_TL);if(!k.length) return 'A sensor block inside it.';return o.join(' ')||PGI_ANY}
   function pgiDir(p){return p<0?'backward at '+(-p)+'%':p>0?'forward at '+p+'%':'at 0%, so it stands still'}
   var PGI_LAST='If another block uses the same channel meanwhile, the newest one wins.';
   var PGI_INFO={
@@ -5819,6 +6085,7 @@ try{
     var A=b.getField('C')?+b.getFieldValue('C')<0?'Every motor':tagOf(+b.getFieldValue('C'))+' '+tkName(+b.getFieldValue('C')):'';
     var o=f(v,A,q,pgiCond(q.q),pgiCond(q.r));if(b.hasDisabledReason('OFF')||b.getInheritedDisabled()) o.w='Turned off now, so the program skips it. '+o.w;if(b.isCollapsed()) o.w='Folded now: it runs just the same. Tap the block to open it. '+o.w;return o}
   function pgeInfoAll(){return Object.keys(PGI_INFO)}
+  Object.assign(PGI_INFO,qInfo());
   function pgeInfo(b){if(!PGE.ws) return;var o=pgiOf(b);if(!o) return;feedback('tap');pkClose();
     var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh pgn pgi" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><div class="pgi-b" tabindex="0"><div class="pgi-p pge" aria-hidden="true"></div><p></p><h4>How it works</h4><ol></ol><h4>Example</h4><p></p><h4>Needs</h4><p></p></div><button type="button" class="btn pri pgn-ok">Done</button></div>';
     var sh=ov.firstChild,ps=sh.querySelectorAll('.pgi-b > p');$('h3',sh).textContent=o.n;sh.setAttribute('aria-label','Info: '+o.n);ps[0].textContent=o.w;ps[1].textContent=o.e;ps[2].textContent=o.d;
@@ -5900,6 +6167,199 @@ try{
       var tk=recToTk(r);if(!tk.b.length){toast('Nothing moved in this recording.');return}
       var n={id:uid(),name:String(r.name||'Recording').slice(0,24),loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:tk.l,z:null,mk:[]},pg:cleanPg(pgConv({tk:tk,reps:1}))};
       C.seq.push(n);seqCur_=n.id;save();syncSeq();pgeOpen();toast('Program made from '+r.name+'.')})})();
+  /* ---------- build 359: the new blocks in the editor: made from the table in 01c-values.js ---------- */
+  // x_ blocks are the plain numbers and texts that sit in a box until another block takes their place
+  var QSH={n:'x_n','%':'x_p',s:'x_s',d:'x_d',t:'x_t'},QVAL=['Number','String'];
+  function qDefs(X){var B=X.B,T=qT();B.FlyoutButton.TEXT_MARGIN_X=16;B.FlyoutButton.TEXT_MARGIN_Y=16;B.FlyoutButton.BORDER_RADIUS=12;var box=function(t,f){B.Blocks[t]={init:function(){this.setStyle('k_note');this.appendDummyInput().appendField(f(),'V');this.setOutput(true,QVAL);var g=this.getSvgRoot&&this.getSvgRoot();if(g) g.classList.add('xn')}}};
+    box('x_n',function(){return new X.Num(0,-1e9,1e9,0,'',{t:'Number',a:-100,b:100,s:1,c:[0,1,5,10,100]})});
+    box('x_p',function(){return new X.Num(60,-100,100,1,'%',{t:'Power',a:-100,b:100,s:5,c:[-100,-50,0,50,100]})});
+    box('x_s',function(){return new X.Num(1,0,3600,0.01,' s',{t:'Time',a:0,b:10,s:0.1,c:[0.5,1,2,3,5]})});
+    box('x_d',function(){return new X.Num(90,-3600,3600,1,'\u00b0',{t:'Angle',a:-360,b:360,s:5,c:[-90,0,45,90,360]})});
+    box('x_t',function(){return new X.Txt('')});
+    var nm=function(of){var f=X.own(function(){return qOpts(of)},{va:'Variable',li:'List',ms:'Message',ar:'Box of your block',ab:'Box of your block'}[of],function(v){return v});f.nm=of;return f};
+    Object.keys(T).forEach(function(t){var d=T[t];B.Blocks[t]={init:function(){var b=this,F=[];b.setStyle('k_'+d.g);if(d.ic) F.push([X.icon(d.ic,d.g)]);
+      var put=function(i){F.forEach(function(f){i.appendField(f[0],f[1])});F=[];return i};
+      d.p.forEach(function(p){
+        if(p==='\n'){if(F.length) put(b.appendDummyInput());b.appendEndRowInput()}
+        else if(typeof p==='string') F.push([p]);
+        else if(p.f) F.push([X.drop(p.l,p.t),'O']);
+        else if(p.n) F.push([nm(p.of),'N']);
+        else if(p.c) F.push([X.ch({mot:pgeMot,all:pgeAll,sen:pgeSen,srv:pgeSrv}[p.c],p.c==='sen'?'Sensor port':p.c==='srv'?'Servo':''),'C']);
+        else if(p.j) F.push([X.own(pgeJoy,'Which joystick',pgeJoyTx),'J']);
+        else if(p.p) F.push([X.PP(p.p),'P']);
+        else put(b.appendValueInput(p.i.toUpperCase())).setCheck(p.s==='b'?'Boolean':QVAL)});
+      if(F.length) put(b.appendDummyInput());if(d.S) b.appendStatementInput('S');b.setInputsInline(true);
+      if(d.k) b.setOutput(true,d.b?'Boolean':QVAL);else X.chain(b);X.paint(b,d.g)}}});
+    B.Blocks.q_recv={init:function(){this.setStyle('k_start');this.appendDummyInput().appendField(X.icon('radio','start')).appendField('when I receive').appendField(nm('ms'),'N');this.setNextStatement(true);X.paint(this,'start')}};
+    // an own block: its "define" row, and the block that runs it
+    B.Blocks.x_a={init:function(){this.setStyle('k_mine');this.appendDummyInput().appendField(new B.FieldLabel(''),'T');this.setOutput(true,'Arg');X.paint(this,'mine');var g=this.getSvgRoot&&this.getSvgRoot();if(g) g.classList.add('xa')},
+      saveExtraState:function(){return this.d_||{n:'',k:'n'}},loadExtraState:function(s){this.d_=s;this.setFieldValue(s.n,'T');if(s.k==='b') this.setOutputShape(1)}};
+    var st=function(shape){return {saveExtraState:function(){return JSON.parse(JSON.stringify(this.d_||{id:'',n:'my block',a:[]}))},loadExtraState:function(s){this.d_=JSON.parse(JSON.stringify(s));shape(this,this.d_)}}};
+    B.Blocks.q_def=Object.assign({init:function(){this.setStyle('k_mine');this.appendDummyInput('T').appendField(X.icon('blocks','mine')).appendField('define').appendField(new B.FieldLabel(''),'M');this.setInputsInline(true);this.setNextStatement(true);X.paint(this,'mine');this.isDuplicatable=function(){return false}}},
+      st(function(b,s){b.setFieldValue(s.n,'M');s.a.forEach(function(a,i){b.appendValueInput('H'+i).setCheck('Arg').connection.setShadowState({type:'x_a',extraState:{n:a.n,k:a.k}})});b.appendDummyInput('Z').appendField(X.icon('pencil','mine'))}));
+    B.Blocks.q_call=Object.assign({init:function(){this.setStyle('k_mine');this.appendDummyInput('T').appendField(X.icon('blocks','mine')).appendField(new B.FieldLabel(''),'M');this.setInputsInline(true);X.chain(this);X.paint(this,'mine')}},
+      st(function(b,s){b.setFieldValue(s.n,'M');s.a.forEach(function(a,i){b.appendValueInput('A'+i).setCheck(a.k==='b'?'Boolean':QVAL).appendField(a.n)})}))}
+
+  // ---- saved steps and values <-> blocks ----
+  function qShadow(s,v){return {type:QSH[s],fields:{V:s==='t'?qTx(v):qN(v)}}}
+  function qSlot(s,v,def,cond){if(s==='b') return v&&typeof v==='object'?{block:cond(v)}:null;return v&&typeof v==='object'?{shadow:qShadow(s,def),block:cond(v)}:{shadow:qShadow(s,v==null?def:v)}}
+  function qRowJ(d,q,w,cond){var j={type:d.y,fields:{},inputs:{}};d.p.forEach(function(p){
+      if(p.f) j.fields.O=String(q.o==null?p.l[0][1]:q.o);else if(p.n) j.fields.N=q.n||qOpts(p.of)[0][1];else if(p.c){if(q.c!=null) j.fields.C=String(q.c)}else if(p.j){if(q.j) j.fields.J=JSON.stringify(q.j)}else if(p.p) j.fields.P=q.p||p.p;
+      else if(p.i){var s=qSlot(p.s,w?w[p.i]:undefined,p.v,cond);if(s) j.inputs[p.i.toUpperCase()]=s}});return j}
+  function qXJ(q,cond){return qRowJ(qK(q.k),q,q,cond)}
+  function qCallJ(q,cond){var df=qDf(q.id),a=df?df.a:Object.keys(q.w).map(function(i){var v=q.w[i];return {i:i,n:'?',k:v===null||(v&&typeof v==='object'&&(!qK(v.k)||qK(v.k).b))?'b':'t'}});
+    var j={type:'q_call',extraState:{id:q.id,n:df?df.n:q.n,a:a},inputs:{}};a.forEach(function(z,i){var s=qSlot(z.k,q.w?q.w[z.i]:undefined,z.k==='n'?1:'',cond);if(s) j.inputs['A'+i]=s});return j}
+  function qInV(b,name,yes,at){var t=b.getInputTargetBlock(name);if(!t) return yes?null:0;if(/^x_/.test(t.type)) return t.getFieldValue('V');return at[t.id]=pgeCq(t,at)}
+  function qFill(d,b,o,w,at){d.p.forEach(function(p){if(p.f) o.o=+b.getFieldValue('O');else if(p.n) o.n=b.getFieldValue('N');else if(p.c) o.c=+b.getFieldValue('C');else if(p.p) o.p=+b.getFieldValue('P');
+      else if(p.j){try{o.j=JSON.parse(b.getFieldValue('J'))}catch(_){}o.j=o.j||pgDrives()[0]}else if(p.i) w[p.i]=qInV(b,p.i.toUpperCase(),p.s==='b',at)});return o}
+  function qRead(b,at){var d=qT()[b.type],o={k:d.k};return qFill(d,b,o,o,at||{})}
+  function qReadRow(b,at){var o;if(b.type==='q_call'){o={t:'call',id:b.d_.id,n:b.d_.n,w:{}};b.d_.a.forEach(function(z,i){o.w[z.i]=qInV(b,'A'+i,z.k==='b',at)});return o}
+    var d=qT()[b.type];o={t:d.t};if(qIn(d).length) o.w={};return qFill(d,b,o,o.w,at)}
+
+  // ---- names: variables, lists, messages and own blocks of the program on the screen ----
+  function qOpen(pg){PGE.cur='';PGE.va0=null;PGE.nm={va:(pg.va||[]).slice(),li:(pg.li||[]).slice(),ms:[]};PGE.df={};pg.s.forEach(function(k){if(k.h===4) PGE.df[k.id]={id:k.id,n:k.n,a:k.a}})}
+  function qBl(f){return PGE.ws?PGE.ws.getAllBlocks(false).filter(f):[]}
+  function qFields(of){var o=[];qBl(function(b){return b.type.charAt(0)==='q'}).forEach(function(b){var f=b.getField('N');if(f&&f.nm===of) o.push(f)});return o}
+  function qUsed(of){var o=((PGE.nm||{})[of]||[]).slice();qFields(of).forEach(function(f){var v=f.getValue();if(v&&o.indexOf(v)<0) o.push(v)});return o}
+  function qDfs(){return PGE.ws?qBl(function(b){return b.type==='q_def'&&b.d_}).map(function(b){return b.d_}):Object.keys(PGE.df||{}).map(function(k){return PGE.df[k]})}
+  function qDf(id){return qDfs().concat(Object.keys(PGE.df||{}).map(function(k){return PGE.df[k]})).filter(function(d){return d.id===id})[0]||null}
+  function qOpts(of){var l;if(of==='ar'||of==='ab'){l=[];qDfs().forEach(function(d){d.a.forEach(function(a){if((a.k==='b')===(of==='ab')&&l.indexOf(a.n)<0) l.push(a.n)})})}else l=qUsed(of);
+    return (l.length?l:[qFirst(of)]).map(function(n){return [n,n]})}
+  var QCMD={n:'\u0001n',r:'\u0001r',d:'\u0001d'},QWD={va:'variable',li:'list',ms:'message'};
+  function qCmdRows(f,s){if(!QWD[f.nm]) return;var w=QWD[f.nm];[[QCMD.n,'New '+w+'\u2026'],[QCMD.r,'Rename this '+w+'\u2026']].concat(f.nm==='ms'?[]:[[QCMD.d,'Delete this '+w]]).forEach(function(q){var o=document.createElement('option');o.value=q[0];o.textContent=q[1];s.appendChild(o)})}
+  function qCmd(f,v){if(v===QCMD.n){qNew(f.nm,f);return true}if(v===QCMD.r){qRename(f);return true}if(v===QCMD.d){qDrop(f);return true}return false}
+  function qSheet(ttl,cls){feedback('tap');pkClose();var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh pgn'+(cls?' '+cls:'')+'" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><div class="qs-b"></div><p class="qs-e" role="alert"></p><button type="button" class="btn pri pgn-ok">Done</button></div>';
+    var sh=ov.firstChild,close=function(){ov.remove()};$('h3',sh).textContent=ttl;sh.setAttribute('aria-label',ttl);ov.addEventListener('click',function(e){if(e.target===ov) close()});return {ov:ov,sh:sh,in:$('.qs-b',sh),err:function(t){$('.qs-e',sh).textContent=t},close:close,show:function(ok){$('.pgn-ok',sh).addEventListener('click',ok);document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)}}}
+  function qNameSheet(ttl,val,taken,cb){var s=qSheet(ttl);s.in.innerHTML='<input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name">';var i=$('input',s.in);i.value=val;
+    var ok=function(){var n=qName(i.value);if(!n){s.err('Type a name first.');return}if(n!==val&&taken.some(function(t){return t.toLowerCase()===n.toLowerCase()})){s.err('There is already one with that name.');return}s.close();if(n!==val||!val) cb(n)};
+    i.addEventListener('keydown',function(e){if(e.key==='Enter') ok()});s.show(ok);setTimeout(function(){try{i.focus();i.select()}catch(_){}},60)}
+  function qNew(of,f){qNameSheet('New '+QWD[of],'',qUsed(of),function(n){if(!PGE.ws) return;PGE.nm[of].push(n);if(f&&!f.getSourceBlock().isDeadOrDying()) f.setValue(n);qFly();pgeSave();if(!f) toast((of==='li'?'List':'Variable')+' \u201c'+n+'\u201d made.',2500)})}
+  function qRename(f){var of=f.nm,old=f.getValue();qNameSheet('Rename '+QWD[of],old,qUsed(of),function(n){if(!PGE.ws) return;var E=Blockly.Events,g=E.getGroup();E.setGroup(true);try{qFields(of).forEach(function(x){if(x.getValue()===old) x.setValue(n)})}finally{E.setGroup(g)}
+    PGE.nm[of]=PGE.nm[of].map(function(x){return x===old?n:x});qFly();pgeSave()})}
+  function qDrop(f){var of=f.nm,n=f.getValue(),u=qFields(of).filter(function(x){return x.getValue()===n});
+    if(u.length>1||(u[0]&&u[0]!==f)){toast('\u201c'+n+'\u201d is used in '+u.length+' blocks. Delete those blocks first, or choose another '+QWD[of]+' in them.',5000);return}
+    PGE.nm[of]=PGE.nm[of].filter(function(x){return x!==n});var o=qUsed(of).filter(function(x){return x!==n});if(o.length) f.setValue(o[0]);else{f.getSourceBlock().dispose(true)}qFly();pgeSave()}
+  function qFly(){try{var t=PGE.ws&&PGE.ws.getToolbox();if(t&&t.getSelectedItem&&t.getSelectedItem()) t.refreshSelection()}catch(e){mk6Err('Blocks list',e)}}
+
+  // ---- making and changing an own block ----
+  function qDefEd(b){var d=b?JSON.parse(JSON.stringify(b.d_)):{id:uid(),n:'',a:[]},s=qSheet(b?'Change your block':'Make a block','qsd'),W={n:'Number',t:'Text',b:'Yes or no'};
+    s.in.innerHTML='<label class="qs-l">Name</label><input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name of the block" placeholder="lift the arm"><label class="qs-l">Boxes to fill in</label><div class="qs-r"></div><div class="pgn-c"><button type="button" data-k="n">+ Number</button><button type="button" data-k="t">+ Text</button><button type="button" data-k="b">+ Yes or no</button></div>';
+    var i=$('.pgn-t',s.in),R=$('.qs-r',s.in);i.value=d.n;
+    var rows=function(){R.innerHTML=d.a.length?'':'<p class="qs-0">None. The block then does the same each time.</p>';d.a.forEach(function(a,k){var r=document.createElement('div');r.className='qs-i';r.innerHTML='<input class="pgn-t" type="text" maxlength="20" autocomplete="off"><span>'+W[a.k]+'</span><button type="button" class="pge-ib" aria-label="Take this box out">'+pgeI('trash')+'</button>';
+        var x=$('input',r);x.value=a.n;x.setAttribute('aria-label',W[a.k]+' '+(k+1));x.addEventListener('input',function(){a.n=x.value});$('button',r).addEventListener('click',function(){d.a.splice(k,1);feedback('tap');rows()});R.appendChild(r)});
+      [].forEach.call(s.in.querySelectorAll('.pgn-c button'),function(z){z.disabled=d.a.length>=6})};
+    $('.pgn-c',s.in).addEventListener('click',function(e){var z=e.target.closest('button');if(!z||z.disabled) return;var k=z.getAttribute('data-k'),base={n:'number',t:'text',b:'yes'}[k],n=base,c=2;while(d.a.some(function(a){return a.n.trim().toLowerCase()===n})) n=base+' '+c++;d.a.push({i:uid().slice(-9),n:n,k:k});feedback('tap');rows();R.lastChild.scrollIntoView({block:'nearest'})});
+    rows();s.show(function(){var n=qName(i.value),seen={},bad='';if(!n){s.err('Give the block a name first.');return}
+      if(qDfs().some(function(x){return x.id!==d.id&&x.n.toLowerCase()===n.toLowerCase()})){s.err('You already have a block with that name.');return}
+      d.a.forEach(function(a){a.n=qName(a.n);var l=a.n.toLowerCase();if(!l) bad='Give every box a name.';else if(seen['$'+l]) bad='Two boxes have the same name.';seen['$'+l]=1});if(bad){s.err(bad);return}
+      d.n=n;s.close();if(!PGE.ws) return;if(b) qDefPut(d);else qDefNew(d)})}
+  function qLow(){var low=0;PGE.ws.getTopBlocks(false).forEach(function(x){var p=x.getRelativeToSurfaceXY();low=Math.max(low,p.y+x.getHeightWidth().height)});return low}
+  function qDefNew(d){var b=Blockly.serialization.blocks.append({type:'q_def',extraState:d,x:10,y:qLow()+34},PGE.ws,{recordUndo:true});PGE.ws.hideChaff();pgeSave();pgeShow(b);toast('Put blocks under \u201cdefine '+d.n+'\u201d. The block that runs them is in Mine.',4500)}
+  // a changed block: every block that runs it gets the new name and boxes; what was in the boxes that stay is kept
+  function qDefPut(d){pgeSave();var pg=pgeRead(PGE.ws).pg,k=pg.s.filter(function(x){return x.h===4&&x.id===d.id})[0];if(!k) return;var ren={};k.a.forEach(function(a){d.a.forEach(function(z){if(z.i===a.i&&z.n!==a.n) ren['$'+a.n]=z.n})});
+    pgEach(k.s,function(q){pgXs(q,function(x){if((x.k==='arg'||x.k==='argb')&&ren['$'+x.n]) x.n=ren['$'+x.n]})});k.n=d.n;k.a=d.a;
+    pg.s.forEach(function(s){pgEach(s.s,function(q){if(q.t==='call'&&q.id===d.id){q.n=d.n;var w={};d.a.forEach(function(a){w[a.i]=q.w[a.i]!==undefined?q.w[a.i]:a.k==='b'?null:a.k==='n'?1:''});q.w=w}})});
+    var x=PGE.ws.scrollX,y=PGE.ws.scrollY;PGE.q.pg=cleanPg(pg);save();pgeDrop();pgeBuild(PGE.q.pg);PGE.ws.scroll(x,y);pgtPaint()}
+
+  // ---- the groups along the bottom ----
+  function qTb(t,o,off){var d=qT()[t],j=d?qRowJ(d,o||{},null,null):{type:t};j.kind='block';if(off) j.disabledReasons=['NOHUB'];return j}
+  function qCats(cats,lego,srv){var add=function(i,l){cats[i].contents=cats[i].contents.concat(l)},lb=function(t){return {kind:'label',text:t}},q=function(t,o){return qTb(t,o)};
+    add(0,[{kind:'block',type:'q_recv',fields:{N:qOpts('ms')[0][1]}},q('q_msg',{o:0}),q('q_msg',{o:1})]);
+    add(1,[lb('Boxes that take other blocks:'),q('q_set'),q('q_run'),q('q_drv'),q('q_turn'),qTb('q_srv',null,!srv)]);
+    add(3,[q('q_endt',{o:1}),q('q_endt',{o:2}),lb('Boxes that take other blocks:'),q('q_wait'),q('q_rep')]);
+    var L=['q_sd','q_sc','q_ang','q_mtl'],vals=['q_ask','q_ans','q_timer','q_tmr'].map(function(t){return q(t)}).concat([q('q_now',{o:4}),q('q_days'),q('q_ptl'),q('q_pow'),q('q_num')]),S=cats[4].contents;
+    if(lego) add(4,[lb('Values:')].concat(L.map(function(t){return q(t)}),vals));else cats[4].contents=S.slice(0,1).concat(vals,S.slice(1),L.map(function(t){return qTb(t,null,true)}));
+    cats[5].contents=[0,1,2,3].map(function(o){return q('q_op',{o:o})}).concat([q('q_rnd'),q('q_cmp',{o:2}),q('q_cmp',{o:0}),q('q_cmp',{o:1}),q('q_and',{o:0}),q('q_and',{o:1}),q('q_not'),q('q_join'),q('q_let'),q('q_len'),q('q_has'),q('q_mod'),q('q_round'),q('q_fn',{o:3})]);
+    cats[6]={kind:'category',name:cats[6].name,colour:cats[6].colour,custom:'QDATA'};cats[7]={kind:'category',name:cats[7].name,colour:cats[7].colour,custom:'QMINE'};return cats}
+  function qWs(ws){
+    ws.registerButtonCallback('qva',function(){pgeOwn();qNew('va')});ws.registerButtonCallback('qli',function(){pgeOwn();qNew('li')});ws.registerButtonCallback('qdf',function(){pgeOwn();qDefEd()});
+    var names=function(t,of){return qOpts(of).map(function(o){return qTb(t,{n:o[1]})})},btn=function(t,k){return {kind:'button',text:t,callbackkey:k}};
+    ws.registerToolboxCategoryCallback('QDATA',function(){return [btn('Make a variable','qva')].concat(names('q_var','va'),['q_vset','q_vadd'].map(function(t){return qTb(t)}),[qTb('q_vsee',{o:1}),qTb('q_vsee',{o:0}),btn('Make a list','qli')],names('q_list','li'),
+      ['q_ladd','q_ldel','q_lclr','q_lins','q_lrep','q_item','q_idx','q_llen','q_lhas'].map(function(t){return qTb(t)}),[qTb('q_lsee',{o:1}),qTb('q_lsee',{o:0})])});
+    ws.registerToolboxCategoryCallback('QMINE',function(){var l=[btn('Make a block','qdf')],d=qDfs();if(!d.length) l.push({kind:'label',text:'Give a row of blocks its own name, then use it as one block.'});
+      d.forEach(function(x){var j=qCallJ({id:x.id,n:x.n,w:{}});j.kind='block';l.push(j)});if(d.some(function(x){return x.a.length})) l.push({kind:'label',text:'Inside \u201cdefine\u201d:'});
+      [['ar','q_arg'],['ab','q_argb']].forEach(function(k){if(d.some(function(x){return x.a.some(function(a){return (a.k==='b')===(k[0]==='ab')})})) qOpts(k[0]).forEach(function(o){l.push(qTb(k[1],{n:o[1]}))})});return l})}
+  // where a block that was only tapped goes: a yes/no block into the first empty place, a value into the block that was used last
+  function qHole(b){var ws=PGE.ws,ck=b.outputConnection.getCheck()||[],yes=ck.indexOf('Boolean')>=0,V=Blockly.inputs.inputTypes.VALUE;
+    var free=function(x){if(!x||x===b||x.isShadow()||x.type==='q_def'||x.hasDisabledReason('OFF')||x.getInheritedDisabled()||x.getRootBlock()===b||pgeVis(x).isCollapsed()) return null;
+      var i=x.inputList.filter(function(i){if(i.type!==V||!i.connection) return false;var c=i.connection.getCheck()||[],t=i.connection.targetBlock();return yes?c.indexOf('Boolean')>=0&&!t:c.indexOf('Number')>=0&&t&&t.isShadow()})[0];return i?i.connection:null};
+    if(yes){var l=ws.getAllBlocks(true);for(var i=0;i<l.length;i++){var h=free(l[i]);if(h) return h}return null}
+    for(var x=PGE.cur&&ws.getBlockById(PGE.cur);x;x=x.outputConnection?x.getParent():null){var c=free(x);if(c) return c}return null}
+  function qSay(b){var l=[];b.inputList.forEach(function(i){i.fieldRow.forEach(function(f){if(f instanceof Blockly.FieldLabel||f.EDITABLE) l.push(f.getText())})});return l.join(' ').slice(0,28)}
+
+  // ---- live values under the blocks ----
+  function qSee(c,o){if(c.k==='sd'||c.k==='sc'){if(o.sen.indexOf(c.c)<0) o.sen.push(c.c)}else if(c.k==='ang'){if(o.pos.indexOf(c.c)<0) o.pos.push(c.c)}else if(c.k==='mtl') o.lean=true;else if(c.k!=='ptl') return;o.q.push({k:'f'})}
+  function qVaChips(){var q=PGE.q,on=S.play&&S.play.pg&&q&&S.play.seq===q.id;if(on) PGE.va0=S.play.pg;var R=PGE.va0;if(!R||!R.vn) return '';var cut=function(t,n){return t.length>n?t.slice(0,n-1)+'\u2026':t},o='';
+    R.vn.v.forEach(function(n){if(!R.hid['v'+n]) o+='<span class="pge-c"><i>'+tkEsc(cut(n,12))+'</i>'+tkEsc(cut(qTx(qVar(R,n)),12))+'</span>'});
+    R.vn.l.forEach(function(n){if(R.hid['l'+n]) return;var l=R.li[n]||[];o+='<span class="pge-c"><i>'+tkEsc(cut(n,12))+' ('+l.length+')</i>'+tkEsc(cut(l.slice(0,8).map(qTx).join(', '),18))+'</span>'});return o}
+
+  // ---- "ask and wait": the bar with a box to type in; Stop is always beside it ----
+  function qAskBar(b,th){if(!b){b=document.createElement('div');b.id='pgBar';b.className='ak';b._ak=true;b.setAttribute('role','alertdialog');b.setAttribute('aria-label','The program asks something');
+      b.innerHTML='<span class="i">'+pgeI('ask')+'</span><span class="t"><b></b><small></small></span><span class="r"><input type="text" maxlength="60" autocomplete="off" aria-label="Your answer" placeholder="Your answer"><button type="button" class="s" aria-label="Stop the program">'+pgeI('square')+'</button><button type="button" class="c">OK</button></span>';
+      var go=function(){if(!S.play||!S.play.pg) return;noteInput();var i=$('input',b);pgAnswer(S.play.pg,i.value);try{i.blur()}catch(_){}feedback('tap');b.remove();pgBar();pgtPaint();if(PGE.el) pgePaint()};
+      b.addEventListener('click',function(e){var x=e.target.closest('button');if(!x||!S.play) return;if(x.classList.contains('s')){noteInput();stopPlay(true);feedback('ok');pgtPaint();if(PGE.el) pgePaint()}else go()});
+      $('input',b).addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter') go()});document.body.appendChild(b);feedback('tap')}
+    if(b._th!==th){b._th=th;$('input',b).value='';$('b',b).textContent=th.ak||'Type an answer';$('small',b).textContent=(S.play.rec.name||'Program')+' is asking'}}
+
+  // ---- Info of every new block ----
+  function qInfo(){var ANY='Any hub.',NEXT='The next block starts straight away.',BX='Tap a box to type in it, or drag a round block into it.',DROP='Drag it into a number or text box of another block.',YES='Put it in if, until, repeat until or when.',RUN='Every run starts with variables at 0 and lists empty.',LG='A LEGO hub with a colour and distance sensor.',NOR='Without a reading the program does not start, or stops.';
+    var w=function(q,k){return qW(q.w?q.w[k]:q[k])},need=function(q){var l=[];if(q.w) Object.keys(q.w).forEach(function(k){l.push(q.w[k])});else if(q.k) l.push(q);return l.some(function(x){return x&&typeof x==='object'})?pgiNeed(l):ANY},big='An impossible number, such as one divided by 0, counts as 0 here.';
+    return {
+    q_recv:function(v){return {n:'when I receive',w:'Starts its own blocks when a message is sent.',h:['It listens while the program runs.','When a broadcast block sends \u201c'+v.N+'\u201d, the blocks under it run once.','If they are still running, they start again from the top.','A program with only this start does nothing: something must send the message.'],e:'when I receive lift: C1 40% 1 s.',d:ANY}},
+    q_msg:function(v,A,q){return {n:'broadcast',w:'Sends a message to the \u201cwhen I receive\u201d scripts.',h:['It sends \u201c'+q.n+'\u201d to every \u201cwhen I receive '+q.n+'\u201d in this program, and in programs it runs.',q.o?'It waits until all of those scripts have finished. Then the next block starts.':NEXT+' The other scripts run beside it.','If a script is still running, it starts again from the top.'],e:'drive forward 60% 2 s, broadcast lift and wait, drive back 60% 2 s.',d:ANY}},
+    q_set:function(v,A,q){return {n:'keep, with a value',w:'Turns a channel on at a power you can work out.',h:[A+' goes to '+w(q,'a')+(typeof q.w.a==='object'?', worked out once, as the block runs':'%')+'.',BX,'Less than -100 or more than 100 is cut off there. '+big,'It stays on until a stop block, another block for the same channel, or the end. To follow a changing value, put it in \u201crepeat until stopped\u201d.'],e:'repeat until stopped: keep A1 (phone tilt left/right \u00d7 3).',d:need(q)}},
+    q_run:function(v,A,q){return {n:'motor for a time, with values',w:'Runs one motor. Power and time can be worked out.',h:[A+' runs at '+w(q,'a')+(typeof q.w.a==='object'?'':'%')+' for '+w(q,'b')+(typeof q.w.b==='object'?' seconds':' s')+'.',BX,'Both are worked out once, as the block starts. Power stays between -100 and 100. A time of 0 or less skips the block.','Then it stops, and the next block starts.'],e:'A1 (speed) 2 s, change speed by 10.',d:need(q)}},
+    q_drv:function(v,A,q){return {n:'drive, with values',w:'Drives the wheels. Power and time can be worked out.',h:['It takes the motors of the joystick you chose: '+v.J+'.','They go '+v.O+' at '+w(q,'a')+' for '+w(q,'b')+', worked out once, as the block starts.',BX,'A power below 0 goes the other way. A time of 0 or less skips the block.'],e:'drive forward 50% (distance \u00f7 20) s.',d:need(q)}},
+    q_turn:function(v,A,q){return {n:'turn by degrees, with a value',w:'Turns a LEGO motor by an angle you can work out.',h:[A+' turns '+w(q,'a')+(typeof q.w.a==='object'?' degrees':'\u00b0')+', at up to '+v.P+'. Below 0 it turns backward.','For whole turns, multiply by 360.','The LEGO hub measures the angle itself and stops there. Then the next block starts.'],e:'turn A1 (turns \u00d7 360)\u00b0 40%.',d:'A LEGO hub and a LEGO motor that knows its angle.'}},
+    q_srv:function(v,A,q){return {n:'servo, with a value',w:'Turns a servo to a place you can work out.',h:[A+' turns to '+w(q,'a')+(typeof q.w.a==='object'?' degrees':'\u00b0')+', inside its own range.',NEXT+' Put a wait after it to give the servo time.','It holds until another block for the same servo, or \u201cstop all motors\u201d.'],e:'servo to (phone tilt left/right).',d:'A Mi hub with a servo, or a LEGO motor set to Servo. Not Mould King 6.0: that hub only takes power, not a position.'}},
+    q_wait:function(v,A,q){return {n:'wait, with a value',w:'Waits a time you can work out.',h:['The program waits '+w(q,'a')+' seconds here.',BX,'0 or less does not wait. An hour is the most.','Then the next block starts.'],e:'wait (pick random 1 to 5) s.',d:need(q)}},
+    q_rep:function(v,A,q){return {n:'repeat, with a value',w:'Repeats the blocks inside it a number of times you can work out.',h:['The number, '+w(q,'a')+', is worked out once, before the first round.',BX,'It is rounded to a whole number. 0 or less skips the blocks inside, and 9999 is the most.','Then the block under it starts.'],e:'repeat (laps) times: drive forward 60% 2 s.',d:need(q)}},
+    q_endt:function(v,A,q){return {n:q.o===2?'stop other scripts':'stop this script',w:q.o===2?'Ends every other row of blocks.':'Ends only the row this block is in.',h:q.o===2?['All other rows that run now end. Their timed motors stop.','What a keep block turned on stays on. Use \u201cstop all motors\u201d for that.','\u201cwhen\u201d and \u201cwhen I receive\u201d go on listening.',NEXT]:['This row ends here. Other rows go on.','In one of your own blocks only that block ends, and the row that used it goes on.','What a keep block turned on stays on until the program ends.','To end everything, use \u201cend the program\u201d.'],e:q.o===2?'when tilts back: stop other scripts, stop all motors.':'if D1 under 10 cm: stop this script.',d:ANY}},
+    q_ask:function(v,A,q){return {n:'ask and wait',w:'Asks you something and waits for your answer.',h:['A bar shows \u201c'+w(q,'a')+'\u201d with a box to type in, OK and a red Stop.','The program waits as long as you like. What a keep block turned on stays on.','Tap OK and what you typed is in the \u201canswer\u201d block.'],e:'ask How fast? and wait, keep A1 (answer).',d:ANY}},
+    q_ans:function(){return {n:'answer',w:'What you typed last for \u201cask and wait\u201d.',h:['It is empty until you answer something. As a number, empty is 0.',DROP],e:'keep A1 (answer).',d:ANY}},
+    q_timer:function(){return {n:'timer',w:'Seconds since the program started.',h:['It starts at 0 when you tap Play, and again at \u201creset timer\u201d.','It stands still while the program is paused.',DROP],e:'until timer > 10, stop all motors.',d:ANY}},
+    q_tmr:function(){return {n:'reset timer',w:'Puts the timer back to 0.',h:['The timer starts again from 0.',NEXT],e:'reset timer, until D1 under 10 cm, set lap to (timer).',d:ANY}},
+    q_now:function(v){return {n:'current date and time',w:'The '+v.O+' now, from the phone\u2019s clock.',h:['It gives the '+v.O+' as a number.','Months go from 1 to 12. Days of the week go from 1, Sunday, to 7, Saturday.',DROP],e:'if current hour > 18: F1 60% on 5 s.',d:ANY}},
+    q_days:function(){return {n:'days since 2000',w:'Days since 1 January 2000.',h:['It has parts of a day too: half a day is 0.5.','Take one from another to measure a long time.',DROP],e:'set start to (days since 2000).',d:ANY}},
+    q_num:function(){return {n:'count, as a number',w:'The count that \u201ccount +1\u201d and \u201cset count\u201d change.',h:['It is 0 each time you tap Play.',DROP],e:'keep A1 (count \u00d7 10).',d:ANY}},
+    q_ptl:function(v,A,q){return {n:'phone tilt, as a number',w:'How far the phone tilts '+v.O+', in degrees.',h:['How you hold the phone when you tap Play counts as 0.',q.o?'Forward is above 0, back is below 0.':'Right is above 0, left is below 0.',DROP,'If the tilt reading is lost, the program stops.'],e:'repeat until stopped: keep A1 (phone tilt forward/back \u00d7 3).',d:'The phone\u2019s own tilt sensor. Works with any hub.'}},
+    q_pow:function(v,A){return {n:'power of a channel',w:'The power this program gives a channel now.',h:['It gives '+A+' as a number from -100 to 100. 0 is off.','It is what the program asks for, not a measured speed.',DROP],e:'if power of A1 > 0: F1 on 1 s.',d:ANY}},
+    q_sd:function(v,A,q){return {n:'distance, as a number',w:'How far something is from the sensor, in cm.',h:['The sensor on '+tagOf(q.c)+' measures the distance in front of it.','With nothing in front it gives '+Q_FAR+'.',DROP,NOR],e:'keep A1 (distance D1 \u00d7 4): slower as the wall comes closer.',d:LG}},
+    q_sc:function(v,A,q){return {n:'colour, as text',w:'The name of the colour the sensor sees.',h:['The sensor on '+tagOf(q.c)+' gives a word such as red, blue or black, or none.','Compare it with =, or add it to a list.',NOR],e:'add (colour D1) to bricks.',d:LG}},
+    q_ang:function(v,A){return {n:'angle of a motor',w:'Where a LEGO motor stands, in degrees.',h:['It gives the angle of '+A+' that the hub reports. One whole turn is 360.','It goes on counting past 360, and below 0 when the motor turns back.',DROP,NOR],e:'until angle of A1 > 720, stop A1.',d:'A LEGO hub and a LEGO motor that knows its angle.'}},
+    q_mtl:function(v,A,q){return {n:'model tilt, as a number',w:'How far the model leans '+v.O+', in degrees.',h:['The LEGO hub in the model measures it. Level is 0.',q.o?'Front down is above 0, front up is below 0.':'Right is above 0, left is below 0.',DROP,NOR],e:'if model tilt forward/back < -20: stop all motors.',d:'A LEGO Technic Hub or Move Hub: its own tilt sensor.'}},
+    q_op:function(v,A,q){return {n:['add','subtract','multiply','divide'][q.o],w:'Works out '+qW(q).replace(/^\(|\)$/g,'')+'.',h:['Both boxes can hold a number or another round block.','Tap the sign to change it to +, \u2212, \u00d7 or \u00f7.','Text that is not a number counts as 0.','Dividing by 0 gives Infinity. A motor or a wait takes that as 0, so nothing runs away.'],e:'keep A1 (speed + 10).',d:need(q)}},
+    q_rnd:function(v,A,q){return {n:'pick random',w:'A new random number each time.',h:['It picks a number from '+w(q,'a')+' to '+w(q,'b')+', both included.','With two whole numbers you get a whole number. With a part, such as 0.5, you get parts too.',DROP],e:'wait (pick random 1 to 5) s.',d:need(q)}},
+    q_cmp:function(v,A,q){return {n:['less than','equal to','greater than'][q.o],w:'Is true when '+qW(q).replace(/^\(|\)$/g,'')+'.',h:['Two numbers are compared as numbers. Anything else is compared as text, and capitals do not matter.','Tap the sign to change it to <, = or >.',YES],e:'until (timer > 10).',d:need(q)}},
+    q_and:function(v,A,q){return {n:q.o?'or':'and',w:q.o?'Is true when one of the two is true, or both.':'Is true only when both are true.',h:['Put a yes/no block in each place. An empty place counts as not true.','Tap the word to change it to and, or or.',YES],e:'if (timer > 5) and (tilts left): stop all motors.',d:need(q)}},
+    q_not:function(v,A,q){return {n:'not',w:'Turns yes into no, and no into yes.',h:['It is true while the block inside is not true. Empty, it is true.',YES],e:'until not (tilts forward).',d:need(q)}},
+    q_has:function(v,A,q){return {n:'contains',w:'Is true when a text has another text in it.',h:['It looks for '+w(q,'b')+' in '+w(q,'a')+'. Capitals do not matter.',YES],e:'if (answer) contains fast: keep A1 90%.',d:need(q)}},
+    q_mod:function(v,A,q){return {n:'mod, the rest',w:'What is left after dividing.',h:['It divides '+w(q,'a')+' by '+w(q,'b')+' and gives what is left: 10 mod 3 is 1.','mod 2 tells even (0) from odd (1).',DROP],e:'if (lap mod 2) = 0: F1 blink 1 s.',d:need(q)}},
+    q_round:function(v,A,q){return {n:'round',w:'Makes a whole number.',h:['It rounds '+w(q,'a')+' to the nearest whole number. A half goes up.',DROP],e:'set speed to (round (distance D1)).',d:need(q)}},
+    q_fn:function(v,A,q){return {n:v.O+' of',w:'Works out '+v.O+' of a number.',h:[['Without its minus sign.','Down to a whole number.','Up to a whole number.','The square root.','The sine of an angle in degrees.','The cosine of an angle in degrees.','The tangent of an angle in degrees.','The angle that has this sine.','The angle that has this cosine.','The angle that has this tangent.','The natural logarithm.','The logarithm with base 10.','e to this power.','10 to this power.'][q.o],'Tap '+v.O+' to choose another one of the 14.',DROP],e:'repeat until stopped: keep A1 ((sin of (timer \u00d7 90)) \u00d7 60): the motor swings back and forth.',d:need(q)}},
+    q_join:function(v,A,q){return {n:'join',w:'Puts two texts together.',h:['It gives '+w(q,'a')+' and '+w(q,'b')+' as one text, up to '+Q_LEN+' letters.','Type a space at the end of the first one if you want one between them.',DROP],e:'ask (join Lap (lap)) and wait.',d:need(q)}},
+    q_let:function(v,A,q){return {n:'letter of',w:'One letter of a text.',h:['It gives letter '+w(q,'a')+' of '+w(q,'b')+'. The first letter is 1.','A number past the end gives nothing.',DROP],e:'set first to (letter 1 of (answer)).',d:need(q)}},
+    q_len:function(v,A,q){return {n:'length of a text',w:'How many letters a text has.',h:['It counts every letter, space and sign of '+w(q,'a')+'.',DROP],e:'if (length of (answer)) = 0: stop this script.',d:need(q)}},
+    q_var:function(v){return {n:'variable',w:'The value of \u201c'+v.N+'\u201d.',h:[RUN,'\u201cset\u201d and \u201cchange\u201d give it another value.',DROP,'You see it under the blocks while the program runs. Tap the name to choose, rename or delete a variable.'],e:'keep A1 (speed).',d:ANY}},
+    q_vset:function(v,A,q){return {n:'set a variable',w:'Gives a variable a value.',h:['\u201c'+q.n+'\u201d becomes '+w(q,'a')+'.',RUN,NEXT,'A program that this one runs shares variables with the same name.'],e:'set speed to 30.',d:need(q)}},
+    q_vadd:function(v,A,q){return {n:'change a variable',w:'Adds a number to a variable.',h:['\u201c'+q.n+'\u201d goes up by '+w(q,'a')+'. A number below 0 takes away.','Text in the variable counts as 0.',NEXT],e:'repeat 5\u00d7: A1 (speed) 1 s, change speed by 10.',d:need(q)}},
+    q_vsee:function(v,A,q){return {n:q.o?'show a variable':'hide a variable',w:(q.o?'Shows':'Hides')+' a variable under the blocks.',h:['While the program runs, the editor shows the variables under the blocks. This '+(q.o?'shows':'hides')+' \u201c'+q.n+'\u201d there.','Variables are shown until you hide them.',NEXT],e:'hide variable help.',d:ANY}},
+    q_list:function(v){return {n:'list',w:'Everything in \u201c'+v.N+'\u201d as one text.',h:[RUN,'Single letters stand together. Longer things get a space between them.','You see the list under the blocks while the program runs. Tap the name to choose, rename or delete a list.'],e:'if (route) contains left: drive turn left 50% 1 s.',d:ANY}},
+    q_ladd:function(v,A,q){return {n:'add to a list',w:'Puts something at the end of a list.',h:[w(q,'a')+' goes at the end of \u201c'+q.n+'\u201d.','A list holds up to '+Q_LIST+' things. Adding more does nothing.',NEXT],e:'add (distance D1) to log.',d:need(q)}},
+    q_ldel:function(v,A,q){return {n:'delete from a list',w:'Takes one thing out of a list.',h:['Number '+w(q,'a')+' of \u201c'+q.n+'\u201d goes, and the ones after it move up.','The first is 1. A place that is not there changes nothing.',NEXT],e:'delete 1 of route.',d:need(q)}},
+    q_lclr:function(v,A,q){return {n:'delete all of a list',w:'Empties a list.',h:['\u201c'+q.n+'\u201d has nothing in it any more.',NEXT],e:'delete all of route.',d:ANY}},
+    q_lins:function(v,A,q){return {n:'insert into a list',w:'Puts something at a place in a list.',h:[w(q,'a')+' goes at place '+w(q,'b')+' of \u201c'+q.n+'\u201d. What was there moves down.','A place that is not there changes nothing.',NEXT],e:'insert left at 1 of route.',d:need(q)}},
+    q_lrep:function(v,A,q){return {n:'replace in a list',w:'Puts something in the place of another thing.',h:['Number '+w(q,'a')+' of \u201c'+q.n+'\u201d becomes '+w(q,'b')+'.','A place that is not there changes nothing.',NEXT],e:'replace item 1 of speeds with 40.',d:need(q)}},
+    q_lsee:function(v,A,q){return {n:q.o?'show a list':'hide a list',w:(q.o?'Shows':'Hides')+' a list under the blocks.',h:['While the program runs, the editor shows the lists under the blocks. This '+(q.o?'shows':'hides')+' \u201c'+q.n+'\u201d there.','Lists are shown until you hide them.',NEXT],e:'hide list log.',d:ANY}},
+    q_item:function(v,A,q){return {n:'item of a list',w:'One thing from a list.',h:['It gives number '+w(q,'a')+' of \u201c'+q.n+'\u201d. The first is 1.','A place that is not there gives nothing. As a number that is 0.',DROP],e:'repeat (length of speeds) times: change i by 1, A1 (item (i) of speeds) 1 s.',d:need(q)}},
+    q_idx:function(v,A,q){return {n:'item # in a list',w:'Where something is in a list.',h:['It looks for '+w(q,'a')+' in \u201c'+q.n+'\u201d and gives its number. The first is 1.','If it is not in the list, it gives 0.',DROP],e:'set place to (item # of red in bricks).',d:need(q)}},
+    q_llen:function(v){return {n:'length of a list',w:'How many things are in a list.',h:['It counts what is in \u201c'+v.N+'\u201d.',DROP],e:'repeat (length of route) times.',d:ANY}},
+    q_lhas:function(v,A,q){return {n:'list contains',w:'Is true when something is in a list.',h:['It looks for '+w(q,'a')+' in \u201c'+q.n+'\u201d. Capitals do not matter.',YES],e:'if bricks contains red: broadcast found.',d:need(q)}},
+    q_def:function(v,A,q){return {n:'define your block',w:'What your own block does.',h:['Put blocks under it. They run each time the block with this name runs.','The names in its row are its boxes. Get them from Mine, and use them in the blocks below.','Tap the row to change the name or the boxes.','On its own it does nothing: a script must use the block.'],e:'define lift (power): C1 (power) 1 s, wait 1 s.',d:ANY}},
+    q_call:function(v,A,q){return {n:'your block',w:'Runs the blocks under \u201cdefine '+q.n+'\u201d.',h:['Its boxes are worked out first and handed over.','All blocks under \u201cdefine '+q.n+'\u201d run. Then the next block starts.','It may use itself, for example with a smaller number each time. If it never ends that way, the program stops and says so.'],e:'lift 40, lift -40.',d:need(q)}},
+    q_arg:function(v){return {n:'box of your block',w:'What was filled in for \u201c'+v.N+'\u201d.',h:['It works in the blocks under \u201cdefine\u201d. Anywhere else it is 0.',DROP],e:'define lift (power): C1 (power) 1 s.',d:ANY}},
+    q_argb:function(v){return {n:'yes or no box of your block',w:'Is true when \u201c'+v.N+'\u201d was true.',h:['It works in the blocks under \u201cdefine\u201d. Anywhere else it is not true.',YES],e:'define honk (twice): if (twice): F1 blink 2 s.',d:ANY}}
+    }}
   /* ---------- Build 251: six new board widgets ----------
      wn   Winch: hold Wind in / Let out; the rope length is worked out from power x time and the winch stops at both ends
      dm   Safety hold: motors run only while a finger holds this button; letting go stops them at once
@@ -9001,7 +9461,7 @@ try{
     wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
   bdSetKind('s');
-  if(/[?&]mk6test\b/.test(location.search)) window.__t={crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
+  if(/[?&]mk6test\b/.test(location.search)) window.__t={crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
   // build 324: hub type helpers for the C1 tests
   if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
   // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
@@ -11471,7 +11931,7 @@ return API;
   function lgTacho(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_TACHO.indexOf(d.dev[i%PER])>=0)}
   function lgOn(){return !!(NB&&NB.hubInfo)&&S.connected&&RH()&&activeSlots().some(function(s){return isHall(s)})}
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
-  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0||!!(S.play&&S.play.pg&&S.play.pg.sen.length)||!!(PGE&&PGE.el&&PGE.see&&(PGE.see.sen.length||PGE.see.stk.length||PGE.see.lean))||p2Fast()}
+  function lgFast(){var g=lgO();return V2.v==='h-wire'||!!document.querySelector('#boardGrid .hlw')||g.sd>0||g.sc>=0||g.mk.length>0||!!(S.play&&S.play.pg&&S.play.pg.sen.length)||!!(PGE&&PGE.el&&PGE.see&&(PGE.see.sen.length||PGE.see.stk.length||PGE.see.lean||PGE.see.pos.length))||p2Fast()}
   function lgPoll(){
     // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
     var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
@@ -12891,9 +13351,9 @@ return API;
   // every program that goes along: this one and those its "run" blocks start
   function cpSet(q){var l=[],go=function(x){if(!x||l.indexOf(x)>=0) return;l.push(x);pgOf(x).s.forEach(function(k){pgEach(k.s,function(b){if(b.t==='prog') go(pgBy(b.id))})})};go(q);return l}
   // the channels they use and what each has to be there: m motor, l light, s servo, t motor that knows its angle, e sensor socket
-  function cpUses(l){var u={},add=function(c,k){if(c>=0){(u[c]=u[c]||{})[k]=1}},cond=function(q){if(!q) return;if(q.k==='dist'||q.k==='col') add(q.c,'e');else if(q.k==='stk') add(q.c,'t')};
-    l.forEach(function(x){pgOf(x).s.forEach(function(k){cond(k.q);pgEach(k.s,function(q){cond(q.q);cond(q.r);
-      if(q.t==='drive') q.j.forEach(function(e){add(e[0],e[5]?'s':'m')});else if(q.t==='servo') add(q.c,'s');else if(q.t==='turn') add(q.c,'t');else if(q.c>=0) add(q.c,C.ch[q.c].kind==='light'?'l':'m')})})});
+  function cpUses(l){var u={},add=function(c,k){if(c>=0){(u[c]=u[c]||{})[k]=1}},cond=function(q){if(!q) return;if(q.k==='dist'||q.k==='col'||q.k==='sd'||q.k==='sc') add(q.c,'e');else if(q.k==='stk'||q.k==='ang') add(q.c,'t');else if(q.k==='pow') add(q.c,C.ch[q.c].kind==='light'?'l':'m')};
+    l.forEach(function(x){pgOf(x).s.forEach(function(k){pgXd(k.q,cond);pgEach(k.s,function(q){pgXs(q,cond);
+      if(q.j) q.j.forEach(function(e){add(e[0],e[5]?'s':'m')});else if(q.t==='servo'||q.t==='vsrv') add(q.c,'s');else if(q.t==='turn'||q.t==='vturn') add(q.c,'t');else if(q.c>=0) add(q.c,C.ch[q.c].kind==='light'?'l':'m')})})});
     return Object.keys(u).map(Number).sort(function(a,b){return a-b}).map(function(c){return {c:c,k:u[c],t:tagOf(c),n:C.ch[c].name}})}
   function cpFits(cfg,k){return inCfg(cfg,function(){return activeIdx().filter(function(i){var s=(i/PER)|0,li=C.ch[i].kind==='light';
       if(k.e) return isLego(s);if(k.l) return li;if(li) return false;if(k.s) return !!pgSvR(i);if(k.t) return isLego(s)&&C.ch[i].hm!==1;return !(isMi(s)&&i===miSvCh(s))}).map(function(i){return {i:i,t:tagOf(i),n:C.ch[i].name}})})}
@@ -12959,6 +13419,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:359,items:[["new","Programs: numbers, text and sums inside blocks. Drag a round block into a number box, or tap it in the list. Math has +, −, ×, ÷, random, compare, and, or, not, text blocks, mod, round and 14 functions."],["new","Programs: variables and lists, in Data. You see them under the blocks while the program runs."],["new","Programs: your own blocks, in Mine. Give a row of blocks a name and boxes to fill in, then use it as one block."],["new","Programs: broadcast, broadcast and wait, when I receive, stop this script, stop other scripts."],["new","Programs: ask and wait, answer, timer, date and time, days since 2000."],["new","Programs: phone tilt, power, distance, colour name, motor angle and model tilt as values. Distance, colour, angle and model tilt need a LEGO hub."],["new","Programs: keep, motor for a time, drive, turn by degrees, servo, wait and repeat also come with boxes that take other blocks. The blocks you already use are the same as before."]]},
     {b:358,items:[["fix","Turning the phone keeps the value of every control set to Stay, on the screen and on the hub. Before, a Joystick or Double joystick set to Stay went back to 0."],["fix","A spring-back control that you hold while the phone turns goes back to 0. Before, its motor could run on after the turn."],["fix","After a turn, the D-pad still shows its arrow, and TURBO set to toggle still turns off with a tap."]]},
     {b:357,items:[["new","Hold the title of a widget: Reverse and Max − / + are right on the card. A reversed motor goes to 0 first."],["new","When a hub does not answer, Drive offers to try all hubs again, or to drive without that hub (Mi, C1, LEGO, H4.0 and H6.0 hubs). Its controls say that the hub is off."],["new","Programs, settings: Other controls, Awake or Asleep. Awake: while the program runs you can still use every control whose channel is not in the program. Stop and E-Stop stop everything, as before."],["new","Programs can pause and go on, on the Program tile and in the editor. Motors go to 0, a servo keeps its place, a light stays as it is."],["new","The program list says how each program last ended. The editor says why it stopped and marks the block it stopped on."],["new","What’s new is also a test list: tick Works or Problem, write a note, then tap Copy my list."],["new","Programs, menu of a program: Copy to another model. You choose which channel does each job there."],["new","Edit board: the clock button shows the last 5 boards. Restore one, and Undo takes that back."],["fix","E-Stop on the board, the Program tile, Continue and the quick actions feel a tap while another finger is driving. Before, such a tap did nothing."],["fix","Holding the title of a widget works from the moment the app opens. Before, it did nothing until the board had been edited once."]]},
     {b:356,items:[["better","The space round the titles is the same on every upright page, as on My models and Settings: tighter under the top bar on the sub pages and Templates, and the Board and Hub wiring titles stand level with their padlock."]]},

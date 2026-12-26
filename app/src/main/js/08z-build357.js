@@ -77,9 +77,9 @@
   // every program that goes along: this one and those its "run" blocks start
   function cpSet(q){var l=[],go=function(x){if(!x||l.indexOf(x)>=0) return;l.push(x);pgOf(x).s.forEach(function(k){pgEach(k.s,function(b){if(b.t==='prog') go(pgBy(b.id))})})};go(q);return l}
   // the channels they use and what each has to be there: m motor, l light, s servo, t motor that knows its angle, e sensor socket
-  function cpUses(l){var u={},add=function(c,k){if(c>=0){(u[c]=u[c]||{})[k]=1}},cond=function(q){if(!q) return;if(q.k==='dist'||q.k==='col') add(q.c,'e');else if(q.k==='stk') add(q.c,'t')};
-    l.forEach(function(x){pgOf(x).s.forEach(function(k){cond(k.q);pgEach(k.s,function(q){cond(q.q);cond(q.r);
-      if(q.t==='drive') q.j.forEach(function(e){add(e[0],e[5]?'s':'m')});else if(q.t==='servo') add(q.c,'s');else if(q.t==='turn') add(q.c,'t');else if(q.c>=0) add(q.c,C.ch[q.c].kind==='light'?'l':'m')})})});
+  function cpUses(l){var u={},add=function(c,k){if(c>=0){(u[c]=u[c]||{})[k]=1}},cond=function(q){if(!q) return;if(q.k==='dist'||q.k==='col'||q.k==='sd'||q.k==='sc') add(q.c,'e');else if(q.k==='stk'||q.k==='ang') add(q.c,'t');else if(q.k==='pow') add(q.c,C.ch[q.c].kind==='light'?'l':'m')};
+    l.forEach(function(x){pgOf(x).s.forEach(function(k){pgXd(k.q,cond);pgEach(k.s,function(q){pgXs(q,cond);
+      if(q.j) q.j.forEach(function(e){add(e[0],e[5]?'s':'m')});else if(q.t==='servo'||q.t==='vsrv') add(q.c,'s');else if(q.t==='turn'||q.t==='vturn') add(q.c,'t');else if(q.c>=0) add(q.c,C.ch[q.c].kind==='light'?'l':'m')})})});
     return Object.keys(u).map(Number).sort(function(a,b){return a-b}).map(function(c){return {c:c,k:u[c],t:tagOf(c),n:C.ch[c].name}})}
   function cpFits(cfg,k){return inCfg(cfg,function(){return activeIdx().filter(function(i){var s=(i/PER)|0,li=C.ch[i].kind==='light';
       if(k.e) return isLego(s);if(k.l) return li;if(li) return false;if(k.s) return !!pgSvR(i);if(k.t) return isLego(s)&&C.ch[i].hm!==1;return !(isMi(s)&&i===miSvCh(s))}).map(function(i){return {i:i,t:tagOf(i),n:C.ch[i].name}})})}

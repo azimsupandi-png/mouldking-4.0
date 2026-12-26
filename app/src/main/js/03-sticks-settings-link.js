@@ -654,7 +654,7 @@
       return true});
     return why}
   // the bar a program shows while it waits for a tap: Stop is always beside Continue
-  function pgBar(){var R=S.play&&S.play.pg,th=R&&!S.play.paused&&R.taps[0],b=$('#pgBar');if(!th){if(b) b.remove();return}
+  function pgBar(){var R=S.play&&S.play.pg,ak=R&&!S.play.paused&&!R.taps[0]&&R.asks[0],th=R&&!S.play.paused&&(R.taps[0]||ak),b=$('#pgBar');if(b&&(!th||!!ak!==!!b._ak)){b.remove();b=null}if(!th) return;if(ak){qAskBar(b,ak);return}
     if(!b){b=document.createElement('div');b.id='pgBar';b.setAttribute('role','alertdialog');b.setAttribute('aria-label','The program waits for your tap');
       b.innerHTML='<span class="i">'+pgeI('pointer')+'</span><span class="t"><b></b><small></small></span><button type="button" class="s" aria-label="Stop the program">'+pgeI('square')+'</button><button type="button" class="c">Continue</button>';
       b.addEventListener('click',function(e){var x=e.target.closest('button');if(!x||!S.play||!S.play.pg) return;noteInput();if(x.classList.contains('s')){stopPlay(true);feedback('ok')}else{pgTapGo(S.play.pg);feedback('tap');pgBar()}pgtPaint();if(PGE.el) pgePaint()});
@@ -668,7 +668,7 @@
     if(p.paused) return {t:'Paused',z:1,ids:el<0?[]:pgNow(p.pg,el/1000*p.pg.sp,now).ids,f:p.rec.dur?Math.max(0,Math.min(1,el/p.rec.dur)):-1,s:Math.max(0,el/1000)};
     if(el<0) return {t:'Starts in '+Math.ceil(-el/1000)+' s',ids:[],f:-1,w:1};
     var n=pgNow(p.pg,el/1000*p.pg.sp,now),t=n.on.length===1&&name?tagOf(n.on[0])+' '+C.ch[n.on[0]].name:n.on.slice(0,3).map(tagOf).join(' + ')+(n.on.length>3?' +'+(n.on.length-3):'');
-    return {t:(n.tap?'Waiting for your tap':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
+    return {t:(n.tap?'Waiting for your tap':n.ask?'Waiting for your answer':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
   function stepRecord(now){
     if(!S.rec) return;
     var el=now-S.rec.start;

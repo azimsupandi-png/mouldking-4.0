@@ -1,0 +1,37 @@
+name: Build 359 check (real app, no release)
+on:
+  push:
+    branches: [claude/project-thread-dr3i1y]
+    paths: ['app/**', 'tests/**', '.github/workflows/check-build359.yml']
+permissions:
+  contents: read
+concurrency:
+  group: check359
+  cancel-in-progress: true
+jobs:
+  py:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [new box0, new box1, new box2, new info, new info2, new edit, new edit2, new run, new stop, prog, gaps, ui 1/8, ui 2/8, ui 3/8, ui 4/8, ui 5/8, ui 6/8, ui 7/8, ui 8/8, leak, audit]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 tools/join_js.py --check
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          set -- ${{ matrix.run }}
+          case $1 in
+            new) MK6_ONLY=t_b359_$2 python tests/ui/test_ui.py;;
+            prog) node tests/prog/test_prog.js; node tests/prog/test_values.js 4000;;
+            gaps) python tests/ui/gaps356.py;;
+            ui) npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+                MK6_MIN=1 MK6_PART=$2 python tests/ui/test_ui.py;;
+            leak) python tests/ui/test_leak.py;;
+            audit) python tests/ui/shot_audit321.py;;
+          esac

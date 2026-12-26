@@ -3,7 +3,7 @@
      S.play.own  {channel: 1} the channels the program uses, with those of the programs it runs
      A recording, a timeline or a program set to Asleep locks every channel, as before. */
   var REV0={},SKIPKEEP=false,BDMK='';
-  function pgOwn(R){var o={},add=function(pg){pgChans(pg).forEach(function(c){o[c]=1})};add({s:R.th.map(function(t){return {h:1,s:t.st[0].l}}).concat(R.wh.map(function(w){return {h:2,s:w.s}}))});Object.keys(R.sub).forEach(function(k){add(R.sub[k])});return o}
+  function pgOwn(R){var o={},add=function(pg){pgChans(pg).forEach(function(c){o[c]=1})};add({s:R.th.map(function(t){return {h:1,s:t.st[0].l}}).concat(R.wh.map(function(w){return {h:2,s:w.s}}),R.rc.map(function(w){return {h:2,s:w.s}}),Object.keys(R.df).map(function(k){return {h:2,s:R.df[k].s}}))});Object.keys(R.sub).forEach(function(k){add(R.sub[k])});return o}
   // every control is locked (a recording, a timeline, a program set to Asleep)
   function plkA(){return !!S.play&&!S.play.fr}
   // channel i belongs to what is playing now

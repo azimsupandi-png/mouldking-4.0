@@ -41,14 +41,22 @@
     'chev':'<path d="m9 18 6-6-6-6"/>',
     'servo':'<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/><circle cx="12" cy="18" r="1.6"/>',
     'lean':'<path d="M3 20h18"/><path d="m5 16 11-7 3 5-11 5z"/>',
+    'calc':'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+    'vari':'<path d="M8 21s-4-3-4-9 4-9 4-9"/><path d="M16 3s4 3 4 9-4 9-4 9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    'blocks':'<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>',
+    'radio':'<path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/>',
+    'ask':'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+    'alarm':'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/>',
+    'pencil':'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    'trash':'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     'clock':'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     'plus':'<path d="M5 12h14"/><path d="M12 5v14"/>',
     'minus':'<path d="M5 12h14"/>'
   };
   function pgeI(k){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+PGI[k]+'</svg>'}
   // colour of each kind of block, and the groups along the bottom (sideways: on the left)
-  var PGK={note:'#5b6473',start:'#b98a00',motor:'#2f7fd0',light:'#c06a10',flow:'#8a55cf',sense:'#17906a'};
-  var PGCAT=[['Start','start','play',['p_start','p_when','p_note']],['Motors','motor','cog',['p_drive','p_run','p_runs','p_set','p_servo','p_stop','p_ramp','p_turn','p_fol']],['Lights','light','lightbulb',['p_light','p_lights']],['Flow','flow','repeat',['p_wait','p_wrnd','p_until','p_untl','p_tap','p_prog','p_end','p_rep','p_ru','p_for','p_all','p_grp','p_if','p_ife','p_if2','p_cadd','p_cset']],['Sensors','sense','smartphone',['p_tilt','p_lean','p_dist','p_col','p_stk','p_cnt']]];
+  var PGK={note:'#5b6473',start:'#b98a00',motor:'#2f7fd0',light:'#c06a10',flow:'#8a55cf',sense:'#17906a',math:'#5c8a1c',data:'#c4482a',list:'#a8435a',mine:'#b83a86'};
+  var PGCAT=[['Start','start','play',['p_start','p_when','p_note']],['Motors','motor','cog',['p_drive','p_run','p_runs','p_set','p_servo','p_stop','p_ramp','p_turn','p_fol']],['Lights','light','lightbulb',['p_light','p_lights']],['Flow','flow','repeat',['p_wait','p_wrnd','p_until','p_untl','p_tap','p_prog','p_end','p_rep','p_ru','p_for','p_all','p_grp','p_if','p_ife','p_if2','p_cadd','p_cset']],['Sensors','sense','smartphone',['p_tilt','p_lean','p_dist','p_col','p_stk','p_cnt']],['Math','math','calc',[]],['Data','data','vari',[]],['Mine','mine','blocks',[]]];
   // the channels a box can pick; whatever the block already holds stays in the list, also when its hub is not in the model
   function pgeOpt(c){return [tagOf(c)+' '+tkName(c),String(c)]}
   function pgeMot(){var a=activeIdx(),m=a.filter(function(i){return !tkLight(i)});m=m.length?m:a;return (m.length?m:[0]).map(pgeOpt)}
@@ -81,7 +89,7 @@
     B.blockRendering.register('mk6pg',Rd);
     // a finger sliding along the list of blocks scrolls it; only a pull out of the list picks a block up
     // build 354: the greyed servo block cannot be taken; a tap says what it needs
-    var G=B.Gesture.prototype,drag0=G.updateIsDragging,click0=G.doBlockClick,noSv=function(g){var b=g.flyout&&g.targetBlock;return !!b&&b.type==='p_servo'&&b.hasDisabledReason('NOHUB')};
+    var G=B.Gesture.prototype,drag0=G.updateIsDragging,click0=G.doBlockClick,noSv=function(g){var b=g.flyout&&g.targetBlock;return !!b&&(b.type==='p_servo'||b.type==='q_srv')&&b.hasDisabledReason('NOHUB')};
     G.doBlockClick=function(){if(!noSv(this)) return click0.call(this);toast('This model has no servo. A servo block needs a Mi hub with a servo, or a LEGO motor set to Servo in Channels & motors. Mould King 6.0 only takes power, not a position.',7000)};
     G.updateIsDragging=function(e){var f=this.flyout,d=this.currentDragDeltaXY;
       if(f&&d&&f.isScrollable()&&(noSv(this)||(f.horizontalLayout?Math.abs(d.x)>Math.abs(d.y):Math.abs(d.y)>Math.abs(d.x)))){this.calledUpdateIsDragging=true;this.updateIsDraggingWorkspace();return}
@@ -162,13 +170,13 @@
     // hold a block: turn it off without deleting it. What is inside it goes with it; from in there the outer one is turned back on.
     var offOf=function(b){for(var x=b,o=null;x;x=x.getSurroundParent()) if(x.hasDisabledReason('OFF')) o=x;return o};
     B.ContextMenuRegistry.registry.register({id:'pgo',weight:3,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(s){var o=offOf(s.block);return !o?'Turn off this block':o===s.block?'Turn on this block':'Turn on the block around it'},
-      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_note'?'hidden':'enabled'},callback:function(s){var o=offOf(s.block);(o||s.block).setDisabledReason(!o,'OFF');feedback('tap')}});
+      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_note'||b.type==='q_def'?'hidden':'enabled'},callback:function(s){var o=offOf(s.block);(o||s.block).setDisabledReason(!o,'OFF');feedback('tap')}});
     // hold a block: what it is and how it works. The library's own Inline Inputs would pull a block out of shape, so it goes.
     if(B.ContextMenuRegistry.registry.getItem('blockInline')) B.ContextMenuRegistry.registry.unregister('blockInline');
     B.ContextMenuRegistry.registry.register({id:'pgi',weight:99,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Info'},preconditionFn:function(s){return s.block&&PGI_INFO[s.block.type]?'enabled':'hidden'},callback:function(s){pgeOwn();pgeInfo(s.block)}});
     // hold a block: try it alone, or start the program from it
     [['Run this block only',0],['Run from here',1]].forEach(function(q){B.ContextMenuRegistry.registry.register({id:'pgt'+q[1],weight:q[1]*.1,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return q[0]},
-      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_when'||b.type==='p_end'||(b.type==='p_note'&&!q[1])?'hidden':offOf(b)||S.play||S.rec||S.estop?'disabled':'enabled'},callback:function(s){pgeTry(s.block,q[1])}})});
+      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_when'||b.type==='q_recv'||b.type==='q_def'||b.type==='p_end'||(b.type==='p_note'&&!q[1])?'hidden':offOf(b)||S.play||S.rec||S.estop?'disabled':'enabled'},callback:function(s){pgeTry(s.block,q[1])}})});
     [['p_if',0],['p_ife',1]].forEach(function(q){B.Blocks[q[0]]={init:function(){this.setStyle('k_flow');this.appendValueInput('B').setCheck('Boolean').appendField(icon('git-branch','flow')).appendField('if');this.appendStatementInput('S');
       if(q[1]){this.appendDummyInput().appendField('else');this.appendStatementInput('E')}chain(this);paint(this,'flow')}}});
     var sen=function(t,ico,f){def(t,'sense',ico,function(b,r){f(r);b.setOutput(true,'Boolean')})};
@@ -178,6 +186,7 @@
     sen('p_col','palette',function(r){r.appendField(ch(pgeSen,'Sensor port'),'C').appendField('sees').appendField(drop([9,7,6,3,8,10,0,1,2,4,5].map(function(i){return [LG_COL[i],String(i)]}),'Colour'),'V')});
     sen('p_stk','lock',function(r){r.appendField(ch(pgeMot),'C').appendField('is stuck')});
     sen('p_cnt','hash',function(r){r.appendField('count reaches').appendField(CN(5,1),'V')});
+    qDefs({B:B,icon:icon,paint:paint,chain:chain,ch:ch,drop:drop,own:own,Num:Num,Txt:Txt,PP:PP});
     Object.keys(B.Blocks).forEach(function(k){if(PGFOLD.test(k)) B.Blocks[k].toString=pgeFoldStr});
     var S={};Object.keys(PGK).forEach(function(k){S['k_'+k]={colourPrimary:PGK[k]}});
     PGE.theme=B.Theme.defineTheme('mk6pg',{base:B.Themes.Zelos,blockStyles:S,startHats:false,fontStyle:{family:'"IBM Plex Sans",sans-serif',weight:'700',size:12.5},
@@ -196,7 +205,7 @@
     var mk=function(t,f,inp){var j={type:t,fields:f||{}};if(inp) j.inputs=inp;return j};
     var link=function(l){var a=l.map(one).filter(Boolean);for(var i=a.length-2;i>=0;i--) a[i].next={block:a[i+1]};return a[0]};
     var inp=function(o,k,l){var b=link(l);if(b) o[k]={block:b};return o};
-    var cond=function(q){return q.k==='tilt'?mk('p_tilt',{V:String(q.v)}):q.k==='dist'?mk('p_dist',{C:String(q.c),O:q.o?'1':'0',V:q.v}):q.k==='cnt'?mk('p_cnt',{V:q.v}):q.k==='stk'?mk('p_stk',{C:String(q.c)}):q.k==='lean'?mk('p_lean',{V:String(q.v)}):mk('p_col',{C:String(q.c),V:String(q.v)})};
+    var cond=function(q){return qK(q.k)?qXJ(q,cond):q.k==='tilt'?mk('p_tilt',{V:String(q.v)}):q.k==='dist'?mk('p_dist',{C:String(q.c),O:q.o?'1':'0',V:q.v}):q.k==='cnt'?mk('p_cnt',{V:q.v}):q.k==='stk'?mk('p_stk',{C:String(q.c)}):q.k==='lean'?mk('p_lean',{V:String(q.v)}):mk('p_col',{C:String(q.c),V:String(q.v)})};
     var one=function(q){var o,c=String(q.c);
       if(q.t==='run') o=q.e?mk('p_runs',{C:c,P:q.p,D:q.d,E:String(q.e)}):mk('p_run',{C:c,P:q.p,D:q.d});
       else if(q.t==='light') o=(q.p!==100||q.e)&&q.m!==3?mk('p_lights',{C:c,P:q.p,M:String(q.m),D:q.d,E:String(q.e)}):mk('p_light',{C:c,M:String(q.m),D:q.d});
@@ -223,19 +232,22 @@
       else if(q.t==='all') o=mk('p_all',{},inp({},'S',q.s));
       else if(q.t==='grp') o=mk('p_grp',{},inp({},'S',q.s));
       else if(q.t==='if'){var i=inp({},'S',q.s);if(q.q) i.B={block:cond(q.q)};if(q.x) inp(i,'E',q.x);o=mk(q.x?'p_ife':'p_if',{},i)}
+      else if(q.t==='call') o=qCallJ(q,cond);
+      else if(qS(q.t)){o=qRowJ(qS(q.t),q,q.w,cond);if(q.s) o.inputs=inp(o.inputs||{},'S',q.s)}
       if(o&&q.off) o.disabledReasons=['OFF'];
       if(o&&q.k) o.data=JSON.stringify([q.k[0],q.k[1],q.d]);
       return o};
-    return {blocks:{languageVersion:0,blocks:pg.s.map(function(k){var b;if(k.h===2){b=mk('p_when',{},k.q?{B:{block:cond(k.q)}}:{});if(k.off) b.disabledReasons=['OFF'];var w=link(k.s);if(w) b.next={block:w}}else if(k.q) b=cond(k.q);else{b=link(k.s);if(k.h){var h=mk('p_start');if(b) h.next={block:b};b=h}}if(!b) return null;b.x=k.x;b.y=k.y;return b}).filter(Boolean)}};
+    return {blocks:{languageVersion:0,blocks:pg.s.map(function(k){var b;if(k.h===2){b=mk('p_when',{},k.q?{B:{block:cond(k.q)}}:{});if(k.off) b.disabledReasons=['OFF'];var w=link(k.s);if(w) b.next={block:w}}else if(k.h===3||k.h===4){b=k.h===3?mk('q_recv',{N:k.m}):{type:'q_def',extraState:{id:k.id,n:k.n,a:k.a}};if(k.off) b.disabledReasons=['OFF'];var w2=link(k.s);if(w2) b.next={block:w2}}else if(k.q) b=cond(k.q);else{b=link(k.s);if(k.h){var h=mk('p_start');if(b) h.next={block:b};b=h}}if(!b) return null;b.x=k.x;b.y=k.y;return b}).filter(Boolean)}};
   }
   // a sensor block as a condition
-  function pgeCq(b){var F=function(b,k){return +b.getFieldValue(k)};return b.type==='p_tilt'?{k:'tilt',v:F(b,'V')}:b.type==='p_dist'?(F(b,'O')?{k:'dist',c:F(b,'C'),v:F(b,'V'),o:1}:{k:'dist',c:F(b,'C'),v:F(b,'V')}):b.type==='p_cnt'?{k:'cnt',v:F(b,'V')}:b.type==='p_stk'?{k:'stk',c:F(b,'C')}:b.type==='p_lean'?{k:'lean',v:F(b,'V')}:{k:'col',c:F(b,'C'),v:F(b,'V')}}
+  function pgeCq(b,at){if(qT()[b.type]) return qRead(b,at);var F=function(b,k){return +b.getFieldValue(k)};return b.type==='p_tilt'?{k:'tilt',v:F(b,'V')}:b.type==='p_dist'?(F(b,'O')?{k:'dist',c:F(b,'C'),v:F(b,'V'),o:1}:{k:'dist',c:F(b,'C'),v:F(b,'V')}):b.type==='p_cnt'?{k:'cnt',v:F(b,'V')}:b.type==='p_stk'?{k:'stk',c:F(b,'C')}:b.type==='p_lean'?{k:'lean',v:F(b,'V')}:{k:'col',c:F(b,'C'),v:F(b,'V')}}
   // reads the blocks back; ids[n] is the block with number n, counted in the same order as the runner counts (pgNew)
   function pgeRead(ws){var ids=[],at={},F=function(b,k){return +b.getFieldValue(k)};
-    var cond=function(b){if(!b) return null;ids.push(b.id);return at[b.id]=pgeCq(b)};
+    var cond=function(b){if(!b) return null;ids.push(b.id);return at[b.id]=pgeCq(b,at)};
     var list=function(b){var o=[];while(b){o.push(one(b));b=b.getNextBlock()}return o};
     var one=function(b){var q=one1(b);if(b.hasDisabledReason('OFF')) q.off=1;if(b.isCollapsed()&&q.s) q.fo=1;return q};
     var one1=function(b){var t=b.type,q;ids.push(b.id);
+      if(t.charAt(0)==='q'){q=qReadRow(b,at);if(b.getInput('S')) q.s=list(b.getInputTargetBlock('S'));return at[b.id]=q}
       if(t==='p_until') return at[b.id]={t:'until',q:cond(b.getInputTargetBlock('B'))};
       if(t==='p_untl') return at[b.id]={t:'until',q:cond(b.getInputTargetBlock('B')),u:F(b,'D')};
       if(t==='p_run'||t==='p_runs') q={t:'run',c:F(b,'C'),p:F(b,'P'),d:F(b,'D'),e:t==='p_runs'?F(b,'E'):0};
@@ -266,8 +278,9 @@
     var out=ws.getTopBlocks(true).filter(function(b){return !b.isInsertionMarker()}).map(function(b){var p=b.getRelativeToSurfaceXY(),k={x:Math.round(p.x),y:Math.round(p.y)};
       if(b.outputConnection){k.q=cond(b);return k}
       if(b.type==='p_when'){ids.push(b.id);k.h=2;if(b.hasDisabledReason('OFF')) k.off=1;k.q=cond(b.getInputTargetBlock('B'));k.s=list(b.getNextBlock());return k}
+      if(b.type==='q_recv'||b.type==='q_def'){ids.push(b.id);at[b.id]=k;if(b.hasDisabledReason('OFF')) k.off=1;if(b.type==='q_recv'){k.h=3;k.m=b.getFieldValue('N')}else{k.h=4;k.id=b.d_.id;k.n=b.d_.n;k.a=b.d_.a}k.s=list(b.getNextBlock());return k}
       if(b.type==='p_start'){ids.push(b.id);k.h=1;k.s=list(b.getNextBlock())}else k.s=list(b);return k});
-    return {pg:{v:1,s:out},ids:ids,at:at}}
+    var pg={v:1,s:out},va=qUsed('va'),li=qUsed('li');if(va.length) pg.va=va;if(li.length) pg.li=li;return {pg:pg,ids:ids,at:at}}
 
   // ---- the page ----
   function pgeOpen(){
@@ -301,10 +314,10 @@
   function pgeBuild(pg){
     var el=PGE.el,B=Blockly,land=PGE.land,box=$('.pge-ws',el),lego=pgeLego(),srv=activeIdx().some(function(i){return !!pgSvR(i)}),yes=function(t){return {kind:'block',type:t}},no=function(t){return {kind:'block',type:t,disabledReasons:['NOHUB']}};box.innerHTML='';el.classList.toggle('land',land);
     var cats=PGCAT.map(function(c){return {kind:'category',name:c[0],colour:PGK[c[1]],contents:c[1]==='sense'&&!lego?[{kind:'block',type:'p_tilt'},{kind:'label',text:'Need a LEGO hub:'}].concat(['p_lean','p_dist','p_col','p_stk'].map(no)):c[1]==='motor'&&!srv?c[3].filter(function(t){return t!=='p_servo'}).map(yes).concat([{kind:'label',text:'Needs a servo:'},no('p_servo')]):c[3].map(yes)}});
-    B.setParentContainer(el);
+    qOpen(pg);cats=qCats(cats,lego,srv);B.setParentContainer(el);
     var ws=PGE.ws=B.inject(box,{renderer:'mk6pg',theme:PGE.theme,media:'vendor/',sounds:false,horizontalLayout:!land,toolboxPosition:land?'start':'end',trashcan:false,comments:false,collapse:false,disable:false,maxBlocks:380,
       move:{scrollbars:true,drag:true,wheel:true},zoom:{pinch:true,controls:false,wheel:false,startScale:innerWidth<340||land?.8:.86,minScale:.4,maxScale:1.6},toolbox:{kind:'categoryToolbox',contents:cats}});
-    ws.configureContextMenu=function(o){o.length=0};pgeMenuFit();
+    ws.configureContextMenu=function(o){o.length=0};pgeMenuFit();qWs(ws);
     [].forEach.call(el.querySelectorAll('.blocklyToolboxCategory'),function(r,i){var h=r.querySelector('.blocklyToolboxCategoryIcon,.blocklyTreeIcon'),d=document.createElement('span');d.className='pgec';d.style.setProperty('--c',PGK[PGCAT[i][1]]);d.innerHTML=pgeI(PGCAT[i][2]);if(h) h.replaceWith(d);else r.insertBefore(d,r.firstChild)});
     B.Events.disable();try{B.serialization.workspaces.load(pgeJson(pg),ws,{recordUndo:false})}finally{B.Events.enable()}
     pgeFoldAll(pg);ws.clearUndo();ws.scroll(4,4);
@@ -319,15 +332,15 @@
   // build 352: a block that is turned off, or stands inside one, is drawn grey with a dashed edge
   function pgeOff(){if(PGE.ws) PGE.ws.getAllBlocks(false).forEach(function(b){b.getSvgRoot().classList.toggle('off',b.hasDisabledReason('OFF')||b.getInheritedDisabled())})}
   // ---- build 354: fold: a block with others inside shown as one row. Only the picture changes: the program holds the same steps. ----
-  var PGFOLD=/^p_(rep|ru|for|all|grp|if|ife|if2)$/;
-  function pgeCt(q){return !q?'\u2026':q.k==='tilt'?'tilts '+['left','right','forward','back'][q.v]:q.k==='lean'?'model leans '+['left','right','forward','back','any way'][q.v]:q.k==='stk'?tagOf(q.c)+' is stuck':q.k==='cnt'?'count reaches '+q.v:tagOf(q.c)+(q.k==='dist'?(q.o?' over ':' under ')+q.v+' cm':' sees '+LG_COL[q.v].toLowerCase())}
+  var PGFOLD=/^(p_(rep|ru|for|all|grp|if|ife|if2)|q_rep)$/;
+  function pgeCt(q){return !q?'\u2026':qK(q.k)?qW(q).replace(/^\((.*)\)$/,'$1'):q.k==='tilt'?'tilts '+['left','right','forward','back'][q.v]:q.k==='lean'?'model leans '+['left','right','forward','back','any way'][q.v]:q.k==='stk'?tagOf(q.c)+' is stuck':q.k==='cnt'?'count reaches '+q.v:tagOf(q.c)+(q.k==='dist'?(q.o?' over ':' under ')+q.v+' cm':' sees '+LG_COL[q.v].toLowerCase())}
   // how many blocks are inside, at every depth (sensor blocks not counted)
   function pgeIn(b){var n=0,go=function(x){for(;x;x=x.getNextBlock()){n++;kids(x)}},kids=function(x){['S','E'].forEach(function(k){if(x.getInput(k)) go(x.getInputTargetBlock(k))})};kids(b);return n}
   function pgeFold(b,on){if(!PGE.ws||!b||b.isCollapsed()===on) return;var E=Blockly.Events,g=E.getGroup();E.setGroup(true);try{b.setCollapsed(on)}finally{E.setGroup(g)}pgeFolds();pgeMark();feedback('tap');pgeShow(b)}
   function pgeFoldAll(pg){var r=pgeRead(PGE.ws),p=pgNum(JSON.parse(JSON.stringify(pg))),E=Blockly.Events;E.disable();try{p.s.forEach(function(k){pgEach(k.s,function(q){if(!q.fo) return;var b=PGE.ws.getBlockById(r.ids[q._n]);if(b&&PGFOLD.test(b.type)&&pgeIn(b)) b.setCollapsed(true)})})}finally{E.enable()}}
   // what a folded block is: "repeat 3\u00d7", "if tilts left"
   function pgeFoldTx(b){var q=function(k){var x=b.getInputTargetBlock(k);return pgeCt(x&&x.outputConnection&&pgeCq(x))},y=b.type.slice(2),
-      t=y==='rep'?'repeat '+b.getFieldValue('N')+'\u00d7':y==='ru'?'repeat until '+q('B'):y==='for'?'repeat until stopped':y==='all'?'at the same time':y==='grp'?'one by one':'if '+q('B')+(y==='if2'?(b.getFieldValue('O')==='1'?' or ':' and ')+q('C'):'');
+      t=b.type==='q_rep'?'repeat '+qW(qReadRow(b,{}).w.a)+' times':y==='rep'?'repeat '+b.getFieldValue('N')+'\u00d7':y==='ru'?'repeat until '+q('B'):y==='for'?'repeat until stopped':y==='all'?'at the same time':y==='grp'?'one by one':'if '+q('B')+(y==='if2'?(b.getFieldValue('O')==='1'?' or ':' and ')+q('C'):'');
     var m=innerWidth<340?20:25;return t.length>m?t.slice(0,m-1).trim()+'\u2026':t}
   // the library writes a folded block's words again each time it draws the block (from toString); so it gets ours, and never sees a change
   function pgeFoldStr(n){if(!this.isCollapsed()) return Blockly.Block.prototype.toString.call(this,n);var E=Blockly.Events,t=pgeFoldTx(this),f=this.getField(Blockly.COLLAPSED_FIELD_NAME);
@@ -340,14 +353,14 @@
   function pgeVis(b){var o=b;for(var x=b;x;x=x.getSurroundParent()) if(x.isCollapsed()) o=x;return o}
   function pgeEvent(e){var ws=PGE.ws;if(!ws) return;
     if(e.type==='drag'){PGE.el.classList.toggle('drag',!!e.isStart);return}
-    if(e.type==='click'&&e.targetType==='block'){var cb=ws.getBlockById(e.blockId);if(cb&&cb.isCollapsed()) pgeFold(cb,false);else pgeRow(e.blockId);return}
+    if(e.type==='click'&&e.targetType==='block'){var cb=ws.getBlockById(e.blockId);if(cb&&cb.isShadow()&&cb.type==='x_a') cb=cb.getParent();if(cb) PGE.cur=cb.id;if(cb&&cb.isCollapsed()) pgeFold(cb,false);else if(cb&&cb.type==='q_def') qDefEd(cb);else pgeRow(e.blockId);return}
     // each group of blocks opens at its first block
     if(e.type==='toolbox_item_select'){var fl=ws.getFlyout();if(e.newItem&&fl&&fl.scrollToStart) fl.scrollToStart();pgeMsg();return}
     if(e.isUiEvent) return;
     // folding is no change to the program: the red edge stays, on the block that shows
     if(e.type==='change'&&e.element==='collapsed') pgeMark();else pgeBadOff();pgeOff();pgeFolds();
     if(e.type==='create'&&PGE.tap&&Date.now()-PGE.tap<700){PGE.tap=0;pgeAttach(ws.getBlockById(e.blockId),e.group)}
-    clearTimeout(PGE.sv);PGE.sv=setTimeout(pgeSave,120)}
+    PGE.va0=null;clearTimeout(PGE.sv);PGE.sv=setTimeout(pgeSave,120)}
   // blocks are saved only after a real change, so a program made from an old sequence stays tied to it until then
   function pgeSave(){clearTimeout(PGE.sv);var ws=PGE.ws,q=PGE.q;if(!ws||!q) return;if(ws.isDragging()){PGE.sv=setTimeout(pgeSave,200);return}
     var r=pgeRead(ws),j=JSON.stringify(r.pg);PGE.ids=r.ids;if(j===PGE.last) return;PGE.last=j;q.pg=cleanPg(r.pg);save();pgePaint();pgtPaint()}
@@ -359,17 +372,17 @@
   // a tap (not a drag) on a block in the list puts it at the end of the program; before a last "stop all motors"
   function pgeAttach(b,grp){if(!b||b.getParent()||b.type==='p_start') return;var ws=PGE.ws,E=Blockly.Events,g0=E.getGroup();E.setGroup(grp||true);
     try{
-      if(b.outputConnection){var h=ws.getAllBlocks(true).filter(function(x){return /^p_(if|ife|if2|ru|until|untl|when)$/.test(x.type)&&!x.hasDisabledReason('OFF')&&!x.getInheritedDisabled()&&(!x.getInputTargetBlock('B')||(x.type==='p_if2'&&!x.getInputTargetBlock('C')))&&!pgeVis(x).isCollapsed()})[0];if(h) h.getInput(h.getInputTargetBlock('B')?'C':'B').connection.connect(b.outputConnection)}
-      else if(b.type==='p_when'){var low=0;ws.getTopBlocks(false).forEach(function(x){if(x!==b){var p=x.getRelativeToSurfaceXY();low=Math.max(low,p.y+x.getHeightWidth().height)}});var me=b.getRelativeToSurfaceXY();b.moveBy(10-me.x,low+34-me.y)}
+      if(b.outputConnection){var hl=qHole(b);if(hl) hl.connect(b.outputConnection);else if(b.outputConnection.getCheck()&&b.outputConnection.getCheck().indexOf('Boolean')<0) toast('Drag it into a number or text box of another block.',3000)}
+      else if(!b.previousConnection){var low=0;ws.getTopBlocks(false).forEach(function(x){if(x!==b){var p=x.getRelativeToSurfaceXY();low=Math.max(low,p.y+x.getHeightWidth().height)}});var me=b.getRelativeToSurfaceXY();b.moveBy(10-me.x,low+34-me.y)}
       else{var st=ws.getTopBlocks(true).filter(function(x){return x.type==='p_start'})[0],c=st&&st.nextConnection,x=st;
         while(c&&c.targetBlock()){x=c.targetBlock();if(x.type==='p_for'&&x.isCollapsed()) x.setCollapsed(false);if(x.type==='p_end'&&b.nextConnection) break;if(x.type==='p_stop'&&!x.getNextBlock()&&x.getFieldValue('C')==='-1'&&b.nextConnection&&b.type!=='p_stop') break;c=x.nextConnection||(x.type==='p_for'?x.getInput('S').connection:null)}
         if(c) c.connect(b.previousConnection)}
-      pgeShow(b)}finally{E.setGroup(g0)}}
+      PGE.cur=b.id;pgeShow(b)}finally{E.setGroup(g0)}}
   function pgeShow(b){if(!b||!PGE.ws) return;b=pgeVis(b);var r=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),w=$('.pge-ws',PGE.el).getBoundingClientRect(),low=w.bottom-(PGE.land?20:90);
     if(r.top<w.top+4||Math.min(r.bottom,r.top+60)>low){var s=PGE.ws.scrollY+(w.top+(low-w.top)*.4-r.top);PGE.ws.scroll(PGE.ws.scrollX,Math.min(4,s))}}
   function pgeSize(){var el=PGE.el;if(!el||!PGE.ws) return;var a=document.activeElement;
     // the keyboard makes the window low and wide for a moment: that is not a turn of the phone
-    if(a&&a.tagName==='INPUT'&&(el.contains(a)||a.closest('.pk-ov'))) return;
+    if(a&&a.tagName==='INPUT'&&(el.contains(a)||a.closest('.pk-ov')||a.closest('#pgBar'))) return;
     if((innerWidth>innerHeight)!==PGE.land){pgeSave();var pg=pgeRead(PGE.ws).pg;pgeDrop();PGE.land=!PGE.land;pgeBuild(cleanPg(pg));return}
     Blockly.svgResize(PGE.ws);pgeMsg()}
   // build 347: messages stand above the block groups, not on them
@@ -390,9 +403,9 @@
   // build 350: hold a block: "Run this block only", or "Run from here": what is left of its row of blocks, then what follows the block around it
   function pgeTry(b,rest){var ws=PGE.ws,q=PGE.q;if(!b||!ws||!q) return;pgeSave();var r=pgeRead(ws),ids=[],out=[];
     var take=function(x){return r.at[x.id]},after=function(x){for(var o=[];x;x=x.getNextBlock()) o.push(x);return o};
-    if(!rest){out=[take(b)];if(/^p_(set|stop|cset|cadd|fol|servo)$/.test(b.type)) out.push({t:'wait',d:b.type==='p_fol'?5:1})}
+    if(!rest){out=[take(b)];if(/^(p_(set|stop|cset|cadd|fol|servo)|q_(set|srv|vset|vadd|ladd|ldel|lclr|lins|lrep|msg))$/.test(b.type)) out.push({t:'wait',d:b.type==='p_fol'?5:1})}
     else for(var c=b;c;){var top=c;while(top.getPreviousBlock()&&top.getPreviousBlock().getNextBlock()===top) top=top.getPreviousBlock();
-      var up=top.getPreviousBlock(),end=!up||up.type==='p_start'||up.type==='p_when';
+      var up=top.getPreviousBlock(),end=!up||/^(p_start|p_when|q_recv|q_def)$/.test(up.type);
       if(c===b) out.push(take(b));
       // the other rows of "at the same time" are not what follows
       if(end||up.type!=='p_all') after(c.getNextBlock()).forEach(function(x){out.push(take(x))});
@@ -401,13 +414,16 @@
       // the round is finished first, then its question decides: enough, or all of it again
       if(up.type==='p_ru') out.push({t:'if',q:take(up).q,s:[],x:[take(up)],_of:up.id});
       if(up.type==='p_rep'&&take(up).n>1){var o=Object.assign({},take(up));o.n--;o._of=up.id;out.push(o)}
+      if(up.type==='q_rep'){var o2=Object.assign({},take(up));o2.w={a:{k:'op',o:1,a:o2.w.a,b:1}};o2._of=up.id;out.push(o2)}
       c=up}
     out=out.filter(Boolean);if(!out.length) return;if(!pgOnly(out).length){toast('No block to run after this note.');return}
     // which block on the screen each step is (the same count as pgNew)
     var id=function(s){for(var k in r.at) if(r.at[k]===s) return k;return s._of||''},cnt=function(s,orig){ids.push(id(orig));if(s.q) ids.push(id(s.q));if(s.r) ids.push(id(s.r));[['s',orig],['x',orig]].forEach(function(p){(s[p[0]]||[]).forEach(function(z,i){cnt(z,(orig&&orig[p[0]]||[])[i]||z)})})};
     ids.push('');out.forEach(function(s){cnt(s,s)});
-    pgeRunAs({pg:cleanPg({v:1,s:[{x:0,y:0,h:1,s:out}]}),ids:ids,t:pgeSay(b)+(rest?', from here':', this block only')})}
-  function pgeSay(b){var f=function(k){var x=b.getField(k);return x?x.getText():''};return f('C')||(b.type==='p_drive'?f('J')+' '+f('M'):b.type==='p_prog'?f('Q'):b.type==='p_note'?f('T'):b.inputList[0].fieldRow.filter(function(x){return x instanceof Blockly.FieldLabel}).map(function(x){return x.getText()}).join(' '))}
+    // build 359: the own blocks and the \u201cwhen I receive\u201d scripts come along, in case it uses them
+    var ex=r.pg.s.filter(function(k){return k.h===3||k.h===4});ex.forEach(function(k){ids.push(id(k));k.s.forEach(function(s){cnt(s,s)})});
+    pgeRunAs({pg:cleanPg({v:1,s:[{x:0,y:0,h:1,s:out}].concat(ex),va:r.pg.va,li:r.pg.li}),ids:ids,t:pgeSay(b)+(rest?', from here':', this block only')})}
+  function pgeSay(b){var f=function(k){var x=b.getField(k);return x?x.getText():''};return f('C')||(b.type.charAt(0)==='q'?qSay(b):b.type==='p_drive'?f('J')+' '+f('M'):b.type==='p_prog'?f('Q'):b.type==='p_note'?f('T'):b.inputList[0].fieldRow.filter(function(x){return x instanceof Blockly.FieldLabel}).map(function(x){return x.getText()}).join(' '))}
   function pgeRunAs(test){pgeBadOff();if(PGE.ws) PGE.ws.hideChaff();pgeMsg();if(S.estop){toast('Release E-Stop first.');return}if(S.play||S.rec){toast('Something else is playing.');return}noteInput();runSeq(PGE.q.id,test);pgePaint()}
   // ---- build 351: a block that keeps the program from starting, or that stops it, gets a red edge until something changes ----
   function pgeIds(id,test,R){if(!PGE||!PGE.el||!PGE.ws||!PGE.q||PGE.q.id!==id) return null;return test?test.ids:R&&R===PGE.R?PGE.map:PGE.ids}
@@ -417,15 +433,17 @@
     document.documentElement.classList.add('pge-bad');PGE.badT=setTimeout(function(){document.documentElement.classList.remove('pge-bad')},6000);pgeShow(b)}
   // what the sensors of this program see now: {tilt, sen [ports], q [conditions]}; null without a sensor block
   function pgeSee(){var q=PGE.q,pg=pgOf(q);if(PGE.see&&PGE.see.pg===pg) return PGE.see.q.length?PGE.see:null;
-    var o={pg:pg,q:[],sen:[],stk:[],tilt:false},add=function(c){if(!c||c.k==='cnt') return;o.q.push(c);if(c.k==='lean') o.lean=true;else if(c.k==='stk'){if(o.stk.indexOf(c.c)<0) o.stk.push(c.c)}else if(c.k!=='tilt'&&o.sen.indexOf(c.c)<0) o.sen.push(c.c)};
+    var o={pg:pg,q:[],sen:[],stk:[],pos:[],tilt:false},add=function(c){if(!c||c.k==='cnt') return;if(qK(c.k)){qSee(c,o);return}o.q.push(c);if(c.k==='lean') o.lean=true;else if(c.k==='stk'){if(o.stk.indexOf(c.c)<0) o.stk.push(c.c)}else if(c.k!=='tilt'&&o.sen.indexOf(c.c)<0) o.sen.push(c.c)};
     // a motor that follows the phone shows the phone too; k f is no condition
-    pg.s.forEach(function(k){if(k.off) return;add(k.q);pgEach(pgOnly(k.s||[]),function(s){add(s.q);add(s.r);if(s.t==='fol') o.q.push({k:'f'})})});o.tilt=o.q.length>0;var was=!!(PGE.see&&PGE.see.tilt);PGE.see=o;if(was!==o.tilt) tiltNative();if(o.sen.length||o.stk.length||o.lean) LG.nextAt=0;return o.q.length?o:null}
-  function pgeChips(){var s=pgeSee();if(!s) return '';var R=S.play&&S.play.pg&&S.play.seq===PGE.q.id?S.play.pg:null,out='',chip=function(n,v,on,no){out+='<span class="pge-c'+(on?' y':no?' no':'')+'"><i>'+tkEsc(n)+'</i>'+tkEsc(v)+'</span>'},yes=function(k,c){return s.q.some(function(q){return q.k===k&&(c==null||q.c===c)&&pgTrue(R||{cnt:0},q)})};
+    pg.s.forEach(function(k){if(k.off) return;pgXd(k.q,add);pgEach(pgOnly(k.s||[]),function(s){pgXs(s,add);if(s.t==='fol') o.q.push({k:'f'})})});o.tilt=o.q.length>0;var was=!!(PGE.see&&PGE.see.tilt);PGE.see=o;if(was!==o.tilt) tiltNative();if(o.sen.length||o.stk.length||o.lean||o.pos.length) LG.nextAt=0;return o.q.length?o:null}
+  function pgeChips(){return pgeChips1()+qVaChips()}
+  function pgeChips1(){var s=pgeSee();if(!s) return '';var R=S.play&&S.play.pg&&S.play.seq===PGE.q.id?S.play.pg:null,out='',chip=function(n,v,on,no){out+='<span class="pge-c'+(on?' y':no?' no':'')+'"><i>'+tkEsc(n)+'</i>'+tkEsc(v)+'</span>'},yes=function(k,c){return s.q.some(function(q){return q.k===k&&(c==null||q.c===c)&&pgTrue(R||{cnt:0},q)})};
     s.sen.forEach(function(c){var A=tagOf(c),d=lgFresh(c),ty=d&&Array.isArray(d.dev)?d.dev[c%PER]|0:0,k=ty===61?'col':ty===62?'dist':s.q.some(function(q){return q.k==='dist'&&q.c===c})?'dist':'col';
       if(pgSenWhy([[k,c]])){chip(A,'no reading',false,true);return}var v=lgSen(c);if(!v) return;
       if(ty!==61) chip(A,v.d>=0?r1(v.d/10)+' cm':'far',yes('dist',c));
       if(ty!==62) chip(s.sen.length>1||ty===61?A+' colour':'Colour',v.c>=0&&v.c<LG_COL.length?LG_COL[v.c].toLowerCase():'none',yes('col',c))});
     s.stk.forEach(function(c){var A=tagOf(c),no=!!pgStkWhy(c);chip(A,no?'no reading':pgStuck(R||{},c)?'stuck':'not stuck',!no&&pgStuck(R||{},c),no)});
+    s.pos.forEach(function(c){var no=!!pgPosWhy(c);chip(tagOf(c),no?'no reading':lgFresh(c).pos[c%PER]+'\u00b0',false,no)});
     // the model: the LEGO hub's own tilt
     if(s.lean){var h=lgLean(),hw=!h?'':h.x<-PG_TILT?'left':h.x>PG_TILT?'right':h.y<-PG_TILT?'forward':h.y>PG_TILT?'back':'level';chip('Model',hw||'no reading',!!h&&yes('lean'),!h)}
     // the phone: against how it was held when the program started, or when the first reading came
@@ -436,10 +454,10 @@
     var has=pgHas(q),l=has&&!on?pgLen(pgOf(q)):null,s=l?l.s/(q.speed||1):0;
     // build 357: paused, and how the last run of these same blocks ended when it was not the end or your own Stop
     var pz=on&&!!S.play.paused,lr=!on&&has&&!S.estop?runLast(q.id):null;if(lr&&(lr.k!=='fault'||lr.sg!==runSig(pgOf(q)))) lr=null;
-    var t=pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
+    var vc=!S.estop&&!!qVaChips(),t=on&&!pz&&!S.play.test&&vc?'<b>Running</b>':pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':l.w==='answer'?'Waits for your answer':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
     var of=on||S.estop?0:pgOffs(pgOf(q)),ch=has&&!S.estop?pgeChips():'';if(of){if(ch) ch+='<span class="pge-c"><i>Off</i>'+of+'</span>';else t+=' \u00b7 '+of+(of>1?' blocks off':' block off')}
     var dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,pz,t,ch,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
-    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('flt',!!lr);
+    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('flt',!!lr);el.classList.toggle('va',vc);
       var r=$('.pge-run',el);if(r._on!==on){r._on=on;r.innerHTML=pgeI(on?'square':'play')+(on?'<span class="b7-vh">Stop</span>':'Play');r.setAttribute('aria-label',on?'Stop':'Play');r.classList.toggle('stop',on)}r.disabled=dis;
       var pa=$('.pge-pa',el);if(pa.hidden===on) pa.hidden=!on;if(on&&pa._z!==pz){pa._z=pz;pa.innerHTML=pgeI(pz?'play':'pause')+(pz?'Go on':'Pause')}
       var ft=ch&&!on&&!lr?ch:pgeI(pz?'pause':on?'square':lr?'alert':'clock')+'<span>'+t+'</span>'+ch;$('.pge-foot',el).innerHTML=ft;$('.pge-ti',el).innerHTML=ch&&!on&&!lr?ch:(pz||lr?ft:'<span>'+t+'</span>'+ch);
@@ -461,12 +479,12 @@
     K.forEach(function(k){window.addEventListener(k,eat,true)});window.addEventListener('pointerdown',off,true);tm=setTimeout(off,600)}
   function pgeList(f){var s=document.createElement('select');s.setAttribute('aria-label',f.ttl||'Choose');
     f.getOptions(false).forEach(function(q){var o=document.createElement('option'),c=+q[1];o.value=q[1];o.textContent=f.t_==='ch'&&c>=0?tagOf(c)+' \u00b7 '+tkName(c):f.un?q[0]+(f.name==='J'?pgeKind(q[1]):''):String(q[0]).charAt(0).toUpperCase()+String(q[0]).slice(1);s.appendChild(o)});
-    s.value=f.getValue();s.addEventListener('change',function(){if(PGE.ws) f.setValue(s.value)});feedback('tap');pkOpen(s)}
+    if(f.nm) qCmdRows(f,s);s.value=f.getValue();s.addEventListener('change',function(){if(PGE.ws&&!(f.nm&&qCmd(f,s.value))) f.setValue(s.value)});feedback('tap');pkOpen(s)}
   function pgeKind(v){try{return JSON.parse(v).some(function(e){return e[5]})?' \u00b7 Car':' \u00b7 Tank'}catch(_){return ''}}
-  function pgeTxt(f){if(!PGE.ws) return;var nt=f.getSourceBlock()&&f.getSourceBlock().type==='p_note',ttl=nt?'Note':'Message';feedback('tap');pkClose();var ov=document.createElement('div');ov.className='pk-ov';
+  function pgeTxt(f){if(!PGE.ws) return;var st=f.getSourceBlock()?f.getSourceBlock().type:'',nt=st==='p_note',xt=st==='x_t',ttl=nt?'Note':xt?'Text or number':'Message';feedback('tap');pkClose();var ov=document.createElement('div');ov.className='pk-ov';
     ov.innerHTML='<div class="pk-sh pgn" role="dialog" aria-modal="true" aria-label="'+ttl+'"><div class="pk-gr" aria-hidden="true"></div><h3>'+ttl+'</h3><input class="pgn-t" type="text" maxlength="30" autocomplete="off" aria-label="'+ttl+'"><button type="button" class="btn pri pgn-ok">Done</button></div>';
     var sh=ov.firstChild,inp=$('.pgn-t',sh);inp.value=f.getValue();var close=function(){ov.remove()};
-    inp.addEventListener('input',function(){if(PGE.ws) f.setValue(pgText(inp.value)||(nt?'Note':'Tap to go on'))});inp.addEventListener('focus',function(){inp.select()});inp.addEventListener('keydown',function(e){if(e.key==='Enter') close()});
+    inp.addEventListener('input',function(){if(PGE.ws) f.setValue(xt?inp.value.slice(0,30):pgText(inp.value)||(nt?'Note':'Tap to go on'))});inp.addEventListener('focus',function(){inp.select()});inp.addEventListener('keydown',function(e){if(e.key==='Enter') close()});
     ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.pgn-ok')) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)}
   // build 354: a servo's sheet goes over its own range, with the ends, the middle and halfway as quick values
   function pgeSvO(o,c){var r=pgSvR(c);if(!r) return o;var R=Math.round;return {t:o.t,sv:1,a:R(r.lo),b:R(r.hi),s:r.hi-r.lo>400?10:r.hi-r.lo>40?5:1,c:[r.lo,(r.lo+r.mid)/2,r.mid,(r.mid+r.hi)/2,r.hi].map(R).filter(function(v,i,l){return l.indexOf(v)===i})}}
@@ -489,8 +507,8 @@
   // v: field texts · A channel in words · q the step as saved · C1, C2 its conditions in words. Each entry gives
   // n name, w what it does, h how it works, e an example, d what it needs.
   var PGI_ANY='Any hub.',PGI_LN='A LEGO Technic Hub or Move Hub: its own tilt sensor.',PGI_LG='A LEGO hub with a colour and distance sensor.',PGI_SK='A LEGO hub and a LEGO motor that knows its angle.',PGI_TL='The phone\'s own tilt sensor. Works with any hub.';
-  function pgiCond(q){if(!q) return '';return q.k==='tilt'?'the phone tilts '+['left','right','forward','back'][q.v]:q.k==='lean'?'the model leans '+['left','right','forward','back','any way'][q.v]:q.k==='stk'?tagOf(q.c)+' is stuck':q.k==='dist'?tagOf(q.c)+' reads '+(q.o?'over ':'under ')+q.v+' cm':q.k==='col'?tagOf(q.c)+' sees '+LG_COL[q.v].toLowerCase():'the count is '+q.v+' or more'}
-  function pgiNeed(l){var k=l.filter(Boolean).map(function(q){return q.k}),o=[];if(k.indexOf('dist')>=0||k.indexOf('col')>=0) o.push(PGI_LG);if(k.indexOf('stk')>=0) o.push(PGI_SK);if(k.indexOf('lean')>=0) o.push(PGI_LN);if(k.indexOf('tilt')>=0) o.push(PGI_TL);if(!k.length) return 'A sensor block inside it.';return o.join(' ')||PGI_ANY}
+  function pgiCond(q){if(!q) return '';return qK(q.k)?qW(q).replace(/^\((.*)\)$/,'$1'):q.k==='tilt'?'the phone tilts '+['left','right','forward','back'][q.v]:q.k==='lean'?'the model leans '+['left','right','forward','back','any way'][q.v]:q.k==='stk'?tagOf(q.c)+' is stuck':q.k==='dist'?tagOf(q.c)+' reads '+(q.o?'over ':'under ')+q.v+' cm':q.k==='col'?tagOf(q.c)+' sees '+LG_COL[q.v].toLowerCase():'the count is '+q.v+' or more'}
+  function pgiNeed(l){var k=[],o=[];l.forEach(function(x){pgXd(x,function(q){k.push({ptl:'tilt',sd:'dist',sc:'col',ang:'stk',mtl:'lean'}[q.k]||q.k)})});if(k.indexOf('dist')>=0||k.indexOf('col')>=0) o.push(PGI_LG);if(k.indexOf('stk')>=0) o.push(PGI_SK);if(k.indexOf('lean')>=0) o.push(PGI_LN);if(k.indexOf('tilt')>=0) o.push(PGI_TL);if(!k.length) return 'A sensor block inside it.';return o.join(' ')||PGI_ANY}
   function pgiDir(p){return p<0?'backward at '+(-p)+'%':p>0?'forward at '+p+'%':'at 0%, so it stands still'}
   var PGI_LAST='If another block uses the same channel meanwhile, the newest one wins.';
   var PGI_INFO={
@@ -542,6 +560,7 @@
     var A=b.getField('C')?+b.getFieldValue('C')<0?'Every motor':tagOf(+b.getFieldValue('C'))+' '+tkName(+b.getFieldValue('C')):'';
     var o=f(v,A,q,pgiCond(q.q),pgiCond(q.r));if(b.hasDisabledReason('OFF')||b.getInheritedDisabled()) o.w='Turned off now, so the program skips it. '+o.w;if(b.isCollapsed()) o.w='Folded now: it runs just the same. Tap the block to open it. '+o.w;return o}
   function pgeInfoAll(){return Object.keys(PGI_INFO)}
+  Object.assign(PGI_INFO,qInfo());
   function pgeInfo(b){if(!PGE.ws) return;var o=pgiOf(b);if(!o) return;feedback('tap');pkClose();
     var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh pgn pgi" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><div class="pgi-b" tabindex="0"><div class="pgi-p pge" aria-hidden="true"></div><p></p><h4>How it works</h4><ol></ol><h4>Example</h4><p></p><h4>Needs</h4><p></p></div><button type="button" class="btn pri pgn-ok">Done</button></div>';
     var sh=ov.firstChild,ps=sh.querySelectorAll('.pgi-b > p');$('h3',sh).textContent=o.n;sh.setAttribute('aria-label','Info: '+o.n);ps[0].textContent=o.w;ps[1].textContent=o.e;ps[2].textContent=o.d;
