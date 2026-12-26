@@ -9053,7 +9053,11 @@ async def t_b356_gaps(b):
             elif not (abs(g['a'] - 15) <= 1 and abs(g['b'] - 18) <= 1.5 and abs(g.get('c') or 0) <= 1): bad.append([v, g.get('a'), g.get('b'), g.get('bw'), g.get('c')])
             for c in g['cards'][:1]:
                 if not (abs(c['a'] - 22) <= 1 and abs(c['b'] - 15) <= 1.5 and abs(c.get('c') or 0) <= 1): cards.append([v, c])
-            for q in {'drive': ['#bdLock'], 'h-wire': ['#wrLock'], 'tpl': ['#subBack'], 'medit': ['#subBack', '#subDone']}.get(v, []): hit[q + ' ' + v] = await pg.evaluate(HIT + "('%s')" % q)
+            for q in {'drive': ['#bdLock'], 'h-wire': ['#wrLock'], 'tpl': ['#subBack'], 'medit': ['#subBack', '#subDone']}.get(v, []): 
+                for _ in range(15):   # the board's entrance is still moving on a slow machine: measure where it comes to rest, at most 3 s
+                    hit[q + ' ' + v] = await pg.evaluate(HIT + "('%s')" % q)
+                    if min(hit[q + ' ' + v]) >= 47: break
+                    await pg.wait_for_timeout(200)
         check('B356 top bar to title 15 px, title to the page 18 px, on every page' + z, not bad, bad)
         check('B356 card edge to title 22 px, title to content 15 px, the padlock level with the title' + z, not cards, cards)
         check('B356 back, Done and the padlocks keep 48 px for the finger' + z, all(min(x) >= 47 for x in hit.values()) and len(hit) == 5, hit)
