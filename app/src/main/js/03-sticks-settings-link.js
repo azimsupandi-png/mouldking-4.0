@@ -919,7 +919,8 @@
       if(fh>=0) hubMsg='Hub '+(fh+1)+(fk?' \u00b7 '+fk:'')+' failed';
       live.textContent=hubMsg;stopPlay(true,['fault',fh>=0?'Hub '+(fh+1)+' lost':s==='btoff'||s==='off'?'Bluetooth was switched off':'the hub link was lost']);feedback('lost');
       if(was){var lb2=$('#lostBanner');if(lb2){lb2.hidden=false;if(toastEl){clearTimeout(toastTimer);toastEl.hidden=true}}else toast('Hub link lost. Motors stopped.',6000)} // build 297: the red banner alone, not a toast with the same words on top of it
-      if(fh>=0&&!nhFailShow()) toast(hubFailText(fh),8000)
+      // build 357: the card on the board says it all (which hub, and that all hubs stopped), so no banner or message on top of it
+      if(fh>=0){if(nhFailShow()){var lb3=$('#lostBanner');if(lb3) lb3.hidden=true}else toast(hubFailText(fh),8000)}
     }
     paintLink();
     // safety lock: nothing moves until every control is at rest

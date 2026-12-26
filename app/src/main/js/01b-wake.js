@@ -52,7 +52,7 @@
       if(n!=null) r.n=n;if(why[3]) r.no=1;if(p.preview) r.pv=1;
       var a=runAll(),o={};store.profiles.forEach(function(f){if(a[f.id]) o[f.id]=a[f.id]});var m=o[store.active]||(o[store.active]={}),k={};
       (C.seq||[]).forEach(function(x){if(m[x.id]) k[x.id]=m[x.id]});k[p.seq]=r;o[store.active]=k;localStorage.setItem(RUNK,JSON.stringify(o));
-      setTimeout(function(){try{if(typeof V2!=='undefined'&&V2&&V2.v==='d-seq'&&!sqMenuEl) sqPaint()}catch(_){}},0)
+      setTimeout(function(){try{if(!sqMenuEl) sqPaint()}catch(_){}},0)
     }catch(e){mk6Err('Last run',e)}}
   function runLast(id){var m=runAll()[store.active],r=m&&m[id];return r&&typeof r==='object'&&typeof r.w==='string'?r:null}
   function runSec(s){return s<60?(+s||0).toFixed(1)+' s':fmtTime(s*1000)}

@@ -1294,7 +1294,7 @@ try{
       if(n!=null) r.n=n;if(why[3]) r.no=1;if(p.preview) r.pv=1;
       var a=runAll(),o={};store.profiles.forEach(function(f){if(a[f.id]) o[f.id]=a[f.id]});var m=o[store.active]||(o[store.active]={}),k={};
       (C.seq||[]).forEach(function(x){if(m[x.id]) k[x.id]=m[x.id]});k[p.seq]=r;o[store.active]=k;localStorage.setItem(RUNK,JSON.stringify(o));
-      setTimeout(function(){try{if(typeof V2!=='undefined'&&V2&&V2.v==='d-seq'&&!sqMenuEl) sqPaint()}catch(_){}},0)
+      setTimeout(function(){try{if(!sqMenuEl) sqPaint()}catch(_){}},0)
     }catch(e){mk6Err('Last run',e)}}
   function runLast(id){var m=runAll()[store.active],r=m&&m[id];return r&&typeof r==='object'&&typeof r.w==='string'?r:null}
   function runSec(s){return s<60?(+s||0).toFixed(1)+' s':fmtTime(s*1000)}
@@ -4123,7 +4123,8 @@ try{
       if(fh>=0) hubMsg='Hub '+(fh+1)+(fk?' \u00b7 '+fk:'')+' failed';
       live.textContent=hubMsg;stopPlay(true,['fault',fh>=0?'Hub '+(fh+1)+' lost':s==='btoff'||s==='off'?'Bluetooth was switched off':'the hub link was lost']);feedback('lost');
       if(was){var lb2=$('#lostBanner');if(lb2){lb2.hidden=false;if(toastEl){clearTimeout(toastTimer);toastEl.hidden=true}}else toast('Hub link lost. Motors stopped.',6000)} // build 297: the red banner alone, not a toast with the same words on top of it
-      if(fh>=0&&!nhFailShow()) toast(hubFailText(fh),8000)
+      // build 357: the card on the board says it all (which hub, and that all hubs stopped), so no banner or message on top of it
+      if(fh>=0){if(nhFailShow()){var lb3=$('#lostBanner');if(lb3) lb3.hidden=true}else toast(hubFailText(fh),8000)}
     }
     paintLink();
     // safety lock: nothing moves until every control is at rest
@@ -12808,7 +12809,7 @@ return API;
   function nhFailPaint(){var bx=$('#bdNoHub');if(!bx) return;var c=bx.querySelector('.bl-c'),t=c.querySelector(':scope > b'),p=c.querySelector('p'),go=$('#bdNoHubGo'),b=$('#bdSkipGo'),f=S.failHub,on=f>=0&&slotOn(f)&&!S.connected&&RH(),n=activeSlots().length,k='';
     if(!bx._t){bx._t=t.textContent;bx._p=p.textContent}
     var out=on?nhSkipSet():{},left=activeSlots().filter(function(s){return !out[s]}).length,can=on&&left>0,tg=on?hubKindTag(f):'';
-    var w=on?(n>1?'All hubs stopped, so no motor is left running. Switch Hub '+(f+1)+' on and try again'+(can?', or drive without it.':'.'):'Switch it on and hold it close to the phone, then try again.'):'';
+    var w=on?(n>1?'All hubs stopped. Switch Hub '+(f+1)+' on and try again'+(can?', or drive without it.':'.'):'Switch it on and hold it close to the phone, then try again.'):'';
     v2T(t,on?'Hub '+(f+1)+(tg?' ('+tg+')':'')+' did not answer':bx._t);v2T(p,on?w:bx._p);
     if(!RC.on) v2T(go,on?(n>1?'Try all '+n+' again':'Try again'):'Connect hub');
     if(!b){b=b7Btn('b7-skip','');b.id='bdSkipGo';b.addEventListener('click',nhSkipGo);go.after(b)}
@@ -12886,14 +12887,17 @@ return API;
     pick()}
 
   // ---- 8 · earlier boards ----
-  function hbNames(b){return (b||[]).map(function(it){return it.lbl||CHKN[it.k]||'Widget'})}
+  var HBN={pg:'Program',e:'E-Stop',cam:'Camera',dm:'Safety hold',ds:'Dial selector',tm:'Session timer',pv:'Practice view',tl:'Timeline'};
+  function hbNames(b){return (b||[]).map(function(it){return it.lbl||HBN[it.k]||CHKN[it.k]||'a widget'})}
   function hbDiff(a,b){a=hbNames(a);hbNames(b).forEach(function(n){var i=a.indexOf(n);if(i>=0) a.splice(i,1)});return a}
   // what this board does not have yet, or still had, next to the one after it
   function hbWhat(old,next){var add=hbDiff(next,old),gone=hbDiff(old,next),w=function(l){return l.length===1?l[0]:l.length+' widgets'};
     return add.length?', before '+w(add)+(add.length>1?' were':' was')+' added':gone.length?', still with '+w(gone):old.length?', other places or settings':''}
   function hbWhen(t){var d=new Date(+t),n=new Date(),y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1),h=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
     return (d.toDateString()===n.toDateString()?'Today':d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString([],{day:'numeric',month:'short'}))+', '+h}
-  function hbPic(b){var l=dashOn(),k=l?'g':'gp',W=l?48:24,H=l?24:38,g=(b||[]).map(function(it){return it[k]}).filter(function(x){return Array.isArray(x)&&x.length===4});g.forEach(function(x){H=Math.max(H,x[1]+x[3])});
+  function hbPic(b){var l=dashOn(),k='g',W=l?48:24,H=l?24:38,rx=0,ry=0,rh=0,g=(b||[]).map(function(it){if(l) return it[k];
+      // upright the board is two columns, filled in order; a wide widget takes both, a tall one two rows
+      var w=it.w===2||it.k==='d'?24:12,h=it.h===2?24:12,at;if(rx+w>24){rx=0;ry+=rh;rh=0}at=[rx,ry,w,h];rx+=w;rh=Math.max(rh,h);return at}).filter(function(x){return Array.isArray(x)&&x.length===4});g.forEach(function(x){H=Math.max(H,x[1]+x[3])});
     return '<svg class="hb-p'+(l?' l':'')+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+g.map(function(x){return '<rect x="'+(x[0]+.5)+'" y="'+(x[1]+.5)+'" width="'+(x[2]-1)+'" height="'+(x[3]-1)+'" rx="1.5"/>'}).join('')+'</svg>'}
   function hbCount(b){return b.length+(b.length===1?' widget':' widgets')}
   function hbOpen(){if(!bdEditing) return;var sh=b7Sheet('Earlier boards'),now=JSON.stringify(C.board),l=snapLoad().filter(function(x){return x.p===store.active&&JSON.stringify(x.b)!==now}).slice(0,5);
@@ -12903,6 +12907,15 @@ return API;
     l.forEach(function(x,i){row(x.b,hbWhen(x.t),hbCount(x.b)+hbWhat(x.b,i?l[i-1].b:C.board),function(){
       v2UnCheck();C.board=cleanBoard(x.b);bdPick=null;save();syncBoard();v2UnCheck();v2UnPaint();sh.close();feedback('ok');toast('Board restored. Undo brings the other one back.',4000)})});
     var p=document.createElement('p');p.className='b7-p';p.textContent=l.length?'Kept each time you tap Done. The last 5 stay.':'No earlier boards yet. One is kept each time you tap Done.';sh.in.appendChild(p)}
+
+  // ---- a second finger: the phone makes no "click" of a tap while another finger is down (one thumb on a stick), so E-Stop on the board,
+  // the Program tile, the bar of "wait for tap" and the quick actions did not feel it. Here such a tap counts as the click it is. ----
+  (function(){var F2='.dw-es,.pgt,#pgBar button,#quick button',d={},eat=0;
+    document.addEventListener('pointerdown',function(e){if(e.isPrimary||e.pointerType!=='touch'||bdEditing) return;var t=e.target.closest&&e.target.closest(F2);if(t) d[e.pointerId]={t:t,e:e.target,x:e.clientX,y:e.clientY,at:Date.now()}},true);
+    document.addEventListener('pointercancel',function(e){delete d[e.pointerId]},true);
+    document.addEventListener('pointerup',function(e){var o=d[e.pointerId];delete d[e.pointerId];if(!o||Date.now()-o.at>900||Math.hypot(e.clientX-o.x,e.clientY-o.y)>14||!o.t.isConnected||o.t.disabled) return;
+      eat=Date.now();(o.e.isConnected?o.e:o.t).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
+    document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-eat<400&&e.target.closest&&e.target.closest(F2)){e.stopPropagation();e.preventDefault()}},true)})();
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
