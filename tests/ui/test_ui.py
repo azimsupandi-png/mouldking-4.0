@@ -8991,8 +8991,8 @@ async def t_b355_top(b):
         r = await pg.evaluate("[document.querySelectorAll('#dMode [aria-pressed=true]').length,document.getElementById('nhSub').textContent.split(' \\u00b7 ').pop()]"); check('B355 a power limit of its own (70%): no mode lit, Home says the real limit' + z, r == [0, 'Limit 70%'], r)
         await tap(pg, '#dMode [data-lp="1"]'); await pg.wait_for_timeout(700)
         if w == 413:
-            # kept after a restart, and per model
-            await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(500)
+            # kept after a restart, and per model (written at once, not in the page's last moment: Chromium can start the new page with the older copy)
+            await pg.evaluate("window.mk6Flush&&mk6Flush()"); await pg.wait_for_timeout(900); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(500)
             a = await pg.evaluate("[__t.C.limit,document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')]"); await pg.evaluate("__t.switchProfile('m2');mk6Go('home')"); await pg.wait_for_timeout(900)
             a += await pg.evaluate("[__t.C.limit,document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')]"); check('B355 the drive mode is kept after a restart, each model its own', a == [85, '1', 40, '0'], a)
             await tap(pg, '#nhSwitch'); r = await pg.evaluate("document.documentElement.getAttribute('data-v')"); check('B355 Home: the arrows on the picture open Models', r == 'models', r)
@@ -9001,7 +9001,7 @@ async def t_b355_top(b):
             r = await pg.evaluate("[%s('#dPlay'),document.querySelector('#dPlay b').textContent,%s('#dPlay')[3]<=%s('#boardCard')[1]]" % (SEE, R, R)); check('B355 a play time limit: the time left still shows on Drive', r == [True, '20:00', True], r)
             await pg.evaluate("__t.store.prefs.playLim=0;__t.save()")
         # kids mode: the badge joins the bar; the model list opens on Home without the PIN
-        await pg.evaluate("__t.store.prefs.kid={on:true,lim:40,pin:'2580'};__t.save();window.name='s355'"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("__t.store.prefs.kid={on:true,lim:40,pin:'2580'};__t.save();window.name='s355'"); await pg.evaluate("window.mk6Flush&&mk6Flush()"); await pg.wait_for_timeout(900); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
         if wide: await pg.add_style_tag(content='body *{letter-spacing:.06em!important}')
         await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1200)
         g = await pg.evaluate(GAP); n = await pg.evaluate(HIT); kb = await pg.evaluate("(()=>{var p=document.getElementById('v2Pill'),m=Math.max(...[...p.querySelectorAll('*')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().right));return Math.round(document.getElementById('kidBadge').getBoundingClientRect().left-m)})()")
