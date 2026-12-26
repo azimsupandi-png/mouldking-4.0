@@ -9192,7 +9192,7 @@ async def t_b357_awake(b):
 async def t_b357_finger(b):
     """Build 357: E-Stop on the board and the Program tile feel a second finger while the first one drives; a finger that slides off does nothing."""
     for w, h in ((413, 924), (924, 413), (310, 690)):
-        z = ' (%dx%d)' % (w, h); ctx, pg, T, tap = await b357_page(b, w, h, "__t.C.board.splice(2,0,{k:'e',w:1,g:[40,0,8,12],gp:[12,22,12,8]});"); await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(500)
+        z = ' (%dx%d)' % (w, h); ctx, pg, T, tap = await b357_page(b, w, h, "__t.C.board.splice(2,1,{k:'e',w:1,g:[40,0,8,12],gp:[12,22,12,8]});"); await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(500)
         async def push():
             c = await pg.evaluate("__at(__w('Free').querySelector('input[type=range]'))"); v = c[3] > c[2]; await T('down', 1, c[0], c[1]); await pg.wait_for_timeout(50)
             for k in range(1, 7): await T('move', 1, c[0] + (0 if v else c[2] * .06 * k), c[1] - (c[3] * .06 * k if v else 0)); await pg.wait_for_timeout(20)
