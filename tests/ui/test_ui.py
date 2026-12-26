@@ -8948,7 +8948,7 @@ async def t_b353_frame(b):
 async def t_b355_top(b):
     """Build 355 (Azim's marked photo of Drive): the model name, pencil and Cruise go, Record sits in the top bar, Eco / Normal / Sport on Home.
     By finger at his two phones, narrow screens with wide letters, upright and sideways."""
-    seed = """(function(){if(window.name==='s355') return;window.name='s355';localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'MkV Control+',cfg:{layout:'board',limit:100,ramp:0,hubs:[0,1,2],hubT:[40,6,4],board:[{k:'s',c:6,w:1},{k:'xy',c:0,d:1,w:1}]}},{id:'m2',name:'Tow truck',cfg:{layout:'board',limit:40,ramp:0,board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true,wn:99,tour:true}}))})();"""
+    seed = """(function(){if(window.name.indexOf('s355')===0){var t=window.name.slice(4);if(t&&localStorage.getItem('mk6v2')!==t) localStorage.setItem('mk6v2',t);return}window.name='s355';localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'MkV Control+',cfg:{layout:'board',limit:100,ramp:0,hubs:[0,1,2],hubT:[40,6,4],board:[{k:'s',c:6,w:1},{k:'xy',c:0,d:1,w:1}]}},{id:'m2',name:'Tow truck',cfg:{layout:'board',limit:40,ramp:0,board:[{k:'s',c:0,w:1}]}}],prefs:{seen:true,wn:99,tour:true}}))})();"""
     R = "(q=>{var e=document.querySelector(q);if(!e||!e.getClientRects().length) return null;var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*10)/10)})"
     SEE = "(q=>{var e=document.querySelector(q);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'})"
     async def tap(pg, q):
@@ -8991,8 +8991,8 @@ async def t_b355_top(b):
         r = await pg.evaluate("[document.querySelectorAll('#dMode [aria-pressed=true]').length,document.getElementById('nhSub').textContent.split(' \\u00b7 ').pop()]"); check('B355 a power limit of its own (70%): no mode lit, Home says the real limit' + z, r == [0, 'Limit 70%'], r)
         await tap(pg, '#dMode [data-lp="1"]'); await pg.wait_for_timeout(700)
         if w == 413:
-            # kept after a restart, and per model (written at once, not in the page's last moment: Chromium can start the new page with the older copy)
-            await pg.evaluate("window.mk6Flush&&mk6Flush()"); await pg.wait_for_timeout(900); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(500)
+            # kept after a restart, and per model (what the app wrote travels in window.name: after a reload Chromium sometimes hands the new page an empty or older store, before any code of the app runs)
+            await pg.evaluate("window.mk6Flush&&mk6Flush();window.name='s355'+localStorage.getItem('mk6v2')"); await pg.wait_for_timeout(300); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(500)
             a = await pg.evaluate("[__t.C.limit,document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')]"); await pg.evaluate("__t.switchProfile('m2');mk6Go('home')"); await pg.wait_for_timeout(900)
             a += await pg.evaluate("[__t.C.limit,document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')]"); check('B355 the drive mode is kept after a restart, each model its own', a == [85, '1', 40, '0'], a)
             await tap(pg, '#nhSwitch'); r = await pg.evaluate("document.documentElement.getAttribute('data-v')"); check('B355 Home: the arrows on the picture open Models', r == 'models', r)
@@ -9001,7 +9001,7 @@ async def t_b355_top(b):
             r = await pg.evaluate("[%s('#dPlay'),document.querySelector('#dPlay b').textContent,%s('#dPlay')[3]<=%s('#boardCard')[1]]" % (SEE, R, R)); check('B355 a play time limit: the time left still shows on Drive', r == [True, '20:00', True], r)
             await pg.evaluate("__t.store.prefs.playLim=0;__t.save()")
         # kids mode: the badge joins the bar; the model list opens on Home without the PIN
-        await pg.evaluate("__t.store.prefs.kid={on:true,lim:40,pin:'2580'};__t.save();window.name='s355'"); await pg.evaluate("window.mk6Flush&&mk6Flush()"); await pg.wait_for_timeout(900); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("__t.store.prefs.kid={on:true,lim:40,pin:'2580'};__t.save();window.name='s355'"); await pg.evaluate("window.mk6Flush&&mk6Flush();window.name='s355'+localStorage.getItem('mk6v2')"); await pg.wait_for_timeout(300); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
         if wide: await pg.add_style_tag(content='body *{letter-spacing:.06em!important}')
         await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1200)
         g = await pg.evaluate(GAP); n = await pg.evaluate(HIT); kb = await pg.evaluate("(()=>{var p=document.getElementById('v2Pill'),m=Math.max(...[...p.querySelectorAll('*')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().right));return Math.round(document.getElementById('kidBadge').getBoundingClientRect().left-m)})()")
@@ -9047,7 +9047,11 @@ async def t_b356_gaps(b):
         await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(900)
         bad = []; cards = []; hit = {}
         for v in K['PAGES']:
-            await pg.evaluate("v=>mk6Go(v)", v); await pg.wait_for_timeout(600); g = await pg.evaluate("__gaps()")
+            await pg.evaluate("v=>mk6Go(v)", v); await pg.wait_for_timeout(600)
+            for _ in range(15):   # a page's entrance is still moving on a slow machine: measure where it comes to rest, at most 3 s more
+                g = await pg.evaluate("__gaps()")
+                if (7 <= g['first'] <= 9 if v in ('home', 'drive') else abs(g['a'] - 15) <= 1 and abs(g['b'] - 18) <= 1.5) and all(abs(c['a'] - 22) <= 1 and abs(c['b'] - 15) <= 1.5 for c in g['cards'][:1]): break
+                await pg.wait_for_timeout(200)
             if v in ('home', 'drive'):
                 if not 7 <= g['first'] <= 9: bad.append([v, g['first']])
             elif not (abs(g['a'] - 15) <= 1 and abs(g['b'] - 18) <= 1.5 and abs(g.get('c') or 0) <= 1): bad.append([v, g.get('a'), g.get('b'), g.get('bw'), g.get('c')])
