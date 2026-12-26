@@ -57,6 +57,7 @@ public final class LegoTest {
         eq("move ports", LegoProtocol.portsOf(0x40), 4);
         eq("small technic ports", LegoProtocol.portsOf(0x83), 2);
         eq("remote not a hub", LegoProtocol.portsOf(0x42), 0);
+        eq("hub LED red, for a program", LegoProtocol.hex(LegoProtocol.ledColour(50, 9)), "08 00 81 32 11 51 00 09");
         eq("hub LED not tacho", LegoProtocol.isTacho(23), false);
         eq("XL tacho", LegoProtocol.isTacho(47), true);
         eq("M 88008 tacho", LegoProtocol.isTacho(38), true);

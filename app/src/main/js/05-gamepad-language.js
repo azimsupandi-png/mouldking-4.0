@@ -233,25 +233,37 @@
     padWith(0,padCfg(0),function(){padPoll1(padView(pk[0]))});
     var c2=padCfg(1);
     if(c2&&c2.on&&pk[1]) padWith(1,c2,function(){padPoll1(padView(pk[1]))});
-    else if(c2) padWith(1,c2,function(){if(GPS[1].had){GPS[1].had=false;if(c2.on) feedback('lost')}releasePad()});
+    else if(c2) padWith(1,c2,function(){GPS[1].raw=null;if(GPS[1].had){GPS[1].had=false;if(c2.on) feedback('lost')}releasePad()});
     // the Gamepad page's status line is about the pad whose settings it shows
     // build 267: also the stick pictures (dead-zone ring, knobs) when pad 2 is off or not found, so its Stick dead zone shows at once
     var es=padEditSlot();if(es&&!(c2&&c2.on&&pk[1])) padWith(1,c2,function(){var g2=padView(pk[1]);if(!(c2&&c2.on)) padStatus(g2);if(typeof V2!=='undefined'&&V2&&V2.v==='m-pad') gpxLive(g2)});
   }
+  // ---- build 360: gamepad buttons in programs ----
+  // GPS[k].raw = {button: down} of pad k at its last read; null when there is no pad, it is switched off, or it is being taught
+  function qKeyDn(b){return GPS.some(function(q){return !!q.raw&&(b===99?Object.keys(q.raw).some(function(n){return q.raw[n]}):!!q.raw[b])})}
+  // why a program cannot use the gamepad now ('' = it can)
+  function padWhy(){if(GPS.some(function(q){return !!q.raw})) return '';if(!padPick()[0]) return 'No gamepad. Pair it in Android Bluetooth settings, then press any button on it.';
+    return (CAL&&CAL.st)||(TCH&&TCH.on)?'The gamepad is being set up.':'The gamepad is switched off in Settings, Gamepad.'}
+  // a button a running program uses belongs to the program: what it drives on the board rests until the program has ended and the button is
+  // let go. Jobs that stop things (Stop all, Play / Stop, start or stop a program) always work.
+  function padMine(b,dn){var R=S.play&&S.play.pg,u=!!R&&!!R.pad&&(R.pad.indexOf(+b)>=0||R.pad.indexOf(99)>=0);GP.pgk=GP.pgk||{};if(u) GP.pgk[b]=1;else if(!dn) delete GP.pgk[b];return !!GP.pgk[b]}
+  function padStopJob(a){return a==='z'||a==='P'||a.charAt(0)==='s'}
   function padPoll1(g){
+    GP.raw=null;
     var ed=PSLOT===padEditSlot();
     if(ed) padStatus(g);
     if(ed&&typeof V2!=='undefined'&&V2&&V2.v==='m-pad') gpxLive(g);
-    if(!!g!==GP.had){GP.had=!!g;if(g){feedback('ok');if(S.connected) lkArm()} else{feedback('lost');GP.mb={}}}
+    if(!!g!==GP.had){GP.had=!!g;if(g){feedback('ok');if(S.connected) lkArm()} else{feedback('lost');GP.mb={};GP.vk={};GP.vs={}}}
     if(g&&!store.prefs.padSeen){store.prefs.padSeen=true;save()}
     // while the sticks are being calibrated or a pad is being taught, the gamepad drives nothing
     if(!g||!C.pad.on||(CAL&&CAL.st)||(TCH&&TCH.on)){releasePad();return}
     dpLog(g);
+    GP.raw={};QKEYS.forEach(function(q){var i=+q[1],x=g.buttons[i];if(i<99) GP.raw[i]=!!((x&&(x.pressed||x.value>.5))||GP.vk[i])});var held={};Object.keys(GP.raw).forEach(function(i){held[i]=padMine(i,GP.raw[i])});
     // the D-pad drives the board's D-pad widget for any direction that has no job of its own
     GP.dw=GP.dw||{};
     var dpw=C.layout==='board'?bdW.filter(function(q){return q.dpd&&q.dpd.bs.u&&q.dpd.bs.u.isConnected})[0]:null;
     [[12,'u'],[13,'d'],[14,'l'],[15,'r']].forEach(function(q){var i=q[0],x=g.buttons[i],dn=!!((x&&(x.pressed||x.value>.5))||GP.vk[i]);
-      var l1h=!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5)),mine=dpw&&!(C.pad.map||{})[i]&&!(l1h&&C.pad.cmb&&C.pad.cmb[i]);
+      var l1h=!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5)),mine=dpw&&!held[i]&&!(C.pad.map||{})[i]&&!(l1h&&C.pad.cmb&&C.pad.cmb[i]);
       if(mine&&dn!==!!GP.dw[i]) dpw.dpd.pad(q[1],dn);
       else if(!mine&&GP.dw[i]&&dpw) dpw.dpd.pad(q[1],false);
       GP.dw[i]=mine&&dn});
@@ -264,10 +276,11 @@
     // L1 + button shortcuts: while L1 is held those buttons do their shortcut, not their own job; with any shortcut set, L1 is the shortcut key only
     var cmb=C.pad.cmb||{},hasC=Object.keys(cmb).length>0,l1=hasC&&!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5));
     GP.cb=GP.cb||{};
-    if(hasC) Object.keys(cmb).forEach(function(b){var pb=g.buttons[+b],dn=l1&&(!!(pb&&(pb.pressed||pb.value>.5))||!!GP.vk[b]),was=!!GP.cb[b];GP.cb[b]=dn;if(dn&&!was){noteInput();padCombo(cmb[b])}});
+    if(hasC) Object.keys(cmb).forEach(function(b){var pb=g.buttons[+b],dn=l1&&(!!(pb&&(pb.pressed||pb.value>.5))||!!GP.vk[b]),was=!!GP.cb[b];GP.cb[b]=dn;if(dn&&!was&&(!held[b]||padStopJob(cmb[b]))){noteInput();padCombo(cmb[b])}});
     Object.keys(m).forEach(function(b){
       var a=m[b],pb=g.buttons[+b],down=!!(pb&&(pb.pressed||pb.value>0.5))||!!GP.vk[b],was=!!GP.mb[b];
       if(hasC&&(b==='4'||(l1&&cmb[b])||GP.cb[b])) down=false;
+      if(held[b]&&!padStopJob(a)) down=false;
       GP.mb[b]=down;
       if(down) noteInput();
       var dm=DIAL_RE.exec(a);
@@ -365,6 +378,7 @@
     }
     if(C.pad.trig>=0&&isActive(C.pad.trig)){
       var rt_=g.buttons[7]?g.buttons[7].value:0, lt_=g.buttons[6]?g.buttons[6].value:0;
+      if(held[6]||held[7]) rt_=lt_=0;
       var tv=rt_-lt_; if(Math.abs(tv)<0.05) tv=0;
       if(tv!==0) noteInput();
       if(tv!==0||GP.trig) setT(C.pad.trig,tv*100,false);
@@ -376,7 +390,7 @@
   // page's own gamepaddisconnected, which can come late or never (BrickController 2 #251). Until the page catches up, a pad
   // that still shows the same old input is ignored, so a stick held as the pad went cannot drive again; new input brings it back.
   function padStale(g){return !!GP.gone&&Object.prototype.hasOwnProperty.call(GP.gone,String(g.index))&&GP.gone[String(g.index)]===g.timestamp}
-  window.mk6NativePadGone=function(){var st={};padList().forEach(function(g){st[String(g.index)]=g.timestamp});GP.gone=st;releasePad()};
+  window.mk6NativePadGone=function(){var st={};padList().forEach(function(g){st[String(g.index)]=g.timestamp});GP.gone=st;GPS.forEach(function(q){q.raw=null;q.vk={};q.vs={}});releasePad()};
   // a controller came (back): the start-up safety lock, when the app has one, asks for the sticks to be centred first
   window.mk6NativePadAdded=function(){if(typeof window.mk6ArmLock==='function') try{window.mk6ArmLock()}catch(_){}};
   // ---- Calibrate sticks (idea from msmiyels/move-hub-pad, MIT: rest position and range measured per axis) ----

@@ -385,7 +385,7 @@ try{
   function pgHas(q){return pgMain(pgOf(q)).some(function(k){return k.h<3})}
   function pgEach(l,f){(l||[]).forEach(function(q){f(q);if(q.s) pgEach(q.s,f);if(q.x) pgEach(q.x,f)})}
   function pgCount(pg){var n=0;pg.s.forEach(function(k){if(k.q) n++;if(k.q&&k.h!==2) return;if(k.h) n++;pgEach(k.s,function(q){n++;pgXs(q,function(){n++})})});return n}
-  function pgChans(pg){var o=[];pgMain(pg).forEach(function(k){pgEach(k.s,function(q){(q.j?q.j.map(function(e){return e[0]}):[q.c]).forEach(function(c){if(c>=0&&o.indexOf(c)<0) o.push(c)})})});return o.sort(function(a,b){return a-b})}
+  function pgChans(pg){var o=[];pgMain(pg).forEach(function(k){pgEach(k.s,function(q){(q.j?q.j.map(function(e){return e[0]}):q.t==='cm'||q.t==='deg'?(C.cmr?C.cmr.j.map(function(e){return e[0]}):[]):[q.c]).forEach(function(c){if(c>=0&&o.indexOf(c)<0) o.push(c)})})});return o.sort(function(a,b){return a-b})}
   // how long it takes: {s seconds, inf runs until stopped, v depends on something: w = '' sensor, tap, motor, when}
   function pgLen(pg,mem){
     mem=mem||{};var W='',ends=0,ww=function(w){if(!W||w==='tap') W=w};
@@ -396,6 +396,8 @@ try{
       if(q.t==='vrep'){a=seq(q.s);if(typeof q.w.a!=='object') return {s:a.s*Math.round(qLim(q.w.a,0,9999)),inf:a.inf,v:a.v};ww('values');return {s:0,inf:a.inf,v:true}}
       if(q.t==='ask'||q.t==='call'||(q.t==='msg'&&q.o===1)){ww(q.t==='ask'?'answer':'values');return {s:0,inf:false,v:true}}
       if(q.t==='endt'){ends+=2;return {s:0,inf:false,v:true}}
+      if(q.t==='say'){if(typeof q.w.b!=='object') return {s:qLim(q.w.b,0,3600),inf:false,v:false};ww('values');return {s:0,inf:false,v:true}}
+      if(q.t==='cm'||q.t==='deg'){var rt0=C.cmr&&(q.t==='cm'?C.cmr.cm:C.cmr.dg);if(rt0&&typeof q.w.a!=='object') return {s:Math.abs(qLim(q.w.a,-5000,5000))/rt0*(mem._sp||1),inf:false,v:false};ww(rt0?'values':'model');return {s:0,inf:false,v:true}}
       if(q.t==='rnd'){ww('rnd');return {s:(q.d+q.u)/2,inf:false,v:true}}
       if(q.t==='end') ends++;
       if(q.t==='ru'){a=seq(q.s);ww(q.q&&q.q.k==='cnt'?'count':'sensor');return {s:0,inf:a.inf,v:true}}
@@ -413,7 +415,7 @@ try{
     var m={s:0,inf:false,v:false};pgMain(pg).forEach(function(k){if(k.h===4) return;var a=seq(k.s);if(k.h===3){m.v=true;W=W||'values';return}m.s=Math.max(m.s,a.s);m.inf=m.inf||a.inf;m.v=m.v||a.v;if(k.h===2) m.on=m.inf=true});m.s=pgR2(m.s);m.w=m.on?'when':W==='sensor'?'':W;m.e=ends>0;
     // an "end the program" that is not simply the last block: it can end at any moment
     var top=pgMain(pg);if(ends&&!(ends===1&&top.length===1&&!m.on&&top[0].s[top[0].s.length-1].t==='end')){m.v=true;m.inf=false;m.w='end'}return m}
-  function pgLenTx(q){var l=pgLen(pgOf(q)),s=l.s/(q.speed||1);return l.w==='end'?'Until a block ends it':l.w==='when'?'Listens until stopped':l.inf?'Repeats until stopped':l.v?(l.w==='tap'?'Waits for your tap':l.w==='motor'?'Depends on the motor':l.w==='count'?'Depends on the count':l.w==='rnd'?'Different each time':l.w==='values'?'Depends on the values':l.w==='answer'?'Waits for your answer':'Depends on the sensor'):s<60?r1(s).toFixed(1)+' s':fmtTime(s*1000)}
+  function pgLenTx(q){var l=pgLen(pgOf(q),{_sp:q.speed||1}),s=l.s/(q.speed||1);return l.w==='end'?'Until a block ends it':l.w==='when'?'Listens until stopped':l.inf?'Repeats until stopped':l.v?(l.w==='tap'?'Waits for your tap':l.w==='motor'?'Depends on the motor':l.w==='count'?'Depends on the count':l.w==='rnd'?'Different each time':l.w==='values'?'Depends on the values':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first':'Depends on the sensor'):s<60?r1(s).toFixed(1)+' s':fmtTime(s*1000)}
   // channels i and j trade places in a program too
   function pgSwap(pg,f){var c=function(q){if(q&&q.c>=0) q.c=f(q.c);if(q&&q.j) q.j.forEach(function(e){e[0]=f(e[0])})};pg.s.forEach(function(k){pgXd(k.q,c);pgEach(k.s,function(q){c(q);pgXs(q,c)})})}
 
@@ -428,20 +430,20 @@ try{
   function pgNum(pg){var n=0,go=function(l){l.forEach(function(q){q._n=n++;if(q.q) q.q._n=n++;if(q.r) q.r._n=n++;if(q.s) go(q.s);if(q.x) go(q.x)})};
     pg.s.forEach(function(k){if(k.q&&k.h!==2){k._n=n++;return}if(k.h) k._n=n++;if(k.q) k.q._n=n++;go(k.s)});return pg}
   function pgCounts(pg){var y=false,c=function(q){if(q&&(q.k==='cnt'||q.k==='num')) y=true};pgMain(pg).forEach(function(k){pgXd(k.q,c);pgEach(k.s,function(q){if(q.t==='cset'||q.t==='cadd') y=true;pgXs(q,c)})});return y}
-  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,sen:[],tw:0,g0:TILT.g,gl:TILT.g,z:null,sig:JSON.stringify(pg0),wh:[],taps:[],turns:[],sub:{},T:0,cnt:0,uc:pgCounts(pg0),sk:{},why:'',whyN:null,va:Object.create(null),li:Object.create(null),hid:{},ans:'',tm:0,xt:0,xo:0,rc:[],df:{},asks:[],cur:null,vn:{v:(pg0.va||[]).slice(),l:(pg0.li||[]).slice()}};
+  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,sen:[],tw:0,g0:TILT.g,gl:TILT.g,z:null,sig:JSON.stringify(pg0),wh:[],taps:[],turns:[],sub:{},T:0,cnt:0,uc:pgCounts(pg0),sk:{},why:'',whyN:null,va:Object.create(null),li:Object.create(null),hid:{},ans:'',tm:0,xt:0,xo:0,rc:[],df:{},asks:[],cur:null,say:null,led:null,pad:null,pn:null,vn:{v:(pg0.va||[]).slice(),l:(pg0.li||[]).slice()}};
     pgNum(pg);
     pgMain(pg).forEach(function(k){if(k.h===2) R.wh.push({q:k.q,s:k.s,was:false,busy:false});else if(k.h===3) R.rc.push({m:k.m,s:k.s});else if(k.h===4) R.df[k.id]=k;else R.th.push({at:0,st:[{l:k.s,i:0}],kids:0,up:null})});
     // the programs it runs, as they are now, each at its own speed
     var sub=function(p){pgMain(p).forEach(function(k){pgEach(k.s,function(q){if(q.t!=='prog'||R.sub[q.id]) return;var u=pgBy(q.id);if(!u) return;var c=JSON.parse(JSON.stringify(pgOf(u))),v=u.speed||1;R.sub[q.id]=c;if(pgCounts(c)) R.uc=true;pgMain(c).forEach(function(y){if(y.h===4) R.df[y.id]=y});['va','li'].forEach(function(z){(c[z]||[]).forEach(function(n){var l=R.vn[z.charAt(0)];if(l.indexOf(n)<0) l.push(n)})});
       if(v!==1) pgMain(c).forEach(function(y){pgEach(y.s,function(z){if(z.w) z.sp=v;if(z.d) z.d/=v;if(z.u) z.u/=v;if(z.k) z.k=[z.k[0]/v,z.k[1]/v]})});sub(c)})})};sub(pg);
-    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;R.sn=nd.sn;R.tn=nd.tn;
+    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;R.sn=nd.sn;R.tn=nd.tn;R.pad=nd.pad;R.pn=nd.pn;
     return R}
   // build 347: what a program listens to: phone tilt, and [kind, channel] for every LEGO sensor block that can run
   // build 350: also in the programs it runs; why = something that must be put right first (id = the program itself)
   // build 351: n, sn, tn = the number of the block each of them comes from, so the editor can mark it red
   function pgNeeds(pg0,id){var pg=pgNum(JSON.parse(JSON.stringify(pg0))),o={tilt:false,sen:[],why:'',n:null,sn:[],tn:null},done={},path=id?[id]:[],no=function(t,n){if(!o.why){o.why=t;o.n=n}};
     var sen=function(k,c,n){if(!o.sen.some(function(x){return x[0]===k&&x[1]===c})){o.sen.push([k,c]);o.sn.push(n)}},cond=function(c,pn){if(!c||c.k==='cnt') return;if(qK(c.k)){deep(c,pn!=null?pn:c._n);return}var n=pn!=null?pn:c._n;if(c.k==='tilt'){if(!o.tilt) o.tn=n;o.tilt=true}else sen(c.k,c.k==='lean'?-1:c.c,n)};
-    var tl=function(n){if(!o.tilt) o.tn=n;o.tilt=true},deep=function(x,n){pgXd(x,function(y){qNeedX(y,{tilt:function(){tl(n)},sen:function(k,c){sen(k,c,n)},cond:function(z){cond(z,n)}})})},defs={};pg.s.forEach(function(k){if(k.h===4) defs[k.id]=1});
+    var tl=function(n){if(!o.tilt) o.tn=n;o.tilt=true},deep=function(x,n){pgXd(x,function(y){qNeedX(y,{tilt:function(){tl(n)},sen:function(k,c){sen(k,c,n)},cond:function(z){cond(z,n)},pad:function(b){if(!o.pad){o.pad=[];o.pn=n}if(o.pad.indexOf(b)<0) o.pad.push(b)}})})},defs={};pg.s.forEach(function(k){if(k.h===4) defs[k.id]=1});
     var look=function(l,pn){l.forEach(function(k){if(k.h===2){if(k.q) cond(k.q,pn);else no('Put a sensor block in \u201cwhen\u201d first.',pn!=null?pn:k._n)}
       pgEach(k.s,function(q){var n=pn!=null?pn:q._n;if(q.q) cond(q.q,pn);else if(q.t==='until'||q.t==='ru') no('Put a sensor block in \u201cuntil\u201d first.',n);
         if(q.t==='if2'){if(q.r) cond(q.r,pn);if(!q.q||!q.r) no('Put a sensor block in both rows of \u201cif\u201d first.',n)}
@@ -449,6 +451,7 @@ try{
         if(q.w) Object.keys(q.w).forEach(function(z){deep(q.w[z],n)});
         if(q.t==='call'&&!defs[q.id]) no('Your block \u201c'+q.n+'\u201d has no \u201cdefine\u201d any more. Take this block out, or make it again.',n);
         if(q.t==='servo'||q.t==='vsrv'){var sw=pgSvWhy(q.c);if(sw) no(sw,n)}
+        if(q.t==='cm'||q.t==='deg'){var mw=cmWhy(q.t);if(mw&&!o.why) o.cm=q.t;if(mw) no(mw,n)}
         if(q.t==='fol'){if(!o.tilt) o.tn=n;o.tilt=true}
         if(q.t!=='prog') return;if(!q.id){no('Choose a program in the \u201crun\u201d block.',n);return}
         var u=pgBy(q.id);if(!u){no('A program in a \u201crun\u201d block was deleted. Choose another one.',n);return}
@@ -521,7 +524,9 @@ try{
   function pgStep(R,T,now){var ops=0,E=1e-9;
     R.T=R.xt=T;R.xo=0;R.cur=null;if(R.tilt) pgTilt(R);R.sen.forEach(function(x){if(x[0]==='stk') pgStuck(R,x[1])});
     // build 350: "when" starts its blocks as its condition becomes true; not again until it was false, nor while they still run
-    R.wh.forEach(function(w){var v=pgTrue(R,w.q);if(v&&!w.was&&!w.busy){w.busy=true;R.th.push({at:T,st:[{l:w.s,i:0}],kids:0,up:null,wh:w,pn:w.pn})}w.was=v});
+    R.wh.forEach(function(w){var v=pgTrue(R,w.q);
+      // build 360: a gamepad button already down as the program starts (it may have started it) counts only when it is pressed again
+      if(!w.sn1){w.sn1=1;if(w.q&&w.q.k==='key') w.was=v}if(v&&!w.was&&!w.busy){w.busy=true;R.th.push({at:T,st:[{l:w.s,i:0}],kids:0,up:null,wh:w,pn:w.pn})}w.was=v});
     while(!R.done&&!R.why){var th=null,i;
       for(i=0;i<R.th.length;i++){var x=R.th[i];if(!x.kids&&x.at<=T+E&&(!th||x.at<th.at-E)) th=x}
       if(!th) return;
@@ -985,6 +990,7 @@ try{
       d.pad.map[b]=v;
     });
     return d.pad}
+    d.cmr=cleanCmr(c.cmr);
     d.pad=padClean(c.pad,true);d.pad2=padClean(c.pad2,false);
     var sf=(c.safety&&typeof c.safety==='object')?c.safety:{};
     d.safety={idle:pickOf(sf.idle,[0,10,30,60,120],60),warn:pickOf(sf.warn,[0,15,30,60],30),run:pickOf(sf.run,[0,10,20,30,60],0)};

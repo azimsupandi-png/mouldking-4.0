@@ -385,7 +385,7 @@ try{
   function pgHas(q){return pgMain(pgOf(q)).some(function(k){return k.h<3})}
   function pgEach(l,f){(l||[]).forEach(function(q){f(q);if(q.s) pgEach(q.s,f);if(q.x) pgEach(q.x,f)})}
   function pgCount(pg){var n=0;pg.s.forEach(function(k){if(k.q) n++;if(k.q&&k.h!==2) return;if(k.h) n++;pgEach(k.s,function(q){n++;pgXs(q,function(){n++})})});return n}
-  function pgChans(pg){var o=[];pgMain(pg).forEach(function(k){pgEach(k.s,function(q){(q.j?q.j.map(function(e){return e[0]}):[q.c]).forEach(function(c){if(c>=0&&o.indexOf(c)<0) o.push(c)})})});return o.sort(function(a,b){return a-b})}
+  function pgChans(pg){var o=[];pgMain(pg).forEach(function(k){pgEach(k.s,function(q){(q.j?q.j.map(function(e){return e[0]}):q.t==='cm'||q.t==='deg'?(C.cmr?C.cmr.j.map(function(e){return e[0]}):[]):[q.c]).forEach(function(c){if(c>=0&&o.indexOf(c)<0) o.push(c)})})});return o.sort(function(a,b){return a-b})}
   // how long it takes: {s seconds, inf runs until stopped, v depends on something: w = '' sensor, tap, motor, when}
   function pgLen(pg,mem){
     mem=mem||{};var W='',ends=0,ww=function(w){if(!W||w==='tap') W=w};
@@ -396,6 +396,8 @@ try{
       if(q.t==='vrep'){a=seq(q.s);if(typeof q.w.a!=='object') return {s:a.s*Math.round(qLim(q.w.a,0,9999)),inf:a.inf,v:a.v};ww('values');return {s:0,inf:a.inf,v:true}}
       if(q.t==='ask'||q.t==='call'||(q.t==='msg'&&q.o===1)){ww(q.t==='ask'?'answer':'values');return {s:0,inf:false,v:true}}
       if(q.t==='endt'){ends+=2;return {s:0,inf:false,v:true}}
+      if(q.t==='say'){if(typeof q.w.b!=='object') return {s:qLim(q.w.b,0,3600),inf:false,v:false};ww('values');return {s:0,inf:false,v:true}}
+      if(q.t==='cm'||q.t==='deg'){var rt0=C.cmr&&(q.t==='cm'?C.cmr.cm:C.cmr.dg);if(rt0&&typeof q.w.a!=='object') return {s:Math.abs(qLim(q.w.a,-5000,5000))/rt0*(mem._sp||1),inf:false,v:false};ww(rt0?'values':'model');return {s:0,inf:false,v:true}}
       if(q.t==='rnd'){ww('rnd');return {s:(q.d+q.u)/2,inf:false,v:true}}
       if(q.t==='end') ends++;
       if(q.t==='ru'){a=seq(q.s);ww(q.q&&q.q.k==='cnt'?'count':'sensor');return {s:0,inf:a.inf,v:true}}
@@ -413,7 +415,7 @@ try{
     var m={s:0,inf:false,v:false};pgMain(pg).forEach(function(k){if(k.h===4) return;var a=seq(k.s);if(k.h===3){m.v=true;W=W||'values';return}m.s=Math.max(m.s,a.s);m.inf=m.inf||a.inf;m.v=m.v||a.v;if(k.h===2) m.on=m.inf=true});m.s=pgR2(m.s);m.w=m.on?'when':W==='sensor'?'':W;m.e=ends>0;
     // an "end the program" that is not simply the last block: it can end at any moment
     var top=pgMain(pg);if(ends&&!(ends===1&&top.length===1&&!m.on&&top[0].s[top[0].s.length-1].t==='end')){m.v=true;m.inf=false;m.w='end'}return m}
-  function pgLenTx(q){var l=pgLen(pgOf(q)),s=l.s/(q.speed||1);return l.w==='end'?'Until a block ends it':l.w==='when'?'Listens until stopped':l.inf?'Repeats until stopped':l.v?(l.w==='tap'?'Waits for your tap':l.w==='motor'?'Depends on the motor':l.w==='count'?'Depends on the count':l.w==='rnd'?'Different each time':l.w==='values'?'Depends on the values':l.w==='answer'?'Waits for your answer':'Depends on the sensor'):s<60?r1(s).toFixed(1)+' s':fmtTime(s*1000)}
+  function pgLenTx(q){var l=pgLen(pgOf(q),{_sp:q.speed||1}),s=l.s/(q.speed||1);return l.w==='end'?'Until a block ends it':l.w==='when'?'Listens until stopped':l.inf?'Repeats until stopped':l.v?(l.w==='tap'?'Waits for your tap':l.w==='motor'?'Depends on the motor':l.w==='count'?'Depends on the count':l.w==='rnd'?'Different each time':l.w==='values'?'Depends on the values':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first':'Depends on the sensor'):s<60?r1(s).toFixed(1)+' s':fmtTime(s*1000)}
   // channels i and j trade places in a program too
   function pgSwap(pg,f){var c=function(q){if(q&&q.c>=0) q.c=f(q.c);if(q&&q.j) q.j.forEach(function(e){e[0]=f(e[0])})};pg.s.forEach(function(k){pgXd(k.q,c);pgEach(k.s,function(q){c(q);pgXs(q,c)})})}
 
@@ -428,20 +430,20 @@ try{
   function pgNum(pg){var n=0,go=function(l){l.forEach(function(q){q._n=n++;if(q.q) q.q._n=n++;if(q.r) q.r._n=n++;if(q.s) go(q.s);if(q.x) go(q.x)})};
     pg.s.forEach(function(k){if(k.q&&k.h!==2){k._n=n++;return}if(k.h) k._n=n++;if(k.q) k.q._n=n++;go(k.s)});return pg}
   function pgCounts(pg){var y=false,c=function(q){if(q&&(q.k==='cnt'||q.k==='num')) y=true};pgMain(pg).forEach(function(k){pgXd(k.q,c);pgEach(k.s,function(q){if(q.t==='cset'||q.t==='cadd') y=true;pgXs(q,c)})});return y}
-  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,sen:[],tw:0,g0:TILT.g,gl:TILT.g,z:null,sig:JSON.stringify(pg0),wh:[],taps:[],turns:[],sub:{},T:0,cnt:0,uc:pgCounts(pg0),sk:{},why:'',whyN:null,va:Object.create(null),li:Object.create(null),hid:{},ans:'',tm:0,xt:0,xo:0,rc:[],df:{},asks:[],cur:null,vn:{v:(pg0.va||[]).slice(),l:(pg0.li||[]).slice()}};
+  function pgNew(pg0,sp){var pg=JSON.parse(JSON.stringify(pg0)),R={sp:sp||1,act:{},th:[],hot:{},end:0,done:false,tilt:false,sen:[],tw:0,g0:TILT.g,gl:TILT.g,z:null,sig:JSON.stringify(pg0),wh:[],taps:[],turns:[],sub:{},T:0,cnt:0,uc:pgCounts(pg0),sk:{},why:'',whyN:null,va:Object.create(null),li:Object.create(null),hid:{},ans:'',tm:0,xt:0,xo:0,rc:[],df:{},asks:[],cur:null,say:null,led:null,pad:null,pn:null,vn:{v:(pg0.va||[]).slice(),l:(pg0.li||[]).slice()}};
     pgNum(pg);
     pgMain(pg).forEach(function(k){if(k.h===2) R.wh.push({q:k.q,s:k.s,was:false,busy:false});else if(k.h===3) R.rc.push({m:k.m,s:k.s});else if(k.h===4) R.df[k.id]=k;else R.th.push({at:0,st:[{l:k.s,i:0}],kids:0,up:null})});
     // the programs it runs, as they are now, each at its own speed
     var sub=function(p){pgMain(p).forEach(function(k){pgEach(k.s,function(q){if(q.t!=='prog'||R.sub[q.id]) return;var u=pgBy(q.id);if(!u) return;var c=JSON.parse(JSON.stringify(pgOf(u))),v=u.speed||1;R.sub[q.id]=c;if(pgCounts(c)) R.uc=true;pgMain(c).forEach(function(y){if(y.h===4) R.df[y.id]=y});['va','li'].forEach(function(z){(c[z]||[]).forEach(function(n){var l=R.vn[z.charAt(0)];if(l.indexOf(n)<0) l.push(n)})});
       if(v!==1) pgMain(c).forEach(function(y){pgEach(y.s,function(z){if(z.w) z.sp=v;if(z.d) z.d/=v;if(z.u) z.u/=v;if(z.k) z.k=[z.k[0]/v,z.k[1]/v]})});sub(c)})})};sub(pg);
-    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;R.sn=nd.sn;R.tn=nd.tn;
+    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;R.sn=nd.sn;R.tn=nd.tn;R.pad=nd.pad;R.pn=nd.pn;
     return R}
   // build 347: what a program listens to: phone tilt, and [kind, channel] for every LEGO sensor block that can run
   // build 350: also in the programs it runs; why = something that must be put right first (id = the program itself)
   // build 351: n, sn, tn = the number of the block each of them comes from, so the editor can mark it red
   function pgNeeds(pg0,id){var pg=pgNum(JSON.parse(JSON.stringify(pg0))),o={tilt:false,sen:[],why:'',n:null,sn:[],tn:null},done={},path=id?[id]:[],no=function(t,n){if(!o.why){o.why=t;o.n=n}};
     var sen=function(k,c,n){if(!o.sen.some(function(x){return x[0]===k&&x[1]===c})){o.sen.push([k,c]);o.sn.push(n)}},cond=function(c,pn){if(!c||c.k==='cnt') return;if(qK(c.k)){deep(c,pn!=null?pn:c._n);return}var n=pn!=null?pn:c._n;if(c.k==='tilt'){if(!o.tilt) o.tn=n;o.tilt=true}else sen(c.k,c.k==='lean'?-1:c.c,n)};
-    var tl=function(n){if(!o.tilt) o.tn=n;o.tilt=true},deep=function(x,n){pgXd(x,function(y){qNeedX(y,{tilt:function(){tl(n)},sen:function(k,c){sen(k,c,n)},cond:function(z){cond(z,n)}})})},defs={};pg.s.forEach(function(k){if(k.h===4) defs[k.id]=1});
+    var tl=function(n){if(!o.tilt) o.tn=n;o.tilt=true},deep=function(x,n){pgXd(x,function(y){qNeedX(y,{tilt:function(){tl(n)},sen:function(k,c){sen(k,c,n)},cond:function(z){cond(z,n)},pad:function(b){if(!o.pad){o.pad=[];o.pn=n}if(o.pad.indexOf(b)<0) o.pad.push(b)}})})},defs={};pg.s.forEach(function(k){if(k.h===4) defs[k.id]=1});
     var look=function(l,pn){l.forEach(function(k){if(k.h===2){if(k.q) cond(k.q,pn);else no('Put a sensor block in \u201cwhen\u201d first.',pn!=null?pn:k._n)}
       pgEach(k.s,function(q){var n=pn!=null?pn:q._n;if(q.q) cond(q.q,pn);else if(q.t==='until'||q.t==='ru') no('Put a sensor block in \u201cuntil\u201d first.',n);
         if(q.t==='if2'){if(q.r) cond(q.r,pn);if(!q.q||!q.r) no('Put a sensor block in both rows of \u201cif\u201d first.',n)}
@@ -449,6 +451,7 @@ try{
         if(q.w) Object.keys(q.w).forEach(function(z){deep(q.w[z],n)});
         if(q.t==='call'&&!defs[q.id]) no('Your block \u201c'+q.n+'\u201d has no \u201cdefine\u201d any more. Take this block out, or make it again.',n);
         if(q.t==='servo'||q.t==='vsrv'){var sw=pgSvWhy(q.c);if(sw) no(sw,n)}
+        if(q.t==='cm'||q.t==='deg'){var mw=cmWhy(q.t);if(mw&&!o.why) o.cm=q.t;if(mw) no(mw,n)}
         if(q.t==='fol'){if(!o.tilt) o.tn=n;o.tilt=true}
         if(q.t!=='prog') return;if(!q.id){no('Choose a program in the \u201crun\u201d block.',n);return}
         var u=pgBy(q.id);if(!u){no('A program in a \u201crun\u201d block was deleted. Choose another one.',n);return}
@@ -521,7 +524,9 @@ try{
   function pgStep(R,T,now){var ops=0,E=1e-9;
     R.T=R.xt=T;R.xo=0;R.cur=null;if(R.tilt) pgTilt(R);R.sen.forEach(function(x){if(x[0]==='stk') pgStuck(R,x[1])});
     // build 350: "when" starts its blocks as its condition becomes true; not again until it was false, nor while they still run
-    R.wh.forEach(function(w){var v=pgTrue(R,w.q);if(v&&!w.was&&!w.busy){w.busy=true;R.th.push({at:T,st:[{l:w.s,i:0}],kids:0,up:null,wh:w,pn:w.pn})}w.was=v});
+    R.wh.forEach(function(w){var v=pgTrue(R,w.q);
+      // build 360: a gamepad button already down as the program starts (it may have started it) counts only when it is pressed again
+      if(!w.sn1){w.sn1=1;if(w.q&&w.q.k==='key') w.was=v}if(v&&!w.was&&!w.busy){w.busy=true;R.th.push({at:T,st:[{l:w.s,i:0}],kids:0,up:null,wh:w,pn:w.pn})}w.was=v});
     while(!R.done&&!R.why){var th=null,i;
       for(i=0;i<R.th.length;i++){var x=R.th[i];if(!x.kids&&x.at<=T+E&&(!th||x.at<th.at-E)) th=x}
       if(!th) return;
@@ -985,6 +990,7 @@ try{
       d.pad.map[b]=v;
     });
     return d.pad}
+    d.cmr=cleanCmr(c.cmr);
     d.pad=padClean(c.pad,true);d.pad2=padClean(c.pad2,false);
     var sf=(c.safety&&typeof c.safety==='object')?c.safety:{};
     d.safety={idle:pickOf(sf.idle,[0,10,30,60,120],60),warn:pickOf(sf.warn,[0,15,30,60],30),run:pickOf(sf.run,[0,10,20,30,60],0)};
@@ -1336,6 +1342,9 @@ try{
      Parts of a row in the table: 'words', {i:input, s: n % s d t b, v:first value}, {f:'o', l:[[words, value]], t:title}, {n:'n', of:va li ms ar ab},
      {c:mot all sen srv}, {j:1} the joystick, {p:power box}, '\n' a new line. */
   var Q_LEN=200,Q_LIST=500;
+  // the gamepad's buttons, by their number; 8 (E-Stop) and 9 (release) keep their own job and cannot be used. 99 = any other button
+  function qKeysL(){return [['A \u2715','0'],['B \u25cb','1'],['X \u25a1','2'],['Y \u25b3','3'],['L1','4'],['R1','5'],['L2','6'],['R2','7'],['up','12'],['down','13'],['left','14'],['right','15'],['L3','10'],['R3','11'],['any','99']]}
+  var QKEYS=qKeysL();
   function qT(){if(qT.t) return qT.t;
     var LR=[['left/right','0'],['forward/back','1']],T={
       // ---- steps ----
@@ -1359,7 +1368,15 @@ try{
       q_lins:{t:'lins',g:'list',p:['insert',{i:'a',s:'t',v:'thing'},'at',{i:'b',s:'n',v:1},'\n','of',{n:'n',of:'li'}]},
       q_lrep:{t:'lrep',g:'list',p:['replace item',{i:'a',s:'n',v:1},'\n','of',{n:'n',of:'li'},'with',{i:'b',s:'t',v:'thing'}]},
       q_lsee:{t:'lsee',g:'list',p:[{f:'o',l:[['show','1'],['hide','0']],t:'List'},'list',{n:'n',of:'li'}]},
+      // ---- build 360 (Azim: "Buat semua", five sketches): messages, the hub's light, driving by distance ----
+      q_say:{t:'say',g:'light',ic:'say',p:['say',{i:'a',s:'t',v:'Hello!'},'for',{i:'b',s:'s',v:2}]},
+      q_sayk:{t:'sayk',g:'light',ic:'say',p:['say',{i:'a',s:'t',v:'Hello!'}]},
+      q_led:{t:'led',g:'light',ic:'lightbulb',lg:1,p:['hub light',{f:'o',l:[['green','0'],['red','1'],['blue','2'],['yellow','3'],['off','4']],t:'Hub light'}]},
+      q_cm:{t:'cm',g:'motor',ic:'car',p:['drive',{f:'o',l:[['forward','0'],['back','1']],t:'Drive'},{i:'a',s:'n',v:20},'cm']},
+      q_deg:{t:'deg',g:'motor',ic:'rotate-cw',p:['turn',{f:'o',l:[['right','0'],['left','1']],t:'Turn'},{i:'a',s:'d',v:90}]},
       // ---- yes/no ----
+      q_key:{k:'key',b:1,g:'sense',ic:'pointer',p:['button',{f:'o',l:qKeysL(),t:'Gamepad button'},'pressed']},
+      q_shk:{k:'shk',b:1,g:'sense',ic:'smartphone',p:['phone is shaken']},
       q_cmp:{k:'cmp',b:1,g:'math',p:[{i:'a',s:'t',v:''},{f:'o',l:[['<','0'],['=','1'],['>','2']],t:'Compare'},{i:'b',s:'t',v:'50'}]},
       q_and:{k:'and',b:1,g:'math',p:[{i:'a',s:'b'},{f:'o',l:[['and','0'],['or','1']],t:'Both or one of them'},{i:'b',s:'b'}]},
       q_not:{k:'not',b:1,g:'math',p:['not',{i:'a',s:'b'}]},
@@ -1484,6 +1501,8 @@ try{
       case 'cmp':var c=qCmp(qV(R,x.a),qV(R,x.b));return x.o===0?c<0:x.o===1?c===0:c>0;
       case 'and':return x.o?pgTrue(R,x.a)||pgTrue(R,x.b):pgTrue(R,x.a)&&pgTrue(R,x.b);
       case 'not':return !pgTrue(R,x.a);
+      case 'key':return qKeyDn(x.o);
+      case 'shk':return qShaken();
       case 'has':return qTx(qV(R,x.a)).toLowerCase().indexOf(qTx(qV(R,x.b)).toLowerCase())>=0;
       case 'lhas':var l=qList(R,x.n),v=qV(R,x.a);qBig(R,l.length*2);return l.some(function(z){return qCmp(z,v)===0});
       case 'argb':var a=qArg(R,x.n);return a===true||(typeof a==='number'?a!==0:!!a&&a!=='0'&&String(a).toLowerCase()!=='false')}
@@ -1501,7 +1520,7 @@ try{
     R.th.forEach(function(t){if(t.up&&t.up.dead) t.up=null});
     R.th=R.th.filter(function(t){return !t.dead});R.taps=R.taps.filter(function(t){return !t.dead});R.asks=R.asks.filter(function(t){return !t.dead});
     Object.keys(R.act).forEach(function(c){var a=R.act[c];if(a.th&&a.th.dead&&a.t1!==Infinity) delete R.act[c]});
-    R.turns.forEach(function(t){if(t.th.dead&&R.act[t.c]===t.a) delete R.act[t.c]})}
+    R.turns.forEach(function(t){if(t.th.dead&&R.act[t.c]===t.a) delete R.act[t.c]});if(R.say&&R.say.th&&R.say.th.dead) R.say=null}
   function qOver(R,at){R.end=Math.max(R.end,at);if(!R.th.length&&!R.wh.length) R.done=true}
   // "stop this script": in an own block only that block ends and its caller goes on
   function qEndRow(R,th){for(var t=th;t;t=t.top?null:t.up) for(var i=t.st.length-1;i>=0;i--) if(t.st[i].ar){
@@ -1529,6 +1548,15 @@ try{
       case 'endt':if(q.o===1) qEndRow(R,th);else{a=qRow(R,th);qKill(R,function(t){return qRow(R,t)!==a&&!qAbove(a,t)})}return true;
       case 'ask':th.ak=qTx(qV(R,w.a));th.at=Infinity;th.leaf=q;R.asks.push(th);return true;
       case 'tmr0':R.tm=th.at;return true;
+      // a message: until its time is over, or until the next one
+      case 'say':a=qTx(qV(R,w.a)).trim();i=sec(w.b);R.say=a&&i>0?{x:a,t1:th.at+i,th:th}:null;if(i>0){th.at+=i;th.leaf=q}return true;
+      case 'sayk':a=qTx(qV(R,w.a)).trim();R.say=a?{x:a,t1:Infinity}:null;return true;
+      case 'led':R.led=q.o;return true;
+      // a distance or an angle: the measured motors run for as long as it took when it was measured, whatever the program's speed
+      case 'cm':case 'deg':a=q.t==='cm'?qLim(qV(R,w.a),-5000,5000):qLim(qV(R,w.a),-3600,3600);if(!a) return true;l=cmWhy(q.t);if(l){qStop(R,l,th,q);return true}
+        i=Math.abs(a)/(q.t==='cm'?C.cmr.cm:C.cmr.dg);if(i>600){qStop(R,'That is too far: it would take more than 10 minutes.',th,q);return true}
+        i=Math.round(i*R.sp*1000)/1000;var m=q.t==='cm'?(a<0?1-q.o:q.o):((a<0?1-q.o:q.o)?2:3);
+        C.cmr.j.forEach(function(e){R.act[e[0]]={p:e[5]?e[1+m]:Math.round(e[1+m]*C.cmr.p/100),e:0,m:0,d:i,t0:th.at,t1:th.at+i,th:th}});th.at+=i;th.leaf=q;return true;
       case 'var':a=qV(R,w.a);R.va[q.n]=typeof a==='string'?a.slice(0,Q_LEN):a;return true;
       case 'vadd':R.va[q.n]=qN(qVar(R,q.n))+qN(qV(R,w.a));return true;
       case 'vsee':R.hid['v'+q.n]=!q.o;return true;
@@ -1546,7 +1574,7 @@ try{
   // the answer that was typed goes to the row that asked first
   function pgAnswer(R,v){var th=R.asks.shift();if(th){R.ans=String(v==null?'':v).slice(0,Q_LEN);th.at=R.T}}
   // ---- what must be there before it starts: sensors, own blocks, a servo ----
-  function qNeedX(x,o){if(x.k==='ptl') o.tilt();else if(x.k==='sd') o.sen('dist',x.c);else if(x.k==='sc') o.sen('col',x.c);else if(x.k==='ang') o.sen('pos',x.c);else if(x.k==='mtl') o.sen('lean',-1);
+  function qNeedX(x,o){if(x.k==='ptl'||x.k==='shk') o.tilt();else if(x.k==='key') o.pad(x.o);else if(x.k==='sd') o.sen('dist',x.c);else if(x.k==='sc') o.sen('col',x.c);else if(x.k==='ang') o.sen('pos',x.c);else if(x.k==='mtl') o.sen('lean',-1);
     else if(x.k==='tilt'||x.k==='dist'||x.k==='col'||x.k==='stk'||x.k==='lean') o.cond(x)}
   function pgPosWhy(c){var A=tagOf(c)+' '+((C.ch[c]&&C.ch[c].name)||''),p=c%PER;
     if(!S.connected) return 'Connect the hub first: it uses the angle of '+A+'.';
@@ -1554,6 +1582,15 @@ try{
     var d=lgFresh(c);if(!d) return 'No answer from the hub about '+A+'.';
     if(!Array.isArray(d.dev)||LG_TACHO.indexOf(d.dev[p])<0) return 'No motor that knows its angle on '+tagOf(c)+'.';
     return Array.isArray(d.pos)&&d.pos[p]!=null?'':'No angle yet from '+A+'.'}
+  // ---- build 360: how far the model goes in a second, measured once for each model: C.cmr = {j the motors, p power, cm a second, dg degrees a second, s settings} ----
+  function cmSig(j,p){var k=store.prefs.kid&&store.prefs.kid.on?store.prefs.kid.lim:0;return JSON.stringify([C.limit,C.ramp,k,j.map(function(e){var c=C.ch[e[0]]||{};return [Math.round(powerFor(p,c)),Math.round(powerFor(p,c,true)),c.rmp,c.inv?1:0,c.trim||0]})])}
+  function cleanCmr(x){if(!x||typeof x!=='object') return null;var j=pgCleanJ(x.j),r=function(v){v=+v;return v>0&&v<=2000?Math.round(v*100)/100:0};if(!j||!(r(x.cm)||r(x.dg))) return null;
+    return {j:j,p:Math.round(num(x.p,10,100,60)),cm:r(x.cm),dg:r(x.dg),s:String(x.s||'').slice(0,600)}}
+  // why a drive by cm or a turn cannot run now ('' = it can)
+  function cmWhy(t){var m=C.cmr,o=' Open the program in the editor and tap Play: it shows you how.';
+    if(!m||!(t==='cm'?m.cm:m.dg)) return (t==='cm'?'Measure first how far your model drives.':'Measure first how far your model turns.')+o;
+    var a=m.j.filter(function(e){return !isActive(e[0])})[0];if(a) return 'You measured with '+tagOf(a[0])+', and that channel is not there now. Measure again.'+o;
+    return m.s!==cmSig(m.j,m.p)?'The drive mode or a motor\u2019s power is not the same as when you measured, so the distance would be wrong. Set it back, or measure again.'+o:''}
   // own blocks that some row calls
   function qCalled(pg){var o={};pg.s.forEach(function(k){pgEach(k.s,function(q){if(q.t==='call') o[q.id]=1})});return o}
   // a value in words, for a folded block and for Info
@@ -3452,14 +3489,20 @@ try{
 
   /* ---------- Sticks ---------- */
   var TILT={g:[0,0],has:false,zero:null,ang:null,deg:0}, BD_TILT={cur:null};
-  window.onTilt=function(x,y,ang){TILT.g=[+x||0,+y||0];TILT.has=true;TILT.ang=ang;};
+  window.onTilt=function(x,y,ang,z){TILT.g=[+x||0,+y||0];TILT.has=true;TILT.ang=ang;shkIn(+x||0,+y||0,+z||0)};
+  // build 360: "phone is shaken": three hard jerks within a second. One knock, picking the phone up or its own vibration is not a shake.
+  var SHK={g:null,p:[],on:0};
+  function shkIn(x,y,z){var n=performance.now(),g=SHK.g;if(!g||n-SHK.t>1000){SHK.g=[x,y,z];SHK.t=n;SHK.p=[];return}var k=Math.min(1,(n-SHK.t)/300);SHK.t=n;
+    var d=Math.hypot(x-g[0],y-g[1],z-g[2]);SHK.g=[g[0]+(x-g[0])*k,g[1]+(y-g[1])*k,g[2]+(z-g[2])*k];if(d<8) return;
+    SHK.p=SHK.p.filter(function(t){return n-t<1000});if(!SHK.p.length||n-SHK.p[SHK.p.length-1]>=90) SHK.p.push(n);if(SHK.p.length>=3){SHK.on=n;SHK.p=[n]}}
+  function qShaken(){return !!SHK.on&&performance.now()-SHK.on<400}
   function gyroAny(){return !!(C.board&&C.board.some(function(o){return o.k==='st'&&o.gy}))}
   function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&PGE.see&&PGE.see.tilt)))}catch(e){}} }
   if(typeof window.addEventListener==='function'){
     window.addEventListener('devicemotion',function(e){
       var a=e&&e.accelerationIncludingGravity;
       if(!a||a.x==null||a.y==null) return;
-      TILT.g=[a.x,a.y];TILT.has=true;
+      TILT.g=[a.x,a.y];TILT.has=true;shkIn(a.x,a.y,a.z||0);
     },{passive:true});
   }
   function tiltAngle(){
@@ -4042,6 +4085,7 @@ try{
   function stopPlay(zero,why){
     if(!S.play) return;
     var p0=S.play;runNote(p0,why||['you','you stopped it']);
+    if(p0.pg) p360End(p0,why&&why[0]==='ok');
     var hadTilt=S.play.pg&&S.play.pg.tilt;if(S.play.pg) S.play.pg.turns.forEach(pgTurnOff);
     S.play=null;recAt=0;pgBar();if(hadTilt) tiltNative();
     if(zero==='own'){for(var z in p0.own){z=+z;unlockCh(z);setT(z,0,false,true);rt.o[z]=0}}
@@ -4073,6 +4117,8 @@ try{
     var R=p.pg,i,dt=p.seen?now-p.seen:0,why;p.seen=now;
     // build 347: a program that uses a sensor never runs on without its reading
     if(R.sen.length&&(why=pgSenWhy(R.sen))){progLost(why,false,R.sn[R.sen.bad]);return}
+    // build 360: a program that uses a gamepad button stops when the gamepad goes; its button never counts as still pressed
+    if(R.pad&&(why=padWhy())){progLost(why,false,R.pn);return}
     if(R.tilt){
       if(TILT.g!==R.gl){R.gl=TILT.g;R.tw=0}else R.tw+=Math.min(100,dt);
       if(R.gl===R.g0){ // the first tilt reading is on its way: the clock waits, motors at 0
@@ -4086,7 +4132,7 @@ try{
     if(R.turns.length&&(why=pgTurns(R,T,now))){progLost(why,false,R.bad);return}
     if(R.done&&T>=R.end-1e-9){stopPlay(p.fr?'own':true,['ok']);if(window.mk6PadEv) window.mk6PadEv('seq');return}
     for(i=0;i<NMAX;i++) pgOut(p,i,isActive(i)&&!pgHeld(R,i)?pgVal(R,i,T):0);
-    pgtPaint();pgBar();
+    pgtPaint();pgBar();p360Tick(p,T);
   }
   // build 350: "turn A1 90°": the hub itself turns the motor to the angle and holds it (LegoProtocol.Turn). The app's own value for the
   // channel goes 0, then the power, and back to 0 at the end, so everything that puts a channel at 0 (Stop, E-Stop, a lost link) stops a turn too.
@@ -4605,9 +4651,10 @@ try{
     setSeqNote('');
     if(S.play||S.rec||S.estop||!pgHas(sq)) return;
     // build 350: test = {pg one block or the rest from a block, ids, t words}: the same way to start, the same stops
-    var pg=test?test.pg:pgOf(sq),l=pgLen(pg),nd=pgNeeds(pg,id);
-    if(nd.why){feedback('warn');toast('Program not started. '+nd.why,6000);pgeBad(pgeIds(id,test),nd.n);return false}
+    var pg=test?test.pg:pgOf(sq),l=pgLen(pg,{_sp:sq.speed||1}),nd=pgNeeds(pg,id);
+    if(nd.why){feedback('warn');if(nd.cm&&PGE&&PGE.el){pgeBad(pgeIds(id,test),nd.n);cmOpen(nd.why.split(' Open the program')[0]);return false}toast('Program not started. '+nd.why,6000);pgeBad(pgeIds(id,test),nd.n);return false}
     var sk=pgSkipWhy(pg,nd);if(sk){feedback('warn');toast('Program not started. '+sk,6000);return false}
+    var pw=nd.pad&&padWhy();if(pw){feedback('warn');toast('Program not started. '+pw,6000);pgeBad(pgeIds(id,test),nd.pn);return false}
     // build 347: every way to start a program comes through here: no sensor reading, no start
     if(nd.sen.length){if(S.connected){LG.nextAt=0;lgPoll()}var why=pgSenWhy(nd.sen);if(why){feedback('warn');toast('Program not started. '+why,6000);pgeBad(pgeIds(id,test),nd.sn[nd.sen.bad]);return false}}
     startPlay({id:sq.id,name:sq.name,dur:l.inf||l.v?0:Math.max(1,l.s*1000/(sq.speed||1)),pts:[]},{seq:id,pg:pg,speed:sq.speed,delay:test?0:sq.delay,test:test||null,fr:sq.fr===true});
@@ -5571,6 +5618,7 @@ try{
     'blocks':'<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>',
     'radio':'<path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/>',
     'ask':'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+    'say':'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
     'alarm':'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/>',
     'pencil':'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
     'trash':'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
@@ -5928,7 +5976,7 @@ try{
   // build 350: hold a block: "Run this block only", or "Run from here": what is left of its row of blocks, then what follows the block around it
   function pgeTry(b,rest){var ws=PGE.ws,q=PGE.q;if(!b||!ws||!q) return;pgeSave();var r=pgeRead(ws),ids=[],out=[];
     var take=function(x){return r.at[x.id]},after=function(x){for(var o=[];x;x=x.getNextBlock()) o.push(x);return o};
-    if(!rest){out=[take(b)];if(/^(p_(set|stop|cset|cadd|fol|servo)|q_(set|srv|vset|vadd|ladd|ldel|lclr|lins|lrep|msg))$/.test(b.type)) out.push({t:'wait',d:b.type==='p_fol'?5:1})}
+    if(!rest){out=[take(b)];if(/^(p_(set|stop|cset|cadd|fol|servo)|q_(set|srv|vset|vadd|ladd|ldel|lclr|lins|lrep|msg|sayk|led))$/.test(b.type)) out.push({t:'wait',d:b.type==='p_fol'?5:1})}
     else for(var c=b;c;){var top=c;while(top.getPreviousBlock()&&top.getPreviousBlock().getNextBlock()===top) top=top.getPreviousBlock();
       var up=top.getPreviousBlock(),end=!up||/^(p_start|p_when|q_recv|q_def)$/.test(up.type);
       if(c===b) out.push(take(b));
@@ -5957,10 +6005,10 @@ try{
   function pgeBad(ids,n){if(!PGE||!PGE.ws) return;pgeBadOff();var b=ids&&n!=null&&ids[n]&&PGE.ws.getBlockById(ids[n]);if(!b) return;PGE.bad=b.id;pgeMark();
     document.documentElement.classList.add('pge-bad');PGE.badT=setTimeout(function(){document.documentElement.classList.remove('pge-bad')},6000);pgeShow(b)}
   // what the sensors of this program see now: {tilt, sen [ports], q [conditions]}; null without a sensor block
-  function pgeSee(){var q=PGE.q,pg=pgOf(q);if(PGE.see&&PGE.see.pg===pg) return PGE.see.q.length?PGE.see:null;
+  function pgeSee(){var q=PGE.q,pg=pgOf(q);if(PGE.see&&PGE.see.pg===pg) return PGE.see.q.length||PGE.see.pad?PGE.see:null;
     var o={pg:pg,q:[],sen:[],stk:[],pos:[],tilt:false},add=function(c){if(!c||c.k==='cnt') return;if(qK(c.k)){qSee(c,o);return}o.q.push(c);if(c.k==='lean') o.lean=true;else if(c.k==='stk'){if(o.stk.indexOf(c.c)<0) o.stk.push(c.c)}else if(c.k!=='tilt'&&o.sen.indexOf(c.c)<0) o.sen.push(c.c)};
     // a motor that follows the phone shows the phone too; k f is no condition
-    pg.s.forEach(function(k){if(k.off) return;pgXd(k.q,add);pgEach(pgOnly(k.s||[]),function(s){pgXs(s,add);if(s.t==='fol') o.q.push({k:'f'})})});o.tilt=o.q.length>0;var was=!!(PGE.see&&PGE.see.tilt);PGE.see=o;if(was!==o.tilt) tiltNative();if(o.sen.length||o.stk.length||o.lean||o.pos.length) LG.nextAt=0;return o.q.length?o:null}
+    pg.s.forEach(function(k){if(k.off) return;pgXd(k.q,add);pgEach(pgOnly(k.s||[]),function(s){pgXs(s,add);if(s.t==='fol') o.q.push({k:'f'})})});o.tilt=o.q.length>0;var was=!!(PGE.see&&PGE.see.tilt);PGE.see=o;if(was!==o.tilt) tiltNative();if(o.sen.length||o.stk.length||o.lean||o.pos.length) LG.nextAt=0;return o.q.length||o.pad?o:null}
   function pgeChips(){return pgeChips1()+qVaChips()}
   function pgeChips1(){var s=pgeSee();if(!s) return '';var R=S.play&&S.play.pg&&S.play.seq===PGE.q.id?S.play.pg:null,out='',chip=function(n,v,on,no){out+='<span class="pge-c'+(on?' y':no?' no':'')+'"><i>'+tkEsc(n)+'</i>'+tkEsc(v)+'</span>'},yes=function(k,c){return s.q.some(function(q){return q.k===k&&(c==null||q.c===c)&&pgTrue(R||{cnt:0},q)})};
     s.sen.forEach(function(c){var A=tagOf(c),d=lgFresh(c),ty=d&&Array.isArray(d.dev)?d.dev[c%PER]|0:0,k=ty===61?'col':ty===62?'dist':s.q.some(function(q){return q.k==='dist'&&q.c===c})?'dist':'col';
@@ -5971,15 +6019,18 @@ try{
     s.pos.forEach(function(c){var no=!!pgPosWhy(c);chip(tagOf(c),no?'no reading':lgFresh(c).pos[c%PER]+'\u00b0',false,no)});
     // the model: the LEGO hub's own tilt
     if(s.lean){var h=lgLean(),hw=!h?'':h.x<-PG_TILT?'left':h.x>PG_TILT?'right':h.y<-PG_TILT?'forward':h.y>PG_TILT?'back':'level';chip('Model',hw||'no reading',!!h&&yes('lean'),!h)}
+    if(s.pad){var pw=padWhy(),pd=pw?[]:QKEYS.filter(function(q){return +q[1]<99&&qKeyDn(+q[1])}).map(function(q){return q[0]});chip('Gamepad',pw?'not connected':pd.join(', ')||'no button',pd.length>0,!!pw)}
+    if(!s.q.length) return out;
     // the phone: against how it was held when the program started, or when the first reading came
     var g=null;if(TILT.has){if(R&&R.tilt) g=pgTilt(R);else{var m=micGrav();if(!PGE.tz) PGE.tz=m;g=[m[0]-PGE.tz[0],m[1]-PGE.tz[1]]}}
     var w=!g?'':g[0]<-PG_TILT?'left':g[0]>PG_TILT?'right':g[1]>PG_TILT?'forward':g[1]<-PG_TILT?'back':'level';
+    if(s.shk&&qShaken()){chip('Phone','shaken',true,false);return out}
     chip('Phone',w||'no reading',!!w&&s.q.some(function(q){return q.k==='tilt'&&(q.v===0?g[0]<-PG_TILT:q.v===1?g[0]>PG_TILT:q.v===2?g[1]>PG_TILT:g[1]<-PG_TILT)}),!w);return out}
   function pgePaint(){var el=PGE.el,q=PGE.q;if(!el||!q) return;var on=!!(S.play&&S.play.seq===q.id),n=on?progNow(true):null,ws=PGE.ws;
-    var has=pgHas(q),l=has&&!on?pgLen(pgOf(q)):null,s=l?l.s/(q.speed||1):0;
+    var has=pgHas(q),l=has&&!on?pgLen(pgOf(q),{_sp:q.speed||1}):null,s=l?l.s/(q.speed||1):0;
     // build 357: paused, and how the last run of these same blocks ended when it was not the end or your own Stop
     var pz=on&&!!S.play.paused,lr=!on&&has&&!S.estop?runLast(q.id):null;if(lr&&(lr.k!=='fault'||lr.sg!==runSig(pgOf(q)))) lr=null;
-    var vc=!S.estop&&!!qVaChips(),t=on&&!pz&&!S.play.test&&vc?'<b>Running</b>':pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':l.w==='answer'?'Waits for your answer':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
+    var vc=!S.estop&&!!qVaChips(),t=on&&!pz&&!S.play.test&&vc?'<b>Running</b>':pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first: tap Play':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
     var of=on||S.estop?0:pgOffs(pgOf(q)),ch=has&&!S.estop?pgeChips():'';if(of){if(ch) ch+='<span class="pge-c"><i>Off</i>'+of+'</span>';else t+=' \u00b7 '+of+(of>1?' blocks off':' block off')}
     var dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,pz,t,ch,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
     if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('flt',!!lr);el.classList.toggle('va',vc);
@@ -6033,7 +6084,7 @@ try{
   // n name, w what it does, h how it works, e an example, d what it needs.
   var PGI_ANY='Any hub.',PGI_LN='A LEGO Technic Hub or Move Hub: its own tilt sensor.',PGI_LG='A LEGO hub with a colour and distance sensor.',PGI_SK='A LEGO hub and a LEGO motor that knows its angle.',PGI_TL='The phone\'s own tilt sensor. Works with any hub.';
   function pgiCond(q){if(!q) return '';return qK(q.k)?qW(q).replace(/^\((.*)\)$/,'$1'):q.k==='tilt'?'the phone tilts '+['left','right','forward','back'][q.v]:q.k==='lean'?'the model leans '+['left','right','forward','back','any way'][q.v]:q.k==='stk'?tagOf(q.c)+' is stuck':q.k==='dist'?tagOf(q.c)+' reads '+(q.o?'over ':'under ')+q.v+' cm':q.k==='col'?tagOf(q.c)+' sees '+LG_COL[q.v].toLowerCase():'the count is '+q.v+' or more'}
-  function pgiNeed(l){var k=[],o=[];l.forEach(function(x){pgXd(x,function(q){k.push({ptl:'tilt',sd:'dist',sc:'col',ang:'stk',mtl:'lean'}[q.k]||q.k)})});if(k.indexOf('dist')>=0||k.indexOf('col')>=0) o.push(PGI_LG);if(k.indexOf('stk')>=0) o.push(PGI_SK);if(k.indexOf('lean')>=0) o.push(PGI_LN);if(k.indexOf('tilt')>=0) o.push(PGI_TL);if(!k.length) return 'A sensor block inside it.';return o.join(' ')||PGI_ANY}
+  function pgiNeed(l){var k=[],o=[];l.forEach(function(x){pgXd(x,function(q){k.push({ptl:'tilt',shk:'tilt',sd:'dist',sc:'col',ang:'stk',mtl:'lean'}[q.k]||q.k)})});if(k.indexOf('dist')>=0||k.indexOf('col')>=0) o.push(PGI_LG);if(k.indexOf('stk')>=0) o.push(PGI_SK);if(k.indexOf('lean')>=0) o.push(PGI_LN);if(k.indexOf('tilt')>=0) o.push(PGI_TL);if(k.indexOf('key')>=0) o.push('A gamepad.');if(!k.length) return 'A sensor block inside it.';return o.join(' ')||PGI_ANY}
   function pgiDir(p){return p<0?'backward at '+(-p)+'%':p>0?'forward at '+p+'%':'at 0%, so it stands still'}
   var PGI_LAST='If another block uses the same channel meanwhile, the newest one wins.';
   var PGI_INFO={
@@ -6266,13 +6317,16 @@ try{
   function qCats(cats,lego,srv){var add=function(i,l){cats[i].contents=cats[i].contents.concat(l)},lb=function(t){return {kind:'label',text:t}},q=function(t,o){return qTb(t,o)};
     add(0,[{kind:'block',type:'q_recv',fields:{N:qOpts('ms')[0][1]}},q('q_msg',{o:0}),q('q_msg',{o:1})]);
     add(1,[lb('Boxes that take other blocks:'),q('q_set'),q('q_run'),q('q_drv'),q('q_turn'),qTb('q_srv',null,!srv)]);
+    add(1,[lb('By distance:'),{kind:'button',text:'Measure your model',callbackkey:'qcm'},q('q_cm'),q('q_deg')]);
+    add(2,[lb('On the screen:'),q('q_say'),q('q_sayk')].concat(lego?[q('q_led')]:[lb('Need a LEGO hub:'),qTb('q_led',null,true)]));
     add(3,[q('q_endt',{o:1}),q('q_endt',{o:2}),lb('Boxes that take other blocks:'),q('q_wait'),q('q_rep')]);
     var L=['q_sd','q_sc','q_ang','q_mtl'],vals=['q_ask','q_ans','q_timer','q_tmr'].map(function(t){return q(t)}).concat([q('q_now',{o:4}),q('q_days'),q('q_ptl'),q('q_pow'),q('q_num')]),S=cats[4].contents;
-    if(lego) add(4,[lb('Values:')].concat(L.map(function(t){return q(t)}),vals));else cats[4].contents=S.slice(0,1).concat(vals,S.slice(1),L.map(function(t){return qTb(t,null,true)}));
+    add(4,[]);cats[4].contents.splice(1,0,q('q_shk'),q('q_key',{o:0}));S=cats[4].contents;
+    if(lego) add(4,[lb('Values:')].concat(L.map(function(t){return q(t)}),vals));else cats[4].contents=S.slice(0,3).concat(vals,S.slice(3),L.map(function(t){return qTb(t,null,true)}));
     cats[5].contents=[0,1,2,3].map(function(o){return q('q_op',{o:o})}).concat([q('q_rnd'),q('q_cmp',{o:2}),q('q_cmp',{o:0}),q('q_cmp',{o:1}),q('q_and',{o:0}),q('q_and',{o:1}),q('q_not'),q('q_join'),q('q_let'),q('q_len'),q('q_has'),q('q_mod'),q('q_round'),q('q_fn',{o:3})]);
     cats[6]={kind:'category',name:cats[6].name,colour:cats[6].colour,custom:'QDATA'};cats[7]={kind:'category',name:cats[7].name,colour:cats[7].colour,custom:'QMINE'};return cats}
   function qWs(ws){
-    ws.registerButtonCallback('qva',function(){pgeOwn();qNew('va')});ws.registerButtonCallback('qli',function(){pgeOwn();qNew('li')});ws.registerButtonCallback('qdf',function(){pgeOwn();qDefEd()});
+    ws.registerButtonCallback('qva',function(){pgeOwn();qNew('va')});ws.registerButtonCallback('qli',function(){pgeOwn();qNew('li')});ws.registerButtonCallback('qdf',function(){pgeOwn();qDefEd()});ws.registerButtonCallback('qcm',function(){pgeOwn();cmOpen('')});
     var names=function(t,of){return qOpts(of).map(function(o){return qTb(t,{n:o[1]})})},btn=function(t,k){return {kind:'button',text:t,callbackkey:k}};
     ws.registerToolboxCategoryCallback('QDATA',function(){return [btn('Make a variable','qva')].concat(names('q_var','va'),['q_vset','q_vadd'].map(function(t){return qTb(t)}),[qTb('q_vsee',{o:1}),qTb('q_vsee',{o:0}),btn('Make a list','qli')],names('q_list','li'),
       ['q_ladd','q_ldel','q_lclr','q_lins','q_lrep','q_item','q_idx','q_llen','q_lhas'].map(function(t){return qTb(t)}),[qTb('q_lsee',{o:1}),qTb('q_lsee',{o:0})])});
@@ -6288,7 +6342,7 @@ try{
   function qSay(b){var l=[];b.inputList.forEach(function(i){i.fieldRow.forEach(function(f){if(f instanceof Blockly.FieldLabel||f.EDITABLE) l.push(f.getText())})});return l.join(' ').slice(0,28)}
 
   // ---- live values under the blocks ----
-  function qSee(c,o){if(c.k==='sd'||c.k==='sc'){if(o.sen.indexOf(c.c)<0) o.sen.push(c.c)}else if(c.k==='ang'){if(o.pos.indexOf(c.c)<0) o.pos.push(c.c)}else if(c.k==='mtl') o.lean=true;else if(c.k!=='ptl') return;o.q.push({k:'f'})}
+  function qSee(c,o){if(c.k==='sd'||c.k==='sc'){if(o.sen.indexOf(c.c)<0) o.sen.push(c.c)}else if(c.k==='ang'){if(o.pos.indexOf(c.c)<0) o.pos.push(c.c)}else if(c.k==='mtl') o.lean=true;else if(c.k==='key'){o.pad=true;return}else if(c.k==='shk') o.shk=true;else if(c.k!=='ptl') return;o.q.push({k:'f'})}
   function qVaChips(){var q=PGE.q,on=S.play&&S.play.pg&&q&&S.play.seq===q.id;if(on) PGE.va0=S.play.pg;var R=PGE.va0;if(!R||!R.vn) return '';var cut=function(t,n){return t.length>n?t.slice(0,n-1)+'\u2026':t},o='';
     R.vn.v.forEach(function(n){if(!R.hid['v'+n]) o+='<span class="pge-c"><i>'+tkEsc(cut(n,12))+'</i>'+tkEsc(cut(qTx(qVar(R,n)),12))+'</span>'});
     R.vn.l.forEach(function(n){if(R.hid['l'+n]) return;var l=R.li[n]||[];o+='<span class="pge-c"><i>'+tkEsc(cut(n,12))+' ('+l.length+')</i>'+tkEsc(cut(l.slice(0,8).map(qTx).join(', '),18))+'</span>'});return o}
@@ -6316,6 +6370,13 @@ try{
     q_rep:function(v,A,q){return {n:'repeat, with a value',w:'Repeats the blocks inside it a number of times you can work out.',h:['The number, '+w(q,'a')+', is worked out once, before the first round.',BX,'It is rounded to a whole number. 0 or less skips the blocks inside, and 9999 is the most.','Then the block under it starts.'],e:'repeat (laps) times: drive forward 60% 2 s.',d:need(q)}},
     q_endt:function(v,A,q){return {n:q.o===2?'stop other scripts':'stop this script',w:q.o===2?'Ends every other row of blocks.':'Ends only the row this block is in.',h:q.o===2?['All other rows that run now end. Their timed motors stop.','What a keep block turned on stays on. Use \u201cstop all motors\u201d for that.','\u201cwhen\u201d and \u201cwhen I receive\u201d go on listening.',NEXT]:['This row ends here. Other rows go on.','In one of your own blocks only that block ends, and the row that used it goes on.','What a keep block turned on stays on until the program ends.','To end everything, use \u201cend the program\u201d.'],e:q.o===2?'when tilts back: stop other scripts, stop all motors.':'if D1 under 10 cm: stop this script.',d:ANY}},
     q_ask:function(v,A,q){return {n:'ask and wait',w:'Asks you something and waits for your answer.',h:['A bar shows \u201c'+w(q,'a')+'\u201d with a box to type in, OK and a red Stop.','The program waits as long as you like. What a keep block turned on stays on.','Tap OK and what you typed is in the \u201canswer\u201d block.'],e:'ask How fast? and wait, keep A1 (answer).',d:ANY}},
+    q_say:function(v,A,q){return {n:'say, for a time',w:'Shows a message on the screen for a while.',h:['\u201c'+w(q,'a')+'\u201d shows at the top of the board on Drive, and in the editor.','It stays for '+w(q,'b')+(typeof q.w.b==='object'?' seconds':' s')+'. Then it goes, and the next block starts.','It moves aside for E-Stop, Stop and Pause, and your finger goes through it to what is under it.','To put a value in it, use join.'],e:'say Ready to load for 2 s, drive forward 60% 2 s.',d:ANY}},
+    q_sayk:function(v,A,q){return {n:'say',w:'Shows a message on the screen and goes on.',h:['\u201c'+w(q,'a')+'\u201d shows at the top of the board on Drive, and in the editor.',NEXT,'It stays until another say block, or the end of the program. The last message stays 2 seconds more.','An empty message takes it away.'],e:'change load by 1, say (join Load (load)).',d:ANY}},
+    q_led:function(v){return {n:'hub light',w:'Changes the light on a LEGO hub.',h:[v.O==='off'?'The light on every LEGO hub of this model goes off.':'The light on every LEGO hub of this model turns '+v.O+'.',NEXT,'After the program, each hub gets its own colour back: blue for hub 1, green for hub 2, yellow for hub 3.'],e:'hub light green, drive forward 60% 2 s, hub light red.',d:'A LEGO hub.'}},
+    q_cm:function(v,A,q){return {n:'drive a distance',w:'Drives a number of centimetres.',h:['Measure your model once: tap Measure your model in Motors, or just tap Play.','It drives '+v.O+' '+w(q,'a')+' cm, for as long as your measurement says that takes. Below 0 it goes the other way.','It is an estimate: the floor, the load and the battery change it a little.','Change the drive mode or a motor\u2019s power, and it asks you to measure again.'],e:'repeat 4 times: drive forward 30 cm, turn right 90\u00b0.',d:'Any hub with the motors of a joystick, measured once.'}},
+    q_deg:function(v,A,q){return {n:'turn an angle',w:'Turns the whole model by a number of degrees.',h:['Measure your model once: tap Measure your model in Motors, or just tap Play.','It turns '+v.O+' '+w(q,'a')+(typeof q.w.a==='object'?' degrees':'\u00b0')+', for as long as your measurement says that takes. Below 0 it goes the other way.','Tracks turn on the spot. A car drives a curve, so it needs room.','It is an estimate: the floor, the load and the battery change it a little.'],e:'turn right 90\u00b0.',d:'Any hub with the motors of a joystick, measured once.'}},
+    q_key:function(v){return {n:'gamepad button',w:'Is true while a button on the gamepad is held.',h:[v.O==='any'?'Any button counts, except the two for E-Stop and its release.':'It is true while you hold '+v.O+'.',YES+' In \u201cwhen\u201d it starts once for each press.','While the program runs, this button belongs to the program: what it drives on the board rests. If its job is to stop something, that still works.','If the gamepad goes, the program stops.'],e:'when button A pressed: C1 40% 1 s.',d:'A gamepad, and any hub.'}},
+    q_shk:function(){return {n:'phone is shaken',w:'Is true for a moment when you shake the phone.',h:['Shake it firmly, there and back a few times. One knock does not count.',YES,'If the reading of the phone\u2019s sensor is lost, the program stops.'],e:'when phone is shaken: stop all motors.',d:'The phone\u2019s own sensor. Works with any hub.'}},
     q_ans:function(){return {n:'answer',w:'What you typed last for \u201cask and wait\u201d.',h:['It is empty until you answer something. As a number, empty is 0.',DROP],e:'keep A1 (answer).',d:ANY}},
     q_timer:function(){return {n:'timer',w:'Seconds since the program started.',h:['It starts at 0 when you tap Play, and again at \u201creset timer\u201d.','It stands still while the program is paused.',DROP],e:'until timer > 10, stop all motors.',d:ANY}},
     q_tmr:function(){return {n:'reset timer',w:'Puts the timer back to 0.',h:['The timer starts again from 0.',NEXT],e:'reset timer, until D1 under 10 cm, set lap to (timer).',d:ANY}},
@@ -6343,14 +6404,14 @@ try{
     q_var:function(v){return {n:'variable',w:'The value of \u201c'+v.N+'\u201d.',h:[RUN,'\u201cset\u201d and \u201cchange\u201d give it another value.',DROP,'You see it under the blocks while the program runs. Tap the name to choose, rename or delete a variable.'],e:'keep A1 (speed).',d:ANY}},
     q_vset:function(v,A,q){return {n:'set a variable',w:'Gives a variable a value.',h:['\u201c'+q.n+'\u201d becomes '+w(q,'a')+'.',RUN,NEXT,'A program that this one runs shares variables with the same name.'],e:'set speed to 30.',d:need(q)}},
     q_vadd:function(v,A,q){return {n:'change a variable',w:'Adds a number to a variable.',h:['\u201c'+q.n+'\u201d goes up by '+w(q,'a')+'. A number below 0 takes away.','Text in the variable counts as 0.',NEXT],e:'repeat 5\u00d7: A1 (speed) 1 s, change speed by 10.',d:need(q)}},
-    q_vsee:function(v,A,q){return {n:q.o?'show a variable':'hide a variable',w:(q.o?'Shows':'Hides')+' a variable under the blocks.',h:['While the program runs, the editor shows the variables under the blocks. This '+(q.o?'shows':'hides')+' \u201c'+q.n+'\u201d there.','Variables are shown until you hide them.',NEXT],e:'hide variable help.',d:ANY}},
+    q_vsee:function(v,A,q){return {n:q.o?'show a variable':'hide a variable',w:(q.o?'Shows':'Hides')+' a variable on the screen.',h:['While the program runs, you see the variables under the blocks and at the top of the board on Drive. This '+(q.o?'shows':'hides')+' \u201c'+q.n+'\u201d there.','Variables are shown until you hide them.',NEXT],e:'hide variable help.',d:ANY}},
     q_list:function(v){return {n:'list',w:'Everything in \u201c'+v.N+'\u201d as one text.',h:[RUN,'Single letters stand together. Longer things get a space between them.','You see the list under the blocks while the program runs. Tap the name to choose, rename or delete a list.'],e:'if (route) contains left: drive turn left 50% 1 s.',d:ANY}},
     q_ladd:function(v,A,q){return {n:'add to a list',w:'Puts something at the end of a list.',h:[w(q,'a')+' goes at the end of \u201c'+q.n+'\u201d.','A list holds up to '+Q_LIST+' things. Adding more does nothing.',NEXT],e:'add (distance D1) to log.',d:need(q)}},
     q_ldel:function(v,A,q){return {n:'delete from a list',w:'Takes one thing out of a list.',h:['Number '+w(q,'a')+' of \u201c'+q.n+'\u201d goes, and the ones after it move up.','The first is 1. A place that is not there changes nothing.',NEXT],e:'delete 1 of route.',d:need(q)}},
     q_lclr:function(v,A,q){return {n:'delete all of a list',w:'Empties a list.',h:['\u201c'+q.n+'\u201d has nothing in it any more.',NEXT],e:'delete all of route.',d:ANY}},
     q_lins:function(v,A,q){return {n:'insert into a list',w:'Puts something at a place in a list.',h:[w(q,'a')+' goes at place '+w(q,'b')+' of \u201c'+q.n+'\u201d. What was there moves down.','A place that is not there changes nothing.',NEXT],e:'insert left at 1 of route.',d:need(q)}},
     q_lrep:function(v,A,q){return {n:'replace in a list',w:'Puts something in the place of another thing.',h:['Number '+w(q,'a')+' of \u201c'+q.n+'\u201d becomes '+w(q,'b')+'.','A place that is not there changes nothing.',NEXT],e:'replace item 1 of speeds with 40.',d:need(q)}},
-    q_lsee:function(v,A,q){return {n:q.o?'show a list':'hide a list',w:(q.o?'Shows':'Hides')+' a list under the blocks.',h:['While the program runs, the editor shows the lists under the blocks. This '+(q.o?'shows':'hides')+' \u201c'+q.n+'\u201d there.','Lists are shown until you hide them.',NEXT],e:'hide list log.',d:ANY}},
+    q_lsee:function(v,A,q){return {n:q.o?'show a list':'hide a list',w:(q.o?'Shows':'Hides')+' a list on the screen.',h:['While the program runs, you see the lists under the blocks and at the top of the board on Drive. This '+(q.o?'shows':'hides')+' \u201c'+q.n+'\u201d there.','Lists are shown until you hide them.',NEXT],e:'hide list log.',d:ANY}},
     q_item:function(v,A,q){return {n:'item of a list',w:'One thing from a list.',h:['It gives number '+w(q,'a')+' of \u201c'+q.n+'\u201d. The first is 1.','A place that is not there gives nothing. As a number that is 0.',DROP],e:'repeat (length of speeds) times: change i by 1, A1 (item (i) of speeds) 1 s.',d:need(q)}},
     q_idx:function(v,A,q){return {n:'item # in a list',w:'Where something is in a list.',h:['It looks for '+w(q,'a')+' in \u201c'+q.n+'\u201d and gives its number. The first is 1.','If it is not in the list, it gives 0.',DROP],e:'set place to (item # of red in bricks).',d:need(q)}},
     q_llen:function(v){return {n:'length of a list',w:'How many things are in a list.',h:['It counts what is in \u201c'+v.N+'\u201d.',DROP],e:'repeat (length of route) times.',d:ANY}},
@@ -6360,6 +6421,84 @@ try{
     q_arg:function(v){return {n:'box of your block',w:'What was filled in for \u201c'+v.N+'\u201d.',h:['It works in the blocks under \u201cdefine\u201d. Anywhere else it is 0.',DROP],e:'define lift (power): C1 (power) 1 s.',d:ANY}},
     q_argb:function(v){return {n:'yes or no box of your block',w:'Is true when \u201c'+v.N+'\u201d was true.',h:['It works in the blocks under \u201cdefine\u201d. Anywhere else it is not true.',YES],e:'define honk (twice): if (twice): F1 blink 2 s.',d:ANY}}
     }}
+  /* ---------- build 360 (Azim: "Buat semua"): what a running program shows and does outside its blocks ----------
+     a message (say), its values on Drive, the light of the LEGO hubs, and measuring how far the model drives */
+  var SAY={x:'',at:0,o:null,t:0},PV={k:'',at:0};
+  // each tick of a running program; T its own time
+  function p360Tick(p,T){var R=p.pg,s=R.say&&T<R.say.t1?R.say:null,n=performance.now();
+    if(!p.s360){p.s360=1;sayOff();p.led=null}
+    if(s){if(SAY.o!==s){SAY.o=s;SAY.at=n;sayOn(s.x)}else if(n-SAY.t>200) sayPut()}else if(SAY.o) sayOff();
+    if(R.led!==p.led){p.led=R.led;ledSet(R.led)}
+    if(n-PV.at>120){PV.at=n;pvPaint(R)}}
+  // a program is over: its message goes at once, but after a run to the end the last one stays until it was there for 2 seconds
+  function p360End(p,ok){var R=p.pg,s=R.say;
+    if(ok&&s&&s.t1===Infinity){if(SAY.o!==s){SAY.at=performance.now();sayOn(s.x)}SAY.o=null;clearTimeout(SAY.tm);SAY.tm=setTimeout(sayOff,Math.max(0,2000-(performance.now()-SAY.at)))}else sayOff();
+    if(p.led!=null||R.led!=null) ledSet(null);pvOff()}
+  // colours of the hub's light by LEGO's own numbers; null = each hub's own colour again
+  function ledSet(o){if(!NB||!NB.hubLight) return;activeSlots().forEach(function(s){if(!isLego(s)) return;var h=hallIdx(s*PER);if(h>=0) try{NB.hubLight(h,o==null?-1:[6,9,3,7,0][o])}catch(_){}})}
+
+  // ---- the message ----
+  function sayOff(){clearTimeout(SAY.tm);SAY.o=null;var e=$('#pgSay');if(e) e.remove()}
+  function sayOn(x){clearTimeout(SAY.tm);var e=$('#pgSay');if(!e){e=document.createElement('div');e.id='pgSay';e.setAttribute('role','status');e.innerHTML=pgeI('say')+'<span></span>';document.body.appendChild(e)}$('span',e).textContent=x;sayPut()}
+  function rcOf(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight?r:null}
+  // at the top of the board (or under the bar of the editor); lower or narrower when E-Stop, Stop, Pause or the bar of a question is there
+  function sayPut(){var e=$('#pgSay');if(!e) return;SAY.t=performance.now();var W=innerWidth,H=innerHeight,hd=$('.pge-top')||$('header'),hr=hd&&rcOf(hd),top=(hr?hr.bottom:0)+8,y0=top;
+    if(!PGE.el){var ws=[].map.call(document.querySelectorAll('.bdw'),rcOf).filter(Boolean);if(ws.length) y0=Math.max(top,Math.min.apply(0,ws.map(function(r){return r.top}))-6)}
+    var no=[];[].forEach.call(document.querySelectorAll('.dw-es,#estop,#esBanner:not([hidden]),#pgBar,.pgt.on .pgt-pa,.pgt.on .pgt-k,.qa-t.on,.pge-run,.pge-pa,#bdLock svg,#dbLock svg,.pk-ov .cm-g'),function(x){var r=rcOf(x);if(r) no.push(r)});
+    var full=Math.min(W-28,520),opt=[full,Math.min(full,Math.round(W*.6)),Math.min(full,Math.round(W*.46))].filter(function(w,i,l){return w>=130&&l.indexOf(w)===i});
+    e.style.visibility='';
+    for(var i=0;i<opt.length;i++){var w=opt[i];e.style.width=w+'px';var h=e.offsetHeight,xs=[(W-w)/2,14,W-14-w];
+      for(var y=y0;y+h<=H-12;y+=8) for(var k=0;k<(w===W-28?1:3);k++){var x=xs[k];
+        if(!no.some(function(r){return x<r.right+4&&x+w>r.left-4&&y<r.bottom+4&&y+h>r.top-4})){e.style.left=Math.round(x)+'px';e.style.top=Math.round(y)+'px';return}}}
+    e.style.visibility='hidden'}
+
+  // ---- the values: beside the title of the board, never over the padlock or another button; sideways in the free part of the top bar ----
+  function pvOff(){PV.k='';var e=$('#pgVals');if(e){if(e.parentNode) e.parentNode.classList.remove('pv-on');e.remove()}}
+  function pvHtml(R){var cut=function(t,n){return t.length>n?t.slice(0,n-1)+'\u2026':t},o=[];if(!R.vn) return o;
+    R.vn.v.forEach(function(n){if(!R.hid['v'+n]) o.push('<span><i>'+tkEsc(cut(n,12))+'</i>'+tkEsc(cut(qTx(qVar(R,n)),12))+'</span>')});
+    R.vn.l.forEach(function(n){if(R.hid['l'+n]) return;var l=R.li[n]||[];o.push('<span class="l"><i>'+tkEsc(cut(n,12))+' ('+l.length+')</i>'+tkEsc(cut(l.slice(0,8).map(qTx).join(', '),18))+'</span>')});return o}
+  function pvPaint(R){var l=PGE.el?[]:pvHtml(R),bar=$('#dashBar'),lk=$('#bdLock'),box=bar&&rcOf(bar)?bar:lk&&lk.parentNode;if(!l.length||!box||!rcOf(box)){pvOff();return}
+    var br=box.getBoundingClientRect(),bs=[].map.call(box.querySelectorAll('button,select,input'),rcOf).filter(Boolean).sort(function(a,b){return a.left-b.left}),lo=0,hi=0;
+    if(box===bar){var at=br.left;bs.concat([{left:br.right,right:br.right}]).forEach(function(r){if(r.left-at>hi-lo){lo=at;hi=r.left}at=Math.max(at,r.right)});lo+=10;hi-=10}
+    else{lo=br.left;hi=(bs.length?bs[0].left:br.right)-6}
+    if(hi-lo<70){pvOff();return}
+    var k=l.join('')+'|'+Math.round(lo-br.left)+'|'+Math.round(hi-lo),e=$('#pgVals');if(e&&e.parentNode===box&&k===PV.k) return;
+    if(e&&e.parentNode!==box) pvOff();e=$('#pgVals');if(!e){e=document.createElement('div');e.id='pgVals';e.setAttribute('aria-hidden','true');box.appendChild(e);box.classList.add('pv-on')}PV.k=k;
+    if(getComputedStyle(box).position==='static') box.style.position='relative';
+    e.style.left=Math.round(lo-br.left)+'px';e.style.width=Math.round(hi-lo)+'px';e.style.top=Math.round((br.height-34)/2)+'px';
+    // when it is tight a list shows only how long it is; then as many as fit whole, and the last one says how many more there are
+    e.innerHTML=l.join('');if(e.scrollWidth<=e.clientWidth+1) return;l=l.map(function(x){return x.indexOf('<span class="l">')===0?x.replace(/<\/i>.*$/,"</i></span>"):x});
+    for(var n=l.length;n>=0;n--){e.innerHTML=l.slice(0,n).join('')+(n<l.length?'<span class="m">+'+(l.length-n)+'</span>':'');if(e.scrollWidth<=e.clientWidth+1) return}}
+
+  // ---- measuring the model: it drives 2 seconds, you type how far it went; the same for a turn ----
+  var CMS=2;
+  function cmOpen(why){var J=pgDrives(),c0=C.cmr,V={j:c0&&J.filter(function(j){return JSON.stringify(j)===JSON.stringify(c0.j)})[0]||J[0],p:c0?c0.p:60,cm:0,dg:0},same=c0&&!cmWhy(c0.cm?'cm':'deg')&&JSON.stringify(V.j)===JSON.stringify(c0.j);
+    if(same){V.cm=c0.cm*CMS;V.dg=c0.dg*CMS}
+    var s=qSheet('Measure your model','qsd'),run=null,tm=0;s.sh.classList.add('cm-s');
+    s.in.innerHTML='<p class="cm-p"></p><label class="qs-l">Motors</label><button type="button" class="cm-g cm-j"></button><label class="qs-l">Power</label><div class="pgn-c cm-pw"></div>'+
+      [['cm','1. Drive','Drive '+CMS+' s','How many centimetres did it go?','cm'],['dg','2. Turn','Turn right '+CMS+' s','How many degrees did it turn? All the way round is 360.','\u00b0']].map(function(q){return '<p class="cm-h">'+q[1]+'</p><button type="button" class="cm-g" data-r="'+q[0]+'" data-t="'+q[2]+'"></button><p class="cm-p">'+q[3]+'</p><div class="cm-r"><input class="pgn-t" data-v="'+q[0]+'" type="text" inputmode="decimal" maxlength="6" autocomplete="off" aria-label="'+q[3]+'"><span>'+q[4]+'</span></div>'}).join('');
+    var P=$('.cm-p',s.in),jb=$('.cm-j',s.in),I={cm:$('[data-v=cm]',s.in),dg:$('[data-v=dg]',s.in)},n1=function(x){return x?String(Math.round(x*10)/10):''};
+    P.textContent=(why?why+' ':'')+'Put a mark on the floor, leave room, and keep the drive mode you play with.';I.cm.value=n1(V.cm);I.dg.value=n1(V.dg);
+    var stop=function(){if(run&&S.play&&S.play.pg===run.R) stopPlay(true,['you','you stopped it']);run=null},
+      clear=function(){V.cm=V.dg=0;I.cm.value=I.dg.value=''},
+      paint=function(){jb.textContent=pgDriveTx(V.j)+(V.j.some(function(e){return e[5]})?' \u00b7 Car':' \u00b7 Tank')+(J.length>1?' \u00b7 tap to change':'');jb.disabled=J.length<2||!!run;
+        $('.cm-pw',s.in).innerHTML=[30,45,60,80].concat([30,45,60,80].indexOf(V.p)<0?[V.p]:[]).map(function(p){return '<button type="button" data-p="'+p+'" aria-pressed="'+(p===V.p)+'"'+(run?' disabled':'')+'>'+p+'%</button>'}).join('');
+        [].forEach.call(s.in.querySelectorAll('[data-r]'),function(b){var on=!!run&&run.k===b.getAttribute('data-r');b.classList.toggle('go',on);b.disabled=!!run&&!on;b.innerHTML=pgeI(on?'square':'play')+(on?'Stop':b.getAttribute('data-t'))});var kb=$('.pgn-ok',s.sh);kb.textContent=run?'Stop':'Save';kb.classList.toggle('cm-x',!!run)},
+      watch=function(){if(!s.ov.isConnected){clearInterval(tm);stop();return}if(!run) return;if(S.play&&S.play.pg===run.R) return;var ok=run.R.done,k=run.k;run=null;paint();if(ok) I[k].focus();else s.err('It stopped before the '+CMS+' seconds were over. Run it again.')};
+    tm=setInterval(watch,60);
+    s.in.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled) return;s.err('');
+      if(b.hasAttribute('data-p')){V.p=+b.getAttribute('data-p');clear();feedback('tick');paint();return}
+      if(b===jb){V.j=J[(J.indexOf(V.j)+1)%J.length];clear();feedback('tick');paint();return}
+      var k=b.getAttribute('data-r');if(!k) return;noteInput();if(run){stop();paint();feedback('ok');return}
+      if(!S.connected){s.err('Connect the hub first.');return}if(S.estop){s.err('Release E-Stop first.');return}if(S.play||S.rec){s.err('Something else is playing.');return}
+      if(V.s&&V.s!==cmSig(V.j,V.p)) clear();V.s=cmSig(V.j,V.p);I[k].value='';
+      runSeq(PGE.q.id,{pg:cleanPg({v:1,s:[{x:0,y:0,h:1,s:[{t:'drive',j:V.j,m:k==='cm'?0:3,p:V.p,d:CMS}]}]}),ids:[],t:'measuring'});
+      if(S.play&&S.play.pg){run={k:k,R:S.play.pg};feedback('tap')}else s.err('It could not start.');paint()});
+    s.show(function(){if(run){noteInput();stop();paint();feedback('ok');return}var g=function(k,hi){var t=String(I[k].value).trim();if(!t) return 0;var v=parseFloat(t.replace(',','.'));return v>0&&v<=hi?v:-1},a=g('cm',2000),d=g('dg',3600);
+      if(a<0||d<0){s.err(a<0?'Type the centimetres as a number above 0.':'Type the degrees as a number above 0.');return}if(!a&&!d){s.err('Run it and type at least one of the two.');return}
+      // a typed number without a run belongs to the settings of now
+      C.cmr=cleanCmr({j:V.j,p:V.p,cm:a/CMS,dg:d/CMS,s:cmSig(V.j,V.p)});save();s.close();feedback('ok');pgeBadOff();PGE.key='';pgePaint();toast('Measured. '+(a?'10 cm takes about '+r1(10/(a/CMS))+' s. ':'')+(d?'A 90\u00b0 turn takes about '+r1(90/(d/CMS))+' s.':''),4500)});
+    paint()}
   /* ---------- Build 251: six new board widgets ----------
      wn   Winch: hold Wind in / Let out; the rope length is worked out from power x time and the winch stops at both ends
      dm   Safety hold: motors run only while a finger holds this button; letting go stops them at once
@@ -9725,25 +9864,37 @@ try{
     padWith(0,padCfg(0),function(){padPoll1(padView(pk[0]))});
     var c2=padCfg(1);
     if(c2&&c2.on&&pk[1]) padWith(1,c2,function(){padPoll1(padView(pk[1]))});
-    else if(c2) padWith(1,c2,function(){if(GPS[1].had){GPS[1].had=false;if(c2.on) feedback('lost')}releasePad()});
+    else if(c2) padWith(1,c2,function(){GPS[1].raw=null;if(GPS[1].had){GPS[1].had=false;if(c2.on) feedback('lost')}releasePad()});
     // the Gamepad page's status line is about the pad whose settings it shows
     // build 267: also the stick pictures (dead-zone ring, knobs) when pad 2 is off or not found, so its Stick dead zone shows at once
     var es=padEditSlot();if(es&&!(c2&&c2.on&&pk[1])) padWith(1,c2,function(){var g2=padView(pk[1]);if(!(c2&&c2.on)) padStatus(g2);if(typeof V2!=='undefined'&&V2&&V2.v==='m-pad') gpxLive(g2)});
   }
+  // ---- build 360: gamepad buttons in programs ----
+  // GPS[k].raw = {button: down} of pad k at its last read; null when there is no pad, it is switched off, or it is being taught
+  function qKeyDn(b){return GPS.some(function(q){return !!q.raw&&(b===99?Object.keys(q.raw).some(function(n){return q.raw[n]}):!!q.raw[b])})}
+  // why a program cannot use the gamepad now ('' = it can)
+  function padWhy(){if(GPS.some(function(q){return !!q.raw})) return '';if(!padPick()[0]) return 'No gamepad. Pair it in Android Bluetooth settings, then press any button on it.';
+    return (CAL&&CAL.st)||(TCH&&TCH.on)?'The gamepad is being set up.':'The gamepad is switched off in Settings, Gamepad.'}
+  // a button a running program uses belongs to the program: what it drives on the board rests until the program has ended and the button is
+  // let go. Jobs that stop things (Stop all, Play / Stop, start or stop a program) always work.
+  function padMine(b,dn){var R=S.play&&S.play.pg,u=!!R&&!!R.pad&&(R.pad.indexOf(+b)>=0||R.pad.indexOf(99)>=0);GP.pgk=GP.pgk||{};if(u) GP.pgk[b]=1;else if(!dn) delete GP.pgk[b];return !!GP.pgk[b]}
+  function padStopJob(a){return a==='z'||a==='P'||a.charAt(0)==='s'}
   function padPoll1(g){
+    GP.raw=null;
     var ed=PSLOT===padEditSlot();
     if(ed) padStatus(g);
     if(ed&&typeof V2!=='undefined'&&V2&&V2.v==='m-pad') gpxLive(g);
-    if(!!g!==GP.had){GP.had=!!g;if(g){feedback('ok');if(S.connected) lkArm()} else{feedback('lost');GP.mb={}}}
+    if(!!g!==GP.had){GP.had=!!g;if(g){feedback('ok');if(S.connected) lkArm()} else{feedback('lost');GP.mb={};GP.vk={};GP.vs={}}}
     if(g&&!store.prefs.padSeen){store.prefs.padSeen=true;save()}
     // while the sticks are being calibrated or a pad is being taught, the gamepad drives nothing
     if(!g||!C.pad.on||(CAL&&CAL.st)||(TCH&&TCH.on)){releasePad();return}
     dpLog(g);
+    GP.raw={};QKEYS.forEach(function(q){var i=+q[1],x=g.buttons[i];if(i<99) GP.raw[i]=!!((x&&(x.pressed||x.value>.5))||GP.vk[i])});var held={};Object.keys(GP.raw).forEach(function(i){held[i]=padMine(i,GP.raw[i])});
     // the D-pad drives the board's D-pad widget for any direction that has no job of its own
     GP.dw=GP.dw||{};
     var dpw=C.layout==='board'?bdW.filter(function(q){return q.dpd&&q.dpd.bs.u&&q.dpd.bs.u.isConnected})[0]:null;
     [[12,'u'],[13,'d'],[14,'l'],[15,'r']].forEach(function(q){var i=q[0],x=g.buttons[i],dn=!!((x&&(x.pressed||x.value>.5))||GP.vk[i]);
-      var l1h=!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5)),mine=dpw&&!(C.pad.map||{})[i]&&!(l1h&&C.pad.cmb&&C.pad.cmb[i]);
+      var l1h=!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5)),mine=dpw&&!held[i]&&!(C.pad.map||{})[i]&&!(l1h&&C.pad.cmb&&C.pad.cmb[i]);
       if(mine&&dn!==!!GP.dw[i]) dpw.dpd.pad(q[1],dn);
       else if(!mine&&GP.dw[i]&&dpw) dpw.dpd.pad(q[1],false);
       GP.dw[i]=mine&&dn});
@@ -9756,10 +9907,11 @@ try{
     // L1 + button shortcuts: while L1 is held those buttons do their shortcut, not their own job; with any shortcut set, L1 is the shortcut key only
     var cmb=C.pad.cmb||{},hasC=Object.keys(cmb).length>0,l1=hasC&&!!(g.buttons[4]&&(g.buttons[4].pressed||g.buttons[4].value>.5));
     GP.cb=GP.cb||{};
-    if(hasC) Object.keys(cmb).forEach(function(b){var pb=g.buttons[+b],dn=l1&&(!!(pb&&(pb.pressed||pb.value>.5))||!!GP.vk[b]),was=!!GP.cb[b];GP.cb[b]=dn;if(dn&&!was){noteInput();padCombo(cmb[b])}});
+    if(hasC) Object.keys(cmb).forEach(function(b){var pb=g.buttons[+b],dn=l1&&(!!(pb&&(pb.pressed||pb.value>.5))||!!GP.vk[b]),was=!!GP.cb[b];GP.cb[b]=dn;if(dn&&!was&&(!held[b]||padStopJob(cmb[b]))){noteInput();padCombo(cmb[b])}});
     Object.keys(m).forEach(function(b){
       var a=m[b],pb=g.buttons[+b],down=!!(pb&&(pb.pressed||pb.value>0.5))||!!GP.vk[b],was=!!GP.mb[b];
       if(hasC&&(b==='4'||(l1&&cmb[b])||GP.cb[b])) down=false;
+      if(held[b]&&!padStopJob(a)) down=false;
       GP.mb[b]=down;
       if(down) noteInput();
       var dm=DIAL_RE.exec(a);
@@ -9857,6 +10009,7 @@ try{
     }
     if(C.pad.trig>=0&&isActive(C.pad.trig)){
       var rt_=g.buttons[7]?g.buttons[7].value:0, lt_=g.buttons[6]?g.buttons[6].value:0;
+      if(held[6]||held[7]) rt_=lt_=0;
       var tv=rt_-lt_; if(Math.abs(tv)<0.05) tv=0;
       if(tv!==0) noteInput();
       if(tv!==0||GP.trig) setT(C.pad.trig,tv*100,false);
@@ -9868,7 +10021,7 @@ try{
   // page's own gamepaddisconnected, which can come late or never (BrickController 2 #251). Until the page catches up, a pad
   // that still shows the same old input is ignored, so a stick held as the pad went cannot drive again; new input brings it back.
   function padStale(g){return !!GP.gone&&Object.prototype.hasOwnProperty.call(GP.gone,String(g.index))&&GP.gone[String(g.index)]===g.timestamp}
-  window.mk6NativePadGone=function(){var st={};padList().forEach(function(g){st[String(g.index)]=g.timestamp});GP.gone=st;releasePad()};
+  window.mk6NativePadGone=function(){var st={};padList().forEach(function(g){st[String(g.index)]=g.timestamp});GP.gone=st;GPS.forEach(function(q){q.raw=null;q.vk={};q.vs={}});releasePad()};
   // a controller came (back): the start-up safety lock, when the app has one, asks for the sticks to be centred first
   window.mk6NativePadAdded=function(){if(typeof window.mk6ArmLock==='function') try{window.mk6ArmLock()}catch(_){}};
   // ---- Calibrate sticks (idea from msmiyels/move-hub-pad, MIT: rest position and range measured per axis) ----
@@ -11139,6 +11292,7 @@ return API;
    C.ch.forEach(function(o){if(typeof o.ls==='number') o.ls=f(o.ls)});
    ['s1','s2'].forEach(function(q){if(C[q]){if(C[q].a>=0) C[q].a=f(C[q].a);if(C[q].b>=0) C[q].b=f(C[q].b)}});
    if(C.ss){C.ss.st=f(C.ss.st);C.ss.th=f(C.ss.th)}
+   if(C.cmr) C.cmr.j.forEach(function(e){e[0]=f(e[0])});
    if(C.cal){if(C.cal.sel) C.cal.sel=C.cal.sel.map(f);if(C.cal.a>=0) C.cal.a=f(C.cal.a);if(C.cal.b>=0) C.cal.b=f(C.cal.b)}
    ['pad','pad2'].forEach(function(pk){var P=C[pk];if(!P) return;if(P.trig>=0) P.trig=f(P.trig);['ls','rs'].forEach(function(q){if(P[q]){if(P[q].a>=0) P[q].a=f(P[q].a);if(P[q].b>=0) P[q].b=f(P[q].b)}});Object.keys(P.map||{}).forEach(function(b){var m=/^([frlt])(\d{1,2})$/.exec(P.map[b]);if(m) P.map[b]=m[1]+f(+m[2])})});
    (C.seq||[]).forEach(function(q){(q.steps||[]).forEach(function(st){if(st.ch>=0) st.ch=f(st.ch)});if(q.tk){q.tk.b.forEach(function(st){st.c=f(st.c)});q.tk.l=q.tk.l.map(f)}if(q.pg) pgSwap(q.pg,f)});
@@ -13419,6 +13573,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:360,items:[["new","Programs: say. A message shows at the top of the board on Drive, for a time or until the next one. It moves aside for E-Stop, Stop and Pause."],["new","Drive shows the variables and lists of the program that runs, beside the title of the board. Hide the ones you do not want with the hide block."],["new","Programs: gamepad buttons and shaking the phone, in if, until and when. A button the program uses rests on the board while the program runs. If the gamepad goes, the program stops."],["new","Programs: hub light, for LEGO hubs. After the program each hub gets its own colour back."],["new","Programs: drive a number of cm and turn an angle, after you have measured your model once. Tap Measure your model in Motors. It is an estimate."],["fix","Gamepad: a D-pad, L3 or R3 button held as the gamepad goes no longer counts as still pressed when the gamepad comes back."]]},
     {b:359,items:[["new","Programs: numbers, text and sums inside blocks. Drag a round block into a number box, or tap it in the list. Math has +, −, ×, ÷, random, compare, and, or, not, text blocks, mod, round and 14 functions."],["new","Programs: variables and lists, in Data. You see them under the blocks while the program runs."],["new","Programs: your own blocks, in Mine. Give a row of blocks a name and boxes to fill in, then use it as one block."],["new","Programs: broadcast, broadcast and wait, when I receive, stop this script, stop other scripts."],["new","Programs: ask and wait, answer, timer, date and time, days since 2000."],["new","Programs: phone tilt, power, distance, colour name, motor angle and model tilt as values. Distance, colour, angle and model tilt need a LEGO hub."],["new","Programs: keep, motor for a time, drive, turn by degrees, servo, wait and repeat also come with boxes that take other blocks. The blocks you already use are the same as before."]]},
     {b:358,items:[["fix","Turning the phone keeps the value of every control set to Stay, on the screen and on the hub. Before, a Joystick or Double joystick set to Stay went back to 0."],["fix","A spring-back control that you hold while the phone turns goes back to 0. Before, its motor could run on after the turn."],["fix","After a turn, the D-pad still shows its arrow, and TURBO set to toggle still turns off with a tap."]]},
     {b:357,items:[["new","Hold the title of a widget: Reverse and Max − / + are right on the card. A reversed motor goes to 0 first."],["new","When a hub does not answer, Drive offers to try all hubs again, or to drive without that hub (Mi, C1, LEGO, H4.0 and H6.0 hubs). Its controls say that the hub is off."],["new","Programs, settings: Other controls, Awake or Asleep. Awake: while the program runs you can still use every control whose channel is not in the program. Stop and E-Stop stop everything, as before."],["new","Programs can pause and go on, on the Program tile and in the editor. Motors go to 0, a servo keeps its place, a light stays as it is."],["new","The program list says how each program last ended. The editor says why it stopped and marks the block it stopped on."],["new","What’s new is also a test list: tick Works or Problem, write a note, then tap Copy my list."],["new","Programs, menu of a program: Copy to another model. You choose which channel does each job there."],["new","Edit board: the clock button shows the last 5 boards. Restore one, and Undo takes that back."],["fix","E-Stop on the board, the Program tile, Continue and the quick actions feel a tap while another finger is driving. Before, such a tap did nothing."],["fix","Holding the title of a widget works from the moment the app opens. Before, it did nothing until the board had been edited once."]]},

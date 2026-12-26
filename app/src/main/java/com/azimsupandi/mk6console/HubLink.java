@@ -330,6 +330,12 @@ final class HubLink {
         if (hh != null) hh.turnBy(port, degrees);
     }
 
+    /** Build 360: the light of a LEGO hub (h = position of the hub in the hub list; -1 = its own colour in the app). */
+    void light(int h, int colour) {
+        DirectHub hh = hallAt(h);
+        if (hh != null) hh.light(colour);
+    }
+
     /** Build 309: the Mi Robot Builder drive test (h = position of the hub in the hub list). False when it can't run now. */
     boolean test(int h) {
         DirectHub hh = hallAt(h);

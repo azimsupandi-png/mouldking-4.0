@@ -43,6 +43,8 @@ interface DirectHub {
     default void findEnds(int port) {}
     /** Build 350: LEGO hubs: the next push on this port turns the motor by this many degrees and holds; 0 forgets it. */
     default void turnBy(int port, int degrees) {}
+    /** Build 360: LEGO hubs: the hub's own light, LEGO's colour number; -1 = the colour this hub has in the app */
+    default void light(int colour) {}
     /** Build 309: Mi Robot Builder: a one-second drive test that shows which drive reading the robot follows. */
     default boolean test() { return false; }
     /** Build 310: Mi Robot Builder port test: turn motor id (1-4) a quarter turn, dir 1 / -1; dir 0 stops it. */

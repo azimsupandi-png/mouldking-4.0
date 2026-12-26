@@ -854,7 +854,23 @@ final class LegoHub implements DirectHub {
         ledPort = port;
         // node-poweredup sets the LED's colour mode first
         enqueue("LF", LegoProtocol.inputFormat(port, 0x00, 1, false));
-        enqueue("L", LegoProtocol.ledColour(port, LegoProtocol.colourForSlot(slot)));
+        enqueue("L", LegoProtocol.ledColour(port, ledNow()));
+    }
+
+    /** Build 360: the colour a program asked for, or this hub's own (-1). */
+    private int ledWish = -1;
+
+    private int ledNow() {
+        return ledWish >= 0 ? ledWish : LegoProtocol.colourForSlot(slot);
+    }
+
+    @Override
+    public void light(int colour) {
+        main.post(() -> {
+            if (closed) return;
+            ledWish = colour;
+            if (linked && ledPort >= 0) enqueue("L", LegoProtocol.ledColour(ledPort, ledNow()));
+        });
     }
 
     private void received(byte[] v) {

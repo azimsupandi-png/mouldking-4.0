@@ -703,6 +703,7 @@ return API;
    C.ch.forEach(function(o){if(typeof o.ls==='number') o.ls=f(o.ls)});
    ['s1','s2'].forEach(function(q){if(C[q]){if(C[q].a>=0) C[q].a=f(C[q].a);if(C[q].b>=0) C[q].b=f(C[q].b)}});
    if(C.ss){C.ss.st=f(C.ss.st);C.ss.th=f(C.ss.th)}
+   if(C.cmr) C.cmr.j.forEach(function(e){e[0]=f(e[0])});
    if(C.cal){if(C.cal.sel) C.cal.sel=C.cal.sel.map(f);if(C.cal.a>=0) C.cal.a=f(C.cal.a);if(C.cal.b>=0) C.cal.b=f(C.cal.b)}
    ['pad','pad2'].forEach(function(pk){var P=C[pk];if(!P) return;if(P.trig>=0) P.trig=f(P.trig);['ls','rs'].forEach(function(q){if(P[q]){if(P[q].a>=0) P[q].a=f(P[q].a);if(P[q].b>=0) P[q].b=f(P[q].b)}});Object.keys(P.map||{}).forEach(function(b){var m=/^([frlt])(\d{1,2})$/.exec(P.map[b]);if(m) P.map[b]=m[1]+f(+m[2])})});
    (C.seq||[]).forEach(function(q){(q.steps||[]).forEach(function(st){if(st.ch>=0) st.ch=f(st.ch)});if(q.tk){q.tk.b.forEach(function(st){st.c=f(st.c)});q.tk.l=q.tk.l.map(f)}if(q.pg) pgSwap(q.pg,f)});

@@ -8,6 +8,9 @@
      Parts of a row in the table: 'words', {i:input, s: n % s d t b, v:first value}, {f:'o', l:[[words, value]], t:title}, {n:'n', of:va li ms ar ab},
      {c:mot all sen srv}, {j:1} the joystick, {p:power box}, '\n' a new line. */
   var Q_LEN=200,Q_LIST=500;
+  // the gamepad's buttons, by their number; 8 (E-Stop) and 9 (release) keep their own job and cannot be used. 99 = any other button
+  function qKeysL(){return [['A \u2715','0'],['B \u25cb','1'],['X \u25a1','2'],['Y \u25b3','3'],['L1','4'],['R1','5'],['L2','6'],['R2','7'],['up','12'],['down','13'],['left','14'],['right','15'],['L3','10'],['R3','11'],['any','99']]}
+  var QKEYS=qKeysL();
   function qT(){if(qT.t) return qT.t;
     var LR=[['left/right','0'],['forward/back','1']],T={
       // ---- steps ----
@@ -31,7 +34,15 @@
       q_lins:{t:'lins',g:'list',p:['insert',{i:'a',s:'t',v:'thing'},'at',{i:'b',s:'n',v:1},'\n','of',{n:'n',of:'li'}]},
       q_lrep:{t:'lrep',g:'list',p:['replace item',{i:'a',s:'n',v:1},'\n','of',{n:'n',of:'li'},'with',{i:'b',s:'t',v:'thing'}]},
       q_lsee:{t:'lsee',g:'list',p:[{f:'o',l:[['show','1'],['hide','0']],t:'List'},'list',{n:'n',of:'li'}]},
+      // ---- build 360 (Azim: "Buat semua", five sketches): messages, the hub's light, driving by distance ----
+      q_say:{t:'say',g:'light',ic:'say',p:['say',{i:'a',s:'t',v:'Hello!'},'for',{i:'b',s:'s',v:2}]},
+      q_sayk:{t:'sayk',g:'light',ic:'say',p:['say',{i:'a',s:'t',v:'Hello!'}]},
+      q_led:{t:'led',g:'light',ic:'lightbulb',lg:1,p:['hub light',{f:'o',l:[['green','0'],['red','1'],['blue','2'],['yellow','3'],['off','4']],t:'Hub light'}]},
+      q_cm:{t:'cm',g:'motor',ic:'car',p:['drive',{f:'o',l:[['forward','0'],['back','1']],t:'Drive'},{i:'a',s:'n',v:20},'cm']},
+      q_deg:{t:'deg',g:'motor',ic:'rotate-cw',p:['turn',{f:'o',l:[['right','0'],['left','1']],t:'Turn'},{i:'a',s:'d',v:90}]},
       // ---- yes/no ----
+      q_key:{k:'key',b:1,g:'sense',ic:'pointer',p:['button',{f:'o',l:qKeysL(),t:'Gamepad button'},'pressed']},
+      q_shk:{k:'shk',b:1,g:'sense',ic:'smartphone',p:['phone is shaken']},
       q_cmp:{k:'cmp',b:1,g:'math',p:[{i:'a',s:'t',v:''},{f:'o',l:[['<','0'],['=','1'],['>','2']],t:'Compare'},{i:'b',s:'t',v:'50'}]},
       q_and:{k:'and',b:1,g:'math',p:[{i:'a',s:'b'},{f:'o',l:[['and','0'],['or','1']],t:'Both or one of them'},{i:'b',s:'b'}]},
       q_not:{k:'not',b:1,g:'math',p:['not',{i:'a',s:'b'}]},
@@ -156,6 +167,8 @@
       case 'cmp':var c=qCmp(qV(R,x.a),qV(R,x.b));return x.o===0?c<0:x.o===1?c===0:c>0;
       case 'and':return x.o?pgTrue(R,x.a)||pgTrue(R,x.b):pgTrue(R,x.a)&&pgTrue(R,x.b);
       case 'not':return !pgTrue(R,x.a);
+      case 'key':return qKeyDn(x.o);
+      case 'shk':return qShaken();
       case 'has':return qTx(qV(R,x.a)).toLowerCase().indexOf(qTx(qV(R,x.b)).toLowerCase())>=0;
       case 'lhas':var l=qList(R,x.n),v=qV(R,x.a);qBig(R,l.length*2);return l.some(function(z){return qCmp(z,v)===0});
       case 'argb':var a=qArg(R,x.n);return a===true||(typeof a==='number'?a!==0:!!a&&a!=='0'&&String(a).toLowerCase()!=='false')}
@@ -173,7 +186,7 @@
     R.th.forEach(function(t){if(t.up&&t.up.dead) t.up=null});
     R.th=R.th.filter(function(t){return !t.dead});R.taps=R.taps.filter(function(t){return !t.dead});R.asks=R.asks.filter(function(t){return !t.dead});
     Object.keys(R.act).forEach(function(c){var a=R.act[c];if(a.th&&a.th.dead&&a.t1!==Infinity) delete R.act[c]});
-    R.turns.forEach(function(t){if(t.th.dead&&R.act[t.c]===t.a) delete R.act[t.c]})}
+    R.turns.forEach(function(t){if(t.th.dead&&R.act[t.c]===t.a) delete R.act[t.c]});if(R.say&&R.say.th&&R.say.th.dead) R.say=null}
   function qOver(R,at){R.end=Math.max(R.end,at);if(!R.th.length&&!R.wh.length) R.done=true}
   // "stop this script": in an own block only that block ends and its caller goes on
   function qEndRow(R,th){for(var t=th;t;t=t.top?null:t.up) for(var i=t.st.length-1;i>=0;i--) if(t.st[i].ar){
@@ -201,6 +214,15 @@
       case 'endt':if(q.o===1) qEndRow(R,th);else{a=qRow(R,th);qKill(R,function(t){return qRow(R,t)!==a&&!qAbove(a,t)})}return true;
       case 'ask':th.ak=qTx(qV(R,w.a));th.at=Infinity;th.leaf=q;R.asks.push(th);return true;
       case 'tmr0':R.tm=th.at;return true;
+      // a message: until its time is over, or until the next one
+      case 'say':a=qTx(qV(R,w.a)).trim();i=sec(w.b);R.say=a&&i>0?{x:a,t1:th.at+i,th:th}:null;if(i>0){th.at+=i;th.leaf=q}return true;
+      case 'sayk':a=qTx(qV(R,w.a)).trim();R.say=a?{x:a,t1:Infinity}:null;return true;
+      case 'led':R.led=q.o;return true;
+      // a distance or an angle: the measured motors run for as long as it took when it was measured, whatever the program's speed
+      case 'cm':case 'deg':a=q.t==='cm'?qLim(qV(R,w.a),-5000,5000):qLim(qV(R,w.a),-3600,3600);if(!a) return true;l=cmWhy(q.t);if(l){qStop(R,l,th,q);return true}
+        i=Math.abs(a)/(q.t==='cm'?C.cmr.cm:C.cmr.dg);if(i>600){qStop(R,'That is too far: it would take more than 10 minutes.',th,q);return true}
+        i=Math.round(i*R.sp*1000)/1000;var m=q.t==='cm'?(a<0?1-q.o:q.o):((a<0?1-q.o:q.o)?2:3);
+        C.cmr.j.forEach(function(e){R.act[e[0]]={p:e[5]?e[1+m]:Math.round(e[1+m]*C.cmr.p/100),e:0,m:0,d:i,t0:th.at,t1:th.at+i,th:th}});th.at+=i;th.leaf=q;return true;
       case 'var':a=qV(R,w.a);R.va[q.n]=typeof a==='string'?a.slice(0,Q_LEN):a;return true;
       case 'vadd':R.va[q.n]=qN(qVar(R,q.n))+qN(qV(R,w.a));return true;
       case 'vsee':R.hid['v'+q.n]=!q.o;return true;
@@ -218,7 +240,7 @@
   // the answer that was typed goes to the row that asked first
   function pgAnswer(R,v){var th=R.asks.shift();if(th){R.ans=String(v==null?'':v).slice(0,Q_LEN);th.at=R.T}}
   // ---- what must be there before it starts: sensors, own blocks, a servo ----
-  function qNeedX(x,o){if(x.k==='ptl') o.tilt();else if(x.k==='sd') o.sen('dist',x.c);else if(x.k==='sc') o.sen('col',x.c);else if(x.k==='ang') o.sen('pos',x.c);else if(x.k==='mtl') o.sen('lean',-1);
+  function qNeedX(x,o){if(x.k==='ptl'||x.k==='shk') o.tilt();else if(x.k==='key') o.pad(x.o);else if(x.k==='sd') o.sen('dist',x.c);else if(x.k==='sc') o.sen('col',x.c);else if(x.k==='ang') o.sen('pos',x.c);else if(x.k==='mtl') o.sen('lean',-1);
     else if(x.k==='tilt'||x.k==='dist'||x.k==='col'||x.k==='stk'||x.k==='lean') o.cond(x)}
   function pgPosWhy(c){var A=tagOf(c)+' '+((C.ch[c]&&C.ch[c].name)||''),p=c%PER;
     if(!S.connected) return 'Connect the hub first: it uses the angle of '+A+'.';
@@ -226,6 +248,15 @@
     var d=lgFresh(c);if(!d) return 'No answer from the hub about '+A+'.';
     if(!Array.isArray(d.dev)||LG_TACHO.indexOf(d.dev[p])<0) return 'No motor that knows its angle on '+tagOf(c)+'.';
     return Array.isArray(d.pos)&&d.pos[p]!=null?'':'No angle yet from '+A+'.'}
+  // ---- build 360: how far the model goes in a second, measured once for each model: C.cmr = {j the motors, p power, cm a second, dg degrees a second, s settings} ----
+  function cmSig(j,p){var k=store.prefs.kid&&store.prefs.kid.on?store.prefs.kid.lim:0;return JSON.stringify([C.limit,C.ramp,k,j.map(function(e){var c=C.ch[e[0]]||{};return [Math.round(powerFor(p,c)),Math.round(powerFor(p,c,true)),c.rmp,c.inv?1:0,c.trim||0]})])}
+  function cleanCmr(x){if(!x||typeof x!=='object') return null;var j=pgCleanJ(x.j),r=function(v){v=+v;return v>0&&v<=2000?Math.round(v*100)/100:0};if(!j||!(r(x.cm)||r(x.dg))) return null;
+    return {j:j,p:Math.round(num(x.p,10,100,60)),cm:r(x.cm),dg:r(x.dg),s:String(x.s||'').slice(0,600)}}
+  // why a drive by cm or a turn cannot run now ('' = it can)
+  function cmWhy(t){var m=C.cmr,o=' Open the program in the editor and tap Play: it shows you how.';
+    if(!m||!(t==='cm'?m.cm:m.dg)) return (t==='cm'?'Measure first how far your model drives.':'Measure first how far your model turns.')+o;
+    var a=m.j.filter(function(e){return !isActive(e[0])})[0];if(a) return 'You measured with '+tagOf(a[0])+', and that channel is not there now. Measure again.'+o;
+    return m.s!==cmSig(m.j,m.p)?'The drive mode or a motor\u2019s power is not the same as when you measured, so the distance would be wrong. Set it back, or measure again.'+o:''}
   // own blocks that some row calls
   function qCalled(pg){var o={};pg.s.forEach(function(k){pgEach(k.s,function(q){if(q.t==='call') o[q.id]=1})});return o}
   // a value in words, for a folded block and for Info

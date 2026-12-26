@@ -1,13 +1,19 @@
   /* ---------- Sticks ---------- */
   var TILT={g:[0,0],has:false,zero:null,ang:null,deg:0}, BD_TILT={cur:null};
-  window.onTilt=function(x,y,ang){TILT.g=[+x||0,+y||0];TILT.has=true;TILT.ang=ang;};
+  window.onTilt=function(x,y,ang,z){TILT.g=[+x||0,+y||0];TILT.has=true;TILT.ang=ang;shkIn(+x||0,+y||0,+z||0)};
+  // build 360: "phone is shaken": three hard jerks within a second. One knock, picking the phone up or its own vibration is not a shake.
+  var SHK={g:null,p:[],on:0};
+  function shkIn(x,y,z){var n=performance.now(),g=SHK.g;if(!g||n-SHK.t>1000){SHK.g=[x,y,z];SHK.t=n;SHK.p=[];return}var k=Math.min(1,(n-SHK.t)/300);SHK.t=n;
+    var d=Math.hypot(x-g[0],y-g[1],z-g[2]);SHK.g=[g[0]+(x-g[0])*k,g[1]+(y-g[1])*k,g[2]+(z-g[2])*k];if(d<8) return;
+    SHK.p=SHK.p.filter(function(t){return n-t<1000});if(!SHK.p.length||n-SHK.p[SHK.p.length-1]>=90) SHK.p.push(n);if(SHK.p.length>=3){SHK.on=n;SHK.p=[n]}}
+  function qShaken(){return !!SHK.on&&performance.now()-SHK.on<400}
   function gyroAny(){return !!(C.board&&C.board.some(function(o){return o.k==='st'&&o.gy}))}
   function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&PGE.see&&PGE.see.tilt)))}catch(e){}} }
   if(typeof window.addEventListener==='function'){
     window.addEventListener('devicemotion',function(e){
       var a=e&&e.accelerationIncludingGravity;
       if(!a||a.x==null||a.y==null) return;
-      TILT.g=[a.x,a.y];TILT.has=true;
+      TILT.g=[a.x,a.y];TILT.has=true;shkIn(a.x,a.y,a.z||0);
     },{passive:true});
   }
   function tiltAngle(){
@@ -590,6 +596,7 @@
   function stopPlay(zero,why){
     if(!S.play) return;
     var p0=S.play;runNote(p0,why||['you','you stopped it']);
+    if(p0.pg) p360End(p0,why&&why[0]==='ok');
     var hadTilt=S.play.pg&&S.play.pg.tilt;if(S.play.pg) S.play.pg.turns.forEach(pgTurnOff);
     S.play=null;recAt=0;pgBar();if(hadTilt) tiltNative();
     if(zero==='own'){for(var z in p0.own){z=+z;unlockCh(z);setT(z,0,false,true);rt.o[z]=0}}
@@ -621,6 +628,8 @@
     var R=p.pg,i,dt=p.seen?now-p.seen:0,why;p.seen=now;
     // build 347: a program that uses a sensor never runs on without its reading
     if(R.sen.length&&(why=pgSenWhy(R.sen))){progLost(why,false,R.sn[R.sen.bad]);return}
+    // build 360: a program that uses a gamepad button stops when the gamepad goes; its button never counts as still pressed
+    if(R.pad&&(why=padWhy())){progLost(why,false,R.pn);return}
     if(R.tilt){
       if(TILT.g!==R.gl){R.gl=TILT.g;R.tw=0}else R.tw+=Math.min(100,dt);
       if(R.gl===R.g0){ // the first tilt reading is on its way: the clock waits, motors at 0
@@ -634,7 +643,7 @@
     if(R.turns.length&&(why=pgTurns(R,T,now))){progLost(why,false,R.bad);return}
     if(R.done&&T>=R.end-1e-9){stopPlay(p.fr?'own':true,['ok']);if(window.mk6PadEv) window.mk6PadEv('seq');return}
     for(i=0;i<NMAX;i++) pgOut(p,i,isActive(i)&&!pgHeld(R,i)?pgVal(R,i,T):0);
-    pgtPaint();pgBar();
+    pgtPaint();pgBar();p360Tick(p,T);
   }
   // build 350: "turn A1 90°": the hub itself turns the motor to the angle and holds it (LegoProtocol.Turn). The app's own value for the
   // channel goes 0, then the power, and back to 0 at the end, so everything that puts a channel at 0 (Stop, E-Stop, a lost link) stops a turn too.
@@ -1153,9 +1162,10 @@
     setSeqNote('');
     if(S.play||S.rec||S.estop||!pgHas(sq)) return;
     // build 350: test = {pg one block or the rest from a block, ids, t words}: the same way to start, the same stops
-    var pg=test?test.pg:pgOf(sq),l=pgLen(pg),nd=pgNeeds(pg,id);
-    if(nd.why){feedback('warn');toast('Program not started. '+nd.why,6000);pgeBad(pgeIds(id,test),nd.n);return false}
+    var pg=test?test.pg:pgOf(sq),l=pgLen(pg,{_sp:sq.speed||1}),nd=pgNeeds(pg,id);
+    if(nd.why){feedback('warn');if(nd.cm&&PGE&&PGE.el){pgeBad(pgeIds(id,test),nd.n);cmOpen(nd.why.split(' Open the program')[0]);return false}toast('Program not started. '+nd.why,6000);pgeBad(pgeIds(id,test),nd.n);return false}
     var sk=pgSkipWhy(pg,nd);if(sk){feedback('warn');toast('Program not started. '+sk,6000);return false}
+    var pw=nd.pad&&padWhy();if(pw){feedback('warn');toast('Program not started. '+pw,6000);pgeBad(pgeIds(id,test),nd.pn);return false}
     // build 347: every way to start a program comes through here: no sensor reading, no start
     if(nd.sen.length){if(S.connected){LG.nextAt=0;lgPoll()}var why=pgSenWhy(nd.sen);if(why){feedback('warn');toast('Program not started. '+why,6000);pgeBad(pgeIds(id,test),nd.sn[nd.sen.bad]);return false}}
     startPlay({id:sq.id,name:sq.name,dur:l.inf||l.v?0:Math.max(1,l.s*1000/(sq.speed||1)),pts:[]},{seq:id,pg:pg,speed:sq.speed,delay:test?0:sq.delay,test:test||null,fr:sq.fr===true});

@@ -240,8 +240,8 @@ public class MainActivity extends Activity {
             } catch (RuntimeException e) {
                 rotation = 0;
             }
-            String js = String.format(Locale.US, "window.onTilt&&window.onTilt(%.2f,%.2f,%d)",
-                    event.values[0], event.values[1], rotation);
+            String js = String.format(Locale.US, "window.onTilt&&window.onTilt(%.2f,%.2f,%d,%.2f)",
+                    event.values[0], event.values[1], rotation, event.values[2]);
             web.evaluateJavascript(js, null);
         }
 
@@ -1748,6 +1748,13 @@ public class MainActivity extends Activity {
         public void hubTurn(int h, int port, int degrees) {
             if (h < 0 || h > 5 || port < 0 || port > 5 || degrees < 0 || degrees > 3600) return;
             runOnUiThread(() -> mk6.turnBy(h, port, degrees));
+        }
+
+        /** Build 360: colour of a LEGO hub's own light (LEGO's colour number 0-10); -1 = the hub's own colour in the app again. */
+        @JavascriptInterface
+        public void hubLight(int h, int colour) {
+            if (h < 0 || h > 5 || colour < -1 || colour > 10) return;
+            runOnUiThread(() -> mk6.light(h, colour));
         }
 
         /** Build 309: Mi Robot Builder: one-second drive test (X forward, Y in the middle). False when it can't run now. */

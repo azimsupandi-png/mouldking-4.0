@@ -2625,6 +2625,14 @@ html.pge-open #pgBar{bottom:var(--pge-b,96px)}
 .qsd .qs-b{margin-bottom:12px}
 .pk-sh.qsd{display:flex;flex-direction:column}.qsd .qs-b{overflow-y:auto;min-height:0;overscroll-behavior:contain}.qsd .pgn-ok{flex:none}
 [data-ui=light] .qs-l,[data-ui=light] .qs-0,[data-ui=light] .qs-i span{color:#4a5260}[data-ui=light] .qs-e{color:#b32625}
+/* build 360: a program's message and its values on Drive. Fingers go through both. */
+#pgSay{position:fixed;z-index:9400;pointer-events:none;box-sizing:border-box;background:#f7f3e6;color:#1a1d23;border-radius:18px;padding:13px 18px;font:700 19px/1.25 var(--f-body);box-shadow:0 10px 26px rgba(0,0,0,.55);display:flex;gap:12px;align-items:center}
+#pgSay .ic{width:24px;height:24px;fill:none;stroke:#c06a10;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}#pgSay span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere}
+#pgVals{position:absolute;z-index:5;pointer-events:none;display:flex;gap:8px;align-items:center;overflow:hidden}
+#pgVals span{flex:none;background:#c4482a;color:#fff;border-radius:11px;padding:7px 11px;font:700 15px/20px var(--f-body);display:inline-flex;gap:7px;white-space:nowrap}#pgVals i{font-style:normal;font-weight:500;color:#ffe3da}#pgVals .l{background:#a8435a}#pgVals .m{background:#3a4250}
+.pv-on>h2{visibility:hidden}.wr-head{position:relative}.cm-r{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:0 0 6px}.cm-r .pgn-t{margin:0;height:52px}.cm-r span{font:700 17px var(--f-body);color:#b9bec7;min-width:28px}
+.cm-g{display:flex;width:100%;gap:10px;align-items:center;justify-content:center;min-height:52px;margin:0 0 10px;border-radius:14px;border:2px solid #2f7fd0;background:rgba(47,127,208,.16);color:inherit;font:700 16px var(--f-body)}.cm-g.go{border-color:#d93f3e;background:linear-gradient(180deg,#d93f3e,#b32625);color:#fff}.pgn-ok.cm-x{background:linear-gradient(180deg,#d93f3e,#b32625)!important;color:#fff!important}.cm-g .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.cm-g:disabled{opacity:.45}
+.cm-h{font:700 16px var(--f-body);margin:14px 0 4px}.cm-p{font-size:14px;line-height:1.4;color:#b9bec7;margin:0 0 10px}[data-ui=light] .cm-p,[data-ui=light] .cm-r span{color:#4a5260}
 #pgBar.ak{flex-wrap:wrap}#pgBar .r{flex:1 0 100%;display:flex;gap:10px;min-width:0}
 #pgBar input{flex:1;min-width:0;height:52px;border:0;border-radius:14px;background:#f7f3e6;color:#1a1d23;font:700 17px var(--f-body);padding:0 14px;outline:none}
 /* Program tile */
