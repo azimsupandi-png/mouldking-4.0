@@ -671,8 +671,13 @@
   var BDK=null,BDED=false;
   function bdSig(it){return JSON.stringify(['k','c','d','e','f','c2','c3','m','hold','tg','vh','mp','mx','jc','bt','lock','p','ar','af'].map(function(k){return it[k]===undefined?null:it[k]}))}
   function bdKept(it){var q=BDK&&!bdEditing&&BDK.get(it);return q&&!q.ed&&q.sg===bdSig(it)?q:null}
+  // a finger let go this way is still on the glass: when it lifts, that is not a tap on whatever stands there now
+  var GPX={};
+  window.addEventListener('pointerdown',function(e){delete GPX[e.pointerId]},true);
+  window.addEventListener('pointerup',function(e){var k=e.pointerId;if(GPX[k]) setTimeout(function(){delete GPX[k]},400)},true);
+  window.addEventListener('click',function(e){if(GPX[e.pointerId]){delete GPX[e.pointerId];e.preventDefault();e.stopImmediatePropagation()}},true);
   function bdLetGo(){if(!bdGrid||BDED) return;
-    Object.keys(GPD).forEach(function(k){var t=GPD[k];if(t&&t.dispatchEvent&&bdGrid.contains(t)) t.dispatchEvent(new PointerEvent('pointercancel',{pointerId:+k,bubbles:true}))})}
+    Object.keys(GPD).forEach(function(k){var t=GPD[k];if(!t||!t.dispatchEvent||!bdGrid.contains(t)) return;GPX[k]=1;t.dispatchEvent(new PointerEvent('pointercancel',{pointerId:+k,bubbles:true}))})}
   function bdKeep(){bdLetGo();BDK=new Map();(bdW||[]).forEach(function(w){BDK.set(w.it,{sg:w.sg,ed:BDED,st:w.st?w.st():null})});
     (BD_PADS||[]).forEach(function(p){var q=p.raw&&BDK.get(p.bi);if(q) q.raw=p.raw});BDED=bdEditing}
   // a Mi Controller stick's push is still driving something
@@ -1061,7 +1066,7 @@
         if(bq){var bok=!!bdKept(it);
           if(bq.d){if(bok&&!S.estop&&(miOwns(bc)||rt.t[bc]!==0)){tdown=true;tprev=bq.p;tbn.classList.add('on')} else S.turbo[bq.c]=false}
           if(bok) ppDir=bq.dir;
-          if(bq.a&&it.af!==0&&rt.t[bq.c]!==0&&!S.estop){if(bok) setTimeout(function(){tprev=rt.t[bc]<0?-1:1;accGo()},0);
+          if(bq.a&&it.af!==0&&rt.t[bq.c]!==0&&!S.estop){if(bok){tprev=rt.t[bc]<0?-1:1;accGo()}
             else RAMP[bq.c]={t0:performance.now(),from:rt.t[bq.c],to:0,d:(it.af||1)*Math.min(1,Math.abs(rt.t[bq.c])/tp)}}}
         if(bt==='p') ppPaint();
         tbn.addEventListener('pointerdown',function(e){
