@@ -1867,7 +1867,7 @@
   }
   function applyJoy(it,x,y){
     var va,vb;
-    if(it.bi&&it.bi.mx){miMixSet(it,it.c,it.d,x,y);return}
+    if(it.bi&&it.bi.mx){miMixSet(it.bi,it.c,it.d,x,y);return}
     var bo=it.bi||{},z=(C.zone||100)/100;
     // build 318: universal joystick, Custom: each direction gives forward, reverse or off to output 1 and 2 and the
     // third output (left, right or off), as the Mi Stick setting did
@@ -2013,7 +2013,7 @@
       if(jc&&jc.ax==='x') dy=0;
       if(jc&&jc.ax==='y') dx=0;
       kn.style.transform='translate('+dx+'px,'+dy+'px)';
-      it.y=-dy/R;
+      it.y=-dy/R;if(hold&&bi&&bi.mx) me.raw=[dx/R,dy/R];
       var sh=jshape((tiltOk&&tiltActive())?tiltVal():dx/R,-dy/R,jc,true);
       noteInput();applyJoy(it,sh[0],sh[1]);stkEnd(jse,Math.min(1,Math.hypot(dx,dy)/R));
     };
@@ -2031,8 +2031,10 @@
       kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);stkEnd(jse,0);
     };
     jp.addEventListener('pointerup',jend);jp.addEventListener('pointercancel',jend);
-    if(hold) applyJoy(it,0,0);
-    BD_PADS.push({jp:jp,kn:kn,it:it,busy:function(){return pid!==null},lx:null,ly:null});
+    var me={jp:jp,kn:kn,it:it,busy:function(){return pid!==null},lx:null,ly:null};
+    // build 358: a stick set to Stay keeps its value when the same stick is drawn again (the phone was turned)
+    if(hold){var kq=bi?bdKept(bi):null;if(!kq) applyJoy(it,0,0); else if(kq.raw&&MIMIX.some(function(e){return e.src===bi})) me.raw=kq.raw}
+    BD_PADS.push(me);
     // gamepad stick: shaped like a finger on this joystick (axis lock, dead zone, sensitivity, limit)
     BD_GP.push({el:jp,dr:{a:a,b:b,mx:m!=='axis'},busy:function(){return pid!==null},go:function(x,y){var jc=bi&&bi.jc;if(x||y){var sh=jshape(x,y,jc,true);x=sh[0];y=sh[1]}applyJoy(it,x,y)}});
     BD_PADS[BD_PADS.length-1].bi=bi;
@@ -2047,10 +2049,13 @@
       // build 332 (speed): the dead-zone ring is measured again only when the window size or the dead zone changes (it
       // was every 0.4 s, which made the browser work out the styles again in the middle of a frame)
       // a ResizeObserver tells when this pad's size changes (it measures after layout, so nothing is forced)
-      if(!p.ro&&window.ResizeObserver){try{p.ro=new ResizeObserver(function(){if(!p.jp.isConnected){p.ro.disconnect();return}p.rz=(p.rz||0)+1;p.Rg=-1})}catch(_){p.ro=null}if(p.ro) p.ro.observe(p.jp)}
+      if(!p.ro&&window.ResizeObserver){try{p.ro=new ResizeObserver(function(){if(!p.jp.isConnected){p.ro.disconnect();return}p.rz=(p.rz||0)+1;p.Rg=-1;p.lx=null})}catch(_){p.ro=null}if(p.ro) p.ro.observe(p.jp)}
       var dzk=window.__mk6RG+'|'+(p.rz||0)+'|'+(p.bi&&p.bi.jc?p.bi.jc.dz:'');if(p.dzk!==dzk){padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc);if(p.jp.__dzr) p.dzk=dzk}
       // build 316: a Mi Controller stick is a push, not a channel: another stick or Turbo on motor A and B does not move its knob
-      if(p.it.bi&&p.it.bi.mx) return;
+      if(p.it.bi&&p.it.bi.mx){
+        // build 358: a kept push shows on the stick drawn after a turn, at the size it has now
+        if(p.raw&&!p.busy()&&p.rk!==(p.rz||0)&&p.jp.offsetWidth){p.rk=p.rz||0;var mR=Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7);p.kn.classList.remove('rest');p.kn.style.transform='translate('+(p.raw[0]*mR)+'px,'+(p.raw[1]*mR)+'px)'}
+        return}
       if(p.busy()){if(p.kn.classList.contains('kglow')) p.kn.classList.remove('kglow');p.lx=null;return}
       var it=p.it, z=(C.zone||100)/100||1, a=(rt.t[it.c]||0)/100/z, b=it.d>=0?(rt.t[it.d]||0)/100/z:0, x, y;
       if(it.m==='axis'){y=a;x=b}else{y=(a+b)/2;x=(a-b)/2}

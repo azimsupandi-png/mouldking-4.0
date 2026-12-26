@@ -5071,7 +5071,7 @@ try{
   }
   function applyJoy(it,x,y){
     var va,vb;
-    if(it.bi&&it.bi.mx){miMixSet(it,it.c,it.d,x,y);return}
+    if(it.bi&&it.bi.mx){miMixSet(it.bi,it.c,it.d,x,y);return}
     var bo=it.bi||{},z=(C.zone||100)/100;
     // build 318: universal joystick, Custom: each direction gives forward, reverse or off to output 1 and 2 and the
     // third output (left, right or off), as the Mi Stick setting did
@@ -5217,7 +5217,7 @@ try{
       if(jc&&jc.ax==='x') dy=0;
       if(jc&&jc.ax==='y') dx=0;
       kn.style.transform='translate('+dx+'px,'+dy+'px)';
-      it.y=-dy/R;
+      it.y=-dy/R;if(hold&&bi&&bi.mx) me.raw=[dx/R,dy/R];
       var sh=jshape((tiltOk&&tiltActive())?tiltVal():dx/R,-dy/R,jc,true);
       noteInput();applyJoy(it,sh[0],sh[1]);stkEnd(jse,Math.min(1,Math.hypot(dx,dy)/R));
     };
@@ -5235,8 +5235,10 @@ try{
       kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);stkEnd(jse,0);
     };
     jp.addEventListener('pointerup',jend);jp.addEventListener('pointercancel',jend);
-    if(hold) applyJoy(it,0,0);
-    BD_PADS.push({jp:jp,kn:kn,it:it,busy:function(){return pid!==null},lx:null,ly:null});
+    var me={jp:jp,kn:kn,it:it,busy:function(){return pid!==null},lx:null,ly:null};
+    // build 358: a stick set to Stay keeps its value when the same stick is drawn again (the phone was turned)
+    if(hold){var kq=bi?bdKept(bi):null;if(!kq) applyJoy(it,0,0); else if(kq.raw&&MIMIX.some(function(e){return e.src===bi})) me.raw=kq.raw}
+    BD_PADS.push(me);
     // gamepad stick: shaped like a finger on this joystick (axis lock, dead zone, sensitivity, limit)
     BD_GP.push({el:jp,dr:{a:a,b:b,mx:m!=='axis'},busy:function(){return pid!==null},go:function(x,y){var jc=bi&&bi.jc;if(x||y){var sh=jshape(x,y,jc,true);x=sh[0];y=sh[1]}applyJoy(it,x,y)}});
     BD_PADS[BD_PADS.length-1].bi=bi;
@@ -5251,10 +5253,13 @@ try{
       // build 332 (speed): the dead-zone ring is measured again only when the window size or the dead zone changes (it
       // was every 0.4 s, which made the browser work out the styles again in the middle of a frame)
       // a ResizeObserver tells when this pad's size changes (it measures after layout, so nothing is forced)
-      if(!p.ro&&window.ResizeObserver){try{p.ro=new ResizeObserver(function(){if(!p.jp.isConnected){p.ro.disconnect();return}p.rz=(p.rz||0)+1;p.Rg=-1})}catch(_){p.ro=null}if(p.ro) p.ro.observe(p.jp)}
+      if(!p.ro&&window.ResizeObserver){try{p.ro=new ResizeObserver(function(){if(!p.jp.isConnected){p.ro.disconnect();return}p.rz=(p.rz||0)+1;p.Rg=-1;p.lx=null})}catch(_){p.ro=null}if(p.ro) p.ro.observe(p.jp)}
       var dzk=window.__mk6RG+'|'+(p.rz||0)+'|'+(p.bi&&p.bi.jc?p.bi.jc.dz:'');if(p.dzk!==dzk){padDzRing(p.jp,p.kn,Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7),p.bi&&p.bi.jc);if(p.jp.__dzr) p.dzk=dzk}
       // build 316: a Mi Controller stick is a push, not a channel: another stick or Turbo on motor A and B does not move its knob
-      if(p.it.bi&&p.it.bi.mx) return;
+      if(p.it.bi&&p.it.bi.mx){
+        // build 358: a kept push shows on the stick drawn after a turn, at the size it has now
+        if(p.raw&&!p.busy()&&p.rk!==(p.rz||0)&&p.jp.offsetWidth){p.rk=p.rz||0;var mR=Math.max(8,(p.jp.offsetWidth-p.kn.offsetWidth*0.6)/2-7);p.kn.classList.remove('rest');p.kn.style.transform='translate('+(p.raw[0]*mR)+'px,'+(p.raw[1]*mR)+'px)'}
+        return}
       if(p.busy()){if(p.kn.classList.contains('kglow')) p.kn.classList.remove('kglow');p.lx=null;return}
       var it=p.it, z=(C.zone||100)/100||1, a=(rt.t[it.c]||0)/100/z, b=it.d>=0?(rt.t[it.d]||0)/100/z:0, x, y;
       if(it.m==='axis'){y=a;x=b}else{y=(a+b)/2;x=(a-b)/2}
@@ -7102,9 +7107,23 @@ try{
   }
   // fingers on the screen: the board is rebuilt only when none is down, so a switch never freezes a control being held
   var GPD={},GPEND=false;
-  window.addEventListener('pointerdown',function(e){GPD[e.pointerId]=1},true);
+  window.addEventListener('pointerdown',function(e){GPD[e.pointerId]=e.target||1},true);
   var gpUp=function(e){delete GPD[e.pointerId];if(GPEND&&!Object.keys(GPD).length){GPEND=false;syncBoard()}};
   window.addEventListener('pointerup',gpUp,true);window.addEventListener('pointercancel',gpUp,true);
+  /* Build 358 (Azim: "Value set di dashboard landscape, apabila tukar ke potrait value tidak hold"): turning the phone draws the
+     board again. A control set to Stay keeps its value through that (joysticks were put back to 0 here since build 270), and so
+     does the state a button remembers (D-pad arrow, TURBO toggle, ping-pong, accelerator). It is kept only when the same widget
+     is drawn again with the same channels and settings, never into or out of Edit. A finger on the old board is let go first:
+     its control is thrown away with the finger still down and would never hear it lift, so a spring-back motor would run on. */
+  var BDK=null,BDED=false;
+  function bdSig(it){return JSON.stringify(['k','c','d','e','f','c2','c3','m','hold','tg','vh','mp','mx','jc','bt','lock','p','ar','af'].map(function(k){return it[k]===undefined?null:it[k]}))}
+  function bdKept(it){var q=BDK&&!bdEditing&&BDK.get(it);return q&&!q.ed&&q.sg===bdSig(it)?q:null}
+  function bdLetGo(){if(!bdGrid||BDED) return;
+    Object.keys(GPD).forEach(function(k){var t=GPD[k];if(t&&t.dispatchEvent&&bdGrid.contains(t)) t.dispatchEvent(new PointerEvent('pointercancel',{pointerId:+k,bubbles:true}))})}
+  function bdKeep(){bdLetGo();BDK=new Map();(bdW||[]).forEach(function(w){BDK.set(w.it,{sg:w.sg,ed:BDED,st:w.st?w.st():null})});
+    (BD_PADS||[]).forEach(function(p){var q=p.raw&&BDK.get(p.bi);if(q) q.raw=p.raw});BDED=bdEditing}
+  // a Mi Controller stick's push is still driving something
+  function miOn(e){var s=(e.c/PER)|0,o=[e.c,e.d,miSvCh(s)];if(isC1(s)) o.push(e.c+2,e.c+3);return o.some(function(c){return c>=0&&!!rt.t[c]})}
   function bdRebuild(){if(Object.keys(GPD).length) GPEND=true; else syncBoard()}
   // Stick, XY pad and D-pad: "Swipe to other pairs" - swipe sideways on the card (not on the control) to move the
   // widget to the next pair of channels; the dots show which pair it drives
@@ -7318,10 +7337,12 @@ try{
     if(MSZ&&(!bdEditing||!dashOn()||C.board.indexOf(MSZ.src)<0)){MSZ=null;var msb=document.getElementById('msBar');if(msb) msb.classList.remove('on');document.documentElement.classList.remove('matching')}
     if(!bdGrid||!C.board) return;
     SWC=null;WNC=null;
+    bdKeep();
     bdFill();
     bdGrid.innerHTML='';bdW=[];BD_PADS=[];BD_GP=[];
-    // build 316: a stick drawn again starts at rest, so no old push keeps a Mi motor turning
-    if(MIMIX.length){var mm0=MIMIX;MIMIX=[];mm0.forEach(function(e){miMixOut(e.c,e.d)})}
+    // build 316: a stick drawn again starts at rest, so no old push keeps a Mi motor turning (build 358: one set to Stay keeps its push)
+    if(MIMIX.length){var mm0=MIMIX;MIMIX=mm0.filter(function(e){return !!e.src&&!!e.src.hold&&C.board.indexOf(e.src)>=0&&!!bdKept(e.src)&&miOn(e)});
+      mm0.forEach(function(e){if(MIMIX.indexOf(e)<0) miMixOut(e.c,e.d)})}
     if(window.mk6MiTb) window.mk6MiTb();
     var dash0=dashOn();
     bdEditor.hidden=dash0?!(bdEditing&&dashAdd):!bdEditing;
@@ -7350,7 +7371,7 @@ try{
       el.className='bdw'+((it.w===2||it.k==='d')&&!dash?' w2':'')+(it.h===2&&!dash?' h2':'')+(bdEditing?' editing':'');
       el.setAttribute('data-k',it.k);if(it.k==='e') el.classList.add('v2-es');
       if(typeof it.c==='number'&&it.c>=0) el.setAttribute('data-c',it.c);if(typeof it.d==='number'&&it.d>=0) el.setAttribute('data-d',it.d);
-      var w={it:it,drag:false,out:null,rng:null};
+      var w={it:it,drag:false,out:null,rng:null,sg:bdSig(it)};
       if(it.k==='e'){
         var eb=document.createElement('button');eb.type='button';eb.className='dw-es';eb.setAttribute('aria-label','Emergency stop');
         eb.addEventListener('click',function(){setEstop(!S.estop)});
@@ -7481,6 +7502,14 @@ try{
             setT(bc,Math.round(v),false);tbn.style.setProperty('--acc',(Math.abs(v)/100*100).toFixed(0)+'%');tbn.classList.toggle('on',v!==0);
             if(!tdown&&(v===0||af===0)){clearInterval(acc);acc=null;if(v===0) tbn.style.removeProperty('--acc')}
           },40)};
+        // build 358: what the button remembers goes over to the button drawn after a turn of the phone
+        w.st=function(){return {c:bc,d:bt==='t'&&tdown,p:tprev,dir:ppDir,a:!!acc}};
+        var bk=BDK&&BDK.get(it),bq=bk&&bk.st;
+        if(bq){var bok=!!bdKept(it);
+          if(bq.d){if(bok&&!S.estop&&(miOwns(bc)||rt.t[bc]!==0)){tdown=true;tprev=bq.p;tbn.classList.add('on')} else S.turbo[bq.c]=false}
+          if(bok) ppDir=bq.dir;
+          if(bq.a&&it.af!==0&&rt.t[bq.c]!==0&&!S.estop){if(bok) setTimeout(function(){tprev=rt.t[bc]<0?-1:1;accGo()},0);
+            else RAMP[bq.c]={t0:performance.now(),from:rt.t[bq.c],to:0,d:(it.af||1)*Math.min(1,Math.abs(rt.t[bq.c])/tp)}}}
         if(bt==='p') ppPaint();
         tbn.addEventListener('pointerdown',function(e){
           e.preventDefault();try{tbn.setPointerCapture(e.pointerId)}catch(_){}
@@ -7572,6 +7601,7 @@ try{
         // The dial only turns relative to where it is now: touching it never jumps to another value,
         // and it stops at the ends (0 and 100) instead of wrapping round.
         var nAng=0,nLa=0;
+        w.st=function(){return w.dlv};var nkp=bdKept(it);if(nkp&&nkp.st) w.dlv=nkp.st;
         var nPtr=function(e){var rc=nk.getBoundingClientRect();return Math.atan2(e.clientX-(rc.left+rc.width/2),-(e.clientY-(rc.top+rc.height/2)))*180/Math.PI};
         var nCur=function(){var cv=wIn(it,rt.t[nc]);if(it.ow&&cv<0) cv=0;return it.ow?-135+cv/100*270:cv/100*135};
         var nset=function(e){
@@ -7846,6 +7876,8 @@ try{
           dpGo(dpc,Math.round(a*pw));dpGo(dpd,Math.round(b*pw));
         };
         var dpClear=function(){dpr={};dpApply()};
+        w.st=function(){return Object.keys(dpr)};
+        var dpk=bdKept(it);if(dpk&&dpk.st&&!S.estop&&[dpc,dpd].some(function(c){return c>=0&&!!(RAMP[c]?RAMP[c].to:rt.t[c])})) dpk.st.forEach(function(k){dpr[k]=1});
         [['u','▲','Forward'],['l','◀','Left'],['r','▶','Right'],['d','▼','Reverse']].forEach(function(q){
           var b=document.createElement('button');b.type='button';b.className='dpb '+q[0];b.textContent=q[1];b.setAttribute('aria-label',q[2]);b.setAttribute('data-d',q[0]);
           b.addEventListener('pointerdown',function(e){
@@ -12922,6 +12954,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:358,items:[["fix","Turning the phone keeps the value of every control set to Stay, on the screen and on the hub. Before, a Joystick or Double joystick set to Stay went back to 0."],["fix","A spring-back control that you hold while the phone turns goes back to 0. Before, its motor could run on after the turn."],["fix","After a turn, the D-pad still shows its arrow, and TURBO set to toggle still turns off with a tap."]]},
     {b:357,items:[["new","Hold the title of a widget: Reverse and Max − / + are right on the card. A reversed motor goes to 0 first."],["new","When a hub does not answer, Drive offers to try all hubs again, or to drive without that hub (Mi, C1, LEGO, H4.0 and H6.0 hubs). Its controls say that the hub is off."],["new","Programs, settings: Other controls, Awake or Asleep. Awake: while the program runs you can still use every control whose channel is not in the program. Stop and E-Stop stop everything, as before."],["new","Programs can pause and go on, on the Program tile and in the editor. Motors go to 0, a servo keeps its place, a light stays as it is."],["new","The program list says how each program last ended. The editor says why it stopped and marks the block it stopped on."],["new","What’s new is also a test list: tick Works or Problem, write a note, then tap Copy my list."],["new","Programs, menu of a program: Copy to another model. You choose which channel does each job there."],["new","Edit board: the clock button shows the last 5 boards. Restore one, and Undo takes that back."],["fix","E-Stop on the board, the Program tile, Continue and the quick actions feel a tap while another finger is driving. Before, such a tap did nothing."],["fix","Holding the title of a widget works from the moment the app opens. Before, it did nothing until the board had been edited once."]]},
     {b:356,items:[["better","The space round the titles is the same on every upright page, as on My models and Settings: tighter under the top bar on the sub pages and Templates, and the Board and Hub wiring titles stand level with their padlock."]]},
     {b:355,items:[["better","Drive, upright, has more room, as Azim drew it: the model name, the pencil and the Cruise button are gone, and Record sits in the top bar."],["better","Eco, Normal and Sport moved to Home, under the picture of the model. Hold one to change its power, as before."],["better","Change model on Home (the arrows on the picture) or in Models. Model settings: Models, then the model\u2019s menu."],["better","Cruise can still be a gamepad button. It switches itself off when that gamepad goes."]]},

@@ -660,9 +660,23 @@
   }
   // fingers on the screen: the board is rebuilt only when none is down, so a switch never freezes a control being held
   var GPD={},GPEND=false;
-  window.addEventListener('pointerdown',function(e){GPD[e.pointerId]=1},true);
+  window.addEventListener('pointerdown',function(e){GPD[e.pointerId]=e.target||1},true);
   var gpUp=function(e){delete GPD[e.pointerId];if(GPEND&&!Object.keys(GPD).length){GPEND=false;syncBoard()}};
   window.addEventListener('pointerup',gpUp,true);window.addEventListener('pointercancel',gpUp,true);
+  /* Build 358 (Azim: "Value set di dashboard landscape, apabila tukar ke potrait value tidak hold"): turning the phone draws the
+     board again. A control set to Stay keeps its value through that (joysticks were put back to 0 here since build 270), and so
+     does the state a button remembers (D-pad arrow, TURBO toggle, ping-pong, accelerator). It is kept only when the same widget
+     is drawn again with the same channels and settings, never into or out of Edit. A finger on the old board is let go first:
+     its control is thrown away with the finger still down and would never hear it lift, so a spring-back motor would run on. */
+  var BDK=null,BDED=false;
+  function bdSig(it){return JSON.stringify(['k','c','d','e','f','c2','c3','m','hold','tg','vh','mp','mx','jc','bt','lock','p','ar','af'].map(function(k){return it[k]===undefined?null:it[k]}))}
+  function bdKept(it){var q=BDK&&!bdEditing&&BDK.get(it);return q&&!q.ed&&q.sg===bdSig(it)?q:null}
+  function bdLetGo(){if(!bdGrid||BDED) return;
+    Object.keys(GPD).forEach(function(k){var t=GPD[k];if(t&&t.dispatchEvent&&bdGrid.contains(t)) t.dispatchEvent(new PointerEvent('pointercancel',{pointerId:+k,bubbles:true}))})}
+  function bdKeep(){bdLetGo();BDK=new Map();(bdW||[]).forEach(function(w){BDK.set(w.it,{sg:w.sg,ed:BDED,st:w.st?w.st():null})});
+    (BD_PADS||[]).forEach(function(p){var q=p.raw&&BDK.get(p.bi);if(q) q.raw=p.raw});BDED=bdEditing}
+  // a Mi Controller stick's push is still driving something
+  function miOn(e){var s=(e.c/PER)|0,o=[e.c,e.d,miSvCh(s)];if(isC1(s)) o.push(e.c+2,e.c+3);return o.some(function(c){return c>=0&&!!rt.t[c]})}
   function bdRebuild(){if(Object.keys(GPD).length) GPEND=true; else syncBoard()}
   // Stick, XY pad and D-pad: "Swipe to other pairs" - swipe sideways on the card (not on the control) to move the
   // widget to the next pair of channels; the dots show which pair it drives
@@ -876,10 +890,12 @@
     if(MSZ&&(!bdEditing||!dashOn()||C.board.indexOf(MSZ.src)<0)){MSZ=null;var msb=document.getElementById('msBar');if(msb) msb.classList.remove('on');document.documentElement.classList.remove('matching')}
     if(!bdGrid||!C.board) return;
     SWC=null;WNC=null;
+    bdKeep();
     bdFill();
     bdGrid.innerHTML='';bdW=[];BD_PADS=[];BD_GP=[];
-    // build 316: a stick drawn again starts at rest, so no old push keeps a Mi motor turning
-    if(MIMIX.length){var mm0=MIMIX;MIMIX=[];mm0.forEach(function(e){miMixOut(e.c,e.d)})}
+    // build 316: a stick drawn again starts at rest, so no old push keeps a Mi motor turning (build 358: one set to Stay keeps its push)
+    if(MIMIX.length){var mm0=MIMIX;MIMIX=mm0.filter(function(e){return !!e.src&&!!e.src.hold&&C.board.indexOf(e.src)>=0&&!!bdKept(e.src)&&miOn(e)});
+      mm0.forEach(function(e){if(MIMIX.indexOf(e)<0) miMixOut(e.c,e.d)})}
     if(window.mk6MiTb) window.mk6MiTb();
     var dash0=dashOn();
     bdEditor.hidden=dash0?!(bdEditing&&dashAdd):!bdEditing;
@@ -908,7 +924,7 @@
       el.className='bdw'+((it.w===2||it.k==='d')&&!dash?' w2':'')+(it.h===2&&!dash?' h2':'')+(bdEditing?' editing':'');
       el.setAttribute('data-k',it.k);if(it.k==='e') el.classList.add('v2-es');
       if(typeof it.c==='number'&&it.c>=0) el.setAttribute('data-c',it.c);if(typeof it.d==='number'&&it.d>=0) el.setAttribute('data-d',it.d);
-      var w={it:it,drag:false,out:null,rng:null};
+      var w={it:it,drag:false,out:null,rng:null,sg:bdSig(it)};
       if(it.k==='e'){
         var eb=document.createElement('button');eb.type='button';eb.className='dw-es';eb.setAttribute('aria-label','Emergency stop');
         eb.addEventListener('click',function(){setEstop(!S.estop)});
@@ -1039,6 +1055,14 @@
             setT(bc,Math.round(v),false);tbn.style.setProperty('--acc',(Math.abs(v)/100*100).toFixed(0)+'%');tbn.classList.toggle('on',v!==0);
             if(!tdown&&(v===0||af===0)){clearInterval(acc);acc=null;if(v===0) tbn.style.removeProperty('--acc')}
           },40)};
+        // build 358: what the button remembers goes over to the button drawn after a turn of the phone
+        w.st=function(){return {c:bc,d:bt==='t'&&tdown,p:tprev,dir:ppDir,a:!!acc}};
+        var bk=BDK&&BDK.get(it),bq=bk&&bk.st;
+        if(bq){var bok=!!bdKept(it);
+          if(bq.d){if(bok&&!S.estop&&(miOwns(bc)||rt.t[bc]!==0)){tdown=true;tprev=bq.p;tbn.classList.add('on')} else S.turbo[bq.c]=false}
+          if(bok) ppDir=bq.dir;
+          if(bq.a&&it.af!==0&&rt.t[bq.c]!==0&&!S.estop){if(bok) setTimeout(function(){tprev=rt.t[bc]<0?-1:1;accGo()},0);
+            else RAMP[bq.c]={t0:performance.now(),from:rt.t[bq.c],to:0,d:(it.af||1)*Math.min(1,Math.abs(rt.t[bq.c])/tp)}}}
         if(bt==='p') ppPaint();
         tbn.addEventListener('pointerdown',function(e){
           e.preventDefault();try{tbn.setPointerCapture(e.pointerId)}catch(_){}
@@ -1130,6 +1154,7 @@
         // The dial only turns relative to where it is now: touching it never jumps to another value,
         // and it stops at the ends (0 and 100) instead of wrapping round.
         var nAng=0,nLa=0;
+        w.st=function(){return w.dlv};var nkp=bdKept(it);if(nkp&&nkp.st) w.dlv=nkp.st;
         var nPtr=function(e){var rc=nk.getBoundingClientRect();return Math.atan2(e.clientX-(rc.left+rc.width/2),-(e.clientY-(rc.top+rc.height/2)))*180/Math.PI};
         var nCur=function(){var cv=wIn(it,rt.t[nc]);if(it.ow&&cv<0) cv=0;return it.ow?-135+cv/100*270:cv/100*135};
         var nset=function(e){
@@ -1404,6 +1429,8 @@
           dpGo(dpc,Math.round(a*pw));dpGo(dpd,Math.round(b*pw));
         };
         var dpClear=function(){dpr={};dpApply()};
+        w.st=function(){return Object.keys(dpr)};
+        var dpk=bdKept(it);if(dpk&&dpk.st&&!S.estop&&[dpc,dpd].some(function(c){return c>=0&&!!(RAMP[c]?RAMP[c].to:rt.t[c])})) dpk.st.forEach(function(k){dpr[k]=1});
         [['u','▲','Forward'],['l','◀','Left'],['r','▶','Right'],['d','▼','Reverse']].forEach(function(q){
           var b=document.createElement('button');b.type='button';b.className='dpb '+q[0];b.textContent=q[1];b.setAttribute('aria-label',q[2]);b.setAttribute('data-d',q[0]);
           b.addEventListener('pointerdown',function(e){

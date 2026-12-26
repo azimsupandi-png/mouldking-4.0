@@ -9286,10 +9286,123 @@ async def t_b357_lists(b):
         await tap("'#unH'"); await pg.wait_for_timeout(400); r = await pg.evaluate("[document.querySelectorAll('.hb-r').length,(()=>{var q=document.querySelector('.b7-in');q.scrollTop=9999;var l=document.querySelector('.b7-in .b7-p').getBoundingClientRect();return l.bottom<=innerHeight+1})()]"); check('B357 the last 5 stay, and the sheet scrolls to its end' + z, r == [6, True], r)
         check('B357 earlier boards: no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
 
+# build 358: [name, widget, touch, what a turn of the phone does]. touch: ('drag', css, x0,y0, x1,y1) in parts of the element, ('tap', css, x,y) or ('hold', css, x,y, ms);
+# 'keep': the value stays, on the screen and in what the hub is sent; 'zero': the finger is still down in the turn, so a spring-back control goes to 0
+B358 = [
+  ('Joystick, Stay', "{k:'j',c:0,d:1,m:'tank',hold:true}", ('drag', '.pad', .5, .5, .55, .08), 'keep'),
+  ('Joystick Car, Stay', "{k:'j',c:0,d:1,m:'axis',hold:true}", ('drag', '.pad', .5, .5, .7, .25), 'keep'),
+  ('Double joystick, Stay', "{k:'d',c:0,d:1,e:2,f:3,m:'tank',hold:true}", ('drag', '.pad', .5, .5, .5, .1), 'keep'),
+  ('XY pad, Stay', "{k:'xy',c:0,d:1,hd:1}", ('drag', 'svg.xwv', .5, .5, .55, .3), 'keep'),
+  ('D-pad, Stay', "{k:'dp',c:0,d:1,hold:true}", ('tap', '.dpb.u', .5, .5), 'keep'),
+  ('D-pad, tap on tap off', "{k:'dp',c:0,d:1,tg:true}", ('tap', '.dpb.u', .5, .5), 'keep'),
+  ('Slider, Stay', "{k:'s',c:0,hold:true}", ('drag', 'input[type=range]', .5, .5, .85, .5), 'keep'),
+  ('Slider upright, Stay', "{k:'s',c:0,hold:true,v:true}", ('drag', 'input[type=range]', .5, .5, .5, .2), 'keep'),
+  ('Train', "{k:'s',c:0,tm:1}", ('hold', 'input[type=range]', .8, .5, 900), 'keep'),
+  ('Mixer, Stay', "{k:'m',t:[{c:0,r:100},{c:1,r:-100}],c:0,hold:true}", ('drag', 'input[type=range]', .5, .5, .8, .5), 'keep'),
+  ('Dial', "{k:'n',c:0}", ('drag', '.dialk', .5, .12, .88, .5), 'keep'),
+  ('Dial selector', "{k:'rs',c:0,ns:4,rt:0}", ('hold', '.dialk', .5, .5, 1000), 'keep'),
+  ('Steering wheel, Stay', "{k:'st',c:0,hold:true}", ('drag', '.stk', .5, .1, .85, .3), 'keep'),
+  ('Lever', "{k:'lv',c:0}", ('tap', '.lvt', .5, .1), 'keep'),
+  ('Gear', "{k:'g',c:0}", ('tap', '.tgd:last-child', .5, .5), 'keep'),
+  ('Toggle', "{k:'t',c:0}", ('tap', '.tgl', .5, .5), 'keep'),
+  ('Light', "{k:'l',c:5}", ('tap', '.lbtn', .5, .5), 'keep'),
+  ('Ramp', "{k:'y',c:0,p:60,d:1}", ('tap', '.tgd[data-d="1"]', .5, .5), 'keep'),
+  ('Turbo toggle', "{k:'b',c:0,bt:'t'}", ('tap', '.turbo', .5, .5), 'keep'),
+  ('Turbo ping-pong', "{k:'b',c:0,bt:'p'}", ('tap', '.turbo', .5, .5), 'keep'),
+  ('Accelerator that keeps', "{k:'b',c:0,bt:'a',ar:1,af:0}", ('hold', '.turbo', .5, .5, 700), 'keep'),
+  ('Joystick, spring', "{k:'j',c:0,d:1,m:'tank'}", ('drag', '.pad', .5, .5, .5, .1), 'zero'),
+  ('XY pad, spring', "{k:'xy',c:0,d:1}", ('drag', 'svg.xwv', .5, .5, .55, .3), 'zero'),
+  ('D-pad, spring', "{k:'dp',c:0,d:1}", ('hold', '.dpb.u', .5, .5, 500), 'zero'),
+  ('Slider, spring', "{k:'s',c:0}", ('drag', 'input[type=range]', .5, .5, .85, .5), 'zero'),
+  ('Mixer, spring', "{k:'m',t:[{c:0,r:100},{c:1,r:-100}],c:0}", ('drag', 'input[type=range]', .5, .5, .8, .5), 'zero'),
+  ('Steering wheel, spring', "{k:'st',c:0}", ('drag', '.stk', .5, .1, .85, .3), 'zero'),
+  ('Turbo held', "{k:'b',c:0}", ('hold', '.turbo', .5, .5, 300), 'zero'),
+  ('Accelerator', "{k:'b',c:0,bt:'a',ar:1,af:1}", ('hold', '.turbo', .5, .5, 700), 'zero'),
+  ('Winch', "{k:'wn',c:0,r:50,mx:100,cs:5}", ('hold', '.wch-b', .5, .5, 400), 'zero'),
+  ('Pedals', "{k:'pd',c:0}", ('hold', '.pd-p.gas', .5, .7, 400), 'zero'),
+  ('Fine step', "{k:'jg',c:0}", ('hold', '.jg-b:last-child', .5, .5, 700), 'zero')]
+
+async def b358_page(b, w, h):
+    ctx, pg, T, tap = await b357_page(b, w, h)
+    await pg.evaluate("""window.__put=o=>{__t.C.board=[Object.assign({w:2,lbl:'Test'},o,{g:[0,0,28,24],gp:[0,0,24,26]}),{k:'e',w:1,g:[36,0,8,8],gp:[8,28,8,8]}];__t.save();__t.store.prefs.bdlock=false;__t.switchProfile(__t.store.active)};
+      window.__shape=()=>{var p=document.querySelector('#boardGrid .pad'),k=p&&p.querySelector('.knob');if(!k) return null;var a=p.getBoundingClientRect(),c=k.getBoundingClientRect();return [(c.left+c.width/2-a.left-a.width/2)/a.width,(c.top+c.height/2-a.top-a.height/2)/a.height]};
+      document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"""); await pg.wait_for_timeout(500)
+    async def turn(land, wait=900):
+        await pg.set_viewport_size({'width': max(w, h) if land else min(w, h), 'height': min(w, h) if land else max(w, h)}); await pg.wait_for_timeout(wait)
+    async def pt(css, x, y):
+        r = await pg.evaluate("q=>{var e=document.querySelector('#boardGrid .bdw:not(.v2-es) '+q);if(!e) return null;var a=e.getBoundingClientRect();if(a.top<70||a.bottom>innerHeight-70){e.scrollIntoView({block:'center'});a=e.getBoundingClientRect()}return [a.left,a.top,a.width,a.height]}", css); assert r, css
+        return r[0] + r[2] * x, r[1] + r[3] * y
+    async def touch(g):
+        """The finger goes down and moves; it is not lifted here."""
+        x, y = await pt(*g[1:4]); await T('down', 1, x, y); await pg.wait_for_timeout(40)
+        if g[0] == 'drag':
+            x1, y1 = await pt(g[1], *g[4:6])
+            for i in range(1, 7): await T('move', 1, x + (x1 - x) * i / 6, y + (y1 - y) * i / 6); await pg.wait_for_timeout(25)
+        if g[0] == 'hold': await pg.wait_for_timeout(g[4])
+        await pg.wait_for_timeout(30)
+    async def hub(): return await pg.evaluate("[__last.split(',').map(Number),__t.rt.t.slice(0,6)]")
+    return ctx, pg, T, turn, pt, touch, hub
+
+async def b358_turn(b, w, h):
+    ctx, pg, T, turn, pt, touch, hub = await b358_page(b, w, h)
+    LK = "document.getElementById(innerWidth>innerHeight?'dbLock':'bdLock').click()"
+    for land in (True, False):
+        for name, it, g, want in B358:
+            z = '%s, %s (%dx%d)' % (name, 'sideways first' if land else 'upright first', w, h)
+            await turn(land, 350); await pg.evaluate("__put(%s)" % it); await pg.wait_for_timeout(900)
+            await touch(g)
+            if want == 'keep':
+                await T('up', 1); await pg.wait_for_timeout(1500); a = await hub(); k = await pg.evaluate("__shape()")
+                await pg.evaluate(LK); await pg.evaluate("__fr=[]"); await turn(not land); b1 = await hub(); f = await pg.evaluate("[...new Set(__fr)]"); await pg.evaluate(LK)
+                await turn(land); c = await hub(); k2 = await pg.evaluate("__shape()"); await turn(not land); d = await hub(); k3 = await pg.evaluate("__shape()")
+                check('B358 keeps its value in a turn, locked and not: ' + z, any(a[0]) and a == b1 == c == d, [a, b1, c, d])
+                check('B358 the hub gets the same value all through the turn: ' + z, f == [','.join(map(str, a[0]))], f)
+                if k: check('B358 the knob stands where it stood: ' + z, abs(k[1]) > .1 and all(abs(k[i] - q[i]) < .04 for q in (k2, k3) for i in (0, 1)), [k, k2, k3])
+                if name in ('D-pad, tap on tap off', 'Turbo toggle'):  # the button drawn after the turn knows it is on
+                    on = await pg.evaluate("!!document.querySelector('#boardGrid .dpb.u.on,#boardGrid .turbo.on')"); x, y = await pt(*g[1:4]); await T('down', 1, x, y); await pg.wait_for_timeout(60); await T('up', 1); await pg.wait_for_timeout(900); a = await hub()
+                    check('B358 it shows it is on, and a tap turns it off: ' + z, on and not any(a[0]), [on, a])
+                if name == 'Joystick, Stay':
+                    await pg.evaluate("document.querySelector('#boardGrid .dw-es').click()"); await pg.wait_for_timeout(400); a = await hub(); await turn(land); b1 = await hub(); await pg.evaluate("document.querySelector('#boardGrid .dw-es').click()"); await pg.wait_for_timeout(500); c = await hub(); k = await pg.evaluate("__shape()")
+                    check('B358 E-Stop still stops it, and a turn or Release does not bring it back: ' + z, not any(a[0] + b1[0] + c[0]) and abs(k[1]) < .03, [a, b1, c, k])
+            else:
+                a = await hub(); await turn(not land, 1900); b1 = await hub(); await T('up', 1); await pg.wait_for_timeout(300); c = await hub()
+                check('B358 a finger still down in the turn: back to 0: ' + z, any(a[1]) and not any(b1[0] + b1[1] + c[0] + c[1]), [a, b1, c])
+                await touch(g); a = await hub(); await T('up', 1); await pg.wait_for_timeout(1500); b1 = await hub(); check('B358 and it drives again after the turn: ' + z, any(a[1]) and not any(b1[0]), [a, b1])
+    check('B358 turn: no JS errors (%dx%d)' % (w, h), not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b358_oppo(b):
+    """Build 358: real turns of the phone, both ways; what the hub is sent before and after, for every control that can hold a value."""
+    await b358_turn(b, 413, 924)
+async def t_b358_redmi(b): await b358_turn(b, 393, 873)
+async def t_b358_small(b): await b358_turn(b, 310, 690)
+
+async def t_b358_more(b):
+    """Build 358: a Mi Controller stick, cruise, a gamepad's D-pad, other pages, and what still goes to 0."""
+    ctx, pg, T, turn, pt, touch, hub = await b358_page(b, 413, 924)
+    # Mi hub, a stick set to Stay beside one that springs back
+    await pg.evaluate("__t.C.hubT[0]=30;__t.C.board=[];__t.switchProfile(__t.store.active);__t.C.board=[{k:'j',c:0,d:1,mx:1,hold:true,w:2,jc:{dz:0,sn:100,lm:100,ax:'y'},g:[0,0,20,24],gp:[0,0,24,20]},{k:'j',c:0,d:1,mx:1,w:2,jc:{dz:0,sn:100,lm:100,ax:'x'},g:[24,0,20,24],gp:[0,20,24,20]}];__t.syncBoard()"); await pg.wait_for_timeout(700)
+    g = ('drag', '.pad', .5, .5, .5, .15); await touch(g); await T('up', 1); await pg.wait_for_timeout(1500); a = await hub(); k = await pg.evaluate("__shape()"); await turn(True, 1200); b1 = await hub(); k1 = await pg.evaluate("__shape()"); await turn(False, 1200); c = await hub(); k2 = await pg.evaluate("__shape()")
+    check('B358 Mi Controller stick, Stay: value and knob stay', any(a[1]) and a == b1 == c and abs(k[1]) > .1 and abs(k[1] - k1[1]) < .04 and abs(k[1] - k2[1]) < .04, [a, b1, c, k, k1, k2])
+    await touch(('drag', '.pad', .5, .5, .5, .5)); await T('up', 1); await pg.wait_for_timeout(1200); a = await hub(); check('B358 Mi stick after the turn: one push, the middle stops it', not any(a[1][:2]), a)
+    await turn(True, 1200); await turn(False, 1200); a = await hub(); k = await pg.evaluate("__shape()"); check('B358 Mi stick at rest stays at rest', not any(a[1]) and abs(k[1]) < .03, [a, k])
+    # cruise: a value it holds stays
+    await pg.evaluate("__t.C.hubT[0]=6;__put({k:'s',c:0})"); await pg.wait_for_timeout(700); await pg.evaluate("__t.crz().on=true"); await pg.evaluate("window.__cw=mk6Cruise")
+    await touch(('drag', 'input[type=range]', .5, .5, .85, .5)); await pg.evaluate("__t.crz().on=true"); await T('up', 1); await pg.wait_for_timeout(60); v = await pg.evaluate("JSON.stringify(__t.crz().v)"); await turn(True, 400); v2 = await pg.evaluate("JSON.stringify(__t.crz().v)")
+    print('  note: cruise', v, v2, await pg.evaluate("__t.crz().on")); await pg.evaluate("__t.crz().on=false;__t.crz().v={}"); await turn(False)
+    # the board is not on screen (Models page) while the phone is upright: the value is still there
+    await pg.evaluate("__put({k:'j',c:0,d:1,m:'tank',hold:true})"); await pg.wait_for_timeout(700); await touch(('drag', '.pad', .5, .5, .5, .1)); await T('up', 1); await pg.wait_for_timeout(1300); a = await hub(); await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(300); await turn(True); b1 = await hub(); await turn(False); c = await hub(); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(900); k = await pg.evaluate("__shape()")
+    check('B358 turned on another page: same value, knob in its place', any(a[0]) and a == b1 == c and k[1] < -.2, [a, b1, c, k])
+    # changed settings, another model, the hub gone
+    await pg.evaluate("__t.C.board[0].d=2;__t.syncBoard()"); await pg.wait_for_timeout(900); a = await hub(); check('B358 a stick whose channels were changed starts at 0', a[1][0] == 0 and a[1][2] == 0, a)
+    await touch(('drag', '.pad', .5, .5, .5, .1)); await T('up', 1); await pg.wait_for_timeout(300); await pg.evaluate("__t.switchProfile(__t.store.active)"); await pg.wait_for_timeout(500); await turn(True); a = await hub(); check('B358 a model opened again starts at 0, also after a turn', not any(a[0] + a[1]), a)
+    await turn(False); await touch(('drag', '.pad', .5, .5, .5, .1)); await T('up', 1); await pg.wait_for_timeout(300); await pg.evaluate("onHubState('off')"); await turn(True); await pg.evaluate("__fr=[];onHubState('ready')"); await pg.wait_for_timeout(700); f = await pg.evaluate("[...new Set(__fr)].join('|')")
+    check('B358 the hub comes back: a kept value waits at 0 until the controls are centred', set(f.replace('|', ',').split(',')) <= {'0', ''}, f)
+    check('B358 more: no JS errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
+        TESTS = (t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything)
         if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
             k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]
         if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168
