@@ -1,0 +1,42 @@
+name: Build 357 check (real app, no release)
+on:
+  push:
+    branches: [claude/project-thread-irf3sc]
+    paths: ['app/**', 'tests/**', '.github/workflows/check-build357.yml']
+permissions:
+  contents: read
+concurrency:
+  group: check357
+  cancel-in-progress: true
+jobs:
+  py:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [new 1, new 2, new 3, new 4, new 5, new 6, sbs new, sbs old, gaps, ui 1/8, ui 2/8, ui 3/8, ui 4/8, ui 5/8, ui 6/8, ui 7/8, ui 8/8, leak, audit]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 tools/join_js.py --check
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          set -- ${{ matrix.run }}
+          case $1 in
+            new) set -- $(echo title skip awake pause why lists | cut -d' ' -f$2); MK6_ONLY=t_b357_$1 python tests/ui/test_ui.py;;
+            sbs) if [ "$2" = old ]; then git archive 0917ef2 app/src/main/assets | tar x -C .; fi
+                 cd tests/ideas357 && npm init -y >/dev/null && npm i playwright@latest >/dev/null && npx playwright install chromium >/dev/null
+                 if [ "$2" = old ]; then node sketch.js; else node real.js; fi;;
+            gaps) python tests/ui/gaps356.py;;
+            ui) npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+                MK6_MIN=1 MK6_PART=$2 python tests/ui/test_ui.py;;
+            leak) python tests/ui/test_leak.py;;
+            audit) python tests/ui/shot_audit321.py;;
+          esac
+      - if: always() && startsWith(matrix.run, 'sbs')
+        run: |
+          cd tests/ideas357/out && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done

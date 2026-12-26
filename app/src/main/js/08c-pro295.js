@@ -82,7 +82,7 @@
   function p2Set(el,html){if(el&&el._h!==html){el._h=html;el.innerHTML=html}}
   function p2HubName(s){var t=C.hubT[s];return (C.hubA&&C.hubA[s]&&C.hubA[s].n)||(t===24?'Technic Hub':t===25?'Move Hub':t===22?'City Hub':hubTypeName(t))}
   function p2Pic(s){var t=C.hubT[s];return t===25?'lg_hubM':t===22?'lg_hubC':'lg_hubT'}
-  function p2Slot(h){return activeSlots()[h]}
+  function p2Slot(h){return linkSlots()[h]}
 
   // ---- the readings over time: signal (30 s), power and turning of each port (11 s), the battery since connecting ----
   var P2={rs:{},pw:{},bat:{},stall:null,stallSeen:{},stallHide:0,fill:null,ax:-1,cs:{},rn:{},btnAt:0,btnS:-1,top:0,sum:0,n:0};
@@ -90,7 +90,7 @@
   var P2TOP={38:1400,39:1500,46:1020,47:1000,48:1110,49:1050,65:1110,75:1110,76:1050};
   function p2Rec(now){
     if(!S.connected){P2.rs={};P2.pw={};P2.bat={};return}
-    activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;
+    linkSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;
       if(d.rssi!=null){var a=P2.rs[s]||(P2.rs[s]=[]);a.push([now,+d.rssi]);while(a.length&&now-a[0][0]>31000) a.shift()}
       if(d.lego&&d.bat>=0){var b=P2.bat[s];if(!b) P2.bat[s]={t0:now,b0:d.bat,b:d.bat};else{b.b=d.bat;if(d.bat>b.b0) b.b0=d.bat}}
       if(d.lego&&Array.isArray(d.dev)) for(var p=0;p<hubPorts(s);p++){var i=s*PER+p,ty=d.dev[p]|0;if(LG_TACHO.indexOf(ty)<0) continue;
@@ -113,12 +113,12 @@
       var pr=pl.querySelector('.prings');pl.insertBefore(r,pr);pl.insertBefore(n,pr)}
     // build 329 (Azim's pick A): with two or more LEGO / Mi hubs, one battery ring per hub with its kind under it
     var hw=pl.querySelector('.p2hb');if(!hw){hw=document.createElement('span');hw.className='p2hb';hw.setAttribute('aria-hidden','true');pl.insertBefore(hw,pl.querySelector('.prings'))}
-    var hs=[];if(on){var dd=(typeof LK!=='undefined'&&LK.d)||{};activeSlots().forEach(function(q,h){var d=lgInf(h);if(d&&(d.lego||d.mi)) hs.push({q:q,b:d.bat>=0?d.bat:-1,al:!dd.alive||dd.alive[h]!==0})})}
+    var hs=[];if(on){var dd=(typeof LK!=='undefined'&&LK.d)||{};activeSlots().forEach(function(q){var h=linkSlots().indexOf(q),d=h<0?null:lgInf(h);if(h<0){if(isLego(q)||isMi(q)) hs.push({q:q,b:-1,al:false})}else if(d&&(d.lego||d.mi)) hs.push({q:q,b:d.bat>=0?d.bat:-1,al:hubAlive(dd,q)})})}
     var mh=hs.length>1;pl.classList.toggle('p2mh',mh);
     if(mh) p2Set(hw,hs.map(function(x){var low=x.al&&lgLowAt(x.b),c=!x.al||low?'#E24B4A':x.b<0?'#5a6270':x.b<=40?'#EF9F27':'#1D9E75';
       return '<span class="p2hr" data-q="'+x.q+'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="rgba(150,160,175,.25)" stroke-width="4"/>'+(x.al&&x.b>0?'<path d="'+p2Arc(20,20,15,0,Math.max(4,x.b*3.6))+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>':!x.al?'<circle cx="20" cy="20" r="15" fill="none" stroke="'+c+'" stroke-width="4"/>':'')+
         '<text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+(!x.al||low?'#ff8a89':'#eef0f2')+'">'+(!x.al?'!':x.b<0?'\u2013':x.b)+'</text></svg><em>'+((typeof RING_TAG!=='undefined'&&RING_TAG[C.hubT[x.q]])||'Hub')+'</em></span>'}).join(''));
-    if(!on) return;var s=-1;activeSlots().forEach(function(q,h){var d=lgInf(h);if(d&&(d.lego||d.mi)&&d.bat===hbl&&s<0) s=q});
+    if(!on) return;var s=-1;linkSlots().forEach(function(q,h){var d=lgInf(h);if(d&&(d.lego||d.mi)&&d.bat===hbl&&s<0) s=q});
     var low=lgLowAt(hbl),c=low?'#E24B4A':hbl<=40?'#EF9F27':'#1D9E75';
     p2Set(r,'<svg width="32" height="32" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(150,160,175,.25)" stroke-width="4"/>'+(hbl>0?'<path d="'+p2Arc(20,20,16,0,Math.max(4,hbl*3.6))+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" filter="url(#p2gl)"/>':'')+
       '<text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+(low?'#ff8a89':'#eef0f2')+'">'+hbl+'</text></svg>');
@@ -142,7 +142,7 @@
   // ---- 11 · signal strength: 30 s graph with the -85 dBm line, a row for each hub, and the warning ----
   var P2SC=['#EF9F27','#3A9BDC','#9B5DE5'];
   function p2SigLv(r){return r>=-65?[4,'#1D9E75','Good','g']:r>=-75?[3,'#1D9E75','Good','g']:r>=-85?[2,'#EF9F27','Fair','a']:[1,'#E24B4A','Weak','r']}
-  function p2SigCard(now){var sl=activeSlots(),rows='',lines='',worst=0,ban='',hs=[];
+  function p2SigCard(now){var sl=linkSlots(),rows='',lines='',worst=0,ban='',hs=[];
     var X=function(t){return 40+(30000-(now-t))/30000*276},Y=function(v){return 12+(-55-Math.max(-95,Math.min(-55,v)))*2.2};
     sl.forEach(function(s,h){var d=lgInf(h);if(!d||d.rssi==null) return;hs.push(s);var lv=p2SigLv(+d.rssi);if(!worst||lv[0]<worst[0]) worst=lv;
       var a=P2.rs[s]||[],c=P2SC[hs.length-1]||'#EF9F27';
@@ -194,7 +194,7 @@
     if(!S.connected||!LG.info.length){if(!box.hidden){box.hidden=true;box.innerHTML='';box._h=''}return}
     var k=P2.stall;if(k&&(P2.stallHide===k.t||now-k.t>20000&&!P2.stallSeen[k.i])) k=null;
     var html=(k?p2StallCard():'');
-    activeSlots().forEach(function(s,h){var d=lgInf(h);if(d&&d.lego&&d.bat>=0) html+=p2BatCard(s,h,d,now)});
+    linkSlots().forEach(function(s,h){var d=lgInf(h);if(d&&d.lego&&d.bat>=0) html+=p2BatCard(s,h,d,now)});
     html+=p2SigCard(now);
     box.hidden=!html;p2Set(box,html)}
   (function(){var h=$('#hAlerts');if(!h) return;var b=document.createElement('div');b.id='p2Home';b.className='p2';b.hidden=true;h.parentNode.insertBefore(b,h.nextSibling);
@@ -206,7 +206,7 @@
   // Technic Hub socket centres on the 180 px picture inside the 326 px figure (the photo's own socket points, scaled)
   var P2SOCK={C:[108.6,139.1],A:[134.9,132.6],B:[168.8,166.4],D:[142.5,175.2]};
   window.p2Filled=function(s,prev){P2.fill={s:s,prev:prev,t:Date.now()};if(V2.v==='h-wire') p2WirePaint(Date.now())};
-  function p2FillCard(){var f=P2.fill,s=f.s,h=activeSlots().indexOf(s),d=lgInf(h);if(h<0) return '';
+  function p2FillCard(){var f=P2.fill,s=f.s,h=linkSlots().indexOf(s),d=lgInf(h);if(h<0) return '';
     var n=hubPorts(s),tech=C.hubT[s]===24,pos=n===2?['left:0;top:0','right:0;top:0']:['left:0;top:0','right:0;top:0','left:0;top:256px','right:0;top:256px'],ord=n===2?['A','B']:tech?['C','A','D','B']:['A','B','C','D'];
     var found=0,said=[],empty=[],tiles='';
     ord.forEach(function(l,k){var p=L.indexOf(l),i=s*PER+p,ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0,part=LG_PART[ty],bi=isBuiltIn(i),nm=ty?(LG_PNAME[part]||LG_DEV[ty]||'Device'):bi?'Built-in motor':'Empty',e=!ty&&!bi;
@@ -222,7 +222,7 @@
       '<div class="btns"><button type="button" class="bg" data-p2="undo">'+p2ic('undo-2')+'Undo</button><button type="button" class="bp" data-p2="keep">'+p2ic('check')+'Keep</button></div>','p2fill')}
 
   // ---- 10 · live axle: the big dial follows the motor's real angle, with small dials for the other ports ----
-  function p2AxPorts(){var a=[];activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d||!d.lego||!Array.isArray(d.dev)) return;for(var p=0;p<hubPorts(s);p++) if(LG_TACHO.indexOf(d.dev[p]|0)>=0) a.push(s*PER+p)});return a}
+  function p2AxPorts(){var a=[];linkSlots().forEach(function(s,h){var d=lgInf(h);if(!d||!d.lego||!Array.isArray(d.dev)) return;for(var p=0;p<hubPorts(s);p++) if(LG_TACHO.indexOf(d.dev[p]|0)>=0) a.push(s*PER+p)});return a}
   function p2AxCard(){var a=p2AxPorts();if(!a.length) return '';if(a.indexOf(P2.ax)<0) P2.ax=a[0];
     var i=P2.ax,s=(i/PER)|0,p=i%PER,d=lgOf(i),pos=d&&Array.isArray(d.pos)&&typeof d.pos[p]==='number'?d.pos[p]:null,spd=d&&Array.isArray(d.spd)?Math.round(Math.abs(+d.spd[p]||0)):0;
     var wa=pos==null?0:((pos%360)+540)%360-180,cx=104,cy=104,t='';
@@ -242,7 +242,7 @@
       '<div class="lbl">Turns</div><div style="font:700 17px var(--f-mono);color:#eef0f2;margin-bottom:8px">'+(pos==null?'\u2014':(pos/360).toFixed(2))+'</div><div class="lbl">Speed</div><div style="font:700 17px var(--f-mono);color:#5fd3aa">'+spd+'<small style="font-size:12px;color:#8a93a0"> \u00b0/s</small></div></div></div>'+
       '<div class="well" style="display:flex;padding:10px 6px;margin-top:10px">'+mini+'</div>','p2axc')}
   function p2WirePaint(now){var a=$('#p2WireA'),b=$('#p2Axle');if(!a||!b) return;
-    var f=P2.fill;if(f&&(!S.connected||activeSlots().indexOf(f.s)<0)) P2.fill=f=null;
+    var f=P2.fill;if(f&&(!S.connected||linkSlots().indexOf(f.s)<0)) P2.fill=f=null;
     a.hidden=!f;p2Set(a,f?p2FillCard():'');var ax=S.connected?p2AxCard():'';b.hidden=!ax;p2Set(b,ax)}
   (function(){var w=$('#wrCard');if(!w) return;var a=document.createElement('div');a.id='p2WireA';a.className='p2';a.hidden=true;w.parentNode.insertBefore(a,w);
     var b=document.createElement('div');b.id='p2Axle';b.className='p2';b.hidden=true;w.parentNode.insertBefore(b,w.nextSibling);
@@ -259,7 +259,7 @@
         var i=w._sel;if(i<0||!C.ch[i]) return;var on=t.getAttribute('data-cs')==='1';if(!!C.ch[i].lsp===on) return;C.ch[i].lsp=on;save();if(S.connected) sendHallCfg();feedback('tap');
         toast('Port '+L[i%PER]+': '+(on?'constant speed. The motor holds its speed going uphill or under load.':'power, as before.'),3500);p2CsPaint(s,Date.now())})}
     return w}
-  function p2CsPaint(s,now){var w=P2.cs[s];if(!w) return;var h=activeSlots().indexOf(s),d=h<0?null:lgInf(h),n=hubPorts(s),ok=[];
+  function p2CsPaint(s,now){var w=P2.cs[s];if(!w) return;var h=linkSlots().indexOf(s),d=h<0?null:lgInf(h),n=hubPorts(s),ok=[];
     for(var p=0;p<n;p++){var ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0;if(LG_TACHO.indexOf(ty)>=0&&isActive(s*PER+p)&&!(C.ch[s*PER+p]&&C.ch[s*PER+p].hm===1)) ok.push(s*PER+p)}
     if(ok.indexOf(w._sel)<0) w._sel=ok.length?ok[0]:-1;var i=w._sel,p0=i<0?0:i%PER,ty0=d&&Array.isArray(d.dev)?d.dev[p0]|0:0,cs=i>=0&&!!C.ch[i].lsp,top=P2TOP[ty0]||1000;
     var q=(P2.pw[i]||[]).filter(function(x){return now-x[0]<=10000}),last=q[q.length-1],setv=last?Math.round(Math.abs(last[1])/100*top):0,nowv=last?Math.round(Math.abs(last[2])):0,hp=last?Math.min(100,Math.round(last[3]/30)):0;
@@ -294,13 +294,13 @@
     function clean(v){return String(v||'').replace(/[^A-Za-z0-9 ._-]/g,'').slice(0,14)}
     w._upd=function(){var v=inp.value,c=cur(),ch=!!v.trim()&&v.trim()!==c;w.querySelector('.p2rpic').src='img/pf/'+p2Pic(s)+'.webp';
       w.querySelector('.p2rnow').textContent=c;w.querySelector('.p2rnow').classList.toggle('old',ch);w.querySelector('.p2rnew').hidden=!ch;w.querySelector('.p2rnv').textContent=v.trim();
-      w.querySelector('.ct').textContent=v.length+' / 14';var h=activeSlots().indexOf(s),ok=S.connected&&h>=0&&!!lgInf(h);w.querySelector('[data-rn="go"]').disabled=!ok||!ch;
+      w.querySelector('.ct').textContent=v.length+' / 14';var h=linkSlots().indexOf(s),ok=S.connected&&h>=0&&!!lgInf(h);w.querySelector('[data-rn="go"]').disabled=!ok||!ch;
       var nb=w.querySelector('.nb'),list=P2NAMES.concat(['Hub '+(s+1)]),k=list.join('|');if(nb._k!==k){nb._k=k;nb.innerHTML=list.map(function(n){return '<button type="button" class="chip" data-nm="'+p2E(n)+'">'+p2E(n)+'</button>'}).join('')}};
     inp.addEventListener('input',function(){var v=clean(inp.value);if(v!==inp.value) inp.value=v;w._upd()});
     w.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-nm],[data-rn]');if(!t) return;
       if(t.hasAttribute('data-nm')){inp.value=t.getAttribute('data-nm');feedback('tap');w._upd();return}
       if(t.getAttribute('data-rn')==='x'){inp.value=cur();w._upd();return}
-      var v=inp.value.trim(),h=activeSlots().indexOf(s);if(!v){toast('Use letters, numbers, spaces, dots, dashes or underscores.');return}
+      var v=inp.value.trim(),h=linkSlots().indexOf(s);if(!v){toast('Use letters, numbers, spaces, dots, dashes or underscores.');return}
       var ok=false;try{ok=!!(NB&&NB.hubRename&&NB.hubRename(h,v))}catch(_){ok=false}
       if(ok){if(C.hubA&&C.hubA[s]) C.hubA[s].n=v.slice(0,12);save();feedback('ok');toast('Hub '+(s+1)+' is now called '+v+'. Other apps show it after the hub restarts.',5000);inp.value=v;w._upd();if(typeof v2Paint==='function') v2Paint()}
       else toast('The hub did not take the name. Connect it and try again.',4000)});
@@ -327,7 +327,7 @@
     p2Set(P2J,p2card(p2Head('hand','g','One press on the hub',p2E(p2HubName(s))+' \u00b7 '+agoTx)+hb+'<div class="jl" role="radiogroup" aria-label="Green hub button">'+rows+'</div>'+
       '<div class="ban a">'+p2ic('timer')+'<div><b>Hold 3 s</b>The hub still switches itself off.</div></div>','p2job'))}
   function p2JobLive(){if(P2J&&P2J.isConnected&&P2J.offsetParent!==null) p2JobPaint()}
-  (function(){var o=window.onHubEvent;window.onHubEvent=function(h,kind,port){var s=activeSlots()[h];if(kind==='button'){P2.btnAt=Date.now();P2.btnS=s;p2JobLive()}
+  (function(){var o=window.onHubEvent;window.onHubEvent=function(h,kind,port){var s=linkSlots()[h];if(kind==='button'){P2.btnAt=Date.now();P2.btnS=s;p2JobLive()}
     // 3 · the guard has just stopped a motor: keep the last 3 s of its power and turning for the alert card
     if(kind==='stall'&&s!=null&&port>=0&&port<PER){var i=s*PER+port,now=Date.now(),d=lgInf(h),ty=d&&Array.isArray(d.dev)?d.dev[port]|0:0;
       P2.stall={i:i,s:s,p:port,t:now,ty:ty,h:(P2.pw[i]||[]).filter(function(x){return now-x[0]<=3200}).slice()};P2.stallSeen[i]=true;P2.stallHide=0}

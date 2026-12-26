@@ -218,7 +218,7 @@
   }
   function padCombo(a){
     if(a.charAt(0)==='s'){if(!S.estop) runSeq(a.slice(2));return}
-    if(a==='z'){if(!S.play&&!S.estop) zeroAll();return}
+    if(a==='z'){if(!plkA()&&!S.estop) pgZeroFree();return}
     if(a==='R'){recToggleDash();return}
     if(a==='md'){var lm=store.prefs.lim||[],ci=0;for(var i=0;i<lm.length;i++) if(lm[i]&&lm[i].l===C.limit) ci=i;var nb=document.getElementById('limP'+((ci+1)%Math.max(1,lm.length)));if(nb) nb.click();return}
     if(a==='mn'||a==='mp'){var ps=store.profiles||[];if(ps.length<2) return;var k=0;ps.forEach(function(p,i){if(p.id===store.active) k=i});
@@ -272,7 +272,7 @@
       if(down) noteInput();
       var dm=DIAL_RE.exec(a);
       if(dm){
-        if(down&&!was&&!S.estop&&!S.play){
+        if(down&&!was&&!S.estop&&!plkA()){
           var rw0=bdW.filter(function(q){return q.rsd&&q.rsd.k.isConnected})[+(dm[2]||0)];
           if(rw0){
             var rd1=rw0.rsd;
@@ -282,33 +282,33 @@
         }
       }
       else if(a.indexOf('w:')===0){
-        if(down&&!was&&!S.estop&&!S.play){
+        if(down&&!was&&!S.estop&&!plkA()){
           var sw0=bdW.filter(function(q){return q.spdt&&q.spdt.sw.isConnected})[+a.slice(2)];
           if(sw0){var sp0=sw0.spdt,pc=sp0.pos();sp0.set(pc==='a'?'b':pc==='b'?(sp0.it.mid?'':'a'):'a')}
         }
       }
       else if(a.indexOf('q:')===0){
-        if(down&&!was&&!S.estop&&!S.play&&window.mk6PosGo){var qm=/^q:(\d):([0-2])$/.exec(a);if(qm) window.mk6PosGo(+qm[1],+qm[2])}
+        if(down&&!was&&!S.estop&&!plkA()&&window.mk6PosGo){var qm=/^q:(\d):([0-2])$/.exec(a);if(qm) window.mk6PosGo(+qm[1],+qm[2])}
       }
-      else if(a==='cz'){if(down&&!was&&!S.estop&&!S.play&&window.mk6Cruise) window.mk6Cruise()}
+      else if(a==='cz'){if(down&&!was&&!S.estop&&!plkA()&&window.mk6Cruise) window.mk6Cruise()}
       else if(a==='md'){if(down&&!was) padCombo('md')}
       else if(a.charAt(0)==='s'){if(down&&!was) runSeq(a.slice(2))}
-      else if(a==='z'){if(down&&!was&&!S.play&&!S.estop) zeroAll()}
+      else if(a==='z'){if(down&&!was&&!plkA()&&!S.estop) pgZeroFree()}
       else if(a==='R'){if(down&&!was) recToggleDash()}
       else if(a==='P'){if(down&&!was){if(S.play) stopPlay(true); else startPlay(null,{loop:S.loop})}}
       else if(a.charAt(0)==='l'){
         var lc=+a.slice(1);
         // on / off without changing what the channel is (a motor channel goes to full power)
-        if(down&&!was&&isActive(lc)&&!S.estop&&!S.play) setT(lc,rt.t[lc]!==0?0:(C.ch[lc].kind==='light'?C.ch[lc].bright:100),false)
+        if(down&&!was&&isActive(lc)&&!S.estop&&!plkA()) setT(lc,rt.t[lc]!==0?0:(C.ch[lc].kind==='light'?C.ch[lc].bright:100),false)
       }
     });
-    if(S.estop||S.play){releasePad();return}
+    if(S.estop||plkA()){releasePad();return}
     Object.keys(m).forEach(function(b){
       var a=m[b],c0=a.charAt(0);
       if(c0==='t'){
         var tch=+a.slice(1);if(!isActive(tch)) return;
         GP.tb=GP.tb||{};
-        if(GP.mb[b]&&!GP.tb[b]){GP.tb[b]={c:tch,p:rt.t[tch]};S.turbo[tch]=true;setT(tch,rt.t[tch]<0?-100:100,false)}
+        if(GP.mb[b]&&!GP.tb[b]&&!plkC(tch)){GP.tb[b]={c:tch,p:rt.t[tch]};S.turbo[tch]=true;setT(tch,rt.t[tch]<0?-100:100,false)}
         else if(!GP.mb[b]&&GP.tb[b]){var q0=GP.tb[b];delete GP.tb[b];setT(q0.c,q0.p,false);S.turbo[q0.c]=false}
         return;
       }

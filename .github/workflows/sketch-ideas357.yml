@@ -1,7 +1,7 @@
 name: Sketches of new ideas (pictures only, no app change, no release)
 on:
   push:
-    branches: [claude/project-thread-irf3sc]
+    branches: [claude/project-thread-irf3sc-sketch]
     paths: ['tests/ideas357/**', '.github/workflows/sketch-ideas357.yml']
 permissions:
   contents: read

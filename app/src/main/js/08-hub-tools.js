@@ -28,7 +28,7 @@
   // an H-hub tells which ports have a smart motor: those ports with no part set get Motor M
   function autoSmart(d){
     if(!Array.isArray(d.smart)) return;
-    var sl=activeSlots(),found=[];
+    var sl=linkSlots(),found=[];
     sl.forEach(function(s,h){
       var row=d.smart[h];if(!isHall(s)||!Array.isArray(row)) return;
       row.forEach(function(v,p){

@@ -14,9 +14,9 @@
     // build 292
     if(g.al!=='estop') g.al='msg';if(g.ds!==1) g.ds=0;if(g.dl==null) g.dl=-1;if(g.dr==null) g.dr=-1;if(!(g.dk>=1&&g.dk<=3)) g.dk=2;if(!Array.isArray(g.mk)) g.mk=[];return g}
   function lgInf(h){var a=LG.info[h];return a&&typeof a==='object'?a:null}
-  function lgOf(i){var s=(i/PER)|0,h=activeSlots().indexOf(s);return h<0?null:lgInf(h)}
+  function lgOf(i){var s=(i/PER)|0,h=linkSlots().indexOf(s);return h<0?null:lgInf(h)}
   // build 347: for programs: the hub's last answer, kept for a moment when the phone was too busy to ask (then the list is empty)
-  function lgFresh(i){var h=activeSlots().indexOf((i/PER)|0),d=LG&&LG.good&&h>=0&&Date.now()-LG.goodAt<900?LG.good[h]:null;return d&&d.lego?d:null}
+  function lgFresh(i){var h=linkSlots().indexOf((i/PER)|0),d=LG&&LG.good&&h>=0&&Date.now()-LG.goodAt<900?LG.good[h]:null;return d&&d.lego?d:null}
   function lgTacho(i){var d=lgOf(i);return !!(d&&d.lego&&Array.isArray(d.dev)&&LG_TACHO.indexOf(d.dev[i%PER])>=0)}
   function lgOn(){return !!(NB&&NB.hubInfo)&&S.connected&&RH()&&activeSlots().some(function(s){return isHall(s)})}
   // fast while a picture follows the motors (Hub wiring, the tilt meter), else once a second
@@ -50,7 +50,7 @@
   // ---- 2 · Hub wiring fills itself from the motors the LEGO hub reports ----
   function lgFill(){
     if(document.documentElement.classList.contains('pge-bad')) return; // the reason a program did not start stays readable; the ports are filled in after it
-    activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d||!d.lego||!isLego(s)||!Array.isArray(d.dev)) return;
+    linkSlots().forEach(function(s,h){var d=lgInf(h);if(!d||!d.lego||!isLego(s)||!Array.isArray(d.dev)) return;
       // wait until the hub has reported every port (they come one by one), so one note covers them all
       var key=d.dev.join(','),now=Date.now();if(LG.found[s]===key) return;
       // build 288: one wait per hub, so two LEGO hubs in one model both fill in (one shared wait made them take turns forever)
@@ -71,7 +71,7 @@
 
   // ---- 3 / 7 / 11 · stuck motor, tip-over, weak signal and low hub battery ----
   window.onHubEvent=function(h,kind,port){
-    var s=activeSlots()[h];if(s==null) return;
+    var s=linkSlots()[h];if(s==null) return;
     if(kind==='button'){var j=lgO().btn;if(j&&window.mk6PadAct){window.mk6PadAct(j,0,'LEGO hub '+(s+1)+' button');toast('Hub '+(s+1)+' button: '+lgActName(j)+'.',2000)}return}
     if(kind==='tip'){LG.tip=true;feedback('estop');if(window.mk6PadEv) window.mk6PadEv('estop');toast('Hub '+(s+1)+' tipped over. Every motor stopped. Let go of the controls and stand the model up.',7000);v2AlKey='';v2Alerts();return}
     // build 292 (Azim's pick 1): the hub warns by itself: 1 low voltage, 2 high current, 3 weak signal, 4 over power
@@ -88,7 +88,7 @@
   };
   function lgWatch(now){
     var tip=false,any=false;
-    activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;if(d.lego){any=true;if(d.tip===1) tip=true}
+    linkSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;if(d.lego){any=true;if(d.tip===1) tip=true}
       // build 293: Weak signal warning can be turned off in Settings › Hubs & connection
       if(d.rssi!=null&&d.rssi<-85&&store.prefs.sig!==false){if(!LG.weakAt[h]) LG.weakAt[h]=now;
         if(now-LG.weakAt[h]>3000&&!LG.weak[h]){LG.weak[h]=true;feedback('warn');if(window.mk6PadEv) window.mk6PadEv('weak');toast('Weak signal to Hub '+(s+1)+' ('+d.rssi+' dBm). Move closer before the link drops.',5000);v2AlKey=''}}
@@ -97,10 +97,10 @@
         if(!lgLowAt(d.bat)&&d.bat>=(store.prefs.lowBat||20)+10) LG.batWarned[h]=false}});
     if(any&&tip!==LG.tip){LG.tip=tip;v2AlKey=''}
   }
-  function lgWeakMsg(){var o='';if(!LG) return o;activeSlots().forEach(function(s,h){if(!o&&LG.weak[h]){var d=lgInf(h);o='Weak signal to Hub '+(s+1)+(d&&d.rssi!=null?' ('+d.rssi+' dBm)':'')+'. Hold the phone closer to the model.'}});return o}
+  function lgWeakMsg(){var o='';if(!LG) return o;linkSlots().forEach(function(s,h){if(!o&&LG.weak[h]){var d=lgInf(h);o='Weak signal to Hub '+(s+1)+(d&&d.rssi!=null?' ('+d.rssi+' dBm)':'')+'. Hold the phone closer to the model.'}});return o}
   function lgAlertList(){var o=[];if(!LG||!S.connected) return o;
     if(LG.tip) o.push(['Model tipped over','Every motor stopped. Stand it up and let go of the controls']);
-    activeSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;
+    linkSlots().forEach(function(s,h){var d=lgInf(h);if(!d) return;
       // build 295: a stuck motor, weak signal and low hub battery now show as their own cards on Home (pro sketches 3, 11 and 1)
       if(Array.isArray(d.al)) d.al.forEach(function(v,k){if(v===1) o.push(['Hub '+(s+1)+' warns: '+HW_TX[k+1][0],HW_TX[k+1][1].replace(/\.$/,'')])})});
     return o}
@@ -303,11 +303,11 @@
   function lgBoxPaint(){
     var bx=$('#lgBox');if(!bx||!LG) return;var sl=activeSlots().filter(function(s){return isLego(s)});
     bx.hidden=!sl.length;if(!sl.length){bx.innerHTML='';bx._k='';return}
-    var g=lgO(),live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d?[d.bat,d.rssi,(d.dev||[]).join('.'),(d.stall||[]).join(''),JSON.stringify(d.sen||''),(d.al||[]).join(''),Math.round((d.mv||0)/10),Math.round((d.ma||0)/10),d.tc,JSON.stringify(d.ds||''),d.hd==null?'':Math.round(d.hd)].join(':'):'-'}).join('|');
+    var g=lgO(),live=sl.map(function(s){var d=lgInf(linkSlots().indexOf(s));return d?[d.bat,d.rssi,(d.dev||[]).join('.'),(d.stall||[]).join(''),JSON.stringify(d.sen||''),(d.al||[]).join(''),Math.round((d.mv||0)/10),Math.round((d.ma||0)/10),d.tc,JSON.stringify(d.ds||''),d.hd==null?'':Math.round(d.hd)].join(':'):'-'}).join('|');
     var key=[sl.join(),S.connected,live,g.guard,g.tip,g.btn,g.wheel,g.drv,g.sd,g.sc,g.sa,g.al,g.ds,g.dl,g.dr,g.dk,activeIdx().map(function(i){return C.ch[i].lsp?1:0}).join(''),g.gt,(C.hubNames||[]).join('/')].join('#');
     if(bx._k===key||bx.contains(document.activeElement)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;bx._k=key;
     bx.innerHTML='<p class="hst-h">LEGO hubs</p>';
-    sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),card=document.createElement('div');card.className='lg-hub';
+    sl.forEach(function(s){var h=linkSlots().indexOf(s),d=lgInf(h),card=document.createElement('div');card.className='lg-hub';
       var top=document.createElement('div');top.className='lg-top';
       var nm=document.createElement('b');nm.textContent='Hub '+(s+1)+' \u00b7 '+hubTypeName(C.hubT[s]);top.appendChild(nm);
       var st=document.createElement('span');st.className='lg-st';
@@ -352,7 +352,7 @@
     bx.appendChild(lgSel('Right track',ord(lr[1]),lr[1],function(v){g.dr=+v;if(g.dr===lr[0]) g.dl=lr[1];send();lgBoxPaint()}));
     bx.appendChild(lgSel('Correction',[[1,'Gentle'],[2,'Normal'],[3,'Strong']],g.dk,function(v){g.dk=+v||2;send()}));
     // where the model points against the heading it started on, and which track the hub speeds up
-    var s0=(lr[0]/PER)|0,d=lgInf(activeSlots().indexOf(s0)),ds=d&&Array.isArray(d.ds)?d.ds:null,on=!!(S.connected&&ds&&ds[0]===1),err=on?Math.round(+ds[1]||0):0,side=on?ds[2]:0;
+    var s0=(lr[0]/PER)|0,d=lgInf(linkSlots().indexOf(s0)),ds=d&&Array.isArray(d.ds)?d.ds:null,on=!!(S.connected&&ds&&ds[0]===1),err=on?Math.round(+ds[1]||0):0,side=on?ds[2]:0;
     var t=on?(err?Math.abs(err)+'\u00b0 '+(err>0?'right':'left')+' of the start':'On the start heading'):!S.connected?'Not connected':!g.ds?'Drive straight is off':'Holds the heading while both tracks go the same way';
     var sm=on?(side>0?'Correcting: right track a little faster':side<0?'Correcting: left track a little faster':'No correction needed'):d&&d.hd==null&&S.connected?'Waiting for the gyro reading':'The start heading is set when you push both tracks';
     var ang=Math.max(-60,Math.min(60,err))*Math.PI/180,nx=(32+24*Math.sin(ang)).toFixed(1),ny=(32-24*Math.cos(ang)).toFixed(1);

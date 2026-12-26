@@ -168,7 +168,7 @@ try{
       steps=seqNorm(steps);
       // build 166: sequences are tracks (one per channel) of timed blocks; older step lists are turned into tracks once
       var tk=(x.tk&&typeof x.tk==='object')?cleanTk(x.tk):stepsToTk(steps);
-      out.push({id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Program').slice(0,24),loop:x.loop===true,reps:pickOf(x.reps,[1,2,3,5,10],1),speed:pickOf(x.speed,[0.5,0.75,1,1.5,2],1),delay:pickOf(x.delay,[0,1,2,3,5,10],0),nq:x.nq===true?true:undefined,tk:tk,pg:x.pg?cleanPg(x.pg)||undefined:undefined});
+      out.push({id:typeof x.id==='string'?x.id:uid(),name:String(x.name||'Program').slice(0,24),loop:x.loop===true,reps:pickOf(x.reps,[1,2,3,5,10],1),speed:pickOf(x.speed,[0.5,0.75,1,1.5,2],1),delay:pickOf(x.delay,[0,1,2,3,5,10],0),nq:x.nq===true?true:undefined,fr:x.fr===true?true:undefined,tk:tk,pg:x.pg?cleanPg(x.pg)||undefined:undefined});
     });
     return out;
   }
@@ -1167,11 +1167,11 @@ try{
   function hubAddr(s){return C.hubA&&C.hubA[s]?C.hubA[s].a:''}
   // a Mould King 4.0 hub has ports A-D only, so its E and F channels do not exist
   function isActive(i){var s=(i/PER)|0;return slotOn(s)&&i%PER<hubPorts(s)}
-  function hubMods(){return activeSlots().map(function(s){return isMi(s)?(isC1(s)?'X4=':'X2=')+hubAddr(s):isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
+  function hubMods(){return linkSlots().map(function(s){return isMi(s)?(isC1(s)?'X4=':'X2=')+hubAddr(s):isLego(s)?'L'+(C.hubT[s]===22?2:4)+'='+hubAddr(s):isHall(s)?'H'+(C.hubT[s]-10)+'='+hubAddr(s):isMk5(s)?30:isOnOff(s)?20+C.hubs[s]:isMk4(s)?10+C.hubs[s]:C.hubs[s]}).join(',')}
   // an H4.0 / H6.0 hub needs its Bluetooth address first (Settings, Hubs, Find hub)
   // options for the H-hubs: stall protection, servo ports (position from the channel value) and end stops
   function hallCfg(){
-    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],ramp:[],end:[],abs:[],mi:[],es:!!S.estop,guard:lg.guard!==false,gms:lg.gt||1000,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=activeSlots();
+    var lg=C.lg||{},o={stalls:[],servo:[],ends:[],speed:[],ramp:[],end:[],abs:[],mi:[],es:!!S.estop,guard:lg.guard!==false,gms:lg.gt||1000,tip:lg.tip||0,zx:lg.zero?lg.zero[0]:0,zy:lg.zero?lg.zero[1]:0},sl=linkSlots();
     sl.forEach(function(s,h){
       o.stalls[h]=isHH(s)?((C.hst&&C.hst[s])||'off'):'';
       if(!isHall(s)) return;
@@ -1198,9 +1198,14 @@ try{
   if(/[?&]mk6test\b/.test(location.search)) window.mk6San=function(c){return sanitizeCfg(c)};
   function sendHall(){sendHallCfg();
     try{if(NB&&NB.hubId) NB.hubId(C.hubId==='ae18'?'ae18':'7ba7')}catch(_){}}
-  function hubsReady(){var bad=activeSlots().filter(function(s){return isHall(s)&&!hubAddr(s)});
+  function hubsReady(){var bad=linkSlots().filter(function(s){return isHall(s)&&!hubAddr(s)});
     if(bad.length){toast('Hub '+(bad[0]+1)+' needs its Bluetooth address. Open Settings, tap Find hub and choose it.',6000);return false}return true}
   function activeSlots(){var o=[];for(var s=0;s<HMAX;s++) if(slotOn(s)) o.push(s);return o}
+  // build 357: hubs left out with "Drive without Hub n" (S.skip) are not in the link, so everything the link numbers (frames, hub answers) goes by this list
+  function hubSkip(s){return !!(S.skip&&S.skip[s])}
+  function linkSlots(){return activeSlots().filter(function(s){return !hubSkip(s)})}
+  // is hub q on the air (d = the link's stats, in link order)
+  function hubAlive(d,q){var h=linkSlots().indexOf(q);return h>=0&&(!d||!d.alive||d.alive[h]!==0)}
   function activeIdx(){var o=[];for(var i=0;i<NMAX;i++) if(isActive(i)) o.push(i);return o}
   // channel tag: A–F with one hub; A1, B1 … A2 … with two or three (the number is the hub's module number M1–M3,
   // or its slot when two hubs share a module number)
@@ -1227,11 +1232,11 @@ try{
     return C.board.some(function(it){return it.k==='st'&&it.c===i});
   }
   function crzT(i){
-    var t=rt.t[i];if(!CRZ.on||S.play||t!==0) return t;
+    var t=rt.t[i];if(!CRZ.on||plkC(i)||t!==0) return t;
     return CRZ.v[i]!=null?CRZ.v[i]:0;
   }
   function crzLatch(i,pv,nv){
-    if(!CRZ.on||CRZ.skip||S.estop||S.play||!C.ch[i]||C.ch[i].kind==='light'||crzSteer(i)) return;
+    if(!CRZ.on||CRZ.skip||S.estop||plkC(i)||!C.ch[i]||C.ch[i].kind==='light'||crzSteer(i)) return;
     if(nv===0&&pv!==0){if(Math.abs(pv)>=10) CRZ.v[i]=pv; else delete CRZ.v[i]}
   }
   function crzOff(quiet){if(!CRZ.on) return;CRZ.on=false;CRZ.v={};if(!quiet) feedback('ok')}

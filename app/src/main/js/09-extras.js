@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:357,items:[["new","Hold the title of a widget: Reverse and Max − / + are right on the card. A reversed motor goes to 0 first."],["new","When a hub does not answer, Drive offers to try all hubs again, or to drive without that hub (Mi, C1, LEGO, H4.0 and H6.0 hubs). Its controls say that the hub is off."],["new","Programs, settings: Other controls, Awake or Asleep. Awake: while the program runs you can still use every control whose channel is not in the program. Stop and E-Stop stop everything, as before."],["new","Programs can pause and go on, on the Program tile and in the editor. Motors go to 0, a servo keeps its place, a light stays as it is."],["new","The program list says how each program last ended. The editor says why it stopped and marks the block it stopped on."],["new","What’s new is also a test list: tick Works or Problem, write a note, then tap Copy my list."],["new","Programs, menu of a program: Copy to another model. You choose which channel does each job there."],["new","Edit board: the clock button shows the last 5 boards. Restore one, and Undo takes that back."],["fix","Holding the title of a widget works from the moment the app opens. Before, it did nothing until the board had been edited once."]]},
     {b:356,items:[["better","The space round the titles is the same on every upright page, as on My models and Settings: tighter under the top bar on the sub pages and Templates, and the Board and Hub wiring titles stand level with their padlock."]]},
     {b:355,items:[["better","Drive, upright, has more room, as Azim drew it: the model name, the pencil and the Cruise button are gone, and Record sits in the top bar."],["better","Eco, Normal and Sport moved to Home, under the picture of the model. Hold one to change its power, as before."],["better","Change model on Home (the arrows on the picture) or in Models. Model settings: Models, then the model\u2019s menu."],["better","Cruise can still be a gamepad button. It switches itself off when that gamepad goes."]]},
     {b:354,items:[["new","Program: hold a repeat, if or at the same time block and tap Fold. Its blocks show as one row, and a long program is easier to read. Tap the row to open it. It runs just the same."],["new","Program, new blocks: a note to mark the parts of a program, a servo that turns to a place in degrees (Mi hubs, or a LEGO motor set as a servo), and model leans (LEGO Technic Hub and Move Hub)."]]},
@@ -199,11 +200,14 @@
     function mk(tag,txt,cls){var e=document.createElement(tag);if(txt!=null) e.textContent=txt;if(cls) e.className=cls;return e}
     bx.appendChild(mk('h3',upd?'Update available':'What\'s new'));
     bx.appendChild(mk('p',upd?('Build '+upd.build+' is ready. You have build '+ai.build+'.'):('Version '+ai.name+' · build '+ai.build+(ai.date?' · '+ai.date:'')),'wn-sub'));
-    CHANGES.slice(0,upd?1:4).forEach(function(c){
+    var wnN=4,wt=upd?null:wnTest(bx,function(){return CHANGES.slice(0,wnN)},ai);if(wt) bx.appendChild(wt.hd);var wl=mk('div',null,'wn-l');bx.appendChild(wl);
+    function wnAdd(c){
       if(upd&&c.b<=ai.build) return;
-      bx.appendChild(mk('div','Build '+c.b,'wn-b'));
-      var ul=mk('ul');c.items.forEach(function(x){var li=mk('li');li.appendChild(mk('span',WN_TAG[x[0]],'wn-t '+x[0]));li.appendChild(mk('span',x[1]));ul.appendChild(li)});bx.appendChild(ul);
-    });
+      wl.appendChild(mk('div','Build '+c.b,'wn-b'));
+      var ul=mk('ul');c.items.forEach(function(x,i){var li=mk('li');li.appendChild(mk('span',WN_TAG[x[0]],'wn-t '+x[0]));li.appendChild(mk('span',x[1]));if(wt) wt.row(li,c.b+':'+i);ul.appendChild(li)});wl.appendChild(ul);
+    }
+    CHANGES.slice(0,upd?1:wnN).forEach(wnAdd);
+    if(wt){wt.prog();if(CHANGES.length>wnN){var od=mk('button','Show older builds','btn wn-old');od.type='button';od.addEventListener('click',function(){var a=wnN;wnN=CHANGES.length;CHANGES.slice(a).forEach(wnAdd);wt.prog();od.remove();feedback('tap')});bx.appendChild(od)}}
     if(upd&&upd.notes&&!/^Build \d+\. Open MK6 Console/.test(upd.notes)){var nt=mk('p',upd.notes.slice(0,600),'note');nt.style.whiteSpace='pre-line';bx.appendChild(nt)}
     var row=mk('div',null,'rec-row');
     if(upd){var dl=mk('button','Download','btn pri');dl.type='button';dl.addEventListener('click',function(){try{NB.openUrl(upd.apk||upd.page)}catch(_){}ov.remove()});row.appendChild(dl)}
@@ -600,7 +604,7 @@
     // build 228: the state of each hub of this model
     (function(){var sl=activeSlots();if(!sl.length) return;var d={};try{d=(LK&&LK.d)||{}}catch(_){}
       var w=document.createElement('div');w.className='qs-hubs';
-      sl.forEach(function(s,k){var st=!S.connected?'off':(!d.alive||d.alive[k]!==0)?'on':'lost',r=document.createElement('div');r.className='qs-hub qs-'+st;
+      sl.forEach(function(s,k){var st=!S.connected?'off':hubAlive(d,s)?'on':'lost',r=document.createElement('div');r.className='qs-hub qs-'+st;
         r.innerHTML='<i></i><b></b><span></span>';var ty=(C.hubT&&RING_TAG[C.hubT[s]])||'6.0';r.querySelector('i').textContent=ty; // build 328: Mi, C1, LEGO and H hubs by their own tag (Azim's photo: three Mi hubs said 6.0)
         r.querySelector('b').textContent='Hub '+(s+1);r.querySelector('span').textContent=st==='on'?'Active':st==='lost'?'Not found':'Off';w.appendChild(r)});
       ov.querySelector('.qs-in').insertBefore(w,g)})();
@@ -852,6 +856,8 @@
     $('#unR').addEventListener('click',function(){v2UnCheck();if(!V2UN.r.length) return;V2UN.u.push(V2UN.cur);apply(V2UN.r.pop())});
   })();
   function v2UnCheck(){
+    // build 357: the board as it was before this edit is kept too, not only the one after Done
+    if(bdEditing&&!V2UN.on) snapBoard();
     if(!bdEditing){if(V2UN.on){V2UN.on=false;V2UN.u=[];V2UN.r=[];V2UN.cur=null}return}
     var js=JSON.stringify({b:C.board,c:C.ch});
     if(!V2UN.on){V2UN.on=true;V2UN.cur=js;V2UN.u=[];V2UN.r=[];return}
@@ -859,9 +865,10 @@
   }
   function v2UnPaint(){
     var bar=$('#v2Undo');if(!bar) return;var show=!!bdEditing&&V2.v==='drive';if(bar.hidden===show){bar.hidden=!show;v2Tog(document.documentElement,'v2-unon',show);if(show&&bar.upPlace) bar.upPlace()}
+    var h0=$('#unH');if(!h0){h0=document.createElement('button');h0.type='button';h0.id='unH';h0.className='btn un-dk';h0.hidden=true;h0.setAttribute('aria-label','Earlier boards');h0.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+B7I.hist+'</svg>';h0.addEventListener('click',hbOpen);bar.appendChild(h0)}
     var u0=$('#unU'),r0=$('#unR');if(u0&&r0){var dk=document.documentElement.classList.contains('dash'),at=dk?$('#dbTidy'):$('#bdLock');
-      if(at&&(u0._dk!==dk||u0.parentNode===bar)){u0._dk=dk;if(dk){at.after(u0);u0.after(r0)}else{at.before(u0);at.before(r0)}}
-      if(u0.hidden!==!show){u0.hidden=r0.hidden=!show}}    var mv=!!document.querySelector('#boardGrid .moving');if(bar.classList.contains('under')!==mv) bar.classList.toggle('under',mv);
+      if(at&&(u0._dk!==dk||u0.parentNode===bar)){u0._dk=dk;if(dk){at.after(h0);h0.after(u0);u0.after(r0)}else{at.before(h0);at.before(u0);at.before(r0)}}
+      if(u0.hidden!==!show){u0.hidden=r0.hidden=h0.hidden=!show}}    var mv=!!document.querySelector('#boardGrid .moving');if(bar.classList.contains('under')!==mv) bar.classList.toggle('under',mv);
     var u=$('#unU'),r=$('#unR');if(u.disabled!==!V2UN.u.length) u.disabled=!V2UN.u.length;if(r.disabled!==!V2UN.r.length) r.disabled=!V2UN.r.length;
   }
   uiEvery(function(){v2UnCheck();v2UnPaint()},250);
@@ -1242,7 +1249,7 @@
     var on=RC.on;if(cn.classList.contains('rc')!==on) cn.classList.toggle('rc',on);
     v2T(cn.querySelector('b'),on?'Hub link lost — reconnecting':'Hub not connected');
     v2T(cn.querySelector('small'),on?(RC.left>0?'Next try in '+RC.left+' sec':'Trying now')+' · try '+RC.n+' of 5 · motors are at 0':'Hold the hub button for 2 sec, then tap Connect');
-    var bt=$('#nhConnGo');if(bt){if(bt.classList.contains('rc')!==on) bt.classList.toggle('rc',on);v2T(bt.lastChild,on?'Stop trying':'Connect')}var bb=$('#bdNoHubGo');if(bb) v2T(bb,on?'Stop trying':'Connect hub');
+    var bt=$('#nhConnGo');if(bt){if(bt.classList.contains('rc')!==on) bt.classList.toggle('rc',on);v2T(bt.lastChild,on?'Stop trying':'Connect')}var bb=$('#bdNoHubGo');if(bb) v2T(bb,on?'Stop trying':'Connect hub');nhFailPaint();
   }
   function rcStop(){RC.on=false;RC.n=0;clearInterval(RC.iv);RC.iv=0;if(!S.connected&&/^Reconnecting/.test(hubMsg)) hubMsg='';paintLink();rcPaint();nhPaint()}
   function rcNext(){
@@ -1256,7 +1263,7 @@
       RC.left--;
       if(RC.left>0){hubMsg='Reconnecting in '+RC.left+'…';paintLink();rcPaint();return}
       clearInterval(RC.iv);RC.iv=0;rcPaint();zeroAll();
-      try{link.click()}catch(_){rcStop()}
+      SKIPKEEP=true;try{link.click()}catch(_){rcStop()}
     },1000);
   }
   (function(){
@@ -1302,17 +1309,22 @@
     var ttl=it.lbl||(vs.length?(C.ch[vs[0]]||{}).name:'')||CHKN[it.k]||'Widget';
     d.innerHTML=h;d.querySelector('b').textContent=ttl;d.querySelector('.wi-k').textContent=CHKN[it.k]||'Widget';
     if(!vs.length){var p0=document.createElement('p');p0.textContent='This widget has no channel.';d.appendChild(p0)}
+    var upd=[];
     vs.forEach(function(v){
       var c=C.ch[v]||{},s=(v/PER)|0,o=Math.round(rt.o[v]||0);
       var rows=[['Port',tagOf(v)+' · '+(c.name||'')],['Hub','Hub '+(s+1)+(C.hubNames&&C.hubNames[hubNk(s)]?' · '+C.hubNames[hubNk(s)]:'')],['Type',c.kind==='light'?'Light':'Motor'],
         ['Output now',c.kind==='light'?(o?'On':'Off'):(o>0?'+':'')+o+'%'],['Curve',cvName(c.cv||[25,50,75])+(c.inv?' · reversed':'')],['Max',(c.max||100)+'%']];
+      // build 357: a motor gets Reverse and Max right here; Hub, Type and Max leave the list, so two motors still fit the screen
+      var fx=c.kind!=='light'&&!kidOn();if(fx) rows=[rows[0],rows[3],rows[4]];
       var g=document.createElement('dl');rows.forEach(function(r){var dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r[0];dd.textContent=r[1];g.appendChild(dt);g.appendChild(dd)});d.appendChild(g);
+      if(fx){var gd=g.querySelectorAll('dd');upd.push(wiFix(d,v,gd[1],gd[2]))}
     });
     d.querySelector('.wi-h button').addEventListener('click',wInfoClose);
     document.body.appendChild(d);WI.el=d;
     var r=head.getBoundingClientRect(),w=Math.min(280,innerWidth-24),x=Math.max(12,Math.min(innerWidth-w-12,r.left)),y=r.bottom+6;
     d.style.width=w+'px';d.style.left=x+'px';
-    var hh=d.offsetHeight;if(y+hh>innerHeight-12) y=Math.max(12,r.top-hh-6);d.style.top=y+'px';
+    var hh=d.offsetHeight;if(y+hh>innerHeight-12) y=Math.max(12,Math.min(r.top-hh-6,innerHeight-hh-12));if(y===12&&hh>r.top-18&&hh<innerHeight-24) y=innerHeight-hh-12;d.style.top=y+'px';
+    if(upd.length){var ut=setInterval(function(){if(WI.el!==d||!d.isConnected){clearInterval(ut);return}upd.forEach(function(f){f()})},200)}
     feedback('hold');
   }
   window.mk6WInfoBind=function(head,it,text){
@@ -1324,6 +1336,8 @@
     head.addEventListener('contextmenu',function(e){e.preventDefault()});
   };
   window.mk6WInfo=wInfo;
+  // build 357: the titles of the board that was drawn before this point
+  (window.mk6WInfoQ||[]).forEach(function(q){if(q[0].isConnected||q[0].parentNode) window.mk6WInfoBind(q[0],q[1],q[2])});window.mk6WInfoQ=null;
   document.addEventListener('pointerdown',function(e){if(WI.el&&!WI.el.contains(e.target)) wInfoClose()},true);
 
 

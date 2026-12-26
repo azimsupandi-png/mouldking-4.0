@@ -22,7 +22,7 @@
   // press and hold: down() once when pressed, up() once when the finger (or the Space key) lets go
   function nwHold(b,down,up){
     var on=false;
-    var go=function(e){if(on||bdEditing||S.estop||S.play) return false;on=true;b.classList.add('on');noteInput();down(e);return true};
+    var go=function(e){if(on||bdEditing||S.estop||plkEl(b)) return false;on=true;b.classList.add('on');noteInput();down(e);return true};
     b.addEventListener('pointerdown',function(e){if(bdEditing) return;e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}go(e)});
     var lift=function(){if(!on) return;on=false;b.classList.remove('on');up()};
     ['pointerup','pointercancel','lostpointercapture','blur'].forEach(function(ev){b.addEventListener(ev,lift)});
@@ -306,7 +306,7 @@
   /* ---- Fine step (jg) ---- */
   var JOG={};
   function jgPulse(it,dir,big){
-    if(S.estop||S.play||(dmGate()&&!isLight(it.c))){if(dmGate()) toast('Hold the safety button to move.');return}
+    if(S.estop||plk(it)||(dmGate()&&!isLight(it.c))){if(dmGate()) toast('Hold the safety button to move.');return}
     var c=it.c,p=it.p||40,ms=(it.t||200)*(big?3:1),now=performance.now(),v=wOut(it,dir*p),J=JOG[c];
     if(J&&(J.v>0)===(v>0)) J.until=Math.max(J.until,now)+ms; else JOG[c]={until:now+ms,v:v};
     NWFAST[c]=1;setT(c,v,false);
@@ -342,7 +342,7 @@
   /* ---- Saved positions on the Swing angle widget ---- */
   var SWGO={};
   function swGo(it,j){
-    if(S.estop||S.play) return;
+    if(S.estop||plk(it)) return;
     if(!S.connected){toast('Connect the hub first: the angle is worked out from the motor power.',3500);return}
     var c=swCfg(it),to=it.ps[j];if(!c.inf) to=Math.max(c.lo,Math.min(c.hi,to));
     // with a safety hold on the board the trip waits until the button is held (and stops when it is let go)
@@ -353,7 +353,7 @@
   function swGoStep(){
     Object.keys(SWGO).forEach(function(k){
       var G=SWGO[k],it=G.it,ch=+k;
-      if(S.estop||S.play||!S.connected||(C.board||[]).indexOf(it)<0){delete SWGO[k];return}
+      if(S.estop||plk(it)||!S.connected||(C.board||[]).indexOf(it)<0){delete SWGO[k];return}
       if(dmGate()){G.wait=true;G.v=null;return}
       G.wait=false;
       // the player moved the turret: their control wins (a control that only writes 0 does not stop the trip)
@@ -412,7 +412,7 @@
      slowing for the last 10 cm; the player's own Wind in / Let out stops the trip, as on the swing ---- */
   var WNGO={};
   function wnGo(it,j){
-    if(S.estop||S.play) return;
+    if(S.estop||plk(it)) return;
     if(!S.connected){toast('Connect the hub first: the rope length is worked out from the motor power.',3500);return}
     var c=wnCfg(it),to=Math.max(0,Math.min(c.mx,it.ps[j]));
     var wait=!!dmGate();
@@ -422,7 +422,7 @@
   function wnGoStep(){
     Object.keys(WNGO).forEach(function(k){
       var G=WNGO[k],it=G.it,ch=+k;
-      if(S.estop||S.play||!S.connected||(C.board||[]).indexOf(it)<0){delete WNGO[k];return}
+      if(S.estop||plk(it)||!S.connected||(C.board||[]).indexOf(it)<0){delete WNGO[k];return}
       if(dmGate()){G.wait=true;G.v=null;return}
       G.wait=false;
       if(G.v!==null&&rt.t[ch]!==G.v){if(rt.t[ch]){delete WNGO[k];return}G.v=null}

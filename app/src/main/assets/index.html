@@ -3665,6 +3665,59 @@ html[data-v=s-disp] #scrSet > .v2-thl.sg-d{line-height:9px;margin-bottom:12px}
    weight (:where), so a button placed by another rule keeps its place. The sideways bar's More and Lock buttons lost
    their layer: when the bar opened they were no longer positioned, so Lock's layer spread over the whole bar and every
    tap there (Edit, Done, Exit) locked the board instead. */
+/* ---------- build 357 ---------- */
+.b7-i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.b7-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.b7-r{display:flex;align-items:center;gap:8px;margin-top:10px}
+.b7-b{min-height:48px;border-radius:12px;border:1px solid #3a414d;background:#262c36;color:#e8e8ea;font:700 14px var(--f-body);padding:0 12px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;box-sizing:border-box;cursor:pointer;touch-action:manipulation}
+.b7-b[hidden]{display:none}.b7-b:disabled{opacity:.45}.b7-b:active:not(:disabled){filter:brightness(1.2)}.b7-b:focus-visible{outline:2px solid #ffc400;outline-offset:2px}
+.b7-b.on{border-color:#ffc400;color:#ffd84a;background:rgba(255,196,0,.1)}.b7-b.pri{border:0;color:#141414;background:linear-gradient(180deg,#ffd54a,#f2b600)}
+.winfo .b7-r .b7-b{flex:none}
+.b7-s{display:flex;align-items:center;flex:1;justify-content:space-between;border:1px solid #3a414d;border-radius:12px;background:#15191f;min-height:48px;min-width:0}
+.b7-s button{width:40px;height:46px;border:0;background:none;color:#ffd84a;display:grid;place-items:center;padding:0;flex:none;position:relative;touch-action:manipulation}.b7-s button::after{content:"";position:absolute;inset:-1px -4px}.b7-s button:disabled{opacity:.35}
+.b7-s span{text-align:center;font:700 14px var(--f-mono);line-height:1.15}.b7-s small{display:block;font:12px var(--f-body);color:#a9b1bd}
+.winfo{max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box}
+.b7-skip{width:100%;margin-top:8px;min-height:52px;font-size:15px}
+:root.dash .b7-skip{min-height:48px}
+.bdw.b7-off,.bdw.b7-own{position:relative}
+.bdw.b7-off>*:not(.bdw-h):not(.b7-tag){opacity:.28!important;filter:grayscale(1);pointer-events:none!important}
+.bdw.b7-own>*:not(.bdw-h):not(.b7-tag){opacity:.4!important;pointer-events:none!important}
+.b7-tag{position:absolute;left:50%;z-index:5;display:inline-flex;align-items:center;gap:5px;font:700 13px var(--f-body);border-radius:999px;border:1px solid;white-space:nowrap;pointer-events:none}
+.b7-tag.own{bottom:10px;transform:translateX(-50%);color:#d9c4ff;background:#33224c;border-color:#8a55cf;padding:4px 10px}.b7-tag.own .ic{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.b7-tag.off{top:55%;transform:translate(-50%,-50%);color:#ffb4b3;background:#2a1517;border-color:#E24B4A;padding:6px 12px}
+/* pause */
+.pgt-pa{display:none}
+.pgt.on .pgt-b{gap:12px}
+.pgt.on .pgt-pa,.pgt.on .pgt-k{width:min(72px,calc((100cqw - 26px)/2),calc(100cqh - 6px));height:min(72px,calc((100cqw - 26px)/2),calc(100cqh - 6px));box-sizing:border-box;flex:none}
+.pgt.on .pgt-pa{position:relative;display:grid;place-items:center;border-radius:50%;border:3px solid #0d1015;color:#141414;background:radial-gradient(circle at 35% 28%,#ffe27a,#f2b600 60%,#b98600);box-shadow:0 0 0 2px #59616f,0 6px 16px rgba(0,0,0,.5)}
+.pgt.on .pgt-pa::after{content:"";position:absolute;inset:-9px}
+.pgt-pa .ic{width:42%;height:42%;fill:currentColor}
+.pge-pa{height:44px;flex:none;border:0;border-radius:13px;padding:0 14px;display:flex;align-items:center;gap:8px;font:800 15px var(--f-body);color:#141414;background:linear-gradient(180deg,#ffd54a,#f2b600);position:relative}
+.pge-pa[hidden]{display:none}.pge-pa::after{content:"";position:absolute;inset:-2px}.pge-pa .ic{fill:currentColor;width:16px;height:16px}
+.pge-run.stop{padding:0;width:48px;min-width:48px;justify-content:center}
+@media(max-width:360px){.pge-pa{padding:0 10px;gap:6px;font-size:14px}}
+.pge .pge-foot b.bad,.pge .pge-ti b.bad{color:#ff8a88}.pge.flt .pge-foot>.ic,.pge.flt .pge-ti>.ic{color:#ff8a88}.pge.pz .pge-foot>.ic{color:#ffd84a}
+.pge-ti>.ic{width:17px;height:26px;flex:none;margin-right:6px;color:#ffd84a}.pge.land.pz .pge-ti,.pge.land.flt .pge-ti{flex-wrap:nowrap;gap:0}
+/* how a program last ended */
+.sq-it.sq-lr{flex-wrap:wrap}
+.sq-run{flex:1 1 100%;padding-top:8px;border-top:1px solid #2b313c;display:flex;gap:6px;align-items:flex-start;font-weight:700;font-size:13px;line-height:1.3;color:#a9b1bd}.sq-run span{min-width:0;overflow-wrap:anywhere}
+.sq-run svg{width:14px;height:14px;flex:none;margin-top:1.5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sq-run.ok{color:#3cc79a}.sq-run.bad{color:#ff8a88}
+.sq-chip[data-k=fr][aria-checked=true]{border-color:#ffc400}.sq-fr{margin:10px 0 0}
+/* test list */
+.wn-pr{display:flex;align-items:center;gap:10px;margin:8px 0 4px}.wn-pr b{font-size:14px;color:#fff;white-space:nowrap}.wn-pr span{flex:1;height:8px;border-radius:4px;background:#2b323d;overflow:hidden}.wn-pr i{display:block;height:100%;width:0;background:#1D9E75;transition:width .2s}
+.wn-cp{width:100%;margin:6px 0 4px}.wn-old{width:100%;margin-top:4px}
+.wn li.wn-li{flex-wrap:wrap;margin-bottom:14px}.wn li.wn-li>span:nth-child(2){flex:1 1 0;min-width:0}.wn-c{flex:1 1 100%;margin-top:0}.wn-c .b7-b{flex:1}
+.wn-c .ok[aria-pressed=true]{border-color:#1D9E75;color:#3cc79a;background:rgba(29,158,117,.15)}.wn-c .no[aria-pressed=true]{border-color:#E24B4A;color:#ff8a88;background:rgba(226,75,74,.14)}
+.wn-nt{flex:1 1 100%;width:100%;box-sizing:border-box;min-height:48px;padding:13px 12px;border-radius:12px;background:#15191f;border:1px solid #3a414d;color:#e8e8ea;font:14px/1.4 var(--f-body);resize:none;overflow:hidden}
+/* sheets */
+.b7-sh{max-height:88vh}.b7-in{overflow:auto;min-height:0}
+.b7-ch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.b7-ch .b7-b{flex:1 1 30%;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block}
+.b7-p{margin:0 2px 8px;color:#a9b1bd;font-size:14px;line-height:1.4}.b7-w{margin:12px 2px 0;color:#ffc56b}
+.b7-row{display:flex;align-items:center;gap:10px;min-height:62px;border-top:1px solid #2b313c}.b7-row>span:first-child{flex:1;min-width:0}.b7-row b{display:block;color:#fff;font-size:15px;overflow:hidden;text-overflow:ellipsis}.b7-row small{display:block;color:#a9b1bd;font-size:12.5px;line-height:1.35}
+.b7-pk{width:46%;justify-content:space-between}.b7-pk span{min-width:0;overflow:hidden;text-overflow:ellipsis}.b7-go{width:100%;min-height:52px;margin-top:14px;font-size:16px}
+.b7-row.hb-r{padding:10px 0;gap:14px}.hb-r>span:nth-child(2){flex:1;min-width:0}.hb-p{width:62px;height:98px;flex:none;background:#0d1014;border-radius:8px;border:1px solid #343a43}.hb-p.l{width:98px;height:50px}.hb-p rect{fill:#262c36;stroke:#59616f;stroke-width:.5}
+.hb-now{font:700 12px var(--f-body);color:#ffd84a;border:1px solid #ffc400;border-radius:999px;padding:2px 8px}.hb-r+.b7-p{margin-top:12px;font-size:13px}
+[data-ui=light] .b7-b:not(.pri):not(.on){background:#f1f3f6;border-color:#d6dbe3;color:#14181d}[data-ui=light] .b7-b.on{color:#7a5a00;background:#ffefb8}[data-ui=light] .b7-s,[data-ui=light] .wn-nt{background:#f1f3f6;border-color:#d6dbe3;color:#14181d}[data-ui=light] .b7-s button{color:#7a5a00}[data-ui=light] .b7-row b,[data-ui=light] .wn-pr b{color:#14181d}[data-ui=light] .b7-row,[data-ui=light] .sq-run{border-color:#d6dbe3}[data-ui=light] .b7-row small,[data-ui=light] .b7-p,[data-ui=light] .b7-s small{color:#4a5260}[data-ui=light] .sq-run.ok{color:#0f7a57}[data-ui=light] .sq-run.bad{color:#b3261e}[data-ui=light] .hb-now{color:#7a5a00}
 </style>
 </head>
 <body>
@@ -4193,7 +4246,9 @@ html[data-v=s-disp] #scrSet > .v2-thl.sg-d{line-height:9px;margin-bottom:12px}
           <div class="sq-chips" role="group" aria-label="Program settings">
             <button class="sq-chip" type="button" data-k="speed"><span>Speed</span><b></b></button>
             <button class="sq-chip" type="button" data-k="delay"><span>Start</span><b></b></button>
+            <button class="sq-chip" type="button" data-k="fr" role="switch"><span>Other controls</span><b></b></button>
           </div>
+          <p class="note sq-fr">Awake: while this program runs you can still use every control whose channel is not in the program. Asleep: every control waits, as before.</p>
           <p class="rec-stat" id="seqInfo"></p>
         </div>
         <div class="sq-cta"><button class="btn" id="seqNew" type="button">+ New</button><button class="btn pri" id="seqBlocks" type="button">Open blocks</button></div>

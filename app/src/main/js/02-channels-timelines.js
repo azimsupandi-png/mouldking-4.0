@@ -177,8 +177,8 @@
   }
   // every control at rest: a request of 1% or less gives no power (see powerFor); a replay is a deliberate start
   function lkRest(){
-    if(S.play) return true;
-    for(var i=0;i<NMAX;i++) if(isActive(i)&&!isLight(i)&&Math.abs(+crzT(i)||0)>1) return false;
+    if(plkA()) return true;
+    for(var i=0;i<NMAX;i++) if(isActive(i)&&!plkC(i)&&!isLight(i)&&Math.abs(+crzT(i)||0)>1) return false;
     return lkPadRest();
   }
   function lkPill(){try{v2Paint()}catch(_){}}
@@ -222,7 +222,7 @@
     return vals;
   }
   // the frame: six values per active hub, in hub-slot order (the native side sends slot n to the n-th hub it started)
-  function frameOf(vals){var f=[];activeSlots().forEach(function(s){for(var j=0;j<PER;j++) f.push(vals[s*PER+j])});return f}
+  function frameOf(vals){var f=[];linkSlots().forEach(function(s){for(var j=0;j<PER;j++) f.push(vals[s*PER+j])});return f}
 
   /* ---------- Channels ---------- */
   var refs=[], groups=[], wrap=$('#channels'), cols=$('#cols');
@@ -656,12 +656,12 @@
       // letters and the empty space around it do nothing by themselves, so a slide there changes the pair (swPairs) and the knob stays still.
       var FX=X0-6,FY=Y0-6,FW=W+12,FH=H+12,FR=22;
       svg.__in=function(e){var p=pt(e),qx=Math.max(FX+FR-p.x,p.x-(FX+FW-FR),0),qy=Math.max(FY+FR-p.y,p.y-(FY+FH-FR),0);return qx*qx+qy*qy<=FR*FR};
-      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||S.play||!svg.__in(e)) return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(_){}var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
+      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||plk(it)||!svg.__in(e)) return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(pid)}catch(_){}var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
       svg.addEventListener('pointermove',function(e){if(e.pointerId!==pid) return;var v=from(e);dx=v[0];dy=v[1];place(dx,dy);send(dx,dy);stkEnd(pse,Math.max(Math.abs(dx),Math.abs(dy))/100)});
       ['pointerup','pointercancel'].forEach(function(ev){svg.addEventListener(ev,function(e){if(e.pointerId!==pid) return;pid=null;if(!it.hd){send(0,0);stkEnd(pse,0)}})});
       var sx=0,sy=0;
       // gamepad stick drives the pad like a finger (not while a finger is on it)
-      if(typeof BD_GP!=='undefined') BD_GP.push({el:svg,dr:it.m==='tank'?{a:it.c,b:it.d,mx:true}:{a:it.d,b:it.c,mx:false},busy:function(){return pid!==null||bdEditing||S.estop||S.play},go:function(x,y){var jx=it.jc&&it.jc.ax;if(jx==='x') y=0;if(jx==='y') x=0;send(x*100,y*100)}});
+      if(typeof BD_GP!=='undefined') BD_GP.push({el:svg,dr:it.m==='tank'?{a:it.c,b:it.d,mx:true}:{a:it.d,b:it.c,mx:false},busy:function(){return pid!==null||bdEditing||S.estop||plk(it)},go:function(x,y){var jx=it.jc&&it.jc.ax;if(jx==='x') y=0;if(jx==='y') x=0;send(x*100,y*100)}});
       m.upd=function(){var tx=(rt.t[it.c]||0)/z(),ty=(rt.t[it.d]||0)/z();if(it.m==='tank'){var ta=tx,tb=ty;ty=(ta+tb)/2;tx=(ta-tb)/2}if(pid===null){sx+=(tx-sx)*.55;sy+=(ty-sy)*.55;if(Math.abs(sx-tx)<.5) sx=tx;if(Math.abs(sy-ty)<.5) sy=ty;place(sx,sy)}else{sx=dx;sy=dy}
         if(LX.length){rail(LX,rt.t[it.c]||0,true);rail(LY,rt.t[it.d]||0,false)}
         arrows(sx,sy);
@@ -697,7 +697,7 @@
       // every change sends both channels at once; with the fader at 0 nothing runs
       function apply(){it._b=bal;var o=outs();noteInput();delete RAMP[it.c];delete RAMP[it.d];setT(it.c,o[0],false);setT(it.d,o[1],false)}
       svg.style.touchAction='none';
-      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||S.play) return;var p=pt(e);
+      svg.addEventListener('pointerdown',function(e){if(bdEditing||S.estop||plk(it)) return;var p=pt(e);
         for(var q=0;q<BT.length;q++){var b=BT[q];if(p.x>=b.x-3&&p.x<=b.x+b.w+3&&p.y>=b.y-3&&p.y<=b.y+b.h+3){e.preventDefault();b.act();dialBuzz();return}}
         if(p.x<mx+24&&p.y>my0-20&&p.y<my1+20){e.preventDefault();drag={k:'m',id:e.pointerId};try{svg.setPointerCapture(e.pointerId)}catch(_){}mv(p);return}
         if(p.y>ty-34&&p.x>tx0-30&&p.x<tx1+30){e.preventDefault();var n=performance.now();if(n-lastTap<320){bal=0;lastTap=0;dialBuzz();apply();return}lastTap=n;drag={k:'b',id:e.pointerId};try{svg.setPointerCapture(e.pointerId)}catch(_){}mv(p)}});
@@ -1157,7 +1157,7 @@
       var b=document.createElement('button');b.type='button';b.className='tgd';b.setAttribute('data-d',String(d[1]));b.setAttribute('aria-label',d[0]);
       var ic=document.createElement('i');ic.textContent=d[2];ic.setAttribute('aria-hidden','true');
       var tx=document.createElement('span');tx.textContent=d[0];b.appendChild(ic);b.appendChild(tx);
-      b.addEventListener('click',function(){noteInput();if(S.estop||S.play) return;act(d[1])});
+      b.addEventListener('click',function(){noteInput();if(S.estop||plk(it)) return;act(d[1])});
       row.appendChild(b);bs.push(b);
     });
     el.appendChild(row);return bs;
@@ -1523,7 +1523,7 @@
   }
   function setT(i,v,fromUI,force){
     if(runBlk&&runBlk[i]&&!force){ if(v===0||S.estop) runBlk[i]=false; else return }
-    if(S.estop) v=0; else if(S.play&&!force) return;
+    if(S.estop||REV0[i]>performance.now()||hubSkip((i/PER)|0)) v=0; else if(S.play&&!force&&!pgFree(i)) return;
     var nv0=clamp(Math.round(v),-100,100)||0;crzLatch(i,rt.t[i],nv0);
     if(fromUI){var lmv=Math.min(100,C.limit||100),atl=Math.abs(nv0)>=lmv;if(atl&&Math.abs(rt.t[i])<lmv) mk6Hap('limit')}
     rt.t[i]=nv0;
@@ -1613,13 +1613,13 @@
       if(+r.rng.value!==rt.t[i]) r.rng.value=rt.t[i];
     });
     r.preB.forEach(function(b){b.addEventListener('click',function(){
-      if(S.estop||S.play||r.locked) return;
+      if(S.estop||plkC(i)||r.locked) return;
       setT(i,+b.dataset.v,false);
     })});
     (function(){
       var tm=0,rp=0;
       function step(d){
-        if(S.estop||S.play||r.locked) return;
+        if(S.estop||plkC(i)||r.locked) return;
         var sp=C.ch[i].stp||5;
         var v=Math.max(-100,Math.min(100,Math.round((rt.t[i]+(d<0?-sp:sp))/sp)*sp));
         setT(i,v,false);
@@ -1635,18 +1635,18 @@
         b.addEventListener('contextmenu',function(e){e.preventDefault()});
       });
     })();
-    var rel=function(){ if(C.spring&&!S.play&&!r.locked){r.rng.value=0;setT(i,0,true)} };
+    var rel=function(){ if(C.spring&&!plkC(i)&&!r.locked){r.rng.value=0;setT(i,0,true)} };
     r.rng.addEventListener('pointerup',rel);
     r.rng.addEventListener('pointercancel',rel);
     r.lock.addEventListener('click',function(){
-      if(S.estop||S.play) return;
+      if(S.estop||plkC(i)) return;
       r.locked=!r.locked;
       r.lock.setAttribute('aria-pressed',String(r.locked));
       r.lock.textContent=r.locked?'Locked':'Lock';
       if(!r.locked&&(C.spring||C.ch[i].kind==='hold')){r.rng.value=0;setT(i,0,true)}
     });
     $('.stop',el).addEventListener('click',function(){
-      if(S.play) return;
+      if(plkC(i)) return;
       unlockCh(i);
       r.rng.value=0;setT(i,0,true);rt.o[i]=0;last=null;
     });
@@ -1808,7 +1808,7 @@
     function setKind(k){C.ch[i].kind=k;r.rng.value=0;setT(i,0,true);syncChannel(i);save()}
     r.kS.addEventListener('click',function(){setKind('slider')});
     r.kL.addEventListener('click',function(){setKind('light')});
-    r.ltOn.addEventListener('click',function(){if(S.estop||S.play) return;setT(i,rt.t[i]>0?0:(C.ch[i].bright||100),false)});
+    r.ltOn.addEventListener('click',function(){if(S.estop||plkC(i)) return;setT(i,rt.t[i]>0?0:(C.ch[i].bright||100),false)});
     r.ltB.addEventListener('input',function(){C.ch[i].bright=+r.ltB.value;r.ltOut.textContent=C.ch[i].bright+'%';if(rt.t[i]>0) setT(i,C.ch[i].bright,false)});
     r.ltB.addEventListener('change',save);
     r.ltBl.addEventListener('change',function(){C.ch[i].blink=r.ltBl.value;save()});
@@ -1822,10 +1822,10 @@
 
   function drawCurve(i){if(refs[i]&&refs[i].cve) refs[i].cve.redraw()}
   // ---- build 268: smart motor position (H-hubs), asked every 400 ms only while a channel's motor box is open ----
-  function hallIdx(i){return activeSlots().indexOf((i/PER)|0)}
+  function hallIdx(i){return linkSlots().indexOf((i/PER)|0)}
   function hallU(i){return isLego((i/PER)|0)?360:partOf(i)==='xl'?590000:395000}
   function hallPosDeg(i){var h=hallIdx(i),t=HPOS[h+':'+(i%PER)];return t==null||!S.connected?null:t*360/hallU(i)}
-  window.onHallPos=function(h,p,ticks){HPOS[h+':'+p]=+ticks||0;var s=activeSlots()[h];if(s==null) return;var i=s*PER+p,r=refs&&refs[i];if(r) hallPosPaint(i,r)};
+  window.onHallPos=function(h,p,ticks){HPOS[h+':'+p]=+ticks||0;var s=linkSlots()[h];if(s==null) return;var i=s*PER+p,r=refs&&refs[i];if(r) hallPosPaint(i,r)};
   function hallPosPaint(i,r){var c=C.ch[i],d=hallPosDeg(i),on=S.connected&&!!(NB&&NB.hallPos);
     var n=r.hmbox.querySelector('.hmpN');n.textContent=d==null?'\u2014':(c.hr===1?(d/360).toFixed(2)+' turns':Math.round(d)+'\u00b0');
     r.hmbox.querySelector('.hmpn').hidden=on;[].forEach.call(r.hmbox.querySelectorAll('.hmpb .btn'),function(b){b.disabled=!on});

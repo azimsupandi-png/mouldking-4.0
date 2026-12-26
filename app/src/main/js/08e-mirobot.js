@@ -12,7 +12,7 @@
   function miKind(s,id){var w=miWay(s);return w===2?3:w===1||id>2?2:1}
   function miSetPw(s,v){if(!Array.isArray(C.mipw)) C.mipw=[0,0,0];C.mipw[s]=v===1||v===2?v:0;save();if(S.connected) sendHallCfg();MI.k=''}
   function miPortTest(s,id,dir){
-    var h=activeSlots().indexOf(s);
+    var h=linkSlots().indexOf(s);
     if(!S.connected){toast('Connect the hub first.');return}
     if(dir&&S.estop){toast('Release E-Stop first.');return}
     var ok=false;try{ok=!!(NB&&NB.hubMotorTest&&NB.hubMotorTest(h,id,dir))}catch(_){ok=false}
@@ -32,7 +32,7 @@
   // build 313: Off by default again, as in build 309
   var MI_ARM=[[0,'Off'],[1,'On when connected']];
   function miSetArm(s,v){if(!Array.isArray(C.miarm)) C.miarm=[0,0,0];C.miarm[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k=''}
-  function miRaw(s,txt){var h=activeSlots().indexOf(s),ok=false;if(!S.connected){toast('Connect the hub first.');return}
+  function miRaw(s,txt){var h=linkSlots().indexOf(s),ok=false;if(!S.connected){toast('Connect the hub first.');return}
     if(S.estop){toast('Release E-Stop first.');return}
     try{ok=!!(NB&&NB.hubSendRaw&&NB.hubSendRaw(h,String(txt||'')))}catch(_){ok=false}
     toast(ok?'Sent. Its reply shows in Messages.':'Not sent: type the bytes after 55 as hex, for example 02 05 01 01. Two kinds the app never sends.',4500);MI.k=''}
@@ -48,7 +48,7 @@
   function miSlots(){return activeSlots().filter(function(s){return isMi(s)})}
   function miSetRd(s,v){if(!Array.isArray(C.mird)) C.mird=[0,0,0];C.mird[s]=v===1?1:0;save();if(S.connected) sendHallCfg();MI.k='';miRepaintNow()}
   function miTest(s){
-    var h=activeSlots().indexOf(s);
+    var h=linkSlots().indexOf(s);
     if(!S.connected){toast('Connect the hub first.');return}
     if(S.estop){toast('Release E-Stop first.');return}
     var ok=false;try{ok=!!(NB&&NB.hubTest&&NB.hubTest(h))}catch(_){ok=false}
@@ -59,11 +59,11 @@
   function miBoxPaint(){
     var bx=$('#miBox');if(!bx) return;var sl=miSlots();
     bx.hidden=!sl.length;if(!sl.length){if(bx.innerHTML) bx.innerHTML='';MI.k='';return}
-    var live=sl.map(function(s){var d=lgInf(activeSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|'),(d.wr||[]).join('/')].join(':'):'-'}).join('|');
+    var live=sl.map(function(s){var d=lgInf(linkSlots().indexOf(s));return d&&d.mi?[d.bat,d.mv,d.chg,d.beat,d.test,(d.xy||[]).join('/'),(d.pt||[]).join('/'),(d.rx||[]).join('|'),(d.wr||[]).join('/')].join(':'):'-'}).join('|');
     var key=[sl.join(),S.connected,live,(C.mird||[]).join(','),(C.miwm||[]).join(','),(C.miarm||[]).join(','),(C.mipw||[]).join(','),(C.mirv||[]).join(','),JSON.stringify(C.misv||[]),JSON.stringify(MI.ask),JSON.stringify(MI.port),JSON.stringify(MI.res),JSON.stringify(MI.ran),(C.hubNames||[]).join('/')].join('#');
     if(MI.k===key||bx.contains(document.activeElement)&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName)) return;MI.k=key;
     bx.innerHTML='<p class="hst-h">Mi Robot Builder</p>';
-    sl.forEach(function(s){var h=activeSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
+    sl.forEach(function(s){var h=linkSlots().indexOf(s),d=lgInf(h),ok=!!(S.connected&&d&&d.mi),rd=C.mird&&C.mird[s]===1?1:0;
       var card=document.createElement('div');card.className='lg-hub mi-hub';
       var top=document.createElement('div');top.className='lg-top';
       var nm=document.createElement('b');nm.textContent='Hub '+(s+1)+' \u00b7 '+(isC1(s)?'Mi Builder C1':'Mi Robot Builder');top.appendChild(nm);
@@ -108,7 +108,7 @@
   // build 317: the servo on port C or D (one), as the official app's Steering setting: its number, its turn range, back to
   // the middle when let go, and a test. Channel C of this hub moves it (Stick setting, or any control on channel C).
   function miSvSet(s,f){if(!Array.isArray(C.misv)) C.misv=HSLOTS.map(function(){return cleanMisv(null)});var v=cleanMisv(C.misv[s]);f(v);C.misv[s]=cleanMisv(v);save();if(S.connected) sendHallCfg();MI.k='';if(typeof syncBoard==='function') syncBoard()}
-  function miSvTest(s,w){var v=miSv(s),h=activeSlots().indexOf(s);if(!S.connected){toast('Connect the hub first.');return}
+  function miSvTest(s,w){var v=miSv(s),h=linkSlots().indexOf(s);if(!S.connected){toast('Connect the hub first.');return}
     if(S.estop){toast('Release E-Stop first.');return}if(v.n<0){toast('Set the servo number first.');return}
     var a=w<0?v.lo:w>0?v.hi:Math.round((v.lo+v.hi)/2),x=function(n){return ('0'+(n&255).toString(16)).slice(-2)};
     var t='02 02 00 80 00 80 00 00 '+(isC1(s)?'80 80':'00 00')+' 01 '+x(v.n)+' 01 '+x(a>>8)+' '+x(a)+' 00',ok=false;
@@ -183,7 +183,7 @@
   setInterval(function(){if(!document.hidden&&V2.v==='h-hubs') miBoxPaint()},300);
   // the robot says its charger is plugged in: its motors are locked
   (function(){var o=window.onHubEvent;window.onHubEvent=function(h,kind,port){
-    if(kind==='charger'){var s=activeSlots()[h];feedback('warn');toast('Hub '+(s==null?'':s+1)+' \u00b7 Mi robot: charger plugged in, so its motors are locked. Unplug it to drive.',6000);MI.k='';return}
+    if(kind==='charger'){var s=linkSlots()[h];feedback('warn');toast('Hub '+(s==null?'':s+1)+' \u00b7 Mi robot: charger plugged in, so its motors are locked. Unplug it to drive.',6000);MI.k='';return}
     if(o) return o(h,kind,port)}})();
   // Hub wiring has no picture of the Mi controller yet: a note instead of a Mould King hub with the wrong ports
   (function(){var t0=WIRE.tick;WIRE.tick=function(){t0();try{miWire()}catch(_){}}})();
