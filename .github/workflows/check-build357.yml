@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [new 1, new 4]
+        run: [new 1, new 2, new 3, new 4, sbs old]
     steps:
       - uses: actions/checkout@v5
         with:

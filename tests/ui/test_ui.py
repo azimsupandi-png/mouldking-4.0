@@ -9072,10 +9072,11 @@ async def b357_page(b, w, h, js='', lego=False):
       window.__at=q=>{var e=typeof q==='string'?document.querySelector(q):q;if(!e) return null;var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width,r.height]};(new Function(js))();__set([{t:'wait',d:1}]);mk6Go('drive')})(%s)""" % json.dumps(js)); await pg.wait_for_timeout(400)
     cdp = await ctx.new_cdp_session(pg); down = {}
     async def T(kind, i=0, x=0, y=0):
+        gone = down.get(i)
         if kind == 'up': down.pop(i, None)
         else: down[i] = (x, y)
-        # one finger of several lifts: the points that stay are sent, the missing one counts as let go
-        await cdp.send('Input.dispatchTouchEvent', {'type': {'down': 'touchStart', 'move': 'touchMove', 'up': 'touchMove' if down else 'touchEnd'}[kind], 'touchPoints': [{'x': p[0], 'y': p[1], 'id': k} for k, p in down.items()]})
+        # when one finger of several lifts, touchEnd names that finger only
+        await cdp.send('Input.dispatchTouchEvent', {'type': {'down': 'touchStart', 'move': 'touchMove', 'up': 'touchEnd'}[kind], 'touchPoints': [] if not down else [{'x': p[0], 'y': p[1], 'id': k} for k, p in ({i: gone} if kind == 'up' else down).items()]})
     async def tap(js, i=5):
         c = await pg.evaluate("__at(%s)" % js); assert c, js
         await T('down', i, c[0], c[1]); await pg.wait_for_timeout(60); await T('up', i); await pg.wait_for_timeout(180)
@@ -9100,12 +9101,15 @@ async def t_b357_title(b):
         ok = await hold('Winch'); geo = await pg.evaluate("(()=>{var d=document.querySelector('.winfo');if(!d) return null;var r=d.getBoundingClientRect(),B=[...d.querySelectorAll('.b7-r button')].map(e=>e.getBoundingClientRect());return [r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth,Math.min(...B.map(x=>x.height)),[...d.querySelectorAll('b,dd,span,.b7-b')].every(e=>e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display==='inline')]})()")
         check('B357 the title held on the board as it opens shows the card, inside the screen' + z, ok and geo and geo[0] and geo[1] >= 44 and geo[2], [ok, geo])
         # a control that stays at 60%: Reverse goes through 0
-        PUSH = "var r=[...document.querySelectorAll('.bdw')].find(e=>e.textContent.includes('Winch')).querySelector('input[type=range]');r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));r.value=60;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));0"
-        await pg.evaluate(PUSH); await pg.wait_for_timeout(700); a = await pg.evaluate("__fr[__fr.length-1].split(',')[0]"); print('NOTE', z, await pg.evaluate("[__t.S.lock,__t.S.connected,__t.rt.t[0],__t.rt.o[0],__t.S.outOff]")); await pg.evaluate("__fr.length=0")
+        async def push():
+            c = await pg.evaluate("(()=>{var r=[...document.querySelectorAll('.bdw')].find(e=>e.textContent.includes('Winch')).querySelector('input[type=range]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width]})()"); await T('touchStart', c); await pg.wait_for_timeout(60)
+            for k in range(1, 7): await T('touchMove', [c[0] + c[2] * .04 * k, c[1]]); await pg.wait_for_timeout(20)
+            await T('touchEnd')
+        await push(); await pg.wait_for_timeout(700); a = await pg.evaluate("__fr[__fr.length-1].split(',')[0]"); print('NOTE', z, await pg.evaluate("[__t.S.lock,__t.S.connected,__t.rt.t[0],__t.rt.o[0],__t.S.outOff]")); await pg.evaluate("__fr.length=0")
         if not await pg.evaluate("!!document.querySelector('.winfo')"): await hold('Winch')
         await tap("document.querySelector('.winfo .b7-b')"); await pg.wait_for_timeout(300); r = await pg.evaluate("[__t.C.ch[0].inv,__t.rt.t[0],[...new Set(__fr.map(f=>f.split(',')[0]))],document.querySelector('.winfo .b7-b').textContent,document.querySelectorAll('.winfo dd')[2].textContent]")
-        check('B357 Reverse: a motor that runs goes to 0 first and stays there' + z, a == '60' and r[0] is True and r[1] == 0 and r[2][-1] == '0' and set(r[2]) <= {'60', '0'} and r[3] == 'Reversed' and 'reversed' in r[4], [a, r])
-        await pg.evaluate("__fr.length=0;" + PUSH); await hold('Winch'); await pg.wait_for_timeout(300); r = await pg.evaluate("[__fr[__fr.length-1].split(',')[0],document.querySelectorAll('.winfo dd')[1].textContent]"); check('B357 after Reverse the same push turns the motor the other way, and the card shows the output' + z, r[0] == '-60' and r[1].endswith('60%'), r)
+        check('B357 Reverse: a motor that runs goes to 0 first and stays there' + z, 20 <= int(a) and r[0] is True and r[1] == 0 and r[2][-1] == '0' and set(r[2]) <= {a, '0'} and r[3] == 'Reversed' and 'reversed' in r[4], [a, r])
+        await pg.evaluate("document.querySelector('.winfo .wi-h button').click();__fr.length=0"); await push(); await hold('Winch'); await pg.wait_for_timeout(300); r = await pg.evaluate("[__fr[__fr.length-1].split(',')[0],document.querySelectorAll('.winfo dd')[1].textContent]"); check('B357 after Reverse the same push turns the motor the other way, and the card shows the output' + z, -100 <= int(r[0]) <= -20 and r[1].endswith('%') and r[1] != '0%', r)
         await tap("document.querySelector('.winfo .b7-s button')"); await tap("document.querySelector('.winfo .b7-s button')"); r = await pg.evaluate("[__t.C.ch[0].max,document.querySelector('.winfo .b7-s span').textContent]"); await tap("document.querySelector('.winfo .b7-s button:last-child')"); r += [await pg.evaluate("__t.C.ch[0].max"), await pg.evaluate("[...document.querySelectorAll('.winfo .b7-s button')].map(b=>b.disabled)")]
         check('B357 Max goes down and up in steps of 5' + z, r == [90, '90%Max', 95, [False, False]], r)
         await pg.evaluate("document.querySelector('.winfo .wi-h button').click();__t.setEstop(true);__t.setEstop(false)"); await hold('Wheels'); r = await pg.evaluate("(()=>{var d=document.querySelector('.winfo');if(!d) return null;var q=d.getBoundingClientRect();return [d.querySelectorAll('.b7-r').length,q.top>=0&&q.bottom<=innerHeight]})()"); check('B357 a pad has a row of buttons for each motor, inside the screen' + z, r == [2, True], r)
