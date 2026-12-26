@@ -353,13 +353,13 @@
   function pgeVis(b){var o=b;for(var x=b;x;x=x.getSurroundParent()) if(x.isCollapsed()) o=x;return o}
   function pgeEvent(e){var ws=PGE.ws;if(!ws) return;
     if(e.type==='drag'){PGE.el.classList.toggle('drag',!!e.isStart);return}
-    if(e.type==='click'&&e.targetType==='block'){var cb=ws.getBlockById(e.blockId);if(cb&&cb.isShadow()&&cb.type==='x_a') cb=cb.getParent();if(cb) PGE.cur=cb.id;if(cb&&cb.isCollapsed()) pgeFold(cb,false);else if(cb&&cb.type==='q_def') qDefEd(cb);else pgeRow(e.blockId);return}
+    if(e.type==='click'&&e.targetType==='block'){var cb=ws.getBlockById(e.blockId);if(cb&&cb.isShadow()&&cb.type==='x_a') cb=cb.getParent();if(cb) PGE.cur=cb.id;if(cb&&cb.isCollapsed()) pgeFold(cb,false);else if(cb&&cb.type==='q_def'){pgeOwn();qDefEd(cb)}else pgeRow(e.blockId);return}
     // each group of blocks opens at its first block
     if(e.type==='toolbox_item_select'){var fl=ws.getFlyout();if(e.newItem&&fl&&fl.scrollToStart) fl.scrollToStart();pgeMsg();return}
     if(e.isUiEvent) return;
     // folding is no change to the program: the red edge stays, on the block that shows
     if(e.type==='change'&&e.element==='collapsed') pgeMark();else pgeBadOff();pgeOff();pgeFolds();
-    if(e.type==='create'&&PGE.tap&&Date.now()-PGE.tap<700){PGE.tap=0;pgeAttach(ws.getBlockById(e.blockId),e.group)}
+    if(e.type==='create'&&PGE.tap&&Date.now()-PGE.tap<2500){PGE.tap=0;pgeAttach(ws.getBlockById(e.blockId),e.group)}
     PGE.va0=null;clearTimeout(PGE.sv);PGE.sv=setTimeout(pgeSave,120)}
   // blocks are saved only after a real change, so a program made from an old sequence stays tied to it until then
   function pgeSave(){clearTimeout(PGE.sv);var ws=PGE.ws,q=PGE.q;if(!ws||!q) return;if(ws.isDragging()){PGE.sv=setTimeout(pgeSave,200);return}

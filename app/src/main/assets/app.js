@@ -5878,13 +5878,13 @@ try{
   function pgeVis(b){var o=b;for(var x=b;x;x=x.getSurroundParent()) if(x.isCollapsed()) o=x;return o}
   function pgeEvent(e){var ws=PGE.ws;if(!ws) return;
     if(e.type==='drag'){PGE.el.classList.toggle('drag',!!e.isStart);return}
-    if(e.type==='click'&&e.targetType==='block'){var cb=ws.getBlockById(e.blockId);if(cb&&cb.isShadow()&&cb.type==='x_a') cb=cb.getParent();if(cb) PGE.cur=cb.id;if(cb&&cb.isCollapsed()) pgeFold(cb,false);else if(cb&&cb.type==='q_def') qDefEd(cb);else pgeRow(e.blockId);return}
+    if(e.type==='click'&&e.targetType==='block'){var cb=ws.getBlockById(e.blockId);if(cb&&cb.isShadow()&&cb.type==='x_a') cb=cb.getParent();if(cb) PGE.cur=cb.id;if(cb&&cb.isCollapsed()) pgeFold(cb,false);else if(cb&&cb.type==='q_def'){pgeOwn();qDefEd(cb)}else pgeRow(e.blockId);return}
     // each group of blocks opens at its first block
     if(e.type==='toolbox_item_select'){var fl=ws.getFlyout();if(e.newItem&&fl&&fl.scrollToStart) fl.scrollToStart();pgeMsg();return}
     if(e.isUiEvent) return;
     // folding is no change to the program: the red edge stays, on the block that shows
     if(e.type==='change'&&e.element==='collapsed') pgeMark();else pgeBadOff();pgeOff();pgeFolds();
-    if(e.type==='create'&&PGE.tap&&Date.now()-PGE.tap<700){PGE.tap=0;pgeAttach(ws.getBlockById(e.blockId),e.group)}
+    if(e.type==='create'&&PGE.tap&&Date.now()-PGE.tap<2500){PGE.tap=0;pgeAttach(ws.getBlockById(e.blockId),e.group)}
     PGE.va0=null;clearTimeout(PGE.sv);PGE.sv=setTimeout(pgeSave,120)}
   // blocks are saved only after a real change, so a program made from an old sequence stays tied to it until then
   function pgeSave(){clearTimeout(PGE.sv);var ws=PGE.ws,q=PGE.q;if(!ws||!q) return;if(ws.isDragging()){PGE.sv=setTimeout(pgeSave,200);return}
@@ -6243,7 +6243,7 @@ try{
 
   // ---- making and changing an own block ----
   function qDefEd(b){var d=b?JSON.parse(JSON.stringify(b.d_)):{id:uid(),n:'',a:[]},s=qSheet(b?'Change your block':'Make a block','qsd'),W={n:'Number',t:'Text',b:'Yes or no'};
-    s.in.innerHTML='<label class="qs-l">Name</label><input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name of the block" placeholder="lift the arm"><label class="qs-l">Boxes to fill in</label><div class="qs-r"></div><div class="pgn-c"><button type="button" data-k="n">+ Number</button><button type="button" data-k="t">+ Text</button><button type="button" data-k="b">+ Yes or no</button></div>';
+    s.in.innerHTML='<label class="qs-l">Name</label><input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name of the block" placeholder="lift the arm"><label class="qs-l">Boxes to fill in</label><div class="pgn-c"><button type="button" data-k="n">+ Number</button><button type="button" data-k="t">+ Text</button><button type="button" data-k="b">+ Yes or no</button></div><div class="qs-r"></div>';
     var i=$('.pgn-t',s.in),R=$('.qs-r',s.in);i.value=d.n;
     var rows=function(){R.innerHTML=d.a.length?'':'<p class="qs-0">None. The block then does the same each time.</p>';d.a.forEach(function(a,k){var r=document.createElement('div');r.className='qs-i';r.innerHTML='<input class="pgn-t" type="text" maxlength="20" autocomplete="off"><span>'+W[a.k]+'</span><button type="button" class="pge-ib" aria-label="Take this box out">'+pgeI('trash')+'</button>';
         var x=$('input',r);x.value=a.n;x.setAttribute('aria-label',W[a.k]+' '+(k+1));x.addEventListener('input',function(){a.n=x.value});$('button',r).addEventListener('click',function(){d.a.splice(k,1);feedback('tap');rows()});R.appendChild(r)});

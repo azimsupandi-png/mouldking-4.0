@@ -1849,7 +1849,7 @@ async def t_seq2(b):
     r = await pg.evaluate("(()=>{var t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),w=document.querySelector('.pge-ws').getBoundingClientRect();return [__t.pge().ws.getAllBlocks().length,t.left-w.left<4,t.height>t.width,getComputedStyle(document.querySelector('.pge-foot')).display,[...document.querySelector('.pge-top').children].every(x=>{var q=x.getBoundingClientRect();return !q.width||q.right<=innerWidth})]})()")
     check('B346 sideways: same blocks, the block list on the left, the top bar fits', r == [10, True, True, 'none', True], r)
     await pg.set_viewport_size({'width': 310, 'height': 690}); await pg.wait_for_timeout(600)
-    r = await pg.evaluate("[[...document.querySelector('.pge-top').children].every(x=>{var q=x.getBoundingClientRect();return !q.width||q.right<=innerWidth}),document.querySelector('.pge-nm').offsetWidth>=50,document.querySelectorAll('.blocklyToolboxCategory').length]"); check('SEQ narrow phone: the top bar fits', r == [True, True, 5], r)
+    r = await pg.evaluate("[[...document.querySelector('.pge-top').children].every(x=>{var q=x.getBoundingClientRect();return !q.width||q.right<=innerWidth}),document.querySelector('.pge-nm').offsetWidth>=50,document.querySelectorAll('.blocklyToolboxCategory').length]"); check('SEQ narrow phone: the top bar fits', r == [True, True, 8], r)  # build 359: eight groups
     await pg.set_viewport_size({'width': 413, 'height': 924}); await pg.wait_for_timeout(500)
     await pg.evaluate("window.mk6Back()"); await pg.wait_for_timeout(300)
     check('SEQ Back closes the editor', await pg.evaluate("[!document.querySelector('.pge'),document.documentElement.getAttribute('data-v')]") == [True, 'd-seq'], '')
@@ -9475,7 +9475,7 @@ async def b359_edit(b, w, h):
     async def T(t, x=0, y=0): await cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [] if t == 'touchEnd' else [{'x': x, 'y': y}]})
     async def at(js): return await pg.evaluate("(()=>{var e=" + js + ";if(!e) return null;var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width,r.height]})()")
     async def tap(js, ms=330):  # a sheet slides in: tap when it stands still
-        c = await at(js)
+        await pg.evaluate("(()=>{var e=" + js + ";if(e&&e.closest&&e.closest('.qs-b')) e.scrollIntoView({block:'nearest'})})()"); c = await at(js)
         for _ in range(12):
             await pg.wait_for_timeout(60); d = await at(js)
             if c == d: break
@@ -9487,9 +9487,14 @@ async def b359_edit(b, w, h):
         await tap("document.querySelectorAll('.pge .blocklyToolboxCategory')[%d]" % i, 420)
     fly = "__t.pge().ws.getFlyout()"
     async def pick(i, ty, k=0):
-        if not await pg.evaluate("(t=>{var f=%s;return f.isVisible()&&f.getWorkspace().getTopBlocks().some(b=>b.type===t)})('%s')" % (fly, ty)): await cat(i)
+        for _ in range(4):
+            if await pg.evaluate("(t=>{var f=%s;return f.isVisible()&&f.getWorkspace().getTopBlocks().some(b=>b.type===t)})('%s')" % (fly, ty)): break
+            await cat(i)
         await pg.evaluate("([t,k])=>{var f=%s,W=f.getWorkspace(),b=W.getTopBlocks(true).filter(b=>b.type===t)[k],p=b.getRelativeToSurfaceXY();innerWidth>innerHeight?W.scrollbar.setY((p.y-10)*W.scale):W.scrollbar.setX((p.x-10)*W.scale)}" % fly, [ty, k]); await pg.wait_for_timeout(200)
         await tap("%s.getWorkspace().getTopBlocks(true).filter(b=>b.type==='%s')[%d].getSvgRoot().querySelector('.blocklyText')" % (fly, ty, k), 380)
+        for _ in range(15):  # the list closes after a block is taken
+            if not await pg.evaluate("%s.isVisible()" % fly): break
+            await pg.wait_for_timeout(60)
     # all groups can be reached; together they hold every new kind
     await b350_open(pg, "__put([{t:'wait',d:1}])"); seen = set(); big = []
     for i in range(8):
@@ -9505,14 +9510,14 @@ async def b359_edit(b, w, h):
     p = await at("%s.getWorkspace().getTopBlocks(true)[0].getSvgRoot().querySelector('.blocklyPath')" % fly); q = await at("__t.pge().ws.getAllBlocks(true).find(b=>b.type==='x_s').getSvgRoot()")
     x0, y0 = p[0] - p[2] / 2 + 10, p[1]; x1, y1 = q[0] - q[2] / 2 + 12, q[1]
     await T('touchStart', x0, y0); await pg.wait_for_timeout(60)
-    for s in range(1, 13): await T('touchMove', x0 + (x1 - x0) * s / 12 + (0 if h > w or s > 11 else 0), y0 + (y1 - y0) * s / 12); await pg.wait_for_timeout(25)
+    for s in range(1, 13): await T('touchMove', x0 + (x1 - x0) * s / 12 , y0 + (y1 - y0) * s / 12); await pg.wait_for_timeout(45)
     await pg.wait_for_timeout(150); await T('touchEnd'); await pg.wait_for_timeout(400); r = await pg.evaluate("__pg().s[0].s[0].w.a"); check('B359 dragged by finger into a number box ' + z, isinstance(r, dict) and r['k'] == 'op', r)
     if isinstance(r, dict):
         await pg.evaluate("__t.pge().ws.undo(false)"); await pg.wait_for_timeout(300); r = await pg.evaluate("[__pg().s[0].s[0].w.a,__pg().s.length]"); check('B359 Undo: the plain number is back ' + z, r == [3, 1], r)
     # names: new, rename (every block follows), delete only when no other block uses it
     await b350_open(pg, "__put([{t:'var',n:'speed',w:{a:'1'}},{t:'vset',c:0,w:{a:{k:'var',n:'speed'}}},{t:'vadd',n:'lap',w:{a:1}}],[])")
     F = lambda t: "__t.pge().ws.getAllBlocks(true).find(b=>b.type==='%s').getField('N').getSvgRoot()" % t
-    async def cmd(t, w1): await tap(F(t)); await tap("[...document.querySelectorAll('.pk-ov .pk-it')].find(e=>e.textContent.trim().startsWith('%s'))" % w1, 450)
+    async def cmd(t, w1): await tap(F(t)); await pg.evaluate(SETTLE); await pg.evaluate("w=>{var e=[...document.querySelectorAll('.pk-ov .pk-it')].find(e=>e.textContent.trim().startsWith(w));if(e) e.scrollIntoView({block:'center'})}", w1); await tap("[...document.querySelectorAll('.pk-ov .pk-it')].find(e=>e.textContent.trim().startsWith('%s'))" % w1, 450)
     await cmd('q_vset', 'Rename'); await pg.locator('.pk-ov .pgn-t').fill('LAP'); await tap("document.querySelector('.pk-ov .pgn-ok')"); e = await pg.evaluate("document.querySelector('.qs-e')&&document.querySelector('.qs-e').textContent"); await pg.locator('.pk-ov .pgn-t').fill('power <b>'); await tap("document.querySelector('.pk-ov .pgn-ok')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__pg().va,__pg().s[0].s[0].n,__pg().s[0].s[1].w.a.n]"); check('B359 rename: a taken name is refused; the new one is in every block ' + z, 'already' in (e or '') and r == [['power <b>', 'lap'], 'power <b>', 'power <b>'], [e, r])
     await cmd('q_vset', 'Delete'); a = await pg.evaluate("[__pg().va.length,__tx()]"); await cmd('q_vset', 'New'); await pg.locator('.pk-ov .pgn-t').fill('way'); await tap("document.querySelector('.pk-ov .pgn-ok')"); await pg.wait_for_timeout(300); r = await pg.evaluate("[__pg().va,__pg().s[0].s[0].n]"); check('B359 a variable in use is not deleted; a new one goes into the block ' + z, a[0] == 2 and 'used in 2 blocks' in a[1] and r == [['power <b>', 'lap', 'way'], 'way'], [a, r])
