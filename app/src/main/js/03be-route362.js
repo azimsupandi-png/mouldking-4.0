@@ -4,7 +4,7 @@
   function rtSimple(p,e){if(p.length<3) return p.slice();var a=p[0],b=p[p.length-1],dx=b[0]-a[0],dy=b[1]-a[1],n=dx*dx+dy*dy,m=0,k=0;
     for(var i=1;i<p.length-1;i++){var t=n?Math.max(0,Math.min(1,((p[i][0]-a[0])*dx+(p[i][1]-a[1])*dy)/n)):0,d=Math.hypot(p[i][0]-a[0]-t*dx,p[i][1]-a[1]-t*dy);if(d>m){m=d;k=i}}
     return m>e?rtSimple(p.slice(0,k+1),e).slice(0,-1).concat(rtSimple(p.slice(k),e)):[a,b]}
-  // what the finger drew becomes straight legs: lengths in steps of 5 cm, headings in steps of 15 degrees, 12 legs at most
+  // what the finger drew becomes straight legs: lengths in steps of 5 cm, headings in steps of 15 degrees (and straight up, down or sideways when it is nearly so), 12 legs at most
   function rtLegs(raw){var o=[];if(!raw||raw.length<2) return o;
     for(var e=5;e<400;e*=1.4){var p=rtSimple(raw,e);
       // the little hook at a round corner is not a leg of its own
@@ -12,7 +12,7 @@
         if(s===1) p.splice(1,1);else if(s===p.length-1) p.splice(s-1,1);else p.splice(s-1,2,[(p[s][0]+p[s-1][0])/2,(p[s][1]+p[s-1][1])/2])}
       o=[];var x=0,y=0;
       // each leg starts where the one before it really ends, so small roundings do not add up
-      for(i=1;i<p.length;i++){var ax=p[i][0]-p[0][0]-x,ay=p[i][1]-p[0][1]-y,h=(Math.round(Math.atan2(ax,ay)*12/Math.PI)*15+360)%360,r=h*Math.PI/180,l=Math.round((ax*Math.sin(r)+ay*Math.cos(r))/5)*5;if(l<5) continue;
+      for(i=1;i<p.length;i++){var ax=p[i][0]-p[0][0]-x,ay=p[i][1]-p[0][1]-y,g=Math.atan2(ax,ay)*180/Math.PI,g9=Math.round(g/90)*90,h=((Math.abs(g-g9)<=16?g9:Math.round(g/15)*15)+360)%360,r=h*Math.PI/180,l=Math.round((ax*Math.sin(r)+ay*Math.cos(r))/5)*5;if(l<5) continue;
         x+=l*Math.sin(r);y+=l*Math.cos(r);var q=o[o.length-1];if(q&&q.h===h) q.l+=l;else o.push({h:h,l:l})}
       if(o.length<=RT_LEGS) break}
     return o}
@@ -43,8 +43,7 @@
       if(n>1) o+='<path class="rt-y" d="M'+pt(P)+'"/>'+P.slice(1,-1).map(function(q){return '<circle class="rt-d" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7"/>'}).join('')+'<path class="rt-e" d="M-11 5L0 -13L11 5z" transform="translate('+P[n-1][0].toFixed(1)+' '+P[n-1][1].toFixed(1)+') rotate('+L[n-2].h+')"/>';
       o+='<g class="rt-m" transform="translate('+at[0].toFixed(1)+' '+at[1].toFixed(1)+') rotate('+(n>1?L[0].h:0)+')"><rect x="-13" y="-17" width="26" height="34" rx="6"/><path d="M-6 -3L0 -11L6 -3z"/></g>'+(n>1?labels(P,R):'');sv.innerHTML=o;
       var cm=L.reduce(function(a,q){return a+q.l},0),tn=Math.max(0,L.length-1);nt.textContent=cm?cm+' cm \u00b7 '+tn+(tn===1?' turn':' turns'):'Nothing drawn yet';
-      var car=(C.cmr?C.cmr.j:pgDrives()[0]).some(function(e){return e[5]});wn.textContent=!cm?'':cmWhy('cm')||tn&&cmWhy('deg')?'Your model is not measured yet: tap Play later, and the app shows how.':car&&tn?'A car turns in a curve, so its corners are wider than drawn.':'';wn.hidden=!wn.textContent;
-      if(clr.disabled!==!raw.length) clr.disabled=!raw.length;if(go.disabled!==!cm) go.disabled=!cm}
+            if(clr.disabled!==!raw.length) clr.disabled=!raw.length;if(go.disabled!==!cm) go.disabled=!cm}
     function pos(e){var m=sv.getScreenCTM();if(!m) return null;var q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return [Math.max(2,Math.min(V.w-2,q.x)),Math.max(2,Math.min(V.h-2,q.y))]}
     sv.addEventListener('pointerdown',function(e){if(dr||e.button>0) return;var q=pos(e);if(!q) return;e.preventDefault();try{sv.setPointerCapture(e.pointerId)}catch(_){}
       // a stroke that starts at the arrow goes on from there; any other one is a new route, but only once the finger really moves
@@ -60,6 +59,8 @@
     addEventListener('resize',turn);
     function make(){if(!L.length||C.seq.length>=MAX_SEQ) return;var pg=cleanPg({v:1,s:[{x:10,y:10,h:1,s:rtBlocks(L)}]}),nm='My route',k=2,q;while(C.seq.some(function(s){return s.name===nm})) nm='My route '+(k++);
       q=seqAdd();if(!q) return;q.name=nm;q.pg=pg;save();syncSeq();sh.close();feedback('ok');pgeOpen();toast('Put your model down the way the green one faced: along the first line.',5000)}
+    // said from the start, so the floor never moves under the finger when a line of text comes or goes
+    wn.textContent=cmWhy('cm')||cmWhy('deg')?'Your model is not measured yet: tap Play later, and the app shows how.':C.cmr.j.some(function(e){return e[5]})?'A car turns in a curve, so its corners are wider than drawn.':'';wn.hidden=!wn.textContent;
     view();paint()}
   var RT_PZ='<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/>';
 
