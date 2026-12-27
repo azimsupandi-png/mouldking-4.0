@@ -6653,7 +6653,7 @@ try{
         if(s===1) p.splice(1,1);else if(s===p.length-1) p.splice(s-1,1);else p.splice(s-1,2,[(p[s][0]+p[s-1][0])/2,(p[s][1]+p[s-1][1])/2])}
       o=[];var x=0,y=0;
       // each leg starts where the one before it really ends, so small roundings do not add up
-      for(i=1;i<p.length;i++){var ax=p[i][0]-p[0][0]-x,ay=p[i][1]-p[0][1]-y,g=Math.atan2(ax,ay)*180/Math.PI,g9=Math.round(g/90)*90,h=((Math.abs(g-g9)<=16?g9:Math.round(g/15)*15)+360)%360,r=h*Math.PI/180,l=Math.round((ax*Math.sin(r)+ay*Math.cos(r))/5)*5;if(l<5) continue;
+      for(i=1;i<p.length;i++){var ax=p[i][0]-p[0][0]-x,ay=p[i][1]-p[0][1]-y,g=Math.atan2(ax,ay)*180/Math.PI,g9=Math.round(g/90)*90,h=((Math.abs(g-g9)<=16&&Math.hypot(ax,ay)*Math.abs(Math.sin((g-g9)*Math.PI/180))<=10?g9:Math.round(g/15)*15)+360)%360,r=h*Math.PI/180,l=Math.round((ax*Math.sin(r)+ay*Math.cos(r))/5)*5;if(l<5) continue;
         x+=l*Math.sin(r);y+=l*Math.cos(r);var q=o[o.length-1];if(q&&q.h===h) q.l+=l;else o.push({h:h,l:l})}
       if(o.length<=RT_LEGS) break}
     return o}
