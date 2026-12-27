@@ -6661,10 +6661,15 @@ try{
   function rtBlocks(L){var o=[];L.forEach(function(g,i){if(i){var t=rtTurn(L[i-1].h,g.h);o.push({t:'deg',o:t<0?1:0,w:{a:Math.abs(t)}})}o.push({t:'cm',o:0,w:{a:g.l}})});return o}
   // corners of the legs, from the start
   function rtPath(L){var x=0,y=0,o=[[0,0]];L.forEach(function(g){x+=g.l*Math.sin(g.h*Math.PI/180);y+=g.l*Math.cos(g.h*Math.PI/180);o.push([x,y])});return o}
+  // right after a quick stroke the phone still counts the next tap as the end of that movement and makes no click of it: a lifted finger counts here
+  function rtTap(b,fn){var d=null,at=0;b.addEventListener('pointerdown',function(e){d=e.pointerType==='touch'?[e.pointerId,e.clientX,e.clientY]:null});b.addEventListener('pointercancel',function(){d=null});
+    b.addEventListener('pointerup',function(e){var o=d;d=null;if(!o||o[0]!==e.pointerId||Math.hypot(e.clientX-o[1],e.clientY-o[2])>14||b.disabled) return;at=Date.now();setTimeout(fn,60)});
+    b.addEventListener('click',function(e){if(Date.now()-at<600){e.preventDefault();return}fn()})}
   function rtOpen(){if(C.seq.length>=MAX_SEQ) return;var sh=b7Sheet('Draw a route'),L=[],raw=[],V=null,at=null,dr=null;sh.ov.firstChild.classList.add('rt-sh');
     sh.in.innerHTML='<div class="rt"><svg class="rt-c" role="img" aria-label="Floor: draw the route here"></svg><div class="rt-b"><p class="rt-p">Draw with one finger. One square is '+RT_SQ+' cm on the floor.</p><p class="rt-n" role="status"></p><p class="rt-w"></p><div class="rt-r"></div></div></div>';
     var sv=$('.rt-c',sh.in),nt=$('.rt-n',sh.in),wn=$('.rt-w',sh.in),rw=$('.rt-r',sh.in);
-    var clr=b7Btn('rt-x',pgeI('undo-2')+'Clear',function(){L=[];raw=[];view();feedback('tap');paint()}),go=b7Btn('pri rt-go','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+RT_PZ+'</svg>Make the blocks',make);rw.appendChild(clr);rw.appendChild(go);
+    var clr=b7Btn('rt-x',pgeI('undo-2')+'Clear',null),go=b7Btn('pri rt-go','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+RT_PZ+'</svg>Make the blocks',null);rw.appendChild(clr);rw.appendChild(go);
+    rtTap(clr,function(){L=[];raw=[];view();feedback('tap');paint()});rtTap(go,make);
     // the floor: upright or sideways, and a route that is already there always fits on it after the phone turns
     function view(){var w=innerWidth>innerHeight;V=w?{w:440,h:230,u:50,x:110,y:205}:{w:320,h:330,u:60,x:70,y:290};V.land=w;V.k=V.u/RT_SQ;at=[V.x,V.y];if(!L.length) return;
       var p=rtPath(L),a=[1e9,1e9,-1e9,-1e9];p.forEach(function(q){a=[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])]});
