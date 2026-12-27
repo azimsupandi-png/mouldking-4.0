@@ -9787,7 +9787,7 @@ async def b362_route(b, w, h):
     await tap('.rt-go')
     try: await pg.wait_for_function("!!__t.pge().ws", timeout=9000)
     except Exception: check('B362 the editor opens' + z, False, [pg.errors[:3], await pg.evaluate("[__t.C.seq.length,!!document.querySelector('.pge'),document.querySelectorAll('.rt-sh').length,__tx(),JSON.stringify(__t.store.prefs.kid)]")]); raise
-   ; await pg.wait_for_timeout(400)
+    await pg.wait_for_timeout(400)
     s = await pg.evaluate("(()=>{var q=__t.C.seq[__t.C.seq.length-1];return [__t.C.seq.length,q.name,q.pg.s[0].s.map(x=>x.t+x.o+':'+x.w.a).join(),document.querySelector('.pge-nm').value,document.querySelectorAll('.rt-sh').length,__t.pge().ws.getAllBlocks().filter(b=>/^q_(cm|deg)$/.test(b.type)).length,q.id]})()")
     WANT = 'cm0:40,deg0:90,cm0:60,deg1:90,cm0:%d' % last; check('B362 Make the blocks: a new program My route with the right blocks, open in the editor' + z, s[:6] == [n0 + 1, 'My route', WANT, 'My route', 0, 5], s)
     await tap('.pge-run'); await pg.wait_for_timeout(500); a = await pg.evaluate("[!!document.querySelector('.cm-s'),!!__t.S.play,__t.rt.t.slice(0,2).join()]"); check('B362 not measured: Play opens the measuring sheet, nothing moves' + z, a == [True, False, '0,0'], a); await pg.evaluate("mk6Back()")
