@@ -135,10 +135,12 @@
     var p=document.createElement('p');p.className='b7-p';p.textContent=l.length?'Kept each time you tap Done. The last 5 stay.':'No earlier boards yet. One is kept each time you tap Done.';sh.in.appendChild(p)}
 
   // ---- a second finger: the phone makes no "click" of a tap while another finger is down (one thumb on a stick), so E-Stop on the board,
-  // the Program tile, the bar of "wait for tap" and the quick actions did not feel it. Here such a tap counts as the click it is. ----
-  (function(){var F2='.dw-es,.pgt,#pgBar button,#quick button',d={},eat=0;
-    document.addEventListener('pointerdown',function(e){if(e.isPrimary||e.pointerType!=='touch'||bdEditing) return;var t=e.target.closest&&e.target.closest(F2);if(t) d[e.pointerId]={t:t,e:e.target,x:e.clientX,y:e.clientY,at:Date.now()}},true);
+  // the Program tile, the bar of "wait for tap" and the quick actions did not feel it. Here such a tap counts as the click it is.
+  // build 362 (Azim: "Buat juga untuk pepijat"): the same for every control in a widget (Light, Toggle, Gear, ...). The title of a widget
+  // only opens settings, and sliders and sticks follow each finger by themselves, so those stay as they were. ----
+  (function(){var F2='.dw-es,.pgt,#pgBar button,#quick button',d={},eat=0,eatT=null;
+    document.addEventListener('pointerdown',function(e){if(e.isPrimary||e.pointerType!=='touch'||bdEditing) return;var x=e.target,t=x.closest&&x.closest(F2),n=!!t;if(!t&&x.closest&&x.closest('#boardGrid .bdw')&&!x.closest('.bdw-h,input,select,textarea,label,:disabled')) t=x;if(t) d[e.pointerId]={t:t,ms:n?900:500,e:e.target,x:e.clientX,y:e.clientY,at:Date.now()}},true);
     document.addEventListener('pointercancel',function(e){delete d[e.pointerId]},true);
-    document.addEventListener('pointerup',function(e){var o=d[e.pointerId];delete d[e.pointerId];if(!o||Date.now()-o.at>900||Math.hypot(e.clientX-o.x,e.clientY-o.y)>14||!o.t.isConnected||o.t.disabled) return;
-      eat=Date.now();(o.e.isConnected?o.e:o.t).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
-    document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-eat<400&&e.target.closest&&e.target.closest(F2)){e.stopPropagation();e.preventDefault()}},true)})();
+    document.addEventListener('pointerup',function(e){var o=d[e.pointerId];delete d[e.pointerId];if(!o||Date.now()-o.at>o.ms||Math.hypot(e.clientX-o.x,e.clientY-o.y)>14||!o.t.isConnected||o.t.disabled) return;
+      eat=Date.now();eatT=o.t;(o.e.isConnected?o.e:o.t).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
+    document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-eat<400&&eatT&&eatT.contains(e.target)){e.stopPropagation();e.preventDefault()}},true)})();

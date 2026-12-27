@@ -1,4 +1,4 @@
-import re, json
+import re, json, glob
 """UI tests for app/src/main/assets/index.html in headless Chromium.
 
 A fake MK6Bridge stands in for Android, so the real-hub code paths run.
@@ -2118,8 +2118,8 @@ async def t_b351_new(b):
         for i, (nm, kinds) in enumerate((('Program', ''), ('Stop at a wall', 'set,set,until,stop,drive,stop'), ('Patrol', 'for,drive,wait,drive,wait'), ('Lift and lower', 'run,wait,run,stop'), ('Tilt to lift', 'run,run'), ('Count 5 laps', 'cset,set,set,until,stop,light,cadd'))):
             await pg.evaluate("document.querySelector('.pge')&&(mk6Back(),mk6Back());mk6Go('d-seq');__hi[0].sen[3]=[1,200]"); await pg.wait_for_timeout(450)
             await pg.evaluate("document.getElementById('seqNew').scrollIntoView({block:'center'})"); c = await pg.evaluate("(()=>{var r=document.getElementById('seqNew').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await pg.touchscreen.tap(*c); await pg.wait_for_timeout(500)
-            r = await pg.evaluate("(()=>{var o=document.querySelector('.pk-ov');if(!o) return null;var i=[...o.querySelectorAll('.pk-it')],q=i[%d].getBoundingClientRect();return [i.length,i.filter(e=>e.disabled).length,o.querySelector('h3').textContent,q.left+q.width/2,q.top+q.height/2]})()" % i)
-            if not r or r[:3] != [6, 0, 'New program']: bad.append([nm, r, c, await pg.evaluate("(c=>{var e=document.elementFromPoint(c[0],c[1]);return [e&&(e.id||e.className||e.tagName),document.documentElement.dataset.v,document.getElementById('seqNew').disabled]})([%f,%f])" % tuple(c))]); continue
+            r = await pg.evaluate("(()=>{var o=document.querySelector('.pk-ov');if(!o) return null;var i=[...o.querySelectorAll('.pk-it')],q=i.find(e=>e.getAttribute('data-v')==='%d').getBoundingClientRect();return [i.length,i.filter(e=>e.disabled).length,o.querySelector('h3').textContent,q.left+q.width/2,q.top+q.height/2]})()" % i)
+            if not r or r[:3] != [7, 0, 'New program']: bad.append([nm, r, c, await pg.evaluate("(c=>{var e=document.elementFromPoint(c[0],c[1]);return [e&&(e.id||e.className||e.tagName),document.documentElement.dataset.v,document.getElementById('seqNew').disabled]})([%f,%f])" % tuple(c))]); continue
             await pg.touchscreen.tap(r[3], r[4]); await pg.wait_for_function("!!__t.pge().ws", timeout=9000); await pg.wait_for_timeout(300)
             s = await pg.evaluate("(()=>{var q=__t.C.seq[__t.C.seq.length-1],o=[],f=l=>l.forEach(x=>{o.push(x.t);x.s&&f(x.s)});(q.pg?q.pg.s:[]).forEach(k=>f(k.s||[]));return [q.name,o.join(),document.querySelector('.pge-nm').value===q.name,!!document.querySelector('.pge'),q.id]})()"); got.append(s[:2])
             if nm not in s[0] or s[1] != kinds or not s[2] or not s[3]: bad.append([nm, s])
@@ -9749,10 +9749,108 @@ async def t_b361_ex(b):
         r = await pg.evaluate(B361_CHECK); check('B361 98 examples, each its own, 5 rows or more, loads as it is, starts and runs: ' + nm, r[0] == 98 and not r[1], [r[0], r[1][:4]])
     check('B361 examples: no JS errors', not pg.errors, pg.errors[:3]); await ctx.close()
 
+# ---- build 362 (Azim: "3 sahaja", draw a route; "Buat juga untuk pepijat", a second finger on every control) ----
+B362_LOOK = """(()=>{var s=document.querySelector('.rt-sh'),q=e=>e.getBoundingClientRect(),W=innerWidth,H=innerHeight,bad=[],c=q(document.querySelector('.rt-c'));if(!s) return ['no sheet'];
+  [...s.querySelectorAll('button,.rt-c,h3,.rt p:not([hidden])')].forEach(e=>{var r=q(e);if(r.left<0||r.top<0||r.right>W+.5||r.bottom>H+.5||(e.scrollWidth>e.clientWidth+1&&e.tagName!=='svg')) bad.push(['outside or cut',e.className||e.tagName,Math.round(r.right),Math.round(r.bottom)])});
+  [...s.querySelectorAll('.rt-r button')].forEach(e=>{if(q(e).height<44) bad.push(['low',e.textContent])});if(c.height<150) bad.push(['small floor',c.height]);
+  var l=[...s.querySelectorAll('.rt-l')].map(q);l.forEach((a,i)=>{if(a.left<c.left||a.right>c.right||a.top<c.top||a.bottom>c.bottom) bad.push('label outside');l.slice(i+1).forEach(b=>{if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom) bad.push('labels overlap')})});return bad})()"""
+async def b362_route(b, w, h):
+    z = ' (%dx%d)' % (w, h); ctx, pg = await b360_page(b, w, h); await pg.add_style_tag(content='#toast{pointer-events:none!important}'); land = w > h; cdp = await ctx.new_cdp_session(pg)
+    async def tap(q):
+        c = await pg.evaluate("q=>{var e=[...document.querySelectorAll(q)].filter(e=>e.offsetParent!==null||e.getClientRects().length)[0];if(!e) return null;var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,t=document.elementFromPoint(x,y);return [x,y,!!t&&e.contains(t)]}", q)
+        if not c or not c[2]: check('B362 a finger reaches ' + q + z, False, c); return
+        await pg.touchscreen.tap(c[0], c[1]); await pg.wait_for_timeout(200)
+    async def stroke(pts, u=None, end='touchEnd'):
+        # points in cm from the resting place of the model; the finger wobbles a little
+        m = await pg.evaluate("(()=>{var s=document.querySelector('.rt-c'),m=s.getScreenCTM(),v=s.viewBox.baseVal,l=v.width>400;return [m.a,m.e,m.f,l?110:70,l?205:290,l?2.5:3]})()")
+        P = lambda q, j=0: {'x': m[1] + m[0] * (m[3] + q[0] * m[5] + j), 'y': m[2] + m[0] * (m[4] - q[1] * m[5] - j)}; i = 0
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [P(pts[0])]})
+        for a, c in zip(pts, pts[1:]):
+            for k in range(1, 13):
+                i += 1; await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [P((a[0] + (c[0] - a[0]) * k / 12, a[1] + (c[1] - a[1]) * k / 12), 0 if k == 12 else (i % 3 - 1) * 2)]})
+        await cdp.send('Input.dispatchTouchEvent', {'type': end, 'touchPoints': []}); await pg.wait_for_timeout(120)
+    note = "document.querySelector('.rt-n').textContent"; dis = "[...document.querySelectorAll('.rt-r button')].map(b=>b.disabled)"
+    async def open_():
+        if land: await pg.evaluate("__t.rt362.open()")
+        else:
+            await pg.evaluate("mk6Go('d-seq')"); await pg.wait_for_timeout(700); await pg.evaluate("document.getElementById('seqNew').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(150); await tap('#seqNew'); await pg.wait_for_timeout(500)
+            t = await pg.evaluate("[...document.querySelectorAll('.pk-it')].map(e=>e.textContent.trim())"); check('B362 + New has Draw a route after Blank program' + z, t[:2] == ['Blank program', 'Draw a route'] and len(t) == 7, t); await tap('.pk-it[data-v=r]')
+        await pg.wait_for_timeout(500); await pg.evaluate(SETTLE)
+    await pg.evaluate("delete __t.C.cmr;__put([{t:'wait',d:1}],[])"); n0 = await pg.evaluate("__t.C.seq.length"); await open_()
+    r = await pg.evaluate("[%s,%s,%s,document.querySelectorAll('.pk-ov').length]" % (B362_LOOK, note, dis)); check('B362 the sheet opens empty and fits' + z, r == [[], 'Nothing drawn yet', [True, True], 1], r)
+    R = [(0, 0), (0, 40), (60, 40), (60, 70 if land else 80)]; last = 30 if land else 40; tot = '%d cm \u00b7 2 turns' % (100 + last)
+    await stroke(R); r = await pg.evaluate("[%s,%s,%s,[...document.querySelectorAll('.rt-l text')].map(e=>e.textContent),document.querySelector('.rt-w').textContent]" % (B362_LOOK, note, dis)); check('B362 a drawn route: right lengths, two turns, labels fit, says it is not measured' + z, r[:4] == [[], tot, [False, False], ['40 cm', '60 cm', '%d cm' % last]] and 'not measured' in r[4], r)
+    await stroke([(10, 10), (11, 10)]); a = await pg.evaluate(note); await stroke([(60, 40 + last), (100, 40 + last)] if not land else [(60, 70), (100, 70)]); c = await pg.evaluate(note); check('B362 a mere touch keeps the route; a stroke from the arrow goes on from there' + z, a == tot and c == '%d cm \u00b7 3 turns' % (140 + last) or (w == 310 and '3 turns' in c), [a, c])
+    await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(500); r = await pg.evaluate("[%s,%s]" % (B362_LOOK, note)); await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(500); e = await pg.evaluate("[%s,%s]" % (B362_LOOK, note)); check('B362 turning the phone keeps the route, and it fits both ways' + z, r[1] == c and e[1] == c and not r[0] and not e[0], [r, e, c])
+    await tap('.rt-x'); a = await pg.evaluate("[%s,%s,document.querySelectorAll('.rt-y').length]" % (note, dis)); check('B362 Clear empties the floor' + z, a == ['Nothing drawn yet', [True, True], 0], a)
+    await stroke(R, end='touchCancel'); a = await pg.evaluate(note); await stroke(R); c = await pg.evaluate(note); check('B362 a stroke the phone breaks off is kept; a new stroke elsewhere is a new route' + z, a == tot and c == tot, [a, c])
+    await tap('.rt-go'); await pg.wait_for_function("!!__t.pge().ws", timeout=9000); await pg.wait_for_timeout(400)
+    s = await pg.evaluate("(()=>{var q=__t.C.seq[__t.C.seq.length-1];return [__t.C.seq.length,q.name,q.pg.s[0].s.map(x=>x.t+x.o+':'+x.w.a).join(),document.querySelector('.pge-nm').value,document.querySelectorAll('.rt-sh').length,__t.pge().ws.getAllBlocks().filter(b=>/^q_(cm|deg)$/.test(b.type)).length,q.id]})()")
+    WANT = 'cm0:40,deg0:90,cm0:60,deg1:90,cm0:%d' % last; check('B362 Make the blocks: a new program My route with the right blocks, open in the editor' + z, s[:6] == [n0 + 1, 'My route', WANT, 'My route', 0, 5], s)
+    await tap('.pge-run'); await pg.wait_for_timeout(500); a = await pg.evaluate("[!!document.querySelector('.cm-s'),!!__t.S.play,__t.rt.t.slice(0,2).join()]"); check('B362 not measured: Play opens the measuring sheet, nothing moves' + z, a == [True, False, '0,0'], a); await pg.evaluate("mk6Back()")
+    # measured: what reaches the motors, and every way to stop
+    MEAS = "(()=>{var C=__t.C,j=__t.pgDrives()[0];C.cmr={j:j,p:60,cm:100,dg:180,s:JSON.stringify([C.limit,C.ramp,0,j.map(e=>{var c=C.ch[e[0]];return [60,60,c.rmp,c.inv?1:0,c.trim||0]})])};__t.save()})();"
+    await pg.evaluate("mk6Back();" + MEAS + B360_LOG + "__t.runSeq('%s')" % s[6]); await pg.wait_for_timeout(3300); r = await pg.evaluate("(clearInterval(__si),__s.concat([[performance.now()-__t0,'']]))"); g = [x for x in [(r[i][1].split('|')[0], round(r[i + 1][0] - r[i][0])) for i in range(len(r) - 1)] if x[0] != '0,0,0,0,0,0']
+    X = [('60,60,0,0,0,0', 400), ('60,-60,0,0,0,0', 500), ('60,60,0,0,0,0', 600), ('-60,60,0,0,0,0', 500), ('60,60,0,0,0,0', last * 10)]; check('B362 the route runs: forward, right, forward, left, forward, each as long as measured, then 0' + z, len(g) == 5 and all(p[0] == q[0] and abs(p[1] - q[1]) < 90 for p, q in zip(g, X)), g)
+    for nm, js in (('Stop', "__t.stopPlay(true)"), ('E-Stop', "__t.setEstop(true)"), ('a lost link', "onHubState('error:1')")):
+        await pg.evaluate("__t.setEstop(false);__t.C.cmr.cm=10;__t.runSeq('%s')" % s[6]); await pg.wait_for_timeout(350); a = await pg.evaluate("__t.rt.t.slice(0,2).join()"); await pg.evaluate(js); await pg.wait_for_timeout(120); c = await pg.evaluate("[__t.rt.t.slice(0,2).join(),__t.rt.o.slice(0,2).join(),!!__t.S.play]"); check('B362 %s stops a drawn route' % nm + z, a == '60,60' and c == ['0,0', '0,0', False], [a, c]); await pg.evaluate("__t.setEstop(false)")
+        if 'link' in nm: await b360_link(pg)
+    await pg.evaluate("__t.rt362.open()"); await pg.wait_for_timeout(500); await pg.evaluate(SETTLE); await stroke(R); a = await pg.evaluate("document.querySelector('.rt-w').hidden"); await tap('.rt-go'); await pg.wait_for_timeout(700); c = await pg.evaluate("__t.C.seq.map(q=>q.name).slice(-2)"); check('B362 measured: no note; a second route gets its own name' + z, a and c == ['My route', 'My route 2'], [a, c])
+    await pg.evaluate("mk6Back();__t.rt362.open()"); await pg.wait_for_timeout(400); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(300); a = await pg.evaluate("[document.querySelectorAll('.rt-sh').length,__t.C.seq.length]"); check('B362 Back closes the sheet and makes nothing' + z, a == [0, n0 + 2], a); check('B362 route: no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b362_route(b): await asyncio.gather(b362_route(b, 413, 924), b362_route(b, 924, 413))
+async def t_b362_route2(b): await asyncio.gather(b362_route(b, 393, 873), b362_route(b, 873, 393), b362_route(b, 310, 690))
+async def t_b362_legs(b):
+    """Any scribble gives at most 12 legs of 5 cm steps and 15 degree steps, and blocks that end where the drawn line ends."""
+    ctx, pg = await b360_page(b, 413, 924)
+    r = await pg.evaluate("""(()=>{var bad=[],n=0,seed=7,R=()=>(seed=seed*16807%2147483647)/2147483647;for(var k=0;k<1500;k++){var x=0,y=0,h=R()*6.3,p=[[0,0]],m=3+R()*120;for(var i=0;i<m;i++){h+=(R()-.5)*(k%3?1:3);x+=Math.sin(h)*3;y+=Math.cos(h)*3;p.push([x,y])}
+      var L=__t.rt362.legs(p),B=__t.rt362.blocks(L),a=L.length?L[0].h:0,u=0,v=0;n+=L.length;if(L.length>12||L.some(g=>g.l<5||g.l%5||g.h%15||g.h<0||g.h>=360)) bad.push(['legs',L]);
+      B.forEach(q=>{if(q.t==='deg'){if(!(q.w.a>0&&q.w.a<=180)) bad.push(['turn',q]);a+=q.o?-q.w.a:q.w.a}else{u+=q.w.a*Math.sin(a*Math.PI/180);v+=q.w.a*Math.cos(a*Math.PI/180)}});
+      if(k%3&&L.length&&L.length<12&&Math.hypot(u-x,v-y)>16) bad.push(['end',Math.hypot(u-x,v-y),L.length])}return [n,bad.length,bad.slice(0,3)]})()"""); check('B362 1500 scribbles: legs, turns and the end point are right', r[0] > 2000 and r[1] == 0, r); await ctx.close()
+
+B362_KINDS = sorted({k for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../app/src/main/js/*.js')) for k in re.findall(r"\bk:'([a-z]{1,3})'", open(f, encoding='utf-8').read())} - {'xy'})
+async def b362_finger(b, w, h, part):
+    """Every control of every kind of widget: a tap with a second finger, while the first one drives, is the same one click as with one finger, and the drive keeps its value."""
+    z = ' (%dx%d, part %d)' % (w, h, part); ctx, pg, T, tap = await b357_page(b, w, h); await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(500)
+    await pg.evaluate("""(()=>{var A=EventTarget.prototype.addEventListener;EventTarget.prototype.addEventListener=function(t,f,o){if(t==='click'&&this instanceof Element&&!(o===true||o&&o.capture)) this.__ck=1;return A.call(this,t,f,o)};window.__cl=[];document.addEventListener('click',e=>__cl.push(e.target),true);
+      window.__bd=k=>{document.querySelectorAll('.pk-ov,.gedit,#chPop').forEach(e=>e.remove());__t.stopPlay(true);__t.setEstop(false);var c=k==='l'?5:4;__t.C.board=__t.cleanBoard([{k:'xy',c:0,d:1,w:1,lbl:'Pad',g:[0,0,14,24],gp:[0,0,12,14]},Object.assign({k:k,c:c,d:3,w:1,lbl:'It',g:[14,0,30,24],gp:[0,14,24,22]},k==='pg'?{q:'a1'}:{})]);__t.syncBoard();window.scrollTo(0,0);__cl.length=0;return __t.C.board.length};
+      window.__el=()=>{var w=[...document.querySelectorAll('.bdw')][1];return w?[...w.querySelectorAll('*')].filter(e=>e.__ck&&!e.disabled&&!e.closest('.bdw-h')):[]};
+      window.__pt=i=>{var e=__el()[i];if(!e) return null;var g=()=>{var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,t=document.elementFromPoint(x,y);return r.width&&t&&e.contains(t)?[x,y]:null};return g()};
+      window.__pad=()=>{var r=document.querySelectorAll('.bdw')[0].querySelector('svg').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,Math.min(r.width,r.height)]}})()"""); bad = []; seen = {}
+    st = "[__t.rt.t[0],__t.rt.t[1]]"
+    for k in B362_KINDS[part::3]:
+        if await pg.evaluate("k=>__bd(k)", k) < 2: continue
+        await pg.wait_for_timeout(120); n = await pg.evaluate("__el().length")
+        for i in range(min(n, 9)):
+            res = []
+            for two in (0, 1):
+                await pg.evaluate("k=>__bd(k)", k); await pg.wait_for_timeout(130); c = await pg.evaluate("i=>__pt(i)", i)
+                if not c: break
+                if two:
+                    q = await pg.evaluate("__pad()"); await T('down', 1, q[0], q[1]); await pg.wait_for_timeout(40)
+                    for m in (1, 2, 3): await T('move', 1, q[0] + q[2] * .06 * m, q[1] - q[2] * .07 * m); await pg.wait_for_timeout(25)
+                    await pg.wait_for_timeout(60)
+                a = await pg.evaluate(st); await pg.evaluate("__cl.length=0"); await T('down', 5, c[0], c[1]); await pg.wait_for_timeout(60); await T('up', 5); await pg.wait_for_timeout(120)
+                e = await pg.evaluate("i=>[__cl.length,%s,[__t.rt.t.slice(2,6).join(),__t.S.estop,!!__t.S.play].join('|')]" % st, i); res.append([e[0], a, e[1], e[2]])
+                if two: await T('up', 1); await pg.wait_for_timeout(60)
+            if len(res) < 2: continue
+            seen[k] = seen.get(k, 0) + 1; o, t = res
+            if t[0] != o[0] or o[0] != 1 or t[3] != o[3]: bad.append([k, i, 'one', o, 'two', t])
+            if k != 'e' and (t[1] != t[2] or not (t[1][0] or t[1][1])): bad.append([k, i, 'the drive changed', t])
+    print('NOTE controls tried', z, seen); check('B362 a second finger works every control of the board as one finger does, and the drive keeps its value' + z, not bad and len(seen) >= 4, [seen, bad[:6]])
+    if part == 0:
+        await pg.evaluate("__bd('l')"); await pg.wait_for_timeout(150); q = await pg.evaluate("__pad()"); c = await pg.evaluate("__pt(0)"); await T('down', 1, q[0], q[1]); await T('move', 1, q[0] + 20, q[1] - 20); r = []
+        for hold, dx in ((60, 40), (650, 0)):
+            a = await pg.evaluate("(__cl.length=0,__t.rt.t[5])"); await T('down', 5, c[0], c[1]); await pg.wait_for_timeout(hold); await T('move', 5, c[0] + dx, c[1]); await T('up', 5); await pg.wait_for_timeout(120); r.append(await pg.evaluate("__cl.length"))
+        await T('up', 1); check('B362 a second finger that slides off or stays down is no tap' + z, r == [0, 0], r)
+    check('B362 finger: no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b362_finger(b): await asyncio.gather(*[b362_finger(b, 413, 924, p) for p in range(3)])
+async def t_b362_finger2(b): await asyncio.gather(*[b362_finger(b, 924, 413, p) for p in range(3)])
+async def t_b362_finger3(b): await asyncio.gather(*[b362_finger(b, 310, 690, p) for p in range(3)])
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        TESTS = (t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
+        TESTS = (t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
         if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
             k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]
         if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168

@@ -1,12 +1,12 @@
-name: Build 361 check (real app, no release)
+name: Build 362 check (real app, no release)
 on:
   push:
-    branches: [claude/project-thread-dr3i1y]
-    paths: ['app/**', 'tests/**', '.github/workflows/check-build361.yml']
+    branches: [claude/project-thread-33d463]
+    paths: ['app/**', 'tests/**', '.github/workflows/check-build362.yml']
 permissions:
   contents: read
 concurrency:
-  group: check361
+  group: check362
   cancel-in-progress: true
 jobs:
   py:
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [b361 ex, b361 look, b361 look2, b360 show, b360 show2, b360 pad, b360 cm, b360 led, new box0, new box1, new box2, new info, new info2, new edit, new edit2, new run, new stop, prog, gaps, ui 1/8, ui 2/8, ui 3/8, ui 4/8, ui 5/8, ui 6/8, ui 7/8, ui 8/8, leak, audit]
+        run: [b362 route, b362 route2, b362 legs, b362 finger, b362 finger2, b362 finger3, pics, b361 ex, b361 look, b361 look2, b360 show, b360 show2, b360 pad, b360 cm, b360 led, new box0, new box1, new box2, new info, new info2, new edit, new edit2, new run, new stop, prog, gaps, ui 1/8, ui 2/8, ui 3/8, ui 4/8, ui 5/8, ui 6/8, ui 7/8, ui 8/8, leak, audit]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -27,6 +27,8 @@ jobs:
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           set -- ${{ matrix.run }}
           case $1 in
+            b362) MK6_ONLY=t_b362_$2 python tests/ui/test_ui.py;;
+            pics) cd tests/ideas362 && npm init -y >/dev/null && npm i playwright@latest >/dev/null && npx playwright install --with-deps chromium >/dev/null 2>&1; node real.js; cd out && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done;;
             b361) MK6_ONLY=t_b361_$2 python tests/ui/test_ui.py;;
             b360) MK6_ONLY=t_b360_$2 python tests/ui/test_ui.py;;
             new) MK6_ONLY=t_b359_$2 python tests/ui/test_ui.py;;

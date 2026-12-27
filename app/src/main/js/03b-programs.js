@@ -584,8 +584,9 @@
   // ---- build 351: + New: a blank program, or a ready one to change ----
   var PGX=[['Blank program'],['Drive and stop at a wall',1,'Stop at a wall'],['Patrol back and forth',0,'Patrol'],['Lift, wait, lower',0,'Lift and lower'],['Tilt left to raise the arm',0,'Tilt to lift'],['Count 5 laps',1,'Count 5 laps']];
   function pgxOpen(){if(C.seq.length>=MAX_SEQ) return;var s=document.createElement('select'),lego=pgeLego();s.setAttribute('aria-label','New program');
-    PGX.forEach(function(x,i){var o=document.createElement('option');o.value=String(i);o.textContent=x[0]+(x[1]?' \u00b7 LEGO sensor':'');o.disabled=!!x[1]&&!lego;s.appendChild(o)});s.selectedIndex=-1;
-    s.addEventListener('change',function(){pgxNew(+s.value)});pkOpen(s)}
+    PGX.forEach(function(x,i){var o=document.createElement('option');o.value=String(i);o.textContent=x[0]+(x[1]?' \u00b7 LEGO sensor':'');o.disabled=!!x[1]&&!lego;s.appendChild(o);
+      if(!i){var r=document.createElement('option');r.value='r';r.textContent='Draw a route';s.appendChild(r)}});s.selectedIndex=-1;
+    s.addEventListener('change',function(){if(s.value==='r') rtOpen();else pgxNew(+s.value)});pkOpen(s)}
   function pgxNew(i){var q=seqAdd();if(!q) return;if(i){q.name=PGX[i][2];q.pg=cleanPg(pgxPg(i));save();syncSeq()}pgeOpen()}
   function pgxPg(i){var j=pgDrives()[0],mot=activeIdx().filter(function(c){return !tkLight(c)}),lit=activeIdx().filter(tkLight),used=j.map(function(e){return e[0]}),free=mot.filter(function(c){return used.indexOf(c)<0}),arm=free.length?free[0]:mot.length?mot[0]:0,sp=+pgeSen()[0][1];
     // a wheel cannot be on the sensor's port
