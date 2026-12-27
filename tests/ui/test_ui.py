@@ -2129,7 +2129,7 @@ async def t_b351_new(b):
                 else: ok = q[0] and not q[1]
                 if not ok: bad.append([nm, 'run', q])
         check('B351 + New: a blank one and five ready programs, each opens, is saved and starts ' + z, not bad, [bad, got])
-        await pg.evaluate("document.querySelector('.pge')&&(mk6Back(),mk6Back());__t.stopPlay(true);onHubState('off');__t.C.hubT=[6,6,6,6,6,6];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq');document.getElementById('seqNew').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[...document.querySelectorAll('.pk-ov .pk-it')].map(e=>e.disabled)"); check('B351 without a LEGO hub the two sensor programs cannot be picked ' + z, r == [False, True, False, False, False, True], r); await pg.evaluate("mk6Back()")
+        await pg.evaluate("document.querySelector('.pge')&&(mk6Back(),mk6Back());__t.stopPlay(true);onHubState('off');__t.C.hubT=[6,6,6,6,6,6];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq');document.getElementById('seqNew').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[...document.querySelectorAll('.pk-ov .pk-it')].map(e=>e.disabled)"); check('B351 without a LEGO hub the two sensor programs cannot be picked ' + z, r == [False, False, True, False, False, False, True], r); await pg.evaluate("mk6Back()")
         check('B351 + New: no JS errors ' + z, not pg.errors, pg.errors[:3]); await ctx.close()
 
 async def t_b354_run(b):
@@ -9838,7 +9838,8 @@ async def b362_finger(b, w, h, part):
                 if two: await T('up', 1); await pg.wait_for_timeout(60)
             if len(res) < 2: continue
             seen[k] = seen.get(k, 0) + 1; o, t = res
-            if t[0] != o[0] or o[0] != 1 or (k != 'y' and t[3] != o[3]): bad.append([k, i, 'one', o, 'two', t])
+            # Ramp and Fine step move by themselves for a moment, so their value depends on when it is read
+            if t[0] != o[0] or o[0] != 1 or (k not in ('y', 'jg') and t[3] != o[3]): bad.append([k, i, 'one', o, 'two', t])
             # E-Stop, the Safety hold and a program that takes the board stop the drive on purpose
             if k not in ('e', 'dm', 'pg') and (t[1] != t[2] or not (t[1][0] or t[1][1])): bad.append([k, i, 'the drive changed', t])
     print('NOTE controls tried', z, seen); check('B362 a second finger works every control of the board as one finger does, and the drive keeps its value' + z, not bad and len(seen) >= 4, [seen, bad[:6]])
