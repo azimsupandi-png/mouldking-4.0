@@ -1,6 +1,6 @@
 """Proves that the publish gate uses a passed check again only on exactly the same thing (tools/reuse.py). About 15 seconds; runs before every publish.
   python3 tests/gate_reuse.py"""
-import datetime, json, os, subprocess, sys, tempfile
+import contextlib, datetime, io, json, os, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.path.insert(0, 'tools')
 import gate, reuse as R
 bad = []; n = 0
@@ -50,4 +50,15 @@ eq('older than two days', pick(run(1, created_at='2026-12-26T20:00:00Z')), set()
 eq('failed later: the older pass is gone', pick(run(2, ok=False), run(1)), set()); eq('failed later in a cancelled run: gone too', pick(run(2, ok=False, conclusion='cancelled'), run(1)), set())
 eq('crashed later without a result: gone too', pick(run(2, drop=ALL, jobs={j: 'failure' for j in JOBS}), run(1)), set()); eq('passed later: counts again', pick(run(2), run(1, ok=False)), ALL)
 eq('used again by a run that did not have to run it', pick(run(2, res={'from': 1, 'at': '2026-12-28T20:00:00Z'}, jobs={}), run(1)), ALL)
+# 3 the verdict works the keys out again by itself: what doesn't belong to this app and these checks refuses the build
+k = R.keys(); os.environ['APK_SHA'] = 'S'; os.environ.pop('APK', None); os.environ.pop('GITHUB_STEP_SUMMARY', None)
+def says(change=None, **m):
+    d = tempfile.mkdtemp()
+    for c in gate.NEED:
+        x = {'name': c, 'ok': True, 'apk': 'S', 'key': k.get(c, '')}
+        if c == change: x.update(m)
+        if not (c == change and m.get('lost')): json.dump(x, open(d + '/%s.json' % c, 'w'))
+    with contextlib.redirect_stdout(io.StringIO()): return gate.verdict(d)
+eq('verdict: everything right', says(), 0); eq('verdict: a result of other check code', says('compare-3', key='old'), 1); eq('verdict: a result without a key', says('drive', key=''), 1)
+eq('verdict: a result of another APK', says('ui-2', apk='T'), 1); eq('verdict: a result that is not there', says('turn', lost=1), 1); eq('verdict: a check that failed', says('jvm', ok=False), 1)
 print('reuse: %d proofs, %d failed' % (n, len(bad))); sys.exit(1 if bad else 0)
