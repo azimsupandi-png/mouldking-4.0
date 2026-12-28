@@ -39,6 +39,8 @@ html[data-ui=light]:not(.dash) .dtpl-in .dtpl-del{color:#B3261E}
 html[data-ui=light]:not(.dash) .jc-row output{color:#8A5A00}
 html[data-ui=light]:not(.dash) .bb-h{color:#4A5260}
 html[data-ui=light]:not(.dash) .bb-h b{color:#B3261E}
+html[data-ui=light]:not(.dash) .dtpl-save input{background:#fff;border-color:#8F98A3;color:#14181D}
+html[data-ui=light]:not(.dash) .dtpl-arr .btn .ic{color:#8A5A00}
 /* 3 · menus */
 html[data-ui=light]:not(.dash) :is(.mm-pop,.lpmenu,.sq-menu){background:#fff;border-color:#C9D0D8;box-shadow:0 16px 40px rgba(20,24,29,.28)}
 html[data-ui=light]:not(.dash) :is(.mm-pop,.sq-menu) button{color:#14181D}
@@ -160,6 +162,7 @@ html[data-ui=light]:not(.dash) .gpx-trg b{color:#4A5260}
 html[data-ui=light]:not(.dash) .gpx-trg output{color:#8A5A00}
 html[data-ui=light]:not(.dash) :is(.sm-ic,.gpnote svg,.pk-ck){stroke:#8A5A00}
 html[data-ui=light]:not(.dash) .pk-btn .pk-ch{stroke:#5D6773}
+html[data-ui=light]:not(.dash) .v2-raw{background:#F4F6F8}
 /* 10 · Channels & motors, Model settings, My models, New model */
 html[data-ui=light]:not(.dash) .wr-senv{background:#F4F6F8;border-color:#D3D9E0}
 html[data-ui=light]:not(.dash) .holds .hold{color:#F3F1EA}
