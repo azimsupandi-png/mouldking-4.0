@@ -41,7 +41,14 @@ jobs:
       check: ${{ steps.reuse.outputs.check }}
       phone: ${{ steps.reuse.outputs.phone }}
     steps:
-      - uses: actions/checkout@v5
+      - id: got  # now and then the download hangs (Dec 28 2026: 30 minutes, and the whole run was lost): stop it and take it once more
+        uses: actions/checkout@v5
+        timeout-minutes: 3
+        continue-on-error: true
+        with: {fetch-depth: 0, fetch-tags: true}
+      - if: steps.got.outcome != 'success'
+        uses: actions/checkout@v5
+        timeout-minutes: 5
         with: {fetch-depth: 0, fetch-tags: true}
       - if: inputs.fault
         run: python3 tests/gate_faults.py $FAULT
@@ -100,7 +107,7 @@ jobs:
     needs: apk
     if: needs.apk.outputs.check != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -111,7 +118,14 @@ jobs:
       OLD: /tmp/old
       MK6_MIN: 1
     steps:
-      - uses: actions/checkout@v5
+      - id: got  # now and then the download hangs (Dec 28 2026: 30 minutes, and the whole run was lost): stop it and take it once more
+        uses: actions/checkout@v5
+        timeout-minutes: 3
+        continue-on-error: true
+        with: {fetch-depth: 0, fetch-tags: true}
+      - if: steps.got.outcome != 'success'
+        uses: actions/checkout@v5
+        timeout-minutes: 5
         with: {fetch-depth: 0, fetch-tags: true}
       - if: inputs.fault
         run: python3 tests/gate_faults.py $FAULT
@@ -120,11 +134,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: pack, path: /tmp/pack}
       - name: Two copies of the app, each with the files of its own published APK
+        timeout-minutes: 8
         run: |
           pip install -q playwright pillow && python -m playwright install --with-deps chromium >/dev/null
           git worktree add -q /tmp/old "$(python3 tools/gate.py base)"
           cp -r /tmp/pack/a-base/assets/. /tmp/old/app/src/main/assets/; cp -r /tmp/pack/a-MK6-Console/assets/. app/src/main/assets/
       - name: Check
+        timeout-minutes: 28  # a step that is too slow fails that job alone; a job that is too slow cancels the run
         run: |
           set -- ${{ matrix.run }}; G="python3 tools/gate.py"
           case $1 in
@@ -148,7 +164,7 @@ jobs:
     needs: apk
     if: needs.apk.outputs.phone != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -157,7 +173,14 @@ jobs:
       APK_SHA: ${{ needs.apk.outputs.sha }}
       KEYS: ${{ needs.apk.outputs.keys }}
     steps:
-      - uses: actions/checkout@v5
+      - id: got  # now and then the download hangs (Dec 28 2026: 30 minutes, and the whole run was lost): stop it and take it once more
+        uses: actions/checkout@v5
+        timeout-minutes: 3
+        continue-on-error: true
+        with: {fetch-depth: 0, fetch-tags: true}
+      - if: steps.got.outcome != 'success'
+        uses: actions/checkout@v5
+        timeout-minutes: 5
         with: {fetch-depth: 0, fetch-tags: true}
       - if: inputs.fault
         run: python3 tests/gate_faults.py $FAULT
@@ -169,6 +192,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 32
         with:
           api-level: 30
           target: google_apis
@@ -186,7 +210,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - id: got  # now and then the download hangs (Dec 28 2026: 30 minutes, and the whole run was lost): stop it and take it once more
+        uses: actions/checkout@v5
+        timeout-minutes: 3
+        continue-on-error: true
+        with: {fetch-depth: 0, fetch-tags: true}
+      - if: steps.got.outcome != 'success'
+        uses: actions/checkout@v5
+        timeout-minutes: 5
         with: {fetch-depth: 0, fetch-tags: true}
       - if: inputs.fault
         run: python3 tests/gate_faults.py $FAULT
