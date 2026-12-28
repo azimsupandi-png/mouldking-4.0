@@ -958,7 +958,8 @@ try{
     if(c.dgv!==2) d.board.forEach(function(it){if(it.g) it.g=it.g.map(function(q){return q*2})});
     var tl=(c.tilt&&typeof c.tilt==='object')?c.tilt:{};
     d.tilt={on:tl.on===true,sens:pickOf(tl.sens,[30,45,60],45),inv:tl.inv===true,all:tl.all===true,dz:Math.round(num(tl.dz,0,15,4)),ex:Math.round(num(tl.ex,0,80,0)),// build 368: a centre kept by an older build counts only if the phone was upright then; one kept on its side (367) was a quarter turn off
-      c0:(typeof tl.c0==='number'&&isFinite(tl.c0)&&Math.abs(tl.c0)<=(tl.cv===368?180:45))?Math.round(tl.c0*10)/10:null,cv:tl.cv===368?368:0};
+      c0:(typeof tl.c0==='number'&&isFinite(tl.c0)&&Math.abs(tl.c0)<=(tl.cv===368?180:45))?Math.round(tl.c0*10)/10:null};
+    if(tl.cv===368) d.tilt.cv=368;
     // Colour choices are now orange(0), red(1), yellow(2). Older saves used six: pink maps to red, yellow to yellow, the rest to orange.
     d.accent=c.accentV===3?Math.round(num(c.accent,0,5,0)):0;
     // model icon / photo (photo: small JPEG data URL)
