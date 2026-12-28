@@ -236,8 +236,8 @@ NAMES = {'plan': 'Janji dan persetujuan', 'jvm': 'Protokol hub', 'leak': 'Keboco
 def verdict(d):
     B = build(); tag = base()[2]; apk = hashlib.sha256(open(os.environ['APK'], 'rb').read()).hexdigest() if os.environ.get('APK') else os.environ.get('APK_SHA', ''); R = {}
     import reuse; K = reuse.keys()  # worked out again here: a result counts only for the app and the check as they stand in this commit
-    for f in glob.glob(d + '/**/*.json', recursive=True): x = json.load(open(f)); R[x['name']] = x
-    why = []; groups = {}
+    for f in glob.glob(d + '/**/*.json', recursive=True): x = json.load(open(f)); R[x.get('name')] = x  # keys.json has no name
+    R.pop(None, None); why = []; groups = {}
     for n in NEED:
         x = R.get(n); g = re.sub(r'-.*', '', n); s = 'tiada hasil' if not x else 'APK lain' if x['apk'] != apk else 'kod semakan lain' if n != 'plan' and x.get('key') != K[n] else '' if x['ok'] else 'GAGAL'; groups.setdefault(g, []).append(s)
         if s: why += ['%s: %s' % (n, s)] + ['    ' + str(y) for r in [x or {}] for y in (r.get('faults') or [z for q in r.get('runs', []) if not q['ok'] for z in [q['run']] + q['faults'][:6]])[:30]]

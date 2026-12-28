@@ -53,7 +53,7 @@ eq('used again by a run that did not have to run it', pick(run(2, res={'from': 1
 # 3 the verdict works the keys out again by itself: what doesn't belong to this app and these checks refuses the build
 k = R.keys(); os.environ['APK_SHA'] = 'S'; os.environ.pop('APK', None); os.environ.pop('GITHUB_STEP_SUMMARY', None)
 def says(change=None, **m):
-    d = tempfile.mkdtemp()
+    d = tempfile.mkdtemp(); json.dump(k, open(d + '/keys.json', 'w'))
     for c in gate.NEED:
         x = {'name': c, 'ok': True, 'apk': 'S', 'key': k.get(c, '')}
         if c == change: x.update(m)
