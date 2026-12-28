@@ -1,0 +1,20 @@
+/* A · the list of programs in the Light theme (Programs page only) */
+html[data-ui=light]:not(.dash) #seqCard .sq-hd b{color:#14181D}
+html[data-ui=light]:not(.dash) #seqCard :is(.sq-hd small,.sq-tx small:not(.sq-run),.sq-tpll,.sq-nl>span){color:#4A5260}
+html[data-ui=light]:not(.dash) #seqCard .sq-it{background:#fff;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) #seqCard .sq-it[aria-current=true]{background:#FFF8E1;border-color:#C99400}
+html[data-ui=light]:not(.dash) #seqCard .sq-tx b{color:#14181D}
+html[data-ui=light]:not(.dash) #seqCard .sq-ic{background:#FFF1C2}
+html[data-ui=light]:not(.dash) #seqCard .sq-ic svg{stroke:#8A5A00}
+html[data-ui=light]:not(.dash) #seqCard .sq-mo{color:#4A5260}
+html[data-ui=light]:not(.dash) #seqCard .sq-pl:disabled{background:#E3E6EA}
+html[data-ui=light]:not(.dash) #seqCard .sq-pl:disabled svg{fill:#7A848F}
+html[data-ui=light]:not(.dash) #seqCard .sq-set{background:#F4F6F8;border-color:#D3D9E0}
+html[data-ui=light]:not(.dash) #seqCard .sq-chip{background:#fff;border-color:#C9D0D8;color:#14181D}
+html[data-ui=light]:not(.dash) #seqCard .sq-chip b{color:#8A5A00}
+html[data-ui=light]:not(.dash) #seqCard .sq-chip[aria-checked=true]{border-color:#C99400;background:#FFF8E1}
+html[data-ui=light]:not(.dash) #seqCard .sq-none{color:#4A5260;border-color:#9AA3B0}
+html[data-ui=light] .sq-menu{background:#fff;border-color:#D3D9E0;box-shadow:0 16px 40px rgba(20,24,29,.22)}
+html[data-ui=light] .sq-menu button{color:#14181D}
+html[data-ui=light] .sq-menu button:active{background:rgba(0,0,0,.05)}
+html[data-ui=light] .sq-menu button.warn{color:#B3261E}

@@ -1,0 +1,19 @@
+name: Sketches of the Programs page in the Light theme (pictures only, no app change, no release)
+on:
+  push:
+    branches: [claude/project-thread-4exnfu]
+    paths: ['tests/light368/**', '.github/workflows/sketch-light368.yml']
+permissions:
+  contents: read
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null 2>&1
+          python tests/light368/shot.py
+          cd tests/light368/out && for f in *.jpg; do echo "SHOT $f $(base64 -w0 $f)"; done

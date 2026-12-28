@@ -1,0 +1,27 @@
+/* B · the bars of the block editor, and what stands in its sheets */
+html[data-ui=light] .pge:not(.pgi-p):not(.pgi-x){background:#E8EBEF;color:#14181D}
+html[data-ui=light] :is(.pge-top,.pge-foot){background:#fff;border-color:#D3D9E0}
+html[data-ui=light] .pge-ib{background:#F1F3F6;border-color:#C9D0D8;color:#14181D}
+html[data-ui=light] .pge-ib:disabled{color:#8A939E}
+html[data-ui=light] .pge-nm{background:#fff;border-color:#8F98A3;color:#14181D}
+html[data-ui=light] :is(.pge-foot,.pge-ti,.pge-wait){color:#4A5260}
+html[data-ui=light] :is(.pge-foot b,.pge-ti b,.pge-foot .ic){color:#8A5A00}
+html[data-ui=light] .pge.on .pge-foot .ic{color:#B3261E}
+html[data-ui=light] .pge-c{background:#E3E6EA;color:#14181D}
+html[data-ui=light] .pge-c i{color:#4A5260}
+html[data-ui=light] .pge-c.y{background:#127353;color:#fff}html[data-ui=light] .pge-c.y i{color:#fff}
+html[data-ui=light] .pge-c.no{color:#B3261E}
+html[data-ui=light] .pge-ws{border-color:#AEB6C0}
+html[data-ui=light] .pge :is(.blocklyToolbox,.blocklyToolboxDiv){background:#fff!important;color:#14181D!important}
+html[data-ui=light] .pge :is(.blocklyToolboxCategoryLabel,.blocklyTreeLabel){color:#14181D!important}
+html[data-ui=light] .pge .blocklyToolboxCategory.blocklyToolboxSelected{background:#FFEFB8!important}
+html[data-ui=light] .pge .blocklyWidgetDiv .blocklyMenu{background:#fff;border-color:#C9D0D8;box-shadow:0 10px 28px rgba(20,24,29,.28)}
+html[data-ui=light] .pge .blocklyWidgetDiv .blocklyMenuItem{color:#14181D}
+html[data-ui=light] .pge .blocklyWidgetDiv .blocklyMenuItemHighlight{background:#EEF1F4}
+html[data-ui=light] .pge .blocklyWidgetDiv .blocklyMenuItemDisabled{color:#6B7480}
+html[data-ui=light] .cl-k{background:#fff;border:1px solid #D3D9E0;border-radius:14px}
+html[data-ui=light] .cl-k .t{color:#14181D}html[data-ui=light] .cl-k .t small{color:#4A5260}html[data-ui=light] .cl-k .t small.w{color:#8A5A00}
+html[data-ui=light] .cl-k .cl-b:not(.pri){background:#E9ECF1;color:#14181D;border-color:#9AA3B0}
+html[data-ui=light] :is(.pgn-v label,.pgn-t,.cm-r .pgn-t){box-shadow:inset 0 0 0 1px #B9B08F}
+html[data-ui=light] .pgn-r::-webkit-slider-runnable-track{background:linear-gradient(90deg,#E0A800 var(--f,0%),#C9D0D8 var(--f,0%))}
+html[data-ui=light] .pgi-b li::marker{color:#8A5A00}

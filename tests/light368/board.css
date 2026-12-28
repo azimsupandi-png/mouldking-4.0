@@ -1,0 +1,13 @@
+/* C · the place where the blocks stand */
+html[data-ui=light] :is(.pge-ws,.pge .blocklySvg){background:#F6F8FA}
+html[data-ui=light] :is(.pgi-p.pge,.pgi-x.pge){background:#EEF1F4;border-color:#D3D9E0}
+html[data-ui=light] :is(.pgi-p,.pgi-x) svg.blocklySvg{background:none}
+html[data-ui=light] .pge .blocklyFlyoutBackground{fill:#E3E7EC!important}
+html[data-ui=light] .pge .blocklyFlyoutLabelText{fill:#3A424D!important}
+html[data-ui=light] .pge .blocklyScrollbarHandle{fill:#9AA3AE!important}
+html[data-ui=light] .pge .bk>.blocklyPath.blocklyPathSelected{stroke:#14181D!important}
+html[data-ui=light] .pge .bk.now>.blocklyPath:not(.blocklyPathSelected){stroke:#FFB000!important;filter:drop-shadow(0 0 2px #6b4500) drop-shadow(0 0 8px rgba(255,170,0,.95))!important}
+html[data-ui=light] .pge .bk.bad>.blocklyPath:not(.blocklyPathSelected){stroke:#D92F2E!important}
+html[data-ui=light] .pge .bk.off>.blocklyPath:not(.blocklyPathSelected){fill:#DDE2E8!important;stroke:#7A848F!important}
+html[data-ui=light] .pge .bk.off>:not(.blocklyPath):not(.bk){opacity:.75}
+html[data-ui=light] .pge .bk.off>.blocklyText,html[data-ui=light] .pge .bk.off>g:not(.bk):not(.fv):not(.fd) .blocklyText{fill:#2B313C!important}
