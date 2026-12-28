@@ -1,5 +1,5 @@
 {
- "build": 367,
+ "build": 368,
  "items": [
   {
    "news": "Tilt steering: the page stays",
@@ -20,6 +20,29 @@
    "news": "Easier to tap again",
    "yes": "Dec 28: \"Semak yang lain2 juga based kepada what's new\"",
    "bug": "367-touch"
+  },
+  {
+   "news": "My models with Animations Off",
+   "yes": "Dec 28: \"Sepatutnya photo1 menggunakan cincin silver yg sama dengan photo 2\"",
+   "bug": "367-rings"
+  },
+  {
+   "news": "Programs in the Light theme",
+   "yes": "Dec 28: \"Masukkan Pilihan cerah dalam 368\""
+  },
+  {
+   "news": "Tilt steering: Set centre is right",
+   "yes": "Dec 28: \"Saya mahu awak buat semakan dengan 366\"; \"Sepatutnya build baru menambah features, bukan menambahkan bug\"",
+   "bug": "367-centre"
+  },
+  {
+   "news": "Tilt steering: with the phone on its side, the needle",
+   "yes": "Dec 28: \"Saya mahu awak buat semakan dengan 366\"; \"Sepatutnya build baru menambah features, bukan menambahkan bug\"",
+   "bug": "367-centre"
+  },
+  {
+   "news": "The screen is held upright only while",
+   "yes": "Dec 28: \"Saya mahu awak buat semakan dengan 366\"; \"Sepatutnya build baru menambah features, bukan menambahkan bug\""
   }
  ],
  "looks": [],

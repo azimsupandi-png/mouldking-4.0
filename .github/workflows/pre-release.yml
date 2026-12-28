@@ -10,16 +10,21 @@ on:
         description: 'Trial: check only, publish nothing'
         type: boolean
         default: false
+      fault:
+        description: 'Proof: put old bugs back first (tests/gate_faults.py), for example all. Never publishes'
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: gate-${{ github.ref }}
+  group: gate-${{ github.ref }}-${{ (inputs.trial || inputs.fault) && github.run_id || 'publish' }}
   cancel-in-progress: true
 
 env:
-  TRIAL: ${{ inputs.trial && '1' || '' }}
+  TRIAL: ${{ (inputs.trial || inputs.fault) && '1' || '' }}
+  FAULT: ${{ inputs.fault }}
 
 jobs:
   apk:
@@ -30,6 +35,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0, fetch-tags: true}
+      - if: inputs.fault
+        run: python3 tests/gate_faults.py $FAULT
       - uses: actions/setup-java@v5
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v5
@@ -85,6 +92,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0, fetch-tags: true}
+      - if: inputs.fault
+        run: python3 tests/gate_faults.py $FAULT
       - uses: actions/setup-python@v6
         with: {python-version: '3.12'}
       - uses: actions/download-artifact@v4
@@ -127,6 +136,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0, fetch-tags: true}
+      - if: inputs.fault
+        run: python3 tests/gate_faults.py $FAULT
       - uses: actions/download-artifact@v4
         with: {name: debug, path: /tmp/debug}
       - name: Enable KVM
@@ -154,13 +165,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0, fetch-tags: true}
+      - if: inputs.fault
+        run: python3 tests/gate_faults.py $FAULT
       - uses: actions/download-artifact@v4
         with: {path: /tmp/all}
       - name: Every result there, green, and about this APK?
         env: {APK: /tmp/all/pack/MK6-Console.apk}
         run: python3 tools/gate.py verdict /tmp/all
       - name: Publish that same APK as a pre-release
-        if: ${{ success() && !inputs.trial }}
+        if: ${{ success() && !inputs.trial && !inputs.fault }}
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           B=$(tr -d '[:space:]' < BUILD)

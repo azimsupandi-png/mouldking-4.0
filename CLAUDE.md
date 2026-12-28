@@ -20,16 +20,22 @@ This repo is public: no personal details, keys or private links in files, commit
 - Text and buttons must fit at 413x924 and 393x873, upright and sideways, and at 300-320 px wide with wider letters
   than the test computer's.
 
-## Checking
-- Before every push: `python3 tools/quick_check.py` (about 10 seconds). Fix what it reports. It can't see the screen.
-- One UI test: `MK6_ONLY=t_name python tests/ui/test_ui.py`. It needs Chromium; without it, run it in GitHub Actions.
-- Every published build, small fixes too, passes all four checks, which the quick check never replaces: hub protocol
-  tests, memory-leak test, all UI tests, and the pictures of every page at every size (`tests/ui/shot_audit321.py`).
+## Working on a build
+- Each build adds quality and never lowers it. It holds only what the owner agreed to, plus fixes.
+- One branch owns the app code of a build at a time. Others hand their work over instead of building beside it.
+- A bug: first a test that fails on the build that has it, using the app as a finger does (real touches, the phone turned, other settings), then the
+  smallest fix, everywhere the same cause can be. Add it to `release/bugs.json`.
+- A fault you see but don't fix goes to the owner in plain words and into `not_checked` in `release/plan.json`. Never leave it unsaid.
+- Before every push: `python3 tools/quick_check.py` (about 10 seconds) and `python3 tools/gate.py plan`.
+- One UI test: `python3 tests/ui/gate_ui.py --only t_name`. It needs Chromium; without it, run the gate as a trial.
 
 ## Publishing
-- After every fix, publish an APK as a pre-release: put the next number in `BUILD` (one above the highest on any branch),
-  add the build to `CHANGES` in `09-extras.js`, then run the workflow `pre-release.yml` by hand on your branch.
+- One way only: the workflow `pre-release.yml`, by hand on your branch, as `release/README.md` says. It refuses a build that lost or changed
+  something it wasn't meant to. Never publish an APK by another way, and never weaken a check to get a build out.
+- Raise `BUILD` to one above the highest on any branch, and add the build to `CHANGES` in `09-extras.js` and to `release/plan.json`.
+- Don't make a workflow or check file for one build. Add to the tests that the gate runs.
 - Never push or merge to `main`, or replace the release `latest`, unless the owner asks for it. A push to `main` builds
   an APK and replaces `latest`, unless the commit message has `[skip ci]`.
 - Never publish to `mk6-console-releases`, and don't add the secret `RELEASES_TOKEN`.
-- Say what was tested only on a computer. Never say that it works on a phone or hub until the owner has tried it.
+- Report what was checked and what was not. Never say that it works on a phone or hub until the owner has tried it, and don't hand the
+  owner a list of pages to test: name only what truly needs a hub or phone.

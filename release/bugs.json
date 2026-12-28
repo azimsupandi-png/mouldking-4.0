@@ -17,5 +17,7 @@
   {"id": "365-circle", "said": "Butang Tilt drive melintang terpotong di atas dan bawah", "cause": "Seen in 364 and left", "group": "seen and left", "fixed": 366, "tests": ["t_b366_bar"]},
   {"id": "366-turn", "said": "Page Tilt steering diambil alih oleh dashboard bila telefon diputar", "cause": "323 put the lock on Tilt drive only", "group": "fixed in one place only", "fixed": 367, "tests": ["t_b367_rot", "tests/emu/rot367.py"]},
   {"id": "366-ring", "said": "Gelang kuning pada kotak Ask Claude terputus", "cause": "The sheet clips what lies outside it", "group": "a size or setting nobody looked at", "fixed": 367, "tests": ["t_b367_ring"]},
-  {"id": "367-touch", "said": "Hub 1, 2, 3, Pad dan pilihan lain sukar ditekan", "cause": "341 promised 48 px; later pages did not get it", "group": "fixed in one place only", "fixed": 367, "tests": ["t_b367_touch"]}
+  {"id": "367-touch", "said": "Hub 1, 2, 3, Pad dan pilihan lain sukar ditekan", "cause": "341 promised 48 px; later pages did not get it", "group": "fixed in one place only", "fixed": 367, "tests": ["t_b367_touch"]},
+  {"id": "367-centre", "said": "Set centre dalam 367 memberi stereng penuh bila telefon baring", "cause": "367 held the screen in one more way, and the tilt is read by the way the screen lies", "group": "a fix changed more than was asked", "fixed": 368, "tests": ["t_b368_centre"], "note": "found by the comparison with 366, not reported by the owner"},
+  {"id": "367-rings", "said": "Animations Off: kad My models kembali kepada rupa lama tanpa cincin silver", "cause": "The look of the cards stood among the movement rules, which Off switches off; nobody looked at the app with that setting", "group": "a size or setting nobody looked at", "fixed": 368, "tests": ["t_bug368_rings"]}
 ]
