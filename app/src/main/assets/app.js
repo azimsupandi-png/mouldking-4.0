@@ -3498,20 +3498,22 @@ try{
   function qShaken(){return !!SHK.on&&performance.now()-SHK.on<400}
   function gyroAny(){return !!(C.board&&C.board.some(function(o){return o.k==='st'&&o.gy}))}
   function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&PGE.see&&PGE.see.tilt)))}catch(e){}} }
-  /* Build 367 (Azim: "lock page tilt steering tidak berfungsi. Dashboard landscape ambil alih bila phone diputar"): the lock of build 323
-     was on the Tilt drive page only. The screen now stays as it is while the phone itself is the control: the Tilt steering page is in
-     view, a finger holds a control that tilting steers, a program that reads the phone's tilt runs, or Tilt drive is open. It is
-     given back to the phone as soon as none of them holds. The Tilt steering page exists upright only, so with the board
-     showing sideways nothing is locked until the phone is upright again. */
-  var ROT={on:false};
-  function tiltHold(x){BD_TILT.cur=x;rotSync()}
-  function rotWant(){
-    if(typeof MIC!=='undefined'&&MIC&&MIC.tilt) return true;
-    if(typeof V2!=='undefined'&&V2&&V2.v==='m-tilt'&&!R2.classList.contains('dash')) return true;
-    if(BD_TILT.cur&&(BD_TILT.cur.st?TILT.has:tiltActive())) return true;
-    return !!(S.play&&S.play.pg&&S.play.pg.tilt);
+  /* Build 368 (Azim: "lock page tilt steering tidak berfungsi. Dashboard landscape ambil alih bila phone diputar"): while the Tilt steering
+     page is in view the screen stays upright, and it is given back to the phone as soon as the page is left. Only this page, and nothing
+     else: 367 also held the screen while a stick was touched and while a program ran, and was wrong about which way the phone lay.
+     The page exists upright only, so opened while the board shows sideways it waits until the phone is upright. */
+  var ROT={on:false,ang:0};
+  function rotSync(){
+    var w=typeof V2!=='undefined'&&!!V2&&V2.v==='m-tilt'&&!R2.classList.contains('dash');
+    if(w!==ROT.on){ROT.on=w;ROT.ang=0;if(NB&&NB.orient){try{NB.orient(w?'tall':'auto')}catch(e){}}}
+    if(w&&TILT.has&&Math.hypot(TILT.g[0],TILT.g[1])>=3) ROT.ang=rotAng(ROT.ang);
   }
-  function rotSync(){var w=rotWant();if(w===ROT.on) return;ROT.on=w;if(NB&&NB.orient){try{NB.orient(w?'lock':'auto')}catch(e){}}}
+  // Which way Android would turn the board for the way the phone lies now: 0 upright, 90 or 270 on its side (as Android, not before the
+  // phone is well past the middle). The held page reads the tilt that way, so its needle and Set centre are what the board does in the same hold.
+  function rotAng(now){
+    var d=Math.atan2(TILT.g[0],TILT.g[1])*180/Math.PI,q=now===90?90:now===270?-90:0;
+    return Math.abs(d)>135||Math.abs(d-q)<=67?now:Math.abs(d)<45?0:d>0?90:270;
+  }
   if(typeof window.addEventListener==='function'){
     window.addEventListener('devicemotion',function(e){
       var a=e&&e.accelerationIncludingGravity;
@@ -3521,11 +3523,13 @@ try{
   }
   function tiltAngle(){
     var ang=0;
-    if(TILT.ang!==null&&TILT.ang!==undefined) ang=+TILT.ang;
+    if(ROT.on) ang=ROT.ang;
+    else if(TILT.ang!==null&&TILT.ang!==undefined) ang=+TILT.ang;
     else try{ang=(typeof screen!=='undefined'&&screen.orientation&&screen.orientation.angle)||window.orientation||0}catch(e){}
     ang=((ang%360)+360)%360;
     var gx=TILT.g[0], gy=TILT.g[1], sx, sy;
-    if(ang===90){sx=gy;sy=-gx}else if(ang===180){sx=-gx;sy=-gy}else if(ang===270){sx=-gy;sy=gx}else{sx=gx;sy=gy}
+    // build 368: 90 and 270 were each other's (half a turn off), so a centre set upright gave full steering with the phone sideways
+    if(ang===90){sx=-gy;sy=gx}else if(ang===180){sx=-gx;sy=-gy}else if(ang===270){sx=gy;sy=-gx}else{sx=gx;sy=gy}
     if(Math.hypot(sx,sy)<3) return null;
     return Math.atan2(sx,sy)*180/Math.PI;
   }
@@ -4090,7 +4094,7 @@ try{
     if(pv) toast('Preview on the screen only. The hub is not connected, so nothing moves.',3500);
     S.play={preview:pv,rec:rec,start:performance.now()+((opts&&opts.delay)||0)*1000-((opts&&opts.from)||0),idx:0,seq:(opts&&opts.seq)||null,tl:(opts&&opts.tl)||null,rid:(opts&&opts.rid)||null,fr:!!(opts&&opts.fr),own:null,pg:opts&&opts.pg?pgNew(opts.pg,opts.speed):null,test:(opts&&opts.test)||null,loop:opts&&opts.loop!==undefined?!!opts.loop:undefined,reps:(opts&&opts.reps)||1};
     if(S.play.pg) S.play.own=pgOwn(S.play.pg);
-    if(S.play.pg&&S.play.pg.tilt){tiltNative();rotSync()}
+    if(S.play.pg&&S.play.pg.tilt) tiltNative();
     if(S.play.pg&&S.play.pg.sen.length) LG.nextAt=0; // from now on the hub is asked five times a second
     paintRec();syncLock();
   }
@@ -4101,7 +4105,7 @@ try{
     var p0=S.play;runNote(p0,why||['you','you stopped it']);
     if(p0.pg) p360End(p0,why&&why[0]==='ok');
     var hadTilt=S.play.pg&&S.play.pg.tilt;if(S.play.pg) S.play.pg.turns.forEach(pgTurnOff);
-    S.play=null;recAt=0;pgBar();if(hadTilt){tiltNative();rotSync()}
+    S.play=null;recAt=0;pgBar();if(hadTilt) tiltNative();
     if(zero==='own'){for(var z in p0.own){z=+z;unlockCh(z);setT(z,0,false,true);rt.o[z]=0}}
     else if(zero){zeroAll();if(p0.fr&&S.connected) lkArm()}
     paintRec();syncLock();
@@ -5532,14 +5536,14 @@ try{
     };
     jp.addEventListener('pointerdown',function(e){
       pid=e.pointerId;geo=null;try{jp.setPointerCapture(e.pointerId)}catch(_){}
-      if(tiltOk){TILT.zero=null;tiltHold(it)}
+      if(tiltOk){TILT.zero=null;BD_TILT.cur=it}
       kn.classList.remove('rest');jmove(e)});
     jp.addEventListener('pointermove',function(e){if(e.pointerId===pid) jmove(e)});
     var jend=function(e){
       if(e.pointerId!==pid) return;
       if(jq){var q0=jq;jq=null;jstep(q0)}
       pid=null;
-      if(tiltOk&&BD_TILT.cur===it) tiltHold(null);
+      if(tiltOk&&BD_TILT.cur===it) BD_TILT.cur=null;
       if(hold) return;
       kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);stkEnd(jse,0);
     };
@@ -8843,7 +8847,7 @@ try{
           if(S.estop||plk(it)) return;
           e.preventDefault();try{sk.setPointerCapture(e.pointerId)}catch(_){}
           delete RAMP[sc];sAng=wIn(it,rt.t[sc])/100*srg;sPrev=sAt(e);sDrag=true;sk.classList.add('drag');w.slast=wIn(it,rt.t[sc]);
-          if(it.gy&&TILT.has){TILT.zero=null;sGy.last=0;tiltHold(sGy)}
+          if(it.gy&&TILT.has){TILT.zero=null;sGy.last=0;BD_TILT.cur=sGy}
         });
         sk.addEventListener('pointermove',function(e){
           if(!sDrag||S.estop||plk(it)||BD_TILT.cur===sGy) return;
@@ -8856,7 +8860,7 @@ try{
         });
         ['pointerup','pointercancel'].forEach(function(ev){sk.addEventListener(ev,function(){
           if(!sDrag) return;
-          sDrag=false;sk.classList.remove('drag');if(BD_TILT.cur===sGy) tiltHold(null);
+          sDrag=false;sk.classList.remove('drag');if(BD_TILT.cur===sGy) BD_TILT.cur=null;
           if(!it.hold&&!S.estop&&!plk(it)&&rt.t[sc]!==0) RAMP[sc]={t0:performance.now(),from:rt.t[sc],to:0,d:0.25};
         })});
         sk.addEventListener('contextmenu',function(e){e.preventDefault()});
@@ -9122,7 +9126,7 @@ try{
             var nv=cur+e*(it.tr||40)*dt;
             if(it.tp!==0&&cur!==0&&Math.sign(nv)!==Math.sign(cur)){nv=0;trn.hold=.5;feedback('tap')}
             nv=Math.max(-lim,Math.min(lim,nv));setT(c,Math.round(nv*sg),true)};
-          r.addEventListener('pointerdown',function(){w.drag=true;if(C.tilt.all&&tiltActive()){TILT.zero=null;tiltHold(tsl)}
+          r.addEventListener('pointerdown',function(){w.drag=true;if(C.tilt.all&&tiltActive()){TILT.zero=null;BD_TILT.cur=tsl}
             if(trn){var n=performance.now();if(n-trn.lastTap<320){setT(c,0,true);feedback('tap')}trn.lastTap=n;trn.t=n;trn.hold=0;if(!trn.tm) trn.tm=setInterval(trStep,40)}});
           r.addEventListener('input',function(){
             noteInput();
@@ -9134,7 +9138,7 @@ try{
           });
           var rel=function(){
             w.drag=false;
-            if(BD_TILT.cur===tsl) tiltHold(null);
+            if(BD_TILT.cur===tsl) BD_TILT.cur=null;
             if(trn){r.value='0';return}
             if(!it.hold&&!plk(it)&&!(refs[c]&&refs[c].locked)){r.value=String(Math.round(balV2K(it,0)));setT(c,0,true)}
           };
@@ -13724,7 +13728,8 @@ return API;
     var s=micTiltSlot();if(s<0) return;micSetClose();
     MIC.slot=s;MIC.zero=null;
     if(NB&&NB.tilt){try{NB.tilt(true)}catch(e){}}
-    // build 323: the screen stays as it is (upright or sideways) while Tilt drive is open; X gives rotation back (rotSync, below)
+    // build 323: the screen stays as it is (upright or sideways) while Tilt drive is open; X gives rotation back
+    if(NB&&NB.orient){try{NB.orient('lock')}catch(e){}}
     var o=micPage('micTilt','Tilt drive',hubLabel(s)+' \u00b7 tilt the phone to drive. Hold it flat to stop.');
     o.querySelector('.mic-x').addEventListener('click',micTiltClose);
     // build 324 (Azim: no setting for motor A, B and the servo while tilting): a gear button beside the X opens Tilt setting
@@ -13748,7 +13753,7 @@ return API;
     if(miSv(s).n>=0){var sb=document.createElement('div');sb.className='mic-val';sb.innerHTML='<i></i><b class="y" data-o="v">0%</b>';sb.querySelector('i').textContent='SERVO '+miSvName(miSv(s).n);w.querySelector('.mic-side').appendChild(sb)}
     var rad=w.querySelector('.mic-rad'),ht=Math.max(140,Math.min(230,innerHeight-micTop()-62));rad.style.width=rad.style.height=ht+'px';
     w.querySelector('.mic-flat').addEventListener('click',function(){if(TILT.has){MIC.zero=micGrav();feedback('ok');toast('Flat is here now.')}});
-    MIC.tilt=o;rotSync();micPaintBtns();
+    MIC.tilt=o;micPaintBtns();
     MIC.tt=setInterval(micTiltStep,50);
   }
   function micTiltStep(){
@@ -13826,7 +13831,7 @@ return API;
     var s=MIC.slot;if(s>=0) miMixSet('miTilt',s*PER,s*PER+1,0,0);
     MIC.tilt.remove();MIC.tilt=null;MIC.slot=-1;micPaintBtns();
     try{tiltNative()}catch(e){}
-    rotSync();
+    if(NB&&NB.orient){try{NB.orient('auto')}catch(e){}}
     return true;
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden) micTiltClose()});
@@ -14032,6 +14037,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:368,items:[["new","Programs in the Light theme: the list, the settings and the block editor are light too, so every name and title is easy to read. The Dark theme looks as before."],["fix","Tilt steering: Set centre is right in every hold. A centre set upright, or on its side in build 367, gave full steering as soon as you held the joystick with the phone sideways."],["fix","Tilt steering: with the phone on its side, the needle on the page now shows what the board will do. In build 367 it said 100% left."],["better","The screen is held upright only while the Tilt steering page is open. In build 367 it was also held while you touched a tilt control and while a program that reads the tilt ran. That is gone."]]},
     {b:367,items:[["fix","Tilt steering: the page stays as it is when you turn or tilt the phone. Before, the sideways board took its place. Back or another tab gives the screen back to the phone."],["fix","The screen also stays as it is while a program that reads the phone's tilt or shake runs. Stop gives it back."],["fix","Ask Claude: the yellow ring round the text box is whole on every side."],["fix","Easier to tap again: Hub 1, 2, 3 on Home, Pad 1 and 2, the ready patterns of an empty program and the rows of choices have a touch area of 48 px, as build 341 promised. They look the same."]]},
     {b:366,items:[["fix","Drive held sideways with a Mi hub: the round Tilt drive button in the top bar is a whole circle again, no longer cut at its top and bottom."]]},
     {b:365,items:[["new","Programs: + New, Ask Claude. Write what the model should do, and MK6 copies it with your ports and the block list. Paste it in your own Claude app, copy the answer, come back and tap Paste. You check the blocks first; Play is there only after Keep. MK6 needs no Claude login or key."],["new","Programs: the menu of a program has Change with Claude. The changed one is saved as a new program, and the old one stays."]]},

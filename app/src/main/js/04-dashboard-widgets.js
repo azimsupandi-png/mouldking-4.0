@@ -1352,7 +1352,7 @@
           if(S.estop||plk(it)) return;
           e.preventDefault();try{sk.setPointerCapture(e.pointerId)}catch(_){}
           delete RAMP[sc];sAng=wIn(it,rt.t[sc])/100*srg;sPrev=sAt(e);sDrag=true;sk.classList.add('drag');w.slast=wIn(it,rt.t[sc]);
-          if(it.gy&&TILT.has){TILT.zero=null;sGy.last=0;tiltHold(sGy)}
+          if(it.gy&&TILT.has){TILT.zero=null;sGy.last=0;BD_TILT.cur=sGy}
         });
         sk.addEventListener('pointermove',function(e){
           if(!sDrag||S.estop||plk(it)||BD_TILT.cur===sGy) return;
@@ -1365,7 +1365,7 @@
         });
         ['pointerup','pointercancel'].forEach(function(ev){sk.addEventListener(ev,function(){
           if(!sDrag) return;
-          sDrag=false;sk.classList.remove('drag');if(BD_TILT.cur===sGy) tiltHold(null);
+          sDrag=false;sk.classList.remove('drag');if(BD_TILT.cur===sGy) BD_TILT.cur=null;
           if(!it.hold&&!S.estop&&!plk(it)&&rt.t[sc]!==0) RAMP[sc]={t0:performance.now(),from:rt.t[sc],to:0,d:0.25};
         })});
         sk.addEventListener('contextmenu',function(e){e.preventDefault()});
@@ -1631,7 +1631,7 @@
             var nv=cur+e*(it.tr||40)*dt;
             if(it.tp!==0&&cur!==0&&Math.sign(nv)!==Math.sign(cur)){nv=0;trn.hold=.5;feedback('tap')}
             nv=Math.max(-lim,Math.min(lim,nv));setT(c,Math.round(nv*sg),true)};
-          r.addEventListener('pointerdown',function(){w.drag=true;if(C.tilt.all&&tiltActive()){TILT.zero=null;tiltHold(tsl)}
+          r.addEventListener('pointerdown',function(){w.drag=true;if(C.tilt.all&&tiltActive()){TILT.zero=null;BD_TILT.cur=tsl}
             if(trn){var n=performance.now();if(n-trn.lastTap<320){setT(c,0,true);feedback('tap')}trn.lastTap=n;trn.t=n;trn.hold=0;if(!trn.tm) trn.tm=setInterval(trStep,40)}});
           r.addEventListener('input',function(){
             noteInput();
@@ -1643,7 +1643,7 @@
           });
           var rel=function(){
             w.drag=false;
-            if(BD_TILT.cur===tsl) tiltHold(null);
+            if(BD_TILT.cur===tsl) BD_TILT.cur=null;
             if(trn){r.value='0';return}
             if(!it.hold&&!plk(it)&&!(refs[c]&&refs[c].locked)){r.value=String(Math.round(balV2K(it,0)));setT(c,0,true)}
           };

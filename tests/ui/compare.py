@@ -27,9 +27,9 @@ def state():
     cfg = {'layout': 'board', 'hubs': [0, 1, 2] if hub in ('off', 'mk', 'mi') else [0, 1, -1] if hub == 'lego' else [0, -1, -1], 'hubT': T, 'dgv': 2, 'board': BOARD, 'seq': SEQ, 'rec': REC, 'tilt': {'on': True}}
     if hub in ('mi', 'c1', 'lego'): cfg['hubA'] = [{'a': 'C4:7F:51:00:00:0%d' % i, 'n': n} for i, n in enumerate(['Mibot', 'Mibot', 'Mi_Builder_C1B'] if hub == 'mi' else ['Mi_Builder_C1B', '', ''] if hub == 'c1' else ['Technic Hub', 'City hub', ''])]
     return {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Crane', 'cfg': cfg}, {'id': 'm2', 'name': 'Truck', 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [6, 6, 6], 'board': [], 'dgv': 2}}], 'prefs': {'seen': True, 'anim': 'off', 'ui': theme}}
-INIT = G['STUB'] + "localStorage.setItem('mk6v2'," + json.dumps(json.dumps(state())) + ");localStorage.setItem('mk6guide','1');" + """
+INIT = G['STUB'] + "localStorage.clear();localStorage.setItem('mk6v2'," + json.dumps(json.dumps(state())) + ");localStorage.setItem('mk6guide','1');" + """
 MK6Bridge.orient=function(){};MK6Bridge.hallConfig=function(){};MK6Bridge.send=function(){};window.__hi=%s;MK6Bridge.hubInfo=function(){return JSON.stringify(__hi)};
-(function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647}})();
+(function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647};if(window.crypto) crypto.getRandomValues=function(a){for(var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256);return a}})();
 window.open=function(){};HTMLAnchorElement.prototype.click=function(){};HTMLInputElement.prototype.showPicker=function(){};
 addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}.toast,#toast{visibility:hidden!important}';document.head.appendChild(s)});
 window.__q='button,a[href],input,select,textarea,summary,label,[role=button],[role=tab],[role=switch],[role=slider],[role=radio],[onclick],.bdw,.v2-mcard';
