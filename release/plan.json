@@ -1,0 +1,28 @@
+{
+ "build": 367,
+ "items": [
+  {
+   "news": "Tilt steering: the page stays",
+   "yes": "Dec 28: \"lock page tilt steering tidak berfungsi. Dashboard landscape ambil alih bila phone diputar\"",
+   "bug": "366-turn"
+  },
+  {
+   "news": "The screen also stays as it is while a program",
+   "yes": "Dec 28: \"Semak yang lain2 juga based kepada what's new\"",
+   "bug": "366-turn"
+  },
+  {
+   "news": "Ask Claude: the yellow ring",
+   "yes": "Dec 28: \"gelang kuning terputus\"",
+   "bug": "366-ring"
+  },
+  {
+   "news": "Easier to tap again",
+   "yes": "Dec 28: \"Semak yang lain2 juga based kepada what's new\"",
+   "bug": "367-touch"
+  }
+ ],
+ "looks": [],
+ "retired": [],
+ "not_checked": []
+}

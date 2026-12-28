@@ -1,0 +1,25 @@
+#!/bin/bash
+# The emulator part of the publish gate. gate.sh turn|drive NEW.apk BASE.apk ; results go to /tmp/res through tools/gate.py
+set -u; W=$1; NEW=$2; BASE=$3; P=com.azimsupandi.mk6console; G="python3 tools/gate.py"
+put() { adb uninstall $P >/dev/null 2>&1; adb install -r "$1" >/dev/null || { sleep 10; adb install -r "$1"; }; }
+if [ "$W" = drive ]; then
+  for t in 1 2; do
+    put "$BASE"; timeout 330 python3 tests/emu/use368.py before 30 | grep -v ^SHOT | tee /tmp/use-a.txt
+    put "$NEW"; timeout 330 python3 tests/emu/use368.py after 30 | grep -v ^SHOT | tee /tmp/use-c.txt
+    $G drive /tmp/use-a.txt /tmp/use-c.txt && break; [ $t = 1 ] && echo "== once more"
+  done; exit 0
+fi
+# a backup with model photos is 3 MB: written, listed and read back the same, twice the same day
+B=0; put "$NEW"
+for i in 1 2; do
+  adb logcat -c; adb shell am start -W -n $P/.MainActivity --ez mk6_bktest true >/dev/null; for k in $(seq 40); do sleep 1; adb logcat -d -s MK6TEST:I | grep -q ': done' && break; done
+  adb logcat -d -s MK6TEST:I | tee /tmp/bk.txt | tail -6; { grep -q first=true /tmp/bk.txt && grep -q second=true /tmp/bk.txt && grep -q readback=same /tmp/bk.txt; } || B=1; adb shell am force-stop $P
+done; $G result backup $B
+# turning the phone; bugs whose test is this file must also fail on the build before
+R=1; for t in 1 2; do put "$NEW"; timeout 400 python3 tests/emu/rot367.py after 30 | grep -v ^SHOT; R=${PIPESTATUS[0]}; [ "$R" = 0 ] && break; echo "== once more"; done
+if [ "$R" = 0 ] && python3 -c "
+import sys; sys.path.insert(0, 'tools'); import gate; b = gate.base()[0]
+sys.exit(0 if any(y['fixed'] > b and any('rot367' in t for t in y['tests']) for y in gate.load('release/bugs.json', [])) else 1)"; then
+  put "$BASE"; timeout 400 python3 tests/emu/rot367.py after 30 | grep -v ^SHOT; [ "${PIPESTATUS[0]}" = 0 ] && { echo "REFUSED: the turning test passes on the build before too"; R=9; }
+fi
+$G result turn $R; exit 0
