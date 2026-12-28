@@ -1,0 +1,141 @@
+"""Build 368 (Azim: "Bukankah awak akan buat ujian semakan visual dengan build 366?"): the build before and this one, side by side.
+Every page, and everything a tap on it opens (sheets, menus, the board, the block editor), is brought to the same state in both,
+with the same clock and no animation. Compared: every pixel, what a finger hits (a grid of 7 px over the whole screen), and how
+far each part scrolls. Any difference that is not in tests/ui/compare_allow.json is a fault.
+usage: OLD=<root of the build before> python tests/ui/compare.py <size> <dark|light> <off|mk|mi|c1|lego> [first letters of pages]"""
+import asyncio, base64, io, json, os, re, sys
+from playwright.async_api import async_playwright
+from PIL import Image, ImageChops
+HERE = os.path.dirname(os.path.abspath(__file__)); NEW = os.environ.get('NEW', os.path.dirname(os.path.dirname(HERE))); OLD = os.environ['OLD']
+OUT = os.environ.get('OUT', os.path.join(HERE, 'shots')); os.makedirs(OUT, exist_ok=True)
+src = open(os.path.join(HERE, 'test_ui.py'), encoding='utf-8').read(); G = {}; exec(src[src.index('STUB = """'):src.index('RESULTS = []')], G)
+SIZE = {'oppo': (413, 924), 'redmi': (393, 873), 'narrow': (310, 690), 'oppo-side': (924, 413), 'redmi-side': (873, 393), 'narrow-side': (690, 310)}
+size, theme, hub = sys.argv[1:4]; W, H = SIZE[size]; TAG = '%s-%s-%s' % (size, theme, hub)
+PAGES = ['home', 'drive', 'models', 'settings', 'tpl', 'medit', 'm-ch', 'h-prob', 'h-help', 'h-wire', 'h-cal', 'h-wck', 'h-diag', 'h-hubs', 'd-rec', 'd-seq', 'd-qa',
+         's-disp', 's-saf', 's-snd', 's-hub', 's-vib', 's-bat', 's-abt', 'safety', 'backup', 'm-tilt', 'm-pad']
+if W > H: PAGES = ['drive', 'home', 'd-seq', 'm-tilt']  # sideways the app always shows the board
+if len(sys.argv) > 4: PAGES = [p for p in PAGES if p in sys.argv[4].split(',')]
+PG = {'s': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'for', 's': [{'t': 'mot', 'c': 0, 'p': 60}, {'t': 'wait', 'd': 1}, {'t': 'mot', 'c': 1, 'p': -40}, {'t': 'wait', 'd': 2}]}]}]}
+SEQ = [{'id': 'a1', 'name': 'Patrol', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}, 'pg': PG}, {'id': 'a2', 'name': 'Empty', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}}]
+REC = [{'id': 'r1', 'name': 'Lap', 't': 1766800000000, 'dur': 4000, 'ev': [[0, 0, 50], [1500, 1, -40], [3000, 0, 0], [3900, 1, 0]]}]
+BOARD = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'lbl': 'Drive'}, {'k': 'f', 'c': 0, 'w': 1, 'lbl': 'Left wheel'}, {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'sw': 1}, {'k': 'n', 'c': 1, 'w': 1}, {'k': 'pd', 'c': 0, 'w': 1}, {'k': 'dp', 'c': 0, 'd': 1, 'w': 1}, {'k': 'b', 'c': 0, 'w': 1}, {'k': 'st', 'c': 1, 'w': 1, 'gy': 1}]
+T = {'off': [6, 40, 6], 'mk': [6, 40, 6], 'mi': [30, 30, 31], 'c1': [31, 6, 6], 'lego': [50, 51, 6]}[hub]
+MI = '{mi:1,mv:12270,bat:84,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}'; C1 = '{mi:1,c1:1,mv:7400,bat:80,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,25]}'
+LG = '{lego:1,bat:78,rssi:-60,dev:[47,46,47,37],spd:[0,0,0,0],pos:[0,12,0,null],stall:[0,0,0,0],btn:0,tilt:[3,-2],tip:0,sen:[null,null,null,[9,120]],al:[0,0,0,0],mv:7698,ma:120,tc:31,abs:[0,0,0,0]}'
+INFO = {'off': '[]', 'mk': '[]', 'mi': '[%s,%s,%s]' % (MI, MI, C1), 'c1': '[%s]' % C1, 'lego': '[%s,%s]' % (LG, LG.replace('47,46,47,37', '46,46').replace('-60', '-70'))}[hub]
+def state():
+    cfg = {'layout': 'board', 'hubs': [0, 1, 2] if hub in ('off', 'mk', 'mi') else [0, 1, -1] if hub == 'lego' else [0, -1, -1], 'hubT': T, 'dgv': 2, 'board': BOARD, 'seq': SEQ, 'rec': REC, 'tilt': {'on': True}}
+    if hub in ('mi', 'c1', 'lego'): cfg['hubA'] = [{'a': 'C4:7F:51:00:00:0%d' % i, 'n': n} for i, n in enumerate(['Mibot', 'Mibot', 'Mi_Builder_C1B'] if hub == 'mi' else ['Mi_Builder_C1B', '', ''] if hub == 'c1' else ['Technic Hub', 'City hub', ''])]
+    return {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Crane', 'cfg': cfg}, {'id': 'm2', 'name': 'Truck', 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [6, 6, 6], 'board': [], 'dgv': 2}}], 'prefs': {'seen': True, 'anim': 'off', 'ui': theme}}
+INIT = G['STUB'] + "localStorage.setItem('mk6v2'," + json.dumps(json.dumps(state())) + ");localStorage.setItem('mk6guide','1');" + """
+MK6Bridge.orient=function(){};MK6Bridge.hallConfig=function(){};MK6Bridge.send=function(){};window.__hi=%s;MK6Bridge.hubInfo=function(){return JSON.stringify(__hi)};
+(function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647}})();
+window.open=function(){};HTMLAnchorElement.prototype.click=function(){};HTMLInputElement.prototype.showPicker=function(){};
+addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}.toast,#toast{visibility:hidden!important}';document.head.appendChild(s)});
+window.__q='button,a[href],input,select,textarea,summary,label,[role=button],[role=tab],[role=switch],[role=slider],[role=radio],[onclick],.bdw,.v2-mcard';
+window.__nm=function(e){return (e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/)[0]:''))+'['+((e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\\s+/g,' ').slice(0,22))+']'};
+window.__hits=function(){var o=[];for(var y=3;y<innerHeight;y+=7) for(var x=3;x<innerWidth;x+=7){var t=document.elementFromPoint(x,y);t=t&&t.closest(__q);o.push(t?__nm(t):'')}return o};
+window.__scr=function(){var o=[];document.querySelectorAll('*').forEach(function(e){if(!e.clientHeight||e.closest('svg')) return;var s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowX+s.overflowY)||e===document.scrollingElement){var a=e.scrollWidth-e.clientWidth,b=e.scrollHeight-e.clientHeight;if(/(auto|scroll)/.test(s.overflowX)&&a>0||b>0) o.push(__nm(e).split('[')[0]+' '+(/(auto|scroll)/.test(s.overflowX)?a:0)+','+b)}});return o};
+/* what can be tapped now, on top; one or two of each kind */
+window.__can=function(inSheet){var o=[],n={},root=inSheet?[].slice.call(document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,[role=dialog]')).filter(function(e){return e.getClientRects().length}).pop():document;if(!root) return o;
+ [].slice.call(root.querySelectorAll('button,summary,[role=button],[role=tab],select,textarea,input[type=text],.v2-mcard,.bdw-chip.tap')).forEach(function(e,i){if(!e.getClientRects().length||e.disabled||e.closest('.v2-nav')&&document.documentElement.dataset.v!=='home') return;
+  if(!inSheet&&e.closest('.v2-scr')&&e.closest('.v2-scr').hidden) return;var k=(e.id||'')+(typeof e.className==='string'?e.className.replace(/\\b(on|sel|used)\\b/g,''):'')+(e.parentElement.className||'');if(e.id?0:(n[k]=(n[k]||0)+1)>2) return;e.dataset.cmp=i;o.push([i,__nm(e)])});return o};
+""" % INFO
+ALLOW = json.load(open(os.path.join(HERE, 'compare_allow.json'))) if os.path.exists(os.path.join(HERE, 'compare_allow.json')) else []
+found = {}; count = [0, 0]
+async def opn(b, root):
+    ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True, is_mobile=True, color_scheme=theme, timezone_id='UTC')
+    pg = await ctx.new_page(); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)[:160])); pg.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
+    await pg.clock.install(time='2026-12-28T08:00:00Z'); await pg.add_init_script(INIT)
+    await pg.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+    pg.root = root; return ctx, pg
+async def start(pg):
+    await pg.goto('file://' + pg.root + '/app/src/main/assets/index.html?mk6test')
+    for i in range(20):
+        await pg.clock.run_for(500)
+        if await pg.evaluate('window.mk6Ready===true'): break
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
+    if hub != 'off': await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')")
+    await pg.clock.run_for(1500)
+async def both(P, f): return await asyncio.gather(*[f(p) for p in P])
+def small(im): im = im.convert('RGB'); im.thumbnail((1000, 1000)); q = io.BytesIO(); im.save(q, 'JPEG', quality=60); return q.getvalue()
+def note(kind, where, what, pics=None):
+    line = '%s | %s | %s' % (kind, where, what)
+    for a in ALLOW:
+        if re.search(a['match'], line): count[1] += 1; return
+    k = kind + re.sub(r'\d+', '#', what); found.setdefault(k, []).append(where)
+    if len(found[k]) > 2: return
+    print('DIFF', TAG, line, flush=True)
+    if pics:
+        a, c = pics; im = Image.new('RGB', (a.width * 2 + 10, max(a.height, c.height)), '#f0f'); im.paste(a, (0, 0)); im.paste(c, (a.width + 10, 0))
+        f = '%s-%s.jpg' % (TAG, re.sub(r'[^\w]+', '_', where)[:80]); open(os.path.join(OUT, f), 'wb').write(small(im))
+def differ(a, c):
+    d = ImageChops.difference(*(Image.open(io.BytesIO(x)).convert('RGB') for x in (a, c))).convert('L').point(lambda v: 255 if v > 12 else 0); return d.histogram()[255] > 6
+async def look(P, where):
+    count[0] += 1
+    a, c = await both(P, lambda p: p.screenshot(type='png'))
+    for i in range(2):  # a clock, a battery or a graph can be a moment later in one of the two: give both more time before it counts
+        if a == c or not differ(a, c): break
+        await both(P, lambda p: p.clock.run_for(2500)); a, c = await both(P, lambda p: p.screenshot(type='png'))
+    if a != c:
+        A, C = (Image.open(io.BytesIO(x)).convert('RGB') for x in (a, c)); d = ImageChops.difference(A, C).convert('L').point(lambda v: 255 if v > 12 else 0); bx = d.getbbox()
+        if bx and d.histogram()[255] > 6: note('LOOK', where, '%d px differ in %s' % (d.histogram()[255], bx), (A, C))
+    h = await both(P, lambda p: p.evaluate('__hits()'))
+    if h[0] != h[1]:
+        ch = {}; nx = len(range(3, W, 7))
+        for i, (x, y) in enumerate(zip(*h)):
+            if x != y: ch.setdefault((x or 'nothing', y or 'nothing'), []).append((3 + i % nx * 7, 3 + i // nx * 7))
+        for (x, y), at in ch.items(): note('TAP', where, '%s now %s, %d places at %s' % (x, y, len(at), at[0]))
+    s = await both(P, lambda p: p.evaluate('__scr()'))
+    if s[0] != s[1]: note('SCROLL', where, '%s now %s' % ([x for x in s[0] if x not in s[1]], [x for x in s[1] if x not in s[0]]))
+async def step(P, js, arg=None, ms=900):
+    async def f(p):
+        try: r = await p.evaluate(js, arg)
+        except Exception as e: r = 'ERR ' + str(e)[:100]
+        await p.clock.run_for(ms); return r
+    return await both(P, f)
+SIG = "(()=>[document.documentElement.dataset.v,document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,[role=dialog]').length,document.querySelectorAll('*').length].join())()"
+CLICK = "i=>{const e=document.querySelector('[data-cmp=\"'+i+'\"]');if(!e||!e.getClientRects().length) return 0;e.scrollIntoView({block:'center'});if(e.matches('textarea,input,select')) e.focus();else{const r=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,composed:true,pointerId:9,pointerType:'touch',isPrimary:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,button:0};['pointerdown','pointerup'].forEach(t=>e.dispatchEvent(new PointerEvent(t,o)));e.click()}return 1}"
+HOLD = "i=>{const e=document.querySelector('[data-cmp=\"'+i+'\"]');if(!e) return 0;const r=e.getBoundingClientRect();e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:9,pointerType:'touch',isPrimary:true,clientX:r.left+20,clientY:r.top+12}));return 1}"
+UP = "()=>{document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:9,pointerType:'touch'}))}"
+async def page_to(P, v): await step(P, "v=>{document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove());mk6Go(v);scrollTo(0,0)}", v)
+async def run_page(b, v):
+    C = [await opn(b, r) for r in (OLD, NEW)]; P = [x[1] for x in C]
+    try:
+        await both(P, start); await page_to(P, v); await look(P, v)
+        for k in range(1, 9):
+            m = await step(P, "()=>{const s=document.scrollingElement,y=s.scrollTop;s.scrollTop+=innerHeight*.7;return s.scrollTop!==y}", ms=200)
+            if not m[1]: break
+            await look(P, v + ' scroll %d' % k)
+        await step(P, "()=>{document.querySelectorAll('details').forEach(d=>{if(d.closest('.v2-scr:not([hidden])')) d.open=true});scrollTo(0,0)}"); await look(P, v + ' unfolded')
+        can = await step(P, '__can(false)', ms=50)
+        if can[0] != can[1]: note('PARTS', v, 'different buttons: %s' % [x for x in can[1] if x not in can[0]][:4])
+        for i, nm in can[1][:int(os.environ.get('MAXB', '60'))]:
+            s0 = await P[1].evaluate(SIG); w = v + ' > ' + nm
+            r = await step(P, CLICK, i, 700)
+            if r[0] != r[1]:  # once more, from a fresh page
+                await both(P, start); await page_to(P, v); await step(P, '__can(false)', ms=50); r = await step(P, CLICK, i, 700)
+                if r[0] != r[1]: note('PARTS', w, 'tap: %s now %s' % tuple(r)); continue
+            if not r[1]: continue
+            await look(P, w); s1 = await P[1].evaluate(SIG)
+            if s1.split(',')[1] != '0' and s1 != s0:  # a sheet or menu: also what its own buttons open
+                sub = (await step(P, '__can(true)', ms=50))[1]
+                for j, n2 in sub[:int(os.environ.get('MAXS', '10'))]:
+                    r = await step(P, CLICK, j, 700)
+                    if r[1]: await look(P, w + ' > ' + n2)
+                    if (await P[1].evaluate(SIG)).split(',')[1] == '0': break
+            if s1 != s0 or not await P[1].evaluate("v=>document.documentElement.dataset.v===v", v):
+                await both(P, start) if s1.split(',')[0] != v else None
+                await page_to(P, v); await step(P, "()=>{document.querySelectorAll('details').forEach(d=>{if(d.closest('.v2-scr:not([hidden])')) d.open=true})}", ms=100); await step(P, '__can(false)', ms=50)
+        if P[0].errs != P[1].errs: note('ERRORS', v, '%s now %s' % (P[0].errs[:2], P[1].errs[:2]))
+    except Exception as e: note('FAILED', v, str(e)[:300])
+    for c, _ in C: await c.close()
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); sem = asyncio.Semaphore(int(os.environ.get('PAR', '3')))
+        async def one(v):
+            async with sem: n = count[0]; await run_page(b, v); print('done', v, count[0], flush=True)
+        await asyncio.gather(*[one(v) for v in PAGES]); await b.close()
+    for k, w in found.items(): print('SUM', TAG, len(w), 'x', k[:200], '| first:', w[0])
+    print('COMPARED', TAG, count[0], 'screens;', len(found), 'kinds of difference;', count[1], 'allowed'); sys.exit(1 if found else 0)
+asyncio.run(main())
