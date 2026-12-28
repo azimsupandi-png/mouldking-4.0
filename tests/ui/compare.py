@@ -2,6 +2,7 @@
 Every page, and everything a tap on it opens (sheets, menus, the board, the block editor), is brought to the same state in both,
 with the same clock and no animation. Compared: every pixel, what a finger hits (a grid of 7 px over the whole screen), and how
 far each part scrolls. Any difference that is not in tests/ui/compare_allow.json is a fault.
+Hidden in both, because they show the running time: the frame log and the 60-second line of Link diagnostics, the signal lines on Home.
 With REST=1: Animations On next to Off in this build; REST=auto: next to Auto on a phone set to less motion (Azim, Dec 28 2026: Off showed the old cards).
 PREFS='{"hc":true}': both under that setting of the app.
 usage: OLD=<root of the build before> python tests/ui/compare.py <size> <dark|light> <off|mk|mi|c1|lego> [first letters of pages]"""
@@ -33,7 +34,7 @@ INIT = G['STUB'] + "localStorage.clear();localStorage.setItem('mk6v2'," + json.d
 MK6Bridge.orient=function(){};MK6Bridge.hallConfig=function(){};MK6Bridge.send=function(){};window.__hi=%s;MK6Bridge.hubInfo=function(){return JSON.stringify(__hi)};
 (function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647};if(window.crypto) crypto.getRandomValues=function(a){for(var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256);return a}})();
 window.open=function(){};HTMLAnchorElement.prototype.click=function(){};HTMLInputElement.prototype.showPicker=function(){};
-addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}.toast,#toast{visibility:hidden!important}';document.head.appendChild(s)});
+addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}.toast,#toast,#lkSpark path,#log,.p2sig .well :is(path,polyline){visibility:hidden!important}';document.head.appendChild(s)});
 window.__q='button,a[href],input,select,textarea,summary,label,[role=button],[role=tab],[role=switch],[role=slider],[role=radio],[onclick],.bdw,.v2-mcard';
 window.__nm=function(e){return (e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/)[0]:''))+'['+((e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\\s+/g,' ').slice(0,22))+']'};
 window.__hits=function(){var o=[];for(var y=3;y<innerHeight;y+=7) for(var x=3;x<innerWidth;x+=7){var t=document.elementFromPoint(x,y);t=t&&t.closest(__q);o.push(t?__nm(t):'')}return o};
@@ -85,11 +86,14 @@ def note(kind, where, what, pics=None):
 async def see(p): return await p.screenshot(type='png'), await p.evaluate('__hits()'), await p.evaluate('__scr()')
 def spots(a, c):
     d = ImageChops.difference(*(Image.open(io.BytesIO(x)).convert('RGB') for x in (a, c))).convert('L').point(lambda v: 255 if v > 12 else 0); return d.histogram()[255], d.getbbox()
+def near(a, c):  # the same parts scroll, equally far (4 px either way is a line of live text)
+    f = lambda x: (x.rsplit(' ', 1)[0], [int(v) for v in x.rsplit(' ', 1)[1].split(',')]); a, c = [f(x) for x in a], [f(x) for x in c]
+    return [x[0] for x in a] == [x[0] for x in c] and all(abs(p - q) <= 4 for x, y in zip(a, c) for p, q in zip(x[1], y[1]))
 async def look(P, where):
     count[0] += 1
     for i in range(5):  # a clock, a battery or a reading can be a moment later in one of the two: more time for both, and a fault only if it stays
         A, C = await both(P, see); n = (0, None) if A[0] == C[0] else spots(A[0], C[0])
-        if n[0] <= 60 and A[1:] == C[1:]: return
+        if n[0] <= 60 and A[1] == C[1] and near(A[2], C[2]): return
         await both(P, lambda p: p.clock.run_for([1100, 700, 2500, 5200, 1900][i]))
     if n[0] > 60: note('LOOK', where, '%d px differ in %s' % n, tuple(Image.open(io.BytesIO(x[0])).convert('RGB') for x in (A, C)))
     if A[1] != C[1]:
@@ -97,7 +101,7 @@ async def look(P, where):
         for i, (x, y) in enumerate(zip(A[1], C[1])):
             if x != y: ch.setdefault((x or 'nothing', y or 'nothing'), []).append((3 + i % nx * 7, 3 + i // nx * 7))
         for (x, y), at in ch.items(): note('TAP', where, '%s now %s, %d places at %s' % (x, y, len(at), at[0]))
-    if A[2] != C[2]:
+    if not near(A[2], C[2]):
         t = await both(P, lambda p: p.evaluate("[...document.querySelectorAll('.v2-scr:not([hidden]) *,.pk-ov *,.gedit *')].filter(e=>e.getClientRects().length&&!e.closest('svg')).map(e=>e.tagName+'.'+(e.id||e.getAttribute('class')||'')+' '+Math.round(e.getBoundingClientRect().height)+' '+(e.children.length?'':e.textContent.slice(0,60)))"))
         print('  sizes that differ:', [x for x in zip(*t) if x[0] != x[1]][-4:], flush=True)
         note('SCROLL', where, '%s now %s' % ([x for x in A[2] if x not in C[2]], [x for x in C[2] if x not in A[2]]))
