@@ -1,0 +1,53 @@
+name: Does the block editor stop the phone (365 against 364, no release)
+on:
+  push:
+    branches: [claude/project-thread-jt2yov]
+    paths: ['tests/emu/hang365.py', '.github/workflows/hang-365.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - run: |
+          chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk 365.apk
+          git checkout -q -f 6132435a -- app BUILD 2>/dev/null || git checkout -q -f 6132435 -- app BUILD
+          rm -f app/src/main/js/03bf-claude365.js; chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk 364.apk; ls -l *.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apks, path: '*.apk' }
+  try:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 34, b: 364, m: edit, n: 1 }
+          - { api: 34, b: 364, m: edit, n: 2 }
+          - { api: 34, b: 365, m: edit, n: 1 }
+          - { api: 34, b: 365, m: paste, n: 1 }
+          - { api: 34, b: 365, m: paste, n: 2 }
+          - { api: 33, b: 365, m: paste, n: 1 }
+          - { api: 35, b: 365, m: paste, n: 1 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: apks }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r ${{ matrix.b }}.apk
+            python3 tests/emu/hang365.py ${{ matrix.m }}
