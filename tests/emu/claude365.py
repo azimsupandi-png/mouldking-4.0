@@ -38,6 +38,8 @@ def prep():
     r = rect('#seqCard .sq-hd'); sh('input', 'tap', str(int(r[0])), str(int(r[1] + 100))); time.sleep(1); p = json.loads(run('JSON.stringify(window.__pt)') or 'null'); OFF[0], OFF[1] = (r[0] - p[0], r[1] + 100 - p[1]) if p else (0, 0); print('page offset', OFF, flush=True)
 def ask(): run("document.getElementById('seqNew').scrollIntoView({block:'center'});'ok'"); tap('#seqNew'); shot('emu-new'); tap('.pk-it', 'Ask Claude'); print('sheets', run("JSON.stringify([[].map.call(document.querySelectorAll('.pk-ov'),function(e){return e.textContent.slice(0,40)}),window.__pt,window.__er,document.documentElement.dataset.v])"))
 sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '0')
+# a new phone shows 'Viewing full screen, Got it' once over a full-screen app; until it is gone Android gives no app behind it the clipboard (seen on 15 and 16)
+sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed')
 for p in ('BLUETOOTH_SCAN', 'BLUETOOTH_CONNECT', 'BLUETOOTH_ADVERTISE', 'ACCESS_FINE_LOCATION'): sh('pm', 'grant', PK, 'android.permission.' + p)
 subprocess.run(['adb', 'uninstall', CL], capture_output=True); start(); prep()
 PH = run("[innerWidth,innerHeight,devicePixelRatio,navigator.userAgent.replace(/.*(Android [0-9]+).*(Chrome.[0-9]+).*/,'$1 $2')].join(' ')") or ''; OLDWV = int((PH.split('Chrome/') + ['0'])[1][:3] or 0) < 90; print('phone', PH, 'old WebView, no real taps' if OLDWV else 'real taps')
