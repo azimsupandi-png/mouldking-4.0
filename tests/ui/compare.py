@@ -167,7 +167,7 @@ async def run_page(b, v):
     for c, _ in C: await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); sem = asyncio.Semaphore(int(os.environ.get('PAR', '3')))
+        b = await p.chromium.launch(args=['--disable-lcd-text']); sem = asyncio.Semaphore(int(os.environ.get('PAR', '3')))
         async def one(v):
             async with sem: n = count[0]; await run_page(b, v); print('done', v, count[0], flush=True)
         await asyncio.gather(*[one(v) for v in PAGES]); await b.close()
