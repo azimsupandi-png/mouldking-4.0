@@ -7,7 +7,7 @@ there and green. `trial` does all of it without publishing. Each release page th
 | File | What it holds |
 |---|---|
 | `plan.json` | This build: every line of What's new since the build before with the owner's yes, in the owner's words; `looks`, the differences that are meant; `retired`, a test or promise that goes, with a yes; `not_checked`, what this build could not have checked |
-| `bugs.json` | Every bug the owner reported: what was said, the cause, and the tests that keep it away. Nothing is ever taken out |
+| `bugs.json` | Every bug the owner reported: what was said, the cause, and the tests that keep it away. `seen`: only when a rejected build brought the bug; its test then has to fail on that one. Nothing is ever taken out |
 | `rejected.json` | Builds the owner turned down. The next build is measured against the one before them |
 
 ## What refuses a build
@@ -26,7 +26,7 @@ A test that fails runs once more by itself; one that passes only then is named o
 2. A bug: write its test first and see it fail on the build before (`python3 tests/ui/gate_ui.py --only t_name --app <copy of the build before>`),
    then fix it, everywhere the same cause can be. Add it to `bugs.json`.
 3. `python3 tools/quick_check.py` and `python3 tools/gate.py plan`, push, run the workflow with `trial`.
-4. Look at the pictures of every difference it found. Not meant: fix the app. Meant: add it to `looks` with the item it belongs to.
+4. Look at the pictures of every difference it found (`python3 tools/gate.py pictures <run id>`). Not meant: fix the app. Meant: add it to `looks` with the item it belongs to.
 5. Run it without `trial`.
 
 Never weaken a check to get a build out. Proof that the gate works: run it with `fault` = `all`, `367` or `promise` (tests/gate_faults.py).

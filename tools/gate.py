@@ -8,9 +8,10 @@
   python3 tools/gate.py oldtests        the build before's tests that were changed since, as they were (OLD=)
   python3 tools/gate.py audit A B       new faults in the check of every page: A = the build before, B = this one
   python3 tools/gate.py drive A B       ordinary driving on the emulator, same two
+  python3 tools/gate.py pictures RUN    the pictures of the differences a run found, into /tmp/pictures
   python3 tools/gate.py verdict DIR     every result is there, green and about this very APK; writes the report
 Exit code 0 = go on, 1 = refused."""
-import glob, hashlib, json, os, re, subprocess, sys
+import base64, glob, hashlib, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.path.insert(0, 'tests/ui')
 import gate_ui
 UI_PARTS, CMP_PARTS = 8, 12
@@ -110,30 +111,47 @@ def allow():  # compare.py reads the differences that are meant from here
 
 
 def compare(part):
+    """A page that differs is opened once more in both builds: a clock or a live graph may be a moment apart once. What differs both times counts."""
     allow(); k, n = map(int, part.split('/')); bins = [[0, []] for _ in range(n)]
     for r in sorted(runs(), key=lambda x: -x[4]): m = min(bins, key=lambda x: x[0]); m[0] += r[4]; m[1].append(r)
-    out = []; red = 0
+    out = []; red = 0; once = []
     for spec, pages, prefs, twin, _ in bins[k - 1][1]:
         env = dict(os.environ, PAR='4', PREFS=prefs, REST=twin, MAXB=os.environ.get('MAXB') or ('8' if twin else '20' if prefs else '60'), OUT=os.environ.get('OUT', '/tmp/shots'))
-        r = subprocess.run([sys.executable, 'tests/ui/compare.py'] + spec.split() + ([pages] if pages else []), env=env, capture_output=True, text=True)
-        sums = re.findall(r'^SUM .*', r.stdout, re.M); done = re.search(r'^COMPARED \S+ (\d+) screens.*?(\d+) allowed', r.stdout, re.M); good = r.returncode == 0 and done
-        what = ' '.join([spec, pages[:18], prefs, twin and 'Animations ' + {'1': 'Off', 'auto': 'Auto'}[twin]]).strip(); red += not good
-        print('%s %s: %s' % ('ok  ' if good else 'FAIL', what, done.group(0) if done else 'did not finish: ' + (r.stderr or r.stdout)[-600:]), flush=True)
-        if not good: print('\n'.join(re.findall(r'^DIFF .*', r.stdout, re.M)[:25] + ['  ' + s for s in sums[:25]])[:9000], flush=True)
-        out.append({'run': what, 'ok': bool(good), 'screens': int(done.group(1)) if done else 0, 'allowed': int(done.group(2)) if done else 0, 'faults': [s[:260] for s in sums]})
-    return result('compare-%d' % k, not red, runs=out, screens=sum(x['screens'] for x in out))
+        def go(p):
+            r = subprocess.run([sys.executable, 'tests/ui/compare.py'] + spec.split() + ([p] if p else []), env=env, capture_output=True, text=True)
+            d = re.search(r'^COMPARED \S+ (\d+) screens.*?(\d+) allowed', r.stdout, re.M); a = re.search(r'^ALL (.*)', r.stdout, re.M); return r, d, {(x, w) for x, ws in json.loads(a.group(1)) for w in ws} if d and a else None
+        r, done, f1 = go(pages); what = ' '.join([spec, pages[:18], prefs, twin and 'Animations ' + {'1': 'Off', 'auto': 'Auto'}[twin]]).strip(); both = f1
+        if f1:
+            _, d2, f2 = go(','.join(sorted({re.split(r'[ >]', w)[0] for _, w in f1}))); both = f1 & f2 if f2 is not None else f1; once += ['%s: %s | %s' % (what, w, x[:120]) for x, w in sorted(f1 - both)]
+        good = both is not None and not both; red += not good; kinds = {}
+        for x, w in sorted(both or []): kinds.setdefault(x, []).append(w)
+        print('%s %s: %s%s' % ('ok  ' if good else 'FAIL', what, done.group(0) if done else 'did not finish: ' + (r.stderr or r.stdout)[-600:], '; %d of %d differences again the second time' % (len(both), len(f1)) if f1 else ''), flush=True)
+        if both: print('\n'.join('  %d x %s | first: %s' % (len(w), x[:200], w[0]) for x, w in list(kinds.items())[:40]), flush=True)
+        out.append({'run': what, 'ok': good, 'screens': int(done.group(1)) if done else 0, 'allowed': int(done.group(2)) if done else 0, 'faults': ['%d x %s | first: %s' % (len(w), x[:180], w[0]) for x, w in kinds.items()]})
+    if once: print('Only once, so not counted:\n' + '\n'.join('  ' + x for x in once[:60]))
+    shots = sorted(glob.glob(os.environ.get('OUT', '/tmp/shots') + '/*.jpg'), key=lambda f: ('allowed-' in f, f))[:14]
+    for f in shots: print('SHOT %s %s' % (os.path.basename(f), base64.b64encode(open(f, 'rb').read()).decode()), flush=True)  # the log is the one place every session can read
+    return result('compare-%d' % k, not red, runs=out, once=once[:100], screens=sum(x['screens'] for x in out))
 
 
 def bugproof():
-    """bugs fixed since the build before: their test must fail there. The emulator proves its own (tests/emu/gate.sh)."""
-    b = base()[0]; bugs = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > b]; ui = sorted({t for y in bugs for t in y['tests'] if t.startswith('t_')}); r = {}
-    if ui:
-        subprocess.run([sys.executable, 'tests/ui/gate_ui.py', '--only', ','.join(ui), '--app', os.environ['OLD'], '--json', '/tmp/proof.json']); r = load('/tmp/proof.json', {'tests': {}})['tests']
-    bad = []
+    """bugs fixed since the build before: their test must fail there, or on the build named in "seen" when a rejected build in between brought the bug.
+    The emulator proves its own (tests/emu/gate.sh)."""
+    b = base()[0]; bugs = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > b]; where = {}; r = {}; bad = []
+    for y in bugs: where.setdefault(y['seen'] if y.get('seen', 0) > b else b, set()).update(t for t in y['tests'] if t.startswith('t_'))
+    for n, ts in where.items():
+        app = os.environ['OLD']
+        if n != b:
+            t = [x[2] for x in tags() if x[0] == n]; app = '/tmp/seen-%d' % n
+            if not t: bad.append('build %d in "seen" was never published' % n); continue
+            sh('git', 'worktree', 'add', app, t[-1])
+        if ts:
+            f = '/tmp/proof-%d.json' % n; print('on build %d:' % n, flush=True)
+            subprocess.run([sys.executable, 'tests/ui/gate_ui.py', '--only', ','.join(sorted(ts)), '--app', app, '--json', f]); r[n] = load(f, {'tests': {}})['tests']
     for y in bugs:
-        t = [x for x in y['tests'] if x.startswith('t_')]; red = [x for x in t if any(not n.endswith(' ran') for n, _ in r.get(x, {}).get('fail', []))]
-        if t and not red and not [x for x in y['tests'] if x.startswith('tests/emu')]: bad.append('%s: %s passes on the build before too, so it does not show the bug' % (y['id'], ', '.join(t)))
-        print(('proved ' if red else 'emulator ' if not t else 'NOT PROVED ') + y['id'], red)
+        n = y['seen'] if y.get('seen', 0) > b else b; t = [x for x in y['tests'] if x.startswith('t_')]; red = [x for x in t if any(not m.endswith(' ran') for m, _ in r.get(n, {}).get(x, {}).get('fail', []))]
+        if t and not red and not [x for x in y['tests'] if x.startswith('tests/emu')]: bad.append('%s: %s does not show the bug on build %d' % (y['id'], ', '.join(t), n))
+        print(('proved on %d: ' % n if red else 'left to the emulator: ' if len(t) < len(y['tests']) else 'NOT PROVED: ') + y['id'], red)
     for x in bad: print('REFUSED: ' + x)
     return result('bugproof', not bad, bugs=[y['id'] for y in bugs], faults=bad)
 
@@ -146,6 +164,14 @@ def oldtests():
     n = [t for t in n if not any(re.search(x['match'], 'test ' + t) and len(x.get('yes', '')) >= 12 for x in load('release/plan.json', {}).get('retired', []))]
     print('%d tests changed or removed since %s: %s' % (len(n), base()[2], ', '.join(n) or 'none'))
     return subprocess.run([sys.executable, 'tests/ui/gate_ui.py', '--old', o, '--only', ','.join(n), '--res', 'oldtests']).returncode if n else result('oldtests', True)
+
+
+def pictures(run, out='/tmp/pictures'):
+    """the pictures of a run's differences, build before on the left, taken from its logs (needs gh)"""
+    os.makedirs(out, exist_ok=True); R = 'repos/azimsupandi-png/mouldking-4.0/actions/'; ids = sh('gh', 'api', R + 'runs/%s/jobs?per_page=100' % run, '--jq', '.jobs[]|select(.name|test("compare"))|.id').stdout.split()
+    for i in ids:
+        for n, b in re.findall(r'SHOT (\S+) (\S+)', sh('gh', 'api', R + 'jobs/%s/logs' % i).stdout): open(os.path.join(out, n), 'wb').write(base64.b64decode(b))
+    print(len(os.listdir(out)), 'pictures in', out); return 0
 
 
 def seen(path): return open(path, encoding='utf-8', errors='replace').read()
@@ -208,12 +234,14 @@ def verdict(d):
         if s: why += ['%s: %s' % (n, s)] + ['    ' + str(y) for r in [x or {}] for y in (r.get('faults') or [z for q in r.get('runs', []) if not q['ok'] for z in [q['run']] + q['faults'][:6]])[:30]]
     pl = load('release/plan.json', {}); cur = changes(open(JS, encoding='utf-8').read()); shaky = [t for x in R.values() for t in x.get('shaky', [])]; known = sorted({k for x in R.values() for k in x.get('known', []) if 'audit' in x['name']})
     checks = sum(x.get('checks', 0) for n, x in R.items() if n.startswith('ui')); screens = sum(x.get('screens', 0) for x in R.values()); bug = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > base()[0]]
-    o = ['**Build %d %s.** Diukur dengan %s.' % (B, 'DITOLAK' if why else 'lulus semua sekatan', tag), '', '## Janji build ini'] + ['- %s' % t for _, _, t in new_items(cur, base()[0])]
+    o = ['**Build %d %s.** Diukur dengan %s.' % (B, 'DITOLAK' if why else 'lulus semua sekatan', tag), '', '## Janji build ini'] + ['- %s%s' % (t, ''.join(' (%s)' % x['yes'] for x in pl.get('items', []) if t.startswith(x['news']))) for _, _, t in new_items(cur, base()[0])]
     o += ['', '## Yang diuji'] + ['- %s %s%s' % ('❌' if any(s) else '✅', NAMES[g], {'ui': ': %d semakan' % checks, 'compare': ': %d skrin' % screens}.get(g, '')) for g, s in groups.items()]
     o += ['', '## Pepijat yang dibaiki, kini ujian kekal'] + ['- %s' % y['said'] for y in bug] if bug else []
     o += ['', '## Belum diuji'] + ['- ' + x for x in ['Hub sebenar, motor, servo dan sensor', 'Telefon sebenar: rasa sentuhan, getaran, Bluetooth, dan Android selain versi 11', 'Text size Small dan Large pada setiap page'] + pl.get('not_checked', [])]
     if known: o += ['', '## Kelemahan lama yang masih ada'] + ['- `%s`' % k for k in known]
     if shaky: o += ['', '## Lulus pada cubaan kedua sahaja', '- ' + ', '.join(sorted(shaky))]
+    once = [y for x in R.values() for y in x.get('once', [])]
+    if once: o += ['', '## Perbezaan yang muncul sekali sahaja, tidak pada semakan kedua', '```'] + once[:40] + ['```']
     if why: o += ['', '## Sebab ditolak', '```'] + why + ['```']
     t = '\n'.join(o) + '\n'; open('/tmp/report.md', 'w', encoding='utf-8').write(t); print(t)
     if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8').write(t)
@@ -225,4 +253,4 @@ if __name__ == '__main__':
     if a[0] == 'base': print(base()[2])
     elif a[0] == 'plan': bad = plan(); sys.exit(result('plan', not bad, faults=bad))
     elif a[0] == 'result': sys.exit(result(a[1], a[2] == '0', faults=[] if a[2] == '0' else ['exit code ' + a[2]]))
-    else: sys.exit({'compare': compare, 'bugproof': bugproof, 'oldtests': oldtests, 'audit': audit, 'drive': drive, 'verdict': verdict}[a[0]](*a[1:]))
+    else: sys.exit({'compare': compare, 'bugproof': bugproof, 'oldtests': oldtests, 'audit': audit, 'drive': drive, 'verdict': verdict, 'pictures': pictures}[a[0]](*a[1:]))

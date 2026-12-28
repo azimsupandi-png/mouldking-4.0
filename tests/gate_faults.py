@@ -24,14 +24,16 @@ F = {  # name: (what comes back, which result has to refuse it, how)
 def promise():
     """a feature goes, and with it its test, its bug and its line in What's new: everything that would have told"""
     s = open('tests/ui/test_ui.py', encoding='utf-8').read(); s = s.replace(' t_b357_pause,', ''); s = re.sub(r'\nasync def t_b357_pause\(b\):\n(?:[ \t].*\n|\n)+', '\n', s); open('tests/ui/test_ui.py', 'w', encoding='utf-8').write(s)
+    css('.pgt-pa{display:none!important}')
     p = J + '09-extras.js'; s = open(p, encoding='utf-8').read(); n = re.sub(r'\["new","Programs can pause and go on[^]]*\],', '', s, count=1); assert n != s; open(p, 'w', encoding='utf-8').write(n)
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a == ['367']:
-        subprocess.check_call(['git', 'checkout', '-q', 'pre-367-r188', '--', 'app', 'BUILD', 'tests/ui/test_ui.py']); import json
-        p = json.load(open('release/plan.json')); p['build'] = 367; p['items'] = p['items'][:4]; json.dump(p, open('release/plan.json', 'w')); sys.exit()
+        subprocess.check_call(['git', 'checkout', '-q', 'pre-367-r188', '--', 'app', 'BUILD']); import json; sys.path.insert(0, 'tools'); import gate
+        it = [dict(news=t, yes='proof run: build 367 as it was', bug='366-turn') for _, k, t in gate.new_items(gate.changes(open(J + '09-extras.js', encoding='utf-8').read()), 366)]
+        json.dump({'build': 367, 'items': it}, open('release/plan.json', 'w')); sys.exit()
     if a == ['promise']: promise()
     else:
         for x in (F if a == ['all'] else a): print('put back:', F[x][0], '| to be refused by', F[x][1]); F[x][2]()

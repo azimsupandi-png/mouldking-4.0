@@ -24,6 +24,6 @@ R=1; for t in 1 2; do put "$NEW"; timeout 400 python3 tests/emu/rot367.py after 
 if [ "$R" = 0 ] && python3 -c "
 import sys; sys.path.insert(0, 'tools'); import gate; b = gate.base()[0]
 sys.exit(0 if any(y['fixed'] > b and any('rot367' in t for t in y['tests']) for y in gate.load('release/bugs.json', [])) else 1)"; then
-  put "$BASE"; timeout 400 python3 tests/emu/rot367.py after 30 | grep -v ^SHOT; [ "${PIPESTATUS[0]}" = 0 ] && { echo "REFUSED: the turning test passes on the build before too"; R=9; }
+  put "$BASE"; timeout 400 python3 tests/emu/rot367.py after 30 | grep -v ^SHOT; [ "${PIPESTATUS[0]}" = 1 ] || { echo "REFUSED: the turning test does not fail on the build before"; R=9; }
 fi
 $G result turn $R; exit 0
