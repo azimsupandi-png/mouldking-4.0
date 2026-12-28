@@ -18,7 +18,7 @@ PAGES = ['home', 'drive', 'models', 'settings', 'tpl', 'medit', 'm-ch', 'h-prob'
          's-disp', 's-saf', 's-snd', 's-hub', 's-vib', 's-bat', 's-abt', 'safety', 'backup', 'm-tilt', 'm-pad']
 if W > H: PAGES = ['drive', 'home', 'd-seq', 'm-tilt']  # sideways the app always shows the board
 if len(sys.argv) > 4: PAGES = [p for p in PAGES if p in sys.argv[4].split(',')]
-PG = {'s': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'for', 's': [{'t': 'mot', 'c': 0, 'p': 60}, {'t': 'wait', 'd': 1}, {'t': 'mot', 'c': 1, 'p': -40}, {'t': 'wait', 'd': 2}]}]}]}
+PG = {'s': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'for', 's': [{'t': 'run', 'c': 0, 'p': 60, 'd': 1, 'e': 0}, {'t': 'wait', 'd': 1}, {'t': 'run', 'c': 1, 'p': -40, 'd': 1, 'e': 0}, {'t': 'wait', 'd': 2}]}]}]}
 SEQ = [{'id': 'a1', 'name': 'Patrol', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}, 'pg': PG}, {'id': 'a2', 'name': 'Empty', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}}]
 REC = [{'id': 'r1', 'name': 'Lap', 't': 1766800000000, 'dur': 4000, 'ev': [[0, 0, 50], [1500, 1, -40], [3000, 0, 0], [3900, 1, 0]]}]
 BOARD = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'lbl': 'Drive'}, {'k': 'f', 'c': 0, 'w': 1, 'lbl': 'Left wheel'}, {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'sw': 1}, {'k': 'n', 'c': 1, 'w': 1}, {'k': 'pd', 'c': 0, 'w': 1}, {'k': 'dp', 'c': 0, 'd': 1, 'w': 1}, {'k': 'b', 'c': 0, 'w': 1}, {'k': 'st', 'c': 1, 'w': 1, 'gy': 1}]
@@ -33,6 +33,8 @@ def state():
 INIT = G['STUB'] + "localStorage.clear();localStorage.setItem('mk6v2'," + json.dumps(json.dumps(state())) + ");localStorage.setItem('mk6guide','1');" + """
 MK6Bridge.orient=function(){};MK6Bridge.hallConfig=function(){};MK6Bridge.send=function(){};window.__hi=%s;MK6Bridge.hubInfo=function(){return JSON.stringify(__hi)};
 (function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647};if(window.crypto) crypto.getRandomValues=function(a){for(var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256);return a}})();
+(function(){var f=Element.prototype.animate;if(f) Element.prototype.animate=function(){var a=f.apply(this,arguments);try{a.finish()}catch(e){}return a}})(); /* moves made by the script end at once too; they run in real time */
+if(navigator.mediaDevices) navigator.mediaDevices.getUserMedia=function(){return new Promise(function(){})};
 window.open=function(){};HTMLAnchorElement.prototype.click=function(){};HTMLInputElement.prototype.showPicker=function(){};
 addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}.toast,#toast,#lkSpark path,#log,.p2sig .well :is(path,polyline){visibility:hidden!important}';document.head.appendChild(s)});
 window.__q='button,a[href],input,select,textarea,summary,label,[role=button],[role=tab],[role=switch],[role=slider],[role=radio],[onclick],.bdw,.v2-mcard';
@@ -49,6 +51,7 @@ REST = os.environ.get('REST')  # REST=1: this build only, Animations On next to 
 # release/plan.json ("looks", written here by tools/gate.py). A line ends with " @size-theme-hub", so a difference can be meant for Light only.
 ALWAYS = [r"\| s-abt > #sNew\["] if not REST else [r"#sAnim\[", r"^LOOK \| s-disp"]
 _al = os.path.join(HERE, 'compare_allow.json')
+if REST: INIT = INIT.replace("s.textContent='", "s.textContent='.v2-hubpic i{display:none!important}", 1)  # the waves round the hub's picture never rest: with motion off they stand still, drawn faintly
 ALLOW = [{'match': x} for x in ALWAYS] + (json.load(open(_al)) if os.path.exists(_al) and not REST else [])
 found = {}; count = [0, 0]
 async def opn(b, root, anim='on'):
@@ -57,17 +60,19 @@ async def opn(b, root, anim='on'):
     await pg.clock.install(time='2026-12-28T08:00:00Z'); await pg.clock.pause_at('2026-12-28T08:00:01Z'); await pg.add_init_script(INIT.replace('ANIM', anim))
     await pg.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
     pg.root = root; return ctx, pg
-async def start(pg):
-    await pg.goto('file://' + pg.root + '/app/src/main/assets/index.html?mk6test')
-    await asyncio.sleep(.4)  # the page's own files load in real time, its clock stands still until they are in; then the same steps in both, so every timer keeps its place
-    for i in range(400):
-        await pg.clock.run_for(500)
-        if i >= 19 and await pg.evaluate('window.mk6Ready===true'): break
-        if i >= 19: await asyncio.sleep(.1)
-    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
-    if hub != 'off': await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')")
-    await pg.clock.run_for(1500)
 async def both(P, f): return await asyncio.gather(*[f(p) for p in P])
+async def start(P):  # the two take the same number of steps, whichever loads faster, so every timer and every reading of a hub falls on the same moment in both
+    async def load(pg):
+        await pg.goto('file://' + pg.root + '/app/src/main/assets/index.html?mk6test')
+        await pg.evaluate("Promise.all([...document.fonts].map(f=>f.load().catch(()=>0))).then(()=>1)")  # a note is folded by how wide its letters are
+    await both(P, load); await asyncio.sleep(.4)  # the page's own files load in real time, its clock stands still until they are in
+    for i in range(400):
+        await both(P, lambda p: p.clock.run_for(500))
+        if i >= 19 and all(await both(P, lambda p: p.evaluate('window.mk6Ready===true'))): break
+        if i >= 19: await asyncio.sleep(.1)
+    await both(P, lambda p: p.evaluate("var x=document.getElementById('gSkip');x&&x.click()"))
+    if hub != 'off': await both(P, lambda p: p.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"))
+    await both(P, lambda p: p.clock.run_for(6000))  # a LEGO hub's motors are named after its first readings
 def small(im): im = im.convert('RGB'); im.thumbnail((1000, 1000)); q = io.BytesIO(); im.save(q, 'JPEG', quality=60); return q.getvalue()
 def save(where, pics):
     a, c = pics; im = Image.new('RGB', (a.width * 2 + 10, max(a.height, c.height)), '#f0f'); im.paste(a, (0, 0)); im.paste(c, (a.width + 10, 0))
@@ -91,6 +96,7 @@ def near(a, c):  # the same parts scroll, equally far (4 px either way is a line
     return [x[0] for x in a] == [x[0] for x in c] and all(abs(p - q) <= 4 for x, y in zip(a, c) for p, q in zip(x[1], y[1]))
 async def look(P, where):
     count[0] += 1
+    await both(P, lambda p: p.evaluate('window.mk6NoteFold&&mk6NoteFold()'))  # long notes fold at a moment that depends on when a hub's box was drawn, in every build
     for i in range(5):  # a clock, a battery or a reading can be a moment later in one of the two: more time for both, and a fault only if it stays
         A, C = await both(P, see); n = (0, None) if A[0] == C[0] else spots(A[0], C[0])
         if n[0] <= 60 and A[1] == C[1] and near(A[2], C[2]): return
@@ -124,7 +130,7 @@ OVER = "()=>document.documentElement.dataset.v+' '+document.documentElement.clas
 async def run_page(b, v):
     C = [await opn(b, OLD), await opn(b, NEW)] if not REST else [await opn(b, NEW, 'on'), await opn(b, NEW, 'off' if REST == '1' else 'auto')]; P = [x[1] for x in C]
     try:
-        await both(P, start); await page_to(P, v); await look(P, v)
+        await start(P); await page_to(P, v); await look(P, v)
         for k in range(1, 9):
             m = await step(P, "()=>{const s=document.scrollingElement,y=s.scrollTop;s.scrollTop+=innerHeight*.7;return s.scrollTop!==y}", ms=200)
             if not m[1]: break
@@ -133,7 +139,7 @@ async def run_page(b, v):
         clean = await P[1].evaluate(OVER)
         can = await step(P, '__can(false)', ms=50)
         if can[0] != can[1]: note('PARTS', v, 'different buttons: %s' % [x for x in can[1] if x not in can[0]][:4])
-        async def fresh(): await both(P, start); await page_to(P, v); await step(P, "()=>{document.querySelectorAll('details').forEach(d=>{if(d.closest('.v2-scr:not([hidden])')) d.open=true})}", ms=100); await step(P, '__can(false)', ms=50)
+        async def fresh(): await start(P); await page_to(P, v); await step(P, "()=>{document.querySelectorAll('details').forEach(d=>{if(d.closest('.v2-scr:not([hidden])')) d.open=true})}", ms=100); await step(P, '__can(false)', ms=50)
         IS = "([i,n])=>{const e=document.querySelector('[data-cmp=\"'+i+'\"]');return !!e&&__nm(e)===n}"
         for i, nm in can[1][:int(os.environ.get('MAXB', '60'))]:
             w = v + ' > ' + nm
