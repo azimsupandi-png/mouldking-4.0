@@ -12,6 +12,8 @@ html[data-ui=light]:not(.dash) :is(#bdLock,#wrLock)[aria-pressed=true]{backgroun
 html[data-ui=light]:not(.dash) :is(#bdLock,#wrLock)[aria-pressed=true] svg rect{fill:#C98A00;stroke:#8A5A00}
 html[data-ui=light]:not(.dash) :is(#bdLock,#wrLock)[aria-pressed=true] svg path{stroke:#4A5260}
 html[data-ui=light]:not(.dash) #tabbar button:not([aria-pressed=true]){color:#5D6773}
+html[data-ui=light]:not(.dash) #dRec[aria-pressed=true]{color:#B3261E}
+html[data-ui=light]:not(.dash) .bar .mic-ib[aria-pressed=true]{color:#8A5A00}
 /* 2 · every window that opens over a page: What's new, settings of a widget, Find hub, black box, channel in use */
 html[data-ui=light]:not(.dash) .gbox{background:#fff;border-color:#C9D0D8;box-shadow:0 18px 44px rgba(20,24,29,.28)}
 html[data-ui=light]:not(.dash) .gbox .wsl{opacity:1;color:#4A5260}
@@ -25,8 +27,18 @@ html[data-ui=light]:not(.dash) .veh-card{background:#fff;border-color:#C9D0D8;co
 html[data-ui=light]:not(.dash) .veh-card small{color:#4A5260}
 html[data-ui=light]:not(.dash) .veh-card.on{background:#FFF8E1;border-color:#C99400}
 html[data-ui=light]:not(.dash) .veh-card.on :is(b,svg){color:#8A5A00}
-html[data-ui=light]:not(.dash) :is(.veh-rl,.veh-note){color:#4A5260}
+html[data-ui=light]:not(.dash) :is(.gbox .veh-rl,.gbox .veh-note){color:#4A5260}
 html[data-ui=light]:not(.dash) .ch-warn{color:#8A5A00}
+html[data-ui=light]:not(.dash) .chl-r{background:#fff;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) .chl-r.me{background:#FFF8E1;border-color:#C99400}
+html[data-ui=light]:not(.dash) .chl-u{color:#4A5260}
+html[data-ui=light]:not(.dash) :is(.chl-u.used,.chl-u.me){color:#8A5A00}
+html[data-ui=light]:not(.dash) .dtpl-in{background:#fff;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) .dtpl-in :is(h3,h4){color:#8A5A00}
+html[data-ui=light]:not(.dash) .dtpl-in .dtpl-del{color:#B3261E}
+html[data-ui=light]:not(.dash) .jc-row output{color:#8A5A00}
+html[data-ui=light]:not(.dash) .bb-h{color:#4A5260}
+html[data-ui=light]:not(.dash) .bb-h b{color:#B3261E}
 /* 3 · menus */
 html[data-ui=light]:not(.dash) :is(.mm-pop,.lpmenu,.sq-menu){background:#fff;border-color:#C9D0D8;box-shadow:0 16px 40px rgba(20,24,29,.28)}
 html[data-ui=light]:not(.dash) :is(.mm-pop,.sq-menu) button{color:#14181D}
@@ -36,6 +48,11 @@ html[data-ui=light]:not(.dash) .chpop{background:#fff;border-color:#C9D0D8;color
 html[data-ui=light]:not(.dash) .chp-r .btn b{color:#8A5A00}
 html[data-ui=light]:not(.dash) .chpop .chp-r .btn[aria-pressed=true],html[data-ui=light]:not(.dash) .chpop .chp-r .btn[aria-pressed=true] b{color:#14181D}
 html[data-ui=light]:not(.dash) .chp-f{color:#4A5260}
+html[data-ui=light]:not(.dash) .chp-t{color:#4A5260}
+html[data-ui=light]:not(.dash) .undo-t .ur b{color:#8A5A00}
+html[data-ui=light]:not(.dash) .undo-t .ur .ub{stroke:#D3D9E0}
+html[data-ui=light]:not(.dash) .pk-gh{color:#5D6773}
+html[data-ui=light]:not(.dash) .md-h output{color:#8A5A00}
 /* 4 · Home: hub tabs, channel sheet */
 html[data-ui=light]:not(.dash) .nh-tabs{background:#E3E6EA}
 html[data-ui=light]:not(.dash) .nh-tabs button:not([aria-selected=true]){color:#4A5260}
@@ -50,6 +67,8 @@ html[data-ui=light]:not(.dash) .pxc{--fg:#F3F1EA;--muted:#A3A8AE;color-scheme:da
 html[data-ui=light]:not(.dash) .nh-cbtn.rc{background:#fff;border-color:#9AA3B0;color:#14181D}
 html[data-ui=light]:not(.dash) .qs-on span{color:#0C7A57}
 html[data-ui=light]:not(.dash) .qs-lost span{color:#B3261E}
+html[data-ui=light]:not(.dash) #nhDiag.err-new small{color:#B3261E}
+html[data-ui=light]:not(.dash) .nh-li .nh-ib{color:color-mix(in srgb,var(--k) 62%,#000)}
 /* 5 · Tests: Wiring, Calibration, Problems */
 html[data-ui=light]:not(.dash) .ts-tabs button[data-st=ok]{--k:#0C7A57}
 html[data-ui=light]:not(.dash) .ts-tabs button[data-st=warn]{--k:#8A5A00}
@@ -69,6 +88,19 @@ html[data-ui=light]:not(.dash) .wr-chk p{color:#4A5260}
 html[data-ui=light]:not(.dash) .wr-subh{color:#4A5260}
 html[data-ui=light]:not(.dash) :is(#calCard,#wckCard) .ts-qr[aria-pressed=false] .tg{background:#C9D0D8}
 html[data-ui=light]:not(.dash) :is(#calCard,#wckCard) .ts-qr[aria-pressed=false] .tg::after{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+html[data-ui=light]:not(.dash) #calCard .cal-big{color:#8A5A00}
+html[data-ui=light]:not(.dash) #calCard .cal-tbl .ok{color:#0C7A57}
+html[data-ui=light]:not(.dash) #calCard .cal-tbl .ch{color:#8A5A00}
+html[data-ui=light]:not(.dash) #calCard .cal-tbl .no{color:#B3261E}
+html[data-ui=light]:not(.dash) .ts-phone b:not(.low){color:#8A5A00}
+html[data-ui=light]:not(.dash) .ts-phone b.low{color:#B3261E}
+html[data-ui=light]:not(.dash) .wr-panel,html[data-ui=light]:not(.dash) .wr-panel .wr-ph{background:#fff}
+html[data-ui=light]:not(.dash) .wr-panel{border-color:#C99400}
+html[data-ui=light]:not(.dash) .wr-panel .wr-pn{color:#14181D}
+html[data-ui=light]:not(.dash) .wr-panel :is(.wr-pv,.wr-step b,.wr-grid button.sel b,.wr-bp span){color:#8A5A00}
+html[data-ui=light]:not(.dash) .wr-panel :is(.wr-lab,.wr-nav,.wr-note,.wr-grid small,.wr-bt span,.wr-bp em,.wr-brt span){color:#4A5260}
+html[data-ui=light]:not(.dash) .wr-panel :is(.wr-ib,.wr-grid button){background:#F4F6F8;border-color:#C9D0D8;color:#14181D}
+html[data-ui=light]:not(.dash) .wr-panel .wr-grid button.sel{background:#FFF8E1;border-color:#C99400}
 /* 6 · Link diagnostics */
 html[data-ui=light]:not(.dash) .lk{background:#F4F6F8}
 html[data-ui=light]:not(.dash) .dg-s.ok b{color:#0C7A57}
@@ -77,6 +109,12 @@ html[data-ui=light]:not(.dash) .dg-s.bad b{color:#B3261E}
 html[data-ui=light]:not(.dash) .dg-win{background:#fff;border-color:#D3D9E0}
 html[data-ui=light]:not(.dash) .dg-wb :is(.log,#connLog,#insList){background:#F4F6F8;color:#14181D}
 html[data-ui=light]:not(.dash) #log:empty::before{color:#4A5260}
+html[data-ui=light]:not(.dash) :is(.lg-hd small,.lg-port small){color:#5D6773}
+html[data-ui=light]:not(.dash) .lg-port[aria-pressed=true] small{color:#8A5A00}
+html[data-ui=light]:not(.dash) .lg-port.stk small{color:#B3261E}
+html[data-ui=light]:not(.dash) :is(.mi-svf small,.mi-svr em,.mi-svsw small,.hmh small,.hmpv em,.lg-mkr button){color:#5D6773}
+html[data-ui=light]:not(.dash) :is(.mi-bal b,.mi-chip.sel,.mi-pans .btn.sel,.hm-fe p b,.hmpf){color:#8A5A00}
+html[data-ui=light]:not(.dash) .mi-stop{color:#B3261E}
 /* 7 · Drive: quick actions, Drive tools, Tilt steering, voice */
 html[data-ui=light]:not(.dash) :is(.qa-t .qi,.qa-row i){color:color-mix(in srgb,var(--k) 62%,#000)}
 html[data-ui=light]:not(.dash) .qa-t .qc{color:color-mix(in srgb,var(--cc,#5D6773) 62%,#000)}
@@ -100,6 +138,20 @@ html[data-ui=light]:not(.dash) .rp-loop:has(input:checked){background:#FFF8E1;bo
 html[data-ui=light]:not(.dash) .rp-hint{border-color:#9AA3B0;color:#4A5260}
 html[data-ui=light]:not(.dash) :is(.rp-hint .db-ri,.rp-li>.ic:first-child){color:#4A5260}
 html[data-ui=light]:not(.dash) :is(.rp-q:has(input:checked)>.ic:first-child,.rp-eh .ic){color:#8A5A00}
+html[data-ui=light]:not(.dash) #recCard .sq-ic{background:#FBE4E4}
+html[data-ui=light]:not(.dash) #recCard .sq-hd b{color:#14181D}
+html[data-ui=light]:not(.dash) #recCard :is(.sq-hd small,.sq-tx small:not(.sq-run),.sq-tpll,.sq-nl>span){color:#4A5260}
+html[data-ui=light]:not(.dash) #recCard .sq-it{background:#fff;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) #recCard .sq-it[aria-current=true]{background:#FFF8E1;border-color:#C99400}
+html[data-ui=light]:not(.dash) #recCard .sq-tx b{color:#14181D}
+html[data-ui=light]:not(.dash) #recCard .sq-mo{color:#4A5260}
+html[data-ui=light]:not(.dash) #recCard .sq-pl:disabled{background:#E3E6EA}
+html[data-ui=light]:not(.dash) #recCard .sq-pl:disabled svg{fill:#7A848F}
+html[data-ui=light]:not(.dash) #recCard .sq-none{color:#4A5260;border-color:#9AA3B0}
+html[data-ui=light]:not(.dash) #recCard .sq-ic svg{stroke:#B3261E}
+html[data-ui=light]:not(.dash) .rp-tr{background:#E3E6EA;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) .rp-ln b{filter:brightness(.72)}
+html[data-ui=light]:not(.dash) #recCard .sq-tx svg{opacity:1}
 /* 9 · Gamepad */
 html[data-ui=light]:not(.dash) .gpx-stat{background:#F4F6F8;border-color:#D3D9E0}
 html[data-ui=light]:not(.dash) .gpx-st .rec-stat{color:#4A5260}
