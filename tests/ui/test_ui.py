@@ -2119,7 +2119,7 @@ async def t_b351_new(b):
             await pg.evaluate("document.querySelector('.pge')&&(mk6Back(),mk6Back());mk6Go('d-seq');__hi[0].sen[3]=[1,200]"); await pg.wait_for_timeout(450)
             await pg.evaluate("document.getElementById('seqNew').scrollIntoView({block:'center'})"); c = await pg.evaluate("(()=>{var r=document.getElementById('seqNew').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await pg.touchscreen.tap(*c); await pg.wait_for_timeout(500)
             r = await pg.evaluate("(()=>{var o=document.querySelector('.pk-ov');if(!o) return null;var i=[...o.querySelectorAll('.pk-it')],q=i.find(e=>e.getAttribute('data-v')==='%d').getBoundingClientRect();return [i.length,i.filter(e=>e.disabled).length,o.querySelector('h3').textContent,q.left+q.width/2,q.top+q.height/2]})()" % i)
-            if not r or r[:3] != [7, 0, 'New program']: bad.append([nm, r, c, await pg.evaluate("(c=>{var e=document.elementFromPoint(c[0],c[1]);return [e&&(e.id||e.className||e.tagName),document.documentElement.dataset.v,document.getElementById('seqNew').disabled]})([%f,%f])" % tuple(c))]); continue
+            if not r or r[:3] != [8, 0, 'New program']: bad.append([nm, r, c, await pg.evaluate("(c=>{var e=document.elementFromPoint(c[0],c[1]);return [e&&(e.id||e.className||e.tagName),document.documentElement.dataset.v,document.getElementById('seqNew').disabled]})([%f,%f])" % tuple(c))]); continue
             await pg.touchscreen.tap(r[3], r[4]); await pg.wait_for_function("!!__t.pge().ws", timeout=9000); await pg.wait_for_timeout(300)
             s = await pg.evaluate("(()=>{var q=__t.C.seq[__t.C.seq.length-1],o=[],f=l=>l.forEach(x=>{o.push(x.t);x.s&&f(x.s)});(q.pg?q.pg.s:[]).forEach(k=>f(k.s||[]));return [q.name,o.join(),document.querySelector('.pge-nm').value===q.name,!!document.querySelector('.pge'),q.id]})()"); got.append(s[:2])
             if nm not in s[0] or s[1] != kinds or not s[2] or not s[3]: bad.append([nm, s])
@@ -2129,7 +2129,7 @@ async def t_b351_new(b):
                 else: ok = q[0] and not q[1]
                 if not ok: bad.append([nm, 'run', q])
         check('B351 + New: a blank one and five ready programs, each opens, is saved and starts ' + z, not bad, [bad, got])
-        await pg.evaluate("document.querySelector('.pge')&&(mk6Back(),mk6Back());__t.stopPlay(true);onHubState('off');__t.C.hubT=[6,6,6,6,6,6];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq');document.getElementById('seqNew').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[...document.querySelectorAll('.pk-ov .pk-it')].map(e=>e.disabled)"); check('B351 without a LEGO hub the two sensor programs cannot be picked ' + z, r == [False, False, True, False, False, False, True], r); await pg.evaluate("mk6Back()")
+        await pg.evaluate("document.querySelector('.pge')&&(mk6Back(),mk6Back());__t.stopPlay(true);onHubState('off');__t.C.hubT=[6,6,6,6,6,6];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq');document.getElementById('seqNew').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[...document.querySelectorAll('.pk-ov .pk-it')].map(e=>e.disabled)"); check('B351 without a LEGO hub the two sensor programs cannot be picked ' + z, r == [False, False, False, True, False, False, False, True], r); await pg.evaluate("mk6Back()")
         check('B351 + New: no JS errors ' + z, not pg.errors, pg.errors[:3]); await ctx.close()
 
 async def t_b354_run(b):
@@ -4959,7 +4959,7 @@ async def t_b219(b):
     n0 = await pg.evaluate("__t.C.seq.length")
     await pg.locator('#sqList .sq-mo').first.click(); await pg.wait_for_timeout(150)
     r = await pg.evaluate("[...document.querySelectorAll('.sq-menu button')].map(b=>b.textContent).join(',')")
-    check('219 ⋮ opens Rename, Copy, Delete', r == 'Rename,Copy,Delete', r)
+    check('219 ⋮ opens Rename, Copy, Change with Claude, Delete', r == 'Rename,Copy,Change with Claude\u2026,Delete', r)
     await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(100)
     check('219 Back closes the ⋮ menu first', await pg.evaluate("[!document.querySelector('.sq-menu'),document.documentElement.getAttribute('data-v')]") == [True, 'd-seq'], '')
     await pg.locator('#sqList .sq-mo').first.click(); await pg.wait_for_timeout(150)

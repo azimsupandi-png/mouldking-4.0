@@ -24,7 +24,7 @@ def prep():
     run("window.__pt=null;document.addEventListener('pointerdown',function(e){window.__pt=[e.clientX*devicePixelRatio,e.clientY*devicePixelRatio]},true);'ok'")
     # where the page starts on the screen: a tap on the empty title row
     r = rect('#seqCard .sq-hd'); sh('input', 'tap', str(int(r[0])), str(int(r[1] + 100))); time.sleep(1); p = json.loads(run('JSON.stringify(window.__pt)') or 'null'); OFF[0], OFF[1] = (r[0] - p[0], r[1] + 100 - p[1]) if p else (0, 0); print('page offset', OFF)
-def ask(): run("document.getElementById('seqNew').scrollIntoView({block:'center'});'ok'"); tap('#seqNew'); tap('.pk-it', 'Ask Claude')
+def ask(): run("document.getElementById('seqNew').scrollIntoView({block:'center'});'ok'"); tap('#seqNew'); shot('emu-new'); tap('.pk-it', 'Ask Claude'); print('sheets', run("JSON.stringify([[].map.call(document.querySelectorAll('.pk-ov'),function(e){return e.textContent.slice(0,40)}),window.__pt,window.__er,document.documentElement.dataset.v])"))
 sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '0')
 for p in ('BLUETOOTH_SCAN', 'BLUETOOTH_CONNECT', 'BLUETOOTH_ADVERTISE', 'ACCESS_FINE_LOCATION'): sh('pm', 'grant', PK, 'android.permission.' + p)
 subprocess.run(['adb', 'uninstall', CL], capture_output=True); start(); prep()
@@ -53,6 +53,6 @@ tap('.cl-k .cl-b', 'Keep', 3); a = run("[!document.querySelector('.pge.clk'),doc
 sh('am', 'force-stop', PK); start(); prep(); a = run("document.getElementById('sqList').textContent"); check('it is still there after the app was closed', 'From the app' in (a or ''), a)
 # 3 a wrong answer, then a clipboard with no text
 stub("MK6Bridge.clipWrite('program(\"X\")\\nstart():\\n  fly(9)\\nend')"); start(False); ask(); tap('.cl-b', 'Paste the answer', 3); a = run("document.querySelector('.cl-e')&&document.querySelector('.cl-e').textContent"); shot('emu-bad'); check('a wrong answer is refused with its line', 'no block called fly' in (a or '') and 'Line 3' in a, a)
-tap('.cl-b', 'Copy the fix', 5); a = top(); check('the fix goes back to the Claude app', CL + '/' in a, a); start(False); a = run(P0); check('the fix is on the clipboard', 'fly(9)' in (a or ''), a)
+tap('.cl-b', 'Copy the fix', 5); a = top(); check('the fix goes back to the Claude app', CL + '/' in a, a); start(False); a = run(P0); check('the fix is on the clipboard', 'Send the whole program again' in (a or ''), a)
 a = run('JSON.stringify(window.__er||[])'); check('no page errors', a == '[]', a); L = subprocess.run(['adb', 'logcat', '-d', '-b', 'crash'], capture_output=True, text=True).stdout; check('no crash', 'FATAL EXCEPTION' not in L, L[-500:])
 print('%d failed' % len(bad)); sys.exit(1 if bad else 0)
