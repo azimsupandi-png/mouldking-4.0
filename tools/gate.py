@@ -111,20 +111,27 @@ def allow():  # compare.py reads the differences that are meant from here
 
 
 def compare(part):
+    """A page that differs is opened once more in both builds: a clock or a live graph may be a moment apart once. What differs both times counts."""
     allow(); k, n = map(int, part.split('/')); bins = [[0, []] for _ in range(n)]
     for r in sorted(runs(), key=lambda x: -x[4]): m = min(bins, key=lambda x: x[0]); m[0] += r[4]; m[1].append(r)
-    out = []; red = 0
+    out = []; red = 0; once = []
     for spec, pages, prefs, twin, _ in bins[k - 1][1]:
         env = dict(os.environ, PAR='4', PREFS=prefs, REST=twin, MAXB=os.environ.get('MAXB') or ('8' if twin else '20' if prefs else '60'), OUT=os.environ.get('OUT', '/tmp/shots'))
-        r = subprocess.run([sys.executable, 'tests/ui/compare.py'] + spec.split() + ([pages] if pages else []), env=env, capture_output=True, text=True)
-        sums = re.findall(r'^SUM .*', r.stdout, re.M); done = re.search(r'^COMPARED \S+ (\d+) screens.*?(\d+) allowed', r.stdout, re.M); good = r.returncode == 0 and done
-        what = ' '.join([spec, pages[:18], prefs, twin and 'Animations ' + {'1': 'Off', 'auto': 'Auto'}[twin]]).strip(); red += not good
-        print('%s %s: %s' % ('ok  ' if good else 'FAIL', what, done.group(0) if done else 'did not finish: ' + (r.stderr or r.stdout)[-600:]), flush=True)
-        if not good: print('\n'.join(re.findall(r'^DIFF .*', r.stdout, re.M)[:25] + ['  ' + s for s in sums[:25]])[:9000], flush=True)
-        out.append({'run': what, 'ok': bool(good), 'screens': int(done.group(1)) if done else 0, 'allowed': int(done.group(2)) if done else 0, 'faults': [s[:260] for s in sums]})
+        def go(p):
+            r = subprocess.run([sys.executable, 'tests/ui/compare.py'] + spec.split() + ([p] if p else []), env=env, capture_output=True, text=True)
+            d = re.search(r'^COMPARED \S+ (\d+) screens.*?(\d+) allowed', r.stdout, re.M); a = re.search(r'^ALL (.*)', r.stdout, re.M); return r, d, {(x, w) for x, ws in json.loads(a.group(1)) for w in ws} if d and a else None
+        r, done, f1 = go(pages); what = ' '.join([spec, pages[:18], prefs, twin and 'Animations ' + {'1': 'Off', 'auto': 'Auto'}[twin]]).strip(); both = f1
+        if f1:
+            _, d2, f2 = go(','.join(sorted({re.split(r'[ >]', w)[0] for _, w in f1}))); both = f1 & f2 if f2 is not None else f1; once += ['%s: %s | %s' % (what, w, x[:120]) for x, w in sorted(f1 - both)]
+        good = both is not None and not both; red += not good; kinds = {}
+        for x, w in sorted(both or []): kinds.setdefault(x, []).append(w)
+        print('%s %s: %s%s' % ('ok  ' if good else 'FAIL', what, done.group(0) if done else 'did not finish: ' + (r.stderr or r.stdout)[-600:], '; %d of %d differences again the second time' % (len(both), len(f1)) if f1 else ''), flush=True)
+        if both: print('\n'.join('  %d x %s | first: %s' % (len(w), x[:200], w[0]) for x, w in list(kinds.items())[:40]), flush=True)
+        out.append({'run': what, 'ok': good, 'screens': int(done.group(1)) if done else 0, 'allowed': int(done.group(2)) if done else 0, 'faults': ['%d x %s | first: %s' % (len(w), x[:180], w[0]) for x, w in kinds.items()]})
+    if once: print('Only once, so not counted:\n' + '\n'.join('  ' + x for x in once[:60]))
     shots = sorted(glob.glob(os.environ.get('OUT', '/tmp/shots') + '/*.jpg'), key=lambda f: ('allowed-' in f, f))[:14]
     for f in shots: print('SHOT %s %s' % (os.path.basename(f), base64.b64encode(open(f, 'rb').read()).decode()), flush=True)  # the log is the one place every session can read
-    return result('compare-%d' % k, not red, runs=out, screens=sum(x['screens'] for x in out))
+    return result('compare-%d' % k, not red, runs=out, once=once[:100], screens=sum(x['screens'] for x in out))
 
 
 def bugproof():
@@ -233,6 +240,8 @@ def verdict(d):
     o += ['', '## Belum diuji'] + ['- ' + x for x in ['Hub sebenar, motor, servo dan sensor', 'Telefon sebenar: rasa sentuhan, getaran, Bluetooth, dan Android selain versi 11', 'Text size Small dan Large pada setiap page'] + pl.get('not_checked', [])]
     if known: o += ['', '## Kelemahan lama yang masih ada'] + ['- `%s`' % k for k in known]
     if shaky: o += ['', '## Lulus pada cubaan kedua sahaja', '- ' + ', '.join(sorted(shaky))]
+    once = [y for x in R.values() for y in x.get('once', [])]
+    if once: o += ['', '## Perbezaan yang muncul sekali sahaja, tidak pada semakan kedua', '```'] + once[:40] + ['```']
     if why: o += ['', '## Sebab ditolak', '```'] + why + ['```']
     t = '\n'.join(o) + '\n'; open('/tmp/report.md', 'w', encoding='utf-8').write(t); print(t)
     if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8').write(t)

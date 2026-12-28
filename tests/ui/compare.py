@@ -148,6 +148,7 @@ async def main():
         async def one(v):
             async with sem: n = count[0]; await run_page(b, v); print('done', v, count[0], flush=True)
         await asyncio.gather(*[one(v) for v in PAGES]); await b.close()
+    print('ALL', json.dumps([[k, w] for k, w in found.items()]))  # for the gate, which looks at the pages that differ once more
     for k, w in found.items(): print('SUM', TAG, len(w), 'x', k[:200], '| first:', w[0])
     print('COMPARED', TAG, count[0], 'screens;', len(found), 'kinds of difference;', count[1], 'allowed'); sys.exit(1 if found else 0)
 asyncio.run(main())
