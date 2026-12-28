@@ -19,12 +19,12 @@ P3 = ['home,drive,models,settings,tpl,medit,m-ch,h-prob', 'h-help,h-wire,h-cal,h
 
 
 def runs():
-    """(size theme hub, pages, settings of the app, REST: this build with itself, Animations On next to Off or Auto; weight)"""
-    r = [(x, p, '', '', 3) for x in ('oppo dark mi', 'oppo dark off', 'oppo light mk', 'oppo dark lego', 'oppo light c1', 'redmi dark mk', 'redmi light mi', 'redmi dark c1', 'redmi light off', 'redmi light lego',
-         'narrow dark mi', 'narrow light off', 'narrow dark lego') for p in P3]
-    r += [(x, '', '', '', 2) for x in ('oppo-side dark mi', 'oppo-side light lego', 'oppo-side dark off', 'redmi-side light mi', 'redmi-side dark mk', 'redmi-side dark c1', 'narrow-side dark mi', 'narrow-side light off')]
-    r += [('oppo dark mi', '', s, '', 3) for s in ('{"hc":true}', '{"cb":true,"font":"sys"}')] + [('oppo-side dark mi', '', '{"hc":true}', '', 1)]
-    r += [(x, '', '', '1', 2) for x in ('oppo dark mk', 'redmi light mi', 'narrow dark lego', 'oppo-side dark mi', 'redmi-side light off')] + [('oppo dark mi', 'home,drive,models,d-seq', '', 'auto', 1)]
+    """(size theme hub, pages, settings of the app, REST: this build with itself, Animations On next to Off or Auto; seconds it took, so that the parts are about equally long)"""
+    r = [(x, p, '', '', t) for x in ('oppo dark mi', 'oppo dark off', 'oppo light mk', 'oppo dark lego', 'oppo light c1', 'redmi dark mk', 'redmi light mi', 'redmi dark c1', 'redmi light off', 'redmi light lego',
+         'narrow dark mi', 'narrow light off', 'narrow dark lego') for p, t in zip(P3, (140, 90, 230))]
+    r += [(x, '', '', '', 85) for x in ('oppo-side dark mi', 'oppo-side light lego', 'oppo-side dark off', 'redmi-side light mi', 'redmi-side dark mk', 'redmi-side dark c1', 'narrow-side dark mi', 'narrow-side light off')]
+    r += [('oppo dark mi', '', s, '', 390) for s in ('{"hc":true}', '{"cb":true,"font":"sys"}')] + [('oppo-side dark mi', '', '{"hc":true}', '', 105)]
+    r += [(x, '', '', '1', 65 if 'side' in x else 230) for x in ('oppo dark mk', 'redmi light mi', 'narrow dark lego', 'oppo-side dark mi', 'redmi-side light off')] + [('oppo dark mi', 'home,drive,models,d-seq', '', 'auto', 60)]
     return r
 
 
@@ -106,8 +106,13 @@ def plan(quiet=False):
     return bad
 
 
+def looks(*kinds):
+    """the meant differences that start with one of these words: a check gets only its own"""
+    return [x['match'] for x in load('release/plan.json', {}).get('looks', []) if set(re.findall('LOOK|TAP|SCROLL|PARTS|DRIVE|AUDIT', x['match'].split(' ')[0])) & set(kinds)]
+
+
 def allow():  # compare.py reads the differences that are meant from here
-    json.dump([{'match': x['match']} for x in load('release/plan.json', {}).get('looks', [])], open('tests/ui/compare_allow.json', 'w'))
+    json.dump([{'match': m} for m in looks('LOOK', 'TAP', 'SCROLL', 'PARTS')], open('tests/ui/compare_allow.json', 'w'))
 
 
 def compare(part):
@@ -178,7 +183,7 @@ def pictures(run, out='/tmp/pictures'):
 def seen(path): return open(path, encoding='utf-8', errors='replace').read()
 def judge(name, a, c, kind, extra):
     """faults only this build has, less those that are meant"""
-    al = [x['match'] for x in load('release/plan.json', {}).get('looks', [])]; fresh = [x for x in c if x not in a and not any(re.search(m, '%s | %s' % (kind, x)) for m in al)]; both = [x for x in c if x in a]
+    al = looks(kind); fresh = [x for x in c if x not in a and not any(re.search(m, '%s | %s' % (kind, x)) for m in al)]; both = [x for x in c if x in a]
     for x in fresh: print('REFUSED: %s | %s' % (kind, x))
     for x in both: print('known, in the build before too: ' + x)
     return result(name, not fresh and not extra, faults=fresh + extra, known=both)
@@ -220,7 +225,7 @@ def drive(a, c):
 
 
 def result(name, good, **more):
-    os.makedirs('/tmp/res', exist_ok=True); json.dump(dict(name=name, ok=bool(good), apk=os.environ.get('APK_SHA', ''), **more), open('/tmp/res/%s.json' % name, 'w'), ensure_ascii=False); return 0 if good else 1
+    os.makedirs('/tmp/res', exist_ok=True); json.dump(dict(name=name, ok=bool(good), apk=os.environ.get('APK_SHA', ''), key=json.loads(os.environ.get('KEYS') or '{}').get(name, ''), **more), open('/tmp/res/%s.json' % name, 'w'), ensure_ascii=False); return 0 if good else 1
 
 
 NEED = ['plan', 'jvm', 'leak', 'programs', 'gaps', 'oldtests', 'bugproof', 'audit-oppo-port', 'audit-redmi-port', 'audit-narrow-port', 'turn', 'backup', 'drive', 'claude'] + ['ui-%d' % i for i in range(1, UI_PARTS + 1)] + ['compare-%d' % i for i in range(1, CMP_PARTS + 1)]
@@ -230,10 +235,11 @@ NAMES = {'plan': 'Janji dan persetujuan', 'jvm': 'Protokol hub', 'leak': 'Keboco
 
 def verdict(d):
     B = build(); tag = base()[2]; apk = hashlib.sha256(open(os.environ['APK'], 'rb').read()).hexdigest() if os.environ.get('APK') else os.environ.get('APK_SHA', ''); R = {}
+    import reuse; K = reuse.keys()  # worked out again here: a result counts only for the app and the check as they stand in this commit
     for f in glob.glob(d + '/**/*.json', recursive=True): x = json.load(open(f)); R[x['name']] = x
     why = []; groups = {}
     for n in NEED:
-        x = R.get(n); g = re.sub(r'-.*', '', n); s = 'tiada hasil' if not x else 'APK lain' if x['apk'] != apk else '' if x['ok'] else 'GAGAL'; groups.setdefault(g, []).append(s)
+        x = R.get(n); g = re.sub(r'-.*', '', n); s = 'tiada hasil' if not x else 'APK lain' if x['apk'] != apk else 'kod semakan lain' if n != 'plan' and x.get('key') != K[n] else '' if x['ok'] else 'GAGAL'; groups.setdefault(g, []).append(s)
         if s: why += ['%s: %s' % (n, s)] + ['    ' + str(y) for r in [x or {}] for y in (r.get('faults') or [z for q in r.get('runs', []) if not q['ok'] for z in [q['run']] + q['faults'][:6]])[:30]]
     pl = load('release/plan.json', {}); cur = changes(open(JS, encoding='utf-8').read()); shaky = [t for x in R.values() for t in x.get('shaky', [])]; known = sorted({k for x in R.values() for k in x.get('known', []) if 'audit' in x['name']})
     checks = sum(x.get('checks', 0) for n, x in R.items() if n.startswith('ui')); screens = sum(x.get('screens', 0) for x in R.values()); bug = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > base()[0]]
@@ -241,6 +247,10 @@ def verdict(d):
     o += ['', '## Yang diuji'] + ['- %s %s%s' % ('❌' if any(s) else '✅', NAMES[g], {'ui': ': %d semakan' % checks, 'compare': ': %d skrin' % screens}.get(g, '')) for g, s in groups.items()]
     o += ['', '## Pepijat yang dibaiki, kini ujian kekal'] + ['- %s' % y['said'] for y in bug] if bug else []
     o += ['', '## Belum diuji'] + ['- ' + x for x in ['Hub sebenar, motor, servo dan sensor', 'Telefon sebenar: rasa sentuhan, getaran, Bluetooth, dan Android selain versi 11', 'Text size Small dan Large pada setiap page'] + pl.get('not_checked', [])]
+    old = {}
+    for n, x in R.items():
+        if x.get('from'): old.setdefault((x['at'], x['from']), []).append(n)
+    if old: o += ['', '## Sudah lulus pada APK yang sama, tidak diulang'] + ['- %s UTC, larian %s: %s' % (t[:16].replace('T', ' '), i, ', '.join(sorted(l))) for (t, i), l in sorted(old.items())]
     if known: o += ['', '## Kelemahan lama yang masih ada'] + ['- `%s`' % k for k in known]
     if shaky: o += ['', '## Lulus pada cubaan kedua sahaja', '- ' + ', '.join(sorted(shaky))]
     once = [y for x in R.values() for y in x.get('once', [])]

@@ -29,4 +29,15 @@ A test that fails runs once more by itself; one that passes only then is named o
 4. Look at the pictures of every difference it found (`python3 tools/gate.py pictures <run id>`). Not meant: fix the app. Meant: add it to `looks` with the item it belongs to.
 5. Run it without `trial`.
 
+## What is not run a second time
+No check is ever left out. One that passed already on exactly the same thing counts again, so a trial that is green can be published without
+running it all once more, and after a failure only what failed or changed runs (`tools/reuse.py`). Exactly the same thing means: the same app
+code, build number and build it is measured against, and the very same APK file; the same code of that check; the same list of meant
+differences. Change one of these and the checks it touches run again: all of them for the app, one for a fix in one check. Something the script
+doesn't know counts for all. A result never counts from a cancelled or unfinished run, a proof run with an old bug, another branch, after a
+later failure, or after 48 hours. The verdict works all of it out again, and the release page names what was used again and from which run.
+- Which checks will a change make run again: `python3 tools/reuse.py why <commit>`. Fix a check in its own file or function, and only that one runs.
+- Everything from the start: run the workflow with `fresh`.
+- The proof is `tests/gate_reuse.py`; it runs before every build.
+
 Never weaken a check to get a build out. Proof that the gate works: run it with `fault` = `all`, `367` or `promise` (tests/gate_faults.py).

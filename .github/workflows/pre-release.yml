@@ -14,6 +14,10 @@ on:
         description: 'Proof: put old bugs back first (tests/gate_faults.py), for example all. Never publishes'
         type: string
         default: ''
+      fresh:
+        description: 'Run everything again, also what passed already on exactly the same app and checks'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,25 +34,35 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions: {contents: read, actions: read}
     outputs:
       sha: ${{ steps.pack.outputs.sha }}
+      keys: ${{ steps.reuse.outputs.keys }}
+      check: ${{ steps.reuse.outputs.check }}
+      phone: ${{ steps.reuse.outputs.phone }}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0, fetch-tags: true}
       - if: inputs.fault
         run: python3 tests/gate_faults.py $FAULT
+      - name: What passed already on exactly the same app and checks (tools/reuse.py)
+        id: reuse
+        env: {GH_TOKEN: '${{ github.token }}', FRESH: "${{ inputs.fresh && '1' || '' }}"}
+        run: python3 tools/reuse.py find
       - uses: actions/setup-java@v5
         with: {distribution: temurin, java-version: '17'}
-      - uses: gradle/actions/setup-gradle@v5
+      - if: '!steps.reuse.outputs.pack'
+        uses: gradle/actions/setup-gradle@v5
       - uses: actions/setup-node@v5
         with: {node-version: '20'}
       - name: Quick check
-        run: python3 tools/quick_check.py
+        run: python3 tools/quick_check.py && python3 tests/gate_reuse.py
       - name: The plan of this build (what it promises, the owner's yes, bugs and their tests, older promises)
         id: plan
         continue-on-error: true
         run: python3 tools/gate.py plan
       - name: Build the APK
+        if: '!steps.reuse.outputs.pack'
         run: |
           mkdir -p /tmp/pack/res /tmp/debug && git worktree add -q /tmp/old "$(python3 tools/gate.py base)"
           (cd /tmp/old && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk /tmp/debug/base.apk)
@@ -62,7 +76,7 @@ jobs:
         id: pack
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
-          cd /tmp/pack; T=$(cd $GITHUB_WORKSPACE && python3 tools/gate.py base); gh release download "$T" -R $GITHUB_REPOSITORY -p '*.apk' -O base.apk
+          mkdir -p /tmp/pack/res; cd /tmp/pack; rm -rf a-* base.apk; T=$(cd $GITHUB_WORKSPACE && python3 tools/gate.py base); gh release download "$T" -R $GITHUB_REPOSITORY -p '*.apk' -O base.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); B=$(tr -d '[:space:]' < $GITHUB_WORKSPACE/BUILD)
           $BT/aapt2 dump badging MK6-Console.apk | grep -q "versionCode='$((300 + B))'" || { echo "REFUSED: the APK does not carry build $B"; exit 1; }
           s() { $BT/apksigner verify --print-certs $1 | grep -m1 'SHA-256'; }; [ -n "$(s base.apk)" ] && [ "$(s base.apk)" = "$(s MK6-Console.apk)" ] || { echo "REFUSED: another signature, phones could not update"; exit 1; }
@@ -73,22 +87,27 @@ jobs:
         with: {name: pack, path: /tmp/pack}
       - uses: actions/upload-artifact@v4
         with: {name: debug, path: /tmp/debug}
+      - uses: actions/upload-artifact@v4
+        with: {name: keys, path: /tmp/keys}
+      - uses: actions/upload-artifact@v4
+        with: {name: reused, path: /tmp/reused, if-no-files-found: ignore}
       - name: Refused at once when the plan is not right
         if: steps.plan.outcome == 'failure'
         run: python3 tools/gate.py plan
 
-  # One line per job: what it runs. Each leaves its results in /tmp/res; the last job wants all of them.
+  # One line per job: what it runs (JOBS in tools/reuse.py, less what passed already). Each leaves its results in /tmp/res; the last job wants all of them.
   check:
     needs: apk
+    if: needs.apk.outputs.check != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        run: [ui 1, ui 2, ui 3, ui 4, ui 5, ui 6, ui 7, ui 8, compare 1, compare 2, compare 3, compare 4, compare 5, compare 6, compare 7, compare 8, compare 9, compare 10, compare 11, compare 12,
-              audit oppo, audit redmi, audit narrow, code]
+        run: ${{ fromJSON(needs.apk.outputs.check) }}
     env:
       APK_SHA: ${{ needs.apk.outputs.sha }}
+      KEYS: ${{ needs.apk.outputs.keys }}
       OLD: /tmp/old
       MK6_MIN: 1
     steps:
@@ -127,14 +146,16 @@ jobs:
 
   phone:
     needs: apk
+    if: needs.apk.outputs.phone != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        run: [turn, drive, claude]
+        run: ${{ fromJSON(needs.apk.outputs.phone) }}
     env:
       APK_SHA: ${{ needs.apk.outputs.sha }}
+      KEYS: ${{ needs.apk.outputs.keys }}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0, fetch-tags: true}
