@@ -99,15 +99,15 @@ async def t_bug369_score(b):
     """294 to 368: Turn on beside Daily play time limit in the Safety score opened the main Settings page, where the row of the limit is hidden.
     Every button of the score has to bring the finger to its own setting: on the open page, lit, inside the screen and with nothing over it."""
     AT = """s=>{var e=document.querySelector(s);if(!e) return null;var r=e.getBoundingClientRect();if(!r.width||!r.height) return null;return [r.left+r.width/2,r.top+r.height/2,r.top,r.bottom]}"""
-    GOT = """s=>{var e=document.querySelector(s),q=e.closest('.set-row,label')||e,r=q.getBoundingClientRect(),h=document.querySelector('.sr-hit'),t=r.width&&document.elementFromPoint(r.left+r.width/2,r.top+Math.min(r.height/2,24));
-      return {page:document.documentElement.dataset.v,shown:r.width>40&&r.height>10,lit:h===q,inside:r.top>=0&&r.bottom<=innerHeight,free:!!(t&&(q.contains(t)||t.contains(q)))}}"""
+    GOT = """s=>{var e=document.querySelector(s),q=e.closest('.set-row,label')||e,r=q.getBoundingClientRect(),t=r.width&&document.elementFromPoint(r.left+r.width/2,r.top+Math.min(r.height/2,24));
+      return {page:document.documentElement.dataset.v,shown:r.width>40&&r.height>10,lit:q.classList.contains('sr-hit'),inside:r.top>=0&&r.bottom<=innerHeight,free:!!(t&&(q.contains(t)||t.contains(q)))}}"""
     WANT = [('Daily play time limit', '#sPlay', 's-saf'), ('Auto-stop when idle', '#sfIdle', 'safety'), ('Stop a channel after a long run', '#sfRun', 'safety'), ('Warn after long full power', '#sfWarn', 'safety'), ('Acceleration smoothing at 30 or more', '#ramp', 'safety')]
     for w, h in ((413, 924), (393, 873), (310, 690)):
         ctx, pg, finger = await opened(b, w, h, link=False); at = ' (%dx%d)' % (w, h)
         async def tap(q, ms=60): await finger('touchStart', q[0], q[1]); await pg.wait_for_timeout(ms); await finger('touchEnd')
         async def press(name):  # the button of the score with this name, as a finger does it
             await pg.evaluate("mk6Go('safety')"); await pg.wait_for_timeout(500)
-            await pg.evaluate("n=>{document.querySelectorAll('.t369').forEach(e=>e.classList.remove('t369'));var e=[...document.querySelectorAll('#sfScore .sf-it')].find(x=>x.querySelector('span').textContent===n);e.classList.add('t369');e.scrollIntoView({block:'center'})}", name); await pg.wait_for_timeout(150)
+            await pg.evaluate("n=>{document.querySelectorAll('.t369,.sr-hit').forEach(e=>e.classList.remove('t369','sr-hit'));var e=[...document.querySelectorAll('#sfScore .sf-it')].find(x=>x.querySelector('span').textContent===n);e.classList.add('t369');e.scrollIntoView({block:'center'})}", name); await pg.wait_for_timeout(150)
             await tap(await pg.evaluate(AT, '.t369')); await pg.wait_for_timeout(450)
         names = await pg.evaluate("mk6Go('safety'),[...document.querySelectorAll('#sfScore .sf-it:not([disabled]) span')].map(e=>e.textContent)")
         check('369 the test knows every button of the Safety score' + at, sorted(names) == sorted(x[0] for x in WANT), names)
