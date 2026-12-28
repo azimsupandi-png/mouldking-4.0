@@ -26,7 +26,7 @@ A test that fails runs once more by itself; one that passes only then is named o
 2. A bug: write its test first and see it fail on the build before (`python3 tests/ui/gate_ui.py --only t_name --app <copy of the build before>`),
    then fix it, everywhere the same cause can be. Add it to `bugs.json`.
 3. `python3 tools/quick_check.py` and `python3 tools/gate.py plan`, push, run the workflow with `trial`.
-4. Look at the pictures of every difference it found. Not meant: fix the app. Meant: add it to `looks` with the item it belongs to.
+4. Look at the pictures of every difference it found (`python3 tools/gate.py pictures <run id>`). Not meant: fix the app. Meant: add it to `looks` with the item it belongs to.
 5. Run it without `trial`.
 
 Never weaken a check to get a build out. Proof that the gate works: run it with `fault` = `all`, `367` or `promise` (tests/gate_faults.py).

@@ -8,9 +8,10 @@
   python3 tools/gate.py oldtests        the build before's tests that were changed since, as they were (OLD=)
   python3 tools/gate.py audit A B       new faults in the check of every page: A = the build before, B = this one
   python3 tools/gate.py drive A B       ordinary driving on the emulator, same two
+  python3 tools/gate.py pictures RUN    the pictures of the differences a run found, into /tmp/pictures
   python3 tools/gate.py verdict DIR     every result is there, green and about this very APK; writes the report
 Exit code 0 = go on, 1 = refused."""
-import glob, hashlib, json, os, re, subprocess, sys
+import base64, glob, hashlib, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.path.insert(0, 'tests/ui')
 import gate_ui
 UI_PARTS, CMP_PARTS = 8, 12
@@ -121,6 +122,8 @@ def compare(part):
         print('%s %s: %s' % ('ok  ' if good else 'FAIL', what, done.group(0) if done else 'did not finish: ' + (r.stderr or r.stdout)[-600:]), flush=True)
         if not good: print('\n'.join(re.findall(r'^DIFF .*', r.stdout, re.M)[:25] + ['  ' + s for s in sums[:25]])[:9000], flush=True)
         out.append({'run': what, 'ok': bool(good), 'screens': int(done.group(1)) if done else 0, 'allowed': int(done.group(2)) if done else 0, 'faults': [s[:260] for s in sums]})
+    shots = sorted(glob.glob(os.environ.get('OUT', '/tmp/shots') + '/*.jpg'), key=lambda f: ('allowed-' in f, f))[:14]
+    for f in shots: print('SHOT %s %s' % (os.path.basename(f), base64.b64encode(open(f, 'rb').read()).decode()), flush=True)  # the log is the one place every session can read
     return result('compare-%d' % k, not red, runs=out, screens=sum(x['screens'] for x in out))
 
 
@@ -154,6 +157,14 @@ def oldtests():
     n = [t for t in n if not any(re.search(x['match'], 'test ' + t) and len(x.get('yes', '')) >= 12 for x in load('release/plan.json', {}).get('retired', []))]
     print('%d tests changed or removed since %s: %s' % (len(n), base()[2], ', '.join(n) or 'none'))
     return subprocess.run([sys.executable, 'tests/ui/gate_ui.py', '--old', o, '--only', ','.join(n), '--res', 'oldtests']).returncode if n else result('oldtests', True)
+
+
+def pictures(run, out='/tmp/pictures'):
+    """the pictures of a run's differences, build before on the left, taken from its logs (needs gh)"""
+    os.makedirs(out, exist_ok=True); R = 'repos/azimsupandi-png/mouldking-4.0/actions/'; ids = sh('gh', 'api', R + 'runs/%s/jobs?per_page=100' % run, '--jq', '.jobs[]|select(.name|test("compare"))|.id').stdout.split()
+    for i in ids:
+        for n, b in re.findall(r'SHOT (\S+) (\S+)', sh('gh', 'api', R + 'jobs/%s/logs' % i).stdout): open(os.path.join(out, n), 'wb').write(base64.b64decode(b))
+    print(len(os.listdir(out)), 'pictures in', out); return 0
 
 
 def seen(path): return open(path, encoding='utf-8', errors='replace').read()
@@ -233,4 +244,4 @@ if __name__ == '__main__':
     if a[0] == 'base': print(base()[2])
     elif a[0] == 'plan': bad = plan(); sys.exit(result('plan', not bad, faults=bad))
     elif a[0] == 'result': sys.exit(result(a[1], a[2] == '0', faults=[] if a[2] == '0' else ['exit code ' + a[2]]))
-    else: sys.exit({'compare': compare, 'bugproof': bugproof, 'oldtests': oldtests, 'audit': audit, 'drive': drive, 'verdict': verdict}[a[0]](*a[1:]))
+    else: sys.exit({'compare': compare, 'bugproof': bugproof, 'oldtests': oldtests, 'audit': audit, 'drive': drive, 'verdict': verdict, 'pictures': pictures}[a[0]](*a[1:]))
