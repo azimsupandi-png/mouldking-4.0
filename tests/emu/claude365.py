@@ -2,6 +2,12 @@
 # A second copy of this app under Claude's package name stands in for the Claude app: it opens, and it puts the answer on the clipboard itself.
 import json, os, subprocess, sys, time, base64
 sys.path.insert(0, os.path.dirname(__file__))
+_r = subprocess.run
+def quick(a, **k):
+    k.setdefault('timeout', 45)
+    try: return _r(a, **k)
+    except subprocess.TimeoutExpired: print('TIMEOUT', str(a)[:140], flush=True); return subprocess.CompletedProcess(a, 1, '' if k.get('text') else b'', '')
+subprocess.run = quick
 import js
 run = js.run; PK = 'com.azimsupandi.mk6console'; CL = 'com.anthropic.claude'; STUB = sys.argv[1]; bad = []
 sh = lambda *a: subprocess.run(['adb', 'shell'] + list(a), capture_output=True, text=True).stdout
@@ -11,11 +17,13 @@ def top():
 def shot(n):
     p = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout; open('/tmp/%s.png' % n, 'wb').write(p)
     subprocess.run('convert /tmp/%s.png -resize 360x -quality 70 /tmp/%s.jpg' % (n, n), shell=True); print('SHOT %s.jpg %s' % (n, base64.b64encode(open('/tmp/%s.jpg' % n, 'rb').read()).decode()) if os.path.exists('/tmp/%s.jpg' % n) else 'no picture', flush=True)
-OFF = [0, 0]
+OFF = [0, 0]; OLDWV = False
 def rect(q, t=''): return json.loads(run("(function(){var e=[].filter.call(document.querySelectorAll(%s),function(e){return e.getClientRects().length&&e.textContent.trim().indexOf(%s)===0}).pop();if(!e) return 'null';e.scrollIntoView({block:'nearest'});var r=e.getBoundingClientRect();return JSON.stringify([(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio])})()" % (json.dumps(q), json.dumps(t))) or 'null')
 def tap(q, t='', wait=2):
     r = rect(q, t)
     if not r: check('there is a ' + q + ' ' + t, False); return
+    # the WebView of the Android 11 image is version 83 (2020): it cannot draw the app's sheets where they belong, so there the button is pressed by the page
+    if OLDWV: run("[].filter.call(document.querySelectorAll(%s),function(e){return e.getClientRects().length&&e.textContent.trim().indexOf(%s)===0}).pop().click();'ok'" % (json.dumps(q), json.dumps(t))); time.sleep(wait); return
     sh('input', 'tap', str(int(r[0] + OFF[0])), str(int(r[1] + OFF[1]))); time.sleep(wait)
 def start(fresh=True):
     subprocess.run(['adb', 'shell', 'am', 'start', '-W', '-n', PK + '/.MainActivity'], capture_output=True); time.sleep(12 if fresh else 3)
@@ -23,12 +31,12 @@ def prep():
     run("window.onerror=function(m){(window.__er=window.__er||[]).push(m)};var g=document.getElementById('gSkip');g&&g.click();document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim').forEach(function(e){e.remove()});mk6Go('d-seq');'ok'")
     run("window.__pt=null;document.addEventListener('pointerdown',function(e){window.__pt=[e.clientX*devicePixelRatio,e.clientY*devicePixelRatio]},true);'ok'")
     # where the page starts on the screen: a tap on the empty title row
-    r = rect('#seqCard .sq-hd'); sh('input', 'tap', str(int(r[0])), str(int(r[1] + 100))); time.sleep(1); p = json.loads(run('JSON.stringify(window.__pt)') or 'null'); OFF[0], OFF[1] = (r[0] - p[0], r[1] + 100 - p[1]) if p else (0, 0); print('page offset', OFF)
+    r = rect('#seqCard .sq-hd'); sh('input', 'tap', str(int(r[0])), str(int(r[1] + 100))); time.sleep(1); p = json.loads(run('JSON.stringify(window.__pt)') or 'null'); OFF[0], OFF[1] = (r[0] - p[0], r[1] + 100 - p[1]) if p else (0, 0); print('page offset', OFF, flush=True)
 def ask(): run("document.getElementById('seqNew').scrollIntoView({block:'center'});'ok'"); tap('#seqNew'); shot('emu-new'); tap('.pk-it', 'Ask Claude'); print('sheets', run("JSON.stringify([[].map.call(document.querySelectorAll('.pk-ov'),function(e){return e.textContent.slice(0,40)}),window.__pt,window.__er,document.documentElement.dataset.v])"))
 sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '0')
 for p in ('BLUETOOTH_SCAN', 'BLUETOOTH_CONNECT', 'BLUETOOTH_ADVERTISE', 'ACCESS_FINE_LOCATION'): sh('pm', 'grant', PK, 'android.permission.' + p)
 subprocess.run(['adb', 'uninstall', CL], capture_output=True); start(); prep()
-print('phone', run("[innerWidth,innerHeight,devicePixelRatio,navigator.userAgent.replace(/.*(Android [0-9]+).*(Chrome.[0-9]+).*/,'$1 $2')].join(' ')"))
+PH = run("[innerWidth,innerHeight,devicePixelRatio,navigator.userAgent.replace(/.*(Android [0-9]+).*(Chrome.[0-9]+).*/,'$1 $2')].join(' ')") or ''; OLDWV = int((PH.split('Chrome/') + ['0'])[1][:3] or 0) < 90; print('phone', PH, 'old WebView, no real taps' if OLDWV else 'real taps')
 W = 'Pandu segi empat, kemudian angkat lengan'
 # 1 the Claude app is not on the phone
 ask(); run("var t=document.getElementById('clW');t.value=%s;t.dispatchEvent(new Event('input',{bubbles:true}));'ok'" % json.dumps(W)); shot('emu-ask'); tap('.cl-b', 'Copy and open Claude', 4); a = top(); shot('emu-web')
