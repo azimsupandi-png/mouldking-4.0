@@ -93,3 +93,32 @@ async def t_bug368_rings(b):
         await pg.evaluate("a=>{var s=JSON.parse(localStorage.getItem('mk6v2'));mk6Go('s-disp');document.querySelector('#sAnimSeg [data-v=\"'+a+'\"],#sAnimSeg button:nth-child('+({auto:1,on:2,off:3})[a]+')').click();mk6Go('models')}", a); await pg.wait_for_timeout(2500)
         got[a] = [await pg.evaluate("document.documentElement.dataset.anim"), await pg.evaluate(S)]
     check('368 My models: with Animations Off the cards keep their silver ring, and the active one its red ring', got['on'][0] == 'on' and got['off'][0] == 'off' and len(got['on'][1]) == 3 and got['on'][1] == got['off'][1], [got['on'][0], got['off'][0], [x[:200] for x in got['off'][1][:2]], [x[:200] for x in got['on'][1][:2]]]); await ctx.close()
+
+
+async def t_bug369_score(b):
+    """294 to 368: Turn on beside Daily play time limit in the Safety score opened the main Settings page, where the row of the limit is hidden.
+    Every button of the score has to bring the finger to its own setting: on the open page, lit, inside the screen and with nothing over it."""
+    AT = """s=>{var e=document.querySelector(s);if(!e) return null;var r=e.getBoundingClientRect();if(!r.width||!r.height) return null;return [r.left+r.width/2,r.top+r.height/2,r.top,r.bottom]}"""
+    GOT = """s=>{var e=document.querySelector(s),q=e.closest('.set-row,label')||e,r=q.getBoundingClientRect(),h=document.querySelector('.sr-hit'),t=r.width&&document.elementFromPoint(r.left+r.width/2,r.top+Math.min(r.height/2,24));
+      return {page:document.documentElement.dataset.v,shown:r.width>40&&r.height>10,lit:h===q,inside:r.top>=0&&r.bottom<=innerHeight,free:!!(t&&(q.contains(t)||t.contains(q)))}}"""
+    WANT = [('Daily play time limit', '#sPlay', 's-saf'), ('Auto-stop when idle', '#sfIdle', 'safety'), ('Stop a channel after a long run', '#sfRun', 'safety'), ('Warn after long full power', '#sfWarn', 'safety'), ('Acceleration smoothing at 30 or more', '#ramp', 'safety')]
+    for w, h in ((413, 924), (393, 873), (310, 690)):
+        ctx, pg, finger = await opened(b, w, h, link=False); at = ' (%dx%d)' % (w, h)
+        async def tap(q, ms=60): await finger('touchStart', q[0], q[1]); await pg.wait_for_timeout(ms); await finger('touchEnd')
+        async def press(name):  # the button of the score with this name, as a finger does it
+            await pg.evaluate("mk6Go('safety')"); await pg.wait_for_timeout(500)
+            await pg.evaluate("n=>{document.querySelectorAll('.t369').forEach(e=>e.classList.remove('t369'));var e=[...document.querySelectorAll('#sfScore .sf-it')].find(x=>x.querySelector('span').textContent===n);e.classList.add('t369');e.scrollIntoView({block:'center'})}", name); await pg.wait_for_timeout(150)
+            await tap(await pg.evaluate(AT, '.t369')); await pg.wait_for_timeout(450)
+        names = await pg.evaluate("mk6Go('safety'),[...document.querySelectorAll('#sfScore .sf-it:not([disabled]) span')].map(e=>e.textContent)")
+        check('369 the test knows every button of the Safety score' + at, sorted(names) == sorted(x[0] for x in WANT), names)
+        for name, sel, page in WANT:
+            await press(name); g = await pg.evaluate(GOT, sel)
+            check('369 Safety score, %s: opens the place where it is turned on' % name + at, g == {'page': page, 'shown': True, 'lit': True, 'inside': True, 'free': True}, g)
+        await press('Daily play time limit'); q = await pg.evaluate(AT, '#sPlay')
+        if q: await pg.wait_for_timeout(300); await tap(q, 2300); await pg.wait_for_timeout(300)
+        await pg.evaluate("mk6Go('safety')"); await pg.wait_for_timeout(400)
+        s = await pg.evaluate("[JSON.parse(localStorage.getItem('mk6v2')).prefs.playLim||0,[...document.querySelectorAll('#sfScore .sf-it.on span')].some(e=>e.textContent==='Daily play time limit')]")
+        check('369 holding the row it opened turns the limit on, and the score counts it' + at, s == [10, True], s)
+        await press('Daily play time limit'); g = await pg.evaluate(GOT, '#sPlay'); check('369 the same button leads there when the limit is on' + at, g['page'] == 's-saf' and g['shown'] and g['lit'], g)
+        await pg.evaluate("document.getElementById('subBack').click()"); await pg.wait_for_timeout(300); v = await pg.evaluate("document.documentElement.dataset.v"); check('369 Back from there goes to Settings' + at, v == 'settings', v)
+        check('369 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()

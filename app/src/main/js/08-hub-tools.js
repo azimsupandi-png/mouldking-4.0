@@ -422,7 +422,8 @@
       b.innerHTML='<i aria-hidden="true">'+(on?'✓':'○')+'</i><span></span><small'+(!on&&x.go?' class="sf-to"':'')+'>'+(!on&&x.go?'Turn on ':'')+'+'+x.p+'</small>';b.querySelector('span').textContent=x.t;
       b.setAttribute('aria-label',x.t+(on?', on':', off')+', '+x.p+' points');
       if(x.go) b.addEventListener('click',function(){
-        if(x.go==='#sPlay'){v2Go('settings');setTimeout(function(){var e=$('#sPlay');if(e){try{e.scrollIntoView({block:'center'})}catch(_){}srHit(e)}toast('Hold for 2 seconds to change (parents).',3000)},60);return}
+        if(x.go==='#sPlay'){v2Go('s-saf'); // build 369: the limit moved to Settings › Safety in 294; on the main Settings page its row is hidden
+          setTimeout(function(){var e=$('#sPlay');if(e){try{e.scrollIntoView({block:'center'})}catch(_){}srHit(e)}toast('Hold for 2 seconds to change (parents).',3000)},60);return}
         var e=$(x.go);if(e){try{e.scrollIntoView({block:'center'})}catch(_){}srHit(e.closest('.set-row,label')||e);try{e.focus()}catch(_){}}});
       ul.appendChild(b)});
     box.setAttribute('aria-label','Safety score '+sc+' of 100');
