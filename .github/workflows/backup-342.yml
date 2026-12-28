@@ -1,7 +1,7 @@
 name: Build 342 backup test (debug APK on Android emulators, read only)
 on:
   push:
-    branches: [claude/project-thread-d9wjxi]
+    branches: [claude/project-thread-d9wjxi, claude/project-thread-o9yrp0]
     paths: ['app/src/main/java/**', '.github/workflows/backup-342.yml', 'tests/emu/**']
   workflow_dispatch:
 permissions:

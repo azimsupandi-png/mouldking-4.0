@@ -14032,6 +14032,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:367,items:[["fix","Tilt steering: the page stays as it is when you turn or tilt the phone. Before, the sideways board took its place. Back or another tab gives the screen back to the phone."],["fix","The screen also stays as it is while a program that reads the phone's tilt or shake runs. Stop gives it back."],["fix","Ask Claude: the yellow ring round the text box is whole on every side."]]},
     {b:366,items:[["fix","Drive held sideways with a Mi hub: the round Tilt drive button in the top bar is a whole circle again, no longer cut at its top and bottom."]]},
     {b:365,items:[["new","Programs: + New, Ask Claude. Write what the model should do, and MK6 copies it with your ports and the block list. Paste it in your own Claude app, copy the answer, come back and tap Paste. You check the blocks first; Play is there only after Keep. MK6 needs no Claude login or key."],["new","Programs: the menu of a program has Change with Claude. The changed one is saved as a new program, and the old one stays."]]},
     {b:364,items:[["fix","Drive held sideways with two or three LEGO or Mi hubs: the lowest widgets are no longer cut off at the bottom. They fit the space under the top bar again when a hub joins or leaves, and never while your finger is on a control."]]},

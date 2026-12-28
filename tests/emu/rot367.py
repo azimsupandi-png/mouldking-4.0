@@ -47,7 +47,13 @@ r = json.loads(run("(function(){var r=document.querySelector('#boardGrid .pad').
 top = json.loads(run("JSON.stringify([screenY||0,outerHeight,innerHeight,devicePixelRatio])")); H = int(sh('wm', 'size').split('x')[-1]); y = r[1] + max(0, (H / top[3] - top[2]) * top[3] * .55)
 f = subprocess.Popen(['adb', 'shell', 'input', 'swipe', str(int(r[0])), str(int(y)), str(int(r[0])), str(int(y) - 12), '14000']); time.sleep(1.5); phone(1)
 print('   finger', run("JSON.stringify([window.__dn,!!document.querySelector('#boardGrid .knob:not(.rest)')])")); at('a finger holds the joystick that tilting steers: the screen stays', ['up', 'drive', 'page'], 'hold'); f.wait(); time.sleep(3); at('finger up: the screen follows the phone again', ['side', 'drive', 'board']); phone(0)
-run("__t.runSeq('a1');'ok'"); time.sleep(1); phone(1); print('   runs', run("!!__t.S.play+''")); at('a program that reads the phone\'s tilt runs: the screen stays', ['up', 'drive', 'page']); run("__t.stopPlay(true);'ok'"); time.sleep(4); at('Stop gives it back', ['side', 'drive', 'board'])
+import threading
+MOVE = [0]
+def hand():  # a hand is never quite still; the program needs fresh readings of the tilt
+    k = 0
+    while not MOVE[0]: k += 1; _r(['adb', 'emu', 'sensor', 'set', 'acceleration', ('9.7%d:0.%d:0' if MOVE[1:] else '0.%d:9.7%d:0') % (k % 9, k % 9)], capture_output=True); time.sleep(.15)
+th = threading.Thread(target=hand); th.start(); run("__t.runSeq('a1');'ok'"); time.sleep(2); print('   runs', run("!!__t.S.play+' '+[].map.call(document.querySelectorAll('.toast'),function(e){return e.textContent})")); MOVE.append(1); time.sleep(5); print('   runs', run("!!__t.S.play+''")); at('a program that reads the phone\'s tilt runs: the screen stays', ['up', 'drive', 'page']); run("__t.stopPlay(true);'ok'"); time.sleep(5); at('Stop gives it back', ['side', 'drive', 'board'])
+MOVE[0] = 1; th.join()
 # Tilt drive (build 323), opened sideways
 r = run("var b=document.querySelector('#micTbL button');b?(b.click(),!!document.getElementById('micTilt')+''):'no button'"); print('   Tilt drive', r); time.sleep(1); phone(0); a = st(); shot('tiltdrive'); check('Tilt drive opened sideways stays sideways', a[:1] == ['side'], a)
 run("var x=document.querySelector('#micTilt .mic-x');x&&x.click();'ok'"); time.sleep(4); at('its X gives the screen back', ['up', 'drive', 'page'])
