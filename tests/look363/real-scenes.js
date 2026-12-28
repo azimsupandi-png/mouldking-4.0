@@ -16,3 +16,4 @@ P['r-kid'] = { z: UP, act: A(ev(() => { __t.store.prefs.kid = { on: true, lim: 4
 const NHUB = (t, lego) => ({ p }) => p.evaluate(([t, lego]) => { onHubState('off'); __t.C.hubT = t.concat([6, 6, 6]).slice(0, 3); __t.C.hubs = [0, 1, 2].map(i => i < t.length ? i : -1); window.__hi = t.map((k, i) => k === 24 ? { lego: 1, bat: 80, rssi: -50, dev: [46, 46, 0, 0], spd: [0, 0, 0, 0], pos: [0, 0, null, null], stall: [0, 0, 0, 0], btn: 0, tilt: null, tip: 0, sen: [null, null, null, null], sa: [-1, -1, -1, -1] } : window.__hi[i]); __t.save(); mk6Go('home'); mk6Go('drive'); document.getElementById('hubConn').click(); onHubState('ready'); }, [t, lego]);
 for (const [k, t] of [['mi1', [30]], ['mi2', [30, 30]], ['mix3', [24, 30, 31]]]) P['r-' + k] = { mi: 1, z: ['oppoL', 'redmiL', 'narrowL'], act: A(NHUB(t), wt(2200)) };
 P['r-mi'].z = [...ALL, 'narrowL'];
+P['r-mi0'] = { mi: 1, off: 1, z: ['oppoL', 'redmiL', 'narrowL'], act: A(ev(() => onHubState('off')), wt(1200)) };

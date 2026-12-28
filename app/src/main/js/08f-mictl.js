@@ -254,7 +254,9 @@
     '.mic-tilt{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.mic-side{display:flex;flex-direction:column;gap:8px;min-width:120px}'+
     '.mic-val{border-radius:14px;background:#12151b;border:1px solid #2b303a;padding:8px 10px;text-align:center}.mic-val i{display:block;font-style:normal;color:#8a93a0;font-size:12px;font-weight:600}'+
     '.mic-val b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.mic-val b.y{color:#ffd84a}.mic-none{flex-basis:100%;text-align:center;color:#ff8a87;margin:0}'+
-    'html #dashBar .mic-tb{flex:none!important;gap:8px}html #dashBar .mic-ib{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important;border-radius:50%!important;margin:0!important}'+
+    'html #dashBar .mic-tb{flex:none!important;gap:8px}html #dashBar .mic-ib{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;padding:0!important;border-radius:50%!important;margin:0 3px!important}'+
+    // build 366: the sideways bar is 32 px high and cuts what sticks out, so the round button lost its top and bottom. The bar now shows 6 px more above and below; nothing else in it moves
+    'html.mic-on.dash-l:not(#a):not(#b) #dashBar{box-sizing:border-box!important;height:44px!important;padding-top:6px!important;padding-bottom:6px!important;margin-top:-6px!important}'+
     '.mic-row .btn.pri{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800}'+
     '.dtpl-in .btn[hidden]{display:none}'+
     /* build 324: Tilt setting (gear beside the X; upright, one row of choices under each tilt; servo arrows on narrow screens) */

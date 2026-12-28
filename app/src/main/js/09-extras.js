@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:366,items:[["fix","Drive held sideways with a Mi hub: the round Tilt drive button in the top bar is a whole circle again, no longer cut at its top and bottom."]]},
     {b:365,items:[["new","Programs: + New, Ask Claude. Write what the model should do, and MK6 copies it with your ports and the block list. Paste it in your own Claude app, copy the answer, come back and tap Paste. You check the blocks first; Play is there only after Keep. MK6 needs no Claude login or key."],["new","Programs: the menu of a program has Change with Claude. The changed one is saved as a new program, and the old one stays."]]},
     {b:364,items:[["fix","Drive held sideways with two or three LEGO or Mi hubs: the lowest widgets are no longer cut off at the bottom. They fit the space under the top bar again when a hub joins or leaves, and never while your finger is on a control."]]},
     {b:363,items:[["better","Upright Drive: the board has no frame of its own, so every widget is wider. The padlock is in the top bar beside Record, and so is Tilt drive for a Mi hub. A program that shows its values gets a thin row above the widgets while it runs."],["better","Every row of choices looks like Eco, Normal, Sport on Home, and a page says its name once."],["better","Dark theme: a calm dark grey in place of the carbon weave. Light and Outdoor look as before."]]},
