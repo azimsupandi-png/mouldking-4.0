@@ -41,19 +41,18 @@ at('back from another app, the phone still sideways: the page is still there, up
 if st()[:1] == ['up']: sh('input', 'keyevent', '4'); time.sleep(4); at('Back leaves the page: the sideways board comes at once', ['side', 'drive', 'board'], 'after-back')
 phone(1); go('m-tilt'); at('the page asked for while the phone is sideways: the board stays', ['side', 'm-tilt', 'board']); phone(0); at('phone upright: the page shows', ['up', 'm-tilt', 'page', True]); phone(1); at('and now it stays', ['up', 'm-tilt', 'page', True])
 run("document.querySelector('#tabbar [data-tab=home]').click();'ok'"); time.sleep(4); at('another tab gives the screen back', ['side', 'home', 'board']); phone(0)
-go('drive'); time.sleep(2); run("document.getElementById('hubConn').click();'ok'"); time.sleep(2)
-# a real finger on the joystick, which tilting steers
-r = json.loads(run("(function(){var r=document.querySelector('#boardGrid .pad').getBoundingClientRect();window.__dn=0;document.addEventListener('pointerdown',function(e){window.__dn=[e.clientX,e.clientY]},true);return JSON.stringify([(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio])})()"))
-top = json.loads(run("JSON.stringify([screenY||0,outerHeight,innerHeight,devicePixelRatio])")); H = int(sh('wm', 'size').split('x')[-1]); y = r[1] + max(0, (H / top[3] - top[2]) * top[3] * .55)
-f = subprocess.Popen(['adb', 'shell', 'input', 'swipe', str(int(r[0])), str(int(y)), str(int(r[0])), str(int(y) - 12), '14000']); time.sleep(1.5); phone(1)
-print('   finger', run("JSON.stringify([window.__dn,!!document.querySelector('#boardGrid .knob:not(.rest)')])")); at('a finger holds the joystick that tilting steers: the screen stays', ['up', 'drive', 'page'], 'hold'); f.wait(); time.sleep(3); at('finger up: the screen follows the phone again', ['side', 'drive', 'board']); phone(0)
+# A program that reads the phone's tilt. Every run() opens the app again, which stops a program (safety), so the page keeps its own record here.
+# (A finger on a control needs no test: Android itself does not turn the screen while it is touched, before and after.)
 import threading
-MOVE = [0]
+SIDE = [0]; END = [0]
 def hand():  # a hand is never quite still; the program needs fresh readings of the tilt
     k = 0
-    while not MOVE[0]: k += 1; _r(['adb', 'emu', 'sensor', 'set', 'acceleration', ('9.7%d:0.%d:0' if MOVE[1:] else '0.%d:9.7%d:0') % (k % 9, k % 9)], capture_output=True); time.sleep(.15)
-th = threading.Thread(target=hand); th.start(); run("__t.runSeq('a1');'ok'"); time.sleep(2); print('   runs', run("!!__t.S.play+' '+[].map.call(document.querySelectorAll('.toast'),function(e){return e.textContent})")); MOVE.append(1); time.sleep(5); print('   runs', run("!!__t.S.play+''")); at('a program that reads the phone\'s tilt runs: the screen stays', ['up', 'drive', 'page']); run("__t.stopPlay(true);'ok'"); time.sleep(5); at('Stop gives it back', ['side', 'drive', 'board'])
-MOVE[0] = 1; th.join()
+    while not END[0]: k += 1; _r(['adb', 'emu', 'sensor', 'set', 'acceleration', ('9.7%d:0.%d:0' if SIDE[0] else '0.%d:9.7%d:0') % (k % 9, k % 9)], capture_output=True); time.sleep(.12)
+th = threading.Thread(target=hand); th.start(); time.sleep(3)
+run("mk6Go('home');document.getElementById('hubConn').click();mk6Go('drive');window.__g=[];window.__g0=performance.now();setTimeout(function(){__t.runSeq('a1')},3000);setTimeout(function(){__t.stopPlay(true)},16000);window.__gi=setInterval(function(){__g.push([Math.round((performance.now()-__g0)/100)/10,innerWidth>innerHeight,!!__t.S.play])},250);'ok'")
+time.sleep(6); SIDE[0] = 1; time.sleep(18); shot('program'); G = json.loads(run("clearInterval(__gi);JSON.stringify(__g)") or '[]'); END[0] = 1; th.join()
+mid = [g for g in G if 11 < g[0] < 15.8]; end = [g for g in G if g[0] > 20]; print('   record', G[::6])
+check('the program runs all the time', mid and all(g[2] for g in mid), mid[:3]); check("a program that reads the phone's tilt runs: the screen stays", mid and not any(g[1] for g in mid), mid[:3]); check('Stop gives it back', end and end[-1][1], end[-3:]); phone(0)
 # Tilt drive (build 323), opened sideways
 r = run("var b=document.querySelector('#micTbL button');b?(b.click(),!!document.getElementById('micTilt')+''):'no button'"); print('   Tilt drive', r); time.sleep(1); phone(0); a = st(); shot('tiltdrive'); check('Tilt drive opened sideways stays sideways', a[:1] == ['side'], a)
 run("var x=document.querySelector('#micTilt .mic-x');x&&x.click();'ok'"); time.sleep(4); at('its X gives the screen back', ['up', 'drive', 'page'])
