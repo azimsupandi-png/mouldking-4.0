@@ -205,10 +205,8 @@ def drive(a, c):
     def f(p):
         o = {}
         for l in re.findall(r'^USE (?!start|pad)(.*)', seen(p), re.M):
-            # a motor's power is read off a live sensor, 61 one time and 63 the next: way and strength count, in steps of 20
-            if l.startswith('Tilt drive'): l = re.sub(r'=([+-]?\d+)%', lambda m: '=%+d%%' % (round(int(m.group(1)) / 20) * 20), l)
             m = re.match(r'(.*?) (\[\[\[.*)$', l)
-            if not m: o[l.split(' [')[0].split(' c0=')[0]] = re.sub(r'c0=-?\d+', '', l); continue
+            if not m: o[(l.split(' | ')[0] if l.startswith('Tilt drive') else l.split(' [')[0].split(' c0=')[0])] = re.sub(r'c0=-?\d+', '', l); continue
             try: d = json.loads(m.group(2))
             except ValueError: continue
             way = []; pw = []
@@ -218,7 +216,11 @@ def drive(a, c):
                 if z and z not in pw: pw.append(z)
             o[m.group(1)] = 'screen %s; motor %s; ends %s' % ('>'.join(way), pw or 'still', d[1:-1])
         return o
-    A, C = f(a), f(c); lost = [] if len(C) >= len(A) > 5 else ['the drive did not finish: %d of %d parts' % (len(C), len(A))]
+    def near(x, y):
+        """a motor's power is read off a live sensor, 61 one time and 63 the next: the same if every one goes the same way and is at most 5 off"""
+        n = [[int(v) for v in re.findall(r'=([+-]?\d+)%', t)] for t in (x, y)]; bare = [re.sub(r'=[+-]?\d+%', '=', t) for t in (x, y)]
+        return bare[0] == bare[1] and all(abs(i - j) <= 5 and (i > 0) == (j > 0) and (i < 0) == (j < 0) for i, j in zip(*n))
+    A, C = f(a), f(c); C = {k: A[k] if k.startswith('Tilt drive') and k in A and near(A[k], v) else v for k, v in C.items()}; lost = [] if len(C) >= len(A) > 5 else ['the drive did not finish: %d of %d parts' % (len(C), len(A))]
     if C.get('crash', '').endswith('True'): lost.append('the app crashed')
     for x in lost: print('REFUSED: ' + x)
     return judge('drive', ['%s | %s' % x for x in A.items()], ['%s | %s' % x for x in C.items()], 'DRIVE', lost)

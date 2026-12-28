@@ -61,4 +61,13 @@ def says(change=None, **m):
     with contextlib.redirect_stdout(io.StringIO()): return gate.verdict(d)
 eq('verdict: everything right', says(), 0); eq('verdict: a result of other check code', says('compare-3', key='old'), 1); eq('verdict: a result without a key', says('drive', key=''), 1)
 eq('verdict: a result of another APK', says('ui-2', apk='T'), 1); eq('verdict: a result that is not there', says('turn', lost=1), 1); eq('verdict: a check that failed', says('jvm', ok=False), 1)
+# 4 the drive on the emulator: a motor's power off a live sensor may be a little off, a wrong strength or way may not
+def tilt(*was_now, name='upright'):
+    o = []
+    for v in was_now:
+        f = tempfile.mktemp(); o.append(f); L = ['part %d | x' % i for i in range(9)] + ['Tilt drive %s, right side down | a=0%% b=0%% v=0%% s=0 up | a=%s%% b=%s%% v=0%% s=20 up' % ((name,) + tuple(v)), 'crash False']
+        open(f, 'w').write('\n'.join('USE ' + l for l in L))
+    with contextlib.redirect_stdout(io.StringIO()): return gate.drive(*o)
+for what, now, want in [('61 next to 63', ('+63', '+63'), 0), ('the same', ('+61', '+61'), 0), ('the wrong way', ('-61', '-61'), 1), ('one motor the wrong way', ('+61', '-61'), 1), ('10 too weak', ('+51', '+51'), 1), ('8 too strong', ('+69', '+69'), 1), ('one motor weaker', ('+61', '+53'), 1), ('still', ('0', '0'), 1)]:
+    eq('tilt drive, 61 before: ' + what, tilt(('+61', '+61'), now), want)
 print('reuse: %d proofs, %d failed' % (n, len(bad))); sys.exit(1 if bad else 0)
