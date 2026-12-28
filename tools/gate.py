@@ -200,6 +200,8 @@ def drive(a, c):
     def f(p):
         o = {}
         for l in re.findall(r'^USE (?!start|pad)(.*)', seen(p), re.M):
+            # a motor's power is read off a live sensor, 61 one time and 63 the next: way and strength count, in steps of 20
+            if l.startswith('Tilt drive'): l = re.sub(r'=([+-]?\d+)%', lambda m: '=%+d%%' % (round(int(m.group(1)) / 20) * 20), l)
             m = re.match(r'(.*?) (\[\[\[.*)$', l)
             if not m: o[l.split(' [')[0].split(' c0=')[0]] = re.sub(r'c0=-?\d+', '', l); continue
             try: d = json.loads(m.group(2))
