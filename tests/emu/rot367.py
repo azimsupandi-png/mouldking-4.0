@@ -16,6 +16,8 @@ def shot(n):
     p = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout; open('/tmp/%s.png' % n, 'wb').write(p)
     subprocess.run('convert /tmp/%s.png -resize 640x640 -quality 75 /tmp/%s.jpg' % (n, n), shell=True); print('SHOT %s-%s.jpg %s' % (TAG, n, base64.b64encode(open('/tmp/%s.jpg' % n, 'rb').read()).decode()), flush=True)
 def phone(side):  # turn the phone itself: 0 upright, 1 on its left side, 2 on its right side
+    if int(sys.argv[2]) > 30:  # the newer emulators die when their sensor is turned (366 too): Android is told which way the phone lies instead
+        sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', str([0, 1, 3][side])); return time.sleep(4)
     subprocess.run(['adb', 'emu', 'sensor', 'set', 'acceleration', ['0:9.81:0', '9.81:0:0', '-9.81:0:0'][side]], capture_output=True); time.sleep(4)
 def rot():
     for l in sh('dumpsys', 'window', 'displays').splitlines():
@@ -47,7 +49,9 @@ import threading
 SIDE = [0]; END = [0]
 def hand():  # a hand is never quite still; the program needs fresh readings of the tilt
     k = 0
-    while not END[0]: k += 1; _r(['adb', 'emu', 'sensor', 'set', 'acceleration', ('9.7%d:0.%d:0' if SIDE[0] else '0.%d:9.7%d:0') % (k % 9, k % 9)], capture_output=True); time.sleep(.12)
+    while not END[0]:
+        if int(sys.argv[2]) > 30 and SIDE[0] == 1: SIDE[0] = 2; phone(1)
+        k += 1; _r(['adb', 'emu', 'sensor', 'set', 'acceleration', ('9.7%d:0.%d:0' if SIDE[0] else '0.%d:9.7%d:0') % (k % 9, k % 9)], capture_output=True); time.sleep(.12)
 th = threading.Thread(target=hand); th.start(); time.sleep(3)
 run("mk6Go('home');document.getElementById('hubConn').click();mk6Go('drive');window.__g=[];window.__g0=performance.now();setTimeout(function(){__t.runSeq('a1')},3000);setTimeout(function(){__t.stopPlay(true)},16000);window.__gi=setInterval(function(){__g.push([Math.round((performance.now()-__g0)/100)/10,innerWidth>innerHeight,!!__t.S.play])},250);'ok'")
 time.sleep(6); SIDE[0] = 1; time.sleep(18); shot('program'); G = json.loads(run("clearInterval(__gi);JSON.stringify(__g)") or '[]'); END[0] = 1; th.join()
