@@ -120,13 +120,14 @@ def compare(part):
         def go(p):
             r = subprocess.run([sys.executable, 'tests/ui/compare.py'] + spec.split() + ([p] if p else []), env=env, capture_output=True, text=True)
             d = re.search(r'^COMPARED \S+ (\d+) screens.*?(\d+) allowed', r.stdout, re.M); a = re.search(r'^ALL (.*)', r.stdout, re.M); return r, d, {(x, w) for x, ws in json.loads(a.group(1)) for w in ws} if d and a else None
+        def dif(r): return [l for l in r.stdout.splitlines() if l.startswith('DIFF ')][:12]  # where on the screen, in pixels
         r, done, f1 = go(pages); what = ' '.join([spec, pages[:18], prefs, twin and 'Animations ' + {'1': 'Off', 'auto': 'Auto'}[twin]]).strip(); both = f1
         if f1:
-            _, d2, f2 = go(','.join(sorted({re.split(r'[ >]', w)[0] for _, w in f1}))); both = f1 & f2 if f2 is not None else f1; once += ['%s: %s | %s' % (what, w, x[:120]) for x, w in sorted(f1 - both)]
+            r, d2, f2 = go(','.join(sorted({re.split(r'[ >]', w)[0] for _, w in f1}))); both = f1 & f2 if f2 is not None else f1; once += ['%s: %s | %s' % (what, w, x[:120]) for x, w in sorted(f1 - both)]
         good = both is not None and not both; red += not good; kinds = {}
         for x, w in sorted(both or []): kinds.setdefault(x, []).append(w)
         print('%s %s: %s%s' % ('ok  ' if good else 'FAIL', what, done.group(0) if done else 'did not finish: ' + (r.stderr or r.stdout)[-600:], '; %d of %d differences again the second time' % (len(both), len(f1)) if f1 else ''), flush=True)
-        if both: print('\n'.join('  %d x %s | first: %s' % (len(w), x[:200], w[0]) for x, w in list(kinds.items())[:40]), flush=True)
+        if both: print('\n'.join('  %d x %s | first: %s' % (len(w), x[:200], w[0]) for x, w in list(kinds.items())[:40]) + '\n' + '\n'.join('  ' + l[:260] for l in dif(r)), flush=True)
         out.append({'run': what, 'ok': good, 'screens': int(done.group(1)) if done else 0, 'allowed': int(done.group(2)) if done else 0, 'faults': ['%d x %s | first: %s' % (len(w), x[:180], w[0]) for x, w in kinds.items()]})
     if once: print('Only once, so not counted:\n' + '\n'.join('  ' + x for x in once[:60]))
     shots = sorted(glob.glob(os.environ.get('OUT', '/tmp/shots') + '/*.jpg'), key=lambda f: ('allowed-' in f, f))[:14]

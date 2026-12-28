@@ -30,7 +30,8 @@ def state():
     cfg = {'layout': 'board', 'hubs': [0, 1, 2] if hub in ('off', 'mk', 'mi') else [0, 1, -1] if hub == 'lego' else [0, -1, -1], 'hubT': T, 'dgv': 2, 'board': BOARD, 'seq': SEQ, 'rec': REC, 'tilt': {'on': True}}
     if hub in ('mi', 'c1', 'lego'): cfg['hubA'] = [{'a': 'C4:7F:51:00:00:0%d' % i, 'n': n} for i, n in enumerate(['Mibot', 'Mibot', 'Mi_Builder_C1B'] if hub == 'mi' else ['Mi_Builder_C1B', '', ''] if hub == 'c1' else ['Technic Hub', 'City hub', ''])]
     return {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Crane', 'cfg': cfg}, {'id': 'm2', 'name': 'Truck', 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [6, 6, 6], 'board': [], 'dgv': 2}}], 'prefs': dict({'seen': True, 'anim': 'ANIM', 'ui': theme}, **json.loads(os.environ.get('PREFS') or '{}'))}
-INIT = G['STUB'] + "localStorage.clear();localStorage.setItem('mk6v2'," + json.dumps(json.dumps(state())) + ");localStorage.setItem('mk6guide','1');" + """
+# the one-time hint on My models goes at the first touch and comes back when a card's picture is drawn later: left out here; test_ui.py checks it (228)
+INIT = G['STUB'] + "localStorage.clear();localStorage.setItem('mk6v2'," + json.dumps(json.dumps(state())) + ");localStorage.setItem('mk6guide','1');localStorage.setItem('mk6hint_mhold','1');" + """
 MK6Bridge.orient=function(){};MK6Bridge.hallConfig=function(){};MK6Bridge.send=function(){};window.__hi=%s;MK6Bridge.hubInfo=function(){return JSON.stringify(__hi)};
 (function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647};if(window.crypto) crypto.getRandomValues=function(a){for(var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256);return a}})();
 (function(){var f=Element.prototype.animate;if(f) Element.prototype.animate=function(){var a=f.apply(this,arguments);try{a.finish()}catch(e){}return a}})(); /* moves made by the script end at once too; they run in real time */
@@ -51,7 +52,7 @@ REST = os.environ.get('REST')  # REST=1: this build only, Animations On next to 
 # release/plan.json ("looks", written here by tools/gate.py). A line ends with " @size-theme-hub", so a difference can be meant for Light only.
 ALWAYS = [r"\| s-abt > #sNew\["] if not REST else [r"#sAnim\[", r"^LOOK \| s-disp"]
 _al = os.path.join(HERE, 'compare_allow.json')
-if REST: INIT = INIT.replace("s.textContent='", "s.textContent='.v2-hubpic i{display:none!important}", 1)  # the waves round the hub's picture never rest: with motion off they stand still, drawn faintly
+if REST: INIT = INIT.replace("s.textContent='", "s.textContent='.v2-hubpic i,.tlh-ph{display:none!important}", 1)  # two pictures that never rest: the waves round the hub and the phone that rocks on Tilt steering; with motion off they stand still, drawn on purpose
 ALLOW = [{'match': x} for x in ALWAYS] + (json.load(open(_al)) if os.path.exists(_al) and not REST else [])
 found = {}; count = [0, 0]
 async def opn(b, root, anim='on'):
@@ -76,6 +77,10 @@ async def start(P):  # the two take the same number of steps, whichever loads fa
 def small(im): im = im.convert('RGB'); im.thumbnail((1000, 1000)); q = io.BytesIO(); im.save(q, 'JPEG', quality=60); return q.getvalue()
 def save(where, pics):
     a, c = pics; im = Image.new('RGB', (a.width * 2 + 10, max(a.height, c.height)), '#f0f'); im.paste(a, (0, 0)); im.paste(c, (a.width + 10, 0))
+    bx = ImageChops.difference(a, c).convert('L').point(lambda v: 255 if v > 12 else 0).getbbox() if a.size == c.size else None
+    if bx and bx[2] - bx[0] < 330 and bx[3] - bx[1] < 140:  # a small spot: also enlarged, one above the other
+        z = [x.crop(bx).resize(((bx[2] - bx[0]) * 3, (bx[3] - bx[1]) * 3), Image.NEAREST) for x in (a, c)]; h = im.height
+        o = Image.new('RGB', (max(im.width, z[0].width), h + z[0].height * 2 + 20), '#f0f'); o.paste(im, (0, 0)); o.paste(z[0], (0, h + 10)); o.paste(z[1], (0, h + 20 + z[0].height)); im = o
     f = '%s-%s.jpg' % (TAG, re.sub(r'[^\w]+', '_', where)[:80]); open(os.path.join(OUT, f), 'wb').write(small(im))
 def note(kind, where, what, pics=None):
     line = '%s | %s | %s' % (kind, where, what)
