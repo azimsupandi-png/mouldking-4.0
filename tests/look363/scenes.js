@@ -50,3 +50,5 @@ P['1-mi'] = { mi: 1, z: ['oppo', 'narrow'], act: S1 };
 const mix = g => seqAll(g === 'models' ? S7 : g === 'drive' ? S1 : go(g), S3, S4, S5('a'));
 for (const g of ['home', 'drive', 'models', 's-disp']) P['7-all' + g] = { z: UP, act: mix(g) };
 P['7-land'] = { z: ['oppoL', 'redmiL'], act: seqf(S2, S5('a')) };
+// how 362 looks with three Mi hubs sideways (to compare with 363)
+P['8-mi362'] = { mi: 1, z: ['oppoL', 'redmiL'], act: wt(300) };
