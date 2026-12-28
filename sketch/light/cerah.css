@@ -1,0 +1,132 @@
+/* Light theme, "Cerah" on the other pages. Every rule starts with html[data-ui=light]:not(.dash): the Dark theme and the sideways board are never touched.
+   Text #14181D, help text #4A5260, amber words and icons #8A5A00, green #0C7A57, red #B3261E, card #fff on #F4F6F8, line #C9D0D8, chosen #FFF8E1 with #C99400. */
+/* 1 · top bar, on every page */
+html[data-ui=light]:not(.dash) .v2-pill.p2lg .p2nm b{color:#14181D}
+html[data-ui=light]:not(.dash) .v2-pill.p2lg .p2nm small{color:#0C7A57}
+html[data-ui=light]:not(.dash) .v2-pill :is(.p2pr,.p2hr) svg text{fill:#14181D}
+html[data-ui=light]:not(.dash) .v2-pill :is(.p2pr,.p2hr) svg text[fill="#ff8a89"]{fill:#B3261E}
+html[data-ui=light]:not(.dash) .v2-pill .p2hr em{color:#4A5260}
+html[data-ui=light]:not(.dash) .v2-pill.p2lg .pbat:not(.low){background:#F1F3F6;border-color:#C9D0D8;color:#14181D}
+html[data-ui=light]:not(.dash) .v2-pill.p2lg .pbat.low{background:#FBE4E4;border-color:#B3261E;color:#B3261E}
+html[data-ui=light]:not(.dash) :is(#bdLock,#wrLock)[aria-pressed=true]{background:#FFF8E1!important;border-color:#C99400!important}
+html[data-ui=light]:not(.dash) :is(#bdLock,#wrLock)[aria-pressed=true] svg rect{fill:#C98A00;stroke:#8A5A00}
+html[data-ui=light]:not(.dash) :is(#bdLock,#wrLock)[aria-pressed=true] svg path{stroke:#4A5260}
+html[data-ui=light]:not(.dash) #tabbar button:not([aria-pressed=true]){color:#5D6773}
+/* 2 · every window that opens over a page: What's new, settings of a widget, Find hub, black box, channel in use */
+html[data-ui=light]:not(.dash) .gbox{background:#fff;border-color:#C9D0D8;box-shadow:0 18px 44px rgba(20,24,29,.28)}
+html[data-ui=light]:not(.dash) .gbox .wsl{opacity:1;color:#4A5260}
+html[data-ui=light]:not(.dash) .wn-pr>span{background:#D3D9E0}
+html[data-ui=light]:not(.dash) .wn-t.new{background:#FFF1C2;color:#8A5A00}
+html[data-ui=light]:not(.dash) .wn-t.better{background:#DCEBFA;color:#1F5F9E}
+html[data-ui=light]:not(.dash) .wn-t.fix{background:#D9F1E8;color:#0B6B4F}
+html[data-ui=light]:not(.dash) .ch-sh h3{color:#8A5A00}
+html[data-ui=light]:not(.dash) .cved-p{stroke:#C98A00}
+/* 3 · menus */
+html[data-ui=light]:not(.dash) :is(.mm-pop,.lpmenu,.sq-menu){background:#fff;border-color:#C9D0D8;box-shadow:0 16px 40px rgba(20,24,29,.28)}
+html[data-ui=light]:not(.dash) :is(.mm-pop,.sq-menu) button{color:#14181D}
+html[data-ui=light]:not(.dash) .mm-pop button:is(:hover,:focus-visible){background:#FFF1C2;color:#14181D}
+html[data-ui=light]:not(.dash) :is(.mm-pop button.del,.mm-pop button.warn,.sq-menu button.warn){color:#B3261E}
+html[data-ui=light]:not(.dash) .chpop{background:#fff;border-color:#C9D0D8;color:#14181D;box-shadow:0 16px 40px rgba(20,24,29,.28)}
+html[data-ui=light]:not(.dash) .chp-r .btn b{color:#8A5A00}
+html[data-ui=light]:not(.dash) .chpop .chp-r .btn[aria-pressed=true],html[data-ui=light]:not(.dash) .chpop .chp-r .btn[aria-pressed=true] b{color:#14181D}
+/* 4 · Home: hub tabs, channel sheet */
+html[data-ui=light]:not(.dash) .nh-tabs{background:#E3E6EA}
+html[data-ui=light]:not(.dash) .nh-tabs button:not([aria-selected=true]){color:#4A5260}
+html[data-ui=light]:not(.dash) .nh-conn small{color:#4A5260}
+html[data-ui=light]:not(.dash) .nh-sh-h input{background:#F4F6F8;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) .nh-big:not(.idle){color:#8A5A00}
+html[data-ui=light]:not(.dash) .nh-acts button{background:#F1F3F6;border-color:#C9D0D8;color:#14181D}
+html[data-ui=light]:not(.dash) .nh-acts .ic{stroke:#8A5A00}
+html[data-ui=light]:not(.dash) .nh-acts button[aria-pressed=true]{background:#FFF8E1;border-color:#C99400;color:#8A5A00}
+html[data-ui=light]:not(.dash) .nh-acts button[data-a=test][aria-pressed=true]{background:#E3F4EE;border-color:#1D9E75;color:#0B6B4F}
+html[data-ui=light]:not(.dash) .pxc{--fg:#F3F1EA;--muted:#A3A8AE;color-scheme:dark}
+/* 5 · Tests: Wiring, Calibration, Problems */
+html[data-ui=light]:not(.dash) .ts-tabs button[data-st=ok]{--k:#0C7A57}
+html[data-ui=light]:not(.dash) .ts-tabs button[data-st=warn]{--k:#8A5A00}
+html[data-ui=light]:not(.dash) .ts-tabs button[data-st=bad]{--k:#B3261E}
+html[data-ui=light]:not(.dash) .ts-tabs button[aria-selected=true]{border-color:#C99400}
+html[data-ui=light]:not(.dash) :is(.ts-lbl,.bk-lbl,.hubc-s,.hubc-hint,.gpe-sub,.lp-lbl){color:#5D6773}
+html[data-ui=light]:not(.dash) .pb-sum .r{background:#FBE4E4;color:#B3261E}
+html[data-ui=light]:not(.dash) .pb-sum .y{background:#FFF1C2;color:#8A5A00}
+html[data-ui=light]:not(.dash) .pb-sum .g{background:#D9F1E8;color:#0B6B4F}
+html[data-ui=light]:not(.dash) .pb-i .t{color:#4A5260}
+html[data-ui=light]:not(.dash) .pb-i .t b{color:#14181D}
+html[data-ui=light]:not(.dash) :is(#calCard,#wckCard) .ts-qr.cal-q,html[data-ui=light]:not(.dash) :is(#calCard,#wckCard) .ts-qr.cal-q[aria-pressed=true]{background:#fff;border-color:#D3D9E0;color:#14181D}
+html[data-ui=light]:not(.dash) .cal-sh{background:#fff;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) :is(.cal-hub b,.cal-hub button,.cal-pk em,#calPick em){color:#8A5A00}
+html[data-ui=light]:not(.dash) .wr-chk{background:#FFF8E1;border-color:#C99400}
+html[data-ui=light]:not(.dash) .wr-chk p{color:#4A5260}
+html[data-ui=light]:not(.dash) .wr-subh{color:#4A5260}
+/* 6 · Link diagnostics */
+html[data-ui=light]:not(.dash) .lk{background:#F4F6F8}
+html[data-ui=light]:not(.dash) .dg-s.ok b{color:#0C7A57}
+html[data-ui=light]:not(.dash) .dg-s.warn b{color:#8A5A00}
+html[data-ui=light]:not(.dash) .dg-s.bad b{color:#B3261E}
+html[data-ui=light]:not(.dash) .dg-win{background:#fff;border-color:#D3D9E0}
+html[data-ui=light]:not(.dash) .dg-wb :is(.log,#connLog,#insList){background:#F4F6F8;color:#14181D}
+html[data-ui=light]:not(.dash) #log:empty::before{color:#4A5260}
+/* 7 · Drive: quick actions, Drive tools, Tilt steering, voice */
+html[data-ui=light]:not(.dash) :is(.qa-t .qi,.qa-row i){color:color-mix(in srgb,var(--k) 62%,#000)}
+html[data-ui=light]:not(.dash) .qa-t .qc{color:color-mix(in srgb,currentColor 100%,#000)}
+html[data-ui=light]:not(.dash) #dtTilt[aria-pressed=true] small{color:#1F5F9E}
+html[data-ui=light]:not(.dash) #dtPrac[aria-pressed=true] small{color:#0B6B4F}
+html[data-ui=light]:not(.dash) #tlGauge text[fill="#ff8a88"]{fill:#B3261E}
+html[data-ui=light]:not(.dash) .tlx-seg{background:#E9ECF1;box-shadow:none;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) .tlx-seg button:not([aria-pressed=true]){color:#4A5260}
+html[data-ui=light]:not(.dash) .tlx-seg small{opacity:1}
+html[data-ui=light]:not(.dash) #sVoiceL b{color:#8A5A00}
+html[data-ui=light]:not(.dash) #sVoiceL span{color:#4A5260}
+/* 8 · Record & replay */
+html[data-ui=light]:not(.dash) .rp-deck{background:#F4F6F8;border-color:#D3D9E0;box-shadow:none}
+html[data-ui=light]:not(.dash) .rp-time b{color:#14181D}
+html[data-ui=light]:not(.dash) :is(.rp-time span,.rp-st){color:#4A5260}
+html[data-ui=light]:not(.dash) .rp-deck[data-s=play] .rp-st{color:#0B6B4F}
+html[data-ui=light]:not(.dash) .rp-deck[data-s=pause] .rp-st{color:#8A5A00}
+html[data-ui=light]:not(.dash) .rp-b:not(.rp-main){background:#fff;border-color:#9AA3B0;color:#14181D}
+html[data-ui=light]:not(.dash) .rp-main:disabled{background:#D3D9E0;color:#5D6773}
+html[data-ui=light]:not(.dash) .rp-loop:has(input:checked){background:#FFF8E1;border-color:#C99400;color:#8A5A00}
+html[data-ui=light]:not(.dash) .rp-hint{border-color:#9AA3B0;color:#4A5260}
+html[data-ui=light]:not(.dash) :is(.rp-hint .db-ri,.rp-li>.ic:first-child){color:#4A5260}
+html[data-ui=light]:not(.dash) :is(.rp-q:has(input:checked)>.ic:first-child,.rp-eh .ic){color:#8A5A00}
+/* 9 · Gamepad */
+html[data-ui=light]:not(.dash) .gpx-stat{background:#F4F6F8;border-color:#D3D9E0}
+html[data-ui=light]:not(.dash) .gpx-st .rec-stat{color:#4A5260}
+html[data-ui=light]:not(.dash) .gpx-stat.on .rec-stat{color:#0C7A57}
+html[data-ui=light]:not(.dash) .gpx-trg b{color:#4A5260}
+html[data-ui=light]:not(.dash) .gpx-trg output{color:#8A5A00}
+html[data-ui=light]:not(.dash) :is(.sm-ic,.gpnote svg,.pk-ck){stroke:#8A5A00}
+html[data-ui=light]:not(.dash) .pk-btn .pk-ch{stroke:#5D6773}
+/* 10 · Channels & motors, Model settings, My models, New model */
+html[data-ui=light]:not(.dash) .wr-senv{background:#F4F6F8;border-color:#D3D9E0}
+html[data-ui=light]:not(.dash) .holds .hold{color:#F3F1EA}
+html[data-ui=light]:not(.dash) :is(.hm-ramp,.hm-brk){background:#F4F6F8;border-color:#D3D9E0}
+html[data-ui=light]:not(.dash) .hm-ramp .hrsv{background:#14181D;border-radius:10px}
+html[data-ui=light]:not(.dash) .hm-brk .btn small{color:#4A5260}
+html[data-ui=light]:not(.dash) #mCh .li-sub{opacity:1;color:#5D6773}
+html[data-ui=light]:not(.dash) .m-danger h4{color:#B3261E}
+html[data-ui=light]:not(.dash) .v2-icb{background:#F1F3F6!important;border-color:#C9D0D8!important;color:#4A5260}
+html[data-ui=light]:not(.dash) .v2-icb :is(.ic,.v2-phc small){color:#4A5260}
+html[data-ui=light]:not(.dash) .v2-icb .mi{fill:#8A5A00;filter:none!important}
+html[data-ui=light]:not(.dash) .v2-icb[aria-pressed=true]{background:#FFF8E1!important;border-color:#C99400!important;color:#8A5A00;box-shadow:0 0 0 1px #C99400}
+html[data-ui=light]:not(.dash) .btn:not([aria-pressed=true])>svg.ico.st{color:#8A5A00}
+html[data-ui=light]:not(.dash) .tp-empty .ic{color:#8A5A00}
+html[data-ui=light]:not(.dash) .v2-search input::placeholder{color:#5D6773;opacity:1}
+/* 11 · Settings, Limits & auto-stop, Backup */
+html[data-ui=light]:not(.dash) #scrSet .v2-li.ic-tile>svg.ic:first-child{color:color-mix(in srgb,var(--k) 62%,#000)!important}
+html[data-ui=light]:not(.dash) .sf{background:#F4F6F8}
+html[data-ui=light]:not(.dash) .sf-it:not(.on):not(:disabled){background:#fff}
+html[data-ui=light]:not(.dash) .sf-tip.warn{color:#8A5A00}
+html[data-ui=light]:not(.dash) .lp-c{background:#fff;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) .lp-c b{color:#14181D}
+html[data-ui=light]:not(.dash) .lp-c small{color:#4A5260}
+html[data-ui=light]:not(.dash) .lp-c[aria-pressed=true]{background:#FFF8E1;border-color:#C99400}
+html[data-ui=light]:not(.dash) .lp-c[aria-pressed=true] small{color:#8A5A00}
+html[data-ui=light]:not(.dash) .lp-sv{color:#8A5A00}
+html[data-ui=light]:not(.dash) .kid-in{--muted:#A3A8AE}
+html[data-ui=light]:not(.dash) .bk-st{background:#FFF8E1;border-color:#C99400}
+html[data-ui=light]:not(.dash) .bk-st.ok{background:#EAF6F1;border-color:#1D9E75}
+html[data-ui=light]:not(.dash) .bk-st b{color:#14181D}
+html[data-ui=light]:not(.dash) .bk-st small{color:#4A5260}
+html[data-ui=light]:not(.dash) .bk-si .ic{stroke:#8A5A00}
+html[data-ui=light]:not(.dash) .bk-st.ok .bk-si .ic{stroke:#0C7A57}
+html[data-ui=light]:not(.dash) .nf-row:not(.open) .nf-i:before{border-color:#8A5A00;color:#8A5A00}
