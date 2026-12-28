@@ -9960,7 +9960,7 @@ async def b364_side(b, w, h):
 async def b364_hold(b, w, h):
     z = ' (%dx%d)' % (w, h); ctx, pg, _ = await b364_page(b, w, h, [30, 30, 31]); cdp = await ctx.new_cdp_session(pg)
     T = lambda k, *p: cdp.send('Input.dispatchTouchEvent', {'type': k, 'touchPoints': [{'x': p[0], 'y': p[1], 'id': 1}] if p else []}); st = "[__t.rt.t[0],__t.rt.t[1],__t.rt.t[6]].map(Math.round)"
-    p = await pg.evaluate("(()=>{var r=document.querySelector('.bdw svg').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.height]})()"); a = await pg.evaluate(B364_Q)
+    p = await pg.evaluate("(()=>{var r=document.querySelector('.bdw').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2+8,r.height*.7]})()"); a = await pg.evaluate(B364_Q)
     await T('touchStart', p[0], p[1])
     for m in (1, 2, 3): await T('touchMove', p[0] + 2 * m, p[1] - p[2] * .07 * m); await pg.wait_for_timeout(30)
     await pg.wait_for_timeout(120); v0 = await pg.evaluate(st); await pg.add_style_tag(content='header .bar-in{padding-bottom:26px!important}'); await pg.wait_for_timeout(400); c = await pg.evaluate(B364_Q); await T('touchMove', p[0] + 6, p[1] - p[2] * .21); await pg.wait_for_timeout(100); v1 = await pg.evaluate(st)
