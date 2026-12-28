@@ -177,7 +177,7 @@
     B.ContextMenuRegistry.registry.register({id:'pgi',weight:99,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Info'},preconditionFn:function(s){return s.block&&PGI_INFO[s.block.type]?'enabled':'hidden'},callback:function(s){pgeOwn();pgeInfo(s.block)}});
     // hold a block: try it alone, or start the program from it
     [['Run this block only',0],['Run from here',1]].forEach(function(q){B.ContextMenuRegistry.registry.register({id:'pgt'+q[1],weight:q[1]*.1,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return q[0]},
-      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_when'||b.type==='q_recv'||b.type==='q_def'||b.type==='p_end'||(b.type==='p_note'&&!q[1])?'hidden':offOf(b)||S.play||S.rec||S.estop?'disabled':'enabled'},callback:function(s){pgeTry(s.block,q[1])}})});
+      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_when'||b.type==='q_recv'||b.type==='q_def'||b.type==='p_end'||(b.type==='p_note'&&!q[1])?'hidden':offOf(b)||S.play||S.rec||S.estop||CL.q?'disabled':'enabled'},callback:function(s){pgeTry(s.block,q[1])}})});
     [['p_if',0],['p_ife',1]].forEach(function(q){B.Blocks[q[0]]={init:function(){this.setStyle('k_flow');this.appendValueInput('B').setCheck('Boolean').appendField(icon('git-branch','flow')).appendField('if');this.appendStatementInput('S');
       if(q[1]){this.appendDummyInput().appendField('else');this.appendStatementInput('E')}chain(this);paint(this,'flow')}}});
     var sen=function(t,ico,f){def(t,'sense',ico,function(b,r){f(r);b.setOutput(true,'Boolean')})};
@@ -286,8 +286,8 @@
   // ---- the page ----
   function pgeOpen(){
     if(store.prefs.kid&&store.prefs.kid.on) return;
-    if(!C.seq.length) seqAdd();
-    var q=seqCur();if(!q||PGE.el) return;
+    if(!C.seq.length&&!CL.q) seqAdd();
+    var q=CL.q||seqCur();if(!q||PGE.el) return;
     PGE.q=q;PGE.land=innerWidth>innerHeight;
     var el=document.createElement('div');el.className='pge';el.setAttribute('role','dialog');el.setAttribute('aria-label','Program editor');
     el.innerHTML='<div class="pge-top"><button type="button" class="pge-ib" data-a="back" aria-label="Back">'+pgeI('arrow-left')+'</button><input class="pge-nm" type="text" maxlength="24" autocomplete="off" aria-label="Program name">'+
@@ -394,12 +394,12 @@
     if(fm) try{fm.focusTree(ws)}catch(_){}
     if(ws) try{ws.dispose()}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}}
     if(fm){fm.focusedNode=null;fm.previouslyFocusedNode=null;fm.isUpdatingFocusedNode=false}}
-  function pgeClose(){var el=PGE.el;if(!el) return false;pgeSave();clearInterval(PGE.t);window.removeEventListener('resize',pgeSize);pgeDrop();pgeBadOff();el.remove();PGE.el=null;PGE.q=null;PGE.lit=[];if(PGE.see&&PGE.see.tilt){PGE.see=null;tiltNative()}PGE.see=null;PGE.tz=null;
-    document.documentElement.classList.remove('pge-open');save();syncSeq();return true}
+  function pgeClose(){var el=PGE.el,cq=CL.q;if(!el) return false;pgeSave();clearInterval(PGE.t);window.removeEventListener('resize',pgeSize);pgeDrop();pgeBadOff();el.remove();PGE.el=null;PGE.q=null;PGE.lit=[];if(PGE.see&&PGE.see.tilt){PGE.see=null;tiltNative()}PGE.see=null;PGE.tz=null;
+    document.documentElement.classList.remove('pge-open');save();syncSeq();if(cq) clLeft(cq);return true}
   function pgeBack(){if(!PGE.el) return false;if(PGE.ws&&PGE.ws.getFlyout&&PGE.ws.getFlyout()&&PGE.ws.getFlyout().isVisible()){PGE.ws.getToolbox().clearSelection();return true}return pgeClose()}
   // another model, a deleted program: the editor closes instead of writing into the wrong place
-  function pgeSync(){if(PGE&&PGE.el&&PGE.q&&C.seq.indexOf(PGE.q)<0){PGE.ws&&clearTimeout(PGE.sv);var q=PGE.q;PGE.q=null;pgeDrop();pgeClose();q=null}}
-  function pgeRun(){var q=PGE.q;if(!q) return;if(S.play&&S.play.seq===q.id){stopPlay(true,['you','you tapped Stop']);pgePaint();return}
+  function pgeSync(){if(PGE&&PGE.el&&PGE.q&&C.seq.indexOf(PGE.q)<0&&!(PGE.q===CL.q&&CL.m===store.active)){PGE.ws&&clearTimeout(PGE.sv);var q=PGE.q;PGE.q=null;pgeDrop();pgeClose();q=null}}
+  function pgeRun(){var q=PGE.q;if(!q||q===CL.q) return;if(S.play&&S.play.seq===q.id){stopPlay(true,['you','you tapped Stop']);pgePaint();return}
     pgeSave();pgeRunAs()}
   // build 350: hold a block: "Run this block only", or "Run from here": what is left of its row of blocks, then what follows the block around it
   function pgeTry(b,rest){var ws=PGE.ws,q=PGE.q;if(!b||!ws||!q) return;pgeSave();var r=pgeRead(ws),ids=[],out=[];
@@ -425,7 +425,7 @@
     var ex=r.pg.s.filter(function(k){return k.h===3||k.h===4});ex.forEach(function(k){ids.push(id(k));k.s.forEach(function(s){cnt(s,s)})});
     pgeRunAs({pg:cleanPg({v:1,s:[{x:0,y:0,h:1,s:out}].concat(ex),va:r.pg.va,li:r.pg.li}),ids:ids,t:pgeSay(b)+(rest?', from here':', this block only')})}
   function pgeSay(b){var f=function(k){var x=b.getField(k);return x?x.getText():''};return f('C')||(b.type.charAt(0)==='q'?qSay(b):b.type==='p_drive'?f('J')+' '+f('M'):b.type==='p_prog'?f('Q'):b.type==='p_note'?f('T'):b.inputList[0].fieldRow.filter(function(x){return x instanceof Blockly.FieldLabel}).map(function(x){return x.getText()}).join(' '))}
-  function pgeRunAs(test){pgeBadOff();if(PGE.ws) PGE.ws.hideChaff();pgeMsg();if(S.estop){toast('Release E-Stop first.');return}if(S.play||S.rec){toast('Something else is playing.');return}noteInput();runSeq(PGE.q.id,test);pgePaint()}
+  function pgeRunAs(test){if(CL.q) return;pgeBadOff();if(PGE.ws) PGE.ws.hideChaff();pgeMsg();if(S.estop){toast('Release E-Stop first.');return}if(S.play||S.rec){toast('Something else is playing.');return}noteInput();runSeq(PGE.q.id,test);pgePaint()}
   // ---- build 351: a block that keeps the program from starting, or that stops it, gets a red edge until something changes ----
   function pgeIds(id,test,R){if(!PGE||!PGE.el||!PGE.ws||!PGE.q||PGE.q.id!==id) return null;return test?test.ids:R&&R===PGE.R?PGE.map:PGE.ids}
   function pgeBadOff(){clearTimeout(PGE.badT);document.documentElement.classList.remove('pge-bad');if(!PGE.bad) return;PGE.bad='';pgeMark()}
@@ -585,8 +585,8 @@
   var PGX=[['Blank program'],['Drive and stop at a wall',1,'Stop at a wall'],['Patrol back and forth',0,'Patrol'],['Lift, wait, lower',0,'Lift and lower'],['Tilt left to raise the arm',0,'Tilt to lift'],['Count 5 laps',1,'Count 5 laps']];
   function pgxOpen(){if(C.seq.length>=MAX_SEQ) return;var s=document.createElement('select'),lego=pgeLego();s.setAttribute('aria-label','New program');
     PGX.forEach(function(x,i){var o=document.createElement('option');o.value=String(i);o.textContent=x[0]+(x[1]?' \u00b7 LEGO sensor':'');o.disabled=!!x[1]&&!lego;s.appendChild(o);
-      if(!i){var r=document.createElement('option');r.value='r';r.textContent='Draw a route';s.appendChild(r)}});s.selectedIndex=-1;
-    s.addEventListener('change',function(){if(s.value==='r') rtOpen();else pgxNew(+s.value)});pkOpen(s)}
+      if(!i){var a=document.createElement('option');a.value='c';a.textContent='Ask Claude';s.appendChild(a);var r=document.createElement('option');r.value='r';r.textContent='Draw a route';s.appendChild(r)}});s.selectedIndex=-1;
+    s.addEventListener('change',function(){if(s.value==='r') rtOpen();else if(s.value==='c') clOpen();else pgxNew(+s.value)});pkOpen(s)}
   function pgxNew(i){var q=seqAdd();if(!q) return;if(i){q.name=PGX[i][2];q.pg=cleanPg(pgxPg(i));save();syncSeq()}pgeOpen()}
   function pgxPg(i){var j=pgDrives()[0],mot=activeIdx().filter(function(c){return !tkLight(c)}),lit=activeIdx().filter(tkLight),used=j.map(function(e){return e[0]}),free=mot.filter(function(c){return used.indexOf(c)<0}),arm=free.length?free[0]:mot.length?mot[0]:0,sp=+pgeSen()[0][1];
     // a wheel cannot be on the sensor's port

@@ -1506,6 +1506,8 @@ public class MainActivity extends Activity {
         return Build.VERSION.SDK_INT >= 33 ? "android.permission.NEARBY_WIFI_DEVICES" : Manifest.permission.ACCESS_FINE_LOCATION;
     }
 
+    private static final int MAX_CLIP = 70000;
+
     private final class Bridge {
 
         /** Camera widget: start writing a photo ("image/jpeg") or a video ("video/mp4", "video/webm") into
@@ -2388,6 +2390,51 @@ public class MainActivity extends Activity {
                 } catch (RuntimeException ignored) {
                 }
             });
+        }
+
+        /** Ask Claude: puts the text on the clipboard. False when the phone refuses. */
+        @JavascriptInterface
+        public boolean clipWrite(String text) {
+            if (text == null || text.isEmpty() || text.length() > MAX_CLIP) return false;
+            try {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm == null) return false;
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("MK6 Console", text));
+                return true;
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+
+        /** Ask Claude, a tap on Paste: the plain text on the clipboard, or "". Files and links to files are never opened. */
+        @JavascriptInterface
+        public String clipRead() {
+            try {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                android.content.ClipData d = cm == null ? null : cm.getPrimaryClip();
+                CharSequence t = d == null || d.getItemCount() == 0 ? null : d.getItemAt(0).getText();
+                if (t == null) return "";
+                return t.length() > MAX_CLIP ? t.subSequence(0, MAX_CLIP).toString() : t.toString();
+            } catch (RuntimeException e) {
+                return "";
+            }
+        }
+
+        /** Opens the Claude app (1), or its website when the app is not on this phone (2); 0 = neither. Nothing is sent along. */
+        @JavascriptInterface
+        public int openClaude() {
+            Intent app = null;
+            try {
+                app = getPackageManager().getLaunchIntentForPackage("com.anthropic.claude");
+            } catch (RuntimeException ignored) {
+            }
+            final Intent go = app != null ? app : new Intent(Intent.ACTION_VIEW, Uri.parse("https://claude.ai/new"));
+            try {
+                startActivity(go);
+                return app != null ? 1 : 2;
+            } catch (RuntimeException e) {
+                return 0;
+            }
         }
 
         /** @param json [{"id":"...","name":"..."}, ...] — up to 4 launcher shortcuts */

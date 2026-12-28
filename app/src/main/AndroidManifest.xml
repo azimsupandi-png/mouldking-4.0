@@ -27,6 +27,8 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <!-- build 365: Ask Claude opens the Claude app when it is on the phone -->
+        <package android:name="com.anthropic.claude" />
     </queries>
 
     <application
