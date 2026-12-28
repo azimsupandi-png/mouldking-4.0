@@ -1,4 +1,5 @@
 #!/bin/bash
 # What to draw goes here (see .github/workflows/pictures.yml). Real app screens only; files into /tmp/out.
-A="new=$PWD"; for t in 368-r199 366-r187 354 346-r160; do T=$(git tag -l "pre-$t*" | tail -1); [ -n "$T" ] && git worktree add -q /tmp/$T $T && A="$A $T=/tmp/$T"; done
-python3 sketch/b369/probe.py $A
+echo "nothing to draw"
+git worktree add -q /tmp/old pre-368-r199
+for a in $PWD /tmp/old; do echo "== $a"; python3 tests/ui/gate_ui.py --only t_bug369_score,t_bug369_lines --app $a --json /tmp/out/r.json; done; exit 0

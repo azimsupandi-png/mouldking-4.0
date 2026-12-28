@@ -122,3 +122,33 @@ async def t_bug369_score(b):
         await press('Daily play time limit'); g = await pg.evaluate(GOT, '#sPlay'); check('369 the same button leads there when the limit is on' + at, g['page'] == 's-saf' and g['shown'] and g['lit'], g)
         await pg.evaluate("document.getElementById('subBack').click()"); await pg.wait_for_timeout(300); v = await pg.evaluate("document.documentElement.dataset.v"); check('369 Back from there goes to Settings' + at, v == 'settings', v)
         check('369 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_bug369_lines(b):
+    """346 to 368: two grey scroll lines always stood on the canvas of the block editor, and after the phone had hidden its own bars the canvas kept
+    its old height: the lower line floated and the strip under it was dead. The bars change the padding of the page (safe area), not the window."""
+    PG = "l=>{if(l) __t.store.prefs.ui='light';if(l) __t.store.prefs.anim='off';__t.C.seq=[{id:'a1',name:'My route',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:[0,1,2,3,4,5,6,7,8,9].map(i=>({t:'wait',d:i+1}))}]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')}"
+    LINES = "()=>[...document.querySelectorAll('.pge .blocklyMainWorkspaceScrollbar .blocklyScrollbarHandle')].filter(e=>{var r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&+c.opacity>0}).length"
+    FIT = "()=>{var a=document.querySelector('.pge-ws'),v=document.querySelector('.pge .blocklySvg').getBoundingClientRect(),m=__t.pge().ws.getMetrics(),t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),p=innerWidth>innerHeight;return [a.clientWidth-v.width,a.clientHeight-v.height,p?0:v.top+m.viewHeight-t.top].map(x=>Math.round(x))}"
+    AT = "()=>{var w=__t.pge().ws;return [Math.round(w.scrollX),Math.round(w.scrollY)]}"
+    for w, h, light in ((413, 924, 0), (393, 873, 1), (310, 690, 0), (360, 805, 0), (873, 393, 0), (924, 413, 1)):
+        ctx, pg, finger = await opened(b, w, h, link=False); at = ' (%dx%d%s)' % (w, h, ' Light, Animations Off' if light else ''); side = w > h
+        await pg.add_style_tag(content='.bars369 .pge{padding-bottom:46px!important}'); await pg.evaluate("document.documentElement.classList.add('bars369')")
+        await pg.evaluate(PG, light); await pg.wait_for_timeout(400)
+        await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=15000); await pg.wait_for_timeout(500)
+        n0 = await pg.evaluate(LINES); s0 = await pg.evaluate(AT)
+        await pg.evaluate("document.documentElement.classList.remove('bars369')"); await pg.wait_for_timeout(400); f = await pg.evaluate(FIT)
+        check('369 Programs: the canvas takes the whole room after the phone hides its bars' + at, all(abs(x) <= 1 for x in f), f)
+        # a finger on an empty spot, on the right and in the strip that was dead, moves the canvas; the lines stay away all the time
+        x, y = await pg.evaluate("()=>{var t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),a=document.querySelector('.pge-ws').getBoundingClientRect(),y=(innerWidth>innerHeight?a.bottom:t.top)-24;return [a.right-40,y]}")
+        await finger('touchStart', x, y); mid = []
+        for i in range(1, 13):
+            await finger('touchMove', x - i * 5, y - i * 8); await pg.wait_for_timeout(16)
+            if i % 4 == 0: mid.append(await pg.evaluate(LINES))
+        await finger('touchEnd'); await pg.wait_for_timeout(100); n1 = await pg.evaluate(LINES); s1 = await pg.evaluate(AT); await pg.wait_for_timeout(700); n2 = await pg.evaluate(LINES)
+        check('369 Programs: a finger still moves the canvas, sideways and up' + at, s1[0] < s0[0] - 15 and s1[1] < s0[1] - 40, [s0, s1])
+        await pg.evaluate("document.querySelectorAll('.pge .blocklyToolboxCategory')[1].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:3,pointerType:'touch',isPrimary:true}))"); await pg.wait_for_timeout(500); n3 = await pg.evaluate(LINES)
+        check('369 Programs: no scroll line on the canvas at rest, while it moves, after it, or with a group open' + at, not any([n0, n1, n2, n3] + mid), [n0, mid, n1, n2, n3])
+        await pg.evaluate("document.documentElement.classList.add('bars369')"); await pg.wait_for_timeout(400); f = await pg.evaluate(FIT)
+        check('369 Programs: and fits when the bars are back' + at, all(abs(x) <= 1 for x in f), f)
+        check('369 Programs: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()

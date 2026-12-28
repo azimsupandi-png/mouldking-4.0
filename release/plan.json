@@ -5,6 +5,11 @@
    "news": "Safety score: Turn on beside Daily play time limit",
    "yes": "Dec 28: \"Buat 369\", his answer to: Satu bug lama belum disentuh: Turn on di sebelah Daily play time limit membuka Settings, bukan Safety",
    "bug": "369-playlimit"
+  },
+  {
+   "news": "Programs: the two grey lines on the canvas",
+   "yes": "Dec 28: \"Lihat, saya jumpa satu lagi bug!\" with a picture of the two lines; then \"Sembunyikan terus\", his answer to: hide them when not scrolling, or keep them always?",
+   "bug": "369-lines"
   }
  ],
  "looks": [

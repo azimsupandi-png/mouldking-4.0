@@ -5915,8 +5915,11 @@ try{
     B.Events.disable();try{B.serialization.workspaces.load(pgeJson(pg),ws,{recordUndo:false})}finally{B.Events.enable()}
     pgeFoldAll(pg);ws.clearUndo();ws.scroll(4,4);
     var r=pgeRead(ws);PGE.ids=r.ids;PGE.last=JSON.stringify(r.pg);PGE.R=null;PGE.lit=[];PGE.key='';PGE.ran=0;pgeBadOff();pgeOff();pgeFolds();
-    ws.addChangeListener(pgeEvent);pgePaint();pgeMsg();
+    ws.addChangeListener(pgeEvent);pgePaint();pgeMsg();pgeWatch(box);
   }
+  // build 369: the room for the blocks also changes without the window changing, when the phone shows or hides its own bars; the library hears only the window
+  function pgeWatch(box){if(PGE.ro) PGE.ro.disconnect();if(!window.ResizeObserver) return;
+    PGE.ro=new ResizeObserver(function(){var ws=PGE.ws,i=ws&&ws.getParentSvg().parentElement,z=ws&&ws.getCachedParentSvgSize();if(i&&i.offsetHeight&&(z.width!==i.offsetWidth||z.height!==i.offsetHeight)){Blockly.svgResize(ws);pgeMsg()}});PGE.ro.observe(box)}
   // build 351: sideways the library cuts the menu of a held block off above the finger; here it always shows whole, beside the finger
   function pgeMenuFit(){var d=PGE.el&&$('.blocklyWidgetDiv',PGE.el);if(PGE.mo) PGE.mo.disconnect();if(!d||!window.MutationObserver) return;
     PGE.mo=new MutationObserver(function(){var m=$('.blocklyContextMenu',d);if(!m||m._fit) return;var h=m.scrollHeight+2,r=d.getBoundingClientRect();if(!h||!r.width&&!m.offsetWidth) return;if(parseFloat(d.style.height)>=h-3) return;m._fit=1;
@@ -5980,7 +5983,7 @@ try{
     Blockly.svgResize(PGE.ws);pgeMsg()}
   // build 347: messages stand above the block groups, not on them
   function pgeMsg(){var t=PGE.el&&PGE.ws&&$('.blocklyToolbox',PGE.el),f=t&&PGE.ws.getFlyout();if(f&&f.isVisible()) t=$('.blocklyToolboxFlyout',PGE.el)||t;document.documentElement.style.setProperty('--pge-b',t&&!PGE.land?Math.round(innerHeight-t.getBoundingClientRect().top+10)+'px':'20px')}
-  function pgeDrop(){var ws=PGE.ws;if(PGE.mo){PGE.mo.disconnect();PGE.mo=null}PGE.ws=null;clearTimeout(PGE.sv);var fm=ws&&Blockly.getFocusManager();
+  function pgeDrop(){var ws=PGE.ws;if(PGE.ro){PGE.ro.disconnect();PGE.ro=null}if(PGE.mo){PGE.mo.disconnect();PGE.mo=null}PGE.ws=null;clearTimeout(PGE.sv);var fm=ws&&Blockly.getFocusManager();
     // build 354: a held block's menu belongs to the block the library has the focus on. Let go of it first: a block of a closed editor kept the
     // focus, and in the next one every menu had only Info.
     if(fm) try{fm.focusTree(ws)}catch(_){}
@@ -14041,7 +14044,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:369,items:[["fix","Safety score: Turn on beside Daily play time limit opens the Safety page and shows the Play time limit row. Before, it opened the main Settings page, where that row is not shown."]]},
+    {b:369,items:[["fix","Safety score: Turn on beside Daily play time limit opens the Safety page and shows the Play time limit row. Before, it opened the main Settings page, where that row is not shown."],["fix","Programs: the two grey lines on the canvas of the block editor are gone. Swipe to move the blocks, as before. The canvas also takes its full height again after the phone\u2019s own bars come and go."]]},
     {b:368,items:[["fix","My models with Animations Off: the cards wear the same silver ring, and the model in use the same red metal ring, as with Animations On. Before, the old cards came back."],["new","Programs in the Light theme: the list, the settings and the block editor are light too, so every name and title is easy to read. The Dark theme looks as before."],["fix","Tilt steering: Set centre is right in every hold. A centre set upright, or on its side in build 367, gave full steering as soon as you held the joystick with the phone sideways. A centre kept by build 367 with the phone on its side is forgotten: set it once more."],["fix","Tilt steering: with the phone on its side, the needle on the page now shows what the board will do. In build 367 it said 100% left."],["fix","Tilt drive, and the tilt blocks of a program, with the phone held sideways: forward now drives forward and right turns right. Before, sideways was the wrong way round; upright was always right. If you had reversed a motor in Tilt setting because of this, set it back."],["fix","The screen is held upright only while the Tilt steering page is open. In build 367 it was also held while you touched a tilt control and while a program that reads the tilt ran. That is gone."]]},
     {b:367,items:[["fix","Tilt steering: the page stays as it is when you turn or tilt the phone. Before, the sideways board took its place. Back or another tab gives the screen back to the phone."],["fix","Ask Claude: the yellow ring round the text box is whole on every side."],["fix","Easier to tap again: Hub 1, 2, 3 on Home, Pad 1 and 2, the ready patterns of an empty program and the rows of choices have a touch area of 48 px, as build 341 promised. They look the same."]]},
     {b:366,items:[["fix","Drive held sideways with a Mi hub: the round Tilt drive button in the top bar is a whole circle again, no longer cut at its top and bottom."]]},
