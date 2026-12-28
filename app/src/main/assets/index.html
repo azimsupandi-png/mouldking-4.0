@@ -3679,6 +3679,10 @@ html[data-v=m-ch]:not(.dash) #cols{display:block!important}
 :where(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,.bl-x){position:relative}
 html body :is(.sel-chips button,.hchg button,.set-qk button,.gpe-evs button,.gpe-sw button,.v2-seg3 button,.pk-btn,.v2-ib,.v2-pill,.pre .btn,.mic-ib,.bl-go,.sq-chip,.sf-it,.nh-sx,.nh-cbtn,#tsNoPartsGo,.sq-add,.sq-mo,.lp-sv,.btns .bg,.adv summary,.nf-i,.cal-opt,.lt-on,.wr-lock,.bl-x)::after{
   content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;pointer-events:auto}
+/* build 367: the same invisible layer for the rows of choices, hub tabs, pads and starter patterns that came or changed after 341 */
+:where(.set-seg button,.seg>.btn,.v2-chips .btn,.nh-tabs button,.gp-pads button,.sq-tpl button,.sq-pl,.btns .bp){position:relative}
+html body :is(.set-seg button,.seg>.btn,.v2-chips .btn,.nh-tabs button,.gp-pads button,.sq-tpl button,.sq-pl,.btns .bp):not(.used)::after{
+  content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,48px);transform:translateY(-50%);background:none;border:0;box-shadow:none;pointer-events:auto}
 html body .bdw-chip.tap{position:relative}
 html body .bdw-chip.tap::before{content:"";position:absolute;left:50%;top:-12px;bottom:-20px;width:max(100%,48px);transform:translateX(-50%)}
 html body .bdw-h span{overflow:clip;overflow-clip-margin:24px}

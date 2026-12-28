@@ -52,7 +52,7 @@ th = threading.Thread(target=hand); th.start(); time.sleep(3)
 run("mk6Go('home');document.getElementById('hubConn').click();mk6Go('drive');window.__g=[];window.__g0=performance.now();setTimeout(function(){__t.runSeq('a1')},3000);setTimeout(function(){__t.stopPlay(true)},16000);window.__gi=setInterval(function(){__g.push([Math.round((performance.now()-__g0)/100)/10,innerWidth>innerHeight,!!__t.S.play])},250);'ok'")
 time.sleep(6); SIDE[0] = 1; time.sleep(18); shot('program'); G = json.loads(run("clearInterval(__gi);JSON.stringify(__g)") or '[]'); END[0] = 1; th.join()
 mid = [g for g in G if 11 < g[0] < 15.8]; end = [g for g in G if g[0] > 20]; print('   record', G[::6])
-check('the program runs all the time', mid and all(g[2] for g in mid), mid[:3]); check("a program that reads the phone's tilt runs: the screen stays", mid and not any(g[1] for g in mid), mid[:3]); check('Stop gives it back', end and end[-1][1], end[-3:]); phone(0)
+check('the program runs all the time', mid and all(g[2] for g in mid), mid[:3]); check("a program that reads the phone's tilt runs: the screen stays", mid and not any(g[1] for g in mid), mid[:3]); check('Stop gives it back', end and end[-1][1], end[-3:]); phone(1); time.sleep(3)
 # Tilt drive (build 323), opened sideways
 r = run("var b=document.querySelector('#micTbL button');b?(b.click(),!!document.getElementById('micTilt')+''):'no button'"); print('   Tilt drive', r); time.sleep(1); phone(0); a = st(); shot('tiltdrive'); check('Tilt drive opened sideways stays sideways', a[:1] == ['side'], a)
 run("var x=document.querySelector('#micTilt .mic-x');x&&x.click();'ok'"); time.sleep(4); at('its X gives the screen back', ['up', 'drive', 'page'])

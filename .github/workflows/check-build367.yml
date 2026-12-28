@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [b367 rot, b367 ring, b366 bar, real, b365 flow, b365 flow2, b365 text, b364 side, b364 side2, b363 bar, b363 bar2, b363 vals, b363 look, b362 route, b362 route2, b362 legs, b362 finger, b362 finger2, b362 finger3, b361 ex, b361 look, b361 look2, b360 show, b360 show2, b360 pad, b360 cm, b360 led, new box0, new box1, new box2, new info, new info2, new edit, new edit2, new run, new stop, prog, gaps, ui 1/8, ui 2/8, ui 3/8, ui 4/8, ui 5/8, ui 6/8, ui 7/8, ui 8/8, leak, audit]
+        run: [b367 rot, b367 ring, b367 touch, b366 bar, real, b365 flow, b365 flow2, b365 text, b364 side, b364 side2, b363 bar, b363 bar2, b363 vals, b363 look, b362 route, b362 route2, b362 legs, b362 finger, b362 finger2, b362 finger3, b361 ex, b361 look, b361 look2, b360 show, b360 show2, b360 pad, b360 cm, b360 led, new box0, new box1, new box2, new info, new info2, new edit, new edit2, new run, new stop, prog, gaps, ui 1/8, ui 2/8, ui 3/8, ui 4/8, ui 5/8, ui 6/8, ui 7/8, ui 8/8, leak, audit]
     steps:
       - uses: actions/checkout@v5
         with:
