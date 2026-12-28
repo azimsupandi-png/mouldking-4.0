@@ -53,6 +53,8 @@ jobs:
           mkdir -p /tmp/pack/res /tmp/debug && git worktree add -q /tmp/old "$(python3 tools/gate.py base)"
           (cd /tmp/old && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk /tmp/debug/base.apk)
           chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk /tmp/debug/new.apk
+          # a stand-in for the Claude app: this same app under that name, only for the emulator, never published
+          sed -i "s/applicationId 'com.azimsupandi.mk6console'/applicationId 'com.anthropic.claude'/" app/build.gradle && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk /tmp/debug/stub.apk && git checkout -q app/build.gradle
           npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
           python3 tools/min_html.py
           ./gradlew --no-daemon -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk /tmp/pack/MK6-Console.apk
@@ -130,7 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [turn, drive]
+        run: [turn, drive, claude]
     env:
       APK_SHA: ${{ needs.apk.outputs.sha }}
     steps:

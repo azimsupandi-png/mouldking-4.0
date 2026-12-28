@@ -1,5 +1,5 @@
 #!/bin/bash
-# The emulator part of the publish gate. gate.sh turn|drive NEW.apk BASE.apk ; results go to /tmp/res through tools/gate.py
+# The emulator part of the publish gate. gate.sh turn|drive|claude NEW.apk BASE.apk ; results go to /tmp/res through tools/gate.py
 set -u; W=$1; NEW=$2; BASE=$3; P=com.azimsupandi.mk6console; G="python3 tools/gate.py"
 put() { adb uninstall $P >/dev/null 2>&1; adb install -r "$1" >/dev/null || { sleep 10; adb install -r "$1"; }; }
 if [ "$W" = drive ]; then
@@ -8,6 +8,10 @@ if [ "$W" = drive ]; then
     put "$NEW"; timeout 330 python3 tests/emu/use368.py after 30 | grep -v ^SHOT | tee /tmp/use-c.txt
     $G drive /tmp/use-a.txt /tmp/use-c.txt && break; [ $t = 1 ] && echo "== once more"
   done; exit 0
+fi
+if [ "$W" = claude ]; then  # Ask Claude: copy, open the Claude app (a stand-in), paste, with Android's own clipboard
+  for t in 1 2; do adb uninstall com.anthropic.claude >/dev/null 2>&1; put "$NEW"; timeout 420 python3 tests/emu/claude365.py "$(dirname "$NEW")/stub.apk" | grep -v ^SHOT; R=${PIPESTATUS[0]}; [ "$R" = 0 ] && break; [ $t = 1 ] && echo "== once more"; done
+  $G result claude $R; exit 0
 fi
 # a backup with model photos is 3 MB: written, listed and read back the same, twice the same day
 B=0; put "$NEW"

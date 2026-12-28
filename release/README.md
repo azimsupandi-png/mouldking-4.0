@@ -17,7 +17,7 @@ there and green. `trial` does all of it without publishing. Each release page th
 3. **compare**: every page, sheet and menu next to the build before: pixels, what a finger hits, scrolling. 6 sizes, 5 kinds of hub, Dark, Light,
    Outdoor, colour-blind; and Animations On next to Off and Auto.
 4. **audit**: every page at every size: errors, things past the edge, lists that update late.
-5. **phone** (Android 11 emulator): the phone turned, a 3 MB backup, ordinary driving next to the build before.
+5. **phone** (Android 11 emulator): the phone turned, a 3 MB backup, ordinary driving next to the build before, Ask Claude with the real clipboard.
 
 A test that fails runs once more by itself; one that passes only then is named on the release page.
 

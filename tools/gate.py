@@ -194,9 +194,9 @@ def result(name, good, **more):
     os.makedirs('/tmp/res', exist_ok=True); json.dump(dict(name=name, ok=bool(good), apk=os.environ.get('APK_SHA', ''), **more), open('/tmp/res/%s.json' % name, 'w'), ensure_ascii=False); return 0 if good else 1
 
 
-NEED = ['plan', 'jvm', 'leak', 'programs', 'gaps', 'oldtests', 'bugproof', 'audit-oppo-port', 'audit-redmi-port', 'audit-narrow-port', 'turn', 'backup', 'drive'] + ['ui-%d' % i for i in range(1, UI_PARTS + 1)] + ['compare-%d' % i for i in range(1, CMP_PARTS + 1)]
+NEED = ['plan', 'jvm', 'leak', 'programs', 'gaps', 'oldtests', 'bugproof', 'audit-oppo-port', 'audit-redmi-port', 'audit-narrow-port', 'turn', 'backup', 'drive', 'claude'] + ['ui-%d' % i for i in range(1, UI_PARTS + 1)] + ['compare-%d' % i for i in range(1, CMP_PARTS + 1)]
 NAMES = {'plan': 'Janji dan persetujuan', 'jvm': 'Protokol hub', 'leak': 'Kebocoran memori', 'programs': 'Program blok', 'gaps': 'Jarak pada setiap page', 'oldtests': 'Ujian build lama pada build ini', 'bugproof': 'Ujian bug terbukti gagal pada build lama',
-         'audit': 'Semakan setiap page, setiap saiz', 'turn': 'Telefon diputar (emulator)', 'backup': 'Backup 3 MB (emulator)', 'drive': 'Memandu biasa (emulator)', 'ui': 'Ujian UI', 'compare': 'Setiap page dibandingkan dengan build lama'}
+         'audit': 'Semakan setiap page, setiap saiz', 'turn': 'Telefon diputar (emulator)', 'backup': 'Backup 3 MB (emulator)', 'drive': 'Memandu biasa (emulator)', 'claude': 'Ask Claude, salin dan tampal (emulator)', 'ui': 'Ujian UI', 'compare': 'Setiap page dibandingkan dengan build lama'}
 
 
 def verdict(d):
