@@ -10149,6 +10149,10 @@ async def t_b368_centre(b):
                     q = math.radians(lean); g0 = [9.8 * sg * math.cos(q), 9.8 * math.sin(q) * (1 if sg > 0 else -1)]; await pg.evaluate("g=>{__g=g}", g0 + [ang]); await pg.wait_for_timeout(250); v.append(await pg.evaluate("__t.rt.t[1]"))
                 await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(200)
                 check('B368 tilt centre %s, phone on its %s side: level is straight ahead, a turn steers part of the way each way' % (cen, hold) + at, nd in ('0\u00b0', '\u22120\u00b0') and abs(v[0]) < 3 and 20 < abs(v[1]) < 90 and 20 < abs(v[2]) < 90 and v[1] * v[2] < 0, [nd, v])
+        r = []
+        for c0, cv in ((90, 0), (-12, 0), (70, 368)):
+            await pg.evaluate("x=>{__t.C.tilt.c0=x[0];__t.C.tilt.cv=x[1];__t.save()}", [c0, cv]); await pg.wait_for_timeout(700); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); r.append(await pg.evaluate("__t.C.tilt.c0"))
+        check('B368 a centre kept by an older build with the phone on its side is forgotten, an upright one stays' + at, r == [None, -12, 70], r)
         check('B368 no JS errors, tilt centre' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
 async def t_b367_ring(b):
