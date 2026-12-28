@@ -42,19 +42,22 @@ window.__can=function(inSheet){var o=[],n={},root=inSheet?[].slice.call(document
  [].slice.call(root.querySelectorAll('button,summary,[role=button],[role=tab],select,textarea,input[type=text],.v2-mcard,.bdw-chip.tap')).forEach(function(e,i){if(!e.getClientRects().length||e.disabled||e.closest('.v2-nav')&&document.documentElement.dataset.v!=='home') return;
   if(!inSheet&&e.closest('.v2-scr')&&e.closest('.v2-scr').hidden) return;var k=(e.id||'')+(typeof e.className==='string'?e.className.replace(/\\b(on|sel|used)\\b/g,''):'')+(e.parentElement.className||'');if(e.id?0:(n[k]=(n[k]||0)+1)>2) return;e.dataset.cmp=i;o.push([i,__nm(e)])});return o};
 """ % INFO
-ALLOW = json.load(open(os.path.join(HERE, 'compare_allow.json'))) if os.path.exists(os.path.join(HERE, 'compare_allow.json')) else []
+def _read(f): return open(os.path.join(HERE, f), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, f)) else ''
+BASE = _read('compare_base.txt').strip()
 REST = os.environ.get('REST')  # REST=1: this build only, Animations On next to Off; at rest nothing may differ but the setting itself
+# compare_allow.json: what may differ, each with the reason. "base" ties an entry to one earlier build, so it dies with the next one.
+ALLOW = [a for a in json.loads(_read('compare_allow.json') or '[]') if (a.get('rest') and REST) or (not a.get('rest') and not REST and a.get('base', BASE) == BASE)]
 found = {}; count = [0, 0]
 async def opn(b, root, anim='on'):
     ctx = await b.new_context(reduced_motion='reduce' if anim == 'auto' else 'no-preference', viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True, is_mobile=True, color_scheme=theme, timezone_id='UTC')
     pg = await ctx.new_page(); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)[:160])); pg.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
-    await pg.clock.install(time='2026-12-28T08:00:00Z'); await pg.add_init_script(INIT.replace('ANIM', anim))
+    await pg.clock.install(time='2026-12-28T08:00:00Z'); await pg.clock.pause_at('2026-12-28T08:00:01Z'); await pg.add_init_script(INIT.replace('ANIM', anim))
     await pg.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
     pg.root = root; return ctx, pg
 async def start(pg):
     await pg.goto('file://' + pg.root + '/app/src/main/assets/index.html?mk6test')
-    for i in range(20):
-        await pg.clock.run_for(500)
+    for i in range(120):  # the page's own files load in real time, its clock stands still between steps
+        await pg.clock.run_for(500 if i < 20 else 50); await asyncio.sleep(.05)
         if await pg.evaluate('window.mk6Ready===true'): break
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
     if hub != 'off': await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')")
@@ -64,7 +67,7 @@ def small(im): im = im.convert('RGB'); im.thumbnail((1000, 1000)); q = io.BytesI
 def note(kind, where, what, pics=None):
     line = '%s | %s | %s' % (kind, where, what)
     for a in ALLOW:
-        if re.search(a['match'], line): count[1] += 1; return
+        if re.search(a['match'], TAG + ' ' + line): count[1] += 1; return
     k = kind + re.sub(r'\d+', '#', what); found.setdefault(k, []).append(where)
     if len(found[k]) > 2: return
     print('DIFF', TAG, line, flush=True)

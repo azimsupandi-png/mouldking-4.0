@@ -1,0 +1,35 @@
+[
+ {
+  "why": "Animations On next to Off: the setting itself says On or Off",
+  "rest": 1,
+  "match": "#sAnim\\["
+ },
+ {
+  "why": "Animations On next to Off: the row of the setting on the Display page",
+  "rest": 1,
+  "match": "LOOK \\| s-disp"
+ },
+ {
+  "why": "the share code holds the build number",
+  "match": "LOOK \\| .*(Share as a code|#mQr)"
+ },
+ {
+  "why": "What's new holds each build's own list",
+  "match": "\\| s-abt > #sNew\\["
+ },
+ {
+  "base": "pre-366-r187",
+  "why": "367, Azim: the yellow ring of the Ask Claude box is whole",
+  "match": "LOOK \\| .*(clW|clB|Ask Claude)"
+ },
+ {
+  "base": "pre-366-r187",
+  "why": "367: rows of choices, hub tabs, pads and starter patterns can be hit over 48 px (promise of build 341); only empty space became a button",
+  "match": "TAP \\| .* \\| nothing now "
+ },
+ {
+  "base": "pre-366-r187",
+  "why": "368, Azim: Masukkan Pilihan cerah dalam 368 (Programs in the Light theme)",
+  "match": "-light-\\S* \\w+ \\| (d-seq|\\w[\\w-]* > (#dtSeq|#dbSeq|.*Programs))"
+ }
+]
