@@ -71,7 +71,7 @@ async def scene(b, st, var, sz):
     print('AUD ' + nm + ' ' + json.dumps({'cls': cl, 'err': pg.errors[:2], 'bad': r}, ensure_ascii=False)); await ctx.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); sem = asyncio.Semaphore(4)
+        b = await p.chromium.launch(); sem = asyncio.Semaphore(6)
         async def one(j):
             async with sem:
                 for k in (0, 1):

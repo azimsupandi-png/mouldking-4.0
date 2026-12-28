@@ -12,3 +12,5 @@ html[data-ui=light] .pge .bk.off>.blocklyPath:not(.blocklyPathSelected){fill:#DD
 html[data-ui=light] .pge .bk.off>:not(.blocklyPath):not(.bk){opacity:.75}
 html[data-ui=light] .pge .bk.off>.blocklyText,html[data-ui=light] .pge .bk.off>g:not(.bk):not(.fv):not(.fd) .blocklyText{fill:#2B313C!important}
 html[data-ui=light] .pge .blocklyMainBackground{fill:none!important}
+html[data-ui=light] .pge .bk.off>.fd{opacity:1}html[data-ui=light] .pge .bk.off>.fd>rect{fill:#66707C!important}
+html[data-ui=light] .pge .bk>.blocklyPath.blocklyPathSelected{stroke-width:3px!important}

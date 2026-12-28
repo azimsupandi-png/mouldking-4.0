@@ -1,2 +1,3 @@
-{"q":66,"do":[{"s":["ed","ed-c1","ed-c4","ed-c5","edoff","sel","hold","run","bad","askok","info","tap"],"v":["cerah"],"z":["oppo"]},{"s":["run","edoff","sel"],"v":["gelap"],"z":["oppo"]},{"s":["run"],"v":["now"],"z":["oppo"]},
-{"s":["p-d-rec","p-home","drive","p-models","p-settings","p-s-disp","p-safety","p-backup","p-m-pad","p-h-wire","p-h-cal","p-medit","p-tpl","p-d-qa","p-h-diag","p-m-tilt","p-h-hubs"],"v":["now"],"z":["oppo"]}]}
+{"q":80,"do":[{"s":["list","list2","ran","menu"],"v":["now","cerah"],"z":["oppo","redmi","s310"]},
+{"s":["ed","ed-c1","ed-c4","edoff","run","askok"],"v":["cerah","gelap"],"z":["oppo","redmi","s310","oppoL","redmiL"]},{"s":["ed","run"],"v":["now"],"z":["oppo","redmi","oppoL"]},{"s":["info","num","mkb","askb"],"v":["gelap"],"z":["oppo"]},{"s":["mkb","askb"],"v":["cerah"],"z":["oppo"]},
+{"s":["list","menu","ed","ed-c1","hold","num","askok"],"v":["dark","dark-cerah"],"z":["oppo"]}]}
