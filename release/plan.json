@@ -39,6 +39,11 @@
    "news": "The screen is held upright only while",
    "yes": "Dec 28: \"Saya mahu awak buat semakan dengan 366\"; \"Sepatutnya build baru menambah features, bukan menambahkan bug\"",
    "bug": "367-program"
+  },
+  {
+   "news": "Tilt drive, and the tilt blocks",
+   "yes": "Dec 28: \"Baiki dalam 368\", his answer to: Patut saya baiki arah Tilt drive semasa telefon melintang dalam 368?",
+   "bug": "368-tiltdrive"
   }
  ],
  "looks": [
@@ -61,10 +66,20 @@
    "news": "Tilt steering: Set centre is right",
    "why": "Set centre can now be tapped there; afterwards the level phone keeps the motor still",
    "match": "^DRIVE \\| (Set centre|then Drive, phone sideways and level, joystick held) .*(motor still|Set centre )"
+  },
+  {
+   "news": "Tilt drive, and the tilt blocks",
+   "why": "Sideways only: the right side down now drives right",
+   "match": "^DRIVE \\| Tilt drive sideways, right side down "
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "match": "^test t_b316_mi$",
+   "yes": "Dec 28: \"Baiki dalam 368\", his answer to: Patut saya baiki arah Tilt drive semasa telefon melintang dalam 368? The old copy of this test had forward and back the wrong way round for a sideways phone; the corrected one stays and runs"
+  }
+ ],
  "not_checked": [
-  "Tilt drive semasa telefon melintang: mengikut kiraan, arah mungkin terbalik (366 juga); tidak diubah"
+  "Arah Tilt drive pada telefon sebenar yang dipegang melintang"
  ]
 }
