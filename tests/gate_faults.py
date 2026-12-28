@@ -24,6 +24,7 @@ F = {  # name: (what comes back, which result has to refuse it, how)
 def promise():
     """a feature goes, and with it its test, its bug and its line in What's new: everything that would have told"""
     s = open('tests/ui/test_ui.py', encoding='utf-8').read(); s = s.replace(' t_b357_pause,', ''); s = re.sub(r'\nasync def t_b357_pause\(b\):\n(?:[ \t].*\n|\n)+', '\n', s); open('tests/ui/test_ui.py', 'w', encoding='utf-8').write(s)
+    css('.pgt-pa{display:none!important}')
     p = J + '09-extras.js'; s = open(p, encoding='utf-8').read(); n = re.sub(r'\["new","Programs can pause and go on[^]]*\],', '', s, count=1); assert n != s; open(p, 'w', encoding='utf-8').write(n)
 
 
