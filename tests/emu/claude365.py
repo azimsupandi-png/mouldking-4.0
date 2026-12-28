@@ -27,6 +27,10 @@ def tap(q, t='', wait=2):
     sh('input', 'tap', str(int(r[0] + OFF[0])), str(int(r[1] + OFF[1]))); time.sleep(wait)
 def start(fresh=True):
     subprocess.run(['adb', 'shell', 'am', 'start', '-W', '-n', PK + '/.MainActivity'], capture_output=True); time.sleep(12 if fresh else 3)
+    # a cold start on a busy emulator can take longer: wait for the page itself, at most a minute
+    for i in range(20):
+        if run("String(!!(window.mk6Go&&document.getElementById('seqNew')))") == 'true': break
+        print('the page is not ready yet', flush=True); time.sleep(3)
 def prep():
     run("window.onerror=function(m){(window.__er=window.__er||[]).push(m)};var g=document.getElementById('gSkip');g&&g.click();document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim').forEach(function(e){e.remove()});mk6Go('d-seq');'ok'")
     run("window.__pt=null;document.addEventListener('pointerdown',function(e){window.__pt=[e.clientX*devicePixelRatio,e.clientY*devicePixelRatio]},true);'ok'")
