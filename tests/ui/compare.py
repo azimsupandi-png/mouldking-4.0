@@ -39,7 +39,7 @@ window.__nm=function(e){return (e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.
 window.__hits=function(){var o=[];for(var y=3;y<innerHeight;y+=7) for(var x=3;x<innerWidth;x+=7){var t=document.elementFromPoint(x,y);t=t&&t.closest(__q);o.push(t?__nm(t):'')}return o};
 window.__scr=function(){var o=[];document.querySelectorAll('*').forEach(function(e){if(!e.clientHeight||e.closest('svg')) return;var s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowX+s.overflowY)||e===document.scrollingElement){var a=e.scrollWidth-e.clientWidth,b=e.scrollHeight-e.clientHeight;if(/(auto|scroll)/.test(s.overflowX)&&a>0||b>0) o.push(__nm(e).split('[')[0]+' '+(/(auto|scroll)/.test(s.overflowX)?a:0)+','+b)}});return o};
 /* what can be tapped now, on top; one or two of each kind */
-window.__can=function(inSheet){var o=[],n={},root=inSheet?[].slice.call(document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,[role=dialog]')).filter(function(e){return e.getClientRects().length}).pop():document;if(!root) return o;
+window.__can=function(inSheet){document.querySelectorAll('[data-cmp]').forEach(function(e){delete e.dataset.cmp});var o=[],n={},root=inSheet?[].slice.call(document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,.lpmenu,.sq-menu,.qr-sh,.pge,#micTilt,[role=dialog]')).filter(function(e){return e.getClientRects().length&&!/block(ly)/i.test(e.getAttribute('class')||'')}).pop():document;if(!root) return o;
  [].slice.call(root.querySelectorAll('button,summary,[role=button],[role=tab],select,textarea,input[type=text],.v2-mcard,.bdw-chip.tap')).forEach(function(e,i){if(!e.getClientRects().length||e.disabled||e.closest('.v2-nav')&&document.documentElement.dataset.v!=='home') return;
   if(!inSheet&&e.closest('.v2-scr')&&e.closest('.v2-scr').hidden) return;var k=(e.id||'')+(typeof e.className==='string'?e.className.replace(/\\b(on|sel|used)\\b/g,''):'')+(e.parentElement.className||'');if(e.id?0:(n[k]=(n[k]||0)+1)>2) return;e.dataset.cmp=i;o.push([i,__nm(e)])});return o};
 """ % INFO
@@ -104,13 +104,18 @@ async def step(P, js, arg=None, ms=900):
     async def f(p):
         try: r = await p.evaluate(js, arg)
         except Exception as e: r = 'ERR ' + str(e)[:100]
-        await p.clock.run_for(ms); return r
+        await p.clock.run_for(ms)
+        for _ in range(100):  # the block editor loads its own files in real time
+            if not await p.evaluate("!!document.querySelector('.pge-wait')&&document.querySelector('.pge-wait').getClientRects().length>0"): break
+            await asyncio.sleep(.1); await p.clock.run_for(200)
+        return r
     return await both(P, f)
-SIG = "(()=>[document.documentElement.dataset.v,document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,[role=dialog]').length,document.querySelectorAll('*').length].join())()"
 CLICK = "i=>{const e=document.querySelector('[data-cmp=\"'+i+'\"]');if(!e||!e.getClientRects().length) return 0;e.scrollIntoView({block:'center'});if(e.matches('textarea,input,select')) e.focus();else{const r=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,composed:true,pointerId:9,pointerType:'touch',isPrimary:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,button:0};['pointerdown','pointerup'].forEach(t=>e.dispatchEvent(new PointerEvent(t,o)));e.click()}return 1}"
 HOLD = "i=>{const e=document.querySelector('[data-cmp=\"'+i+'\"]');if(!e) return 0;const r=e.getBoundingClientRect();e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:9,pointerType:'touch',isPrimary:true,clientX:r.left+20,clientY:r.top+12}));return 1}"
 UP = "()=>{document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:9,pointerType:'touch'}))}"
 async def page_to(P, v): await step(P, "v=>{document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove());mk6Go(v);scrollTo(0,0)}", v)
+# what stands over the page: menus, the block editor, Tilt drive, a banner. If anything of it is left after a tap, both start afresh, so nothing hides the next one
+OVER = "()=>document.documentElement.dataset.v+' '+document.documentElement.className+'|'+[...document.querySelectorAll('body *')].filter(e=>{const c=getComputedStyle(e);return (c.position==='fixed'||(c.position==='absolute'&&+c.zIndex>50))&&c.visibility!=='hidden'&&c.opacity!=='0'&&e.getClientRects().length}).map(e=>e.id||e.tagName+'.'+(e.getAttribute('class')||'')).join()"
 async def run_page(b, v):
     C = [await opn(b, OLD), await opn(b, NEW)] if not REST else [await opn(b, NEW, 'on'), await opn(b, NEW, 'off' if REST == '1' else 'auto')]; P = [x[1] for x in C]
     try:
@@ -120,25 +125,27 @@ async def run_page(b, v):
             if not m[1]: break
             await look(P, v + ' scroll %d' % k)
         await step(P, "()=>{document.querySelectorAll('details').forEach(d=>{if(d.closest('.v2-scr:not([hidden])')) d.open=true});scrollTo(0,0)}"); await look(P, v + ' unfolded')
+        clean = await P[1].evaluate(OVER)
         can = await step(P, '__can(false)', ms=50)
         if can[0] != can[1]: note('PARTS', v, 'different buttons: %s' % [x for x in can[1] if x not in can[0]][:4])
+        async def fresh(): await both(P, start); await page_to(P, v); await step(P, "()=>{document.querySelectorAll('details').forEach(d=>{if(d.closest('.v2-scr:not([hidden])')) d.open=true})}", ms=100); await step(P, '__can(false)', ms=50)
+        IS = "([i,n])=>{const e=document.querySelector('[data-cmp=\"'+i+'\"]');return !!e&&__nm(e)===n}"
         for i, nm in can[1][:int(os.environ.get('MAXB', '60'))]:
-            s0 = await P[1].evaluate(SIG); w = v + ' > ' + nm
+            w = v + ' > ' + nm
+            if not all(await both(P, lambda p: p.evaluate(IS, [i, nm]))): await fresh()  # an earlier tap changed the page
             r = await step(P, CLICK, i, 700)
             if r[0] != r[1]:  # once more, from a fresh page
-                await both(P, start); await page_to(P, v); await step(P, '__can(false)', ms=50); r = await step(P, CLICK, i, 700)
+                await fresh(); r = await step(P, CLICK, i, 700)
                 if r[0] != r[1]: note('PARTS', w, 'tap: %s now %s' % tuple(r)); continue
             if not r[1]: continue
-            await look(P, w); s1 = await P[1].evaluate(SIG)
-            if s1.split(',')[1] != '0' and s1 != s0:  # a sheet or menu: also what its own buttons open
-                sub = (await step(P, '__can(true)', ms=50))[1]
-                for j, n2 in sub[:int(os.environ.get('MAXS', '10'))]:
-                    r = await step(P, CLICK, j, 700)
-                    if r[1]: await look(P, w + ' > ' + n2)
-                    if (await P[1].evaluate(SIG)).split(',')[1] == '0': break
-            if s1 != s0 or not await P[1].evaluate("v=>document.documentElement.dataset.v===v", v):
-                await both(P, start) if s1.split(',')[0] != v else None
-                await page_to(P, v); await step(P, "()=>{document.querySelectorAll('details').forEach(d=>{if(d.closest('.v2-scr:not([hidden])')) d.open=true})}", ms=100); await step(P, '__can(false)', ms=50)
+            await look(P, w); over = await P[1].evaluate(OVER); sub = []
+            if over != clean and over.split(' ')[0] == v: sub = (await step(P, '__can(true)', ms=50))[1]
+            for j, n2 in sub[:int(os.environ.get('MAXS', '8'))]:  # a sheet or menu: also what each of its own buttons does
+                if await P[1].evaluate(OVER) != over or not all(await both(P, lambda p: p.evaluate(IS, [j, n2]))):
+                    await fresh(); await step(P, CLICK, i, 700); await step(P, '__can(true)', ms=50)
+                r = await step(P, CLICK, j, 700)
+                if r[1]: await look(P, w + ' > ' + n2)
+            if sub or await P[1].evaluate(OVER) != clean: await fresh()
         if P[0].errs != P[1].errs: note('ERRORS', v, '%s now %s' % (P[0].errs[:2], P[1].errs[:2]))
     except Exception as e: note('FAILED', v, str(e)[:300])
     for c, _ in C: await c.close()
