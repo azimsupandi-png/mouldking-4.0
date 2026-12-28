@@ -7,7 +7,7 @@ there and green. `trial` does all of it without publishing. Each release page th
 | File | What it holds |
 |---|---|
 | `plan.json` | This build: every line of What's new since the build before with the owner's yes, in the owner's words; `looks`, the differences that are meant; `retired`, a test or promise that goes, with a yes; `not_checked`, what this build could not have checked |
-| `bugs.json` | Every bug the owner reported: what was said, the cause, and the tests that keep it away. Nothing is ever taken out |
+| `bugs.json` | Every bug the owner reported: what was said, the cause, and the tests that keep it away. `seen`: only when a rejected build brought the bug; its test then has to fail on that one. Nothing is ever taken out |
 | `rejected.json` | Builds the owner turned down. The next build is measured against the one before them |
 
 ## What refuses a build

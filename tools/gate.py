@@ -125,15 +125,23 @@ def compare(part):
 
 
 def bugproof():
-    """bugs fixed since the build before: their test must fail there. The emulator proves its own (tests/emu/gate.sh)."""
-    b = base()[0]; bugs = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > b]; ui = sorted({t for y in bugs for t in y['tests'] if t.startswith('t_')}); r = {}
-    if ui:
-        subprocess.run([sys.executable, 'tests/ui/gate_ui.py', '--only', ','.join(ui), '--app', os.environ['OLD'], '--json', '/tmp/proof.json']); r = load('/tmp/proof.json', {'tests': {}})['tests']
-    bad = []
+    """bugs fixed since the build before: their test must fail there, or on the build named in "seen" when a rejected build in between brought the bug.
+    The emulator proves its own (tests/emu/gate.sh)."""
+    b = base()[0]; bugs = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > b]; where = {}; r = {}; bad = []
+    for y in bugs: where.setdefault(y['seen'] if y.get('seen', 0) > b else b, set()).update(t for t in y['tests'] if t.startswith('t_'))
+    for n, ts in where.items():
+        app = os.environ['OLD']
+        if n != b:
+            t = [x[2] for x in tags() if x[0] == n]; app = '/tmp/seen-%d' % n
+            if not t: bad.append('build %d in "seen" was never published' % n); continue
+            sh('git', 'worktree', 'add', app, t[-1])
+        if ts:
+            f = '/tmp/proof-%d.json' % n; print('on build %d:' % n, flush=True)
+            subprocess.run([sys.executable, 'tests/ui/gate_ui.py', '--only', ','.join(sorted(ts)), '--app', app, '--json', f]); r[n] = load(f, {'tests': {}})['tests']
     for y in bugs:
-        t = [x for x in y['tests'] if x.startswith('t_')]; red = [x for x in t if any(not n.endswith(' ran') for n, _ in r.get(x, {}).get('fail', []))]
-        if t and not red and not [x for x in y['tests'] if x.startswith('tests/emu')]: bad.append('%s: %s passes on the build before too, so it does not show the bug' % (y['id'], ', '.join(t)))
-        print(('proved ' if red else 'emulator ' if not t else 'NOT PROVED ') + y['id'], red)
+        n = y['seen'] if y.get('seen', 0) > b else b; t = [x for x in y['tests'] if x.startswith('t_')]; red = [x for x in t if any(not m.endswith(' ran') for m, _ in r.get(n, {}).get(x, {}).get('fail', []))]
+        if t and not red and not [x for x in y['tests'] if x.startswith('tests/emu')]: bad.append('%s: %s does not show the bug on build %d' % (y['id'], ', '.join(t), n))
+        print(('proved on %d: ' % n if red else 'left to the emulator: ' if len(t) < len(y['tests']) else 'NOT PROVED: ') + y['id'], red)
     for x in bad: print('REFUSED: ' + x)
     return result('bugproof', not bad, bugs=[y['id'] for y in bugs], faults=bad)
 
