@@ -2,7 +2,7 @@ name: Look sketches after 362 (pictures only, no app change, no release)
 on:
   push:
     branches: [claude/project-thread-x98xn7]
-    paths: ['tests/look363/**', '.github/workflows/look-363.yml']
+    paths: ['tests/look363/scenes.js', 'tests/look363/only.txt']
 permissions:
   contents: read
 jobs:

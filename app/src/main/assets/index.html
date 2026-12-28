@@ -3758,6 +3758,42 @@ main .wr-head #unH{width:36px!important;height:36px!important;min-height:36px!im
 .b7-row.hb-r{padding:10px 0;gap:14px}.hb-r>span:nth-child(2){flex:1;min-width:0}.hb-p{width:62px;height:98px;flex:none;background:#0d1014;border-radius:8px;border:1px solid #343a43}.hb-p.l{width:98px;height:50px}.hb-p rect{fill:#262c36;stroke:#59616f;stroke-width:.5}
 .hb-now{font:700 12px var(--f-body);color:#ffd84a;border:1px solid #ffc400;border-radius:999px;padding:2px 8px}.hb-r+.b7-p{margin-top:12px;font-size:13px}
 [data-ui=light] .b7-b:not(.pri):not(.on){background:#f1f3f6;border-color:#d6dbe3;color:#14181d}[data-ui=light] .b7-b.on{color:#7a5a00;background:#ffefb8}[data-ui=light] .b7-s,[data-ui=light] .wn-nt{background:#f1f3f6;border-color:#d6dbe3;color:#14181d}[data-ui=light] .b7-s button{color:#7a5a00}[data-ui=light] .b7-row b,[data-ui=light] .wn-pr b{color:#14181d}[data-ui=light] .b7-row,[data-ui=light] .sq-run{border-color:#d6dbe3}[data-ui=light] .b7-row small,[data-ui=light] .b7-p,[data-ui=light] .b7-s small{color:#4a5260}[data-ui=light] .sq-run.ok{color:#0f7a57}[data-ui=light] .sq-run.bad{color:#b3261e}[data-ui=light] .hb-now{color:#7a5a00}
+/* ===== build 363 (Azim: "1, 3 & 4", approved sketches mk6-cadangan-363) ===== */
+/* 1 · the upright board has no frame of its own: wider widgets, the padlock (and Tilt drive of a Mi hub) in the top bar beside Record.
+   The row above the widgets is there only while editing (Undo, Redo) or while a program shows its values. */
+html:not(.dash) #boardCard{background:none!important;border:0!important;outline:0!important;box-shadow:none!important;padding:4px 0 0!important}
+html:not(.dash) #boardCard>.bd-lock{top:0}
+html:not(.dash) #boardCard>.wr-head{min-height:34px}
+html:not(.dash) #boardCard>.wr-head>h2{visibility:hidden}
+html:not(.dash) #boardCard>.wr-head:not(.pv-row):not(:has(.un-dk:not([hidden]))){display:none}
+html #bdLock,html #micTbP{display:none}
+html[data-v=drive]:not(.dash):not(.kid) .bar #bdLock{display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px!important;min-width:48px!important;height:42px!important;min-height:42px!important;margin:0!important;border-radius:12px!important;color:var(--fg)!important}
+html[data-v=drive].mic-on:not(.dash):not(.kid) .bar #bdLock{width:44px!important;min-width:44px!important}
+html[data-v=drive]:not(.dash) .bar #micTbP:not([hidden]){display:inline-flex;flex:none}
+.bar #micTbP .mic-ib{width:44px;height:42px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--fg)}
+.bar #micTbP .mic-ib .ic{width:24px;height:24px}.bar #micTbP .mic-ib[aria-pressed="true"]{color:#ffc400;box-shadow:none}
+html .bar #bdLock::after,html .bar #micTbP .mic-ib::after{width:100%!important}
+html[data-v=drive]:not(.dash) .v2-pill{max-width:none;flex:0 1 auto}
+html[data-v=drive]:not(.dash) .v2-pill .ptx{min-width:0}
+@media (max-width:384px){html[data-v=drive].mic-on:not(.dash) .v2-pill .pbats{display:none!important}}
+@media (max-width:340px){html[data-v=drive]:not(.dash) .v2-pill .pbats{display:none!important}
+  html[data-v].mic-on:not(.dash):not(.kid) .bar #bdLock#bdLock{width:40px!important;min-width:40px!important}.bar #micTbP .mic-ib{width:40px}
+  html[data-v=drive]:not(.dash) .bar-in{gap:4px}html[data-v=drive].mic-on:not(.dash) .v2-pill .prings{gap:3px}}
+/* 3 · one look for every row of choices, the one of Eco / Normal / Sport on Home; a page says its name once */
+html body :is(.set-seg:not([hidden]),#limSeg,#ssMin,#bkFreq,#calDur,#mSort){display:flex!important;flex-wrap:nowrap!important;gap:4px!important;padding:3px!important;margin-left:0;margin-right:0;border:1px solid var(--line);border-radius:26px;background:var(--well);box-sizing:border-box}
+html body :is(.set-seg button,#limSeg .btn,#ssMin .btn,#bkFreq .btn,#calDur .btn,#mSort .btn){flex:1 1 0!important;width:auto!important;min-width:0!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0 6px!important;border:0!important;border-radius:22px!important;background:none!important;box-shadow:none!important;color:var(--fg)!important;font:700 14px/1.15 var(--f-body)!important;letter-spacing:0;text-shadow:none!important;transform:none!important}
+html body #mSort .btn{flex:1 1 auto!important;display:flex;align-items:center;justify-content:center;padding:0 10px!important}
+html body :is(.set-seg button,#limSeg .btn,#ssMin .btn,#bkFreq .btn,#calDur .btn,#mSort .btn)[aria-pressed="true"]{background:var(--acc)!important;color:#141414!important}
+html body :is(#limSeg .btn)::before{display:none!important}
+html body #limSeg .btn span{font:inherit!important;color:inherit!important}html body #limSeg .btn small{font:600 12px/1.15 var(--f-body)!important;color:inherit!important;opacity:.8}
+html body #limSeg .sg-pill{border:0;border-radius:22px;background:var(--acc);box-shadow:0 4px 14px rgba(255,196,0,.35)}
+html body #limSeg.pl-run .btn[aria-pressed="true"]{background:none!important}
+html[data-v]:not(.dash) :is(#chCard,#padCard,#setCard,#ioCard)>h2{display:none}
+#setCard>h2+*,#padCard>h2+*,#ioCard>h2+*{margin-top:0}
+#wrCard .wr-head h2{font-size:0}#wrCard .wr-head h2 .v2-h2s{margin-left:0}
+/* 4 · a calm dark grey in place of the carbon weave, in the dark theme only (Light and Outdoor keep theirs, a wallpaper stays on top) */
+:root[data-skin="studs"]:not([data-ui=light]):not([data-hc]) body{background-color:#0d0f13;background-image:radial-gradient(120% 70% at 50% 0,#262c36 0,#15181e 55%,#0d0f13 100%);background-size:auto}
+html:not([data-ui=light]):not([data-hc]) :is(.pge:not(.pgi-p):not(.pgi-x),.mic-pg){background:#0d0f13 radial-gradient(120% 70% at 50% 0,#262c36 0,#15181e 55%,#0d0f13 100%)}
 </style>
 </head>
 <body>
@@ -3777,6 +3813,8 @@ main .wr-head #unH{width:36px!important;height:36px!important;min-height:36px!im
     <!-- E-Stop is the Volume Up key now; the button stays (hidden) as the page's E-Stop switch -->
     <button class="estop" id="estop" type="button" aria-pressed="false" aria-label="Emergency stop" hidden>E-Stop</button>
     <!-- build 355 (Azim): Record sits in the top bar, on the upright Drive page -->
+    <!-- build 363: the padlock of the board too -->
+    <button class="btn wr-lock" id="bdLock" type="button" aria-pressed="false" aria-label="Board unlocked"></button>
     <button class="v2-ib v2-recb db-rec" id="dRec" type="button" aria-label="Record" aria-pressed="false"><svg class="db-ri" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle class="db-led" cx="12" cy="12" r="4.5"/></svg><span></span></button>
   </div>
   <div id="lostBanner" role="alert" hidden>HUB LINK LOST · motors stopped. Tap to dismiss.</div>
@@ -4084,7 +4122,7 @@ main .wr-head #unH{width:36px!important;height:36px!important;min-height:36px!im
     </section>
 
     <section class="card" id="boardCard" aria-label="Control board">
-      <div class="wr-head"><h2>Board</h2><button class="btn wr-lock" id="bdLock" type="button" aria-pressed="false" aria-label="Board unlocked"></button></div>
+      <div class="wr-head"><h2>Board</h2></div>
       <div class="shw" id="bdShare" hidden role="status"></div>
       <div class="bdgrid" id="boardGrid"></div>
       <div class="bd-lock" id="bdNoHub"><div class="bl-c" role="group" aria-label="Hub not connected"><button class="bl-x" type="button" aria-label="Hide this message">×</button><span class="bl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></span><b>Connect to drive</b><p>The controls wake up when the hub connects. Hold the hub button for 2&nbsp;sec, then tap below.</p><button class="btn pri bl-go" id="bdNoHubGo" type="button">Connect hub</button><small>E-Stop and editing the layout still work</small></div></div>

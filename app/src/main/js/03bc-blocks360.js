@@ -30,17 +30,28 @@
     e.style.visibility='hidden'}
 
   // ---- the values: beside the title of the board, never over the padlock or another button; sideways in the free part of the top bar ----
-  function pvOff(){PV.k='';var e=$('#pgVals');if(e){if(e.parentNode) e.parentNode.classList.remove('pv-on');e.remove()}}
+  // build 363: upright the board has no title any more, so the values get a row of their own above the widgets while a program that has values runs.
+  // The row comes and goes only while no finger is on the screen: a control under a finger must not move, or its value would jump.
+  var PVF=new Set(),PVW=0;
+  function pvRow(on){PVW=on?1:0;if(PVF.size) return;var h=$('#boardCard>.wr-head');if(h&&h.classList.contains('pv-row')!==!!on) h.classList.toggle('pv-row',!!on)}
+  (function(){var up=function(e){PVF.delete(e.pointerId);if(!PVF.size&&!PVW) setTimeout(function(){if(!PVW) pvRow(0)},0)};
+    addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse') PVF.add(e.pointerId)},true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+    addEventListener('touchend',function(e){if(!e.touches.length&&PVF.size){PVF.clear();if(!PVW) pvRow(0)}},{capture:true,passive:true});
+    addEventListener('blur',function(){PVF.clear();if(!PVW) pvRow(0)})})();
+  function pvGone(){PV.k='';var e=$('#pgVals');if(e){if(e.parentNode) e.parentNode.classList.remove('pv-on');e.remove()}}
+  function pvOff(){pvGone();pvRow(0)}
   function pvHtml(R){var cut=function(t,n){return t.length>n?t.slice(0,n-1)+'\u2026':t},o=[];if(!R.vn) return o;
     R.vn.v.forEach(function(n){if(!R.hid['v'+n]) o.push('<span><i>'+tkEsc(cut(n,12))+'</i>'+tkEsc(cut(qTx(qVar(R,n)),12))+'</span>')});
     R.vn.l.forEach(function(n){if(R.hid['l'+n]) return;var l=R.li[n]||[];o.push('<span class="l"><i>'+tkEsc(cut(n,12))+' ('+l.length+')</i>'+tkEsc(cut(l.slice(0,8).map(qTx).join(', '),18))+'</span>')});return o}
-  function pvPaint(R){var l=PGE.el?[]:pvHtml(R),bar=$('#dashBar'),lk=$('#bdLock'),box=bar&&rcOf(bar)?bar:lk&&lk.parentNode;if(!l.length||!box||!rcOf(box)){pvOff();return}
+  function pvPaint(R){var l=PGE.el?[]:pvHtml(R),bar=$('#dashBar'),land=bar&&rcOf(bar),box=land?bar:$('#boardCard>.wr-head');
+    if(l.length) R.pvS=1;pvRow(!land&&!PGE.el&&R.pvS);
+    if(!l.length||!box||!rcOf(box)){pvGone();return}
     var br=box.getBoundingClientRect(),bs=[].map.call(box.querySelectorAll('button,select,input'),rcOf).filter(Boolean).sort(function(a,b){return a.left-b.left}),lo=0,hi=0;
     if(box===bar){var at=br.left;bs.concat([{left:br.right,right:br.right}]).forEach(function(r){if(r.left-at>hi-lo){lo=at;hi=r.left}at=Math.max(at,r.right)});lo+=10;hi-=10}
     else{lo=br.left;hi=(bs.length?bs[0].left:br.right)-6}
-    if(hi-lo<70){pvOff();return}
+    if(hi-lo<70){pvGone();return}
     var k=l.join('')+'|'+Math.round(lo-br.left)+'|'+Math.round(hi-lo),e=$('#pgVals');if(e&&e.parentNode===box&&k===PV.k) return;
-    if(e&&e.parentNode!==box) pvOff();e=$('#pgVals');if(!e){e=document.createElement('div');e.id='pgVals';e.setAttribute('aria-hidden','true');box.appendChild(e);box.classList.add('pv-on')}PV.k=k;
+    if(e&&e.parentNode!==box) pvGone();e=$('#pgVals');if(!e){e=document.createElement('div');e.id='pgVals';e.setAttribute('aria-hidden','true');box.appendChild(e);box.classList.add('pv-on')}PV.k=k;
     if(getComputedStyle(box).position==='static') box.style.position='relative';
     e.style.left=Math.round(lo-br.left)+'px';e.style.width=Math.round(hi-lo)+'px';e.style.top=Math.round((br.height-34)/2)+'px';
     // when it is tight a list shows only how long it is; then as many as fit whole, and the last one says how many more there are

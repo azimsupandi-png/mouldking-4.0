@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:363,items:[["better","Upright Drive: the board has no frame of its own, so every widget is wider. The padlock is in the top bar beside Record, and so is Tilt drive for a Mi hub. A program that shows its values gets a thin row above the widgets while it runs."],["better","Every row of choices looks like Eco, Normal, Sport on Home, and a page says its name once."],["better","Dark theme: a calm dark grey in place of the carbon weave. Light and Outdoor look as before."]]},
     {b:362,items:[["new","Programs: + New, Draw a route. Draw with one finger and it becomes drive and turn blocks that you can change. One square is 20 cm. Measure your model once first; distances and turns are estimates."],["fix","Light, Toggle, Gear and the other buttons on the board now feel a second finger while another finger drives."]]},
     {b:361,items:[["new","Programs: hold a block and tap Info. The example is now a whole little program of at least 5 blocks, drawn as real blocks, for all 98 kinds. It uses the motors of your own model."]]},
     {b:360,items:[["new","Programs: say. A message shows at the top of the board on Drive, for a time or until the next one. It moves aside for E-Stop, Stop and Pause."],["new","Drive shows the variables and lists of the program that runs, beside the title of the board. Hide the ones you do not want with the hide block."],["new","Programs: gamepad buttons and shaking the phone, in if, until and when. A button the program uses rests on the board while the program runs. If the gamepad goes, the program stops."],["new","Programs: hub light, for LEGO hubs. After the program each hub gets its own colour back."],["new","Programs: drive a number of cm and turn an angle, after you have measured your model once. Tap Measure your model in Motors. It is an estimate."],["fix","Gamepad: a D-pad, L3 or R3 button held as the gamepad goes no longer counts as still pressed when the gamepad comes back."]]},
@@ -871,8 +872,8 @@
   function v2UnPaint(){
     var bar=$('#v2Undo');if(!bar) return;var show=!!bdEditing&&V2.v==='drive';if(bar.hidden===show){bar.hidden=!show;v2Tog(document.documentElement,'v2-unon',show);if(show&&bar.upPlace) bar.upPlace()}
     var h0=$('#unH');if(!h0){h0=document.createElement('button');h0.type='button';h0.id='unH';h0.className='btn un-dk';h0.hidden=true;h0.setAttribute('aria-label','Earlier boards');h0.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+B7I.hist+'</svg>';h0.addEventListener('click',hbOpen);bar.appendChild(h0)}
-    var u0=$('#unU'),r0=$('#unR');if(u0&&r0){var dk=document.documentElement.classList.contains('dash'),at=dk?$('#dbTidy'):$('#bdLock');
-      if(at&&(u0._dk!==dk||u0.parentNode===bar)){u0._dk=dk;if(dk){at.after(h0);h0.after(u0);u0.after(r0)}else{at.before(h0);at.before(u0);at.before(r0)}}
+    var u0=$('#unU'),r0=$('#unR');if(u0&&r0){var dk=document.documentElement.classList.contains('dash'),at=dk?$('#dbTidy'):$('#boardCard>.wr-head');
+      if(at&&(u0._dk!==dk||u0.parentNode===bar)){u0._dk=dk;if(dk){at.after(h0);h0.after(u0);u0.after(r0)}else{at.appendChild(h0);at.appendChild(u0);at.appendChild(r0)}}
       if(u0.hidden!==!show){u0.hidden=r0.hidden=h0.hidden=!show}}    var mv=!!document.querySelector('#boardGrid .moving');if(bar.classList.contains('under')!==mv) bar.classList.toggle('under',mv);
     var u=$('#unU'),r=$('#unR');if(u.disabled!==!V2UN.u.length) u.disabled=!V2UN.u.length;if(r.disabled!==!V2UN.r.length) r.disabled=!V2UN.r.length;
   }

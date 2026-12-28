@@ -6457,17 +6457,28 @@ try{
     e.style.visibility='hidden'}
 
   // ---- the values: beside the title of the board, never over the padlock or another button; sideways in the free part of the top bar ----
-  function pvOff(){PV.k='';var e=$('#pgVals');if(e){if(e.parentNode) e.parentNode.classList.remove('pv-on');e.remove()}}
+  // build 363: upright the board has no title any more, so the values get a row of their own above the widgets while a program that has values runs.
+  // The row comes and goes only while no finger is on the screen: a control under a finger must not move, or its value would jump.
+  var PVF=new Set(),PVW=0;
+  function pvRow(on){PVW=on?1:0;if(PVF.size) return;var h=$('#boardCard>.wr-head');if(h&&h.classList.contains('pv-row')!==!!on) h.classList.toggle('pv-row',!!on)}
+  (function(){var up=function(e){PVF.delete(e.pointerId);if(!PVF.size&&!PVW) setTimeout(function(){if(!PVW) pvRow(0)},0)};
+    addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse') PVF.add(e.pointerId)},true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+    addEventListener('touchend',function(e){if(!e.touches.length&&PVF.size){PVF.clear();if(!PVW) pvRow(0)}},{capture:true,passive:true});
+    addEventListener('blur',function(){PVF.clear();if(!PVW) pvRow(0)})})();
+  function pvGone(){PV.k='';var e=$('#pgVals');if(e){if(e.parentNode) e.parentNode.classList.remove('pv-on');e.remove()}}
+  function pvOff(){pvGone();pvRow(0)}
   function pvHtml(R){var cut=function(t,n){return t.length>n?t.slice(0,n-1)+'\u2026':t},o=[];if(!R.vn) return o;
     R.vn.v.forEach(function(n){if(!R.hid['v'+n]) o.push('<span><i>'+tkEsc(cut(n,12))+'</i>'+tkEsc(cut(qTx(qVar(R,n)),12))+'</span>')});
     R.vn.l.forEach(function(n){if(R.hid['l'+n]) return;var l=R.li[n]||[];o.push('<span class="l"><i>'+tkEsc(cut(n,12))+' ('+l.length+')</i>'+tkEsc(cut(l.slice(0,8).map(qTx).join(', '),18))+'</span>')});return o}
-  function pvPaint(R){var l=PGE.el?[]:pvHtml(R),bar=$('#dashBar'),lk=$('#bdLock'),box=bar&&rcOf(bar)?bar:lk&&lk.parentNode;if(!l.length||!box||!rcOf(box)){pvOff();return}
+  function pvPaint(R){var l=PGE.el?[]:pvHtml(R),bar=$('#dashBar'),land=bar&&rcOf(bar),box=land?bar:$('#boardCard>.wr-head');
+    if(l.length) R.pvS=1;pvRow(!land&&!PGE.el&&R.pvS);
+    if(!l.length||!box||!rcOf(box)){pvGone();return}
     var br=box.getBoundingClientRect(),bs=[].map.call(box.querySelectorAll('button,select,input'),rcOf).filter(Boolean).sort(function(a,b){return a.left-b.left}),lo=0,hi=0;
     if(box===bar){var at=br.left;bs.concat([{left:br.right,right:br.right}]).forEach(function(r){if(r.left-at>hi-lo){lo=at;hi=r.left}at=Math.max(at,r.right)});lo+=10;hi-=10}
     else{lo=br.left;hi=(bs.length?bs[0].left:br.right)-6}
-    if(hi-lo<70){pvOff();return}
+    if(hi-lo<70){pvGone();return}
     var k=l.join('')+'|'+Math.round(lo-br.left)+'|'+Math.round(hi-lo),e=$('#pgVals');if(e&&e.parentNode===box&&k===PV.k) return;
-    if(e&&e.parentNode!==box) pvOff();e=$('#pgVals');if(!e){e=document.createElement('div');e.id='pgVals';e.setAttribute('aria-hidden','true');box.appendChild(e);box.classList.add('pv-on')}PV.k=k;
+    if(e&&e.parentNode!==box) pvGone();e=$('#pgVals');if(!e){e=document.createElement('div');e.id='pgVals';e.setAttribute('aria-hidden','true');box.appendChild(e);box.classList.add('pv-on')}PV.k=k;
     if(getComputedStyle(box).position==='static') box.style.position='relative';
     e.style.left=Math.round(lo-br.left)+'px';e.style.width=Math.round(hi-lo)+'px';e.style.top=Math.round((br.height-34)/2)+'px';
     // when it is tight a list shows only how long it is; then as many as fit whole, and the last one says how many more there are
@@ -13622,7 +13633,7 @@ return API;
     '.mic-tilt{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.mic-side{display:flex;flex-direction:column;gap:8px;min-width:120px}'+
     '.mic-val{border-radius:14px;background:#12151b;border:1px solid #2b303a;padding:8px 10px;text-align:center}.mic-val i{display:block;font-style:normal;color:#8a93a0;font-size:12px;font-weight:600}'+
     '.mic-val b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.mic-val b.y{color:#ffd84a}.mic-none{flex-basis:100%;text-align:center;color:#ff8a87;margin:0}'+
-    'html #dashBar .mic-tb{flex:none!important;gap:8px}html #dashBar .mic-ib,html .wr-head .mic-ib{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important;border-radius:50%!important;margin:0!important}'+
+    'html #dashBar .mic-tb{flex:none!important;gap:8px}html #dashBar .mic-ib{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;padding:0!important;border-radius:50%!important;margin:0!important}'+
     '.mic-row .btn.pri{background:linear-gradient(180deg,#ffd54a,#f2b600)!important;color:#141414!important;border:0!important;font-weight:800}'+
     '.dtpl-in .btn[hidden]{display:none}'+
     /* build 324: Tilt setting (gear beside the X; upright, one row of choices under each tilt; servo arrows on narrow screens) */
@@ -13633,9 +13644,8 @@ return API;
     '#micTs .mic-grid.mic-g4,#micTs .mic-grid.mic-g5{grid-template-columns:repeat(3,minmax(0,1fr))}#micTs .mic-g4 .mic-hd,#micTs .mic-g5 .mic-hd{display:none}#micTs .mic-cell{display:flex;flex-direction:column;gap:2px;min-width:0}#micTs .mic-cap{display:block;font-size:12px;color:#8a93a0;font-weight:600;padding-left:4px}}'+
     /* build 325: a C1 has four motors (and the servo) side by side on wide screens */
     '@media (min-width:561px){#micTs .mic-grid.mic-g4{grid-template-columns:auto repeat(4,minmax(0,1fr))}#micTs .mic-grid.mic-g5{grid-template-columns:auto repeat(5,minmax(0,1fr))}}.mic-cap{display:none}.mic-cell{min-width:0}'+
-    /* build 323 (Azim: line the icons up): upright, the Board lock beside Tilt drive is the same 44 px round button on one centre line */
-    'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock{flex:0 0 44px;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important;border-radius:50%!important;border:2px solid #3a414d!important;background:radial-gradient(circle at 50% 35%,#2a303b,#14181f)!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important;display:inline-flex;align-items:center;justify-content:center;font-size:22px;margin:0!important;align-self:center}'+
-    'html:not(.dash-l) .wr-head #micTbP:not([hidden]) ~ #bdLock svg{width:22px;height:22px}html:not(.dash-l) .wr-head #micTbP:not([hidden]){align-self:center;margin-right:0}';
+    /* build 363: upright, Tilt drive stands in the top bar beside the padlock (index.html) */
+    '';
     document.head.appendChild(st)})();
   /* ---------- build 357: sheets and cards of the eight additions ---------- */
   var B7I={rev:'<path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',check:'<path d="M20 6 9 17l-5-5"/>',
@@ -13786,6 +13796,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:363,items:[["better","Upright Drive: the board has no frame of its own, so every widget is wider. The padlock is in the top bar beside Record, and so is Tilt drive for a Mi hub. A program that shows its values gets a thin row above the widgets while it runs."],["better","Every row of choices looks like Eco, Normal, Sport on Home, and a page says its name once."],["better","Dark theme: a calm dark grey in place of the carbon weave. Light and Outdoor look as before."]]},
     {b:362,items:[["new","Programs: + New, Draw a route. Draw with one finger and it becomes drive and turn blocks that you can change. One square is 20 cm. Measure your model once first; distances and turns are estimates."],["fix","Light, Toggle, Gear and the other buttons on the board now feel a second finger while another finger drives."]]},
     {b:361,items:[["new","Programs: hold a block and tap Info. The example is now a whole little program of at least 5 blocks, drawn as real blocks, for all 98 kinds. It uses the motors of your own model."]]},
     {b:360,items:[["new","Programs: say. A message shows at the top of the board on Drive, for a time or until the next one. It moves aside for E-Stop, Stop and Pause."],["new","Drive shows the variables and lists of the program that runs, beside the title of the board. Hide the ones you do not want with the hide block."],["new","Programs: gamepad buttons and shaking the phone, in if, until and when. A button the program uses rests on the board while the program runs. If the gamepad goes, the program stops."],["new","Programs: hub light, for LEGO hubs. After the program each hub gets its own colour back."],["new","Programs: drive a number of cm and turn an angle, after you have measured your model once. Tap Measure your model in Motors. It is an estimate."],["fix","Gamepad: a D-pad, L3 or R3 button held as the gamepad goes no longer counts as still pressed when the gamepad comes back."]]},
@@ -14656,8 +14667,8 @@ return API;
   function v2UnPaint(){
     var bar=$('#v2Undo');if(!bar) return;var show=!!bdEditing&&V2.v==='drive';if(bar.hidden===show){bar.hidden=!show;v2Tog(document.documentElement,'v2-unon',show);if(show&&bar.upPlace) bar.upPlace()}
     var h0=$('#unH');if(!h0){h0=document.createElement('button');h0.type='button';h0.id='unH';h0.className='btn un-dk';h0.hidden=true;h0.setAttribute('aria-label','Earlier boards');h0.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+B7I.hist+'</svg>';h0.addEventListener('click',hbOpen);bar.appendChild(h0)}
-    var u0=$('#unU'),r0=$('#unR');if(u0&&r0){var dk=document.documentElement.classList.contains('dash'),at=dk?$('#dbTidy'):$('#bdLock');
-      if(at&&(u0._dk!==dk||u0.parentNode===bar)){u0._dk=dk;if(dk){at.after(h0);h0.after(u0);u0.after(r0)}else{at.before(h0);at.before(u0);at.before(r0)}}
+    var u0=$('#unU'),r0=$('#unR');if(u0&&r0){var dk=document.documentElement.classList.contains('dash'),at=dk?$('#dbTidy'):$('#boardCard>.wr-head');
+      if(at&&(u0._dk!==dk||u0.parentNode===bar)){u0._dk=dk;if(dk){at.after(h0);h0.after(u0);u0.after(r0)}else{at.appendChild(h0);at.appendChild(u0);at.appendChild(r0)}}
       if(u0.hidden!==!show){u0.hidden=r0.hidden=h0.hidden=!show}}    var mv=!!document.querySelector('#boardGrid .moving');if(bar.classList.contains('under')!==mv) bar.classList.toggle('under',mv);
     var u=$('#unU'),r=$('#unR');if(u.disabled!==!V2UN.u.length) u.disabled=!V2UN.u.length;if(r.disabled!==!V2UN.r.length) r.disabled=!V2UN.r.length;
   }
