@@ -26,12 +26,15 @@ AUD = r"""(()=>{var P=c=>{var m=(c||'').match(/rgba?\(([^)]+)\)/);if(!m) return 
 async def scene(b, st, var, sz):
     W, HH = SZ[sz]; land = W > HH; ctx, pg = await G['b360_page'](b, W, HH); ev = pg.evaluate; wt = pg.wait_for_timeout
     dark = var == 'dark' or var.startswith('dark-'); v = var[5:] if var.startswith('dark-') else var
-    await ev("d=>{window.__t.store.prefs.ui=d?'dark':'light';__t.save();document.documentElement.setAttribute('data-ui',d?'dark':'light')}", dark)
+    if not dark: await ev("document.getElementById('sLight').click()")
+    await ev("onTilt(0,0,0);clearInterval(window.__ti);window.__ti=setInterval(()=>onTilt(0,0,0),200)")
+    await pg.add_style_tag(content='.hint-plus,.hintb,[class*=hint-plus]{display:none!important}')
     if sz == 's310': await pg.add_style_tag(content='body *{letter-spacing:.04em!important}')
     if CSS.get(v): await pg.add_style_tag(content=CSS[v])
     await ev(G['B365_STUB']); port = 'A1'
     await ev("p=>{__put(p,[{x:10,y:900,h:2,q:{k:'tilt',v:1},s:[{t:'wait',d:1}]}]);__t.C.seq[0].name='Dig and dump';var a=__mk('b2','Drive a square',[{t:'rep',n:4,s:[{t:'drive',j:__J,m:0,p:50,d:2},{t:'drive',j:__J,m:3,p:50,d:.8}]}]);var c=__mk('b3','Program 3',[]);delete c.pg;__t.C.seq=[__t.C.seq[0],a,c];__t.save();__t.switchProfile(__t.store.active)}", None) if False else await ev("()=>{__put(%s,[{x:10,y:900,h:2,q:{k:'tilt',v:1},s:[{t:'wait',d:1}]}]);__t.C.seq[0].name='Dig and dump';var a=__mk('b2','Drive a square',[{t:'rep',n:4,s:[{t:'drive',j:__J,m:0,p:50,d:2},{t:'drive',j:__J,m:3,p:50,d:.8}]}]);var c={id:'b3',name:'Program 3',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[0],z:null,mk:[]}};__t.C.seq=[__t.C.seq[0],a,c];__t.save();__t.switchProfile(__t.store.active)}" % PROG)
     await wt(300)
+    if st == 'p-d-rec': await ev("(()=>{var r={id:'r1',name:'Garden lap',dur:4000,ev:[[0,[50,0]],[2000,[0,0]]]};try{__t.C.rec=[r];__t.save();__t.switchProfile(__t.store.active)}catch(e){}})()")
     if st == 'drive': await ev("mk6Go('drive')"); await wt(600)
     elif st.startswith('p-'): await ev("v=>mk6Go(v)", st[2:]); await wt(900)
     else: await ev("mk6Go('d-seq')"); await wt(700)
@@ -59,7 +62,7 @@ async def scene(b, st, var, sz):
         if F: await ev("%s.getField('%s').showEditor_()" % (BLK % F[0], F[1])); await wt(300); await ev(S)
         if st == 'info': await ev("__t.pgx.show(%s)" % (BLK % 'p_rep')); await wt(300); await ev(S)
         if st == 'mkb': await ev(CAT % (7, 7)); await wt(500); await ev("document.querySelector('.blocklyFlyoutButton').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));document.querySelector('.blocklyFlyoutButton').dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))"); await wt(400); await ev(S); await ev("document.querySelector('.qsd [data-k=n]')&&document.querySelector('.qsd [data-k=n]').click()"); await wt(200)
-        if st == 'run': await ev("document.querySelector('.pge-run').click()"); await wt(2700)
+        if st == 'run': await ev("document.querySelector('.pge-run').click()"); await wt(1300)
         if st == 'bad': await ev("(()=>{var b=%s;b.getInputTargetBlock('B').dispose(false)})()" % (BLK % 'p_ife')); await wt(300); await ev("document.querySelector('.pge-run').click()"); await wt(700)
         if st in ('tap', 'askb'): await ev("mk6Back()"); await wt(300); await ev("__t.C.seq[0].pg.s[0].s=%s;__t.save()" % ("[{t:'tap',tx:'Load the bricks'}]" if st == 'tap' else "[{t:'ask',w:{a:'How many laps?'}}]")); await opn(); await ev("document.querySelector('.pge-run').click()"); await wt(900)
     if st not in ('bad',): await ev("document.querySelectorAll('#toast,.undo-t').forEach(e=>e.style.display='none')")

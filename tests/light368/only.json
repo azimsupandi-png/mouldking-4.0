@@ -1,2 +1,2 @@
-{"q":60,"do":[{"s":["list","list2","ran","menu","new","ask","askbad","asknone","askok","route","ed","ed-c0","ed-c1","ed-c4","ed-c5","ed-c6","edoff","sel","hold","num","lst","txt","info","mkb","run","tap","askb","bad","p-d-rec"],"v":["now"],"z":["oppo"]},
-{"s":["list","list2","ran","menu","askok","ed","ed-c1","ed-c4","edoff","sel","hold","num","info","run","bad"],"v":["cerah"],"z":["oppo"]},{"s":["ed","ed-c1","askok"],"v":["gelap"],"z":["oppo"]},{"s":["list","ed"],"v":["dark"],"z":["oppo"]},{"s":["list","ed"],"v":["now"],"z":["oppoL"]}]}
+{"q":66,"do":[{"s":["ed","ed-c1","ed-c4","ed-c5","edoff","sel","hold","run","bad","askok","info","tap"],"v":["cerah"],"z":["oppo"]},{"s":["run","edoff","sel"],"v":["gelap"],"z":["oppo"]},{"s":["run"],"v":["now"],"z":["oppo"]},
+{"s":["p-d-rec","p-home","drive","p-models","p-settings","p-s-disp","p-safety","p-backup","p-m-pad","p-h-wire","p-h-cal","p-medit","p-tpl","p-d-qa","p-h-diag","p-m-tilt","p-h-hubs"],"v":["now"],"z":["oppo"]}]}
