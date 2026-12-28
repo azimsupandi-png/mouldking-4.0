@@ -3445,6 +3445,8 @@ html #mList .v2-mcard.mc-on{animation:mcIn .3s cubic-bezier(.22,.8,.3,1) both,bd
 html #mList .v2-mcard.v2-madd.mc-on{animation:mcIn .3s cubic-bezier(.22,.8,.3,1) both,mdGlow .32s ease-out both}
 @keyframes mdGlow{0%,100%{box-shadow:0 0 0 0 rgba(235,240,248,0),0 0 0 0 rgba(235,240,248,0)}
   30%{box-shadow:0 0 0 1px rgba(235,240,248,.85),0 0 10px 0 rgba(235,240,248,.4)}}
+}
+/* build 368 (Azim: "Photo satu adalah grafik lama"): how the cards look at rest stands outside the motion block, so Animations Off keeps it */
 /* My Models (MK6-duet, Azim 13 Dec): no colour bar on top and no coloured ring on the model in use; every card wears the same
    steel rim as the Board widgets. The small colour dot before the name stays. */
 html .v2-mcard:not(.v2-madd)::before{content:none}
@@ -3456,7 +3458,6 @@ html .v2-mcard.v2on:not(.v2-madd):not(.mm-on){box-shadow:0 0 12px 1px rgba(226,7
 /* build 319: the active model's card keeps only its red ring while its menu is open. Build 320: no card gets a yellow ring
    for an open menu (Azim: "Bug, gelang kuning"); the card stands above the dimmed page instead */
 html .v2-mcard.v2on.mm-on:not(.v2-madd){box-shadow:0 0 12px 1px rgba(226,75,74,.45),0 14px 30px rgba(0,0,0,.6)}
-}
 .shw{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(239,159,39,.12);border:1px solid rgba(239,159,39,.55);color:#f3d9ae;font-size:13px;line-height:1.35;display:grid;gap:6px}
 .shw[hidden]{display:none}.shw b{color:#ffcf6e;font-size:14px}.shw .shw-b{display:flex;flex-wrap:wrap;gap:8px}
 .shw button{border:1px solid rgba(255,255,255,.2);background:#1b1f26;color:#e8e8ea;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;min-height:40px}
@@ -3825,6 +3826,71 @@ html[data-v]:not(.dash) :is(#chCard,#padCard,#setCard,#ioCard)>h2{display:none}
 /* 4 · a calm dark grey in place of the carbon weave, in the dark theme only (Light and Outdoor keep theirs, a wallpaper stays on top) */
 :root[data-skin="studs"]:not([data-ui=light]):not([data-hc]) body{background-color:#0d0f13;background-image:radial-gradient(120% 70% at 50% 0,#262c36 0,#15181e 55%,#0d0f13 100%);background-size:auto}
 html:not([data-ui=light]):not([data-hc]) :is(.pge:not(.pgi-p):not(.pgi-x),.mic-pg){background:#0d0f13 radial-gradient(120% 70% at 50% 0,#262c36 0,#15181e 55%,#0d0f13 100%)}
+
+/* ===== Build 368 (Azim: "Masukkan Pilihan cerah dalam 368"): the Programs page and its block editor in the Light theme, from the approved sketch ===== */
+/* A · the list of programs in the Light theme (Programs page only) */
+html[data-ui=light]:not(.dash) #seqCard .sq-hd b{color:#14181D}
+html[data-ui=light]:not(.dash) #seqCard :is(.sq-hd small,.sq-tx small:not(.sq-run),.sq-tpll,.sq-nl>span){color:#4A5260}
+html[data-ui=light]:not(.dash) #seqCard .sq-it{background:#fff;border-color:#C9D0D8}
+html[data-ui=light]:not(.dash) #seqCard .sq-it[aria-current=true]{background:#FFF8E1;border-color:#C99400}
+html[data-ui=light]:not(.dash) #seqCard .sq-tx b{color:#14181D}
+html[data-ui=light]:not(.dash) #seqCard .sq-ic{background:#FFF1C2}
+html[data-ui=light]:not(.dash) #seqCard .sq-ic svg{stroke:#8A5A00}
+html[data-ui=light]:not(.dash) #seqCard .sq-mo{color:#4A5260}
+html[data-ui=light]:not(.dash) #seqCard .sq-pl:disabled{background:#E3E6EA}
+html[data-ui=light]:not(.dash) #seqCard .sq-pl:disabled svg{fill:#7A848F}
+html[data-ui=light]:not(.dash) #seqCard .sq-set{background:#F4F6F8;border-color:#D3D9E0}
+html[data-ui=light]:not(.dash) #seqCard .sq-chip{background:#fff;border-color:#C9D0D8;color:#14181D}
+html[data-ui=light]:not(.dash) #seqCard .sq-chip b{color:#8A5A00}
+html[data-ui=light]:not(.dash) #seqCard .sq-chip[aria-checked=true]{border-color:#C99400;background:#FFF8E1}
+html[data-ui=light]:not(.dash) #seqCard .sq-none{color:#4A5260;border-color:#9AA3B0}
+html[data-ui=light] .sq-menu{background:#fff;border-color:#D3D9E0;box-shadow:0 16px 40px rgba(20,24,29,.22)}
+html[data-ui=light] .sq-menu button{color:#14181D}
+html[data-ui=light] .sq-menu button:active{background:rgba(0,0,0,.05)}
+html[data-ui=light] .sq-menu button.warn{color:#B3261E}
+/* B · the bars of the block editor, and what stands in its sheets */
+html[data-ui=light] .pge:not(.pgi-p):not(.pgi-x){background:#E8EBEF;color:#14181D}
+html[data-ui=light] :is(.pge-top,.pge-foot){background:#fff;border-color:#D3D9E0}
+html[data-ui=light] .pge-ib{background:#F1F3F6;border-color:#C9D0D8;color:#14181D}
+html[data-ui=light] .pge-ib:disabled{color:#8A939E}
+html[data-ui=light] .pge-nm{background:#fff;border-color:#8F98A3;color:#14181D}
+html[data-ui=light] :is(.pge-foot,.pge-ti,.pge-wait){color:#4A5260}
+html[data-ui=light] :is(.pge-foot b,.pge-ti b,.pge-foot .ic){color:#8A5A00}
+html[data-ui=light] .pge.on .pge-foot .ic{color:#B3261E}
+html[data-ui=light] .pge-c{background:#E3E6EA;color:#14181D}
+html[data-ui=light] .pge-c i{color:#4A5260}
+html[data-ui=light] .pge-c.y{background:#127353;color:#fff}html[data-ui=light] .pge-c.y i{color:#fff}
+html[data-ui=light] .pge-c.no{color:#B3261E}
+html[data-ui=light] .pge-ws{border-color:#AEB6C0}
+html[data-ui=light] .pge :is(.blocklyToolbox,.blocklyToolboxDiv){background:#fff!important;color:#14181D!important}
+html[data-ui=light] .pge :is(.blocklyToolboxCategoryLabel,.blocklyTreeLabel){color:#14181D!important}
+html[data-ui=light] .pge .blocklyToolboxCategory.blocklyToolboxSelected{background:#FFEFB8!important}
+html[data-ui=light] .pge .blocklyWidgetDiv .blocklyMenu{background:#fff;border-color:#C9D0D8;box-shadow:0 10px 28px rgba(20,24,29,.28)}
+html[data-ui=light] .pge .blocklyWidgetDiv .blocklyMenuItem{color:#14181D}
+html[data-ui=light] .pge .blocklyWidgetDiv .blocklyMenuItemHighlight{background:#EEF1F4}
+html[data-ui=light] .pge .blocklyWidgetDiv .blocklyMenuItemDisabled{color:#6B7480}
+html[data-ui=light] .cl-k{background:#fff;border:1px solid #D3D9E0;border-radius:14px}
+html[data-ui=light] .cl-k .t{color:#14181D}html[data-ui=light] .cl-k .t small{color:#4A5260}html[data-ui=light] .cl-k .t small.w{color:#8A5A00}
+html[data-ui=light] .cl-k .cl-b:not(.pri){background:#E9ECF1;color:#14181D;border-color:#9AA3B0}
+html[data-ui=light] :is(.pgn-v label,.pgn-t,.cm-r .pgn-t){box-shadow:inset 0 0 0 1px #B9B08F}
+html[data-ui=light] .pgn-r::-webkit-slider-runnable-track{background:linear-gradient(90deg,#E0A800 var(--f,0%),#C9D0D8 var(--f,0%))}
+html[data-ui=light] .pgi-b li::marker{color:#8A5A00}
+/* C · the place where the blocks stand */
+html[data-ui=light] .pge-ws{background:#F6F8FA}html[data-ui=light] .pge .blocklySvg{background:#F6F8FA!important}
+html[data-ui=light] :is(.pgi-p.pge,.pgi-x.pge){background:#EEF1F4;border-color:#D3D9E0}
+html[data-ui=light] :is(.pgi-p,.pgi-x) svg.blocklySvg{background:none!important}
+html[data-ui=light] .pge .blocklyFlyoutBackground{fill:#E3E7EC!important}
+html[data-ui=light] .pge .blocklyFlyoutLabelText{fill:#3A424D!important}
+html[data-ui=light] .pge .blocklyScrollbarHandle{fill:#9AA3AE!important}
+html[data-ui=light] .pge .bk>.blocklyPath.blocklyPathSelected{stroke:#14181D!important}
+html[data-ui=light] .pge .bk.now>.blocklyPath:not(.blocklyPathSelected){stroke:#FFB000!important;filter:drop-shadow(0 0 2px #6b4500) drop-shadow(0 0 8px rgba(255,170,0,.95))!important}
+html[data-ui=light] .pge .bk.bad>.blocklyPath:not(.blocklyPathSelected){stroke:#D92F2E!important}
+html[data-ui=light] .pge .bk.off>.blocklyPath:not(.blocklyPathSelected){fill:#DDE2E8!important;stroke:#7A848F!important}
+html[data-ui=light] .pge .bk.off>:not(.blocklyPath):not(.bk){opacity:.75}
+html[data-ui=light] .pge .bk.off>.blocklyText,html[data-ui=light] .pge .bk.off>g:not(.bk):not(.fv):not(.fd) .blocklyText{fill:#2B313C!important}
+html[data-ui=light] .pge .blocklyMainBackground{fill:none!important}
+html[data-ui=light] .pge .bk.off>.fd{opacity:1}html[data-ui=light] .pge .bk.off>.fd>rect{fill:#66707C!important}
+html[data-ui=light] .pge .bk>.blocklyPath.blocklyPathSelected{stroke-width:3px!important}
 </style>
 </head>
 <body>

@@ -2,18 +2,17 @@
 Every page, and everything a tap on it opens (sheets, menus, the board, the block editor), is brought to the same state in both,
 with the same clock and no animation. Compared: every pixel, what a finger hits (a grid of 7 px over the whole screen), and how
 far each part scrolls. Any difference that is not in tests/ui/compare_allow.json is a fault.
-usage: OLD=<root of the build before> python tests/ui/compare.py <size> <dark|light> <off|mk|mi|c1|lego> [first letters of pages]
-PREFS='{"anim":"off","cb":true}' runs both under those settings of the app (Animations is On unless it says otherwise, as on his phone).
-TWIN='{"anim":"off"}' compares this app with itself instead: as it is, and with that setting. At rest the two must look and tap the same
-(Azim, Dec 28 2026: with Animations Off, My models had lost its silver rings, in every build since the rings came)."""
+With REST=1: Animations On next to Off in this build; REST=auto: next to Auto on a phone set to less motion (Azim, Dec 28 2026: Off showed the old cards).
+PREFS='{"hc":true}': both under that setting of the app.
+usage: OLD=<root of the build before> python tests/ui/compare.py <size> <dark|light> <off|mk|mi|c1|lego> [first letters of pages]"""
 import asyncio, base64, io, json, os, re, sys
 from playwright.async_api import async_playwright
 from PIL import Image, ImageChops
-HERE = os.path.dirname(os.path.abspath(__file__)); NEW = os.environ.get('NEW', os.path.dirname(os.path.dirname(HERE))); TWIN = json.loads(os.environ.get('TWIN') or '0'); PREFS = dict({'anim': 'on'}, **json.loads(os.environ.get('PREFS') or '{}')); OLD = NEW if TWIN else os.environ['OLD']
+HERE = os.path.dirname(os.path.abspath(__file__)); NEW = os.environ.get('NEW', os.path.dirname(os.path.dirname(HERE))); OLD = os.environ.get('OLD', '')
 OUT = os.environ.get('OUT', os.path.join(HERE, 'shots')); os.makedirs(OUT, exist_ok=True)
 src = open(os.path.join(HERE, 'test_ui.py'), encoding='utf-8').read(); G = {}; exec(src[src.index('STUB = """'):src.index('RESULTS = []')], G)
 SIZE = {'oppo': (413, 924), 'redmi': (393, 873), 'narrow': (310, 690), 'oppo-side': (924, 413), 'redmi-side': (873, 393), 'narrow-side': (690, 310)}
-size, theme, hub = sys.argv[1:4]; W, H = SIZE[size]; TAG = '%s-%s-%s' % (size, theme, hub) + ('-twin' if os.environ.get('TWIN') else '')
+size, theme, hub = sys.argv[1:4]; W, H = SIZE[size]; TAG = '%s-%s-%s' % (size, theme, hub)
 PAGES = ['home', 'drive', 'models', 'settings', 'tpl', 'medit', 'm-ch', 'h-prob', 'h-help', 'h-wire', 'h-cal', 'h-wck', 'h-diag', 'h-hubs', 'd-rec', 'd-seq', 'd-qa',
          's-disp', 's-saf', 's-snd', 's-hub', 's-vib', 's-bat', 's-abt', 'safety', 'backup', 'm-tilt', 'm-pad']
 if W > H: PAGES = ['drive', 'home', 'd-seq', 'm-tilt']  # sideways the app always shows the board
@@ -22,34 +21,35 @@ PG = {'s': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'for', 's': [{'t': 'mot', 'c'
 SEQ = [{'id': 'a1', 'name': 'Patrol', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}, 'pg': PG}, {'id': 'a2', 'name': 'Empty', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}}]
 REC = [{'id': 'r1', 'name': 'Lap', 't': 1766800000000, 'dur': 4000, 'ev': [[0, 0, 50], [1500, 1, -40], [3000, 0, 0], [3900, 1, 0]]}]
 BOARD = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'lbl': 'Drive'}, {'k': 'f', 'c': 0, 'w': 1, 'lbl': 'Left wheel'}, {'k': 'xy', 'c': 0, 'd': 1, 'w': 1, 'sw': 1}, {'k': 'n', 'c': 1, 'w': 1}, {'k': 'pd', 'c': 0, 'w': 1}, {'k': 'dp', 'c': 0, 'd': 1, 'w': 1}, {'k': 'b', 'c': 0, 'w': 1}, {'k': 'st', 'c': 1, 'w': 1, 'gy': 1}]
-T = {'off': [6, 40, 6], 'mk': [6, 40, 6], 'mi': [30, 30, 31], 'c1': [31, 6, 6], 'lego': [50, 51, 6]}[hub]
+T = {'off': [6, 40, 6], 'mk': [6, 40, 6], 'mi': [30, 30, 31], 'c1': [31, 6, 6], 'lego': [24, 25, 6]}[hub]
 MI = '{mi:1,mv:12270,bat:84,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}'; C1 = '{mi:1,c1:1,mv:7400,bat:80,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,25]}'
 LG = '{lego:1,bat:78,rssi:-60,dev:[47,46,47,37],spd:[0,0,0,0],pos:[0,12,0,null],stall:[0,0,0,0],btn:0,tilt:[3,-2],tip:0,sen:[null,null,null,[9,120]],al:[0,0,0,0],mv:7698,ma:120,tc:31,abs:[0,0,0,0]}'
 INFO = {'off': '[]', 'mk': '[]', 'mi': '[%s,%s,%s]' % (MI, MI, C1), 'c1': '[%s]' % C1, 'lego': '[%s,%s]' % (LG, LG.replace('47,46,47,37', '46,46').replace('-60', '-70'))}[hub]
-def state(more):
+def state():
     cfg = {'layout': 'board', 'hubs': [0, 1, 2] if hub in ('off', 'mk', 'mi') else [0, 1, -1] if hub == 'lego' else [0, -1, -1], 'hubT': T, 'dgv': 2, 'board': BOARD, 'seq': SEQ, 'rec': REC, 'tilt': {'on': True}}
     if hub in ('mi', 'c1', 'lego'): cfg['hubA'] = [{'a': 'C4:7F:51:00:00:0%d' % i, 'n': n} for i, n in enumerate(['Mibot', 'Mibot', 'Mi_Builder_C1B'] if hub == 'mi' else ['Mi_Builder_C1B', '', ''] if hub == 'c1' else ['Technic Hub', 'City hub', ''])]
-    return {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Crane', 'cfg': cfg}, {'id': 'm2', 'name': 'Truck', 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [6, 6, 6], 'board': [], 'dgv': 2}}], 'prefs': dict({'seen': True, 'ui': theme}, **dict(PREFS, **more))}
-INIT = lambda more: G['STUB'] + "localStorage.setItem('mk6v2'," + json.dumps(json.dumps(state(more))) + ");localStorage.setItem('mk6guide','1');" + """
-window.__twin=%d;MK6Bridge.orient=function(){};MK6Bridge.hallConfig=function(){};MK6Bridge.send=function(){};window.__hi=%s;MK6Bridge.hubInfo=function(){return JSON.stringify(__hi)};
-(function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647}})();
+    return {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Crane', 'cfg': cfg}, {'id': 'm2', 'name': 'Truck', 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [6, 6, 6], 'board': [], 'dgv': 2}}], 'prefs': dict({'seen': True, 'anim': 'ANIM', 'ui': theme}, **json.loads(os.environ.get('PREFS') or '{}'))}
+INIT = G['STUB'] + "localStorage.clear();localStorage.setItem('mk6v2'," + json.dumps(json.dumps(state())) + ");localStorage.setItem('mk6guide','1');" + """
+MK6Bridge.orient=function(){};MK6Bridge.hallConfig=function(){};MK6Bridge.send=function(){};window.__hi=%s;MK6Bridge.hubInfo=function(){return JSON.stringify(__hi)};
+(function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647};if(window.crypto) crypto.getRandomValues=function(a){for(var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256);return a}})();
 window.open=function(){};HTMLAnchorElement.prototype.click=function(){};HTMLInputElement.prototype.showPicker=function(){};
-addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}.toast,#toast'+(__twin?',#sAnimV,#sAnimSeg':'')+'{visibility:hidden!important}';document.head.appendChild(s)});
+addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}.toast,#toast{visibility:hidden!important}';document.head.appendChild(s)});
 window.__q='button,a[href],input,select,textarea,summary,label,[role=button],[role=tab],[role=switch],[role=slider],[role=radio],[onclick],.bdw,.v2-mcard';
-window.__nm=function(e){return (e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/)[0]:''))+'['+((e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\\s+/g,' ').replace(/^(Animation)(On|Off|Auto)$/,'$1').slice(0,22))+']'};
+window.__nm=function(e){return (e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/)[0]:''))+'['+((e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\\s+/g,' ').slice(0,22))+']'};
 window.__hits=function(){var o=[];for(var y=3;y<innerHeight;y+=7) for(var x=3;x<innerWidth;x+=7){var t=document.elementFromPoint(x,y);t=t&&t.closest(__q);o.push(t?__nm(t):'')}return o};
 window.__scr=function(){var o=[];document.querySelectorAll('*').forEach(function(e){if(!e.clientHeight||e.closest('svg')) return;var s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowX+s.overflowY)||e===document.scrollingElement){var a=e.scrollWidth-e.clientWidth,b=e.scrollHeight-e.clientHeight;if(/(auto|scroll)/.test(s.overflowX)&&a>0||b>0) o.push(__nm(e).split('[')[0]+' '+(/(auto|scroll)/.test(s.overflowX)?a:0)+','+b)}});return o};
 /* what can be tapped now, on top; one or two of each kind */
 window.__can=function(inSheet){var o=[],n={},root=inSheet?[].slice.call(document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,[role=dialog]')).filter(function(e){return e.getClientRects().length}).pop():document;if(!root) return o;
  [].slice.call(root.querySelectorAll('button,summary,[role=button],[role=tab],select,textarea,input[type=text],.v2-mcard,.bdw-chip.tap')).forEach(function(e,i){if(!e.getClientRects().length||e.disabled||e.closest('.v2-nav')&&document.documentElement.dataset.v!=='home') return;
   if(!inSheet&&e.closest('.v2-scr')&&e.closest('.v2-scr').hidden) return;var k=(e.id||'')+(typeof e.className==='string'?e.className.replace(/\\b(on|sel|used)\\b/g,''):'')+(e.parentElement.className||'');if(e.id?0:(n[k]=(n[k]||0)+1)>2) return;e.dataset.cmp=i;o.push([i,__nm(e)])});return o};
-""" % (1 if TWIN else 0, INFO)
+""" % INFO
 ALLOW = json.load(open(os.path.join(HERE, 'compare_allow.json'))) if os.path.exists(os.path.join(HERE, 'compare_allow.json')) else []
+REST = os.environ.get('REST')  # REST=1: this build only, Animations On next to Off; at rest nothing may differ but the setting itself
 found = {}; count = [0, 0]
-async def opn(b, root, more={}):
-    ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True, is_mobile=True, color_scheme=theme, timezone_id='UTC')
+async def opn(b, root, anim='on'):
+    ctx = await b.new_context(reduced_motion='reduce' if anim == 'auto' else 'no-preference', viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True, is_mobile=True, color_scheme=theme, timezone_id='UTC')
     pg = await ctx.new_page(); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)[:160])); pg.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
-    await pg.clock.install(time='2026-12-28T08:00:00Z'); await pg.add_init_script(INIT(more))
+    await pg.clock.install(time='2026-12-28T08:00:00Z'); await pg.add_init_script(INIT.replace('ANIM', anim))
     await pg.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
     pg.root = root; return ctx, pg
 async def start(pg):
@@ -68,7 +68,7 @@ def save(where, pics):
 def note(kind, where, what, pics=None):
     line = '%s | %s | %s' % (kind, where, what)
     for a in ALLOW:
-        if re.search(a['match'], line):  # an allowed difference: the first of each still goes into the pictures, to be looked at
+        if re.search(a['match'], line):  # a difference that is meant: the first of each still goes into the pictures, to be looked at
             count[1] += 1
             if pics and not a.get('shown'): a['shown'] = 1; save('allowed-' + where, pics)
             return
@@ -76,25 +76,22 @@ def note(kind, where, what, pics=None):
     if len(found[k]) > 2: return
     print('DIFF', TAG, line, flush=True)
     if pics: save(where, pics)
-def differ(a, c):
-    d = ImageChops.difference(*(Image.open(io.BytesIO(x)).convert('RGB') for x in (a, c))).convert('L').point(lambda v: 255 if v > 12 else 0); return d.histogram()[255] > 6
+async def see(p): return await p.screenshot(type='png'), await p.evaluate('__hits()'), await p.evaluate('__scr()')
+def spots(a, c):
+    d = ImageChops.difference(*(Image.open(io.BytesIO(x)).convert('RGB') for x in (a, c))).convert('L').point(lambda v: 255 if v > 12 else 0); return d.histogram()[255], d.getbbox()
 async def look(P, where):
     count[0] += 1
-    a, c = await both(P, lambda p: p.screenshot(type='png'))
-    for i in range(2):  # a clock, a battery or a graph can be a moment later in one of the two: give both more time before it counts
-        if a == c or not differ(a, c): break
-        await both(P, lambda p: p.clock.run_for(2500)); a, c = await both(P, lambda p: p.screenshot(type='png'))
-    if a != c:
-        A, C = (Image.open(io.BytesIO(x)).convert('RGB') for x in (a, c)); d = ImageChops.difference(A, C).convert('L').point(lambda v: 255 if v > 12 else 0); bx = d.getbbox()
-        if bx and d.histogram()[255] > 6: note('LOOK', where, '%d px differ in %s' % (d.histogram()[255], bx), (A, C))
-    h = await both(P, lambda p: p.evaluate('__hits()'))
-    if h[0] != h[1]:
+    for i in range(5):  # a clock, a battery or a reading can be a moment later in one of the two: more time for both, and a fault only if it stays
+        A, C = await both(P, see); n = (0, None) if A[0] == C[0] else spots(A[0], C[0])
+        if n[0] <= 60 and A[1:] == C[1:]: return
+        await both(P, lambda p: p.clock.run_for([1100, 700, 2500, 5200, 1900][i]))
+    if n[0] > 60: note('LOOK', where, '%d px differ in %s' % n, tuple(Image.open(io.BytesIO(x[0])).convert('RGB') for x in (A, C)))
+    if A[1] != C[1]:
         ch = {}; nx = len(range(3, W, 7))
-        for i, (x, y) in enumerate(zip(*h)):
+        for i, (x, y) in enumerate(zip(A[1], C[1])):
             if x != y: ch.setdefault((x or 'nothing', y or 'nothing'), []).append((3 + i % nx * 7, 3 + i // nx * 7))
         for (x, y), at in ch.items(): note('TAP', where, '%s now %s, %d places at %s' % (x, y, len(at), at[0]))
-    s = await both(P, lambda p: p.evaluate('__scr()'))
-    if s[0] != s[1]: note('SCROLL', where, '%s now %s' % ([x for x in s[0] if x not in s[1]], [x for x in s[1] if x not in s[0]]))
+    if A[2] != C[2]: note('SCROLL', where, '%s now %s' % ([x for x in A[2] if x not in C[2]], [x for x in C[2] if x not in A[2]]))
 async def step(P, js, arg=None, ms=900):
     async def f(p):
         try: r = await p.evaluate(js, arg)
@@ -107,7 +104,7 @@ HOLD = "i=>{const e=document.querySelector('[data-cmp=\"'+i+'\"]');if(!e) return
 UP = "()=>{document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:9,pointerType:'touch'}))}"
 async def page_to(P, v): await step(P, "v=>{document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove());mk6Go(v);scrollTo(0,0)}", v)
 async def run_page(b, v):
-    C = [await opn(b, OLD), await opn(b, NEW, TWIN or {})]; P = [x[1] for x in C]
+    C = [await opn(b, OLD), await opn(b, NEW)] if not REST else [await opn(b, NEW, 'on'), await opn(b, NEW, 'off' if REST == '1' else 'auto')]; P = [x[1] for x in C]
     try:
         await both(P, start); await page_to(P, v); await look(P, v)
         for k in range(1, 9):

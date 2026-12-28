@@ -1448,19 +1448,6 @@ public class MainActivity extends Activity {
         super.onConfigurationChanged(c);
     }
 
-    /** Build 367: the exact way the screen stands now. Android's own "locked" means "as the phone is", so after another
-     *  app that turned the screen, the page would come back sideways. */
-    private int asItIsNow() {
-        int r = getWindowManager().getDefaultDisplay().getRotation();
-        boolean tall = getResources().getConfiguration().orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-        boolean half = r == android.view.Surface.ROTATION_0 || r == android.view.Surface.ROTATION_180;
-        boolean over; // turned over: upside down, or sideways the other way
-        if (tall == half) over = r == android.view.Surface.ROTATION_180 || r == android.view.Surface.ROTATION_270; // a phone
-        else over = tall ? r == android.view.Surface.ROTATION_90 : r == android.view.Surface.ROTATION_180; // a tablet made to lie sideways
-        if (tall) return over ? ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
-        return over ? ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
-    }
-
     private void layoutReady() {
         if (web == null || web.getAlpha() >= 1f) return;
         // build 266: show it only once the WebView has a whole frame of the new layout to draw (no half-painted, black lower part)
@@ -2045,13 +2032,14 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** "land" turns the screen sideways (either way); "lock" keeps the screen as it is now (Tilt drive, and since build 367 Tilt steering);
-         *  anything else gives rotation back to the phone. */
+        /** "land" turns the screen sideways (either way); "lock" keeps the screen as it is now (build 323, Tilt drive);
+         *  "tall" keeps it upright (build 368, the Tilt steering page, which exists upright only); anything else gives rotation back to the phone. */
         @JavascriptInterface
         public void orient(String mode) {
             runOnUiThread(() -> setRequestedOrientation("land".equals(mode)
                     ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                    : "lock".equals(mode) ? asItIsNow()
+                    : "lock".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_LOCKED
+                    : "tall".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                     : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
         }
 

@@ -15,16 +15,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROO
 import gate_ui
 UI_PARTS, CMP_PARTS = 8, 12
 P3 = ['home,drive,models,settings,tpl,medit,m-ch,h-prob', 'h-help,h-wire,h-cal,h-wck,h-diag,h-hubs,d-rec,d-qa', 'd-seq,m-tilt,m-pad,s-disp,s-saf,s-snd,s-hub,s-vib,s-bat,s-abt,safety,backup']
-OFF = '{"anim":"off"}'
 
 
 def runs():
-    """(size theme hub, pages, settings of the app, twin settings, weight)"""
+    """(size theme hub, pages, settings of the app, REST: this build with itself, Animations On next to Off or Auto; weight)"""
     r = [(x, p, '', '', 3) for x in ('oppo dark mi', 'oppo dark off', 'oppo light mk', 'oppo dark lego', 'oppo light c1', 'redmi dark mk', 'redmi light mi', 'redmi dark c1', 'redmi light off', 'redmi light lego',
          'narrow dark mi', 'narrow light off', 'narrow dark lego') for p in P3]
     r += [(x, '', '', '', 2) for x in ('oppo-side dark mi', 'oppo-side light lego', 'oppo-side dark off', 'redmi-side light mi', 'redmi-side dark mk', 'redmi-side dark c1', 'narrow-side dark mi', 'narrow-side light off')]
-    r += [('oppo dark mi', '', s, '', 3) for s in ('{"hc":true}', '{"cb":true,"font":"sys"}', OFF)] + [('oppo-side dark mi', '', '{"hc":true}', '', 1)]
-    r += [(x, '', '', OFF, 2) for x in ('oppo dark mk', 'redmi light mi', 'narrow dark lego', 'oppo-side dark mi', 'redmi-side light mk')]  # Animations Off looks the same at rest
+    r += [('oppo dark mi', '', s, '', 3) for s in ('{"hc":true}', '{"cb":true,"font":"sys"}')] + [('oppo-side dark mi', '', '{"hc":true}', '', 1)]
+    r += [(x, '', '', '1', 2) for x in ('oppo dark mk', 'redmi light mi', 'narrow dark lego', 'oppo-side dark mi', 'redmi-side light off')] + [('oppo dark mi', 'home,drive,models,d-seq', '', 'auto', 1)]
     return r
 
 
@@ -115,10 +114,10 @@ def compare(part):
     for r in sorted(runs(), key=lambda x: -x[4]): m = min(bins, key=lambda x: x[0]); m[0] += r[4]; m[1].append(r)
     out = []; red = 0
     for spec, pages, prefs, twin, _ in bins[k - 1][1]:
-        env = dict(os.environ, PAR='4', PREFS=prefs, TWIN=twin, MAXB=os.environ.get('MAXB') or ('8' if twin else '20' if prefs else '60'), OUT=os.environ.get('OUT', '/tmp/shots'))
+        env = dict(os.environ, PAR='4', PREFS=prefs, REST=twin, MAXB=os.environ.get('MAXB') or ('8' if twin else '20' if prefs else '60'), OUT=os.environ.get('OUT', '/tmp/shots'))
         r = subprocess.run([sys.executable, 'tests/ui/compare.py'] + spec.split() + ([pages] if pages else []), env=env, capture_output=True, text=True)
         sums = re.findall(r'^SUM .*', r.stdout, re.M); done = re.search(r'^COMPARED \S+ (\d+) screens.*?(\d+) allowed', r.stdout, re.M); good = r.returncode == 0 and done
-        what = ' '.join([spec, pages[:18], prefs, twin and 'twin ' + twin]).strip(); red += not good
+        what = ' '.join([spec, pages[:18], prefs, twin and 'Animations ' + {'1': 'Off', 'auto': 'Auto'}[twin]]).strip(); red += not good
         print('%s %s: %s' % ('ok  ' if good else 'FAIL', what, done.group(0) if done else 'did not finish: ' + (r.stderr or r.stdout)[-600:]), flush=True)
         if not good: print('\n'.join(re.findall(r'^DIFF .*', r.stdout, re.M)[:25] + ['  ' + s for s in sums[:25]])[:9000], flush=True)
         out.append({'run': what, 'ok': bool(good), 'screens': int(done.group(1)) if done else 0, 'allowed': int(done.group(2)) if done else 0, 'faults': [s[:260] for s in sums]})
