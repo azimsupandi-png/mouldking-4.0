@@ -216,7 +216,7 @@ def verdict(d):
         if s: why += ['%s: %s' % (n, s)] + ['    ' + str(y) for r in [x or {}] for y in (r.get('faults') or [z for q in r.get('runs', []) if not q['ok'] for z in [q['run']] + q['faults'][:6]])[:30]]
     pl = load('release/plan.json', {}); cur = changes(open(JS, encoding='utf-8').read()); shaky = [t for x in R.values() for t in x.get('shaky', [])]; known = sorted({k for x in R.values() for k in x.get('known', []) if 'audit' in x['name']})
     checks = sum(x.get('checks', 0) for n, x in R.items() if n.startswith('ui')); screens = sum(x.get('screens', 0) for x in R.values()); bug = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > base()[0]]
-    o = ['**Build %d %s.** Diukur dengan %s.' % (B, 'DITOLAK' if why else 'lulus semua sekatan', tag), '', '## Janji build ini'] + ['- %s' % t for _, _, t in new_items(cur, base()[0])]
+    o = ['**Build %d %s.** Diukur dengan %s.' % (B, 'DITOLAK' if why else 'lulus semua sekatan', tag), '', '## Janji build ini'] + ['- %s%s' % (t, ''.join(' (%s)' % x['yes'] for x in pl.get('items', []) if t.startswith(x['news']))) for _, _, t in new_items(cur, base()[0])]
     o += ['', '## Yang diuji'] + ['- %s %s%s' % ('❌' if any(s) else '✅', NAMES[g], {'ui': ': %d semakan' % checks, 'compare': ': %d skrin' % screens}.get(g, '')) for g, s in groups.items()]
     o += ['', '## Pepijat yang dibaiki, kini ujian kekal'] + ['- %s' % y['said'] for y in bug] if bug else []
     o += ['', '## Belum diuji'] + ['- ' + x for x in ['Hub sebenar, motor, servo dan sensor', 'Telefon sebenar: rasa sentuhan, getaran, Bluetooth, dan Android selain versi 11', 'Text size Small dan Large pada setiap page'] + pl.get('not_checked', [])]
