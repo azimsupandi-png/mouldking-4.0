@@ -3766,10 +3766,10 @@ html:not(.dash) #boardCard>.bd-lock{top:0}
 html:not(.dash) #boardCard>.wr-head{min-height:34px}
 html:not(.dash) #boardCard>.wr-head>h2{visibility:hidden}
 html:not(.dash) #boardCard>.wr-head:not(.pv-row):not(:has(.un-dk:not([hidden]))){display:none}
-html #bdLock,html #micTbP{display:none}
+html #bdLock{display:none}html #micTbP{display:none!important;margin:0!important}
 html[data-v=drive]:not(.dash):not(.kid) .bar #bdLock{display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px!important;min-width:48px!important;height:42px!important;min-height:42px!important;margin:0!important;border-radius:12px!important;color:var(--fg)!important}
 html[data-v=drive].mic-on:not(.dash):not(.kid) .bar #bdLock{width:44px!important;min-width:44px!important}
-html[data-v=drive]:not(.dash) .bar #micTbP:not([hidden]){display:inline-flex;flex:none}
+html[data-v=drive]:not(.dash) .bar #micTbP:not([hidden]){display:inline-flex!important;flex:none}
 .bar #micTbP .mic-ib{width:44px;height:42px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--fg)}
 .bar #micTbP .mic-ib .ic{width:24px;height:24px}.bar #micTbP .mic-ib[aria-pressed="true"]{color:#ffc400;box-shadow:none}
 html .bar #bdLock::after,html .bar #micTbP .mic-ib::after{width:100%!important}

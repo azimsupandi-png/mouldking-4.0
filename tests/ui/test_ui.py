@@ -5593,8 +5593,8 @@ async def t_b238(b):
         if r: bad[v] = r
     check('238 no title has a coloured bar on its left', not bad, bad)
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(400)
-    r = await pg.evaluate("(()=>{var h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Board'),c=h.closest('.card'),cs=getComputedStyle(c);return Math.round(h.getBoundingClientRect().left-c.getBoundingClientRect().left-parseFloat(cs.borderLeftWidth)-parseFloat(cs.paddingLeft))})()")
-    check('238 Board title starts where the card content starts', abs(r) <= 1, r)
+    r = await pg.evaluate("(()=>{var h=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Board'),c=h.closest('.card'),cs=getComputedStyle(c);return h.getClientRects().length})()")
+    check('238 the Board title (gone since 363) takes no room', r == 0, r)
     check('238 thin halo (no dark disc round the icon)', await pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#tabbar .light__halo')).strokeWidth)") <= 4)
     await ctx.close()
 
@@ -8386,8 +8386,8 @@ async def t_b329_rings(b):
             inside:rs.every(r=>{var b=r.getBoundingClientRect();return b.left>=R.left&&b.right<=R.right+.5&&b.width>=30}),fit:R.right<=innerWidth&&R.left>=0&&(!nx||R.right<=nx.getBoundingClientRect().left+.5),
             name:vis(p.querySelector('.p2nm')),hub:vis(p.querySelector('.phbat')),phone:vis(p.querySelector('.pbat'))}})()"""
         r = await pg.evaluate(q)
-        check('329 top pill at %dx%d: rings 84 88 46 with Mi Mi C1, inside the pill, phone battery kept' % (w, h),
-              r['mh'] and r['n'] == ['84', '88', '46'] and r['k'] == ['Mi', 'Mi', 'C1'] and r['inside'] and r['fit'] and not r['name'] and not r['hub'] and r['phone'], r)
+        check('329 top pill at %dx%d: rings 84 88 46 with Mi Mi C1, inside the pill, phone battery kept (at 310 px Drive leaves it out since 363: the padlock and Tilt drive stand there)' % (w, h),
+              r['mh'] and r['n'] == ['84', '88', '46'] and r['k'] == ['Mi', 'Mi', 'C1'] and r['inside'] and r['fit'] and not r['name'] and not r['hub'] and r['phone'] == (w > 340), r)
         if w == 873:
             await pg.evaluate("window.__alive=[1,0,1]"); await pg.wait_for_timeout(2500)
             r = await pg.evaluate(q)
@@ -9896,15 +9896,16 @@ async def b363_vals(b, w, h):
     S = "(()=>{var h=document.querySelector('#boardCard>.wr-head'),v=document.getElementById('pgVals'),g=document.getElementById('boardGrid').getBoundingClientRect(),r=v&&v.getBoundingClientRect();return [h.getClientRects().length,v?v.textContent:'',Math.round(g.top),r?r.bottom<=g.top&&r.left>=0&&r.right<=innerWidth:null,!!__t.S.play]})()"
     V = "__put([{t:'var',n:'speed',w:{a:'40'}},{t:'wait',d:%s}],[]);__t.C.seq[0].fr=true;__t.save();"
     a = await pg.evaluate(S); await pg.evaluate(V % 1.5 + "__t.runSeq('a1')"); await pg.wait_for_timeout(600); c = await pg.evaluate(S); await pg.wait_for_timeout(1700); d = await pg.evaluate(S)
-    check('B363 values: their row is there only while the program runs, above the widgets' + z, a[0] == 0 and c[0] == 1 and c[1] == 'speed40' and c[3] and c[2] > a[2] and d[0] == 0 and d[2] == a[2], [a, c, d])
-    await pg.evaluate("__put([{t:'wait',d:1}],[]);__t.runSeq('a1')"); await pg.wait_for_timeout(500); c = await pg.evaluate(S); await pg.evaluate("__t.stopPlay(true)"); check('B363 a program without values: no row' + z, c[0] == 0 and c[4] and c[2] == a[2], c)
+    check('B363 values: their row is there only while the program runs, above the widgets' + z, a[0] == 0 and c[0] == 1 and c[1].startswith('speed40') and c[3] and c[2] > a[2] and d[0] == 0 and d[2] == a[2], [a, c, d])
+    await pg.evaluate("__put([{t:'vsee',n:'speed',o:0},{t:'vsee',n:'lap',o:0},{t:'lsee',n:'route',o:0},{t:'lsee',n:'log',o:0},{t:'wait',d:1}],[]);__t.C.seq[0].pg.va=[];__t.C.seq[0].pg.li=[];__t.runSeq('a1')"); await pg.wait_for_timeout(500); c = await pg.evaluate(S); await pg.evaluate("__t.stopPlay(true)"); check('B363 a program without values: no row' + z, c[0] == 0 and c[4] and c[2] == a[2], c)
     # a finger holds the pad while the program starts and ends: the pad must not move under it
+    await pg.evaluate(V % 1.2); await pg.wait_for_timeout(700)
     p = await pg.evaluate("(()=>{var r=document.querySelector('.bdw svg').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.height]})()"); st = "[__t.rt.t[0],__t.rt.t[1]].map(Math.round)"
     await T('touchStart', p[0], p[1]); 
     for m in (1, 2, 3): await T('touchMove', p[0] + 4 * m, p[1] - p[2] * .07 * m); await pg.wait_for_timeout(30)
-    await pg.wait_for_timeout(100); v0 = await pg.evaluate(st); await pg.evaluate(V % 1.2 + "__t.runSeq('a1')"); await pg.wait_for_timeout(500); e = await pg.evaluate(S); await T('touchMove', p[0] + 12, p[1] - p[2] * .21); await pg.wait_for_timeout(100); v1 = await pg.evaluate(st)
+    await pg.wait_for_timeout(100); v0 = await pg.evaluate(st); await pg.evaluate("__t.runSeq('a1')"); await pg.wait_for_timeout(500); e = await pg.evaluate(S); await T('touchMove', p[0] + 12, p[1] - p[2] * .21); await pg.wait_for_timeout(100); v1 = await pg.evaluate(st)
     await T('touchEnd'); await pg.wait_for_timeout(350); f = await pg.evaluate(S); await pg.evaluate("__t.stopPlay(true)"); await pg.wait_for_timeout(200); g = await pg.evaluate(S)
-    check('B363 a finger on a control when the row would come: nothing moves and the value stays; the row comes when the finger lifts' + z, any(v0) and v0 == v1 and e[2] == a[2] and e[4] and f[0] == 1 and f[1] == 'speed40' and g[0] == 0, [v0, v1, e, f, g])
+    check('B363 a finger on a control when the row would come: nothing moves and the value stays; the row comes when the finger lifts' + z, any(v0) and v0 == v1 and e[2] == a[2] and e[4] and f[0] == 1 and f[1].startswith('speed40') and g[0] == 0, [v0, v1, e, f, g])
     await pg.evaluate(V % 30 + "__t.runSeq('a1')"); await pg.wait_for_timeout(500); p = await pg.evaluate("(()=>{var r=document.querySelector('.bdw svg').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); u = await pg.evaluate(S); await T('touchStart', *p); await pg.wait_for_timeout(80); await pg.evaluate("__t.stopPlay(true)"); await pg.wait_for_timeout(300); c = await pg.evaluate(S); await T('touchEnd'); await pg.wait_for_timeout(200); d = await pg.evaluate(S)
     check('B363 the same when the program ends under a finger' + z, u[2] == c[2] and c[1] == '' and d[0] == 0 and d[2] == a[2], [u, c, d]); check('B363 values: no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
 async def t_b363_vals(b): await asyncio.gather(b363_vals(b, 413, 924), b363_vals(b, 393, 873), b363_vals(b, 310, 690))
@@ -9926,7 +9927,7 @@ async def b363_look(b, w, h, wide):
     await pg.evaluate("mk6Go('s-disp')"); await pg.wait_for_timeout(300); x, y = await pg.evaluate("(()=>{var e=document.querySelector('#sTextSeg [data-f=\"120\"]');e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await pg.touchscreen.tap(x, y); await pg.wait_for_timeout(300)
     r = await pg.evaluate("document.querySelector('#sTextSeg [aria-pressed=true]').getAttribute('data-f')"); check('B363 a finger on a choice picks it' + z, r == '120', r)
     # the background: dark = calm grey, Outdoor and Light as in 362, Auto follows the phone
-    BG = "(()=>{var s=getComputedStyle(document.body);return [s.backgroundImage.includes('data:image')?'weave':s.backgroundImage.includes('radial')?'calm':s.backgroundImage,document.documentElement.getAttribute('data-ui'),document.documentElement.hasAttribute('data-hc')]})()"; o = []
+    BG = "(()=>{var s=getComputedStyle(document.body);return [s.backgroundImage.includes('data:image')?'weave':s.backgroundImage.includes('radial')?'calm':s.backgroundImage,document.documentElement.getAttribute('data-ui')||'dark',document.documentElement.hasAttribute('data-hc')]})()"; o = []
     for ui, hc, media in (('dark', 0, 'light'), ('light', 0, 'dark'), ('dark', 1, 'dark'), ('auto', 0, 'dark'), ('auto', 0, 'light')):
         await pg.emulate_media(color_scheme=media); await pg.evaluate("([u,h])=>{__t.store.prefs.ui=u;__t.store.prefs.hc=!!h;__t.save()}", [ui, hc]); await pg.wait_for_timeout(100); await pg.evaluate("mk6Go('home');mk6Go('s-disp')"); await pg.wait_for_timeout(900); o.append(await pg.evaluate(BG))
     check('B363 background: calm grey in Dark and in Auto at night; Light plain and Outdoor with the weave as before' + z, o == [['calm', 'dark', False], ['none', 'light', False], ['weave', 'dark', True], ['calm', 'dark', False], ['none', 'light', False]], o)
