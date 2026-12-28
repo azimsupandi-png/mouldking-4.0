@@ -7389,6 +7389,7 @@ try{
     bdGrid.style.width=DCELL.pw+'px';bdGrid.style.height=DCELL.ph+'px';bdGrid.style.margin='0';
     bdGrid.style.backgroundSize=DCELL.w+'px '+DCELL.h+'px';
     bdW.forEach(function(w){if(w.el&&w.it&&w.it[DG.k]) dashStyle(w.el,w.it[DG.k])});
+    if(DCELL.again&&!DCELL.wait){DCELL.wait=1;requestAnimationFrame(DCELL.again)}
     if(typeof bdGrid.querySelectorAll!=='function') return;
     [].slice.call(bdGrid.querySelectorAll('.dw')).forEach(function(el){
       if(el.__rsz) el.__rsz();
@@ -9722,7 +9723,8 @@ try{
      height, but never while a finger is on the screen: a held control must not move. */
   (function(){
     var hd=document.querySelector('header'),due=0;if(!hd||!window.ResizeObserver) return;
-    function again(){due=0;if(!dashOn()||Math.round(hd.getBoundingClientRect().bottom)===DCELL.top) return;if(PVF.size){due=1;return}dashFit()}
+    function again(){due=DCELL.wait=0;if(!dashOn()||Math.round(hd.getBoundingClientRect().bottom)===DCELL.top) return;if(PVF.size){due=1;return}dashFit()}
+    DCELL.again=again; // also one frame after every measuring: the bar can change and change back between two frames
     new ResizeObserver(again).observe(hd);
     ['pointerup','pointercancel','touchend','blur'].forEach(function(n){window.addEventListener(n,function(){if(due) setTimeout(again,0)},{passive:true})});
   })();

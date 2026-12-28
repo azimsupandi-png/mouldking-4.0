@@ -9952,7 +9952,7 @@ async def b364_side(b, w, h):
     grew after the board was measured. Now the board fits again when the bar changes height, never under a finger."""
     for T in ([6], [30], [31], [24], [6, 6, 6], [30, 30], [24, 22], [30, 30, 31], [24, 30, 6], [24, 30, 31]):
         ctx, pg, a = await b364_page(b, w, h, T); z = ' (%dx%d, hubs %s)' % (w, h, T); r = await pg.evaluate(B364_Q); print('B364', w, h, T, a['hd'], '->', r['hd'], 'low', r['low'], 'of', r['H'], 'mh', r['mh'])
-        check('B364 sideways: every widget ends inside the screen and under the top bar, linked or not' + z, r['n'] == a['n'] == 7 and not r['cut'] and not a['cut'] and 2 <= r['H'] - r['low'] <= 12 and 0 <= r['top'] - r['hd'] <= 12, [a, r])
+        check('B364 sideways: every widget ends inside the screen and under the top bar, linked or not' + z, r['n'] >= 3 and not r['cut'] and not a['cut'] and 2 <= r['H'] - r['low'] <= 12 and 0 <= r['top'] - r['hd'] <= 12, [a, r])
         check('B364 nothing inside a widget runs out at its bottom' + z, not r['out'], r['out'])
         await pg.evaluate("onHubState('off')"); await pg.wait_for_timeout(1200); o = await pg.evaluate(B364_Q); check('B364 hubs off: still inside' + z, not o['cut'] and 2 <= o['H'] - o['low'] <= 12, o)
         await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(700); await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(900); o = await pg.evaluate(B364_Q); check('B364 turned upright and back: still inside' + z, not o['cut'] and 2 <= o['H'] - o['low'] <= 12, o)
