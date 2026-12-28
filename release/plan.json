@@ -51,6 +51,16 @@
    "news": "Programs in the Light theme",
    "why": "The list and the block editor in Light, as in the approved sketch 1 Cerah",
    "match": "LOOK \\| (d-seq\\b|(drive|home)\\b[^|]*Programs).*@\\S*-light-"
+  },
+  {
+   "news": "Tilt steering: the page stays",
+   "why": "On the emulator the page now stays upright when the phone is turned; 366 gave way to the board",
+   "match": "^DRIVE \\| tilt page, phone sideways "
+  },
+  {
+   "news": "Tilt steering: Set centre is right",
+   "why": "Set centre can now be tapped there; afterwards the level phone keeps the motor still",
+   "match": "^DRIVE \\| (Set centre|then Drive, phone sideways and level, joystick held) .*(motor still|Set centre )"
   }
  ],
  "retired": [],

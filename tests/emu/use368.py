@@ -69,9 +69,11 @@ use('then Drive, phone sideways and level, joystick held', 'mk6Go("drive")', lvl
 run("__t.C.tilt.c0=null;'ok'"); wheel(0)
 def prog(): time.sleep(3); phone(0); time.sleep(3); phone(1); time.sleep(3)
 use('a program that reads the tilt runs; phone upright, sideways', "mk6Go('drive');setTimeout(function(){__t.runSeq('a1')},500)", prog)
-def tdrive(nm, side, flat, lean):  # Tilt drive: flat where it opens, then the right side of the screen 20 degrees down
+def tdrive(nm, side, flat, lean):  # Tilt drive: flat where it opens, then the right side of the screen 20 degrees down. Every run() brings the app to the front again, which closes Tilt drive (safety), so the page keeps its own record
     def g(v): subprocess.run(['adb', 'emu', 'sensor', 'set', 'acceleration', ':'.join('%.2f' % x for x in v)], capture_output=True)
-    phone(side); run("mk6Go('drive');'ok'"); time.sleep(3); g(flat); time.sleep(2); print('USE Tilt drive opened', run("var b=[].slice.call(document.querySelectorAll('[data-mic=tilt]')).filter(function(b){return b.offsetParent})[0];b?(b.click(),'open '+innerWidth):'no button'"), flush=True); time.sleep(2); g(lean); time.sleep(2)
-    print('USE Tilt drive', nm, run("(function(){var o=document.getElementById('micTilt');if(!o) return 'gone';var r=[].map.call(o.querySelectorAll('[data-o]'),function(e){return e.getAttribute('data-o')+'='+e.textContent}).join(' ')+' '+(o.querySelector('.mic-ball').getAttribute('transform')||'')+' '+innerWidth;o.querySelector('.mic-x').click();return r})()"), flush=True)
+    phone(side); run("mk6Go('drive');'ok'"); time.sleep(3)
+    run("window.__td=[];setTimeout(function(){var b=[].slice.call(document.querySelectorAll('[data-mic=tilt]')).filter(function(b){return b.offsetParent})[0];if(b) b.click();else __td.push('no button')},4000);window.__tdi=setInterval(function(){var o=document.getElementById('micTilt');if(o) __td.push([].map.call(o.querySelectorAll('[data-o]'),function(e){return e.getAttribute('data-o')+'='+e.textContent}).join(' ')+' '+(innerWidth>innerHeight?'side':'up'))},400);'ok'")
+    g(flat); time.sleep(6); g(lean); time.sleep(6)
+    r = json.loads(run("(function(){clearInterval(__tdi);var o=document.getElementById('micTilt');if(o) o.querySelector('.mic-x:not(.mic-gear)').click();return JSON.stringify(__td)})()") or '[]'); print('USE Tilt drive', nm, '|', r[0] if r else 'nothing', '|', r[-1] if r else 'nothing', flush=True)
 tdrive('upright, right side down', 0, (0, 0, 9.81), (-3.35, 0, 9.22)); tdrive('sideways, right side down', 1, (.4, 0, 9.8), (.4, 3.35, 9.2))
 L = subprocess.run(['adb', 'logcat', '-d', '-b', 'crash'], capture_output=True, text=True).stdout; print('USE crash', 'FATAL EXCEPTION' in L)
