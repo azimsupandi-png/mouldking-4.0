@@ -11,7 +11,7 @@ K = "const $=s=>document.querySelector(s),T=e=>{if(typeof e==='string') e=$(e);i
 S = {  # name: (page, [steps])
  'drive': ('drive', []), 'lock': ('drive', ["T('#bdLock')"]), 'voice': ('drive', ["T('#dtVoice')", "TO('#sVoiceL','center')"]), 'tools': ('drive', ["T('#dtPrac')", "TO('#dTools');UP(80)"]),
  'chpop': ('drive', ["T('i.bdw-chip.tap')"]), 'chshare': ('drive', ["T('i.bdw-chip.tap')", "T([...document.querySelectorAll('#chPop .chp-g .btn')][1])"]),
- 'names': ('drive', ["T('i.bdw-chip.tap')", "T('.chp-n')"]), 'tpls': ('drive', ["$('#dtplMine').closest('.dtpl').hidden=false"]), 'port': ('h-wire', ["TO('#wrCard');UP(80)", "$('#wrHost .slot').dispatchEvent(new MouseEvent('click',{bubbles:true}))"]), 'edit': ('drive', ["(b=>{if(b.disabled) onHubState('off')})($('#bdEdit'));T('#bdEdit')", "TO('#boardGrid');UP(90)"]), 'add': ('drive', ["(b=>{if(b.disabled) onHubState('off')})($('#bdEdit'));T('#bdEdit')", "TO($('.bd-types')||$('#bdAdd'),'center')"]),
+ 'names': ('drive', ["T('i.bdw-chip.tap')", "T('.chp-n')"]), 'tpls': ('drive', ["$('#dtplMine').closest('.dtpl').hidden=false"]), 'port': ('h-wire', ["TO('#wrCard');UP(80)", "($('#wrHost .slot')||$('.slot')).dispatchEvent(new MouseEvent('click',{bubbles:true}))"]), 'edit': ('drive', ["(b=>{if(b.disabled) onHubState('off')})($('#bdEdit'));T('#bdEdit')", "TO('#boardGrid');UP(90)"]), 'add': ('drive', ["(b=>{if(b.disabled) onHubState('off')})($('#bdEdit'));T('#bdEdit')", "TO($('.bd-types')||$('#bdAdd'),'center')"]),
  'estop': ('drive', ["__t.setEstop(true)"]), 'toast': ('drive', ["__t.toast('Hub 1 is connected',9000)"]), 'qs': ('home', ["$('#v2Pill').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientY:20}))"]),
  'nohub': ('home', ["onHubState('off')"]), 'huberr': ('home', ["onHubState('error:1')"]), 'home': ('home', []), 'home2': ('home', ["TO('#nhTabs');UP(330)"]), 'chsheet': ('home', ["T('.nh-chip')"]), 'chtest': ('home', ["T('.nh-chip')", "T(B('Test 1.5','.nh-sheet'))"]),
  'models': ('models', []), 'mmenu': ('models', ["mk6ModelMenu(0)"]), 'recent': ('models', ["T(B('Recent'))"]), 'tpl': ('tpl', ["scrollTo(0,9999)"]), 'medit': ('medit', []), 'medit2': ('medit', ["scrollTo(0,9999)"]), 'share': ('medit', ["T(B('Share as a code'))"]),
@@ -24,9 +24,14 @@ S = {  # name: (page, [steps])
 }
 for k in 'eq ts gi lp tk s m rs n g lv st dp b l t f i k y w ps j xy cam sw pd wn dm fs hl rk'.split(): S['ws-' + k] = ('drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='%s')||{k:'%s',c:0,d:1,w:1})" % (k, k), "if(!$('#gEdit')) throw new Error('no window')"])
 if MODE == 'same' and G['W'] > G['H']: S = {n: ('drive' if v[0] not in ('d-seq', 'm-tilt') else v[0], v[1]) for n, v in S.items() if n in ('drive', 'lock', 'chpop', 'chshare', 'estop', 'toast', 'qs', 'nohub', 'huberr', 'seq', 'edit') or n.startswith('ws-')}
-names = [n for n in S if names is None or n in names or any(x.endswith('*') and n.startswith(x[:-1]) for x in names)]; bad = {}; diff = []; ok = [0]; miss = []
-async def scene(b, n):
-    v, st = S[n]; C = [await G['opn'](b, G['NEW'], os.environ.get('ANIM', 'on')) for _ in (0, 1)]; P = [c[1] for c in C]
+names = [n for n in S if names is None or n in names or any(x.endswith('*') and n.startswith(x[:-1]) for x in names)]; REP = int(os.environ.get('REP', '1')); names = [n + '~%d' % k if k else n for n in names for k in range(REP)]; bad = {}; diff = []; ok = [0]; miss = []
+async def scene(b, n, t=0):
+    v, st = S[n.split('~')[0]]; C = []
+    while len(C) < 2:
+        try: C.append(await G['opn'](b, G['NEW'], os.environ.get('ANIM', 'on')))
+        except Exception as e:
+            if 'fast-forward' not in str(e): raise
+    P = [c[1] for c in C]
     try:
         await G['start'](P); await P[1].add_style_tag(content=CSS)
         if os.environ.get('WIDE'): await G['both'](P, lambda p: p.add_style_tag(content='body *{letter-spacing:.04em!important}'))
@@ -43,10 +48,12 @@ async def scene(b, n):
                 a = await p.evaluate(AUD); bad.setdefault(n, {})[m] = a
                 if m == 'now' and os.environ.get('NONOW'): continue
                 q = int(os.environ.get('Q', '70')); await p.screenshot(path='%s/%s-%s-%s.jpg' % (OUTD, TAG, n, m), type='jpeg', quality=q)
-            o = await G['both'](P, lambda p: p.evaluate("[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&!e.closest('svg')).map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round).join()}).join(' ')"))
-            if o[0] != o[1]: miss.append([n, 'LAYOUT differs'])
+            o = await G['both'](P, lambda p: p.evaluate("[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&!e.closest('svg')).map(e=>{const r=e.getBoundingClientRect();return (e.id||e.getAttribute('class')||e.tagName).split(' ')[0]+':'+[r.left,r.top,r.width,r.height].map(Math.round).join()})"))
+            if o[0] != o[1]: miss.append([n, 'LAYOUT %d ' % len([1 for a, c in zip(*o) if a != c]) + str([x for x in zip(*o) if x[0] != x[1]][:3])])
         if any(p.errs for p in P): miss.append([n, str(P[1].errs)[:200]])
-    except Exception as e: miss.append([n, str(e)[:200]])
+    except Exception as e:
+        if t < 3 and 'fast-forward' in str(e): [await c.close() for c, _ in C]; return await scene(b, n, t + 1)
+        miss.append([n, str(e)[:200]])
     for c, _ in C: await c.close()
 async def main():
     async with G['async_playwright']() as p:
