@@ -1,9 +1,9 @@
 """Light theme audit of the app as it is: every page, everything a tap on it opens (the crawl of tests/ui/compare.py, one app only),
 the contrast of every word, field and icon, and every dark surface. Prints one JSON line per new finding and a small picture of where."""
-import os, sys, json, asyncio, base64, io
+import re, os, sys, json, asyncio, base64, io
 H = os.path.dirname(os.path.abspath(__file__)); UI = os.path.join(H, '..', '..', 'tests', 'ui', 'compare.py')
 sys.argv = ['compare.py'] + sys.argv[1:]
-src = open(UI, encoding='utf-8').read(); i = src.rindex('asyncio.run(main())'); G = {'__file__': UI, '__name__': 'x'}; exec(src[:i], G)
+src = open(UI, encoding='utf-8').read(); i = src.rindex('asyncio.run(main())'); src = re.sub(r"(?m)^REC = .*$", "REC = [{'id': 'r%d' % k, 'name': n, 'at': 1766800000000, 'btn': k == 1, 'pts': [[0] + [0] * 18, [1500, 50] + [0] * 17, [3000, 50, -40] + [0] * 16, [4000] + [0] * 18]} for k, n in ((1, 'Garden lap'), (2, 'Crane lift'))]", src); i = src.rindex('asyncio.run(main())'); G = {'__file__': UI, '__name__': 'x'}; exec(src[:i], G)
 AUD = open(os.path.join(H, 'audit.js'), encoding='utf-8').read(); CSS = os.environ.get('CSS'); CSS = open(CSS, encoding='utf-8').read() if CSS else ''
 OUTD = os.environ.get('OUTD', '/tmp/out'); TAG = G['TAG']; found = {}; cnt = [0]; MB = int(os.environ.get('MAXB', '45')); MS = int(os.environ.get('MAXS', '6'))
 async def look(pg, where):
