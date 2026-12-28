@@ -1282,7 +1282,7 @@
   function sqMenuClose(){if(sqMenuEl){sqMenuEl.remove();sqMenuEl=null;return true}return false}
   window.mk6SqMenuClose=sqMenuClose;
   function sqMenu(btn,id){sqMenuClose();sqPick(id);var q=seqCur();if(!q) return;
-    var m=document.createElement('div');m.className='sq-menu';m.setAttribute('role','menu');
+    var m=document.createElement('div');m.className='sq-menu sq-mp';m.setAttribute('role','menu');
     m.innerHTML='<button type="button" role="menuitem" data-a="ren">Rename</button><button type="button" role="menuitem" data-a="dup"'+(C.seq.length>=MAX_SEQ?' disabled':'')+'>Copy</button>'+(store.profiles.length>1&&pgHas(q)?'<button type="button" role="menuitem" data-a="to">Copy to another model\u2026</button>':'')+(pgHas(q)?'<button type="button" role="menuitem" data-a="cl"'+(C.seq.length>=MAX_SEQ?' disabled':'')+'>Change with Claude\u2026</button>':'')+(q.pg&&q.tk.b.length?'<button type="button" role="menuitem" data-a="orig">Back to the original sequence</button>':'')+'<button type="button" role="menuitem" data-a="del" class="warn">Delete</button>';
     document.body.appendChild(m);sqMenuEl=m;
     var it=document.querySelector('#sqList .sq-it[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"] .sq-mo')||btn,r=it.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;

@@ -99,7 +99,8 @@
   function micGrav(){
     var ang=0;if(TILT.ang!==null&&TILT.ang!==undefined) ang=+TILT.ang;else try{ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0}catch(e){}
     ang=((ang%360)+360)%360;var gx=TILT.g[0],gy=TILT.g[1],sx,sy;
-    if(ang===90){sx=gy;sy=-gx}else if(ang===180){sx=-gx;sy=-gy}else if(ang===270){sx=-gy;sy=gx}else{sx=gx;sy=gy}
+    // build 368: 90 and 270 were each other's (as in tiltAngle), so with the phone sideways forward drove back and right drove left
+    if(ang===90){sx=-gy;sy=gx}else if(ang===180){sx=-gx;sy=-gy}else if(ang===270){sx=gy;sy=-gx}else{sx=gx;sy=gy}
     var as=function(v){return Math.asin(clamp(v/9.81,-1,1))*180/Math.PI};
     return [as(-sx),as(-sy)];
   }

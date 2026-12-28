@@ -58,10 +58,11 @@ async def opn(b, root, anim='on'):
     pg.root = root; return ctx, pg
 async def start(pg):
     await pg.goto('file://' + pg.root + '/app/src/main/assets/index.html?mk6test')
-    for i in range(120):  # the page's own files load in real time, its clock stands still between steps
-        await pg.clock.run_for(500 if i < 20 else 50); await asyncio.sleep(.05)
-        if await pg.evaluate('window.mk6Ready===true'): break
-    now = await pg.evaluate('Date.now()'); await pg.clock.run_for(30000 - now % 30000)  # both go on from the same second, however long their files took
+    await asyncio.sleep(.4)  # the page's own files load in real time, its clock stands still until they are in; then the same steps in both, so every timer keeps its place
+    for i in range(400):
+        await pg.clock.run_for(500)
+        if i >= 19 and await pg.evaluate('window.mk6Ready===true'): break
+        if i >= 19: await asyncio.sleep(.1)
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
     if hub != 'off': await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')")
     await pg.clock.run_for(1500)
