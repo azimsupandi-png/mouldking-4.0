@@ -9934,6 +9934,42 @@ async def b363_look(b, w, h, wide):
     check('B363 look: no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
 async def t_b363_look(b): await asyncio.gather(b363_look(b, 413, 924, 0), b363_look(b, 393, 873, 0), b363_look(b, 310, 690, 0), b363_look(b, 320, 700, 1))
 
+B364_BD = "[{k:'j',c:0,c2:6,d:2,m:'axis',w:1,vh:'car',lbl:'Rover',g:[0,0,16,24]},{k:'f',c:6,w:1,lbl:'Arm',g:[16,0,16,12]},{k:'f',c:2,w:1,lbl:'Lift',g:[16,12,16,12]},{k:'s',c:1,w:1,lbl:'Slide',g:[32,0,16,8]},{k:'b',c:3,w:1,lbl:'Horn',g:[32,8,8,8]},{k:'t',c:4,w:1,lbl:'Light',g:[40,8,8,8]},{k:'n',c:5,w:1,lbl:'Turn',g:[32,16,16,8]}]"
+B364_Q = """(()=>{var H=innerHeight,hd=document.querySelector('header').getBoundingClientRect(),g=document.getElementById('boardGrid').getBoundingClientRect(),W=[...document.querySelectorAll('#boardGrid .bdw')].map(e=>{var r=e.getBoundingClientRect();return {n:(e.textContent||'').slice(0,14),t:r.top,b:r.bottom,h:r.height,in:[...e.querySelectorAll('svg,button,input,canvas')].filter(c=>c.getClientRects().length&&getComputedStyle(c).position!=='absolute').every(c=>{var q=c.getBoundingClientRect();return q.bottom<=r.bottom+1.5})}});
+  return {H,hd:Math.round(hd.bottom),n:W.length,low:Math.round(Math.max(...W.map(x=>x.b))),top:Math.round(Math.min(...W.map(x=>x.t))),cut:W.filter(x=>x.b>H||x.t<hd.bottom-.5).map(x=>x.n),out:W.filter(x=>!x.in).map(x=>x.n),mh:document.getElementById('v2Pill').classList.contains('p2mh')}})()"""
+async def b364_page(b, w, h, T):
+    mi = lambda c1, bat: "{mi:1,%smv:12270,bat:%d,chg:0,beat:1,rd:0,test:0,xy:[128,128],wr:[1,0],sv:[25,0,-1]}" % ('c1:1,' if c1 else '', bat); lg = "{lego:1,bat:80,rssi:-50,dev:[46,46,0,0],spd:[0,0,0,0],pos:[0,0,null,null],stall:[0,0,0,0],btn:0,tilt:null,tip:0,sen:[null,null,null,null],sa:[-1,-1,-1,-1]}"
+    info = ','.join(mi(t == 31, 80 + i) if t in (30, 31) else lg if t in (22, 24, 25) else 'null' for i, t in enumerate(T)); t3 = (T + [6, 6, 6])[:3]
+    seed = ("(function(){if(localStorage.getItem('mk6v2')) return;localStorage.setItem('mk6v2',JSON.stringify({active:'m1',profiles:[{id:'m1',name:'Side',cfg:{layout:'board',dgv:2,hubs:%s,hubT:%s,hubA:%s,board:%s}}],prefs:{seen:true,relink:false}}))})();"
+            % ([i if i < len(T) else -1 for i in range(3)], t3, '[' + ','.join("{a:'C4:7F:51:00:00:0%d',n:'%s'}" % (i, {31: 'Mi_Builder_C1B', 30: 'Mibot', 24: 'Technic Hub', 22: 'HUB NO.4'}[t]) if t != 6 and i < len(T) else 'null' for i, t in enumerate(t3)) + ']', B364_BD))
+    hi = "window.__hi=[%s];window.MK6Bridge.hubInfo=function(){return JSON.stringify(window.__hi)};window.MK6Bridge.hallConfig=function(j){};" % info
+    ctx = await b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True); pg = await ctx.new_page(); pg.errors = []; pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+    await pg.add_init_script(STUB + seed + hi); await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();window.MK6Bridge.send=function(){};mk6Go('drive')"); await pg.wait_for_timeout(900); a = await pg.evaluate(B364_Q)
+    await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(2300); return ctx, pg, a
+async def b364_side(b, w, h):
+    """Build 364 (Azim: "Baiki dalam 364"): sideways with two or three hubs the lowest widgets ended below the screen, because the top bar
+    grew after the board was measured. Now the board fits again when the bar changes height, never under a finger."""
+    for T in ([6], [30], [31], [24], [6, 6, 6], [30, 30], [24, 22], [30, 30, 31], [24, 30, 6], [24, 30, 31]):
+        ctx, pg, a = await b364_page(b, w, h, T); z = ' (%dx%d, hubs %s)' % (w, h, T); r = await pg.evaluate(B364_Q); print('B364', w, h, T, a['hd'], '->', r['hd'], 'low', r['low'], 'of', r['H'], 'mh', r['mh'])
+        check('B364 sideways: every widget ends inside the screen and under the top bar, linked or not' + z, r['n'] == a['n'] == 7 and not r['cut'] and not a['cut'] and 2 <= r['H'] - r['low'] <= 12 and 0 <= r['top'] - r['hd'] <= 12, [a, r])
+        check('B364 nothing inside a widget runs out at its bottom' + z, not r['out'], r['out'])
+        await pg.evaluate("onHubState('off')"); await pg.wait_for_timeout(1200); o = await pg.evaluate(B364_Q); check('B364 hubs off: still inside' + z, not o['cut'] and 2 <= o['H'] - o['low'] <= 12, o)
+        await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(700); await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(900); o = await pg.evaluate(B364_Q); check('B364 turned upright and back: still inside' + z, not o['cut'] and 2 <= o['H'] - o['low'] <= 12, o)
+        check('B364 no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
+async def b364_hold(b, w, h):
+    z = ' (%dx%d)' % (w, h); ctx, pg, _ = await b364_page(b, w, h, [30, 30, 31]); cdp = await ctx.new_cdp_session(pg)
+    T = lambda k, *p: cdp.send('Input.dispatchTouchEvent', {'type': k, 'touchPoints': [{'x': p[0], 'y': p[1], 'id': 1}] if p else []}); st = "[__t.rt.t[0],__t.rt.t[1],__t.rt.t[6]].map(Math.round)"
+    p = await pg.evaluate("(()=>{var r=document.querySelector('.bdw svg').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.height]})()"); a = await pg.evaluate(B364_Q)
+    await T('touchStart', p[0], p[1])
+    for m in (1, 2, 3): await T('touchMove', p[0] + 2 * m, p[1] - p[2] * .07 * m); await pg.wait_for_timeout(30)
+    await pg.wait_for_timeout(120); v0 = await pg.evaluate(st); await pg.add_style_tag(content='header .bar-in{padding-bottom:26px!important}'); await pg.wait_for_timeout(400); c = await pg.evaluate(B364_Q); await T('touchMove', p[0] + 6, p[1] - p[2] * .21); await pg.wait_for_timeout(100); v1 = await pg.evaluate(st)
+    g = "document.getElementById('boardGrid').offsetHeight"; hh = await pg.evaluate(g); await T('touchEnd'); await pg.wait_for_timeout(400); d = await pg.evaluate(B364_Q); h2 = await pg.evaluate(g)
+    check('B364 the bar grows while a finger drives: the power stays and the board keeps its size; it fits when the finger lifts' + z, any(v0) and v0 == v1 and c['hd'] > a['hd'] and hh > h2 and not d['cut'] and d['low'] <= d['H'], [v0, v1, a, c, d, hh, h2])
+    check('B364 hold: no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b364_side(b): await asyncio.gather(b364_side(b, 924, 413), b364_side(b, 873, 393))
+async def t_b364_side2(b): await asyncio.gather(b364_side(b, 690, 310), b364_side(b, 660, 300), b364_hold(b, 924, 413), b364_hold(b, 873, 393), b364_hold(b, 690, 310))
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

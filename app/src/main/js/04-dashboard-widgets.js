@@ -98,7 +98,7 @@
   function dashCell(){
     var par=bdGrid.parentElement, pw=(par&&par.clientWidth)||window.innerWidth;
     var hd=document.querySelector('header'), top=hd?hd.getBoundingClientRect().bottom:0;
-    DCELL.pw=Math.floor(pw);DCELL.ph=Math.floor(Math.max(150,window.innerHeight-top-12-(DG.k==='gp'?52:0)));
+    DCELL.top=Math.round(top);DCELL.pw=Math.floor(pw);DCELL.ph=Math.floor(Math.max(150,window.innerHeight-top-12-(DG.k==='gp'?52:0)));
     DCELL.w=DCELL.pw/DG.x;DCELL.h=DCELL.ph/DG.y;
   }
   function dashStyle(el,g){
@@ -2449,6 +2449,15 @@
     if(k!==dashLastK){dashLastK=k;syncLayout();return}
     if(dashOn()){dashFit();setTimeout(dashFit,250)}
   });
+  /* Build 364: with two or more LEGO/Mi hubs the top bar grows a little (a battery ring per hub with its kind under it) after the
+     sideways board was measured, so its last row ended below the screen. The board is measured again whenever the bar changes
+     height, but never while a finger is on the screen: a held control must not move. */
+  (function(){
+    var hd=document.querySelector('header'),due=0;if(!hd||!window.ResizeObserver) return;
+    function again(){due=0;if(!dashOn()||Math.round(hd.getBoundingClientRect().bottom)===DCELL.top) return;if(PVF.size){due=1;return}dashFit()}
+    new ResizeObserver(again).observe(hd);
+    ['pointerup','pointercancel','touchend','blur'].forEach(function(n){window.addEventListener(n,function(){if(due) setTimeout(again,0)},{passive:true})});
+  })();
   bdTypes.forEach(function(t){t[1].addEventListener('click',function(){bdBtn=BPRE[t[1].id]?t[1].id:null;bdSetKind(t[0])})});
   function bdPre(){return (bdBtn&&BPRE[bdBtn])||{}}
   bdMode.addEventListener('change',bdFill);

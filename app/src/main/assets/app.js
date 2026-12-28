@@ -7366,7 +7366,7 @@ try{
   function dashCell(){
     var par=bdGrid.parentElement, pw=(par&&par.clientWidth)||window.innerWidth;
     var hd=document.querySelector('header'), top=hd?hd.getBoundingClientRect().bottom:0;
-    DCELL.pw=Math.floor(pw);DCELL.ph=Math.floor(Math.max(150,window.innerHeight-top-12-(DG.k==='gp'?52:0)));
+    DCELL.top=Math.round(top);DCELL.pw=Math.floor(pw);DCELL.ph=Math.floor(Math.max(150,window.innerHeight-top-12-(DG.k==='gp'?52:0)));
     DCELL.w=DCELL.pw/DG.x;DCELL.h=DCELL.ph/DG.y;
   }
   function dashStyle(el,g){
@@ -9717,6 +9717,15 @@ try{
     if(k!==dashLastK){dashLastK=k;syncLayout();return}
     if(dashOn()){dashFit();setTimeout(dashFit,250)}
   });
+  /* Build 364: with two or more LEGO/Mi hubs the top bar grows a little (a battery ring per hub with its kind under it) after the
+     sideways board was measured, so its last row ended below the screen. The board is measured again whenever the bar changes
+     height, but never while a finger is on the screen: a held control must not move. */
+  (function(){
+    var hd=document.querySelector('header'),due=0;if(!hd||!window.ResizeObserver) return;
+    function again(){due=0;if(!dashOn()||Math.round(hd.getBoundingClientRect().bottom)===DCELL.top) return;if(PVF.size){due=1;return}dashFit()}
+    new ResizeObserver(again).observe(hd);
+    ['pointerup','pointercancel','touchend','blur'].forEach(function(n){window.addEventListener(n,function(){if(due) setTimeout(again,0)},{passive:true})});
+  })();
   bdTypes.forEach(function(t){t[1].addEventListener('click',function(){bdBtn=BPRE[t[1].id]?t[1].id:null;bdSetKind(t[0])})});
   function bdPre(){return (bdBtn&&BPRE[bdBtn])||{}}
   bdMode.addEventListener('change',bdFill);
@@ -13796,6 +13805,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:364,items:[["fix","Drive held sideways with two or three LEGO or Mi hubs: the lowest widgets are no longer cut off at the bottom. They fit the space under the top bar again when a hub joins or leaves, and never while your finger is on a control."]]},
     {b:363,items:[["better","Upright Drive: the board has no frame of its own, so every widget is wider. The padlock is in the top bar beside Record, and so is Tilt drive for a Mi hub. A program that shows its values gets a thin row above the widgets while it runs."],["better","Every row of choices looks like Eco, Normal, Sport on Home, and a page says its name once."],["better","Dark theme: a calm dark grey in place of the carbon weave. Light and Outdoor look as before."]]},
     {b:362,items:[["new","Programs: + New, Draw a route. Draw with one finger and it becomes drive and turn blocks that you can change. One square is 20 cm. Measure your model once first; distances and turns are estimates."],["fix","Light, Toggle, Gear and the other buttons on the board now feel a second finger while another finger drives."]]},
     {b:361,items:[["new","Programs: hold a block and tap Info. The example is now a whole little program of at least 5 blocks, drawn as real blocks, for all 98 kinds. It uses the motors of your own model."]]},

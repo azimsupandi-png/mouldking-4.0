@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:364,items:[["fix","Drive held sideways with two or three LEGO or Mi hubs: the lowest widgets are no longer cut off at the bottom. They fit the space under the top bar again when a hub joins or leaves, and never while your finger is on a control."]]},
     {b:363,items:[["better","Upright Drive: the board has no frame of its own, so every widget is wider. The padlock is in the top bar beside Record, and so is Tilt drive for a Mi hub. A program that shows its values gets a thin row above the widgets while it runs."],["better","Every row of choices looks like Eco, Normal, Sport on Home, and a page says its name once."],["better","Dark theme: a calm dark grey in place of the carbon weave. Light and Outdoor look as before."]]},
     {b:362,items:[["new","Programs: + New, Draw a route. Draw with one finger and it becomes drive and turn blocks that you can change. One square is 20 cm. Measure your model once first; distances and turns are estimates."],["fix","Light, Toggle, Gear and the other buttons on the board now feel a second finger while another finger drives."]]},
     {b:361,items:[["new","Programs: hold a block and tap Info. The example is now a whole little program of at least 5 blocks, drawn as real blocks, for all 98 kinds. It uses the motors of your own model."]]},
