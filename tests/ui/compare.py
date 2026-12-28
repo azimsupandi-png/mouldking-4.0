@@ -2,7 +2,7 @@
 Every page, and everything a tap on it opens (sheets, menus, the board, the block editor), is brought to the same state in both,
 with the same clock and no animation. Compared: every pixel, what a finger hits (a grid of 7 px over the whole screen), and how
 far each part scrolls. Any difference that is not in tests/ui/compare_allow.json is a fault.
-Hidden in both, because they show the running time: the frame log and the 60-second line of Link diagnostics.
+Hidden in both, because they show the running time: the frame log and the 60-second line of Link diagnostics, the signal lines on Home.
 With REST=1: Animations On next to Off in this build; REST=auto: next to Auto on a phone set to less motion (Azim, Dec 28 2026: Off showed the old cards).
 PREFS='{"hc":true}': both under that setting of the app.
 usage: OLD=<root of the build before> python tests/ui/compare.py <size> <dark|light> <off|mk|mi|c1|lego> [first letters of pages]"""
@@ -34,7 +34,7 @@ INIT = G['STUB'] + "localStorage.clear();localStorage.setItem('mk6v2'," + json.d
 MK6Bridge.orient=function(){};MK6Bridge.hallConfig=function(){};MK6Bridge.send=function(){};window.__hi=%s;MK6Bridge.hubInfo=function(){return JSON.stringify(__hi)};
 (function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647};if(window.crypto) crypto.getRandomValues=function(a){for(var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256);return a}})();
 window.open=function(){};HTMLAnchorElement.prototype.click=function(){};HTMLInputElement.prototype.showPicker=function(){};
-addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}.toast,#toast,#lkSpark path,#log{visibility:hidden!important}';document.head.appendChild(s)});
+addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}.toast,#toast,#lkSpark path,#log,.p2sig .well :is(path,polyline){visibility:hidden!important}';document.head.appendChild(s)});
 window.__q='button,a[href],input,select,textarea,summary,label,[role=button],[role=tab],[role=switch],[role=slider],[role=radio],[onclick],.bdw,.v2-mcard';
 window.__nm=function(e){return (e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/)[0]:''))+'['+((e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\\s+/g,' ').slice(0,22))+']'};
 window.__hits=function(){var o=[];for(var y=3;y<innerHeight;y+=7) for(var x=3;x<innerWidth;x+=7){var t=document.elementFromPoint(x,y);t=t&&t.closest(__q);o.push(t?__nm(t):'')}return o};
