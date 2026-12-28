@@ -41,7 +41,7 @@ W = 'Pandu segi empat, kemudian angkat lengan'
 # 1 the Claude app is not on the phone
 ask(); run("var t=document.getElementById('clW');t.value=%s;t.dispatchEvent(new Event('input',{bubbles:true}));'ok'" % json.dumps(W)); shot('emu-ask'); tap('.cl-b', 'Copy and open Claude', 4); a = top(); shot('emu-web')
 check('no Claude app: another app (the browser) gets the website, MK6 does not crash', PK not in a and a != '', a); check('MK6 is still alive', sh('pidof', PK).strip() != '')
-L = subprocess.run(['adb', 'logcat', '-d'], capture_output=True, text=True).stdout; check('it is the address of Claude', 'claude.ai/new' in L, [x for x in L.splitlines() if 'act=android.intent.action.VIEW' in x][-3:])
+L = subprocess.run(['adb', 'logcat', '-d'], capture_output=True, text=True).stdout; check('it is the address of Claude', 'dat=https://claude.ai/' in L, [x for x in L.splitlines() if 'act=android.intent.action.VIEW' in x][-3:])
 start(False); a = run("[document.getElementById('clW')&&document.getElementById('clW').value,MK6Bridge.clipRead().length,MK6Bridge.clipRead().slice(-%d)].join('|')" % len(W)) or ''; check('back in MK6: the sheet and the wish are still there, the text is on the clipboard', a.startswith(W) and a.endswith(W) and int(a.split('|')[1]) > 2500, a)
 # 2 the Claude app is on the phone; Android closes MK6 behind it
 subprocess.run(['adb', 'install', '-r', STUB], capture_output=True); tap('.cl-b', 'Copy and open Claude', 6); a = top(); check('with the Claude app: that app opens', CL + '/' in a, a)
