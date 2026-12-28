@@ -31,7 +31,7 @@ def promise():
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a == ['367']:
-        subprocess.check_call(['git', 'checkout', '-q', 'pre-367-r188', '--', 'app', 'BUILD', 'tests/ui/test_ui.py']); import json; sys.path.insert(0, 'tools'); import gate
+        subprocess.check_call(['git', 'checkout', '-q', 'pre-367-r188', '--', 'app', 'BUILD']); import json; sys.path.insert(0, 'tools'); import gate
         it = [dict(news=t, yes='proof run: build 367 as it was', bug='366-turn') for _, k, t in gate.new_items(gate.changes(open(J + '09-extras.js', encoding='utf-8').read()), 366)]
         json.dump({'build': 367, 'items': it}, open('release/plan.json', 'w')); sys.exit()
     if a == ['promise']: promise()
