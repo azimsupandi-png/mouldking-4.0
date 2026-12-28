@@ -8,7 +8,7 @@ of them: it can't see the screen. What it looks at:
   parts      app.js is the joined app/src/main/js parts
   syntax     app.js, the scripts in index.html, and every JS and Python file in tests, sketch and tools
   css        no CSS class the app's scripts still use was dropped since the build before (names made in JS, like pkx-, too)
-  protocol   the hub protocol tests (Java), the same list as .github/workflows/pre-release.yml
+  protocol   the hub protocol tests (Java), tests/jvm/run.sh
   programs   tests/prog/*.js, on builds that have them
 
 Exit code: 0 all passed, 1 something failed, 2 nothing failed but a part could not be checked (a tool is missing).
@@ -141,26 +141,10 @@ def c_css():
 
 
 def c_protocol():
-    wf = '.github/workflows/pre-release.yml'
-    text = read(wf) if os.path.exists(wf) else ''
-    src = [p for p in dict.fromkeys(re.findall(r'app/src/main/java/\S+?\.java', text))]
-    tests = list(dict.fromkeys(re.findall(r'java -cp \S+ (com\.\S+)', text)))
-    if not src or not tests:
-        raise Skip('no protocol test list found in ' + wf)
     need('javac')
     need('java')
-    out = os.path.join(TMP, 'jvm')
-    os.mkdir(out)
-    code, log = run('javac', '-encoding', 'UTF-8', '-nowarn', '-d', out, *glob.glob('tests/jvm/**/*.java', recursive=True), *src)
-    if code:
-        return ['Java does not compile: ' + ' | '.join(re.findall(r'^\S+\.java:\d+: error: .*', log, re.M)[:5] or [log[-400:]])]
-    bad = []
-    with cf.ThreadPoolExecutor(4) as ex:
-        for t, (code, log) in zip(tests, ex.map(lambda t: run('java', '-cp', out, t), tests)):
-            if code:
-                lines = [l for l in log.splitlines() if re.search(r'FAIL|Error|Exception', l)]
-                bad.append('%s: %s' % (t.split('.')[-1], ' | '.join(lines[:4]) or log[-300:]))
-    return bad
+    code, log = run('bash', 'tests/jvm/run.sh')
+    return ['tests/jvm/run.sh: ' + (' | '.join([l for l in log.splitlines() if re.search(r'FAIL|rror|Exception', l)][:5]) or log[-300:])] if code else []
 
 
 def c_programs():

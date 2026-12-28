@@ -1,0 +1,32 @@
+# How a build of MK6 Console gets out
+
+One way only: Actions > **Publish gate and pre-release** (`.github/workflows/pre-release.yml`), by hand on the work branch. It builds the
+APK, tests what is inside that APK next to the last build the owner accepted, and publishes that same file only when every result is
+there and green. `trial` does all of it without publishing. Each release page then says what was promised, what was checked and what was not.
+
+| File | What it holds |
+|---|---|
+| `plan.json` | This build: every line of What's new since the build before with the owner's yes, in the owner's words; `looks`, the differences that are meant; `retired`, a test or promise that goes, with a yes; `not_checked`, what this build could not have checked |
+| `bugs.json` | Every bug the owner reported: what was said, the cause, and the tests that keep it away. Nothing is ever taken out |
+| `rejected.json` | Builds the owner turned down. The next build is measured against the one before them |
+
+## What refuses a build
+1. **plan**: something in What's new without a yes, a fix without its bug, an older promise or a test that disappeared.
+2. **ui, code**: all UI tests, hub protocol, memory leak, programs, spacing. Every bug fixed now has a test that fails on the build before.
+   The build before's own tests still pass if they were changed since.
+3. **compare**: every page, sheet and menu next to the build before: pixels, what a finger hits, scrolling. 6 sizes, 5 kinds of hub, Dark, Light,
+   Outdoor, colour-blind; and Animations On next to Off and Auto.
+4. **audit**: every page at every size: errors, things past the edge, lists that update late.
+5. **phone** (Android 11 emulator): the phone turned, a 3 MB backup, ordinary driving next to the build before, Ask Claude with the real clipboard.
+
+A test that fails runs once more by itself; one that passes only then is named on the release page.
+
+## For a new build
+1. Raise `BUILD`, write the What's new entry, and fill `plan.json` (empty `items`, `looks`, `retired` and `not_checked` first).
+2. A bug: write its test first and see it fail on the build before (`python3 tests/ui/gate_ui.py --only t_name --app <copy of the build before>`),
+   then fix it, everywhere the same cause can be. Add it to `bugs.json`.
+3. `python3 tools/quick_check.py` and `python3 tools/gate.py plan`, push, run the workflow with `trial`.
+4. Look at the pictures of every difference it found. Not meant: fix the app. Meant: add it to `looks` with the item it belongs to.
+5. Run it without `trial`.
+
+Never weaken a check to get a build out. Proof that the gate works: run it with `fault` = `all`, `367` or `promise` (tests/gate_faults.py).

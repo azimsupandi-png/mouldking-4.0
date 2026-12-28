@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""The publish gate of MK6 Console (release/README.md). .github/workflows/pre-release.yml runs these steps; none of them can be skipped.
+
+  python3 tools/gate.py plan            does this build say what it changes, with the owner's yes, and does it keep every promise and test? (also before a push)
+  python3 tools/gate.py base            tag of the build it is measured against: the last pre-release that the owner did not reject
+  python3 tools/gate.py compare 3/12    its share of the side-by-side runs     (OLD=<build before>)
+  python3 tools/gate.py bugproof        every bug fixed here has a test that fails on the build before (OLD=)
+  python3 tools/gate.py oldtests        the build before's tests that were changed since, as they were (OLD=)
+  python3 tools/gate.py audit A B       new faults in the check of every page: A = the build before, B = this one
+  python3 tools/gate.py drive A B       ordinary driving on the emulator, same two
+  python3 tools/gate.py verdict DIR     every result is there, green and about this very APK; writes the report
+Exit code 0 = go on, 1 = refused."""
+import glob, hashlib, json, os, re, subprocess, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.path.insert(0, 'tests/ui')
+import gate_ui
+UI_PARTS, CMP_PARTS = 8, 12
+P3 = ['home,drive,models,settings,tpl,medit,m-ch,h-prob', 'h-help,h-wire,h-cal,h-wck,h-diag,h-hubs,d-rec,d-qa', 'd-seq,m-tilt,m-pad,s-disp,s-saf,s-snd,s-hub,s-vib,s-bat,s-abt,safety,backup']
+
+
+def runs():
+    """(size theme hub, pages, settings of the app, REST: this build with itself, Animations On next to Off or Auto; weight)"""
+    r = [(x, p, '', '', 3) for x in ('oppo dark mi', 'oppo dark off', 'oppo light mk', 'oppo dark lego', 'oppo light c1', 'redmi dark mk', 'redmi light mi', 'redmi dark c1', 'redmi light off', 'redmi light lego',
+         'narrow dark mi', 'narrow light off', 'narrow dark lego') for p in P3]
+    r += [(x, '', '', '', 2) for x in ('oppo-side dark mi', 'oppo-side light lego', 'oppo-side dark off', 'redmi-side light mi', 'redmi-side dark mk', 'redmi-side dark c1', 'narrow-side dark mi', 'narrow-side light off')]
+    r += [('oppo dark mi', '', s, '', 3) for s in ('{"hc":true}', '{"cb":true,"font":"sys"}')] + [('oppo-side dark mi', '', '{"hc":true}', '', 1)]
+    r += [(x, '', '', '1', 2) for x in ('oppo dark mk', 'redmi light mi', 'narrow dark lego', 'oppo-side dark mi', 'redmi-side light off')] + [('oppo dark mi', 'home,drive,models,d-seq', '', 'auto', 1)]
+    return r
+
+
+def sh(*c): return subprocess.run(c, capture_output=True, text=True)
+def show(ref, path):
+    r = sh('git', 'show', ref + ':' + path); return r.stdout if r.returncode == 0 else None
+def load(path, d): return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else d
+def build(): return int(open('BUILD').read())
+def tags(): return sorted((int(m.group(1)), int(m.group(2)), t) for t in sh('git', 'tag').stdout.split() for m in [re.fullmatch(r'pre-(\d+)-r(\d+)', t)] if m)
+def base():
+    no = {int(k) for k in load('release/rejected.json', {})}; t = [x for x in tags() if x[0] < build() and x[0] not in no]
+    if not t: sys.exit('no build to measure against: fetch the tags first (git fetch --tags)')
+    return t[-1]
+
+
+def changes(src):
+    """the What's new list: [{'b': 367, 'items': [['fix', 'text'], ...]}, ...]"""
+    js = r"""const s=require('fs').readFileSync(0,'utf8');const j=s.indexOf('[',s.indexOf('var CHANGES='));let d=0,k=j,q=null;for(;k<s.length;k++){const c=s[k];if(q){if(c==='\\')k++;else if(c===q)q=null;continue}
+      if(c==="'"||c==='"'||c==='`'){q=c;continue}if(c==='[')d++;if(c===']'&&!--d)break}console.log(JSON.stringify(eval(s.slice(j,k+1))))"""
+    r = subprocess.run(['node', '-e', js], input=src, capture_output=True, text=True)
+    if r.returncode: sys.exit("What's new could not be read: " + r.stderr[-300:])
+    return json.loads(r.stdout)
+
+
+JS = 'app/src/main/js/09-extras.js'
+def new_items(cur, b): return [(e['b'], k, t) for e in cur if b < e['b'] <= build() for k, t in e['items']]
+
+
+def plan(quiet=False):
+    """-> list of reasons to refuse"""
+    bad = []; no = bad.append; B = build(); b, _, tag = base(); cur = changes(open(JS, encoding='utf-8').read()); old = changes(show(tag, JS)); pl = load('release/plan.json', None); bugs = load('release/bugs.json', [])
+    if not pl: return ['release/plan.json is missing']
+    if pl.get('build') != B: no('release/plan.json is for build %s, the file BUILD says %d' % (pl.get('build'), B))
+    if not cur or cur[0]['b'] != B: no("the first entry of What's new is build %s, not %d" % (cur and cur[0]['b'], B))
+    if not os.environ.get('TRIAL') and [t for t in tags() if t[0] >= B]: no('build %d is out already, or a higher one: raise BUILD' % B)
+    # 1 only what the owner agreed to
+    its = new_items(cur, b); used = set()
+    for n, k, t in its:
+        m = [i for i, x in enumerate(pl.get('items', [])) if x.get('news') and t.startswith(x['news'])]
+        if not m: no("What's new of build %d says «%s», but release/plan.json has no yes of the owner for it" % (n, t[:90])); continue
+        used.add(m[0]); x = pl['items'][m[0]]
+        if len(x.get('yes', '')) < 12: no('«%s»: write the owner\'s own words and the day in "yes"' % t[:60])
+        if k == 'fix':
+            g = [y for y in bugs if y['id'] == x.get('bug')]
+            if not g: no('«%s» is a fix: name its bug from release/bugs.json in "bug"' % t[:60])
+            elif not b < g[0].get('fixed', 0) <= B: no('bug %s: "fixed" has to be the build that fixes it' % g[0]['id'])
+    for i, x in enumerate(pl.get('items', [])):
+        if i not in used: no("release/plan.json has «%s», which What's new does not say" % x.get('news', '?')[:80])
+    # 2 every bug is a test, for good
+    names, listed = set(), set()
+    for f in gate_ui.FILES:
+        p = os.path.join('tests/ui', f)
+        if os.path.exists(p): t, l, _ = gate_ui.load(p); names |= set(t); listed |= set(l)
+    if names - listed: no('tests that nothing runs: ' + ', '.join(sorted(names - listed)))
+    for y in bugs:
+        if not all(y.get(k) for k in ('id', 'said', 'cause', 'fixed', 'tests')): no('release/bugs.json: %s is not complete (id, said, cause, fixed, tests)' % y.get('id', y)); continue
+        for t in y['tests']:
+            if not (t in listed if t.startswith('t_') else os.path.exists(t.split()[0])): no('bug %s: its test %s is not there' % (y['id'], t))
+    was = json.loads(show(tag, 'release/bugs.json') or '[]')
+    for y in was:
+        z = [x for x in bugs if x['id'] == y['id']]
+        if not z or set(y['tests']) - set(z[0]['tests']): no('bug %s, or one of its tests, was taken out of release/bugs.json' % y['id'])
+    # 3 no promise and no test goes without a yes
+    gone = pl.get('retired', []); ok = lambda s: any(re.search(x['match'], s) and len(x.get('yes', '')) >= 12 for x in gone)
+    now = {e['b']: e['items'] for e in cur}
+    for e in old:
+        for it in e['items']:
+            if it not in now.get(e['b'], []) and not ok('news %d %s' % (e['b'], it[1])): no("What's new of build %d lost or changed «%s»" % (e['b'], it[1][:80]))
+    for p in sh('git', 'ls-tree', '-r', '--name-only', tag, 'tests/jvm', 'tests/prog', 'tests/emu', 'tests/ui').stdout.split():
+        if not os.path.exists(p) and not re.search(r'/(shot|probe|perf|what_moves|same_look|run_some)[\w.]*\.py$', p) and not ok('file ' + p): no('test file %s was removed' % p)
+    # 4 differences that are meant
+    for x in pl.get('looks', []):
+        m = x.get('match', '')
+        if not re.match(r'\^?\(?(LOOK|TAP|SCROLL|PARTS|DRIVE|AUDIT)', m) or re.search(m, m.lstrip('^(').split()[0].rstrip('|') + ' | zz | zz'): no('looks: «%s» allows too much. Start with LOOK, TAP, SCROLL, PARTS, DRIVE or AUDIT and name the page' % m)
+        if not any(x.get('news') and i.get('news', '').startswith(x['news']) for i in pl.get('items', [])): no('looks: «%s» has to name the item of the plan ("news") that it belongs to' % m)
+    if not quiet:
+        print('build %d, measured against %s; %d promises, %d bugs on the list, %d differences meant' % (B, tag, len(its), len(bugs), len(pl.get('looks', []))))
+        for x in bad: print('REFUSED: ' + x)
+    return bad
+
+
+def allow():  # compare.py reads the differences that are meant from here
+    json.dump([{'match': x['match']} for x in load('release/plan.json', {}).get('looks', [])], open('tests/ui/compare_allow.json', 'w'))
+
+
+def compare(part):
+    allow(); k, n = map(int, part.split('/')); bins = [[0, []] for _ in range(n)]
+    for r in sorted(runs(), key=lambda x: -x[4]): m = min(bins, key=lambda x: x[0]); m[0] += r[4]; m[1].append(r)
+    out = []; red = 0
+    for spec, pages, prefs, twin, _ in bins[k - 1][1]:
+        env = dict(os.environ, PAR='4', PREFS=prefs, REST=twin, MAXB=os.environ.get('MAXB') or ('8' if twin else '20' if prefs else '60'), OUT=os.environ.get('OUT', '/tmp/shots'))
+        r = subprocess.run([sys.executable, 'tests/ui/compare.py'] + spec.split() + ([pages] if pages else []), env=env, capture_output=True, text=True)
+        sums = re.findall(r'^SUM .*', r.stdout, re.M); done = re.search(r'^COMPARED \S+ (\d+) screens.*?(\d+) allowed', r.stdout, re.M); good = r.returncode == 0 and done
+        what = ' '.join([spec, pages[:18], prefs, twin and 'Animations ' + {'1': 'Off', 'auto': 'Auto'}[twin]]).strip(); red += not good
+        print('%s %s: %s' % ('ok  ' if good else 'FAIL', what, done.group(0) if done else 'did not finish: ' + (r.stderr or r.stdout)[-600:]), flush=True)
+        if not good: print('\n'.join(re.findall(r'^DIFF .*', r.stdout, re.M)[:25] + ['  ' + s for s in sums[:25]])[:9000], flush=True)
+        out.append({'run': what, 'ok': bool(good), 'screens': int(done.group(1)) if done else 0, 'allowed': int(done.group(2)) if done else 0, 'faults': [s[:260] for s in sums]})
+    return result('compare-%d' % k, not red, runs=out, screens=sum(x['screens'] for x in out))
+
+
+def bugproof():
+    """bugs fixed since the build before: their test must fail there. The emulator proves its own (tests/emu/gate.sh)."""
+    b = base()[0]; bugs = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > b]; ui = sorted({t for y in bugs for t in y['tests'] if t.startswith('t_')}); r = {}
+    if ui:
+        subprocess.run([sys.executable, 'tests/ui/gate_ui.py', '--only', ','.join(ui), '--app', os.environ['OLD'], '--json', '/tmp/proof.json']); r = load('/tmp/proof.json', {'tests': {}})['tests']
+    bad = []
+    for y in bugs:
+        t = [x for x in y['tests'] if x.startswith('t_')]; red = [x for x in t if any(not n.endswith(' ran') for n, _ in r.get(x, {}).get('fail', []))]
+        if t and not red and not [x for x in y['tests'] if x.startswith('tests/emu')]: bad.append('%s: %s passes on the build before too, so it does not show the bug' % (y['id'], ', '.join(t)))
+        print(('proved ' if red else 'emulator ' if not t else 'NOT PROVED ') + y['id'], red)
+    for x in bad: print('REFUSED: ' + x)
+    return result('bugproof', not bad, bugs=[y['id'] for y in bugs], faults=bad)
+
+
+def oldtests():
+    """the build before's own tests, as they were: those that were changed or removed since still have to pass here, or carry a yes in "retired" (test t_name)"""
+    o = os.path.join(os.environ['OLD'], 'tests/ui/test_ui.py'); new = [os.path.join('tests/ui', f) for f in gate_ui.FILES]; n = []
+    for f in (o, o.replace('test_ui.py', 'test_bugs.py')):
+        if os.path.exists(f): n += gate_ui.changed(f, new)
+    n = [t for t in n if not any(re.search(x['match'], 'test ' + t) and len(x.get('yes', '')) >= 12 for x in load('release/plan.json', {}).get('retired', []))]
+    print('%d tests changed or removed since %s: %s' % (len(n), base()[2], ', '.join(n) or 'none'))
+    return subprocess.run([sys.executable, 'tests/ui/gate_ui.py', '--old', o, '--only', ','.join(n), '--res', 'oldtests']).returncode if n else result('oldtests', True)
+
+
+def seen(path): return open(path, encoding='utf-8', errors='replace').read()
+def judge(name, a, c, kind, extra):
+    """faults only this build has, less those that are meant"""
+    al = [x['match'] for x in load('release/plan.json', {}).get('looks', [])]; fresh = [x for x in c if x not in a and not any(re.search(m, '%s | %s' % (kind, x)) for m in al)]; both = [x for x in c if x in a]
+    for x in fresh: print('REFUSED: %s | %s' % (kind, x))
+    for x in both: print('known, in the build before too: ' + x)
+    return result(name, not fresh and not extra, faults=fresh + extra, known=both)
+
+
+def audit(a, c):
+    def f(p):
+        o = []
+        for l in re.findall(r'^AUD (.*)', seen(p), re.M):
+            if re.search(r"over: \[[^\]]|errs: \[[^\]]|NO \+|FAILED|no menu|late: \[[^\]]", l): o.append(re.sub(r'@-?\d+--?\d+', '', l)[:260])
+        return o
+    n = len(re.findall(r'^AUD ', seen(c), re.M)); m = len(re.findall(r'^AUD ', seen(a), re.M)); short = [] if n >= m > 50 else ['only %d of %d checks were made' % (n, m)]
+    for x in short: print('REFUSED: ' + x)
+    return judge('audit-' + os.environ.get('AUD_LAY', 'all').split(',')[0], f(a), f(c), 'AUDIT', short)
+
+
+def drive(a, c):
+    """the USE lines of tests/emu/use368.py, without their times: which way the screen went, and which way the motor was driven"""
+    def f(p):
+        o = {}
+        for l in re.findall(r'^USE (?!start|pad)(.*)', seen(p), re.M):
+            m = re.match(r'(.*?) (\[\[\[.*)$', l)
+            if not m: o[l.split(' [')[0].split(' c0=')[0]] = re.sub(r'c0=-?\d+', '', l); continue
+            try: d = json.loads(m.group(2))
+            except ValueError: continue
+            way = []; pw = []
+            for _, side, v in d[0]:
+                if not way or way[-1] != side: way.append(side)
+                z = 1 if v > 20 else -1 if v < -20 else 0
+                if z and z not in pw: pw.append(z)
+            o[m.group(1)] = 'screen %s; motor %s; ends %s' % ('>'.join(way), pw or 'still', d[1:-1])
+        return o
+    A, C = f(a), f(c); lost = [] if len(C) >= len(A) > 5 else ['the drive did not finish: %d of %d parts' % (len(C), len(A))]
+    if C.get('crash', '').endswith('True'): lost.append('the app crashed')
+    for x in lost: print('REFUSED: ' + x)
+    return judge('drive', ['%s | %s' % x for x in A.items()], ['%s | %s' % x for x in C.items()], 'DRIVE', lost)
+
+
+def result(name, good, **more):
+    os.makedirs('/tmp/res', exist_ok=True); json.dump(dict(name=name, ok=bool(good), apk=os.environ.get('APK_SHA', ''), **more), open('/tmp/res/%s.json' % name, 'w'), ensure_ascii=False); return 0 if good else 1
+
+
+NEED = ['plan', 'jvm', 'leak', 'programs', 'gaps', 'oldtests', 'bugproof', 'audit-oppo-port', 'audit-redmi-port', 'audit-narrow-port', 'turn', 'backup', 'drive', 'claude'] + ['ui-%d' % i for i in range(1, UI_PARTS + 1)] + ['compare-%d' % i for i in range(1, CMP_PARTS + 1)]
+NAMES = {'plan': 'Janji dan persetujuan', 'jvm': 'Protokol hub', 'leak': 'Kebocoran memori', 'programs': 'Program blok', 'gaps': 'Jarak pada setiap page', 'oldtests': 'Ujian build lama pada build ini', 'bugproof': 'Ujian bug terbukti gagal pada build lama',
+         'audit': 'Semakan setiap page, setiap saiz', 'turn': 'Telefon diputar (emulator)', 'backup': 'Backup 3 MB (emulator)', 'drive': 'Memandu biasa (emulator)', 'claude': 'Ask Claude, salin dan tampal (emulator)', 'ui': 'Ujian UI', 'compare': 'Setiap page dibandingkan dengan build lama'}
+
+
+def verdict(d):
+    B = build(); tag = base()[2]; apk = hashlib.sha256(open(os.environ['APK'], 'rb').read()).hexdigest() if os.environ.get('APK') else os.environ.get('APK_SHA', ''); R = {}
+    for f in glob.glob(d + '/**/*.json', recursive=True): x = json.load(open(f)); R[x['name']] = x
+    why = []; groups = {}
+    for n in NEED:
+        x = R.get(n); g = re.sub(r'-.*', '', n); s = 'tiada hasil' if not x else 'APK lain' if x['apk'] != apk else '' if x['ok'] else 'GAGAL'; groups.setdefault(g, []).append(s)
+        if s: why += ['%s: %s' % (n, s)] + ['    ' + str(y) for r in [x or {}] for y in (r.get('faults') or [z for q in r.get('runs', []) if not q['ok'] for z in [q['run']] + q['faults'][:6]])[:30]]
+    pl = load('release/plan.json', {}); cur = changes(open(JS, encoding='utf-8').read()); shaky = [t for x in R.values() for t in x.get('shaky', [])]; known = sorted({k for x in R.values() for k in x.get('known', []) if 'audit' in x['name']})
+    checks = sum(x.get('checks', 0) for n, x in R.items() if n.startswith('ui')); screens = sum(x.get('screens', 0) for x in R.values()); bug = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > base()[0]]
+    o = ['**Build %d %s.** Diukur dengan %s.' % (B, 'DITOLAK' if why else 'lulus semua sekatan', tag), '', '## Janji build ini'] + ['- %s' % t for _, _, t in new_items(cur, base()[0])]
+    o += ['', '## Yang diuji'] + ['- %s %s%s' % ('❌' if any(s) else '✅', NAMES[g], {'ui': ': %d semakan' % checks, 'compare': ': %d skrin' % screens}.get(g, '')) for g, s in groups.items()]
+    o += ['', '## Pepijat yang dibaiki, kini ujian kekal'] + ['- %s' % y['said'] for y in bug] if bug else []
+    o += ['', '## Belum diuji'] + ['- ' + x for x in ['Hub sebenar, motor, servo dan sensor', 'Telefon sebenar: rasa sentuhan, getaran, Bluetooth, dan Android selain versi 11', 'Text size Small dan Large pada setiap page'] + pl.get('not_checked', [])]
+    if known: o += ['', '## Kelemahan lama yang masih ada'] + ['- `%s`' % k for k in known]
+    if shaky: o += ['', '## Lulus pada cubaan kedua sahaja', '- ' + ', '.join(sorted(shaky))]
+    if why: o += ['', '## Sebab ditolak', '```'] + why + ['```']
+    t = '\n'.join(o) + '\n'; open('/tmp/report.md', 'w', encoding='utf-8').write(t); print(t)
+    if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8').write(t)
+    return 1 if why else 0
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:] or ['plan']
+    if a[0] == 'base': print(base()[2])
+    elif a[0] == 'plan': bad = plan(); sys.exit(result('plan', not bad, faults=bad))
+    elif a[0] == 'result': sys.exit(result(a[1], a[2] == '0', faults=[] if a[2] == '0' else ['exit code ' + a[2]]))
+    else: sys.exit({'compare': compare, 'bugproof': bugproof, 'oldtests': oldtests, 'audit': audit, 'drive': drive, 'verdict': verdict}[a[0]](*a[1:]))

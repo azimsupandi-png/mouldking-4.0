@@ -1,143 +1,182 @@
-name: Pre-release APK (work branch)
+name: Publish gate and pre-release
 
-# A test build from a work branch: the same tests as main, then an APK published as a pre-release of this repo only.
-# It does not touch the "latest" release or the public update feed (mk6-console-releases), so phones are not offered it.
+# The only way a build of MK6 Console gets out (release/README.md). Run it by hand on the work branch.
+# It builds the APK first, tests what is inside that very APK against the build before, and publishes that same file only when
+# every result is there and green. trial: everything except publishing. "latest" and the public update feed are never touched.
 on:
-  push:
-    branches: [widgets-263, opencrown-268, claude/project-thread-sdbq6g, claude/project-thread-j1ezmv, claude/project-thread-l2g8pw, claude/project-thread-5gugd7, claude/project-thread-e2s6im, claude/project-thread-uq0low, claude/project-thread-lqd1fz]
-    # sketches and picture scripts only: no APK, no release
-    paths-ignore: ['sketch/**', 'tests/ui/shot_*.py', '.github/workflows/**', 'tests/uiux340/**']
   workflow_dispatch:
+    inputs:
+      trial:
+        description: 'Trial: check only, publish nothing'
+        type: boolean
+        default: false
+      fault:
+        description: 'Proof: put old bugs back first (tests/gate_faults.py), for example all. Never publishes'
+        type: string
+        default: ''
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}-${{ (inputs.trial || inputs.fault) && github.run_id || 'publish' }}
+  cancel-in-progress: true
+
+env:
+  TRIAL: ${{ (inputs.trial || inputs.fault) && '1' || '' }}
+  FAULT: ${{ inputs.fault }}
 
 jobs:
-  test:
+  apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      sha: ${{ steps.pack.outputs.sha }}
     steps:
       - uses: actions/checkout@v5
-
+        with: {fetch-depth: 0, fetch-tags: true}
+      - if: inputs.fault
+        run: python3 tests/gate_faults.py $FAULT
       - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Safety watchdog, BLE advertiser and protocol tests (JVM, stubbed Android)
-        run: |
-          mkdir -p build/jvmtest
-          javac -d build/jvmtest $(find tests/jvm -name '*.java') \
-            app/src/main/java/com/azimsupandi/mk6console/Mk6Advertiser.java \
-            app/src/main/java/com/azimsupandi/mk6console/Mk6Crypt.java \
-            app/src/main/java/com/azimsupandi/mk6console/ConnLog.java \
-            app/src/main/java/com/azimsupandi/mk6console/HallProtocol.java \
-            app/src/main/java/com/azimsupandi/mk6console/HubSpec.java \
-            app/src/main/java/com/azimsupandi/mk6console/CrashGuard.java \
-            app/src/main/java/com/azimsupandi/mk6console/HallQueue.java \
-            app/src/main/java/com/azimsupandi/mk6console/OtherSenderCheck.java \
-            app/src/main/java/com/azimsupandi/mk6console/HallRetry.java \
-            app/src/main/java/com/azimsupandi/mk6console/HallPosAsk.java \
-            app/src/main/java/com/azimsupandi/mk6console/LegoProtocol.java \
-            app/src/main/java/com/azimsupandi/mk6console/HapticGate.java \
-            app/src/main/java/com/azimsupandi/mk6console/MiProtocol.java
-          java -cp build/jvmtest com.azimsupandi.mk6console.Mk6AdvertiserTest
-          java -cp build/jvmtest com.azimsupandi.mk6console.ProtocolTest
-          java -cp build/jvmtest com.azimsupandi.mk6console.HubTest
-          java -cp build/jvmtest com.azimsupandi.mk6console.SafetyTest
-          java -cp build/jvmtest com.azimsupandi.mk6console.OtherSenderCheckTest
-          java -cp build/jvmtest com.azimsupandi.mk6console.LegoTest
-          java -cp build/jvmtest com.azimsupandi.mk6console.MiTest
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-
-      - name: Install Playwright (Chromium)
-        run: |
-          pip install playwright
-          python -m playwright install --with-deps chromium
-
-      - name: app.js matches its parts (app/src/main/js)
-        run: python3 tools/join_js.py --check
-
-      - name: Page memory-leak test (switch screens 30 rounds; heap, DOM nodes, listeners, timers stay level)
-        run: python tests/ui/test_leak.py
-
-  # Every UI test, in 8 parts side by side; the APK is built only when all of them pass.
-  ui:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        part: ['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8']
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-
-      - name: Install Playwright (Chromium)
-        run: |
-          pip install playwright
-          python -m playwright install --with-deps chromium
-
-      # Once, on the minified app.js (what the APK ships); the plain run found nothing the minified run missed.
-      - name: UI tests on the minified app.js (fake Android bridge - clicks, hold, idle, graphics, sharing, 360 px)
-        run: |
-          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
-          MK6_MIN=1 MK6_PART=${{ matrix.part }} python tests/ui/test_ui.py
-
-  build:
-    needs: [test, ui]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-
+        with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v5
-
       - uses: actions/setup-node@v5
-        with:
-          node-version: '20'
+        with: {node-version: '20'}
+      - name: Quick check
+        run: python3 tools/quick_check.py
+      - name: The plan of this build (what it promises, the owner's yes, bugs and their tests, older promises)
+        id: plan
+        continue-on-error: true
+        run: python3 tools/gate.py plan
+      - name: Build the APK
+        run: |
+          mkdir -p /tmp/pack/res /tmp/debug && git worktree add -q /tmp/old "$(python3 tools/gate.py base)"
+          (cd /tmp/old && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk /tmp/debug/base.apk)
+          chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk /tmp/debug/new.apk
+          # a stand-in for the Claude app: this same app under that name, only for the emulator, never published
+          sed -i "s/applicationId 'com.azimsupandi.mk6console'/applicationId 'com.anthropic.claude'/" app/build.gradle && ./gradlew --no-daemon -q assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk /tmp/debug/stub.apk && git checkout -q app/build.gradle
+          npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
+          python3 tools/min_html.py
+          ./gradlew --no-daemon -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk /tmp/pack/MK6-Console.apk
+      - name: The APK itself, version, signature, and the build before as it was published
+        id: pack
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          cd /tmp/pack; T=$(cd $GITHUB_WORKSPACE && python3 tools/gate.py base); gh release download "$T" -R $GITHUB_REPOSITORY -p '*.apk' -O base.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); B=$(tr -d '[:space:]' < $GITHUB_WORKSPACE/BUILD)
+          $BT/aapt2 dump badging MK6-Console.apk | grep -q "versionCode='$((300 + B))'" || { echo "REFUSED: the APK does not carry build $B"; exit 1; }
+          s() { $BT/apksigner verify --print-certs $1 | grep -m1 'SHA-256'; }; [ -n "$(s base.apk)" ] && [ "$(s base.apk)" = "$(s MK6-Console.apk)" ] || { echo "REFUSED: another signature, phones could not update"; exit 1; }
+          for x in base MK6-Console; do mkdir a-$x && unzip -q $x.apk 'assets/*' -d a-$x; done
+          S=$(sha256sum MK6-Console.apk | cut -d' ' -f1); echo "sha=$S" >> "$GITHUB_OUTPUT"
+          cd $GITHUB_WORKSPACE; APK_SHA=$S python3 tools/gate.py plan || true; cp /tmp/res/plan.json /tmp/pack/res/
+      - uses: actions/upload-artifact@v4
+        with: {name: pack, path: /tmp/pack}
+      - uses: actions/upload-artifact@v4
+        with: {name: debug, path: /tmp/debug}
+      - name: Refused at once when the plan is not right
+        if: steps.plan.outcome == 'failure'
+        run: python3 tools/gate.py plan
 
-      - name: Build number (file BUILD; the app's version is 300 + build)
+  # One line per job: what it runs. Each leaves its results in /tmp/res; the last job wants all of them.
+  check:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [ui 1, ui 2, ui 3, ui 4, ui 5, ui 6, ui 7, ui 8, compare 1, compare 2, compare 3, compare 4, compare 5, compare 6, compare 7, compare 8, compare 9, compare 10, compare 11, compare 12,
+              audit oppo, audit redmi, audit narrow, code]
+    env:
+      APK_SHA: ${{ needs.apk.outputs.sha }}
+      OLD: /tmp/old
+      MK6_MIN: 1
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0, fetch-tags: true}
+      - if: inputs.fault
+        run: python3 tests/gate_faults.py $FAULT
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with: {name: pack, path: /tmp/pack}
+      - name: Two copies of the app, each with the files of its own published APK
+        run: |
+          pip install -q playwright pillow && python -m playwright install --with-deps chromium >/dev/null
+          git worktree add -q /tmp/old "$(python3 tools/gate.py base)"
+          cp -r /tmp/pack/a-base/assets/. /tmp/old/app/src/main/assets/; cp -r /tmp/pack/a-MK6-Console/assets/. app/src/main/assets/
+      - name: Check
+        run: |
+          set -- ${{ matrix.run }}; G="python3 tools/gate.py"
+          case $1 in
+            ui) python tests/ui/gate_ui.py --part $2/8 --res ui-$2;;
+            compare) $G compare $2/12;;
+            audit) export AUD_LAY=$2-port,$2-land; cp tests/ui/shot_audit321.py tests/ui/test_ui.py /tmp/old/tests/ui/
+              python /tmp/old/tests/ui/shot_audit321.py > /tmp/a.txt 2>&1 & python tests/ui/shot_audit321.py > /tmp/c.txt 2>&1; wait; $G audit /tmp/a.txt /tmp/c.txt;;
+            code) set +e; X=0
+              t() { n=$1; shift; "$@" > /tmp/$n.txt 2>&1; r=$?; [ $r = 0 ] || { echo "== $n failed, once more"; tail -30 /tmp/$n.txt; "$@" > /tmp/$n.txt 2>&1; r=$?; }; tail -4 /tmp/$n.txt; $G result $n $r || X=1; }
+              t jvm bash tests/jvm/run.sh; t leak python tests/ui/test_leak.py; t programs bash -c 'node tests/prog/test_prog.js && node tests/prog/test_values.js 4000'; t gaps python tests/ui/gaps356.py
+              $G bugproof || X=1; $G oldtests || X=1; exit $X;;
+          esac
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'res ${{ strategy.job-index }}', path: /tmp/res, if-no-files-found: ignore}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'pictures ${{ matrix.run }}', path: /tmp/shots, if-no-files-found: ignore}
+
+  phone:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [turn, drive, claude]
+    env:
+      APK_SHA: ${{ needs.apk.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0, fetch-tags: true}
+      - if: inputs.fault
+        run: python3 tests/gate_faults.py $FAULT
+      - uses: actions/download-artifact@v4
+        with: {name: debug, path: /tmp/debug}
+      - name: Enable KVM
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash tests/emu/gate.sh ${{ matrix.run }} /tmp/debug/new.apk /tmp/debug/base.apk
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'res ${{ matrix.run }}', path: /tmp/res, if-no-files-found: ignore}
+
+  verdict:
+    needs: [apk, check, phone]
+    if: ${{ !cancelled() && needs.apk.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0, fetch-tags: true}
+      - if: inputs.fault
+        run: python3 tests/gate_faults.py $FAULT
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/all}
+      - name: Every result there, green, and about this APK?
+        env: {APK: /tmp/all/pack/MK6-Console.apk}
+        run: python3 tools/gate.py verdict /tmp/all
+      - name: Publish that same APK as a pre-release
+        if: ${{ success() && !inputs.trial && !inputs.fault }}
+        env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           B=$(tr -d '[:space:]' < BUILD)
-          echo "B=$B" >> "$GITHUB_ENV"
-          echo "build $B, versionCode $((300 + B))"
-
-      - name: Minify app.js (smaller, faster start)
-        run: npx --yes terser@5 app/src/main/assets/app.js --compress --mangle --comments false -o app/src/main/assets/app.js
-
-      - name: Shrink index.html (CSS and markup whitespace)
-        run: python3 tools/min_html.py
-
-      - name: Build release APK
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
-
-      - name: Rename APK
-        run: |
-          mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk out/MK6-Console.apk
-          ls -la out
-
-      - uses: actions/upload-artifact@v5
-        with:
-          name: MK6-Console-apk-prerelease
-          path: out/MK6-Console.apk
-
-      - name: Publish as a pre-release (this repo only)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          T="pre-$B-r${{ github.run_number }}"
-          gh release create "$T" out/MK6-Console.apk --prerelease \
-            --title "MK6 Console (build $B) pre-release" \
-            --notes "Pre-release from ${GITHUB_REF_NAME} at ${{ github.sha }}. Not on the update feed." \
-            --target ${{ github.sha }}
+          gh release create "pre-$B-r${{ github.run_number }}" /tmp/all/pack/MK6-Console.apk --prerelease --title "MK6 Console (build $B) pre-release" --notes-file /tmp/report.md --target ${{ github.sha }}

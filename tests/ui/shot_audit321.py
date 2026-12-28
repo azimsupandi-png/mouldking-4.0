@@ -9,6 +9,7 @@ g = {'__file__': os.path.join(HERE, 'test_ui.py'), '__name__': 'shots'}
 exec(compile(src, 'test_ui.py', 'exec'), g)
 OUT = os.path.join(HERE, 'shots'); os.makedirs(OUT, exist_ok=True)
 LAY = {'oppo-port': (413, 924), 'oppo-land': (924, 413), 'redmi-port': (393, 873), 'redmi-land': (873, 393), 'narrow-port': (310, 690), 'narrow-land': (690, 310)}
+if os.environ.get('AUD_LAY'): LAY = {k: v for k, v in LAY.items() if k in os.environ['AUD_LAY'].split(',')}  # the publish gate runs the sizes side by side
 PAGES = ['home', 'drive', 'models', 'settings', 'tpl', 'medit', 'm-ch', 'h-prob', 'h-help', 'h-wire', 'h-bud', 'h-cal', 'h-wck', 'h-diag', 'h-hubs',
          'd-rec', 'd-seq', 'd-qa', 's-disp', 's-saf', 's-snd', 's-hub', 's-vib', 's-bat', 's-abt', 'safety', 'backup', 'm-tilt', 'm-pad']
 SHOTS = ('redmi-port', 'redmi-land')
@@ -116,7 +117,7 @@ async def main():
             await rings(b, nm, W, H)
             await joy(b, nm, W, H)
         await b.close()
-    for n in sorted(os.listdir(OUT)):
+    for n in [] if os.environ.get('AUD_LAY') else sorted(os.listdir(OUT)):
         if not n.startswith('aud-'): continue
         t = base64.b64encode(open(os.path.join(OUT, n), 'rb').read()).decode()
         for k in range(0, len(t), 4000):

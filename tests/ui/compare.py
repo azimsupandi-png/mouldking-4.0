@@ -3,6 +3,7 @@ Every page, and everything a tap on it opens (sheets, menus, the board, the bloc
 with the same clock and no animation. Compared: every pixel, what a finger hits (a grid of 7 px over the whole screen), and how
 far each part scrolls. Any difference that is not in tests/ui/compare_allow.json is a fault.
 With REST=1: Animations On next to Off in this build; REST=auto: next to Auto on a phone set to less motion (Azim, Dec 28 2026: Off showed the old cards).
+PREFS='{"hc":true}': both under that setting of the app.
 usage: OLD=<root of the build before> python tests/ui/compare.py <size> <dark|light> <off|mk|mi|c1|lego> [first letters of pages]"""
 import asyncio, base64, io, json, os, re, sys
 from playwright.async_api import async_playwright
@@ -27,7 +28,7 @@ INFO = {'off': '[]', 'mk': '[]', 'mi': '[%s,%s,%s]' % (MI, MI, C1), 'c1': '[%s]'
 def state():
     cfg = {'layout': 'board', 'hubs': [0, 1, 2] if hub in ('off', 'mk', 'mi') else [0, 1, -1] if hub == 'lego' else [0, -1, -1], 'hubT': T, 'dgv': 2, 'board': BOARD, 'seq': SEQ, 'rec': REC, 'tilt': {'on': True}}
     if hub in ('mi', 'c1', 'lego'): cfg['hubA'] = [{'a': 'C4:7F:51:00:00:0%d' % i, 'n': n} for i, n in enumerate(['Mibot', 'Mibot', 'Mi_Builder_C1B'] if hub == 'mi' else ['Mi_Builder_C1B', '', ''] if hub == 'c1' else ['Technic Hub', 'City hub', ''])]
-    return {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Crane', 'cfg': cfg}, {'id': 'm2', 'name': 'Truck', 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [6, 6, 6], 'board': [], 'dgv': 2}}], 'prefs': {'seen': True, 'anim': 'ANIM', 'ui': theme}}
+    return {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Crane', 'cfg': cfg}, {'id': 'm2', 'name': 'Truck', 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [6, 6, 6], 'board': [], 'dgv': 2}}], 'prefs': dict({'seen': True, 'anim': 'ANIM', 'ui': theme}, **json.loads(os.environ.get('PREFS') or '{}'))}
 INIT = G['STUB'] + "localStorage.clear();localStorage.setItem('mk6v2'," + json.dumps(json.dumps(state())) + ");localStorage.setItem('mk6guide','1');" + """
 MK6Bridge.orient=function(){};MK6Bridge.hallConfig=function(){};MK6Bridge.send=function(){};window.__hi=%s;MK6Bridge.hubInfo=function(){return JSON.stringify(__hi)};
 (function(){var s=7;Math.random=function(){s=(s*16807)%%2147483647;return s/2147483647};if(window.crypto) crypto.getRandomValues=function(a){for(var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256);return a}})();
@@ -42,11 +43,12 @@ window.__can=function(inSheet){var o=[],n={},root=inSheet?[].slice.call(document
  [].slice.call(root.querySelectorAll('button,summary,[role=button],[role=tab],select,textarea,input[type=text],.v2-mcard,.bdw-chip.tap')).forEach(function(e,i){if(!e.getClientRects().length||e.disabled||e.closest('.v2-nav')&&document.documentElement.dataset.v!=='home') return;
   if(!inSheet&&e.closest('.v2-scr')&&e.closest('.v2-scr').hidden) return;var k=(e.id||'')+(typeof e.className==='string'?e.className.replace(/\\b(on|sel|used)\\b/g,''):'')+(e.parentElement.className||'');if(e.id?0:(n[k]=(n[k]||0)+1)>2) return;e.dataset.cmp=i;o.push([i,__nm(e)])});return o};
 """ % INFO
-def _read(f): return open(os.path.join(HERE, f), encoding='utf-8').read() if os.path.exists(os.path.join(HERE, f)) else ''
-BASE = _read('compare_base.txt').strip()
 REST = os.environ.get('REST')  # REST=1: this build only, Animations On next to Off; at rest nothing may differ but the setting itself
-# compare_allow.json: what may differ, each with the reason. "base" ties an entry to one earlier build, so it dies with the next one.
-ALLOW = [a for a in json.loads(_read('compare_allow.json') or '[]') if (a.get('rest') and REST) or (not a.get('rest') and not REST and a.get('base', BASE) == BASE)]
+# What differs in every build, and in Animations On next to Off: the list of What's new; the setting's own row. All else comes from
+# release/plan.json ("looks", written here by tools/gate.py). A line ends with " @size-theme-hub", so a difference can be meant for Light only.
+ALWAYS = [r"\| s-abt > #sNew\["] if not REST else [r"#sAnim\[", r"^LOOK \| s-disp"]
+_al = os.path.join(HERE, 'compare_allow.json')
+ALLOW = [{'match': x} for x in ALWAYS] + (json.load(open(_al)) if os.path.exists(_al) and not REST else [])
 found = {}; count = [0, 0]
 async def opn(b, root, anim='on'):
     ctx = await b.new_context(reduced_motion='reduce' if anim == 'auto' else 'no-preference', viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True, is_mobile=True, color_scheme=theme, timezone_id='UTC')
@@ -59,21 +61,26 @@ async def start(pg):
     for i in range(120):  # the page's own files load in real time, its clock stands still between steps
         await pg.clock.run_for(500 if i < 20 else 50); await asyncio.sleep(.05)
         if await pg.evaluate('window.mk6Ready===true'): break
+    now = await pg.evaluate('Date.now()'); await pg.clock.run_for(30000 - now % 30000)  # both go on from the same second, however long their files took
     await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
     if hub != 'off': await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')")
     await pg.clock.run_for(1500)
 async def both(P, f): return await asyncio.gather(*[f(p) for p in P])
 def small(im): im = im.convert('RGB'); im.thumbnail((1000, 1000)); q = io.BytesIO(); im.save(q, 'JPEG', quality=60); return q.getvalue()
+def save(where, pics):
+    a, c = pics; im = Image.new('RGB', (a.width * 2 + 10, max(a.height, c.height)), '#f0f'); im.paste(a, (0, 0)); im.paste(c, (a.width + 10, 0))
+    f = '%s-%s.jpg' % (TAG, re.sub(r'[^\w]+', '_', where)[:80]); open(os.path.join(OUT, f), 'wb').write(small(im))
 def note(kind, where, what, pics=None):
     line = '%s | %s | %s' % (kind, where, what)
     for a in ALLOW:
-        if re.search(a['match'], TAG + ' ' + line): count[1] += 1; return
+        if re.search(a['match'], line + ' @' + TAG):  # a difference that is meant: the first of each still goes into the pictures, to be looked at
+            count[1] += 1
+            if pics and not a.get('shown'): a['shown'] = 1; save('allowed-' + where, pics)
+            return
     k = kind + re.sub(r'\d+', '#', what); found.setdefault(k, []).append(where)
     if len(found[k]) > 2: return
     print('DIFF', TAG, line, flush=True)
-    if pics:
-        a, c = pics; im = Image.new('RGB', (a.width * 2 + 10, max(a.height, c.height)), '#f0f'); im.paste(a, (0, 0)); im.paste(c, (a.width + 10, 0))
-        f = '%s-%s.jpg' % (TAG, re.sub(r'[^\w]+', '_', where)[:80]); open(os.path.join(OUT, f), 'wb').write(small(im))
+    if pics: save(where, pics)
 async def see(p): return await p.screenshot(type='png'), await p.evaluate('__hits()'), await p.evaluate('__scr()')
 def spots(a, c):
     d = ImageChops.difference(*(Image.open(io.BytesIO(x)).convert('RGB') for x in (a, c))).convert('L').point(lambda v: 255 if v > 12 else 0); return d.histogram()[255], d.getbbox()
@@ -89,7 +96,10 @@ async def look(P, where):
         for i, (x, y) in enumerate(zip(A[1], C[1])):
             if x != y: ch.setdefault((x or 'nothing', y or 'nothing'), []).append((3 + i % nx * 7, 3 + i // nx * 7))
         for (x, y), at in ch.items(): note('TAP', where, '%s now %s, %d places at %s' % (x, y, len(at), at[0]))
-    if A[2] != C[2]: note('SCROLL', where, '%s now %s' % ([x for x in A[2] if x not in C[2]], [x for x in C[2] if x not in A[2]]))
+    if A[2] != C[2]:
+        t = await both(P, lambda p: p.evaluate("[...document.querySelectorAll('.v2-scr:not([hidden]) *,.pk-ov *,.gedit *')].filter(e=>e.getClientRects().length&&!e.closest('svg')).map(e=>e.tagName+'.'+(e.id||e.getAttribute('class')||'')+' '+Math.round(e.getBoundingClientRect().height)+' '+(e.children.length?'':e.textContent.slice(0,60)))"))
+        print('  sizes that differ:', [x for x in zip(*t) if x[0] != x[1]][-4:], flush=True)
+        note('SCROLL', where, '%s now %s' % ([x for x in A[2] if x not in C[2]], [x for x in C[2] if x not in A[2]]))
 async def step(P, js, arg=None, ms=900):
     async def f(p):
         try: r = await p.evaluate(js, arg)

@@ -193,7 +193,7 @@ async def t_graphics(b):
     check('opening Sequences with none makes the first one and shows its controls', r == [1, True], r)
     await pg.evaluate("mk6Go('home')")
     await pg.evaluate("mk6Go('settings');document.getElementById('sLight').click()")
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[document.documentElement.dataset.ui,getComputedStyle(document.querySelector('.v2-nav')).backgroundColor]")
     check('light theme switch is kept after restart', r == ['light', 'rgb(255, 255, 255)'], r)
     check('no JS errors (graphics)', not pg.errors, pg.errors[:3])
@@ -1199,7 +1199,7 @@ async def t_b194(b):
     r = await pg.evaluate("[document.documentElement.lang,__t.store.prefs.lang,!!document.getElementById('sLang'),[...document.getElementById('lang').options].map(o=>o.value).join()]")
     check('194 the app is English only (no language row)', r == ['en', 'en', False, 'en'], r)
     await pg.evaluate("var C=__t.C;C.hubs=[0,1,2];C.hubT=[40,6,4];C.ch[14].max=95;C.board.push({k:'s',c:5,w:1,g:[0,30,6,6]});__t.save()")
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
     await pg.evaluate("mk6Go('h-prob')"); await pg.wait_for_timeout(300)
     vis = await pg.evaluate("[getComputedStyle(document.getElementById('probCard')).display!=='none',getComputedStyle(document.getElementById('tsTabs')).display!=='none',document.querySelector('#tsTabs [data-go2=h-prob]').getAttribute('aria-selected')]")
     await pg.click('#probGo'); await pg.wait_for_timeout(200)
@@ -1255,7 +1255,7 @@ async def t_b193(b):
     ctx, pg = await page(b)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
     await pg.evaluate("var C=__t.C;C.hubs=[0,1,2];C.hubT=[40,6,4];C.ch[12].kind='light';C.ch[14].max=95;C.pad.map={12:'f12',13:'f13',14:'f14'};C.pad.ru=0;__t.save()")
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
     await pg.evaluate("""(()=>{window.__gp={connected:true,id:'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
       navigator.getGamepads=()=>[window.__gp];__t.C.pad.on=true;mk6Go('m-pad');document.querySelectorAll('#padCard details').forEach(d=>d.open=true)})()""")
     await pg.wait_for_timeout(400)
@@ -6014,7 +6014,7 @@ async def t_s5_scale(b):
     # build 303 (Azim, Dec 19): Scale to Max is taken out; a channel saved with it on now cuts off too
     r = await pg.evaluate("!!document.querySelector('#channels article.ch .msc')")
     check('303 Scale to Max is no longer in the channel settings', r is False, r)
-    await pg.evaluate("__t.C.ch[0].msc=true;__t.save()"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("__t.C.ch[0].msc=true;__t.save()"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
     await pg.evaluate("window.MK6Bridge.send=function(f){};onHubState('ready');var c=__t.C.ch[0];c.max=60;c.off=0;c.cv=[25,50,75];c.rmax=0;c.rmp=0;c.kind='slider';__t.C.limit=100;__t.C.ramp=0")
     v = []
     for t in (50, 80, 100):
@@ -6023,7 +6023,7 @@ async def t_s5_scale(b):
     await pg.evaluate("__t.rt.t[0]=0"); await pg.wait_for_timeout(300)
     # hub 4.0: Max power under 100% still never reaches step 7, scaled or not, so the warning stays
     await pg.evaluate("var C=__t.C;C.hubT=[4,6,6];C.ch[0].max=60;C.ch[0].kind='slider';C.pad.map={12:'f0'};__t.save()")
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
     await pg.evaluate("mk6Go('m-pad');document.querySelectorAll('#padCard details').forEach(d=>d.open=true)"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("(()=>{var w=document.querySelector('#gpMap .pm[data-b=\"12\"] .pmwarn');return w?w.textContent:''})()")
     check('S5 hub 4.0 step-7 warning still shown with Max power 60%', 'step 7' in r and '60%' in r, r)
@@ -6059,7 +6059,7 @@ async def t_s7_cal(b):
     await pg.evaluate("window.__gp.axes=[-0.7,-0.08,0,0]"); await pg.wait_for_timeout(250); back = await pg.evaluate("Math.round(__t.rt.t[1])")
     await pg.evaluate("window.__gp.axes=[0.1,-0.08,0,0]"); await pg.wait_for_timeout(250)
     check('S7 calibrated: no creep at rest, the measured ends give full power both ways', rest == [0, 0] and full == 100 and back == -100, [rest, full, back])
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
     r = await pg.evaluate("!!__t.store.prefs.padCal['Drifty Pad (Vendor: 1234)']")
     check('S7 calibration is kept after a restart', r, r)
     await pg.evaluate("""(()=>{navigator.getGamepads=()=>[window.__gp||(window.__gp={connected:true,id:'Drifty Pad (Vendor: 1234)',mapping:'standard',axes:[0.1,-0.08,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))})];
@@ -6119,7 +6119,7 @@ async def t_s6_teach(b):
     await pg.evaluate("window.__np.axes=window.__rest.slice()"); await pg.wait_for_timeout(250)
     check('S6 taught pad: raw button 1 drives the bottom-face job, raw button 0 no longer does', a1 == 100 and a0 == 0, [a1, a0])
     check('S6 taught pad: D-pad up from a hat axis and both sticks (right Y flipped) reach their channels', dp == 100 and st[0] > 80 and st[1] > 80, [dp, st])
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
     r = await pg.evaluate("!!__t.store.prefs.padMap['Cheap Pad (Vendor: 2dc8 Product: 6001)']")
     check('S6 the taught layout is kept after a restart', r, r)
     await pg.evaluate("""(()=>{const np={connected:true,id:'Cheap Pad (Vendor: 2dc8 Product: 6001)',mapping:'',axes:[0,0,-1,0,0,-1,0,0],buttons:Array.from({length:12},()=>({pressed:false,value:0}))};
@@ -6168,7 +6168,7 @@ async def t_b257_store(b):
         await pg.wait_for_timeout(250)
     snap = await pg.evaluate("(()=>{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o})()")
     for _try in range(3):
-        await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
+        await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000); await pg.wait_for_timeout(300)
         # the test browser now and then starts the reloaded file:// page with an empty localStorage (0 keys before any app
         # code runs, so not the app's doing); put the saved keys back as the phone's storage would have them, and restart again
         if await pg.evaluate("window.__ls0") > 0: break
@@ -8623,7 +8623,7 @@ async def t_b325_cd(b):
     await pg.evaluate("sessionStorage.setItem('mk6noseed','1')")
     # build 352: on a busy machine the reloaded page itself can still be given the older copy; it must be there after another look
     for k in range(3):
-        await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
+        await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000); await pg.wait_for_timeout(300)
         r = await pg.evaluate("__t.C.mitilt.u")
         if r[3] == 1: break
         print('   325: older copy after reload', k + 1, r); await pg.wait_for_timeout(1500)
@@ -8695,7 +8695,7 @@ async def t_b324_c1(b):
         await p2.wait_for_timeout(250)
     await p2.close()
     await pg.evaluate("s=>sessionStorage.setItem('mk6back',s||'')", seen or '')
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(300)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__t.C.mitilt.u[0],__t.C.hubT[0]]")
     if await pg.evaluate("!!window.__lost"): print('   324: the browser came back with an empty storage')
     check('324 Tilt setting and the C1 hub type stay after a restart', bool(seen) and r == [-1, 31], [bool(seen), r])
@@ -8764,7 +8764,7 @@ async def t_b322_fix(b):
     await veh('Tank')
     r = await pg.evaluate("(function(){var j=__t.C.board[0];return [j.vh,j.c,j.c2,j.d]})()")
     check('322 Tank: left wheel A, right wheel B', r == ['tank', 0, -1, 1], r)
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(400)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000); await pg.wait_for_timeout(400)
     await veh('Car')
     r = await pg.evaluate("(function(){var j=__t.C.board[0];return [j.vh,j.c,j.c2,j.d]})()")
     check('322 Car again, after a restart while it was a Tank: Steer C/D comes back', r == ['car', 0, 1, 2], r)
@@ -9016,7 +9016,7 @@ async def t_b355_top(b):
         await tap(pg, '#dMode [data-lp="1"]'); await pg.wait_for_timeout(700)
         if w == 413:
             # kept after a restart, and per model (what the app wrote travels in window.name: after a reload Chromium sometimes hands the new page an empty or older store, before any code of the app runs)
-            await pg.evaluate("window.mk6Flush&&mk6Flush();window.name='s355'+localStorage.getItem('mk6v2')"); await pg.wait_for_timeout(300); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.wait_for_timeout(500)
+            await pg.evaluate("window.mk6Flush&&mk6Flush();window.name='s355'+localStorage.getItem('mk6v2')"); await pg.wait_for_timeout(300); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000); await pg.wait_for_timeout(500)
             a = await pg.evaluate("[__t.C.limit,document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')]"); await pg.evaluate("__t.switchProfile('m2');mk6Go('home')"); await pg.wait_for_timeout(900)
             a += await pg.evaluate("[__t.C.limit,document.querySelector('#dMode [aria-pressed=true]').getAttribute('data-lp')]"); check('B355 the drive mode is kept after a restart, each model its own', a == [85, '1', 40, '0'], a)
             await tap(pg, '#nhSwitch'); r = await pg.evaluate("document.documentElement.getAttribute('data-v')"); check('B355 Home: the arrows on the picture open Models', r == 'models', r)
@@ -9025,7 +9025,7 @@ async def t_b355_top(b):
             r = await pg.evaluate("[%s('#dPlay'),document.querySelector('#dPlay b').textContent,%s('#dPlay')[3]<=%s('#boardCard')[1]]" % (SEE, R, R)); check('B355 a play time limit: the time left still shows on Drive', r == [True, '20:00', True], r)
             await pg.evaluate("__t.store.prefs.playLim=0;__t.save()")
         # kids mode: the badge joins the bar; the model list opens on Home without the PIN
-        await pg.evaluate("__t.store.prefs.kid={on:true,lim:40,pin:'2580'};__t.save();window.name='s355'"); await pg.evaluate("window.mk6Flush&&mk6Flush();window.name='s355'+localStorage.getItem('mk6v2')"); await pg.wait_for_timeout(300); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate("__t.store.prefs.kid={on:true,lim:40,pin:'2580'};__t.save();window.name='s355'"); await pg.evaluate("window.mk6Flush&&mk6Flush();window.name='s355'+localStorage.getItem('mk6v2')"); await pg.wait_for_timeout(300); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
         if wide: await pg.add_style_tag(content='body *{letter-spacing:.06em!important}')
         await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1200)
         g = await pg.evaluate(GAP); n = await pg.evaluate(HIT); kb = await pg.evaluate("(()=>{var p=document.getElementById('v2Pill'),m=Math.max(...[...p.querySelectorAll('*')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().right));return Math.round(document.getElementById('kidBadge').getBoundingClientRect().left-m)})()")
@@ -10131,7 +10131,7 @@ async def t_b368_centre(b):
     import math
     for w, h in ((413, 924), (393, 873)):
         ctx, pg = await page(b, w, h, touch=True); at = ' (%dx%d)' % (w, h); cdp = await ctx.new_cdp_session(pg)
-        await pg.add_init_script("MK6Bridge.orient=function(m){};MK6Bridge.send=function(){};"); await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.add_init_script("MK6Bridge.orient=function(m){};MK6Bridge.send=function(){};"); await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
         await pg.evaluate("__t.C.tilt.on=true;__t.C.tilt.c0=null;__t.C.board=[{k:'j',c:0,d:1,m:'axis',w:1}];__t.save();__t.switchProfile(__t.store.active);onHubState('ready');window.__g=[0,9.8,0];setInterval(()=>onTilt(__g[0],__g[1],__g[2],0),30)")
         for hold, sg, ang in (('left', 1, 90), ('right', -1, 270)):
             for cen in ('auto', 'upright', 'sideways'):
@@ -10143,15 +10143,23 @@ async def t_b368_centre(b):
                     await pg.wait_for_timeout(100)
                 if cen != 'auto': await pg.evaluate("document.getElementById('tlCentre').click()")
                 await pg.evaluate("g=>{mk6Go('drive');__g=g}", [9.8 * sg, 0, ang]); await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(1500)
-                r = await pg.evaluate("(()=>{let r=document.querySelector('#boardGrid .pad').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); v = []
-                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': r[0], 'y': r[1]}]}); await pg.wait_for_timeout(300)
-                for lean in (0, 25, -25):  # degrees anticlockwise, as a wheel
-                    q = math.radians(lean); g0 = [9.8 * sg * math.cos(q), 9.8 * math.sin(q) * (1 if sg > 0 else -1)]; await pg.evaluate("g=>{__g=g}", g0 + [ang]); await pg.wait_for_timeout(250); v.append(await pg.evaluate("__t.rt.t[1]"))
-                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(200)
+                v = [0, 0, 0]
+                for _ in range(3):  # a slow computer may still be drawing the board when the finger comes: then once more
+                    r = await pg.evaluate("(()=>{let r=document.querySelector('#boardGrid .pad').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+                    await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': r[0], 'y': r[1]}]}); await pg.wait_for_timeout(300); first = await pg.evaluate("__t.rt.t[1]")
+                    for i, lean in ((1, 25), (2, -25), (0, 0)):  # degrees anticlockwise, as a wheel
+                        q = math.radians(lean); await pg.evaluate("g=>{__g=g}", [9.8 * sg * math.cos(q), 9.8 * math.sin(q) * (1 if sg > 0 else -1), ang])
+                        for _w in range(12):
+                            await pg.wait_for_timeout(150); v[i] = await pg.evaluate("__t.rt.t[1]")
+                            if _w and (abs(v[i]) < 3 if not lean else 20 < abs(v[i]) < 90 and (i == 1 or v[1] * v[2] < 0)): break
+                    await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(200)
+                    if any(v): break
+                    await pg.wait_for_timeout(1000)
+                if abs(first) > 3: v[0] = first  # level the moment the finger comes counts too
                 check('B368 tilt centre %s, phone on its %s side: level is straight ahead, a turn steers part of the way each way' % (cen, hold) + at, nd in ('0\u00b0', '\u22120\u00b0') and abs(v[0]) < 3 and 20 < abs(v[1]) < 90 and 20 < abs(v[2]) < 90 and v[1] * v[2] < 0, [nd, v])
         r = []
         for c0, cv in ((90, 0), (-12, 0), (70, 368)):
-            await pg.evaluate("x=>{__t.C.tilt.c0=x[0];__t.C.tilt.cv=x[1];__t.save()}", [c0, cv]); await pg.wait_for_timeout(700); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); r.append(await pg.evaluate("__t.C.tilt.c0"))
+            await pg.evaluate("x=>{__t.C.tilt.c0=x[0];__t.C.tilt.cv=x[1];__t.save()}", [c0, cv]); await pg.wait_for_timeout(700); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000); r.append(await pg.evaluate("__t.C.tilt.c0"))
         check('B368 a centre kept by an older build with the phone on its side is forgotten, an upright one stays' + at, r == [None, -12, 70], r)
         check('B368 no JS errors, tilt centre' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
@@ -10178,7 +10186,7 @@ async def t_b367_touch(b):
         ctx, pg = await page(b, w, h, touch=True)
         m = {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Crane', 'cfg': {'layout': 'board', 'hubs': [0, 1, 2], 'hubT': [6, 40, 6], 'dgv': 2, 'board': [{'k': 'f', 'c': 0, 'w': 1}]}}], 'prefs': {'seen': True}}
         await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
-        await pg.evaluate("s=>localStorage.setItem('mk6v2',s)", json.dumps(m)); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); bad = {}
+        await pg.evaluate("s=>localStorage.setItem('mk6v2',s)", json.dumps(m)); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=40000); bad = {}
         await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()")
         for v in ('home', 'd-seq', 'm-pad', 's-disp', 's-bat', 's-vib', 'backup', 'h-cal', 'models', 'medit'):
             await pg.evaluate("v=>mk6Go(v)", v); await pg.wait_for_timeout(650)

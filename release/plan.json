@@ -1,0 +1,60 @@
+{
+ "build": 368,
+ "items": [
+  {
+   "news": "Tilt steering: the page stays",
+   "yes": "Dec 28: \"lock page tilt steering tidak berfungsi. Dashboard landscape ambil alih bila phone diputar\"",
+   "bug": "366-turn"
+  },
+  {
+   "news": "Ask Claude: the yellow ring",
+   "yes": "Dec 28: \"gelang kuning terputus\"",
+   "bug": "366-ring"
+  },
+  {
+   "news": "Easier to tap again",
+   "yes": "Dec 28: \"Semak yang lain2 juga based kepada what's new\"",
+   "bug": "367-touch"
+  },
+  {
+   "news": "My models with Animations Off",
+   "yes": "Dec 28: \"Sepatutnya photo1 menggunakan cincin silver yg sama dengan photo 2\"",
+   "bug": "367-rings"
+  },
+  {
+   "news": "Programs in the Light theme",
+   "yes": "Dec 28: \"Masukkan Pilihan cerah dalam 368\""
+  },
+  {
+   "news": "Tilt steering: Set centre is right",
+   "yes": "Dec 28: \"Saya mahu awak buat semakan dengan 366\"; \"Sepatutnya build baru menambah features, bukan menambahkan bug\"",
+   "bug": "367-centre"
+  },
+  {
+   "news": "Tilt steering: with the phone on its side, the needle",
+   "yes": "Dec 28: \"Saya mahu awak buat semakan dengan 366\"; \"Sepatutnya build baru menambah features, bukan menambahkan bug\"",
+   "bug": "367-centre"
+  },
+  {
+   "news": "The screen is held upright only while",
+   "yes": "Dec 28: \"Saya mahu awak buat semakan dengan 366\"; \"Sepatutnya build baru menambah features, bukan menambahkan bug\"",
+   "bug": "367-program"
+  }
+ ],
+ "looks": [
+  {
+   "news": "Easier to tap again",
+   "why": "Only empty space beside these buttons became part of them; no control took a tap from another",
+   "match": "TAP \\| .* \\| nothing now (button\\[|button\\.(btn|bp|sq-pl|sq-add)\\[|#bdT\\w+\\[|#limP\\d\\[)"
+  },
+  {
+   "news": "Programs in the Light theme",
+   "why": "The list and the block editor in Light, as in the approved sketch 1 Cerah",
+   "match": "LOOK \\| (d-seq\\b|(drive|home)\\b[^|]*Programs).*@\\S*-light-"
+  }
+ ],
+ "retired": [],
+ "not_checked": [
+  "Tilt drive semasa telefon melintang: mengikut kiraan, arah mungkin terbalik (366 juga); tidak diubah"
+ ]
+}
