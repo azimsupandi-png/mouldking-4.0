@@ -22,6 +22,18 @@ window.MK6Bridge={start:function(m){__calls.push('start:'+m)},send:function(f){_
  log:function(){return window.__log||''},clearLog:function(){window.__log='';__calls.push('clearLog')},scanStart:function(){window.__scan=true;__calls.push('scanStart')},scanStop:function(){window.__scan=false;__calls.push('scanStop')},
  scanResults:function(){return JSON.stringify({scanning:!!window.__scan,err:0,list:window.__devs||[]})},
  theme:function(l){__calls.push('theme:'+l)},textZoom:function(p){__calls.push('zoom:'+p)},shareFile:function(n,j,t){window.__share=[n,j];__calls.push('share')}};"""
+# Build 367: is the focus ring (2 px, 2 px away) of a text box cut by a box around it that scrolls or hides? Gives the names of those that are.
+RING = """window.__ringCut=function(){var o=[];[].forEach.call(document.querySelectorAll('input,textarea,[contenteditable=true]'),function(e){
+  if(/^(range|checkbox|radio|hidden|file|color|button|submit)$/.test(e.type||'')||!e.offsetWidth||e.closest('.ex-ghost')) return;var c=getComputedStyle(e);if(c.visibility==='hidden'||c.opacity==='0') return;
+  var a0=document.activeElement===e&&e.matches(':focus-visible'),off=a0?parseFloat(c.outlineOffset)+(c.outlineStyle==='none'?-99:parseFloat(c.outlineWidth)):4;if(off<=0) return;
+  var r=e.getBoundingClientRect(),n=(e.id||e.className||e.placeholder||e.tagName)+'';
+  for(var a=e.parentElement;a&&a!==document.documentElement;a=a.parentElement){var s=getComputedStyle(a);if(s.overflowX==='visible'&&s.overflowY==='visible') continue;var q=a.getBoundingClientRect(),k=q.width/(a.offsetWidth||1)||1,
+    L=(r.left-q.left)/k-a.clientLeft+a.scrollLeft,T=(r.top-q.top)/k-a.clientTop+a.scrollTop,R=Math.max(a.scrollWidth,a.clientWidth)-L-r.width/k,B=Math.max(a.scrollHeight,a.clientHeight)-T-r.height/k,b=[];
+    if(L<off-.6) b.push('left '+L.toFixed(1));if(R<off-.6) b.push('right '+R.toFixed(1));if(T<off-.6) b.push('top '+T.toFixed(1));if(B<off-.6) b.push('bottom '+B.toFixed(1));
+    if(b.length){o.push(n+' in '+(a.id||a.className||a.tagName)+': '+b.join(', '));break}
+    if(a.scrollWidth>a.clientWidth||a.scrollHeight>a.clientHeight) break}});return o};"""
+if os.environ.get('MK6_RING'):  # look for cut rings in everything the other tests open
+    STUB += RING + "(function(){var d={};setInterval(function(){try{__ringCut().forEach(function(x){var k=x.replace(/[\\d.-]+/g,'#');if(d[k]) return;d[k]=1;var p=document.querySelector('html');console.log('RINGCUT '+innerWidth+'x'+innerHeight+' '+p.dataset.v+' | '+x)})}catch(e){}},250)})();"
 RESULTS = []
 def check(name, ok, info=''):
     RESULTS.append((name, bool(ok)))
@@ -10086,6 +10098,11 @@ async def t_b365_text(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
+        if os.environ.get('MK6_RING'):
+            nc = b.new_context; seen = set()
+            async def ring_context(**k):
+                c = await nc(**k); c.on('console', lambda m: m.text.startswith('RINGCUT') and m.text not in seen and (seen.add(m.text), print(m.text, flush=True))); return c
+            b.new_context = ring_context
         TESTS = (t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
         if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
             k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]

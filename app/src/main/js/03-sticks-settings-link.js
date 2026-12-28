@@ -9,6 +9,20 @@
   function qShaken(){return !!SHK.on&&performance.now()-SHK.on<400}
   function gyroAny(){return !!(C.board&&C.board.some(function(o){return o.k==='st'&&o.gy}))}
   function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&PGE.see&&PGE.see.tilt)))}catch(e){}} }
+  /* Build 367 (Azim: "lock page tilt steering tidak berfungsi. Dashboard landscape ambil alih bila phone diputar"): the lock of build 323
+     was on the Tilt drive page only. The screen now stays as it is while the phone itself is the control: the Tilt steering page is in
+     view, a finger holds a control that tilting steers, a program that reads the phone's tilt runs, or Tilt drive is open. It is
+     given back to the phone as soon as none of them holds. The Tilt steering page exists upright only, so with the board
+     showing sideways nothing is locked until the phone is upright again. */
+  var ROT={on:false};
+  function tiltHold(x){BD_TILT.cur=x;rotSync()}
+  function rotWant(){
+    if(typeof MIC!=='undefined'&&MIC&&MIC.tilt) return true;
+    if(typeof V2!=='undefined'&&V2&&V2.v==='m-tilt'&&!R2.classList.contains('dash')) return true;
+    if(BD_TILT.cur&&(BD_TILT.cur.st?TILT.has:tiltActive())) return true;
+    return !!(S.play&&S.play.pg&&S.play.pg.tilt);
+  }
+  function rotSync(){var w=rotWant();if(w===ROT.on) return;ROT.on=w;if(NB&&NB.orient){try{NB.orient(w?'lock':'auto')}catch(e){}}}
   if(typeof window.addEventListener==='function'){
     window.addEventListener('devicemotion',function(e){
       var a=e&&e.accelerationIncludingGravity;
@@ -49,7 +63,7 @@
   function tiltPreview(){var a=tiltAngle();if(a===null) return null;var z=C.tilt.c0!=null?C.tilt.c0:(TILT.touch&&TILT.zero!==null?TILT.zero:0),d=a-z;
     while(d>180) d-=360;while(d<-180) d+=360;var D=C.tilt.inv?d:-d,sv=C.tilt.sens;return {deg:D,v:tiltShape(Math.max(-1,Math.min(1,D/sv)),sv)}}
   function tiltStep(){
-    var held=false;
+    var held=false;rotSync();
     if(BD_TILT.cur&&(BD_TILT.cur.st?TILT.has:tiltActive())){
       var bt=BD_TILT.cur, tv=bt.st?tiltVal(bt.it.gs||undefined,bt.it.gz===undefined?3:bt.it.gz):tiltVal();
       if(bt.st){
@@ -587,7 +601,7 @@
     if(pv) toast('Preview on the screen only. The hub is not connected, so nothing moves.',3500);
     S.play={preview:pv,rec:rec,start:performance.now()+((opts&&opts.delay)||0)*1000-((opts&&opts.from)||0),idx:0,seq:(opts&&opts.seq)||null,tl:(opts&&opts.tl)||null,rid:(opts&&opts.rid)||null,fr:!!(opts&&opts.fr),own:null,pg:opts&&opts.pg?pgNew(opts.pg,opts.speed):null,test:(opts&&opts.test)||null,loop:opts&&opts.loop!==undefined?!!opts.loop:undefined,reps:(opts&&opts.reps)||1};
     if(S.play.pg) S.play.own=pgOwn(S.play.pg);
-    if(S.play.pg&&S.play.pg.tilt) tiltNative();
+    if(S.play.pg&&S.play.pg.tilt){tiltNative();rotSync()}
     if(S.play.pg&&S.play.pg.sen.length) LG.nextAt=0; // from now on the hub is asked five times a second
     paintRec();syncLock();
   }
@@ -598,7 +612,7 @@
     var p0=S.play;runNote(p0,why||['you','you stopped it']);
     if(p0.pg) p360End(p0,why&&why[0]==='ok');
     var hadTilt=S.play.pg&&S.play.pg.tilt;if(S.play.pg) S.play.pg.turns.forEach(pgTurnOff);
-    S.play=null;recAt=0;pgBar();if(hadTilt) tiltNative();
+    S.play=null;recAt=0;pgBar();if(hadTilt){tiltNative();rotSync()}
     if(zero==='own'){for(var z in p0.own){z=+z;unlockCh(z);setT(z,0,false,true);rt.o[z]=0}}
     else if(zero){zeroAll();if(p0.fr&&S.connected) lkArm()}
     paintRec();syncLock();
@@ -2029,14 +2043,14 @@
     };
     jp.addEventListener('pointerdown',function(e){
       pid=e.pointerId;geo=null;try{jp.setPointerCapture(e.pointerId)}catch(_){}
-      if(tiltOk){TILT.zero=null;BD_TILT.cur=it}
+      if(tiltOk){TILT.zero=null;tiltHold(it)}
       kn.classList.remove('rest');jmove(e)});
     jp.addEventListener('pointermove',function(e){if(e.pointerId===pid) jmove(e)});
     var jend=function(e){
       if(e.pointerId!==pid) return;
       if(jq){var q0=jq;jq=null;jstep(q0)}
       pid=null;
-      if(tiltOk&&BD_TILT.cur===it) BD_TILT.cur=null;
+      if(tiltOk&&BD_TILT.cur===it) tiltHold(null);
       if(hold) return;
       kn.classList.add('rest');kn.style.transform='translate(0,0)';jp.style.setProperty('--m','0');applyJoy(it,0,0);stkEnd(jse,0);
     };

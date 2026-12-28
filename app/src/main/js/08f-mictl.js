@@ -110,8 +110,7 @@
     var s=micTiltSlot();if(s<0) return;micSetClose();
     MIC.slot=s;MIC.zero=null;
     if(NB&&NB.tilt){try{NB.tilt(true)}catch(e){}}
-    // build 323: the screen stays as it is (upright or sideways) while Tilt drive is open; X gives rotation back
-    if(NB&&NB.orient){try{NB.orient('lock')}catch(e){}}
+    // build 323: the screen stays as it is (upright or sideways) while Tilt drive is open; X gives rotation back (rotSync, below)
     var o=micPage('micTilt','Tilt drive',hubLabel(s)+' \u00b7 tilt the phone to drive. Hold it flat to stop.');
     o.querySelector('.mic-x').addEventListener('click',micTiltClose);
     // build 324 (Azim: no setting for motor A, B and the servo while tilting): a gear button beside the X opens Tilt setting
@@ -135,7 +134,7 @@
     if(miSv(s).n>=0){var sb=document.createElement('div');sb.className='mic-val';sb.innerHTML='<i></i><b class="y" data-o="v">0%</b>';sb.querySelector('i').textContent='SERVO '+miSvName(miSv(s).n);w.querySelector('.mic-side').appendChild(sb)}
     var rad=w.querySelector('.mic-rad'),ht=Math.max(140,Math.min(230,innerHeight-micTop()-62));rad.style.width=rad.style.height=ht+'px';
     w.querySelector('.mic-flat').addEventListener('click',function(){if(TILT.has){MIC.zero=micGrav();feedback('ok');toast('Flat is here now.')}});
-    MIC.tilt=o;micPaintBtns();
+    MIC.tilt=o;rotSync();micPaintBtns();
     MIC.tt=setInterval(micTiltStep,50);
   }
   function micTiltStep(){
@@ -213,7 +212,7 @@
     var s=MIC.slot;if(s>=0) miMixSet('miTilt',s*PER,s*PER+1,0,0);
     MIC.tilt.remove();MIC.tilt=null;MIC.slot=-1;micPaintBtns();
     try{tiltNative()}catch(e){}
-    if(NB&&NB.orient){try{NB.orient('auto')}catch(e){}}
+    rotSync();
     return true;
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden) micTiltClose()});

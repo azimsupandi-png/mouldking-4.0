@@ -1,0 +1,24 @@
+name: Build 367 cut focus rings (looks at every text box the tests open, no release)
+on:
+  push:
+    branches: [claude/project-thread-o9yrp0]
+    paths: ['.github/workflows/ring-367.yml']
+permissions:
+  contents: read
+jobs:
+  ring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/12, 2/12, 3/12, 4/12, 5/12, 6/12, 7/12, 8/12, 9/12, 10/12, 11/12, 12/12]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          MK6_RING=1 MK6_PART=${{ matrix.part }} python tests/ui/test_ui.py > /tmp/o.txt 2>&1 || true
+          grep RINGCUT /tmp/o.txt; grep '^FAIL' /tmp/o.txt; tail -1 /tmp/o.txt

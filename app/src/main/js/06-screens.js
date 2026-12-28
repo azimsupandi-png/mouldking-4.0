@@ -52,6 +52,7 @@
     setTimeout(function(){if(window.mk6NoteFold) window.mk6NoteFold()},60);
     v2Paint();
     v2First();
+    rotSync();
     try{window.dispatchEvent(new Event('resize'))}catch(_){}
   }
   window.mk6Go=v2Go;
