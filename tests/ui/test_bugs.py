@@ -182,16 +182,16 @@ S370 = {  # what opens over a page, or shows only after a tap: (page, steps)
     'channel settings': ('m-ch', ["document.querySelectorAll('details').forEach(d=>d.open=true)", "TO('.hm-ramp')"]), 'problems': ('h-prob', ["(b=>b&&T(b))(B('Check now'))", "scrollTo(0,0)"]), 'calibration channels': ('h-cal', ["T('#calPick')"]),
     'logs': ('h-diag', ["document.querySelectorAll('#dgTools details').forEach(d=>d.open=true)", "TO('#dgTools');UP(80)"]), 'black box': ('h-diag', ["T('#sBb')"]), 'recording playing': ('d-rec', ["T('.rp-main')"]), 'recording menu': ('d-rec', ["T('#recCard .sq-mo')"]),
     'gamepad rows': ('m-pad', ["document.querySelectorAll('#padCard details').forEach(d=>d.open=true)", "scrollTo(0,9999)"]), 'limits saved': ('safety', ["T('.lp-c')", "T('#limSaveGo')"]), "What's new": ('s-abt', ["T('#sNew')"])}
-W370 = 'j xy s f b n st lp ts eq rk'.split()  # the settings window of a widget
+W370 = 'j xy s f b n st pd dp sw rk'.split()  # the settings window of a widget
 # left dark on purpose, or drawn on a picture: the board and its widgets, the cards of a LEGO hub and of a model, the picture of the gamepad; white letters on a channel's own colour, as in Dark
-OK370 = r"\.bdw|\.pxc|\.v2-mcard|#gpPic|\.p2hr > svg|\.pring > svg|\.dis\b|hrsv|bdw-chip|\.tag$|chip[^>]* > i$|pk-tg$|ts-ports > span > i$|calPTags|nh-sh-h > i$|qs-es$|#sSysVolR"
+OK370 = r"\.bdw|\.pxc|\.pxi|\.ts-ring|\.v2-mcard|#gpPic|\.p2hr > svg|\.pring > svg|\.dis\b|hrsv|bdw-chip|\.tag$|chip[^>]* > i$|pk-tg$|ts-ports > span > i$|calPTags|nh-sh-h > i$|qs-es$|#sSysVolR"
 
 
 async def opened370(b, w, h, ui, anim, hubT):
     rec = [{'id': 'r1', 'name': 'Garden lap', 'at': 1766800000000, 'btn': True, 'pts': [[0] + [0] * 18, [1500, 50] + [0] * 17, [3000, 50, -40] + [0] * 16, [4000] + [0] * 18]}, {'id': 'r2', 'name': 'Crane lift', 'at': 1766800000000, 'btn': False, 'pts': [[0] + [0] * 18, [4000] + [0] * 18]}]
     ctx, pg, finger = await opened(b, w, h, hubT=hubT)
     await pg.evaluate("([u,a,r])=>{__t.store.prefs.ui=u;__t.store.prefs.anim=a;__t.C.rec=r;__t.C.tilt=Object.assign(__t.C.tilt||{},{on:true});__t.C.seq=[{id:'a1',name:'Patrol',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:[{t:'wait',d:1}]}]}}];__t.save();__t.switchProfile(__t.store.active);onHubState('ready')}", [ui, anim, rec])
-    await pg.wait_for_function("u=>document.documentElement.dataset.ui===u", arg=ui, timeout=5000); return ctx, pg, finger
+    await pg.wait_for_function("u=>(document.documentElement.dataset.ui||'dark')===u", arg=ui, timeout=5000); return ctx, pg, finger
 async def scene370(pg, page, steps=()):
     await pg.evaluate("v=>{document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim,.lpmenu,.sq-menu,.chpop,.nh-sheet,.pk-ov').forEach(e=>e.remove());__t.setEstop(false);mk6Go(v);scrollTo(0,0)}", page); await pg.wait_for_timeout(330)
     for js in steps: await pg.evaluate("()=>{" + K370 + js + "}"); await pg.wait_for_timeout(330)
