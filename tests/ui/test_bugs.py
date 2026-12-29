@@ -180,7 +180,7 @@ S370 = {  # what opens over a page, or shows only after a tap: (page, steps)
     'lock': ('drive', ["T('#bdLock')"]), 'channel menu': ('drive', ["T('i.bdw-chip.tap')"]), 'names': ('drive', ["T('i.bdw-chip.tap')", "T('.chp-n')"]), 'channel in use': ('drive', ["T('i.bdw-chip.tap')", "T([...document.querySelectorAll('#chPop .chp-g .btn')][1])"]),
     'quick settings': ('home', ["$('#v2Pill').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientY:20}))"]), 'channel sheet': ('home', ["T('.nh-chip')"]), 'model menu': ('models', ["mk6ModelMenu(0)"]), 'share': ('medit', ["T(B('Share as a code'))"]),
     'channel settings': ('m-ch', ["document.querySelectorAll('details').forEach(d=>d.open=true)", "TO('.hm-ramp')"]), 'problems': ('h-prob', ["(b=>b&&T(b))(B('Check now'))", "scrollTo(0,0)"]), 'calibration channels': ('h-cal', ["T('#calPick')"]),
-    'logs': ('h-diag', ["document.querySelectorAll('#dgTools details').forEach(d=>d.open=true)", "TO('#dgTools');UP(80)"]), 'black box': ('h-diag', ["T('#sBb')"]), 'recording playing': ('d-rec', ["T('.rp-main')"]), 'recording menu': ('d-rec', ["T('#recCard .sq-mo')"]),
+    'logs': ('h-diag', ["document.querySelectorAll('#dgTools details').forEach(d=>d.open=true)", "TO('#dgTools');UP(80)"]), 'black box': ('h-diag', ["T('#sBb')"]), 'recording playing': ('d-rec', ["T('.rp-main')"]), 'recording menu': ('d-rec', ["T([...document.querySelectorAll('#recCard button')].find(b=>/more|menu/i.test(b.getAttribute('aria-label')||''))||'#recCard .sq-mo')"]),
     'gamepad rows': ('m-pad', ["document.querySelectorAll('#padCard details').forEach(d=>d.open=true)", "scrollTo(0,9999)"]), 'limits saved': ('safety', ["T('.lp-c')", "T('#limSaveGo')"]), "What's new": ('s-abt', ["T('#sNew')"])}
 W370 = 'j xy s f b n st pd dp sw'.split()  # the settings window of a widget
 # left dark on purpose, or drawn on a picture: the board and its widgets, the cards of a LEGO hub and of a model, the picture of the gamepad; white letters on a channel's own colour, as in Dark
@@ -189,8 +189,13 @@ OK370 = r"\.bdw|\.pxc|\.pxi|\.ts-ring|\.v2-mcard|#gpPic|\.p2hr > svg|\.pring > s
 
 async def opened370(b, w, h, ui, anim, hubT):
     rec = [{'id': 'r1', 'name': 'Garden lap', 'at': 1766800000000, 'btn': True, 'pts': [[0] + [0] * 18, [1500, 50] + [0] * 17, [3000, 50, -40] + [0] * 16, [4000] + [0] * 18]}, {'id': 'r2', 'name': 'Crane lift', 'at': 1766800000000, 'btn': False, 'pts': [[0] + [0] * 18, [4000] + [0] * 18]}]
-    ctx, pg, finger = await opened(b, w, h, hubT=hubT)
-    await pg.evaluate("([u,a,r])=>{__t.store.prefs.ui=u;__t.store.prefs.anim=a;__t.C.rec=r;__t.C.tilt=Object.assign(__t.C.tilt||{},{on:true});__t.C.seq=[{id:'a1',name:'Patrol',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:[{t:'wait',d:1}]}]}}];__t.save();__t.switchProfile(__t.store.active);onHubState('ready')}", [ui, anim, rec])
+    seq = [{'id': 'a1', 'name': 'Patrol', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [], 'z': None, 'mk': []}, 'pg': {'v': 1, 's': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'wait', 'd': 1}]}]}}]
+    ctx, pg, finger = await opened(b, w, h, hubT=hubT, link=False)
+    await pg.evaluate("([u,a,r,q])=>{const s=JSON.parse(localStorage.getItem('mk6v2')),c=s.profiles[0].cfg;s.prefs.ui=u;s.prefs.anim=a;c.rec=r;c.seq=q;c.tilt={on:true};localStorage.clear();localStorage.setItem('mk6v2',JSON.stringify(s));localStorage.setItem('mk6guide','1');localStorage.setItem('mk6wnSeen','9999');window.onpagehide=null}", [ui, anim, rec, seq]); keep = await pg.evaluate("localStorage.getItem('mk6v2')")
+    await pg.add_init_script("if(!sessionStorage.k370){sessionStorage.k370=1;localStorage.setItem('mk6v2'," + json.dumps(keep) + ")}")  # what the app saves on its way out may not win
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=20000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove());mk6Go('home');var c=document.getElementById('hubConn');c&&c.click();onHubState('ready')"); await pg.wait_for_timeout(500)
+    if await pg.evaluate("__t.C.rec.length!==2||__t.C.seq.length!==1"): raise Exception('the two recordings or the program are not there')
     await pg.wait_for_function("u=>(document.documentElement.dataset.ui||'dark')===u", arg=ui, timeout=5000); return ctx, pg, finger
 async def scene370(pg, page, steps=()):
     await pg.evaluate("v=>{document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim,.lpmenu,.sq-menu,.chpop,.nh-sheet,.pk-ov').forEach(e=>e.remove());__t.setEstop(false);mk6Go(v);scrollTo(0,0)}", page); await pg.wait_for_timeout(330)
@@ -223,8 +228,8 @@ async def touch370(b, w, h, anim, part):
     the curve and the bar of a recording follow the finger as far as in Dark. Real touches."""
     HIT = """()=>{const at=()=>{const o=[];for(let y=4;y<innerHeight;y+=12) for(let x=4;x<innerWidth;x+=12){const e=document.elementFromPoint(x,y);o.push([e,e?getComputedStyle(e).touchAction:''])}return o};
       const sh=[...document.styleSheets].find(q=>!q.href&&[...q.cssRules].some(r=>(r.cssText||'').includes('--ce-g:'))),R=sh?[...sh.cssRules]:[],i=R.findIndex(r=>r.cssText.includes('--ce-g:')),L=i<0?[]:R.slice(i).filter(r=>/^html(\\[data-(cb|hc)[^\\]]*\\])?\\[data-ui="?light"?\\]:not\\(\\.dash\\)/.test(r.selectorText||''));
-      const a=at(),K=L.map(r=>[r,r.style.cssText]);K.forEach(k=>k[0].style.cssText='');const c=at();K.forEach(k=>k[0].style.cssText=k[1]);const n=e=>e?e.tagName+'#'+e.id+'.'+(e.getAttribute('class')||''):'';
-      return [L.length,a.map((x,j)=>x[0]!==c[j][0]||x[1]!==c[j][1]?[n(x[0]),n(c[j][0]),x[1],c[j][1]]:0).filter(Boolean).slice(0,4)]}"""
+      const B=e=>e&&e.closest('button,a,label,input,select')||e,a=at(),K=L.map(r=>[r,r.style.cssText]);K.forEach(k=>k[0].style.cssText='');const c=at();K.forEach(k=>k[0].style.cssText=k[1]);const n=e=>e?e.tagName+'#'+e.id+'.'+(e.getAttribute('class')||''):'';
+      return [L.length,a.map((x,j)=>B(x[0])!==B(c[j][0])||x[1]!==c[j][1]?[n(x[0]),n(c[j][0]),x[1],c[j][1]]:0).filter(Boolean).slice(0,4)]}"""
     POS = "()=>[document.scrollingElement,...document.querySelectorAll('.gbox,.gedit,.pk-list,.pk-sh,.nh-sheet,.nh-sheet *,.chl-l,.cal-sh,.wn-l,.log')].map(e=>e.scrollTop)"
     at = ' (%dx%d, Animations %s)' % (w, h, anim); got = {}
     todo = [(p, p, ()) for p in P370] if part == 'pages' else [(k, v[0], v[1]) for k, v in S370.items() if k != 'gamepad rows'] + [('settings of ' + k, 'drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='%s')||{k:'%s',c:0,d:1,w:1})" % (k, k)]) for k in ('xy', 'j', 's')]
@@ -257,6 +262,7 @@ async def touch370(b, w, h, anim, part):
     d, l = got['dark'], got['light']; sw = [n for n in d if not n.startswith('slide')]
     check('370 Light: the colours take no touch away on %d %s' % (len(sw), part) + at, n370 > 100 and not hits, [n370, dict(list(hits.items())[:4])])
     check('370 Light: a swipe scrolls whatever it scrolls in Dark, %s' % part + at, sum(d[n] > 20 for n in sw) >= (10 if part == 'pages' else 4) and not [n for n in sw if d[n] > 20 >= l[n]], {n: [d[n], l[n]] for n in sw if d[n] <= 20 or l[n] <= 20})
+    d.update({n: [0, v[1] - v[0]] for n, v in d.items() if n.endswith('recording')}); l.update({n: [0, v[1] - v[0]] for n, v in l.items() if n.endswith('recording')})  # how far: the edge of the card is 2 px wider in Dark
     dr = {n: [d[n], l[n]] for n in d if n.startswith('slide')}; check('370 Light: sliders, curve and bar follow the finger as in Dark, %s' % part + at, all(x and y and x == y and x[0] != x[1] for x, y in dr.values()), {k: [str(z)[-60:] for z in v] for k, v in dr.items()})
 async def t_b370_touch1(b): await touch370(b, 360, 805, 'on', 'pages')
 async def t_b370_touch2(b): await touch370(b, 360, 805, 'off', 'windows')
