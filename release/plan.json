@@ -1,62 +1,29 @@
 {
- "build": 372,
+ "build": 373,
  "items": [
   {
-   "news": "Error log: an entry now says what broke",
-   "yes": "Dec 29: \"Ya, tambah butiran\", his answer to: Patutkah build seterusnya menunjukkan apa yang rosak di situ, supaya punca bug lebih cepat dijumpai?",
-   "bug": "372-errlog"
-  },
-  {
-   "news": "Programs: a search button in the block editor",
-   "yes": "Dec 29: \"1 hingga 4\", his pick from the 12 improvements listed for 372 (number 3, Cari blok, with its sketch 03-cari-blok)"
-  },
-  {
-   "news": "Programs: hold “when tapped” and tap Change ports",
-   "yes": "Dec 29: \"1 hingga 4\", his pick from the 12 improvements listed for 372 (number 4, Tukar port dalam seluruh program, with its sketch 04-tukar-port)"
-  },
-  {
-   "news": "Record & replay: on a very narrow screen",
-   "yes": "Dec 29: \"1 hingga 4\", his pick from the 12 improvements listed for 372 (number 1), then \"Ya, bina\" to its sketch 02-lakaran-record-replay",
-   "bug": "372-record"
-  },
-  {
-   "news": "Guided tour: the words about Hub tools",
-   "yes": "Dec 29: \"1 hingga 4\", his pick from the 12 improvements listed for 372 (number 2, Ayat guided tour)",
-   "bug": "372-tour"
+   "news": "Programs: the search button keeps one place",
+   "yes": "Dec 30: \"Ya, bina\", his answer to the sketch 05-lakaran-butang-cari and the question: Patutkah saya bina begini dalam 373?",
+   "bug": "373-place"
   }
  ],
  "looks": [
   {
-   "news": "Error log: an entry now says what broke",
-   "why": "Only the build number on Settings > Help & about, 371 now 372; a larger difference still counts",
+   "news": "Programs: the search button keeps one place",
+   "why": "Only the build number on Settings > Help & about, 372 now 373; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
-  },
-  {
-   "news": "Programs: a search button in the block editor",
-   "why": "Only the 56 px button in the corner of the canvas (about 2,800 px dark, 3,800 px light with its shadow); a larger difference still counts",
-   "match": "^LOOK \\| d-seq > (?!.*pge-find).* \\| [23]\\d\\d\\d px differ"
-  },
-  {
-   "news": "Programs: a search button in the block editor",
-   "why": "Where the button stands, a finger now finds it; before there was only empty canvas",
-   "match": "^TAP \\| d-seq > (?!.*pge-find\\[Search the blocks\\] >).* \\| nothing now button\\.pge-find\\[Search the blocks\\]"
-  },
-  {
-   "news": "Programs: a search button in the block editor",
-   "why": "The sheet that the button opens; in 371 there was nothing to open there",
-   "match": "^(LOOK|TAP|SCROLL) \\| d-seq > .*> button\\.pge-find\\[Search the blocks\\]"
   }
  ],
  "retired": [
   {
-   "match": "^test (t_bug369_lines|t_b371_double2?)$",
-   "why": "Both put a finger in the lower right corner of the canvas, where the search button is now. The tests stay; the finger is beside the button",
-   "yes": "Dec 29: \"1 hingga 4\", number 3 with its sketch 03-cari-blok, which draws the button in that corner (\"Butang cari di penjuru\")"
+   "match": "^test t_b372_button$",
+   "why": "The version of 372 asked for the button in the corner of the canvas. The test stays and now asks for the bar, always",
+   "yes": "Dec 30: \"Ya, bina\", his answer to the sketch 05-lakaran-butang-cari and the question: Patutkah saya bina begini dalam 373?"
   }
  ],
  "not_checked": [
-  "Ralat yang berlaku pada telefon sebenar pemilik; ralat dalam ujian dibuat dengan sengaja",
   "Ralat di dalam janji (promise) yang tidak ditangkap: Android tidak memberitahu app, sama seperti build sebelum ini",
-  "Papan kekunci telefon sebenar semasa menaip dalam Cari blok (Gboard dan lain-lain); ujian menaip tanpa papan kekunci di skrin"
+  "Papan kekunci telefon sebenar semasa menaip dalam Cari blok (Gboard dan lain-lain); ujian menaip tanpa papan kekunci di skrin",
+  "Skrin 300 px dengan huruf lebar: dua ayat terpanjang di bar bawah kini dipotong dengan ..., kerana butang cari duduk di sebelahnya"
  ]
 }
