@@ -1,5 +1,5 @@
-# Build 370: its new tests, and the same tests on the build before (they have to fail there)
-git worktree add -f /tmp/old 16cf4d9 >/dev/null 2>&1; G="python tests/ui/gate_ui.py"
-(MK6_PAR=2 $G --only t_b370_touch1,t_b370_touch2,t_b370_read1 > /tmp/t1.txt 2>&1) & (MK6_PAR=2 $G --only t_b370_touch3,t_b370_touch4,t_b370_read2 > /tmp/t2.txt 2>&1) &
-(MK6_PAR=2 $G --only t_b370_touch5,t_b370_touch6,t_b370_read3 > /tmp/t3.txt 2>&1) & (MK6_PAR=1 $G --only t_b370_read2,t_b370_touch2 --app /tmp/old > /tmp/t4.txt 2>&1) & wait
-cat /tmp/t[123].txt; echo ==== BASE; cut -c1-600 /tmp/t4.txt
+# Build 370: its touch tests, and the final app for the side by side with the approved sketches 1 to 9 (LEGO hubs, OPPO size, as in the sketches)
+git worktree add -f /tmp/old 16cf4d9 >/dev/null 2>&1; G="python tests/ui/gate_ui.py"; mkdir -p /tmp/out/final
+(MK6_PAR=2 $G --only t_b370_touch1,t_b370_touch2 > /tmp/t1.txt 2>&1) & (MK6_PAR=2 $G --only t_b370_touch3,t_b370_touch4 > /tmp/t2.txt 2>&1) & (MK6_PAR=2 $G --only t_b370_touch5,t_b370_touch6 > /tmp/t3.txt 2>&1) &
+(OLD=/tmp/old MODE=spec OUTD=/tmp/out/final Q=88 PAR=3 python sketch/light/scenes.py oppo light lego lock,chpop,voice,names,ws-j,ws-s,chshare,tpls,new,mmenu,bbx,diag,home2,chtest,huberr,models,prob,calsh,wckrun,port,rec,recmenu,diag2,pad,pad2,tilt,cal,hold,sensor,ramp,medit,limits2,backup,settings,tpl) & wait
+rm -f /tmp/out/final/*-sketch.jpg; cat /tmp/t[123].txt; python sketch/light/send.py
