@@ -4054,7 +4054,8 @@ html[data-ui=light]:not(.dash) #recCard .sq-pl:disabled svg{fill:#7A848F}
 html[data-ui=light]:not(.dash) #recCard .sq-none{color:var(--ce-m);border-color:var(--ce-l3)}
 html[data-ui=light]:not(.dash) #recCard .sq-ic svg{stroke:var(--ce-r)}
 html[data-ui=light]:not(.dash) .rp-tr{background:#E3E6EA;border-color:var(--ce-l)}
-html[data-ui=light]:not(.dash) .rp-ln b{filter:brightness(.72)}
+/* a filter would lift the letter over the touch area of the bar above it */
+html[data-ui=light]:not(.dash) .rp-ln b{color:color-mix(in srgb,var(--k) 72%,#000)!important}
 html[data-ui=light]:not(.dash) #recCard .sq-tx svg{opacity:1}
 /* 9 · Gamepad */
 html[data-ui=light]:not(.dash) .gpx-stat{background:#F4F6F8;border-color:var(--ce-l2)}

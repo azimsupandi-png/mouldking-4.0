@@ -537,7 +537,7 @@
     if(key!==LN.key){LN.key=key;box.innerHTML='';LN.heads=[];
       if(cur){var used=[];for(var i=0;i<NMAX;i++){if(!isActive(i)) continue;for(var k=0;k<cur.pts.length;k++){if(cur.pts[k][i+1]){used.push(i);break}}}
         used.slice(0,6).forEach(function(i){var r=document.createElement('div');r.className='rp-ln';var col=pcolOf(tagOf(i))||'#c5ccd6';
-          r.innerHTML='<b></b><span><canvas></canvas><i></i></span>';r.querySelector('b').textContent=tagOf(i);r.querySelector('b').style.color=col;
+          r.innerHTML='<b></b><span><canvas></canvas><i></i></span>';r.querySelector('b').textContent=tagOf(i);r.querySelector('b').style.color=col;r.style.setProperty('--k',col);
           box.appendChild(r);LN.heads.push(r.querySelector('i'));var cv=r.querySelector('canvas');cv._d=[cur,i,col]})}
       box.hidden=!box.children.length}
     // draw (again) once the lane has a size: it is built even while this screen is hidden, when it has no width yet
