@@ -36,15 +36,12 @@
     try{var low=0;ws.getTopBlocks(false).forEach(function(x){low=Math.max(low,x.getRelativeToSurfaceXY().y+x.getHeightWidth().height)});var j=JSON.parse(JSON.stringify(e.j));j.x=10;j.y=low+34;
       var b=Blockly.serialization.blocks.append(j,ws,{recordUndo:true});pgeAttach(b,E.getGroup());if(b.outputConnection&&!b.getParent()&&(b.outputConnection.getCheck()||[]).indexOf('Boolean')>=0) toast('Drag it into if, until, repeat until or when.',3000)}
     finally{E.setGroup(g)}}
-  // the button: in the corner of the canvas; when a block or the open list lies there it moves to the bar, so it never covers anything
+  // the button: one place, always (build 373, Azim: "Cari tempat yg paling sesuai untuk butang, sekarang ia berubah tempat").
+  // Upright at the right end of the bar at the bottom, sideways in the top bar before Play; both bars are always there. Away while a program runs.
   function fdBtn(el){var b=document.createElement('button');b.type='button';b.className='pge-find';b.hidden=true;b.setAttribute('aria-label','Search the blocks');b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>';b.addEventListener('click',fdOpen);el.appendChild(b);FD.b=b}
   function fdSoon(){clearTimeout(FD.tm);FD.tm=setTimeout(fdPut,140)}
-  function fdPut(){var el=PGE.el,ws=PGE.ws,b=FD.b;if(!el||!b) return;if(!ws||CL.q||el.classList.contains('on')){b.hidden=true;el.classList.remove('fd-bar');return}
-    if(ws.isDragging()){fdSoon();return}
-    var w=$('.pge-ws',el).getBoundingClientRect(),t=$('.blocklyToolbox',el),tr=t&&t.getBoundingClientRect(),f=ws.getFlyout(),fr=f&&f.isVisible()&&$('.blocklyToolboxFlyout',el),x=w.right-14-56,y=(PGE.land||!tr?w.bottom:tr.top)-14-56,
-      hit=function(r){return r&&r.right>x-4&&r.left<x+60&&r.bottom>y-4&&r.top<y+60},on=y<w.top+4||hit(fr&&fr.getBoundingClientRect())||ws.getAllBlocks(false).some(function(k){var p=k.getSvgRoot()&&k.getSvgRoot().querySelector(':scope > .blocklyPath');return !!p&&p.getClientRects().length>0&&hit(p.getBoundingClientRect())});
-    var top=$('.pge-top',el);el.classList.toggle('fd-bar',on);if(on&&PGE.land){if(b.parentNode!==top) top.insertBefore(b,$('.pge-pa',top))}else if(b.parentNode!==el) el.appendChild(b);
-    if(on){b.style.left=b.style.top=''}else{var q=el.getBoundingClientRect();b.style.left=Math.round(x-q.left)+'px';b.style.top=Math.round(y-q.top)+'px'}b.hidden=false}
+  function fdPut(){var el=PGE.el,b=FD.b;if(!el||!b) return;var off=!PGE.ws||!!CL.q||el.classList.contains('on');el.classList.toggle('fd-bar',!off);b.hidden=off;if(off) return;
+    var top=$('.pge-top',el);if(PGE.land){if(b.parentNode!==top) top.insertBefore(b,$('.pge-pa',top))}else if(b.parentNode!==el) el.appendChild(b)}
 
   // ---- one port changed in every block of the program (hold "when tapped" > Change ports) ----
   // [{c, sen, bs blocks, fs fields}]: a sensor port and a motor on the same letter are two rows

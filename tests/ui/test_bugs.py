@@ -683,7 +683,7 @@ async def t_b372_button(b):
         for n in (0, 1, 3): q = await pg.evaluate("n=>{var r=document.querySelectorAll('.pge .blocklyToolboxCategory')[n].getBoundingClientRect();return [r.left+r.width/2,r.top+Math.min(20,r.height/2)]}", n); await tap371(pg, finger, *q); await look('group %d open' % n)
         await pg.evaluate("%s.hideChaff();%s.getToolbox().clearSelection()" % (WS372, WS372)); await look('group closed')
         await pg.evaluate("%s.clear()" % WS372); await look('empty'); k = seen.copy()
-        check('372 search button: in its corner, or in the bar when a block or a list lies there' + at, not bad and 'corner' in k and ('bar' in k or w > h), [bad[:5], sorted(k)])
+        check('372 search button: in the bar, on nothing, wherever the blocks and the lists are (373: one place)' + at, not bad and k == {'bar'}, [bad[:5], sorted(k)])
         await pg.evaluate("%s.undo(false)" % WS372); await pg.wait_for_timeout(300)
         await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(600); r = [await pg.evaluate("document.querySelector('.pge-find').hidden"), await pg.evaluate("!!__t.S.play")]; await pg.evaluate("document.querySelector('.pge-run').click()"); await look('after Stop')
         check('372 search button: away while the program runs, back after Stop' + at, r == [True, True] and not bad, [r, bad[-1:]])
@@ -763,3 +763,24 @@ async def t_bug372_tour(b):
     r = await pg.evaluate("(()=>{var g=document.querySelector('#guide .co-c,#guide > div:not(.co-hole)');var q=g&&g.getBoundingClientRect();return q?[q.left>=0,q.right<=innerWidth,q.bottom<=innerHeight]:null})()"); await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();mk6Go('hubs')"); await pg.wait_for_timeout(400)
     inside = t[t.find('Hub tools (') + 11:].split(')')[0] if t else ''; have = (await pg.evaluate("(document.querySelector('#scrHubs,[data-s=hubs]')||document.body).innerText")).lower()
     check('372 tour: the words about Hub tools name what is there', inside == 'wiring, tests, link diagnostics, hubs and names', [t[:300], have[:300]]); check('372 tour: the card stays inside the screen', r and all(r), r); check('372 tour: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 373 ----
+async def t_bug373_place(b):
+    """372: the search button jumped from the corner of the canvas to the bar when a list opened or a block came near. "Cari tempat yg paling sesuai untuk butang, sekarang ia berubah tempat" """
+    AT = "()=>{var e=document.querySelector('.pge-find');if(!e||e.hidden||getComputedStyle(e).visibility==='hidden') return null;var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)}"
+    for w, h, ui, anim in ((360, 805, 'dark', 'on'), (393, 873, 'light', 'off'), (413, 924, 'dark', 'off'), (300, 640, 'light', 'on'), (805, 360, 'dark', 'on'), (924, 413, 'light', 'off'), (640, 300, 'dark', 'off')):
+        ctx, pg, finger = await open372(b, w, h, ui, anim); at = ' (%dx%d, %s)' % (w, h, ui); seen = {}
+        if w == 300: await pg.add_style_tag(content='.pge *{letter-spacing:.04em}')
+        async def see(what, ms=450): await pg.wait_for_timeout(ms); seen[what] = await pg.evaluate(AT)
+        await see('open')
+        for n in (0, 1, 3): q = await pg.evaluate("n=>{var r=document.querySelectorAll('.pge .blocklyToolboxCategory')[n].getBoundingClientRect();return [r.left+r.width/2,r.top+Math.min(20,r.height/2)]}", n); await tap371(pg, finger, *q); await see('list %d open' % n)
+        await pg.evaluate("%s.hideChaff();%s.getToolbox().clearSelection()" % (WS372, WS372)); await see('list closed')
+        for x, y in ((4, 80), (200, 170), (320, -210)): await pg.evaluate("([x,y])=>%s.scroll(x,y)" % WS372, [x, y]); await see('blocks at %d,%d' % (x, y))
+        await pg.evaluate("%s.scroll(4,4)" % WS372); q = await pg.evaluate("()=>{var r=%s.getAllBlocks(true)[3].inputList[0].fieldRow[0].getSvgRoot().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}" % WS372)
+        await finger('touchStart', *q)
+        for i in range(1, 9): await finger('touchMove', q[0] + i * 8, q[1] + i * 5); await pg.wait_for_timeout(16)
+        await see('a block in the hand', 200); await finger('touchEnd'); await see('dropped'); await pg.evaluate("%s.clear()" % WS372); await see('empty')
+        await pg.evaluate("%s.undo(false)" % WS372); await see('full again'); await press372(pg, finger, '.pge-find'); await press372(pg, finger, '.fd-sh .win-x'); await see('after the search')
+        await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.pge-run').click()"); await see('after Stop')
+        check('373 the search button keeps its one place' + at, seen['open'] and all(v == seen['open'] for v in seen.values()), seen); check('373 place: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
