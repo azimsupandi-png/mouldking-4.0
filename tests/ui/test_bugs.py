@@ -264,3 +264,28 @@ async def t_b370_touch3(b): await touch370(b, 393, 873, 'off', 'pages')
 async def t_b370_touch4(b): await touch370(b, 413, 924, 'on', 'windows')
 async def t_b370_touch5(b): await touch370(b, 310, 690, 'off', 'pages')
 async def t_b370_touch6(b): await touch370(b, 310, 690, 'off', 'windows')
+
+
+async def t_bug370_listline(b):
+    """346 to 369: the open list of blocks had a grey scroll line of its own. It never shows now, and a finger still scrolls the list to its end."""
+    BAR = "()=>[...document.querySelectorAll('.pge .blocklyScrollbarHandle')].filter(e=>{var r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&+c.opacity>0}).length"
+    AT = "()=>{var w=__t.pge().ws.getFlyout().getWorkspace(),m=w.getMetrics();return [Math.round(w.scrollX),Math.round(w.scrollY),Math.round(m.scrollWidth-m.viewWidth),Math.round(m.scrollHeight-m.viewHeight)]}"
+    for w, h, ui, anim in ((360, 805, 'dark', 'on'), (393, 873, 'light', 'off'), (310, 690, 'light', 'on'), (805, 360, 'dark', 'on'), (924, 413, 'light', 'off')):
+        ctx, pg, finger = await opened(b, w, h, link=False); at = ' (%dx%d %s, Animations %s)' % (w, h, ui, anim); side = w > h
+        await pg.evaluate("([u,a])=>{__t.store.prefs.ui=u;__t.store.prefs.anim=a;__t.C.seq=[{id:'a1',name:'My route',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:[{t:'wait',d:1}]}]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')}", [ui, anim]); await pg.wait_for_timeout(400)
+        await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=15000); await pg.wait_for_timeout(500); seen = []; moved = []; stuck = []
+        for i in range(await pg.evaluate("document.querySelectorAll('.pge .blocklyToolboxCategory').length")):
+            await pg.evaluate("i=>document.querySelectorAll('.pge .blocklyToolboxCategory')[i].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:3,pointerType:'touch',isPrimary:true}))", i); await pg.wait_for_timeout(350)
+            q = await pg.evaluate("(()=>{var f=__t.pge().ws.getFlyout();if(!f||!f.isVisible()) return null;var r=document.querySelector('.pge .blocklyToolboxFlyout .blocklyFlyoutBackground').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
+            if not q: continue
+            n = [await pg.evaluate(BAR)]; a = await pg.evaluate(AT); room = max(a[2], a[3]); flat = a[2] > a[3]
+            if room > 60:
+                x, y = q[0] + q[2] * (.8 if flat else .93), q[1] + q[3] * (.93 if flat else .8); dx, dy = (-q[2] * .6, 0) if flat else (0, -q[3] * .6)
+                await finger('touchStart', x, y)
+                for k in range(1, 11):
+                    await finger('touchMove', x + dx * k / 10, y + dy * k / 10); await pg.wait_for_timeout(16)
+                    if k % 5 == 0: n.append(await pg.evaluate(BAR))
+                await finger('touchEnd'); await pg.wait_for_timeout(200); c = await pg.evaluate(AT); (moved if abs(c[0] - a[0]) + abs(c[1] - a[1]) > 30 else stuck).append([i, a, c]); n.append(await pg.evaluate(BAR))
+            if any(n): seen.append([i, n])
+        check('370 Programs: no scroll line in any open list of blocks, at rest, while it moves or after' + at, not seen, seen)
+        check('370 Programs: a finger still scrolls every list that is longer than its room' + at, len(moved) >= 1 and not stuck, [len(moved), stuck[:3]]); check('370 Programs lists: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()

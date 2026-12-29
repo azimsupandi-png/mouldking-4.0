@@ -4,6 +4,11 @@
   {
    "news": "Light theme: every other page",
    "yes": "Dec 29: \"Masukkan semua\", his answer to: Patutkah semuanya masuk build selepas 369? (the 9 page groups of the Light sketches)"
+  },
+  {
+   "news": "Programs: the open list of blocks",
+   "yes": "Dec 29: \"Ya, sembunyikan\", his answer to: Bila satu kumpulan blok dibuka, senarainya masih ada garis skrol sendiri. Mahu saya sembunyikan garis itu juga dalam 370?",
+   "bug": "370-listline"
   }
  ],
  "looks": [
