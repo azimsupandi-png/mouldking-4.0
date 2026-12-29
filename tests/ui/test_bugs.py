@@ -595,3 +595,171 @@ async def t_b372_fits(b):
                   return [document.querySelectorAll('#errCards .err-card').length,document.documentElement.scrollWidth<=innerWidth,o.slice(0,4)]}""", [z, wide])
                 check('372 Error log fits (%dx%d, %s, Text size x%s)' % (w, h, ui, z), r == [4, True, []], r)
         check('372 fits: no page errors (%d)' % w, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# Azim's picks 1 to 4 for build 372: Record & replay on a narrow screen, the words of the tour, a search for blocks, one port changed everywhere.
+S372 = "[{t:'light',c:5,p:100,d:1,e:0,m:1},{t:'set',c:1,p:60},{t:'run',c:0,p:60,d:2,e:0},{t:'wait',d:1},{t:'run',c:0,p:-60,d:2,e:0},{t:'rep',n:2,s:[{t:'run',c:0,p:40,d:1,e:0},{t:'run',c:0,p:-40,d:1,e:0}]},{t:'set',c:1,p:0},{t:'stop',c:-1}]"
+NAMES372 = "['Left wheel','Right wheel','Arm','Scoop','Winch','Lights'].forEach((n,i)=>{__t.C.ch[i].name=n;__t.C.ch[i].kind=i===5?'light':'motor'});"
+WS372 = "__t.pge().ws"
+MID372 = "s=>{var e=typeof s==='string'?document.querySelector(s):s,r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}"
+# what the search button lies on: a block, the open list, a group, any other button; and whether a finger in its middle and at its corners finds it
+FIND372 = """()=>{var b=document.querySelector('.pge-find');if(!b||b.hidden) return ['hidden'];var r=b.getBoundingClientRect(),o=[],on=q=>q.width&&q.right>r.left+1&&q.left<r.right-1&&q.bottom>r.top+1&&q.top<r.bottom-1;
+  var ws=document.querySelector('.pge-ws').getBoundingClientRect(),inWs=r.top<ws.bottom&&r.bottom>ws.top;document.querySelectorAll('.pge .blocklyBlockCanvas .blocklyDraggable > .blocklyPath').forEach(e=>{if(inWs&&on(e.getBoundingClientRect())&&!e.closest('.blocklyFlyout')) o.push('block')});document.querySelectorAll('.pge .blocklyToolboxFlyout').forEach(e=>{var c=getComputedStyle(e);if(c.display!=='none'&&on(e.getBoundingClientRect())) o.push('open list')});
+  document.querySelectorAll('.pge button,.pge .blocklyToolboxCategory,.pge input').forEach(e=>{if(e!==b&&getComputedStyle(e).visibility!=='hidden'&&on(e.getBoundingClientRect())) o.push(e.className)});
+  [[.5,.5],[.15,.15],[.85,.15],[.15,.85],[.85,.85]].forEach(k=>{var t=document.elementFromPoint(r.left+r.width*k[0],r.top+r.height*k[1]);if(!t||t.closest('button')!==b) o.push('not hit '+k)});if(r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight) o.push('outside');[-17,17].forEach(d=>{var a=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2+d),c=document.elementFromPoint(r.left+r.width/2+d,r.top+r.height/2);if(!a||a.closest('button')!==b||!c||c.closest('button')!==b) o.push('small')});
+  return o.concat(b.closest('.fd-bar')?['bar']:['corner'])}"""
+
+
+async def open372(b, w, h, ui='dark', anim='on', steps=S372, extra='', **k):
+    ctx, pg, finger = await opened371(b, w, h, ui, anim, **k)
+    await pg.evaluate("([ui,anim])=>{mk6Back();%s;%s;__t.C.seq[0].name='My program';__t.C.seq[0].pg={v:1,s:[{x:10,y:10,h:1,s:%s}]};__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')}" % (NAMES372, extra or '0', steps), [ui, anim]); await pg.wait_for_timeout(300)
+    await pg.evaluate(OPEN371); await pg.wait_for_function("!!__t.pge().ws", timeout=15000); await pg.wait_for_timeout(700); return ctx, pg, finger
+
+
+async def press372(pg, finger, sel, ms=45, wait=450, dy=None):
+    """a finger on the middle of what sel finds, or dy pixels from its lower edge"""
+    q = await pg.evaluate("([s,dy])=>{var e=document.querySelector(s);if(!e) return null;var r=e.getBoundingClientRect();return [r.left+r.width/2,dy===null?r.top+r.height/2:r.bottom-dy]}", [sel, dy])
+    if not q: return False
+    await tap371(pg, finger, *q, ms=ms); await pg.wait_for_timeout(wait); return True
+
+
+async def menu372(pg, finger, typ='p_start'):
+    q = await pg.evaluate("t=>{var b=%s.getAllBlocks(true).find(b=>b.type===t),r=b.inputList[0].fieldRow[0].getSvgRoot().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}" % WS372, typ); await tap371(pg, finger, *q, ms=900); await pg.wait_for_timeout(350)
+    return await pg.evaluate("[...document.querySelectorAll('.blocklyMenuItem')].map(e=>[...e.querySelectorAll('.blocklyMenuItemContent')].map(x=>(x.firstChild.textContent||'')).join('').replace(/ (D|Delete)$/,'').trim()+(e.classList.contains('blocklyMenuItemDisabled')?' (off)':''))")
+
+
+async def item372(pg, finger, text, dy=None):
+    await pg.evaluate("t=>{document.querySelectorAll('.t372').forEach(e=>e.classList.remove('t372'));[...document.querySelectorAll('.blocklyMenuItem,.pk-ov:last-child .pk-it')].find(e=>e.textContent.indexOf(t)>=0).classList.add('t372')}", text); await pg.evaluate("document.querySelector('.t372').scrollIntoView({block:'nearest'})"); await press372(pg, finger, '.t372', dy=dy)
+
+
+async def t_b372_find(b):
+    """Search blocks: every kind the groups offer, and a tap on + puts it where the group's own list would."""
+    for w, h, ui, anim in ((360, 805, 'dark', 'on'), (393, 873, 'light', 'off')):
+        ctx, pg, finger = await open372(b, w, h, ui, anim); at = ' (%dx%d, %s, Animations %s)' % (w, h, ui, anim)
+        # an own block with a number box and a yes-or-no box, a variable and a list, so that every group is full
+        await pg.evaluate("localStorage.removeItem('mk6pgUsed')"); await pg.evaluate("window.__n=()=>%s.getAllBlocks(false).length" % WS372)
+        types = await pg.evaluate("()=>{var ws=%s,o={};ws.options.languageTree.contents.forEach(c=>(c.custom?ws.getToolboxCategoryCallback(c.custom)(ws):c.contents).forEach(j=>{if(j.kind==='block') o[j.type]=1}));return Object.keys(o)}" % WS372)
+        check('372 search: the button is there and lies on nothing' + at, (await pg.evaluate(FIND372)) in (['corner'], ['bar']), await pg.evaluate(FIND372))
+        await press372(pg, finger, '.pge-find'); r = await pg.evaluate("[...document.querySelectorAll('.fd-i')].map(e=>[e.querySelector('b').textContent,e.querySelector('small').textContent,e.disabled])")
+        names = [x[0] for x in r]; dup = [n for n in set(names) if names.count(n) > 1]
+        check('372 search: every entry has a name of its own and says what it does' + at, len(r) >= 98 and not dup and all(x[0] and x[1] and 'undefined' not in x[0] + x[1] and '\u201c\u201d' not in x[1] and '_' not in x[0] for x in r), [len(r), dup, r[:3]])
+        # every kind of the lists: each entry is added once and leaves the kind the list has
+        await press372(pg, finger, '.fd-sh .win-x'); got = {}; n = len(r); await pg.evaluate("window.__add=i=>{document.querySelector('.pge-find').click();var e=document.querySelectorAll('.fd-i:not([disabled])')[i];return e?(e.querySelector('b').textContent):''}")
+        got = await pg.evaluate("""async()=>{var ws=__t.pge().ws,o={},z=ms=>new Promise(r=>setTimeout(r,ms)),bad=[];document.querySelector('.pge-find').click();var L=[...document.querySelectorAll('.fd-i')].map(e=>[+e.dataset.i,e.disabled,e.querySelector('b').textContent]);document.querySelector('.fd-sh .win-x').click();
+          for(var [i,off,name] of L){if(name==='define your block') continue;document.querySelector('.pge-find').click();var e=[...document.querySelectorAll('.fd-i')].filter(x=>+x.dataset.i===i).pop(),k=ws.getAllBlocks(false).length,ids=new Set(ws.getAllBlocks(false).map(b=>b.id));if(off){o['off:'+name]=1;document.querySelector('.fd-sh .win-x').click();continue}
+            e.click();var nw=ws.getAllBlocks(false).filter(b=>!ids.has(b.id));if(!nw.length) bad.push(name);nw.slice(0,1).forEach(b=>{o[b.type]=1});await z(30);ws.undo(false);await z(30);var left=ws.getAllBlocks(false).length;if(left!==k) bad.push('undo '+name+' '+k+' '+left);while(ws.getAllBlocks(false).length>k&&ws.getUndoStack().length) ws.undo(false)}return [Object.keys(o),bad]}""")
+        off = [x for x in got[0] if x.startswith('off:')]; miss = [t for t in types if t not in got[0]]
+        check('372 search: every kind of the groups can be added, and one Undo takes it away' + at, len(miss) <= len(off) and not got[1], [len(types), 'missing', miss, off, got[1][:6]])
+        # with a finger: type, tap a row, and at its lowest edge
+        await pg.evaluate("localStorage.removeItem('mk6pgUsed')"); await press372(pg, finger, '.pge-find'); await press372(pg, finger, '.fd-sh input'); await pg.keyboard.type('wait'); await pg.wait_for_timeout(250)
+        r = await pg.evaluate("[...document.querySelectorAll('.fd-i')].map(e=>e.querySelector('b').textContent)"); check('372 search: \u201cwait\u201d gives wait first, then the others that wait' + at, r[0] == 'wait' and all(x in r for x in ('random wait', 'wait for tap', 'until', 'until, or after a time')) and len(r) < 25, r)
+        tops = await pg.evaluate("[__n(),%s.getTopBlocks(false).length]" % WS372); await press372(pg, finger, '.fd-i', dy=3); r = await pg.evaluate("[__n(),%s.getTopBlocks(false).length,!!document.querySelector('.pk-ov'),%s.getFlyout().isVisible()]" % (WS372, WS372))
+        check('372 search: a finger on a row, at its lowest edge, adds that one block to the program and touches nothing under the sheet' + at, r == [tops[0] + 1, tops[1], False, False], [tops, r])
+        await pg.evaluate("%s.undo(false)" % WS372); await pg.wait_for_timeout(100); check('372 search: one Undo takes the block away again' + at, await pg.evaluate("__n()") == tops[0])
+        await press372(pg, finger, '.pge-find'); r = await pg.evaluate("[[...document.querySelectorAll('.fd-sh .pk-gh')].map(e=>e.textContent),document.querySelector('.fd-i b').textContent]"); check('372 search: what he used last stands on top' + at, r == [['Used last', 'All blocks'], 'wait'], r)
+        await pg.locator('.fd-sh input').fill('zzz'); await pg.wait_for_timeout(200); r = await pg.evaluate("[document.querySelectorAll('.fd-i').length,document.querySelector('.fd-no').textContent]"); check('372 search: nothing found says so' + at, r[0] == 0 and 'zzz' in r[1], r)
+        await pg.locator('.fd-sh input').fill('<b>'); await pg.wait_for_timeout(100); check('372 search: what he types is only text' + at, await pg.evaluate("document.querySelector('.fd-no b')===null"))
+        await pg.locator('.fd-sh input').fill('hub light'); await pg.wait_for_timeout(200); k = await pg.evaluate("__n()"); r = await pg.evaluate("[document.querySelector('.fd-i').disabled,document.querySelector('.fd-i small').textContent]"); await press372(pg, finger, '.fd-i')
+        check('372 search: a block this model cannot use says why and is not added' + at, r == [True, 'Needs a LEGO hub'] and await pg.evaluate("__n()") == k and await pg.evaluate("!!document.querySelector('.fd-sh')"), r)
+        # just above the sheet: it closes, and nothing under the finger is pressed
+        q = await pg.evaluate("(()=>{var r=document.querySelector('.fd-sh').getBoundingClientRect();return [innerWidth/2,r.top-4]})()"); await tap371(pg, finger, *q); await pg.wait_for_timeout(400); r = await pg.evaluate("[!!document.querySelector('.pk-ov'),__n(),!!document.querySelector('.blocklyMenu')]"); check('372 search: a finger beside the sheet only closes it' + at, r == [False, k, False], r)
+        await press372(pg, finger, '.pge-find'); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[!!document.querySelector('.fd-sh'),!!__t.pge().el]"); check('372 search: Back closes the search, not the editor' + at, r == [False, True], r)
+        await press372(pg, finger, '.pge-find'); await pg.locator('.fd-sh input').fill('define'); await pg.wait_for_timeout(200); await press372(pg, finger, '.fd-i'); r = await pg.evaluate("(document.querySelector('.pk-ov h3')||{}).textContent"); check('372 search: define your block opens its page' + at, r == 'Make a block', r); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(300)
+        check('372 search: no page errors, nothing in the Error log' + at, not pg.errors and not await pg.evaluate("mk6ErrText()"), [pg.errors[:3], (await pg.evaluate("mk6ErrText()"))[:300]]); await ctx.close()
+
+
+async def t_b372_button(b):
+    """The search button never lies on a block, the open list of a group or another button, wherever the program is moved."""
+    for w, h, ui in ((360, 805, 'dark'), (413, 924, 'light'), (310, 690, 'dark'), (805, 360, 'dark'), (873, 393, 'light'), (690, 310, 'light')):
+        ctx, pg, finger = await open372(b, w, h, ui); at = ' (%dx%d)' % (w, h); bad = []; seen = set()
+        if w == 310: await pg.add_style_tag(content='.pge *{letter-spacing:.03em}')
+        async def look(what):
+            await pg.wait_for_timeout(420); r = await pg.evaluate(FIND372); seen.add(r[-1])
+            if len(r) != 1 or r[0] == 'hidden': bad.append([what, r])
+        await look('open')
+        for y in (0, -60, -130, -210, -300, 80, 170, 260): await pg.evaluate("y=>%s.scroll(4,y)" % WS372, y); await look('moved %d' % y)
+        for x in (60, 120, 200, 320): await pg.evaluate("x=>%s.scroll(x,120)" % WS372, x); await look('sideways %d' % x)
+        await pg.evaluate("%s.scroll(4,4)" % WS372)
+        for n in (0, 1, 3): q = await pg.evaluate("n=>{var r=document.querySelectorAll('.pge .blocklyToolboxCategory')[n].getBoundingClientRect();return [r.left+r.width/2,r.top+Math.min(20,r.height/2)]}", n); await tap371(pg, finger, *q); await look('group %d open' % n)
+        await pg.evaluate("%s.hideChaff();%s.getToolbox().clearSelection()" % (WS372, WS372)); await look('group closed')
+        await pg.evaluate("%s.clear()" % WS372); await look('empty'); k = seen.copy()
+        check('372 search button: in its corner, or in the bar when a block or a list lies there' + at, not bad and 'corner' in k and ('bar' in k or w > h), [bad[:5], sorted(k)])
+        await pg.evaluate("%s.undo(false)" % WS372); await pg.wait_for_timeout(300)
+        await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(600); r = [await pg.evaluate("document.querySelector('.pge-find').hidden"), await pg.evaluate("!!__t.S.play")]; await pg.evaluate("document.querySelector('.pge-run').click()"); await look('after Stop')
+        check('372 search button: away while the program runs, back after Stop' + at, r == [True, True] and not bad, [r, bad[-1:]])
+        await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(500); await look('turned'); await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(500); await look('turned back')
+        check('372 search button: still right after the phone was turned' + at, not bad, bad[-2:]); check('372 search button: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+PORTS372 = "()=>{var o={};%s.getAllBlocks(false).forEach(b=>{['C','J'].forEach(n=>{var v=b.getFieldValue(n);if(v) (o[b.type]=o[b.type]||[]).push(v)})});return JSON.stringify(o)}" % WS372
+
+
+async def t_b372_ports(b):
+    """Hold “when tapped” > Change ports: one port, a trade of two, a drive block, a sensor; one Undo puts it all back."""
+    for w, h, ui, anim in ((360, 805, 'dark', 'on'), (393, 873, 'light', 'off'), (805, 360, 'dark', 'off')):
+        ctx, pg, finger = await open372(b, w, h, ui, anim); at = ' (%dx%d, %s)' % (w, h, ui)
+        async def pick(row, text): await press372(pg, finger, '.cp-r:nth-child(%d) .cp-b' % row); await item372(pg, finger, text)
+        async def rows(): return await pg.evaluate("[...document.querySelectorAll('.cp-r')].map(e=>[...e.querySelectorAll('b,small,.cp-b span')].map(x=>x.textContent))")
+        m = await menu372(pg, finger); check('372 ports: the menu of “when tapped” has Change ports first, and the old rows after it' + at, m[0] == 'Change ports' and m[1:] == ['Duplicate', 'Delete Block', 'Info'], m)
+        await item372(pg, finger, 'Change ports', dy=3); r = await rows(); check('372 ports: every port of the program with its number of blocks' + at, r == [['A1 Left wheel', '4 blocks', 'A1 stays'], ['B1 Right wheel', '2 blocks', 'B1 stays'], ['F1 Lights', '1 block', 'F1 stays']], r)
+        check('372 ports: nothing to change yet, so the button rests' + at, await pg.evaluate("document.querySelector('.cp-sh .pgn-ok').disabled"))
+        was = await pg.evaluate(PORTS372); await pick(1, 'C1'); r = [(await rows())[0][2], await pg.evaluate("document.querySelector('.cp-sh .pgn-ok').textContent"), await pg.evaluate("getComputedStyle(document.querySelector('.cp-sh .pgn-ok')).backgroundImage.indexOf('gradient')>0")]; check('372 ports: the new port and how many blocks change' + at, r == ['C1 Arm', 'Change 4 blocks', True], r)
+        await press372(pg, finger, '.cp-sh .pgn-ok', dy=3); now = json.loads(await pg.evaluate(PORTS372)); r = await pg.evaluate("[!!document.querySelector('.pk-ov'),document.body.innerText.indexOf('A1 Left wheel changed to C1 Arm in 4 blocks. Undo puts it back.')>=0,%s.getFlyout().isVisible()]" % WS372)
+        check('372 ports: all four blocks, also those inside repeat, now use C1; the others stay' + at, now['p_run'] == ['2'] * 4 and now['p_set'] == ['1', '1'] and now['p_light'] == ['5'] and r == [False, True, False], [now, r])
+        await pg.evaluate("%s.undo(false)" % WS372); await pg.wait_for_timeout(150); check('372 ports: one Undo puts all of them back' + at, await pg.evaluate(PORTS372) == was, await pg.evaluate(PORTS372)); await pg.evaluate("%s.undo(true)" % WS372); await pg.wait_for_timeout(150); check('372 ports: Redo changes them again' + at, json.loads(await pg.evaluate(PORTS372))['p_run'] == ['2'] * 4); await pg.evaluate("%s.undo(false)" % WS372)
+        await menu372(pg, finger); await item372(pg, finger, 'Change ports'); await pick(1, 'B1'); await pick(2, 'A1'); await press372(pg, finger, '.cp-sh .pgn-ok'); now = json.loads(await pg.evaluate(PORTS372)); check('372 ports: two ports trade places' + at, now['p_run'] == ['1'] * 4 and now['p_set'] == ['0', '0'], now)
+        await pg.wait_for_timeout(700); s = json.dumps(await pg.evaluate("__t.C.seq[0].pg.s[0].s")); check('372 ports: the change is saved in the program' + at, s.count('"c": 1') == 4, s[:300]); await ctx.close()
+        # a drive block needs two different ports; a sensor on the same letter is a row of its own
+        ctx, pg, finger = await open372(b, w, h, ui, anim, steps="[{t:'drive',j:[[0,0],[1,0]],m:0,p:60,d:1},{t:'run',c:0,p:60,d:1,e:0},{t:'if',q:{k:'dist',c:0,v:10},s:[{t:'run',c:1,p:50,d:1,e:0}]}]", hubT=(4, 6, 6)); r = await pg.evaluate(PORTS372); m = await menu372(pg, finger)
+        if 'Change ports' in m:
+            await item372(pg, finger, 'Change ports'); r = await rows(); was = await pg.evaluate(PORTS372); await pick(1, r[1][0][:2]); await press372(pg, finger, '.cp-sh .pgn-ok'); e = await pg.evaluate("[document.querySelector('.cp-sh .qs-e').textContent,!!document.querySelector('.cp-sh')]")
+            check('372 ports: a drive block never gets one port for both motors; it says so' + at, 'Pick two different ports' in e[0] and e[1] and await pg.evaluate(PORTS372) == was, [r, e]); check('372 ports: a sensor has a row of its own' + at, [x[0] for x in r].count(r[0][0][:2] + ' sensor') == 1, r)
+        else: check('372 ports: Change ports is offered with a drive block' + at, False, [m, r])
+        check('372 ports: no page errors, nothing in the Error log' + at, not pg.errors and not await pg.evaluate("mk6ErrText()"), [pg.errors[:3], (await pg.evaluate("mk6ErrText()"))[:300]]); await ctx.close()
+    ctx, pg, finger = await open372(b, 360, 805, steps="[{t:'wait',d:1}]"); m = await menu372(pg, finger); check('372 ports: in a program without ports the row rests', m == ['Change ports (off)', 'Duplicate', 'Delete Block', 'Info'], m); await ctx.close()
+
+
+async def t_b372_sheets(b):
+    """Both sheets fit on every size, in both themes, at each Text size, upright and sideways."""
+    OUT = """sel=>{var s=document.querySelector(sel).getBoundingClientRect(),o=[];if(s.left<-1||s.right>innerWidth+1||s.top<0||s.bottom>innerHeight+1) o.push('sheet outside');
+      document.querySelectorAll(sel+' h3,'+sel+' p,'+sel+' b,'+sel+' small,'+sel+' em,'+sel+' button,'+sel+' .cp-b span,'+sel+' input').forEach(e=>{var r=e.getBoundingClientRect();if(!r.width) return;if(r.left<s.left+4||r.right>s.right-4) o.push('past the side '+e.textContent.slice(0,30));if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'&&e.tagName!=='INPUT') o.push('cut '+e.textContent.slice(0,30))});
+      document.querySelectorAll(sel+' .fd-i,'+sel+' .cp-r').forEach(e=>{var b=[...e.querySelectorAll('b,small')].flatMap(x=>[...x.getClientRects()]),k=e.querySelector('em,.cp-b');if(k&&b.some(x=>x.right>k.getBoundingClientRect().left+1)) o.push('words on the button: '+e.textContent.slice(0,40));if(b.some(x=>x.bottom>e.getBoundingClientRect().bottom+1)) o.push('low '+e.textContent.slice(0,40))});
+      document.querySelectorAll(sel+' button').forEach(e=>{var r=e.getBoundingClientRect();if(r.height<40) o.push('too small '+e.textContent.slice(0,20))});return [...new Set(o)].slice(0,5)}"""
+    for w, h, wide in ((360, 805, 0), (413, 924, 0), (393, 873, 0), (300, 640, 1), (320, 690, 1), (805, 360, 0), (924, 413, 0), (640, 300, 1)):
+        ctx, pg, finger = await open372(b, w, h, anim='off', extra="__t.C.ch[0].name='Kiri depan panjang'"); bad = []
+        for ui in ('dark', 'light'):
+            await pg.evaluate("ui=>{__t.store.prefs.ui=ui;document.documentElement.setAttribute('data-ui',ui)}", ui)
+            for z in (.9, 1, 1.2):
+                await pg.evaluate("([z,wide])=>{var s=document.getElementById('s372')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'s372'}));s.textContent='.fd-sh b{font-size:'+15*z+'px!important}.fd-sh small,.cp-sh small{font-size:'+12*z+'px!important}.cp-sh b,.cp-b span{font-size:'+14*z+'px!important}'+(wide?'.pk-sh *{letter-spacing:.05em}':'')}", [z, wide])
+                await pg.evaluate("document.querySelector('.pge-find').click()"); await pg.wait_for_timeout(150); r = await pg.evaluate(OUT, '.fd-sh')
+                if r: bad.append(['search', ui, z, r])
+                await pg.evaluate("document.querySelector('.fd-sh .win-x').click()"); await pg.evaluate("Blockly.ContextMenuRegistry.registry.getItem('pgc').callback({block:%s.getAllBlocks(true).find(b=>b.type==='p_start')})" % WS372); await pg.wait_for_timeout(150); r = await pg.evaluate(OUT, '.cp-sh')
+                if r: bad.append(['ports', ui, z, r])
+                await pg.evaluate("document.querySelector('.cp-sh .win-x').click()")
+        check('372 search and ports: everything fits (%dx%d)' % (w, h), not bad, bad[:4]); check('372 sheets: no page errors (%d)' % w, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_bug372_record(b):
+    """371: on a very narrow screen the four round buttons of Record & replay ran out of their card. His OPPO and Redmi keep the size they had."""
+    for w, h in ((300, 640), (310, 690), (320, 690), (345, 740), (360, 805), (393, 873), (413, 924)):
+        for ui, anim in (('dark', 'on'), ('light', 'off')):
+            ctx, pg, finger = await opened(b, w, h, link=False)
+            if w < 330: await pg.add_style_tag(content='body *{letter-spacing:.04em!important}')
+            await pg.evaluate("([ui,anim])=>{__t.store.prefs.ui=ui;__t.store.prefs.anim=anim;__t.C.rec=[{id:'r1',name:'Take 1',btn:false,frames:[[0,0,40],[1000,0,60],[3000,0,0]],dur:3000}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-rec')}", [ui, anim]); await pg.wait_for_timeout(900)
+            r = await pg.evaluate("""()=>{var d=document.getElementById('recDeck').getBoundingClientRect(),t=document.querySelector('.rp-tr').getBoundingClientRect(),o=[],z=[];document.querySelectorAll('.rp-tr .rp-b').forEach(e=>{var q=e.getBoundingClientRect();z.push(Math.round(q.width));if(q.left<t.left||q.right>t.right||t.left<d.left+6||t.right>d.right-6) o.push('outside '+[q.left,q.right,t.left,t.right,d.left,d.right].map(Math.round));
+              if(e.disabled) return;[-2,q.width/2,q.width+2].forEach(x=>{if(innerWidth>345&&(x<0||x>q.width)) return;var k=document.elementFromPoint(q.left+x,q.top+q.height/2);if(!k||k.closest('.rp-b')!==e) o.push('a finger misses '+(e.id||e.className)+' '+x+' '+(k&&(k.id||k.className||k.tagName)))})});return [o,z,document.documentElement.scrollWidth<=innerWidth]}""")
+            want = [42] if w <= 345 else None
+            check('372 Record & replay: the buttons stay in their card and a finger finds each (%dx%d, %s)' % (w, h, ui), not r[0] and r[2] and (sorted(set(r[1])) == want if want else min(r[1]) >= 46), r); check('372 record: no page errors (%d)' % w, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_bug372_tour(b):
+    """371: the guided tour named things of Hub tools that are no longer there."""
+    ctx, pg, finger = await opened(b, 360, 805, link=False); await pg.evaluate("mk6Go('settings');document.getElementById('sTour').click()"); await pg.wait_for_timeout(400); t = ''
+    for _ in range(12):
+        s = await pg.evaluate("(document.getElementById('guide')||{}).innerText||''")
+        if 'Hub tools (' in s: t = s; break
+        if not await pg.evaluate("(()=>{var b=document.getElementById('gNext');if(b) b.click();return !!b})()"): break
+        await pg.wait_for_timeout(300)
+    r = await pg.evaluate("(()=>{var g=document.querySelector('#guide .co-c,#guide > div:not(.co-hole)');var q=g&&g.getBoundingClientRect();return q?[q.left>=0,q.right<=innerWidth,q.bottom<=innerHeight]:null})()"); await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();mk6Go('hubs')"); await pg.wait_for_timeout(400)
+    inside = t[t.find('Hub tools (') + 11:].split(')')[0] if t else ''; have = (await pg.evaluate("(document.querySelector('#scrHubs,[data-s=hubs]')||document.body).innerText")).lower()
+    check('372 tour: the words about Hub tools name what is there', inside == 'wiring, tests, link diagnostics, hubs and names', [t[:300], have[:300]]); check('372 tour: the card stays inside the screen', r and all(r), r); check('372 tour: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()

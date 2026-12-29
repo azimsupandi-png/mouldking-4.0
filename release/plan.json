@@ -5,6 +5,24 @@
    "news": "Error log: an entry now says what broke",
    "yes": "Dec 29: \"Ya, tambah butiran\", his answer to: Patutkah build seterusnya menunjukkan apa yang rosak di situ, supaya punca bug lebih cepat dijumpai?",
    "bug": "372-errlog"
+  },
+  {
+   "news": "Programs: a search button in the block editor",
+   "yes": "Dec 29: \"1 hingga 4\", his pick from the 12 improvements listed for 372 (number 3, Cari blok, with its sketch 03-cari-blok)"
+  },
+  {
+   "news": "Programs: hold “when tapped” and tap Change ports",
+   "yes": "Dec 29: \"1 hingga 4\", his pick from the 12 improvements listed for 372 (number 4, Tukar port dalam seluruh program, with its sketch 04-tukar-port)"
+  },
+  {
+   "news": "Record & replay: on a very narrow screen",
+   "yes": "Dec 29: \"1 hingga 4\", his pick from the 12 improvements listed for 372 (number 1), then \"Ya, bina\" to its sketch 02-lakaran-record-replay",
+   "bug": "372-record"
+  },
+  {
+   "news": "Guided tour: the words about Hub tools",
+   "yes": "Dec 29: \"1 hingga 4\", his pick from the 12 improvements listed for 372 (number 2, Ayat guided tour)",
+   "bug": "372-tour"
   }
  ],
  "looks": [
@@ -18,6 +36,6 @@
  "not_checked": [
   "Ralat yang berlaku pada telefon sebenar pemilik; ralat dalam ujian dibuat dengan sengaja",
   "Ralat di dalam janji (promise) yang tidak ditangkap: Android tidak memberitahu app, sama seperti build sebelum ini",
-  "Record & replay pada skrin 310 px dengan huruf lebar: deretan butang terkeluar sedikit dari kadnya (sudah ada dalam 368, belum dipersetujui untuk dibaiki)"
+  "Papan kekunci telefon sebenar semasa menaip dalam Cari blok (Gboard dan lain-lain); ujian menaip tanpa papan kekunci di skrin"
  ]
 }

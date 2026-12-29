@@ -130,7 +130,7 @@
     var D=function(v){return new Num(v||2,0.1,600,0.1,' s',{t:'Time',a:0.1,b:10,s:0.1,c:[0.5,1,2,3,5]})};
     var icon=function(n,k){var body=n==='play'?'<path d="M11.5 8.4v15.2a1 1 0 0 0 1.5.86l12.4-7.6a1 1 0 0 0 0-1.72L13 7.54a1 1 0 0 0-1.5.86z" fill="#0f9d58"/>':n==='square'?'<rect x="9" y="9" width="14" height="14" rx="2.4" fill="#d92f2e"/>':
         '<g transform="translate(6.4 6.4) scale(.8)" fill="none" stroke="'+PGK[k]+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+PGI[n]+'</g>';
-      return new B.FieldImage('data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff"/>'+body+'</svg>'),30,30,'')};
+      var im=new B.FieldImage('data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff"/>'+body+'</svg>'),30,30,'');im.ic_=n;return im};
     PGE.icon=icon;
     var paint=function(b,k){var g=b.getSvgRoot&&b.getSvgRoot();if(g) g.classList.add('bk','k-'+k)};
     var def=function(t,k,ico,f){B.Blocks[t]={init:function(){this.setStyle('k_'+k);var r=this.appendDummyInput();r.appendField(icon(ico,k));f(this,r);paint(this,k)}}};
@@ -180,6 +180,9 @@
     // hold a block: what it is and how it works. The library's own Inline Inputs would pull a block out of shape, so it goes.
     if(B.ContextMenuRegistry.registry.getItem('blockInline')) B.ContextMenuRegistry.registry.unregister('blockInline');
     B.ContextMenuRegistry.registry.register({id:'pgi',weight:99,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Info'},preconditionFn:function(s){return s.block&&PGI_INFO[s.block.type]?'enabled':'hidden'},callback:function(s){pgeOwn();pgeInfo(s.block)}});
+    // build 372: hold the first block: another port for every block at once (a program without "when tapped" has it on its other first blocks)
+    B.ContextMenuRegistry.registry.register({id:'pgc',weight:-1,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Change ports'},
+      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||!(b.type==='p_start'||/^(p_when|q_recv)$/.test(b.type)&&!b.workspace.getTopBlocks(false).some(function(x){return x.type==='p_start'}))?'hidden':ppList().length?'enabled':'disabled'},callback:function(){ppOpen()}});
     // hold a block: try it alone, or start the program from it
     [['Run this block only',0],['Run from here',1]].forEach(function(q){B.ContextMenuRegistry.registry.register({id:'pgt'+q[1],weight:q[1]*.1,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return q[0]},
       preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.outputConnection||b.type==='p_start'||b.type==='p_when'||b.type==='q_recv'||b.type==='q_def'||b.type==='p_end'||(b.type==='p_note'&&!q[1])?'hidden':offOf(b)||S.play||S.rec||S.estop||CL.q?'disabled':'enabled'},callback:function(s){pgeTry(s.block,q[1])}})});
@@ -311,7 +314,7 @@
       if(PGE.ws&&e.target.closest&&e.target.closest('.blocklyToolbox')) try{var fm=Blockly.getFocusManager(),fl=PGE.ws.getFlyout();if(fl&&fm.getFocusedTree()===fl.getWorkspace()) fm.focusTree(PGE.ws)}catch(_){}},true);
     ['pointerdown','pointerup','pointercancel'].forEach(function(k){el.addEventListener(k,pgeDbl,true)});
     el.addEventListener('pointerup',function(e){var d=PGE.dn;PGE.up=[e.clientX,e.clientY];PGE.tap=d&&d[2]&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<10?Date.now():0},true);
-    PGE.t=setInterval(pgePaint,90);pgePaint();
+    fdBtn(el);PGE.t=setInterval(pgePaint,90);pgePaint();
     var go=function(B){if(PGE.el!==el) return;
       if(!B){pgeClose();toast('The block editor could not open on this phone. Update Android System WebView in the Play Store, then try again.',6000);return}
       // build 371: an error left behind by an editor before this one is cleared away, and the blocks are tried once more
@@ -334,7 +337,7 @@
     B.Events.disable();try{B.serialization.workspaces.load(pgeJson(pg),ws,{recordUndo:false})}finally{B.Events.enable()}
     pgeFoldAll(pg);ws.clearUndo();ws.scroll(4,4);pgeFont(ws);
     var r=pgeRead(ws);PGE.ids=r.ids;PGE.last=JSON.stringify(r.pg);PGE.R=null;PGE.lit=[];PGE.key='';PGE.ran=0;pgeBadOff();pgeOff();pgeFolds();
-    ws.addChangeListener(pgeEvent);pgePaint();pgeMsg();pgeWatch(box);
+    ws.addChangeListener(pgeEvent);pgePaint();pgeMsg();pgeWatch(box);fdPut();
   }
   // build 371: the words on the blocks are drawn at one size, but with Text size Small or Large the phone tells the library another size, and it cut the
   // blocks to that: words ran out of their block. The library's ruler is set right here: what the phone draws against what the library is told.
@@ -351,7 +354,7 @@
       Blockly.renderManagement.finishQueuedRenders().then(function(){if(PGE.ws===ws&&f&&f.isVisible()) f.reflow()})}).catch(function(){})}
   // build 369: the room for the blocks also changes without the window changing, when the phone shows or hides its own bars; the library hears only the window
   function pgeWatch(box){if(PGE.ro) PGE.ro.disconnect();if(!window.ResizeObserver) return;
-    PGE.ro=new ResizeObserver(function(){var ws=PGE.ws,i=ws&&ws.getParentSvg().parentElement,z=ws&&ws.getCachedParentSvgSize();if(i&&i.offsetHeight&&(z.width!==i.offsetWidth||z.height!==i.offsetHeight)){Blockly.svgResize(ws);pgeMsg()}});PGE.ro.observe(box)}
+    PGE.ro=new ResizeObserver(function(){var ws=PGE.ws,i=ws&&ws.getParentSvg().parentElement,z=ws&&ws.getCachedParentSvgSize();if(i&&i.offsetHeight&&(z.width!==i.offsetWidth||z.height!==i.offsetHeight)){Blockly.svgResize(ws);pgeMsg();fdSoon()}});PGE.ro.observe(box)}
   // build 351: sideways the library cuts the menu of a held block off above the finger; here it always shows whole, beside the finger
   function pgeMenuFit(){var d=PGE.el&&$('.blocklyWidgetDiv',PGE.el);if(PGE.mo) PGE.mo.disconnect();if(!d||!window.MutationObserver) return;
     PGE.mo=new MutationObserver(function(){var m=$('.blocklyContextMenu',d);if(!m||m._fit) return;var h=m.scrollHeight+2,r=d.getBoundingClientRect();if(!h||!r.width&&!m.offsetWidth) return;if(parseFloat(d.style.height)>=h-3) return;m._fit=1;
@@ -379,7 +382,8 @@
         else if(b.getField('_n').getValue()!==n) b.getField('_n').setValue(n)}finally{E.enable()}})}
   // the block that shows for b: b itself, or the outermost folded block it is in
   function pgeVis(b){var o=b;for(var x=b;x;x=x.getSurroundParent()) if(x.isCollapsed()) o=x;return o}
-  function pgeEvent(e){var ws=PGE.ws;if(!ws) return;
+  function pgeEvent(e){var ws=PGE.ws;if(!ws) return;fdSoon();
+    if(e.type==='create'&&e.recordUndo&&e.json&&!(ws.getBlockById(e.blockId)||{isShadow:function(){}}).isShadow()) fdUsed(fdKey(e.json));
     if(e.type==='drag'){PGE.el.classList.toggle('drag',!!e.isStart);return}
     if(e.type==='click'&&e.targetType==='block'){var cb=ws.getBlockById(e.blockId);if(cb&&cb.isShadow()&&cb.type==='x_a') cb=cb.getParent();if(cb) PGE.cur=cb.id;if(cb&&cb.isCollapsed()) pgeFold(cb,false);else if(cb&&cb.type==='q_def'){pgeOwn();qDefEd(cb)}else pgeRow(e.blockId);return}
     // each group of blocks opens at its first block
@@ -427,7 +431,7 @@
     // the keyboard makes the window low and wide for a moment: that is not a turn of the phone
     if(a&&a.tagName==='INPUT'&&(el.contains(a)||a.closest('.pk-ov')||a.closest('#pgBar'))) return;
     if((innerWidth>innerHeight)!==PGE.land){pgeSave();var pg=pgeRead(PGE.ws).pg;pgeDrop();PGE.land=!PGE.land;pgeBuild(cleanPg(pg));return}
-    Blockly.svgResize(PGE.ws);pgeMsg()}
+    Blockly.svgResize(PGE.ws);pgeMsg();fdSoon()}
   // build 347: messages stand above the block groups, not on them
   function pgeMsg(){var t=PGE.el&&PGE.ws&&$('.blocklyToolbox',PGE.el),f=t&&PGE.ws.getFlyout();if(f&&f.isVisible()) t=$('.blocklyToolboxFlyout',PGE.el)||t;document.documentElement.style.setProperty('--pge-b',t&&!PGE.land?Math.round(innerHeight-t.getBoundingClientRect().top+10)+'px':'20px')}
   function pgeDrop(){var ws=PGE.ws;if(PGE.ro){PGE.ro.disconnect();PGE.ro=null}if(PGE.mo){PGE.mo.disconnect();PGE.mo=null}PGE.ws=null;clearTimeout(PGE.sv);var fm=ws&&Blockly.getFocusManager();
@@ -506,7 +510,7 @@
     var vc=!S.estop&&!!qVaChips(),t=on&&!pz&&!S.play.test&&vc?'<b>Running</b>':pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first: tap Play':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
     var of=on||S.estop?0:pgOffs(pgOf(q)),ch=has&&!S.estop?pgeChips():'';if(of){if(ch) ch+='<span class="pge-c"><i>Off</i>'+of+'</span>';else t+=' \u00b7 '+of+(of>1?' blocks off':' block off')}
     var dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,pz,t,ch,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
-    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('flt',!!lr);el.classList.toggle('va',vc);
+    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('flt',!!lr);el.classList.toggle('va',vc);fdSoon();
       var r=$('.pge-run',el);if(r._on!==on){r._on=on;r.innerHTML=pgeI(on?'square':'play')+(on?'<span class="b7-vh">Stop</span>':'Play');r.setAttribute('aria-label',on?'Stop':'Play');r.classList.toggle('stop',on)}r.disabled=dis;
       var pa=$('.pge-pa',el);if(pa.hidden===on) pa.hidden=!on;if(on&&pa._z!==pz){pa._z=pz;pa.innerHTML=pgeI(pz?'play':'pause')+(pz?'Go on':'Pause')}
       var ft=ch&&!on&&!lr?ch:pgeI(pz?'pause':on?'square':lr?'alert':'clock')+'<span>'+t+'</span>'+ch;$('.pge-foot',el).innerHTML=ft;$('.pge-ti',el).innerHTML=ch&&!on&&!lr?ch:(pz||lr?ft:'<span>'+t+'</span>'+ch);

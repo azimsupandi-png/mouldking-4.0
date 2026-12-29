@@ -2562,6 +2562,22 @@ html.pge-open .toast{z-index:9700}
 html.pge-open.pge-bad .toast{border-left:6px solid #e5483f}
 .pge-c{display:inline-flex;gap:6px;align-items:center;flex:none;background:#222831;color:#fff;border-radius:9px;padding:4px 9px;font-weight:700;white-space:nowrap}
 .pge-c i{font-style:normal;font-weight:500;color:#b9bec7}.pge-c.y{background:#17906a}.pge-c.y i{color:#fff}.pge-c.no{color:#ffb4ae}
+/* build 372: search the blocks, and Change ports */
+.pge-find{position:absolute;z-index:60;width:56px;height:56px;border:0;border-radius:18px;padding:0;display:grid;place-items:center;color:#141414;background:linear-gradient(180deg,#ffd54a,#f2b600);box-shadow:0 6px 18px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
+.pge-find[hidden]{display:none}.pge .pge-find .ic{width:24px;height:24px;stroke-width:2.4}.pge.drag .pge-find{visibility:hidden}
+.pge.fd-bar .pge-find{right:calc(max(6px,env(safe-area-inset-right)) + 5px);bottom:calc(max(6px,env(safe-area-inset-bottom)) + 4px);width:52px;height:28px;border-radius:10px;box-shadow:none}.pge.fd-bar .pge-find .ic{width:18px;height:18px}
+.pge.fd-bar .pge-find::after{content:"";position:absolute;inset:-12px -4px -10px}.pge.fd-bar:not(.land) .pge-foot{padding-right:68px}
+.pge.land.fd-bar .pge-find{position:relative;right:auto;bottom:auto;flex:none;width:44px;height:44px;border-radius:13px}.pge.land.fd-bar .pge-find::after{inset:-2px}.pge.land.fd-bar .pge-find .ic{width:20px;height:20px}
+.pk-sh.fd-sh{height:72vh}.fd-sh .v2-search{flex:none;margin-bottom:8px}.fd-sh .v2-search .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.fd-sh .pk-list{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.pk-it.fd-i{min-height:60px;padding:5px 10px}.fd-i>i{flex:none;width:38px;height:38px;border-radius:11px;background:var(--c);display:grid;place-items:center;color:#fff}.fd-i .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fd-i b{display:block;font-size:15px;color:#fff;overflow-wrap:anywhere}.fd-i small{display:block;font-size:12.5px;line-height:1.3;color:#a9b1bd}.fd-i u{text-decoration-color:#ffd84a;text-underline-offset:3px}.fd-i em{flex:none;display:grid;color:#ffd84a}.fd-i em .ic{stroke-width:2.4}.fd-no{margin:14px 6px;color:#a9b1bd;font-size:14px}
+.pk-sh.cp-sh{display:flex;flex-direction:column}.cp-p{margin:0 2px 8px;color:#a9b1bd;font-size:14px;line-height:1.4;flex:none}.cp-l{overflow-y:auto;min-height:0;overscroll-behavior:contain}.cp-r{display:flex;align-items:center;gap:10px;min-height:62px;border-top:1px solid #2b313c;padding:6px 0}
+.cp-n{flex:1;min-width:0}.cp-n b{display:block;color:#fff;font-size:15px;overflow-wrap:anywhere}.cp-n small{color:#a9b1bd;font-size:12.5px}.cp-r>.ic{width:20px;height:20px;fill:none;stroke:#8a93a0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cp-b{flex:none;width:132px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;border-radius:12px;background:#222831;border:1px solid #343a43;color:#e8e8ea;font:700 15px var(--f-body);text-align:left}.cp-b span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp-b svg{width:16px;height:16px;fill:currentColor;flex:none}
+.cp-b.y{background:rgba(255,196,0,.12);border-color:#ffc400;color:#ffd84a}.cp-sh .pgn-ok{flex:none;margin-top:10px;min-height:52px}.cp-sh .pgn-ok:disabled{opacity:.45}.cp-sh .qs-e:empty{display:none}
+html[data-ui=light] :is(.fd-i b,.cp-n b){color:#14181D}html[data-ui=light] :is(.fd-i small,.fd-no,.cp-p,.cp-n small){color:#4A5260}html[data-ui=light] .fd-i em{color:#8A5A00}html[data-ui=light] .fd-i u{text-decoration-color:#C99400}html[data-ui=light] .cp-r{border-color:#D3D9E0}
+html[data-ui=light] .cp-r>.ic{stroke:#5F6875}html[data-ui=light] .cp-b{background:#F1F3F6;border-color:#C9D0D8;color:#14181D}html[data-ui=light] .cp-b.y{background:#FFF8E1;border-color:#C99400;color:#8A5A00}html[data-ui=light] .pge-find{box-shadow:0 4px 12px rgba(20,24,29,.28)}
+@media(orientation:landscape) and (max-height:520px){.pk-sh:is(.fd-sh,.cp-sh){max-width:min(620px,96vw);max-height:94vh}.pk-sh.fd-sh{height:94vh}.fd-sh h3,.cp-sh h3{margin-bottom:6px}}
 /* what does not fit beside the running text drops out whole */
 .pge-foot{height:36px;overflow:hidden;flex-wrap:wrap;align-content:flex-start;gap:12px 6px}.pge-foot>*{height:26px}.pge-foot>.ic{height:26px}.pge-foot>span:not(.pge-c){line-height:26px;max-width:calc(100% - 24px)}
 .pge.land .pge-ti{display:flex;flex-wrap:wrap;justify-content:flex-end;height:28px;gap:12px 6px;overflow:hidden}.pge-ti>span{line-height:26px;height:28px;padding-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.pge-ti>.pge-c{padding:0 9px;height:27px}
@@ -2867,6 +2883,8 @@ html[data-v=drive].dash main > #dPause:not([hidden]){position:fixed;left:50%;bot
 .rp-tr{gap:16px;padding:6px 10px}
 .rp-b,.rp-b.rp-main{width:48px;height:48px}
 .rp-b .ic,.rp-b.rp-main .ic{width:20px;height:20px}
+/* build 372 (the owner: "Ya, bina"): on a very narrow screen the round buttons ran out of their card */
+@media (max-width:345px){.rp-tr{gap:8px;padding:6px}.rp-b,.rp-b.rp-main{width:42px;height:42px}.rp-b::after{content:"";position:absolute;inset:-4px}}
 #recStop .ic{width:15px;height:15px}
 /* build 214 · drag to reorder (Drive tools, Hub tools) */
 .ro-box .nh-li{position:relative;transition:transform .18s ease,box-shadow .18s ease}
