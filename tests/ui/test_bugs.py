@@ -139,8 +139,8 @@ async def t_bug369_lines(b):
         n0 = await pg.evaluate(LINES); s0 = await pg.evaluate(AT)
         await pg.evaluate("document.documentElement.classList.remove('bars369')"); await pg.wait_for_timeout(400); f = await pg.evaluate(FIT)
         check('369 Programs: the canvas takes the whole room after the phone hides its bars' + at, all(abs(x) <= 1 for x in f), f)
-        # a finger on an empty spot, on the right and in the strip that was dead, moves the canvas; the lines stay away all the time
-        x, y = await pg.evaluate("()=>{var t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),a=document.querySelector('.pge-ws').getBoundingClientRect(),y=(innerWidth>innerHeight?a.bottom:t.top)-24;return [a.right-40,y]}")
+        # a finger on an empty spot, on the right (beside the search button, since 372) and in the strip that was dead, moves the canvas; the lines stay away all the time
+        x, y = await pg.evaluate("()=>{var t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),a=document.querySelector('.pge-ws').getBoundingClientRect(),y=(innerWidth>innerHeight?a.bottom:t.top)-24;var f=document.querySelector('.pge > .pge-find:not([hidden])'),k=f&&!f.closest('.fd-bar')?f.getBoundingClientRect().left-14:1e9;return [Math.min(a.right-40,k),y]}")
         await finger('touchStart', x, y); mid = []
         for i in range(1, 13):
             await finger('touchMove', x - i * 5, y - i * 8); await pg.wait_for_timeout(16)
@@ -428,7 +428,7 @@ async def b371_double(b, w, h, ui, anim, many):
     S = "()=>{var w=__t.pge().ws;return [+w.scale.toFixed(3),Math.round(w.scrollX),Math.round(w.scrollY)]}"
     # everything in view, or as small as the editor goes
     ALL = "()=>{var a=document.querySelector('.pge-ws').getBoundingClientRect(),t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),p=innerWidth>innerHeight,w=__t.pge().ws;var r=w.getAllBlocks(false).map(b=>b.pathObject.svgPath.getBoundingClientRect()),in_=r.every(q=>q.left>=(p?t.right:a.left)-1&&q.top>=a.top-1&&q.right<=a.right+1&&q.bottom<=(p?a.bottom:t.top)+8);return in_||w.scale<=.401&&r.some(q=>q.top>=a.top-1&&q.top<a.top+40)}"
-    x, y = await pg.evaluate("()=>{var t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),a=document.querySelector('.pge-ws').getBoundingClientRect();return [a.right-30,(innerWidth>innerHeight?a.bottom:t.top)-40]}")
+    x, y = await pg.evaluate("()=>{var t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),a=document.querySelector('.pge-ws').getBoundingClientRect();var f=document.querySelector('.pge > .pge-find:not([hidden])'),k=f&&!f.closest('.fd-bar')?f.getBoundingClientRect().left-14:1e9;return [Math.min(a.right-30,k),(innerWidth>innerHeight?a.bottom:t.top)-40]}")
     async def two(X, Y, gap=90): await tap371(pg, finger, X, Y); await pg.wait_for_timeout(gap); await tap371(pg, finger, X + 3, Y + 2); await pg.wait_for_timeout(450)
     s0 = await pg.evaluate(S); s0a = await pg.evaluate(ALL); await two(x, y); s1 = await pg.evaluate(S); a1 = await pg.evaluate(ALL)
     if many and not s0a: check('371 double tap shows the whole program' + at, a1 and s1[0] < s0[0], [s0, s1, a1])

@@ -30,9 +30,30 @@
    "news": "Error log: an entry now says what broke",
    "why": "Only the build number on Settings > Help & about, 371 now 372; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
+  },
+  {
+   "news": "Programs: a search button in the block editor",
+   "why": "Only the 56 px button in the corner of the canvas (about 2,800 px dark, 3,800 px light with its shadow); a larger difference still counts",
+   "match": "^LOOK \\| d-seq > (?!.*pge-find).* \\| [23]\\d\\d\\d px differ"
+  },
+  {
+   "news": "Programs: a search button in the block editor",
+   "why": "Where the button stands, a finger now finds it; before there was only empty canvas",
+   "match": "^TAP \\| d-seq > (?!.*pge-find\\[Search the blocks\\] >).* \\| nothing now button\\.pge-find\\[Search the blocks\\]"
+  },
+  {
+   "news": "Programs: a search button in the block editor",
+   "why": "The sheet that the button opens; in 371 there was nothing to open there",
+   "match": "^(LOOK|TAP|SCROLL) \\| d-seq > .*> button\\.pge-find\\[Search the blocks\\]"
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "match": "^test (t_bug369_lines|t_b371_double2?)$",
+   "why": "Both put a finger in the lower right corner of the canvas, where the search button is now. The tests stay; the finger is beside the button",
+   "yes": "Dec 29: \"1 hingga 4\", number 3 with its sketch 03-cari-blok, which draws the button in that corner (\"Butang cari di penjuru\")"
+  }
+ ],
  "not_checked": [
   "Ralat yang berlaku pada telefon sebenar pemilik; ralat dalam ujian dibuat dengan sengaja",
   "Ralat di dalam janji (promise) yang tidak ditangkap: Android tidak memberitahu app, sama seperti build sebelum ini",
