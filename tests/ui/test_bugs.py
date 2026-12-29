@@ -198,7 +198,7 @@ async def opened370(b, w, h, ui, anim, hubT):
     if await pg.evaluate("__t.C.rec.length!==2||__t.C.seq.length!==1"): raise Exception('the two recordings or the program are not there')
     await pg.wait_for_function("u=>(document.documentElement.dataset.ui||'dark')===u", arg=ui, timeout=5000); return ctx, pg, finger
 async def scene370(pg, page, steps=()):
-    await pg.evaluate("v=>{document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim,.lpmenu,.sq-menu,.chpop,.nh-sheet,.pk-ov').forEach(e=>e.remove());__t.setEstop(false);mk6Go(v);scrollTo(0,0)}", page); await pg.wait_for_timeout(330)
+    await pg.evaluate("v=>{document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim,.lpmenu,.sq-menu,.chpop,.chpop-ov,.nh-sheet,.nh-dim,#v2QS,.pk-ov').forEach(e=>e.remove());__t.setEstop(false);mk6Go(v);scrollTo(0,0)}", page); await pg.wait_for_timeout(330)
     for js in steps: await pg.evaluate("()=>{" + K370 + js + "}"); await pg.wait_for_timeout(330)
 async def read370(b, w, h, anim, hubT, wide, names):
     import re
