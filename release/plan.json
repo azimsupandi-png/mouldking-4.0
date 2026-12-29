@@ -1,36 +1,21 @@
 {
- "build": 369,
+ "build": 370,
  "items": [
   {
-   "news": "Safety score: Turn on beside Daily play time limit",
-   "yes": "Dec 28: \"Buat 369\", his answer to: Satu bug lama belum disentuh: Turn on di sebelah Daily play time limit membuka Settings, bukan Safety",
-   "bug": "369-playlimit"
-  },
-  {
-   "news": "Programs: the two grey lines on the canvas",
-   "yes": "Dec 28: \"Lihat, saya jumpa satu lagi bug!\" with a picture of the two lines; then \"Sembunyikan terus\", his answer to: hide them when not scrolling, or keep them always?",
-   "bug": "369-lines"
-  },
-  {
-   "news": "Programs in the Light theme: a swipe",
-   "yes": "Dec 28: \"Sepatutnya build baru menambah features, bukan menambahkan bug\"; 368 brought this one, and with the lines gone the swipe is the only way to move the blocks",
-   "bug": "368-lightswipe"
+   "news": "Light theme: every other page",
+   "yes": "Dec 29: \"Masukkan semua\", his answer to: Patutkah semuanya masuk build selepas 369? (the 9 page groups of the Light sketches)"
   }
  ],
  "looks": [
   {
-   "news": "Safety score: Turn on beside Daily play time limit",
-   "why": "This button now opens the Safety page; before, the main Settings page",
-   "match": "^(LOOK|TAP|SCROLL) \\| safety > button\\.sf-it\\[Daily play"
-  },
-  {
-   "news": "Programs: the two grey lines on the canvas",
-   "why": "Only the two thin lines are gone from the block editor (about 900 to 1,300 px); a larger difference still counts",
-   "match": "^LOOK \\| d-seq > (#seqBlocks|button\\.sq-add)\\[.* \\| 1?\\d{3} px differ"
+   "news": "Light theme: every other page",
+   "why": "The approved sketches 1 to 9: colours only, in Light and upright only. No tap, no scroll and nothing sideways or in Dark may differ",
+   "match": "^LOOK \\| (home|drive|models|settings|tpl|medit|m-ch|m-tilt|m-pad|h-prob|h-help|h-wire|h-cal|h-wck|h-diag|h-hubs|d-rec|d-seq|d-qa|s-disp|s-saf|s-snd|s-hub|s-vib|s-bat|s-abt|safety|backup)\\b.* @(oppo|redmi|narrow)-light-(off|mk|mi|c1|lego)$"
   }
  ],
  "retired": [],
  "not_checked": [
+  "Rekod & main semula pada skrin 310 px: butang main terkeluar sedikit dari kadnya (sejak 368 atau lebih awal, belum dipersetujui untuk dibaiki)",
   "Arah Tilt drive pada telefon sebenar yang dipegang melintang (dibaiki dalam 368)"
  ]
 }

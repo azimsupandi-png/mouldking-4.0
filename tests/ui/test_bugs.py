@@ -152,3 +152,105 @@ async def t_bug369_lines(b):
         await pg.evaluate("document.documentElement.classList.add('bars369')"); await pg.wait_for_timeout(400); f = await pg.evaluate(FIT)
         check('369 Programs: and fits when the bars are back' + at, all(abs(x) <= 1 for x in f), f)
         check('369 Programs: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+# ---- build 370 (the owner: "Masukkan semua"): the Light theme of every other page, from the approved sketches 1 to 9 ----
+A370 = r"""(()=>{var P=c=>{var m=(c||'').match(/rgba?\(([^)]+)\)/);if(m){var a=m[1].split(/[ ,\/]+/).map(Number);return [a[0],a[1],a[2],a.length>3?a[3]:1]}m=(c||'').match(/color\(srgb ([^)]+)\)/);if(m){var a=m[1].split(/[ \/]+/).map(Number);return [a[0]*255,a[1]*255,a[2]*255,a.length>3?a[3]:1]}return null},
+ mix=(f,b)=>[0,1,2].map(i=>f[i]*f[3]+b[i]*(1-f[3])).concat(1),
+ lum=c=>{var a=c.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]},
+ cr=(a,b)=>{a=lum(a);b=lum(b);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)},hex=c=>'#'+c.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+ var RX=/(?:rgba?\([^)]+\)|color\(srgb [^)]+\))/g;
+ var bgs=e=>{var L=[];while(e&&e.nodeType===1){var s=getComputedStyle(e),g=(s.backgroundImage||'').match(RX),c=P(s.backgroundColor),i=/gradient/.test(s.backgroundImage)&&g&&e!==document.body;if(i) L.push(g.map(P));if(c&&c[3]>0) L.push([c]);if((c&&c[3]===1)||(i&&g.every(x=>P(x)[3]===1))) break;e=e.parentElement}
+   var o=[[232,235,239,1]];L.reverse().forEach(l=>{o=[].concat.apply([],l.map(f=>o.map(b=>mix(f,b)))).slice(0,12)});return o};
+ var nm=e=>e.id?'#'+e.id:e.tagName.toLowerCase()+(e.getAttribute('class')?'.'+e.getAttribute('class').trim().split(/\s+/).slice(0,3).join('.'):'');
+ var sel=e=>{var o=[],k=0;while(e&&e!==document.body&&k<5){o.unshift(nm(e));if(e.id&&k) break;e=e.parentElement;k++}return o.join(' > ')};
+ var out=[],add=(k,e,t,f,B,min)=>{var w=B.reduce((x,y)=>cr(mix(f,x),x)<cr(mix(f,y),y)?x:y),r=cr(mix(f,w),w);if(r<min) out.push([k,sel(e),t.slice(0,40),+r.toFixed(2),hex(mix(f,w)),hex(w)])};
+ var seen=e=>{var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(r.width<2||r.height<2||x<0||y<0||x>innerWidth||y>innerHeight) return false;var h=document.elementFromPoint(x,y);return !h||h===e||h.contains(e)||e.contains(h)||getComputedStyle(e).pointerEvents==='none'};
+ var op=e=>{var o=1;while(e&&e.nodeType===1){o*=+getComputedStyle(e).opacity;e=e.parentElement}return o};
+ var off=e=>{var d=e.closest('button,input,select,.btn,[aria-disabled=true]');return d&&(d.disabled||d.getAttribute('aria-disabled')==='true')?'-off':''},bd=e=>e.closest('.bdw,.dash')?'-bd':'';
+ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+ while(n=w.nextNode()){var t=n.nodeValue.trim(),e=n.parentElement;if(!t||!e||e.closest('script,style,[hidden],.blocklySvg')) continue;var vg=e.closest('svg');if(!seen(vg?e:e)) continue;var s=getComputedStyle(e);if(s.visibility==='hidden'||parseFloat(s.fontSize)<4) continue;
+  var f=P(vg?s.fill:s.color);if(!f) continue;f[3]*=op(e);if(f[3]<.08) continue;add((vg?'svgtext':'text')+off(e)+bd(e),e,t,f,bgs(vg?vg.parentElement:e),4.5)}
+ document.querySelectorAll('input,textarea,select').forEach(e=>{if(!seen(e)||/^(checkbox|radio|range|color|file)$/.test(e.type)) return;var B=bgs(e);if(e.value) add('field'+off(e)+bd(e),e,String(e.value),P(getComputedStyle(e).color),B,4.5);if(e.placeholder&&!e.value) add('hint'+bd(e),e,e.placeholder,P(getComputedStyle(e,'::placeholder').color),B,4.5)});
+ document.querySelectorAll('svg').forEach(e=>{if(e.closest('.blocklySvg,.blocklyFlyout,[hidden]')||!seen(e)) return;var r=e.getBoundingClientRect();if(r.width>48) return;var q=e.querySelector('path,rect,circle,line,polyline')||e,s=getComputedStyle(q),f=P(s.stroke)||P(s.fill);if(!f) return;f[3]*=op(q);if(f[3]<.05) return;add('icon'+off(e)+bd(e),e,((e.closest('button')||e).getAttribute('aria-label')||'')+'',f,bgs(e.parentElement),3)});
+ document.querySelectorAll('body *').forEach(e=>{if(e.closest('svg,.bdw,[hidden]')||!seen(e)) return;var s=getComputedStyle(e),r=e.getBoundingClientRect();if(r.width*r.height<1800) return;var c=P(s.backgroundColor),g=/gradient/.test(s.backgroundImage)?(s.backgroundImage.match(RX)||[]).map(P):[];var d=(c&&c[3]>.6&&lum(c)<.12)||g.some(x=>x[3]>.6&&lum(x)<.12);if(d) out.push(['dark'+bd(e),sel(e),(e.textContent||'').trim().slice(0,40),0,Math.round(r.width)+'x'+Math.round(r.height),c?hex(c):''])});
+ return out})()"""
+K370 = "const $=s=>document.querySelector(s),T=e=>{if(typeof e==='string') e=$(e);if(!e) throw new Error('missing');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),o={bubbles:true,cancelable:true,composed:true,pointerId:9,pointerType:'touch',isPrimary:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2};['pointerdown','pointerup'].forEach(t=>e.dispatchEvent(new PointerEvent(t,o)));e.click()},B=(t,r)=>[...(r?$(r):document).querySelectorAll('button,summary')].find(b=>b.getClientRects().length&&b.textContent.includes(t)),TO=(s,b)=>$(s).scrollIntoView({block:b||'start'}),UP=n=>document.scrollingElement.scrollTop-=n;"
+P370 = 'home drive models settings tpl medit m-ch h-prob h-help h-wire h-cal h-wck h-diag h-hubs d-rec d-seq d-qa s-disp s-saf s-snd s-hub s-vib s-bat s-abt safety backup m-tilt m-pad'.split()
+S370 = {  # what opens over a page, or shows only after a tap: (page, steps)
+    'lock': ('drive', ["T('#bdLock')"]), 'channel menu': ('drive', ["T('i.bdw-chip.tap')"]), 'names': ('drive', ["T('i.bdw-chip.tap')", "T('.chp-n')"]), 'channel in use': ('drive', ["T('i.bdw-chip.tap')", "T([...document.querySelectorAll('#chPop .chp-g .btn')][1])"]),
+    'quick settings': ('home', ["$('#v2Pill').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientY:20}))"]), 'channel sheet': ('home', ["T('.nh-chip')"]), 'model menu': ('models', ["mk6ModelMenu(0)"]), 'share': ('medit', ["T(B('Share as a code'))"]),
+    'channel settings': ('m-ch', ["document.querySelectorAll('details').forEach(d=>d.open=true)", "TO('.hm-ramp')"]), 'problems': ('h-prob', ["(b=>b&&T(b))(B('Check now'))", "scrollTo(0,0)"]), 'calibration channels': ('h-cal', ["T('#calPick')"]),
+    'logs': ('h-diag', ["document.querySelectorAll('#dgTools details').forEach(d=>d.open=true)", "TO('#dgTools');UP(80)"]), 'black box': ('h-diag', ["T('#sBb')"]), 'recording playing': ('d-rec', ["T('.rp-main')"]), 'recording menu': ('d-rec', ["T('#recCard .sq-mo')"]),
+    'gamepad rows': ('m-pad', ["document.querySelectorAll('#padCard details').forEach(d=>d.open=true)", "scrollTo(0,9999)"]), 'limits saved': ('safety', ["T('.lp-c')", "T('#limSaveGo')"]), "What's new": ('s-abt', ["T('#sNew')"])}
+W370 = 'j xy s f b n st lp ts eq rk'.split()  # the settings window of a widget
+# left dark on purpose, or drawn on a picture: the board and its widgets, the cards of a LEGO hub and of a model, the picture of the gamepad; white letters on a channel's own colour, as in Dark
+OK370 = r"\.bdw|\.pxc|\.v2-mcard|#gpPic|\.p2hr > svg|\.pring > svg|\.dis\b|hrsv|bdw-chip|\.tag$|chip[^>]* > i$|pk-tg$|ts-ports > span > i$|calPTags|nh-sh-h > i$|qs-es$|#sSysVolR"
+
+
+async def opened370(b, w, h, ui, anim, hubT):
+    rec = [{'id': 'r1', 'name': 'Garden lap', 'at': 1766800000000, 'btn': True, 'pts': [[0] + [0] * 18, [1500, 50] + [0] * 17, [3000, 50, -40] + [0] * 16, [4000] + [0] * 18]}, {'id': 'r2', 'name': 'Crane lift', 'at': 1766800000000, 'btn': False, 'pts': [[0] + [0] * 18, [4000] + [0] * 18]}]
+    ctx, pg, finger = await opened(b, w, h, hubT=hubT)
+    await pg.evaluate("([u,a,r])=>{__t.store.prefs.ui=u;__t.store.prefs.anim=a;__t.C.rec=r;__t.C.tilt=Object.assign(__t.C.tilt||{},{on:true});__t.C.seq=[{id:'a1',name:'Patrol',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:[{t:'wait',d:1}]}]}}];__t.save();__t.switchProfile(__t.store.active);onHubState('ready')}", [ui, anim, rec])
+    await pg.wait_for_function("u=>document.documentElement.dataset.ui===u", arg=ui, timeout=5000); return ctx, pg, finger
+async def scene370(pg, page, steps=()):
+    await pg.evaluate("v=>{document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim,.lpmenu,.sq-menu,.chpop,.nh-sheet,.pk-ov').forEach(e=>e.remove());__t.setEstop(false);mk6Go(v);scrollTo(0,0)}", page); await pg.wait_for_timeout(330)
+    for js in steps: await pg.evaluate("()=>{" + K370 + js + "}"); await pg.wait_for_timeout(330)
+async def read370(b, w, h, anim, hubT, wide, names):
+    import re
+    ctx, pg, finger = await opened370(b, w, h, 'light', anim, hubT); bad = {}; at = ' (%dx%d, Animations %s)' % (w, h, anim); lost = []
+    if wide: await pg.add_style_tag(content='body *{letter-spacing:.04em!important}')
+    for n, page, st in names:
+        try: await scene370(pg, page, st)
+        except Exception as e: lost.append([n, str(e)[:120]]); continue
+        for k in range(12):
+            for _ in range(4):  # what still fades in is looked at again
+                r = [x for x in await pg.evaluate(A370) if x[0] in ('text', 'svgtext', 'icon', 'field', 'hint') and x[3] < 2.9 and not re.search(OK370, x[1])]
+                if not r: break
+                await pg.wait_for_timeout(350)
+            for x in r: bad.setdefault(n, []).append([x[1][-60:], x[2], x[3]])
+            if st or not await pg.evaluate("(()=>{const s=document.scrollingElement,y=s.scrollTop;s.scrollTop+=innerHeight*.6;return s.scrollTop!==y})()"): break
+            await pg.wait_for_timeout(120)
+    check('370 Light: every screen could be opened' + at, not lost, lost)
+    check('370 Light: every word and icon of %d screens stands out from what is behind it (2.9 to 1 or more)' % len(names) + at, not bad, {k: v[:3] for k, v in bad.items()}); check('370 Light: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b370_read1(b): await read370(b, 413, 924, 'on', (6, 4, 6), False, [(p, p, ()) for p in P370])
+async def t_b370_read2(b): await read370(b, 393, 873, 'off', (6, 4, 6), False, [(k, v[0], v[1]) for k, v in S370.items()] + [('settings of ' + k, 'drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='%s')||{k:'%s',c:0,d:1,w:1})" % (k, k), "if(!$('#gEdit')) throw new Error('no window')"]) for k in W370])
+async def t_b370_read3(b): await read370(b, 310, 690, 'off', (31, 24, 6), True, [(p, p, ()) for p in P370])
+
+
+async def touch370(b, w, h, anim):
+    """368 made Programs light and a finger on its canvas did nothing any more: a colour can take the touch away. So the same finger does the same
+    things in Dark and in Light: it meets the very same part at every spot, and swipes, sliders and curves move equally far."""
+    HIT = "()=>{const nm=e=>e?e.tagName+'#'+(e.id||'')+'.'+(e.getAttribute('class')||'').trim().split(/\\s+/)[0]+' '+getComputedStyle(e).touchAction:'',o=[];for(let y=4;y<innerHeight;y+=12) for(let x=4;x<innerWidth;x+=12) o.push(nm(document.elementFromPoint(x,y)));return o}"
+    at = ' (%dx%d, Animations %s)' % (w, h, anim); got = {}
+    wins = [(k, v[0], v[1]) for k, v in S370.items()] + [('settings of ' + k, 'drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='%s')||{k:'%s',c:0,d:1,w:1})" % (k, k)]) for k in ('xy', 'j', 's')]
+    # the part under the finger that scrolls, and how far
+    POS = "()=>[document.scrollingElement,...document.querySelectorAll('.gbox,.gedit,.pk-list,.pk-sh,.nh-sheet,.nh-sheet *,.chl-l,.cal-sh,.wn-l,.log')].map(e=>Math.round(e.scrollTop))"
+    CAN = "()=>{let e=document.elementFromPoint(innerWidth/2,innerHeight*.6);for(;e&&e!==document.documentElement;e=e.parentElement){if(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight-e.clientHeight>60) return true}return !document.querySelector('.gedit,.nh-sheet,.pk-ov,.mm-pop,.sq-menu,.lpmenu')&&document.scrollingElement.scrollHeight-innerHeight>60}"
+    for ui in ('dark', 'light'):
+        ctx, pg, finger = await opened370(b, w, h, ui, anim, (6, 4, 6)); g = got[ui] = {}
+        async def drag(x, y, dx, dy, n=10):
+            await finger('touchStart', x, y)
+            for i in range(1, n + 1): await finger('touchMove', x + dx * i / n, y + dy * i / n); await pg.wait_for_timeout(16)
+            await pg.wait_for_timeout(120); await finger('touchEnd'); await pg.wait_for_timeout(250)
+        for n, page, st in [(p, p, ()) for p in P370] + wins:
+            await scene370(pg, page, st); await pg.wait_for_timeout(200); hits = await pg.evaluate(HIT); can = await pg.evaluate(CAN); a = await pg.evaluate(POS); z = None
+            # swiped along the edge of the page, where no slider or stick stands
+            x0 = w / 2 if st else 9
+            await drag(x0, h * .6, 0, -h * .3); c = await pg.evaluate(POS); z = max([abs(p - q) for p, q in zip(a, c)] or [0]); g[n] = [hits, can, z]
+        async def slide(name, page, sel, read, dx, dy, st=()):
+            await scene370(pg, page, st); q = await pg.evaluate("s=>{var e=document.querySelector(s);if(!e) return null;e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}", sel); await pg.wait_for_timeout(200)
+            if not q: g[name] = None; return
+            v0 = await pg.evaluate(read); await drag(q[0] + q[2] * .5, q[1] + q[3] * .5, dx * q[2], dy * q[3]); g[name] = [v0, await pg.evaluate(read)]
+        await slide('drag: power limit', 'safety', '#scrSet input[type=range]:not([disabled])', "document.querySelector('#scrSet input[type=range]:not([disabled])').value", -.3, 0)
+        await slide('drag: channel slider', 'm-ch', '#channels article.ch input[type=range],#channels article.ch .sl', "__t.rt.t.slice(0,3).join()+(document.querySelector('#channels article.ch input[type=range]')||{}).value", .3, 0)
+        await slide('drag: gamepad dead zone', 'm-pad', '#padCard input[type=range]', "document.querySelector('#padCard input[type=range]').value", .2, 0)
+        await slide('drag: curve of a widget', 'drive', '#gEdit .cved-g', "(document.querySelector('#gEdit .cved-p')||{getAttribute:()=>''}).getAttribute('d')||document.querySelector('#gEdit .cved-g').innerHTML.length+''", .0, -.25, ["__t.wsEdit(__t.C.board.find(x=>x.k==='f'))"])
+        await slide('drag: scrub a recording', 'd-rec', '#recCard .rp-deck input[type=range]', "document.querySelector('#recCard .rp-deck input[type=range]').value", .3, 0)
+        errs = pg.errors; await ctx.close(); check('370 %s: no page errors' % ui + at, not errs, errs[:3])
+    d, l = got['dark'], got['light']; far = {n: [d[n][1:], l[n][1:]] for n in d if not n.startswith('drag') and (d[n][1] != l[n][1] or abs(d[n][2] - l[n][2]) > 12 or (l[n][1] and l[n][2] < 20))}
+    hit = {n: [(x, y) for x, y in zip(d[n][0], l[n][0]) if x != y][:3] for n in d if not n.startswith('drag') and sum(x != y for x, y in zip(d[n][0], l[n][0])) > 0}
+    check('370 Light: a finger meets the same part as in Dark at every spot of %d screens' % len(far or [1] * len(d)) + at, not hit, dict(list(hit.items())[:6])); check('370 Light: a swipe scrolls every page and window as in Dark' + at, not far, far)
+    dr = {n: [d[n], l[n]] for n in d if n.startswith('drag')}; check('370 Light: sliders and curves follow the finger as in Dark' + at, all(x and x == y and x[0] != x[1] for x, y in dr.values()), {k: str(v)[:300] for k, v in dr.items()})
+async def t_b370_touch1(b): await touch370(b, 413, 924, 'on')
+async def t_b370_touch2(b): await touch370(b, 393, 873, 'off')
+async def t_b370_touch3(b): await touch370(b, 310, 690, 'off')
