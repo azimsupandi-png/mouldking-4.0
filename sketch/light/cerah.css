@@ -128,6 +128,7 @@ html[data-ui=light]:not(.dash) .tlx-seg button:not([aria-pressed=true]){color:#4
 html[data-ui=light]:not(.dash) .tlx-seg small{opacity:1}
 html[data-ui=light]:not(.dash) #sVoiceL b{color:#8A5A00}
 html[data-ui=light]:not(.dash) #sVoiceL span{color:#4A5260}
+html[data-ui=light]:not(.dash) #tlCurve text[y="163"]{fill:#5D6773}
 /* 8 · Record & replay */
 html[data-ui=light]:not(.dash) .rp-deck{background:#F4F6F8;border-color:#D3D9E0;box-shadow:none}
 html[data-ui=light]:not(.dash) .rp-time b{color:#14181D}

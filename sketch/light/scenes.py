@@ -11,7 +11,7 @@ K = "const $=s=>document.querySelector(s),T=e=>{if(typeof e==='string') e=$(e);i
 S = {  # name: (page, [steps])
  'drive': ('drive', []), 'lock': ('drive', ["T('#bdLock')"]), 'voice': ('drive', ["T('#dtVoice')", "TO('#sVoiceL','center')"]), 'tools': ('drive', ["T('#dtPrac')", "TO('#dTools');UP(80)"]),
  'chpop': ('drive', ["T('i.bdw-chip.tap')"]), 'chshare': ('drive', ["T('i.bdw-chip.tap')", "T([...document.querySelectorAll('#chPop .chp-g .btn')][1])"]),
- 'names': ('drive', ["T('i.bdw-chip.tap')", "T('.chp-n')"]), 'tpls': ('drive', ["$('#dtplMine').closest('.dtpl').hidden=false"]), 'port': ('h-wire', ["TO('#wrCard');UP(80)", "($('#wrHost .slot')||$('.slot')).dispatchEvent(new MouseEvent('click',{bubbles:true}))"]), 'edit': ('drive', ["(b=>{if(b.disabled) onHubState('off')})($('#bdEdit'));T('#bdEdit')", "TO('#boardGrid');UP(90)"]), 'add': ('drive', ["(b=>{if(b.disabled) onHubState('off')})($('#bdEdit'));T('#bdEdit')", "TO($('.bd-types')||$('#bdAdd'),'center')"]),
+ 'names': ('drive', ["T('i.bdw-chip.tap')", "T('.chp-n')"]), 'tpls': ('drive', ["$('#dtplMine').closest('.dtpl').hidden=false"]), 'port': ('h-wire', ["TO('#wrCard');UP(80)", "const q=$('svg .pt[data-p]'),r=q.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerId:9,clientX:r.left+r.width/2,clientY:r.top+r.height/2};q.dispatchEvent(new PointerEvent('pointerdown',o));window.dispatchEvent(new PointerEvent('pointerup',o))"]), 'edit': ('drive', ["(b=>{if(b.disabled) onHubState('off')})($('#bdEdit'));T('#bdEdit')", "TO('#boardGrid');UP(90)"]), 'add': ('drive', ["(b=>{if(b.disabled) onHubState('off')})($('#bdEdit'));T('#bdEdit')", "TO($('.bd-types')||$('#bdAdd'),'center')"]),
  'estop': ('drive', ["__t.setEstop(true)"]), 'toast': ('drive', ["__t.toast('Hub 1 is connected',9000)"]), 'qs': ('home', ["$('#v2Pill').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientY:20}))"]),
  'nohub': ('home', ["onHubState('off')"]), 'huberr': ('home', ["onHubState('error:1')"]), 'home': ('home', []), 'home2': ('home', ["TO('#nhTabs');UP(330)"]), 'chsheet': ('home', ["T('.nh-chip')"]), 'chtest': ('home', ["T('.nh-chip')", "T(B('Test 1.5','.nh-sheet'))"]),
  'models': ('models', []), 'mmenu': ('models', ["mk6ModelMenu(0)"]), 'recent': ('models', ["T(B('Recent'))"]), 'tpl': ('tpl', ["scrollTo(0,9999)"]), 'medit': ('medit', []), 'medit2': ('medit', ["scrollTo(0,9999)"]), 'share': ('medit', ["T(B('Share as a code'))"]),
@@ -24,7 +24,7 @@ S = {  # name: (page, [steps])
 }
 for k in 'eq ts gi lp tk s m rs n g lv st dp b l t f i k y w ps j xy cam sw pd wn dm fs hl rk'.split(): S['ws-' + k] = ('drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='%s')||{k:'%s',c:0,d:1,w:1})" % (k, k), "if(!$('#gEdit')) throw new Error('no window')"])
 if MODE == 'same' and G['W'] > G['H']: S = {n: ('drive' if v[0] not in ('d-seq', 'm-tilt') else v[0], v[1]) for n, v in S.items() if n in ('drive', 'lock', 'chpop', 'chshare', 'estop', 'toast', 'qs', 'nohub', 'huberr', 'seq', 'edit') or n.startswith('ws-')}
-names = [n for n in S if names is None or n in names or any(x.endswith('*') and n.startswith(x[:-1]) for x in names)]; REP = int(os.environ.get('REP', '1')); names = [n + '~%d' % k if k else n for n in names for k in range(REP)]; bad = {}; diff = []; ok = [0]; miss = []
+names = [n for n in S if names is None or n in names or any(x.endswith('*') and n.startswith(x[:-1]) for x in names)]; REP = int(os.environ.get('REP', '1')); names = [n + '~%d' % k if k else n for n in names for k in range(REP)]; bad = {}; diff = []; ok = [0]; miss = []; hits = []; bars = []
 async def scene(b, n, t=0):
     v, st = S[n.split('~')[0]]; C = []
     while len(C) < 2:
@@ -41,6 +41,7 @@ async def scene(b, n, t=0):
             if str(r[0]).startswith('ERR'): miss.append([n, r[0][:90]]); break
         if MODE == 'same':
             a, c = [await p.screenshot(type='png') for p in P]; d = (0, None) if a == c else G['spots'](a, c); ok[0] += 1
+            hit = await P[1].evaluate("css=>{const st=document.createElement('style');st.textContent=css;st.media='not all';document.head.appendChild(st);let n=0;for(const r of st.sheet.cssRules){try{n+=document.querySelectorAll(r.selectorText.replace(/::?(before|after|placeholder|-webkit-[a-z-]+)/g,'')).length}catch(e){n+=1e6}}st.remove();return [st.sheet?0:css.split('{').length-1,n]}", open(os.path.join(H, 'cerah.css'), encoding='utf-8').read()); hits.append(hit[1]); bars.append(await P[0].evaluate("Math.round(document.querySelector('.bar').getBoundingClientRect().top)"))
             if d[0]: diff.append([n, d]); G['save'].__globals__['OUT'] = OUTD; [open('%s/%s-%s-%d.png' % (OUTD, TAG, n, k), 'wb').write(x) for k, x in enumerate((a, c))]
         else:
             for p, m in zip(P, ('now', 'cerah')):
@@ -61,5 +62,5 @@ async def main():
         async def one(n):
             async with sem: await scene(b, n)
         await asyncio.gather(*[one(n) for n in names]); await b.close()
-    json.dump({'bad': bad, 'miss': miss, 'diff': diff}, open('%s/%s-%s.json' % (OUTD, TAG, MODE), 'w')); small = [d for d in diff if d[1][0] <= 60]; print('END', TAG, MODE, 'baseline' if os.environ.get('NOCSS') else 'cerah', len(names), 'screens; compared', ok[0], 'identical', ok[0] - len(diff), 'noise<=60px', len(small), 'REAL', [d for d in diff if d[1][0] > 60], 'NOTE', [m for m in miss if 'no window' not in m[1]])
+    json.dump({'bad': bad, 'miss': miss, 'diff': diff}, open('%s/%s-%s.json' % (OUTD, TAG, MODE), 'w')); small = [d for d in diff if d[1][0] <= 60]; print('END', TAG, MODE, 'baseline' if os.environ.get('NOCSS') else 'cerah', len(names), 'screens; compared', ok[0], 'identical', ok[0] - len(diff), 'noise<=60px', len(small), 'REAL', [d for d in diff if d[1][0] > 60], 'CSS-HITS', sum(hits), 'BAR', bars[:12], 'NOTE', [m for m in miss if 'no window' not in m[1]])
 asyncio.run(main())
