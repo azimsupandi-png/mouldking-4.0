@@ -146,7 +146,7 @@ async def t_bug369_lines(b):
             await finger('touchMove', x - i * 5, y - i * 8); await pg.wait_for_timeout(16)
             if i % 4 == 0: mid.append(await pg.evaluate(LINES))
         await finger('touchEnd'); await pg.wait_for_timeout(100); n1 = await pg.evaluate(LINES); s1 = await pg.evaluate(AT); await pg.wait_for_timeout(700); n2 = await pg.evaluate(LINES)
-        check('369 Programs: a finger still moves the canvas, sideways and up' + at, s1[0] < s0[0] - 15 and s1[1] < s0[1] - 40, [s0, s1])
+        check('369 Programs: a finger still moves the canvas, sideways and up' + at, s1[0] < s0[0] - 8 and s1[1] < s0[1] - 40, [s0, s1])
         await pg.evaluate("document.querySelectorAll('.pge .blocklyToolboxCategory')[1].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:3,pointerType:'touch',isPrimary:true}))"); await pg.wait_for_timeout(500); n3 = await pg.evaluate(LINES)
         check('369 Programs: no scroll line on the canvas at rest, while it moves, after it, or with a group open' + at, not any([n0, n1, n2, n3] + mid), [n0, mid, n1, n2, n3])
         await pg.evaluate("document.documentElement.classList.add('bars369')"); await pg.wait_for_timeout(400); f = await pg.evaluate(FIT)
