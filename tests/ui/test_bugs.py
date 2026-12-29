@@ -187,14 +187,16 @@ W370 = 'j xy s f b n st pd dp sw'.split()  # the settings window of a widget
 OK370 = r"\.bdw|\.pxc|\.pxi|\.ts-ring|\.v2-mcard|#gpPic|\.p2hr > svg|\.pring > svg|\.dis\b|hrsv|bdw-chip|\.tag$|chip[^>]* > i$|pk-tg$|ts-ports > span > i$|calPTags|nh-sh-h > i$|qs-es$|#sSysVolR"
 
 
+async def fresh370(pg):
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=20000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove());mk6Go('home');var c=document.getElementById('hubConn');c&&c.click();onHubState('ready')"); await pg.wait_for_timeout(500)
 async def opened370(b, w, h, ui, anim, hubT):
     rec = [{'id': 'r1', 'name': 'Garden lap', 'at': 1766800000000, 'btn': True, 'pts': [[0] + [0] * 18, [1500, 50] + [0] * 17, [3000, 50, -40] + [0] * 16, [4000] + [0] * 18]}, {'id': 'r2', 'name': 'Crane lift', 'at': 1766800000000, 'btn': False, 'pts': [[0] + [0] * 18, [4000] + [0] * 18]}]
     seq = [{'id': 'a1', 'name': 'Patrol', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [], 'z': None, 'mk': []}, 'pg': {'v': 1, 's': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'wait', 'd': 1}]}]}}]
     ctx, pg, finger = await opened(b, w, h, hubT=hubT, link=False)
     await pg.evaluate("([u,a,r,q])=>{const s=JSON.parse(localStorage.getItem('mk6v2')),c=s.profiles[0].cfg;s.prefs.ui=u;s.prefs.anim=a;c.rec=r;c.seq=q;c.tilt={on:true};localStorage.clear();localStorage.setItem('mk6v2',JSON.stringify(s));localStorage.setItem('mk6guide','1');localStorage.setItem('mk6wnSeen','9999');window.onpagehide=null}", [ui, anim, rec, seq]); keep = await pg.evaluate("localStorage.getItem('mk6v2')")
-    await pg.add_init_script("if(!sessionStorage.k370){sessionStorage.k370=1;localStorage.setItem('mk6v2'," + json.dumps(keep) + ")}")  # what the app saves on its way out may not win
-    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=20000)
-    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove());mk6Go('home');var c=document.getElementById('hubConn');c&&c.click();onHubState('ready')"); await pg.wait_for_timeout(500)
+    await pg.add_init_script("localStorage.setItem('mk6v2'," + json.dumps(keep) + ")")  # every load starts from the same model
+    await fresh370(pg)
     if await pg.evaluate("__t.C.rec.length!==2||__t.C.seq.length!==1"): raise Exception('the two recordings or the program are not there')
     await pg.wait_for_function("u=>(document.documentElement.dataset.ui||'dark')===u", arg=ui, timeout=5000); return ctx, pg, finger
 async def scene370(pg, page, steps=()):
@@ -241,6 +243,7 @@ async def touch370(b, w, h, anim, part):
             for i in range(1, n + 1): await finger('touchMove', x + dx * i / n, y + dy * i / n); await pg.wait_for_timeout(16)
             await pg.wait_for_timeout(100); r = await pg.evaluate(read); await finger('touchEnd'); await pg.wait_for_timeout(200); return r
         for n, page, st in todo:
+            if st: await fresh370(pg)  # nothing left over from the window before
             await scene370(pg, page, st)
             if ui == 'light':
                 r = await pg.evaluate(HIT); n370 = r[0]
@@ -254,6 +257,7 @@ async def touch370(b, w, h, anim, part):
             await scene370(pg, page); q = await pg.evaluate("s=>{const e=[...document.querySelectorAll(s)].find(e=>e.getClientRects().length);if(!e) return null;document.querySelectorAll('.t370').forEach(x=>x.classList.remove('t370'));e.classList.add('t370');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),f=(e.value-e.min)/(e.max-e.min);return [r.left+10+(r.width-20)*f,r.top+r.height/2,r.width,e.value]}", sel); await pg.wait_for_timeout(250)
             g['slide ' + n] = q and [q[3], await drag(q[0], q[1], dx * q[2], 0, "document.querySelector('.t370').value")]
         if part != 'pages':
+            await fresh370(pg)
             await scene370(pg, 'drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='s')||{k:'s',c:0,d:1,w:1})", "TO('#gEdit .cved-g','center')"]); D = "document.querySelector('#gEdit .cved-p').getAttribute('d')"; q = await pg.evaluate("(()=>{const r=document.querySelector('#gEdit .cved-h[data-i=\"1\"]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
             v = await pg.evaluate(D); g['slide curve of a slider'] = [v, await drag(q[0], q[1], 0, 24, D)]
             await scene370(pg, 'd-rec', ["TO('#recDeck','center')"]); X = "(()=>{const r=document.querySelector('#recDeck .rp-knob').getBoundingClientRect();return Math.round(r.left+r.width/2)})()"; q = await pg.evaluate("(()=>{const r=document.querySelector('#recDeck .rp-knob').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
