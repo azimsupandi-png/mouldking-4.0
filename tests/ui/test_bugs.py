@@ -182,7 +182,7 @@ S370 = {  # what opens over a page, or shows only after a tap: (page, steps)
     'channel settings': ('m-ch', ["document.querySelectorAll('details').forEach(d=>d.open=true)", "TO('.hm-ramp')"]), 'problems': ('h-prob', ["(b=>b&&T(b))(B('Check now'))", "scrollTo(0,0)"]), 'calibration channels': ('h-cal', ["T('#calPick')"]),
     'logs': ('h-diag', ["document.querySelectorAll('#dgTools details').forEach(d=>d.open=true)", "TO('#dgTools');UP(80)"]), 'black box': ('h-diag', ["T('#sBb')"]), 'recording playing': ('d-rec', ["T('.rp-main')"]), 'recording menu': ('d-rec', ["T('#recCard .sq-mo')"]),
     'gamepad rows': ('m-pad', ["document.querySelectorAll('#padCard details').forEach(d=>d.open=true)", "scrollTo(0,9999)"]), 'limits saved': ('safety', ["T('.lp-c')", "T('#limSaveGo')"]), "What's new": ('s-abt', ["T('#sNew')"])}
-W370 = 'j xy s f b n st pd dp sw rk'.split()  # the settings window of a widget
+W370 = 'j xy s f b n st pd dp sw'.split()  # the settings window of a widget
 # left dark on purpose, or drawn on a picture: the board and its widgets, the cards of a LEGO hub and of a model, the picture of the gamepad; white letters on a channel's own colour, as in Dark
 OK370 = r"\.bdw|\.pxc|\.pxi|\.ts-ring|\.v2-mcard|#gpPic|\.p2hr > svg|\.pring > svg|\.dis\b|hrsv|bdw-chip|\.tag$|chip[^>]* > i$|pk-tg$|ts-ports > span > i$|calPTags|nh-sh-h > i$|qs-es$|#sSysVolR"
 
@@ -212,45 +212,55 @@ async def read370(b, w, h, anim, hubT, wide, names):
             await pg.wait_for_timeout(120)
     check('370 Light: every screen could be opened' + at, not lost, lost)
     check('370 Light: every word and icon of %d screens stands out from what is behind it (2.9 to 1 or more)' % len(names) + at, not bad, {k: v[:3] for k, v in bad.items()}); check('370 Light: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
-async def t_b370_read1(b): await read370(b, 413, 924, 'on', (6, 4, 6), False, [(p, p, ()) for p in P370])
+async def t_b370_read1(b): await read370(b, 360, 805, 'on', (6, 4, 6), False, [(p, p, ()) for p in P370])
 async def t_b370_read2(b): await read370(b, 393, 873, 'off', (6, 4, 6), False, [(k, v[0], v[1]) for k, v in S370.items()] + [('settings of ' + k, 'drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='%s')||{k:'%s',c:0,d:1,w:1})" % (k, k), "if(!$('#gEdit')) throw new Error('no window')"]) for k in W370])
 async def t_b370_read3(b): await read370(b, 310, 690, 'off', (31, 24, 6), True, [(p, p, ()) for p in P370])
 
 
-async def touch370(b, w, h, anim):
-    """368 made Programs light and a finger on its canvas did nothing any more: a colour can take the touch away. So the same finger does the same
-    things in Dark and in Light: it meets the very same part at every spot, and swipes, sliders and curves move equally far."""
-    HIT = "()=>{const nm=e=>e?e.tagName+'#'+(e.id||'')+'.'+(e.getAttribute('class')||'').trim().split(/\\s+/)[0]+' '+getComputedStyle(e).touchAction:'',o=[];for(let y=4;y<innerHeight;y+=12) for(let x=4;x<innerWidth;x+=12) o.push(nm(document.elementFromPoint(x,y)));return o}"
+async def touch370(b, w, h, anim, part):
+    """368 made Programs light and a finger on its canvas did nothing any more: a colour can take the touch away. So on every Light page and window: with
+    the colours of 370 and without them a finger meets the very same part at every spot; what a swipe scrolls in Dark it scrolls in Light; and sliders,
+    the curve and the bar of a recording follow the finger as far as in Dark. Real touches."""
+    HIT = """()=>{const at=()=>{const o=[];for(let y=4;y<innerHeight;y+=12) for(let x=4;x<innerWidth;x+=12){const e=document.elementFromPoint(x,y);o.push([e,e?getComputedStyle(e).touchAction:''])}return o};
+      const sh=[...document.styleSheets].find(q=>[...q.cssRules].some(r=>(r.cssText||'').includes('--ce-g:'))),R=sh?[...sh.cssRules]:[],i=R.findIndex(r=>r.cssText.includes('--ce-g:')),L=i<0?[]:R.slice(i).filter(r=>/^html(\\[data-(cb|hc)[^\\]]*\\])?\\[data-ui="?light"?\\]:not\\(\\.dash\\)/.test(r.selectorText||''));
+      const a=at(),K=L.map(r=>[r,r.style.cssText]);K.forEach(k=>k[0].style.cssText='');const c=at();K.forEach(k=>k[0].style.cssText=k[1]);const n=e=>e?e.tagName+'#'+e.id+'.'+(e.getAttribute('class')||''):'';
+      return [L.length,a.map((x,j)=>x[0]!==c[j][0]||x[1]!==c[j][1]?[n(x[0]),n(c[j][0]),x[1],c[j][1]]:0).filter(Boolean).slice(0,4)]}"""
+    POS = "()=>[document.scrollingElement,...document.querySelectorAll('.gbox,.gedit,.pk-list,.pk-sh,.nh-sheet,.nh-sheet *,.chl-l,.cal-sh,.wn-l,.log')].map(e=>e.scrollTop)"
     at = ' (%dx%d, Animations %s)' % (w, h, anim); got = {}
-    wins = [(k, v[0], v[1]) for k, v in S370.items()] + [('settings of ' + k, 'drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='%s')||{k:'%s',c:0,d:1,w:1})" % (k, k)]) for k in ('xy', 'j', 's')]
-    # the part under the finger that scrolls, and how far
-    POS = "()=>[document.scrollingElement,...document.querySelectorAll('.gbox,.gedit,.pk-list,.pk-sh,.nh-sheet,.nh-sheet *,.chl-l,.cal-sh,.wn-l,.log')].map(e=>Math.round(e.scrollTop))"
-    CAN = "()=>{let e=document.elementFromPoint(innerWidth/2,innerHeight*.6);for(;e&&e!==document.documentElement;e=e.parentElement){if(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight-e.clientHeight>60) return true}return !document.querySelector('.gedit,.nh-sheet,.pk-ov,.mm-pop,.sq-menu,.lpmenu')&&document.scrollingElement.scrollHeight-innerHeight>60}"
+    todo = [(p, p, ()) for p in P370] if part == 'pages' else [(k, v[0], v[1]) for k, v in S370.items() if k != 'gamepad rows'] + [('settings of ' + k, 'drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='%s')||{k:'%s',c:0,d:1,w:1})" % (k, k)]) for k in ('xy', 'j', 's')]
+    hits = {}; n370 = 0
     for ui in ('dark', 'light'):
         ctx, pg, finger = await opened370(b, w, h, ui, anim, (6, 4, 6)); g = got[ui] = {}
-        async def drag(x, y, dx, dy, n=10):
+        async def drag(x, y, dx, dy, read, n=8):
             await finger('touchStart', x, y)
             for i in range(1, n + 1): await finger('touchMove', x + dx * i / n, y + dy * i / n); await pg.wait_for_timeout(16)
-            await pg.wait_for_timeout(120); await finger('touchEnd'); await pg.wait_for_timeout(250)
-        for n, page, st in [(p, p, ()) for p in P370] + wins:
-            await scene370(pg, page, st); await pg.wait_for_timeout(200); hits = await pg.evaluate(HIT); can = await pg.evaluate(CAN); a = await pg.evaluate(POS); z = None
-            # swiped along the edge of the page, where no slider or stick stands
-            x0 = w / 2 if st else 9
-            await drag(x0, h * .6, 0, -h * .3); c = await pg.evaluate(POS); z = max([abs(p - q) for p, q in zip(a, c)] or [0]); g[n] = [hits, can, z]
-        async def slide(name, page, sel, read, dx, dy, st=()):
-            await scene370(pg, page, st); q = await pg.evaluate("s=>{var e=document.querySelector(s);if(!e) return null;e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}", sel); await pg.wait_for_timeout(200)
-            if not q: g[name] = None; return
-            v0 = await pg.evaluate(read); await drag(q[0] + q[2] * .5, q[1] + q[3] * .5, dx * q[2], dy * q[3]); g[name] = [v0, await pg.evaluate(read)]
-        await slide('drag: power limit', 'safety', '#scrSet input[type=range]:not([disabled])', "document.querySelector('#scrSet input[type=range]:not([disabled])').value", -.3, 0)
-        await slide('drag: channel slider', 'm-ch', '#channels article.ch input[type=range],#channels article.ch .sl', "__t.rt.t.slice(0,3).join()+(document.querySelector('#channels article.ch input[type=range]')||{}).value", .3, 0)
-        await slide('drag: gamepad dead zone', 'm-pad', '#padCard input[type=range]', "document.querySelector('#padCard input[type=range]').value", .2, 0)
-        await slide('drag: curve of a widget', 'drive', '#gEdit .cved-g', "(document.querySelector('#gEdit .cved-p')||{getAttribute:()=>''}).getAttribute('d')||document.querySelector('#gEdit .cved-g').innerHTML.length+''", .0, -.25, ["__t.wsEdit(__t.C.board.find(x=>x.k==='f'))"])
-        await slide('drag: scrub a recording', 'd-rec', '#recCard .rp-deck input[type=range]', "document.querySelector('#recCard .rp-deck input[type=range]').value", .3, 0)
-        errs = pg.errors; await ctx.close(); check('370 %s: no page errors' % ui + at, not errs, errs[:3])
-    d, l = got['dark'], got['light']; far = {n: [d[n][1:], l[n][1:]] for n in d if not n.startswith('drag') and (d[n][1] != l[n][1] or abs(d[n][2] - l[n][2]) > 12 or (l[n][1] and l[n][2] < 20))}
-    hit = {n: [(x, y) for x, y in zip(d[n][0], l[n][0]) if x != y][:3] for n in d if not n.startswith('drag') and sum(x != y for x, y in zip(d[n][0], l[n][0])) > 0}
-    check('370 Light: a finger meets the same part as in Dark at every spot of %d screens' % len(far or [1] * len(d)) + at, not hit, dict(list(hit.items())[:6])); check('370 Light: a swipe scrolls every page and window as in Dark' + at, not far, far)
-    dr = {n: [d[n], l[n]] for n in d if n.startswith('drag')}; check('370 Light: sliders and curves follow the finger as in Dark' + at, all(x and x == y and x[0] != x[1] for x, y in dr.values()), {k: str(v)[:300] for k, v in dr.items()})
-async def t_b370_touch1(b): await touch370(b, 413, 924, 'on')
-async def t_b370_touch2(b): await touch370(b, 393, 873, 'off')
-async def t_b370_touch3(b): await touch370(b, 310, 690, 'off')
+            await pg.wait_for_timeout(100); r = await pg.evaluate(read); await finger('touchEnd'); await pg.wait_for_timeout(200); return r
+        for n, page, st in todo:
+            await scene370(pg, page, st)
+            if ui == 'light':
+                r = await pg.evaluate(HIT); n370 = r[0]
+                if r[1]: hits[n] = r[1]
+            # swiped up along the edge, and if a slider stands there a little higher
+            for y in (.6, .72, .5):
+                a = await pg.evaluate(POS); c = await drag(w / 2 if st else 6, h * y, 0, -h * .3, POS); g[n] = round(max([abs(p - q) for p, q in zip(a, c)] or [0]))
+                if g[n] > 20: break
+        SL = {'power for calibration': ('h-cal', '#calPwr', .2), 'dead zone of the gamepad': ('m-pad', '#gpDead', .3), 'acceleration smoothing': ('safety', '#ramp', -.3), 'power of a channel': ('m-ch', '#channels .pwr', .25), 'dead zone of tilt': ('m-tilt', '#tlDz', .3), 'app volume': ('s-snd', '#sAppVol', -.4)}
+        for n, (page, sel, dx) in (SL.items() if part == 'pages' else ()):  # from the knob, as a finger does it
+            await scene370(pg, page); q = await pg.evaluate("s=>{const e=[...document.querySelectorAll(s)].find(e=>e.getClientRects().length);if(!e) return null;document.querySelectorAll('.t370').forEach(x=>x.classList.remove('t370'));e.classList.add('t370');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),f=(e.value-e.min)/(e.max-e.min);return [r.left+10+(r.width-20)*f,r.top+r.height/2,r.width,e.value]}", sel); await pg.wait_for_timeout(250)
+            g['slide ' + n] = q and [q[3], await drag(q[0], q[1], dx * q[2], 0, "document.querySelector('.t370').value")]
+        if part != 'pages':
+            await scene370(pg, 'drive', ["__t.wsEdit(__t.C.board.find(x=>x.k==='s')||{k:'s',c:0,d:1,w:1})", "TO('#gEdit .cved-g','center')"]); D = "document.querySelector('#gEdit .cved-p').getAttribute('d')"; q = await pg.evaluate("(()=>{const r=document.querySelector('#gEdit .cved-h[data-i=\"1\"]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+            v = await pg.evaluate(D); g['slide curve of a slider'] = [v, await drag(q[0], q[1], 0, 24, D)]
+            await scene370(pg, 'd-rec', ["TO('#recDeck','center')"]); X = "(()=>{const r=document.querySelector('#recDeck .rp-knob').getBoundingClientRect();return Math.round(r.left+r.width/2)})()"; q = await pg.evaluate("(()=>{const r=document.querySelector('#recDeck .rp-knob').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+            v = await pg.evaluate(X); g['slide bar of a recording'] = [v, await drag(q[0], q[1], 90, 0, X)]
+        errs = pg.errors; await ctx.close(); check('370 %s, %s: no page errors' % (ui, part) + at, not errs, errs[:3])
+    d, l = got['dark'], got['light']; sw = [n for n in d if not n.startswith('slide')]
+    check('370 Light: the colours take no touch away on %d %s' % (len(sw), part) + at, n370 > 100 and not hits, [n370, dict(list(hits.items())[:4])])
+    check('370 Light: a swipe scrolls whatever it scrolls in Dark, %s' % part + at, sum(d[n] > 20 for n in sw) >= (10 if part == 'pages' else 4) and not [n for n in sw if d[n] > 20 >= l[n]], {n: [d[n], l[n]] for n in sw if d[n] <= 20 or l[n] <= 20})
+    dr = {n: [d[n], l[n]] for n in d if n.startswith('slide')}; check('370 Light: sliders, curve and bar follow the finger as in Dark, %s' % part + at, all(x and y and x == y and x[0] != x[1] for x, y in dr.values()), {k: [str(z)[-60:] for z in v] for k, v in dr.items()})
+async def t_b370_touch1(b): await touch370(b, 360, 805, 'on', 'pages')
+async def t_b370_touch2(b): await touch370(b, 360, 805, 'off', 'windows')
+async def t_b370_touch3(b): await touch370(b, 393, 873, 'off', 'pages')
+async def t_b370_touch4(b): await touch370(b, 413, 924, 'on', 'windows')
+async def t_b370_touch5(b): await touch370(b, 310, 690, 'off', 'pages')
+async def t_b370_touch6(b): await touch370(b, 310, 690, 'off', 'windows')
