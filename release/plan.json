@@ -10,6 +10,11 @@
    "news": "Programs: the two grey lines on the canvas",
    "yes": "Dec 28: \"Lihat, saya jumpa satu lagi bug!\" with a picture of the two lines; then \"Sembunyikan terus\", his answer to: hide them when not scrolling, or keep them always?",
    "bug": "369-lines"
+  },
+  {
+   "news": "Programs in the Light theme: a swipe",
+   "yes": "Dec 28: \"Sepatutnya build baru menambah features, bukan menambahkan bug\"; 368 brought this one, and with the lines gone the swipe is the only way to move the blocks",
+   "bug": "368-lightswipe"
   }
  ],
  "looks": [
@@ -17,6 +22,11 @@
    "news": "Safety score: Turn on beside Daily play time limit",
    "why": "This button now opens the Safety page; before, the main Settings page",
    "match": "^(LOOK|TAP|SCROLL) \\| safety > button\\.sf-it\\[Daily play"
+  },
+  {
+   "news": "Programs: the two grey lines on the canvas",
+   "why": "Only the two thin lines are gone from the block editor (about 900 to 1,300 px); a larger difference still counts",
+   "match": "^LOOK \\| d-seq > (#seqBlocks|button\\.sq-add)\\[.* \\| 1?\\d{3} px differ"
   }
  ],
  "retired": [],
