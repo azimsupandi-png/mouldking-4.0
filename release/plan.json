@@ -26,7 +26,7 @@
   {
    "news": "Programs: the two grey lines on the canvas",
    "why": "Only the two thin lines are gone from the block editor (about 900 to 1,300 px); a larger difference still counts",
-   "match": "^LOOK \\| d-seq > (#seqBlocks|button\\.sq-add)\\[.* \\| 1?\\d{3} px differ"
+   "match": "^LOOK \\| d-seq > (#seqBlocks|button\\.sq-add|#seqNew\\[.*> button\\.pk-it\\[Blank program)\\b.* \\| 1?\\d{3} px differ"
   }
  ],
  "retired": [],
