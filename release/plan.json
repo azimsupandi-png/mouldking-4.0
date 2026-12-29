@@ -1,36 +1,31 @@
 {
- "build": 370,
+ "build": 371,
  "items": [
   {
-   "news": "Light theme: every other page",
-   "yes": "Dec 29: \"Masukkan semua\", his answer to: Patutkah semuanya masuk build selepas 369? (the 9 page groups of the Light sketches)"
+   "news": "Programs: Open blocks always opens the block editor",
+   "yes": "Dec 29: his two pictures of the fault (The block editor could not open), and his standing rule: every fix is published",
+   "bug": "371-editor"
   },
   {
-   "news": "Programs: the open list of blocks",
-   "yes": "Dec 29: \"Ya, sembunyikan\", his answer to: Bila satu kumpulan blok dibuka, senarainya masih ada garis skrol sendiri. Mahu saya sembunyikan garis itu juga dalam 370?",
-   "bug": "370-listline"
+   "news": "Programs: the words stay inside their blocks",
+   "yes": "Dec 29: \"Check juga semua block, banyak tulisan terkeluar\"",
+   "bug": "371-words"
+  },
+  {
+   "news": "Programs: tap twice on an empty spot",
+   "yes": "Dec 29: \"Tambah option, double tap untuk zoom & unzoom\""
   }
  ],
  "looks": [
   {
-   "news": "Light theme: every other page",
-   "why": "The approved sketches 1 to 9: colours only, in Light and upright only. No tap, no scroll and nothing sideways or in Dark may differ",
-   "match": "^LOOK \\| (home|drive|models|settings|tpl|medit|m-ch|m-tilt|m-pad|h-prob|h-help|h-wire|h-cal|h-wck|h-diag|h-hubs|d-rec|d-seq|d-qa|s-disp|s-saf|s-snd|s-hub|s-vib|s-bat|s-abt|safety|backup)\\b.* @(oppo|redmi|narrow)-light-(off|mk|mi|c1|lego)$"
-  },
-  {
-   "news": "Light theme: every other page",
-   "why": "Only the build number on Settings > Help & about, 369 now 370 (75 px, 102 in the phone's own letters); a larger difference still counts",
-   "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|10\\d) px differ"
-  },
-  {
-   "news": "Light theme: every other page",
-   "why": "A tap on Light, from Dark: the page is then Light and wears the new colours of the top bar and the tabs",
-   "match": "^LOOK \\| s-disp > (button\\[Light\\]|#sLight\\[Light theme[^\\]]*\\]) "
+   "news": "Programs: Open blocks always opens the block editor",
+   "why": "Only the build number on Settings > Help & about, 370 now 371; a larger difference still counts",
+   "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
  "retired": [],
  "not_checked": [
   "Record & replay pada skrin 310 px dengan huruf lebar: deretan butang terkeluar sedikit dari kadnya (sudah ada dalam 368, belum dipersetujui untuk dibaiki)",
-  "Arah Tilt drive pada telefon sebenar yang dipegang melintang (dibaiki dalam 368)"
+  "Rasa double tap dengan jari pada telefon sebenar"
  ]
 }

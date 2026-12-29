@@ -88,6 +88,11 @@
     Cp.prototype.makeJaggedTeeth=function(){return {height:0,width:0,path:''}};B.zelos.Drawer.prototype.drawJaggedEdge_=function(r){this.drawRightSideRow_(r)};
     class Rd extends B.zelos.Renderer{makeConstants_(){return new Cp()}}
     B.blockRendering.register('mk6pg',Rd);
+    // build 371: the library locks itself while the focus moves; an error in that moment left it locked for good, and no program opened any more.
+    // Now the lock always comes off, and a list of blocks that opens in that moment no longer asks for the focus (that was the error).
+    var FM=Object.getPrototypeOf(B.getFocusManager());['activelyFocusNode','passivelyFocusNode'].forEach(function(k){var o=FM[k];FM[k]=function(){var ok=false;try{var r=o.apply(this,arguments);ok=true;return r}finally{if(!ok) this.lockFocusStateChanges=false}}});
+    var fn0=FM.focusNode;FM.focusNode=function(){var was=this.isUpdatingFocusedNode,ok=false;try{fn0.apply(this,arguments);ok=true}finally{if(!ok) this.isUpdatingFocusedNode=was}};
+    var fs0=B.Flyout.prototype.show;B.Flyout.prototype.show=function(){var m=B.getFocusManager();if(m.lockFocusStateChanges) m.focusedNode=null;return fs0.apply(this,arguments)};
     // a finger sliding along the list of blocks scrolls it; only a pull out of the list picks a block up
     // build 354: the greyed servo block cannot be taken; a tap says what it needs
     var G=B.Gesture.prototype,drag0=G.updateIsDragging,click0=G.doBlockClick,noSv=function(g){var b=g.flyout&&g.targetBlock;return !!b&&(b.type==='p_servo'||b.type==='q_srv')&&b.hasDisabledReason('NOHUB')};
@@ -299,32 +304,51 @@
     nm.addEventListener('keydown',function(e){if(e.key==='Enter') nm.blur()});nm.addEventListener('blur',function(){setTimeout(pgeSize,300)});
     el.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');feedback('tap');
       if(a==='back') pgeClose();else if(a==='run') pgeRun();else if(a==='pa'){noteInput();pgPauseTog();pgePaint();pgtPaint()}else if(PGE.ws) PGE.ws.undo(a==='redo')});
-    window.addEventListener('resize',pgeSize);
+    window.addEventListener('resize',pgeSize);['pointerdown','mousedown','mouseup','click'].forEach(function(k){window.addEventListener(k,pgeRest,true)});
     // where the finger is: a tap on a block's row opens the nearest box, a tap on a block in the list adds it to the program
     el.addEventListener('pointerdown',function(e){PGE.dn=[e.clientX,e.clientY,!!(e.target.closest&&e.target.closest('.blocklyFlyout'))];PGE.touch=Date.now();PGE.tap=0;
       // a block touched in the list keeps the focus; hand it back first, or the library refuses to show the next group
       if(PGE.ws&&e.target.closest&&e.target.closest('.blocklyToolbox')) try{var fm=Blockly.getFocusManager(),fl=PGE.ws.getFlyout();if(fl&&fm.getFocusedTree()===fl.getWorkspace()) fm.focusTree(PGE.ws)}catch(_){}},true);
+    ['pointerdown','pointerup','pointercancel'].forEach(function(k){el.addEventListener(k,pgeDbl,true)});
     el.addEventListener('pointerup',function(e){var d=PGE.dn;PGE.up=[e.clientX,e.clientY];PGE.tap=d&&d[2]&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<10?Date.now():0},true);
     PGE.t=setInterval(pgePaint,90);pgePaint();
     var go=function(B){if(PGE.el!==el) return;
       if(!B){pgeClose();toast('The block editor could not open on this phone. Update Android System WebView in the Play Store, then try again.',6000);return}
-      try{pgeDefs();pgeBuild(pgOf(q))}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}pgeClose();toast('The block editor could not open.',5000)}};
-    var font=document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 16px "IBM Plex Sans"'),new Promise(function(r){setTimeout(r,400)})]).catch(function(){}):Promise.resolve();
+      // build 371: an error left behind by an editor before this one is cleared away, and the blocks are tried once more
+      try{pgeDefs();pgeFree();try{pgeBuild(pgOf(q))}catch(e){mk6Err('Blocks',String(e&&e.message||e));pgeDrop();pgeBuild(pgOf(q))}}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}pgeClose();toast('The block editor could not open.',5000)}};
+    var font=document.fonts&&document.fonts.load?Promise.race([document.fonts.load(PGF),new Promise(function(r){setTimeout(r,400)})]).catch(function(){}):Promise.resolve();
     font.then(function(){libLoad('vendor/blockly.min.js','Blockly',go)});
   }
+  // build 371: a menu closes as the finger lifts; the phone then sends the rest of that same tap (mouse down, click) to what is under it now, such as
+  // a group of blocks, which then took the focus. In the editor that rest counts only where the finger itself went down.
+  function pgeRest(e){if(e.type==='pointerdown'){var x=e.target;PGE.at=e.pointerType==='touch'?x.closest&&x.closest('.blocklyWidgetDiv,.blocklyDropDownDiv,.blocklyToolbox,.pk-ov,button')||x:null;return}var a=PGE.at;if(!a||!e.isTrusted||!PGE.el||!PGE.el.contains(e.target)) return;
+    var tb=function(x){return x.closest&&x.closest('.blocklyToolbox')};if(a.isConnected&&a.getClientRects().length&&tb(a)===tb(e.target)) return;e.preventDefault();e.stopPropagation()}
   function pgeBuild(pg){
     var el=PGE.el,B=Blockly,land=PGE.land,box=$('.pge-ws',el),lego=pgeLego(),srv=activeIdx().some(function(i){return !!pgSvR(i)}),yes=function(t){return {kind:'block',type:t}},no=function(t){return {kind:'block',type:t,disabledReasons:['NOHUB']}};box.innerHTML='';el.classList.toggle('land',land);
     var cats=PGCAT.map(function(c){return {kind:'category',name:c[0],colour:PGK[c[1]],contents:c[1]==='sense'&&!lego?[{kind:'block',type:'p_tilt'},{kind:'label',text:'Need a LEGO hub:'}].concat(['p_lean','p_dist','p_col','p_stk'].map(no)):c[1]==='motor'&&!srv?c[3].filter(function(t){return t!=='p_servo'}).map(yes).concat([{kind:'label',text:'Needs a servo:'},no('p_servo')]):c[3].map(yes)}});
-    qOpen(pg);cats=qCats(cats,lego,srv);B.setParentContainer(el);
+    qOpen(pg);cats=qCats(cats,lego,srv);B.setParentContainer(el);pgeRule();
     var ws=PGE.ws=B.inject(box,{renderer:'mk6pg',theme:PGE.theme,media:'vendor/',sounds:false,horizontalLayout:!land,toolboxPosition:land?'start':'end',trashcan:false,comments:false,collapse:false,disable:false,maxBlocks:380,
       move:{scrollbars:true,drag:true,wheel:true},zoom:{pinch:true,controls:false,wheel:false,startScale:innerWidth<340||land?.8:.86,minScale:.4,maxScale:1.6},toolbox:{kind:'categoryToolbox',contents:cats}});
     ws.configureContextMenu=function(o){o.length=0};pgeMenuFit();qWs(ws);
     [].forEach.call(el.querySelectorAll('.blocklyToolboxCategory'),function(r,i){var h=r.querySelector('.blocklyToolboxCategoryIcon,.blocklyTreeIcon'),d=document.createElement('span');d.className='pgec';d.style.setProperty('--c',PGK[PGCAT[i][1]]);d.innerHTML=pgeI(PGCAT[i][2]);if(h) h.replaceWith(d);else r.insertBefore(d,r.firstChild)});
     B.Events.disable();try{B.serialization.workspaces.load(pgeJson(pg),ws,{recordUndo:false})}finally{B.Events.enable()}
-    pgeFoldAll(pg);ws.clearUndo();ws.scroll(4,4);
+    pgeFoldAll(pg);ws.clearUndo();ws.scroll(4,4);pgeFont(ws);
     var r=pgeRead(ws);PGE.ids=r.ids;PGE.last=JSON.stringify(r.pg);PGE.R=null;PGE.lit=[];PGE.key='';PGE.ran=0;pgeBadOff();pgeOff();pgeFolds();
     ws.addChangeListener(pgeEvent);pgePaint();pgeMsg();pgeWatch(box);
   }
+  // build 371: the words on the blocks are drawn at one size, but with Text size Small or Large the phone tells the library another size, and it cut the
+  // blocks to that: words ran out of their block. The library's ruler is set right here: what the phone draws against what the library is told.
+  var PGF='700 16px "IBM Plex Sans"';
+  function pgeRule(){var B=Blockly,sv=document.createElementNS('http://www.w3.org/2000/svg','svg'),t=document.createElementNS('http://www.w3.org/2000/svg','text');t.textContent='when tapped follows the phone';t.setAttribute('class','blocklyText');t.style.fontSize='40px';
+    sv.style.cssText='position:absolute;left:0;top:0;width:10px;height:10px;visibility:hidden';sv.appendChild(t);PGE.el.appendChild(sv);
+    try{PGE.rk=1;var a=t.getComputedTextLength(),b=B.utils.dom.getTextWidth(t),c=document.querySelector('.blocklyComputeCanvas').getContext('2d');
+      if(!c._mk6){c._mk6=1;var d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');Object.defineProperty(c,'font',{configurable:true,get:function(){return d.get.call(c)},set:function(v){d.set.call(c,PGE.rk===1?v:String(v).replace(/([\d.]+)px/,function(_,n){return n*PGE.rk+'px'}))}})}
+      // the size the library is told against the size that was asked; it counts only when the drawn words say so too
+      var k=40/parseFloat(getComputedStyle(t).fontSize);if(a>0&&b>0&&Math.abs(k-1)>.02&&Math.abs(a/b-k)<Math.abs(a/b-1)) PGE.rk=k}catch(e){mk6Err('Blocks',e)}finally{sv.remove()}}
+  // the blocks opened before their own letters were there: cut them again as soon as they are
+  function pgeFont(ws){var F=document.fonts;if(!F||!F.load||F.check(PGF)) return;F.load(PGF).then(function re(l){if(!l||!l.length||PGE.ws!==ws) return;if(ws.isDragging()){setTimeout(function(){re(l)},200);return}
+      var f=ws.getFlyout(),w=f&&f.getWorkspace();[ws,w].forEach(function(x){if(x) x.getAllBlocks(false).forEach(function(b){b.markDirty();b.queueRender()})});
+      Blockly.renderManagement.finishQueuedRenders().then(function(){if(PGE.ws===ws&&f&&f.isVisible()) f.reflow()})}).catch(function(){})}
   // build 369: the room for the blocks also changes without the window changing, when the phone shows or hides its own bars; the library hears only the window
   function pgeWatch(box){if(PGE.ro) PGE.ro.disconnect();if(!window.ResizeObserver) return;
     PGE.ro=new ResizeObserver(function(){var ws=PGE.ws,i=ws&&ws.getParentSvg().parentElement,z=ws&&ws.getCachedParentSvgSize();if(i&&i.offsetHeight&&(z.width!==i.offsetWidth||z.height!==i.offsetHeight)){Blockly.svgResize(ws);pgeMsg()}});PGE.ro.observe(box)}
@@ -382,6 +406,21 @@
         while(c&&c.targetBlock()){x=c.targetBlock();if(x.type==='p_for'&&x.isCollapsed()) x.setCollapsed(false);if(x.type==='p_end'&&b.nextConnection) break;if(x.type==='p_stop'&&!x.getNextBlock()&&x.getFieldValue('C')==='-1'&&b.nextConnection&&b.type!=='p_stop') break;c=x.nextConnection||(x.type==='p_for'?x.getInput('S').connection:null)}
         if(c) c.connect(b.previousConnection)}
       PGE.cur=b.id;pgeShow(b)}finally{E.setGroup(g0)}}
+  // build 371 (Azim: "Tambah option, double tap untuk zoom & unzoom"): two quick taps on the canvas show the whole program, two more go in where the finger is.
+  // Only taps that do nothing else count: on an empty spot, or on a block with no box to open. So no single tap has to wait.
+  function pgeDblAt(e){var ws=PGE.ws,t=e.target;if(!ws||!t.closest||!t.closest('.pge-ws')||t.closest('.blocklyFlyout,.blocklyToolbox,.blocklyWidgetDiv,.blocklyDropDownDiv,.blocklyScrollbarHandle')||document.querySelector('.pk-ov')) return false;
+    var f=ws.getFlyout();if(f&&f.isVisible()) return false;var g=t.closest('.blocklyDraggable');if(!g) return !!t.closest('.blocklySvg');
+    var b=ws.getBlockById(g.getAttribute('data-id'));return !!b&&!b.isCollapsed()&&b.type!=='q_def'&&!b.inputList.some(function(i){return i.fieldRow.some(function(f){return f.isClickable()})})}
+  function pgeDbl(e){var D=PGE.db||(PGE.db={}),now=e.timeStamp;
+    if(e.type==='pointerdown'){if(!e.isPrimary||!pgeDblAt(e)){D.d=D.l=null;return}D.d=[e.clientX,e.clientY,now];return}
+    var d=D.d;D.d=null;if(e.type!=='pointerup'||!e.isPrimary||!d||now-d[2]>300||Math.hypot(e.clientX-d[0],e.clientY-d[1])>=10){D.l=null;return}
+    var l=D.l;D.l=[d[0],d[1],now];if(!l||d[2]-l[2]>300||Math.hypot(d[0]-l[0],d[1]-l[1])>40) return;D.l=null;var ws=PGE.ws;setTimeout(function(){if(PGE.ws===ws&&!ws.isDragging()) pgeZoom(d[0],d[1])},0)}
+  function pgeZoom(x,y){var ws=PGE.ws,o=ws.options.zoomOptions,m=ws.getMetrics(),q=ws.getBlocksBoundingBox(),w=Math.max(1,q.right-q.left),h=Math.max(1,q.bottom-q.top),s0=o.startScale,k=ws.scale,
+      all=Math.max(o.minScale,Math.min(s0,(m.viewWidth-24)/w,(m.viewHeight-24)/h)),go=k<=all*1.03?(all<s0*.85?s0:Math.min(o.maxScale,s0*1.5)):all,an=!rmOn(),r=ws.getParentSvg().getBoundingClientRect();
+    PGE.sc=Date.now();if(an){clearTimeout(PGE.zt);ws.beginCanvasTransition();PGE.zt=setTimeout(function(){ws.endCanvasTransition()},240)}
+    // going in: the row under the finger stays under it; a program that fits from side to side keeps its left edge in view
+    var fx=x-r.left-m.absoluteLeft,fy=y-r.top-m.absoluteTop,nx=w*go<=m.viewWidth-24?12-q.left*go:fx-(fx-ws.scrollX)/k*go,ny=fy-(fy-ws.scrollY)/k*go;
+    ws.setScale(go);if(go===all) ws.scroll(12-q.left*all,12-q.top*all);else ws.scroll(nx,ny)}
   function pgeShow(b){if(!b||!PGE.ws) return;b=pgeVis(b);var r=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),w=$('.pge-ws',PGE.el).getBoundingClientRect(),low=w.bottom-(PGE.land?20:90);
     if(r.top<w.top+4||Math.min(r.bottom,r.top+60)>low){var s=PGE.ws.scrollY+(w.top+(low-w.top)*.4-r.top);PGE.ws.scroll(PGE.ws.scrollX,Math.min(4,s))}}
   function pgeSize(){var el=PGE.el;if(!el||!PGE.ws) return;var a=document.activeElement;
@@ -392,12 +431,15 @@
   // build 347: messages stand above the block groups, not on them
   function pgeMsg(){var t=PGE.el&&PGE.ws&&$('.blocklyToolbox',PGE.el),f=t&&PGE.ws.getFlyout();if(f&&f.isVisible()) t=$('.blocklyToolboxFlyout',PGE.el)||t;document.documentElement.style.setProperty('--pge-b',t&&!PGE.land?Math.round(innerHeight-t.getBoundingClientRect().top+10)+'px':'20px')}
   function pgeDrop(){var ws=PGE.ws;if(PGE.ro){PGE.ro.disconnect();PGE.ro=null}if(PGE.mo){PGE.mo.disconnect();PGE.mo=null}PGE.ws=null;clearTimeout(PGE.sv);var fm=ws&&Blockly.getFocusManager();
+    // build 371: a menu or box that is still open is closed first, so it does not keep the focus of the next editor
+    if(ws) try{ws.hideChaff()}catch(_){}
     // build 354: a held block's menu belongs to the block the library has the focus on. Let go of it first: a block of a closed editor kept the
     // focus, and in the next one every menu had only Info.
     if(fm) try{fm.focusTree(ws)}catch(_){}
     if(ws) try{ws.dispose()}catch(e){try{mk6Err('Blocks',String(e&&e.message||e))}catch(_){}}
-    if(fm){fm.focusedNode=null;fm.previouslyFocusedNode=null;fm.isUpdatingFocusedNode=false}}
-  function pgeClose(){var el=PGE.el,cq=CL.q;if(!el) return false;pgeSave();clearInterval(PGE.t);window.removeEventListener('resize',pgeSize);pgeDrop();pgeBadOff();el.remove();PGE.el=null;PGE.q=null;PGE.lit=[];if(PGE.see&&PGE.see.tilt){PGE.see=null;tiltNative()}PGE.see=null;PGE.tz=null;
+    pgeFree()}
+  function pgeFree(){var fm=window.Blockly&&Blockly.getFocusManager();if(fm){fm.focusedNode=null;fm.previouslyFocusedNode=null;fm.isUpdatingFocusedNode=fm.lockFocusStateChanges=fm.currentlyHoldsEphemeralFocus=false;fm.registeredTrees=[]}}
+  function pgeClose(){var el=PGE.el,cq=CL.q;if(!el) return false;pgeSave();clearInterval(PGE.t);window.removeEventListener('resize',pgeSize);['pointerdown','mousedown','mouseup','click'].forEach(function(k){window.removeEventListener(k,pgeRest,true)});pgeDrop();pgeBadOff();el.remove();PGE.el=null;PGE.q=null;PGE.lit=[];if(PGE.see&&PGE.see.tilt){PGE.see=null;tiltNative()}PGE.see=null;PGE.tz=null;
     document.documentElement.classList.remove('pge-open');save();syncSeq();if(cq) clLeft(cq);return true}
   function pgeBack(){if(!PGE.el) return false;if(PGE.ws&&PGE.ws.getFlyout&&PGE.ws.getFlyout()&&PGE.ws.getFlyout().isVisible()){PGE.ws.getToolbox().clearSelection();return true}return pgeClose()}
   // another model, a deleted program: the editor closes instead of writing into the wrong place

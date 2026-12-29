@@ -299,3 +299,166 @@ async def t_bug370_listline(b):
             if any(n): seen.append([i, n])
         check('370 Programs: no scroll line in any open list of blocks, at rest, while it moves or after' + at, not seen, seen)
         check('370 Programs: a finger still scrolls every list that is longer than its room' + at, len(moved) >= 1 and not stuck, [len(moved), stuck[:3]]); check('370 Programs lists: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 371 ----
+P371 = """([ui,anim,s])=>{__t.store.prefs.ui=ui;__t.store.prefs.anim=anim;__t.C.seq=[{id:'a1',name:'My route',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:s||[].concat.apply([],[0,1,2,3,4,5,6,7,8].map(i=>[{t:'cm',o:0,w:{a:20+i*5}},{t:'deg',o:i%2,w:{a:90}}]))}]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')}"""
+OPEN371 = "()=>{if(!__t.pge().el) document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()}"
+# Text size on Android: the page is told another font size, but words inside a drawing keep theirs. A computer's browser has no such setting, so it is copied here.
+ZOOM371 = "window.__tz=%s;(()=>{var o=window.getComputedStyle;window.getComputedStyle=function(e,p){var c=o.call(window,e,p);return new Proxy(c,{get:(t,k)=>{if(k==='fontSize') return parseFloat(t.fontSize)*window.__tz+'px';var v=t[k];return typeof v==='function'?v.bind(t):v}})}})();"
+
+
+async def opened371(b, w, h, ui='dark', anim='on', steps=None, hubT=(6, 4, 6), zoom=1, font=0, board=B):
+    """the editor open on a program of 19 blocks; zoom: Android's Text size; font: seconds before the letters of the blocks arrive"""
+    import asyncio
+    class C:
+        async def new_context(self, **k):
+            c = await b.new_context(**k); op = c.new_page
+            async def np():
+                q = await op(); r0 = q.route
+                if zoom != 1: await q.add_init_script(ZOOM371 % zoom)
+                async def slow(r): await asyncio.sleep(font); await r.continue_()
+                async def route(p, f):
+                    await r0(p, f)
+                    if font: await r0('**/IBMPlexSans-Bold.woff2', slow)
+                q.route = route; return q
+            c.new_page = np; return c
+    ctx, pg, _ = await opened(C(), w, h, hubT=hubT, link=False, board=board); cdp = await ctx.new_cdp_session(pg)
+    async def finger(kind, x=0, y=0): await cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [] if kind == 'touchEnd' else [{'x': x, 'y': y, 'id': 1, 'radiusX': 12, 'radiusY': 12}]})
+    await pg.evaluate(P371, [ui, anim, steps]); await pg.wait_for_timeout(100 if font else 350); await pg.evaluate(OPEN371); await pg.wait_for_function("!!__t.pge().ws", timeout=15000); await pg.wait_for_timeout(500)
+    return ctx, pg, finger
+
+
+async def tap371(pg, finger, x, y, ms=45): await finger('touchStart', x, y); await pg.wait_for_timeout(ms); await finger('touchEnd')
+
+
+async def bug371_reopen(b, w, h, ui, anim):
+    ctx, pg, finger = await opened371(b, w, h, ui, anim); at = ' (%dx%d %s, Animations %s)' % (w, h, ui, anim); side = w > h
+    p0 = await pg.evaluate("JSON.stringify(__t.C.seq)"); bad = []; hit = 0
+    async def again(name):
+        await pg.evaluate("()=>{for(var i=0;i<4&&(__t.pge().el||document.querySelector('.pk-ov'));i++) mk6Back()}"); await pg.wait_for_timeout(120); await pg.evaluate(OPEN371)
+        try: await pg.wait_for_function("!!__t.pge().ws&&document.querySelectorAll('.pge .blocklyBlockCanvas .blocklyDraggable').length>18", timeout=4000)
+        except Exception: bad.append([name, await pg.evaluate("[!!__t.pge().el,window.mk6ErrText?mk6ErrText():'']")]); return
+        await pg.wait_for_timeout(250); x = await pg.evaluate("[Blockly.getFocusManager().lockFocusStateChanges,JSON.stringify(__t.C.seq)]")
+        if x[0]: bad.append([name, 'still locked'])
+        if x[1] != p0: bad.append([name, 'the program changed'])
+    # what he did: hold a block in the list, tap Info; the end of that tap lands on a group under the menu
+    for cat, k in ((4, 0), (0, 1), (2, 1), (5, 1)):
+        q = await pg.evaluate("n=>{var e=document.querySelectorAll('.pge .blocklyToolboxCategory')[n];e.scrollIntoView({inline:'nearest',block:'nearest'});var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+Math.min(20,r.height/2)]}", cat); await tap371(pg, finger, *q); await pg.wait_for_timeout(350)
+        q = await pg.evaluate("n=>{var l=[...document.querySelectorAll('.pge .blocklyFlyout .blocklyDraggable > .blocklyPath')].map(e=>e.getBoundingClientRect()).filter(r=>r.left>0&&r.left<innerWidth-60&&r.top>0&&r.top<innerHeight-10);if(!l.length) return null;var r=l[n%l.length];return [r.left+22,r.top+r.height*.9]}", k)
+        if q: await finger('touchStart', *q); await pg.wait_for_timeout(800); await finger('touchEnd'); await pg.wait_for_timeout(250)
+        m = await pg.evaluate("[...document.querySelectorAll('.blocklyMenuItem')].map(e=>{var r=e.getBoundingClientRect();return [r.left+30,r.bottom-6]}).pop()||null")
+        if m: hit += 1; await tap371(pg, finger, *m); await pg.wait_for_timeout(300); seen = await pg.evaluate("!!document.querySelector('.pk-ov .pgi')"); seen or bad.append(['Info opens', cat])
+        await again('Info in list %d' % cat)
+        if bad: break
+    # every other way out, twice each
+    async def cat(n): q = await pg.evaluate("n=>{var r=document.querySelectorAll('.pge .blocklyToolboxCategory')[n].getBoundingClientRect();return [r.left+r.width/2,r.top+Math.min(20,r.height/2)]}", n); await tap371(pg, finger, *q); await pg.wait_for_timeout(200)
+    async def hold():
+        q = await pg.evaluate("()=>{var r=document.querySelector('.pge .blocklySvg .blocklyDraggable > .blocklyPath').getBoundingClientRect();return [r.left+30,r.top+16]}"); await finger('touchStart', *q); await pg.wait_for_timeout(800); await finger('touchEnd'); await pg.wait_for_timeout(150)
+    async def name(): await pg.evaluate("document.querySelector('.pge-nm').focus()")
+    async def box(): await pg.evaluate("()=>{var b=__t.pge().ws.getAllBlocks(true)[1];b.getField('O').showEditor()}"); await pg.wait_for_timeout(150)
+    async def play(): await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(200)
+    async def turn(): await cat(1); await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(350); await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(350)
+    async def away(): await cat(1); await pg.evaluate("()=>{var a=document.activeElement;a&&a.blur();setTimeout(()=>a&&a.focus&&a.focus(),40)}"); await pg.wait_for_timeout(120)
+    async def held(): q = await pg.evaluate("()=>{var r=document.querySelector('.pge .blocklySvg .blocklyDraggable > .blocklyPath').getBoundingClientRect();return [r.left+30,r.top+16]}"); await finger('touchStart', *q); await pg.wait_for_timeout(40); await pg.evaluate("mk6Back()"); await finger('touchEnd')
+    # the library fails inside its own focus step: it may cost that one tap, never the editor
+    async def broken(): await cat(1); await pg.evaluate("()=>{var f=__t.pge().ws.getFlyout().getWorkspace(),m=Blockly.getFocusManager(),k=f.getTopBlocks(true)[0],o=k.onNodeFocus;k.onNodeFocus=()=>{throw Error('test371')};try{m.focusNode(k)}catch(e){}k.onNodeFocus=o}")
+    for f in () if bad else ((lambda: cat(1)), hold, name, box, play, turn, away, held, broken):
+        for i in (1, 2):
+            n = getattr(f, '__name__', '?').replace('<lambda>', 'list open')
+            try: await f()
+            except Exception as e: bad.append([n, str(e)[:120]])
+            await again(n + ' %d' % i)
+    er = [e for e in pg.errors if 'test371' not in e]
+    check('371 Programs: the editor opens again after every way out, the program unchanged' + at, not bad, bad[:4]); check('371 Programs: Info in the list was really tapped' + at, hit >= 3 or bad, hit); check('371 Programs reopen: no page errors' + at, not er, er[:3]); await ctx.close()
+
+
+async def t_bug371_reopen(b):
+    """351 to 370: hold a block in the list and tap Info: the end of that tap gave the focus to a group under the menu, the library failed and stayed locked, and no program opened any more."""
+    import asyncio
+    await asyncio.gather(bug371_reopen(b, 360, 805, 'dark', 'on'), bug371_reopen(b, 393, 873, 'light', 'off'))
+async def t_bug371_reopen2(b):
+    import asyncio
+    await asyncio.gather(bug371_reopen(b, 805, 360, 'light', 'on'), bug371_reopen(b, 310, 690, 'dark', 'off'))
+
+
+# every word of every block, in the program and in the open lists, against the place cut for it: [block, words, drawn width, place]
+OUT371 = """async()=>{var W=ms=>new Promise(r=>setTimeout(r,ms)),bad=[],n=0,wide=[],p=__t.pge(),ws=p.ws;
+ var look=(w,t)=>w.getAllBlocks(true).forEach(b=>b.inputList.forEach(i=>i.isVisible()&&i.fieldRow.forEach(f=>{var e=f.getSvgRoot&&f.getSvgRoot(),x=e&&e.querySelector('text');if(!x||!x.textContent.trim()||!x.getComputedTextLength) return;
+   var l=x.getComputedTextLength(),s=f.getSize().width,box=!!e.querySelector('rect,.blocklyFieldRect'),ar=!!e.querySelector('image,.blocklyDropdownArrow,use'),room=s-(box?14:0)-(ar?12:0);n++;if(l>room+1.5) bad.push([t+b.type,x.textContent,Math.round(l),Math.round(room)]);
+   if(!box&&s>l*1.12+9) wide.push([t+b.type,x.textContent,Math.round(l),Math.round(s)]);
+   var r=x.getBoundingClientRect(),q=b.getRootBlock()===b?b.pathObject.svgPath.getBoundingClientRect():null;if(q&&q.width&&r.right>q.right+.5) bad.push([t+b.type,x.textContent,'past the edge',Math.round(r.right-q.right)])})));
+ look(ws,'');for(var c of ws.getToolbox().getToolboxItems()){ws.getToolbox().setSelectedItem(c);await W(40);look(ws.getFlyout().getWorkspace(),'list ')}ws.getToolbox().clearSelection();
+ for(var k of __t.pgx.kinds()){var x=null;try{x=__t.pgx.of(k)}catch(e){}if(!x) continue;ws.clear();Blockly.serialization.workspaces.load(__t.pgx.json(__t.pgx.clean(x.pg)),ws);await W(0);look(ws,'in '+k+': ');
+   // every choice of every box
+   if(window.__all) ws.getAllBlocks(true).filter(b=>b.type===k).slice(0,1).forEach(b=>b.inputList.forEach(i=>i.fieldRow.forEach(f=>{if(f.getOptions) f.getOptions(false).forEach(o=>{if(String(o[1]).charCodeAt(0)<9) return;try{f.setValue(o[1])}catch(e){return}Blockly.renderManagement.triggerQueuedRenders();look(ws,'choice ')})})))}
+ return [n,bad.slice(0,8),wide.slice(0,4),bad.length]}"""
+
+
+async def bug371_words(b, w, h, zoom, ui='dark', font=0, every=False, hubT=(6, 4, 6)):
+    long = [dict(x, lbl='Very long motor name') for x in B]; steps = [{'t': 'tzero'}, {'t': 'fol', 'c': 0, 'a': 0, 'p': 60}, {'t': 'cm', 'o': 0, 'w': {'a': 100}}]
+    ctx, pg, finger = await opened371(b, w, h, ui, 'on', steps, hubT, zoom, font, long); at = ' (%dx%d %s, Text size %d%%%s%s)' % (w, h, ui, zoom * 100, ', letters %s s late' % font if font else '', ', hubs %s' % (hubT,) if hubT[0] != 6 else '')
+    if font: await pg.wait_for_function("document.fonts.check('700 16px \"IBM Plex Sans\"')", timeout=9000); await pg.wait_for_timeout(400)
+    if every: await pg.evaluate("window.__all=1")
+    n, bad, wide, k = await pg.evaluate(OUT371); check('371 Programs: the words of every block stay in their place' + at, n > 900 and not bad, [n, k, bad]); check('371 Programs: and no block is much wider than its words' + at, not wide, wide)
+    check('371 Programs words: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_bug371_small(b):
+    """346 to 370: with Text size Small the blocks were cut 10% too narrow, and words stood outside them (Large: 20% too wide)."""
+    import asyncio
+    await asyncio.gather(bug371_words(b, 360, 805, .9), bug371_words(b, 393, 873, .9, 'light'), bug371_words(b, 805, 360, .9))
+async def t_bug371_small2(b):
+    import asyncio
+    await asyncio.gather(bug371_words(b, 310, 690, 1.2), bug371_words(b, 360, 805, 1.2, 'light'), bug371_words(b, 360, 805, .9, hubT=(30, 31, 30)), bug371_words(b, 360, 805, .9, hubT=(20, 6, 6)))
+async def t_bug371_every(b):
+    """every choice of every box on every block"""
+    import asyncio
+    await asyncio.gather(bug371_words(b, 360, 805, .9, every=True), bug371_words(b, 360, 805, 1, every=True))
+async def t_bug371_late(b):
+    """the blocks opened before their own letters had come: cut to other letters, and never again"""
+    import asyncio
+    await asyncio.gather(bug371_words(b, 360, 805, 1, font=2), bug371_words(b, 393, 873, .9, 'light', font=2))
+
+
+async def b371_double(b, w, h, ui, anim, many):
+    """the owner: "Tambah option, double tap untuk zoom & unzoom" """
+    steps = [{'t': 'wait', 'd': i + 1} for i in range(12)] + [{'t': 'reset'}] if many else [{'t': 'tzero'}, {'t': 'wait', 'd': 1}]; steps = [s for s in steps if s['t'] != 'reset']
+    ctx, pg, finger = await opened371(b, w, h, ui, anim, steps); at = ' (%dx%d %s, Animations %s, %s program)' % (w, h, ui, anim, 'long' if many else 'short'); p0 = await pg.evaluate("JSON.stringify(__t.C.seq)")
+    S = "()=>{var w=__t.pge().ws;return [+w.scale.toFixed(3),Math.round(w.scrollX),Math.round(w.scrollY)]}"
+    # everything in view, or as small as the editor goes
+    ALL = "()=>{var a=document.querySelector('.pge-ws').getBoundingClientRect(),t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),p=innerWidth>innerHeight,w=__t.pge().ws;var r=w.getAllBlocks(false).map(b=>b.pathObject.svgPath.getBoundingClientRect()),in_=r.every(q=>q.left>=(p?t.right:a.left)-1&&q.top>=a.top-1&&q.right<=a.right+1&&q.bottom<=(p?a.bottom:t.top)+8);return in_||w.scale<=.401&&r.some(q=>q.top>=a.top-1&&q.top<a.top+40)}"
+    x, y = await pg.evaluate("()=>{var t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),a=document.querySelector('.pge-ws').getBoundingClientRect();return [a.right-30,(innerWidth>innerHeight?a.bottom:t.top)-40]}")
+    async def two(X, Y, gap=90): await tap371(pg, finger, X, Y); await pg.wait_for_timeout(gap); await tap371(pg, finger, X + 3, Y + 2); await pg.wait_for_timeout(450)
+    s0 = await pg.evaluate(S); s0a = await pg.evaluate(ALL); await two(x, y); s1 = await pg.evaluate(S); a1 = await pg.evaluate(ALL)
+    if many and not s0a: check('371 double tap shows the whole program' + at, a1 and s1[0] < s0[0], [s0, s1, a1])
+    else: check('371 double tap zooms in on a program that is all there' + at, s1[0] > s0[0] * 1.3, [s0, s1])
+    P = "([x,y])=>{var w=__t.pge().ws,r=w.getParentSvg().getBoundingClientRect(),m=w.getCanvas().getCTM().inverse();return [(x-r.left)*m.a+m.e,(y-r.top)*m.d+m.f]}"
+    b0 = await pg.evaluate(P, [x, y]); await two(x, y); s2 = await pg.evaluate(S); b1 = await pg.evaluate(P, [x, y]); a2 = await pg.evaluate(ALL)
+    if s2[0] > s1[0]: check('371 double tap again zooms in, and the left edge of the blocks stays in view' + at, await pg.evaluate("()=>{var a=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),q=__t.pge().ws.getTopBlocks()[0].pathObject.svgPath.getBoundingClientRect();return q.left>=(innerWidth>innerHeight?a.right:0)}")); check('371 double tap again zooms in where the finger is' + at, abs(b0[1] - b1[1]) < 8, [s1, s2, b0, b1])  # sideways a program that fits keeps its left edge in view
+    else: check('371 double tap again shows the whole program' + at, a2, [s1, s2])
+    if s2[0] > s1[0]: await two(x, y); s2 = await pg.evaluate(S); check('371 and out again' + at, await pg.evaluate(ALL), s2)
+    # what must not zoom: slow taps, taps far apart, one tap, a drag, a pinch with a tap, the boxes of a block, the groups
+    async def same(n, f):
+        a = await pg.evaluate(S); await f(); await pg.wait_for_timeout(420); c = await pg.evaluate(S); check('371 no zoom: ' + n + at, a[0] == c[0], [a, c])
+        await pg.evaluate("()=>{for(var i=0;i<3&&document.querySelector('.pk-ov');i++) mk6Back();var t=__t.pge().ws.getToolbox();t.clearSelection()}"); await pg.wait_for_timeout(380)
+    await same('two slow taps', lambda: two(x, y, 420)); await same('one tap', lambda: tap371(pg, finger, x, y))
+    async def far(): await tap371(pg, finger, x, y); await pg.wait_for_timeout(80); await tap371(pg, finger, x - 90, y)
+    async def drag():
+        await tap371(pg, finger, x, y); await finger('touchStart', x, y)
+        for i in range(6): await finger('touchMove', x - i * 6, y - i * 6)
+        await finger('touchEnd')
+    async def box():
+        q = await pg.evaluate("()=>{var f=__t.pge().ws.getAllBlocks(true).filter(b=>b.type==='p_wait')[0].getField('D').getSvgRoot().getBoundingClientRect();return [f.left+f.width/2,f.top+f.height/2]}"); t0 = await pg.evaluate("performance.now()"); await tap371(pg, finger, *q, ms=20)
+        await pg.wait_for_function("!!document.querySelector('.pk-ov')", timeout=2000); t1 = await pg.evaluate("performance.now()"); check('371 a tap on a box still opens it at once' + at, t1 - t0 < 250, t1 - t0); await tap371(pg, finger, *q, ms=20)
+    async def group(): q = await pg.evaluate("()=>{var r=document.querySelectorAll('.pge .blocklyToolboxCategory')[1].getBoundingClientRect();return [r.left+r.width/2,r.top+15]}"); await two(*q)
+    for n, f in (('two taps far apart', far), ('a tap and a swipe', drag), ('two taps on a box', box), ('two taps on a group', group)): await same(n, f)
+    check('371 double tap changes nothing in the program' + at, await pg.evaluate("JSON.stringify(__t.C.seq)") == p0); check('371 double tap: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b371_double(b):
+    import asyncio
+    await asyncio.gather(b371_double(b, 360, 805, 'dark', 'on', 1), b371_double(b, 393, 873, 'light', 'off', 0), b371_double(b, 805, 360, 'light', 'on', 1))
+async def t_b371_double2(b):
+    import asyncio
+    await asyncio.gather(b371_double(b, 310, 690, 'light', 'off', 1), b371_double(b, 924, 413, 'dark', 'off', 0), b371_double(b, 413, 924, 'dark', 'on', 0))
