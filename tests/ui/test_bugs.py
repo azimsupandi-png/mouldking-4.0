@@ -222,7 +222,7 @@ async def touch370(b, w, h, anim, part):
     the colours of 370 and without them a finger meets the very same part at every spot; what a swipe scrolls in Dark it scrolls in Light; and sliders,
     the curve and the bar of a recording follow the finger as far as in Dark. Real touches."""
     HIT = """()=>{const at=()=>{const o=[];for(let y=4;y<innerHeight;y+=12) for(let x=4;x<innerWidth;x+=12){const e=document.elementFromPoint(x,y);o.push([e,e?getComputedStyle(e).touchAction:''])}return o};
-      const sh=[...document.styleSheets].find(q=>[...q.cssRules].some(r=>(r.cssText||'').includes('--ce-g:'))),R=sh?[...sh.cssRules]:[],i=R.findIndex(r=>r.cssText.includes('--ce-g:')),L=i<0?[]:R.slice(i).filter(r=>/^html(\\[data-(cb|hc)[^\\]]*\\])?\\[data-ui="?light"?\\]:not\\(\\.dash\\)/.test(r.selectorText||''));
+      const sh=[...document.styleSheets].find(q=>!q.href&&[...q.cssRules].some(r=>(r.cssText||'').includes('--ce-g:'))),R=sh?[...sh.cssRules]:[],i=R.findIndex(r=>r.cssText.includes('--ce-g:')),L=i<0?[]:R.slice(i).filter(r=>/^html(\\[data-(cb|hc)[^\\]]*\\])?\\[data-ui="?light"?\\]:not\\(\\.dash\\)/.test(r.selectorText||''));
       const a=at(),K=L.map(r=>[r,r.style.cssText]);K.forEach(k=>k[0].style.cssText='');const c=at();K.forEach(k=>k[0].style.cssText=k[1]);const n=e=>e?e.tagName+'#'+e.id+'.'+(e.getAttribute('class')||''):'';
       return [L.length,a.map((x,j)=>x[0]!==c[j][0]||x[1]!==c[j][1]?[n(x[0]),n(c[j][0]),x[1],c[j][1]]:0).filter(Boolean).slice(0,4)]}"""
     POS = "()=>[document.scrollingElement,...document.querySelectorAll('.gbox,.gedit,.pk-list,.pk-sh,.nh-sheet,.nh-sheet *,.chl-l,.cal-sh,.wn-l,.log')].map(e=>e.scrollTop)"
