@@ -507,3 +507,91 @@ async def t_b371_follow(b):
         await go(js); t = await pg.evaluate("()=>new Promise(r=>{var t0=performance.now();__t.runSeq('a1');var i=setInterval(()=>{var d=performance.now()-t0;if(!__t.S.play||d>3000){clearInterval(i);r([!!__t.S.play,d/1000,document.querySelector('#quick .qa-t small').textContent])}},10)})")
         if t[0] or not sec <= t[1] < sec + .7 or ('Repeats' in t[2] and 'row' not in n): bad.append([n, t])
     check('371 every other program ends as before', not bad, bad); check('371 follow: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 372 ----
+# The owner's log said only "Script error.": the browser hides errors of scripts that come from files of their own, on the phone and here alike.
+# So the errors below are made inside the app's own files, by breaking something they use, never inside the test's own code.
+SEE372 = "()=>{mk6Go('h-diag');var b=document.getElementById('errBox');b.open=true}"
+CARDS372 = "()=>[...document.querySelectorAll('#errCards .err-card')].map(c=>[c.querySelector('b').textContent,c.querySelector('.err-t > span').textContent])"
+COPY372 = "()=>{window.__cp='';document.execCommand=function(){var a=document.activeElement;window.__cp=a&&a.value||'';return true};document.getElementById('errCopy').click();return window.__cp}"
+
+
+async def cards372(pg): await pg.evaluate(SEE372); await pg.wait_for_timeout(1300); return await pg.evaluate(CARDS372), await pg.evaluate(COPY372)
+
+
+MODEL372 = "Kereta merah Aiman"
+BREAK372 = "([k,js])=>{var o=__t.C[k];__t.C[k]=null;var back=()=>{__t.C[k]=o};window.__stop=setTimeout(back,700);if(js) setTimeout(()=>{setTimeout(back,0);(0,eval)(js)},0)}"
+
+
+async def t_bug372_says(b):
+    """371 and before: the Error log said "Script error." and nothing else. Now: what broke, on which page, and in Copy errors the build and the place in the code."""
+    ctx, pg, finger = await opened(b, 360, 805); await pg.evaluate(P371, ['dark', 'on', None])
+    async def tap(sel, n=0):
+        q = await pg.evaluate("([s,n])=>{var e=document.querySelectorAll(s)[n];e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}", [sel, n]); await pg.wait_for_timeout(200); await tap371(pg, finger, *q); await pg.wait_for_timeout(500)
+    async def go(v): await pg.evaluate("v=>mk6Go(v)", v); await pg.wait_for_timeout(500)
+    # each error happens inside the app's own file (or the block library's), started the way the phone starts it
+    async def a_tap(): await go('h-diag'); await pg.evaluate("Object.defineProperty(navigator,'userAgent',{configurable:true,get:()=>null})"); await tap('#diagShare'); await pg.evaluate("delete navigator.userAgent")
+    async def a_timer(): await go('home'); await pg.evaluate(BREAK372, ['ch', '']); await pg.wait_for_timeout(1000)
+    async def a_hub(): await go('drive'); await pg.evaluate(BREAK372, ['hubs', "onHubEvent(0,'tip',0)"]); await pg.wait_for_timeout(900)
+    async def a_choice(): await go('m-ch'); await pg.evaluate("__t.C.ch[0].name='Only one';window.o1='Only one';__t.save();__t.switchProfile(__t.store.active);mk6Go('m-ch')"); await pg.wait_for_timeout(500); await pg.evaluate(BREAK372, ['ch', "var e=[...document.querySelectorAll('input')].find(x=>x.value===o1);e.dispatchEvent(new Event('input',{bubbles:true}))"]); await pg.wait_for_timeout(900)
+    async def a_block():
+        await go('d-seq'); await pg.evaluate(OPEN371); await pg.wait_for_function("!!__t.pge().ws", timeout=15000); await pg.wait_for_timeout(500)
+        await pg.evaluate("Blockly.getFocusManager().ensureManagerIsUnlocked=null"); await tap('.pge .blocklyToolboxCategory', 1); await pg.evaluate("delete Blockly.getFocusManager().ensureManagerIsUnlocked;mk6Back();mk6Back()")
+    WANT = [('a tap', a_tap, 'Link diagnostics', 'A tap or swipe did not finish.', 'app.js'), ('a timer', a_timer, 'Home', 'A background step did not finish.', 'app.js'), ('a message of the hub', a_hub, 'Drive', 'A hub message was not handled.', 'app.js'),
+            ('a typed name', a_choice, 'Channels & motors', 'A choice or typed text was not taken.', 'app.js'), ('the block editor', a_block, 'Block editor', 'A tap or swipe did not finish.', 'blockly.min.js')]
+    for what, f, page, say, file in WANT:
+        await pg.evaluate("document.getElementById('errClear').click()"); k = len(pg.errors); await f(); real = pg.errors[k:]; c, t = await cards372(pg)
+        check('372 Error log, %s: the test did break something' % what, len(real) > 0, real[:2])
+        m = [x for x in c if x[0] == page and x[1].startswith(say) and any(r[:60] in x[1] for r in real)]
+        check('372 Error log, %s: the entry names the page, says what broke and what the error was' % what, bool(m) and not any('Script error' in x[1] for x in c), [c, real[:2]])
+        check('372 Copy errors, %s: the build, the page and the place in the code' % what, all(x in t for x in ('MK6 Console build ', '\n    build ', ' \u00b7 page ', 'text 100%')) and any(' (%s:' % file in l for l in t.split('\n')), t[:700])
+    await ctx.close()
+
+
+async def t_bug372_private(b):
+    """What he copies he sends to someone: no names, program, hub address, Wi-Fi or file may be in it, whatever an error quotes."""
+    ctx, pg, _ = await opened(b, 393, 873); await pg.evaluate(P371, ['light', 'off', None])
+    await pg.evaluate("""m=>{__t.store.profiles[0].name=m;__t.C.seq[0].name='hantar pizza';__t.C.ch[0].name='lengan';__t.C.board[0].lbl='Rumah nenek';__t.save();
+      mk6Err('Save',new Error('Could not write model '+m+' with hantar pizza, lengan and Rumah nenek'));
+      try{JSON.parse('{"name":"Rahsia saya",oops')}catch(e){mk6Err('Blocks',e)} mk6Err('Blocks','Unexpected token in "secret words here": bad');
+      mk6Err('Bluetooth send',new Error('GATT 133 at F3:7F:0C:70:DB:EF over 192.168.49.182:8080'));mk6Err('backup',new Error('EACCES /storage/emulated/0/Download/Aiman punya.json: denied'));
+      mk6Err('Camera',new Error('No answer from http://192.168.1.5/cam?key=abc nor azman@mail.example.com'))}""", MODEL372)
+    c, t = await cards372(pg); a = json.dumps(c, ensure_ascii=False) + t; bad = [x for x in (MODEL372, 'Aiman', 'hantar', 'lengan', 'nenek', 'Rahsia', 'secret', 'F3:7F', '192.168', 'Download', 'key=abc', 'azman') if x in a]
+    check('372 Error log and Copy errors hold no name, program text, address or file', not bad and len(c) == 6, [bad, t[:900]])
+    check('372 the technical words stay readable', 'GATT 133' in t and 'EACCES' in t and 'Your last change was not saved.' in t, t[:900])
+    check('372 no program or name in the saved log either', not await pg.evaluate("m=>new Promise(r=>setTimeout(()=>r((localStorage.getItem('mk6err')||'').indexOf(m)>=0),700))", MODEL372))
+    # a log written by an older build: same words as then, and what is copied is cleaned too
+    await pg.evaluate("m=>localStorage.setItem('mk6err',JSON.stringify([{t:'2026-12-28 12:56:03',w:'Script',m:'Script error.',n:1},{t:'2026-12-28 12:59:00',w:'Save',m:'bad '+m,n:20}]))", MODEL372)
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click()"); c, t = await cards372(pg)
+    check('372 entries of an older build are still shown', len(c) == 2 and c[1] == ['Script', 'Script error.'] and MODEL372 not in json.dumps(c) + t and 'build 371 or older' in t, [c, t]); check('372 private: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b372_same(b):
+    """The app calls its touches and timers through a note-taker now; they must work exactly as the browser's own."""
+    ctx, pg, _ = await opened(b, 360, 805, link=False)
+    r = await pg.evaluate("""async()=>{var o={},n=0,f=function(){n++;o.self=this===d},d=document.createElement('div'),z=ms=>new Promise(r=>setTimeout(r,ms));document.body.appendChild(d);
+      d.addEventListener('x1',f);d.addEventListener('x1',f);d.dispatchEvent(new Event('x1'));o.once=n;d.addEventListener('x1',f,true);d.removeEventListener('x1',f);d.dispatchEvent(new Event('x1'));o.capture=n;d.removeEventListener('x1',f,true);d.dispatchEvent(new Event('x1'));o.off=n;
+      n=0;d.addEventListener('x2',f,{once:true});d.dispatchEvent(new Event('x2'));d.dispatchEvent(new Event('x2'));o.once2=n;n=0;var h={handleEvent(){n++}};d.addEventListener('x3',h);d.dispatchEvent(new Event('x3'));d.removeEventListener('x3',h);d.dispatchEvent(new Event('x3'));o.object=n;d.addEventListener('x4',null);
+      var c=new AbortController();n=0;d.addEventListener('x5',f,{signal:c.signal});c.abort();d.dispatchEvent(new Event('x5'));o.signal=n;
+      o.args=await new Promise(r=>setTimeout((a,b)=>r(a+b),1,'a','b'));var t=setTimeout(()=>{o.cleared=1},5);clearTimeout(t);var i=0,iv=setInterval(()=>{if(++i===3) clearInterval(iv)},5),q=requestAnimationFrame(()=>{o.raf=1});cancelAnimationFrame(q);await z(150);o.interval=i;o.frame=await new Promise(r=>requestAnimationFrame(t=>r(typeof t)));
+      var ro=new ResizeObserver((e,x)=>{o.ro=e[0].target===d&&x===ro});ro.observe(d);var mo=new MutationObserver(e=>{o.mo=e.length});mo.observe(d,{childList:true});d.append('x');await z(100);o.is=ro instanceof ResizeObserver&&mo instanceof MutationObserver;ro.disconnect();
+      window.removeEventListener('never',f);d.remove();return o}""")
+    check('372 touches, timers and observers behave as the browser made them', r == {'self': True, 'once': 1, 'capture': 2, 'off': 2, 'once2': 1, 'object': 1, 'signal': 0, 'args': 'ab', 'interval': 3, 'frame': 'number', 'ro': True, 'mo': 1, 'is': True}, r)
+    check('372 same: no page errors, nothing in the log', not pg.errors and not await pg.evaluate("mk6ErrText()"), [pg.errors[:3], await pg.evaluate("mk6ErrText()")]); await ctx.close()
+
+
+async def t_b372_fits(b):
+    """Every entry fits at each Text size, in both themes, down to 310 px with wide letters."""
+    LONG = "FocusManager state changes cannot happen in a tree/node focus/blur callback. aVeryLongNameOfAFunctionWithoutAnySpaceThatCouldRunOutOfItsCard"
+    for w, h, wide in ((360, 805, 0), (413, 924, 0), (393, 873, 0), (310, 690, 1)):
+        ctx, pg, _ = await opened(b, w, h)
+        await pg.evaluate("m=>{mk6Go('m-ch');mk6Err('Script',new Error(m),'click');mk6Go('drive');for(var i=0;i<130;i++) mk6Err('Blocks',new Error(m));mk6Err('Shared channel note',new Error(m));mk6Err('Script','Script error.')}", LONG); await pg.evaluate(SEE372); await pg.wait_for_timeout(1300)
+        for ui in ('dark', 'light'):
+            await pg.evaluate("ui=>{__t.store.prefs.ui=ui;__t.save();document.documentElement.setAttribute('data-ui',ui)}", ui)
+            for z in (.9, 1, 1.2):
+                r = await pg.evaluate("""([z,wide])=>{var o=[],s=document.getElementById('s372')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'s372'}));s.textContent='.err-t{font-size:'+13*z+'px!important;'+(wide?'letter-spacing:.06em;':'')+'}.err-day{font-size:'+12*z+'px!important}';
+                  document.querySelectorAll('#errCards .err-card').forEach(c=>{var q=c.getBoundingClientRect();c.querySelectorAll('b,span,small').forEach(e=>{[...e.getClientRects()].forEach(k=>{if(k.right>q.right-6||k.left<q.left+6||k.bottom>q.bottom||k.top<q.top) o.push([e.textContent.slice(0,30),Math.round(k.right-q.right)])})})});
+                  return [document.querySelectorAll('#errCards .err-card').length,document.documentElement.scrollWidth<=innerWidth,o.slice(0,4)]}""", [z, wide])
+                check('372 Error log fits (%dx%d, %s, Text size x%s)' % (w, h, ui, z), r == [4, True, []], r)
+        check('372 fits: no page errors (%d)' % w, not pg.errors, pg.errors[:3]); await ctx.close()

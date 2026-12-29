@@ -65,3 +65,6 @@
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start);else start();
 })();
+// Build 372: what Android calls in the page itself (hub, gamepad, tilt, files, Back) goes through the same note as touches and timers, see mk6W
+['onHubState','onHubEvent','onHallPos','onLegoRemote','onTilt','onPadTilt','onPadTouch','onAppEvent','onFileResult','onImportText','onSharedModel','onWallpaper','onAppAuth','onUpdate','mk6NativePadGone','mk6NativePadAdded','mk6PadKey','mk6VolUp','mk6Voice','mk6Back','mk6Flush']
+  .forEach(function(n){if(typeof window[n]==='function') window[n]=mk6W(window[n],n)});

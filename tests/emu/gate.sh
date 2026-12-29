@@ -16,6 +16,11 @@ if [ "$W" = claude ]; then  # Ask Claude: copy, open the Claude app (a stand-in)
   if [ $T = 0 ] && python3 -c "import sys; sys.path.insert(0, 'tools'); import gate; sys.exit(0 if gate.base()[0] < 371 else 1)"; then
     put "$BASE"; timeout 200 python3 tests/emu/text371.py; [ $? = 1 ] || { echo "REFUSED: the words test does not fail on the build before"; R=9; }
   fi
+  # the Error log, which hides errors only where the app's code comes from files, as on the phone; the build before 372 has to fail here
+  for t in 1 2; do put "$NEW"; timeout 240 python3 tests/emu/errlog372.py; T=$?; [ $T = 0 ] && break; [ $t = 1 ] && echo "== once more"; done; [ $T = 0 ] || R=$T
+  if [ $T = 0 ] && python3 -c "import sys; sys.path.insert(0, 'tools'); import gate; sys.exit(0 if gate.base()[0] < 372 else 1)"; then
+    put "$BASE"; timeout 240 python3 tests/emu/errlog372.py; [ $? = 1 ] || { echo "REFUSED: the Error log test does not fail on the build before"; R=9; }
+  fi
   $G result claude $R; exit 0
 fi
 # a backup with model photos is 3 MB: written, listed and read back the same, twice the same day

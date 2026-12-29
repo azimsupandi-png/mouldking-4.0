@@ -17,14 +17,55 @@ var ICO={lock:'<g stroke="#ffc400" stroke-width="2.2"><rect width="18" height="1
   wave:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',size:'<path d="M15 3h6v6" /><path d="m21 3-7 7" /><path d="m3 21 7-7" /><path d="M9 21H3v-6" />',updown:'<path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" />'};
 // ---- Error log: problems that used to fail silently are written here (Settings > Error log); the same one in a row is counted ----
 var ERRLOG=[];try{ERRLOG=JSON.parse(localStorage.getItem('mk6err')||'[]');if(!Array.isArray(ERRLOG)) ERRLOG=[]}catch(_){ERRLOG=[]}
-function mk6Err(where,e){try{
-  var m=String((e&&(e.message||e.name))||e||'unknown').slice(0,160),d=new Date(),p=function(n){return (n<10?'0':'')+n},
+// build 372 (Azim: "Ya, tambah butiran"): every entry also keeps the page that was open (p), what was going on (k), the build (b) and where in the code it broke (s).
+function mk6Err(where,e,k){try{
+  var m=mk6Clean((e&&(e.message||e.name))||e||'unknown').slice(0,160),d=new Date(),p=function(n){return (n<10?'0':'')+n},R=document.documentElement,
+    pg=R.classList.contains('pge-open')?'blocks':R.getAttribute('data-v')||'',
     ts=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()),last=ERRLOG[ERRLOG.length-1];
-  if(last&&last.w===where&&last.m===m){last.n=(last.n||1)+1;last.t=ts} else {ERRLOG.push({t:ts,w:where,m:m,n:1});if(ERRLOG.length>80) ERRLOG.shift()}
+  if(last&&last.w===where&&last.m===m&&(last.p||'')===pg){last.n=(last.n||1)+1;last.t=ts}
+  else{var x={t:ts,w:where,m:m,n:1,p:pg,b:window.mk6Build||0},s=mk6Stack(e);if(k) x.k=k;if(s) x.s=s;ERRLOG.push(x);if(ERRLOG.length>80) ERRLOG.shift()}
   clearTimeout(mk6Err.tm);mk6Err.tm=setTimeout(function(){try{localStorage.setItem('mk6err',JSON.stringify(ERRLOG.slice(-40)))}catch(_){}},500);
 }catch(_){}}
-function mk6ErrText(){return ERRLOG.map(function(x){return x.t+'  '+x.w+': '+x.m+(x.n>1?'  (\u00d7'+x.n+')':'')}).join('\n')}
-window.addEventListener('error',function(e){if(/ResizeObserver loop/.test(String(e.message||''))) return; /* a harmless browser notice, not a bug */ mk6Err('Script',e.error||e.message)});
+// Nothing private in the log: no address, file or link, no quoted text of more than one word, and no name the owner typed (models, programs, channels, notes ...)
+function mk6Clean(t){t=String(t).replace(/file:\/\/\/android_asset\//g,'').replace(/\b(?:content|https?|wss?|file|blob|data):[^\s)]+/gi,'(link)').replace(/\/(?:storage|sdcard|data|mnt)\/[^:)\n]*/g,'(file)').replace(/\b[0-9A-F]{2}(?:[:-][0-9A-F]{2}){5}\b/gi,'(address)')
+    .replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g,'(address)').replace(/\S+@\S+\.\S+/g,'(address)').replace(/"[^"]*"(?:\.\.\.)?|\u201c[^\u201d]*\u201d|`[^`]*`/g,mk6Clean.q).replace(/(^|[^\w])('[^']*')(?!\w)/g,function(_,a,q){return a+mk6Clean.q(q)});
+  try{mk6Clean.own().forEach(function(n){if(t.indexOf(n)>=0) t=t.split(n).join('(name)')})}catch(_){}return t}
+// every text in the saved models and settings that a person can have typed: under a name, or not written the way the app writes its own words
+mk6Clean.q=function(q){return /^.[\w.$#-]{1,40}.$/.test(q)?q:'(text)'};
+mk6Clean.get=window.Storage&&Storage.prototype.getItem;
+mk6Clean.own=function(){var c=mk6Clean;if(c.l&&Date.now()-c.at<1000&&Date.now()>=c.at) return c.l;var o={},go=function(v,k){if(typeof v==='string'){v=v.trim();if(v.length>2&&v.length<200&&(/^(?:name|nm|n|lbl|txt|tx|note|title|v|url|va|li)$/.test(k)||/[^a-z0-9_.:#-]/.test(v))) o[v]=1}
+      else if(v&&typeof v==='object') for(var q in v) go(v[q],Array.isArray(v)?k:q)};
+  try{go(c.src?c.src():JSON.parse(c.get.call(localStorage,'mk6v2')||'{}'),'')}catch(_){}c.at=Date.now();return c.l=Object.keys(o).sort(function(a,b){return b.length-a.length})};
+// where in the code, for whoever repairs it: at most 8 steps, as function (file:line:column) of the app.js or blockly.min.js inside that build's APK
+function mk6Stack(e){var s=e&&typeof e==='object'&&typeof e.stack==='string'?e.stack:'';if(!s) return '';
+  return mk6Clean((/^\w{2,40}$/.test(e.name||'')?e.name:'Error')+' '+s.split('\n').filter(function(l){return /^\s*at .*:\d+:\d+\)?$/.test(l)}).slice(0,8).map(function(l){return l.trim().replace(/\(?\b(?:file|https?):\/\/[^\s)]*\/([\w.-]+)(?:\?[^:)]*)?(:\d+:\d+)\)?$/,'($1$2)')}).join(' ')).slice(0,700)}
+// Android hides what went wrong ("Script error.") from the page, because the app's code comes from files of its own. The error itself is only known inside
+// the function that failed. So whatever the phone calls (a touch, a timer, a drawing step, a message of the hub) is called through here: the error is
+// noted and then goes on as before, so nothing else about the app changes.
+var MK6CG={e:null,k:'',t:0,m:window.WeakMap?new WeakMap():null};
+function mk6W(f,k){if(typeof f!=='function') return f;return function(ev){try{return f.apply(this,arguments)}catch(e){if(MK6CG.e!==e||!MK6CG.t){MK6CG.e=e;MK6CG.k=k||(ev&&ev.type)||'';MK6CG.t=Date.now()}throw e}}}
+function mk6W1(f){if(typeof f!=='function'||!MK6CG.m) return f;var w=MK6CG.m.get(f);if(!w){w=mk6W(f);MK6CG.m.set(f,w);MK6CG.m.set(w,w)}return w}
+(function(){try{
+  var P=window.EventTarget&&EventTarget.prototype,add=P&&P.addEventListener,rem=P&&P.removeEventListener;
+  if(add&&MK6CG.m){P.addEventListener=function(t,f,o){return arguments.length<3?add.call(this,t,mk6W1(f)):add.call(this,t,mk6W1(f),o)};
+    P.removeEventListener=function(t,f,o){var w=typeof f==='function'&&MK6CG.m.get(f);if(w&&w!==f) rem.call(this,t,w,o);return rem.call(this,t,f,o)}}
+  ['setTimeout','setInterval','requestAnimationFrame','requestIdleCallback'].forEach(function(n){var o=window[n];if(typeof o!=='function') return;
+    window[n]=function(f){if(typeof f!=='function') return o.apply(window,arguments);var a=[].slice.call(arguments);a[0]=mk6W(f,'timer');return o.apply(window,a)}});
+  ['ResizeObserver','MutationObserver','IntersectionObserver'].forEach(function(n){var O=window[n];if(typeof O!=='function'||typeof Reflect==='undefined'||typeof Proxy==='undefined') return;
+    window[n]=new Proxy(O,{construct:function(T,a,N){a=[].slice.call(a);a[0]=mk6W(a[0],'timer');return Reflect.construct(T,a,N)}})});
+}catch(_){}})();
+// one entry as text: what happened in plain words, then what the phone said
+var MK6EW={Save:'Your last change was not saved.','Bluetooth send':'A command did not reach the hub.','Last run':'How a program ended was not noted.',Undo:'Undo did not work.',backup:'A backup was not made.',Blocks:'The block editor had a problem.','Blocks list':'The list of blocks was not refreshed.',
+  Example:'The example of a block was not drawn.',Info:'The picture of a block was not drawn.',Camera:'The camera did not start.','Gallery save':'A photo or video was not saved.','Shared channel note':'A note about shared channels was not shown.',Picker:'A list was drawn too often.','Gamepad tab':'A Gamepad tab did not open.'};
+function mk6ErrSay(x){if(x.w!=='Script') return MK6EW[x.w]||(/^App crash/.test(x.m)?'The app closed by itself.':'');if(!x.p&&!x.b) return '';var k=x.k||'';
+  return /^(click|dblclick|contextmenu|pointer|mouse|touch|wheel|focus|blur)/.test(k)?'A tap or swipe did not finish.':/^(key|input|change|before|composition|paste|submit|invalid|toggle)/.test(k)?'A choice or typed text was not taken.':/^(on|mk6)/.test(k)?(/Pad/.test(k)?'A gamepad message was not handled.':/Hub|Hall|Lego/.test(k)?'A hub message was not handled.':/Tilt/.test(k)?'A tilt reading was not handled.':'A message from the phone was not handled.'):
+    /^(load|error|abort)/.test(k)?'A picture or file was not taken in.':k?'A background step did not finish.':'A part of the app did not finish.'}
+function mk6ErrMsg(x){var m=mk6Clean(x.m),s=mk6ErrSay(x);if(s&&x.w==='Script'&&/^Script error\.?$/.test(m)) m='The phone gave no more detail.';return s?s+' '+m:m}
+function mk6ErrWhere(x){return x.w==='Script'&&x.p&&window.mk6PageName&&window.mk6PageName(x.p)||x.w}
+function mk6ErrText(){return ERRLOG.map(function(x){var h=x.t+'  '+mk6ErrWhere(x)+': '+mk6ErrMsg(x)+(x.n>1?'  (\u00d7'+x.n+')':'');
+  return h+(x.b||x.p?'\n    build '+(x.b||'?')+' \u00b7 page '+(x.p||'?')+' \u00b7 '+x.w+(x.k?' \u00b7 '+x.k:''):'\n    build 371 or older')+(x.s?'\n    '+mk6Clean(x.s):'')}).join('\n')}
+window.addEventListener('error',function(e){if(/ResizeObserver loop/.test(String(e.message||''))) return; /* a harmless browser notice, not a bug */
+  if(!e.message&&!e.error) return;var c=MK6CG,q=c.t&&Date.now()-c.t<1000,x=e.error||(q?c.e:null),k=q&&(!e.error||e.error===c.e)?c.k:'';c.e=null;c.t=0;mk6Err('Script',x||e.message,k)});
 window.addEventListener('unhandledrejection',function(e){mk6Err('Script',e.reason)});
 // a crash of the app last time, or of its screen just now (Android sent every hub stop first): shown here once
 try{var lc=window.MK6Bridge&&MK6Bridge.lastCrash&&MK6Bridge.lastCrash();if(lc) mk6Err('App',lc)}catch(_){}
@@ -1133,6 +1174,7 @@ try{
   document.addEventListener('visibilitychange',function(){if(document.hidden) saveFlush()});
   window.addEventListener('pagehide',saveFlush);
   // anything that reads the saved store (a backup, a test, older code) sees the newest changes
+  mk6Clean.src=function(){return store};
   (function(){try{var gi=Storage.prototype.getItem;Storage.prototype.getItem=function(k){if(k==='mk6v2'&&svPend&&this===window.localStorage) saveNow();return gi.apply(this,arguments)}}catch(_){}})();
   // photos left behind by older builds or a crash are tidied once at start
   setTimeout(function(){try{var used={};store.profiles.forEach(function(p){if(p.cfg&&p.cfg.photo) used[phKey(p.cfg.photo)]=1});
@@ -2152,11 +2194,11 @@ try{
           var hit=sv('circle',{cx:X(p[0]),cy:mid-p[1]/100*a,r:18,fill:'transparent',style:'cursor:grab'},svg);
           hit.addEventListener('pointerdown',function(e){e.stopPropagation();try{hit.setPointerCapture(e.pointerId)}catch(_){}
             var mv=false,sx=e.clientX,sy=e.clientY;sel={l:l,p:p};ptPanel();
-            hit.onpointermove=function(ev){if(!mv&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5) return;mv=true;var q=pt(ev);
+            hit.onpointermove=mk6W(function(ev){if(!mv&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5) return;mv=true;var q=pt(ev);
               if(k>0&&k<l.pts.length-1){var lo=l.pts[k-1][0]+.1,hi=l.pts[k+1][0]-.1;p[0]=Math.round(Math.max(lo,Math.min(hi,T(q.x)))*10)/10}
               var nv=Math.round(Math.max(-100,Math.min(100,(mid-q.y)/a*100))/5)*5;if(nv!==p[1]){p[1]=nv;if(nv%25===0) feedback('tick')}
-              c.setAttribute('cx',X(p[0]));c.setAttribute('cy',mid-p[1]/100*a);hit.setAttribute('cx',X(p[0]));hit.setAttribute('cy',mid-p[1]/100*a);ptPanel()};
-            hit.onpointerup=hit.onpointercancel=function(){hit.onpointermove=null;draw();ptPanel()}});
+              c.setAttribute('cx',X(p[0]));c.setAttribute('cy',mid-p[1]/100*a);hit.setAttribute('cx',X(p[0]));hit.setAttribute('cy',mid-p[1]/100*a);ptPanel()});
+            hit.onpointerup=hit.onpointercancel=mk6W(function(){hit.onpointermove=null;draw();ptPanel()})});
         });
       });
       head=sv('line',{x1:0,y1:RH-4,x2:0,y2:H,stroke:'#fff','stroke-width':2,opacity:0,'pointer-events':'none'},svg);
@@ -8312,8 +8354,8 @@ try{
     var CH=393216,off=0;
     (function next(){
       if(off>=blob.size){var ok=false;try{ok=NB.mediaEnd(id,true)}catch(_){}done(!!ok);return}
-      var fr=new FileReader();fr.onload=function(){var b=String(fr.result),k=b.indexOf(',');var ok=false;try{ok=NB.mediaChunk(id,b.slice(k+1))}catch(_){}
-        if(!ok){try{NB.mediaEnd(id,false)}catch(_){}done(false);return}off+=CH;setTimeout(next,0)};
+      var fr=new FileReader();fr.onload=mk6W(function(){var b=String(fr.result),k=b.indexOf(',');var ok=false;try{ok=NB.mediaChunk(id,b.slice(k+1))}catch(_){}
+        if(!ok){try{NB.mediaEnd(id,false)}catch(_){}done(false);return}off+=CH;setTimeout(next,0)});
       fr.onerror=function(){try{NB.mediaEnd(id,false)}catch(_){}done(false)};
       fr.readAsDataURL(blob.slice(off,off+CH));
     })();
@@ -8325,9 +8367,9 @@ try{
     try{CAM.rec=new MediaRecorder(CAM.st,mt?{mimeType:mt,videoBitsPerSecond:4000000}:{})}catch(e){CAM.rec=null;toast('Recording is not supported on this phone.');return}
     CAM.mime=(CAM.rec.mimeType||mt||'video/webm').split(';')[0];CAM.chunks=[];CAM.recT0=Date.now();
     CAM.rec.ondataavailable=function(e){if(e.data&&e.data.size) CAM.chunks.push(e.data)};
-    CAM.rec.onstop=function(){var b=new Blob(CAM.chunks,{type:CAM.mime}),mime=CAM.mime;CAM.chunks=[];CAM.rec=null;
+    CAM.rec.onstop=mk6W(function(){var b=new Blob(CAM.chunks,{type:CAM.mime}),mime=CAM.mime;CAM.chunks=[];CAM.rec=null;
       if(!b.size){toast('Nothing was recorded.');return}
-      toast('Saving video…');camSave(b,camName(mime==='video/mp4'?'mp4':'webm'),mime,function(ok){toast(ok?'Video saved to the gallery (Movies/MK6).':'The video could not be saved.')})};
+      toast('Saving video…');camSave(b,camName(mime==='video/mp4'?'mp4':'webm'),mime,function(ok){toast(ok?'Video saved to the gallery (Movies/MK6).':'The video could not be saved.')})});
     try{CAM.rec.start(1000);feedback('ok')}catch(_){CAM.rec=null;toast('Recording is not supported on this phone.')}
   }
   function camRecStop(){if(CAM.rec){try{CAM.rec.stop()}catch(_){CAM.rec=null}}}
@@ -9876,11 +9918,11 @@ try{
     f.addEventListener('change',function(){
       var file=f.files&&f.files[0];if(!file){return}
       var img=new Image(),url=URL.createObjectURL(file);
-      img.onload=function(){
+      img.onload=mk6W(function(){
         var k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
         c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
         URL.revokeObjectURL(url);window.onWallpaper(sl,c.toDataURL('image/jpeg',.8));wallLabel();
-      };
+      });
       img.onerror=function(){window.onWallpaper(sl,null)};img.src=url;
     });
     f.click();
@@ -10685,6 +10727,8 @@ try{
   function v2Ic(k,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+(V2IC[k]||'')+'</svg>'}
   var V2PARENT={'h-prob':'home','h-help':'home','h-wire':'home','h-bud':'home','h-cal':'home','h-wck':'home','h-diag':'home','h-hubs':'home','d-rec':'drive','d-seq':'drive','d-qa':'drive','s-disp':'settings','s-saf':'settings','s-snd':'settings','s-hub':'settings','s-vib':'settings','s-bat':'settings','s-abt':'settings',medit:'models','m-ch':'medit',tpl:'models',safety:'s-saf',backup:'settings','m-tilt':'drive','m-pad':'drive','m-app':'settings','m-log':'drive'};
   var V2TITLE={'h-prob':'Tests','h-help':'Something wrong?','h-wire':'Hub wiring','h-bud':'Tests','h-cal':'Tests','h-wck':'Tests','h-diag':'Link diagnostics','h-hubs':'Hubs & names','d-rec':'Record & replay','d-seq':'Programs','d-qa':'Quick actions','s-disp':'Display','s-saf':'Safety','s-snd':'Sound','s-hub':'Connection','s-vib':'Vibration','s-bat':'Battery','s-abt':'Help & about',medit:'Model settings','m-ch':'Channels & motors',tpl:'Templates',safety:'Limits & auto-stop',backup:'Backup & restore','m-tilt':'Tilt steering','m-pad':'Gamepad','m-app':'App','m-log':'Frames sent'};
+  // build 372: the name of a page in the Error log
+  window.mk6PageName=function(p){return {home:'Home',drive:'Drive',models:'Models',settings:'Settings',blocks:'Block editor','h-help':'Help'}[p]||V2TITLE[p]||''};
   var V2UI={};try{V2UI=JSON.parse(localStorage.getItem('mk6ui')||'{}')||{}}catch(_){V2UI={}}
   function v2UiSave(){try{localStorage.setItem('mk6ui',JSON.stringify(V2UI))}catch(_){}}
   function v2Tab(v){if(/^h-/.test(v)) return 'home';if(/^d-/.test(v)||v==='m-tilt'||v==='m-pad'||v==='m-log') return 'drive';return (v==='home'||v==='drive')?v:(v==='models'||v==='medit'||v==='tpl'||v==='m-ch')?'models':'settings'}
@@ -12210,13 +12254,15 @@ return API;
     ERRLOG.slice().reverse().forEach(function(x){var day=String(x.t||'').slice(0,10),lab=day===T?'Today':day===Y?'Yesterday':day;
       if(lab!==last){last=lab;var h=document.createElement('small');h.className='err-day';h.textContent=lab;bx.appendChild(h)}
       var c=document.createElement('div');c.className='err-card'+(/bluetooth|hub|link|gatt/i.test(x.w)?' err-r':'');c.innerHTML='<span class="err-i" aria-hidden="true">!</span><span class="err-t"><b></b> · <span></span><small></small></span>';
-      c.querySelector('b').textContent=x.w;c.querySelector('.err-t > span').textContent=x.m;c.querySelector('small').textContent=errRel(x.t)+String(x.t||'').slice(11,16)+(x.n>1?' · ×'+x.n:'');bx.appendChild(c)})}
+      c.querySelector('b').textContent=mk6ErrWhere(x);c.querySelector('.err-t > span').textContent=mk6ErrMsg(x);c.querySelector('small').textContent=errRel(x.t)+String(x.t||'').slice(11,16)+(x.n>1?' · ×'+x.n:'');bx.appendChild(c)})}
   function v2ErrPaint(){v2ErrCards();var pre=$('#errLog');if(!pre) return;var t=mk6ErrText()||tr2('No errors. Good.');if(pre._t!==t){pre._t=t;pre.textContent=t;pre.scrollTop=pre.scrollHeight}
     var sm=$('#errBox summary small');if(sm&&sm.textContent!==(ERRLOG.length?String(ERRLOG.length):'')) sm.textContent=ERRLOG.length?String(ERRLOG.length):''}
   (function(){var b=$('#errBox');if(!b) return;var tm=0;b.addEventListener('toggle',function(){clearInterval(tm);if(b.open){v2ErrPaint();tm=setInterval(v2ErrPaint,1000)}});
     // build 164: at start only the count; the text (and its scroll, which forces a full layout) waits until the box opens
     var sm=$('#errBox summary small');if(sm) sm.textContent=ERRLOG.length?String(ERRLOG.length):''})();
-  v2Click('#errCopy',function(){var t=mk6ErrText();if(!t){toast('No errors to copy.');return}v2Copy(t,'Errors copied.')});
+  // build 372: Copy errors starts with what a repair needs to know of the phone, and says of each error where in the code it was
+  function v2ErrHead(){var p=store.prefs||{};return 'MK6 Console build '+window.mk6Build+' \u00b7 '+navigator.userAgent.replace(/.*(Android [0-9.]+).*?(Chrome\/[0-9]+).*/,'$1 \u00b7 $2')+' \u00b7 screen '+innerWidth+'\u00d7'+innerHeight+' \u00b7 text '+(p.fs||100)+'% \u00b7 '+(document.documentElement.getAttribute('data-ui')||'dark')+' \u00b7 animations '+(p.anim||'on')}
+  v2Click('#errCopy',function(){var t=mk6ErrText();if(!t){toast('No errors to copy.');return}v2Copy(v2ErrHead()+'\n\n'+t,'Errors copied.')});
   v2Click('#errClear',function(){ERRLOG.length=0;try{localStorage.removeItem('mk6err')}catch(_){}v2ErrPaint();toast('Error log cleared.')});
   v2Click('#logCopy',function(){var t=v2LogText();if(!t){toast('The log is empty.');return}v2Copy(t,'Log copied.')});
   v2Click('#logClear',function(){try{NB&&NB.clearLog&&NB.clearLog()}catch(_){}var p=$('#connLog');if(p) p._t='';v2LogPaint()});
@@ -14090,6 +14136,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:372,items:[["fix","Error log: an entry now says what broke and on which page, where it often said only \u201cScript error.\u201d Copy errors adds the build and the place in the code, and leaves out names, addresses and files."]]},
     {b:371,items:[["fix","Programs: Open blocks always opens the block editor. After Info was tapped on a block in the list, just above the groups, the editor could stay shut until the app was closed."],["fix","Programs: the words stay inside their blocks with Text size Small, and the blocks are no longer too wide with Large."],["new","Programs: tap twice on an empty spot of the canvas to see the whole program. Tap twice again to zoom in where your finger is."],["better","Programs: a program whose last block is \u201cfollows the phone\u201d goes on until you tap Stop. Before, it ended at once."]]},
     {b:370,items:[["better","Light theme: every other page is now as easy to read as Programs. Dark words on light cards in the top bar, the windows of the widgets, What\u2019s new, the menus, Home, Tests, Hub wiring, Record & replay, Link diagnostics, Gamepad, Tilt steering, Channels & motors, Model settings, Limits, Backup, Settings and New model. Everything stays in its place, and the Dark theme and the sideways board look as before."],["fix","Programs: the open list of blocks no longer shows a grey scroll line of its own. Swipe to scroll the list, as before."]]},
     {b:369,items:[["fix","Safety score: Turn on beside Daily play time limit opens the Safety page and shows the Play time limit row. Before, it opened the main Settings page, where that row is not shown."],["fix","Programs: the two grey lines on the canvas of the block editor are gone. Swipe to move the blocks, as before. The canvas also takes its full height again after the phone\u2019s own bars come and go."],["fix","Programs in the Light theme: a swipe on the empty canvas moves the blocks again. In build 368 it did nothing."]]},
@@ -14294,6 +14341,8 @@ return API;
   ];
   function appInfo(){var o=null;try{o=NB&&NB.appInfo?JSON.parse(NB.appInfo()||'{}'):null}catch(_){o=null}
     if(!o||!(o.build>0)) o={name:'1.4',build:CHANGES[0].b,date:'',web:!NB||!NB.appInfo};return o}
+  // build 372: the Error log names the build an error happened in
+  window.mk6Build=CHANGES[0].b;ERRLOG.forEach(function(x){if(x.b===0) x.b=window.mk6Build});
   var WN_TAG={new:'NEW',better:'IMPROVED',fix:'FIXED'};
   function wnShow(upd){
     try{localStorage.setItem('mk6wnSeen',String(CHANGES[0].b))}catch(_){}if(window.mk6SetSum) setTimeout(window.mk6SetSum,0);
@@ -14859,7 +14908,7 @@ return API;
   var v2PhotoWant=false;
   function v2PhotoSet(url){
     if(!url){toast('No image was chosen.');return}
-    var img=new Image();img.onload=function(){
+    var img=new Image();img.onload=mk6W(function(){
       // build 249: 1080 px square (was 512): the Home photo is about 1000 px wide on a phone, so 512 looked soft.
       // Scaled down in halves for a sharp result; if app storage is too full for it, falls back to 720 px.
       function make(S0){var side=Math.min(img.width,img.height),sx=(img.width-side)/2,sy=(img.height-side)/2;
@@ -14871,7 +14920,7 @@ return API;
       var old=C.photo,du=make(1080);C.photo=du;save();
       if(!kept(du)){du=make(720);C.photo=du;save();if(!kept(du)){C.photo=old;save();toast('App storage is full: remove another photo or a wallpaper first.');v2MiPaint();return}}
       v2MiPaint();v2Models();toast('Photo set for this model.');
-    };img.onerror=function(){toast('That image could not be read.')};img.src=url;
+    });img.onerror=function(){toast('That image could not be read.')};img.src=url;
   }
   (function(){var ow=window.onWallpaper;window.onWallpaper=function(slot,url){if(slot==='m'||v2PhotoWant){v2PhotoWant=false;v2PhotoSet(url);return}return ow.apply(this,arguments)}})();
   v2Click('#mPhoto',function(){
@@ -15465,7 +15514,7 @@ return API;
   (function(){var cs=$('#calSheet');if(cs) winX(cs.querySelector('.cal-sh'),function(){window.mk6CalSheet&&window.mk6CalSheet()})})();
   // ---- build 208 · share a model as a QR code, scan one from another phone ----
   // The code holds the model without its recordings (they are too big for a code), deflated and base64url'd: "MK6M1:<data>".
-  function libLoad(src,name,cb){if(window[name]) return cb(window[name]);var s=document.createElement('script');s.src=src;s.onload=function(){cb(window[name]||null)};s.onerror=function(){cb(null)};document.head.appendChild(s)}
+  function libLoad(src,name,cb){if(window[name]) return cb(window[name]);var s=document.createElement('script');s.src=src;s.onload=mk6W(function(){cb(window[name]||null)});s.onerror=function(){cb(null)};document.head.appendChild(s)}
   function b64u(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
   function ub64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4) t+='=';var s=atob(t),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++) b[i]=s.charCodeAt(i);return b}
   function zip(str){if(typeof CompressionStream==='undefined') return Promise.reject(new Error('nozip'));return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()}
@@ -16787,3 +16836,6 @@ try{
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start);else start();
 })();
+// Build 372: what Android calls in the page itself (hub, gamepad, tilt, files, Back) goes through the same note as touches and timers, see mk6W
+['onHubState','onHubEvent','onHallPos','onLegoRemote','onTilt','onPadTilt','onPadTouch','onAppEvent','onFileResult','onImportText','onSharedModel','onWallpaper','onAppAuth','onUpdate','mk6NativePadGone','mk6NativePadAdded','mk6PadKey','mk6VolUp','mk6Voice','mk6Back','mk6Flush']
+  .forEach(function(n){if(typeof window[n]==='function') window[n]=mk6W(window[n],n)});

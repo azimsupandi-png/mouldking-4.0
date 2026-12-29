@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:372,items:[["fix","Error log: an entry now says what broke and on which page, where it often said only \u201cScript error.\u201d Copy errors adds the build and the place in the code, and leaves out names, addresses and files."]]},
     {b:371,items:[["fix","Programs: Open blocks always opens the block editor. After Info was tapped on a block in the list, just above the groups, the editor could stay shut until the app was closed."],["fix","Programs: the words stay inside their blocks with Text size Small, and the blocks are no longer too wide with Large."],["new","Programs: tap twice on an empty spot of the canvas to see the whole program. Tap twice again to zoom in where your finger is."],["better","Programs: a program whose last block is \u201cfollows the phone\u201d goes on until you tap Stop. Before, it ended at once."]]},
     {b:370,items:[["better","Light theme: every other page is now as easy to read as Programs. Dark words on light cards in the top bar, the windows of the widgets, What\u2019s new, the menus, Home, Tests, Hub wiring, Record & replay, Link diagnostics, Gamepad, Tilt steering, Channels & motors, Model settings, Limits, Backup, Settings and New model. Everything stays in its place, and the Dark theme and the sideways board look as before."],["fix","Programs: the open list of blocks no longer shows a grey scroll line of its own. Swipe to scroll the list, as before."]]},
     {b:369,items:[["fix","Safety score: Turn on beside Daily play time limit opens the Safety page and shows the Play time limit row. Before, it opened the main Settings page, where that row is not shown."],["fix","Programs: the two grey lines on the canvas of the block editor are gone. Swipe to move the blocks, as before. The canvas also takes its full height again after the phone\u2019s own bars come and go."],["fix","Programs in the Light theme: a swipe on the empty canvas moves the blocks again. In build 368 it did nothing."]]},
@@ -205,6 +206,8 @@
   ];
   function appInfo(){var o=null;try{o=NB&&NB.appInfo?JSON.parse(NB.appInfo()||'{}'):null}catch(_){o=null}
     if(!o||!(o.build>0)) o={name:'1.4',build:CHANGES[0].b,date:'',web:!NB||!NB.appInfo};return o}
+  // build 372: the Error log names the build an error happened in
+  window.mk6Build=CHANGES[0].b;ERRLOG.forEach(function(x){if(x.b===0) x.b=window.mk6Build});
   var WN_TAG={new:'NEW',better:'IMPROVED',fix:'FIXED'};
   function wnShow(upd){
     try{localStorage.setItem('mk6wnSeen',String(CHANGES[0].b))}catch(_){}if(window.mk6SetSum) setTimeout(window.mk6SetSum,0);
@@ -770,7 +773,7 @@
   var v2PhotoWant=false;
   function v2PhotoSet(url){
     if(!url){toast('No image was chosen.');return}
-    var img=new Image();img.onload=function(){
+    var img=new Image();img.onload=mk6W(function(){
       // build 249: 1080 px square (was 512): the Home photo is about 1000 px wide on a phone, so 512 looked soft.
       // Scaled down in halves for a sharp result; if app storage is too full for it, falls back to 720 px.
       function make(S0){var side=Math.min(img.width,img.height),sx=(img.width-side)/2,sy=(img.height-side)/2;
@@ -782,7 +785,7 @@
       var old=C.photo,du=make(1080);C.photo=du;save();
       if(!kept(du)){du=make(720);C.photo=du;save();if(!kept(du)){C.photo=old;save();toast('App storage is full: remove another photo or a wallpaper first.');v2MiPaint();return}}
       v2MiPaint();v2Models();toast('Photo set for this model.');
-    };img.onerror=function(){toast('That image could not be read.')};img.src=url;
+    });img.onerror=function(){toast('That image could not be read.')};img.src=url;
   }
   (function(){var ow=window.onWallpaper;window.onWallpaper=function(slot,url){if(slot==='m'||v2PhotoWant){v2PhotoWant=false;v2PhotoSet(url);return}return ow.apply(this,arguments)}})();
   v2Click('#mPhoto',function(){
@@ -1376,7 +1379,7 @@
   (function(){var cs=$('#calSheet');if(cs) winX(cs.querySelector('.cal-sh'),function(){window.mk6CalSheet&&window.mk6CalSheet()})})();
   // ---- build 208 · share a model as a QR code, scan one from another phone ----
   // The code holds the model without its recordings (they are too big for a code), deflated and base64url'd: "MK6M1:<data>".
-  function libLoad(src,name,cb){if(window[name]) return cb(window[name]);var s=document.createElement('script');s.src=src;s.onload=function(){cb(window[name]||null)};s.onerror=function(){cb(null)};document.head.appendChild(s)}
+  function libLoad(src,name,cb){if(window[name]) return cb(window[name]);var s=document.createElement('script');s.src=src;s.onload=mk6W(function(){cb(window[name]||null)});s.onerror=function(){cb(null)};document.head.appendChild(s)}
   function b64u(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
   function ub64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4) t+='=';var s=atob(t),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++) b[i]=s.charCodeAt(i);return b}
   function zip(str){if(typeof CompressionStream==='undefined') return Promise.reject(new Error('nozip'));return new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()}

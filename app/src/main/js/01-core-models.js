@@ -17,14 +17,55 @@ var ICO={lock:'<g stroke="#ffc400" stroke-width="2.2"><rect width="18" height="1
   wave:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',size:'<path d="M15 3h6v6" /><path d="m21 3-7 7" /><path d="m3 21 7-7" /><path d="M9 21H3v-6" />',updown:'<path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" />'};
 // ---- Error log: problems that used to fail silently are written here (Settings > Error log); the same one in a row is counted ----
 var ERRLOG=[];try{ERRLOG=JSON.parse(localStorage.getItem('mk6err')||'[]');if(!Array.isArray(ERRLOG)) ERRLOG=[]}catch(_){ERRLOG=[]}
-function mk6Err(where,e){try{
-  var m=String((e&&(e.message||e.name))||e||'unknown').slice(0,160),d=new Date(),p=function(n){return (n<10?'0':'')+n},
+// build 372 (Azim: "Ya, tambah butiran"): every entry also keeps the page that was open (p), what was going on (k), the build (b) and where in the code it broke (s).
+function mk6Err(where,e,k){try{
+  var m=mk6Clean((e&&(e.message||e.name))||e||'unknown').slice(0,160),d=new Date(),p=function(n){return (n<10?'0':'')+n},R=document.documentElement,
+    pg=R.classList.contains('pge-open')?'blocks':R.getAttribute('data-v')||'',
     ts=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()),last=ERRLOG[ERRLOG.length-1];
-  if(last&&last.w===where&&last.m===m){last.n=(last.n||1)+1;last.t=ts} else {ERRLOG.push({t:ts,w:where,m:m,n:1});if(ERRLOG.length>80) ERRLOG.shift()}
+  if(last&&last.w===where&&last.m===m&&(last.p||'')===pg){last.n=(last.n||1)+1;last.t=ts}
+  else{var x={t:ts,w:where,m:m,n:1,p:pg,b:window.mk6Build||0},s=mk6Stack(e);if(k) x.k=k;if(s) x.s=s;ERRLOG.push(x);if(ERRLOG.length>80) ERRLOG.shift()}
   clearTimeout(mk6Err.tm);mk6Err.tm=setTimeout(function(){try{localStorage.setItem('mk6err',JSON.stringify(ERRLOG.slice(-40)))}catch(_){}},500);
 }catch(_){}}
-function mk6ErrText(){return ERRLOG.map(function(x){return x.t+'  '+x.w+': '+x.m+(x.n>1?'  (\u00d7'+x.n+')':'')}).join('\n')}
-window.addEventListener('error',function(e){if(/ResizeObserver loop/.test(String(e.message||''))) return; /* a harmless browser notice, not a bug */ mk6Err('Script',e.error||e.message)});
+// Nothing private in the log: no address, file or link, no quoted text of more than one word, and no name the owner typed (models, programs, channels, notes ...)
+function mk6Clean(t){t=String(t).replace(/file:\/\/\/android_asset\//g,'').replace(/\b(?:content|https?|wss?|file|blob|data):[^\s)]+/gi,'(link)').replace(/\/(?:storage|sdcard|data|mnt)\/[^:)\n]*/g,'(file)').replace(/\b[0-9A-F]{2}(?:[:-][0-9A-F]{2}){5}\b/gi,'(address)')
+    .replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g,'(address)').replace(/\S+@\S+\.\S+/g,'(address)').replace(/"[^"]*"(?:\.\.\.)?|\u201c[^\u201d]*\u201d|`[^`]*`/g,mk6Clean.q).replace(/(^|[^\w])('[^']*')(?!\w)/g,function(_,a,q){return a+mk6Clean.q(q)});
+  try{mk6Clean.own().forEach(function(n){if(t.indexOf(n)>=0) t=t.split(n).join('(name)')})}catch(_){}return t}
+// every text in the saved models and settings that a person can have typed: under a name, or not written the way the app writes its own words
+mk6Clean.q=function(q){return /^.[\w.$#-]{1,40}.$/.test(q)?q:'(text)'};
+mk6Clean.get=window.Storage&&Storage.prototype.getItem;
+mk6Clean.own=function(){var c=mk6Clean;if(c.l&&Date.now()-c.at<1000&&Date.now()>=c.at) return c.l;var o={},go=function(v,k){if(typeof v==='string'){v=v.trim();if(v.length>2&&v.length<200&&(/^(?:name|nm|n|lbl|txt|tx|note|title|v|url|va|li)$/.test(k)||/[^a-z0-9_.:#-]/.test(v))) o[v]=1}
+      else if(v&&typeof v==='object') for(var q in v) go(v[q],Array.isArray(v)?k:q)};
+  try{go(c.src?c.src():JSON.parse(c.get.call(localStorage,'mk6v2')||'{}'),'')}catch(_){}c.at=Date.now();return c.l=Object.keys(o).sort(function(a,b){return b.length-a.length})};
+// where in the code, for whoever repairs it: at most 8 steps, as function (file:line:column) of the app.js or blockly.min.js inside that build's APK
+function mk6Stack(e){var s=e&&typeof e==='object'&&typeof e.stack==='string'?e.stack:'';if(!s) return '';
+  return mk6Clean((/^\w{2,40}$/.test(e.name||'')?e.name:'Error')+' '+s.split('\n').filter(function(l){return /^\s*at .*:\d+:\d+\)?$/.test(l)}).slice(0,8).map(function(l){return l.trim().replace(/\(?\b(?:file|https?):\/\/[^\s)]*\/([\w.-]+)(?:\?[^:)]*)?(:\d+:\d+)\)?$/,'($1$2)')}).join(' ')).slice(0,700)}
+// Android hides what went wrong ("Script error.") from the page, because the app's code comes from files of its own. The error itself is only known inside
+// the function that failed. So whatever the phone calls (a touch, a timer, a drawing step, a message of the hub) is called through here: the error is
+// noted and then goes on as before, so nothing else about the app changes.
+var MK6CG={e:null,k:'',t:0,m:window.WeakMap?new WeakMap():null};
+function mk6W(f,k){if(typeof f!=='function') return f;return function(ev){try{return f.apply(this,arguments)}catch(e){if(MK6CG.e!==e||!MK6CG.t){MK6CG.e=e;MK6CG.k=k||(ev&&ev.type)||'';MK6CG.t=Date.now()}throw e}}}
+function mk6W1(f){if(typeof f!=='function'||!MK6CG.m) return f;var w=MK6CG.m.get(f);if(!w){w=mk6W(f);MK6CG.m.set(f,w);MK6CG.m.set(w,w)}return w}
+(function(){try{
+  var P=window.EventTarget&&EventTarget.prototype,add=P&&P.addEventListener,rem=P&&P.removeEventListener;
+  if(add&&MK6CG.m){P.addEventListener=function(t,f,o){return arguments.length<3?add.call(this,t,mk6W1(f)):add.call(this,t,mk6W1(f),o)};
+    P.removeEventListener=function(t,f,o){var w=typeof f==='function'&&MK6CG.m.get(f);if(w&&w!==f) rem.call(this,t,w,o);return rem.call(this,t,f,o)}}
+  ['setTimeout','setInterval','requestAnimationFrame','requestIdleCallback'].forEach(function(n){var o=window[n];if(typeof o!=='function') return;
+    window[n]=function(f){if(typeof f!=='function') return o.apply(window,arguments);var a=[].slice.call(arguments);a[0]=mk6W(f,'timer');return o.apply(window,a)}});
+  ['ResizeObserver','MutationObserver','IntersectionObserver'].forEach(function(n){var O=window[n];if(typeof O!=='function'||typeof Reflect==='undefined'||typeof Proxy==='undefined') return;
+    window[n]=new Proxy(O,{construct:function(T,a,N){a=[].slice.call(a);a[0]=mk6W(a[0],'timer');return Reflect.construct(T,a,N)}})});
+}catch(_){}})();
+// one entry as text: what happened in plain words, then what the phone said
+var MK6EW={Save:'Your last change was not saved.','Bluetooth send':'A command did not reach the hub.','Last run':'How a program ended was not noted.',Undo:'Undo did not work.',backup:'A backup was not made.',Blocks:'The block editor had a problem.','Blocks list':'The list of blocks was not refreshed.',
+  Example:'The example of a block was not drawn.',Info:'The picture of a block was not drawn.',Camera:'The camera did not start.','Gallery save':'A photo or video was not saved.','Shared channel note':'A note about shared channels was not shown.',Picker:'A list was drawn too often.','Gamepad tab':'A Gamepad tab did not open.'};
+function mk6ErrSay(x){if(x.w!=='Script') return MK6EW[x.w]||(/^App crash/.test(x.m)?'The app closed by itself.':'');if(!x.p&&!x.b) return '';var k=x.k||'';
+  return /^(click|dblclick|contextmenu|pointer|mouse|touch|wheel|focus|blur)/.test(k)?'A tap or swipe did not finish.':/^(key|input|change|before|composition|paste|submit|invalid|toggle)/.test(k)?'A choice or typed text was not taken.':/^(on|mk6)/.test(k)?(/Pad/.test(k)?'A gamepad message was not handled.':/Hub|Hall|Lego/.test(k)?'A hub message was not handled.':/Tilt/.test(k)?'A tilt reading was not handled.':'A message from the phone was not handled.'):
+    /^(load|error|abort)/.test(k)?'A picture or file was not taken in.':k?'A background step did not finish.':'A part of the app did not finish.'}
+function mk6ErrMsg(x){var m=mk6Clean(x.m),s=mk6ErrSay(x);if(s&&x.w==='Script'&&/^Script error\.?$/.test(m)) m='The phone gave no more detail.';return s?s+' '+m:m}
+function mk6ErrWhere(x){return x.w==='Script'&&x.p&&window.mk6PageName&&window.mk6PageName(x.p)||x.w}
+function mk6ErrText(){return ERRLOG.map(function(x){var h=x.t+'  '+mk6ErrWhere(x)+': '+mk6ErrMsg(x)+(x.n>1?'  (\u00d7'+x.n+')':'');
+  return h+(x.b||x.p?'\n    build '+(x.b||'?')+' \u00b7 page '+(x.p||'?')+' \u00b7 '+x.w+(x.k?' \u00b7 '+x.k:''):'\n    build 371 or older')+(x.s?'\n    '+mk6Clean(x.s):'')}).join('\n')}
+window.addEventListener('error',function(e){if(/ResizeObserver loop/.test(String(e.message||''))) return; /* a harmless browser notice, not a bug */
+  if(!e.message&&!e.error) return;var c=MK6CG,q=c.t&&Date.now()-c.t<1000,x=e.error||(q?c.e:null),k=q&&(!e.error||e.error===c.e)?c.k:'';c.e=null;c.t=0;mk6Err('Script',x||e.message,k)});
 window.addEventListener('unhandledrejection',function(e){mk6Err('Script',e.reason)});
 // a crash of the app last time, or of its screen just now (Android sent every hub stop first): shown here once
 try{var lc=window.MK6Bridge&&MK6Bridge.lastCrash&&MK6Bridge.lastCrash();if(lc) mk6Err('App',lc)}catch(_){}
@@ -1133,6 +1174,7 @@ try{
   document.addEventListener('visibilitychange',function(){if(document.hidden) saveFlush()});
   window.addEventListener('pagehide',saveFlush);
   // anything that reads the saved store (a backup, a test, older code) sees the newest changes
+  mk6Clean.src=function(){return store};
   (function(){try{var gi=Storage.prototype.getItem;Storage.prototype.getItem=function(k){if(k==='mk6v2'&&svPend&&this===window.localStorage) saveNow();return gi.apply(this,arguments)}}catch(_){}})();
   // photos left behind by older builds or a crash are tidied once at start
   setTimeout(function(){try{var used={};store.profiles.forEach(function(p){if(p.cfg&&p.cfg.photo) used[phKey(p.cfg.photo)]=1});

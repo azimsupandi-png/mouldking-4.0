@@ -766,8 +766,8 @@
     var CH=393216,off=0;
     (function next(){
       if(off>=blob.size){var ok=false;try{ok=NB.mediaEnd(id,true)}catch(_){}done(!!ok);return}
-      var fr=new FileReader();fr.onload=function(){var b=String(fr.result),k=b.indexOf(',');var ok=false;try{ok=NB.mediaChunk(id,b.slice(k+1))}catch(_){}
-        if(!ok){try{NB.mediaEnd(id,false)}catch(_){}done(false);return}off+=CH;setTimeout(next,0)};
+      var fr=new FileReader();fr.onload=mk6W(function(){var b=String(fr.result),k=b.indexOf(',');var ok=false;try{ok=NB.mediaChunk(id,b.slice(k+1))}catch(_){}
+        if(!ok){try{NB.mediaEnd(id,false)}catch(_){}done(false);return}off+=CH;setTimeout(next,0)});
       fr.onerror=function(){try{NB.mediaEnd(id,false)}catch(_){}done(false)};
       fr.readAsDataURL(blob.slice(off,off+CH));
     })();
@@ -779,9 +779,9 @@
     try{CAM.rec=new MediaRecorder(CAM.st,mt?{mimeType:mt,videoBitsPerSecond:4000000}:{})}catch(e){CAM.rec=null;toast('Recording is not supported on this phone.');return}
     CAM.mime=(CAM.rec.mimeType||mt||'video/webm').split(';')[0];CAM.chunks=[];CAM.recT0=Date.now();
     CAM.rec.ondataavailable=function(e){if(e.data&&e.data.size) CAM.chunks.push(e.data)};
-    CAM.rec.onstop=function(){var b=new Blob(CAM.chunks,{type:CAM.mime}),mime=CAM.mime;CAM.chunks=[];CAM.rec=null;
+    CAM.rec.onstop=mk6W(function(){var b=new Blob(CAM.chunks,{type:CAM.mime}),mime=CAM.mime;CAM.chunks=[];CAM.rec=null;
       if(!b.size){toast('Nothing was recorded.');return}
-      toast('Saving video…');camSave(b,camName(mime==='video/mp4'?'mp4':'webm'),mime,function(ok){toast(ok?'Video saved to the gallery (Movies/MK6).':'The video could not be saved.')})};
+      toast('Saving video…');camSave(b,camName(mime==='video/mp4'?'mp4':'webm'),mime,function(ok){toast(ok?'Video saved to the gallery (Movies/MK6).':'The video could not be saved.')})});
     try{CAM.rec.start(1000);feedback('ok')}catch(_){CAM.rec=null;toast('Recording is not supported on this phone.')}
   }
   function camRecStop(){if(CAM.rec){try{CAM.rec.stop()}catch(_){CAM.rec=null}}}
@@ -2330,11 +2330,11 @@
     f.addEventListener('change',function(){
       var file=f.files&&f.files[0];if(!file){return}
       var img=new Image(),url=URL.createObjectURL(file);
-      img.onload=function(){
+      img.onload=mk6W(function(){
         var k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
         c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
         URL.revokeObjectURL(url);window.onWallpaper(sl,c.toDataURL('image/jpeg',.8));wallLabel();
-      };
+      });
       img.onerror=function(){window.onWallpaper(sl,null)};img.src=url;
     });
     f.click();

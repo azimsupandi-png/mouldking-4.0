@@ -1,35 +1,23 @@
 {
- "build": 371,
+ "build": 372,
  "items": [
   {
-   "news": "Programs: Open blocks always opens the block editor",
-   "yes": "Dec 29: his two pictures of the fault (The block editor could not open), and his standing rule: every fix is published",
-   "bug": "371-editor"
-  },
-  {
-   "news": "Programs: the words stay inside their blocks",
-   "yes": "Dec 29: \"Check juga semua block, banyak tulisan terkeluar\"",
-   "bug": "371-words"
-  },
-  {
-   "news": "Programs: tap twice on an empty spot",
-   "yes": "Dec 29: \"Tambah option, double tap untuk zoom & unzoom\""
-  },
-  {
-   "news": "Programs: a program whose last block is",
-   "yes": "Dec 29: \"Ya, terus berjalan\", his answer to: Patutkah program yang berakhir dengan \"follows the phone\" terus berjalan sampai anda tap Stop?"
+   "news": "Error log: an entry now says what broke",
+   "yes": "Dec 29: \"Ya, tambah butiran\", his answer to: Patutkah build seterusnya menunjukkan apa yang rosak di situ, supaya punca bug lebih cepat dijumpai?",
+   "bug": "372-errlog"
   }
  ],
  "looks": [
   {
-   "news": "Programs: Open blocks always opens the block editor",
-   "why": "Only the build number on Settings > Help & about, 370 now 371; a larger difference still counts",
+   "news": "Error log: an entry now says what broke",
+   "why": "Only the build number on Settings > Help & about, 371 now 372; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
  "retired": [],
  "not_checked": [
-  "Record & replay pada skrin 310 px dengan huruf lebar: deretan butang terkeluar sedikit dari kadnya (sudah ada dalam 368, belum dipersetujui untuk dibaiki)",
-  "Rasa double tap dengan jari pada telefon sebenar"
+  "Ralat yang berlaku pada telefon sebenar pemilik; ralat dalam ujian dibuat dengan sengaja",
+  "Ralat di dalam janji (promise) yang tidak ditangkap: Android tidak memberitahu app, sama seperti build sebelum ini",
+  "Record & replay pada skrin 310 px dengan huruf lebar: deretan butang terkeluar sedikit dari kadnya (sudah ada dalam 368, belum dipersetujui untuk dibaiki)"
  ]
 }
