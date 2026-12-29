@@ -48,7 +48,7 @@
     var d=qT()[b.type];o={t:d.t};if(qIn(d).length) o.w={};return qFill(d,b,o,o.w,at)}
 
   // ---- names: variables, lists, messages and own blocks of the program on the screen ----
-  function qOpen(pg){PGE.cur='';PGE.va0=null;PGE.nm={va:(pg.va||[]).slice(),li:(pg.li||[]).slice(),ms:[]};PGE.df={};pg.s.forEach(function(k){if(k.h===4) PGE.df[k.id]={id:k.id,n:k.n,a:k.a}})}
+  function qOpen(pg){PGE.cur='';PGE.va0=null;PGE.nm={va:(pg.va||[]).slice(),li:(pg.li||[]).slice(),ms:[]};PGE.hv=(pg.hv||[]).slice();PGE.df={};pg.s.forEach(function(k){if(k.h===4) PGE.df[k.id]={id:k.id,n:k.n,a:k.a}})}
   function qBl(f){return PGE.ws?PGE.ws.getAllBlocks(false).filter(f):[]}
   function qFields(of){var o=[];qBl(function(b){return b.type.charAt(0)==='q'}).forEach(function(b){var f=b.getField('N');if(f&&f.nm===of) o.push(f)});return o}
   function qUsed(of){var o=((PGE.nm||{})[of]||[]).slice();qFields(of).forEach(function(f){var v=f.getValue();if(v&&o.indexOf(v)<0) o.push(v)});return o}
@@ -56,9 +56,9 @@
   function qDf(id){return qDfs().concat(Object.keys(PGE.df||{}).map(function(k){return PGE.df[k]})).filter(function(d){return d.id===id})[0]||null}
   function qOpts(of){var l;if(of==='ar'||of==='ab'){l=[];qDfs().forEach(function(d){d.a.forEach(function(a){if((a.k==='b')===(of==='ab')&&l.indexOf(a.n)<0) l.push(a.n)})})}else l=qUsed(of);
     return (l.length?l:[qFirst(of)]).map(function(n){return [n,n]})}
-  var QCMD={n:'\u0001n',r:'\u0001r',d:'\u0001d'},QWD={va:'variable',li:'list',ms:'message'};
-  function qCmdRows(f,s){if(!QWD[f.nm]) return;var w=QWD[f.nm];[[QCMD.n,'New '+w+'\u2026'],[QCMD.r,'Rename this '+w+'\u2026']].concat(f.nm==='ms'?[]:[[QCMD.d,'Delete this '+w]]).forEach(function(q){var o=document.createElement('option');o.value=q[0];o.textContent=q[1];s.appendChild(o)})}
-  function qCmd(f,v){if(v===QCMD.n){qNew(f.nm,f);return true}if(v===QCMD.r){qRename(f);return true}if(v===QCMD.d){qDrop(f);return true}return false}
+  var QCMD={s:'\u0001s',n:'\u0001n',r:'\u0001r',d:'\u0001d'},QWD={va:'variable',li:'list',ms:'message'};
+  function qCmdRows(f,s){if(!QWD[f.nm]) return;var w=QWD[f.nm];(f.nm==='va'?[[QCMD.s,'Show on Drive\u2026']]:[]).concat([[QCMD.n,'New '+w+'\u2026'],[QCMD.r,'Rename this '+w+'\u2026']].concat(f.nm==='ms'?[]:[[QCMD.d,'Delete this '+w]])).forEach(function(q){var o=document.createElement('option');o.value=q[0];o.textContent=q[1];s.appendChild(o)})}
+  function qCmd(f,v){if(v===QCMD.s){pgeOwn();pgeSave();vsSheet(PGE.q.id,f.getValue());return true}if(v===QCMD.n){qNew(f.nm,f);return true}if(v===QCMD.r){qRename(f);return true}if(v===QCMD.d){qDrop(f);return true}return false}
   function qSheet(ttl,cls){feedback('tap');pkClose();var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh pgn'+(cls?' '+cls:'')+'" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><div class="qs-b"></div><p class="qs-e" role="alert"></p><button type="button" class="btn pri pgn-ok">Done</button></div>';
     var sh=ov.firstChild,close=function(){ov.remove()};$('h3',sh).textContent=ttl;sh.setAttribute('aria-label',ttl);ov.addEventListener('click',function(e){if(e.target===ov) close()});return {ov:ov,sh:sh,in:$('.qs-b',sh),err:function(t){$('.qs-e',sh).textContent=t},close:close,show:function(ok){$('.pgn-ok',sh).addEventListener('click',ok);document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)}}}
   function qNameSheet(ttl,val,taken,cb){var s=qSheet(ttl);s.in.innerHTML='<input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name">';var i=$('input',s.in);i.value=val;
@@ -66,10 +66,10 @@
     i.addEventListener('keydown',function(e){if(e.key==='Enter') ok()});s.show(ok);setTimeout(function(){try{i.focus();i.select()}catch(_){}},60)}
   function qNew(of,f){qNameSheet('New '+QWD[of],'',qUsed(of),function(n){if(!PGE.ws) return;PGE.nm[of].push(n);if(f&&!f.getSourceBlock().isDeadOrDying()) f.setValue(n);qFly();pgeSave();if(!f) toast((of==='li'?'List':'Variable')+' \u201c'+n+'\u201d made.',2500)})}
   function qRename(f){var of=f.nm,old=f.getValue();qNameSheet('Rename '+QWD[of],old,qUsed(of),function(n){if(!PGE.ws) return;var E=Blockly.Events,g=E.getGroup();E.setGroup(true);try{qFields(of).forEach(function(x){if(x.getValue()===old) x.setValue(n)})}finally{E.setGroup(g)}
-    PGE.nm[of]=PGE.nm[of].map(function(x){return x===old?n:x});qFly();pgeSave()})}
+    if(of==='va') vsRename(old,n);PGE.nm[of]=PGE.nm[of].map(function(x){return x===old?n:x});qFly();pgeSave()})}
   function qDrop(f){var of=f.nm,n=f.getValue(),u=qFields(of).filter(function(x){return x.getValue()===n});
     if(u.length>1||(u[0]&&u[0]!==f)){toast('\u201c'+n+'\u201d is used in '+u.length+' blocks. Delete those blocks first, or choose another '+QWD[of]+' in them.',5000);return}
-    PGE.nm[of]=PGE.nm[of].filter(function(x){return x!==n});var o=qUsed(of).filter(function(x){return x!==n});if(o.length) f.setValue(o[0]);else{f.getSourceBlock().dispose(true)}qFly();pgeSave()}
+    if(of==='va') vsDrop(n);PGE.nm[of]=PGE.nm[of].filter(function(x){return x!==n});var o=qUsed(of).filter(function(x){return x!==n});if(o.length) f.setValue(o[0]);else{f.getSourceBlock().dispose(true)}qFly();pgeSave()}
   function qFly(){try{var t=PGE.ws&&PGE.ws.getToolbox();if(t&&t.getSelectedItem&&t.getSelectedItem()) t.refreshSelection()}catch(e){mk6Err('Blocks list',e)}}
 
   // ---- making and changing an own block ----

@@ -24,6 +24,8 @@
     if(k==='xy') return L?[12,14]:[16,16];
     if(k==='cam') return L?[22,14]:[24,14];
     if(k==='hl') return L?[10,12]:[14,12]; // build 280: tilt meter (LEGO Technic hub)
+    if(k==='sd') return L?[10,12]:[14,12]; // build 374: Distance (LEGO colour & distance sensor)
+    if(k==='vs') return L?[14,6]:[14,12]; // build 374: slider of a program's variable
     if(k==='rk') return L?[10,12]:[14,12]; // build 295: Real speed (pro sketch 6)
     if(k==='pv') return L?[22,14]:[24,14]; // build 164: practice view, same size as the camera
     if(k==='xf') return L?[16,12]:[20,12];
@@ -370,6 +372,7 @@
   function bdChans(){var u={};C.board.forEach(function(o){['c','c2','c3','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u[o[k]]=1});if(Array.isArray(o.t)) o.t.forEach(function(z){u[z.c]=1})});return u}
   function bdDup(it){
     if(it.k==='e'){toast('There is only one emergency stop.');return}
+    if(it.k==='sd'||it.k==='vs'){toast(it.k==='sd'?'The board already has a Distance widget.':'This variable already has its slider.');return}
     var q=C.board.indexOf(it);if(q<0) return;
     var cp=JSON.parse(JSON.stringify(it));Object.keys(cp).forEach(function(k){if(k.charAt(0)==='_') delete cp[k]});
     delete cp.g;delete cp.gp;delete cp.lbl;
@@ -574,6 +577,8 @@
     },!it.hold]);
     if(it.k==='d') defs.push(['\u2699','Joystick settings',function(){jcShow(it)}]);
     if(it.k==='tl') defs.push(['\u223F','Edit timeline',function(){tlEdit(it)}]);
+    if(it.k==='sd') defs.push(['\u2699','Distance settings',function(){dsSheet(it)}]);
+    if(it.k==='vs') defs.push(['\u2699','Slider settings',function(){vsSheet(it.q,it.n)}]);
     if(it.k==='pg') defs.push(['\u2699','Choose program',function(){pgtPick(it)}]);
     if(dashOn()&&it[DG.k]) defs.push(['\u25A3','Match size',function(){matchStart(it)}]);
     if(it.k==='g'||it.k==='lv') defs.push(['\u2699','Gear settings',function(){gearEdit(it)}]);
@@ -746,7 +751,7 @@
   setInterval(function(){
     if(!CAM.st){
       // back on a page with a Camera widget: start it again
-      if(!document.hidden&&!CAM.starting&&!bdEditing) [].forEach.call(document.querySelectorAll('.bdw.camw'),function(el){var v=el.querySelector('video.camv')||document.querySelector('.cam-fsl video.camv');if(v&&!v.srcObject&&el.__camStart&&!el.__camErr&&camCan(el)) el.__camStart()});
+      if(!document.hidden&&!CAM.starting&&!bdEditing) [].forEach.call(document.querySelectorAll('.bdw.camw'),function(el){var v=el.querySelector('video.camv')||document.querySelector('.cam-fsl video.camv,.cam-bg video.camv');if(v&&!v.srcObject&&el.__camStart&&!el.__camErr&&camCan(el)) el.__camStart()});
       return;
     }
     // the camera stays on only while its picture is on screen: off at once on another page or while editing
@@ -814,11 +819,11 @@
     var mkB=function(t,lab,fn){var b=document.createElement('button');b.type='button';b.className='cam-b';b.innerHTML=CAMI[t]?camI(t):t;b.setAttribute('aria-label',lab);
       b.addEventListener('pointerdown',function(e){e.stopPropagation()});b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();fn(b)});col.appendChild(b);return b};
     // full screen: the picture moves into a layer above the whole app (bars included), and comes back on exit
-    var fsL=null;
+    var fsL=null,cbg=null;
     var fsWatch=function(){if(!fsL) return;if(!el.isConnected||el.offsetParent===null){setFs(false);return}setTimeout(fsWatch,500)};
     var setFs=function(on){
-      if(on&&!fsL){fsL=document.createElement('div');fsL.className='cam-fsl';document.body.appendChild(fsL);fsL.appendChild(box);setTimeout(fsWatch,500)}
-      else if(!on&&fsL){el.appendChild(box);fsL.remove();fsL=null}
+      if(on&&!fsL){fsL=document.createElement('div');fsL.className='cam-fsl';document.body.appendChild(fsL);if(cbg) cbg.full(true);fsL.appendChild(box);setTimeout(fsWatch,500)}
+      else if(!on&&fsL){el.appendChild(box);if(cbg) cbg.full(false);fsL.remove();fsL=null}
       document.documentElement.classList.toggle('cam-fs',!!fsL);
       bFs.innerHTML=camI(fsL?'fx':'fs');bFs.setAttribute('aria-label',fsL?'Exit full screen':'Full screen')};
     var bFs=mkB('fs','Full screen',function(){setFs(!fsL)});
@@ -837,7 +842,7 @@
     col.style.setProperty('--cn',Math.max(3,col.children.length));   // build 256: buttons share the picture's height
     box.appendChild(v);box.appendChild(hud);box.appendChild(msg);box.appendChild(rec);if(rail) box.appendChild(rail);if(rd) box.appendChild(rd);box.appendChild(col);
     if(wifi){var srcB=document.createElement('div');srcB.className='cam-src';srcB.innerHTML=nwI('wifi')+'<b>WiFi</b>';box.appendChild(srcB)}
-    el.appendChild(box);
+    el.appendChild(box);cbg=cbgBuild(el,it,v,box);
     if(CAM.torch&&bTo){bTo.classList.add('on');bTo.innerHTML=camI('ton')}if(CAM.zoom>1){bZm.textContent=CAM.zoom+'×'}
     var face=it.fr?'user':'environment',q=+it.q||720;
     var start=function(){el.__camErr=0;msg.hidden=false;msg.textContent='Starting the camera…';
@@ -868,6 +873,7 @@
       // build 327 (speed): off screen or app in the background: look again in 0.4 s instead of every frame
       if(document.hidden||el.offsetParent===null){setTimeout(function(){requestAnimationFrame(upd)},400);return}
       if(wifi&&el.__wOn&&v.naturalWidth&&!msg.hidden){msg.hidden=true;clearTimeout(wt);CAM.lastSeen=Date.now()}
+      if(cbg&&!fsL) cbg.live(msg.hidden&&(!wifi||!!el.__wOn));
       var sp=it.c>=0?(rt.t[it.c]||0):0,sr=it.d>=0?(rt.t[it.d]||0):0;
       if(rail){var L=rail.children,h=RN,qn=Math.round(Math.abs(sp)/100*h);for(var j=0;j<h;j++){var f=j<qn?(sp<0?PAL.b:(j/h<.6?PAL.g:j/h<.85?PAL.o:PAL.r)):'rgba(200,205,215,.25)';if(L[h-1-j].__f!==f){L[h-1-j].__f=f;L[h-1-j].style.background=f}}}
       if(rd&&!(it.c>=0)){if(!rd.hidden) rd.hidden=true}
@@ -1518,6 +1524,12 @@
         bdHead(el,'Camera \u00b7 '+(it.src==='wifi'?'WiFi':it.fr?'front':'rear'),it,false);
         var cch=el.querySelector('.bdw-h .bdw-chip');if(cch&&chRoles(it).length){cch.classList.remove('bdw-ico');cch.removeAttribute('role');cch.textContent='CAM';cch.classList.add('camchip')}
         camBuild(el,it);
+      }else if(it.k==='sd'){
+        // build 374: distance of the LEGO sensor, with its slow-down and stop
+        w.x4=dsBuild(el,it);
+      }else if(it.k==='vs'){
+        // build 374: a slider that a program reads while it runs
+        w.x4=vsBuild(el,it);
       }else if(it.k==='hl'){
         // build 280: tilt meter from the LEGO Technic hub's own tilt sensor
         bdHead(el,'Tilt meter',it,false);
@@ -1685,7 +1697,7 @@
       w.el=el;bdA11y(el,it);
       bdGrid.appendChild(el);bdW.push(w);
     });
-    dashFit();
+    cbgOff();dashFit();
     bdNote.textContent=C.board.length?'':'The board is empty. Tap Edit board to add controls.';
     try{shPaint()}catch(e){mk6Err('Shared channel note',e)}
     paintBoard();tiltNative();
@@ -2466,7 +2478,7 @@
   $('#bdAdd').addEventListener('click',function(){
     if(C.board.length>=16){bdNote.textContent='The board is full (16 controls).';return}
     var v=bdSel.map(function(s){return s.value});
-    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rk'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&bdK!=='pg'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
+    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rk'&&bdK!=='sd'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&bdK!=='pg'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
     var ww=bdWideChk.checked?2:1, m=bdMode.value==='tank'?'tank':'axis', n=v.map(function(x){return Math.round(+x)});
     var hd=!bdSpring.checked;
     if(bdK==='w'){
@@ -2511,6 +2523,7 @@
     else if(bdK==='z') C.board.push({k:'z',w:ww,a:15});
     else if(bdK==='pv') C.board.push({k:'pv',w:2});
     else if(bdK==='hl') C.board.push({k:'hl',w:ww});
+    else if(bdK==='sd'){if(dsIt()){bdNote.textContent='The board already has a Distance widget.';return}C.board.push({k:'sd',w:ww,sf:15,st:5,bz:1})}
     else if(bdK==='rk') C.board.push({k:'rk',w:ww});
     else if(bdK==='pg'){var npg={k:'pg',w:ww,q:pgtFree()};C.board.push(npg);if(C.seq.length>1) setTimeout(function(){if(C.board.indexOf(npg)>=0) pgtPick(npg)},350)}
     else if(bdK==='ps') C.board.push({k:'ps',w:ww,hd:500,md:0,o0:1,o1:1,o2:1,o3:1,o4:1,o5:1});
@@ -2565,7 +2578,7 @@
     wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
   bdSetKind('s');
-  if(/[?&]mk6test\b/.test(location.search)) window.__t={cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
+  if(/[?&]mk6test\b/.test(location.search)) window.__t={vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
   // build 324: hub type helpers for the C1 tests
   if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
   // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests

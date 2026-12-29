@@ -41,7 +41,7 @@
   function pvGone(){PV.k='';var e=$('#pgVals');if(e){if(e.parentNode) e.parentNode.classList.remove('pv-on');e.remove()}}
   function pvOff(){pvGone();pvRow(0)}
   function pvHtml(R){var cut=function(t,n){return t.length>n?t.slice(0,n-1)+'\u2026':t},o=[];if(!R.vn) return o;
-    R.vn.v.forEach(function(n){if(!R.hid['v'+n]) o.push('<span><i>'+tkEsc(cut(n,12))+'</i>'+tkEsc(cut(qTx(qVar(R,n)),12))+'</span>')});
+    R.vn.v.forEach(function(n){if(!R.hid['v'+n]&&!vsOnBoard(R,n)) o.push('<span><i>'+tkEsc(cut(n,12))+'</i>'+tkEsc(cut(qTx(qVar(R,n)),12))+'</span>')});
     R.vn.l.forEach(function(n){if(R.hid['l'+n]) return;var l=R.li[n]||[];o.push('<span class="l"><i>'+tkEsc(cut(n,12))+' ('+l.length+')</i>'+tkEsc(cut(l.slice(0,8).map(qTx).join(', '),18))+'</span>')});return o}
   function pvPaint(R){var l=PGE.el?[]:pvHtml(R),bar=$('#dashBar'),land=bar&&rcOf(bar),box=land?bar:$('#boardCard>.wr-head');
     if(l.length) R.pvS=1;pvRow(!land&&!PGE.el&&R.pvS);

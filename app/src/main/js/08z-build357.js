@@ -113,7 +113,7 @@
     pick()}
 
   // ---- 8 · earlier boards ----
-  var HBN={pg:'Program',e:'E-Stop',cam:'Camera',dm:'Safety hold',ds:'Dial selector',tm:'Session timer',pv:'Practice view',tl:'Timeline'};
+  var HBN={sd:'Distance',vs:'Program slider',pg:'Program',e:'E-Stop',cam:'Camera',dm:'Safety hold',ds:'Dial selector',tm:'Session timer',pv:'Practice view',tl:'Timeline'};
   function hbNames(b){return (b||[]).map(function(it){return it.lbl||HBN[it.k]||CHKN[it.k]||'a widget'})}
   function hbDiff(a,b){a=hbNames(a);hbNames(b).forEach(function(n){var i=a.indexOf(n);if(i>=0) a.splice(i,1)});return a}
   // what this board does not have yet, or still had, next to the one after it

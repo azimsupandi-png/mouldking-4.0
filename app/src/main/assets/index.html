@@ -4122,6 +4122,53 @@ html[data-ui=light]:not(.dash) .bk-st small{color:var(--ce-m)}
 html[data-ui=light]:not(.dash) .bk-si .ic{stroke:#8A5A00}
 html[data-ui=light]:not(.dash) .bk-st.ok .bk-si .ic{stroke:var(--ce-g)}
 html[data-ui=light]:not(.dash) .nf-row:not(.open) .nf-i:before{border-color:#8A5A00;color:#8A5A00}
+/* ---- build 374: the camera behind the controls, a program's slider, the Distance widget (sketches mk6-cadangan-374) ---- */
+#boardGrid.cbg-g{position:relative;isolation:isolate}
+.cam-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:14px;background:#05070a;pointer-events:none;visibility:hidden;contain:strict}
+.cam-bg.on{visibility:visible}
+.cam-bg .camv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;display:block}
+.cam-bg.fit .camv{object-fit:contain}
+.cbg-p{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(10,12,16,.72);color:#fff;font:700 13px var(--f-body,sans-serif);white-space:nowrap}
+.cbg-p[hidden]{display:none}.cbg-p svg{width:17px;height:17px;fill:none;stroke:#3cc79a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.cam-behind #boardGrid>.bdw:not(.cbg-on):not(.v2-es){background:rgba(12,14,18,.52)!important;border:1.5px solid rgba(255,255,255,.4)!important;border-radius:18px!important;box-shadow:none!important;color:#fff}
+html.cam-behind #boardGrid>.bdw:not(.cbg-on) .pad{opacity:.76}
+html.cam-behind #boardGrid>.bdw:not(.cbg-on) :is(.bdw-h,.bdw-h span,b,small,output){color:#fff!important;text-shadow:0 1px 3px #000,0 0 2px #000}
+html.cam-behind #boardGrid>.bdw:not(.cbg-on) svg text:not([fill^="#1"]){fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:2.5px}
+html.cam-behind #boardGrid>.bdw:not(.cbg-on) .bdw-chip{text-shadow:none}
+html.cam-behind #boardGrid>.bdw.camw.cbg-on{background:none!important;border-color:transparent!important;box-shadow:none!important}
+html.cam-behind #boardGrid>.bdw.camw.cbg-on:is(*)::before,html.cam-behind #boardGrid>.bdw.camw.cbg-on::after{content:none!important}
+#boardGrid>.bdw.cbg-on>.bdw-h{visibility:hidden}
+.cbg-on .camx{background:none;box-shadow:none}
+.cbg-on .camx>:is(.camhud,.cam-rail,.cam-rd,.cam-src){display:none}
+.cbg-on:not(.cbg-b) .camx>.cam-btns{display:none}
+.vsw .bdhz{margin-top:4px}.vs-c,.ds-c{background:#d9a800!important;color:#141414!important}
+.vs-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-top:10px;min-width:0}
+.vs-t b{font:700 38px/1 var(--f-mono,monospace);color:#fff}.vs-t small{font:13px/1.2 var(--f-body);color:#a9b1bd;text-align:center}
+.vsw.vs-off .bdhz{opacity:.45}
+:root.dash .dw.vsw{display:flex;flex-direction:column}:root.dash .dw.vsw .vs-t{flex:1 1 auto;margin-top:0}
+.vsw.vs-low .vs-t{position:absolute;right:14px;top:8px;margin:0;flex:none}.vsw.vs-low .vs-t b{font-size:17px}.vsw.vs-low .vs-t small{display:none}
+.dsw{display:flex;flex-direction:column}
+.ds-b{flex:1 1 0;min-height:0;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px 2px 4px;margin:0;border:0;background:none;color:#fff;font:inherit;text-align:center;-webkit-tap-highlight-color:transparent}
+:root:not(.dash) .ds-b{flex:none;height:clamp(170px,48vw,240px)}
+.ds-b svg{flex:1 1 0;min-height:0;height:auto;max-height:170px;width:auto;max-width:100%;aspect-ratio:164/170}
+.ds-b .ds-a path{fill:none;stroke:rgba(150,160,175,.22);stroke-width:9;stroke-linecap:round}
+.ds-b .ds-a .r{stroke:#E24B4A}.ds-b .ds-a .o{stroke:#EF9F27}.ds-b .ds-a .g{stroke:#1D9E75}
+.ds-b .ds-s{fill:#424a56;stroke:#8a93a0}.ds-b circle{fill:#ffd84a}
+.ds-i{flex:none;display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.ds-n b{font:700 26px/1 var(--f-mono,monospace);color:#fff}.ds-n small{font:600 17px var(--f-body);color:#a9b1bd}
+.ds-i em{font:700 14px/1.25 var(--f-body);font-style:normal;color:#c9ced6;margin-top:4px}.ds-i em.o{color:#ffb84d}.ds-i em.r{color:#ff8a88}.ds-i em.g{color:#5fdcae}
+.ds-i .ds-l{font:13px/1.3 var(--f-body);color:#a9b1bd;margin-top:2px}
+.ds-b.w{flex-direction:row;gap:18px}.ds-b.w svg{flex:0 1 auto;height:100%;max-width:52%;max-height:none;min-width:0}.ds-b.w .ds-i{align-items:flex-start;text-align:left}.ds-b.w .ds-n b{font-size:40px}.ds-b.w .ds-i em{margin-top:8px}
+.dsw.ds-f .ds-b svg{filter:drop-shadow(0 0 6px rgba(60,199,154,.6))}
+.pk-sh.s374{max-height:88vh}.s374 .qs-b{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.c3-l{font:600 14px var(--f-body);color:#c3c9d2;margin:0}.c3-c{display:flex;gap:6px;margin:8px 0 14px}
+.c3-c button{flex:1 1 0;min-width:0;min-height:48px;padding:0 2px;border:1px solid #3a414d;border-radius:12px;background:#171b21;color:#e8e8ea;font:700 14px var(--f-body);white-space:nowrap}
+.c3-c button[aria-pressed=true]{background:#ffc400;border-color:#ffc400;color:#141414}
+.c3-s{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;margin:0 0 10px;padding:10px 12px;border:1px solid #2f3641;border-radius:14px;background:linear-gradient(180deg,#1d222a,#171b21);color:#fff;text-align:left}
+.c3-s>span{flex:1;min-width:0}.c3-s b{display:block;font:700 15px var(--f-body)}.c3-s small{display:block;margin-top:2px;font:13px/1.35 var(--f-body);color:#a9b1bd}
+html[data-ui=light] .c3-l{color:#4a5260}html[data-ui=light] .c3-c button:not([aria-pressed=true]){background:#f1f3f6;border-color:#c9d0d9;color:#14181d}
+html[data-ui=light] .c3-s{background:#f7f8fa;border-color:#d6dbe3;color:#14181d}html[data-ui=light] .c3-s small{color:#4a5260}
+@media(orientation:landscape) and (max-height:520px){.pk-sh.s374{max-width:min(620px,96vw);max-height:94vh}.s374 .qs-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:start}}
 </style>
 </head>
 <body>
@@ -4578,6 +4625,7 @@ html[data-ui=light]:not(.dash) .nf-row:not(.open) .nf-i:before{border-color:#8A5
           <button class="btn" id="bdTPV" type="button" aria-pressed="false">Practice view</button>
           <button class="btn" id="bdTHL" type="button" aria-pressed="false">Tilt meter</button>
           <button class="btn" id="bdTRK" type="button" aria-pressed="false">Real speed</button>
+          <button class="btn" id="bdTSD" type="button" aria-pressed="false">Distance</button>
           <button class="btn" id="bdTE" type="button" aria-pressed="false">E-Stop</button>
           <button class="btn" id="bdTDM" type="button" aria-pressed="false">Safety hold</button>
           <button class="btn" id="bdTPS" type="button" aria-pressed="false">Start / stop</button>

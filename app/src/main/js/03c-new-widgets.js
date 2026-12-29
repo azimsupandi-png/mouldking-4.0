@@ -541,5 +541,6 @@
     var f=WSPEC.cam.f;f.forEach(function(x){if(x.k==='fr'||x.k==='q'||x.k==='nr') x.dep={k:'src',v:0}});
     WSPEC.cam.f=[{k:'src',l:'Picture from',ch:[0,1],lab:['This phone','Old phone over WiFi'],only:true,def:0,g:function(it){return it.src==='wifi'?1:0},s:function(it,v){if(v) it.src='wifi'; else delete it.src}},
       {k:'url',l:'Old phone address',ed:true,dep:{k:'src',v:1},mk:camUrlEd,g:function(it){return it.url||''},s:function(it,v){v=String(v||'').trim().slice(0,200);if(v) it.url=v; else delete it.url}},
-      {k:'wh',l:'Set up the old phone',dep:{k:'src',v:1},info:function(){return 'On the old phone, install a camera server app such as IP Webcam, join the same WiFi as this phone (or this phone’s hotspot) and tap Start server. Type the address it shows, like 192.168.1.20:8080. Record and photo stay on this phone’s own camera.'}}].concat(f);
+      {k:'wh',l:'Set up the old phone',dep:{k:'src',v:1},info:function(){return 'On the old phone, install a camera server app such as IP Webcam, join the same WiFi as this phone (or this phone’s hotspot) and tap Start server. Type the address it shows, like 192.168.1.20:8080. Record and photo stay on this phone’s own camera.'}},
+      {k:'bg',l:'Where the picture shows',ch:[0,1],lab:['In the widget','Behind the controls'],only:true,def:0}].concat(f);
   })();

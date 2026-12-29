@@ -289,7 +289,7 @@
       if(b.type==='p_when'){ids.push(b.id);k.h=2;if(b.hasDisabledReason('OFF')) k.off=1;k.q=cond(b.getInputTargetBlock('B'));k.s=list(b.getNextBlock());return k}
       if(b.type==='q_recv'||b.type==='q_def'){ids.push(b.id);at[b.id]=k;if(b.hasDisabledReason('OFF')) k.off=1;if(b.type==='q_recv'){k.h=3;k.m=b.getFieldValue('N')}else{k.h=4;k.id=b.d_.id;k.n=b.d_.n;k.a=b.d_.a}k.s=list(b.getNextBlock());return k}
       if(b.type==='p_start'){ids.push(b.id);k.h=1;k.s=list(b.getNextBlock())}else k.s=list(b);return k});
-    var pg={v:1,s:out},va=qUsed('va'),li=qUsed('li');if(va.length) pg.va=va;if(li.length) pg.li=li;return {pg:pg,ids:ids,at:at}}
+    var pg={v:1,s:out},va=qUsed('va'),li=qUsed('li');if(va.length) pg.va=va;if(li.length) pg.li=li;var hv=(PGE.hv||[]).filter(function(n){return va.indexOf(n)>=0});if(hv.length) pg.hv=hv;return {pg:pg,ids:ids,at:at}}
 
   // ---- the page ----
   function pgeOpen(){

@@ -25,7 +25,7 @@
     // build 287: the LEGO box shows on Settings, Hubs even before anything else repaints it
     var lb0=$('#lgBox');if(lb0&&lb0.hidden&&V2.v==='h-hubs'&&activeSlots().some(function(s){return isLego(s)})) lgBoxPaint();
     lgChSen();
-    var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(lgFast()?200:1000);
+    var now=Date.now();if(now<LG.nextAt) return;LG.nextAt=now+(dsNeed()?90:lgFast()?200:1000);
     if(!lgOn()){LG.good=null;if(LG.info.length){LG.info=[];LG.tilt=null;lgBoxPaint()}LG.tripAt=0;LG.mk=null;hwHide();p2Tick(now);return}
     var a=[];try{a=JSON.parse(NB.hubInfo()||'[]')}catch(_){a=[]}if(!Array.isArray(a)) a=[];
     LG.info=a;if(a.length){LG.good=a;LG.goodAt=now}

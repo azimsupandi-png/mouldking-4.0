@@ -1,39 +1,32 @@
 {
- "build": 373,
+ "build": 374,
  "items": [
   {
-   "news": "Programs: the search button keeps one place",
-   "yes": "Dec 30: \"Ya, bina\", his answer to the sketch 05-lakaran-butang-cari and the question: Patutkah saya bina begini dalam 373?",
-   "bug": "373-place"
+   "news": "Camera behind the controls",
+   "yes": "Dec 30: \"1236\", his answer to the question under the sketches mk6-cadangan-374: Nombor mana yang patut saya bina selepas 373? Boleh pilih lebih daripada satu. (1 camera behind the controls, 2 slider for a program, 3 distance widget)"
+  },
+  {
+   "news": "Programs: a variable can be a slider on Drive",
+   "yes": "Dec 30: \"1236\", his answer to the question under the sketches mk6-cadangan-374: Nombor mana yang patut saya bina selepas 373? Boleh pilih lebih daripada satu. (1 camera behind the controls, 2 slider for a program, 3 distance widget)"
+  },
+  {
+   "news": "Distance: a widget for the LEGO colour & distance sensor",
+   "yes": "Dec 30: \"1236\", his answer to the question under the sketches mk6-cadangan-374: Nombor mana yang patut saya bina selepas 373? Boleh pilih lebih daripada satu. (1 camera behind the controls, 2 slider for a program, 3 distance widget)"
   }
  ],
  "looks": [
   {
-   "news": "Programs: the search button keeps one place",
-   "why": "Only the build number on Settings > Help & about, 372 now 373; a larger difference still counts",
+   "news": "Camera behind the controls",
+   "why": "Only the build number on Settings > Help & about, 373 now 374; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
-  },
-  {
-   "news": "Programs: the search button keeps one place",
-   "why": "The button gone from the corner of the canvas and standing in the bar (about 4,100 px dark, 5,200 px light); a larger difference still counts",
-   "match": "^LOOK \\| d-seq > .* \\| [345]\\d\\d\\d px differ"
-  },
-  {
-   "news": "Programs: the search button keeps one place",
-   "why": "A finger finds the button in the bar, and empty canvas where it stood",
-   "match": "^TAP \\| d-seq > .* \\| (nothing now button\\.pge-find\\[Search the blocks\\]|button\\.pge-find\\[Search the blocks\\] now nothing)"
   }
  ],
- "retired": [
-  {
-   "match": "^test t_b372_button$",
-   "why": "The version of 372 asked for the button in the corner of the canvas. The test stays and now asks for the bar, always",
-   "yes": "Dec 30: \"Ya, bina\", his answer to the sketch 05-lakaran-butang-cari and the question: Patutkah saya bina begini dalam 373?"
-  }
- ],
+ "retired": [],
  "not_checked": [
-  "Ralat di dalam janji (promise) yang tidak ditangkap: Android tidak memberitahu app, sama seperti build sebelum ini",
-  "Papan kekunci telefon sebenar semasa menaip dalam Cari blok (Gboard dan lain-lain); ujian menaip tanpa papan kekunci di skrin",
-  "Skrin 300 px dengan huruf lebar: dua ayat terpanjang di bar bawah kini dipotong dengan ..., kerana butang cari duduk di sebelahnya"
+  "Kamera WiFi sebenar di belakang kawalan: kelancaran gambar dan kesan pada bateri telefon. Ujian menggunakan gambar contoh, bukan strim sebenar",
+  "Jika strim kamera membeku tanpa terputus, gambar terakhir kekal di skrin, sama seperti widget Camera sebelum ini",
+  "Sensor LEGO 88007 sebenar: bacaan jarak pada pelbagai permukaan, dan sama ada model sempat berhenti pada kelajuan penuh",
+  "Follow my hand dengan model sebenar: kuasa 20% hingga 45% mungkin terlalu lemah atau terlalu laju untuk sesetengah model",
+  "Rasa getaran Buzz faster when closer di tangan"
  ]
 }

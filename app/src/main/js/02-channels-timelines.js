@@ -204,7 +204,7 @@
   window.mk6LkStay=lkStay;window.mk6LkZero=lkZero;
   function outStep(){
     var vals=new Array(NMAX),dmg=dmGate();
-    lkStep();
+    lkStep();dsStep();
     for(var i=0;i<NMAX;i++){
       if(!isActive(i)){vals[i]=0;continue}
       // build 251: brake, fine step and arriving at a saved position move the output at once
@@ -214,6 +214,8 @@
       var goal=hold?0:goalOf(i);
       // build 292: a track marker under the colour sensor can wait, slow down, reverse or stop the motors
       if(!hold&&goal&&window.mk6MkF&&!pgSvOn(i)) goal=Math.round(goal*window.mk6MkF(i));
+      // build 374: the Distance widget: less power towards something close, none at the stop distance (at once, without the ramp)
+      var dsf=hold||!goal?1:dsF(i);if(dsf!==1){goal=Math.round(goal*dsf);if(!dsf) rt.o[i]=0}
       if(hold) rt.o[i]=0;
       var d=goal-rt.o[i];
       rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;

@@ -198,6 +198,8 @@
     qKill(R,function(t){return !!t.rc&&rs.indexOf(t.rc)>=0});var wait=q.o===1&&!th.dead;
     rs.forEach(function(r){R.th.push({at:at,st:[{l:r.s,i:0}],kids:0,up:wait?th:null,top:1,rc:r,wh:r.wh,pn:r.pn})});
     if(wait){th.kids=rs.length;th.next=at;th.leaf=q}}
+  // build 374: the first "set" at the very start of a run gives the starting value; a kept value takes its place, once
+  function vsFirst(R,n,at){if(!R.vk||!R.vk[n]) return false;R.vk[n]=0;return at<=0.001}
   function qDeep(th){var n=0;for(var t=th;t;t=t.up) n+=t.st.length;return n}
   // one step; false = not one of these
   function qOp(R,th,q){var w=q.w,a,l,i;if(!w&&!qS(q.t)&&q.t!=='call') return false;
@@ -223,7 +225,7 @@
         i=Math.abs(a)/(q.t==='cm'?C.cmr.cm:C.cmr.dg);if(i>600){qStop(R,'That is too far: it would take more than 10 minutes.',th,q);return true}
         i=Math.round(i*R.sp*1000)/1000;var m=q.t==='cm'?(a<0?1-q.o:q.o):((a<0?1-q.o:q.o)?2:3);
         C.cmr.j.forEach(function(e){R.act[e[0]]={p:e[5]?e[1+m]:Math.round(e[1+m]*C.cmr.p/100),e:0,m:0,d:i,t0:th.at,t1:th.at+i,th:th}});th.at+=i;th.leaf=q;return true;
-      case 'var':a=qV(R,w.a);R.va[q.n]=typeof a==='string'?a.slice(0,Q_LEN):a;return true;
+      case 'var':if(vsFirst(R,q.n,th.at)) return true;a=qV(R,w.a);R.va[q.n]=typeof a==='string'?a.slice(0,Q_LEN):a;return true;
       case 'vadd':R.va[q.n]=qN(qVar(R,q.n))+qN(qV(R,w.a));return true;
       case 'vsee':R.hid['v'+q.n]=!q.o;return true;
       case 'lsee':R.hid['l'+q.n]=!q.o;return true;

@@ -784,3 +784,191 @@ async def t_bug373_place(b):
         await pg.evaluate("%s.undo(false)" % WS372); await see('full again'); await press372(pg, finger, '.pge-find'); await press372(pg, finger, '.fd-sh .win-x'); await see('after the search')
         await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.pge-run').click()"); await see('after Stop')
         check('373 the search button keeps its one place' + at, seen['open'] and all(v == seen['open'] for v in seen.values()), seen); check('373 place: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 374: Azim picked 1, 2, 3 of the sketches mk6-cadangan-374 ("1236"): the camera behind the controls, a slider for a program's variable, the Distance widget ----
+WHITE374 = b'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#fff"/></svg>'
+CAM374 = "http://192.168.49.182:8080/video"
+CB374 = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'vh': 'tank', 'w': 1, 'lbl': 'Rover', 'g': [0, 0, 14, 24]}, {'k': 'cam', 'c': 0, 'd': 2, 'w': 2, 'src': 'wifi', 'url': CAM374, 'bg': 1, 'g': [14, 0, 20, 24]}, {'k': 'f', 'c': 2, 'w': 1, 'lbl': 'Arm', 'g': [34, 0, 14, 12]}, {'k': 'e', 'w': 1, 'g': [34, 12, 14, 12]}]
+LEGO374 = "window.__hi=[{lego:1,bat:80,rssi:-60,dev:[39,39,0,37],spd:[0,0,0,0],pos:[10,20,null,null],stall:[0,0,0,0],btn:0,tilt:[2,1],tip:0,sen:[null,null,null,[3,-1]]}];MK6Bridge.hubInfo=()=>JSON.stringify(__hi);MK6Bridge.hallConfig=()=>{};"
+DB374 = [{'k': 'j', 'c': 0, 'd': 1, 'm': 'tank', 'vh': 'tank', 'w': 1, 'lbl': 'Wheels', 'hold': True, 'g': [0, 0, 14, 24]}, {'k': 'sd', 'w': 1, 'sf': 15, 'st': 5, 'bz': 1, 'g': [14, 0, 14, 24]}, {'k': 's', 'c': 2, 'w': 1, 'hold': True, 'g': [28, 0, 20, 6]}, {'k': 'e', 'w': 1, 'g': [34, 12, 14, 12]}]
+PV374 = "{v:1,va:['speed'],s:[{x:10,y:10,h:1,s:[{t:'var',n:'speed',w:{a:'60'}},{t:'for',s:[{t:'vset',c:0,w:{a:{k:'var',n:'speed'}}},{t:'wait',d:.1}]}]}]}"
+SB374 = [{'k': 'pg', 'q': 'pA', 'w': 1, 'g': [0, 0, 12, 24]}, {'k': 's', 'c': 2, 'w': 1, 'hold': True, 'g': [12, 6, 20, 6]}]
+SIZES374 = ((360, 805, 'dark', 'on'), (393, 873, 'light', 'off'), (413, 924, 'dark', 'off'), (310, 690, 'light', 'on'), (805, 360, 'light', 'on'), (924, 413, 'dark', 'off'))
+OUT374 = """sel=>{var o=[];document.querySelectorAll(sel).forEach(w=>{var q=w.getBoundingClientRect();w.querySelectorAll('.bdw-h>span,b,small,em,button,.bdhz').forEach(e=>{var r=e.getBoundingClientRect();if(!r.width||getComputedStyle(e).visibility==='hidden') return;
+  if(r.left<q.left-1||r.right>q.right+1||r.top<q.top-1||r.bottom>q.bottom+1) o.push('outside: '+e.className+' '+e.textContent.slice(0,20));if(e.scrollWidth>e.clientWidth+1&&e.clientWidth&&getComputedStyle(e).display!=='inline') o.push('cut: '+e.textContent.slice(0,20))});
+  if(q.left<-1||q.right>innerWidth+1) o.push('past the screen')});return o.slice(0,5)}"""
+
+
+async def open374(b, w, h, board, ui='dark', anim='on', hubT=(6, 6, 6), before='0', link=True):
+    ctx, pg, finger = await opened(b, w, h, board=board, hubT=hubT, link=False)
+    await pg.route('**/*:8080/**', lambda r: r.fulfill(status=200, content_type='image/svg+xml', body=WHITE374) if not getattr(pg, 'dead', 0) else r.abort())
+    if w < 330: await pg.add_style_tag(content='body *{letter-spacing:.04em!important}')
+    await pg.evaluate("([ui,anim])=>{%s;__t.store.prefs.ui=ui;__t.store.prefs.anim=anim;__t.C.hubs=[0,-1,-1];__t.save();__t.switchProfile(__t.store.active)}" % before, [ui, anim])
+    if link: await pg.evaluate("mk6Go('home');var c=document.getElementById('hubConn');c&&c.click();onHubState('ready')")
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1300); return ctx, pg, finger
+
+
+async def pull374(pg, finger, sel, dx, dy, up=True, hold=250):
+    """a finger on the middle of sel, dragged by dx, dy in small steps"""
+    q = await pg.evaluate(MID372, sel); await finger('touchStart', *q)
+    for i in range(1, 7): await finger('touchMove', q[0] + dx * i / 6, q[1] + dy * i / 6); await pg.wait_for_timeout(16)
+    await pg.wait_for_timeout(hold)
+    if up: await finger('touchEnd')
+
+
+async def clean374(pg, ctx, name, at):
+    check('374 %s: no page errors, nothing in the Error log' % name + at, not pg.errors and not await pg.evaluate("mk6ErrText()"), [pg.errors[:3], (await pg.evaluate("mk6ErrText()"))[:300]]); await ctx.close()
+
+
+async def camera374(b, sizes):
+    """The picture lies behind every widget and the controls work as before; a camera that drops leaves the board and the hub alone."""
+    LIVE = "()=>{var g=document.getElementById('boardGrid'),c=g.querySelector('.cam-bg');if(!c) return null;var a=g.getBoundingClientRect(),r=c.getBoundingClientRect(),w=[...g.querySelectorAll(':scope>.bdw')].filter(e=>!e.matches('.camw,.v2-es')).map(e=>getComputedStyle(e).backgroundColor);return [document.documentElement.classList.contains('cam-behind'),getComputedStyle(c).visibility,Math.abs(a.width-r.width)<2&&Math.abs(a.height-r.height)<2,w]}"
+    PILL = "()=>{var p=document.querySelector('.cbg-p');if(!p||p.hidden||!p.getClientRects().length) return null;var r=p.getBoundingClientRect(),g=document.getElementById('boardGrid').getBoundingClientRect();return [p.textContent,Math.abs(r.left+r.width/2-g.left-g.width/2)<2,Math.round(r.top-g.top)]}"
+    for w, h, ui, anim in sizes:
+        at = ' (%dx%d, %s)' % (w, h, ui); side = w > h; ctx, pg, finger = await open374(b, w, h, CB374, ui, anim); r = await pg.evaluate(LIVE)
+        check('374 camera: the picture fills the board and the widgets are see-through' + at, r and r[0] and r[1] == 'visible' and r[2] and len(r[3]) == 2 and all(x.startswith('rgba(') and .4 < float(x.split(',')[-1][:-1]) < .7 for x in r[3]), r)
+        p = await pg.evaluate(PILL); check('374 camera: its name stands at the top in the middle, sideways only' + at, p == ['WiFi camera', True, 10] if side else p is None, p)
+        await pull374(pg, finger, '.pad', 0, -60, up=False); a = await pg.evaluate("__t.rt.t.slice(0,2)"); await finger('touchEnd'); await pg.wait_for_timeout(250); z = await pg.evaluate("__t.rt.t.slice(0,2)")
+        check('374 camera: a finger on the joystick drives both wheels over the picture, and letting go stops them' + at, a[0] > 30 and a[1] > 30 and z == [0, 0], [a, z])
+        await press372(pg, finger, '.dw-es,.bdw .es,#boardGrid .v2-es button', wait=300); s = await pg.evaluate("__t.S.estop"); o = await pg.evaluate("getComputedStyle(document.querySelector('#boardGrid .v2-es button')).backgroundImage+getComputedStyle(document.querySelector('#boardGrid .v2-es button')).backgroundColor")
+        check('374 camera: E-Stop works over the picture and stays solid' + at, s and 'rgba(0, 0, 0, 0)' != o, [s, o]); await press372(pg, finger, '#boardGrid .v2-es button', ms=1300, wait=300); await pg.evaluate("__t.S.estop&&document.querySelector('#boardGrid .v2-es button').click()")
+        # the clear window: a tap shows the camera's buttons; full screen takes the picture along and brings it back
+        B = "[...document.querySelectorAll('.cam-b')].filter(e=>e.getClientRects().length).length"; n = [await pg.evaluate(B)]; await press372(pg, finger, '.camx'); n.append(await pg.evaluate(B)); await press372(pg, finger, '.cam-b[aria-label="Full screen"]')
+        f = await pg.evaluate("[!!document.querySelector('.cam-fsl .camv'),!!document.querySelector('.cam-bg .camv')]"); await press372(pg, finger, '.cam-b[aria-label="Exit full screen"]'); f += await pg.evaluate("[!!document.querySelector('.cam-fsl'),!!document.querySelector('.cam-bg .camv')]"); await pg.wait_for_timeout(200)
+        check('374 camera: a tap in the clear window shows its buttons' + at, n[0] == 0 and n[1] >= 2, n); check('374 camera: full screen and back' + at, f == [True, False, False, True] and (await pg.evaluate(LIVE))[0], f)
+        # the picture drops while a finger drives
+        pg.dead = 1; await pull374(pg, finger, '.pad', 0, -60, up=False, hold=60); await pg.evaluate("document.querySelector('.camv').onerror()"); await pg.wait_for_timeout(300)
+        a = await pg.evaluate("[__t.rt.t[0]>30,document.documentElement.classList.contains('cam-behind'),getComputedStyle(document.querySelector('.cam-bg')).visibility,(document.querySelector('.cam-msg')||{}).innerText||'',__t.S.connected,__t.S.estop]"); await finger('touchEnd'); await pg.wait_for_timeout(200)
+        check('374 camera: when the picture drops the finger goes on driving, the board looks as always and says why' + at, a[0] and not a[1] and a[2] == 'hidden' and 'No picture' in a[3] and a[4] and not a[5] and await pg.evaluate("__t.rt.t[0]") == 0, a)
+        pg.dead = 0; await press372(pg, finger, '.cam-msg', wait=900); check('374 camera: a tap brings the picture back' + at, (await pg.evaluate(LIVE))[0], await pg.evaluate(LIVE))
+        await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(1200); check('374 camera: still behind the controls after the phone is turned' + at, (r2 := await pg.evaluate(LIVE)) and r2[0] and r2[2], r2); await clean374(pg, ctx, 'camera', at)
+
+
+async def t_b374_camera1(b): await camera374(b, SIZES374[:3])
+async def t_b374_camera2(b): await camera374(b, SIZES374[3:])
+async def t_b374_camera_set(b):
+    """The picture goes behind the controls only when that is chosen, and stays so."""
+    LIVE = "[document.documentElement.classList.contains('cam-behind'),!!document.querySelector('.cam-bg.on .camv')]"
+    # only when it is chosen: the setting, saved, and the same board without it
+    ctx, pg, finger = await open374(b, 360, 805, [dict(x) for x in CB374[:1]] + [{k: v for k, v in CB374[1].items() if k != 'bg'}] + CB374[2:]); r = await pg.evaluate("[!!document.querySelector('.cam-bg'),document.documentElement.classList.contains('cam-behind'),!!document.querySelector('.camx .camv')]"); check('374 camera: a camera that is not set so stays in its widget', r == [False, False, True], r)
+    await pg.evaluate("__t.wsEdit(__t.C.board.find(x=>x.k==='cam'))"); r = await pg.evaluate("[...document.querySelectorAll('#gEdit .wsf')].filter(e=>e.textContent.indexOf('Where the picture shows')===0).map(e=>[...e.querySelectorAll('.wsc button')].map(b=>b.textContent+b.getAttribute('aria-pressed')))"); check('374 camera: the setting', r == [['In the widgettrue', 'Behind the controlsfalse']], r)
+    await pg.evaluate("[...document.querySelectorAll('#gEdit button')].find(b=>b.textContent==='Behind the controls').click();[...document.querySelectorAll('#gEdit button')].find(b=>b.textContent==='Save').click()"); await pg.wait_for_timeout(900); a = await pg.evaluate(LIVE)
+    await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); check('374 camera: chosen, shown at once and kept', a and a[0] and await pg.evaluate("__t.C.board.find(x=>x.k==='cam').bg") == 1, a); await clean374(pg, ctx, 'camera setting', '')
+
+
+async def slider374(b, sizes):
+    """A variable of a program as a slider on Drive: chosen in the block editor, read by the program while it runs, kept for the next run."""
+    PLAY = "__t.S.play&&__t.S.play.pg?__t.S.play.pg.va.speed:null"; TILE = "(()=>{var t=document.querySelector('.vsw .vs-t');return t&&[t.querySelector('b').textContent,t.querySelector('small').textContent,+document.querySelector('.vsw input.hsl:not(.ovr)').value]})()"
+    for w, h, ui, anim in sizes:
+        at = ' (%dx%d, %s)' % (w, h, ui); side = w > h
+        ctx, pg, finger = await open374(b, w, h, SB374, ui, anim, before="__t.C.seq=[{id:'pA',name:'Sweep',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:%s}]" % PV374)
+        async def run(on=True): await press372(pg, finger, '.pgt', wait=600)
+        await run(); r = await pg.evaluate("[%s,__t.rt.t[0],!!document.querySelector('.vsw'),(document.getElementById('pgVals')||{}).textContent||'']" % PLAY); check('374 slider: without it the value is a number, as before' + at, str(r[0]) == '60' and r[1:3] == [60, False] and 'speed' in r[3], r); await run()
+        # chosen with fingers in the block editor: the list of the variable > Show on Drive > Slider
+        await pg.evaluate("mk6Go('d-seq')"); await pg.wait_for_timeout(300); await pg.evaluate(OPEN371); await pg.wait_for_function("!!__t.pge().ws", timeout=15000); await pg.wait_for_timeout(700)
+        q = await pg.evaluate("()=>{var b=%s.getAllBlocks(true).find(b=>b.type==='q_vset'),f=b.getField('N'),r=f.getSvgRoot().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}" % WS372); await tap371(pg, finger, *q); await pg.wait_for_timeout(400)
+        L = await pg.evaluate("[...document.querySelectorAll('.pk-ov .pk-it')].map(e=>e.textContent.trim())"); check('374 slider: the list of a variable has Show on Drive before New, Rename and Delete' + at, any('Show on Drive' in x for x in L) and any('New variable' in x for x in L) and any('Delete this' in x for x in L), L)
+        if any('Show on Drive' in x for x in L): await item372(pg, finger, 'Show on Drive')
+        rows = "[...document.querySelectorAll('.vs-sh .c3-w')].map(e=>[e.querySelector('p').textContent,[...e.querySelectorAll('button')].map(b=>b.textContent),(e.querySelector('[aria-pressed=true]')||{}).textContent])"
+        r = await pg.evaluate(rows); check('374 slider: the sheet starts at Number' + at, r == [['Show on Drive as', ['Hidden', 'Number', 'Slider'], 'Number']], r)
+        await press372(pg, finger, '.vs-sh .c3-w:nth-child(1) button:nth-child(3)'); r = [await pg.evaluate(rows), await pg.evaluate("[document.querySelector('.vs-sh .c3-s').innerText.replace(/\\n+/g,'|'),document.querySelector('.vs-sh .c3-s').getAttribute('aria-checked')]"), await pg.evaluate("JSON.stringify(__t.C.board.find(x=>x.k==='vs'))")]
+        check('374 slider: Slider shows From, To and Keep, as in the sketch, and puts the widget on Drive' + at, r[0][1:] == [['From', ['−100', '0'], '0'], ['To', ['10', '50', '100'], '100']] and r[1] == ['Keep the value after Stop|The next run starts with it', 'true'] and json.loads(r[2])['q'] == 'pA' and json.loads(r[2])['n'] == 'speed', r)
+        f = await pg.evaluate("()=>{var s=document.querySelector('.vs-sh'),q=s.getBoundingClientRect(),o=[];if(q.top<0||q.bottom>innerHeight+1||q.left<0||q.right>innerWidth) o.push('sheet');s.querySelectorAll('button').forEach(e=>{var r=e.getBoundingClientRect();if(r.height<40||e.scrollWidth>e.clientWidth+1||r.right>q.right-6) o.push(e.textContent)});return o}"); check('374 slider: the sheet fits, every button is big enough' + at, not f, f)
+        await press372(pg, finger, '.vs-sh .win-x'); await pg.evaluate("mk6Back();mk6Go('drive')"); await pg.wait_for_timeout(900)
+        r = await pg.evaluate(TILE); check('374 slider: on Drive, at rest' + at, r == ['–', '0 to 100', 0], r); o = await pg.evaluate(OUT374, '.vsw'); check('374 slider: its words fit' + at, not o, o)
+        # the program reads it while it runs
+        await run(); r = await pg.evaluate("[%s,(document.getElementById('pgVals')||{}).textContent||'']" % TILE); check('374 slider: the run shows 60 and the number above the board is gone' + at, r == [['60', '0 to 100', 60], ''], r)
+        q = await pg.evaluate("()=>{var r=document.querySelector('.vsw input.hsl:not(.ovr)').getBoundingClientRect();return [r.left,r.width,r.top+r.height/2]}"); x0 = q[0] + 22 + (q[1] - 44) * .6
+        await finger('touchStart', x0, q[2])
+        for i in range(1, 9): await finger('touchMove', x0 - (q[1] - 44) * .3 * i / 8, q[2]); await pg.wait_for_timeout(16)
+        await pg.wait_for_timeout(350); r = await pg.evaluate("[%s,__t.rt.t[0],%s,!!__t.S.play]" % (PLAY, TILE)); await finger('touchEnd'); check('374 slider: a finger on it changes the motor while the program runs' + at, 20 <= r[0] <= 40 and r[1] == r[0] and r[2][0] == str(r[0]) and r[3], r); v = r[0]
+        await run(); r = await pg.evaluate("[%s,__t.rt.t[0]]" % TILE); check('374 slider: after Stop the value stays on it, the motor is at 0' + at, r[0][0] == str(v) and r[1] == 0, r)
+        await run(); r = await pg.evaluate("[%s,__t.rt.t[0]]" % PLAY); check('374 slider: the next run starts with it' + at, r == [v, v], [v, r]); await run()
+        # turned, E-Stop, restart
+        await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(700); r = await pg.evaluate("[%s,(%s)('.vsw')]" % (TILE, OUT374)); check('374 slider: the same value after the phone is turned, and it fits' + at, r[0] and r[0][0] == str(v) and not r[1], r)
+        await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); r = await pg.evaluate("JSON.stringify([__t.C.board.filter(x=>x.k==='vs'),__t.C.seq.length,__t.store.active])"); check('374 slider: kept after a restart' + at, '"v":%d' % v in r, [v, r]); await clean374(pg, ctx, 'slider', at)
+
+
+async def t_b374_slider1(b): await slider374(b, SIZES374[:2])
+async def t_b374_slider2(b): await slider374(b, SIZES374[2:4])
+async def t_b374_slider3(b): await slider374(b, SIZES374[4:])
+async def t_b374_slider_rules(b):
+    """Hidden, Number, Keep off, a value the program sets itself, a program that is gone."""
+    PLAY = "__t.S.play&&__t.S.play.pg?__t.S.play.pg.va.speed:null"; TILE = "(()=>{var t=document.querySelector('.vsw .vs-t');return t&&[t.querySelector('b').textContent,t.querySelector('small').textContent,+document.querySelector('.vsw input.hsl:not(.ovr)').value]})()"
+    # Keep off, Hidden, Number, a program that sets the value itself, renaming and deleting the variable, the program deleted
+    ctx, pg, finger = await open374(b, 360, 805, SB374 + [{'k': 'vs', 'q': 'pA', 'n': 'speed', 'a': -100, 'b': 50, 'w': 1}], before="__t.C.seq=[{id:'pA',name:'Sweep',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:%s}]" % PV374)
+    r = await pg.evaluate("[%s,document.querySelector('.vsw input.hsl:not(.ovr)').disabled]" % TILE); check('374 slider: with Keep off it rests until the program runs', r == [['–', 'Works while it runs', 0], True], r)
+    await press372(pg, finger, '.pgt', wait=600); r = await pg.evaluate(TILE); check('374 slider: a value past its end shows as it is, the knob at the end', r == ['60', '−100 to 50', 50], r)
+    await pg.evaluate("__t.S.play.pg.va.speed=-40"); await pg.wait_for_timeout(300); r = await pg.evaluate("[%s,__t.rt.t[0]]" % TILE); check('374 slider: it follows the program too', r == [['−40' if r[0][0] == '−40' else '-40', '−100 to 50', -40], -40], r)
+    await press372(pg, finger, '.pgt', wait=400); await press372(pg, finger, '.pgt', wait=600); check('374 slider: with Keep off the next run starts as the program says', str(await pg.evaluate(PLAY)) == '60', await pg.evaluate(PLAY)); await press372(pg, finger, '.pgt', wait=400)
+    await press372(pg, finger, '.vs-c'); check('374 slider: its chip opens the same sheet', await pg.evaluate("!!document.querySelector('.vs-sh')")); await press372(pg, finger, '.vs-sh .c3-w:nth-child(1) button:nth-child(1)'); await press372(pg, finger, '.vs-sh .win-x')
+    await press372(pg, finger, '.pgt', wait=600); r = await pg.evaluate("[!!document.querySelector('.vsw'),!!document.getElementById('pgVals'),JSON.stringify(__t.C.seq[0].pg.hv),__t.rt.t[0]]"); check('374 slider: Hidden takes both away and the program still runs', r == [False, False, '["speed"]', 60], r); await press372(pg, finger, '.pgt', wait=400)
+    await pg.evaluate("__t.vsSheet('pA','speed')"); await pg.wait_for_timeout(450); await press372(pg, finger, '.vs-sh .c3-w:nth-child(1) button:nth-child(3)'); await press372(pg, finger, '.vs-sh .win-x'); await pg.evaluate("__t.save();__t.C.seq=[];__t.save();__t.switchProfile(__t.store.active)"); await pg.wait_for_timeout(500); r = await pg.evaluate("[%s,document.querySelector('.vsw input.hsl:not(.ovr)').disabled]" % TILE); check('374 slider: its program deleted: it says so and does nothing', r == [['–', 'Its program is gone', 0], True] or r[0][1:] == ['Its program is gone', 0], r)
+    await clean374(pg, ctx, 'slider rules', '')
+
+
+async def t_b374_slider_names(b):
+    """Renaming or deleting the variable in the editor takes its slider along."""
+    ctx, pg, finger = await open374(b, 360, 805, SB374 + [{'k': 'vs', 'q': 'pA', 'n': 'speed', 'a': 0, 'b': 100, 'kp': 1, 'w': 1}], before="__t.C.seq=[{id:'pA',name:'Sweep',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:%s}]" % PV374)
+    await pg.evaluate("mk6Go('d-seq')"); await pg.evaluate(OPEN371); await pg.wait_for_function("!!__t.pge().ws", timeout=15000); await pg.wait_for_timeout(700)
+    Q = "()=>{var b=%s.getAllBlocks(true).find(b=>b.type==='q_vset'),r=b.getField('N').getSvgRoot().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}" % WS372
+    await tap371(pg, finger, *await pg.evaluate(Q)); await pg.wait_for_timeout(400); await item372(pg, finger, 'Rename this'); await pg.evaluate("var i=document.querySelector('.pk-ov .pgn-t');i.value='tempo';document.querySelector('.pk-ov .pgn-ok').click()"); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("[__t.C.board.filter(x=>x.k==='vs').map(x=>x.n),__t.C.seq[0].pg.va]"); check('374 slider: a renamed variable keeps its slider', r == [['tempo'], ['tempo']], r)
+    await pg.evaluate("%s.clear();%s.getAllBlocks(false).length" % (WS372, WS372)); await pg.evaluate("Blockly.serialization.blocks.append({type:'q_vset',fields:{N:'tempo'},x:10,y:80},%s)" % WS372); await pg.wait_for_timeout(500)
+    await tap371(pg, finger, *await pg.evaluate(Q)); await pg.wait_for_timeout(400); await item372(pg, finger, 'Delete this'); await pg.wait_for_timeout(500); r = await pg.evaluate("__t.C.board.filter(x=>x.k==='vs').length"); check('374 slider: a deleted variable takes its slider along', r == 0, r); await clean374(pg, ctx, 'slider names', '')
+
+
+async def distance374(b, sizes):
+    """The Distance widget: arcs, cm and words; it slows and stops driving forward only, at once, and says when the reading is lost."""
+    TILE = "[...document.querySelectorAll('.dsw .ds-n b,.dsw em,.dsw .ds-l')].map(e=>e.textContent).concat([document.querySelectorAll('.ds-a [class=r],.ds-a [class=o],.ds-a [class=g]').length])"
+    for w, h, ui, anim in sizes:
+        at = ' (%dx%d, %s)' % (w, h, ui); ctx, pg, finger = await open374(b, w, h, DB374, ui, anim, hubT=(25, 6, 6), before=LEGO374)
+        async def far(mm, ms=350): await pg.evaluate("mm=>{__hi[0].sen=mm===null?[null,null,null,null]:[null,null,null,[3,mm]]}", mm); await pg.wait_for_timeout(ms); return await pg.evaluate(TILE)
+        async def out(): return await pg.evaluate("__t.rt.o.slice(0,3).map(Math.round)")
+        r = await far(-1); check('374 distance: nothing in front' + at, r == ['25+', 'Clear', 'Top speed 100%', 7], r); check('374 distance: the port of the sensor on its chip' + at, await pg.evaluate("document.querySelector('.ds-c').textContent") == 'D')
+        await press372(pg, finger, '.bdw input[type=range]:not(.ovr)'); await pull374(pg, finger, '.pad', 0, -90); o = await out(); check('374 distance: with a clear way the wheels get what the finger asks' + at, o[0] > 60 and o[1] > 60, o); full = o
+        r = await far(120); o = await out(); check('374 distance: at 12 cm the picture of the sketch, and the wheels at 45%' + at, r == ['12', 'Slowing down', 'Top speed 45%', 4] and abs(o[0] - full[0] * .45) <= 2 and abs(o[1] - full[1] * .45) <= 2, [r, o, full])
+        x = await pg.evaluate(OUT374, '.dsw'); check('374 distance: its words fit' + at, not x, x)
+        n = await pg.evaluate("__calls.filter(x=>x==='haptic:drop').length"); await pg.wait_for_timeout(1500); n1 = await pg.evaluate("__calls.filter(x=>x==='haptic:drop').length") - n; await far(60, 200); n = await pg.evaluate("__calls.filter(x=>x==='haptic:drop').length"); await pg.wait_for_timeout(1500); n2 = await pg.evaluate("__calls.filter(x=>x==='haptic:drop').length") - n
+        check('374 distance: the phone buzzes, faster when closer' + at, 2 <= n1 < n2 <= 14, [n1, n2])
+        t = await pg.evaluate("async()=>{var t0=performance.now();__hi[0].sen=[null,null,null,[3,40]];while(__t.rt.o[0]||__t.rt.o[1]){await new Promise(r=>setTimeout(r,5));if(performance.now()-t0>2000) break}return Math.round(performance.now()-t0)}"); r = await far(40, 100); check('374 distance: at 4 cm the wheels stop at once, within a quarter of a second' + at, t < 260 and r == ['4', 'Stopped', 'Back is free', 1], [t, r])
+        await pull374(pg, finger, '.pad', 0, 90); o = await out(); check('374 distance: back is free' + at, o[0] < -60 and o[1] < -60, o); await pull374(pg, finger, '.pad', 90, 0); o = await out(); check('374 distance: turning on the spot is free' + at, abs(o[0]) > 40 and abs(o[1]) > 40 and o[0] * o[1] < 0, o)
+        await pull374(pg, finger, '.pad', 0, -90); r = [await out(), await pg.evaluate("(()=>{__t.rt.t[2]=70;return 1})()")]; await pg.wait_for_timeout(300); o = await out(); check('374 distance: forward stays stopped, another motor is left alone' + at, o[:2] == [0, 0] and o[2] == 70, [r, o])
+        r = await far(None, 1300); o = await out(); check('374 distance: a lost reading says so and never lets the wheels run on at full speed' + at, r == ['–', 'No reading', 'Top speed 40%', 0] and 0 < o[0] <= round(full[0] * .4) + 1, [r, o])
+        r = await far(-1); o = await out(); check('374 distance: free again when the reading is back and the way is clear' + at, r[1] == 'Clear' and o[0] > 60, [r, o])
+        await press372(pg, finger, '#boardGrid .v2-es button', wait=300); check('374 distance: E-Stop stops everything' + at, await out() == [0, 0, 0]); await pg.evaluate("onHubState('off')"); await pg.wait_for_timeout(500); r = await pg.evaluate(TILE); check('374 distance: without a link it says so' + at, r[:2] == ['–', 'Not connected'], r)
+        await clean374(pg, ctx, 'distance', at)
+
+
+async def t_b374_distance1(b): await distance374(b, SIZES374[:2])
+async def t_b374_distance2(b): await distance374(b, SIZES374[2:4])
+async def t_b374_distance3(b): await distance374(b, SIZES374[4:])
+
+
+async def t_b374_distance_set(b):
+    """Distance settings, the widget in the gallery, a sensor that was never there, and saving."""
+    ctx, pg, finger = await open374(b, 360, 805, DB374[:1], hubT=(25, 6, 6), before=LEGO374 + "__hi[0].dev[3]=0;__hi[0].sen[3]=null", link=False)
+    await pg.evaluate("__ed()"); await pg.wait_for_timeout(300); r = await pg.evaluate("(()=>{var b=document.getElementById('bdTSD');return [b.textContent,b.getAttribute('data-cat'),!!b.querySelector('svg path')]})()"); check('374 distance: in the gallery under Meters, with a picture', r == ['Distance', 'meter', True], r)
+    await pg.evaluate("document.getElementById('bdTSD').click();document.getElementById('bdAdd').click();document.getElementById('bdTSD').click();document.getElementById('bdAdd').click()"); r = await pg.evaluate("[JSON.stringify(__t.C.board.filter(x=>x.k==='sd').map(x=>[x.sf,x.st,x.bz,x.fw])),document.getElementById('bdNote').textContent]"); check('374 distance: added once, 15 cm, 5 cm, buzz on, Follow my hand off', r == ['[[15,5,1,null]]', 'The board already has a Distance widget.'], r)
+    await pg.evaluate("__t.dsSheet(__t.C.board.find(x=>x.k==='sd'))"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate("[[...document.querySelectorAll('.ds-sh .c3-w')].map(e=>[e.querySelector('p').textContent,[...e.querySelectorAll('button')].map(b=>b.textContent).join(),e.querySelector('[aria-pressed=true]').textContent]),[...document.querySelectorAll('.ds-sh .c3-s')].map(e=>[e.querySelector('b').textContent,e.querySelector('small').textContent,e.getAttribute('aria-checked')])]")
+    check('374 distance: the sheet of the sketch, word for word', r == [[['Slow down from', 'Off,10 cm,15 cm,20 cm', '15 cm'], ['Stop at', 'Off,3 cm,5 cm,8 cm', '5 cm']], [['Buzz faster when closer', 'The phone buzzes, so you can watch the model', 'true'], ['Follow my hand', 'Keeps 10 cm away: forward when you move off, back when you come close', 'false']]], r)
+    for s in ('.c3-w:nth-child(1) button:nth-child(4)', '.c3-w:nth-child(2) button:nth-child(1)', '.c3-s:nth-child(3)', '.c3-s:nth-child(4)'): await press372(pg, finger, '.ds-sh ' + s)
+    await press372(pg, finger, '.ds-sh .win-x'); r = await pg.evaluate("JSON.stringify((x=>[x.sf,x.st,x.bz,x.fw])(__t.C.board.find(x=>x.k==='sd')))"); check('374 distance: every choice counts', r == '[20,0,null,1]', r); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); check('374 distance: kept after a restart', await pg.evaluate("(x=>JSON.stringify([x.sf,x.st,x.bz,x.fw]))(__t.C.board.find(x=>x.k==='sd'))") == '[20,0,null,1]')
+    await pg.evaluate(LEGO374 + "__hi[0].dev[3]=0;__hi[0].sen[3]=null;mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')"); await pg.wait_for_timeout(1200); await pg.evaluate("__t.rt.t[0]=80;__t.rt.t[1]=80"); await pg.wait_for_timeout(600)
+    r = await pg.evaluate("[document.querySelector('.dsw em').textContent,Math.round(__t.rt.o[0])]"); check('374 distance: a hub without the sensor drives as always', r[0] == 'No sensor yet' and r[1] >= 75, r); await clean374(pg, ctx, 'distance settings', '')
+
+
+async def t_b374_follow(b):
+    """Follow my hand: starts only with a tap on the widget, keeps 10 cm, and every other touch, E-Stop, a lost reading or another page ends it with the wheels at 0."""
+    bd = [dict(x) for x in DB374]; bd[1]['fw'] = 1; ctx, pg, finger = await open374(b, 393, 873, bd, hubT=(25, 6, 6), before=LEGO374); N = "[!!__t.ds().fol,__t.rt.t[0],__t.rt.t[1]]"
+    async def far(mm, ms=400): await pg.evaluate("mm=>{__hi[0].sen[3]=mm===null?null:[3,mm]}", mm); await pg.wait_for_timeout(ms); return await pg.evaluate(N)
+    r = await far(200); check('374 follow: nothing moves before the tap', r == [False, 0, 0], r); await press372(pg, finger, '.ds-b'); r = await far(200); check('374 follow: the hand moves off, the model comes after it, gently', r[0] and 20 <= r[1] <= 45 and r[1] == r[2], r)
+    r = await far(100); check('374 follow: at 10 cm it stands still', r == [True, 0, 0], r); r = await far(50); check('374 follow: the hand comes close, it backs up', r[0] and -45 <= r[1] <= -20, r); r = await far(-1); check('374 follow: no hand, no movement', r == [True, 0, 0], r)
+    for name, act in (('another tap on it', None), ('a touch on the joystick', '.pad'), ('E-Stop', '#boardGrid .v2-es button')):
+        if not await pg.evaluate("!!__t.ds().fol"): await press372(pg, finger, '.ds-b')
+        r0 = await far(200); await press372(pg, finger, act or '.ds-b'); r = await pg.evaluate(N); check('374 follow: %s ends it' % name, r0[0] and r0[1] > 0 and r == [False, 0, 0], [r0, r])
+    await press372(pg, finger, '.ds-b'); check('374 follow: not while E-Stop is on', not await pg.evaluate("!!__t.ds().fol")); await press372(pg, finger, '#boardGrid .v2-es button', ms=1300); await pg.evaluate("__t.S.estop&&document.querySelector('#boardGrid .v2-es button').click()"); await pg.wait_for_timeout(300)
+    await press372(pg, finger, '.ds-b'); r0 = await far(200); r = await far(None, 1300); check('374 follow: a lost reading ends it', r0[0] and r == [False, 0, 0], [r0, r]); await far(200); await press372(pg, finger, '.ds-b'); r0 = await far(200); await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300); r = await pg.evaluate(N); check('374 follow: leaving Drive ends it', r0[0] and r == [False, 0, 0], [r0, r])
+    await clean374(pg, ctx, 'follow', '')
