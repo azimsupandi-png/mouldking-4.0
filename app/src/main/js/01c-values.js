@@ -187,7 +187,7 @@
     R.th=R.th.filter(function(t){return !t.dead});R.taps=R.taps.filter(function(t){return !t.dead});R.asks=R.asks.filter(function(t){return !t.dead});
     Object.keys(R.act).forEach(function(c){var a=R.act[c];if(a.th&&a.th.dead&&a.t1!==Infinity) delete R.act[c]});
     R.turns.forEach(function(t){if(t.th.dead&&R.act[t.c]===t.a) delete R.act[t.c]});if(R.say&&R.say.th&&R.say.th.dead) R.say=null}
-  function qOver(R,at){R.end=Math.max(R.end,at);if(!R.th.length&&!R.wh.length) R.done=true}
+  function qOver(R,at){R.end=Math.max(R.end,at);if(!R.th.length&&!R.wh.length&&!pgOn(R)) R.done=true}
   // "stop this script": in an own block only that block ends and its caller goes on
   function qEndRow(R,th){for(var t=th;t;t=t.top?null:t.up) for(var i=t.st.length-1;i>=0;i--) if(t.st[i].ar){
         if(t!==th||t.kids) qKill(R,function(x){return x.up===t&&!x.rc});

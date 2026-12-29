@@ -462,3 +462,48 @@ async def t_b371_double(b):
 async def t_b371_double2(b):
     import asyncio
     await asyncio.gather(b371_double(b, 310, 690, 'light', 'off', 1), b371_double(b, 924, 413, 'dark', 'off', 0), b371_double(b, 413, 924, 'dark', 'on', 0))
+
+
+FOL371 = "{t:'fol',c:0,a:0,p:60}"
+
+
+async def t_b371_follow(b):
+    """the owner: "Ya, terus berjalan": a program whose last block is "follows the phone" goes on until Stop. It ended at once, with 0.0 s on its card. Every other program ends as before."""
+    ctx, pg, finger = await opened(b, 360, 805)
+    await pg.evaluate("""()=>{var s=__t.store,p=JSON.parse(JSON.stringify(s.profiles.find(x=>x.id===s.active)));p.id='mtwo';p.name='Two';p.cfg.seq=[];s.profiles.push(p);window.__m1=s.active;window.__hid=false;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hid});
+      window.__x=0;window.__set=(a,more,subs)=>{__t.stopPlay(true);__t.C.seq=[{id:'a1',name:'Program 1',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:a}].concat(more||[])}}].concat(subs||[]);__t.save();__t.switchProfile(__t.store.active)};
+      window.__tilt=()=>{clearInterval(window.__fi);window.__f0=performance.now();window.__fi=setInterval(()=>{if(!window.__quiet) onTilt(__t.S.play&&performance.now()-__t.S.play.start>150?-__x:0,0,0)},20)};__tilt();mk6Go('drive')}"""); await pg.wait_for_timeout(500)
+    UP = "()=>{__hid=false;__quiet=false;document.dispatchEvent(new Event('visibilitychange'));__t.setEstop(false);if(__t.store.active!==__m1) __t.switchProfile(__m1);if(!__t.S.connected){document.getElementById('hubConn').click();onHubState('ready')}mk6Go('drive')}"
+    NOW = "[!!__t.S.play,__t.rt.t[0]]"
+    async def go(js): await pg.evaluate(UP); await pg.evaluate("__x=0;" + js); await pg.wait_for_timeout(600)
+    async def press():
+        q = await pg.evaluate("()=>{var e=document.querySelector('#quick .qa-t');e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.right-30,r.top+r.height/2]}"); await tap371(pg, finger, *q)
+    # his own program, with his own tap on Quick actions
+    await go("__set([{t:'tzero'},%s])" % FOL371); card = await pg.evaluate("document.querySelector('#quick .qa-t small').textContent"); check('371 the card of such a program does not say 0.0 s', card == '3 blocksRepeats until stopped', card)
+    await press(); await pg.wait_for_timeout(900); a = await pg.evaluate(NOW); await pg.evaluate("__x=20"); await pg.wait_for_timeout(500); r = await pg.evaluate(NOW); await pg.evaluate("__x=-20"); await pg.wait_for_timeout(500); l = await pg.evaluate(NOW); await pg.evaluate("__x=0"); await pg.wait_for_timeout(1500); z = await pg.evaluate(NOW)
+    check('371 last block "follows the phone": it goes on, and the motor follows both ways and back to 0', a == [True, 0] and r[0] and l[0] and r[1] * l[1] < 0 and abs(r[1]) > 20 and z == [True, 0], [a, r, l, z])
+    # every way a running program stops, and nothing starts again by itself
+    bad = []
+    ways = [('a finger on the card', None), ('the hub button', "__t.stopPlay(true)"), ('E-Stop', "__t.setEstop(true)"), ('losing the hub', "onHubState('lost')"), ('Bluetooth off', "onAppEvent('btoff')"), ('the app in the background', "__hid=true;document.dispatchEvent(new Event('visibilitychange'))"), ('changing the model', "__t.switchProfile('mtwo')")]
+    for n, js in ways:
+        await go("__set([%s])" % FOL371); await pg.evaluate("__t.runSeq('a1')"); await pg.wait_for_timeout(350); await pg.evaluate("__x=20"); await pg.wait_for_timeout(500); r0 = await pg.evaluate(NOW)
+        if js: await pg.evaluate("(()=>{" + js + "})()")
+        else: await press()
+        await pg.wait_for_timeout(120); r1 = await pg.evaluate(NOW); await pg.wait_for_timeout(450); r2 = await pg.evaluate("[!!__t.S.play,__t.rt.t[0],__t.rt.o[0]]")
+        if not r0[0] or abs(r0[1]) < 20 or r1 != [False, 0] or r2 != [False, 0, 0]: bad.append([n, r0, r1, r2])
+    check('371 every way to stop ends it at once, motor at 0', not bad, bad)
+    r = await pg.evaluate("(()=>{__t.setEstop(true);__t.runSeq('a1');return !!__t.S.play})()"); check('371 it cannot start under E-Stop', r is False, r)
+    await go("__set([%s])" % FOL371); await pg.evaluate("__t.runSeq('a1')"); await pg.wait_for_timeout(350); await pg.evaluate("__x=20"); await pg.wait_for_timeout(400); await pg.evaluate("__quiet=true"); await pg.wait_for_timeout(1700); r = await pg.evaluate(NOW); check('371 the tilt reading is lost: it stops', r == [False, 0], r)
+    # the play time limit runs out: the motors slow down and the hub is let go, also here
+    await go("__set([%s])" % FOL371); await pg.evaluate("__t.runSeq('a1')"); await pg.wait_for_timeout(350); await pg.evaluate("__x=20"); await pg.wait_for_timeout(400); r0 = await pg.evaluate(NOW); await pg.evaluate("__t.store.prefs.playLim=.005"); await pg.wait_for_timeout(4600); r1 = await pg.evaluate("[!!__t.S.play,__t.rt.o[0],!!__t.S.connected]"); await pg.evaluate("__t.store.prefs.playLim=0"); check('371 the play time limit still stops it', r0[0] and abs(r0[1]) > 20 and r1 == [False, 0, False], [r0, r1])
+    # the editor's Play and Stop
+    await go("__set([%s])" % FOL371); await pg.evaluate("mk6Go('d-seq')"); await pg.wait_for_timeout(300); await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws"); await pg.wait_for_timeout(400); f = await pg.evaluate("document.querySelector('.pge-foot').textContent")
+    async def key(): q = await pg.evaluate("()=>{var r=document.querySelector('.pge-run').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}"); await tap371(pg, finger, *q); await pg.wait_for_timeout(1200)
+    await key(); a = await pg.evaluate(NOW); await key(); z = await pg.evaluate(NOW); check('371 the editor: says that it runs until Stop, Play and Stop work', 'Runs until you tap Stop' in f or 'Phone' in f, f); check('371 the editor: it goes on after Play and ends at Stop', a[0] is True and z == [False, 0], [a, z]); await pg.evaluate("mk6Back()")
+    # the others: how long each runs, as in 370
+    W = "{t:'wait',d:%s}"; sub = "{id:'b2',name:'In',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:[%s]}]}}" % FOL371; bad = []
+    for n, js, sec in (('then wait', "__set([%s,%s])" % (FOL371, W % .6), .6), ('keep last', "__set([%s,{t:'set',c:1,p:50}])" % FOL371, 0), ('stopped', "__set([%s,%s,{t:'stop',c:0}])" % (FOL371, W % .5), .5), ('end the program', "__set([%s,{t:'end'}])" % FOL371, 0), ('in another program', "__set([{t:'prog',id:'b2'}],null,[%s])" % sub, 0),
+                       ('another row stops the motor', "__set([%s],[{x:0,y:300,h:1,s:[%s,{t:'stop',c:-1}]}])" % (FOL371, W % .5), .5), ('turned off', "__set([%s,%s])" % (W % .4, FOL371.replace("{t:", "{off:1,t:")), .4), ('keep only', "__set([{t:'set',c:0,p:50}])", 0)):
+        await go(js); t = await pg.evaluate("()=>new Promise(r=>{var t0=performance.now();__t.runSeq('a1');var i=setInterval(()=>{var d=performance.now()-t0;if(!__t.S.play||d>3000){clearInterval(i);r([!!__t.S.play,d/1000,document.querySelector('#quick .qa-t small').textContent])}},10)})")
+        if t[0] or not sec <= t[1] < sec + .7 or ('Repeats' in t[2] and 'row' not in n): bad.append([n, t])
+    check('371 every other program ends as before', not bad, bad); check('371 follow: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()

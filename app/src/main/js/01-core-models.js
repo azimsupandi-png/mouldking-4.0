@@ -387,7 +387,11 @@ try{
   function pgCount(pg){var n=0;pg.s.forEach(function(k){if(k.q) n++;if(k.q&&k.h!==2) return;if(k.h) n++;pgEach(k.s,function(q){n++;pgXs(q,function(){n++})})});return n}
   function pgChans(pg){var o=[];pgMain(pg).forEach(function(k){pgEach(k.s,function(q){(q.j?q.j.map(function(e){return e[0]}):q.t==='cm'||q.t==='deg'?(C.cmr?C.cmr.j.map(function(e){return e[0]}):[]):[q.c]).forEach(function(c){if(c>=0&&o.indexOf(c)<0) o.push(c)})})});return o.sort(function(a,b){return a-b})}
   // how long it takes: {s seconds, inf runs until stopped, v depends on something: w = '' sensor, tap, motor, when}
-  function pgLen(pg,mem){
+  // build 371 (Azim: "Ya, terus berjalan"): a row under "when tapped" whose last block is "follows the phone" goes on until Stop, as long as a motor follows.
+  // Every other program ends as before, also one that follows the phone and then does something else last. In a program that another one runs, this does not count.
+  function pgStays(pg){return pgTaps(pg).some(function(k){return k.s[k.s.length-1].t==='fol'})}
+  function pgOn(R){return R.stay&&Object.keys(R.act).some(function(c){return R.act[c].fol!=null})}
+  function pgLen(pg,mem,sub){
     mem=mem||{};var W='',ends=0,ww=function(w){if(!W||w==='tap') W=w};
     var seq=function(l){var r={s:0,inf:false,v:false};l.forEach(function(q){var a=one(q);r.s+=a.s;r.inf=r.inf||a.inf;r.v=r.v||a.v});return r};
     var one=function(q){var a,b;
@@ -403,7 +407,7 @@ try{
       if(q.t==='ru'){a=seq(q.s);ww(q.q&&q.q.k==='cnt'?'count':'sensor');return {s:0,inf:a.inf,v:true}}
       if(q.t==='until'||q.t==='tap'||q.t==='turn'||q.t==='vturn'){ww(q.t==='tap'?'tap':q.t!=='until'?'motor':q.q&&q.q.k==='cnt'?'count':'sensor');return {s:0,inf:false,v:true}}
       if(q.t==='prog'){var u=pgBy(q.id);if(!u) return {s:0,inf:false,v:false};
-        if(!mem[q.id]){mem[q.id]={s:0,inf:false,v:false};var z=pgLen({s:pgTaps(pgOf(u))},mem);mem[q.id]={s:z.s/(u.speed||1),inf:z.inf,v:z.v,w:z.w,e:z.e}}
+        if(!mem[q.id]){mem[q.id]={s:0,inf:false,v:false};var z=pgLen({s:pgTaps(pgOf(u))},mem,true);mem[q.id]={s:z.s/(u.speed||1),inf:z.inf,v:z.v,w:z.w,e:z.e}}
         if(mem[q.id].e) ends+=2;
         if(mem[q.id].v) ww(mem[q.id].w||'sensor');return mem[q.id]}
       if(q.t==='rep'){a=seq(q.s);return {s:a.s*q.n,inf:a.inf,v:a.v}}
@@ -414,7 +418,7 @@ try{
       return {s:0,inf:false,v:false}};
     var m={s:0,inf:false,v:false};pgMain(pg).forEach(function(k){if(k.h===4) return;var a=seq(k.s);if(k.h===3){m.v=true;W=W||'values';return}m.s=Math.max(m.s,a.s);m.inf=m.inf||a.inf;m.v=m.v||a.v;if(k.h===2) m.on=m.inf=true});m.s=pgR2(m.s);m.w=m.on?'when':W==='sensor'?'':W;m.e=ends>0;
     // an "end the program" that is not simply the last block: it can end at any moment
-    var top=pgMain(pg);if(ends&&!(ends===1&&top.length===1&&!m.on&&top[0].s[top[0].s.length-1].t==='end')){m.v=true;m.inf=false;m.w='end'}return m}
+    var top=pgMain(pg);if(ends&&!(ends===1&&top.length===1&&!m.on&&top[0].s[top[0].s.length-1].t==='end')){m.v=true;m.inf=false;m.w='end'}else if(!sub&&pgStays(pg)) m.inf=true;return m}
   function pgLenTx(q){var l=pgLen(pgOf(q),{_sp:q.speed||1}),s=l.s/(q.speed||1);return l.w==='end'?'Until a block ends it':l.w==='when'?'Listens until stopped':l.inf?'Repeats until stopped':l.v?(l.w==='tap'?'Waits for your tap':l.w==='motor'?'Depends on the motor':l.w==='count'?'Depends on the count':l.w==='rnd'?'Different each time':l.w==='values'?'Depends on the values':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first':'Depends on the sensor'):s<60?r1(s).toFixed(1)+' s':fmtTime(s*1000)}
   // channels i and j trade places in a program too
   function pgSwap(pg,f){var c=function(q){if(q&&q.c>=0) q.c=f(q.c);if(q&&q.j) q.j.forEach(function(e){e[0]=f(e[0])})};pg.s.forEach(function(k){pgXd(k.q,c);pgEach(k.s,function(q){c(q);pgXs(q,c)})})}
@@ -436,7 +440,7 @@ try{
     // the programs it runs, as they are now, each at its own speed
     var sub=function(p){pgMain(p).forEach(function(k){pgEach(k.s,function(q){if(q.t!=='prog'||R.sub[q.id]) return;var u=pgBy(q.id);if(!u) return;var c=JSON.parse(JSON.stringify(pgOf(u))),v=u.speed||1;R.sub[q.id]=c;if(pgCounts(c)) R.uc=true;pgMain(c).forEach(function(y){if(y.h===4) R.df[y.id]=y});['va','li'].forEach(function(z){(c[z]||[]).forEach(function(n){var l=R.vn[z.charAt(0)];if(l.indexOf(n)<0) l.push(n)})});
       if(v!==1) pgMain(c).forEach(function(y){pgEach(y.s,function(z){if(z.w) z.sp=v;if(z.d) z.d/=v;if(z.u) z.u/=v;if(z.k) z.k=[z.k[0]/v,z.k[1]/v]})});sub(c)})})};sub(pg);
-    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;R.sn=nd.sn;R.tn=nd.tn;R.pad=nd.pad;R.pn=nd.pn;
+    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;R.sn=nd.sn;R.tn=nd.tn;R.pad=nd.pad;R.pn=nd.pn;R.stay=pgStays(pg);
     return R}
   // build 347: what a program listens to: phone tilt, and [kind, channel] for every LEGO sensor block that can run
   // build 350: also in the programs it runs; why = something that must be put right first (id = the program itself)
@@ -537,7 +541,7 @@ try{
     if(!f){R.th.splice(R.th.indexOf(th),1);
       if(th.wh&&!th.up) th.wh.busy=false;
       if(th.up){th.up.next=Math.max(th.up.next,th.at);if(!--th.up.kids) th.up.at=th.up.next}
-      else{R.end=Math.max(R.end,th.at);if(!R.th.length&&!R.wh.length) R.done=true}
+      else{R.end=Math.max(R.end,th.at);if(!R.th.length&&!R.wh.length&&!pgOn(R)) R.done=true}
       return}
     if(f.i>=f.l.length){
       if(f.k==='for'){if(th.at-f.t0<1e-9){th.at+=0.05*R.sp;th.leaf=null}f.t0=th.at;f.i=0;f.n++;return}

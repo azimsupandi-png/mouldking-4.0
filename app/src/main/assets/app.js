@@ -387,7 +387,11 @@ try{
   function pgCount(pg){var n=0;pg.s.forEach(function(k){if(k.q) n++;if(k.q&&k.h!==2) return;if(k.h) n++;pgEach(k.s,function(q){n++;pgXs(q,function(){n++})})});return n}
   function pgChans(pg){var o=[];pgMain(pg).forEach(function(k){pgEach(k.s,function(q){(q.j?q.j.map(function(e){return e[0]}):q.t==='cm'||q.t==='deg'?(C.cmr?C.cmr.j.map(function(e){return e[0]}):[]):[q.c]).forEach(function(c){if(c>=0&&o.indexOf(c)<0) o.push(c)})})});return o.sort(function(a,b){return a-b})}
   // how long it takes: {s seconds, inf runs until stopped, v depends on something: w = '' sensor, tap, motor, when}
-  function pgLen(pg,mem){
+  // build 371 (Azim: "Ya, terus berjalan"): a row under "when tapped" whose last block is "follows the phone" goes on until Stop, as long as a motor follows.
+  // Every other program ends as before, also one that follows the phone and then does something else last. In a program that another one runs, this does not count.
+  function pgStays(pg){return pgTaps(pg).some(function(k){return k.s[k.s.length-1].t==='fol'})}
+  function pgOn(R){return R.stay&&Object.keys(R.act).some(function(c){return R.act[c].fol!=null})}
+  function pgLen(pg,mem,sub){
     mem=mem||{};var W='',ends=0,ww=function(w){if(!W||w==='tap') W=w};
     var seq=function(l){var r={s:0,inf:false,v:false};l.forEach(function(q){var a=one(q);r.s+=a.s;r.inf=r.inf||a.inf;r.v=r.v||a.v});return r};
     var one=function(q){var a,b;
@@ -403,7 +407,7 @@ try{
       if(q.t==='ru'){a=seq(q.s);ww(q.q&&q.q.k==='cnt'?'count':'sensor');return {s:0,inf:a.inf,v:true}}
       if(q.t==='until'||q.t==='tap'||q.t==='turn'||q.t==='vturn'){ww(q.t==='tap'?'tap':q.t!=='until'?'motor':q.q&&q.q.k==='cnt'?'count':'sensor');return {s:0,inf:false,v:true}}
       if(q.t==='prog'){var u=pgBy(q.id);if(!u) return {s:0,inf:false,v:false};
-        if(!mem[q.id]){mem[q.id]={s:0,inf:false,v:false};var z=pgLen({s:pgTaps(pgOf(u))},mem);mem[q.id]={s:z.s/(u.speed||1),inf:z.inf,v:z.v,w:z.w,e:z.e}}
+        if(!mem[q.id]){mem[q.id]={s:0,inf:false,v:false};var z=pgLen({s:pgTaps(pgOf(u))},mem,true);mem[q.id]={s:z.s/(u.speed||1),inf:z.inf,v:z.v,w:z.w,e:z.e}}
         if(mem[q.id].e) ends+=2;
         if(mem[q.id].v) ww(mem[q.id].w||'sensor');return mem[q.id]}
       if(q.t==='rep'){a=seq(q.s);return {s:a.s*q.n,inf:a.inf,v:a.v}}
@@ -414,7 +418,7 @@ try{
       return {s:0,inf:false,v:false}};
     var m={s:0,inf:false,v:false};pgMain(pg).forEach(function(k){if(k.h===4) return;var a=seq(k.s);if(k.h===3){m.v=true;W=W||'values';return}m.s=Math.max(m.s,a.s);m.inf=m.inf||a.inf;m.v=m.v||a.v;if(k.h===2) m.on=m.inf=true});m.s=pgR2(m.s);m.w=m.on?'when':W==='sensor'?'':W;m.e=ends>0;
     // an "end the program" that is not simply the last block: it can end at any moment
-    var top=pgMain(pg);if(ends&&!(ends===1&&top.length===1&&!m.on&&top[0].s[top[0].s.length-1].t==='end')){m.v=true;m.inf=false;m.w='end'}return m}
+    var top=pgMain(pg);if(ends&&!(ends===1&&top.length===1&&!m.on&&top[0].s[top[0].s.length-1].t==='end')){m.v=true;m.inf=false;m.w='end'}else if(!sub&&pgStays(pg)) m.inf=true;return m}
   function pgLenTx(q){var l=pgLen(pgOf(q),{_sp:q.speed||1}),s=l.s/(q.speed||1);return l.w==='end'?'Until a block ends it':l.w==='when'?'Listens until stopped':l.inf?'Repeats until stopped':l.v?(l.w==='tap'?'Waits for your tap':l.w==='motor'?'Depends on the motor':l.w==='count'?'Depends on the count':l.w==='rnd'?'Different each time':l.w==='values'?'Depends on the values':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first':'Depends on the sensor'):s<60?r1(s).toFixed(1)+' s':fmtTime(s*1000)}
   // channels i and j trade places in a program too
   function pgSwap(pg,f){var c=function(q){if(q&&q.c>=0) q.c=f(q.c);if(q&&q.j) q.j.forEach(function(e){e[0]=f(e[0])})};pg.s.forEach(function(k){pgXd(k.q,c);pgEach(k.s,function(q){c(q);pgXs(q,c)})})}
@@ -436,7 +440,7 @@ try{
     // the programs it runs, as they are now, each at its own speed
     var sub=function(p){pgMain(p).forEach(function(k){pgEach(k.s,function(q){if(q.t!=='prog'||R.sub[q.id]) return;var u=pgBy(q.id);if(!u) return;var c=JSON.parse(JSON.stringify(pgOf(u))),v=u.speed||1;R.sub[q.id]=c;if(pgCounts(c)) R.uc=true;pgMain(c).forEach(function(y){if(y.h===4) R.df[y.id]=y});['va','li'].forEach(function(z){(c[z]||[]).forEach(function(n){var l=R.vn[z.charAt(0)];if(l.indexOf(n)<0) l.push(n)})});
       if(v!==1) pgMain(c).forEach(function(y){pgEach(y.s,function(z){if(z.w) z.sp=v;if(z.d) z.d/=v;if(z.u) z.u/=v;if(z.k) z.k=[z.k[0]/v,z.k[1]/v]})});sub(c)})})};sub(pg);
-    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;R.sn=nd.sn;R.tn=nd.tn;R.pad=nd.pad;R.pn=nd.pn;
+    var nd=pgNeeds(pg);R.tilt=nd.tilt;R.sen=nd.sen;R.sn=nd.sn;R.tn=nd.tn;R.pad=nd.pad;R.pn=nd.pn;R.stay=pgStays(pg);
     return R}
   // build 347: what a program listens to: phone tilt, and [kind, channel] for every LEGO sensor block that can run
   // build 350: also in the programs it runs; why = something that must be put right first (id = the program itself)
@@ -537,7 +541,7 @@ try{
     if(!f){R.th.splice(R.th.indexOf(th),1);
       if(th.wh&&!th.up) th.wh.busy=false;
       if(th.up){th.up.next=Math.max(th.up.next,th.at);if(!--th.up.kids) th.up.at=th.up.next}
-      else{R.end=Math.max(R.end,th.at);if(!R.th.length&&!R.wh.length) R.done=true}
+      else{R.end=Math.max(R.end,th.at);if(!R.th.length&&!R.wh.length&&!pgOn(R)) R.done=true}
       return}
     if(f.i>=f.l.length){
       if(f.k==='for'){if(th.at-f.t0<1e-9){th.at+=0.05*R.sp;th.leaf=null}f.t0=th.at;f.i=0;f.n++;return}
@@ -1523,7 +1527,7 @@ try{
     R.th=R.th.filter(function(t){return !t.dead});R.taps=R.taps.filter(function(t){return !t.dead});R.asks=R.asks.filter(function(t){return !t.dead});
     Object.keys(R.act).forEach(function(c){var a=R.act[c];if(a.th&&a.th.dead&&a.t1!==Infinity) delete R.act[c]});
     R.turns.forEach(function(t){if(t.th.dead&&R.act[t.c]===t.a) delete R.act[t.c]});if(R.say&&R.say.th&&R.say.th.dead) R.say=null}
-  function qOver(R,at){R.end=Math.max(R.end,at);if(!R.th.length&&!R.wh.length) R.done=true}
+  function qOver(R,at){R.end=Math.max(R.end,at);if(!R.th.length&&!R.wh.length&&!pgOn(R)) R.done=true}
   // "stop this script": in an own block only that block ends and its caller goes on
   function qEndRow(R,th){for(var t=th;t;t=t.top?null:t.up) for(var i=t.st.length-1;i>=0;i--) if(t.st[i].ar){
         if(t!==th||t.kids) qKill(R,function(x){return x.up===t&&!x.rc});
@@ -6172,7 +6176,7 @@ try{
     p_untl:function(v,A,q,c){return {n:'until, or after a time',w:'Waits until something happens, but not for ever.',h:[c?'The program waits here until '+c+'.':'Put a sensor block in it first. Without one the program does not start.','If that has not happened after '+v.D+', it stops waiting.','What a keep block turned on stays on while it waits.','Either way, the next block starts.'],e:'keep A1 60%, until D1 under 10 cm or after 5 s, stop all motors.',d:pgiNeed([q.q])}},
     p_end:function(){return {n:'end the program',w:'Ends the whole program at once.',h:['Every motor stops and every light goes off.','All other rows and \u201cwhen\u201d blocks end too.','In a program that another one runs, both programs end.','No block can follow it.'],e:'when tilts back, end the program.',d:PGI_ANY}},
     p_wrnd:function(v,A,q){return {n:'random wait',w:'Waits a different time each time.',h:['The app picks a time between '+Math.min(q.d,q.u)+' s and '+Math.max(q.d,q.u)+' s, new every time.','The program waits that long. What a keep block turned on stays on.','You see the time under the blocks while no motor runs.','Then the next block starts.'],e:'repeat until stopped: F1 blink 1 s, wait 1 s to 5 s.',d:PGI_ANY}},
-    p_fol:function(v,A,q){return {n:'follow the phone',w:'You steer one motor by tilting the phone.',h:['How you hold the phone when you tap Play counts as level: '+A+' stands still.',(q.a?'Tilt forward and it runs forward. Tilt back and it runs backward.':'Tilt right and it runs forward. Tilt left and it runs backward.')+' The more you tilt, the faster, up to '+v.P+'.','Full speed comes at '+MIC_FULL+'\u00b0. The next block starts straight away.','It goes on until a stop block, another block for '+A.split(' ')[0]+', or the end of the program.','If the tilt reading is lost, the program stops.'],e:'C1 follows the phone, wait for tap, stop all motors.',d:PGI_TL}},
+    p_fol:function(v,A,q){return {n:'follow the phone',w:'You steer one motor by tilting the phone.',h:['How you hold the phone when you tap Play counts as level: '+A+' stands still.',(q.a?'Tilt forward and it runs forward. Tilt back and it runs backward.':'Tilt right and it runs forward. Tilt left and it runs backward.')+' The more you tilt, the faster, up to '+v.P+'.','Full speed comes at '+MIC_FULL+'\u00b0. The next block starts straight away.','It goes on until a stop block, another block for '+A.split(' ')[0]+', or the end of the program. As the last block it goes on until you tap Stop.','If the tilt reading is lost, the program stops.'],e:'C1 follows the phone, wait for tap, stop all motors.',d:PGI_TL}},
     p_tap:function(v){return {n:'wait for tap',w:'Waits until you tap Continue.',h:['A bar shows \u201c'+v.T+'\u201d with Continue and a red Stop.','The program waits as long as you like. What a keep block turned on stays on.','Tap Continue and the next block starts.'],e:'drive to the bricks, wait for tap, lift the arm.',d:PGI_ANY}},
     p_prog:function(v,A,q){return {n:'run a program',w:'Runs another of your programs as one block.',h:[q.id&&pgBy(q.id)?'It runs all of \u201c'+v.Q+'\u201d, at that program\'s own speed.':'Choose a program in it first. Without one this program does not start.','When that program is finished, the next block starts.','Its \u201cwhen\u201d blocks listen only while it runs.','An \u201cend the program\u201d in it ends this program too.','A program cannot run itself.'],e:'run Dig and dump, F1 blink 2 s, run Dig and dump.',d:'What the chosen program needs.'}},
     p_rep:function(v,A,q){return {n:'repeat',w:'Repeats the blocks inside it a set number of times.',h:['The blocks inside run from top to bottom.','They do that '+q.n+(q.n===1?' time.':' times.'),'Then the block under it starts.'],e:'repeat 3 times: A1 60% 2 s, A1 -60% 2 s.',d:PGI_ANY}},
@@ -14086,7 +14090,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:371,items:[["fix","Programs: Open blocks always opens the block editor. After Info was tapped on a block in the list, just above the groups, the editor could stay shut until the app was closed."],["fix","Programs: the words stay inside their blocks with Text size Small, and the blocks are no longer too wide with Large."],["new","Programs: tap twice on an empty spot of the canvas to see the whole program. Tap twice again to zoom in where your finger is."]]},
+    {b:371,items:[["fix","Programs: Open blocks always opens the block editor. After Info was tapped on a block in the list, just above the groups, the editor could stay shut until the app was closed."],["fix","Programs: the words stay inside their blocks with Text size Small, and the blocks are no longer too wide with Large."],["new","Programs: tap twice on an empty spot of the canvas to see the whole program. Tap twice again to zoom in where your finger is."],["better","Programs: a program whose last block is \u201cfollows the phone\u201d goes on until you tap Stop. Before, it ended at once."]]},
     {b:370,items:[["better","Light theme: every other page is now as easy to read as Programs. Dark words on light cards in the top bar, the windows of the widgets, What\u2019s new, the menus, Home, Tests, Hub wiring, Record & replay, Link diagnostics, Gamepad, Tilt steering, Channels & motors, Model settings, Limits, Backup, Settings and New model. Everything stays in its place, and the Dark theme and the sideways board look as before."],["fix","Programs: the open list of blocks no longer shows a grey scroll line of its own. Swipe to scroll the list, as before."]]},
     {b:369,items:[["fix","Safety score: Turn on beside Daily play time limit opens the Safety page and shows the Play time limit row. Before, it opened the main Settings page, where that row is not shown."],["fix","Programs: the two grey lines on the canvas of the block editor are gone. Swipe to move the blocks, as before. The canvas also takes its full height again after the phone\u2019s own bars come and go."],["fix","Programs in the Light theme: a swipe on the empty canvas moves the blocks again. In build 368 it did nothing."]]},
     {b:368,items:[["fix","My models with Animations Off: the cards wear the same silver ring, and the model in use the same red metal ring, as with Animations On. Before, the old cards came back."],["new","Programs in the Light theme: the list, the settings and the block editor are light too, so every name and title is easy to read. The Dark theme looks as before."],["fix","Tilt steering: Set centre is right in every hold. A centre set upright, or on its side in build 367, gave full steering as soon as you held the joystick with the phone sideways. A centre kept by build 367 with the phone on its side is forgotten: set it once more."],["fix","Tilt steering: with the phone on its side, the needle on the page now shows what the board will do. In build 367 it said 100% left."],["fix","Tilt drive, and the tilt blocks of a program, with the phone held sideways: forward now drives forward and right turns right. Before, sideways was the wrong way round; upright was always right. If you had reversed a motor in Tilt setting because of this, set it back."],["fix","The screen is held upright only while the Tilt steering page is open. In build 367 it was also held while you touched a tilt control and while a program that reads the tilt ran. That is gone."]]},
