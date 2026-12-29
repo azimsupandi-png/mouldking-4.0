@@ -12,6 +12,16 @@
    "news": "Programs: the search button keeps one place",
    "why": "Only the build number on Settings > Help & about, 372 now 373; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
+  },
+  {
+   "news": "Programs: the search button keeps one place",
+   "why": "The button gone from the corner of the canvas and standing in the bar (about 4,100 px dark, 5,200 px light); a larger difference still counts",
+   "match": "^LOOK \\| d-seq > .* \\| [345]\\d\\d\\d px differ"
+  },
+  {
+   "news": "Programs: the search button keeps one place",
+   "why": "A finger finds the button in the bar, and empty canvas where it stood",
+   "match": "^TAP \\| d-seq > .* \\| (nothing now button\\.pge-find\\[Search the blocks\\]|button\\.pge-find\\[Search the blocks\\] now nothing)"
   }
  ],
  "retired": [
