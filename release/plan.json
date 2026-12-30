@@ -15,6 +15,11 @@
    "news": "Programs: the block editor has a new layout",
    "why": "Only the build number on Settings > Help & about, 374 now 375; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
+  },
+  {
+   "news": "Programs: the block editor has a new layout",
+   "why": "The programming screen itself, opened in the three ways there are, and what opens on it. The trial 52736194852 found 600 differences, every one of them on this screen; no other page differed",
+   "match": "^(LOOK|TAP|SCROLL) \\| d-seq > (#seqBlocks\\[Open blocks\\]|button\\.sq-add\\[\\+ Add blocks\\]|#seqNew\\[\\+ New\\] > button\\.pk-it\\[Blank program\\])"
   }
  ],
  "retired": [
@@ -81,6 +86,16 @@
   {
    "match": "^test t_b371_follow$",
    "why": "The line that says it runs until Stop stands under the name",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b372_button$",
+   "why": "It looks for the search button by the old name of the bar, and counted blocks that now lie behind the groups. One place, on nothing, reached by a finger: asked for as before",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_bug373_place$",
+   "why": "Upright the groups, Fit and Search become the bin while a block is in the hand, as drawn in picture 3 of the sketch, so the button is away for that moment. At every other moment its place is one and the same, as before",
    "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
   }
  ],

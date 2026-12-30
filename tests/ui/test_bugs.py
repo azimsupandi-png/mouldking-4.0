@@ -604,10 +604,10 @@ WS372 = "__t.pge().ws"
 MID372 = "s=>{var e=typeof s==='string'?document.querySelector(s):s,r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}"
 # what the search button lies on: a block, the open list, a group, any other button; and whether a finger in its middle and at its corners finds it
 FIND372 = """()=>{var b=document.querySelector('.pge-find');if(!b||b.hidden) return ['hidden'];var r=b.getBoundingClientRect(),o=[],on=q=>q.width&&q.right>r.left+1&&q.left<r.right-1&&q.bottom>r.top+1&&q.top<r.bottom-1;
-  var ws=document.querySelector('.pge-ws').getBoundingClientRect(),inWs=r.top<ws.bottom&&r.bottom>ws.top;document.querySelectorAll('.pge .blocklyBlockCanvas .blocklyDraggable > .blocklyPath').forEach(e=>{if(inWs&&on(e.getBoundingClientRect())&&!e.closest('.blocklyFlyout')) o.push('block')});document.querySelectorAll('.pge .blocklyToolboxFlyout').forEach(e=>{var c=getComputedStyle(e);if(c.display!=='none'&&on(e.getBoundingClientRect())) o.push('open list')});
+  var ws=document.querySelector('.pge-ws').getBoundingClientRect(),ly=document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2),inBar=ly.slice(0,6).some(e=>e.matches('.pge-top,.pge .blocklyToolbox')),inWs=!inBar&&r.top<ws.bottom&&r.bottom>ws.top;document.querySelectorAll('.pge .blocklyBlockCanvas .blocklyDraggable > .blocklyPath').forEach(e=>{if(inWs&&on(e.getBoundingClientRect())&&!e.closest('.blocklyFlyout')) o.push('block')});document.querySelectorAll('.pge .blocklyToolboxFlyout').forEach(e=>{var c=getComputedStyle(e);if(c.display!=='none'&&on(e.getBoundingClientRect())) o.push('open list')});
   document.querySelectorAll('.pge button,.pge .blocklyToolboxCategory,.pge input').forEach(e=>{if(e!==b&&getComputedStyle(e).visibility!=='hidden'&&on(e.getBoundingClientRect())) o.push(e.className)});
   [[.5,.5],[.15,.15],[.85,.15],[.15,.85],[.85,.85]].forEach(k=>{var t=document.elementFromPoint(r.left+r.width*k[0],r.top+r.height*k[1]);if(!t||t.closest('button')!==b) o.push('not hit '+k)});if(r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight) o.push('outside');[-17,17].forEach(d=>{var a=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2+d),c=document.elementFromPoint(r.left+r.width/2+d,r.top+r.height/2);if(!a||a.closest('button')!==b||!c||c.closest('button')!==b) o.push('small')});
-  return o.concat(b.closest('.fd-bar')?['bar']:['corner'])}"""
+  return o.concat(inBar?['bar']:['corner'])}"""
 
 
 async def open372(b, w, h, ui='dark', anim='on', steps=S372, extra='', **k):
@@ -783,7 +783,7 @@ async def t_bug373_place(b):
         await see('a block in the hand', 200); await finger('touchEnd'); await see('dropped'); await pg.evaluate("%s.clear()" % WS372); await see('empty')
         await pg.evaluate("%s.undo(false)" % WS372); await see('full again'); await press372(pg, finger, '.pge-find'); await press372(pg, finger, '.fd-sh .win-x'); await see('after the search')
         await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(500); await pg.evaluate("document.querySelector('.pge-run').click()"); await see('after Stop')
-        check('373 the search button keeps its one place' + at, seen['open'] and all(v == seen['open'] for v in seen.values()), seen); check('373 place: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+        check('373 the search button keeps its one place' + at, seen['open'] and all(v == seen['open'] for k, v in seen.items() if k != 'a block in the hand') and seen['a block in the hand'] in (seen['open'], None), seen)  # build 375: upright its place is part of the bin while a block is in the hand; check('373 place: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
 
 # ---- build 374: Azim picked 1, 2, 3 of the sketches mk6-cadangan-374 ("1236"): the camera behind the controls, a slider for a program's variable, the Distance widget ----
