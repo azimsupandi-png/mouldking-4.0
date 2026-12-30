@@ -24,7 +24,7 @@
     if(k==='xy') return L?[12,14]:[16,16];
     if(k==='cam') return L?[22,14]:[24,14];
     if(k==='hl') return L?[10,12]:[14,12]; // build 280: tilt meter (LEGO Technic hub)
-    if(k==='sd') return L?[10,12]:[14,12]; // build 374: Distance (LEGO colour & distance sensor)
+    if(k==='di') return L?[10,12]:[14,12]; // build 374: Distance (LEGO colour & distance sensor)
     if(k==='vs') return L?[14,6]:[14,12]; // build 374: slider of a program's variable
     if(k==='rk') return L?[10,12]:[14,12]; // build 295: Real speed (pro sketch 6)
     if(k==='pv') return L?[22,14]:[24,14]; // build 164: practice view, same size as the camera
@@ -372,7 +372,7 @@
   function bdChans(){var u={};C.board.forEach(function(o){['c','c2','c3','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u[o[k]]=1});if(Array.isArray(o.t)) o.t.forEach(function(z){u[z.c]=1})});return u}
   function bdDup(it){
     if(it.k==='e'){toast('There is only one emergency stop.');return}
-    if(it.k==='sd'||it.k==='vs'){toast(it.k==='sd'?'The board already has a Distance widget.':'This variable already has its slider.');return}
+    if(it.k==='di'||it.k==='vs'){toast(it.k==='di'?'The board already has a Distance widget.':'This variable already has its slider.');return}
     var q=C.board.indexOf(it);if(q<0) return;
     var cp=JSON.parse(JSON.stringify(it));Object.keys(cp).forEach(function(k){if(k.charAt(0)==='_') delete cp[k]});
     delete cp.g;delete cp.gp;delete cp.lbl;
@@ -577,7 +577,7 @@
     },!it.hold]);
     if(it.k==='d') defs.push(['\u2699','Joystick settings',function(){jcShow(it)}]);
     if(it.k==='tl') defs.push(['\u223F','Edit timeline',function(){tlEdit(it)}]);
-    if(it.k==='sd') defs.push(['\u2699','Distance settings',function(){dsSheet(it)}]);
+    if(it.k==='di') defs.push(['\u2699','Distance settings',function(){dsSheet(it)}]);
     if(it.k==='vs') defs.push(['\u2699','Slider settings',function(){vsSheet(it.q,it.n)}]);
     if(it.k==='pg') defs.push(['\u2699','Choose program',function(){pgtPick(it)}]);
     if(dashOn()&&it[DG.k]) defs.push(['\u25A3','Match size',function(){matchStart(it)}]);
@@ -1524,7 +1524,7 @@
         bdHead(el,'Camera \u00b7 '+(it.src==='wifi'?'WiFi':it.fr?'front':'rear'),it,false);
         var cch=el.querySelector('.bdw-h .bdw-chip');if(cch&&chRoles(it).length){cch.classList.remove('bdw-ico');cch.removeAttribute('role');cch.textContent='CAM';cch.classList.add('camchip')}
         camBuild(el,it);
-      }else if(it.k==='sd'){
+      }else if(it.k==='di'){
         // build 374: distance of the LEGO sensor, with its slow-down and stop
         w.x4=dsBuild(el,it);
       }else if(it.k==='vs'){
@@ -2478,7 +2478,7 @@
   $('#bdAdd').addEventListener('click',function(){
     if(C.board.length>=16){bdNote.textContent='The board is full (16 controls).';return}
     var v=bdSel.map(function(s){return s.value});
-    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rk'&&bdK!=='sd'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&bdK!=='pg'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
+    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rk'&&bdK!=='di'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&bdK!=='pg'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
     var ww=bdWideChk.checked?2:1, m=bdMode.value==='tank'?'tank':'axis', n=v.map(function(x){return Math.round(+x)});
     var hd=!bdSpring.checked;
     if(bdK==='w'){
@@ -2523,7 +2523,7 @@
     else if(bdK==='z') C.board.push({k:'z',w:ww,a:15});
     else if(bdK==='pv') C.board.push({k:'pv',w:2});
     else if(bdK==='hl') C.board.push({k:'hl',w:ww});
-    else if(bdK==='sd'){if(dsIt()){bdNote.textContent='The board already has a Distance widget.';return}C.board.push({k:'sd',w:ww,sf:15,st:5,bz:1})}
+    else if(bdK==='di'){if(dsIt()){bdNote.textContent='The board already has a Distance widget.';return}C.board.push({k:'di',w:ww,sf:15,st:5,bz:1})}
     else if(bdK==='rk') C.board.push({k:'rk',w:ww});
     else if(bdK==='pg'){var npg={k:'pg',w:ww,q:pgtFree()};C.board.push(npg);if(C.seq.length>1) setTimeout(function(){if(C.board.indexOf(npg)>=0) pgtPick(npg)},350)}
     else if(bdK==='ps') C.board.push({k:'ps',w:ww,hd:500,md:0,o0:1,o1:1,o2:1,o3:1,o4:1,o5:1});

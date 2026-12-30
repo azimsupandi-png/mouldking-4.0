@@ -21,7 +21,13 @@
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "match": "^test t_twelve$",
+   "why": "It counts the cards in the widget gallery: 43 became 44 with Distance, and Meters shows 12. Everything else in the test is the same",
+   "yes": "Dec 30: \"1236\", his answer to the question under the sketches mk6-cadangan-374: Nombor mana yang patut saya bina selepas 373? Boleh pilih lebih daripada satu. (1 camera behind the controls, 2 slider for a program, 3 distance widget)"
+  }
+ ],
  "not_checked": [
   "Kamera WiFi sebenar di belakang kawalan: kelancaran gambar dan kesan pada bateri telefon. Ujian menggunakan gambar contoh, bukan strim sebenar",
   "Jika strim kamera membeku tanpa terputus, gambar terakhir kekal di skrin, sama seperti widget Camera sebelum ini",

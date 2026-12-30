@@ -684,7 +684,7 @@ try{
     if(!g.every(function(q){return isFinite(q)})||g[0]<0||g[1]<0||g[2]<mn[0]||g[3]<mn[1]||g[0]+g[2]>gx||g[1]+g[3]>gy) return null;
     return g;
   }
-  var DMIN={sd:[8,10],vs:[8,5],cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],pg:[8,9],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
+  var DMIN={di:[8,10],vs:[8,5],cam:[16,12],xf:[10,10],xy:[10,10],pv:[12,8],ax:[8,8],sw:[10,10],tl:[12,10],pg:[8,9],lx:[8,5],rs:[8,8],st:[8,8],lv:[6,12],dp:[10,10],s:[12,6],j:[10,12],d:[20,12],m:[12,6],l:[6,6],t:[6,6],b:[6,6],e:[6,6],g:[12,6],z:[8,6],n:[8,8],w:[12,6],a:[10,6],y:[12,8],f:[10,8],i:[6,10],k:[12,8],ps:[8,9],wn:[12,10],dm:[8,10],pd:[12,10],jg:[14,6]};
   function ci(v,lo,hi,def){v=Math.round(+v);return (v>=lo&&v<=hi)?v:def}
   // build 316: Mi Stick setting (Up, Down, Left, Right to motor A and B), the official app's Rover values by default
   // build 317: a third value per direction for the servo (-1 left, 1 right, 0 off); the car setting turns it left and right
@@ -858,8 +858,8 @@ try{
         }
       }else if(x.k==='pv'){
         out.push({k:'pv',w:2});
-      }else if(x.k==='sd'||x.k==='vs'){
-        var x4=clean374(x,w);if(x4&&!(x.k==='sd'&&out.some(function(o){return o.k==='sd'}))) out.push(x4);
+      }else if(x.k==='di'||x.k==='vs'){
+        var x4=clean374(x,w);if(x4&&!(x.k==='di'&&out.some(function(o){return o.k==='di'}))) out.push(x4);
       }else if(x.k==='hl'||x.k==='rk'){
         out.push({k:x.k,w:w});
       }else if(x.k==='z'){
@@ -876,7 +876,7 @@ try{
         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
         if(it0.k==='s'){if([0,1,3].indexOf(x.det)>=0) it0.det=x.det;if(x.dts===0||x.dts===2) it0.dts=x.dts}
         if(g1) it0.g=g1;
-        if(['e','z','pv','hl','rk','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl','pg','sd','vs'].indexOf(it0.k)<0){
+        if(['e','z','pv','hl','rk','a','l','j','d','w','f','i','k','rs','dp','ps','lx','tl','pg','di','vs'].indexOf(it0.k)<0){
           if(x.inv===1||x.inv===true) it0.inv=1;
           var cp0=Math.round(+x.cap);if(cp0>=10&&cp0<100) it0.cap=cp0;
           if(it0.k==='s'){var sn0=Math.round(+x.snap);if([5,10,25].indexOf(sn0)>=0) it0.snap=sn0}
@@ -5361,7 +5361,7 @@ try{
   var bdSel=[$('#bdTarget'),$('#bdTarget2'),$('#bdTarget3'),$('#bdTarget4')];
   var bdFields=[$('#bdF1'),$('#bdF2'),$('#bdF3'),$('#bdF4')], bdLbl=[$('#bdL1'),$('#bdL2'),$('#bdL3'),$('#bdL4')];
   var bdModeF=$('#bdFM'), bdMode=$('#bdMode'), bdWideChk=$('#bdWideChk'), bdSpring=$('#bdSpring'), bdSpringL=$('#bdSpringL');
-  var bdTypes=[['cam',$('#bdTCAM')],['pv',$('#bdTPV')],['hl',$('#bdTHL')],['rk',$('#bdTRK')],['sd',$('#bdTSD')],['sw',$('#bdTSW')],['wn',$('#bdTWN')],['dm',$('#bdTDM')],['pd',$('#bdTPD')],['jg',$('#bdTJG')],['tl',$('#bdTTL')],['pg',$('#bdTPG')],['s',$('#bdTS')],['j',$('#bdTJ')],['d',$('#bdTD')],['m',$('#bdTM')],['l',$('#bdTL')],['t',$('#bdTT')],['b',$('#bdTB')],['a',$('#bdTA')],['y',$('#bdTY')],['f',$('#bdTF')],['f',$('#bdTFN')],['lx',$('#bdTXmx')],['lx',$('#bdTXeq')],['lx',$('#bdTXts')],['lx',$('#bdTXgi')],['lx',$('#bdTXlp')],['lx',$('#bdTXtk')],['i',$('#bdTI')],['k',$('#bdTK')],['n',$('#bdTN')],['rs',$('#bdTRS')],['g',$('#bdTG')],['st',$('#bdTST')],['lv',$('#bdTLV')],['dp',$('#bdTDP')],['xy',$('#bdTXY')],['xf',$('#bdTXF')],['ro',$('#bdTRO')],['ax',$('#bdTAX')],['z',$('#bdTZ')],['e',$('#bdTE')],['ps',$('#bdTPS')]];
+  var bdTypes=[['cam',$('#bdTCAM')],['pv',$('#bdTPV')],['hl',$('#bdTHL')],['rk',$('#bdTRK')],['di',$('#bdTDIS')],['sw',$('#bdTSW')],['wn',$('#bdTWN')],['dm',$('#bdTDM')],['pd',$('#bdTPD')],['jg',$('#bdTJG')],['tl',$('#bdTTL')],['pg',$('#bdTPG')],['s',$('#bdTS')],['j',$('#bdTJ')],['d',$('#bdTD')],['m',$('#bdTM')],['l',$('#bdTL')],['t',$('#bdTT')],['b',$('#bdTB')],['a',$('#bdTA')],['y',$('#bdTY')],['f',$('#bdTF')],['f',$('#bdTFN')],['lx',$('#bdTXmx')],['lx',$('#bdTXeq')],['lx',$('#bdTXts')],['lx',$('#bdTXgi')],['lx',$('#bdTXlp')],['lx',$('#bdTXtk')],['i',$('#bdTI')],['k',$('#bdTK')],['n',$('#bdTN')],['rs',$('#bdTRS')],['g',$('#bdTG')],['st',$('#bdTST')],['lv',$('#bdTLV')],['dp',$('#bdTDP')],['xy',$('#bdTXY')],['xf',$('#bdTXF')],['ro',$('#bdTRO')],['ax',$('#bdTAX')],['z',$('#bdTZ')],['e',$('#bdTE')],['ps',$('#bdTPS')]];
   var bdRat=(typeof document.querySelectorAll==='function')?[].slice.call(document.querySelectorAll('.bdRat')):[$('.bdRat'),$('.bdRat'),$('.bdRat'),$('.bdRat')], bdMixRow=$('#bdMixRow');
   bdRat.forEach(function(sel){[100,75,50,25,-25,-50,-75,-100].forEach(function(v){bdOpt(sel,String(v),(v>0?'+':'')+v+'%')});sel.value='100'});
   var BPRE={bdTFN:{nd:1},bdTXmx:{t:'mx'},bdTXeq:{t:'eq'},bdTXts:{t:'ts'},bdTXgi:{t:'gi'},bdTXlp:{t:'lp'},bdTXtk:{t:'tk'}}, bdBtn=null, bdK='s', bdEditing=false, bdPick=null, bdPickAt=0, bdW=[], dashAdd=false;
@@ -5369,7 +5369,7 @@ try{
   function bdFill(){
     if(!bdSel[0]) return;
     var chans=activeIdx(), tank=bdMode.value==='tank';
-    var n=(bdK==='e'||bdK==='dm'||bdK==='z'||bdK==='pv'||bdK==='hl'||bdK==='rk'||bdK==='sd'||bdK==='rs'||bdK==='ps'||bdK==='tl'||bdK==='pg')?0:(bdK==='j'||bdK==='w'||bdK==='dp'||bdK==='xy'||bdK==='xf'||bdK==='cam')?2:(bdK==='d'||bdK==='m'?4:1);
+    var n=(bdK==='e'||bdK==='dm'||bdK==='z'||bdK==='pv'||bdK==='hl'||bdK==='rk'||bdK==='di'||bdK==='rs'||bdK==='ps'||bdK==='tl'||bdK==='pg')?0:(bdK==='j'||bdK==='w'||bdK==='dp'||bdK==='xy'||bdK==='xf'||bdK==='cam')?2:(bdK==='d'||bdK==='m'?4:1);
     var L=bdK==='w'?['Output A','Output B']:bdK==='cam'?['Speed (bar & number)','Steering (path lines)']:bdK==='xy'?['X (left / right)','Y (up / down)']:bdK==='xf'?['Left side','Right side']:bdK==='ro'||bdK==='ax'?['Channel']:bdK==='sw'?['Swing channel']:bdK==='wn'?['Winch channel']:bdK==='pd'?['Drive channel']:bdK==='jg'?['Channel']:(bdK==='l'||bdK==='t'||bdK==='b'||bdK==='g'||bdK==='st'||bdK==='lv'||bdK==='n'||bdK==='a'||bdK==='y'||bdK==='f'||bdK==='i'||bdK==='k')?[bdK==='l'?'Light channel':'Channel']:bdK==='m'?['Channel 1','Channel 2','Channel 3','Channel 4']:((bdK==='s')?['Channel']:
       (bdK==='dp'?(tank?['Left motor','Right motor']:['Drive','Steer']):
       (bdK==='j'?(tank?['Left motor','Right motor']:['Drive','Steer']):
@@ -7191,10 +7191,10 @@ try{
   function vsRename(a,b){var q=PGE.q&&PGE.q.id;PGE.hv=(PGE.hv||[]).map(function(x){return x===a?b:x});var l=vsOf(q,a);l.forEach(function(o){o.n=b});if(l.length){save();syncBoard()}}
   function vsDrop(n){var q=PGE.q&&PGE.q.id;PGE.hv=(PGE.hv||[]).filter(function(x){return x!==n});if(vsOf(q,n).length){C.board=C.board.filter(function(o){return !(o.k==='vs'&&o.q===q&&o.n===n)});save();syncBoard()}}
 
-  // ---- 3 · the Distance widget: what the LEGO colour & distance sensor sees in front of the model. {k:'sd', sf slow from cm, st stop at cm, bz buzz, fw follow} ----
+  // ---- 3 · the Distance widget: what the LEGO colour & distance sensor sees in front of the model. {k:'di', sf slow from cm, st stop at cm, bz buzz, fw follow} ----
   // It slows only motors that drive the model forward (as the joystick of the board drives it); back and turning on the spot stay free.
   var DS={f:1,ch:{},j:null,jAt:0,seen:false,mm:null,lost:0,fwd:0,bz:0,fol:null,w:null,why:''};
-  function dsIt(){for(var i=0;i<C.board.length;i++) if(C.board[i].k==='sd') return C.board[i];return null}
+  function dsIt(){for(var i=0;i<C.board.length;i++) if(C.board[i].k==='di') return C.board[i];return null}
   function dsPort(){var p=lgSenPorts(),q=p.filter(function(i){var d=lgOf(i),t=d&&Array.isArray(d.dev)?d.dev[i%PER]:0;return t===37||t===62});return q.length?q[0]:p.length?p[0]:-1}
   function dsNeed(){return !!(C&&C.board&&S.connected&&dsIt())}
   // the reading in mm, -1 = nothing within reach, null = no reading
@@ -7244,7 +7244,7 @@ try{
     s.sw('Buzz faster when closer','The phone buzzes, so you can watch the model',it.bz,function(on){if(on) it.bz=1;else delete it.bz;ok()});
     s.sw('Follow my hand','Keeps 10 cm away: forward when you move off, back when you come close',it.fw,function(on){if(on) it.fw=1;else delete it.fw;dsFolEnd('');ok();if(on) toast('Tap Done, then tap the Distance widget to start and stop following.',4500)})}
   setInterval(function(){if(!C||!C.board) return;var it=dsIt(),n=performance.now();if(it){if(DS.fol) dsFolStep(it,n);dsBuzz(it,n);dsPaint()}else if(DS.fol) dsFolEnd('');bdW.forEach(function(w){if(w.it&&w.it.k==='vs'&&w.x4) vsPaint(w.x4)})},50);
-  function clean374(x,w){if(x.k==='sd'){var o={k:'sd',w:w,sf:[0,10,15,20].indexOf(+x.sf)>=0?+x.sf:15,st:[0,3,5,8].indexOf(+x.st)>=0?+x.st:5};if(x.bz===1) o.bz=1;if(x.fw===1) o.fw=1;return o}
+  function clean374(x,w){if(x.k==='di'){var o={k:'di',w:w,sf:[0,10,15,20].indexOf(+x.sf)>=0?+x.sf:15,st:[0,3,5,8].indexOf(+x.st)>=0?+x.st:5};if(x.bz===1) o.bz=1;if(x.fw===1) o.fw=1;return o}
     if(typeof x.q!=='string'||!/^[\w-]{1,40}$/.test(x.q)||typeof x.n!=='string') return null;var n=qName(x.n);if(!n) return null;
     var v={k:'vs',w:w,q:x.q,n:n,a:x.a===-100?-100:0,b:[10,50,100].indexOf(x.b)>=0?x.b:100};if(x.kp===1){v.kp=1;if(typeof x.v==='number'&&isFinite(x.v)) v.v=Math.round(Math.max(v.a,Math.min(v.b,x.v)))}return v}
   /* ---------- Build 251: six new board widgets ----------
@@ -7819,7 +7819,7 @@ try{
     if(k==='xy') return L?[12,14]:[16,16];
     if(k==='cam') return L?[22,14]:[24,14];
     if(k==='hl') return L?[10,12]:[14,12]; // build 280: tilt meter (LEGO Technic hub)
-    if(k==='sd') return L?[10,12]:[14,12]; // build 374: Distance (LEGO colour & distance sensor)
+    if(k==='di') return L?[10,12]:[14,12]; // build 374: Distance (LEGO colour & distance sensor)
     if(k==='vs') return L?[14,6]:[14,12]; // build 374: slider of a program's variable
     if(k==='rk') return L?[10,12]:[14,12]; // build 295: Real speed (pro sketch 6)
     if(k==='pv') return L?[22,14]:[24,14]; // build 164: practice view, same size as the camera
@@ -8167,7 +8167,7 @@ try{
   function bdChans(){var u={};C.board.forEach(function(o){['c','c2','c3','d','e','f','pc'].forEach(function(k){if(typeof o[k]==='number'&&o[k]>=0) u[o[k]]=1});if(Array.isArray(o.t)) o.t.forEach(function(z){u[z.c]=1})});return u}
   function bdDup(it){
     if(it.k==='e'){toast('There is only one emergency stop.');return}
-    if(it.k==='sd'||it.k==='vs'){toast(it.k==='sd'?'The board already has a Distance widget.':'This variable already has its slider.');return}
+    if(it.k==='di'||it.k==='vs'){toast(it.k==='di'?'The board already has a Distance widget.':'This variable already has its slider.');return}
     var q=C.board.indexOf(it);if(q<0) return;
     var cp=JSON.parse(JSON.stringify(it));Object.keys(cp).forEach(function(k){if(k.charAt(0)==='_') delete cp[k]});
     delete cp.g;delete cp.gp;delete cp.lbl;
@@ -8372,7 +8372,7 @@ try{
     },!it.hold]);
     if(it.k==='d') defs.push(['\u2699','Joystick settings',function(){jcShow(it)}]);
     if(it.k==='tl') defs.push(['\u223F','Edit timeline',function(){tlEdit(it)}]);
-    if(it.k==='sd') defs.push(['\u2699','Distance settings',function(){dsSheet(it)}]);
+    if(it.k==='di') defs.push(['\u2699','Distance settings',function(){dsSheet(it)}]);
     if(it.k==='vs') defs.push(['\u2699','Slider settings',function(){vsSheet(it.q,it.n)}]);
     if(it.k==='pg') defs.push(['\u2699','Choose program',function(){pgtPick(it)}]);
     if(dashOn()&&it[DG.k]) defs.push(['\u25A3','Match size',function(){matchStart(it)}]);
@@ -9319,7 +9319,7 @@ try{
         bdHead(el,'Camera \u00b7 '+(it.src==='wifi'?'WiFi':it.fr?'front':'rear'),it,false);
         var cch=el.querySelector('.bdw-h .bdw-chip');if(cch&&chRoles(it).length){cch.classList.remove('bdw-ico');cch.removeAttribute('role');cch.textContent='CAM';cch.classList.add('camchip')}
         camBuild(el,it);
-      }else if(it.k==='sd'){
+      }else if(it.k==='di'){
         // build 374: distance of the LEGO sensor, with its slow-down and stop
         w.x4=dsBuild(el,it);
       }else if(it.k==='vs'){
@@ -10273,7 +10273,7 @@ try{
   $('#bdAdd').addEventListener('click',function(){
     if(C.board.length>=16){bdNote.textContent='The board is full (16 controls).';return}
     var v=bdSel.map(function(s){return s.value});
-    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rk'&&bdK!=='sd'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&bdK!=='pg'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
+    if(!v[0]&&bdK!=='e'&&bdK!=='dm'&&bdK!=='z'&&bdK!=='pv'&&bdK!=='hl'&&bdK!=='rk'&&bdK!=='di'&&bdK!=='rs'&&bdK!=='ps'&&bdK!=='tl'&&bdK!=='pg'&&!(bdK==='lx'&&bdPre().t==='tk')){bdNote.textContent='Nothing to add.';return}
     var ww=bdWideChk.checked?2:1, m=bdMode.value==='tank'?'tank':'axis', n=v.map(function(x){return Math.round(+x)});
     var hd=!bdSpring.checked;
     if(bdK==='w'){
@@ -10318,7 +10318,7 @@ try{
     else if(bdK==='z') C.board.push({k:'z',w:ww,a:15});
     else if(bdK==='pv') C.board.push({k:'pv',w:2});
     else if(bdK==='hl') C.board.push({k:'hl',w:ww});
-    else if(bdK==='sd'){if(dsIt()){bdNote.textContent='The board already has a Distance widget.';return}C.board.push({k:'sd',w:ww,sf:15,st:5,bz:1})}
+    else if(bdK==='di'){if(dsIt()){bdNote.textContent='The board already has a Distance widget.';return}C.board.push({k:'di',w:ww,sf:15,st:5,bz:1})}
     else if(bdK==='rk') C.board.push({k:'rk',w:ww});
     else if(bdK==='pg'){var npg={k:'pg',w:ww,q:pgtFree()};C.board.push(npg);if(C.seq.length>1) setTimeout(function(){if(C.board.indexOf(npg)>=0) pgtPick(npg)},350)}
     else if(bdK==='ps') C.board.push({k:'ps',w:ww,hd:500,md:0,o0:1,o1:1,o2:1,o3:1,o4:1,o5:1});
@@ -14322,7 +14322,7 @@ return API;
     pick()}
 
   // ---- 8 · earlier boards ----
-  var HBN={sd:'Distance',vs:'Program slider',pg:'Program',e:'E-Stop',cam:'Camera',dm:'Safety hold',ds:'Dial selector',tm:'Session timer',pv:'Practice view',tl:'Timeline'};
+  var HBN={di:'Distance',vs:'Program slider',pg:'Program',e:'E-Stop',cam:'Camera',dm:'Safety hold',ds:'Dial selector',tm:'Session timer',pv:'Practice view',tl:'Timeline'};
   function hbNames(b){return (b||[]).map(function(it){return it.lbl||HBN[it.k]||CHKN[it.k]||'a widget'})}
   function hbDiff(a,b){a=hbNames(a);hbNames(b).forEach(function(n){var i=a.indexOf(n);if(i>=0) a.splice(i,1)});return a}
   // what this board does not have yet, or still had, next to the one after it
@@ -14774,8 +14774,8 @@ return API;
   // ---- 10 · Widget gallery: picture cards with categories instead of a list of names ----
   (function(){
     var box=document.querySelector('#bdEditor .bd-types');if(!box) return;
-    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTSD:'sd',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTPG:'pg',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
-    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','pg','sw','wn','pd','jg'],light:['l','t','b'],meter:['cam','pv','hl','rk','sd','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
+    var K={bdTPV:'pv',bdTHL:'hl',bdTRK:'rk',bdTDIS:'di',bdTS:'s',bdTJ:'j',bdTD:'d',bdTM:'m',bdTL:'l',bdTT:'t',bdTB:'b',bdTA:'a',bdTY:'y',bdTF:'f',bdTFN:'fn',bdTI:'i',bdTXmx:'xmx',bdTXeq:'xeq',bdTXts:'xts',bdTXgi:'xgi',bdTXlp:'xlp',bdTXtk:'xtk',bdTK:'k',bdTN:'n',bdTRS:'rs',bdTG:'g',bdTST:'st',bdTLV:'lv',bdTDP:'dp',bdTZ:'z',bdTE:'e',bdTPS:'ps',bdTXY:'xy',bdTCAM:'cam',bdTXF:'xf',bdTRO:'ro',bdTAX:'ax',bdTSW:'sw',bdTTL:'tl',bdTPG:'pg',bdTWN:'wn',bdTDM:'dm',bdTPD:'pd',bdTJG:'jg'};
+    var CAT={drive:['s','j','d','m','st','dp','n','g','lv','rs','y','xy','xf','tl','pg','sw','wn','pd','jg'],light:['l','t','b'],meter:['cam','pv','hl','rk','di','f','fn','i','k','z','ro','ax'],led:['xmx','xeq','xts','xgi','xlp','xtk'],safe:['e','dm','ps','a']};
     box.classList.add('v2-gal2');
     Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
       var k=K[b.id];if(!k) return;b.setAttribute('data-cat',Object.keys(CAT).filter(function(c){return CAT[c].indexOf(k)>=0})[0]||'drive');
@@ -14836,7 +14836,7 @@ return API;
       case 'pg': o='<circle cx="24" cy="12" r="9.5" fill="#f2b600" stroke="#0d1015" stroke-width="1.4"/><path d="M21 7.4v9.2l7.4-4.6z" fill="#141414"/>';break;
       case 'hl': o='<rect x="10" y="3" width="28" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 16h20" stroke="#5a6270" stroke-width=".8"/><path d="M15 14l18 -4" stroke="#ffc400" stroke-width="1.4"/><circle cx="24" cy="12" r="2" fill="#ffc400"/>';break;
       case 'rk': o='<path d="M11 18a13 13 0 0 1 26 0" fill="none" stroke="#3a414c" stroke-width="3"/><path d="M11 18a13 13 0 0 1 9-12.4" fill="none" stroke="#1D9E75" stroke-width="3"/><path d="M20 5.6a13 13 0 0 1 8 0" fill="none" stroke="#EF9F27" stroke-width="3"/><path d="M24 18l-5-8" stroke="#ffc400" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="18" r="2" fill="#ffd84a"/>';break;
-      case 'sd': [[9,R],[13.5,O],[18,G]].forEach(function(q){var x=q[0]*Math.sin(.72),y=q[0]*Math.cos(.72);o+='<path d="M'+(24-x).toFixed(1)+' '+(21-y).toFixed(1)+'A'+q[0]+' '+q[0]+' 0 0 1 '+(24+x).toFixed(1)+' '+(21-y).toFixed(1)+'" fill="none" stroke="'+q[1]+'" stroke-width="2.6" stroke-linecap="round"/>'});o+='<rect x="19" y="16.5" width="10" height="6" rx="2" fill="#3a414d" stroke="#8a93a0" stroke-width=".5"/><circle cx="22" cy="18.6" r="1" fill="'+Y+'"/><circle cx="26" cy="18.6" r="1" fill="'+Y+'"/>';break;
+      case 'di': [[9,R],[13.5,O],[18,G]].forEach(function(q){var x=q[0]*Math.sin(.72),y=q[0]*Math.cos(.72);o+='<path d="M'+(24-x).toFixed(1)+' '+(21-y).toFixed(1)+'A'+q[0]+' '+q[0]+' 0 0 1 '+(24+x).toFixed(1)+' '+(21-y).toFixed(1)+'" fill="none" stroke="'+q[1]+'" stroke-width="2.6" stroke-linecap="round"/>'});o+='<rect x="19" y="16.5" width="10" height="6" rx="2" fill="#3a414d" stroke="#8a93a0" stroke-width=".5"/><circle cx="22" cy="18.6" r="1" fill="'+Y+'"/><circle cx="26" cy="18.6" r="1" fill="'+Y+'"/>';break;
       case 'pv': o='<rect x="6" y="3" width="36" height="18" rx="3" fill="#0b0d11" stroke="#5a6270"/><path d="M14 17q6-10 14-6" fill="none" stroke="#ffd84a" stroke-width="1" stroke-dasharray="1.5 2"/><rect x="27" y="7" width="9" height="5" rx="1.5" fill="#ffc400" transform="rotate(-20 31 9)"/>';break;
       case 'z': o='<text x="24" y="15.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#e8e8ea">12:30</text>';break;
       case 'wn': o='<rect x="8" y="9" width="12" height="7" rx="1.5" fill="#c79a2c"/><path d="M10 9v7M13 9v7M16 9v7" stroke="rgba(0,0,0,.35)" stroke-width=".7"/><path d="M20 9.5 L31 4" stroke="#e8e8ea" stroke-width=".8"/><circle cx="32" cy="4" r="1.8" fill="#2a303b" stroke="#8a93a0" stroke-width=".6"/><path d="M33.6 4v11" stroke="#e8e8ea" stroke-width=".8"/><path d="M33.6 15v2a1.6 1.6 0 1 1-1.6 1.6" fill="none" stroke="'+Y+'" stroke-width="1"/>'+pill(37,15,9,6,'42',D,Y);break;

@@ -64,10 +64,10 @@
   function vsRename(a,b){var q=PGE.q&&PGE.q.id;PGE.hv=(PGE.hv||[]).map(function(x){return x===a?b:x});var l=vsOf(q,a);l.forEach(function(o){o.n=b});if(l.length){save();syncBoard()}}
   function vsDrop(n){var q=PGE.q&&PGE.q.id;PGE.hv=(PGE.hv||[]).filter(function(x){return x!==n});if(vsOf(q,n).length){C.board=C.board.filter(function(o){return !(o.k==='vs'&&o.q===q&&o.n===n)});save();syncBoard()}}
 
-  // ---- 3 · the Distance widget: what the LEGO colour & distance sensor sees in front of the model. {k:'sd', sf slow from cm, st stop at cm, bz buzz, fw follow} ----
+  // ---- 3 · the Distance widget: what the LEGO colour & distance sensor sees in front of the model. {k:'di', sf slow from cm, st stop at cm, bz buzz, fw follow} ----
   // It slows only motors that drive the model forward (as the joystick of the board drives it); back and turning on the spot stay free.
   var DS={f:1,ch:{},j:null,jAt:0,seen:false,mm:null,lost:0,fwd:0,bz:0,fol:null,w:null,why:''};
-  function dsIt(){for(var i=0;i<C.board.length;i++) if(C.board[i].k==='sd') return C.board[i];return null}
+  function dsIt(){for(var i=0;i<C.board.length;i++) if(C.board[i].k==='di') return C.board[i];return null}
   function dsPort(){var p=lgSenPorts(),q=p.filter(function(i){var d=lgOf(i),t=d&&Array.isArray(d.dev)?d.dev[i%PER]:0;return t===37||t===62});return q.length?q[0]:p.length?p[0]:-1}
   function dsNeed(){return !!(C&&C.board&&S.connected&&dsIt())}
   // the reading in mm, -1 = nothing within reach, null = no reading
@@ -117,6 +117,6 @@
     s.sw('Buzz faster when closer','The phone buzzes, so you can watch the model',it.bz,function(on){if(on) it.bz=1;else delete it.bz;ok()});
     s.sw('Follow my hand','Keeps 10 cm away: forward when you move off, back when you come close',it.fw,function(on){if(on) it.fw=1;else delete it.fw;dsFolEnd('');ok();if(on) toast('Tap Done, then tap the Distance widget to start and stop following.',4500)})}
   setInterval(function(){if(!C||!C.board) return;var it=dsIt(),n=performance.now();if(it){if(DS.fol) dsFolStep(it,n);dsBuzz(it,n);dsPaint()}else if(DS.fol) dsFolEnd('');bdW.forEach(function(w){if(w.it&&w.it.k==='vs'&&w.x4) vsPaint(w.x4)})},50);
-  function clean374(x,w){if(x.k==='sd'){var o={k:'sd',w:w,sf:[0,10,15,20].indexOf(+x.sf)>=0?+x.sf:15,st:[0,3,5,8].indexOf(+x.st)>=0?+x.st:5};if(x.bz===1) o.bz=1;if(x.fw===1) o.fw=1;return o}
+  function clean374(x,w){if(x.k==='di'){var o={k:'di',w:w,sf:[0,10,15,20].indexOf(+x.sf)>=0?+x.sf:15,st:[0,3,5,8].indexOf(+x.st)>=0?+x.st:5};if(x.bz===1) o.bz=1;if(x.fw===1) o.fw=1;return o}
     if(typeof x.q!=='string'||!/^[\w-]{1,40}$/.test(x.q)||typeof x.n!=='string') return null;var n=qName(x.n);if(!n) return null;
     var v={k:'vs',w:w,q:x.q,n:n,a:x.a===-100?-100:0,b:[10,50,100].indexOf(x.b)>=0?x.b:100};if(x.kp===1){v.kp=1;if(typeof x.v==='number'&&isFinite(x.v)) v.v=Math.round(Math.max(v.a,Math.min(v.b,x.v)))}return v}
