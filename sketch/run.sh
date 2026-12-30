@@ -1,3 +1,4 @@
-# Build 370: one touch test again, and Record & replay next to the sketch
-git worktree add -f /tmp/old 16cf4d9 >/dev/null 2>&1; mkdir -p /tmp/out/final; export OLD=/tmp/old MODE=spec OUTD=/tmp/out/final Q=88 PAR=2; S="python sketch/light/scenes.py"
-(MK6_PAR=1 python tests/ui/gate_ui.py --only t_b370_touch2 > /tmp/t1.txt 2>&1) & ($S oppo light lego rec,recmenu,rec2,recplay,new; $S redmi light mk rec,recplay; ANIM=off $S oppo light mi rec) & wait; cat /tmp/t1.txt; rm -f /tmp/out/final/*-sketch.jpg; python sketch/light/send.py
+# Pictures of build 374 for a study (editor and widget list, upright and sideways); prints them in the log, publishes nothing
+export NODE_PATH=/tmp/nm/node_modules; mkdir -p /tmp/nm /tmp/out; V=$(python -c "import importlib.metadata as m;print(m.version('playwright'))")
+(cd /tmp/nm && npm i --silent playwright@$V >/dev/null 2>&1 || npm i --silent playwright >/dev/null 2>&1; npx playwright install chromium >/dev/null 2>&1)
+node sketch/study375.js; for f in /tmp/out/*.jpg; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
