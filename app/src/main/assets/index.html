@@ -2505,7 +2505,7 @@ html.dash .pvx{aspect-ratio:auto;flex:1;min-height:0}
 /* ===== build 346 · Programs: block editor (look "Butang timbul"), number sheet, Program tile ===== */
 html.pge-open .toast{z-index:9700}
 /* the screen of the editor itself is build 375's: one grid, .pgl; its rules stand together below */
-.pge{position:fixed;inset:0;z-index:9000;color:#e8e8ea;font-family:var(--f-body)}
+.pge{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9000;color:#e8e8ea;font-family:var(--f-body)}
 .pge *{box-sizing:border-box}
 .pge .ic,.pgn .ic,.pgt .ic,.bdw-h .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pge-ib{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;background:#1b2028;border:1px solid #2e3440;color:#cfd3da;padding:0;position:relative}
@@ -2556,9 +2556,9 @@ html[data-ui=light] .cp-r>.ic{stroke:#5F6875}html[data-ui=light] .cp-b{backgroun
 .pgi{overflow:hidden}.pgi-b{overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#d5d9df;font-size:15px;line-height:1.45}
 .pgi-b p{margin:0 2px 10px}.pgi-b h4{margin:14px 2px 6px;color:#ffd84a;font:700 13px var(--f-body);letter-spacing:.02em}
 .pgi-b ol{margin:0 0 4px;padding:0 2px 0 26px}.pgi-b li{margin:0 0 6px}.pgi-b li::marker{color:#ffd84a;font-weight:700}
-.pgi-p.pge{position:relative;inset:auto;z-index:auto;display:flex;justify-content:center;align-items:center;padding:12px;margin:0 0 12px;border-radius:14px;background:#10141a;border:1px solid #2b313c}
+.pgi-p.pge{position:relative;top:auto;right:auto;bottom:auto;left:auto;z-index:auto;display:flex;justify-content:center;align-items:center;padding:12px;margin:0 0 12px;border-radius:14px;background:#10141a;border:1px solid #2b313c}
 .pgi-p .injectionDiv{position:static;width:auto;height:auto;overflow:visible;display:block;max-width:100%}.pgi-p svg.blocklySvg{position:static;display:block;background:none;max-width:100%;pointer-events:none;cursor:default}
-.pgi-x.pge{position:relative;inset:auto;z-index:auto;display:block;padding:10px 8px;margin:0 0 12px;border-radius:14px;background:#10141a;border:1px solid #2b313c;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.pgi-x.pge{position:relative;top:auto;right:auto;bottom:auto;left:auto;z-index:auto;display:block;padding:10px 8px;margin:0 0 12px;border-radius:14px;background:#10141a;border:1px solid #2b313c;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 .pgi-x .injectionDiv{position:static;width:max-content;height:auto;overflow:visible;display:block}.pgi-x svg.blocklySvg{position:static;display:block;background:none;pointer-events:none;cursor:default}
 .pgi-x .injectionDiv,.pgi-x .injectionDiv *,.pgi-p .injectionDiv,.pgi-p .injectionDiv *{touch-action:pan-x pan-y!important}
 .pgi .pgn-ok{margin-top:12px;flex:none}
@@ -2570,18 +2570,18 @@ html[data-ui=light] .cp-r>.ic{stroke:#5F6875}html[data-ui=light] .cp-b{backgroun
    Places and sizes come from js/03bi-layout375.js (--g-*): bar = its lower edge, row = a cell of the grid, x = where the canvas starts, sx = where the bar starts,
    by and cw = top and cell width of the grid upright. Bars, list and canvas are three greys with a hairline between them; only Play is a filled key. */
 .pge.pgl{--bar:#171c24;--pan:#1d232c;--can:#0e1217;--ln:#2b333f;--tx:#eef0f4;--mu:#a9b1bd;--dis:#5f6978;--sel:#2a323e;--ok:#3ecf9b;--no:#ff8a88;background:var(--can)}
-.pgl-safe{position:absolute;inset:0;box-sizing:border-box;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.pge-ws{position:absolute;inset:0;overflow:hidden}
+.pgl-safe{position:absolute;top:0;right:0;bottom:0;left:0;box-sizing:border-box;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.pge-ws{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
 .pge.pgl .blocklySvg{background:none!important}
-.pge-wait{margin:0;position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:14px}
-.pgl :is(button,.blocklyToolboxCategory){-webkit-tap-highlight-color:transparent}
+.pge-wait{margin:0;position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:var(--mu);font-size:14px}
+.pgl button,.pgl .blocklyToolboxCategory{-webkit-tap-highlight-color:transparent}
 /* the bar */
 .pge-top{position:absolute;z-index:75;left:0;right:0;top:0;height:var(--g-bar,52px);display:flex;align-items:center;padding:env(safe-area-inset-top) calc(8px + env(safe-area-inset-right)) 0 0;background:var(--bar);border-bottom:1px solid var(--ln)}
 .pge.land .pge-top{left:var(--g-sx,64px)}
 .pge-top .pge-ib,.pge-find{width:48px;height:100%;border:0;border-radius:0;background:none;color:var(--tx);padding:0;display:grid;place-items:center;flex:none;position:relative}
 .pge-top .pge-ib::after{display:none}
 .pge-top .pge-ib:disabled{color:var(--dis)}.pge-top .pge-ib:not(:disabled):active,.pge-find:active{background:var(--sel)}
-.pgl :is(.pge-ib,.pge-find) .ic{width:21px;height:21px}
+.pgl .pge-ib .ic,.pgl .pge-find .ic{width:21px;height:21px}
 .pge.on .pge-ur{display:none}
 .pgl-nm{flex:1 1 0;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:0 8px 0 2px;cursor:text}
 .pge-nm{width:100%;height:20px;border:0;border-radius:0;background:none;padding:0;font:700 15px/20px var(--f-body);color:var(--tx);text-overflow:ellipsis;outline:none}
@@ -2590,24 +2590,24 @@ html[data-ui=light] .cp-r>.ic{stroke:#5F6875}html[data-ui=light] .cp-b{backgroun
 .pge.on:not(.land):not(.va) .pgl-t1{display:block}.pge.on:not(.land):not(.va) .pge-nm{display:none}
 .pge-ti{display:flex;align-items:center;gap:0 12px;height:16px;font:500 12px/16px var(--f-body);color:var(--mu);white-space:nowrap;overflow:hidden}
 .pge-ti>span:not(.pge-c){min-width:0;overflow:hidden;text-overflow:ellipsis}.pge-ti b{color:var(--tx);font-weight:600}
-.pge.flt:not(.bn) :is(.pge-ti,.pge-ti b){color:var(--no)}
+.pge.flt:not(.bn) .pge-ti,.pge.flt:not(.bn) .pge-ti b{color:var(--no)}
 .pge-c{display:inline-flex;gap:4px;align-items:center;flex:none;font:600 12px/16px var(--f-body);color:var(--tx);white-space:nowrap}.pge-c i{font-style:normal;font-weight:500;color:var(--mu)}
 .pge-c.y,.pge-c.y i{color:var(--ok)}.pge-c.no{color:var(--no)}
 .pgl-dot{width:8px;height:8px;border-radius:50%;background:#31c98f;flex:none;margin-right:-5px}.pge.pz .pgl-dot{background:#ffc400}
-:is(.pge-run,.pge-pa){flex:none;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;height:36px;margin-left:8px;padding:0 14px;border:0;border-radius:10px;font:700 15px var(--f-body)}
-:is(.pge-run,.pge-pa)::after{content:"";position:absolute;inset:-6px -4px}
-.pge :is(.pge-run,.pge-pa) .ic{width:16px;height:16px;fill:currentColor}
+.pge-run,.pge-pa{flex:none;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;height:36px;margin-left:8px;padding:0 14px;border:0;border-radius:10px;font:700 15px var(--f-body)}
+.pge-run::after,.pge-pa::after{content:"";position:absolute;top:-6px;right:-4px;bottom:-6px;left:-4px}
+.pge .pge-run .ic,.pge .pge-pa .ic{width:16px;height:16px;fill:currentColor}
 .pge-run{min-width:92px;color:#16181c;background:#ffc400}.pge-run:disabled{opacity:.45}
 .pge-run.stop{padding:0;color:#fff;background:#cf3a38}.pge-run.stop::before{content:"Stop";order:2}
 .pge-pa{background:none;box-shadow:inset 0 0 0 1px var(--ln);color:var(--tx)}.pge-pa[hidden]{display:none}
 .pge:not(.land) .pge-pa{width:48px;padding:0;font-size:0;gap:0}.pge:not(.land) .pge-pa .ic{width:19px;height:19px}
-.pge.clk :is(.pge-run,.pge-pa){display:none}
+.pge.clk .pge-run,.pge.clk .pge-pa{display:none}
 /* Fit and Search: in the bar sideways, the fifth column of the grid upright */
-:is(.pgl-fit,.pge-find)>span{display:none}.pge-find[hidden]{display:none}
-.pge:not(.land) :is(.pgl-fit,.pge-find){position:fixed;z-index:71;right:0;top:var(--g-by);width:var(--g-cw);height:var(--g-row);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-left:1px solid var(--ln)}
+.pgl-fit>span,.pge-find>span{display:none}.pge-find[hidden]{display:none}
+.pge:not(.land) .pgl-fit,.pge:not(.land) .pge-find{position:fixed;z-index:71;right:0;top:var(--g-by);width:var(--g-cw);height:var(--g-row);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-left:1px solid var(--ln)}
 .pge:not(.land) .pge-find{top:calc(var(--g-by) + var(--g-row))}.pge:not(.land) .pge-find[hidden]{display:flex!important;opacity:.4;pointer-events:none}
-.pge:not(.land) :is(.pgl-fit,.pge-find)>span{display:block;font:600 12px/14px var(--f-body);color:var(--mu)}.pge:not(.land) :is(.pgl-fit,.pge-find)>.ic{height:23px}
-.pge.dr:not(.land) :is(.pgl-fit,.pge-find){visibility:hidden}
+.pge:not(.land) .pgl-fit>span,.pge:not(.land) .pge-find>span{display:block;font:600 12px/14px var(--f-body);color:var(--mu)}.pge:not(.land) .pgl-fit>.ic,.pge:not(.land) .pge-find>.ic{height:23px}
+.pge.dr:not(.land) .pgl-fit,.pge.dr:not(.land) .pge-find{visibility:hidden}
 /* a strip under the bar: why a program stopped, its values while it runs, or the answer of Ask Claude */
 .pge-foot,.pge .cl-k{position:absolute;z-index:74;left:var(--g-x);right:0;top:var(--g-bar)}
 .pge-foot{display:flex;align-items:center;gap:0 14px;height:32px;padding:0 14px;background:var(--bar);border-bottom:1px solid var(--ln);color:var(--tx);font:500 13px/20px var(--f-body);white-space:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
@@ -2626,24 +2626,24 @@ html[data-ui=light] .cp-r>.ic{stroke:#5F6875}html[data-ui=light] .cp-b{backgroun
 .pge.lst .blocklyToolboxSelected::before{content:"";position:absolute;background:#ffc400;left:0;top:0;bottom:0;width:3px}
 .pge.lst:not(.land) .blocklyToolboxSelected::before{right:0;bottom:auto;width:auto;height:3px}
 .pgl .blocklyTreeRowContentContainer{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:3px;pointer-events:none}
-.pgl :is(.blocklyToolboxCategoryLabel,.blocklyTreeLabel){font:600 12px/14px var(--f-body)!important;color:var(--mu)!important;padding:0!important;margin:0!important}
+.pgl .blocklyToolboxCategoryLabel,.pgl .blocklyTreeLabel{font:600 12px/14px var(--f-body)!important;color:var(--mu)!important;padding:0!important;margin:0!important}
 .pgl .blocklyToolboxSelected .blocklyToolboxCategoryLabel{color:var(--tx)!important}
 .pgec{width:26px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 75%,#000));box-shadow:0 2px 0 color-mix(in srgb,var(--c) 40%,#000)}
 .pge .pgec .ic{width:16px;height:16px}
 @media(orientation:landscape) and (max-height:350px){.pge.land .pgec{width:22px;height:19px;border-radius:6px}.pge.land .pgec .ic{width:14px;height:14px}.pge.land .blocklyTreeRowContentContainer{gap:2px}.pge.land .blocklyToolboxCategoryLabel{line-height:12px!important}}
 .pgl-hd{position:absolute;z-index:76;display:none;align-items:center;background:var(--pan);border-bottom:1px solid var(--ln)}.pge.lst .pgl-hd{display:flex}.pge.land .pgl-hd{border-right:1px solid var(--ln)}
 .pgl-hd span{flex:1;min-width:0;padding-left:14px;font:700 15px/20px var(--f-body);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pgl-x{position:relative;width:48px;height:100%;border:0;background:none;color:var(--tx);display:grid;place-items:center;padding:0;flex:none}.pgl-x::after{content:"";position:absolute;inset:-5px 0}
+.pgl-x{position:relative;width:48px;height:100%;border:0;background:none;color:var(--tx);display:grid;place-items:center;padding:0;flex:none}.pgl-x::after{content:"";position:absolute;top:-5px;right:0;bottom:-5px;left:0}
 /* the space between two blocks of the list takes the finger too, or it would not slide there */
 .pgl .blocklyFlyoutBackground{fill:#000!important;fill-opacity:0!important;pointer-events:all}
 .pge:not(.lst) .blocklyToolboxFlyout{display:none!important}
-.pge.lst .pge-top{left:var(--g-x)}.pge.land.lst .pge-top>:is([data-a=back],.pgl-nm){display:none}.pge.land.lst .pge-top>[data-a=undo]{margin-left:auto}
+.pge.lst .pge-top{left:var(--g-x)}.pge.land.lst .pge-top>[data-a=back],.pge.land.lst .pge-top>.pgl-nm{display:none}.pge.land.lst .pge-top>[data-a=undo]{margin-left:auto}
 /* while a block is dragged, all of that is the place to throw it away */
-.pgl :is(.blocklyToolbox,.blocklyToolboxFlyout,.pgl-hd){transition:opacity .16s ease-out}.pge.dr :is(.blocklyToolbox,.blocklyToolboxFlyout,.pgl-hd){opacity:0;pointer-events:none}
-.pgl-d>b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 14px/18px var(--f-body);color:var(--mu);opacity:0;text-align:center}.pge .pgl-d>b .ic{width:26px;height:26px}
+.pgl .blocklyToolbox,.pgl .blocklyToolboxFlyout,.pgl .pgl-hd{transition:opacity .16s ease-out}.pge.dr .blocklyToolbox,.pge.dr .blocklyToolboxFlyout,.pge.dr .pgl-hd{opacity:0;pointer-events:none}
+.pgl-d>b{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 14px/18px var(--f-body);color:var(--mu);opacity:0;text-align:center}.pge .pgl-d>b .ic{width:26px;height:26px}
 .pge.dr .pgl-d>b{opacity:1}.pge.dr.land:not(.lst) .pgl-d>b{font-size:12px}
 .pge.dr.hot:not(.fresh) .pgl-d{background:#5a2023}.pge.dr.hot:not(.fresh) .pgl-d>b{color:#fff}
-.pgl :is(.blocklyDraggingDelete,.blocklyDraggingDelete .blocklyDragging){opacity:.5}
+.pgl .blocklyDraggingDelete,.pgl .blocklyDraggingDelete .blocklyDragging{opacity:.5}
 .pgl .lift>.blocklyPath{stroke:#fff!important;stroke-width:3px!important}
 .pgl-pc{position:absolute;z-index:73;right:12px;top:calc(var(--g-bar) + 12px);font:700 13px/18px var(--f-mono);color:var(--tx);background:var(--sel);border-radius:8px;padding:4px 9px;opacity:0;transition:opacity .2s;pointer-events:none}.pgl-pc.on{opacity:1}
 @media(max-width:345px){.pge:not(.land) .pge-top>.pge-ib:not(.pgl-fit){width:44px}.pge:not(.land) .pge-run{min-width:0;padding:0 12px}.pge:not(.land) .pge-run.stop{padding:0 12px}}
