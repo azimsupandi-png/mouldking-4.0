@@ -1,107 +1,32 @@
 {
- "build": 375,
+ "build": 376,
  "items": [
   {
-   "news": "Programs: the block editor has a new layout",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+   "news": "Yellow cab: a look for the Drive board",
+   "yes": "Dec 30: \"Bina dail jarum\", his answer to the question under the sketch mk6-kokpit-3-meter: Mahu saya bina dail jarum? The coordinator passed it on with the slider fix and the camera of build 374 in it"
   },
   {
-   "news": "Programs: Fit shows the whole program",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini? (Fit and the groups as the bin are drawn in its picture 3)"
+   "news": "Yellow cab: a meter with a needle",
+   "yes": "Dec 30: \"Bina dail jarum\", his answer to the question under the sketch mk6-kokpit-3-meter: Mahu saya bina dail jarum? The coordinator passed it on with the slider fix and the camera of build 374 in it"
+  },
+  {
+   "news": "A slider held under one finger",
+   "yes": "Dec 30: \"Bina dail jarum\", his answer to the question under the sketch mk6-kokpit-3-meter: Mahu saya bina dail jarum? The coordinator passed it on with the slider fix and the camera of build 374 in it",
+   "bug": "376-held"
   }
  ],
  "looks": [
   {
-   "news": "Programs: the block editor has a new layout",
-   "why": "Only the build number on Settings > Help & about, 374 now 375; a larger difference still counts",
+   "news": "Yellow cab: a look for the Drive board",
+   "why": "Only the build number on Settings > Help & about, 375 now 376; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
-  },
-  {
-   "news": "Programs: the block editor has a new layout",
-   "why": "The programming screen itself, opened in the three ways there are, and what opens on it. The trial 52736194852 found 600 differences, every one of them on this screen; no other page differed",
-   "match": "^(LOOK|TAP|SCROLL) \\| d-seq > (#seqBlocks\\[Open blocks\\]|button\\.sq-add\\[\\+ Add blocks\\]|#seqNew\\[\\+ New\\] > button\\.pk-it\\[Blank program\\])"
   }
  ],
- "retired": [
-  {
-   "match": "^test t_b359_edit2?$",
-   "why": "Taps in the list of blocks: the list now runs up and down upright too, and it stays open after a tap. What the taps build is asked for as before",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b359_run$",
-   "why": "The values of the variables stand in the line under the name once the program has ended, in the strip under the bar while it runs. The values are asked for as before",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b357_pause$",
-   "why": "Pause and Stop are drawn 36 px high in the new bar and measured by what a finger reaches (44 px and more); upright the word Paused stands in the place of the name",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b357_why$",
-   "why": "How long the program takes stands under the name, not at the bottom. The reason why it stopped is asked for as before",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b354_edit$",
-   "why": "It scrolled the list upright from side to side; the list now runs up and down",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b352_off$",
-   "why": "The line with the time stands under the name, not at the bottom. The words are the same",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b351_run$",
-   "why": "The readings of the sensors stand in the line under the name. The readings are the same",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b351_info$",
-   "why": "It put the block 30 px under the top of the screen, where the bar now lies over the canvas; now 30 px under the bar",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b350_edit$",
-   "why": "The list upright runs up and down, and the word Testing stands in the place of the name. Everything else is the same",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b168$",
-   "why": "Upright the list runs up and down: a swipe is upward, and a block is held for a moment before it is pulled up. The height of the buttons is what a finger reaches",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_seq2$",
-   "why": "The time and the running step stand at the name, not at the bottom",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_bug369_lines$",
-   "why": "The canvas now lies under the groups, so it asks that the groups end where the bars of the phone begin. No scroll line and a finger that moves the canvas are asked for as before",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b371_follow$",
-   "why": "The line that says it runs until Stop stands under the name",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_b372_button$",
-   "why": "It looks for the search button by the old name of the bar, and counted blocks that now lie behind the groups. One place, on nothing, reached by a finger: asked for as before",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  },
-  {
-   "match": "^test t_bug373_place$",
-   "why": "Upright the groups, Fit and Search become the bin while a block is in the hand, as drawn in picture 3 of the sketch, so the button is away for that moment. At every other moment its place is one and the same, as before",
-   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
-  }
- ],
+ "retired": [],
  "not_checked": [
-  "Rasa layout baharu di tangan: menyeret blok, menutup senarai dan tahan sekejap sebelum menarik blok ke atas. Ujian menggunakan sentuhan di komputer, bukan telefon sebenar",
-  "Telefon baring: tulisan blok dalam senarai kira-kira 10 hingga 11 px, supaya 6 blok muat sekali gus. Saiz ini sama seperti lakaran",
-  "Program yang dimainkan dari skrin baharu pada hub dan motor sebenar. Cara program dihantar ke hub tidak diubah"
+  "Kabin kuning pada telefon sebenar: kelancaran, rasa joystick dan tuil di bawah jari",
+  "Kamera telefon lama melalui WiFi sebenar. Amaran gambar terputus diuji di komputer sahaja; ia bergantung pada telefon lama yang menjawab permintaan kedua",
+  "Widget Camera biasa (kad) masih tidak menyedari gambar WiFi yang beku. Itu kelakuan lama dan tidak disentuh; amaran baharu hanya ada dalam kabin kuning",
+  "Pergerakan motor sebenar dari kabin kuning. Arahan yang dihantar sama seperti kad dalam ujian komputer"
  ]
 }

@@ -4187,8 +4187,8 @@ html[data-ui=light] .c3-s{background:#f7f8fa;border-color:#d6dbe3;color:#14181d}
 /* ---- build 376: a look for the board, the yellow cab (sketch mk6-kokpit-3-meter, meter 1). Places are worked out in 03bj-cab376.js; nothing here counts while no look is picked ---- */
 .cab-x{position:absolute;overflow:hidden;z-index:1;pointer-events:none;background:#141518;-webkit-text-size-adjust:90%;user-select:none;-webkit-user-select:none}
 .cab-x.cab-off{visibility:hidden}.cab-x *{position:absolute;box-sizing:border-box}.cab-x img{max-width:none;display:block}
-.cab-sh{border-radius:46%;background:#000;opacity:.55}.cab-led{overflow:visible}.cab-wel{overflow:hidden;clip-path:ellipse(50% 50%)}
-.cab-led circle{fill:none;opacity:0;stroke-linecap:round}.cab-l1{stroke:#ffb21a;stroke-width:15;stroke-opacity:.3}.cab-l2{stroke:#ffd257;stroke-width:4.6}
+.cab-sh{border-radius:46%;background:#000;opacity:.55}.cab-led,.cab-led svg{overflow:visible}.cab-lx{transform:scaleY(.809)}.cab-led svg{inset:0;width:100%;height:100%;opacity:0;will-change:transform}.cab-wel{overflow:hidden;clip-path:ellipse(50% 50%)}
+.cab-led circle{fill:none;stroke-linecap:round}.cab-l1{stroke:#ffb21a;stroke-width:15;stroke-opacity:.3}.cab-l2{stroke:#ffd257;stroke-width:4.6}
 :is(.cab-k0,.cab-k1,.cab-v0,.cab-v1){will-change:transform}
 .cab-flr{left:0;top:0}.cab-mach>*{inset:0;width:100%;height:100%}.cab-pp{transform-origin:0 0}.cab-pp img{transition:opacity .16s}
 .cab-mach.wk .cab-li{opacity:0}.cab-mach.wk .on .cab-li{opacity:1}
@@ -4203,6 +4203,8 @@ html[data-ui=light] .c3-s{background:#f7f8fa;border-color:#d6dbe3;color:#14181d}
 .cab-it{left:0;top:0;transform-origin:0 0;opacity:0;visibility:hidden;will-change:transform,opacity}.cab-it svg{left:0;top:0;display:block;overflow:visible}.cab-it svg *{position:static}.cab-it text{font-family:"Barlow Condensed",var(--f-body);font-weight:600}.cab-it .cab-pt{font-family:var(--f-body);font-weight:700}
 .cab-it.cab-wd .cab-vn,.cab-it:not(.cab-wd) .cab-vw{display:none}
 .cab-cam{overflow:hidden;opacity:0;background:#000;border-radius:3px;transition:opacity .25s}.cab-live .cab-cam{opacity:1}
+.cab-x #pgVals *{position:static}
+html.cab-on.cab-u[data-v=drive] main{display:flex;flex-direction:column}html.cab-on.cab-u[data-v=drive] main>*{flex:none}html.cab-on.cab-u[data-v=drive] main>#cols{order:-1}
 .cab-gls{background:linear-gradient(128deg,rgba(255,255,255,.085) 0,rgba(255,255,255,.03) 34%,transparent 34.4%)}
 .cab-chp{display:flex;align-items:center;justify-content:center;gap:4px;background:#080c11e0;border:1.2px solid #ffffff38;color:#e6ebf1}.cab-chp *{position:static}.cab-chp svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cab-chp s{text-decoration:none;font:600 12.8px/1 "Barlow Condensed",var(--f-body);white-space:nowrap}

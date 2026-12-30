@@ -43,8 +43,8 @@
   function pvHtml(R){var cut=function(t,n){return t.length>n?t.slice(0,n-1)+'\u2026':t},o=[];if(!R.vn) return o;
     R.vn.v.forEach(function(n){if(!R.hid['v'+n]&&!vsOnBoard(R,n)) o.push('<span><i>'+tkEsc(cut(n,12))+'</i>'+tkEsc(cut(qTx(qVar(R,n)),12))+'</span>')});
     R.vn.l.forEach(function(n){if(R.hid['l'+n]) return;var l=R.li[n]||[];o.push('<span class="l"><i>'+tkEsc(cut(n,12))+' ('+l.length+')</i>'+tkEsc(cut(l.slice(0,8).map(qTx).join(', '),18))+'</span>')});return o}
-  function pvPaint(R){var l=PGE.el?[]:pvHtml(R),bar=$('#dashBar'),land=bar&&rcOf(bar),box=land?bar:$('#boardCard>.wr-head');
-    if(l.length) R.pvS=1;pvRow(!land&&!PGE.el&&R.pvS);
+  function pvPaint(R){var l=PGE.el?[]:pvHtml(R),bar=$('#dashBar'),land=bar&&rcOf(bar),cb=CAB&&!PGE.el&&cabSeen()?CAB.vals:null,box=cb||(land?bar:$('#boardCard>.wr-head'));
+    if(l.length) R.pvS=1;pvRow(!land&&!cb&&!PGE.el&&R.pvS);
     if(!l.length||!box||!rcOf(box)){pvGone();return}
     var br=box.getBoundingClientRect(),bs=[].map.call(box.querySelectorAll('button,select,input'),rcOf).filter(Boolean).sort(function(a,b){return a.left-b.left}),lo=0,hi=0;
     if(box===bar){var at=br.left;bs.concat([{left:br.right,right:br.right}]).forEach(function(r){if(r.left-at>hi-lo){lo=at;hi=r.left}at=Math.max(at,r.right)});lo+=10;hi-=10}

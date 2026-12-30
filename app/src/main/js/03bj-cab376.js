@@ -65,7 +65,7 @@
     var box=A.box=d.createElement('div');box.className='cab-x cab-off';box.setAttribute('aria-hidden','true');
     // ---- the sticks: a ring of light, the folds of the boot that follow a little, and the head. At rest the head stands in the middle of its base
     var FO=[[224,0],[200,.10],[174,.26],[150,.46],[128,.66],[110,.86]];
-    var stick=function(i,c){var x=L(c[0]),y=T(c[1]),hh=104*qk,s='<svg class="cab-led" style="'+bx(x-130*qk,y-110*qk,260*qk,220*qk)+'" viewBox="-130 -110 260 220"><g transform="scale(1 .809)"><circle r="92" class="cab-l1 cab-g'+i+'"/><circle r="92" class="cab-l2 cab-g'+i+'"/></g></svg><div class="cab-wel" style="'+bx(x-92*qk,y-75*qk,184*qk,150*qk)+'">';
+    var stick=function(i,c){var x=L(c[0]),y=T(c[1]),hh=104*qk,s='<div class="cab-led" style="'+bx(x-130*qk,y-110*qk,260*qk,220*qk)+'"><div class="cab-lx" style="'+bx(0,-20*qk,260*qk,260*qk)+'"><svg class="cab-g'+i+'" viewBox="-130 -130 260 260"><circle r="92" class="cab-l1"/><circle r="92" class="cab-l2"/></svg></div></div><div class="cab-wel" style="'+bx(x-92*qk,y-75*qk,184*qk,150*qk)+'">';
       FO.forEach(function(q,n){var S=q[0]*qk;s+=im('fold'+n,92*qk-S/2,75*qk-S/2,S,S,n?'cab-k'+i+'" data-f="'+q[1]:'')});
       return s+'<div class="cab-sh cab-k'+i+'" data-f=".9" style="'+bx(58*qk,44*qk,80*qk,76*qk)+';filter:blur('+10*qk+'px)"></div></div>'+im('head',x-hh/2,y-hh*.486,hh,hh,'cab-k'+i+'" data-f="1')};
     var lw=100*k,lever=function(i,c){return '<div class="cab-sh cab-v'+i+'" style="border-radius:26%;opacity:.5;filter:blur('+10*qk+'px);'+bx(L(c[0])-21*k,T(c[1])-18*k,48*k,54*k)+'"></div>'+im('lever',L(c[0])-lw/2,T(c[1])-lw/2,lw,lw,'cab-v'+i)};
@@ -86,7 +86,7 @@
       '<g clip-path="url(#cabGc)"><rect width="100%" height="100%" fill="url(#cabFg)"/><ellipse cx="'+(ox+.2*u)+'" cy="'+(oy+.02*u)+'" rx="'+3.2*u+'" ry="'+.95*u+'" fill="url(#cabSd)"/><ellipse cx="'+(ox+4.3*u)+'" cy="'+(oy+.35*u)+'" rx="'+1.1*u+'" ry="'+.3*u+'" fill="url(#cabSd)"/><g transform="matrix('+[.88295*u,.11358*u,-.4695*u,.2136*u,ox+.12*u,oy].join(' ')+') scale(.86)"><path class="cab-tck" d="'+tk+'"/><g class="cab-sw"><path class="cab-s1" d="M3.24 0.87A3.35 3.35 0 0 1 -1.2 3.128"/><path class="cab-s2" d="M-1.0 2.45L-2.35 2.72L-1.3 3.8z"/></g><g class="cab-sw"><path class="cab-s1" d="M-2.9 1.67A3.35 3.35 0 0 0 1.68 2.9"/><path class="cab-s2" d="M1.2 2.3L2.55 2.17L1.95 3.5z"/></g></g></g></svg><div class="cab-mach" style="'+bx(ex,ey,ew,eh)+'">'+
       PN.map(function(n){return '<div class="cab-pp" data-pt="'+n+'">'+im('m-'+n,0,0,ew,eh)+im('l-'+n,0,0,ew,eh,'cab-li')+'</div>'}).join('')+'<svg class="cab-trk" viewBox="0 0 8.8 5.2">'+[1,-1].map(function(q){return '<g>'+[0,1,2].map(function(i){var px=q>0?1.1+i*.42:2.6-i*.42;return '<path d="M'+px+' '+(4.66+px*.1286)+'l'+q*.2+' '+(.17+q*.026)+'l'+-q*.2+' '+(.17-q*.026)+'" style="animation-delay:'+i*.12+'s"/>'}).join('')+'</g>'}).join('')+'</svg></div>';
     var mw=Math.min(D.pic[2]-16,253),pc=D.pic;
-    box.innerHTML=im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+'<div class="cab-cam" style="'+bx(L(pc[0]),T(pc[1]),pc[2]*k,pc[3]*k)+'"></div><div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div>'+tags+'<div class="cab-plt" style="'+bx(L(D.pill[0]-2),T(D.pill[1]+(land?2.5:5)),10,27*k)+';border-radius:'+8*k+'px"></div>'+keys+
+    box.innerHTML=im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+'<div class="cab-cam" style="'+bx(L(pc[0]),T(pc[1]),pc[2]*k,pc[3]*k)+'"></div><div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div><div class="cab-vals" style="'+bx(L(D.pic[0]+6),T(D.pic[1]+D.pic[3])-38,D.pic[2]*k-12*k,34)+'"></div>'+tags+'<div class="cab-plt" style="'+bx(L(D.pill[0]-2),T(D.pill[1]+(land?2.5:5)),10,27*k)+';border-radius:'+8*k+'px"></div>'+keys+
       '<div class="cab-chp" style="'+bx(L(D.chip[0]),T(D.chip[1]),D.chip[2]*k,D.chip[3]*k)+';border-radius:'+8*k+'px"><svg viewBox="0 0 24 24">'+X374[0]+'</svg><s></s></div><div class="cab-msg" style="left:'+L(pc[0]+pc[2]/2-mw/2)+'px;top:'+T(pc[1]+(land?48:52))+'px;width:'+mw*k+'px"></div>'+
       lever(0,D.lv[0])+lever(1,D.lv[1])+stick(0,D.stk[0])+stick(1,D.stk[1])+'<div class="cab-est" style="'+bx(L(D.es[0])-60*k,T(D.es[1])-20*k,120*k,40*k)+';font-size:'+(land?16:18.5)*k+'px"><b>E-STOP</b></div>';
     // ---- the board's own controls, unseen, in the places of the drawn ones
@@ -103,7 +103,7 @@
       var at=function(x,y,w,h){return bx(x-X0,y-Y0,w,h)};
       css+=Q+'#boardGrid'+I(land?'':'height:'+(H-Y0)+'px')+Q+'.cab-x'+I(at(0,0,A.w,H));
       D.stk.forEach(function(c,i){css+=Q+'.cab-p'+i+I(at(L(c[0])-R,T(c[1])-R,2*R,2*R))});
-      D.lv.forEach(function(c,i){var ww=52*k,hh=2*tr+48;css+=Q+'.cab-s'+i+' .bdv'+I(at(L(c[0])-ww/2,T(c[1])-hh/2,ww,hh))+Q+'.cab-s'+i+' .bdv input'+I('width:'+hh+'px;margin-left:'+-hh/2+'px')});
+      D.lv.forEach(function(c,i){var ww=Math.max(44,52*k),hh=2*tr+48;css+=Q+'.cab-s'+i+' .bdv'+I(at(L(c[0])-ww/2,T(c[1])-hh/2,ww,hh))+Q+'.cab-s'+i+' .bdv input'+I('width:'+hh+'px;margin-left:'+-hh/2+'px')});
       css+=Q+'.cab-e .dw-es'+I(at(L(D.es[0])-er,T(D.es[1])-er,2*er,2*er));
       Object.keys(D.keys).forEach(function(n){var r=D.keys[n],w=Math.max(44,r[2]*k),h=Math.max(44,r[3]*k);css+=Q+':is('+ht[n]+',#z#z#z#z)'+I(bx(L(r[0]+r[2]/2)-w/2,Math.max(0,T(r[1]+r[3]/2)-h/2),w,h))});
       var p=$('#v2Pill'),pw=(p&&p.offsetWidth)||220,ps=Math.min(.86*Math.max(k,.9),(L(D.chip[0])-L(D.pill[0])-5)/pw);A.pw=pw;
@@ -112,7 +112,7 @@
       st.textContent=css;A.lim=null};
     A.lay();
     // ---- the picture on the screen
-    A.camE=$('.cab-cam',box);A.msg=$('.cab-msg',box);A.chp=$('.cab-chp',box);
+    A.camE=$('.cab-cam',box);A.vals=$('.cab-vals',box);A.msg=$('.cab-msg',box);A.chp=$('.cab-chp',box);
     A.hot=d.createElement('button');A.hot.type='button';A.hot.className='cab-hot';A.hot.setAttribute('aria-label','Picture on the screen');var hw=Math.max(44,D.chip[2]*k);A.hot.style.cssText=bx(L(D.chip[0]+D.chip[2]/2)-hw/2,Math.max(0,T(D.chip[1]+D.chip[3]/2)-22),hw,44);
     A.hot.addEventListener('click',function(){if(!cabHeld()) cabPick()});box.appendChild(A.hot);
     A.msg.addEventListener('click',function(){cabRetry()});
@@ -120,7 +120,7 @@
     // ---- the needle dials
     A.t=[];A.mt=cabMeters(A,PC,k,L,T);
     var q=function(s){return [].slice.call(box.querySelectorAll(s))};
-    A.kn=[0,1].map(function(i){var p=A.pd[i];return {p:p,e:q('.cab-k'+i).map(function(e){return [e,+e.getAttribute('data-f')]}),l:q('.cab-g'+i),x:0,y:0,tx:0,ty:0,s:null,o:-1}});
+    A.kn=[0,1].map(function(i){var p=A.pd[i];return {p:p,e:q('.cab-k'+i).map(function(e){return [e,+e.getAttribute('data-f')]}),l:q('.cab-g'+i)[0],c2:q('.cab-g'+i+' circle'),x:0,y:0,tx:0,ty:0,s:null,o:-1}});
     A.vl=[0,1].map(function(i){return {w:A.lv[i],e:q('.cab-v'+i),c:0,k:null}});A.rx=.42*104*qk;A.ry=.305*104*qk;
     A.ks=Object.keys(D.keys).filter(function(n){return n!=='more'}).map(function(n){return [$('[data-key='+n+']',box),$(ht[n])]});
     A.pt={};PN.forEach(function(n){A.pt[n]=$('[data-pt='+n+']',box)});A.mach=$('.cab-mach',box);A.sg=q('.cab-sw').concat(q('.cab-trk g'));A.ps={b:0,a:0,k:0};A.est=$('.cab-est',box);
@@ -153,8 +153,8 @@
         if(n0!==list.length) e.classList.toggle('cab-two',list.length===2);
         its.forEach(function(o){if(!o.on&&o.o<.01){if(o.o||o.vs){o.o=0;o.vs=0;o.e.style.visibility='hidden';o.D=0;o.op=null}return}busy=true;
           if(o.on){var s=slot(list.indexOf(o),list.length),wd=list.length===1;if(wd!==o.wd){o.wd=wd;o.e.classList.toggle('cab-wd',wd)}
-            if(o.nw){o.nw=0;o.x=s[0]+6;o.y=s[1]+6*s[2];o.z=s[2]*.88;o.D=0;o.vs=1;o.e.style.visibility='visible'}var q=still?1:.24;o.x+=(s[0]-o.x)*q;o.y+=(s[1]-o.y)*q;o.z+=(s[2]-o.z)*q}
-          o.o+=((o.on?1:0)-o.o)*(still?1:o.on?.3:.16);o.D+=(o.v-o.D)*(still?1:.4);if(Math.abs(o.v-o.D)<.5) o.D=o.v;
+            if(o.nw){o.nw=0;o.x=s[0]+6;o.y=s[1]+6*s[2];o.z=s[2]*.88;o.D=0;o.vs=1;o.e.style.visibility='visible'}var q=still?1:.42;o.x+=(s[0]-o.x)*q;o.y+=(s[1]-o.y)*q;o.z+=(s[2]-o.z)*q}
+          o.o+=((o.on?1:0)-o.o)*(still?1:o.on?.51:.3);o.D+=(o.v-o.D)*(still?1:.64);if(Math.abs(o.v-o.D)<.5) o.D=o.v;
           var p='translate('+(o.x*k).toFixed(1)+'px,'+(o.y*k).toFixed(1)+'px) scale('+(o.z*k).toFixed(3)+')';if(p!==o.p){o.p=p;o.e.style.transform=p}var op=o.o>.99?1:+o.o.toFixed(2);if(op!==o.op){o.op=op;o.e.style.opacity=op}show(o)});return busy}}})}
   // ---- one frame. Everything is read from the board's own controls, and only what changed is written
   function cabTf(e,s){if(e._tf!==s){e._tf=s;e.style.transform=s}}
@@ -164,9 +164,12 @@
     A.kn.forEach(function(q,i){var s=q.p?q.p.kn.style.transform:'';if(s!==q.s&&A.lim){q.s=s;var m=/translate\(\s*(-?[\d.e-]+)(?:px)?(?:\s*,\s*(-?[\d.e-]+)(?:px)?)?/.exec(s||''),X=m?+m[1]:0,Y=m?+(m[2]||0):0,h=Math.hypot(X,Y),l=A.lim[i];if(h>l){X*=l/h;Y*=l/h}q.tx=X/l||0;q.ty=Y/l||0}
       var held=q.p&&q.p.busy(),e=still||held?1:.4;q.x+=(q.tx-q.x)*e;q.y+=(q.ty-q.y)*e;if(Math.abs(q.tx-q.x)+Math.abs(q.ty-q.y)<.004){q.x=q.tx;q.y=q.ty}
       var key=q.x.toFixed(3)+','+q.y.toFixed(3);if(key===q.k) return;q.k=key;q.e.forEach(function(z){cabTf(z[0],'translate('+(q.x*z[1]*A.rx).toFixed(2)+'px,'+(q.y*z[1]*A.ry).toFixed(2)+'px)')});
-      var m2=Math.min(1,Math.hypot(q.x,q.y)),an=Math.atan2(q.y,q.x)*180/Math.PI,CI=2*Math.PI*92,len=CI*(.07+.15*m2),on=m2>.04?1:0;if(on!==q.o){q.o=on;q.l.forEach(function(c){c.style.opacity=on})}if(on) q.l.forEach(function(c){c.setAttribute('stroke-dasharray',len.toFixed(1)+' '+CI.toFixed(1));c.setAttribute('transform','rotate('+(an-len/CI*180).toFixed(1)+')')})});
+      var m2=Math.min(1,Math.hypot(q.x,q.y)),an=Math.atan2(q.y,q.x)*180/Math.PI,CI=2*Math.PI*92,len=CI*(.07+.15*m2),on=m2>.04?1:0;if(on!==q.o){q.o=on;q.l.style.opacity=on}
+      // the light turns as one picture; it is drawn again only when it gets longer or shorter
+      if(on){len=CI*Math.round(len/CI*50)/50;cabTf(q.l,'rotate('+(an-len/CI*180).toFixed(1)+'deg)');if(len!==q.len){q.len=len;q.c2.forEach(function(c){c.setAttribute('stroke-dasharray',len.toFixed(1)+' '+CI.toFixed(1))})}}});
     A.vl.forEach(function(q){var r=q.w.rng,v=r?+r.value/100:0,e=still||q.w.drag?1:.5;q.c+=(v-q.c)*e;if(Math.abs(v-q.c)<.004) q.c=v;var s='translateY('+(-q.c*A.tr).toFixed(1)+'px)';q.e.forEach(function(x){cabTf(x,s)})});
-    A.mt.forEach(function(m){m.run(t,now,still)});
+    // the meters are drawn 30 times a second: the eye sees no difference and the phone does half the work
+    if(still||(A.odd=!A.odd)) A.mt.forEach(function(m){m.run(t,now,still)});
     A.ks.forEach(function(q){if(q[0]&&q[1]) cabCls(q[0],'on',q[1].getAttribute('aria-pressed')==='true')});
     if(A.eo!==!!S.estop){A.eo=!!S.estop;A.est.classList.toggle('on',A.eo);A.est.firstChild.textContent=A.eo?'RELEASE':'E-STOP'}cabCamStep(A,now);
     if(A.live) return;var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
@@ -188,7 +191,7 @@
   function cabLose(A){A.lost=1;if(A.src==='wifi'){A.cam.__wStop();A.cam.__camErr=1;A.cm.hidden=false}}
   // the old phone's picture is one long stream: when the phone goes away the last picture just stays. So its address is asked every 2 s while the picture runs.
   // Only a phone that did answer once can be called lost, since some cameras serve one visitor at a time
-  function cabPing(A,now){var P=A.pg||(A.pg={at:now+800,ok:0,no:0,b:0});if(P.b||now<P.at) return;var u=/^https?:\/\/[^\/]+/.exec(A.cv.src||'');if(!u||!window.fetch) return;P.b=1;
+  function cabPing(A,now){var P=A.pg||(A.pg={at:now+800,ok:0,no:0,b:0});if(P.b||now<P.at) return;var u=/^https?:\/\/[^\/]+/.exec(A.cv.src||A.pu||'');if(!u||!window.fetch) return;P.b=1;
     var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac) ac.abort()},2500),fin=function(ok){clearTimeout(tm);P.b=0;P.at=performance.now()+2000;if(CAB!==A||A.pg!==P) return;
       if(A.lost){if(ok){A.pg=null;A.lost=0;A.cam.__wOn=0;A.cam.__camErr=0;A.cam.__camStart()}return}
       if(ok){P.ok=1;P.no=0}else if(P.ok&&++P.no>=2) cabLose(A)};
@@ -196,6 +199,7 @@
   function cabCamStep(A,now){if(now-(A.ct||0)<120) return;A.ct=now;var s='off',tx='';
     if(A.cam){var wifi=A.src==='wifi',e=A.cam.__camErr,live=!e&&!A.lost&&A.cm.hidden&&(wifi?!!A.cam.__wOn&&A.cv.naturalWidth>0:!!CAM.st&&A.cv.readyState>=2);
       if(live){A.was=1;if(wifi) cabPing(A,now);else if(CAM.track&&(CAM.track.readyState==='ended'||(CAM.track.muted&&(A.mu=A.mu||now)&&now-A.mu>2000))) cabLose(A);else if(!CAM.track||!CAM.track.muted) A.mu=0}
+      if(A.lost&&wifi&&A.pg) cabPing(A,now); // it comes back by itself when the old phone answers again
       if(A.lost&&!wifi&&CAM.track&&CAM.track.readyState==='live'&&!CAM.track.muted) A.lost=0;
       s=A.lost||e?'lost':live?'live':'wait';tx=s==='live'?'':s==='lost'&&A.was?'Camera picture lost. The controls still work. Tap to try again.':A.cm.textContent||'Starting the camera\u2026'}
     var k=s+'|'+tx;if(k===A.cs) return;A.cs=k;A.live=s==='live';['live','wait','lost'].forEach(function(n){A.box.classList.toggle('cab-'+n,s===n)});A.msg.textContent=tx;

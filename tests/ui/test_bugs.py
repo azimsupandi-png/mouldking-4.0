@@ -1087,3 +1087,141 @@ async def t_bug376_held(b):
         check('376 a held slider follows its finger after a joystick is touched' + at, v1 > 5 and v2 > v1 + 8, [v1, v2])
         P[2] = (j[0], j[1] - 30); await touch('touchMove', P); check('376 both work at the same time' + at, await pg.evaluate("Math.abs(__t.rt.t[2])+Math.abs(__t.rt.t[4])") > 5)
         await touch('touchEnd', {}); await pg.wait_for_timeout(300); check('376 both let go: everything back to 0' + at, await pg.evaluate("__t.rt.t.slice(0,6).every(v=>!v)")); check('376 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 376: the yellow cab, a look of the board (approved sketch mk6-kokpit-3-meter, meter 1)
+EX376 = [{'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [0, 0, 7, 24]}, {'k': 'd', 'c': 2, 'd': 5, 'e': 3, 'f': 4, 'm': 'axis', 'w': 2, 'g': [7, 0, 34, 24]}, {'k': 's', 'c': 1, 'w': 1, 'v': True, 'g': [41, 0, 7, 24]}]
+MID376 = "(s=>{var e=document.querySelector(s),r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width,r.height]})"
+OUT376 = "__t.rt.t.slice(0,6).map(Math.round)"
+
+
+async def opened376(b, w, h, board=EX376, cab='y', anim='on', hubs=(0, -1, -1), names=('Left', 'Right', 'Boom', 'Bucket', 'Swing', 'Arm'), extra=None, setup='', font=0, link=True, route=None):
+    cfg = {'layout': 'board', 'hubs': list(hubs), 'hubT': [6, 6, 6], 'board': board, 'dgv': 2, 'ch': [{'name': n, 'kind': 'slider'} for n in names]}
+    if cab: cfg['cab'] = cab
+    cfg.update(extra or {}); st = {'active': 'm1', 'profiles': [{'id': 'm1', 'name': 'Excavator', 'cfg': cfg}, {'id': 'm2', 'name': 'Car', 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'board': [], 'dgv': 2}}], 'prefs': {'seen': True, 'wn': 9999, 'anim': anim}}
+    ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True); pg = await ctx.new_page(); pg.errors = []; pg.on('pageerror', lambda e: pg.errors.append(str(e)[:200]))
+    await pg.add_init_script(STUB + "if(!localStorage.getItem('mk6v2')){localStorage.setItem('mk6v2'," + json.dumps(json.dumps(st)) + ");localStorage.setItem('mk6guide','1');localStorage.setItem('mk6wnSeen','9999')}" + setup)
+    await pg.route('**/*', route or (lambda r: r.abort() if r.request.url.startswith('http') else r.continue_()))
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    await pg.evaluate("var x=document.getElementById('gSkip');x&&x.click();document.querySelectorAll('.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove())")
+    if font: await pg.add_style_tag(content='html{-webkit-text-size-adjust:%d%%!important}' % font)
+    if link: await pg.evaluate("mk6Go('home');var c=document.getElementById('hubConn');c&&c.click();onHubState('ready')"); await pg.wait_for_timeout(400)
+    await pg.evaluate("mk6Go('drive');var x=document.querySelector('#bdNoHub .bl-x');x&&x.click()"); await pg.wait_for_timeout(700); cdp = await ctx.new_cdp_session(pg)
+    async def touch(kind, pts=None, wait=70): await cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in (pts or {}).items()]}); await pg.wait_for_timeout(wait)
+    return ctx, pg, touch
+SIZES376 = ((805, 360, 0), (873, 393, 0), (360, 805, 0), (393, 873, 0), (310, 690, 112), (690, 310, 112))
+
+
+async def t_b376_cab(b):
+    """Each control of the cab drives its own port, the way its own card does, and everything stands where the sketch has it."""
+    ctx, pg, touch = await opened376(b, 805, 360, cab=''); check('376 a board keeps its cards until a look is picked', not await pg.evaluate("!!document.querySelector('.cab-x')")); await ctx.close()
+    for w, h, font in SIZES376:
+        ctx, pg, touch = await opened376(b, w, h, font=font); at = ' (%dx%d)' % (w, h); M = lambda s: pg.evaluate(MID376 + '(' + json.dumps(s) + ')')
+        check('376 the cab is there' + at, await pg.evaluate("!!document.querySelector('.cab-x')"))
+        check('376 the meters are dark at rest' + at, await pg.evaluate("[...document.querySelectorAll('.cab-it')].every(e=>getComputedStyle(e).visibility==='hidden')"))
+        L, R, S0, S1, ES = await M('.cab-p0'), await M('.cab-p1'), await M('.cab-s0 .bdv'), await M('.cab-s1 .bdv'), await M('.cab-e .dw-es')
+        jobs = [('A', S0, 0, -40, 0, 1), ('B', S1, 0, 40, 1, -1), ('C', L, 0, -30, 2, 1), ('F', L, 30, 0, 5, 1), ('D', R, 0, 30, 3, -1), ('E', R, -30, 0, 4, -1)]
+        for n, c, dx, dy, ch, sg in jobs:
+            await touch('touchStart', {1: c[:2]}); await touch('touchMove', {1: (c[0] + dx, c[1] + dy)}, 420); o = await pg.evaluate(OUT376)
+            m = await pg.evaluate("[...document.querySelectorAll('.cab-it')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>{var s=e.querySelector(e.classList.contains('cab-wd')?'.cab-vw':'.cab-vn');return [s.querySelector('.cab-pt').textContent,+s.querySelector('.cab-n').textContent]})")
+            check('376 %s moves only its own port%s' % (n, at), sum(1 for v in o if v) == 1 and o[ch] * sg > 5, o); check('376 the meter shows %s and its figure%s' % (n, at), m == [[n, abs(o[ch])]], [m, o]); await touch('touchEnd', wait=60)
+            await pg.wait_for_timeout(1500 if n == 'E' else 1250); check('376 %s let go: 0 and dark again%s' % (n, at), await pg.evaluate(OUT376 + ".every(v=>!v)&&[...document.querySelectorAll('.cab-it')].every(e=>getComputedStyle(e).visibility==='hidden')"))
+        # the knob: in the middle of its base at rest, inside the ring at full push, and the same power as the card for the same push
+        for i, c in ((0, L), (1, R)):
+            K = "(i=>{var h=[...document.querySelectorAll('.cab-x>img.cab-k'+i)].pop().getBoundingClientRect(),l=document.querySelectorAll('.cab-led')[i].getBoundingClientRect(),q=l.width/260;return [(h.left+h.width/2-l.left-l.width/2)/q,(h.top+h.height*.486-l.top-l.height/2)/q]})(%d)" % i
+            p = await pg.evaluate(K); check('376 knob %d rests in the middle of its base%s' % (i, at), abs(p[0]) < 1 and abs(p[1]) < 1, p)
+            for a in range(0, 360, 45):
+                import math; x, y = math.cos(math.radians(a)), math.sin(math.radians(a)); await touch('touchStart', {1: c[:2]}); await touch('touchMove', {1: (c[0] + 200 * x, max(2, min(h - 2, c[1] + 200 * y)))}, 90); p = await pg.evaluate(K); await touch('touchEnd', wait=30)
+                check('376 knob %d stays in its ring at %d degrees%s' % (i, a, at), (p[0] / 104) ** 2 + (p[1] / 84) ** 2 <= .30 and math.hypot(*p) > 20, p)
+        # both hands at once, then E-Stop with the fingers still on
+        await pg.wait_for_timeout(300); await touch('touchStart', {1: S0[:2]}); await touch('touchMove', {1: (S0[0], S0[1] - 20)}); await touch('touchStart', {1: (S0[0], S0[1] - 20), 2: R[:2]}); await touch('touchMove', {1: (S0[0], S0[1] - 45), 2: (R[0] + 20, R[1] - 25)}); o = await pg.evaluate(OUT376)
+        check('376 a lever and a stick at the same time' + at, o[0] > 25 and o[3] > 5 and o[4] > 5 and not o[1] and not o[2] and not o[5], o); await pg.evaluate("document.querySelector('.cab-e .dw-es').click()"); await pg.wait_for_timeout(150)
+        check('376 E-Stop: every port at 0' + at, await pg.evaluate("__t.S.estop&&" + OUT376 + ".every(v=>!v)&&document.querySelector('.cab-est').textContent==='RELEASE'")); await touch('touchEnd')
+        bn = await M('#esBanner'); check('376 the E-Stop note lies on the screen of the cab, clear of the controls' + at, bn[2] > 60 and all(abs(bn[0] - c[0]) > (bn[2] + c[2]) / 2 - 24 or abs(bn[1] - c[1]) > (bn[3] + c[3]) / 2 - 24 for c in (L, R, S0, S1, ES)), [bn, L, ES]); await touch('touchStart', {1: ES[:2]}); await touch('touchEnd', wait=300); check('376 a tap on the red button releases it' + at, not await pg.evaluate('__t.S.estop'))
+        # what a finger reaches, and that nothing lies on anything
+        r = await pg.evaluate("""l=>{var o=[],B=[];(l?['#dbLock','#dbRec','#dbMore']:['#bdLock','#dRec']).concat('.cab-e .dw-es','#v2Pill','.cab-hot','.cab-s0 .bdv','.cab-s1 .bdv').forEach(s=>{var e=document.querySelector(s),q=e.getBoundingClientRect(),t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
+            if(!t||!(e.contains(t)||t===e)) o.push(s+' is covered by '+(t&&(t.id||t.className)));if(q.left<-1||q.right>innerWidth+1||q.top<-1||q.bottom>innerHeight+1&&!/cab-s/.test(s)) o.push(s+' is cut '+[q.left,q.top,q.right,q.bottom].map(Math.round));if(s!=='#v2Pill'&&(q.width<43.5||q.height<43.5)) o.push(s+' is small '+q.width+'x'+q.height);B.push([s,q])});
+            for(var i=0;i<B.length;i++) for(var j=0;j<i;j++){var a=B[i][1],c=B[j][1],x=Math.min(a.right,c.right)-Math.max(a.left,c.left),y=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(x>4&&y>4) o.push(B[i][0]+' lies on '+B[j][0]+' '+Math.round(x)+'x'+Math.round(y))}
+            var p=document.querySelector('#v2Pill').getBoundingClientRect(),h=document.querySelector('.cab-chp').getBoundingClientRect();if(p.right>h.left) o.push('the hub pill runs into the picture button');return o}""", w > h)
+        check('376 every button is reached and none lies on another' + at, not r, r); check('376 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b376_names(b):
+    """The letters and names are the board's real ports: other ports, three hubs, long names, and the needle never lies on a small figure."""
+    BD = [{'k': 's', 'c': 7, 'w': 1, 'v': True, 'g': [0, 0, 7, 24]}, {'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'g': [7, 0, 17, 24]}, {'k': 'j', 'c': 12, 'd': 13, 'm': 'tank', 'w': 1, 'g': [24, 0, 17, 24]}, {'k': 's', 'c': 8, 'w': 1, 'v': True, 'g': [41, 0, 7, 24]}]
+    NM = ['Big boom with a very long name', 'Turn', 'c', 'd', 'e', 'f', 'g', 'Left track', 'Right track', 'j', 'k', 'l', 'Grab', 'Tilt']
+    for w, h in ((805, 360), (310, 690)):
+        ctx, pg, touch = await opened376(b, w, h, BD, hubs=(0, 1, 2), names=NM); at = ' (%dx%d)' % (w, h); L = await pg.evaluate(MID376 + "('.cab-p0')")
+        t = await pg.evaluate("[...document.querySelectorAll('.cab-tg')].map(e=>e.textContent)"); want = await pg.evaluate("[7,8,0,1,12,13].map(__t.tagOf)"); check('376 the letters are the real ports' + at, t == want, [t, want])
+        fit = await pg.evaluate("[...document.querySelectorAll('.cab-it svg')].flatMap(s=>{var W=+s.getAttribute('width');return [...s.querySelectorAll('text')].map(t=>{var q=t.getBBox();return q.x<-2||q.x+q.width>W+2?t.textContent:0}).filter(Boolean)})"); check('376 long names stay inside the meter' + at, not fit, fit)
+        await touch('touchStart', {1: L[:2]}); worst = 9
+        for d in range(6, 60, 6):
+            await touch('touchMove', {1: (L[0], L[1] - d)}, 260)
+            q = await pg.evaluate("(()=>{var e=[...document.querySelectorAll('.cab-it')].find(e=>getComputedStyle(e).visibility==='visible');if(!e) return null;var s=e.querySelector(e.classList.contains('cab-wd')?'.cab-vw':'.cab-vn'),a=+/rotate\\(([-\\d.]+)/.exec(s.querySelector('.cab-nd').getAttribute('transform'))[1];return [...s.querySelectorAll('.cab-tk')].filter(t=>Math.abs(+t.dataset.a-a)<9&&+t.getAttribute('opacity')>0).map(t=>t.textContent)})()")
+            check('376 the needle leaves the small figures free, push %d%s' % (d, at), q is not None and not q, q)
+        o = await pg.evaluate("[__t.rt.t[0]>0,__t.rt.t[1]]"); check('376 the stick drives the ports it names' + at, o == [True, 0], o); await touch('touchEnd'); check('376 names: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b376_stop(b):
+    """What stops the motors on the cards stops them in the cab: a lost hub, another page, the phone turned, the app in the background, Exit."""
+    HID = "Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('blur'))"
+    for w, h in ((805, 360), (360, 805)):
+        for name, act in (('a lost hub', "onHubState('error')"), ('the Home page', "mk6Go('home')"), ('the app in the background', HID), ('another model', "__t.switchProfile('m2')"), ('the phone turned', None), ('Exit full screen', "document.getElementById('dbExit').click()")):
+            if name.startswith('Exit') and h > w: continue
+            ctx, pg, touch = await opened376(b, w, h); at = ', %s (%dx%d)' % (name, w, h); L, S = await pg.evaluate(MID376 + "('.cab-p0')"), await pg.evaluate(MID376 + "('.cab-s1 .bdv')")
+            await touch('touchStart', {1: L[:2]}); await touch('touchMove', {1: (L[0], L[1] - 30)}); await touch('touchStart', {1: (L[0], L[1] - 30), 2: S[:2]}); await touch('touchMove', {1: (L[0], L[1] - 30), 2: (S[0], S[1] - 40)}); o = await pg.evaluate(OUT376); check('376 two controls run' + at, o[2] > 5 and o[1] > 5, o)
+            if act: await pg.evaluate(act)
+            else: await pg.set_viewport_size({'width': h, 'height': w})
+            await pg.wait_for_timeout(700); HELD = name in ('a lost hub', 'the Home page', 'the app in the background')  # Android takes the fingers away then; until it does, the cards keep the value too
+            if HELD: await touch('touchCancel')
+            await pg.wait_for_timeout(300); o = await pg.evaluate("__t.rt.t.map(Math.round)"); check('376 every port at 0 after' + at, not any(o), o[:8])
+            if not HELD: await touch('touchCancel')
+            await pg.wait_for_timeout(200)
+            if not act: check('376 the cab is there the other way round' + at, await pg.evaluate("document.documentElement.classList.contains(innerWidth>innerHeight?'cab-l':'cab-u')&&!!document.querySelector('.cab-x')"))
+            if name == 'the Home page': check('376 Home looks as always' + at, h < w or await pg.evaluate("document.querySelector('header.bar').getBoundingClientRect().height>40"))
+            check('376 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b376_pick(b):
+    """The choice stands in Model settings. The cab asks for the Excavator controls, Edit shows the cards, and Cards brings them back as they were."""
+    ctx, pg, touch = await opened376(b, 360, 805, [{'k': 's', 'c': 0, 'w': 2, 'g': [0, 0, 16, 6]}], cab='', link=False)
+    await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(400); Y = "document.querySelector('#lookSeg [data-cab=y]')"
+    check('376 Model settings: Cards is on', await pg.evaluate("document.querySelector('#lookSeg [data-cab=\"\"]').getAttribute('aria-pressed')") == 'true'); await pg.evaluate(Y + '.click()'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("[__t.C.cab||'',__t.C.board.length,document.querySelector('#toast .t-undo').textContent]"); check('376 another board: it says what the cab needs and changes nothing', r == ['', 1, 'Use Excavator'], r)
+    await pg.evaluate("document.querySelector('#toast .t-undo').click()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[__t.C.cab,__t.C.board.map(o=>o.k).join()]"); check('376 Use Excavator gives the controls and the cab', r == ['y', 's,d,s'], r)
+    await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); check('376 the cab is on Drive', await pg.evaluate("!!document.querySelector('.cab-x')")); await pg.evaluate("document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(300)
+    check('376 Edit board shows the cards', await pg.evaluate("!document.querySelector('.cab-x')&&!document.documentElement.classList.contains('cab-on')")); await pg.evaluate("document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(300); check('376 Done brings the cab back', await pg.evaluate("!!document.querySelector('.cab-x')"))
+    await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); check('376 the choice stays after a restart', await pg.evaluate("!!document.querySelector('.cab-x')"))
+    await pg.evaluate("mk6Go('medit');document.querySelector('#lookSeg [data-cab=\"\"]').click()"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(400); check('376 Cards: the cab is gone without a trace', await pg.evaluate("!document.querySelector('.cab-x,.cab-mnu')&&!/cab/.test(document.documentElement.className)&&!('cab' in __t.C)")); check('376 pick: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+    # a program's values, the menu of the three dots, and Animations Off
+    PG = [{'id': 'q1', 'name': 'Dig', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [], 'z': None, 'mk': []}, 'pg': {'v': 1, 'va': ['speed'], 's': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'var', 'n': 'speed', 'w': {'a': '60'}}, {'t': 'wait', 'd': 9}]}]}}]
+    for w, h in ((805, 360), (360, 805)):
+        ctx, pg, touch = await opened376(b, w, h, anim='off', extra={'seq': PG}); at = ' (%dx%d)' % (w, h); await pg.evaluate("__t.runSeq('q1')"); await pg.wait_for_timeout(500); v = await pg.evaluate("(()=>{var e=document.querySelector('.cab-vals #pgVals'),p=document.querySelector('.cab-cam').getBoundingClientRect();if(!e) return 0;var r=e.firstChild.getBoundingClientRect();return [e.textContent,r.top>p.top&&r.bottom<=p.bottom&&r.left>=p.left]})()")
+        check("376 a program's values stand on the screen of the cab" + at, v and v[0].startswith('speed60') and v[1], v); await pg.evaluate("__t.stopPlay()"); L = await pg.evaluate(MID376 + "('.cab-p0')"); await touch('touchStart', {1: L[:2]}); await touch('touchMove', {1: (L[0], L[1] - 40)}, 120)
+        check('376 Animations Off: the meter is there at once' + at, await pg.evaluate("[...document.querySelectorAll('.cab-it')].some(e=>getComputedStyle(e).opacity==='1'&&+e.querySelector('.cab-vw .cab-n').textContent===Math.round(__t.rt.t[2]))")); await touch('touchEnd', wait=200)
+        if w > h:
+            q = await pg.evaluate(MID376 + "('#dbMore')"); await touch('touchStart', {1: q[:2]}); await touch('touchEnd', wait=300); r = await pg.evaluate("[...document.querySelectorAll('.cab-mm>*')].map(e=>e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.textContent)"); check('376 the three dots open the rows of the sketch', r[:4] == ['Exit full screen', 'Excavator', 'Edit board', 'Programs'], r)
+            await pg.evaluate("document.querySelector('.cab-mm>button').click()"); await pg.wait_for_timeout(400); check('376 Exit full screen leaves the cab for the cards', await pg.evaluate("!document.querySelector('.cab-x')&&!document.documentElement.classList.contains('dash')"))
+        check('376 menu: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b376_cam(b):
+    """The picture on the screen: this phone's camera and an old phone over WiFi, through the Camera widget's own code, and the words when the picture is lost."""
+    b2 = await b.browser_type.launch(**dict({'executable_path': os.environ['MK6_CHROME']} if os.environ.get('MK6_CHROME') else {}, args=['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])); JPG = open(os.path.join(HERE, '..', '..', 'app/src/main/assets/img/knob.webp'), 'rb').read(); up = {'on': True, 'vid': 0}
+    async def route(r):
+        u = r.request.url
+        if not u.startswith('http'): return await r.continue_()
+        if '192.168.1.20' not in u or not up['on']: return await r.abort()
+        up['vid'] += '/video' in u; await r.fulfill(status=200, body=JPG, headers={'content-type': 'image/webp', 'cache-control': 'no-store'})
+    ST = "(()=>{var b=document.querySelector('.cab-x'),m=document.querySelector('.cab-msg');return [b.classList.contains('cab-live')?'live':b.classList.contains('cab-lost')?'lost':b.classList.contains('cab-wait')?'wait':'off',document.querySelector('.cab-chp s').textContent,getComputedStyle(m).display==='none'?'':m.textContent]})()"
+    for w, h in ((805, 360), (310, 690)):
+        up.update(on=True); ctx, pg, touch = await opened376(b2, w, h, route=route); at = ' (%dx%d)' % (w, h); check('376 no camera is asked for by itself' + at, (await pg.evaluate(ST))[:2] == ['off', '3D'], await pg.evaluate(ST))
+        async def tap(s, wait=300): q = await pg.evaluate(MID376 + '(' + json.dumps(s) + ')'); await touch('touchStart', {1: q[:2]}); await touch('touchEnd', wait=wait)
+        await tap('.cab-hot'); await tap('.cab-pk button:nth-of-type(2)', 1500); s = await pg.evaluate(ST); check("376 this phone's camera is on the screen" + at, s == ['live', 'This phone', ''] and await pg.evaluate("document.querySelector('.cab-cw video').videoWidth>0"), s)
+        await pg.evaluate("document.querySelector('.cab-cw video').srcObject.getTracks()[0].stop()"); await pg.wait_for_timeout(500); s = await pg.evaluate(ST); check('376 the camera of the phone is taken away: it says so' + at, s[0] == 'lost' and s[2].startswith('Camera picture lost. The controls still work'), s)
+        await tap('.cab-pk button:nth-of-type(3)'); check('376 the phone camera is off again' + at, await pg.evaluate("!document.documentElement.classList.contains('cam-live')")); await pg.fill('.cab-pk input', '192.168.1.20:8080'); await pg.wait_for_timeout(1600); s = await pg.evaluate(ST); check('376 the old phone is on the screen' + at, s == ['live', 'WiFi', ''], s)
+        fit = await pg.evaluate("(()=>{var r=document.querySelector('.cab-pk').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})()"); check('376 the list of pictures fits the screen' + at, fit); await tap('.cab-pk .cab-ok'); await pg.wait_for_timeout(2600)
+        up['on'] = False; L = await pg.evaluate(MID376 + "('.cab-p0')"); await touch('touchStart', {1: L[:2]}); await touch('touchMove', {1: (L[0], L[1] - 30)}); await pg.wait_for_timeout(5200); s = await pg.evaluate(ST); o = await pg.evaluate(OUT376); check('376 the old phone goes away: the frozen picture is not shown as live' + at, s[0] == 'lost' and s[1] == 'No picture' and s[2].startswith('Camera picture lost'), s)
+        check('376 the controls go on without a picture' + at, o[2] > 5, o); await touch('touchEnd'); up['on'] = True; await (tap('.cab-msg', 900) if w > h else pg.wait_for_timeout(5500)); s = await pg.evaluate(ST); check('376 the picture comes back, %s%s' % ('with a tap' if w > h else 'by itself', at), s[0] == 'live', s)
+        await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(1200); check('376 no camera behind another page' + at, w > h or await pg.evaluate("!document.querySelector('.cab-cw img[src]')")); check('376 camera: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    await b2.close()
