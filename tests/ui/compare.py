@@ -111,6 +111,7 @@ async def look(P, where):
         A, C = await both(P, see); n = (0, None) if A[0] == C[0] else spots(A[0], C[0])
         if n[0] <= 60 and A[1] == C[1] and near(A[2], C[2]): return
         await both(P, lambda p: p.clock.run_for([1100, 700, 2500, 5200, 1900][i]))
+        await both(P, lambda p: p.evaluate('window.mk6NoteFold&&mk6NoteFold()'))  # a hub's box that was drawn again meanwhile has its notes open until the next fold (377: seen in both directions)
     if n[0] > 60: note('LOOK', where, '%d px differ in %s' % n, tuple(Image.open(io.BytesIO(x[0])).convert('RGB') for x in (A, C)))
     if A[1] != C[1]:
         ch = {}; nx = len(range(3, W, 7))

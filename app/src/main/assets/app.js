@@ -7266,19 +7266,23 @@ try{
      tells where the hole is, and the strip carries the keys, with room round the hole. Upright the bar moves up into it. Sideways there is no bar any more:
      the keys stand in the strip, on whichever side it is, and the name on the canvas. m says how: split (upright, the hole in the middle), lead and trail
      (upright, a hole in the corner), strip (sideways); nothing where there is no hole or no room beside it, and then the screen is build 375's. */
-  function pglCut(l,t,r){var W=innerWidth,H=innerHeight,a=[],k={m:''},c;try{a=NB&&NB.cutout?JSON.parse(NB.cutout()):[]}catch(e){}
-    a=a.filter(function(q){return PGE.land?l>8&&q[0]<l&&q[2]<W/2||r>8&&q[2]>W-r&&q[0]>W/2:t>8&&q[1]<t&&q[3]<H/2});if(a.length!==1) return k;c=a[0];
+  function pglHoles(){var W=innerWidth,H=innerHeight,a=[];try{a=NB&&NB.cutout?JSON.parse(NB.cutout()):[]}catch(e){}
+    return a.filter(function(q){return PGE.land?q[0]<60&&q[2]<W/2||q[2]>W-60&&q[0]>W/2:q[1]<60&&q[3]<H/2})}
+  function pglCut(a){var W=innerWidth,H=innerHeight,k={m:''},c;if(a.length!==1) return k;c=a[0];
     if(!PGE.land){var x=c[0]-6,z=W-c[2]-6;
       if(x>=128&&z>=148) return {m:'split',v:{nw:x,ur:Math.min(48,(z-60)/2),sw:Math.min(92,z-69)}};
       if(c[2]<W*.3) return {m:'lead',v:{nw:c[2]+4}};if(c[0]>W*.7) return {m:'trail',v:{nw:W-c[0]+4}};return k}
     // sideways: keys above and below the hole, or all of them on the one side of a hole in the corner
-    var sd=c[0]>W/2,w=Math.max(44,sd?r:l),u=c[1]-4,d=H-c[3]-4,y0=0,kh,y3,b=10,fh;
-    if(u>=120&&d>=142){kh=u/3;y3=c[3]+4;fh=Math.min(48,(d-62)/2);k.on=d}
-    else{var up=u>d,z2=Math.max(u,d);if(z2<262) return k;kh=fh=Math.min(48,(z2-62)/5);y0=up?0:c[3]+4;y3=y0+kh*3;b=up?H-u+10:10;k.on=z2-kh*3}
+    var sd=c[0]>W/2,w=Math.max(44,sd?a.r:a.l),u=c[1]-4,d=H-c[3]-4,y0=0,kh,y3,b=10,fh;
+    if(u>=120&&d>=146){kh=u/3;y3=c[3]+4;fh=Math.min(48,(d-68)/2);k.on=d}
+    else{var up=u>d,z2=Math.max(u,d);if(z2<262) return k;kh=fh=Math.min(48,(z2-68)/5);y0=up?0:c[3]+4;y3=y0+kh*3;b=up?H-u+10:10;k.on=z2-kh*3}
     var s=Math.min(72,Math.round((k.on-24)*.54));
     return {m:'strip',sd:sd?'r':'l',w:w,v:{h:H,sw:w,y0:y0,kh:kh,y3:y3,fh:fh,kb:b,sh:s,ph:Math.min(60,k.on-26-s)}}}
   // where everything stands, in pixels: [left, top, width, height]
-  function pglGeo(){var el=PGE.el,c=getComputedStyle($('.pgl-safe',el)),W=innerWidth,H=innerHeight,g={},l=parseFloat(c.paddingLeft),t=parseFloat(c.paddingTop),r=parseFloat(c.paddingRight),b=parseFloat(c.paddingBottom),o=PGL.open,k=$('.cl-k',el),q=g.cut=pglCut(l,t,r);
+  function pglGeo(){var el=PGE.el,c=getComputedStyle($('.pgl-safe',el)),W=innerWidth,H=innerHeight,g={},l=parseFloat(c.paddingLeft),t=parseFloat(c.paddingTop),r=parseFloat(c.paddingRight),b=parseFloat(c.paddingBottom),o=PGL.open,k=$('.cl-k',el),hs=pglHoles(),t0=t,l0=l,r0=r,q;
+    // an older WebView draws the page under the hole but does not say how wide the strip is: then the hole itself says it
+    hs.forEach(function(z){if(!PGE.land) t=Math.max(t,z[3]);else if(z[0]>W/2) r=Math.max(r,W-z[0]);else l=Math.max(l,z[2])});if(t-t0<3) t=t0;if(l-l0<3) l=l0;if(r-r0<3) r=r0;
+    hs.l=l;hs.r=r;q=g.cut=pglCut(hs);g.gap=!q.m&&(t>t0||r>r0)?[t,r]:null;
     if(q.m==='strip'){if(q.sd==='r'){l=0;r=q.w}else l=q.w}
     if(PGE.land){g.row=(H-t-b)/8;var y1=Math.round(t+g.row);g.bar=q.m?t:y1;g.x=l+64;var w=Math.round(Math.min(272,Math.max(216,W*.335)));g.fx=o?g.x+w:g.x;
       g.grid=[l,t,64,H-t-b];g.d=[0,0,g.fx,H];g.hd=[g.x,t,w,y1-t];g.list=[g.x,y1,w,H-y1]}
@@ -7288,7 +7292,8 @@ try{
   function pglPut(){var el=PGE.el;if(!el||!PGE.ws) return;var set=function(g){PGL.g=g;[['bar',g.bar],['row',g.row],['x',g.fx],['sx',g.x],['by',g.grid[1]],['cw',g.cw]].forEach(function(k){el.style.setProperty('--g-'+k[0],k[1]+'px')})};
     // while the keyboard is up the places stay as they were
     if(!PGL.g||!pgeKb()){set(pglGeo());if($('.cl-k',el)) set(pglGeo())} // the bar of Ask Claude is as wide as the room beside the groups, and that sets how high it is
-    var g=PGL.g,ct=g.cut;if(ct.m){el.dataset.cut=ct.m;el.dataset.sd=ct.sd||'';Object.keys(ct.v).forEach(function(k){el.style.setProperty('--c-'+k,ct.v[k]+'px')})}else{delete el.dataset.cut;delete el.dataset.sd}pglNm();
+    var g=PGL.g,ct=g.cut;if(ct.m){el.dataset.cut=ct.m;el.dataset.sd=ct.sd||'';Object.keys(ct.v).forEach(function(k){el.style.setProperty('--c-'+k,ct.v[k]+'px')})}else{delete el.dataset.cut;delete el.dataset.sd}
+    if(g.gap){el.dataset.gap=1;el.style.setProperty('--c-t',g.gap[0]+'px');el.style.setProperty('--c-r',g.gap[1]+'px')}else delete el.dataset.gap;pglNm();
     var px=function(q,b){var e=$(q,el);if(e) ['left','top','width','height'].forEach(function(k,i){e.style.setProperty(k,b[i]+'px','important')})};px('.pgl-d',g.d);px('.pgl-hd',g.hd);px('.blocklyToolbox',g.grid);
     // messages, and the bar of a program that waits for you, stand above the groups or the list, not on them
     document.documentElement.style.setProperty('--pge-b',(PGE.land?20:Math.max(20,innerHeight-g.d[1]+10))+'px')}

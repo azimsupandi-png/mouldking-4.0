@@ -35,7 +35,7 @@ try:
             if side and r['cut']:
                 right = q[0] > r['w'] / 2; check('the keys stand on the side of the hole, over the whole height' + at, r['cut'] == 'strip' and r['sd'] == ('r' if right else 'l') and (r['bar'][2] >= r['w'] - 1 if right else r['bar'][0] <= 0) and r['bar'][3] - r['bar'][1] >= r['h'] - 1, r); seen.add('r' if right else 'l')
             elif r['cut']: check('the bar stands in the strip' + at, r['bar'][1] == 0 and r['bar'][3] <= max(54, r['safe'][0] + 1), r); seen.add('up')
-            else: check('no room beside the hole: the bar under the strip, as before' + at, r['bar'][0 if side else 1] >= 0 and (side or r['bar'][3] >= r['safe'][0] + 50), r)
+            elif not side: check('no room beside the hole: the bar stands under it' + at, r['bar'][3] >= q[3] + 50, r)
     check('the strip was used upright, on the left and on the right', seen == {'up', 'l', 'r'}, seen)
     # Full screen off: the page lies beside the hole, so there is nothing to go round
     r = json.loads(run("MK6Bridge.immersive(false);'ok'") and (time.sleep(3) or run(LOOK)) or '{}'); print('   full screen off', json.dumps(r), flush=True); check('Full screen off: as without a hole', r.get('hole') == [] and r.get('cut') == '', r); run("MK6Bridge.immersive(true);'ok'")

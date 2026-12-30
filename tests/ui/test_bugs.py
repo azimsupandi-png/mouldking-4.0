@@ -311,7 +311,9 @@ ZOOM371 = "window.__tz=%s;(()=>{var o=window.getComputedStyle;window.getComputed
 # the front camera, as the phone tells the page (build 377): the strip it takes [top, right, bottom, left], and the hole in it. OPPO: measured on the
 # owner's own photos (360 wide); the others stand for phones he doesn't have. By the size of the window, or by name
 HOLE377 = {'360x805': ([41, 0, 0, 0], [162, 0, 193, 41]), '805x360': ([0, 0, 0, 41], [2, 159, 35, 192]), '805x360r': ([0, 41, 0, 0], [770, 168, 803, 201]), '393x873': ([36, 0, 0, 0], [183, 4, 210, 32]), '873x393': ([0, 0, 0, 36], [4, 183, 32, 210]),
-           'left': ([36, 0, 0, 0], [14, 4, 42, 32]), 'right': ([36, 0, 0, 0], [318, 4, 346, 32]), 'top': ([0, 0, 0, 36], [4, 14, 32, 42]), 'low': ([0, 0, 0, 36], [4, 318, 32, 346]), 'notch': ([34, 0, 0, 0], [75, 0, 285, 34]), 'none': ([0, 0, 0, 0], None)}
+           'left': ([36, 0, 0, 0], [14, 4, 42, 32]), 'right': ([36, 0, 0, 0], [318, 4, 346, 32]), 'top': ([0, 0, 0, 36], [4, 14, 32, 42]), 'low': ([0, 0, 0, 36], [4, 318, 32, 346]), 'notch': ([34, 0, 0, 0], [75, 0, 285, 34]), 'none': ([0, 0, 0, 0], None),
+           # an older WebView: the page lies under the hole and is not told how wide the strip is
+           'old': ([0, 0, 0, 0], [162, 0, 193, 41]), 'old-side': ([0, 0, 0, 0], [0, 159, 41, 192]), 'old-notch': ([0, 0, 0, 0], [75, 0, 285, 34]), 'emu': ([0, 0, 0, 0], [272, 0, 320, 48]), 'emu-left': ([0, 0, 0, 0], [0, 0, 48, 48]), 'emu-right': ([0, 0, 0, 0], [592, 272, 640, 320])}
 CUT377 = "window.__cut=%s;document.addEventListener('DOMContentLoaded',()=>{MK6Bridge.cutout=()=>JSON.stringify(__cut?[__cut]:[])})"
 
 
@@ -1273,7 +1275,7 @@ async def t_bug377_hole(b):
     """375: "Lubang Camera depan ... Mcm mana nak optimize kan ruang": beside the front camera a strip as wide as the phone stayed empty, upright and sideways. No test screen had a hole, so no check saw it."""
     VA = [{'t': 'var', 'n': 'speed', 'w': {'a': '60'}}, {'t': 'wait', 'd': 9}]
     for w, h, hole, how, least in ((360, 805, '360x805', 'split', 80), (805, 360, '805x360', 'strip', 86), (805, 360, '805x360r', 'strip', 86), (393, 873, '393x873', 'split', 81), (873, 393, '873x393', 'strip', 87),
-                                   (360, 805, 'left', 'lead', 80), (360, 805, 'right', 'trail', 80), (805, 360, 'top', 'strip', 86), (805, 360, 'low', 'strip', 86), (360, 805, 'notch', '', 75), (360, 805, 'none', '', 80)):
+                                   (360, 805, 'left', 'lead', 80), (360, 805, 'right', 'trail', 80), (805, 360, 'top', 'strip', 86), (805, 360, 'low', 'strip', 86), (360, 805, 'notch', '', 75), (360, 805, 'none', '', 80), (360, 805, 'old', 'split', 80), (805, 360, 'old-side', 'strip', 86), (360, 805, 'old-notch', '', 75), (320, 640, 'emu', 'trail', 75), (640, 320, 'emu-left', 'strip', 82), (640, 320, 'emu-right', 'strip', 82)):
         at = ' (%dx%d, %s)' % (w, h, hole); ctx, pg, finger = await opened371(b, w, h, 'dark', 'on', VA, hole=hole)
         await pg.evaluate("mk6Back();__t.C.seq[0].pg.va=['speed'];1"); await pg.wait_for_timeout(200); await pg.evaluate(OPEN371); await pg.wait_for_function("!!__t.pge().ws", timeout=9000); await pg.wait_for_timeout(500)
         r = await pg.evaluate(ROOM375); k = await pg.evaluate(KEYS375); c = await pg.evaluate("__t.pge().el.dataset.cut||''")

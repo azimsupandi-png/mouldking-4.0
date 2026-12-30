@@ -2649,7 +2649,7 @@ html[data-ui=light] .cp-r>.ic{stroke:#5F6875}html[data-ui=light] .cp-b{backgroun
 @media(max-width:345px){.pge:not(.land) .pge-top>.pge-ib:not(.pgl-fit){width:44px}.pge:not(.land) .pge-run{min-width:0;padding:0 12px}.pge:not(.land) .pge-run.stop{padding:0 12px}}
 /* build 377 · the strip beside the front camera (Azim: "Bina Cara 1"), from the approved sketch mk6-lubang-kamera. js/03bi-layout375.js reads where the hole
    is (pglCut) and gives the places as --c-*; without a hole there is no data-cut and nothing here counts. Upright: the bar in the strip */
-.pge[data-cut] .pge-top{padding-top:0;padding-right:8px}
+.pge[data-cut] .pge-top{padding-top:0;padding-right:8px}.pge[data-gap] .pge-top{padding-top:var(--c-t);padding-right:calc(8px + var(--c-r))}
 .pge[data-cut]:not(.land):not(.on) .pge-run{min-width:0;width:47px;padding:0;font-size:0;gap:0}.pge[data-cut]:not(.land):not(.on) .pge-run .ic{width:18px;height:18px}
 .pge[data-cut].on:not(.land) .pgl-t1{display:block}.pge[data-cut].on:not(.land) .pge-nm{display:none}
 .pge[data-cut=split] .pgl-nm{flex:none;width:calc(var(--c-nw) - 48px);box-sizing:border-box;margin-right:auto}
