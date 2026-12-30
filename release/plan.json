@@ -1,38 +1,92 @@
 {
- "build": 374,
+ "build": 375,
  "items": [
   {
-   "news": "Camera behind the controls",
-   "yes": "Dec 30: \"1236\", his answer to the question under the sketches mk6-cadangan-374: Nombor mana yang patut saya bina selepas 373? Boleh pilih lebih daripada satu. (1 camera behind the controls, 2 slider for a program, 3 distance widget)"
+   "news": "Programs: the block editor has a new layout",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
   },
   {
-   "news": "Programs: a variable can be a slider on Drive",
-   "yes": "Dec 30: \"1236\", his answer to the question under the sketches mk6-cadangan-374: Nombor mana yang patut saya bina selepas 373? Boleh pilih lebih daripada satu. (1 camera behind the controls, 2 slider for a program, 3 distance widget)"
-  },
-  {
-   "news": "Distance: a widget for the LEGO colour & distance sensor",
-   "yes": "Dec 30: \"1236\", his answer to the question under the sketches mk6-cadangan-374: Nombor mana yang patut saya bina selepas 373? Boleh pilih lebih daripada satu. (1 camera behind the controls, 2 slider for a program, 3 distance widget)"
+   "news": "Programs: Fit shows the whole program",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini? (Fit and the groups as the bin are drawn in its picture 3)"
   }
  ],
  "looks": [
   {
-   "news": "Camera behind the controls",
-   "why": "Only the build number on Settings > Help & about, 373 now 374; a larger difference still counts",
+   "news": "Programs: the block editor has a new layout",
+   "why": "Only the build number on Settings > Help & about, 374 now 375; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
  "retired": [
   {
-   "match": "^test t_twelve$",
-   "why": "It counts the cards in the widget gallery: 43 became 44 with Distance, and Meters shows 12. Everything else in the test is the same",
-   "yes": "Dec 30: \"1236\", his answer to the question under the sketches mk6-cadangan-374: Nombor mana yang patut saya bina selepas 373? Boleh pilih lebih daripada satu. (1 camera behind the controls, 2 slider for a program, 3 distance widget)"
+   "match": "^test t_b359_edit2?$",
+   "why": "Taps in the list of blocks: the list now runs up and down upright too, and it stays open after a tap. What the taps build is asked for as before",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b359_run$",
+   "why": "The values of the variables stand in the line under the name once the program has ended, in the strip under the bar while it runs. The values are asked for as before",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b357_pause$",
+   "why": "Pause and Stop are drawn 36 px high in the new bar and measured by what a finger reaches (44 px and more); upright the word Paused stands in the place of the name",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b357_why$",
+   "why": "How long the program takes stands under the name, not at the bottom. The reason why it stopped is asked for as before",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b354_edit$",
+   "why": "It scrolled the list upright from side to side; the list now runs up and down",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b352_off$",
+   "why": "The line with the time stands under the name, not at the bottom. The words are the same",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b351_run$",
+   "why": "The readings of the sensors stand in the line under the name. The readings are the same",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b351_info$",
+   "why": "It put the block 30 px under the top of the screen, where the bar now lies over the canvas; now 30 px under the bar",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b350_edit$",
+   "why": "The list upright runs up and down, and the word Testing stands in the place of the name. Everything else is the same",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b168$",
+   "why": "Upright the list runs up and down: a swipe is upward, and a block is held for a moment before it is pulled up. The height of the buttons is what a finger reaches",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_seq2$",
+   "why": "The time and the running step stand at the name, not at the bottom",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_bug369_lines$",
+   "why": "The canvas now lies under the groups, so it asks that the groups end where the bars of the phone begin. No scroll line and a finger that moves the canvas are asked for as before",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
+  },
+  {
+   "match": "^test t_b371_follow$",
+   "why": "The line that says it runs until Stop stands under the name",
+   "yes": "Dec 30: \"Bina layout baharu\", his answer to the question under the sketch mk6-program-pro: Patutkah saya bina ikut lakaran baharu ini?"
   }
  ],
  "not_checked": [
-  "Kamera WiFi sebenar di belakang kawalan: kelancaran gambar dan kesan pada bateri telefon. Ujian menggunakan gambar contoh, bukan strim sebenar",
-  "Jika strim kamera membeku tanpa terputus, gambar terakhir kekal di skrin, sama seperti widget Camera sebelum ini",
-  "Sensor LEGO 88007 sebenar: bacaan jarak pada pelbagai permukaan, dan sama ada model sempat berhenti pada kelajuan penuh",
-  "Follow my hand dengan model sebenar: kuasa 20% hingga 45% mungkin terlalu lemah atau terlalu laju untuk sesetengah model",
-  "Rasa getaran Buzz faster when closer di tangan"
+  "Rasa layout baharu di tangan: menyeret blok, menutup senarai dan tahan sekejap sebelum menarik blok ke atas. Ujian menggunakan sentuhan di komputer, bukan telefon sebenar",
+  "Telefon baring: tulisan blok dalam senarai kira-kira 10 hingga 11 px, supaya 6 blok muat sekali gus. Saiz ini sama seperti lakaran",
+  "Program yang dimainkan dari skrin baharu pada hub dan motor sebenar. Cara program dihantar ke hub tidak diubah"
  ]
 }

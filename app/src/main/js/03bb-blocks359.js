@@ -90,7 +90,7 @@
   function qDefPut(d){pgeSave();var pg=pgeRead(PGE.ws).pg,k=pg.s.filter(function(x){return x.h===4&&x.id===d.id})[0];if(!k) return;var ren={};k.a.forEach(function(a){d.a.forEach(function(z){if(z.i===a.i&&z.n!==a.n) ren['$'+a.n]=z.n})});
     pgEach(k.s,function(q){pgXs(q,function(x){if((x.k==='arg'||x.k==='argb')&&ren['$'+x.n]) x.n=ren['$'+x.n]})});k.n=d.n;k.a=d.a;
     pg.s.forEach(function(s){pgEach(s.s,function(q){if(q.t==='call'&&q.id===d.id){q.n=d.n;var w={};d.a.forEach(function(a){w[a.i]=q.w[a.i]!==undefined?q.w[a.i]:a.k==='b'?null:a.k==='n'?1:''});q.w=w}})});
-    var x=PGE.ws.scrollX,y=PGE.ws.scrollY;PGE.q.pg=cleanPg(pg);save();pgeDrop();pgeBuild(PGE.q.pg);PGE.ws.scroll(x,y);pgtPaint()}
+    var x=PGE.ws.scrollX,y=PGE.ws.scrollY;PGE.q.pg=cleanPg(pg);save();pgeDrop();PGL.want=PGL.open;pgeBuild(PGE.q.pg);PGE.ws.scroll(x,y);pgtPaint()}
 
   // ---- the groups along the bottom ----
   function qTb(t,o,off){var d=qT()[t],j=d?qRowJ(d,o||{},null,null):{type:t};j.kind='block';if(off) j.disabledReasons=['NOHUB'];return j}

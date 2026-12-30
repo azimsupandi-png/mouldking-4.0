@@ -37,10 +37,10 @@
       var b=Blockly.serialization.blocks.append(j,ws,{recordUndo:true});pgeAttach(b,E.getGroup());if(b.outputConnection&&!b.getParent()&&(b.outputConnection.getCheck()||[]).indexOf('Boolean')>=0) toast('Drag it into if, until, repeat until or when.',3000)}
     finally{E.setGroup(g)}}
   // the button: one place, always (build 373, Azim: "Cari tempat yg paling sesuai untuk butang, sekarang ia berubah tempat").
-  // Upright at the right end of the bar at the bottom, sideways in the top bar before Play; both bars are always there. Away while a program runs.
-  function fdBtn(el){var b=document.createElement('button');b.type='button';b.className='pge-find';b.hidden=true;b.setAttribute('aria-label','Search the blocks');b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>';b.addEventListener('click',fdOpen);el.appendChild(b);FD.b=b}
+  // Upright in the lower right corner of the grid at the bottom, sideways in the top bar before Play. Away while a program runs.
+  function fdBtn(el){var b=document.createElement('button');b.type='button';b.className='pge-find';b.hidden=true;b.setAttribute('aria-label','Search the blocks');b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span>Search</span>';b.addEventListener('click',fdOpen);el.appendChild(b);FD.b=b}
   function fdSoon(){clearTimeout(FD.tm);FD.tm=setTimeout(fdPut,140)}
-  function fdPut(){var el=PGE.el,b=FD.b;if(!el||!b) return;var off=!PGE.ws||!!CL.q||el.classList.contains('on');el.classList.toggle('fd-bar',!off);b.hidden=off;if(off) return;
+  function fdPut(){var el=PGE.el,b=FD.b;if(!el||!b) return;var off=!PGE.ws||!!CL.q||el.classList.contains('on');b.hidden=off;if(off) return;
     var top=$('.pge-top',el);if(PGE.land){if(b.parentNode!==top) top.insertBefore(b,$('.pge-pa',top))}else if(b.parentNode!==el) el.appendChild(b)}
 
   // ---- one port changed in every block of the program (hold "when tapped" > Change ports) ----

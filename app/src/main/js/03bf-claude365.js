@@ -200,9 +200,9 @@
   function clShow(notes){var q=CL.q;pgeOpen();var el=PGE.el;if(!el||PGE.q!==q){CL.q=null;return}
     var b=document.createElement('div'),n=pgCount(q.pg),ps=pgChans(q.pg).map(tagOf);el.classList.add('clk');b.className='cl-k cl';b.setAttribute('role','region');b.setAttribute('aria-label','Check the program from Claude');
     b.innerHTML='<span class="t">From Claude. Check it before you keep it.<small>'+n+' block'+(n===1?'':'s')+' \u00b7 '+tkEsc(pgLenTx(q))+(ps.length?' \u00b7 uses '+tkEsc(ps.join(', ')):'')+'</small>'+(notes&&notes.length?'<small class="w">'+tkEsc(notes[0].t)+(notes.length>1?' And '+(notes.length-1)+' more.':'')+'</small>':'')+'</span>';
-    b.appendChild(clBtn('Discard',function(){pgeClose()}));b.appendChild(clBtn(clI('check')+'Keep',function(){clKeep(b)},1));$('.pge-top',el).after(b)}
+    b.appendChild(clBtn('Discard',function(){pgeClose()}));b.appendChild(clBtn(clI('check')+'Keep',function(){clKeep(b)},1));$('.pge-top',el).after(b);if(PGE.ws){pglPut();pglHome()}}
   function clKeep(b){var q=CL.q;if(!q||PGE.q!==q) return;if(C.seq.length>=MAX_SEQ){toast('This model already has '+MAX_SEQ+' programs. Delete one first.');return}
-    pgeSave();CL.q=null;C.seq.push(q);seqCur_=q.id;b.remove();PGE.el.classList.remove('clk');clDraft('')
+    pgeSave();CL.q=null;C.seq.push(q);seqCur_=q.id;b.remove();PGE.el.classList.remove('clk');if(PGE.ws){var a=PGL.g.free.t;pglPut();pglNudge(a)}clDraft('')
     save();syncSeq();pgeSize();pgePaint();feedback('ok');toast('Saved as a new program. Tap Play when the model is ready.',4000)}
   // the editor closed without Keep: the answer is gone, but Undo opens it again
   function clLeft(q){var m=CL.m;CL.q=null;if(m!==store.active) return;undoToast('Program from Claude not kept',function(){if(store.active!==m||PGE.el||S.play||S.rec) return;CL.q=q;clShow()})}

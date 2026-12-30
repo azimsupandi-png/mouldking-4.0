@@ -129,11 +129,11 @@ async def t_bug369_lines(b):
     its old height: the lower line floated and the strip under it was dead. The bars change the padding of the page (safe area), not the window."""
     PG = "l=>{if(l) __t.store.prefs.ui='light';if(l) __t.store.prefs.anim='off';__t.C.seq=[{id:'a1',name:'My route',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:[0,1,2,3,4,5,6,7,8,9].map(i=>({t:'wait',d:i+1}))}]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')}"
     LINES = "()=>[...document.querySelectorAll('.pge .blocklyMainWorkspaceScrollbar .blocklyScrollbarHandle')].filter(e=>{var r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&+c.opacity>0}).length"
-    FIT = "()=>{var a=document.querySelector('.pge-ws'),v=document.querySelector('.pge .blocklySvg').getBoundingClientRect(),m=__t.pge().ws.getMetrics(),t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),p=innerWidth>innerHeight;return [a.clientWidth-v.width,a.clientHeight-v.height,p?0:v.top+m.viewHeight-t.top].map(x=>Math.round(x))}"
+    FIT = "()=>{var a=document.querySelector('.pge-ws'),v=document.querySelector('.pge .blocklySvg').getBoundingClientRect(),m=__t.pge().ws.getMetrics(),t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),p=document.documentElement.classList.contains('bars369')?46:0;return [a.clientWidth-v.width,a.clientHeight-v.height,innerHeight-p-t.bottom].map(x=>Math.round(x))}"  # build 375: the groups end where the phone's bars begin
     AT = "()=>{var w=__t.pge().ws;return [Math.round(w.scrollX),Math.round(w.scrollY)]}"
     for w, h, light in ((413, 924, 0), (393, 873, 1), (310, 690, 0), (360, 805, 0), (873, 393, 0), (924, 413, 1)):
         ctx, pg, finger = await opened(b, w, h, link=False); at = ' (%dx%d%s)' % (w, h, ' Light, Animations Off' if light else ''); side = w > h
-        await pg.add_style_tag(content='.bars369 .pge{padding-bottom:46px!important}'); await pg.evaluate("document.documentElement.classList.add('bars369')")
+        await pg.add_style_tag(content='.bars369 .pgl-safe{padding-bottom:46px!important}'); await pg.evaluate("document.documentElement.classList.add('bars369')")
         await pg.evaluate(PG, light); await pg.wait_for_timeout(400)
         await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=15000); await pg.wait_for_timeout(500)
         n0 = await pg.evaluate(LINES); s0 = await pg.evaluate(AT)
@@ -497,9 +497,9 @@ async def t_b371_follow(b):
     # the play time limit runs out: the motors slow down and the hub is let go, also here
     await go("__set([%s])" % FOL371); await pg.evaluate("__t.runSeq('a1')"); await pg.wait_for_timeout(350); await pg.evaluate("__x=20"); await pg.wait_for_timeout(400); r0 = await pg.evaluate(NOW); await pg.evaluate("__t.store.prefs.playLim=.005"); await pg.wait_for_timeout(4600); r1 = await pg.evaluate("[!!__t.S.play,__t.rt.o[0],!!__t.S.connected]"); await pg.evaluate("__t.store.prefs.playLim=0"); check('371 the play time limit still stops it', r0[0] and abs(r0[1]) > 20 and r1 == [False, 0, False], [r0, r1])
     # the editor's Play and Stop
-    await go("__set([%s])" % FOL371); await pg.evaluate("mk6Go('d-seq')"); await pg.wait_for_timeout(300); await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws"); await pg.wait_for_timeout(400); f = await pg.evaluate("document.querySelector('.pge-foot').textContent")
+    await go("__set([%s])" % FOL371); await pg.evaluate("mk6Go('d-seq')"); await pg.wait_for_timeout(300); await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_function("!!__t.pge().ws"); await pg.wait_for_timeout(400); f = await pg.evaluate("[...document.querySelectorAll('.pge-ti,.pge-foot')].map(e=>e.textContent).join(' ')")
     async def key(): q = await pg.evaluate("()=>{var r=document.querySelector('.pge-run').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}"); await tap371(pg, finger, *q); await pg.wait_for_timeout(1200)
-    await key(); a = await pg.evaluate(NOW); await key(); z = await pg.evaluate(NOW); check('371 the editor: says that it runs until Stop, Play and Stop work', 'Runs until you tap Stop' in f or 'Phone' in f, f); check('371 the editor: it goes on after Play and ends at Stop', a[0] is True and z == [False, 0], [a, z]); await pg.evaluate("mk6Back()")
+    await key(); a = await pg.evaluate(NOW); await key(); z = await pg.evaluate(NOW); check('371 the editor: says that it runs until Stop, Play and Stop work', 'ntil you tap Stop' in f or 'Phone' in f, f); check('371 the editor: it goes on after Play and ends at Stop', a[0] is True and z == [False, 0], [a, z]); await pg.evaluate("mk6Back()")
     # the others: how long each runs, as in 370
     W = "{t:'wait',d:%s}"; sub = "{id:'b2',name:'In',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[],z:null,mk:[]},pg:{v:1,s:[{x:10,y:10,h:1,s:[%s]}]}}" % FOL371; bad = []
     for n, js, sec in (('then wait', "__set([%s,%s])" % (FOL371, W % .6), .6), ('keep last', "__set([%s,{t:'set',c:1,p:50}])" % FOL371, 0), ('stopped', "__set([%s,%s,{t:'stop',c:0}])" % (FOL371, W % .5), .5), ('end the program', "__set([%s,{t:'end'}])" % FOL371, 0), ('in another program', "__set([{t:'prog',id:'b2'}],null,[%s])" % sub, 0),
@@ -972,3 +972,102 @@ async def t_b374_follow(b):
     await press372(pg, finger, '.ds-b'); check('374 follow: not while E-Stop is on', not await pg.evaluate("!!__t.ds().fol")); await press372(pg, finger, '#boardGrid .v2-es button', ms=1300); await pg.evaluate("__t.S.estop&&document.querySelector('#boardGrid .v2-es button').click()"); await pg.wait_for_timeout(300)
     await press372(pg, finger, '.ds-b'); r0 = await far(200); r = await far(None, 1300); check('374 follow: a lost reading ends it', r0[0] and r == [False, 0, 0], [r0, r]); await far(200); await press372(pg, finger, '.ds-b'); r0 = await far(200); await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300); r = await pg.evaluate(N); check('374 follow: leaving Drive ends it', r0[0] and r == [False, 0, 0], [r0, r])
     await clean374(pg, ctx, 'follow', '')
+
+
+# ---- build 375 (the owner: "Bina layout baharu"): the programming screen on one grid, from the approved sketch mk6-program-pro ----
+# the keys of the editor: inside the screen, not over each other, nothing on top of them, their words whole
+KEYS375 = """()=>{var o=[],l=[...document.querySelectorAll('.pge>.pge-top button,.pge-find:not([hidden]),.pgl-x,.pgl-nm,.pge .blocklyToolboxCategory')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(e=>[e,(e.getAttribute('aria-label')||e.textContent||e.className).trim(),e.getBoundingClientRect()]);
+ l.forEach((a,i)=>{var r=a[2],t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5) o.push(a[1]+' off the screen');if(!t||!a[0].contains(t)) o.push(a[1]+' covered by '+(t&&t.getAttribute('class')));
+  l.slice(i+1).forEach(b=>{var s=b[2];if(r.left<s.right-1&&s.left<r.right-1&&r.top<s.bottom-1&&s.top<r.bottom-1) o.push(a[1]+' over '+b[1])})});
+ document.querySelectorAll('.pge .blocklyToolboxCategoryLabel,.pgl-fit>span,.pge-find>span,.pgl-hd span,.pge-run,.cl-k .cl-b').forEach(e=>{var h=e.closest('.blocklyToolboxCategory')||e,k=document.createRange();k.selectNodeContents(e);var r=k.getBoundingClientRect(),q=h.getBoundingClientRect();if(e.getClientRects().length&&(r.left<q.left-.5&&e.matches('span')||r.left<q.left-.5||r.right>q.right+.5||r.bottom>q.bottom+.5)) o.push('cut: '+e.textContent)});return o}"""
+# the part of the screen that is left to the program, by what is really drawn, and the program's first block against it
+ROOM375 = """()=>{var g=__t.pge(),q=s=>{var e=[...document.querySelectorAll(s)].find(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');return e?e.getBoundingClientRect():null},L=innerWidth>innerHeight,d=q('.pgl-d'),top=Math.max(...['.pge-top','.pge-foot:not([hidden])','.cl-k'].map(s=>{var r=q(s);return r?r.bottom:0})),b=g.ws.getTopBlocks(true)[0].getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),f=g.ws.getFlyout(),
+ s=f.isVisible()?q('.pge .blocklyToolboxFlyout'):null;return {open:g.el.classList.contains('lst'),share:Math.round((L?(innerWidth-d.right)*(innerHeight-top):innerWidth*(d.top-top))/innerWidth/innerHeight*100),l:Math.round(b.left-(L?d.right:0)),t:Math.round(b.top-top),fly:s?[s.left>=d.left-1,s.top>=d.top-1,s.right<=d.right+1,s.bottom<=d.bottom+1,Math.round(s.right-Math.max(...f.getWorkspace().getTopBlocks().map(b=>b.getSvgRoot().getBoundingClientRect().right)))]:null}}"""
+CNT375 = "__t.pge().ws.getAllBlocks(false).filter(b=>!b.isShadow()).length"
+# a block, by its kind: in the program or in the open list
+AT375 = "([t,fly])=>{var w=__t.pge().ws;if(fly) w=w.getFlyout().getWorkspace();var b=w.getAllBlocks(true).find(b=>b.type===t),r=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect();return [r.left+22*w.scale,r.top+27*w.scale]}"
+
+
+async def pull375(pg, finger, pts, still=0):
+    """a finger down on the first point, still for a moment, then along the others, and up"""
+    await finger('touchStart', *pts[0]); await pg.wait_for_timeout(still)
+    for a, z in zip(pts, pts[1:]):
+        for i in range(1, 9): await finger('touchMove', a[0] + (z[0] - a[0]) * i / 8, a[1] + (z[1] - a[1]) * i / 8); await pg.wait_for_timeout(16)
+    await pg.wait_for_timeout(140); await finger('touchEnd'); await pg.wait_for_timeout(700)  # as a hand does: still, then up. After a flick the browser swallows the next tap (374 too)
+
+
+async def layout375(b, w, h, ui, anim, zoom=1):
+    ctx, pg, finger = await opened371(b, w, h, ui, anim, zoom=zoom); at = ' (%dx%d %s, Animations %s%s)' % (w, h, ui, anim, ', Text size %d%%' % (zoom * 100) if zoom != 1 else ''); side = w > h
+    async def group(i): q = await pg.evaluate("i=>{var r=document.querySelectorAll('.pge .blocklyToolboxCategory')[i].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}", i); await tap371(pg, finger, *q); await pg.wait_for_timeout(420)
+    async def room(): return await pg.evaluate(ROOM375)
+    async def n(): return await pg.evaluate(CNT375)
+    r = await room(); k = await pg.evaluate(KEYS375); check('375 layout: a program opens with the list closed, every key free' + at, not r['open'] and not k, [r, k])
+    check('375 layout: the program has the room of the sketch, and starts clear of the bars' + at, r['share'] >= (78 if side else 74) and r['l'] >= 6 and 4 <= r['t'] <= 40, r)
+    CAN = "()=>{var L=innerWidth>innerHeight,e=document.elementFromPoint(innerWidth-20,innerHeight*(L?.8:.7)),o=[];for(;e;e=e.parentElement){var b=getComputedStyle(e).backgroundColor.match(/[\\d.]+/g).map(Number);if(b.length<4||b[3]>.5) return b.slice(0,3);}return null}"
+    async def canvas(name): c = await pg.evaluate(CAN); check('375 layout: the canvas has the colour of the theme, ' + name + at, c and (min(c) > 225 if ui == 'light' else max(c) < 40), c)
+    await canvas('list closed')
+    # every group: the list stands in its place, no block is cut at its side
+    bad = []
+    for i in range(8):
+        await group(i); r = await room(); k = await pg.evaluate(KEYS375); t = await pg.evaluate("[document.querySelector('.pgl-hd span').textContent,document.querySelectorAll('.pge .blocklyToolboxCategoryLabel')[%d].textContent]" % i)
+        t += [await pg.evaluate("getComputedStyle(__t.pge().el).padding+getComputedStyle(__t.pge().el).backgroundImage")]  # the dashboard's rules do not reach the editor
+        if t[2] != '0pxnone' or not r['open'] or not r['fly'] or not all(r['fly'][:4]) or r['fly'][4] < 0 or k or t[0] != t[1]: bad.append([i, r, k, t])
+    check('375 layout: all eight lists fit, with their name' + at, not bad, bad[:3]); await group(1); r = await room(); await canvas('list open'); check('375 layout: with the list open the program keeps its room, and nothing hides its first block' + at, r['share'] >= (48 if side else 44) and r['l'] >= 6, r)
+    # out of the list: the group again, x, the phone's Back; Back closes the list first, then the editor
+    await group(1); a = (await room())['open']; await group(2); b1 = (await room())['open']; await press372(pg, finger, '.pgl-x'); c = (await room())['open']; await group(2); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(350); d = [(await room())['open'], await pg.evaluate("!!__t.pge().el")]
+    check('375 layout: the group again, x and Back close the list; Back does not leave the program' + at, [a, b1, c, d] == [False, True, False, [False, True]], [a, b1, c, d])
+    # the list by finger
+    await group(1); n0 = await n(); y0 = await pg.evaluate("__t.pge().ws.getFlyout().getWorkspace().scrollY"); q = await pg.evaluate(AT375, ['p_run', 1])
+    for i in range(3): await tap371(pg, finger, *q); await pg.wait_for_timeout(420)
+    r = await room(); n1 = await n(); check('375 list: three taps add three blocks and the list stays' + at, n1 == n0 + 3 and r['open'], [n0, n1, r])
+    see = await pg.evaluate("()=>{var p=__t.pge(),r=p.ws.getBlockById(p.cur).getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),e=document.elementFromPoint(r.left+20,r.top+16);return !!e&&!!e.closest('.blocklyBlockCanvas')&&!e.closest('.blocklyFlyout')}"); check('375 list: the added block is in view' + at, see)
+    await pull375(pg, finger, [q, [q[0] + 4, q[1] - 70]]); y1 = await pg.evaluate("__t.pge().ws.getFlyout().getWorkspace().scrollY"); check('375 list: a swipe moves the list and adds nothing' + at, await n() == n1 and y1 < y0 - 30, [y0, y1, await n(), n1]); await pull375(pg, finger, [q, [q[0] + 4, q[1] + 110]])
+    q = await pg.evaluate(AT375, ['p_run', 1]); to = [w * .78, h * .5] if side else [w * .45, h * .3]; v = await pg.evaluate("__calls.filter(x=>/^haptic/.test(x)).length")
+    await pull375(pg, finger, [q, [q[0] + 3, q[1] - 25], to], still=420); n2 = await n(); check('375 list: held for a moment, then pulled: the block comes along' + at, n2 == n1 + 1 and (await room())['open'], [n1, n2])
+    await pull375(pg, finger, [q, [q[0] + 45, q[1]], to]); n3 = await n(); check('375 list: pulled sideways, too' + at, n3 == n2 + 1, [n2, n3])
+    # the groups, and the open list, are the bin
+    bin = await pg.evaluate("()=>{var r=document.querySelector('.pgl-d').getBoundingClientRect();return innerWidth>innerHeight?[30,r.top+r.height/2]:[r.left+r.width/2,innerHeight-40]}"); await pull375(pg, finger, [q, [q[0] + 45, q[1] - 6], to, bin]); check('375 bin: a new block that is taken back leaves nothing' + at, await n() == n3, [n3, await n()])
+    await press372(pg, finger, '.pgl-x'); await press372(pg, finger, '.pgl-fit'); q = await pg.evaluate("""()=>{for(var b of __t.pge().ws.getAllBlocks(true)){if(b.type==='p_start') continue;var r=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),x=r.left+9,y=r.top+10,e=document.elementFromPoint(x,y);if(e&&e.closest('.blocklyDraggable')===b.getSvgRoot()) return [x,y]}return null}"""); n0 = await n()
+    if q: await pull375(pg, finger, [q, [q[0] + 30, q[1] - 10], bin]); n1 = await n(); await pg.evaluate("document.querySelector('.pge [data-a=undo]').click()"); await pg.wait_for_timeout(350); n2 = await n(); check('375 bin: with the list closed, a block dropped on the groups goes, Undo brings it back' + at, n1 < n0 == n2, [n0, n1, n2])
+    else: check('375 bin: a block to take' + at, False)
+    # Fit: all of it, and again its usual size from the top
+    BOX = "()=>{var w=__t.pge().ws,q=w.getBlocksBoundingBox(),k=w.scale,d=document.querySelector('.pgl-d').getBoundingClientRect(),t=document.querySelector('.pge-top').getBoundingClientRect();return [+k.toFixed(3),q.left*k+w.scrollX>=(innerWidth>innerHeight?d.right:0),q.top*k+w.scrollY>=t.bottom,q.right*k+w.scrollX<=innerWidth,q.bottom*k+w.scrollY<=(innerWidth>innerHeight?innerHeight:d.top),k<=w.options.zoomOptions.minScale+.01]}"
+    await pg.evaluate("()=>{var w=__t.pge().ws;w.setScale(w.options.zoomOptions.startScale);w.scroll(-300,-900)}"); await press372(pg, finger, '.pgl-fit'); a = await pg.evaluate(BOX); await press372(pg, finger, '.pgl-fit'); c = await pg.evaluate(BOX); r = await room()
+    check('375 Fit: one tap shows the whole program, or as small as it goes; the next its usual size from the top' + at, a[1] and a[2] and (a[3] and a[4] or a[5]) and c[0] > a[0] and r['l'] >= 6 and 4 <= r['t'] <= 40, [a, c, r])
+    # the phone is turned with the list open, and back
+    await group(1); n0 = await n(); await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(900); r = await room(); k = await pg.evaluate(KEYS375); check('375 layout: turned, the same program and the list still open, nothing cut' + at, await n() == n0 and r['open'] and r['l'] >= 6 and not k, [n0, r, k])
+    await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(900); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(300); await press372(pg, finger, '.pge [data-a=back]'); check('375 layout: the arrow leaves the program' + at, not await pg.evaluate("!!__t.pge().el"))
+    check('375 layout: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b375_layout1(b): await layout375(b, 360, 805, 'dark', 'on', .9)
+async def t_b375_layout2(b): await layout375(b, 805, 360, 'light', 'off', .9)
+async def t_b375_layout3(b): await layout375(b, 393, 873, 'light', 'off')
+async def t_b375_layout4(b): await layout375(b, 873, 393, 'dark', 'on')
+async def t_b375_layout5(b): await layout375(b, 310, 690, 'dark', 'on', 1.12)
+async def t_b375_layout6(b): await layout375(b, 924, 413, 'light', 'on')
+
+
+async def t_b375_strips(b):
+    """What the program says: one line under the name; values, the reason why it stopped and Ask Claude's check get a strip under the bar, and the program makes room for it. The keyboard moves nothing."""
+    VA = [{'t': 'var', 'n': 'speed', 'w': {'a': '60'}}, {'t': 'var', 'n': 'lap', 'w': {'a': '3'}}, {'t': 'wait', 'd': 9}]
+    SAY = "[...document.querySelectorAll('.pgl-t1,.pge-ti,.pge-foot')].map(e=>e.getClientRects().length?e.innerText.replace(/\\s+/g,' ').trim():'')"
+    HID = "Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,get:()=>false})"
+    for w, h, ui, anim in ((360, 805, 'dark', 'on'), (805, 360, 'light', 'off'), (310, 690, 'light', 'on')):
+        at = ' (%dx%d %s)' % (w, h, ui); side = w > h; ctx, pg, finger = await opened371(b, w, h, ui, anim, VA)
+        await pg.evaluate("mk6Back();__t.C.seq[0].pg.va=['speed','lap'];1"); await pg.wait_for_timeout(200); await pg.evaluate(OPEN371); await pg.wait_for_function("!!__t.pge().ws", timeout=9000); await pg.wait_for_timeout(500)
+        async def ok(name, want=lambda s: True):
+            await pg.wait_for_timeout(350); s = await pg.evaluate(SAY); r = await pg.evaluate(ROOM375); k = await pg.evaluate(KEYS375); check('375 strips: ' + name + at, want(s) and r['l'] >= 6 and 4 <= r['t'] <= 40 and not k, [s, r, k])
+        await ok('at rest, how long it takes', lambda s: s[1].startswith('Takes 9') and not s[2])
+        await press372(pg, finger, '.pge .blocklyToolboxCategory:nth-child(2)'); await press372(pg, finger, '.pge-run', wait=900)
+        await ok('Play closes the list; the values of the variables show while it runs', lambda s: 'speed 60' in ' '.join(s) and 'lap 3' in ' '.join(s))
+        check('375 strips: the list is closed' + at, not (await pg.evaluate(ROOM375))['open']); await pg.evaluate(HID); await ok('why it stopped', lambda s: 'you left the app' in ' '.join(s))
+        await pg.evaluate("__t.pge().ws.getAllBlocks().find(b=>b.type==='p_wait').setFieldValue('3','D')"); await pg.wait_for_timeout(700); await ok('a change takes the strip away', lambda s: s[1].startswith('Takes 3') and not s[2])
+        # the keyboard makes the window low while the name is typed: the groups and the bar stay as they were
+        PL = "[...document.querySelectorAll('.pge-top,.pge .blocklyToolbox')].map(e=>{var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round).join()}).join(' ')"
+        p0 = await pg.evaluate(PL); await pg.evaluate("document.querySelector('.pge-nm').focus()"); await pg.set_viewport_size({'width': w, 'height': 170 if side else 460}); await pg.wait_for_timeout(500); p1 = await pg.evaluate(PL); m = await pg.evaluate("!!__t.pge().ws"); await pg.evaluate("document.activeElement.blur()"); await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(800); p2 = await pg.evaluate(PL)
+        check('375 strips: the keyboard moves nothing' + at, m and p0 == p1 == p2, [p0, p1, p2])
+        # Ask Claude's program: its check is a strip too
+        await pg.evaluate("()=>{for(var i=0;i<3&&__t.pge().el;i++) mk6Back();window.__cb='```\\nprogram(\"Square\")\\nstart():\\n  repeat(4):\\n    wait(1)\\n  wait(3)\\nend\\n```';MK6Bridge.clipWrite=()=>true;MK6Bridge.clipRead=()=>__cb;MK6Bridge.openClaude=()=>1;__t.cl.open()}"); await pg.wait_for_timeout(500); await pg.evaluate("[...document.querySelectorAll('.cl-b')].find(e=>/Paste/.test(e.textContent)).click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=9000); await pg.wait_for_timeout(700)
+        await ok("Ask Claude's program, with Discard and Keep", lambda s: True); x = await pg.evaluate("[...document.querySelectorAll('.cl-k .cl-b')].map(e=>{var r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [e.textContent.trim(),r.height>=38,!!t&&e.contains(t),r.right<=innerWidth]})"); check('375 strips: Discard and Keep by finger' + at, x == [['Discard', True, True, True], ['Keep', True, True, True]], x)
+        await press372(pg, finger, '.cl-k .cl-b:last-child', wait=700); await ok('kept: the strip goes, the program moves up', lambda s: not s[2]); check('375 strips: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()

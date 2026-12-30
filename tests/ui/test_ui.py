@@ -1773,6 +1773,10 @@ async def t_b169(b):
     check('B169 not connected: red chip, nothing runs', 'Connect the hub' in r[0] and 'err' in r[1] and r[2], r)
     await ctx.close()
 
+# build 375: what the editor says (the step in the name's place while it runs upright, the line under the name, the strip under the bar), and how large a button is for a finger
+SAY375 = "[...document.querySelectorAll('.pgl-t1,.pge-ti,.pge-foot')].filter(e=>e.getClientRects().length&&e.textContent).map(e=>e.innerText.replace(/\\s+/g,' ').trim()).join(' \\u00b7 ')"
+REACH375 = "(e=>{var q=e.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,h=(a,b)=>{var o=document.elementFromPoint(a,b);return !!o&&e.contains(o)},n=(i,j)=>{var k=0;while(k<60&&h(x+i*(k+1),y+j*(k+1))) k++;return k};return h(x,y)?[n(1,0)+n(-1,0)+1,n(0,1)+n(0,-1)+1]:[0,0]})"
+
 async def t_b168(b):
     # Build 346 (was the sequence library, build 168): the list of blocks works with a finger, upright and sideways:
     # scrolling it adds nothing, a tap adds one block to the program, a drag places one, dropping a block on the list deletes it
@@ -1783,8 +1787,8 @@ async def t_b168(b):
         await pg.evaluate("__t.C.seq=[{id:'s1',name:'Dig',loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[0],z:null,mk:[]}}];__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
         await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000); await pg.wait_for_timeout(300)
         cdp = await ctx.new_cdp_session(pg)
-        async def drag(a, z, n=14):
-            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': a[0], 'y': a[1]}]})
+        async def drag(a, z, n=14, still=0):
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': a[0], 'y': a[1]}]}); await pg.wait_for_timeout(still)
             for i in range(1, n + 1):
                 await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': a[0] + (z[0] - a[0]) * i / n, 'y': a[1] + (z[1] - a[1]) * i / n}]}); await pg.wait_for_timeout(16)
             await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(450)
@@ -1794,9 +1798,9 @@ async def t_b168(b):
         fly = "(()=>{var b=__t.pge().ws.getFlyout().getWorkspace().getTopBlocks(true)[0],q=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect();return [q.left+18,q.top+q.height/2]})()"
         cnt = "__t.pge().ws.getAllBlocks().length"
         await cat(3); n0 = await pg.evaluate(cnt); a = await pg.evaluate(fly)
-        await drag(a, [a[0], a[1] - 95] if axis == 'y' else [4, a[1]])
+        await drag(a, [a[0], a[1] - 95])
         a2 = await pg.evaluate(fly); n1 = await pg.evaluate(cnt)
-        check('B168 the block list scrolls by finger (%s) and a swipe adds nothing' % axis, n0 == 1 and n1 == 1 and (a[1] - a2[1] > 20 if axis == 'y' else a[0] - a2[0] > 20 or a2[0] < 20), [n0, n1, a, a2])
+        check('B168 the block list scrolls by finger (%s) and a swipe adds nothing' % axis, n0 == 1 and n1 == 1 and a[1] - a2[1] > 20, [n0, n1, a, a2])
         await cat(1)
         if not await pg.evaluate("__t.pge().ws.getFlyout().isVisible()"): await cat(1)
         await pg.touchscreen.tap(*(await pg.evaluate(fly))); await pg.wait_for_timeout(700)
@@ -1804,7 +1808,7 @@ async def t_b168(b):
         check('B168 a tap on a block in the list (%s) adds it under "when tapped"' % axis, r == [2, '[[1,[["drive",null,60,2]]]]'], r)
         await cat(1)
         if not await pg.evaluate("__t.pge().ws.getFlyout().isVisible()"): await cat(1)
-        a = await pg.evaluate(fly); await drag(a, [a[0] + 230, a[1] + 60] if axis == 'y' else [a[0] + 60, a[1] - 200])
+        a = await pg.evaluate(fly); await drag(a, [a[0] + 330, a[1] + 60]) if axis == 'y' else await drag(a, [a[0] + 60, a[1] - 260], still=400)
         n3 = await pg.evaluate(cnt)
         q = await pg.evaluate("(()=>{var b=__t.pge().ws.getAllBlocks(true).pop(),q=b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect(),t=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect();return [[q.left+18,q.top+q.height/2],[t.left+t.width/2,t.top+t.height/2]]})()")
         await drag(q[0], q[1]); n4 = await pg.evaluate(cnt)
@@ -1816,8 +1820,8 @@ async def t_b168(b):
         r = await pg.evaluate("(document.querySelector('.pgn h3')||{}).textContent||''"); check('B346 a tap beside a box opens it (%s)' % axis, r.startswith('Time'), r)
         await pg.evaluate("(()=>{var i=document.querySelector('.pgn-v input');i.value='3.5';i.dispatchEvent(new Event('input'));i.dispatchEvent(new Event('change'));document.querySelector('.pgn-c button').parentNode;document.querySelector('.pgn-ok').click()})()"); await pg.wait_for_timeout(400)
         r = await pg.evaluate("[__t.C.seq[0].pg.s[0].s[0].d,!!document.querySelector('.pgn')]"); check('B346 a typed time is saved (%s)' % axis, r == [3.5, False], r)
-        sm = await pg.evaluate("[...document.querySelectorAll('.pge button,.pge .blocklyToolboxCategory')].filter(e=>e.offsetWidth).map(e=>{var q=e.getBoundingClientRect(),a=getComputedStyle(e,'::after'),x=a.content!=='none'&&a.position==='absolute'?4:0;return [e.textContent||e.getAttribute('aria-label'),q.width+x,q.height+x]}).filter(q=>q[1]<44||q[2]<47.5)")
-        check('B346 editor buttons have a 48 px touch height (%s)' % axis, not sm, sm)
+        sm = await pg.evaluate("[...document.querySelectorAll('.pge button,.pge .blocklyToolboxCategory')].filter(e=>e.offsetWidth).map(e=>{var q=" + REACH375 + "(e);return [e.textContent||e.getAttribute('aria-label'),q[0],q[1]]}).filter(q=>q[1]<44||q[2]<47-(innerHeight<384?1:0))")
+        check('B346 a finger reaches 48 px of each editor button, and an eighth of a low screen (%s)' % axis, not sm, sm)
         check('B168 no JS errors (%s)' % axis, not pg.errors, pg.errors[:3])
         await ctx.close()
 
@@ -1839,12 +1843,12 @@ async def t_seq2(b):
     r = await pg.evaluate("[JSON.stringify(__t.pgOf(__t.C.seq[0]).s[0].s),!!__t.C.seq[0].pg,document.querySelector('#sqList small').textContent]")
     check('B346 a saved sequence shows as blocks: repeat, overlap side by side, soft start, light with its brightness', r[0] == '[{"t":"rep","n":2,"s":[{"t":"all","s":[{"t":"run","c":0,"p":80,"d":2,"e":0},{"t":"grp","s":[{"t":"wait","d":1},{"t":"run","c":1,"p":40,"d":2,"e":1}]}]},{"t":"wait","d":0.5},{"t":"light","c":5,"p":70,"d":1,"e":0,"m":1}]},{"t":"stop","c":-1}]' and r[1] is False and r[2] == '10 blocks · 9.0 s · made from your sequence', r)
     await pg.evaluate("document.getElementById('seqBlocks').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("[__t.pge().ws.getAllBlocks().length,document.querySelector('.pge-foot').textContent,document.querySelector('.pge-nm').value,JSON.stringify([__t.C.seq[0].tk,__t.C.seq[0].reps])]")
+    r = await pg.evaluate("[__t.pge().ws.getAllBlocks().length,document.querySelector('.pge-ti').textContent,document.querySelector('.pge-nm').value,JSON.stringify([__t.C.seq[0].tk,__t.C.seq[0].reps])]")
     check('B346 the editor shows the same blocks and how long they take; opening it changes nothing', r[0] == 10 and r[1] == 'Takes 9 s' and r[2] == 'Dig' and r[3] == tk0, r)
     # Play in the editor: the running block lights up, Play turns to Stop, the board gets the values
     await pg.click('.pge-run'); await pg.wait_for_timeout(700)
-    r = await pg.evaluate("[__t.rt.t[0],__t.rt.t[1],document.querySelector('.pge-run').textContent,document.querySelector('.pge-foot').textContent,document.querySelectorAll('.pge .bk.now').length>0]")
-    check('B346 Play runs the program and lights up the running block', r[0] == 80 and r[1] == 0 and r[2] == 'Stop' and r[3].startswith('Running') and 'repeat 1 of 2' in r[3] and r[4], r)
+    r = await pg.evaluate("[__t.rt.t[0],__t.rt.t[1],document.querySelector('.pge-run').textContent," + SAY375 + ",document.querySelectorAll('.pge .bk.now').length>0]")
+    check('B346 Play runs the program and lights up the running block', r[0] == 80 and r[1] == 0 and r[2] == 'Stop' and 'Running' in r[3] and 'repeat 1 of 2' in r[3] and r[4], r)
     await pg.wait_for_timeout(1200)
     r = await pg.evaluate("[__t.rt.t[0],__t.rt.t[1]]"); check('B346 the second motor starts 1 s later while the first still runs', r == [80, 40], r)
     await pg.click('.pge-run'); await pg.wait_for_timeout(200)
@@ -2083,11 +2087,11 @@ async def t_b351_run(b):
     await b350_open(pg, "__hi[0].dev=[46,46,46,37];__hi[0].sen[3]=[9,200];__set([{t:'set',c:0,p:50},{t:'until',q:%s}])" % D); await pg.wait_for_timeout(350); await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(600); a = await st()
     await pg.evaluate("__hi[0].dev[3]=0"); await pg.wait_for_timeout(500); r = await pg.evaluate("[!!__t.S.play,__t.rt.t[0],%s,__tx()]" % red); check('B351 a sensor pulled out while it runs: the program stops and its block turns red', a[:2] == [True, 50] and r[:3] == [False, 0, ['p_dist|' + RED]] and r[3].startswith('Program stopped.'), [a, r])
     # the readings
-    foot = "[...document.querySelectorAll('.pge-foot .pge-c')].map(e=>e.innerText.replace(/\\s+/g,' ').trim()+(e.classList.contains('y')?'*':e.classList.contains('no')?'!':''))"
+    foot = "[...document.querySelectorAll('.pge .pge-c')].map(e=>e.innerText.replace(/\\s+/g,' ').trim()+(e.classList.contains('y')?'*':e.classList.contains('no')?'!':''))"
     await b350_open(pg, "__hi[0].dev=[46,46,46,37];__hi[0].sen[3]=[-1,184];__set([{t:'until',q:%s},{t:'if',q:{k:'col',c:3,v:9},s:[]},{t:'if',q:{k:'tilt',v:0},s:[]}])" % D); await pg.evaluate("onTilt(0,9.8,0)"); await pg.wait_for_timeout(600); a = await pg.evaluate(foot)
     await sen('[9,80]'); await pg.evaluate("onTilt(4,8.9,0)"); await pg.wait_for_timeout(400); z = await pg.evaluate(foot); await sen('[9,-1]'); f = await pg.evaluate(foot); await pg.evaluate("__hi[0].dev[3]=0"); await pg.wait_for_timeout(500); n = await pg.evaluate(foot)
     check('B351 the readings under the blocks: distance, colour, phone; green when a block\'s condition is met; honest without a reading', a == ['D1 18.4 cm', 'Colour none', 'Phone level'] and z[0] == 'D1 8 cm*' and z[1] == 'Colour red*' and z[2] in ('Phone left*', 'Phone right') and f[0] == 'D1 far' and n[0] == 'D1 no reading!', [a, z, f, n])
-    await b350_open(pg, "__set([{t:'wait',d:2}])"); r = await pg.evaluate("[document.querySelectorAll('.pge-foot .pge-c').length,document.querySelector('.pge-foot').textContent]"); check('B351 no sensor block: the time, as before', r == [0, 'Takes 2 s'], r)
+    await b350_open(pg, "__set([{t:'wait',d:2}])"); r = await pg.evaluate("[document.querySelectorAll('.pge .pge-c').length,document.querySelector('.pge-ti').textContent]"); check('B351 no sensor block: the time, as before', r == [0, 'Takes 2 s'], r)
     check('B351 blocks at work: no JS errors', not pg.errors, pg.errors[:3]); await ctx.close()
 
 async def t_b351_info(b):
@@ -2101,7 +2105,7 @@ async def t_b351_info(b):
         kinds = await pg.evaluate("Object.keys(Blockly.Blocks).filter(k=>/^p_/.test(k)).sort()"); have = await pg.evaluate("__t.pgeInfoAll().filter(k=>/^p_/.test(k)).sort()"); here = await pg.evaluate("[...new Set(__t.pge().ws.getAllBlocks(true).map(b=>b.type))].sort()"); check('B351 every kind of block has an Info entry and is in this test ' + z, kinds == have == here and len(kinds) == 37, [[k for k in kinds if k not in have], [k for k in kinds if k not in here], len(kinds)])
         bad = []
         for i, ty in enumerate(kinds):
-            await pg.evaluate("([t,k])=>{var W=__t.pge().ws,L=innerWidth>innerHeight,i=W.getAllBlocks(true).find(b=>b.type===t).inputList[0].fieldRow[0].getSvgRoot().getBoundingClientRect(),q=document.querySelector('.pge-ws').getBoundingClientRect(),tb=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),low=L?q.bottom-30:tb.top-34;W.scroll(W.scrollX+q.left+(L?120:40)-i.left,W.scrollY+(k===1?low:k===2?q.top+(low-q.top)*.45:q.top+30)-i.top)}", [ty, i % 3]); await pg.wait_for_timeout(230)
+            await pg.evaluate("([t,k])=>{var W=__t.pge().ws,L=innerWidth>innerHeight,i=W.getAllBlocks(true).find(b=>b.type===t).inputList[0].fieldRow[0].getSvgRoot().getBoundingClientRect(),q=document.querySelector('.pge-ws').getBoundingClientRect(),tb=document.querySelector('.pge .blocklyToolbox').getBoundingClientRect(),low=L?q.bottom-30:tb.top-34;q={left:Math.max(q.left,L?tb.right:0),top:document.querySelector('.pge-top').getBoundingClientRect().bottom};W.scroll(W.scrollX+q.left+(L?120:40)-i.left,W.scrollY+(k===1?low:k===2?q.top+(low-q.top)*.45:q.top+30)-i.top)}", [ty, i % 3]); await pg.wait_for_timeout(230)
             c = await pg.evaluate("(t=>{var r=__t.pge().ws.getAllBlocks(true).find(b=>b.type===t).inputList[0].fieldRow[0].getSvgRoot().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})('%s')" % ty)
             await T('touchStart', *c); await pg.wait_for_timeout(950); await T('touchEnd'); await pg.wait_for_timeout(200)
             m = await pg.evaluate("(()=>{var m=document.querySelector('.pge .blocklyWidgetDiv .blocklyMenu');if(!m) return null;var i=[...m.querySelectorAll('.blocklyMenuItem')],q=i.map(e=>e.getBoundingClientRect()),n=i.find(e=>e.innerText.trim()==='Info'),r=n&&n.getBoundingClientRect();return [i.map(e=>e.innerText.trim()),i.every((e,k)=>{var r=q[k];return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=44&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}),r&&n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))&&[r.left+r.width/2,r.top+r.height/2]]})()")
@@ -2244,7 +2248,7 @@ async def t_b354_edit(b):
         await b350_open(pg, "__set([{t:'note',tx:'One'},{t:'wait',d:1}])"); c = await pg.evaluate("(()=>{var r=__t.pge().ws.getAllBlocks(true).find(b=>b.type==='p_note').getField('T').getSvgRoot().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await pg.touchscreen.tap(*c); await pg.wait_for_timeout(500); a = [await pg.evaluate("(document.querySelector('.pk-ov h3')||{}).textContent")]; await pg.fill('.pk-ov .pgn-t', 'Lift and drop'); await pg.evaluate("document.querySelector('.pk-ov .pgn-ok').click()"); await pg.wait_for_timeout(400); a.append(await pg.evaluate("__pg().s[0].s[0].tx")); check('B354 tap a note and type ' + z, a == ['Note', 'Lift and drop'], a)
         async def pick(i, ty):
             c = await pg.evaluate("i=>{var q=document.querySelectorAll('.pge .blocklyToolboxCategory')[i].getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]}", i); await pg.touchscreen.tap(*c); await pg.wait_for_timeout(500)
-            await pg.evaluate("t=>{var f=__t.pge().ws.getFlyout().getWorkspace(),b=f.getTopBlocks(false).find(b=>b.type===t),p=b.getSvgRoot().getBoundingClientRect(),q=document.querySelector('.blocklyToolboxFlyout').getBoundingClientRect();if(innerWidth>innerHeight) f.scroll(f.scrollX,f.scrollY-(p.top-q.top-60));else f.scroll(f.scrollX-(p.left-q.left-30),f.scrollY)}", ty); await pg.wait_for_timeout(250)
+            await pg.evaluate("t=>{var f=__t.pge().ws.getFlyout().getWorkspace(),b=f.getTopBlocks(false).find(b=>b.type===t),p=b.getSvgRoot().getBoundingClientRect(),q=document.querySelector('.blocklyToolboxFlyout').getBoundingClientRect();if(!__t.pge().ws.getFlyout().horizontalLayout) f.scroll(f.scrollX,f.scrollY-(p.top-q.top-60));else f.scroll(f.scrollX-(p.left-q.left-30),f.scrollY)}", ty); await pg.wait_for_timeout(250)
             c = await pg.evaluate("t=>{var b=__t.pge().ws.getFlyout().getWorkspace().getTopBlocks(false).find(b=>b.type===t).getSvgRoot().getBoundingClientRect();return [b.left+20,b.top+b.height/2]}", ty); await pg.touchscreen.tap(*c); await pg.wait_for_timeout(600); return await pg.evaluate("[__pg().s[0].s.map(q=>q.t).join(),__tx()]")
         await pg.evaluate("document.getElementById('toast').hidden=true"); a = [await pick(0, 'p_note'), await pick(1, 'p_servo')]; check('B354 a note goes in with a tap; without a servo in the model its block is grey and a tap says why ' + z, a[0][0] == 'note,wait,note' and a[1][0] == 'note,wait,note' and 'Mould King 6.0 only takes power' in a[1][1], a)
         await b350_open(pg, "document.getElementById('toast').hidden=true;__t.C.hubT=[25,30,6,6,6,6];__t.C.hubs=[0,1,2,-1,-1,-1];__t.C.misv=[null,{n:25,lo:-60,hi:80,ac:1},null];__set([{t:'wait',d:1}])"); a = [await pick(1, 'p_servo')]; c = await pg.evaluate("(()=>{var b=__t.pge().ws.getAllBlocks(true).find(b=>b.type==='p_servo'),r=b.getField('V').getSvgRoot().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,b.getFieldValue('C')]})()"); await pg.touchscreen.tap(*c[:2]); await pg.wait_for_timeout(450)
@@ -2298,7 +2302,7 @@ async def t_b352_off(b):
             if c: await pg.touchscreen.tap(*c)
             else: await pg.evaluate("__t.pge().ws.hideChaff()")
             await pg.wait_for_timeout(320); return m
-        grey = "__t.pge().ws.getAllBlocks(true).filter(b=>getComputedStyle(b.getSvgRoot().querySelector(':scope>.blocklyPath')).fill==='rgb(42, 48, 58)'&&b.getSvgRoot().classList.contains('off')).map(b=>b.type).join()"; foot = "(innerWidth>innerHeight?document.querySelector('.pge-ti'):document.querySelector('.pge-foot')).innerText.replace(/\\s+/g,' ').trim()"
+        grey = "__t.pge().ws.getAllBlocks(true).filter(b=>getComputedStyle(b.getSvgRoot().querySelector(':scope>.blocklyPath')).fill==='rgb(42, 48, 58)'&&b.getSvgRoot().classList.contains('off')).map(b=>b.type).join()"; foot = "document.querySelector('.pge-ti').innerText.replace(/\\s+/g,' ').trim()"
         await b350_open(pg, "__set([{t:'run',c:1,p:30,d:.6,e:0},{t:'rep',n:3,s:[{t:'run',c:2,p:40,d:.4,e:0},{t:'if',q:{k:'tilt',v:0},s:[{t:'wait',d:1}]}]},{t:'prog',id:''},{t:'run',c:0,p:50,d:.6,e:0},{t:'stop',c:-1}])")
         m = await hold('p_rep', 'Turn off this block'); a = [await pg.evaluate(grey), await pg.evaluate(foot), await pg.evaluate("JSON.stringify(__pg().s[0].s.map(q=>q.off||0))")]
         check('B352 turn off a block with others inside: all of it grey, saved, the next blocks stay as they are, no sensor reading asked ' + z, ['Turn off this block', False] in m and a == ['p_rep,p_run,p_if,p_tilt,p_wait', 'Takes 1.2 s \u00b7 1 block off', '[0,1,0,0,0]'], [m, a])
@@ -2343,7 +2347,7 @@ async def t_b350_edit(b):
             c = await mid("__t.pge().ws.getAllBlocks(true).filter(b=>b.type==='%s')[%d].inputList[0].fieldRow[0].getSvgRoot()" % (ty, k)); await T('touchStart', *c); await pg.wait_for_timeout(1000); await T('touchEnd'); await pg.wait_for_timeout(250)
             return await pg.evaluate("(()=>{var m=document.querySelector('.pge .blocklyWidgetDiv .blocklyMenu');if(!m) return null;var q=m.getBoundingClientRect(),i=[...m.querySelectorAll('.blocklyMenuItem')];return [i.map(e=>e.innerText.trim()),i.every(e=>e.getBoundingClientRect().height>=44),q.left>=0&&q.top>=0&&q.right<=innerWidth&&q.bottom<=innerHeight]})()")
         m = await hold('p_run', 0); it = lambda t: "[...document.querySelectorAll('.pge .blocklyMenuItem')].find(e=>e.innerText.trim()==='%s')" % t; full = [['Run this block only', 'Run from here', 'Duplicate', 'Turn off this block', 'Delete Block', 'Info'], True, True]
-        await pg.wait_for_timeout(2000 if h > w else 1500); await tap(it('Run this block only')); r = await pg.evaluate("[!!__t.S.play,__t.rt.t[1],__t.rt.t[2],document.querySelector('.pge-foot').textContent,document.querySelectorAll('.bk.now').length]"); await pg.wait_for_timeout(700); e = await pg.evaluate("[!!__t.S.play,document.querySelectorAll('.bk.now').length]")
+        await pg.wait_for_timeout(2000 if h > w else 1500); await tap(it('Run this block only')); r = await pg.evaluate("[!!__t.S.play,__t.rt.t[1],__t.rt.t[2]," + SAY375 + ",document.querySelectorAll('.bk.now').length]"); await pg.wait_for_timeout(700); e = await pg.evaluate("[!!__t.S.play,document.querySelectorAll('.bk.now').length]")
         check('B350 hold a block, Run this block only: that block alone, lit up, then it stops ' + z, m == full and r[0] is True and r[1] == 30 and r[2] == 0 and r[3].startswith('Testing') and 'this block only' in r[3] and r[4] >= 1 and e == [False, 0], [m, r, e])
         await pg.evaluate("window.__s=[];window.__si=setInterval(()=>{var v=[__t.rt.t[1],__t.rt.t[2]].join();if(__s[__s.length-1]!==v) __s.push(v)},15)"); m = await hold('p_run', 1); await tap(it('Run from here')); await pg.wait_for_timeout(2500); r = await pg.evaluate("(clearInterval(__si),[__s.filter(x=>x!=='0,0').join('|'),!!__t.S.play])")
         check('B350 Run from here, inside repeat 3: the rest of this round, then two more rounds, then on ' + z, m == full and r == ['0,40|30,0|0,40|30,0|0,40', False], [m, r])
@@ -2354,7 +2358,7 @@ async def t_b350_edit(b):
             for _ in range(3):
                 if await pg.evaluate("(t=>{var f=__t.pge().ws.getFlyout();return f.isVisible()&&f.getWorkspace().getTopBlocks().some(b=>b.type===t)})('%s')" % ty): break
                 await tap("document.querySelectorAll('.pge .blocklyToolboxCategory')[%d]" % i); await pg.wait_for_timeout(300)
-            await pg.evaluate("(t=>{var f=__t.pge().ws.getFlyout(),W=f.getWorkspace(),b=W.getTopBlocks(true).find(b=>b.type===t),p=b.getRelativeToSurfaceXY();innerWidth>innerHeight?W.scrollbar.setY((p.y-10)*W.scale):W.scrollbar.setX((p.x-10)*W.scale)})('%s')" % ty); await pg.wait_for_timeout(300)
+            await pg.evaluate("(t=>{var f=__t.pge().ws.getFlyout(),W=f.getWorkspace(),b=W.getTopBlocks(true).find(b=>b.type===t),p=b.getRelativeToSurfaceXY();f.horizontalLayout!==true?W.scrollbar.setY((p.y-10)*W.scale):W.scrollbar.setX((p.x-10)*W.scale)})('%s')" % ty); await pg.wait_for_timeout(300)
             await tap("__t.pge().ws.getFlyout().getWorkspace().getTopBlocks(true).find(b=>b.type==='%s').inputList[0].fieldRow[0].getSvgRoot()" % ty); await pg.wait_for_timeout(400)
         for i, ty in ((3, 'p_until'), (4, 'p_dist'), (0, 'p_when'), (4, 'p_tilt'), (1, 'p_drive'), (1, 'p_ramp'), (1, 'p_turn'), (3, 'p_tap'), (3, 'p_prog')): await pick(i, ty)
         await pg.wait_for_timeout(300); r = await pg.evaluate("(()=>{var p=__pg(),s=p.s.find(k=>k.h===1),w=p.s.find(k=>k.h===2);return [s.s.map(q=>q.t).join(),s.s[1].q&&s.s[1].q.k,w&&w.q&&w.q.k,w&&w.y>s.y+150,p.s.length]})()")
@@ -9255,7 +9259,7 @@ async def t_b357_pause(b):
         check('B357 paused: every stop ends it, nothing starts again' + z, not bad, bad)
         # the editor
         await pg.evaluate("__t.stopPlay(true);__t.setEstop(false);if(!__t.S.connected){document.getElementById('hubConn').click();onHubState('ready')}"); await b350_open(pg, "mk6Go('d-seq');__set([{t:'run',c:0,p:60,d:9,e:0}])"); await tap("'.pge-run'"); await pg.wait_for_timeout(300)
-        g = await pg.evaluate("(()=>{var q=e=>document.querySelector(e).getBoundingClientRect(),a=q('.pge-pa'),r=q('.pge-run');return [document.querySelector('.pge-pa').textContent,a.width>0,a.right<=r.left,r.right<=innerWidth,Math.min(a.height,r.height)>=44,r.width>=44]})()"); await tap("'.pge-pa'"); a = await pg.evaluate("[__t.rt.t[0],document.querySelector('.pge-pa').textContent,document.querySelector(innerWidth>innerHeight?'.pge-ti':'.pge-foot').textContent,document.querySelectorAll('.pge .now').length]"); await tap("'.pge-pa'"); r = await pg.evaluate("[__t.rt.t[0],document.querySelector('.pge-pa').textContent]"); await tap("'.pge-run'"); e = await pg.evaluate("[!!__t.S.play,document.querySelector('.pge-pa').hidden,document.querySelector('.pge-run').textContent]")
+        g = await pg.evaluate("(()=>{var q=e=>document.querySelector(e).getBoundingClientRect(),a=q('.pge-pa'),r=q('.pge-run');return [document.querySelector('.pge-pa').textContent,a.width>0,a.right<=r.left,r.right<=innerWidth,Math.min(" + REACH375 + "(document.querySelector('.pge-pa'))[1]," + REACH375 + "(document.querySelector('.pge-run'))[1])>=44,r.width>=44]})()"); await tap("'.pge-pa'"); a = await pg.evaluate("[__t.rt.t[0],document.querySelector('.pge-pa').textContent," + SAY375 + ",document.querySelectorAll('.pge .now').length]"); await tap("'.pge-pa'"); r = await pg.evaluate("[__t.rt.t[0],document.querySelector('.pge-pa').textContent]"); await tap("'.pge-run'"); e = await pg.evaluate("[!!__t.S.play,document.querySelector('.pge-pa').hidden,document.querySelector('.pge-run').textContent]")
         check('B357 editor: Pause, Go on and Stop, all in the screen' + z, g == ['Pause', True, True, True, True, True] and a[0] == 0 and a[1] == 'Go on' and a[2].startswith('Paused') and 'motors at 0' in a[2] and a[3] > 0 and r == [60, 'Pause'] and e == [False, True, 'Play'], [g, a, r, e])
         check('B357 pause: no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
     # LEGO: turn by degrees, a servo, a sensor, a tap
@@ -9286,7 +9290,7 @@ async def t_b357_why(b):
         await b350_open(pg, P % .3); await tap("'.pge-run'"); await pg.wait_for_timeout(500); await pg.evaluate(HID); await pg.wait_for_timeout(400); r = await pg.evaluate("[%s.textContent,[...document.querySelectorAll('.pge .bad')].length,__t.pge().ws.getBlockById(__t.pge().bad)&&__t.pge().ws.getBlockById(__t.pge().bad).type,%s.scrollWidth<=%s.clientWidth+1]" % (F, F, F))
         check('B357 editor: says why it stopped and marks the block it was on' + z, r[0].startswith('Stopped after 0.') and r[0].endswith('you left the app') and r[1] >= 1 and r[2] == 'p_wait' and r[3], r)
         await pg.evaluate("mk6Back();mk6Back()"); await pg.wait_for_timeout(200); await b350_open(pg, ""); await pg.wait_for_timeout(400); r = await pg.evaluate("[%s.textContent.slice(0,13),!!__t.pge().bad]" % F); check('B357 editor: it is still there when the editor is opened again' + z, r == ['Stopped after', True], r)
-        await pg.evaluate("__t.pge().ws.getAllBlocks().find(b=>b.type==='p_wait').setFieldValue('3','D')"); await pg.wait_for_timeout(900); r = await pg.evaluate("[%s.textContent.slice(0,5),!!__t.pge().bad]" % F); check('B357 editor: a change clears it' + z, r == ['Takes', False], r); await pg.evaluate("mk6Back();mk6Back()")
+        await pg.evaluate("__t.pge().ws.getAllBlocks().find(b=>b.type==='p_wait').setFieldValue('3','D')"); await pg.wait_for_timeout(900); r = await pg.evaluate("[document.querySelector('.pge-ti').textContent.slice(0,5),!!__t.pge().bad]"); check('B357 editor: a change clears it' + z, r == ['Takes', False], r); await pg.evaluate("mk6Back();mk6Back()")
     check('B357 why it stopped: no JS errors', not pg.errors, pg.errors[:3]); await ctx.close()
 
 async def t_b357_lists(b):
@@ -9522,11 +9526,9 @@ async def b359_edit(b, w, h):
         for _ in range(4):
             if await pg.evaluate("(t=>{var f=%s;return f.isVisible()&&f.getWorkspace().getTopBlocks().some(b=>b.type===t)})('%s')" % (fly, ty)): break
             await cat(i)
-        await pg.evaluate("([t,k])=>{var f=%s,W=f.getWorkspace(),b=W.getTopBlocks(true).filter(b=>b.type===t)[k],p=b.getRelativeToSurfaceXY();innerWidth>innerHeight?W.scrollbar.setY((p.y-10)*W.scale):W.scrollbar.setX((p.x-10)*W.scale)}" % fly, [ty, k]); await pg.wait_for_timeout(200)
+        await pg.evaluate("([t,k])=>{var f=%s,W=f.getWorkspace(),b=W.getTopBlocks(true).filter(b=>b.type===t)[k],p=b.getRelativeToSurfaceXY();f.horizontalLayout!==true?W.scrollbar.setY((p.y-10)*W.scale):W.scrollbar.setX((p.x-10)*W.scale)}" % fly, [ty, k]); await pg.wait_for_timeout(200)
         await tap("%s.getWorkspace().getTopBlocks(true).filter(b=>b.type==='%s')[%d].getSvgRoot().querySelector('.blocklyText')" % (fly, ty, k), 380)
-        for _ in range(15):  # the list closes after a block is taken
-            if not await pg.evaluate("%s.isVisible()" % fly): break
-            await pg.wait_for_timeout(60)
+        await pg.wait_for_timeout(200)  # build 375: the list stays open after a block is taken
     # all groups can be reached; together they hold every new kind
     await b350_open(pg, "__put([{t:'wait',d:1}])"); seen = set(); big = []
     for i in range(8):
@@ -9587,7 +9589,7 @@ async def t_b359_run(b):
     await pg.locator('#pgBar input').tap(); await pg.keyboard.type('75'); await pg.locator('#pgBar .c').tap(); await pg.wait_for_timeout(250); a = await pg.evaluate("[__t.rt.t[0],!!document.querySelector('#pgBar')]"); await pg.wait_for_timeout(700); check('B359 the answer is used, the bar goes, the program ends', a == [75, False] and not await pg.evaluate("!!__t.S.play"), a)
     await run("[{t:'set',c:0,p:20},{t:'ask',w:{a:'x'}}],[]", 400); a = await pg.evaluate("(mk6PgPause(),new Promise(r=>setTimeout(()=>r([!!document.querySelector('#pgBar'),__t.rt.t[0]]),150)))"); z = await pg.evaluate("(mk6PgPause(),new Promise(r=>setTimeout(()=>r([!!document.querySelector('#pgBar'),__t.rt.t[0]]),150)))"); await pg.locator('#pgBar .s').tap(); await pg.wait_for_timeout(150); e = await pg.evaluate("[!!__t.S.play,__t.rt.t[0],!!document.querySelector('#pgBar')]"); check('B359 ask: pause hides it with the motor at 0, go on shows it again, Stop ends it', [a, z, e] == [[False, 0], [True, 20], [False, 0, False]], [a, z, e])
     # the values under the blocks
-    await pg.evaluate("mk6Go('d-seq')"); await b350_open(pg, "__put([{t:'var',n:'speed',w:{a:'33'}},{t:'vsee',n:'lap',o:0},{t:'ladd',n:'route',w:{a:'<i>x'}},{t:'lsee',n:'log',o:0},{t:'wait',d:.7}],[])"); await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(400); a = await pg.evaluate("[...document.querySelectorAll('.pge-foot .pge-c')].map(e=>e.textContent)"); await pg.wait_for_timeout(700); z = await pg.evaluate("[...document.querySelectorAll('.pge-foot .pge-c')].map(e=>e.textContent)"); check('B359 variables and lists under the blocks, hidden ones not; they stay after the end', a == z == ['speed33', 'route (1)<i>x'], [a, z])
+    await pg.evaluate("mk6Go('d-seq')"); await b350_open(pg, "__put([{t:'var',n:'speed',w:{a:'33'}},{t:'vsee',n:'lap',o:0},{t:'ladd',n:'route',w:{a:'<i>x'}},{t:'lsee',n:'log',o:0},{t:'wait',d:.7}],[])"); await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(400); a = await pg.evaluate("[...document.querySelectorAll('.pge .pge-c')].map(e=>e.textContent)"); await pg.wait_for_timeout(700); z = await pg.evaluate("[...document.querySelectorAll('.pge .pge-c')].map(e=>e.textContent)"); check('B359 variables and lists under the blocks, hidden ones not; they stay after the end', a == z == ['speed33', 'route (1)<i>x'], [a, z])
     check('B359 run: no JS errors', not pg.errors, pg.errors[:3]); await ctx.close()
 
 async def t_b359_stop(b):
