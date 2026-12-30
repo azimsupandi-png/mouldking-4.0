@@ -31,7 +31,10 @@ try:
             if r.get('no') or not r: check('Programs is still open' + at, False, r); break
             check('the phone tells where the hole is' + at, bool(r['hole']) and all(q[0] < q[2] <= r['w'] + 1 and q[1] < q[3] <= r['h'] + 1 for q in r['hole']), r)
             if not r['hole']: continue
-            check('no key under the hole' + at, not r['under'], r); q = r['hole'][0]
+            q = r['hole'][0]
+            # the pretend "hole" is 136 px wide and high, a fifth of this small screen; no phone has that. It shows that the place is told right when the phone turns, no more
+            if q[2] - q[0] > 100 and q[3] - q[1] > 100: check('a hole this large: the screen stays as it was' + at, r['cut'] == '', r); continue
+            check('no key under the hole' + at, not r['under'], r)
             if side and r['cut']:
                 right = q[0] > r['w'] / 2; check('the keys stand on the side of the hole, over the whole height' + at, r['cut'] == 'strip' and r['sd'] == ('r' if right else 'l') and (r['bar'][2] >= r['w'] - 1 if right else r['bar'][0] <= 0) and r['bar'][3] - r['bar'][1] >= r['h'] - 1, r); seen.add('r' if right else 'l')
             elif r['cut']: check('the bar stands in the strip' + at, r['bar'][1] == 0 and r['bar'][3] <= max(54, r['safe'][0] + 1), r); seen.add('up')
