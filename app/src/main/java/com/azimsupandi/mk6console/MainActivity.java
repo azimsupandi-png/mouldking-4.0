@@ -138,6 +138,8 @@ public class MainActivity extends Activity {
 
     private boolean pageReady;
     private boolean fullScreen = true;
+    /** Build 377: where the camera holes are, for the page; see readCutout. Written on the main thread, read by the bridge. */
+    private volatile String cutout = "";
     private boolean tiltOn;
     private long lastTilt;
     private boolean btReceiverOn;
@@ -927,6 +929,7 @@ public class MainActivity extends Activity {
             // Full screen off: the page already sits between the bars (the margins above), so the WebView must not
             // also get the bar insets - newer WebViews turn them into CSS safe-area padding and the page would be
             // padded twice (an empty band above the navigation buttons).
+            readCutout(insets);
             if (!fullScreen) {
                 if (Build.VERSION.SDK_INT >= 30) return WindowInsets.CONSUMED;
                 WindowInsets c = insets.consumeSystemWindowInsets();
@@ -935,6 +938,28 @@ public class MainActivity extends Activity {
             }
             return insets;
         });
+    }
+
+    /**
+     * Build 377: the page knows how wide the strip beside the front camera is (CSS safe area), but not where in it the hole
+     * sits, so the whole strip stayed empty. This is the hole itself, as Android tells it: "[left,top,right,bottom],..." in
+     * the pixels of the page. Android calls this again when the phone is turned, also from one side straight to the other,
+     * which changes no size; the page is told then. Full screen off: the page lies beside the hole, there is nothing to tell.
+     */
+    private void readCutout(WindowInsets insets) {
+        StringBuilder o = new StringBuilder();
+        if (fullScreen && Build.VERSION.SDK_INT >= 28) {
+            android.view.DisplayCutout c = insets.getDisplayCutout();
+            float d = getResources().getDisplayMetrics().density;
+            if (c != null) for (android.graphics.Rect q : c.getBoundingRects()) {
+                o.append(o.length() > 0 ? "," : "").append('[').append(Math.floor(q.left / d)).append(',').append(Math.floor(q.top / d))
+                        .append(',').append(Math.ceil(q.right / d)).append(',').append(Math.ceil(q.bottom / d)).append(']');
+            }
+        }
+        String now = o.toString();
+        if (now.equals(cutout)) return;
+        cutout = now;
+        if (web != null && pageReady) web.post(() -> web.evaluateJavascript("window.mk6Cutout&&mk6Cutout()", null));
     }
 
     private void buzz(long[] pattern) {
@@ -2030,6 +2055,12 @@ public class MainActivity extends Activity {
                 fullScreen = on;
                 applyFull();
             });
+        }
+
+        /** Build 377: the camera holes in full screen, as JSON: [[left, top, right, bottom], ...] in the page's pixels. */
+        @JavascriptInterface
+        public String cutout() {
+            return "[" + cutout + "]";
         }
 
         /** "land" turns the screen sideways (either way); "lock" keeps the screen as it is now (build 323, Tilt drive);

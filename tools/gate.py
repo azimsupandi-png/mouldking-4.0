@@ -23,6 +23,7 @@ def runs():
     r = [(x, p, '', '', t) for x in ('oppo dark mi', 'oppo dark off', 'oppo light mk', 'oppo dark lego', 'oppo light c1', 'redmi dark mk', 'redmi light mi', 'redmi dark c1', 'redmi light off', 'redmi light lego',
          'narrow dark mi', 'narrow light off', 'narrow dark lego') for p, t in zip(P3, (140, 90, 230))]
     r += [(x, '', '', '', 85) for x in ('oppo-side dark mi', 'oppo-side light lego', 'oppo-side dark off', 'redmi-side light mi', 'redmi-side dark mk', 'redmi-side dark c1', 'narrow-side dark mi', 'narrow-side light off')]
+    r += [('hole dark mi', p, '', '', t) for p, t in zip(P3, (140, 90, 230))] + [('hole-side light mi', '', '', '', 85), ('hole-right dark mk', '', '', '', 85)]  # build 377: beside a front camera hole
     r += [('oppo dark mi', '', s, '', 390) for s in ('{"hc":true}', '{"cb":true,"font":"sys"}')] + [('oppo-side dark mi', '', '{"hc":true}', '', 105)]
     r += [(x, '', '', '1', 65 if 'side' in x else 230) for x in ('oppo dark mk', 'redmi light mi', 'narrow dark lego', 'oppo-side dark mi', 'redmi-side light off')] + [('oppo dark mi', 'home,drive,models,d-seq', '', 'auto', 60)]
     return r

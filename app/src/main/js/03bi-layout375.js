@@ -13,20 +13,45 @@
   function pglShell(el){el.classList.add('pgl');PGL.open=false;PGL.g=null;
     [['.pgl-x',function(){pglOpen(false)}],['.pgl-fit',pglFit]].forEach(function(k){$(k[0],el).addEventListener('click',function(){if(PGE.ws){feedback('tap');k[1]()}})});
     // a program that starts has the screen to itself
-    $('[data-a=run]',el).addEventListener('click',function(){if(PGL.open) pglOpen(false)},true)}
+    $('[data-a=run]',el).addEventListener('click',function(){if(PGL.open) pglOpen(false)},true);$('.pge-nm',el).addEventListener('input',pglNm)}
+  /* build 377 (Azim: "Bina Cara 1"), from the approved sketch mk6-lubang-kamera: in full screen the strip beside the front camera was empty. The phone
+     tells where the hole is, and the strip carries the keys, with room round the hole. Upright the bar moves up into it. Sideways there is no bar any more:
+     the keys stand in the strip, on whichever side it is, and the name on the canvas. m says how: split (upright, the hole in the middle), lead and trail
+     (upright, a hole in the corner), strip (sideways); nothing where there is no hole or no room beside it, and then the screen is build 375's. */
+  function pglCut(l,t,r){var W=innerWidth,H=innerHeight,a=[],k={m:''},c;try{a=NB&&NB.cutout?JSON.parse(NB.cutout()):[]}catch(e){}
+    a=a.filter(function(q){return PGE.land?l>8&&q[0]<l&&q[2]<W/2||r>8&&q[2]>W-r&&q[0]>W/2:t>8&&q[1]<t&&q[3]<H/2});if(a.length!==1) return k;c=a[0];
+    if(!PGE.land){var x=c[0]-6,z=W-c[2]-6;
+      if(x>=128&&z>=148) return {m:'split',v:{nw:x,ur:Math.min(48,(z-60)/2),sw:Math.min(92,z-69)}};
+      if(c[2]<W*.3) return {m:'lead',v:{nw:c[2]+4}};if(c[0]>W*.7) return {m:'trail',v:{nw:W-c[0]+4}};return k}
+    // sideways: keys above and below the hole, or all of them on the one side of a hole in the corner
+    var sd=c[0]>W/2,w=Math.max(44,sd?r:l),u=c[1]-4,d=H-c[3]-4,y0=0,kh,y3,b=10,fh;
+    if(u>=120&&d>=142){kh=u/3;y3=c[3]+4;fh=Math.min(48,(d-62)/2);k.on=d}
+    else{var up=u>d,z2=Math.max(u,d);if(z2<262) return k;kh=fh=Math.min(48,(z2-62)/5);y0=up?0:c[3]+4;y3=y0+kh*3;b=up?H-u+10:10;k.on=z2-kh*3}
+    var s=Math.min(72,Math.round((k.on-24)*.54));
+    return {m:'strip',sd:sd?'r':'l',w:w,v:{h:H,sw:w,y0:y0,kh:kh,y3:y3,fh:fh,kb:b,sh:s,ph:Math.min(60,k.on-26-s)}}}
   // where everything stands, in pixels: [left, top, width, height]
-  function pglGeo(){var el=PGE.el,c=getComputedStyle($('.pgl-safe',el)),W=innerWidth,H=innerHeight,g={},l=parseFloat(c.paddingLeft),t=parseFloat(c.paddingTop),r=parseFloat(c.paddingRight),b=parseFloat(c.paddingBottom),o=PGL.open,k=$('.cl-k',el);
-    if(PGE.land){g.row=(H-t-b)/8;g.bar=Math.round(t+g.row);g.x=l+64;var w=Math.round(Math.min(272,Math.max(216,W*.335)));g.fx=o?g.x+w:g.x;
-      g.grid=[l,t,64,H-t-b];g.d=[0,0,g.fx,H];g.hd=[g.x,t,w,g.bar-t];g.list=[g.x,g.bar,w,H-g.bar]}
-    else{g.row=52;g.bar=t+52;g.x=g.fx=0;var y=H-b-104,h=Math.round(Math.min(262,Math.max(150,H*.3)));
+  function pglGeo(){var el=PGE.el,c=getComputedStyle($('.pgl-safe',el)),W=innerWidth,H=innerHeight,g={},l=parseFloat(c.paddingLeft),t=parseFloat(c.paddingTop),r=parseFloat(c.paddingRight),b=parseFloat(c.paddingBottom),o=PGL.open,k=$('.cl-k',el),q=g.cut=pglCut(l,t,r);
+    if(q.m==='strip'){if(q.sd==='r'){l=0;r=q.w}else l=q.w}
+    if(PGE.land){g.row=(H-t-b)/8;var y1=Math.round(t+g.row);g.bar=q.m?t:y1;g.x=l+64;var w=Math.round(Math.min(272,Math.max(216,W*.335)));g.fx=o?g.x+w:g.x;
+      g.grid=[l,t,64,H-t-b];g.d=[0,0,g.fx,H];g.hd=[g.x,t,w,y1-t];g.list=[g.x,y1,w,H-y1]}
+    else{g.row=52;g.bar=q.m?Math.max(52,t):t+52;g.x=g.fx=0;var y=H-b-104,h=Math.round(Math.min(262,Math.max(150,H*.3)));
       g.grid=[0,y,W,104];g.d=o?[0,y-h,W,H-y+h]:[0,y,W,H-y];g.hd=[0,y-h,W,38];g.list=[0,y-h+38,W,h-38]}
     g.free={l:g.fx+14,t:g.bar+12+(el.classList.contains('bn')?32:0)+(k?k.offsetHeight:0),r:W-r-10,b:(PGE.land?H:g.d[1])-8};g.cw=W/5;return g}
   function pglPut(){var el=PGE.el;if(!el||!PGE.ws) return;var set=function(g){PGL.g=g;[['bar',g.bar],['row',g.row],['x',g.fx],['sx',g.x],['by',g.grid[1]],['cw',g.cw]].forEach(function(k){el.style.setProperty('--g-'+k[0],k[1]+'px')})};
     // while the keyboard is up the places stay as they were
     if(!PGL.g||!pgeKb()){set(pglGeo());if($('.cl-k',el)) set(pglGeo())} // the bar of Ask Claude is as wide as the room beside the groups, and that sets how high it is
-    var g=PGL.g,px=function(q,b){var e=$(q,el);if(e) ['left','top','width','height'].forEach(function(k,i){e.style.setProperty(k,b[i]+'px','important')})};px('.pgl-d',g.d);px('.pgl-hd',g.hd);px('.blocklyToolbox',g.grid);
+    var g=PGL.g,ct=g.cut;if(ct.m){el.dataset.cut=ct.m;el.dataset.sd=ct.sd||'';Object.keys(ct.v).forEach(function(k){el.style.setProperty('--c-'+k,ct.v[k]+'px')})}else{delete el.dataset.cut;delete el.dataset.sd}pglNm();
+    var px=function(q,b){var e=$(q,el);if(e) ['left','top','width','height'].forEach(function(k,i){e.style.setProperty(k,b[i]+'px','important')})};px('.pgl-d',g.d);px('.pgl-hd',g.hd);px('.blocklyToolbox',g.grid);
     // messages, and the bar of a program that waits for you, stand above the groups or the list, not on them
     document.documentElement.style.setProperty('--pge-b',(PGE.land?20:Math.max(20,innerHeight-g.d[1]+10))+'px')}
+  // sideways beside the hole the name lies on the canvas, as wide as its words, so that the rest of the canvas is free
+  function pglNm(){var el=PGE.el,n=$('.pge-nm',el);if(!PGL.g||PGL.g.cut.m!=='strip'){n.style.width='';return}
+    var x=document.createElement('canvas').getContext('2d'),c=getComputedStyle(n);x.font='700 '+c.fontSize+' '+c.fontFamily;n.style.width=Math.min(220,Math.max(48,Math.ceil(x.measureText(n.value).width)+6))+'px'}
+  // the room changed while the window kept its size: the same program, where it stood in the room it has now
+  function pglAgain(){var ws=PGE.ws,a=PGL.g.free;Blockly.svgResize(ws);pglPut();ws.getFlyout().position();ws.recordDragTargets();pglNudge(a.t);
+    var z=PGL.g.free,x=ws.getBlocksBoundingBox().left*ws.scale+ws.scrollX;if(z.l!==a.l&&Math.abs(x-a.l)<40) pglMove(function(){ws.scroll(ws.scrollX+z.l-a.l,ws.scrollY)});fdSoon()}
+  // the phone says that the hole is somewhere else: turned from one side to the other the window keeps its size, so nothing else tells
+  window.mk6Cutout=function(){if(PGE.el&&PGE.ws&&PGL.g&&!pgeKb()&&innerWidth>innerHeight===PGE.land&&JSON.stringify(pglGeo())!==JSON.stringify(PGL.g)) pglAgain()};
   // the library's list of blocks: its place, its size, and that it stays open
   function pglFly(ws){var tb=ws.getToolbox(),f=tb.getFlyout(),mm=ws.getMetricsManager(),sm=mm.getScrollMetrics,put=tb.position,lay=f.layout_,hide=f.hide;
     // the canvas is the whole screen, so the program does not move by itself when the list opens
@@ -73,7 +98,9 @@
   // stands in the name's place until it stops; the reason why it stopped, and the values of a running program, get a strip under the bar.
   function pglInfo(t,ch,on,pz,lr){var el=PGE.el,s=$('.pge-ti',el),up=!PGE.land,va=up&&on&&el.classList.contains('va'),bn=up&&!!lr||va,ft=$('.pge-foot',el),dot='<i class="pgl-dot"></i>',
       x=t.replace(/^<b>Running<\/b> \u00b7 /,'').replace(/^How long.*?(?= \u00b7|$)|^A different time each run/,'Time varies').replace(/^(Runs|Listens) until you tap Stop/,'Until you tap Stop').replace(/^Runs until a block ends it/,'Until a block ends it').replace(/^Add a block.*/,'No blocks yet').replace(/^Waits for your (tap|answer)/,'Waits for you').replace(/^Measure your model first.*/,'Measure first').replace(/^(<b>)?Testing(<\/b>)? \u00b7 /,'$1Testing$2 '),p=x.split(' \u00b7 ');
-    if(on&&up){$('.pgl-t1',el).innerHTML=p[0];s.innerHTML=dot+(va?'<span>'+x+'</span>':ch||'<span>'+(p.slice(1).join(' \u00b7 ')||'Running')+'</span>')}
+    // beside the hole the bar has no room for a sensor either: it gets the strip, and the step its two lines
+    if(on&&up&&el.dataset.cut){var q=p[0].split(', ');va=bn=!!ch;$('.pgl-t1',el).innerHTML=q[0];s.innerHTML=dot+'<span>'+(pz?'Motors at 0':q[1]||p.slice(1).join(' \u00b7 ')||'Running')+'</span>'}
+    else if(on&&up){$('.pgl-t1',el).innerHTML=p[0];s.innerHTML=dot+(va?'<span>'+x+'</span>':ch||'<span>'+(p.slice(1).join(' \u00b7 ')||'Running')+'</span>')}
     else s.innerHTML=(on?dot:'')+(ch&&!on&&(!lr||bn)?ch:'<span>'+(bn?'Did not finish':x)+'</span>'+(bn?'':ch));
     ft.hidden=!bn;ft.innerHTML=va?ch:bn?'<span>'+t+'</span>':'';if(bn!==el.classList.contains('bn')){el.classList.toggle('bn',bn);if(PGE.ws&&PGL.g){var a=PGL.g.free.t;pglPut();pglNudge(a)}}}
   // a strip under the bar comes or goes: a program that stands at the top makes room for it

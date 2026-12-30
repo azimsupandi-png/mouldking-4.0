@@ -356,7 +356,7 @@
   // build 369: the room for the blocks also changes without the window changing, when the phone shows or hides its own bars; the library hears only the window
   function pgeWatch(box){if(PGE.ro) PGE.ro.disconnect();if(!window.ResizeObserver) return;
     PGE.ro=new ResizeObserver(function(){var ws=PGE.ws,i=ws&&ws.getParentSvg().parentElement,z=ws&&ws.getCachedParentSvgSize();if(!i||!i.offsetHeight||!PGL.g||pgeKb()) return;
-      if(z.width!==i.offsetWidth||z.height!==i.offsetHeight||String(pglGeo().grid)!==String(PGL.g.grid)){var t=PGL.g.free.t;Blockly.svgResize(ws);pglPut();ws.getFlyout().position();ws.recordDragTargets();pglNudge(t);fdSoon()}});PGE.ro.observe(box);PGE.ro.observe($('.pgl-safe',PGE.el))}
+      if(z.width!==i.offsetWidth||z.height!==i.offsetHeight||JSON.stringify(pglGeo())!==JSON.stringify(PGL.g)) pglAgain()});PGE.ro.observe(box);PGE.ro.observe($('.pgl-safe',PGE.el))}
   // build 351: sideways the library cuts the menu of a held block off above the finger; here it always shows whole, beside the finger
   function pgeMenuFit(){var d=PGE.el&&$('.blocklyWidgetDiv',PGE.el);if(PGE.mo) PGE.mo.disconnect();if(!d||!window.MutationObserver) return;
     PGE.mo=new MutationObserver(function(){var m=$('.blocklyContextMenu',d);if(!m||m._fit) return;var h=m.scrollHeight+2,r=d.getBoundingClientRect();if(!h||!r.width&&!m.offsetWidth) return;if(parseFloat(d.style.height)>=h-3) return;m._fit=1;

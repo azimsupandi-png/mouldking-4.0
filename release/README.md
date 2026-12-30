@@ -14,10 +14,10 @@ there and green. `trial` does all of it without publishing. Each release page th
 1. **plan**: something in What's new without a yes, a fix without its bug, an older promise or a test that disappeared.
 2. **ui, code**: all UI tests, hub protocol, memory leak, programs, spacing. Every bug fixed now has a test that fails on the build before.
    The build before's own tests still pass if they were changed since.
-3. **compare**: every page, sheet and menu next to the build before: pixels, what a finger hits, scrolling. 6 sizes, 5 kinds of hub, Dark, Light,
+3. **compare**: every page, sheet and menu next to the build before: pixels, what a finger hits, scrolling. 9 sizes, 3 of them with a front camera hole, 5 kinds of hub, Dark, Light,
    Outdoor, colour-blind; and Animations On next to Off and Auto.
 4. **audit**: every page at every size: errors, things past the edge, lists that update late.
-5. **phone** (Android 11 emulator): the phone turned, a 3 MB backup, ordinary driving next to the build before, Ask Claude with the real clipboard.
+5. **phone** (Android 11 emulator): the phone turned, a 3 MB backup, ordinary driving next to the build before, Ask Claude with the real clipboard, the front camera hole with Android's own pretend holes.
 
 A test that fails runs once more by itself; one that passes only then is named on the release page.
 

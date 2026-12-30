@@ -19,7 +19,7 @@
   function sayOn(x){clearTimeout(SAY.tm);var e=$('#pgSay');if(!e){e=document.createElement('div');e.id='pgSay';e.setAttribute('role','status');e.innerHTML=pgeI('say')+'<span></span>';document.body.appendChild(e)}$('span',e).textContent=x;sayPut()}
   function rcOf(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight?r:null}
   // at the top of the board (or under the bar of the editor); lower or narrower when E-Stop, Stop, Pause or the bar of a question is there
-  function sayPut(){var e=$('#pgSay');if(!e) return;SAY.t=performance.now();var W=innerWidth,H=innerHeight,hd=$('.pge-top')||$('header'),hr=hd&&rcOf(hd),top=(hr?hr.bottom:0)+8,y0=top;
+  function sayPut(){var e=$('#pgSay');if(!e) return;SAY.t=performance.now();var W=innerWidth,H=innerHeight,hd=$('.pge-top')||$('header'),hr=hd&&rcOf(hd),top=(hr&&hr.height<H*.5?hr.bottom:0)+8,y0=top;
     if(!PGE.el){var ws=[].map.call(document.querySelectorAll('.bdw'),rcOf).filter(Boolean);if(ws.length) y0=Math.max(top,Math.min.apply(0,ws.map(function(r){return r.top}))-6)}
     var no=[];[].forEach.call(document.querySelectorAll('.dw-es,#estop,#esBanner:not([hidden]),#pgBar,.pgt.on .pgt-pa,.pgt.on .pgt-k,.qa-t.on,.pge-run,.pge-pa,#bdLock svg,#dbLock svg,.pk-ov .cm-g'),function(x){var r=rcOf(x);if(r) no.push(r)});
     var full=Math.min(W-28,520),opt=[full,Math.min(full,Math.round(W*.6)),Math.min(full,Math.round(W*.46))].filter(function(w,i,l){return w>=130&&l.indexOf(w)===i});

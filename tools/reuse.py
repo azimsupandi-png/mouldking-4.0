@@ -28,7 +28,7 @@ FILES = [(r'app/|gradle|[\w.]*\.gradle$|BUILD$|keystore/|tools/(join_js|min_html
          (r'tests/ui/(shot_audit321)\.py$', AUD), (r'tests/ui/((shot|probe|perf|what_moves|same_look|run_some)[\w]*)\.py$', []),
          (r'\.github/workflows/build-apk\.yml$', TESTS), (r'tests/jvm/', ['jvm']), (r'tests/prog/', ['programs']),
          (r'tests/ui/(gate_ui|test_bugs)\.py$', TESTS), (r'tests/ui/times\.json$', UI), (r'tests/ui/gaps356\.py$', TESTS + ['gaps']), (r'tests/ui/test_leak\.py$', ['leak']), (r'tests/ui/compare\.py$', CMP),
-         (r'tests/emu/use\d+\.py$', ['drive']), (r'tests/emu/rot\d+\.py$', ['turn', 'backup']), (r'tests/emu/(claude|text|errlog)\d+\.py$', ['claude']), (r'tests/emu/', EMU),
+         (r'tests/emu/use\d+\.py$', ['drive']), (r'tests/emu/rot\d+\.py$', ['turn', 'backup']), (r'tests/emu/(claude|text|errlog|hole)\d+\.py$', ['claude']), (r'tests/emu/', EMU),
          (r'(tests/ui/test_ui\.py|tools/gate\.py|release/(plan|bugs|rejected)\.json)$', 'PIECES')]  # taken apart in pieces()
 # the functions of gate.py that belong to some checks only; the rest of that file counts for all
 OWN = {**{f: CMP for f in ('runs', 'compare', 'allow', 'P3')}, 'bugproof': ['bugproof'], 'oldtests': ['oldtests'], 'audit': AUD, 'drive': ['drive'], 'judge': AUD + ['drive'], 'seen': AUD + ['drive'],

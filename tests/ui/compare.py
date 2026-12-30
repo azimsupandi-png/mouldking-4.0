@@ -12,11 +12,13 @@ from PIL import Image, ImageChops
 HERE = os.path.dirname(os.path.abspath(__file__)); NEW = os.environ.get('NEW', os.path.dirname(os.path.dirname(HERE))); OLD = os.environ.get('OLD', '')
 OUT = os.environ.get('OUT', os.path.join(HERE, 'shots')); os.makedirs(OUT, exist_ok=True)
 src = open(os.path.join(HERE, 'test_ui.py'), encoding='utf-8').read(); G = {}; exec(src[src.index('STUB = """'):src.index('RESULTS = []')], G)
-SIZE = {'oppo': (413, 924), 'redmi': (393, 873), 'narrow': (310, 690), 'oppo-side': (924, 413), 'redmi-side': (873, 393), 'narrow-side': (690, 310)}
+SIZE = {'oppo': (413, 924), 'redmi': (393, 873), 'narrow': (310, 690), 'oppo-side': (924, 413), 'redmi-side': (873, 393), 'narrow-side': (690, 310), 'hole': (360, 805), 'hole-side': (805, 360), 'hole-right': (805, 360)}
+# build 377: a phone with a front camera hole, measured on the owner's OPPO: the strip it takes [top, right, bottom, left], and the hole in it. No size had one, so nobody saw that the strip stayed empty
+HOLE = {'hole': ([41, 0, 0, 0], [162, 0, 193, 41]), 'hole-side': ([0, 0, 0, 41], [2, 159, 35, 192]), 'hole-right': ([0, 41, 0, 0], [770, 168, 803, 201])}
 size, theme, hub = sys.argv[1:4]; W, H = SIZE[size]; TAG = '%s-%s-%s' % (size, theme, hub)
 PAGES = ['home', 'drive', 'models', 'settings', 'tpl', 'medit', 'm-ch', 'h-prob', 'h-help', 'h-wire', 'h-cal', 'h-wck', 'h-diag', 'h-hubs', 'd-rec', 'd-seq', 'd-qa',
          's-disp', 's-saf', 's-snd', 's-hub', 's-vib', 's-bat', 's-abt', 'safety', 'backup', 'm-tilt', 'm-pad']
-if W > H: PAGES = ['drive', 'home', 'd-seq', 'm-tilt']  # sideways the app always shows the board
+if W > H: PAGES = ['drive', 'home', 'd-seq', 'm-tilt', 'blocks']  # sideways the app always shows the board; blocks: the block editor, opened from its bar. Until build 377 nobody looked at it sideways
 if len(sys.argv) > 4: PAGES = [p for p in PAGES if p in sys.argv[4].split(',')]
 PG = {'s': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'for', 's': [{'t': 'run', 'c': 0, 'p': 60, 'd': 1, 'e': 0}, {'t': 'wait', 'd': 1}, {'t': 'run', 'c': 1, 'p': -40, 'd': 1, 'e': 0}, {'t': 'wait', 'd': 2}]}]}]}
 SEQ = [{'id': 'a1', 'name': 'Patrol', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}, 'pg': PG}, {'id': 'a2', 'name': 'Empty', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}}]
@@ -59,6 +61,9 @@ async def opn(b, root, anim='on'):
     ctx = await b.new_context(reduced_motion='reduce' if anim == 'auto' else 'no-preference', viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True, is_mobile=True, color_scheme=theme, timezone_id='UTC')
     pg = await ctx.new_page(); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)[:160])); pg.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
     await pg.clock.install(time='2026-12-28T08:00:00Z'); await pg.clock.pause_at('2026-12-28T08:00:01Z'); await pg.add_init_script(INIT.replace('ANIM', anim))
+    if size in HOLE:
+        await pg.add_init_script('MK6Bridge.cutout=function(){return "[%s]"}' % json.dumps(HOLE[size][1])); pg.hole = await ctx.new_cdp_session(pg)
+        await pg.hole.send('Emulation.setSafeAreaInsetsOverride', {'insets': dict(zip(('top', 'right', 'bottom', 'left'), HOLE[size][0]))})
     await pg.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
     pg.root = root; return ctx, pg
 async def both(P, f): return await asyncio.gather(*[f(p) for p in P])
@@ -132,7 +137,24 @@ UP = "()=>{document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,poi
 async def page_to(P, v): await step(P, "v=>{document.querySelectorAll('.pk-ov,.gedit,#gEdit,.mm-pop,.mm-dim').forEach(e=>e.remove());mk6Go(v);scrollTo(0,0)}", v)
 # what stands over the page: menus, the block editor, Tilt drive, a banner. If anything of it is left after a tap, both start afresh, so nothing hides the next one
 OVER = "()=>document.documentElement.dataset.v+' '+document.documentElement.className+'|'+[...document.querySelectorAll('body *')].filter(e=>{const c=getComputedStyle(e);return (c.position==='fixed'||(c.position==='absolute'&&+c.zIndex>50))&&c.visibility!=='hidden'&&c.opacity!=='0'&&e.getClientRects().length}).map(e=>e.id||e.tagName+'.'+(e.getAttribute('class')||'')).join()"
+async def run_blocks(b, v):
+    C = [await opn(b, OLD), await opn(b, NEW)] if not REST else [await opn(b, NEW, 'on'), await opn(b, NEW, 'off' if REST == '1' else 'auto')]; P = [x[1] for x in C]
+    async def fresh(): await start(P); await page_to(P, 'drive'); await step(P, "document.getElementById('dbBlocks').click()", ms=2500); return await step(P, '__can(true)', ms=50)
+    try:
+        can = await fresh(); assert await P[1].evaluate("!!document.querySelector('.pge .blocklySvg')"), 'the block editor did not open'; await look(P, v)
+        if can[0] != can[1]: note('PARTS', v, 'different buttons: %s' % [x for x in can[1] if x not in can[0]][:4])
+        for name, js in [(nm, None) for i, nm in can[1] if re.match(r'(#|button|input|select)', nm) and '_field_blockly' not in nm] + [('group %d' % i, i) for i in range(8)]:
+            can = await fresh(); at = [next((i for i, n in c if n == name), None) for c in can]
+            if js is None:
+                if None in at: note('PARTS', v + ' > ' + name, 'only in one of the two'); continue
+                await asyncio.gather(*[p.evaluate(CLICK, i) for p, i in zip(P, at)])
+            else: await both(P, lambda p: p.evaluate("i=>{const e=document.querySelectorAll('.pge .blocklyToolboxCategory')[i];e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:3,pointerType:'touch',isPrimary:true}))}", js))
+            await step(P, '1', ms=900); await look(P, v + ' > ' + name)
+        if P[0].errs != P[1].errs: note('ERRORS', v, '%s now %s' % (P[0].errs[:2], P[1].errs[:2]))
+    except Exception as e: note('FAILED', v, str(e)[:300])
+    for c, _ in C: await c.close()
 async def run_page(b, v):
+    if v == 'blocks': return await run_blocks(b, v)
     C = [await opn(b, OLD), await opn(b, NEW)] if not REST else [await opn(b, NEW, 'on'), await opn(b, NEW, 'off' if REST == '1' else 'auto')]; P = [x[1] for x in C]
     try:
         await start(P); await page_to(P, v); await look(P, v)

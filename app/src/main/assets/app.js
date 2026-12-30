@@ -6003,7 +6003,7 @@ try{
   // build 369: the room for the blocks also changes without the window changing, when the phone shows or hides its own bars; the library hears only the window
   function pgeWatch(box){if(PGE.ro) PGE.ro.disconnect();if(!window.ResizeObserver) return;
     PGE.ro=new ResizeObserver(function(){var ws=PGE.ws,i=ws&&ws.getParentSvg().parentElement,z=ws&&ws.getCachedParentSvgSize();if(!i||!i.offsetHeight||!PGL.g||pgeKb()) return;
-      if(z.width!==i.offsetWidth||z.height!==i.offsetHeight||String(pglGeo().grid)!==String(PGL.g.grid)){var t=PGL.g.free.t;Blockly.svgResize(ws);pglPut();ws.getFlyout().position();ws.recordDragTargets();pglNudge(t);fdSoon()}});PGE.ro.observe(box);PGE.ro.observe($('.pgl-safe',PGE.el))}
+      if(z.width!==i.offsetWidth||z.height!==i.offsetHeight||JSON.stringify(pglGeo())!==JSON.stringify(PGL.g)) pglAgain()});PGE.ro.observe(box);PGE.ro.observe($('.pgl-safe',PGE.el))}
   // build 351: sideways the library cuts the menu of a held block off above the finger; here it always shows whole, beside the finger
   function pgeMenuFit(){var d=PGE.el&&$('.blocklyWidgetDiv',PGE.el);if(PGE.mo) PGE.mo.disconnect();if(!d||!window.MutationObserver) return;
     PGE.mo=new MutationObserver(function(){var m=$('.blocklyContextMenu',d);if(!m||m._fit) return;var h=m.scrollHeight+2,r=d.getBoundingClientRect();if(!h||!r.width&&!m.offsetWidth) return;if(parseFloat(d.style.height)>=h-3) return;m._fit=1;
@@ -6567,7 +6567,7 @@ try{
   function sayOn(x){clearTimeout(SAY.tm);var e=$('#pgSay');if(!e){e=document.createElement('div');e.id='pgSay';e.setAttribute('role','status');e.innerHTML=pgeI('say')+'<span></span>';document.body.appendChild(e)}$('span',e).textContent=x;sayPut()}
   function rcOf(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight?r:null}
   // at the top of the board (or under the bar of the editor); lower or narrower when E-Stop, Stop, Pause or the bar of a question is there
-  function sayPut(){var e=$('#pgSay');if(!e) return;SAY.t=performance.now();var W=innerWidth,H=innerHeight,hd=$('.pge-top')||$('header'),hr=hd&&rcOf(hd),top=(hr?hr.bottom:0)+8,y0=top;
+  function sayPut(){var e=$('#pgSay');if(!e) return;SAY.t=performance.now();var W=innerWidth,H=innerHeight,hd=$('.pge-top')||$('header'),hr=hd&&rcOf(hd),top=(hr&&hr.height<H*.5?hr.bottom:0)+8,y0=top;
     if(!PGE.el){var ws=[].map.call(document.querySelectorAll('.bdw'),rcOf).filter(Boolean);if(ws.length) y0=Math.max(top,Math.min.apply(0,ws.map(function(r){return r.top}))-6)}
     var no=[];[].forEach.call(document.querySelectorAll('.dw-es,#estop,#esBanner:not([hidden]),#pgBar,.pgt.on .pgt-pa,.pgt.on .pgt-k,.qa-t.on,.pge-run,.pge-pa,#bdLock svg,#dbLock svg,.pk-ov .cm-g'),function(x){var r=rcOf(x);if(r) no.push(r)});
     var full=Math.min(W-28,520),opt=[full,Math.min(full,Math.round(W*.6)),Math.min(full,Math.round(W*.46))].filter(function(w,i,l){return w>=130&&l.indexOf(w)===i});
@@ -7261,20 +7261,45 @@ try{
   function pglShell(el){el.classList.add('pgl');PGL.open=false;PGL.g=null;
     [['.pgl-x',function(){pglOpen(false)}],['.pgl-fit',pglFit]].forEach(function(k){$(k[0],el).addEventListener('click',function(){if(PGE.ws){feedback('tap');k[1]()}})});
     // a program that starts has the screen to itself
-    $('[data-a=run]',el).addEventListener('click',function(){if(PGL.open) pglOpen(false)},true)}
+    $('[data-a=run]',el).addEventListener('click',function(){if(PGL.open) pglOpen(false)},true);$('.pge-nm',el).addEventListener('input',pglNm)}
+  /* build 377 (Azim: "Bina Cara 1"), from the approved sketch mk6-lubang-kamera: in full screen the strip beside the front camera was empty. The phone
+     tells where the hole is, and the strip carries the keys, with room round the hole. Upright the bar moves up into it. Sideways there is no bar any more:
+     the keys stand in the strip, on whichever side it is, and the name on the canvas. m says how: split (upright, the hole in the middle), lead and trail
+     (upright, a hole in the corner), strip (sideways); nothing where there is no hole or no room beside it, and then the screen is build 375's. */
+  function pglCut(l,t,r){var W=innerWidth,H=innerHeight,a=[],k={m:''},c;try{a=NB&&NB.cutout?JSON.parse(NB.cutout()):[]}catch(e){}
+    a=a.filter(function(q){return PGE.land?l>8&&q[0]<l&&q[2]<W/2||r>8&&q[2]>W-r&&q[0]>W/2:t>8&&q[1]<t&&q[3]<H/2});if(a.length!==1) return k;c=a[0];
+    if(!PGE.land){var x=c[0]-6,z=W-c[2]-6;
+      if(x>=128&&z>=148) return {m:'split',v:{nw:x,ur:Math.min(48,(z-60)/2),sw:Math.min(92,z-69)}};
+      if(c[2]<W*.3) return {m:'lead',v:{nw:c[2]+4}};if(c[0]>W*.7) return {m:'trail',v:{nw:W-c[0]+4}};return k}
+    // sideways: keys above and below the hole, or all of them on the one side of a hole in the corner
+    var sd=c[0]>W/2,w=Math.max(44,sd?r:l),u=c[1]-4,d=H-c[3]-4,y0=0,kh,y3,b=10,fh;
+    if(u>=120&&d>=142){kh=u/3;y3=c[3]+4;fh=Math.min(48,(d-62)/2);k.on=d}
+    else{var up=u>d,z2=Math.max(u,d);if(z2<262) return k;kh=fh=Math.min(48,(z2-62)/5);y0=up?0:c[3]+4;y3=y0+kh*3;b=up?H-u+10:10;k.on=z2-kh*3}
+    var s=Math.min(72,Math.round((k.on-24)*.54));
+    return {m:'strip',sd:sd?'r':'l',w:w,v:{h:H,sw:w,y0:y0,kh:kh,y3:y3,fh:fh,kb:b,sh:s,ph:Math.min(60,k.on-26-s)}}}
   // where everything stands, in pixels: [left, top, width, height]
-  function pglGeo(){var el=PGE.el,c=getComputedStyle($('.pgl-safe',el)),W=innerWidth,H=innerHeight,g={},l=parseFloat(c.paddingLeft),t=parseFloat(c.paddingTop),r=parseFloat(c.paddingRight),b=parseFloat(c.paddingBottom),o=PGL.open,k=$('.cl-k',el);
-    if(PGE.land){g.row=(H-t-b)/8;g.bar=Math.round(t+g.row);g.x=l+64;var w=Math.round(Math.min(272,Math.max(216,W*.335)));g.fx=o?g.x+w:g.x;
-      g.grid=[l,t,64,H-t-b];g.d=[0,0,g.fx,H];g.hd=[g.x,t,w,g.bar-t];g.list=[g.x,g.bar,w,H-g.bar]}
-    else{g.row=52;g.bar=t+52;g.x=g.fx=0;var y=H-b-104,h=Math.round(Math.min(262,Math.max(150,H*.3)));
+  function pglGeo(){var el=PGE.el,c=getComputedStyle($('.pgl-safe',el)),W=innerWidth,H=innerHeight,g={},l=parseFloat(c.paddingLeft),t=parseFloat(c.paddingTop),r=parseFloat(c.paddingRight),b=parseFloat(c.paddingBottom),o=PGL.open,k=$('.cl-k',el),q=g.cut=pglCut(l,t,r);
+    if(q.m==='strip'){if(q.sd==='r'){l=0;r=q.w}else l=q.w}
+    if(PGE.land){g.row=(H-t-b)/8;var y1=Math.round(t+g.row);g.bar=q.m?t:y1;g.x=l+64;var w=Math.round(Math.min(272,Math.max(216,W*.335)));g.fx=o?g.x+w:g.x;
+      g.grid=[l,t,64,H-t-b];g.d=[0,0,g.fx,H];g.hd=[g.x,t,w,y1-t];g.list=[g.x,y1,w,H-y1]}
+    else{g.row=52;g.bar=q.m?Math.max(52,t):t+52;g.x=g.fx=0;var y=H-b-104,h=Math.round(Math.min(262,Math.max(150,H*.3)));
       g.grid=[0,y,W,104];g.d=o?[0,y-h,W,H-y+h]:[0,y,W,H-y];g.hd=[0,y-h,W,38];g.list=[0,y-h+38,W,h-38]}
     g.free={l:g.fx+14,t:g.bar+12+(el.classList.contains('bn')?32:0)+(k?k.offsetHeight:0),r:W-r-10,b:(PGE.land?H:g.d[1])-8};g.cw=W/5;return g}
   function pglPut(){var el=PGE.el;if(!el||!PGE.ws) return;var set=function(g){PGL.g=g;[['bar',g.bar],['row',g.row],['x',g.fx],['sx',g.x],['by',g.grid[1]],['cw',g.cw]].forEach(function(k){el.style.setProperty('--g-'+k[0],k[1]+'px')})};
     // while the keyboard is up the places stay as they were
     if(!PGL.g||!pgeKb()){set(pglGeo());if($('.cl-k',el)) set(pglGeo())} // the bar of Ask Claude is as wide as the room beside the groups, and that sets how high it is
-    var g=PGL.g,px=function(q,b){var e=$(q,el);if(e) ['left','top','width','height'].forEach(function(k,i){e.style.setProperty(k,b[i]+'px','important')})};px('.pgl-d',g.d);px('.pgl-hd',g.hd);px('.blocklyToolbox',g.grid);
+    var g=PGL.g,ct=g.cut;if(ct.m){el.dataset.cut=ct.m;el.dataset.sd=ct.sd||'';Object.keys(ct.v).forEach(function(k){el.style.setProperty('--c-'+k,ct.v[k]+'px')})}else{delete el.dataset.cut;delete el.dataset.sd}pglNm();
+    var px=function(q,b){var e=$(q,el);if(e) ['left','top','width','height'].forEach(function(k,i){e.style.setProperty(k,b[i]+'px','important')})};px('.pgl-d',g.d);px('.pgl-hd',g.hd);px('.blocklyToolbox',g.grid);
     // messages, and the bar of a program that waits for you, stand above the groups or the list, not on them
     document.documentElement.style.setProperty('--pge-b',(PGE.land?20:Math.max(20,innerHeight-g.d[1]+10))+'px')}
+  // sideways beside the hole the name lies on the canvas, as wide as its words, so that the rest of the canvas is free
+  function pglNm(){var el=PGE.el,n=$('.pge-nm',el);if(!PGL.g||PGL.g.cut.m!=='strip'){n.style.width='';return}
+    var x=document.createElement('canvas').getContext('2d'),c=getComputedStyle(n);x.font='700 '+c.fontSize+' '+c.fontFamily;n.style.width=Math.min(220,Math.max(48,Math.ceil(x.measureText(n.value).width)+6))+'px'}
+  // the room changed while the window kept its size: the same program, where it stood in the room it has now
+  function pglAgain(){var ws=PGE.ws,a=PGL.g.free;Blockly.svgResize(ws);pglPut();ws.getFlyout().position();ws.recordDragTargets();pglNudge(a.t);
+    var z=PGL.g.free,x=ws.getBlocksBoundingBox().left*ws.scale+ws.scrollX;if(z.l!==a.l&&Math.abs(x-a.l)<40) pglMove(function(){ws.scroll(ws.scrollX+z.l-a.l,ws.scrollY)});fdSoon()}
+  // the phone says that the hole is somewhere else: turned from one side to the other the window keeps its size, so nothing else tells
+  window.mk6Cutout=function(){if(PGE.el&&PGE.ws&&PGL.g&&!pgeKb()&&innerWidth>innerHeight===PGE.land&&JSON.stringify(pglGeo())!==JSON.stringify(PGL.g)) pglAgain()};
   // the library's list of blocks: its place, its size, and that it stays open
   function pglFly(ws){var tb=ws.getToolbox(),f=tb.getFlyout(),mm=ws.getMetricsManager(),sm=mm.getScrollMetrics,put=tb.position,lay=f.layout_,hide=f.hide;
     // the canvas is the whole screen, so the program does not move by itself when the list opens
@@ -7321,7 +7346,9 @@ try{
   // stands in the name's place until it stops; the reason why it stopped, and the values of a running program, get a strip under the bar.
   function pglInfo(t,ch,on,pz,lr){var el=PGE.el,s=$('.pge-ti',el),up=!PGE.land,va=up&&on&&el.classList.contains('va'),bn=up&&!!lr||va,ft=$('.pge-foot',el),dot='<i class="pgl-dot"></i>',
       x=t.replace(/^<b>Running<\/b> \u00b7 /,'').replace(/^How long.*?(?= \u00b7|$)|^A different time each run/,'Time varies').replace(/^(Runs|Listens) until you tap Stop/,'Until you tap Stop').replace(/^Runs until a block ends it/,'Until a block ends it').replace(/^Add a block.*/,'No blocks yet').replace(/^Waits for your (tap|answer)/,'Waits for you').replace(/^Measure your model first.*/,'Measure first').replace(/^(<b>)?Testing(<\/b>)? \u00b7 /,'$1Testing$2 '),p=x.split(' \u00b7 ');
-    if(on&&up){$('.pgl-t1',el).innerHTML=p[0];s.innerHTML=dot+(va?'<span>'+x+'</span>':ch||'<span>'+(p.slice(1).join(' \u00b7 ')||'Running')+'</span>')}
+    // beside the hole the bar has no room for a sensor either: it gets the strip, and the step its two lines
+    if(on&&up&&el.dataset.cut){var q=p[0].split(', ');va=bn=!!ch;$('.pgl-t1',el).innerHTML=q[0];s.innerHTML=dot+'<span>'+(pz?'Motors at 0':q[1]||p.slice(1).join(' \u00b7 ')||'Running')+'</span>'}
+    else if(on&&up){$('.pgl-t1',el).innerHTML=p[0];s.innerHTML=dot+(va?'<span>'+x+'</span>':ch||'<span>'+(p.slice(1).join(' \u00b7 ')||'Running')+'</span>')}
     else s.innerHTML=(on?dot:'')+(ch&&!on&&(!lr||bn)?ch:'<span>'+(bn?'Did not finish':x)+'</span>'+(bn?'':ch));
     ft.hidden=!bn;ft.innerHTML=va?ch:bn?'<span>'+t+'</span>':'';if(bn!==el.classList.contains('bn')){el.classList.toggle('bn',bn);if(PGE.ws&&PGL.g){var a=PGL.g.free.t;pglPut();pglNudge(a)}}}
   // a strip under the bar comes or goes: a program that stands at the top makes room for it
@@ -7417,6 +7444,9 @@ try{
     box.innerHTML=im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+'<div class="cab-cam" style="'+bx(L(pc[0]),T(pc[1]),pc[2]*k,pc[3]*k)+'"></div><div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div><div class="cab-vals" style="'+bx(L(D.pic[0]+6),T(D.pic[1]+D.pic[3])-38,D.pic[2]*k-12*k,34)+'"></div>'+tags+'<div class="cab-plt" style="'+bx(L(D.pill[0]-2),T(D.pill[1]+(land?2.5:5)),10,27*k)+';border-radius:'+8*k+'px"></div>'+keys+
       '<div class="cab-chp" style="'+bx(L(D.chip[0]),T(D.chip[1]),D.chip[2]*k,D.chip[3]*k)+';border-radius:'+8*k+'px"><svg viewBox="0 0 24 24">'+X374[0]+'</svg><s></s></div><div class="cab-msg" style="left:'+L(pc[0]+pc[2]/2-mw/2)+'px;top:'+T(pc[1]+(land?48:52))+'px;width:'+mw*k+'px"></div>'+
       lever(0,D.lv[0])+lever(1,D.lv[1])+stick(0,D.stk[0])+stick(1,D.stk[1])+'<div class="cab-est" style="'+bx(L(D.es[0])-60*k,T(D.es[1])-20*k,120*k,40*k)+';font-size:'+(land?16:18.5)*k+'px"><b>E-STOP</b></div>';
+    // ---- build 377: why a control takes no finger: the board is locked, a program holds it, or its hub is left out. The cards say so too
+    var bdg=function(i,x,y,w,c){return '<div class="cab-bg" data-b="'+i+'" style="'+bx(x-w/2,y-13*kk,w,26*kk)+';font-size:'+13.5*kk+'px"><i class="'+c+'"><svg viewBox="0 0 24 24"></svg><s></s></i></div>'};
+    box.insertAdjacentHTML('beforeend',D.stk.map(function(c,i){return bdg('p'+i,L(c[0]),T(c[1]),180*k*Math.min(1,D.q*1.05),'')}).join('')+D.lv.map(function(c,i){return bdg('s'+i,Math.max(17,Math.min(A.w-17,L(c[0]))),T(c[1]),34,'cab-bi')}).join(''));
     // ---- the board's own controls, unseen, in the places of the drawn ones
     g.insertBefore(box,g.firstChild);var W=function(o){return bdW.filter(function(w){return w.it===o})[0]};
     A.lv=f.s.map(function(o,i){var w=W(o);w.el.classList.add('cab-s'+i);return w});
@@ -7450,24 +7480,30 @@ try{
     var q=function(s){return [].slice.call(box.querySelectorAll(s))};
     A.kn=[0,1].map(function(i){var p=A.pd[i];return {p:p,e:q('.cab-k'+i).map(function(e){return [e,+e.getAttribute('data-f')]}),l:q('.cab-g'+i)[0],c2:q('.cab-g'+i+' circle'),x:0,y:0,tx:0,ty:0,s:null,o:-1}});
     A.vl=[0,1].map(function(i){return {w:A.lv[i],e:q('.cab-v'+i),c:0,k:null}});A.rx=.42*104*qk;A.ry=.305*104*qk;
+    A.bg=['p0','p1','s0','s1'].map(function(n){var i=+n[1],p=n[0]==='p',e=q('[data-b='+n+']')[0];return {e:e,w:p?W(f.p[i][0]):A.lv[i],d:q(p?'img.cab-k'+i+',.cab-g'+i:'img.cab-v'+i),v:$('svg',e),t:$('s',e),k:null}});
     A.ks=Object.keys(D.keys).filter(function(n){return n!=='more'}).map(function(n){return [$('[data-key='+n+']',box),$(ht[n])]});
     A.pt={};PN.forEach(function(n){A.pt[n]=$('[data-pt='+n+']',box)});A.mach=$('.cab-mach',box);A.sg=q('.cab-sw').concat(q('.cab-trk g'));A.ps={b:0,a:0,k:0};A.est=$('.cab-est',box);
-    // which channel moves which part of the drawn machine: by its name, else by the place it has in the Excavator template
-    var all=[],R0=[];f.s.concat().forEach(function(o){all.push(o.c)});PC.forEach(function(gr){gr.forEach(function(z){all=all.concat(z[0])})});
-    var by=function(re,df){var h=all.filter(function(c){return re.test((C.ch[c]&&C.ch[c].name)||'')})[0];return h==null?(df==null?-1:df):h},pc0=function(n,i){return PC[n][i]?PC[n][i][0][0]:PC[n][0][0][i]};
-    A.ro={b:by(/boom/i,pc0(0,0)),a:by(/\barm\b|stick/i,pc0(0,1)),k:by(/bucket|scoop/i,pc0(1,0)),s:by(/swing|slew|turn/i,pc0(1,1))};A.role=A.ro;A.ro=null;
+    // which channel moves which part of the drawn machine: by its name first, then, for a part that no name fits, by the place it has in the Excavator
+    // template. Build 377: the tracks too (they were always the two sliders), and a channel that has a part never gets a second one
+    var all=[];f.s.concat().forEach(function(o){all.push(o.c)});PC.forEach(function(gr){gr.forEach(function(z){all=all.concat(z[0])})});
+    var pc0=function(n,i){return PC[n][i]?PC[n][i][0][0]:PC[n][0][0][i]},ro={},free=function(c){return c>=0&&!Object.keys(ro).some(function(q){return ro[q]===c})},
+      nam=function(c){return String((C.ch[c]&&C.ch[c].name)||'')},by=function(re){var h=all.filter(function(c){return free(c)&&re.test(nam(c))})[0];return h==null?-1:h};
+    ro.b=by(/boom/i);ro.a=by(/\barm\b|\bstick\b|dipper/i);ro.k=by(/bucket|scoop|\bgrab/i);ro.s=by(/swing|slew|\bturn/i);
+    ro.l=by(/\bleft\b|\bkiri\b/i);ro.r=by(/\bright\b|\bkanan\b/i);if(ro.l<0&&ro.r<0) ro.l=by(/track|trek|drive|travel|wheel/i);
+    var two=ro.l>=0||ro.r>=0;[['b',pc0(0,0)],['a',pc0(0,1)],['k',pc0(1,0)],['s',pc0(1,1)],['l',two?-1:f.s[0].c],['r',two?-1:f.s[1].c]].forEach(function(q){if(ro[q[0]]<0&&free(q[1])) ro[q[0]]=q[1]});A.role=ro;
     A.nb=function(){var b=g.getBoundingClientRect(),p=$('#v2Pill');if(Math.abs(b.top+g.clientTop+(land?0:scrollY)-A.gy)>.6||Math.abs(b.left+g.clientLeft-A.gx)>.6||(p&&Math.abs(p.offsetWidth-A.pw)>1)) A.lay()};
     A.iv=setInterval(function(){if(CAB!==A) return;if(innerWidth!==A.w||(land&&innerHeight!==A.h)){if(!cabHeld()) syncBoard();return}if(cabSeen()) A.nb()},400);
     if(d.fonts&&d.fonts.status!=='loaded'&&d.fonts.ready) d.fonts.ready.then(function(){if(CAB===A) A.mt.forEach(function(m){m.face()})});
     A.loop=function(){if(CAB!==A) return;if(!cabSeen()){A.tm=setTimeout(A.loop,300);return}cabFrame(A);A.raf=requestAnimationFrame(A.loop)};cabFrame(A);box.classList.remove('cab-off');A.raf=requestAnimationFrame(A.loop)}
   function cabSeen(){return !document.hidden&&(V2.v==='drive'||document.documentElement.classList.contains('dash'))}
   // one meter beside each hand sideways, one for all upright. Dark at rest: a channel shows from 4 %, a second one only if it is meant (12 %, or 120 ms),
-  // and after it is let go it stays 0.75 s at 0
+  // and after it is let go it stays 0.75 s at 0. Build 377: every channel has its place, from left to right as the ports are printed by the controls, and
+  // the places change in one cut: a dial that leaves, or stands at 0 when another control starts, makes room at once, so no two ever lie over each other
   function cabMeters(A,PC,k,L,T){var f=A.f,flat=function(n){return PC[n].reduce(function(a,z){return a.concat(z[0])},[])},un=function(l){return l.filter(function(c,i){return l.indexOf(c)===i})};
     var sets=A.mode==='land'?[un([f.s[0].c].concat(flat(0))),un(flat(1).concat([f.s[1].c]))]:[un([f.s[0].c,f.s[1].c].concat(flat(0),flat(1)))],hz={};PC.forEach(function(gr){gr.forEach(function(z){if(z[1]==='h') z[0].forEach(function(c){hz[c]=1})})});f.s.forEach(function(o){delete hz[o.c]});
     return sets.map(function(ch,n){var m=A.D.mt[n],e=document.createElement('div'),W=m[2],H=m[3],list=[];e.className='cab-wg';e.style.cssText='left:'+L(m[0])+'px;top:'+T(m[1])+'px;width:'+W*k+'px;height:'+H*k+'px';
       e.innerHTML=ch.map(function(c){return '<div class="cab-it"><svg class="cab-vw" width="148" height="98" viewBox="0 0 148 98"></svg><svg class="cab-vn" width="74" height="98" viewBox="0 0 74 98"></svg></div>'}).join('');$('.cab-mt',A.box).appendChild(e);
-      var its=ch.map(function(c,j){return {c:c,e:e.children[j],x:0,y:0,z:0,o:0,D:0,sg:1,at:0,z0:0,on:false,wd:false,k:''}});
+      var cut='',its=ch.map(function(c,j){return {c:c,e:e.children[j],x:0,y:0,z:0,o:0,D:0,sg:1,at:0,z0:0,on:false,wd:false,k:''}});
       var face=function(){its.forEach(function(o){o.f=[0,1].map(function(big){var s=o.e.children[big?0:1],q=function(z){return s.querySelector(z)};s.innerHTML=cabDial(o.c,!!big);return {n:q('.cab-n'),a:q('.cab-a'),r:q('.cab-r'),nd:q('.cab-nd'),tk:[].slice.call(s.querySelectorAll('.cab-tk')),cx:big?74:37,cy:big?84:37.5,R:big?73:37,s:big?90:135}});o.k=''})};face();
       var slot=function(i,n){var nw=n===1?148:74,cw=W/n,z=Math.min(1,cw/nw*.95,H/98);return [cw*i+(cw-nw*z)/2,(H-98*z)/2,z]};
       var show=function(o){var g=o.f[o.wd?1:0],v=Math.round(Math.abs(o.D)),key=v+'/'+o.sg+'/'+o.wd;if(o.k===key) return;o.k=key;var an=v/100*g.s*o.sg;
@@ -7475,19 +7511,24 @@ try{
         g.nd.setAttribute('transform','rotate('+an.toFixed(1)+' '+g.cx+' '+g.cy+')');g.r.setAttribute('d',v?cabArc(g.cx,g.cy,g.R-5.5,0,an):'');g.r.setAttribute('stroke',v>85?'#ff8f1f':'#ffc81f');
         // the needle never lies on a small figure: the figure makes room while the needle passes
         g.tk.forEach(function(t){var q=Math.max(0,Math.min(1,(Math.abs(+t.getAttribute('data-a')-an)-9)/5)).toFixed(1);if(t._q!==q){t._q=q;t.setAttribute('opacity',q)}})};
-      return {face:face,run:function(t,now,still){var n0=list.length,busy=false;
+      return {face:face,run:function(t,now,still){var busy=false;
         its.forEach(function(o){var v=Math.max(-100,Math.min(100,Math.round(t[o.c]||0))),a=Math.abs(v);if(v) o.sg=v<0?-1:1;if(a>=4){if(!o.at) o.at=now;o.z0=0}else{o.at=0;if(!o.z0) o.z0=now}
-          if(!o.on&&o.at&&(!list.length||a>=12||now-o.at>120)){o.on=true;list.push(o);o.nw=o.o<.05}else if(o.on&&o.z0&&now-o.z0>750){o.on=false;list=list.filter(function(x){return x!==o})}o.v=v;if(o.on||(o.at&&!o.on)) busy=true});
-        if(n0!==list.length) e.classList.toggle('cab-two',list.length===2);
+          if(!o.on&&o.at&&(!list.length||a>=12||now-o.at>120)){o.on=true;list.push(o);o.nw=1}else if(o.on&&o.z0&&now-o.z0>750&&(list.some(function(x){return x.v})||list.every(function(x){return x.z0&&now-x.z0>750}))){o.on=false;list=list.filter(function(x){return x!==o})}o.v=v;if(o.on||(o.at&&!o.on)) busy=true});
+        var now1=list.map(function(o){return o.c}).join();
+        if(now1!==cut){cut=now1;if(list.some(function(o){return o.nw})) list=list.filter(function(o){if(o.nw||o.v||!o.z0) return true;o.on=false});list.sort(function(a,b){return its.indexOf(a)-its.indexOf(b)});
+          cut=list.map(function(o){return o.c}).join();e.classList.toggle('cab-two',list.length===2);if(list.length) its.forEach(function(o){if(!o.on) o.o=0});list.forEach(function(o){o.mv=1})}
         its.forEach(function(o){if(!o.on&&o.o<.01){if(o.o||o.vs){o.o=0;o.vs=0;o.e.style.visibility='hidden';o.D=0;o.op=null}return}busy=true;
           if(o.on){var s=slot(list.indexOf(o),list.length),wd=list.length===1;if(wd!==o.wd){o.wd=wd;o.e.classList.toggle('cab-wd',wd)}
-            if(o.nw){o.nw=0;o.x=s[0]+6;o.y=s[1]+6*s[2];o.z=s[2]*.88;o.D=0;o.vs=1;o.e.style.visibility='visible'}var q=still?1:.42;o.x+=(s[0]-o.x)*q;o.y+=(s[1]-o.y)*q;o.z+=(s[2]-o.z)*q}
+            if(o.nw){o.nw=o.mv=0;o.o=0;o.x=s[0]+6*s[2];o.y=s[1]+6*s[2];o.z=s[2]*.88;o.D=0;o.vs=1;o.e.style.visibility='visible'}var q=still?1:.42;o.x+=(s[0]-o.x)*q;o.y+=(s[1]-o.y)*q;o.z+=(s[2]-o.z)*q;if(o.mv){o.mv=0;o.x=s[0];o.y=s[1];o.z=s[2]}}
           o.o+=((o.on?1:0)-o.o)*(still?1:o.on?.51:.3);o.D+=(o.v-o.D)*(still?1:.64);if(Math.abs(o.v-o.D)<.5) o.D=o.v;
           var p='translate('+(o.x*k).toFixed(1)+'px,'+(o.y*k).toFixed(1)+'px) scale('+(o.z*k).toFixed(3)+')';if(p!==o.p){o.p=p;o.e.style.transform=p}var op=o.o>.99?1:+o.o.toFixed(2);if(op!==o.op){o.op=op;o.e.style.opacity=op}show(o)});return busy}}})}
   // ---- one frame. Everything is read from the board's own controls, and only what changed is written
   function cabTf(e,s){if(e._tf!==s){e._tf=s;e.style.transform=s}}
   function cabCls(e,c,on){on=!!on;if(e['_'+c]!==on){e['_'+c]=on;e.classList.toggle(c,on)}}
+  var CABWHY={lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',own:pgeI('puzzle').replace(/^<svg[^>]*>|<\/svg>$/g,''),off:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>'};
+  function cabWhy(w){var l=!!store.prefs.bdlock,c=w.el.classList,t;if(l) return ['lock','Locked'];if(c.contains('b7-own')) return ['own','Program'];if(!c.contains('b7-off')) return ['',''];t=w.el.querySelector('.b7-tag');return ['off',t?t.textContent:'Hub off']}
   function cabFrame(A){var t=rt.t,now=performance.now(),still=cabStill();
+    A.bg.forEach(function(q){var y=cabWhy(q.w),k=y.join();if(q.k===k) return;q.k=k;q.y=y[0];q.e.className='cab-bg'+(y[0]?' on '+y[0]:'');q.v.innerHTML=CABWHY[y[0]]||'';q.t.textContent=y[1];q.e.firstChild.setAttribute('title',y[1]);q.d.forEach(function(e){e.classList.toggle('cab-dm',!!y[0])})});
     if(!A.lim) A.lim=A.kn.map(function(q){return q.p&&q.p.jp.offsetWidth?Math.max(8,(q.p.jp.offsetWidth-q.p.kn.offsetWidth*.6)/2-7):0});if(A.lim.some(function(v){return !v})) A.lim=null;
     A.kn.forEach(function(q,i){var s=q.p?q.p.kn.style.transform:'';if(s!==q.s&&A.lim){q.s=s;var m=/translate\(\s*(-?[\d.e-]+)(?:px)?(?:\s*,\s*(-?[\d.e-]+)(?:px)?)?/.exec(s||''),X=m?+m[1]:0,Y=m?+(m[2]||0):0,h=Math.hypot(X,Y),l=A.lim[i];if(h>l){X*=l/h;Y*=l/h}q.tx=X/l||0;q.ty=Y/l||0}
       var held=q.p&&q.p.busy(),e=still||held?1:.4;q.x+=(q.tx-q.x)*e;q.y+=(q.ty-q.y)*e;if(Math.abs(q.tx-q.x)+Math.abs(q.ty-q.y)<.004){q.x=q.tx;q.y=q.ty}
@@ -7503,8 +7544,9 @@ try{
     if(A.live) return;var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
     var b=go('b',v(ro.b)*.10),a=go('a',v(ro.a)*.16),kk=go('k',v(ro.k)*.26),key=[b.toFixed(2),a.toFixed(2),kk.toFixed(2)].join();
     if(key!==A.pk){A.pk=key;var bo=cabAf(A,'boom',b),ma=bo.multiply(cabAf(A,'arm',a));cabTf(A.pt.boom,bo.toString());cabTf(A.pt.arm,ma.toString());cabTf(A.pt.bucket,ma.multiply(cabAf(A,'bucket',kk)).toString())}
-    var L=v(A.f.s[0].c),Rr=v(A.f.s[1].c),w={base:L||Rr,upper:v(ro.s),boom:v(ro.b),arm:v(ro.a),bucket:v(ro.k)},any=false;Object.keys(w).forEach(function(n){if(w[n]) any=true;cabCls(A.pt[n],'on',w[n])});cabCls(A.mach,'wk',any);
-    cabCls(A.sg[0],'on',w.upper>0);cabCls(A.sg[1],'on',w.upper<0);cabCls(A.sg[2],'on',L>0);cabCls(A.sg[3],'on',L<0)}
+    // the arrows on the tracks: the way the machine goes. Turning on the spot it goes neither way, and only the tracks light up
+    var L=v(ro.l),Rr=v(ro.r),go2=L+Rr,w={base:L||Rr,upper:v(ro.s),boom:v(ro.b),arm:v(ro.a),bucket:v(ro.k)},any=false;Object.keys(w).forEach(function(n){if(w[n]) any=true;cabCls(A.pt[n],'on',w[n])});cabCls(A.mach,'wk',any);
+    cabCls(A.sg[0],'on',w.upper>0);cabCls(A.sg[1],'on',w.upper<0);cabCls(A.sg[2],'on',go2>0);cabCls(A.sg[3],'on',go2<0)}
   // a part turns in the slanted plane that the machine is drawn in
   function cabAf(A,n,deg){var pv=A.K.pv[n],a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),m=[.88295,0,.11358,-.9703],det=m[0]*m[3],i=[m[3]/det,0,-m[2]/det,m[0]/det],mul=function(p,q){return [p[0]*q[0]+p[1]*q[2],p[0]*q[1]+p[1]*q[3],p[2]*q[0]+p[3]*q[2],p[2]*q[1]+p[3]*q[3]]};
     var z=mul(mul(m,[c,-s,s,c]),i),X=pv[0]*A.ew,Y=pv[1]*A.eh;return new DOMMatrix([z[0],z[2],z[1],z[3],X-z[0]*X-z[1]*Y,Y-z[2]*X-z[3]*Y])}
@@ -7551,6 +7593,11 @@ try{
   document.addEventListener('click',function(e){if(!CAB) return;var t=e.target,more=t.closest&&t.closest('#dbMore');if(more){e.stopImmediatePropagation();e.preventDefault();if(!cabHeld()) cabMenu();return}
     if(t.closest&&t.closest('#dbLock,#bdLock')&&cabHeld()){e.stopImmediatePropagation();e.preventDefault()}},true);
   document.addEventListener('pointerdown',function(e){if(!CAB) return;var t=e.target;if(t.closest&&t.closest('.cab-mnu,#dbMore,.cab-hot')) return;if(CAB.mnu){CAB.mnu.remove();CAB.mnu=null}if(CAB.pick) cabPick()},true);
+
+  // a finger on a locked control: it says how to go on, instead of nothing
+  document.addEventListener('pointerdown',function(e){var A=CAB;if(!A||!store.prefs.bdlock||!cabSeen()||e.target.closest&&e.target.closest('button,select,input,.cab-mnu,.pk-ov,[role=dialog]')) return;
+    var hit=A.pd.map(function(p){return p&&p.jp}).concat(A.lv.map(function(w){return $('.bdv',w.el)})).some(function(x){if(!x) return false;var r=x.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
+    if(hit&&performance.now()-(A.lt||-9999)>2500){A.lt=performance.now();feedback('warn');toast('Board locked. Tap the lock to unlock.')}});
 
   // ---- the choice: Model settings > Board look. Cards stay as they are until the person picks another look ----
   function cabSetPaint(){var s=$('#lookSeg');if(!s) return;var v=cabId();[].forEach.call(s.querySelectorAll('button'),function(b){var on=(b.getAttribute('data-cab')||'')===v;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
@@ -14668,6 +14715,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:377,items:[["better","Programs in full screen: the empty strip beside the front camera now holds the buttons, so the program gets more room. Upright the bar moves up into it. Held sideways, Back, Undo, Redo, Fit, Search and Play stand in the strip, on the side where the camera is, and the name lies on the canvas. The phone itself tells the app where the camera is; without a camera hole, or with a wide notch, the screen stays as it was."],["fix","Yellow cab: Lock really locks. The sticks and sliders no longer move a motor on a locked board, and each of them says Locked. E-Stop and the lock key keep working. A control that a running program holds, or whose hub is off, takes no touch either and says why."],["fix","Yellow cab: the excavator on the screen lights the part that really moves. The tracks light when a track runs, also when they are on a stick, and Arm on a slider lights the arm. The names of your channels decide."],["fix","Yellow cab: every meter keeps its place, in the order of the ports printed by the controls, whichever you push first."],["fix","Yellow cab: when one meter gives way to another they no longer show through each other for a moment."]]},
     {b:376,items:[["new","Yellow cab: a look for the Drive board, drawn as the cab of an excavator, for a board with two upright sliders and two joysticks. Pick it in Model settings, Board look. Cards stay as they are until you do."],["new","Yellow cab: a meter with a needle lights up only while you push, and shows the real port, its name, the power and the way it runs. The screen shows a 3D excavator, this phone\u2019s camera or an old phone over WiFi, and says so when the picture is lost."],["fix","A slider held under one finger keeps following it when another finger touches a joystick. Before, it stood still until you let go."]]},
     {b:375,items:[["better","Programs: the block editor has a new layout. All eight groups of blocks are always in view, the list opens beside your program and stays open while you build, and every button stands in one bar, so nothing covers the blocks. Tap a block to add it, or hold it for a moment and drag it to its place. There is more room for the program, most of all with the phone held sideways."],["new","Programs: Fit shows the whole program with one tap, and tap it again for the usual size. To delete a block, drag it onto the groups."]]},
     {b:374,items:[["new","Camera behind the controls: the picture fills the whole board and the widgets are see-through on top. Turn it on in the Camera widget\u2019s settings: Where the picture shows. A tap in the clear window shows the camera\u2019s buttons."],["new","Programs: a variable can be a slider on Drive, and the program reads it while it runs. In the block editor tap the name of a variable, then Show on Drive."],["new","Distance: a widget for the LEGO colour & distance sensor. It shows how far the thing in front is, slows the model down, stops it, and buzzes faster when closer. Follow my hand is in its settings and starts with a tap on the widget."]]},

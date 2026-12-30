@@ -2647,6 +2647,31 @@ html[data-ui=light] .cp-r>.ic{stroke:#5F6875}html[data-ui=light] .cp-b{backgroun
 .pgl .lift>.blocklyPath{stroke:#fff!important;stroke-width:3px!important}
 .pgl-pc{position:absolute;z-index:73;right:12px;top:calc(var(--g-bar) + 12px);font:700 13px/18px var(--f-mono);color:var(--tx);background:var(--sel);border-radius:8px;padding:4px 9px;opacity:0;transition:opacity .2s;pointer-events:none}.pgl-pc.on{opacity:1}
 @media(max-width:345px){.pge:not(.land) .pge-top>.pge-ib:not(.pgl-fit){width:44px}.pge:not(.land) .pge-run{min-width:0;padding:0 12px}.pge:not(.land) .pge-run.stop{padding:0 12px}}
+/* build 377 · the strip beside the front camera (Azim: "Bina Cara 1"), from the approved sketch mk6-lubang-kamera. js/03bi-layout375.js reads where the hole
+   is (pglCut) and gives the places as --c-*; without a hole there is no data-cut and nothing here counts. Upright: the bar in the strip */
+.pge[data-cut] .pge-top{padding-top:0;padding-right:8px}
+.pge[data-cut]:not(.land):not(.on) .pge-run{min-width:0;width:47px;padding:0;font-size:0;gap:0}.pge[data-cut]:not(.land):not(.on) .pge-run .ic{width:18px;height:18px}
+.pge[data-cut].on:not(.land) .pgl-t1{display:block}.pge[data-cut].on:not(.land) .pge-nm{display:none}
+.pge[data-cut=split] .pgl-nm{flex:none;width:calc(var(--c-nw) - 48px);box-sizing:border-box;margin-right:auto}
+.pge[data-cut=split] .pge-top>.pge-ur{width:var(--c-ur)}.pge[data-cut=split].on .pge-run{min-width:0;width:var(--c-sw);padding:0}
+.pge[data-cut=lead] .pge-top{padding-left:var(--c-nw)}.pge[data-cut=trail] .pge-top{padding-right:var(--c-nw)}
+/* sideways: the keys in the strip, on both sides of the hole; the name on the canvas */
+.pge[data-cut=strip] .pge-top,.pge[data-cut=strip].lst .pge-top{display:block;left:0;right:auto;width:var(--c-sw);height:var(--c-h);padding:0;box-sizing:border-box;border-width:0 1px 0 0;border-right:1px solid var(--ln)}
+.pge[data-cut=strip][data-sd=r] .pge-top,.pge[data-cut=strip][data-sd=r].lst .pge-top{left:auto;right:0;border-right:0;border-left:1px solid var(--ln)}
+.pge[data-cut=strip] .pge-top>*{position:absolute;left:0;width:100%;margin:0!important}
+.pge[data-cut=strip] .pge-top>.pge-ib{height:var(--c-kh);top:var(--c-y0)}.pge[data-cut=strip].lst .pge-top>[data-a=back]{display:grid}
+.pge[data-cut=strip] .pge-top>[data-a=undo]{top:calc(var(--c-y0) + var(--c-kh))}.pge[data-cut=strip] .pge-top>[data-a=redo]{top:calc(var(--c-y0) + var(--c-kh)*2)}
+.pge[data-cut=strip] .pge-top>.pgl-fit,.pge[data-cut=strip] .pge-top>.pge-find{height:var(--c-fh);top:var(--c-y3)}.pge[data-cut=strip] .pge-top>.pge-find{top:calc(var(--c-y3) + var(--c-fh))}
+.pge[data-cut=strip].on .pge-top>.pgl-fit{top:calc(var(--c-y0) + var(--c-kh)*3 - var(--c-fh))}
+.pge[data-cut=strip] .pge-top>.pge-run,.pge[data-cut=strip] .pge-top>.pge-pa{top:auto;bottom:var(--c-kb);left:5px;width:calc(100% - 10px);height:52px;min-width:0;padding:0;font-size:0;gap:0}.pge[data-cut=strip] .pge-run .ic{width:18px;height:18px}
+.pge[data-cut=strip].on .pge-top>.pge-run{flex-direction:column;height:var(--c-sh);gap:4px}.pge[data-cut=strip] .pge-run.stop::before{font-size:12px}
+.pge[data-cut=strip] .pge-top>.pge-pa{bottom:calc(var(--c-kb) + var(--c-sh) + 8px);height:var(--c-ph)}
+.pge[data-cut=strip] .pge-top>.pgl-nm,.pge[data-cut=strip].lst .pge-top>.pgl-nm{display:flex;position:fixed;left:auto;right:8px;top:7px;width:auto;max-width:252px;height:42px;box-sizing:border-box;align-items:flex-end;padding:0 8px;text-align:right;border-radius:9px;background:rgba(14,18,23,.86)}
+.pge[data-cut=strip][data-sd=r] .pge-top>.pgl-nm{right:calc(var(--c-sw) + 8px)}.pge[data-cut=strip] .pge-nm{text-align:right;max-width:220px}.pge[data-cut=strip] .pgl-pc{top:58px}
+.pge[data-cut=strip][data-sd=r] .cl-k,.pge[data-cut=strip][data-sd=r] .pgl-pc{right:calc(var(--c-sw) + 0px)}.pge[data-cut=strip].clk .pgl-nm{display:none!important}
+/* a block is thrown away on the groups, and on the strip when it stands beside them */
+.pge[data-cut=strip][data-sd=l].dr .pge-top{background:none;border-color:transparent}.pge[data-cut=strip][data-sd=l].dr .pge-top>:not(.pgl-nm){visibility:hidden}
+html[data-ui=light] .pge[data-cut=strip] .pge-top>.pgl-nm{background:rgba(236,239,243,.9)}
 html[data-ui=light] .pge.pgl{--bar:#fff;--pan:#F6F7F9;--can:#ECEFF3;--ln:#D3D9E0;--tx:#14181D;--mu:#4A5260;--dis:#8A939E;--sel:#E6EAEF;--ok:#127353;--no:#B3261E;color:#14181D}
 html[data-ui=light] .pge-top .pge-ib{background:none;border-color:var(--ln);color:var(--tx)}html[data-ui=light] .pge-top .pge-ib:disabled{color:var(--dis)}
 html[data-ui=light] .pge.flt .pge-foot{background:#FBE3E1;border-color:#EDBDB9;color:#7A1C16}
@@ -4234,9 +4259,16 @@ html.cab-on:is(.dash,[data-v=drive]) #boardGrid>:is(.bdw,#z#z){outline:0!importa
 html.cab-on:is(.dash,[data-v=drive]) #boardGrid>.bdw::before,html.cab-on:is(.dash,[data-v=drive]) #boardGrid>.bdw::after{display:none!important}
 html.cab-on:is(.dash,[data-v=drive]) #boardGrid>.bdw>*{visibility:hidden}
 html.cab-on:is(.dash,[data-v=drive]) #boardGrid>.bdw .bd-pads{position:static!important;display:block!important;zoom:1!important;transform:none!important;margin:0!important;padding:0!important}
-html.cab-on:is(.dash,[data-v=drive]) #boardGrid>.bdw :is(.cab-p0,.cab-p1){position:absolute!important;visibility:visible!important;pointer-events:auto!important;opacity:0!important;margin:0!important;transform:none!important;zoom:1!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important}
-html.cab-on:is(.dash,[data-v=drive]) #boardGrid>:is(.cab-s0,.cab-s1) .bdv{position:absolute!important;visibility:visible!important;pointer-events:auto!important;opacity:0!important;margin:0!important;padding:0!important;zoom:1!important;transform:none;max-height:none!important;min-height:0!important}
-html.cab-on:is(.dash,[data-v=drive]) #boardGrid>:is(.cab-s0,.cab-s1) .bdv input{visibility:visible!important;pointer-events:auto!important;zoom:1!important}
+html.cab-on:is(.dash,[data-v=drive]) #boardGrid>.bdw :is(.cab-p0,.cab-p1){position:absolute!important;visibility:visible!important;pointer-events:none!important;opacity:0!important;margin:0!important;transform:none!important;zoom:1!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important}
+html.cab-on:is(.dash,[data-v=drive]) #boardGrid>:is(.cab-s0,.cab-s1) .bdv{position:absolute!important;visibility:visible!important;pointer-events:none!important;opacity:0!important;margin:0!important;padding:0!important;zoom:1!important;transform:none;max-height:none!important;min-height:0!important}
+html.cab-on:is(.dash,[data-v=drive]) #boardGrid>:is(.cab-s0,.cab-s1) .bdv input{visibility:visible!important;pointer-events:none!important;zoom:1!important}
+/* build 377: a control takes a finger only when its card would: not on a locked board, not while a program holds it, not when its hub is left out.
+   E-Stop, the keys and the messages below are not in this rule: they always work */
+html.cab-on:is(.dash,[data-v=drive]):not(.bdlk) #boardGrid>.bdw:not(.b7-own):not(.b7-off) :is(.cab-p0,.cab-p1),html.cab-on:is(.dash,[data-v=drive]):not(.bdlk) #boardGrid>:is(.cab-s0,.cab-s1):not(.b7-own):not(.b7-off) .bdv,html.cab-on:is(.dash,[data-v=drive]):not(.bdlk) #boardGrid>:is(.cab-s0,.cab-s1):not(.b7-own):not(.b7-off) .bdv input{pointer-events:auto!important}
+.cab-dm{filter:brightness(.42) saturate(.35)}.cab-led .cab-dm{visibility:hidden}
+.cab-bg{display:none;align-items:center;justify-content:center}.cab-bg.on{display:flex}.cab-x .cab-bg *{position:static}.cab-bg>i{display:flex;align-items:center;gap:.38em;height:100%;padding:0 .72em;border-radius:999px;font:700 1em/1 var(--f-body);font-style:normal;white-space:nowrap;color:#ffc81f;background:#0b0f14ee;border:1.5px solid #ffc81f}
+.cab-bg>.cab-bi{width:26px;height:26px;padding:0;justify-content:center;gap:0}.cab-bg>.cab-bi s{display:none}.cab-bg s{text-decoration:none}.cab-bg svg{width:1.12em;height:1.12em;flex:none;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.cab-bg.own>i{color:#d9c4ff;border-color:#8a55cf}.cab-bg.off>i{color:#ffb4b3;border-color:#E24B4A}
 html.cab-on:is(.dash,[data-v=drive]) #boardGrid>.cab-e{z-index:3}
 html.cab-on:is(.dash,[data-v=drive]) #boardGrid>.cab-e .dw-es{position:absolute!important;visibility:visible!important;pointer-events:auto!important;opacity:0!important;margin:0!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;border-radius:50%!important;transform:none!important}
 #boardGrid .cab-cw,#boardGrid .cab-cw:is(.bdw,.camw){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;opacity:1!important;filter:none!important;animation:none!important;transform:none!important;zoom:1!important}
