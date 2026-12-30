@@ -2373,7 +2373,9 @@ try{
   var lock=false;
   function onPad(e){var t=e.target;return !!(t&&t.closest&&t.closest('.pad'))}
   document.addEventListener('touchstart',function(e){lock=onPad(e);if(lock&&e.cancelable) e.preventDefault()},{passive:false,capture:true});
-  document.addEventListener('touchmove',function(e){if((lock||onPad(e))&&e.cancelable) e.preventDefault()},{passive:false,capture:true});
+  // build 376: but never the move of a finger that holds a slider: the slider needs it to follow that finger (the page can't scroll from there, see below)
+  function onRange(e){var t=e.target;return !!(t&&t.tagName==='INPUT'&&t.type==='range')}
+  document.addEventListener('touchmove',function(e){if((lock&&!onRange(e)||onPad(e))&&e.cancelable) e.preventDefault()},{passive:false,capture:true});
   document.addEventListener('touchend',function(e){if(!e.touches||!e.touches.length) lock=false},{passive:true,capture:true});
   document.addEventListener('touchcancel',function(){lock=false},{passive:true,capture:true});
   // Second guard: while a joystick or a board slider is held, keep the page exactly where it was

@@ -1700,7 +1700,7 @@
     cbgOff();dashFit();
     bdNote.textContent=C.board.length?'':'The board is empty. Tap Edit board to add controls.';
     try{shPaint()}catch(e){mk6Err('Shared channel note',e)}
-    paintBoard();tiltNative();
+    paintBoard();tiltNative();cabSync();
   }
   function mirrorPairs(){
     if(S.estop||plkA()||!C.board) return;

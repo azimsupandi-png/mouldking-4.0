@@ -1071,3 +1071,19 @@ async def t_b375_strips(b):
         await pg.evaluate("()=>{for(var i=0;i<3&&__t.pge().el;i++) mk6Back();window.__cb='```\\nprogram(\"Square\")\\nstart():\\n  repeat(4):\\n    wait(1)\\n  wait(3)\\nend\\n```';MK6Bridge.clipWrite=()=>true;MK6Bridge.clipRead=()=>__cb;MK6Bridge.openClaude=()=>1;__t.cl.open()}"); await pg.wait_for_timeout(500); await pg.evaluate("[...document.querySelectorAll('.cl-b')].find(e=>/Paste/.test(e.textContent)).click()"); await pg.wait_for_function("!!__t.pge().ws", timeout=9000); await pg.wait_for_timeout(700)
         await ok("Ask Claude's program, with Discard and Keep", lambda s: True); x = await pg.evaluate("[...document.querySelectorAll('.cl-k .cl-b')].map(e=>{var r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [e.textContent.trim(),r.height>=38,!!t&&e.contains(t),r.right<=innerWidth]})"); check('375 strips: Discard and Keep by finger' + at, x == [['Discard', True, True, True], ['Keep', True, True, True]], x)
         await press372(pg, finger, '.cl-k .cl-b:last-child', wait=700); await ok('kept: the strip goes, the program moves up', lambda s: not s[2]); check('375 strips: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_bug376_held(b):
+    """270-375: a slider held under one finger stopped following it as soon as another finger touched a joystick, or let go of anything (dropFocus blurred it)."""
+    BD = [{'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [0, 0, 7, 24], 'gp': [0, 0, 6, 16]}, {'k': 'd', 'c': 2, 'd': 4, 'e': 5, 'f': 3, 'm': 'axis', 'w': 2, 'g': [7, 0, 34, 24], 'gp': [0, 16, 24, 11]}, {'k': 's', 'c': 1, 'w': 1, 'v': True, 'g': [41, 0, 7, 24], 'gp': [18, 0, 6, 16]}]
+    for w, h in ((805, 360), (360, 805)):
+        ctx, pg, _ = await opened(b, w, h, BD, (6, 6, 6)); at = ' (%dx%d)' % (w, h); cdp = await ctx.new_cdp_session(pg)
+        await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(900)
+        async def touch(kind, pts): await cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in pts.items()]}); await pg.wait_for_timeout(90)
+        C1 = "(s=>{var r=document.querySelector(s).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})"
+        a = await pg.evaluate(C1 + "('#boardGrid .bdw[data-c=\"0\"] input[type=range]')"); j = await pg.evaluate(C1 + "('#boardGrid .bdw .pad')"); T = "Math.round(__t.rt.t[0])"
+        P = {1: a}; await touch('touchStart', P); P[1] = (a[0], a[1] - 25); await touch('touchMove', P); v1 = await pg.evaluate(T)
+        P[2] = j; await touch('touchStart', P); P[1] = (a[0], a[1] - 45); await touch('touchMove', P); P[1] = (a[0], a[1] - 50); await touch('touchMove', P); v2 = await pg.evaluate(T)
+        check('376 a held slider follows its finger after a joystick is touched' + at, v1 > 5 and v2 > v1 + 8, [v1, v2])
+        P[2] = (j[0], j[1] - 30); await touch('touchMove', P); check('376 both work at the same time' + at, await pg.evaluate("Math.abs(__t.rt.t[2])+Math.abs(__t.rt.t[4])") > 5)
+        await touch('touchEnd', {}); await pg.wait_for_timeout(300); check('376 both let go: everything back to 0' + at, await pg.evaluate("__t.rt.t.slice(0,6).every(v=>!v)")); check('376 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
