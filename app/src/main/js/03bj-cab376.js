@@ -89,7 +89,8 @@
     box.innerHTML=im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+'<div class="cab-cam" style="'+bx(L(pc[0]),T(pc[1]),pc[2]*k,pc[3]*k)+'"></div><div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div><div class="cab-vals" style="'+bx(L(D.pic[0]+6),T(D.pic[1]+D.pic[3])-38,D.pic[2]*k-12*k,34)+'"></div>'+tags+'<div class="cab-plt" style="'+bx(L(D.pill[0]-2),T(D.pill[1]+(land?2.5:5)),10,27*k)+';border-radius:'+8*k+'px"></div>'+keys+
       '<div class="cab-chp" style="'+bx(L(D.chip[0]),T(D.chip[1]),D.chip[2]*k,D.chip[3]*k)+';border-radius:'+8*k+'px"><svg viewBox="0 0 24 24">'+X374[0]+'</svg><s></s></div><div class="cab-msg" style="left:'+L(pc[0]+pc[2]/2-mw/2)+'px;top:'+T(pc[1]+(land?48:52))+'px;width:'+mw*k+'px"></div>'+
       lever(0,D.lv[0])+lever(1,D.lv[1])+stick(0,D.stk[0])+stick(1,D.stk[1])+'<div class="cab-est" style="'+bx(L(D.es[0])-60*k,T(D.es[1])-20*k,120*k,40*k)+';font-size:'+(land?16:18.5)*k+'px"><b>E-STOP</b></div>';
-    // ---- build 377: why a control takes no finger: the board is locked, a program holds it, or its hub is left out. The cards say so too
+    // ---- build 377: why a control takes no finger: a program holds it, or its hub is left out. The cards say so too. Of a locked board only the
+    // lit lock key tells (build 378, Azim: "Buang locked dalam bulatan merah")
     var bdg=function(i,x,y,w,c){return '<div class="cab-bg" data-b="'+i+'" style="'+bx(x-w/2,y-13*kk,w,26*kk)+';font-size:'+13.5*kk+'px"><i class="'+c+'"><svg viewBox="0 0 24 24"></svg><s></s></i></div>'};
     box.insertAdjacentHTML('beforeend',D.stk.map(function(c,i){return bdg('p'+i,L(c[0]),T(c[1]),180*k*Math.min(1,D.q*1.05),'')}).join('')+D.lv.map(function(c,i){return bdg('s'+i,Math.max(17,Math.min(A.w-17,L(c[0]))),T(c[1]),34,'cab-bi')}).join(''));
     // ---- the board's own controls, unseen, in the places of the drawn ones
@@ -170,8 +171,8 @@
   // ---- one frame. Everything is read from the board's own controls, and only what changed is written
   function cabTf(e,s){if(e._tf!==s){e._tf=s;e.style.transform=s}}
   function cabCls(e,c,on){on=!!on;if(e['_'+c]!==on){e['_'+c]=on;e.classList.toggle(c,on)}}
-  var CABWHY={lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',own:pgeI('puzzle').replace(/^<svg[^>]*>|<\/svg>$/g,''),off:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>'};
-  function cabWhy(w){var l=!!store.prefs.bdlock,c=w.el.classList,t;if(l) return ['lock','Locked'];if(c.contains('b7-own')) return ['own','Program'];if(!c.contains('b7-off')) return ['',''];t=w.el.querySelector('.b7-tag');return ['off',t?t.textContent:'Hub off']}
+  var CABWHY={own:pgeI('puzzle').replace(/^<svg[^>]*>|<\/svg>$/g,''),off:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>'};
+  function cabWhy(w){var c=w.el.classList,t;if(c.contains('b7-own')) return ['own','Program'];if(!c.contains('b7-off')) return ['',''];t=w.el.querySelector('.b7-tag');return ['off',t?t.textContent:'Hub off']}
   function cabFrame(A){var t=rt.t,now=performance.now(),still=cabStill();
     A.bg.forEach(function(q){var y=cabWhy(q.w),k=y.join();if(q.k===k) return;q.k=k;q.y=y[0];q.e.className='cab-bg'+(y[0]?' on '+y[0]:'');q.v.innerHTML=CABWHY[y[0]]||'';q.t.textContent=y[1];q.e.firstChild.setAttribute('title',y[1]);q.d.forEach(function(e){e.classList.toggle('cab-dm',!!y[0])})});
     if(!A.lim) A.lim=A.kn.map(function(q){return q.p&&q.p.jp.offsetWidth?Math.max(8,(q.p.jp.offsetWidth-q.p.kn.offsetWidth*.6)/2-7):0});if(A.lim.some(function(v){return !v})) A.lim=null;
@@ -239,10 +240,10 @@
     if(t.closest&&t.closest('#dbLock,#bdLock')&&cabHeld()){e.stopImmediatePropagation();e.preventDefault()}},true);
   document.addEventListener('pointerdown',function(e){if(!CAB) return;var t=e.target;if(t.closest&&t.closest('.cab-mnu,#dbMore,.cab-hot')) return;if(CAB.mnu){CAB.mnu.remove();CAB.mnu=null}if(CAB.pick) cabPick()},true);
 
-  // a finger on a locked control: it says how to go on, instead of nothing
+  // a finger on a locked control: one buzz, and no words (build 378)
   document.addEventListener('pointerdown',function(e){var A=CAB;if(!A||!store.prefs.bdlock||!cabSeen()||e.target.closest&&e.target.closest('button,select,input,.cab-mnu,.pk-ov,[role=dialog]')) return;
     var hit=A.pd.map(function(p){return p&&p.jp}).concat(A.lv.map(function(w){return $('.bdv',w.el)})).some(function(x){if(!x) return false;var r=x.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
-    if(hit&&performance.now()-(A.lt||-9999)>2500){A.lt=performance.now();feedback('warn');toast('Board locked. Tap the lock to unlock.')}});
+    if(hit&&performance.now()-(A.lt||-9999)>2500){A.lt=performance.now();feedback('warn')}});
 
   // ---- the choice: Model settings > Board look. Cards stay as they are until the person picks another look ----
   function cabSetPaint(){var s=$('#lookSeg');if(!s) return;var v=cabId();[].forEach.call(s.querySelectorAll('button'),function(b){var on=(b.getAttribute('data-cab')||'')===v;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});

@@ -1314,6 +1314,10 @@ NM377 = ('Left track', 'Right track', 'Boom', 'Bucket', 'Swing', 'Arm')
 async def spots377(pg): return [await pg.evaluate(MID376 + '(' + json.dumps(s) + ')') for s in ('.cab-p0', '.cab-p1', '.cab-s0 .bdv', '.cab-s1 .bdv', '.cab-e .dw-es')]
 
 
+# what a locked cab shows: the key pressed and lit, no badge, no darker control, no message
+CLEAN378 = "(k=>{var t=document.getElementById('toast'),v=e=>e.getClientRects().length>0;return [document.querySelector(k).getAttribute('aria-pressed'),document.querySelector('.cab-key[data-key=lock]').classList.contains('on'),[...document.querySelectorAll('.cab-bg')].filter(v).length,document.querySelectorAll('.cab-dm').length,t&&t.classList.contains('show')?t.textContent:'']})"
+
+
 async def t_bug377_lock(b):
     """376: "Lock tidak mengunci": the lock key said that the controls ignore touches, but the cab's own rules gave the sticks and sliders every touch, so the motors ran. The outputs are read here, not the rules. The same rules let a finger through while a program holds a control, and on a hub that is left out."""
     for w, h in ((805, 360), (360, 805), (393, 873), (690, 310)):
@@ -1325,10 +1329,10 @@ async def t_bug377_lock(b):
         await tap(KEY); check('377 the lock key locks' + at, await pg.evaluate('!!__t.store.prefs.bdlock')); await pg.evaluate('__most=0'); got = [await push(*x) for x in ALL]
         for c in (S0, S1): await touch('touchStart', {1: (c[0], c[1] - 50)}); await touch('touchEnd')  # a tap on the rail makes a slider jump
         check('377 locked: no stick and no slider moves an output' + at, not await pg.evaluate('__most') and not any(any(o) for o in got), [await pg.evaluate('__most'), got])
-        s = await pg.evaluate("[...document.querySelectorAll('.cab-bg')].map(e=>{var r=e.getBoundingClientRect();return e.classList.contains('lock')&&r.width>0&&r.left>=0&&r.right<=innerWidth})"); check('377 locked: every control says so' + at, s == [True] * 4, s)
+        s = await pg.evaluate(CLEAN378 + '(' + json.dumps(KEY) + ')'); check('378 locked, and all four controls tried: only the lit key says so, no sign, no message, no darker control' + at, s == ['true', True, 0, 0, ''], s)
         await touch('touchStart', {1: ES[:2]}); await touch('touchEnd', wait=300); check('377 locked: E-Stop still works' + at, await pg.evaluate('__t.S.estop')); await touch('touchStart', {1: ES[:2]}); await touch('touchEnd', wait=300); check('377 locked: and releases' + at, not await pg.evaluate('__t.S.estop'))
         await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(900); q = await spots377(pg); await pg.evaluate('__most=0'); got = [await push(*x) for x in ((q[0], 20, -30), (q[1], -20, 30), (q[2], 0, -40), (q[3], 0, 40))]; check('377 locked, and the phone turned: still locked' + at, not await pg.evaluate('__most'), got)
-        await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(900); await tap(KEY); check('377 the lock key unlocks' + at, not await pg.evaluate('!!__t.store.prefs.bdlock')); free = [await push(*x) for x in ALL]; check('377 unlocked again: all four drive, nothing says Locked' + at, all(any(o) for o in free) and await pg.evaluate("[...document.querySelectorAll('.cab-bg')].every(e=>!e.getClientRects().length)"), free)
+        await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(900); await tap(KEY); check('377 the lock key unlocks' + at, not await pg.evaluate('!!__t.store.prefs.bdlock')); free = [await push(*x) for x in ALL]; check('377 unlocked again: all four drive, nothing is marked' + at, all(any(o) for o in free) and await pg.evaluate("[...document.querySelectorAll('.cab-bg')].every(e=>!e.getClientRects().length)"), free)
         check('377 lock: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
 
@@ -1377,3 +1381,42 @@ async def t_bug377_dials(b):
             await put(A=70, B=40); await pg.wait_for_timeout(450); await put(A=0, B=0); await pg.wait_for_timeout(wait); await put(F=-90); await pg.wait_for_timeout(250); s = await pg.evaluate(SEE); check('377 dials: Arm after the tracks, %d ms later: Arm alone%s' % (wait, at), s == 'F', s); await put(F=0); await pg.wait_for_timeout(1250 if wait % 100 else 80)
         await put(A=30); await pg.wait_for_timeout(60); await put(B=60); await pg.wait_for_timeout(60); await put(F=80); await pg.wait_for_timeout(500); s = await pg.evaluate(SEE); check('377 dials: three at once, in their places' + at, s == 'FAB', s); await put(A=0); await pg.wait_for_timeout(1100); s = await pg.evaluate(SEE); check('377 dials: one of three let go, the others stay in order' + at, s == 'FB', s); await put(B=0, F=0); await pg.wait_for_timeout(1300)
         check('377 dials: no two were ever drawn over each other' + at, not await pg.evaluate('__ov'), await pg.evaluate('__ov')); check('377 dials: dark again at rest' + at, await pg.evaluate(SEE) == ''); check('377 dials: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_bug378_estop(b):
+    """377 and before, on the cards: a locked board gave no touch to any widget, E-Stop included, so only Volume Up could stop a motor that kept running. The outputs are read. Everything else on the board stays locked."""
+    BD = [{'k': 's', 'c': 0, 'w': 1, 'v': True, 'st': 1, 'g': [0, 0, 7, 24], 'gp': [0, 0, 7, 20]}, {'k': 'd', 'c': 2, 'd': 5, 'e': 3, 'f': 4, 'm': 'axis', 'w': 2, 'g': [7, 0, 24, 24]}, {'k': 'e', 'w': 1, 'g': [31, 4, 10, 14]}, {'k': 't', 'c': 1, 'w': 1, 'g': [41, 0, 7, 12]}]
+    for w, h, ui in ((805, 360, 'dark'), (360, 805, 'dark'), (873, 393, 'light'), (393, 873, 'light'), (690, 310, 'dark'), (310, 690, 'dark')):
+        ctx, pg, touch = await opened376(b, w, h, BD, cab=None); at = ' (%dx%d)' % (w, h); KEY = '#dbLock' if w > h else '#bdLock'
+        if ui == 'light': await pg.evaluate("document.documentElement.dataset.ui='light'")
+        async def at_(s): await pg.evaluate("s=>{var e=document.querySelector(s),r=e.getBoundingClientRect();if(r.bottom>innerHeight-90||r.top<70) e.scrollIntoView({block:'center'})}", s); await pg.wait_for_timeout(250); return await pg.evaluate(MID376 + '(' + json.dumps(s) + ')')
+        async def tap(s): q = await at_(s); await touch('touchStart', {1: q[:2]}); await touch('touchEnd', wait=350)
+        E = '#boardGrid .dw-es'; pic = "(s=>{var c=getComputedStyle(document.querySelector(s));return [c.opacity,c.filter,c.backgroundImage,c.boxShadow].join()})('%s')" % E; p0 = await pg.evaluate(pic)
+        await tap(KEY); check('378 cards: the lock key locks' + at, await pg.evaluate("!!__t.store.prefs.bdlock&&!document.documentElement.classList.contains('cab-on')")); check('378 cards: E-Stop looks the same on a locked board' + at, await pg.evaluate(pic) == p0)
+        await pg.evaluate("__t.rt.t[1]=60"); await pg.wait_for_timeout(120); run = await pg.evaluate(OUT376); await tap(E); o = await pg.evaluate(OUT376); check('378 cards locked: E-Stop by finger stops a motor that runs' + at, run[1] == 60 and await pg.evaluate('__t.S.estop') and not any(o), [run, o])
+        await tap(E); check('378 cards locked: E-Stop lets go with a second tap' + at, not await pg.evaluate('__t.S.estop'))
+        await pg.evaluate("window.__most=0;(function f(){__most=Math.max(__most,...__t.rt.t.map(Math.abs));requestAnimationFrame(f)})()")
+        for s in ('#boardGrid .bdw[data-k=s] input', '#boardGrid .bdw[data-k=d] .pad', '#boardGrid .bdw[data-k=t]'):
+            q = await at_(s); await touch('touchStart', {1: q[:2]}); await touch('touchMove', {1: (q[0] + 4, q[1] - 30)}, 120); await touch('touchEnd', wait=150); await touch('touchStart', {1: (q[0], q[1] + 6)}); await touch('touchEnd', wait=200)
+        check('378 cards locked: nothing else moves an output' + at, not await pg.evaluate('__most'), await pg.evaluate('__most'))
+        # one finger rests on a stick (it does nothing), the other taps E-Stop; a swipe that starts on E-Stop scrolls the page and stops nothing
+        a = await pg.evaluate(MID376 + "('#boardGrid .bdw[data-k=d] .pad')"); q = await pg.evaluate(MID376 + '(' + json.dumps(E) + ')')
+        if 0 < a[1] < h and 0 < q[1] < h: await touch('touchStart', {1: a[:2]}); await touch('touchStart', {1: a[:2], 2: q[:2]}); await touch('touchEnd', {1: a[:2]}, 300); await touch('touchEnd', wait=200); check('378 cards locked: E-Stop feels a second finger' + at, await pg.evaluate('__t.S.estop')); await tap(E)
+        q = await at_(E); await touch('touchStart', {1: q[:2]}); await touch('touchMove', {1: (q[0], q[1] - 40)}); await touch('touchMove', {1: (q[0], q[1] - 90)}); await touch('touchEnd', wait=300); check('378 cards locked: a swipe over E-Stop does not press it' + at, not await pg.evaluate('__t.S.estop'))
+        q = await at_(E); await touch('touchStart', {1: q[:2]}, 900); await touch('touchEnd', wait=300); r = await pg.evaluate("[document.querySelectorAll('.pk-ov,.gedit,.mm-pop').length,document.getElementById('boardGrid').classList.contains('editing')]"); check('378 cards locked: a long press opens nothing' + at, r == [0, False], r)
+        if await pg.evaluate('__t.S.estop'): await tap(E)
+        await pg.set_viewport_size({'width': h, 'height': w}); await pg.wait_for_timeout(900); await tap(E); check('378 cards locked, and the phone turned: E-Stop works' + at, await pg.evaluate('__t.S.estop&&!!__t.store.prefs.bdlock')); await tap(E)
+        check('378 cards: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b378_cab(b):
+    """"Buang locked dalam bulatan merah": the five signs he circled are gone from a locked cab, whatever is touched and also while a program runs; the unlocked cab is as it was."""
+    for w, h, anim in ((805, 360, 'on'), (360, 805, 'on'), (924, 413, 'off'), (310, 690, 'on')):
+        ctx, pg, touch = await opened376(b, w, h, AZ377, names=NM377, anim=anim); at = ' (%dx%d)' % (w, h); KEY = '#dbLock' if w > h else '#bdLock'; L, R, S0, S1, ES = await spots377(pg)
+        LOOKS = "[...document.querySelectorAll('.cab-x img')].map(e=>{var c=getComputedStyle(e);return c.filter+c.opacity}).join()"; a0 = await pg.evaluate(LOOKS)
+        await pg.evaluate("window.__say=[];new MutationObserver(()=>{var t=document.getElementById('toast');if(t&&t.classList.contains('show')&&t.textContent) __say.push(t.textContent)}).observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true})")
+        q = await pg.evaluate(MID376 + '(' + json.dumps(KEY) + ')'); await touch('touchStart', {1: q[:2]}); await touch('touchEnd', wait=500)
+        for c in (L, R, S0, S1): await touch('touchStart', {1: c[:2]}); await touch('touchMove', {1: (c[0] + 5, c[1] - 30)}, 200); await touch('touchEnd', wait=150)
+        s = await pg.evaluate(CLEAN378 + '(' + json.dumps(KEY) + ')'); check('378 cab locked: the lit key alone' + at, s == ['true', True, 0, 0, ''], s); y = await pg.evaluate('__say'); check('378 cab locked: no message came and went' + at, not any('ock' in x for x in y), y); check('378 cab locked: the controls keep their colours' + at, await pg.evaluate(LOOKS) == a0)
+        await pg.evaluate('scrollTo(0,0)'); await pg.wait_for_timeout(250)  # upright the tools stand under the cab, and a swipe on a locked control scrolls to them, as on the cards
+        await touch('touchStart', {1: q[:2]}); await touch('touchEnd', wait=500); check('378 cab unlocked: drives again' + at, not await pg.evaluate('!!__t.store.prefs.bdlock')); await touch('touchStart', {1: S0[:2]}); await touch('touchMove', {1: (S0[0], S0[1] - 40)}, 260); o = await pg.evaluate(OUT376); await touch('touchEnd'); check('378 cab unlocked: a slider moves its output' + at, o[5] > 10, o); check('378 cab: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()

@@ -17,8 +17,8 @@ SIZE = {'oppo': (413, 924), 'redmi': (393, 873), 'narrow': (310, 690), 'oppo-sid
 HOLE = {'hole': ([41, 0, 0, 0], [162, 0, 193, 41]), 'hole-side': ([0, 0, 0, 41], [2, 159, 35, 192]), 'hole-right': ([0, 41, 0, 0], [770, 168, 803, 201])}
 size, theme, hub = sys.argv[1:4]; W, H = SIZE[size]; TAG = '%s-%s-%s' % (size, theme, hub)
 PAGES = ['home', 'drive', 'models', 'settings', 'tpl', 'medit', 'm-ch', 'h-prob', 'h-help', 'h-wire', 'h-cal', 'h-wck', 'h-diag', 'h-hubs', 'd-rec', 'd-seq', 'd-qa',
-         's-disp', 's-saf', 's-snd', 's-hub', 's-vib', 's-bat', 's-abt', 'safety', 'backup', 'm-tilt', 'm-pad']
-if W > H: PAGES = ['drive', 'home', 'd-seq', 'm-tilt', 'blocks']  # sideways the app always shows the board; blocks: the block editor, opened from its bar. Until build 377 nobody looked at it sideways
+         's-disp', 's-saf', 's-snd', 's-hub', 's-vib', 's-bat', 's-abt', 'safety', 'backup', 'm-tilt', 'm-pad', 'estop', 'cab']
+if W > H: PAGES = ['drive', 'home', 'd-seq', 'm-tilt', 'blocks', 'estop', 'cab']  # sideways the app always shows the board; blocks: the block editor, opened from its bar. Until build 377 nobody looked at it sideways
 if len(sys.argv) > 4: PAGES = [p for p in PAGES if p in sys.argv[4].split(',')]
 PG = {'s': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'for', 's': [{'t': 'run', 'c': 0, 'p': 60, 'd': 1, 'e': 0}, {'t': 'wait', 'd': 1}, {'t': 'run', 'c': 1, 'p': -40, 'd': 1, 'e': 0}, {'t': 'wait', 'd': 2}]}]}]}
 SEQ = [{'id': 'a1', 'name': 'Patrol', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}, 'pg': PG}, {'id': 'a2', 'name': 'Empty', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [0], 'z': None, 'mk': []}}]
@@ -154,8 +154,21 @@ async def run_blocks(b, v):
         if P[0].errs != P[1].errs: note('ERRORS', v, '%s now %s' % (P[0].errs[:2], P[1].errs[:2]))
     except Exception as e: note('FAILED', v, str(e)[:300])
     for c, _ in C: await c.close()
+# build 378: a board with E-Stop on it, as cards and as the yellow cab, open and locked. BOARD above has no E-Stop, and the cab was never in the comparison
+EXC = [{'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [0, 0, 7, 24]}, {'k': 'd', 'c': 1, 'd': 2, 'e': 0, 'f': 1, 'm': 'axis', 'w': 2, 'g': [7, 0, 27, 24]}, {'k': 's', 'c': 2, 'w': 1, 'v': True, 'g': [41, 0, 7, 24]}, {'k': 'e', 'w': 1, 'g': [34, 8, 7, 8]}]
+async def run_board(b, v):
+    C = [await opn(b, OLD), await opn(b, NEW)] if not REST else [await opn(b, NEW, 'on'), await opn(b, NEW, 'off' if REST == '1' else 'auto')]; P = [x[1] for x in C]; LOCK = "document.querySelector(innerWidth>innerHeight?'#dbLock':'#bdLock').click()"
+    try:
+        await start(P); await step(P, "([o,c])=>{__t.C.board=o;if(c) __t.C.cab='y';__t.save();__t.syncBoard()}", [EXC, v == 'cab']); await page_to(P, 'drive'); await step(P, '1', ms=1500)
+        for p in P: assert await p.evaluate("document.documentElement.classList.contains('cab-on')") == (v == 'cab') and await p.evaluate("!!document.querySelector('#boardGrid .dw-es')"), 'the board was not drawn'
+        await look(P, v); await step(P, LOCK, ms=5000); await look(P, v + ' locked'); await step(P, "document.querySelector('#boardGrid .dw-es').click()", ms=5000); await look(P, v + ' locked, E-Stop on')
+        await step(P, "document.querySelector('#boardGrid .dw-es').click()", ms=2000); await step(P, LOCK, ms=5000); await look(P, v + ' open again')
+        if P[0].errs != P[1].errs: note('ERRORS', v, '%s now %s' % (P[0].errs[:2], P[1].errs[:2]))
+    except Exception as e: note('FAILED', v, str(e)[:300])
+    for c, _ in C: await c.close()
 async def run_page(b, v):
     if v == 'blocks': return await run_blocks(b, v)
+    if v in ('estop', 'cab'): return await run_board(b, v)
     C = [await opn(b, OLD), await opn(b, NEW)] if not REST else [await opn(b, NEW, 'on'), await opn(b, NEW, 'off' if REST == '1' else 'auto')]; P = [x[1] for x in C]
     try:
         await start(P); await page_to(P, v); await look(P, v)

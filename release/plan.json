@@ -1,50 +1,44 @@
 {
- "build": 377,
+ "build": 378,
  "items": [
   {
-   "news": "Programs in full screen: the empty strip beside the front camera now ",
-   "yes": "Dec 30: \"Bina Cara 1\", his answer to the question under the sketch mk6-lubang-kamera: Patutkah saya bina Cara 1 untuk ruang di sekitar lubang kamera?",
-   "bug": "377-hole"
+   "news": "E-Stop works on a locked board too",
+   "yes": "Dec 31: \"Baiki e-stop.\", his answer to: Patutkah saya benarkan E-Stop ditekan semasa papan kad dikunci?",
+   "bug": "378-estop"
   },
   {
-   "news": "Yellow cab: Lock really locks",
-   "yes": "Dec 30: \"Ya, baiki semua\", his answer to the list of four faults of the yellow cab from his video: Boleh saya baiki keempat-empatnya dalam build 377?",
-   "bug": "377-lock"
-  },
-  {
-   "news": "Yellow cab: the excavator on the screen lights the part ",
-   "yes": "Dec 30: \"Ya, baiki semua\", his answer to the list of four faults of the yellow cab from his video: Boleh saya baiki keempat-empatnya dalam build 377?",
-   "bug": "377-parts"
-  },
-  {
-   "news": "Yellow cab: every meter keeps its place, in the order of",
-   "yes": "Dec 30: \"Ya, baiki semua\", his answer to the list of four faults of the yellow cab from his video: Boleh saya baiki keempat-empatnya dalam build 377?",
-   "bug": "377-places"
-  },
-  {
-   "news": "Yellow cab: when one meter gives way to another they no ",
-   "yes": "Dec 30: \"Ya, baiki semua\", his answer to the list of four faults of the yellow cab from his video: Boleh saya baiki keempat-empatnya dalam build 377?",
-   "bug": "377-dials"
+   "news": "Yellow cab: a locked board shows it by the lit lock key alone",
+   "yes": "Dec 31: \"Buang locked dalam bulatan merah\", with red circles on the two Locked signs, the two locks on the sliders and the message, on the picture of 377"
   }
  ],
  "looks": [
   {
-   "news": "Programs in full screen: the empty strip beside the front camera now ",
-   "why": "Only the build number on Settings > Help & about, 376 now 377; a larger difference still counts",
+   "news": "E-Stop works on a locked board too",
+   "why": "Only the build number on Settings > Help & about, 377 now 378; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   },
   {
-   "news": "Programs in full screen: the empty strip beside the front camera now ",
-   "why": "The block editor on a phone with a camera hole, upright and sideways, and what opens on it. On the sizes without a hole nothing may differ",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (blocks\\b|d-seq > (#seqBlocks\\[Open blocks\\]|button\\.sq-add\\[\\+ Add blocks\\]|#seqNew\\[\\+ New\\] > button\\.pk-it\\[Blank program\\])).* @hole"
+   "news": "E-Stop works on a locked board too",
+   "why": "A finger now finds E-Stop on a locked board of cards; nothing else there may differ, and no pixel",
+   "match": "^TAP \\| estop locked(, E-Stop on)? \\| nothing now button\\.dw-es\\["
+  },
+  {
+   "news": "Yellow cab: a locked board shows it by the lit lock key alone",
+   "why": "The cab while it is locked: without the signs and the darker controls. The open cab may not differ, nor what a finger finds",
+   "match": "^LOOK \\| cab locked(, E-Stop on)? \\|"
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "match": "^test t_bug377_lock$",
+   "why": "The test of 377 asked for the Locked signs that he now had removed. All else in it is asked for as before: no output moves, E-Stop works, the key locks and unlocks",
+   "yes": "Dec 31: \"Buang locked dalam bulatan merah\", with red circles on the two Locked signs, the two locks on the sliders and the message, on the picture of 377"
+  }
+ ],
  "not_checked": [
-  "Lubang kamera sebenar pada OPPO dan Redmi. Pada OPPO tempatnya diambil daripada gambar anda, pada Redmi ia anggaran; app membaca tempat sebenar daripada telefon, dan itu diuji pada Android 11 di komputer dengan lubang tiruan",
-  "Rasa butang di tepi skrin di bawah jari, dan bucu skrin yang bulat",
-  "Kabin kuning pada telefon dan motor sebenar: Lock, meter dan gambar jengkaut diuji dengan sentuhan di komputer sahaja",
-  "Pada papan kad (bukan kabin), widget E-Stop juga tidak terima sentuhan semasa papan dikunci. Itu kelakuan lama dan tidak disentuh; butang Volume Up masih menghentikan semuanya",
-  "Dalam kabin, orang yang memandu dengan gamepad masih boleh memandu semasa papan dikunci, sama seperti kad: Lock hanya untuk sentuhan"
+  "E-Stop pada papan berkunci dengan hub dan motor sebenar: diuji dengan sentuhan di komputer sahaja",
+  "Kabin kuning pada telefon dan motor sebenar",
+  "Lubang kamera sebenar pada OPPO dan Redmi (daripada build 377)",
+  "Dalam kabin dan pada kad, gamepad masih boleh memandu semasa papan dikunci: Lock hanya untuk sentuhan"
  ]
 }

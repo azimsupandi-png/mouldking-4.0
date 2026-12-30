@@ -631,6 +631,8 @@ textarea.txt{padding:8px;font-family:var(--f-mono);font-size:12px;line-height:1.
 .snaprow small{color:var(--muted,#8a93a0)}
 #lostBanner[hidden]{display:none}
 :root.bdlk #boardGrid{pointer-events:none}
+/* build 378: E-Stop stops, also on a locked board */
+:root.bdlk #boardGrid .dw-es{pointer-events:auto}
 :root.bdlk #boardGrid>.bdw{opacity:.94}
 #errBox summary[data-n]:not([data-n=""])::after{content:attr(data-n);margin-left:8px;padding:1px 7px;border-radius:999px;font:700 12px var(--f-mono,monospace);background:rgba(226,75,74,.2);color:#ff8a8a}
 svg.ico{width:1.15em!important;height:1.15em!important;vertical-align:-.2em;flex:none;padding:0!important;border:0!important;background:none!important}svg.ico.padlock{width:24px!important;height:24px!important;vertical-align:middle}svg.ico.st{color:#ffc400;margin-right:5px}[aria-pressed="true"]>svg.ico.st{color:currentColor}.ch-warn{color:#ffc400;margin-right:4px}
