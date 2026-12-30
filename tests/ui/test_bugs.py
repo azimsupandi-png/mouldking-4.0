@@ -1115,7 +1115,13 @@ SIZES376 = ((805, 360, 0), (873, 393, 0), (360, 805, 0), (393, 873, 0), (310, 69
 async def t_b376_cab(b):
     """Each control of the cab drives its own port, the way its own card does, and everything stands where the sketch has it."""
     ctx, pg, touch = await opened376(b, 805, 360, cab=''); check('376 a board keeps its cards until a look is picked', not await pg.evaluate("!!document.querySelector('.cab-x')")); await ctx.close()
-    for w, h, font in SIZES376:
+    await cab376(b, SIZES376[:2])
+async def t_b376_cab2(b): await cab376(b, SIZES376[2:4])
+async def t_b376_cab3(b): await cab376(b, SIZES376[4:])
+
+
+async def cab376(b, sizes):
+    for w, h, font in sizes:
         ctx, pg, touch = await opened376(b, w, h, font=font); at = ' (%dx%d)' % (w, h); M = lambda s: pg.evaluate(MID376 + '(' + json.dumps(s) + ')')
         check('376 the cab is there' + at, await pg.evaluate("!!document.querySelector('.cab-x')"))
         check('376 the meters are dark at rest' + at, await pg.evaluate("[...document.querySelectorAll('.cab-it')].every(e=>getComputedStyle(e).visibility==='hidden')"))
@@ -1225,3 +1231,13 @@ async def t_b376_cam(b):
         check('376 the controls go on without a picture' + at, o[2] > 5, o); await touch('touchEnd'); up['on'] = True; await (tap('.cab-msg', 900) if w > h else pg.wait_for_timeout(5500)); s = await pg.evaluate(ST); check('376 the picture comes back, %s%s' % ('with a tap' if w > h else 'by itself', at), s[0] == 'live', s)
         await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(1200); check('376 no camera behind another page' + at, w > h or await pg.evaluate("!document.querySelector('.cab-cw img[src]')")); check('376 camera: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     await b2.close()
+
+
+async def t_b376_light(b):
+    """The hub's words on the dark screen of the cab can be read in the Light theme and with High contrast too."""
+    LUM = "(()=>{var L=c=>{var m=c.match(/[\\d.]+/g).map(Number).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*m[0]+.7152*m[1]+.0722*m[2]};return [...document.querySelectorAll('#v2Pill .pring b,#v2Pill .ptx,#v2Pill .pbat')].filter(e=>e.getClientRects().length).map(e=>[e.className||'ring',+((L(getComputedStyle(e).color)+.05)/.0535).toFixed(1)])})()"
+    for w, h in ((360, 805), (805, 360)):
+        for ui, hc in (('light', False), ('light', True), ('dark', True)):
+            for st in ('ready', 'error'):
+                ctx, pg, touch = await opened376(b, w, h); await pg.evaluate("p=>{__t.store.prefs.ui=p[0];__t.store.prefs.hc=p[1];onHubState(p[2]);mk6Go('drive')}", [ui, hc, st]); await pg.wait_for_timeout(600); r = await pg.evaluate(LUM)
+                check('376 the hub status is readable, %s%s, %s (%dx%d)' % (ui, ' high contrast' if hc else '', st, w, h), len(r) >= 3 and all(v >= 4.5 or (n == 'ring' and st == 'error' and v >= 3) for n, v in r), r); await ctx.close()
