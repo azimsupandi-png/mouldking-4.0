@@ -161,7 +161,9 @@ async def run_board(b, v):
     try:
         await start(P); await step(P, "([o,c])=>{__t.C.board=o;if(c) __t.C.cab='y';__t.save();__t.syncBoard()}", [EXC, v == 'cab']); await page_to(P, 'drive'); await step(P, '1', ms=1500)
         for p in P: assert await p.evaluate("document.documentElement.classList.contains('cab-on')") == (v == 'cab') and await p.evaluate("!!document.querySelector('#boardGrid .dw-es')"), 'the board was not drawn'
-        await look(P, v); await step(P, LOCK, ms=5000); await look(P, v + ' locked'); await step(P, "document.querySelector('#boardGrid .dw-es').click()", ms=5000); await look(P, v + ' locked, E-Stop on')
+        await look(P, v); await step(P, LOCK, ms=5000); await look(P, v + ' locked'); await step(P, "document.querySelector('#boardGrid .dw-es').click()", ms=5000); 
+        # with E-Stop on, the cards blink red with Animations On and glow without a blink with Off, on purpose (lvBlink in index.html): no picture at rest, so only build next to build
+        if not REST or v == 'cab': await look(P, v + ' locked, E-Stop on')
         await step(P, "document.querySelector('#boardGrid .dw-es').click()", ms=2000); await step(P, LOCK, ms=5000); await look(P, v + ' open again')
         if P[0].errs != P[1].errs: note('ERRORS', v, '%s now %s' % (P[0].errs[:2], P[1].errs[:2]))
     except Exception as e: note('FAILED', v, str(e)[:300])
