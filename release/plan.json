@@ -23,8 +23,8 @@
   },
   {
    "news": "Yellow cab: a look for the Drive board",
-   "why": "Model settings: the new row Board look (Cards, Yellow cab) under Drive mode; everything below it stands one row lower. On this computer no other page differed",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| medit\\b"
+   "why": "Model settings: the new row Board look (Cards, Yellow cab) under Drive mode; everything below it stands one row lower. Back from Channels & motors opens the same page. On this computer no other page differed",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (medit\\b|m-ch > #subBack\\[Back\\])"
   }
  ],
  "retired": [],
