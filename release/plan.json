@@ -11,6 +11,11 @@
    "bug": "384-start"
   },
   {
+   "news": "Yellow cab: a slider that you hold no longer jumps",
+   "yes": "Found by Claude in the build that Azim has, not by him; a fault that can turn a motor the wrong way",
+   "bug": "384-slide"
+  },
+  {
    "news": "Yellow cab: the excavator on the screen is a 3D model that m",
    "yes": "Dec 31: \"Adakah awak boleh buat full animasi 3d excavator? Contoh track berpusing, body swing kiri kanan, etc.\", then after the video: \"Betulkan animasi excavator, saya lihat ada kecacatan pada penyambung cylinder yg menghubungkan bucket. ... kemudian terbitkan 385\""
   }

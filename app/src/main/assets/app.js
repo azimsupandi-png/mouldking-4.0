@@ -7430,7 +7430,7 @@ try{
     var up=innerHeight>innerWidth;if(!up&&!dashOn()) return '';if(up) dashSetMode();return up?'port':'land'}
   // called at the end of every drawing of the board
   function cabSync(){var m=cabWant(),f=m&&cabFit();cabOff();if(f) try{cabMk(m,f)}catch(e){cabOff();mk6Err('Cab look',e)}cabSetPaint()}
-  function cabOff(){if(!CAB) return;var A=CAB;CAB=null;cancelAnimationFrame(A.raf);clearTimeout(A.tm);clearInterval(A.iv);if(A.ro) A.ro.disconnect();A.box.remove();A.st.remove();[A.mnu,A.pick,A.hot,A.es].forEach(function(x){if(x) x.remove()});
+  function cabOff(){if(!CAB) return;var A=CAB;CAB=null;cancelAnimationFrame(A.raf);clearTimeout(A.tm);clearInterval(A.iv);if(A.ro) A.ro.disconnect();A.box.remove();A.st.remove();A.sp.remove();[A.mnu,A.pick,A.hot,A.es].forEach(function(x){if(x) x.remove()});
     document.documentElement.classList.remove('cab-on','cab-l','cab-u')}
   function cabHeld(){return BD_PADS.some(function(p){return p.jp.isConnected&&p.busy()})||bdW.some(function(w){return w.drag})}
   // build 384 (Azim's video of 380): a joystick or E-Stop with a 3D look keeps its touch area inside its picture, which the cab hides; the area then lay
@@ -7518,7 +7518,7 @@ try{
     A.pd=f.p.map(function(q,i){var w=W(q[0]),p;cabFlat(w.el);p=w.el.querySelectorAll('.pad')[q[1]];p.classList.add('cab-p'+i);return BD_PADS.filter(function(z){return z.jp===p})[0]});
     if(f.e){cabFlat(W(f.e).el);W(f.e).el.classList.add('cab-e')}else{A.es=d.createElement('div');A.es.className='bdw v2-es cab-e';A.es.setAttribute('data-k','e');var eb=d.createElement('button');eb.type='button';eb.className='dw-es';eb.setAttribute('aria-label','Emergency stop');eb.addEventListener('click',function(){setEstop(!S.estop)});A.es.appendChild(eb);g.appendChild(A.es)}
     if(f.c) W(f.c).el.remove();
-    var tr=A.tr=(D.lh/2+D.la)*k,R=D.R*k,er=D.er*k,st=A.st=d.createElement('style');d.head.appendChild(st);
+    var tr=A.tr=(D.lh/2+D.la)*k,R=D.R*k,er=D.er*k,st=A.st=d.createElement('style'),sp=A.sp=d.createElement('style');d.head.appendChild(st);d.head.appendChild(sp);
     var ht=land?{lock:'#dbLock',rec:'#dbRec',more:'#dbMore'}:{lock:'#bdLock',rec:'#dRec'};
     A.lay=function(){var Q='html.cab-on:is(.dash,[data-v="drive"]) ',I=function(o){return '{'+o.split(';').filter(Boolean).map(function(x){return x+'!important'}).join(';')+'}'},css='';
       // where the board starts on the page, so everything is counted from the corner of the screen
@@ -7529,10 +7529,12 @@ try{
       D.lv.forEach(function(c,i){var ww=Math.max(44,52*k),hh=2*tr+48;css+=Q+'.cab-s'+i+' .bdv'+I(at(L(c[0])-ww/2,T(c[1])-hh/2,ww,hh))+Q+'.cab-s'+i+' .bdv input'+I('width:'+hh+'px;margin-left:'+-hh/2+'px')});
       css+=Q+'.cab-e .dw-es'+I(at(L(D.es[0])-er,T(D.es[1])-er,2*er,2*er));
       Object.keys(D.keys).forEach(function(n){var r=D.keys[n],w=Math.max(44,r[2]*k),h=Math.max(44,r[3]*k);css+=Q+':is('+ht[n]+',#z#z#z#z)'+I(bx(L(r[0]+r[2]/2)-w/2,Math.max(0,T(r[1]+r[3]/2)-h/2),w,h))});
-      var p=$('#v2Pill'),pw=(p&&p.offsetWidth)||220,ps=Math.min(.86*Math.max(k,.9),(L(D.chip[0])-L(D.pill[0])-5)/pw);A.pw=pw;
+      st.textContent=css;A.lim=null;A.pil()};
+    // the words of the hub panel have their own sheet: when they grow or shrink, nothing under a finger is laid out again (build 385)
+    A.pil=function(){var Q='html.cab-on:is(.dash,[data-v="drive"]) ',I=function(o){return '{'+o.split(';').filter(Boolean).map(function(x){return x+'!important'}).join(';')+'}'},css='',p=$('#v2Pill'),pw=(p&&p.offsetWidth)||220,ps=Math.min(.86*Math.max(k,.9),(L(D.chip[0])-L(D.pill[0])-5)/pw);A.pw=pw;
       css+=Q+':is(#v2Pill,#z#z#z#z)'+I('left:'+L(D.pill[0])+'px;top:'+Math.max(0,T(D.pill[1]))+'px;transform:scale('+ps+');height:'+(land?36:44)+'px');
       css+=Q+':is(#lostBanner,#esBanner)'+I('left:'+L(D.ban[0])+'px;top:'+T(D.ban[1])+'px;width:'+D.ban[2]*k+'px')+'html.cab-on:is(.dash,[data-v="drive"]):not(#z#z):not(.pge-open) #toast'+I('top:'+T(D.pic[1]+(land?104:122))+'px')+Q+'#bdNoHub>.bl-c'+I('top:'+(land?D.note*k:T(D.note))+'px');
-      st.textContent=css;A.lim=null};
+      if(css!==sp.textContent) sp.textContent=css};
     A.lay();
     // ---- the picture on the screen
     A.camE=$('.cab-cam',box);A.vals=$('.cab-vals',box);A.msg=$('.cab-msg',box);A.chp=$('.cab-chp',box);
@@ -7556,7 +7558,7 @@ try{
     ro.b=by(/boom/i);ro.a=by(/\barm\b|\bstick\b|dipper/i);ro.k=by(/bucket|scoop|\bgrab/i);ro.s=by(/swing|slew|\bturn/i);
     ro.l=by(/\bleft\b|\bkiri\b/i);ro.r=by(/\bright\b|\bkanan\b/i);if(ro.l<0&&ro.r<0) ro.l=by(/track|trek|drive|travel|wheel/i);
     var two=ro.l>=0||ro.r>=0;[['b',pc0(0,0)],['a',pc0(0,1)],['k',pc0(1,0)],['s',pc0(1,1)],['l',two?-1:f.s[0].c],['r',two?-1:f.s[1].c]].forEach(function(q){if(ro[q[0]]<0&&free(q[1])) ro[q[0]]=q[1]});A.role=ro;
-    A.nb=function(){var b=g.getBoundingClientRect(),p=$('#v2Pill');if(Math.abs(b.top+g.clientTop+(land?0:scrollY)-A.gy)>.6||Math.abs(b.left+g.clientLeft-A.gx)>.6||(p&&Math.abs(p.offsetWidth-A.pw)>1)) A.lay()};
+    A.nb=function(){var b=g.getBoundingClientRect(),p=$('#v2Pill');if(Math.abs(b.top+g.clientTop+(land?0:scrollY)-A.gy)>.6||Math.abs(b.left+g.clientLeft-A.gx)>.6){if(!cabHeld()) A.lay()}else if(p&&Math.abs(p.offsetWidth-A.pw)>1) A.pil()};
     A.iv=setInterval(function(){if(CAB!==A) return;if(innerWidth!==A.w||(land&&innerHeight!==A.h)){if(!cabHeld()) syncBoard();return}if(cabSeen()) A.nb()},400);
     if(d.fonts&&d.fonts.status!=='loaded'&&d.fonts.ready) d.fonts.ready.then(function(){if(CAB===A) A.mt.forEach(function(m){m.face()})});
     A.loop=function(){if(CAB!==A) return;if(!cabSeen()){A.tm=setTimeout(A.loop,300);return}cabFrame(A);A.raf=requestAnimationFrame(A.loop)};cabFrame(A);box.classList.remove('cab-off');x3In(A);A.raf=requestAnimationFrame(A.loop)}
@@ -15592,7 +15594,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:385,items:[["better","Yellow cab: no green or silver ring around the camera button and the hub panel. The camera picture fills its screen up to the dark frame, with no pale edge."],["fix","The app starts again with the ready-made boards 4x4 truck and Sports car, and with any board that has a speed display and manual or auto gears on one channel."],["new","Yellow cab: the excavator on the screen is a 3D model that moves with your controls. The tracks run on their own, the body swings all the way round, and the boom, arm, bucket and their cylinders turn on their pins. It shows what is sent to the motors, not where the real model stands; the round button in the corner of the screen puts it back. E-Stop and a lost hub stop it at once. A phone that is too slow for it keeps the still picture."]]},
+    {b:385,items:[["better","Yellow cab: no green or silver ring around the camera button and the hub panel. The camera picture fills its screen up to the dark frame, with no pale edge."],["fix","The app starts again with the ready-made boards 4x4 truck and Sports car, and with any board that has a speed display and manual or auto gears on one channel."],["fix","Yellow cab: a slider that you hold no longer jumps, for a moment even to full reverse, when the words of the hub panel change."],["new","Yellow cab: the excavator on the screen is a 3D model that moves with your controls. The tracks run on their own, the body swings all the way round, and the boom, arm, bucket and their cylinders turn on their pins. It shows what is sent to the motors, not where the real model stands; the round button in the corner of the screen puts it back. E-Stop and a lost hub stop it at once. A phone that is too slow for it keeps the still picture."]]},
     {b:384,items:[["new","Second phone, in Drive tools: a friend\u2019s phone scans your code and drives the controls that you choose, such as the arm and the scoop, while you drive the rest. Both phones on the same Wi-Fi. E-Stop on either phone stops everything, and if the link is lost its motors stop."],["fix","Yellow cab: a joystick with a 3D look works in the cab again. It took no finger there; with the card look it did. The double joystick and E-Stop are put right in the same way."],["fix","Joystick settings: a Car drives as a Car after Save. Until the app was started again it drove like a Tank, and its second motor stood still."],["better","Yellow cab: the hub panel and the camera button are see-through, so the machine or the camera picture shows behind them."]]},
     {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
     {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},

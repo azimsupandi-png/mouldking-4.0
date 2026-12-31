@@ -1717,3 +1717,35 @@ async def t_bug384_kinds1(b): await kinds385(b, 0)
 async def t_bug384_kinds2(b): await kinds385(b, 1)
 async def t_bug384_kinds3(b): await kinds385(b, 2)
 async def t_bug384_kinds4(b): await kinds385(b, 3)
+
+
+# ---- build 385: a slider of the yellow cab, held up, could jump to full reverse for a moment when the words of the hub panel changed ----
+async def slide385(b, w, h):
+    """A finger holds each control of the cab while everything round it changes: no output may leave what the finger asks for, not for one moment."""
+    ctx, pg, touch = await opened376(b, w, h, AZ377, names=NM377, hubs=(0, 1, 2)); at = ' (%dx%d)' % (w, h)
+    await pg.evaluate("""()=>{window.__rec=null;var f=()=>{if(!window.__rec) return;__t.rt.t.slice(0,6).forEach((v,i)=>{__rec.lo[i]=Math.min(__rec.lo[i],v);__rec.hi[i]=Math.max(__rec.hi[i],v)})};
+      setInterval(f,4);document.addEventListener('input',f);['pointermove','touchmove'].forEach(e=>document.addEventListener(e,f))}""")
+    NEW = "window.__rec={lo:[999,999,999,999,999,999],hi:[-999,-999,-999,-999,-999,-999]}"
+    WORDS = "n=>{var p=document.querySelector('#v2Pill .ptx');p.style.paddingRight=(n%2?14:0)+'px'}"
+    MORE = ["onHubState('ready')", "__t.toast('A message that comes up while you drive',900)", "__t.syncBoard()", "__t.save()", "window.dispatchEvent(new Event('resize'))", "document.querySelector('#v2Pill .ptx').style.paddingRight='30px'"]
+    for s, ch in (('.cab-s0 .bdv', 5), ('.cab-s1 .bdv', 4), ('.cab-p0', 0), ('.cab-p1', 2)):
+        bad = []
+        for n in range(14 if '-s' in s else 6):
+            a = await pg.evaluate(MID376 + '(' + json.dumps(s) + ')'); await touch('touchStart', {1: a[:2]}, 20); await touch('touchMove', {1: (a[0], a[1] - 30)}, 60); v = await pg.evaluate("Math.round(__t.rt.t[%d])" % ch); await pg.evaluate(NEW); await pg.evaluate(WORDS, n)
+            for d in range(9): await touch('touchMove', {1: (a[0], a[1] - 30 - d % 3)}, 45)
+            r = await pg.evaluate("__rec"); lo, hi = r['lo'][ch], r['hi'][ch]; oth = [i for i in range(6) if i != ch and (abs(r['lo'][i]) > 9 or abs(r['hi'][i]) > 9)]
+            if v < 15 or lo < v - 12 or hi > v + 20 or oth: bad.append([n, v, round(lo), round(hi), oth])
+            await touch('touchEnd', wait=60)
+        check('384 %s held up while the hub panel changes: never reverse, never a jump%s' % (s, at), not bad, bad[:5]); bad = []
+        for js in MORE:
+            a = await pg.evaluate(MID376 + '(' + json.dumps(s) + ')'); await touch('touchStart', {1: a[:2]}, 20); await touch('touchMove', {1: (a[0], a[1] - 30)}, 60); v = await pg.evaluate("Math.round(__t.rt.t[%d])" % ch); await pg.evaluate(NEW); await pg.evaluate("()=>{" + js + "}")
+            for d in range(9): await touch('touchMove', {1: (a[0], a[1] - 30 - d % 3)}, 45)
+            r = await pg.evaluate("__rec"); lo, hi = r['lo'][ch], r['hi'][ch]
+            if v < 15 or lo < v - 12 or hi > v + 20: bad.append([js[:30], v, round(lo), round(hi)])
+            await touch('touchEnd', wait=90)
+        check('384 %s held up while the app does other things: never reverse, never a jump%s' % (s, at), not bad, bad)
+    # after the finger is off, the panel fits its place again
+    await pg.wait_for_timeout(600); r = await pg.evaluate("[document.querySelector('#v2Pill').getBoundingClientRect().right,document.querySelector('.cab-hot').getBoundingClientRect().left]"); check('384 the hub panel stays clear of the camera button' + at, r[0] <= r[1] + 1, r); check('384 slide: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_bug384_slide1(b): await slide385(b, 360, 805)
+async def t_bug384_slide2(b): await slide385(b, 393, 873)
+async def t_bug384_slide3(b): await slide385(b, 805, 360)
