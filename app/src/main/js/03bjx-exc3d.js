@@ -38,7 +38,7 @@
     'vec3 sky(vec3 r){float h=r.z*.5+.5;return mix(vec3(.07,.075,.08),vec3(.34,.40,.48),smoothstep(.3,.95,h))+vec3(.34,.38,.42)*exp(-abs(r.z-.08)*7.);}\n';
   var X3FS='#version 300 es\nprecision highp float;precision highp sampler2DShadow;precision highp int;in vec3 w,N,lp;flat in int m;in float ao;out vec4 o;uniform vec3 E;uniform mat4 S;uniform sampler2DShadow D;uniform float lit,fd,bk;uniform vec4 T[20];\n'+X3LT+
     'float sh(vec3 p,vec3 n){vec4 q=S*vec4(p+n*.075,1.);vec3 c=q.xyz*.5+.5;c.z-=.0016;if(any(lessThan(c.xy,vec2(0.)))||any(greaterThan(c.xy,vec2(1.)))) return 1.;float a=0.,e=1./float(textureSize(D,0).x);for(int i=0;i<9;i++){vec2 k=vec2(float(i%3)-1.,float(i/3)-1.)*1.7*e;a+=texture(D,vec3(c.xy+k,c.z));}return a/9.;}\n'+
-    'vec3 box(vec3 p,vec3 r,float ro){vec3 s=vec3(0.);for(int i=0;i<4;i++){vec3 z=normalize(TG-LC[i]),x=normalize(cross(z,vec3(0.,0.,1.))),y=cross(x,z);float d=dot(r,-z);if(d<.02) continue;vec3 q=p+r*(dot(LC[i]-p,-z)/d)-LC[i];float g=dot(LC[i]-p,-z)/d;if(g<0.) continue;vec2 a=vec2(dot(q,x),dot(q,y)),h=LH[i];float b=ro*ro*g*1.25+.12;vec2 c=smoothstep(h+b,h-b,abs(a));vec2 k=min(vec2(1.),h/(b*.9));s+=LE[i]/(12.566*h.x*h.y)*c.x*c.y*k.x*k.y;}return s;}\n'+
+    'vec3 box(vec3 p,vec3 r,float ro){vec3 s=vec3(0.);for(int i=0;i<4;i++){vec3 z=normalize(TG-LC[i]),x=normalize(cross(z,vec3(0.,0.,1.))),y=cross(x,z);float d=dot(r,-z);if(d<.02) continue;vec3 q=p+r*(dot(LC[i]-p,-z)/d)-LC[i];float g=dot(LC[i]-p,-z)/d;if(g<0.) continue;vec2 a=vec2(dot(q,x),dot(q,y)),h=LH[i];float b=ro*ro*g*1.25+.12;vec2 c=smoothstep(h+b,h-b,abs(a));vec2 k=min(vec2(1.),h/(b*.9));s+=(i==3?.35:.6)*LE[i]/(12.566*h.x*h.y)*c.x*c.y*k.x*k.y;}return s;}\n'+
     'vec3 pbr(vec3 c){float x=min(c.r,min(c.g,c.b)),f=x<.08?x-6.25*x*x:.04;c-=f;float p=max(c.r,max(c.g,c.b));if(p<.76) return c;float d=.24,n=1.-d*d/(p+d-.76);c*=n/p;float g=1.-1./(.15*(p-n)+1.);return mix(c,vec3(n),g);}\n'+
     'void main(){vec3 n=normalize(N),v=normalize(E-w);if(dot(n,v)<0.) n=normalize(n-v*dot(n,v)*1.02);vec4 A=T[m*2],G=T[m*2+1];vec3 al=A.rgb;float ro=A.a,me=G.x,ct=G.y,ks=sh(w,n);vec3 r=reflect(-v,n);float nv=max(dot(n,v),.03),fr=pow(1.-nv,5.);'+
     'vec3 dn=fwidth(n);ro=sqrt(sqrt(min(1.,ro*ro*ro*ro+min(dot(dn,dn)*.6,.25))));'+
@@ -46,7 +46,7 @@
     'df+=mix(vec3(.05,.047,.045),vec3(.17,.205,.25),n.z*.5+.5)*mix(.6,1.,clamp(w.z*.3,0.,1.))*ao*ao;vec3 f0=mix(vec3(.04),al,me),F=f0+(max(vec3(1.-ro),f0)-f0)*fr;float oc=mix(ao,1.,.25);'+
     'vec3 L0=box(w,r,ro),sk=sky(r);float hs=mix(1.,ks,.35);vec3 c=al*(1.-me)*df*mix(.35,1.,ao)+(L0*hs+sk*mix(1.,.8,ro))*F*oc*mix(1.,.55,ro);'+
     'if(m==6){float q=lp.x*.9+lp.z*.55+r.x*1.6+r.z;sk+=vec3(.55,.68,.80)*(smoothstep(.30,.34,fract(q*.62))*smoothstep(.62,.58,fract(q*.62))+.6*smoothstep(.70,.73,fract(q*.62))*smoothstep(.80,.77,fract(q*.62)))*(.35+.65*smoothstep(1.4,2.9,lp.z));}if(ct>0.){float k=(.04+.96*fr)*ct;c=c*(1.-k)+(box(w,r,sqrt(sqrt(.00007+min(dot(dn,dn)*.6,.2))))*hs+sk*1.3)*k*oc;}'+
-    'c+=al*G.z*(m==8?bk:1.);c*=lit*1.05;c=pbr(c);c=pow(max(c,0.),vec3(1./2.2));if(fd>0.) c*=max(0.,1.+w.z*.42)*fd;o=vec4(c,1.);}';
+    'c+=al*G.z*(m==8?bk:1.);c*=lit*.86;c=pbr(c);c=pow(max(c,0.),vec3(1./2.2));if(fd>0.) c*=max(0.,1.+w.z*.42)*fd;o=vec4(c,1.);}';
   var X3SV='#version 300 es\nprecision highp float;void main(){}',X3BV='#version 300 es\nout vec2 u;void main(){u=vec2(gl_VertexID%2,gl_VertexID/2)*2.;gl_Position=vec4(u*2.-1.,.9999,1.);u=u*2.-1.;}';
   // the floor: slabs that slide and turn under the machine, a ring of marks, the shadow, and a dark mirror
   var X3FF='#version 300 es\nprecision highp float;precision highp sampler2DShadow;in vec2 u;out vec4 o;uniform mat4 I,S;uniform vec3 E;uniform sampler2DShadow D;uniform vec4 O;uniform vec4 K;uniform float px,ps;\n'+
@@ -75,7 +75,7 @@
     var sz=G.ss=1024,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,sz,sz);[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE],[g.TEXTURE_COMPARE_FUNC,g.LEQUAL]].forEach(function(q){g.texParameteri(g.TEXTURE_2D,q[0],q[1])});
     G.fb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE) return null;g.bindFramebuffer(g.FRAMEBUFFER,null);
     // paint, dark steel, black, steel, chrome, rubber, glass, lamp, beacon, letters: colour + roughness, then metal, clear coat, own light
-    G.T=new Float32Array([.86,.40,.008,.30, 0,.7,0,0, .022,.024,.028,.45, 0,.2,0,0, .008,.008,.009,.7, 0,0,0,0, .32,.33,.35,.32, 1,0,0,0, .85,.86,.88,.14, 1,0,0,0, .03,.031,.034,.55, .6,0,0,0, .015,.03,.045,.06, 0,1,0,0, 1,.93,.75,.2, 0,0,2.2,0, 1,.16,.02,.3, 0,0,1.3,0, .04,.042,.046,.8, 0,0,0,0]);
+    G.T=new Float32Array([.86,.375,.004,.30, 0,.7,0,0, .022,.024,.028,.45, 0,.2,0,0, .008,.008,.009,.7, 0,0,0,0, .32,.33,.35,.32, 1,0,0,0, .85,.86,.88,.14, 1,0,0,0, .03,.031,.034,.55, .6,0,0,0, .015,.03,.045,.06, 0,1,0,0, 1,.93,.75,.2, 0,0,2.2,0, 1,.16,.02,.3, 0,0,1.3,0, .04,.042,.046,.8, 0,0,0,0]);
     cv.addEventListener('webglcontextlost',function(e){e.preventDefault();x3Off('lost')});return G}
   // the still picture comes back; the board is drawn again with it
   function x3Off(why){X3S.off=why;X3=null;if(CAB) syncBoard()}
@@ -119,13 +119,13 @@
     var cx=(g[0]+g[2])/2,cy=(g[1]+g[3])/2,mx=D.m[0]+D.m[2]/2,my=D.m[1]+D.m[2]*5.2/8.8/2;A.x3={V:{hw:G.w/2/u,hh:G.h/2/u,cx:(cx-mx)*k/u,cy:(my-cy)*k/u,top:Math.max(.4,1-(D.chip[1]+D.chip[3]+2-g[1])/((g[3]-g[1])/2))},f:1,t:0};
     A.box.insertBefore(G.cv,A.camE);A.box.classList.add('cab-3');G.m=0;
     var b=A.rst=document.createElement('button');b.type='button';b.className='cab-hot cab-rst';b.setAttribute('aria-label','Put the excavator picture back');b.hidden=true;b.innerHTML='<i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></i>';
-    b.style.cssText='width:44px;height:44px;left:'+((D.pic[0]+D.pic[2])*k+L-46)+'px;top:'+((D.pic[1]+D.pic[3])*k+T-46)+'px';b.addEventListener('click',function(){x3Pose().home=1;feedback('tap')});A.box.appendChild(b);x3Frame(A,performance.now())})}
+    b.style.cssText='width:44px;height:44px;left:'+((D.pic[0]+D.pic[2])*k+L-46)+'px;top:'+((D.pic[1]+D.pic[3])*k+T-(A.mode==='land'?58:46))+'px';b.addEventListener('click',function(){x3Pose().home=1;feedback('tap')});A.box.appendChild(b);x3Frame(A,performance.now())})}
   // what is really sent to each part: nothing while the E-Stop is on, after the link was lost, or for a hub that is left out
   function x3Vals(A){var ro=A.role,o=S.connected?rt.o:rt.t,v={},c0=!!S.connected;if(X3S.c&&!c0&&hubMsg) X3S.hold=1;if(c0||!hubMsg) X3S.hold=0;X3S.c=c0;
     ['l','r','s','b','a','k'].forEach(function(n){var c=ro[n];v[n]=c>=0&&!S.estop&&!X3S.hold&&!hubSkip((c/PER)|0)?Math.max(-100,Math.min(100,o[c]||0)):0});return v}
   function x3Frame(A,now){var G=X3,z=A.x3;if(!G||!z) return false;var P=x3Pose(),still=cabStill(),v=x3Vals(A),any=false,q=X3Q[G.ti],id=store.active;if(G.id!==id){G.id=id;z.f=1}
     ['l','r','s','b','a','k'].forEach(function(n){if(v[n]) any=true});if(any) P.home=0;
-    var dt=Math.min(.05,(now-(z.t||now))/1000);z.t=now;G.ce=1-Math.exp(-dt/.22);
+    var dt=Math.min(.05,(now-(z.t||now))/1000);z.t=now;G.ce=1-Math.exp(-dt/.13);
     // Animations Off: the machine stands still in its rest pose and only lights up the part that is driven, as the still picture did
     if(S.estop||X3S.hold) P.v={}; // these stop at once, without the soft end
     var mv=false;if(still){if(x3Away(P)||P.home){P=X3P[id]=null;P=x3Pose();z.f=1}}else mv=x3Step(P,v,dt);
