@@ -1527,3 +1527,61 @@ async def t_b379_meter(b):
         await pg.evaluate("__t.rt.t[2]=__t.rt.t[3]=0"); await pg.wait_for_timeout(1500); check('379 dark again after it' + at, await pg.evaluate("[...document.querySelectorAll('.cab-it')].every(e=>getComputedStyle(e).visibility==='hidden')")); check('379 meter: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     async def nopic(r): u = r.request.url; await (r.abort() if u.startswith('http') or '/cab-y/dw-' in u or '/cab-y/dr-' in u else r.continue_())
     ctx, pg, touch = await opened376(b, 805, 360, AZ377, names=NM377, route=nopic); await pg.evaluate("__t.rt.t[2]=44"); await pg.wait_for_timeout(700); s = await pg.evaluate("[...document.querySelectorAll('.cab-it')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>e.querySelector('.cab-vw .cab-n').textContent).join()"); check('379 a picture of the dial is missing: the figure still shows, no error', s == '44' and not pg.errors, [s, pg.errors[:2]]); await ctx.close()
+
+
+# ---- build 384: his video of 380 (Dec 31): a joystick with a 3D look was dead in the yellow cab, and Save in its settings made a Car drive as a Tank
+def az384(sk=0, vh='car', cl=0):
+    MP = {'u': [1, 1, 0], 'd': [-1, -1, 0], 'l': [0, 0, -1], 'r': [0, 0, 1]}
+    j = lambda c, c2, d, g: dict({'k': 'j', 'c': c, 'd': c2 if vh == 'tank' else d, 'c2': -1 if vh == 'tank' else c2, 'vh': vh, 'm': 'tank' if vh == 'tank' else 'axis', 'w': 1, 'g': g}, **({'mp': MP} if vh == 'own' else {}), **({'sk': sk} if sk else {}), **({'cl': cl} if cl else {}))
+    return [{'k': 's', 'c': 4, 'w': 1, 'v': True, 'g': [0, 0, 7, 20]}, j(0, 1, 4, [7, 0, 17, 20]), j(2, 5, 3, [24, 0, 17, 20]), {'k': 's', 'c': 4, 'w': 1, 'v': True, 'g': [41, 0, 7, 20]}, dict({'k': 'e', 'w': 1, 'g': [20, 20, 8, 4]}, **({'sk': sk} if sk else {}))]
+HEAD384 = "(i=>{var e=[...document.querySelectorAll('.cab-x>img.cab-k'+i)].pop();return e?e.style.transform.replace(/0\\.00/g,'0'):null})"
+async def push384(pg, touch, i, dx, dy):
+    """A real finger on the drawn stick: what goes to the ports, and where the drawn head went."""
+    c = await pg.evaluate("(i=>{var h=document.querySelectorAll('.cab-led')[i].getBoundingClientRect(),e=[...document.querySelectorAll('.cab-x>img.cab-k'+i)].pop().getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})(%d)" % i)
+    a = await pg.evaluate(HEAD384 + '(%d)' % i); await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0] + dx, c[1] + dy)}, 260); o = await pg.evaluate(OUT376); b = await pg.evaluate(HEAD384 + '(%d)' % i)
+    await touch('touchEnd', wait=160); z = await pg.evaluate(OUT376); return o, a != b, z
+async def cab384(b, w, h):
+    ctx, pg, touch = await opened376(b, w, h, az384(), names=NM377); at = ' (%dx%d)' % (w, h); want = {}
+    SET = "(b=>{__t.C.board=__t.cleanBoard(b);__t.save();__t.syncBoard()})"
+    for vh in ('car', 'tank', 'own'):
+        for sk in (0, 1, 2, 3):
+            await pg.evaluate(SET + '(' + json.dumps(az384(sk, vh, 2 if sk == 2 else 0)) + ')'); await pg.wait_for_timeout(260); bad = []
+            for i in (0, 1):
+                for dx, dy in ((0, -40), (34, 0)):
+                    o, mv, z = await push384(pg, touch, i, dx, dy); k = (vh, i, dx, dy)
+                    if not sk: want[k] = o
+                    if not mv or not any(o) or any(z) or any(abs(p - q) > 2 for p, q in zip(o, want[k])): bad.append([i, dx, dy, o, mv, z, want[k]])
+            check('384 cab: both sticks follow the finger and send what the card look sends, look %d, %s%s' % (sk, vh, at), not bad, bad[:3])
+        if vh == 'car': check('384 cab: up drives both motors of a Car, right only the steering' + at, want[('car', 1, 0, -40)][2] == want[('car', 1, 0, -40)][5] > 20 and not want[('car', 1, 0, -40)][3] and want[('car', 1, 34, 0)][3] > 20 and not want[('car', 1, 34, 0)][2], want)
+    # the double joystick, and E-Stop, with every look
+    for sk in (1, 2, 3):
+        B = [dict(x) for x in AZ377]; B[1]['sk'] = sk; B.append({'k': 'e', 'w': 1, 'g': [20, 20, 8, 4], 'sk': sk}); B[1]['g'] = [7, 0, 34, 20]
+        await pg.evaluate(SET + '(' + json.dumps(B) + ')'); await pg.wait_for_timeout(260); r = [await push384(pg, touch, i, 0, -40) for i in (0, 1)]
+        check('384 cab: the double joystick works, look %d%s' % (sk, at), r[0][0][0] > 20 and r[0][1] and r[1][0][2] > 20 and r[1][1], r)
+        c = await pg.evaluate("(()=>{var r=document.querySelector('.cab-est').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await touch('touchStart', {1: c}); await touch('touchEnd', wait=250); on = await pg.evaluate("__t.S.estop"); await touch('touchStart', {1: c}); await touch('touchEnd', wait=250)
+        check('384 cab: E-Stop works, look %d%s' % (sk, at), on is True and await pg.evaluate("__t.S.estop") is False, on)
+    # back to Card, and out to the cards: the 3D stick on the card works too
+    await pg.evaluate(SET + '(' + json.dumps(az384(2)) + ')'); await pg.wait_for_timeout(200); await pg.evaluate("delete __t.C.board[2].sk;__t.save();__t.syncBoard()"); await pg.wait_for_timeout(260); o = await push384(pg, touch, 1, 0, -40); check('384 cab: one stick set back to Card works beside one with a 3D look' + at, o[0][2] > 20 and o[1], o)
+    await pg.evaluate("__t.C.cab='';__t.save();__t.syncBoard()"); await pg.wait_for_timeout(300); r = await pg.evaluate("(()=>{var e=document.querySelectorAll('.bdw .pad')[0],p=e.closest('.c3a');if(!p) return null;e.scrollIntoView({block:'center'});var a=e.getBoundingClientRect(),b=p.getBoundingClientRect();return [Math.round(a.width-b.width),Math.round(a.left-b.left),a.left+a.width/2,a.top+a.height/2]})()")
+    ok = r and abs(r[0]) < 2 and abs(r[1]) < 2
+    if ok: await touch('touchStart', {1: r[2:]}); await touch('touchMove', {1: (r[2], r[3] - 30)}, 200); ok = (await pg.evaluate(OUT376))[0] > 20; await touch('touchEnd')
+    check('384 on the cards the 3D stick has its touch area back in its picture' + at, ok, r); check('384 cab: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_bug384_cab3d(b): await asyncio.gather(cab384(b, 805, 360), cab384(b, 360, 805))
+
+async def t_bug384_car(b):
+    """Exactly what he did: Look to Yellow cab in Joystick settings, Save, and drive. A Car stays a Car, on the cards and in the cab."""
+    ctx, pg, touch = await opened376(b, 805, 360, az384(), names=NM377); tags = "[...document.querySelectorAll('.cab-tg')].map(e=>e.textContent).join()"; t0 = await pg.evaluate(tags); o0 = await push384(pg, touch, 1, 0, -40)
+    for lab, keep in (('Yellow cab', 2), ('Card', None)):
+        await pg.evaluate("__t.wsEdit(__t.C.board[2])"); await pg.wait_for_timeout(150)
+        await pg.evaluate("l=>{var g=document.getElementById('gEdit');[...g.querySelectorAll('.wsc .btn')].find(b=>b.textContent===l).click();[...g.querySelectorAll('.gact .btn')].find(b=>b.textContent==='Save').click()}", lab); await pg.wait_for_timeout(350)
+        r = await pg.evaluate("[__t.C.board[2].m,__t.C.board[2].vh,__t.C.board[2].c2,__t.C.board[2].sk]"); check('384 Save with Look %s: a Car stays a Car' % lab, r == ['axis', 'car', 5, keep], r)
+        t = await pg.evaluate(tags); check('384 the ports printed by the sticks stay the same after Save, %s' % lab, t == t0, [t0, t])
+        o = await push384(pg, touch, 1, 0, -40); check('384 the stick drives the same ports as before Save, %s' % lab, o[0] == o0[0] and o[0][2] == o[0][5] > 20 and o[1], [o0, o])
+    await ctx.close()
+
+async def t_b384_glass(b):
+    """The hub panel and the camera button of the cab have no fill; their outlines, places and touch areas stay."""
+    for w, h in ((805, 360), (360, 805), (310, 690)):
+        ctx, pg, touch = await opened376(b, w, h, AZ377, names=NM377, link=False); at = ' (%dx%d)' % (w, h)
+        r = await pg.evaluate("['.cab-plt','.cab-chp','#v2Pill'].map(s=>{var c=getComputedStyle(document.querySelector(s));return [c.backgroundColor,c.backgroundImage]})"); check('384 cab: the panel and the button are see-through' + at, all(x == ['rgba(0, 0, 0, 0)', 'none'] for x in r), r)
+        r = await pg.evaluate("[getComputedStyle(document.querySelector('.cab-plt')).borderTopWidth,getComputedStyle(document.querySelector('.cab-chp')).borderTopWidth,getComputedStyle(document.querySelector('#v2Pill .ptx')).textShadow,getComputedStyle(document.querySelector('.cab-chp s')).textShadow]"); check('384 cab: the outlines stay and the letters have a dark edge' + at, float(r[0][:-2]) >= .5 and float(r[1][:-2]) >= .5 and 'rgb(0, 0, 0)' in r[2] and 'rgb(0, 0, 0)' in r[3], r); await ctx.close()

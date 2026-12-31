@@ -4280,7 +4280,7 @@ html[data-ui=light] .c3-s{background:#f7f8fa;border-color:#d6dbe3;color:#14181d}
 .cab-trk{overflow:visible}.cab-trk g{opacity:0}.cab-trk g.on{opacity:1}.cab-trk path{fill:none;stroke:#ffe04a;stroke-width:.13;stroke-linecap:round;stroke-linejoin:round}.cab-trk g.on path{animation:cab-run .5s linear infinite}
 @keyframes cab-run{0%{opacity:.25}50%{opacity:1}100%{opacity:.25}}
 :is(.cab-live,.cab-wait,.cab-lost) .cab-trk path{animation:none!important}.cab-live :is(.cab-mach,.cab-flr){display:none}:is(.cab-wait,.cab-lost) .cab-mach{opacity:.35}
-.cab-plt{background:#080c11d8;border:1px solid #ffffff1f}
+.cab-plt{border:1px solid #ffffff40}/* 384 (Azim: "Buatkan background panel transparent"): no fill; the letters and icons carry their own dark edge */html.cab-on:is(.dash,[data-v=drive]) #v2Pill,.cab-chp{text-shadow:0 0 1.5px #000,0 0 2.5px #000,0 0 5px #000,0 1px 2px #000!important}html.cab-on:is(.dash,[data-v=drive]) #v2Pill svg:not(.pring svg),.cab-chp svg{filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000)}
 .cab-tg{font-family:var(--f-body);font-weight:700;font-style:normal;text-align:center;border-radius:3px;color:var(--c);background:#07090c;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,#05080c);white-space:nowrap}
 .cab-tp{border-radius:5px;background:#0b0d10e6}.cab-ax{overflow:visible}.cab-ax path{fill:none;stroke:#97a2b0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .cab-mt{inset:0}.cab-smk{pointer-events:none;overflow:hidden;box-shadow:inset 0 3px 7px 1px rgba(0,0,0,.85),inset 0 -1px 0 rgba(200,220,245,.10);background:linear-gradient(118deg,rgba(205,222,245,.085) 0,rgba(205,222,245,.030) 27%,rgba(205,222,245,0) 27.6%),linear-gradient(180deg,rgba(190,210,240,.05),rgba(190,210,240,0) 34%)}.cab-wg{overflow:visible}
@@ -4290,9 +4290,9 @@ html[data-ui=light] .c3-s{background:#f7f8fa;border-color:#d6dbe3;color:#14181d}
 .cab-x #pgVals *{position:static}
 html.cab-on.cab-u[data-v=drive] main{display:flex;flex-direction:column}html.cab-on.cab-u[data-v=drive] main>*{flex:none}html.cab-on.cab-u[data-v=drive] main>#cols{order:-1}
 .cab-gls{background:linear-gradient(128deg,rgba(255,255,255,.085) 0,rgba(255,255,255,.03) 34%,transparent 34.4%)}
-.cab-chp{display:flex;align-items:center;justify-content:center;gap:4px;background:#080c11e0;border:1.2px solid #ffffff38;color:#e6ebf1}.cab-chp *{position:static}.cab-chp svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cab-chp{display:flex;align-items:center;justify-content:center;gap:4px;border:1.2px solid #ffffff38;color:#e6ebf1}.cab-chp *{position:static}.cab-chp svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cab-chp s{text-decoration:none;font:600 12.8px/1 "Barlow Condensed",var(--f-body);white-space:nowrap}
-.cab-live .cab-chp{border-color:#2fd39a99}.cab-live .cab-chp svg{color:#2fd39a}.cab-wait .cab-chp{border-color:#ffc81f99}.cab-wait .cab-chp svg{color:#ffc81f}.cab-lost .cab-chp{border-color:#ff5a52;background:#3a0f0fe8}.cab-lost .cab-chp svg{color:#ff7a72}
+.cab-live .cab-chp{border-color:#2fd39a99}.cab-live .cab-chp svg{color:#2fd39a}.cab-wait .cab-chp{border-color:#ffc81f99}.cab-wait .cab-chp svg{color:#ffc81f}.cab-lost .cab-chp{border-color:#ff5a52}.cab-lost .cab-chp svg{color:#ff7a72}
 .cab-msg{display:none;border-radius:9px;padding:9px 11px;text-align:center;font:600 13px/1.3 var(--f-body);color:#fff}.cab-wait .cab-msg{display:block;background:#0b0f14ea;border:1.3px solid #ffc81f}.cab-lost .cab-msg{display:block;background:#4a1212f0;border:1.3px solid #ff7a72;pointer-events:auto}
 .cab-key{display:flex;align-items:center;justify-content:center;color:#d8dee6;border-radius:9px}.cab-key *{position:static}.cab-key svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .cab-dot{fill:#e5383b;stroke:none}.cab-kc{display:none}.cab-key.on .cab-kc{display:block}.cab-key.on .cab-ko{display:none}.cab-key[data-key=lock].on{color:#ffc81f;box-shadow:inset 0 0 0 2px #ffc81f;background:#ffc81f18}

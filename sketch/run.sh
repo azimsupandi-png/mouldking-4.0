@@ -1,3 +1,7 @@
-# All UI tests of the next build, part 3/3, before it goes to the gate; publishes nothing. Try 19
-V=$(python -c "import importlib.metadata as m;print(m.version('playwright'))"); git apply sketch/next.patch && python3 tools/join_js.py
-MK6_PAR=5 MK6_PART=3/3 timeout 1000 python tests/ui/test_ui.py 2>&1 | sed 's/^/TEST /'
+# The new tests on build 384 and on 380, where they must fail, and the cab panel before and after; publishes nothing. Try 20
+mkdir -p /tmp/w/old /tmp/out; git archive pre-380-r249 | tar x -C /tmp/w/old
+T=t_bug384_cab3d,t_bug384_car,t_b384_glass
+(python3 tests/ui/gate_ui.py --only $T,t_b376_light 2>&1 | sed 's/^/NEW /') &
+(python3 tests/ui/gate_ui.py --only $T --app /tmp/w/old 2>&1 | cut -c1-600 | sed 's/^/OLD /') &
+python3 sketch/glass384.py /tmp/w 2>&1 | sed 's/^/PIC /'; wait
+for f in /tmp/out/*.jpg; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done

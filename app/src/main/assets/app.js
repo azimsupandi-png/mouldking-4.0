@@ -3113,7 +3113,7 @@ try{
     sv.addEventListener('click',function(){
       var sc0=!!it.sc, hz0=!!it.hz;
       sp.f.forEach(function(f){
-        if(f.info) return;
+        if(f.info||VEH&&f.k==='m') return; // build 384: the Vehicle cards set the drive mode; saving nothing here made a Car drive as a Tank until the next start
         var v=vals[f.k];
         if(f.s) f.s(it,v);
         else if(f.def!==undefined&&v===f.def) delete it[f.k];
@@ -7433,6 +7433,9 @@ try{
   function cabOff(){if(!CAB) return;var A=CAB;CAB=null;cancelAnimationFrame(A.raf);clearTimeout(A.tm);clearInterval(A.iv);if(A.ro) A.ro.disconnect();A.box.remove();A.st.remove();[A.mnu,A.pick,A.hot,A.es].forEach(function(x){if(x) x.remove()});
     document.documentElement.classList.remove('cab-on','cab-l','cab-u')}
   function cabHeld(){return BD_PADS.some(function(p){return p.jp.isConnected&&p.busy()})||bdW.some(function(w){return w.drag})}
+  // build 384 (Azim's video of 380): a joystick or E-Stop with a 3D look keeps its touch area inside its picture, which the cab hides; the area then lay
+  // somewhere else, away from the drawn stick. In the cab the look of the cab counts, so the area comes out of the picture. The next drawing of the board puts it back
+  function cabFlat(el,p){if(!el.classList.contains('c3w')) return;el.classList.remove('c3w');if(p){p.classList.remove('c3p');el.appendChild(p)}var b=el.querySelector('.dw-es.c3es');if(b) b.classList.remove('c3es')}
   function cabStill(){return (typeof rmOn==='function')&&rmOn()}
   var CABTX=null;
   function cabTw(t,z){if(!CABTX) CABTX=document.createElement('canvas').getContext('2d');CABTX.font='600 '+z+'px "Barlow Condensed"';return CABTX.measureText(t).width}
@@ -7512,8 +7515,8 @@ try{
     // ---- the board's own controls, unseen, in the places of the drawn ones
     g.insertBefore(box,g.firstChild);var W=function(o){return bdW.filter(function(w){return w.it===o})[0]};
     A.lv=f.s.map(function(o,i){var w=W(o);w.el.classList.add('cab-s'+i);return w});
-    A.pd=f.p.map(function(q,i){var w=W(q[0]),p=w.el.querySelectorAll('.pad')[q[1]];p.classList.add('cab-p'+i);return BD_PADS.filter(function(z){return z.jp===p})[0]});
-    if(f.e) W(f.e).el.classList.add('cab-e');else{A.es=d.createElement('div');A.es.className='bdw v2-es cab-e';A.es.setAttribute('data-k','e');var eb=d.createElement('button');eb.type='button';eb.className='dw-es';eb.setAttribute('aria-label','Emergency stop');eb.addEventListener('click',function(){setEstop(!S.estop)});A.es.appendChild(eb);g.appendChild(A.es)}
+    A.pd=f.p.map(function(q,i){var w=W(q[0]),p=w.el.querySelectorAll('.pad')[q[1]];cabFlat(w.el,p);p.classList.add('cab-p'+i);return BD_PADS.filter(function(z){return z.jp===p})[0]});
+    if(f.e){cabFlat(W(f.e).el);W(f.e).el.classList.add('cab-e')}else{A.es=d.createElement('div');A.es.className='bdw v2-es cab-e';A.es.setAttribute('data-k','e');var eb=d.createElement('button');eb.type='button';eb.className='dw-es';eb.setAttribute('aria-label','Emergency stop');eb.addEventListener('click',function(){setEstop(!S.estop)});A.es.appendChild(eb);g.appendChild(A.es)}
     if(f.c) W(f.c).el.remove();
     var tr=A.tr=(D.lh/2+D.la)*k,R=D.R*k,er=D.er*k,st=A.st=d.createElement('style');d.head.appendChild(st);
     var ht=land?{lock:'#dbLock',rec:'#dbRec',more:'#dbMore'}:{lock:'#bdLock',rec:'#dRec'};
@@ -15443,7 +15446,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:384,items:[["new","Second phone, in Drive tools: a friend\u2019s phone scans your code and drives the controls that you choose, such as the arm and the scoop, while you drive the rest. Both phones on the same Wi-Fi. E-Stop on either phone stops everything, and if the link is lost its motors stop."]]},
+    {b:384,items:[["new","Second phone, in Drive tools: a friend\u2019s phone scans your code and drives the controls that you choose, such as the arm and the scoop, while you drive the rest. Both phones on the same Wi-Fi. E-Stop on either phone stops everything, and if the link is lost its motors stop."],["fix","Yellow cab: a joystick with a 3D look works in the cab again. It took no finger there; with the card look it did. The double joystick and E-Stop are put right in the same way."],["fix","Joystick settings: a Car drives as a Car after Save. Until the app was started again it drove like a Tank, and its second motor stood still."],["better","Yellow cab: the hub panel and the camera button are see-through, so the machine or the camera picture shows behind them."]]},
     {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
     {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
     {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},

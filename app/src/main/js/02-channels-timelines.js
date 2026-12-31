@@ -1439,7 +1439,7 @@
     sv.addEventListener('click',function(){
       var sc0=!!it.sc, hz0=!!it.hz;
       sp.f.forEach(function(f){
-        if(f.info) return;
+        if(f.info||VEH&&f.k==='m') return; // build 384: the Vehicle cards set the drive mode; saving nothing here made a Car drive as a Tank until the next start
         var v=vals[f.k];
         if(f.s) f.s(it,v);
         else if(f.def!==undefined&&v===f.def) delete it[f.k];
