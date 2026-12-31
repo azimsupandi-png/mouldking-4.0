@@ -46,7 +46,6 @@
   // the other side: a scanned address, a link opened by the camera app, or a typed code
   function phTake(h,p,c,done){PHO.on=function(w,d){if(w==='model'){phStop();done('');window.onSharedModel(d)}else if(w==='fail'||w==='end'){phStop();done(phWhy(d))}else if(w==='join') phJoined(done)};if(h) NB.phoneJoinAt(h,+p,c,phMe());else NB.phoneJoin(c,phMe())}
   function phMe(){try{return String(NB.phoneName&&NB.phoneName()||'Phone')}catch(_){return 'Phone'}}
-  function phJoined(done){phStop();done('The other phone wants to drive together. Update MK6 Console first.')}
   function phAddr(t){var m=/^http:\/\/(\d{1,3}(?:\.\d{1,3}){3}):(\d{4,5})\/(\d{6})$/.exec(t||'');return m&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(m[1])?m:null}
   // the camera app of this phone opened MK6 Console with the address: ask first, a web page could have done that too
   window.onPhoneLink=function(h,p,c){if(!phHas()||!phAddr('http://'+h+':'+p+'/'+c)) return;var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true" aria-label="Another phone"><div class="pk-gr" aria-hidden="true"></div><h3>Join the other phone?</h3><p>Only if you just scanned its code. '+phCode(c)+'</p><button type="button" class="btn pri">Join</button><p class="qs-e" role="alert"></p></div>';

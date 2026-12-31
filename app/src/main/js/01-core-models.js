@@ -1029,6 +1029,7 @@ try{
     // model icon / photo (photo: small JPEG data URL)
     d.icon=['car','dig','crane','truck','tractor','boat'].indexOf(c.icon)>=0?c.icon:'';
     d.fav=c.fav===true;
+    if(Array.isArray(c.p2)) d.p2=c.p2.filter(function(k){return typeof k==='string'&&/^[a-z]{1,3}:[\d.]{1,40}$/.test(k)}).slice(0,24); // build 384: what a second phone drives
     var st0=(c.st&&typeof c.st==='object')?c.st:{};d.st={ms:Math.max(0,Math.min(36e8*1e3,+st0.ms||0)),last:Math.max(0,+st0.last||0)};
     // build 257: channels where a winch and a swing share on purpose (Keep on the board's note)
     d.shOk=Array.isArray(c.shOk)?c.shOk.filter(function(v){return typeof v==='number'&&v>=0&&v<48&&Math.floor(v)===v}).slice(0,48):[];
@@ -1158,7 +1159,9 @@ try{
   if(!store.profiles.length) store.profiles=starters();
   if(!store.profiles.some(function(p){return p.id===store.active})) store.active=store.profiles[0].id;
   function activeProfile(){return store.profiles.filter(function(p){return p.id===store.active})[0]}
-  function RH(){return !!NB&&!store.prefs.practice}
+  // build 384: GST.on = this phone drives a part of another phone's model; its own Bluetooth rests meanwhile
+  var GST={on:false,it:[]};
+  function RH(){return !!NB&&!store.prefs.practice&&!GST.on}
   var C=activeProfile().cfg;
   var recSel=null, recNote='';
   var scTimer=0;
@@ -1283,7 +1286,7 @@ try{
     return o;
   }
   // sent before every start: the H-hub options, and (build 260) the hub ID the MK 6.0 / 4.0 hubs listen to
-  function sendHallCfg(){try{if(NB&&NB.hallConfig) NB.hallConfig(JSON.stringify(hallCfg()))}catch(_){}}
+  function sendHallCfg(){try{if(NB&&NB.hallConfig&&!GST.on) NB.hallConfig(JSON.stringify(hallCfg()))}catch(_){}}
   window.mk6HallCfg=function(){return JSON.stringify(hallCfg())};
   if(/[?&]mk6test\b/.test(location.search)) window.mk6San=function(c){return sanitizeCfg(c)};
   function sendHall(){sendHallCfg();

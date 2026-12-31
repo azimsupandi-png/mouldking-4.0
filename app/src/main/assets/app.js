@@ -1029,6 +1029,7 @@ try{
     // model icon / photo (photo: small JPEG data URL)
     d.icon=['car','dig','crane','truck','tractor','boat'].indexOf(c.icon)>=0?c.icon:'';
     d.fav=c.fav===true;
+    if(Array.isArray(c.p2)) d.p2=c.p2.filter(function(k){return typeof k==='string'&&/^[a-z]{1,3}:[\d.]{1,40}$/.test(k)}).slice(0,24); // build 384: what a second phone drives
     var st0=(c.st&&typeof c.st==='object')?c.st:{};d.st={ms:Math.max(0,Math.min(36e8*1e3,+st0.ms||0)),last:Math.max(0,+st0.last||0)};
     // build 257: channels where a winch and a swing share on purpose (Keep on the board's note)
     d.shOk=Array.isArray(c.shOk)?c.shOk.filter(function(v){return typeof v==='number'&&v>=0&&v<48&&Math.floor(v)===v}).slice(0,48):[];
@@ -1158,7 +1159,9 @@ try{
   if(!store.profiles.length) store.profiles=starters();
   if(!store.profiles.some(function(p){return p.id===store.active})) store.active=store.profiles[0].id;
   function activeProfile(){return store.profiles.filter(function(p){return p.id===store.active})[0]}
-  function RH(){return !!NB&&!store.prefs.practice}
+  // build 384: GST.on = this phone drives a part of another phone's model; its own Bluetooth rests meanwhile
+  var GST={on:false,it:[]};
+  function RH(){return !!NB&&!store.prefs.practice&&!GST.on}
   var C=activeProfile().cfg;
   var recSel=null, recNote='';
   var scTimer=0;
@@ -1283,7 +1286,7 @@ try{
     return o;
   }
   // sent before every start: the H-hub options, and (build 260) the hub ID the MK 6.0 / 4.0 hubs listen to
-  function sendHallCfg(){try{if(NB&&NB.hallConfig) NB.hallConfig(JSON.stringify(hallCfg()))}catch(_){}}
+  function sendHallCfg(){try{if(NB&&NB.hallConfig&&!GST.on) NB.hallConfig(JSON.stringify(hallCfg()))}catch(_){}}
   window.mk6HallCfg=function(){return JSON.stringify(hallCfg())};
   if(/[?&]mk6test\b/.test(location.search)) window.mk6San=function(c){return sanitizeCfg(c)};
   function sendHall(){sendHallCfg();
@@ -10665,7 +10668,7 @@ try{
       if(w.pp) w.pp();
     });
   }
-  function bdEditLocked(){return (!!S.connected&&RH()||!!store.prefs.bdlock)&&!bdEditing}
+  function bdEditLocked(){return (!!S.connected&&RH()||!!store.prefs.bdlock||GST.on)&&!bdEditing}
   function bdEditPaint(){
     if(!bdEditBtn) return;
   var lk=bdEditLocked();bdEditBtn.disabled=lk;
@@ -11154,7 +11157,7 @@ try{
     wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
   bdSetKind('s');
-  if(/[?&]mk6test\b/.test(location.search)) window.__t={pc:{save:pcSave,add:pcAdd},vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
+  if(/[?&]mk6test\b/.test(location.search)) window.__t={gst:function(){return GST},hst:function(){return HST},p2:{open:p2Open,pick:hsPick,list:p2List,def:p2Def,nm:p2Nm,leave:gsLeave},pc:{save:pcSave,add:pcAdd},vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
   // build 324: hub type helpers for the C1 tests
   if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
   // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
@@ -15183,7 +15186,6 @@ return API;
   // the other side: a scanned address, a link opened by the camera app, or a typed code
   function phTake(h,p,c,done){PHO.on=function(w,d){if(w==='model'){phStop();done('');window.onSharedModel(d)}else if(w==='fail'||w==='end'){phStop();done(phWhy(d))}else if(w==='join') phJoined(done)};if(h) NB.phoneJoinAt(h,+p,c,phMe());else NB.phoneJoin(c,phMe())}
   function phMe(){try{return String(NB.phoneName&&NB.phoneName()||'Phone')}catch(_){return 'Phone'}}
-  function phJoined(done){phStop();done('The other phone wants to drive together. Update MK6 Console first.')}
   function phAddr(t){var m=/^http:\/\/(\d{1,3}(?:\.\d{1,3}){3}):(\d{4,5})\/(\d{6})$/.exec(t||'');return m&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(m[1])?m:null}
   // the camera app of this phone opened MK6 Console with the address: ask first, a web page could have done that too
   window.onPhoneLink=function(h,p,c){if(!phHas()||!phAddr('http://'+h+':'+p+'/'+c)) return;var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true" aria-label="Another phone"><div class="pk-gr" aria-hidden="true"></div><h3>Join the other phone?</h3><p>Only if you just scanned its code. '+phCode(c)+'</p><button type="button" class="btn pri">Join</button><p class="qs-e" role="alert"></p></div>';
@@ -15276,6 +15278,93 @@ return API;
   ['pd','j','s'].forEach(function(k){WSPEC[k].f=[F_FL].concat(WSPEC[k].f)});
   (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
     var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&(document.getElementById('p4Feel')||!document.getElementById('gEdit'))&&mk6P4()) return true;return bk.apply(this,arguments)}})();
+  /* ---------- build 384 (Azim picked sketch 7 of mk6-lakaran-setara-mocpilot): a second phone drives a part of the model ----------
+     The first phone has the hubs. It shows a code (PhoneLink.java) and gives some of its controls to the other phone, which shows the same board with only
+     those awake and sends the channel values of those controls 20 times a second. The first phone puts them where its own fingers would have put them, so its
+     power limits, feel, E-Stop and Safety hold count for both. When no value comes for 0.7 s, or the link goes, those motors go to 0.
+       second -> first: "V <time> <channel>:<value>,..."   "X" = E-Stop
+       first -> second: "S {cfg, name, on: [places on the board]}"   "H {e: E-Stop, c: hub on}"   "E <time>" (from Java, for the delay)
+     HST: this is the first phone, {on: page or link is up, who, set: the controls given away}. GST (01-core-models.js): this is the second one; its own model and
+     its own Bluetooth rest until it leaves, and nothing of the other model is saved. */
+  var HST={on:0,who:'',set:null,code:'',v:{},late:0,C:null,g:-1,pg:null},P2NO={e:1,mg:1,ag:1,hk:1,tc:1,dd:1,f:1,i:1,k:1,ro:1,ax:1,lx:1,cam:1,q:1,pv:1,di:1,vs:1};
+  function p2Ch(it){var o=[];if(P2NO[it.k]) return o;chRoles(it).forEach(function(r){var c=chGet(it,r.k);if(c>=0&&isActive(c)&&o.indexOf(c)<0) o.push(c)});return o}
+  function p2List(){return (C.board||[]).filter(function(it){return p2Ch(it).length})}
+  function p2Key(it){return it.k+':'+p2Ch(it).join('.')}
+  function p2Nm(it){var c=p2Ch(it);return it.lbl||(c.length===1?C.ch[c[0]].name:(KNAME[it.k]||C3NM[it.k]||'Control')+' '+c.map(tagOf).join(' + '))}
+  function p2And(l){return l.length<2?l[0]||'':l.slice(0,-1).join(', ')+' and '+l[l.length-1]}
+  // at first: the controls that do not share a motor with the main one (the first pedals, wheel, joystick or slider of the board)
+  function p2Def(){var l=p2List(),m={},main=l.filter(function(i){return /^(pd|st|j|tn|xy)$/.test(i.k)});(main.length?main:l.slice(0,1)).forEach(function(i){if(main.length&&i!==main[0]&&!/^(pd|st)$/.test(i.k)) return;p2Ch(i).forEach(function(c){m[c]=1})});
+    var o=l.filter(function(i){return !p2Ch(i).some(function(c){return m[c]})});return o.length?o:l.slice(-1)}
+  function p2Set(){var k=C.p2,l=p2List();if(Array.isArray(k)){var o=l.filter(function(i){return k.indexOf(p2Key(i))>=0});if(o.length) return o}return p2Def()}
+  function p2Say(){return p2And(HST.set.map(p2Nm))||'Nothing yet'}
+  function p2Own(){var o={};(HST.set||[]).forEach(function(i){p2Ch(i).forEach(function(c){o[c]=1})});return o}
+
+  // ---- the first phone ----
+  function hsZero(all){Object.keys(p2Own()).forEach(function(c){c=+c;if(!all&&isLight(c)) return;if(HST.v[c]){HST.v[c]=0;setT(c,0)}});if(all) HST.v={}}
+  function hsSend(){var cf=shCfg({cfg:C});delete cf.photo;delete cf.rec;delete cf.cab;delete cf.cabp;cf.seq=[];var on=HST.set.map(function(i){return C.board.indexOf(i)});HST.C=C;HST.g=hsSig();NB.phoneSend('S '+JSON.stringify({cfg:cf,name:profLbl(activeProfile()),on:on}));hsHb();p2Dim()}
+  function hsSig(){return JSON.stringify([C.board,C.hubs,C.hubT,C.ch.map(function(c){return [c.name,c.kind]})])}
+  function hsHb(){NB.phoneSend('H '+JSON.stringify({e:S.estop?1:0,c:S.connected?1:0}))}
+  function hsEvent(w,d){
+    if(w==='ready'){HST.code=d;hsPaint()}
+    else if(w==='join'){HST.who=(d||'Phone').slice(0,24);HST.v={};HST.late=0;feedback('ok');hsSend();toast(HST.who+' is in. It drives '+p2Say()+'.',4500);hsPaint();clearInterval(HST.iv);HST.iv=setInterval(hsBeat,300)}
+    else if(w==='line'){if(d.charAt(0)==='V') hsVals(d);else if(d==='X'&&!S.estop){setEstop(true,'the second phone');hsHb()}}
+    else if(w==='late'){HST.late=1;hsZero()}else if(w==='ok') HST.late=0;
+    else if(w==='end'){var n=HST.who;clearInterval(HST.iv);hsZero(true);HST.who='';HST.late=0;p2Dim();if(n){feedback('warn');toast(d==='bye'||d==='you'?n+' has left. Its motors are at 0.':'The link with '+n+' is lost. Its motors are at 0.',5000)}if(!HST.pg) hsStop();else hsPaint()}
+    else if(w==='fail'){HST.code='';HST.err=phWhy(d);hsPaint()}else if(w==='locked') toast('Five wrong codes. Here is a new one.',4000)}
+  // "V t c:v,c:v": only channels that it was given, only while the hub is on and nothing here holds the motors
+  function hsVals(l){var a=l.split(' ')[2],own=p2Own();if(!a||HST.late||S.estop||!S.connected||C!==HST.C) return;a.split(',').forEach(function(x){var q=x.split(':'),c=+q[0],v=Math.round(+q[1]);if(!own[c]||!isFinite(v)) return;v=Math.max(-100,Math.min(100,v));if(v!==(HST.v[c]||0)||v&&rt.t[c]!==v){HST.v[c]=v;setT(c,v)}})}
+  function hsBeat(){if(!HST.who) return;if(C!==HST.C){var n=HST.who;hsZero(true);NB.phoneDrop();toast('The model was changed, so '+n+' has left.',4500);return}
+    if(hsSig()!==HST.g&&!bdEditing){hsZero(true);HST.set=p2Set();hsSend();hsPaint()}else hsHb()}
+  function hsStart(){HST.on=1;HST.set=p2Set();HST.err='';HST.code='';PHO.on=hsEvent;NB.phoneHost('',phMe())}
+  function hsStop(){if(!HST.on) return;clearInterval(HST.iv);if(HST.who) hsZero(true);HST.on=0;HST.who='';PHO.on=null;phStop();p2Dim();p2Tile()}
+  function hsPick(done){var l=p2List(),s=qSheet('What the second phone drives','qsd p2s');
+    l.forEach(function(it){var b=p3Btn('p4-r p4-tg','<b></b><i></i>',function(){var k=HST.set.indexOf(it);if(k>=0){if(HST.set.length<2){toast('It needs one control at least.');return}HST.set.splice(k,1)}else HST.set.push(it);feedback('tap');C.p2=HST.set.map(p2Key);save();b.setAttribute('aria-checked',String(HST.set.indexOf(it)>=0))});b.setAttribute('role','switch');b.setAttribute('aria-checked',String(HST.set.indexOf(it)>=0));$('b',b).textContent=p2Nm(it);s.in.appendChild(b)});
+    s.show(function(){s.close()});new MutationObserver(function(m,o){if(!s.ov.isConnected){o.disconnect();done()}}).observe(document.body,{childList:true})}
+
+  // ---- the page: the code, who is in, or the box for the code of the other phone ----
+  function p2Open(type){if(!phHas()){toast('A second phone works in the Android app.',3500);return}if(GST.on){gsLeave();return}
+    var o=pg4('p4Phone','Second phone',profLbl(activeProfile())),tog=p3Btn('p3-sv p2-have','',function(){feedback('tap');side(!o.ty)});o.bar.appendChild(tog);HST.pg=o;
+    o.done=function(){HST.pg=null;if(!HST.who) hsStop();p2Tile()};
+    var side=function(ty){o.ty=ty;tog.textContent=ty?'Show my code':'I have a code';o.sub.textContent=ty?'Drive the model of another phone':profLbl(activeProfile());o.bd.textContent='';o.bd.classList.toggle('p2-t',ty);if(ty){if(!HST.who) hsStop();typeIn(o)}else{if(!HST.on) hsStart();hsPaint()}};
+    side(!!type)}
+  function hsPaint(){var o=HST.pg;p2Tile();if(!o||o.ty) return;var c=HST.code?HST.code.split(' ')[0]:'',q=nwEl('div','p2-qr'),r=nwEl('div','p2-r');
+    r.appendChild(nwEl('p','p2-p',HST.err||'On the other phone, scan this or type the code.'));if(!HST.err){var k=nwEl('div','p2-c');k.setAttribute('aria-label','Code '+c);k.innerHTML=(c||'      ').split('').map(function(x){return '<i>'+x+'</i>'}).join('');r.appendChild(k)}
+    else r.appendChild(p3Btn('p3-pri','<span>Try again</span>',function(){hsStop();hsStart();hsPaint()}));
+    var w=nwEl('div','p2-w'),sel=p3Btn('p2-n','<span class="p2-i'+(HST.who?' on':'')+'">'+icoSvg('p2ph')+'</span><span><b></b><small></small></span>',function(){feedback('tap');hsPick(function(){if(HST.who){hsZero(true);hsSend()}hsPaint()})},'Choose what it drives');$('b',sel).textContent=HST.who||'Waiting for a phone';$('small',sel).textContent=p2Say();w.appendChild(sel);
+    w.appendChild(HST.who?p3Btn('p3-b p2-s','Stop',function(){feedback('tap');NB.phoneDrop()}):p3Btn('p3-b p2-s','Change',function(){sel.click()}));r.appendChild(w);r.appendChild(nwEl('div','p4-n p2-nt','Both phones on the same Wi-Fi. If the link is lost, its motors stop.'));
+    o.bd.textContent='';o.bd.appendChild(q);o.bd.appendChild(r);if(c) libLoad('vendor/qrcode.min.js','qrcode',function(lib){if(!lib||!q.isConnected) return;var qr=lib(0,'M');qr.addData(phUrl(HST.code),'Byte');qr.make();q.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})});else q.hidden=!!HST.err}
+  function typeIn(o){var bx=nwEl('div','p2-r p2-in');bx.innerHTML='<p class="p2-p">Type the six numbers that the other phone shows under Second phone.</p><input class="p2-k" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" aria-label="Code" placeholder="000 000"><p class="qs-e" role="alert"></p>';
+    var i=$('input',bx),er=$('.qs-e',bx),go=p3Btn('p3-pri','<span>Join</span>',function(){var c=i.value.replace(/\D/g,'');if(c.length!==6){er.textContent='The code has six numbers.';return}try{i.blur()}catch(_){}join(c)}),join=function(c){er.textContent='Looking for the other phone\u2026';go.disabled=true;phTake('',0,c,function(e){go.disabled=false;if(e) er.textContent=e;else o.shut()})};
+    i.addEventListener('input',function(){var d=i.value.replace(/\D/g,'').slice(0,6);i.value=d.length>3?d.slice(0,3)+' '+d.slice(3):d;er.textContent=''});i.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter') go.click()});
+    bx.appendChild(go);bx.appendChild(p3Btn('p3-b p2-sc',icoSvg('shqr')+'Scan the code',function(){mk6QrScan()}));bx.appendChild(nwEl('div','p4-n p2-nt','You see the board of the other phone and drive the controls that it gives you. Your own models stay as they are.'));o.bd.appendChild(bx)}
+  function p2Tile(){var b=$('#dtPhone');if(b) v2T(b.querySelector('small'),GST.on?'Driving along':HST.who||'')}
+
+  // ---- the second phone ----
+  // 383's phJoined is called when the other side lets this phone drive
+  function phJoined(done){PHO.on=function(w,d){if(w==='line'){if(d.charAt(0)==='S'){try{gsEnter(JSON.parse(d.slice(2)))}catch(e){mk6Err('Second phone',String(e&&e.message||e));phStop();done('Could not show that model. Update MK6 Console on both phones.');return}var f=done;done=function(){};f('')}
+        else if(d.charAt(0)==='H') gsHb(JSON.parse(d.slice(2)));else if(d.charAt(0)==='E') gsEcho(+d.slice(2))}
+      else if(w==='end'||w==='fail'){if(GST.on) gsLeave(d==='bye'?'The other phone has ended it.':'The link is lost. Its motors are at 0.');else{phStop();done(phWhy(''))}}};done.t=0}
+  function gsEnter(m){var c=sanitizeCfg(m.cfg||{}),fresh=!GST.on;c.hubs=(m.cfg.hubs||c.hubs).slice();
+    if(fresh){if(bdEditing) bdEditEnd();if(S.connected) v2Conn();saveNow();GST.C=C;GST.on=true;GST.ms=0;GST.he=0}
+    stopPlay(false,['fault','the second phone was joined']);S.rec=null;zeroAll();C=c;GST.name=String(m.name||'Model').slice(0,24);GST.it=(Array.isArray(m.on)?m.on:[]).map(function(i){return C.board[i]}).filter(Boolean);
+    [].forEach.call(document.querySelectorAll('.p4,.qr-sh,.sh383'),function(e){if(e.shut) e.shut();else{if(e._stop&&e.classList.contains('qr-sh')) e._stop=null;(e.closest('.pk-ov')||e).remove()}});
+    syncAll();if(!S.connected){S.connected=true;hubMsg='';paintLink()}clearInterval(GST.iv);GST.iv=setInterval(gsTick,50);mk6Go('drive');gsPill();p2Dim();p2Tile();if(fresh){feedback('ok');toast('You drive '+p2And(GST.it.map(p2Nm))+' of '+GST.name+'.',4500)}}
+  function gsTick(){if(!GST.on||document.hidden) return;var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':'+(S.estop?0:Math.round(rt.t[c])||0))})});NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','));if(!document.getElementById('p2Pill')) gsPill()}
+  function gsEcho(t){var d=performance.now()-t;if(!(d>=0&&d<5000)) return;GST.ms=GST.ms?GST.ms*.9+d*.1:d;var n=performance.now();if(n-(GST.pt||0)>700){GST.pt=n;gsPill()}}
+  function gsHb(h){GST.he=h.e;GST.hc=h.c;if(!!h.e!==!!S.estop){GST.sy=1;setEstop(!!h.e,'the first phone');GST.sy=0}gsPill()}
+  function gsPill(){var p=document.getElementById('p2Pill');if(!GST.on){if(p) p.remove();document.documentElement.classList.remove('p2on');return}
+    if(!p){p=nwEl('div','');p.id='p2Pill';p.innerHTML=icoSvg('p2ph')+'<span role="status"></span>';p.appendChild(p3Btn('','Leave',function(){feedback('tap');gsLeave()}));document.body.appendChild(p);document.documentElement.classList.add('p2on')}
+    v2T($('span',p),GST.hc===0?'Hub off on the first phone':'Second phone'+(GST.ms?', '+Math.round(GST.ms)+' ms':''));p.classList.toggle('no',GST.hc===0)}
+  function gsLeave(why){if(!GST.on) return;clearInterval(GST.iv);phStop();zeroAll();S.connected=false;hubMsg='';if(S.estop){GST.sy=1;setEstop(false);GST.sy=0}GST.on=false;C=GST.C;GST.C=null;GST.it=[];last=null;syncAll();paintLink();gsPill();p2Dim();p2Tile();feedback(why?'warn':'ok');toast(why||'You left. This is your own model again.',4500)}
+  // E-Stop on the second phone stops the model at once; only the first phone lets it go again
+  (function(){var f=setEstop;setEstop=function(on,why){if(GST.on&&!GST.sy){if(on) NB.phoneSend('X');else if(GST.he){toast('Release E-Stop on the first phone.',3500);return}}return f(on,why)}})();
+  // on the second phone the rest of the board sleeps; on the first one the part that it gave away
+  function p2Dim(){var on=GST.on||!!HST.who;bdW.forEach(function(w){if(!w.el||!w.it) return;var z=on&&w.it.k!=='e'&&!P2SEE[w.it.k]&&(GST.on?GST.it.indexOf(w.it)<0:HST.set.indexOf(w.it)>=0);w.el.classList.toggle('p2z',z);if(z) w.el.setAttribute('inert','');else w.el.removeAttribute('inert')})}
+  var P2SEE={dd:1,f:1,i:1,k:1,cam:1};
+  uiEvery(function(){if(!GST.on&&!HST.who) return;var g=window.__bdGen||0,k=g+'|'+(bdW[0]&&bdW[0].el?1:0)+bdW.length;if(HST.dk!==k||bdW.some(function(w){return w.el&&!w._p2})){HST.dk=k;bdW.forEach(function(w){w._p2=1});p2Dim()}},200);
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&GST.on){zeroAll();var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':0')})});try{NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','))}catch(_){}}});
+  ICO.p2ph='<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>';
+  (function(){var d=$('#dtPhone');if(d) d.addEventListener('click',function(){p2Open()})})();
   /* ---------- build 380: the control picker (approved sketch mk6-lakaran-setara-mocpilot 1): a page of its own in place of the panel with three half-seen
      cards. The list, a large preview, the looks, the size, the colour and the channel. It works the old panel's own buttons (#bdT.., #bdAdd) and fields,
      so every kind of widget is made by the same code as before. ---------- */
@@ -15350,6 +15439,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:384,items:[["new","Second phone, in Drive tools: a friend\u2019s phone scans your code and drives the controls that you choose, such as the arm and the scoop, while you drive the rest. Both phones on the same Wi-Fi. E-Stop on either phone stops everything, and if the link is lost its motors stop."]]},
     {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
     {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
     {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
