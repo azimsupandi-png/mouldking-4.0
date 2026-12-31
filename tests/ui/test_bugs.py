@@ -1566,7 +1566,8 @@ async def cab384(b, w, h):
     ok = r and abs(r[0]) < 2 and abs(r[1]) < 2
     if ok: await touch('touchStart', {1: r[2:]}); await touch('touchMove', {1: (r[2], r[3] - 30)}, 200); ok = (await pg.evaluate(OUT376))[0] > 20; await touch('touchEnd')
     check('384 on the cards the 3D stick has its touch area back in its picture' + at, ok, r); check('384 cab: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
-async def t_bug384_cab3d(b): await asyncio.gather(cab384(b, 805, 360), cab384(b, 360, 805))
+async def t_bug384_cab3d(b): await cab384(b, 805, 360)
+async def t_bug384_cab3dup(b): await cab384(b, 360, 805)
 
 async def t_bug384_car(b):
     """Exactly what he did: Look to Yellow cab in Joystick settings, Save, and drive. A Car stays a Car, on the cards and in the cab."""
