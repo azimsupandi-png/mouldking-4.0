@@ -1904,6 +1904,9 @@ async def t_b388_slider(b):
             c = (await pg.evaluate(MID376 + "('.cab-s%d .bdv')" % i))[:2]; r = await pg.evaluate(G, i); check('388 slider %d rests in the middle, all its parts' % i + at, len(r) >= 5 and all(v and abs(v[0]) < .5 and abs(v[1]) < .01 for v in r), r)
             for sg in (1, -1):
                 await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0], c[1] - sg * 25)}, 60); await touch('touchMove', {1: (c[0], c[1] - sg * 150)}, 700); q = await pg.evaluate(G, i); y = [v[1] * sg for v in q]
+                if sg > 0:
+                    # the letters themselves, tail of the g included, and the yellow rim of the grip (28 of 85 parts of its picture, half of that upwards)
+                    z = await pg.evaluate("i=>{var A=__x3.cab(),u=document.querySelectorAll('.pr-sl u')[i],r=u.getBoundingClientRect(),c=document.createElement('canvas').getContext('2d'),f=getComputedStyle(u);c.font=f.fontWeight+' '+f.fontSize+' '+f.fontFamily;var m=c.measureText(u.textContent),h=m.fontBoundingBoxAscent+m.fontBoundingBoxDescent,b=r.top+(r.height-h)/2+m.fontBoundingBoxAscent+m.actualBoundingBoxDescent,g=[...document.querySelectorAll('img.cab-v'+i)][3].getBoundingClientRect();return [b/A.k,(g.top+g.height/2)/A.k-14*(A.K.sg[3][2]/61.06)]}", i); check('388 slider %d at the top: the grip is clear of the name%s' % (i, at), z[1] - z[0] > .3, z)
                 check('388 slider %d %s: the pad goes the whole way, the boot stays behind in order%s' % (i, 'up' if sg > 0 else 'down', at), len(y) >= 5 and abs(y[-1] - 1) < .02 and y == sorted(y) and y[-1] - y[0] > .1, q); await touch('touchEnd', wait=900); u = await pg.evaluate(G, i); check('388 slider %d let go: back in the middle%s' % (i, at), all(abs(v[1]) < .01 for v in u), u)
         check('388 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 async def t_b388_logo(b):
