@@ -159,7 +159,7 @@
     A.nb=function(){var b=g.getBoundingClientRect(),p=$('#v2Pill');if(Math.abs(b.top+g.clientTop+(land?0:scrollY)-A.gy)>.6||Math.abs(b.left+g.clientLeft-A.gx)>.6||(p&&Math.abs(p.offsetWidth-A.pw)>1)) A.lay()};
     A.iv=setInterval(function(){if(CAB!==A) return;if(innerWidth!==A.w||(land&&innerHeight!==A.h)){if(!cabHeld()) syncBoard();return}if(cabSeen()) A.nb()},400);
     if(d.fonts&&d.fonts.status!=='loaded'&&d.fonts.ready) d.fonts.ready.then(function(){if(CAB===A) A.mt.forEach(function(m){m.face()})});
-    A.loop=function(){if(CAB!==A) return;if(!cabSeen()){A.tm=setTimeout(A.loop,300);return}cabFrame(A);A.raf=requestAnimationFrame(A.loop)};cabFrame(A);box.classList.remove('cab-off');A.raf=requestAnimationFrame(A.loop)}
+    A.loop=function(){if(CAB!==A) return;if(!cabSeen()){A.tm=setTimeout(A.loop,300);return}cabFrame(A);A.raf=requestAnimationFrame(A.loop)};cabFrame(A);box.classList.remove('cab-off');x3In(A);A.raf=requestAnimationFrame(A.loop)}
   function cabSeen(){return !document.hidden&&bdSeen()}
   // one meter beside each hand sideways, one for all upright. Dark at rest: a channel shows from 4 %, a second one only if it is meant (12 %, or 120 ms),
   // and after it is let go it stays 0.75 s at 0. Build 377: every channel has its place, from left to right as the ports are printed by the controls, and
@@ -208,7 +208,7 @@
     if(still||(A.odd=!A.odd)) A.mt.forEach(function(m){m.run(t,now,still)});
     A.ks.forEach(function(q){if(q[0]&&q[1]) cabCls(q[0],'on',q[1].getAttribute('aria-pressed')==='true')});
     if(A.eo!==!!S.estop){A.eo=!!S.estop;A.est.classList.toggle('on',A.eo);A.est.firstChild.textContent=A.eo?'RELEASE':'E-STOP'}cabCamStep(A,now);
-    if(A.live) return;var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
+    if(A.live) return;if(A.x3){x3Frame(A,now);return}var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
     var b=go('b',v(ro.b)*.10),a=go('a',v(ro.a)*.16),kk=go('k',v(ro.k)*.26),key=[b.toFixed(2),a.toFixed(2),kk.toFixed(2)].join();
     if(key!==A.pk){A.pk=key;var bo=cabAf(A,'boom',b),ma=bo.multiply(cabAf(A,'arm',a));cabTf(A.pt.boom,bo.toString());cabTf(A.pt.arm,ma.toString());cabTf(A.pt.bucket,ma.multiply(cabAf(A,'bucket',kk)).toString())}
     // the arrows on the tracks: the way the machine goes. Turning on the spot it goes neither way, and only the tracks light up
