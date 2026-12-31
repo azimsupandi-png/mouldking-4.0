@@ -26,6 +26,11 @@
    "news": "Yellow cab: the meter is drawn like the gauge of a car",
    "why": "The cab at rest: only the dark glass the meter lies behind has a new shape, as on the sketch. What a finger finds may not differ",
    "match": "^LOOK \\| cab( locked| locked, E-Stop on| open again)? \\|"
+  },
+  {
+   "news": "The board is always complete when you turn the phone sideways",
+   "why": "Record on a board that was turned sideways on Home, Tilt or Programs: until now the tap did nothing there, now it records and the key says Stop",
+   "match": "^(LOOK|TAP) \\| (home|m-tilt|d-seq) > #dbRec\\[Record\\] \\|"
   }
  ],
  "retired": [],
