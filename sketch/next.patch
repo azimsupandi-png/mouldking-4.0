@@ -1,15 +1,36 @@
 diff --git a/BUILD b/BUILD
-index c2f5311..fae5138 100644
+index c2f5311..77851f1 100644
 --- a/BUILD
 +++ b/BUILD
 @@ -1 +1 @@
 -380
-+381
++382
 diff --git a/app/src/main/assets/app.js b/app/src/main/assets/app.js
-index 76f12db..4b93ad9 100644
+index 76f12db..b44bdd2 100644
 --- a/app/src/main/assets/app.js
 +++ b/app/src/main/assets/app.js
-@@ -879,6 +879,8 @@ try{
+@@ -580,7 +580,10 @@ try{
+       if(!th) return;
+       // a safety net: far too many steps at one moment go on a little later, so the screen never freezes
+       if(++ops+R.xo>4000){R.th.forEach(function(q){if(!q.kids&&q.at<=T+E) q.at=T+0.05*R.sp});return}
+-      pgOp(R,th,now)}}
++      if(pgOp(R,th,now)) return}}
++  // build 382, step by step: true = this block waits for Step (see 03bk-step382.js)
++  function pgAt(R,th,q){if(th.pn!=null||(q.s&&!/^if/.test(q.t))||(q.t==='until'&&th.uq===q)) return false;
++    var b=R.sb;if(b){if(!(b.n>0)){b.nx=q;return true}b.n--;b.nx=null}R.ld=R.lc;R.lc=q;return false}
+   function pgOp(R,th,now){var f=th.st[th.st.length-1],q;R.cur=th;R.xt=th.at;
+     if(!f){R.th.splice(R.th.indexOf(th),1);
+       if(th.wh&&!th.up) th.wh.busy=false;
+@@ -594,6 +597,8 @@ try{
+       if(f.k==='rep'&&++f.n<f.of){f.i=0;return}
+       if(f.k==='prog') pgEnd(R,f.wh);
+       th.st.pop();return}
++    // build 382: step by step, the block that is about to begin waits here
++    if(pgAt(R,th,f.l[f.i])) return true;
+     q=f.l[f.i++];R.hot[pgNo(th,q)]=now||0;
+     if(q.t==='run'||q.t==='light'){if(q.m===3) delete R.act[q.c];else R.act[q.c]={p:q.p,e:q.e,m:q.m,d:q.d,k:q.k,t0:th.at,t1:th.at+q.d,th:th};th.at+=q.d;th.leaf=q}
+     else if(q.t==='wait'){th.at+=q.d;th.leaf=q}
+@@ -879,6 +884,8 @@ try{
        if(out.length>n0){
          var it0=out[out.length-1], g1=cleanG(x.g,it0.k,48,24,it0.k==='i'?it0.hz:it0.v);
          if(x.h===2&&it0.k!=='d') it0.h=2;
@@ -18,7 +39,35 @@ index 76f12db..4b93ad9 100644
          // build 380: the look (1 steel, 2 yellow cab, 3 carbon), its colour, and the size on the upright board
          if(C3K[it0.k]||C3S[it0.k]){if([1,2,3].indexOf(x.sk)>=0&&!(C3K[it0.k]&&x.sk===1)&&it0.k!=='dd') it0.sk=x.sk;if([1,2,3,4,5].indexOf(x.cl)>=0&&it0.k!=='dd'&&c3On(it0)) it0.cl=x.cl;if((x.sz===1||x.sz===3)&&c3On(it0)) it0.sz=x.sz}
          if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
-@@ -1865,7 +1867,7 @@ try{
+@@ -1095,7 +1102,7 @@ try{
+         if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
+       if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
+       if(n) r[k]={b:b,a:a}});return r}
+-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{my3:cleanMy3(p.my3),practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
++  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{my3:cleanMy3(p.my3),practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),pcs:cleanPcs(p.pcs),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
+     // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
+     hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
+   /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
+@@ -1104,6 +1111,9 @@ try{
+      vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
+      fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
+      wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
++  // build 382: saved pieces of a program, for every model
++  var PC_MAX=40;
++  function cleanPcs(l){var o=[];(Array.isArray(l)?l:[]).slice(0,40).forEach(function(x){var n=x&&qName(x.n),p=n&&cleanPg(x.pg);if(p&&p.s.length&&!p.s[0].h&&p.s[0].s&&p.s[0].s.length) o.push({id:typeof x.id==='string'&&/^[\w-]{1,40}$/.test(x.id)?x.id:uid(),n:n,pg:p})});return o}
+   function prefs294(p,o){
+     var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=false;
+     var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;
+@@ -1351,7 +1361,7 @@ try{
+     // a LEGO motor turning by degrees stops on the way; Go on turns only what is left
+     R.turns.forEach(function(t){if(t.st) pgTurnAsk(t,0);if(t.st!==2) t.p0=null;t.st=0;t.on=0;t.a.p=0});
+     pgHold(p,now);last=null;paintRec();return true}
+-  function pgGoOn(){var p=S.play;if(!p||!p.pg||!p.paused) return false;var now=performance.now(),R=p.pg,d=now-p.paused,inf=null;
++  function pgGoOn(){var p=S.play;if(!p||!p.pg||!p.paused) return false;var now=performance.now(),R=p.pg,d=now-p.paused,inf=null;R.sb=null;
+     p.start+=d;Object.keys(R.hot).forEach(function(k){R.hot[k]+=d});p.paused=0;p.seen=now;R.tw=0;
+     R.turns=R.turns.filter(function(t){if(t.p0==null) return true;
+       if(!inf) try{inf=JSON.parse(NB.hubInfo()||'[]')}catch(_){inf=[]}
+@@ -1865,7 +1875,7 @@ try{
    window.mk6LkStay=lkStay;window.mk6LkZero=lkZero;
    function outStep(){
      var vals=new Array(NMAX),dmg=dmGate();
@@ -27,7 +76,7 @@ index 76f12db..4b93ad9 100644
      for(var i=0;i<NMAX;i++){
        if(!isActive(i)){vals[i]=0;continue}
        // build 251: brake, fine step and arriving at a saved position move the output at once
-@@ -1880,6 +1882,8 @@ try{
+@@ -1880,6 +1890,8 @@ try{
        // build 380: gears, 4x4 selector and handbrake on the board stand between the controls and this motor
        if(!hold&&goal&&!isLight(i)){var dlf=dlF(i);if(dlf!==1){goal=Math.round(goal*dlf);if(!dlf) rt.o[i]=0}}
        if(hold) rt.o[i]=0;
@@ -36,7 +85,212 @@ index 76f12db..4b93ad9 100644
        var d=goal-rt.o[i];
        rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;
        var o=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-o:o)||0;
-@@ -8260,7 +8264,7 @@ try{
+@@ -3563,7 +3575,7 @@ try{
+     SHK.p=SHK.p.filter(function(t){return n-t<1000});if(!SHK.p.length||n-SHK.p[SHK.p.length-1]>=90) SHK.p.push(n);if(SHK.p.length>=3){SHK.on=n;SHK.p=[n]}}
+   function qShaken(){return !!SHK.on&&performance.now()-SHK.on<400}
+   function gyroAny(){return !!(C.board&&C.board.some(function(o){return o.k==='st'&&o.gy}))}
+-  function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&PGE.see&&PGE.see.tilt)))}catch(e){}} }
++  function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&(PGE.sp||PGE.see&&PGE.see.tilt))))}catch(e){}} }
+   /* Build 368 (Azim: "lock page tilt steering tidak berfungsi. Dashboard landscape ambil alih bila phone diputar"): while the Tilt steering
+      page is in view the screen stays upright, and it is given back to the phone as soon as the page is left. Only this page, and nothing
+      else: 367 also held the screen while a stick was touched and while a program ran, and was wrong about which way the phone lay.
+@@ -4214,6 +4226,7 @@ try{
+     if(el<0){for(i=0;i<NMAX;i++) pgOut(p,i,0);return}
+     var T=el/1000*R.sp;pgStep(R,T,now);
+     if(R.why){progLost(R.why,false,R.whyN);return}
++    if(R.sb&&R.sb.nx){pgPause();return}
+     if(R.turns.length&&(why=pgTurns(R,T,now))){progLost(why,false,R.bad);return}
+     if(R.done&&T>=R.end-1e-9){stopPlay(p.fr?'own':true,['ok']);if(window.mk6PadEv) window.mk6PadEv('seq');return}
+     for(i=0;i<NMAX;i++) pgOut(p,i,isActive(i)&&!pgHeld(R,i)?pgVal(R,i,T):0);
+@@ -4248,7 +4261,7 @@ try{
+   document.addEventListener('visibilitychange',function(){if(document.hidden&&S.play&&S.play.pg){stopPlay(true,['fault','you left the app']);if(PGE.el) pgePaint()}});
+   // what the running program is doing, for its tile and the editor: {t text, ids blocks, f 0..1 or -1}
+   function progNow(name){var p=S.play;if(!p||!p.pg) return null;var now=p.paused||performance.now(),el=now-p.start;
+-    if(p.paused) return {t:'Paused',z:1,ids:el<0?[]:pgNow(p.pg,el/1000*p.pg.sp,now).ids,f:p.rec.dur?Math.max(0,Math.min(1,el/p.rec.dur)):-1,s:Math.max(0,el/1000)};
++    if(p.paused) return {t:'Paused',z:1,ids:p.pg.sb&&p.pg.sb.nx?[p.pg.sb.nx._n]:el<0?[]:pgNow(p.pg,el/1000*p.pg.sp,now).ids,f:p.rec.dur?Math.max(0,Math.min(1,el/p.rec.dur)):-1,s:Math.max(0,el/1000)};
+     if(el<0) return {t:'Starts in '+Math.ceil(-el/1000)+' s',ids:[],f:-1,w:1};
+     var n=pgNow(p.pg,el/1000*p.pg.sp,now),t=n.on.length===1&&name?tagOf(n.on[0])+' '+C.ch[n.on[0]].name:n.on.slice(0,3).map(tagOf).join(' + ')+(n.on.length>3?' +'+(n.on.length-3):'');
+     return {t:(n.tap?'Waiting for your tap':n.ask?'Waiting for your answer':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
+@@ -5861,6 +5874,11 @@ try{
+     sen('p_cnt','hash',function(r){r.appendField('count reaches').appendField(CN(5,1),'V')});
+     qDefs({B:B,icon:icon,paint:paint,chain:chain,ch:ch,drop:drop,own:own,Num:Num,Txt:Txt,PP:PP});
+     Object.keys(B.Blocks).forEach(function(k){if(PGFOLD.test(k)) B.Blocks[k].toString=pgeFoldStr});
++    // build 382: from the start block one block at a time; and a row of blocks kept as a piece
++    B.ContextMenuRegistry.registry.register({id:'pgs',weight:.05,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Run step by step'},
++      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.type!=='p_start'?'hidden':!b.getNextBlock()||S.play||S.rec||S.estop||CL.q?'disabled':'enabled'},callback:stFirst});
++    B.ContextMenuRegistry.registry.register({id:'pgp',weight:2.2,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Save as piece'},
++      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||!b.previousConnection?'hidden':'enabled'},callback:function(s){pgeOwn();pcSave(s.block)}});
+     var S={};Object.keys(PGK).forEach(function(k){S['k_'+k]={colourPrimary:PGK[k]}});
+     PGE.theme=B.Theme.defineTheme('mk6pg',{base:B.Themes.Zelos,blockStyles:S,startHats:false,fontStyle:{family:'"IBM Plex Sans",sans-serif',weight:'700',size:12.5},
+       componentStyles:{workspaceBackgroundColour:'#10141a',toolboxBackgroundColour:'#171b22',flyoutBackgroundColour:'#161b22',flyoutOpacity:1,scrollbarColour:'#4a5363'}});
+@@ -5968,7 +5986,7 @@ try{
+     nm.addEventListener('input',function(){PGE.q.name=nm.value.slice(0,24)});nm.addEventListener('change',function(){save();syncSeq()});
+     nm.addEventListener('keydown',function(e){if(e.key==='Enter') nm.blur()});nm.addEventListener('blur',function(){setTimeout(pgeSize,300)});
+     el.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');feedback('tap');
+-      if(a==='back') pgeClose();else if(a==='run') pgeRun();else if(a==='pa'){noteInput();pgPauseTog();pgePaint();pgtPaint()}else if(PGE.ws) PGE.ws.undo(a==='redo')});
++      if(a==='back') pgeClose();else if(a==='run') pgeRun();else if(a==='pa'){noteInput();pgPauseTog();pgePaint();pgtPaint()}else if(a==='st'){noteInput();stGo();pgePaint();pgtPaint()}else if(PGE.ws) PGE.ws.undo(a==='redo')});
+     window.addEventListener('resize',pgeSize);['pointerdown','mousedown','mouseup','click'].forEach(function(k){window.addEventListener(k,pgeRest,true)});
+     // where the finger is: a tap on a block's row opens the nearest box, a tap on a block in the list adds it to the program
+     el.addEventListener('pointerdown',function(e){PGE.dn=[e.clientX,e.clientY,!!(e.target.closest&&e.target.closest('.blocklyFlyout'))];PGE.touch=Date.now();PGE.tap=0;
+@@ -6165,22 +6183,22 @@ try{
+     var has=pgHas(q),l=has&&!on?pgLen(pgOf(q),{_sp:q.speed||1}):null,s=l?l.s/(q.speed||1):0;
+     // build 357: paused, and how the last run of these same blocks ended when it was not the end or your own Stop
+     var pz=on&&!!S.play.paused,lr=!on&&has&&!S.estop?runLast(q.id):null;if(lr&&(lr.k!=='fault'||lr.sg!==runSig(pgOf(q)))) lr=null;
+-    var vc=!S.estop&&!!qVaChips(),t=on&&!pz&&!S.play.test&&vc?'<b>Running</b>':pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first: tap Play':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
++    var sp=on&&(pz||!!S.play.pg.sb),vc=!S.estop&&!sp&&!!qVaChips(),t=on&&!pz&&!S.play.test&&vc?'<b>Running</b>':pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first: tap Play':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
+     var of=on||S.estop?0:pgOffs(pgOf(q)),ch=has&&!S.estop?pgeChips():'';if(of){if(ch) ch+='<span class="pge-c"><i>Off</i>'+of+'</span>';else t+=' \u00b7 '+of+(of>1?' blocks off':' block off')}
+-    var dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,pz,t,ch,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
+-    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('flt',!!lr);el.classList.toggle('va',vc);fdSoon();
++    var dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,pz,sp,t,ch,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
++    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('sp',sp);$('.pge-st',el).hidden=!pz;el.classList.toggle('flt',!!lr);el.classList.toggle('va',vc);fdSoon();
+       var r=$('.pge-run',el);if(r._on!==on){r._on=on;r.innerHTML=pgeI(on?'square':'play')+(on?'<span class="b7-vh">Stop</span>':'Play');r.setAttribute('aria-label',on?'Stop':'Play');r.classList.toggle('stop',on)}r.disabled=dis;
+       var pa=$('.pge-pa',el);if(pa.hidden===on) pa.hidden=!on;if(on&&pa._z!==pz){pa._z=pz;pa.innerHTML=pgeI(pz?'play':'pause')+(pz?'Go on':'Pause')}
+       pglInfo(t,ch,on,pz,lr);
+       $('[data-a=undo]',el).disabled=!(ws&&ws.getUndoStack().length);$('[data-a=redo]',el).disabled=!(ws&&ws.getRedoStack().length)}
+-    if(!ws) return;
++    stPaint(sp,n);if(!ws) return;
+     // the block it stopped on keeps a red edge until something changes
+     if(lr&&PGE.ran!==lr.at){PGE.ran=lr.at;if(!PGE.bad&&lr.n!=null&&PGE.ids[lr.n]&&ws.getBlockById(PGE.ids[lr.n])){PGE.bad=PGE.ids[lr.n];pgeMark()}}
+     // light up what runs now; if the blocks were changed since it started, the old numbers no longer fit and nothing lights up
+     if(on&&PGE.R!==S.play.pg){PGE.R=S.play.pg;PGE.map=S.play.test?S.play.test.ids:JSON.stringify(pgOf(q))===PGE.R.sig?PGE.ids.slice():[]}
+     var lit=on?n.ids.map(function(i){var b=PGE.map[i]&&ws.getBlockById(PGE.map[i]);return b?pgeVis(b).id:''}).filter(function(x,i,l){return x&&l.indexOf(x)===i}):[];if(!on) PGE.R=null;
+     if(lit.join()!==PGE.lit.join()){PGE.lit.concat(lit).forEach(function(id){var b=ws.getBlockById(id);if(b) b.getSvgRoot().classList.toggle('now',lit.indexOf(id)>=0)});PGE.lit=lit;
+-      var nw=Date.now();if(lit.length&&nw-(PGE.touch||0)>2500&&nw-(PGE.sc||0)>500){PGE.sc=nw;pgeShow(ws.getBlockById(lit[0]))}}}
++      var nw=Date.now();if(lit.length&&(pz||nw-(PGE.touch||0)>2500&&nw-(PGE.sc||0)>500)){PGE.sc=nw;pgeShow(ws.getBlockById(lit[0]))}}}
+ 
+   // ---- the two sheets behind the boxes ----
+   // build 349: a sheet opens as the finger lifts; the phone then sends the rest of that same tap (mouse down, click) to whatever
+@@ -7267,12 +7285,12 @@ try{
+      are the place to throw it away. */
+   var PGL={open:false,cat:1};
+   function pglI(k){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+{x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',fit:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect width="10" height="8" x="7" y="8" rx="1"/>',
+-    bin:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'}[k]+'</svg>'}
++    step:'<path d="M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/><path d="M3 4v16"/>',bin:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'}[k]+'</svg>'}
+   function pglHtml(){var ib=function(a,l,i){return '<button type="button" class="pge-ib'+(a==='back'?'':' pge-ur')+'" data-a="'+a+'" aria-label="'+l+'">'+pgeI(i)+'</button>'};
+     return '<div class="pge-top">'+ib('back','Back','arrow-left')+'<label class="pgl-nm"><input class="pge-nm" type="text" maxlength="24" autocomplete="off" aria-label="Program name"><b class="pgl-t1"></b><small class="pge-ti"></small></label>'+
+-      ib('undo','Undo','undo-2')+ib('redo','Redo','redo-2')+'<button type="button" class="pge-ib pgl-fit" aria-label="Whole program">'+pglI('fit')+'<span>Fit</span></button><button type="button" class="pge-pa" data-a="pa" hidden></button><button type="button" class="pge-run" data-a="run"></button></div>'+
++      ib('undo','Undo','undo-2')+ib('redo','Redo','redo-2')+'<button type="button" class="pge-ib pgl-fit" aria-label="Whole program">'+pglI('fit')+'<span>Fit</span></button><button type="button" class="pge-pa" data-a="pa" hidden></button><button type="button" class="pge-pa pge-st" data-a="st" hidden>'+pglI('step')+'Step</button><button type="button" class="pge-run" data-a="run"></button></div>'+
+       '<div class="pge-ws"><p class="pge-wait">Opening the blocks\u2026</p></div><div class="pge-foot" hidden></div><i class="pgl-safe"></i><div class="pgl-hd"><span></span><button type="button" class="pgl-x" aria-label="Close the list of blocks">'+pglI('x')+'</button></div><em class="pgl-pc"></em>'}
+-  function pglShell(el){el.classList.add('pgl');PGL.open=false;PGL.g=null;
++  function pglShell(el){el.classList.add('pgl');PGL.open=false;PGL.g=null;PGE.sp=0;PGL.pm=false;
+     [['.pgl-x',function(){pglOpen(false)}],['.pgl-fit',pglFit]].forEach(function(k){$(k[0],el).addEventListener('click',function(){if(PGE.ws){feedback('tap');k[1]()}})});
+     // a program that starts has the screen to itself
+     $('[data-a=run]',el).addEventListener('click',function(){if(PGL.open) pglOpen(false)},true);$('.pge-nm',el).addEventListener('input',pglNm)}
+@@ -7302,7 +7320,11 @@ try{
+       g.grid=[l,t,64,H-t-b];g.d=[0,0,g.fx,H];g.hd=[g.x,t,w,y1-t];g.list=[g.x,y1,w,H-y1]}
+     else{g.row=52;g.bar=q.m?Math.max(52,t):t+52;g.x=g.fx=0;var y=H-b-104,h=Math.round(Math.min(262,Math.max(150,H*.3)));
+       g.grid=[0,y,W,104];g.d=o?[0,y-h,W,H-y+h]:[0,y,W,H-y];g.hd=[0,y-h,W,38];g.list=[0,y-h+38,W,h-38]}
+-    g.free={l:g.fx+14,t:g.bar+12+(el.classList.contains('bn')?32:0)+(k?k.offsetHeight:0),r:W-r-10,b:(PGE.land?H:g.d[1])-8};g.cw=W/5;return g}
++    g.free={l:g.fx+14,t:g.bar+12+(el.classList.contains('bn')?32:0)+(k?k.offsetHeight:0),r:W-r-10,b:(PGE.land?H:g.d[1])-8};g.cw=W/5;
++    // build 382: the panel of Step by step, and the tabs Blocks and Pieces of the group Mine
++    if(PGE.sp){if(PGE.land) g.free.r-=236+(q.sd==='r'?q.w:0);else g.free.b=H-PGE.sp-8}
++    if(pcOn()){var z=g.list;if(PGE.land){g.pc=[z[0],z[1],z[2],PGL.pc?z[3]:58];g.list=[z[0],z[1]+58,z[2],z[3]-58]}else{g.pc=[z[0],z[1],PGL.pc?z[2]:96,z[3]];g.list=[z[0]+96,z[1],z[2]-96,z[3]]}}
++    return g}
+   function pglPut(){var el=PGE.el;if(!el||!PGE.ws) return;var set=function(g){PGL.g=g;[['bar',g.bar],['row',g.row],['x',g.fx],['sx',g.x],['by',g.grid[1]],['cw',g.cw]].forEach(function(k){el.style.setProperty('--g-'+k[0],k[1]+'px')})};
+     // while the keyboard is up the places stay as they were
+     if(!PGL.g||!pgeKb()){set(pglGeo());if($('.cl-k',el)) set(pglGeo())} // the bar of Ask Claude is as wide as the room beside the groups, and that sets how high it is
+@@ -7310,7 +7332,7 @@ try{
+     if(g.gap){el.dataset.gap=1;el.style.setProperty('--c-t',g.gap[0]+'px');el.style.setProperty('--c-r',g.gap[1]+'px')}else delete el.dataset.gap;pglNm();
+     var px=function(q,b){var e=$(q,el);if(e) ['left','top','width','height'].forEach(function(k,i){e.style.setProperty(k,b[i]+'px','important')})};px('.pgl-d',g.d);px('.pgl-hd',g.hd);px('.blocklyToolbox',g.grid);
+     // messages, and the bar of a program that waits for you, stand above the groups or the list, not on them
+-    document.documentElement.style.setProperty('--pge-b',(PGE.land?20:Math.max(20,innerHeight-g.d[1]+10))+'px')}
++    document.documentElement.style.setProperty('--pge-b',(PGE.land?20:Math.max(20,innerHeight-(PGE.sp?g.free.b:g.d[1])+10))+'px')}
+   // sideways beside the hole the name lies on the canvas, as wide as its words, so that the rest of the canvas is free
+   function pglNm(){var el=PGE.el,n=$('.pge-nm',el);if(!PGL.g||PGL.g.cut.m!=='strip'){n.style.width='';return}
+     var x=document.createElement('canvas').getContext('2d'),c=getComputedStyle(n);x.font='700 '+c.fontSize+' '+c.fontFamily;n.style.width=Math.min(220,Math.max(48,Math.ceil(x.measureText(n.value).width)+6))+'px'}
+@@ -7345,12 +7367,12 @@ try{
+     if(e.type==='drag'){var fr=!!e.isStart&&PGL.open&&!!(PGE.dn&&PGE.dn[2]);el.classList.toggle('dr',!!e.isStart);el.classList.toggle('fresh',fr);if(e.isStart) $('.pgl-d span',el).textContent=fr?'Drop here to put it back':PGE.land&&!PGL.open?'Delete':'Drop here to delete';else el.classList.remove('hot')}
+     if(e.type==='viewport_change'&&PGL.sc!==ws.scale){if(PGL.sc) pglPct();PGL.sc=ws.scale}
+     // a tap on a group picks it and opens the list; a tap on the group that is open, its x, Back, Search or Play lets go of it
+-    if(e.type==='toolbox_item_select'){if(e.newItem){ws.getToolbox().getToolboxItems().forEach(function(t,i){if(t.getName&&t.getName()===e.newItem) PGL.cat=i});pglName()}if(!!ws.getToolbox().getSelectedItem()!==PGL.open) pglOpen(!PGL.open)}}
++    if(e.type==='toolbox_item_select'){if(e.newItem){ws.getToolbox().getToolboxItems().forEach(function(t,i){if(t.getName&&t.getName()===e.newItem) PGL.cat=i});pglName()}if(!!ws.getToolbox().getSelectedItem()!==PGL.open) pglOpen(!PGL.open);pcPut()}}
+   function pglName(){var t=PGE.ws.getToolbox().getSelectedItem();if(t) $('.pgl-hd span',PGE.el).textContent=t.getName().trim()}
+   function pglOpen(on,first){var ws=PGE.ws,el=PGE.el;if(!ws||PGL.open===on&&!first) return;var a=pglGeo().free,tb=ws.getToolbox();PGL.open=on;el.classList.toggle('lst',on);
+     // to pick the group that is picked already would let go of it
+     if(on){var it=tb.getToolboxItems()[PGL.cat];if(!it||tb.getSelectedItem()!==it) tb.selectItemByPosition(PGL.cat);if(!tb.getSelectedItem()) tb.selectItemByPosition(1)}else tb.clearSelection();
+-    pglPut();tb.getFlyout().position();pglName();ws.recordDragTargets();if(first){pglHome();return}
++    pglPut();tb.getFlyout().position();pglName();ws.recordDragTargets();pcPut(true);if(first){pglHome();return}
+     // sideways the program steps aside, so it is never behind the list, and comes back when the list closes
+     var z=PGL.g.free,x=ws.getBlocksBoundingBox().left*ws.scale+ws.scrollX;if(Math.abs(x-a.l)<40||on&&x<z.l) pglMove(function(){ws.scroll(ws.scrollX+z.l-x,ws.scrollY)})}
+   function pglMove(f){var ws=PGE.ws;PGE.sc=Date.now();if(!rmOn()){clearTimeout(PGE.zt);ws.beginCanvasTransition();PGE.zt=setTimeout(function(){ws.endCanvasTransition()},240)}f()}
+@@ -7646,6 +7668,76 @@ try{
+       toast('The yellow cab needs the Excavator controls: two upright sliders and two joysticks.',9000,function(){dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and yellow cab are on Drive. Back in Edit board brings the old board back.',5000)},1);var u=toastEl&&toastEl.querySelector('.t-undo');if(u) u.textContent='Use Excavator';return}
+     if(v) C.cab=v;else delete C.cab;save();syncBoard();feedback('ok')}
+   (function(){var s=$('#lookSeg');if(s) s.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b) cabSet(b.getAttribute('data-cab')||'')})})();
++  /* ---------- build 382 (Azim picked sketches 5 and 6 of mk6-lakaran-setara-mocpilot) ----------
++     Step by step: a paused program gets a Step button beside Go on. Step runs up to the next block and pauses again with the motors at 0; a panel says what was
++     just done, what comes next, what each motor does and what the sensors and variables hold. R.sb = {n blocks that may still begin, nx the block that waits};
++     R.lc and R.ld are the last two blocks that began. Without R.sb a program runs as it always did. */
++  function stGo(){var p=S.play;if(!p||!p.pg||!p.paused) return;var n=p.pg.sb&&p.pg.sb.nx?1:0;pgGoOn();p.pg.sb={n:n,nx:null}}
++  // from the start block: the program begins, and stops before its first block
++  function stFirst(){if(!PGE.ws||S.play) return;pgeSave();pgeRunAs();if(S.play&&S.play.pg&&S.play.seq===PGE.q.id){S.play.pg.sb={n:0,nx:null};pgePaint()}}
++  // a block in words, as it stands on the screen: the channel as its letter, then the name and what is in the boxes
++  function stTx(q){if(!q) return '';var id=PGE.map&&PGE.map[q._n],b=id&&PGE.ws&&PGE.ws.getBlockById(id),o='',was=0,ch=q.c>=0&&C.ch[q.c]&&(!b||b.getField('C')),F=Blockly.FieldLabel;
++    var add=function(t,ed){t=String(t||'').trim();if(!t) return;o+=(o?(ed&&was?', ':' '):'')+t;was=ed};
++    var walk=function(x){x.inputList.forEach(function(i){i.fieldRow.forEach(function(f){if(f.name==='C'&&ch) return;if(f instanceof F) add(f.getText(),0);else if(f.EDITABLE) add(f.getText(),1)});
++      var t=i.type===Blockly.inputs.inputTypes.VALUE&&i.connection&&i.connection.targetBlock();if(t) walk(t)})};
++    if(b) walk(b);else{if(!ch) add(q.t==='wait'?'wait':'a block',0);if(q.p!=null) add(q.p+'%',1);if(q.d) add(q.d+' s',1)}
++    return (ch?stCh(q.c)+'<span>'+tkEsc(C.ch[q.c].name)+' ':'<span>')+tkEsc(o)+'</span>'}
++  function stCh(c){var t=tagOf(c);return '<i class="p3-cc" style="--pc:'+(pcolOf(t)||'#a9b1bd')+'">'+tkEsc(t)+'</i>'}
++  function stEl(){var d=document.createElement('div');d.className='st-p';d.setAttribute('role','region');d.setAttribute('aria-label','Step by step');
++    d.innerHTML='<div class="st-h"><p>Just done</p><button type="button" class="st-go" data-a="pa">'+pgeI('play')+'Go on</button></div><div class="st-t st-d"></div><p>Next</p><div class="st-t st-n"></div><p class="st-l">Motors now</p><div class="st-m"></div><p class="st-l">Values</p><div class="st-v"></div>';return d}
++  function stPaint(sp,n){var el=PGE.el,d=$('.st-p',el),p=S.play;
++    if(!sp||!PGE.ws){if(d||PGE.sp){if(d) d.remove();PGE.sp=0;PGE.sz=null;tiltNative();if(PGE.ws) pglPut()}return}
++    var R=p.pg,w=R.sb&&R.sb.nx,own=Object.keys(p.own||{}).map(Number).filter(isActive).sort(function(a,b){return a-b}),T=function(q,h){var e=$(q,d);if(e._h!==h){e._h=h;e.innerHTML=h}};
++    if(!d){d=stEl();el.appendChild(d);PGE.sp=1;tiltNative()}
++    T('.st-d',stTx(w?R.lc:R.ld)||'<span>Nothing yet</span>');T('.st-n',stTx(w||R.lc)||'<span>Nothing</span>');
++    var k=own.join();if(d._k!==k){d._k=k;$('.st-m',d).innerHTML=own.map(function(c){return '<div class="st-r">'+stCh(c)+'<b>'+tkEsc(C.ch[c].name)+'</b><s><u></u></s><em></em></div>'}).join('')||'<div class="st-r"><b>No motor in this program</b></div>'}
++    [].forEach.call(d.querySelectorAll('.st-m em'),function(e,i){var v=Math.round(p.paused?0:rt.t[own[i]])||0;if(p.paused&&tkLight(own[i])) v=Math.round(rt.t[own[i]])||0;if(e._v===v) return;e._v=v;e.textContent=v+'%';e.classList.toggle('on',!!v);e.previousSibling.firstChild.style.width=Math.min(100,Math.abs(v))+'%'});
++    var c=pgeChips(),t=n&&n.s!=null?n.s:Math.max(0,((p.paused||performance.now())-p.start)/1000),g=null,row=function(a,v){return '<span class="pge-c"><i>'+a+'</i>'+v+'</span>'};
++    if(!/<i>Phone</.test(c)&&TILT.has){g=micGrav();if(!PGE.sz) PGE.sz=g;var x=g[0]-PGE.sz[0],y=g[1]-PGE.sz[1];c=row('Phone',x<-PG_TILT?'left':x>PG_TILT?'right':y>PG_TILT?'forward':y<-PG_TILT?'back':'level')+c}
++    T('.st-v',c+row('Time',runSec(t)));
++    // the program keeps the rest of the screen; a block that lights up is moved there
++    var h=PGE.land?1:d.offsetHeight;if(PGE.sp!==h||!PGE.sg){PGE.sp=h;pglPut()}}
++
++  /* Pieces: a row of blocks kept under a name, for every program and every model (store.prefs.pcs). A piece is a small program: {v:1, s:[the row without a
++     start block, the own blocks that it uses]}. They stand in the group Mine, beside its blocks. */
++  function pcRows(b){for(var o=[],r=pgeRead(PGE.ws);b;b=b.getNextBlock()) o.push(r.at[b.id]);return {l:o.filter(Boolean),d:r.pg.s.filter(function(k){return k.h===4})}}
++  function pcPg(r,n){var s=r.l.slice(0,n),need={},got=[],see=function(l){pgEach(l,function(q){if(q.t==='call'&&q.id&&!need[q.id]){need[q.id]=1;r.d.forEach(function(k){if(k.id===q.id){got.push(k);see(k.s)}})}})};see(s);
++    return cleanPg({v:1,s:[{x:10,y:10,s:s}].concat(got.map(function(k,i){return {x:10,y:900*(i+1),h:4,id:k.id,n:k.n,a:k.a,s:k.s}}))})}
++  function pcN(pg){var n=0;pgEach(pg.s[0].s,function(){n++});return n}
++  function pcCt(n){return n+(n===1?' block':' blocks')}
++  function pcPic(pg,box,k,mh){try{pgxPic({v:1,s:[pg.s[0]].concat(pg.s.slice(1))},box);var sv=$('svg.blocklySvg',box),g=[].slice.call(sv.children),q=g[0].getBBox(),w=q.width+8,h=q.height+8;
++      // only the row itself; the own blocks that travel with it are counted in no picture
++      g.slice(1).forEach(function(x){x.remove()});var z=Math.min(k,(box.clientWidth||200)/w,mh?mh/h:9);z=Math.max(z,.3);sv.setAttribute('viewBox',[0,0,w,h].join(' '));sv.setAttribute('width',Math.floor(w*z));sv.setAttribute('height',Math.ceil(h*z))}catch(e){box.textContent='';try{mk6Err('Pieces',String(e&&e.message||e))}catch(_){}}}
++  function pcSave(b){var r=pcRows(b),all=r.l.length,n=all,L=store.prefs.pcs;if(!all) return;if(L.length>=PC_MAX){toast('There are '+PC_MAX+' pieces already. Hold one in Mine to delete it.',4000);return}
++    var s=qSheet('Save as piece','qsd pcs'),bt=function(d,t){return '<button type="button" data-d="'+d+'" aria-label="'+t+'">'+pgeI(d>0?'plus':'minus')+'</button>'};
++    s.in.innerHTML='<input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name" placeholder="Name, such as Dig">'+(all>1?'<p class="pcs-l">How many blocks, from the one you held</p><div class="pgn-v">'+bt(-1,'Fewer')+'<label class="pcs-n"></label>'+bt(1,'More')+'</div>':'')+'<div class="pgi-x pge" aria-hidden="true"></div>';
++    var i=$('input',s.in),bx=$('.pgi-x',s.in),paint=function(){var e=$('.pcs-n',s.in);if(e){e.textContent=n+' of '+all;$('[data-d="-1"]',s.in).disabled=n<2;$('[data-d="1"]',s.in).disabled=n>=all}bx.innerHTML='';pcPic(pcPg(r,n),bx,.7)};
++    s.in.addEventListener('click',function(e){var x=e.target.closest('[data-d]');if(!x) return;n=Math.max(1,Math.min(all,n+ +x.getAttribute('data-d')));feedback('tick');paint()});
++    $('.pgn-ok',s.sh).textContent='Save';i.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter') i.blur()});
++    s.show(function(){var m=qName(i.value);if(!m){s.err('Type a name first.');return}if(L.some(function(x){return x.n.toLowerCase()===m.toLowerCase()})){s.err('There is already one with that name.');return}
++      L.push({id:uid(),n:m,pg:pcPg(r,n)});save();s.close();feedback('ok');PGL.pc=true;pcPut(true);toast('\u201c'+m+'\u201d is in Mine \u203a Pieces, for every model. Hold it there to rename or delete it.',4500)});paint()}
++  function pcAdd(x){var ws=PGE.ws;if(!ws||S.play&&S.play.seq===PGE.q.id) return;if(ws.remainingCapacity()<pgCount(x.pg)){toast('This program is full. Delete a block first.');return}
++    feedback('ok');var E=Blockly.Events,g=E.getGroup();E.setGroup(true);
++    try{var have=qDfs().map(function(d){return d.id}),y=qLow()+34,pg=JSON.parse(JSON.stringify(x.pg)),b;pg.s=pg.s.filter(function(k){return k.h!==4||have.indexOf(k.id)<0});
++      var j=pgeJson(pg).blocks.blocks;j.slice(1).forEach(function(k,i){k.x=10;k.y=y+900*(i+1);Blockly.serialization.blocks.append(k,ws,{recordUndo:true})});
++      j[0].x=10;j[0].y=y;b=Blockly.serialization.blocks.append(j[0],ws,{recordUndo:true});pgeAttach(b,E.getGroup())}
++    finally{E.setGroup(g)}pgeSave()}
++  function pcHold(x){var L=store.prefs.pcs,s=qSheet(x.n,'qsd pcs'),bn=function(i,t,f){var b=document.createElement('button');b.type='button';b.className='btn pcs-b';b.innerHTML=pgeI(i)+'<span></span>';$('span',b).textContent=t;b.addEventListener('click',function(){s.close();f()});s.in.appendChild(b)};
++    bn('pencil','Rename',function(){qNameSheet('Rename piece',x.n,L.map(function(k){return k.n}),function(n){x.n=n;save();pcPut(true)})});
++    bn('trash','Delete',function(){var i=L.indexOf(x);if(i<0) return;L.splice(i,1);save();pcPut(true);undoToast('Piece \u201c'+x.n+'\u201d deleted',function(){store.prefs.pcs.splice(i,0,x);save();pcPut(true)})});s.show(s.close)}
++  function pcOn(){return !!PGE.ws&&PGL.open&&PGL.cat===7}
++  // the two tabs, and the pieces as pictures; again only when something about them changed
++  function pcPut(re){var el=PGE.el;if(!el) return;var d=$('.pc-p',el),on=pcOn(),k;if(on!==!!PGL.pm||re&&on){PGL.pm=on;pglPut();var f=PGE.ws&&PGE.ws.getFlyout();if(f&&f.isVisible()) f.reflow()}
++    el.classList.toggle('pcs',on&&!!PGL.pc);if(!on){if(d) d.remove();return}
++    if(!d){d=document.createElement('div');d.className='pc-p';d.innerHTML='<div class="pc-s" role="tablist"><button type="button" role="tab">Blocks</button><button type="button" role="tab">Pieces</button></div><div class="pc-l"></div>';
++      [].forEach.call(d.querySelectorAll('.pc-s button'),function(b,i){b.addEventListener('click',function(){if(!!PGL.pc===!!i) return;feedback('tick');PGL.pc=!!i;pcPut(true)})});
++      var tm,at,hd=0,off=function(){clearTimeout(tm)},pick=function(e){var c=e.target.closest('.pc-c');return c&&store.prefs.pcs.filter(function(x){return x.id===c.dataset.id})[0]},l=$('.pc-l',d);
++      l.addEventListener('pointerdown',function(e){var x=pick(e);off();hd=0;at=[e.clientX,e.clientY];if(x) tm=setTimeout(function(){hd=1;pgeOwn();pcHold(x)},550)});l.addEventListener('pointermove',function(e){if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10) off()});
++      ['pointerup','pointercancel','scroll'].forEach(function(k){l.addEventListener(k,off)});l.addEventListener('contextmenu',function(e){e.preventDefault()});l.addEventListener('click',function(e){var x=pick(e);off();if(x&&!hd) pcAdd(x)});el.appendChild(d)}
++    var g=PGL.g.pc;['left','top','width','height'].forEach(function(q,i){d.style[q]=g[i]+'px'});[].forEach.call(d.querySelectorAll('.pc-s button'),function(b,i){b.setAttribute('aria-selected',!!PGL.pc===!!i)});
++    var l=$('.pc-l',d);l.hidden=!PGL.pc;k=PGL.pc?[PGE.land,g.join(),C.ch.map(function(c){return c.name}).join('|'),store.prefs.pcs.map(function(x){return x.id+x.n}).join()].join('#'):'';if(!PGL.pc||l._k===k) return;l._k=k;l.innerHTML='';
++    if(!store.prefs.pcs.length){l.innerHTML='<p class="pc-e">Hold a block in your program and tap \u201cSave as piece\u201d. The piece then stands here for every program and model.</p>';return}
++    store.prefs.pcs.forEach(function(x){var b=document.createElement('button'),n=pcN(x.pg);b.type='button';b.className='pc-c';b.dataset.id=x.id;b.setAttribute('aria-label','Add '+x.n+', '+pcCt(n));b.innerHTML='<b><span></span><small>'+(PGE.land?pcCt(n):n)+'</small></b><div class="pgi-x pge" aria-hidden="true"></div>';$('span',b).textContent=x.n;l.appendChild(b);pcPic(x.pg,$('.pgi-x',b),.46,PGE.land?0:l.clientHeight-46)})}
+   /* ---------- Build 251: six new board widgets ----------
+      wn   Winch: hold Wind in / Let out; the rope length is worked out from power x time and the winch stops at both ends
+      dm   Safety hold: motors run only while a finger holds this button; letting go stops them at once
+@@ -8260,7 +8352,7 @@ try{
      if(!q) return 1;
      if(q.h.some(function(o){return o._h})) return 0;
      if(q.t){var t=c3Tc(q.t);if(t==='N') return 0;if(t==='4L') f=(q.t.lo||40)/100}
@@ -45,7 +299,7 @@ index 76f12db..4b93ad9 100644
      return f}
    // channels held at 0 by a handbrake, N or P stop at once, without the ramp
    function dlHeld(c){return dlF(c)===0}
-@@ -8432,7 +8436,7 @@ try{
+@@ -8432,7 +8524,7 @@ try{
      var rng=function(n,a,b,d){q=Math.round(+x[n]);if(x[n]!==undefined&&q>=a&&q<=b&&q!==d) o[n]=q};
      if(k==='mg'){rng('n',2,6,6);rng('rp',10,100,40);if(Array.isArray(x.gf)){var g=[0,1,2,3,4,5].map(function(i){var v=Math.round(+x.gf[i]);return v>=5&&v<=100?v:C3GF[i]});if(g.join()!==C3GF.join()) o.gf=g}}
      else if(k==='ag') rng('rp',10,100,50);
@@ -54,7 +308,7 @@ index 76f12db..4b93ad9 100644
      else if(k==='tn'){q=Math.round(+x.rt*2)/2;if(x.rt!==undefined&&q>=0&&q<=15&&q!==4) o.rt=q}
      else if(k==='sl'){var d=ok(x.d);if(d>=0&&d!==c) o.d=d}
      else if(k==='dd') rng('v',0,1,0);
-@@ -8447,7 +8451,7 @@ try{
+@@ -8447,7 +8539,7 @@ try{
      WSPEC.mg={t:'Manual gears settings',f:[{k:'n',l:'Gears',ch:[2,3,4,5,6],only:true,def:6}].concat(gf,[P('rp','Power in reverse',40),F_SK3,F_CL,I('With pedals, a slider or a stick on the same channel, the gear sets how much of its power reaches the motor, and R turns it round. Alone, the gear runs the motor itself.')])};
      WSPEC.ag={t:'Auto gears settings',f:[P('rp','Power in reverse',50),F_SK3,F_CL,I('D drives forward, R backward, N and P hold the motor still. With pedals, a slider or a stick on the same channel they set the way it drives; alone, D runs the motor itself.')]};
      WSPEC.hk={t:'Handbrake settings',f:[F_SK3,F_CL,I('Pull it up and this channel stays at 0, whatever the other controls ask. Push it down to drive again.')]};
@@ -63,7 +317,7 @@ index 76f12db..4b93ad9 100644
      WSPEC.tn={t:'Train control settings',f:[F_INV,F_CAP,{k:'rt',l:'From 0 to full speed',u:'s',min:0,max:15,st:.5,ch:[0,2,4,8],def:4},F_SK3,F_CL,I('Eight notches. The train glides to the speed of each notch. F and R change only at 0.')]};
      WSPEC.sl={t:'Turn stalk settings',f:[F_SK3,F_CL,I('Push the stalk up for right and down for left, or tap an arrow. The same again switches it off.')]};
      WSPEC.dd={t:'Speed display settings',f:[{k:'v',l:'Shows',ch:[0,1],lab:['Speed and gear','Lights and time'],only:true,def:0}]};
-@@ -8958,7 +8962,7 @@ try{
+@@ -8958,7 +9050,7 @@ try{
      var ov=chMk('div','','chpop-ov');ov.id='chPop';
      var bx=chMk('div','','chpop');bx.setAttribute('role','dialog');bx.setAttribute('aria-label','Change channel');ov.appendChild(bx);
      var rk=k0||R[0].k, slots=activeSlots(), c0=chGet(it,rk), hub=c0>=0?Math.floor(c0/PER):(slots[0]||0);
@@ -72,7 +326,7 @@ index 76f12db..4b93ad9 100644
      var close=function(){ov.remove()};
      function paint(){
        bx.innerHTML='';
-@@ -9000,7 +9004,7 @@ try{
+@@ -9000,7 +9092,7 @@ try{
      var ov=chMk('div','','gedit');ov.id='chList';
      var bx=chMk('div','','gbox chl');ov.appendChild(bx);
      var slots=activeSlots(), cur=chGet(it,rk), hub=cur>=0?Math.floor(cur/PER):(slots[0]||0);
@@ -81,7 +335,16 @@ index 76f12db..4b93ad9 100644
      function paint(){
        bx.innerHTML='';
        var h=chMk('h3');h.appendChild(chMk('span','Channels'));if(R.length>1||role.l!=='Channel'){h.appendChild(document.createTextNode(' · '));h.appendChild(chMk('span',role.l))}bx.appendChild(h);
-@@ -15043,6 +15047,94 @@ return API;
+@@ -11062,7 +11154,7 @@ try{
+     wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
+     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
+   bdSetKind('s');
+-  if(/[?&]mk6test\b/.test(location.search)) window.__t={vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
++  if(/[?&]mk6test\b/.test(location.search)) window.__t={pc:{save:pcSave,add:pcAdd},vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
+   // build 324: hub type helpers for the C1 tests
+   if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
+   // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
+@@ -15043,6 +15135,94 @@ return API;
      document.addEventListener('pointerup',function(e){var o=d[e.pointerId];delete d[e.pointerId];if(!o||Date.now()-o.at>o.ms||Math.hypot(e.clientX-o.x,e.clientY-o.y)>14||!o.t.isConnected||o.t.disabled) return;
        eat=Date.now();eatT=o.t;(o.e.isConnected?o.e:o.t).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
      document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-eat<400&&eatT&&eatT.contains(e.target)){e.stopPropagation();e.preventDefault()}},true)})();
@@ -176,16 +439,17 @@ index 76f12db..4b93ad9 100644
    /* ---------- build 380: the control picker (approved sketch mk6-lakaran-setara-mocpilot 1): a page of its own in place of the panel with three half-seen
       cards. The list, a large preview, the looks, the size, the colour and the channel. It works the old panel's own buttons (#bdT.., #bdAdd) and fields,
       so every kind of widget is made by the same code as before. ---------- */
-@@ -15117,6 +15209,7 @@ return API;
+@@ -15117,6 +15297,8 @@ return API;
    // ---- What's new, version and update check ----
    // the last 10 builds; older notes are on the GitHub releases page
    var CHANGES=[
++    {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
 +    {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
      {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
      {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
      {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
 diff --git a/app/src/main/assets/index.html b/app/src/main/assets/index.html
-index ed75fb9..0050bd9 100644
+index ed75fb9..02f86e8 100644
 --- a/app/src/main/assets/index.html
 +++ b/app/src/main/assets/index.html
 @@ -2160,7 +2160,7 @@ main .card > h2 + *{margin-top:10px}
@@ -197,7 +461,40 @@ index ed75fb9..0050bd9 100644
  .kid-dlg{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:12px;background:rgba(6,8,11,.75);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
  .kid-in{width:min(340px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:22px;background:linear-gradient(180deg,#1d222b,#12151b);border:1px solid rgba(155,108,240,.45);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#e8e8ea}
  .kid-h{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;margin-bottom:8px}
-@@ -2849,9 +2849,9 @@ html.kid[data-v=drive]:not(.dash) .kid-badge i{display:none}
+@@ -2679,6 +2679,32 @@ html[data-ui=light] .pge-top .pge-ib{background:none;border-color:var(--ln);colo
+ html[data-ui=light] .pge.flt .pge-foot{background:#FBE3E1;border-color:#EDBDB9;color:#7A1C16}
+ html[data-ui=light] .pgl .blocklyToolboxCategoryLabel{color:var(--tx)!important}
+ html[data-ui=light] .pge.dr.hot:not(.fresh) .pgl-d{background:#D93F3E}
++/* build 382 · step by step and pieces, from the approved sketches mk6-lakaran-setara-mocpilot 5 and 6. js/03bk-step382.js */
++.pge .pge-st{color:#ffd84a;box-shadow:inset 0 0 0 2px #ffc400}.pge .pge-st .ic{fill:none;stroke-width:2.2}.pge:not(.land).pz .pge-pa:not(.pge-st),.pge[data-cut=strip].pz .pge-pa:not(.pge-st){display:none}
++.pge.land:not([data-cut=strip]).pz .pge-st{order:1}.pge.land:not([data-cut=strip]).pz .pge-pa:not(.pge-st){order:2}.pge.land:not([data-cut=strip]).pz .pge-run{order:3}
++.st-p{position:absolute;z-index:77;box-sizing:border-box;background:var(--bar);color:var(--tx);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;font:600 14px/20px var(--f-body)}.st-p::-webkit-scrollbar{display:none}
++.pge.land .st-p{right:0;top:var(--g-bar);bottom:0;width:236px;border-left:1px solid var(--ln);padding:8px 14px}.pge:not(.land) .st-p{left:0;right:0;bottom:0;max-height:52vh;border-top:1px solid var(--ln);padding:10px 16px 14px}
++.pge.land[data-cut=strip] .st-p{top:56px;border-top:1px solid var(--ln)}.pge[data-cut=strip][data-sd=r] .st-p{right:var(--c-sw)}
++.st-p p{margin:0 0 2px;font:600 13px/18px var(--f-body);color:var(--mu)}.st-p .st-l{border-top:1px solid var(--ln);padding-top:7px;margin-top:4px}
++.st-h{display:flex;align-items:center;justify-content:space-between}.st-go{position:relative;display:flex;align-items:center;gap:7px;height:32px;margin:-4px 0;padding:0 12px;border:0;border-radius:10px;background:none;box-shadow:inset 0 0 0 1px var(--ln);color:var(--tx);font:700 14px var(--f-body)}.st-go::after{content:"";position:absolute;top:-8px;right:-6px;bottom:-8px;left:-6px}.pge .st-go .ic{width:15px;height:15px;fill:currentColor}
++.pge.land:not([data-cut=strip]) .st-go,.pge:not(.pz) .st-go{visibility:hidden}
++.st-t{display:flex;align-items:center;gap:9px;min-height:26px;margin-bottom:4px;color:var(--mu);font-size:14px;line-height:18px}.st-t span{min-width:0;overflow-wrap:anywhere}.st-n{color:var(--tx);font-weight:700}
++.st-p .p3-cc{flex:none;min-width:22px;height:22px;box-sizing:border-box;padding:0 4px;display:inline-grid;place-items:center;border:1.5px solid var(--pc);border-radius:6px;color:var(--pc);background:#0d1118;font:700 12px var(--f-mono);font-style:normal}
++.st-r{display:flex;align-items:center;gap:8px;min-height:26px}.st-r b{flex:1;min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-r s{flex:none;width:64px;height:6px;border-radius:3px;background:#2b323d;overflow:hidden}.st-r u{display:block;height:100%;width:0;background:#1D9E75;border-radius:3px}.st-r em{flex:none;width:44px;text-align:right;font:700 13px var(--f-mono);color:var(--mu)}.st-r em.on{color:#ffd84a}
++.st-v .pge-c{display:flex;justify-content:space-between;gap:10px;min-height:25px;font:700 14px/18px var(--f-mono);color:#ffd84a;white-space:normal;text-align:right}.st-v .pge-c i{font:600 13.5px/18px var(--f-body);color:var(--tx);text-align:left}.st-v .pge-c.y,.st-v .pge-c.y i{color:var(--ok)}.st-v .pge-c.no{color:var(--no)}
++html[data-ui=light] .st-r s{background:#CBD2DA}html[data-ui=light] :is(.st-v .pge-c:not(.y):not(.no),.st-r em.on,.pge .pge-st){color:#7A5600}html[data-ui=light] .st-v .pge-c i{color:var(--tx)!important}
++.pge.pcs .blocklyToolboxFlyout{display:none!important}
++.pc-p{position:absolute;z-index:75;box-sizing:border-box;display:flex;gap:8px;padding:8px 10px;background:var(--pan);transition:opacity .16s ease-out}.pge.land .pc-p{flex-direction:column;border-right:1px solid var(--ln)}.pge.dr .pc-p{opacity:0;pointer-events:none}
++.pc-s{display:flex;gap:6px;flex:none}.pge.land .pc-s{height:44px}.pge:not(.land) .pc-s{flex-direction:column;width:78px}
++.pc-s button{flex:1;min-width:0;border:1px solid var(--ln);border-radius:12px;background:#20262f;color:var(--tx);font:700 14px var(--f-body);padding:0}.pc-s button[aria-selected=true]{border-color:#ffc400;background:#2e2a17;color:#ffd84a}
++.pc-l{flex:1;min-width:0;min-height:0;display:flex;gap:8px;scrollbar-width:none;overscroll-behavior:contain}.pc-l[hidden]{display:none}.pc-l::-webkit-scrollbar{display:none}.pge.land .pc-l{flex-direction:column;overflow-y:auto;touch-action:pan-y}.pge:not(.land) .pc-l{overflow-x:auto;touch-action:pan-x}
++.pc-c{flex:none;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;padding:8px 10px;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(180deg,#20262f,#171b22);color:var(--tx);text-align:left;overflow:hidden}.pge:not(.land) .pc-c{width:calc(50% - 4px)}.pc-c:active{border-color:#ffc400}
++.pc-c>b{display:flex;align-items:baseline;gap:8px;font:700 15px/20px var(--f-body);white-space:nowrap}.pc-c>b span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pc-c>b small{flex:none;font:500 13px/20px var(--f-body);color:var(--mu)}
++.pc-c .pgi-x.pge{margin:0;padding:0;border:0;border-radius:0;background:none;overflow:hidden;pointer-events:none}
++.pc-e{margin:0;padding:6px 4px;font:500 13.5px/20px var(--f-body);color:var(--mu)}
++html[data-ui=light] .pc-s button{background:#fff}html[data-ui=light] .pc-s button[aria-selected=true]{background:#FFF1C2;color:#6A4A00}html[data-ui=light] .pc-c{background:#fff}html[data-ui=light] .pc-c .pgi-x.pge{background:none}
++.pcs-l{margin:0 2px 4px;font:500 14px/20px var(--f-body)}.pcs .pgn-v button:disabled{opacity:.4}.pcs .pgi-x.pge{max-height:30vh;overflow:auto}.pcs-b{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:10px;padding:0 16px}.pcs-b .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
++@media(orientation:landscape) and (max-height:520px){.pk-sh.pcs{max-height:94vh}.pcs .pgi-x.pge{max-height:70px}}
+ /* number sheet */
+ .pgn-v{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin:4px 0 14px}
+ .pgn-v button{height:56px;border-radius:16px;border:1px solid #343a43;background:#1d2229;color:#ffd84a;display:grid;place-items:center;padding:0}
+@@ -2849,9 +2875,9 @@ html.kid[data-v=drive]:not(.dash) .kid-badge i{display:none}
  
  /* build 206 · audit fixes */
  html.dash-l #dashBar .db-bi{width:20px;height:20px;flex:none}
@@ -210,7 +507,7 @@ index ed75fb9..0050bd9 100644
  html:not(.dash-l) #dashBar .db-bi{display:none}
  html.dash-l #dashBar > #dbEdit.db-txt{width:auto;padding:0 14px!important}html.dash-l #dashBar > #dbEdit.db-txt > .db-bi{display:none}html.dash-l #dashBar > #dbEdit.db-txt > .db-bl{position:static;width:auto;height:auto;clip:auto}
  html.dash-l #dbModel{min-width:130px!important}
-@@ -4371,6 +4371,29 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4371,6 +4397,29 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
  .p3-li{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:96px;border-radius:14px;border:1px solid var(--pe);background:#0d1014;color:#e8e8ea!important;padding:6px 2px;font-size:12.5px;line-height:1.15}.p3-li b{font-weight:700;overflow-wrap:anywhere}.p3-li small{display:block;color:#a9b1bd;font-weight:500;font-size:12px}.p3-li .p3-t{width:100%;height:58px;padding:0 6px}.p3-li[aria-pressed=true]{border:2px solid #ffc400;color:#ffd84a!important}}
  @media (orientation:portrait) and (max-width:340px){.p3-c i{width:22px;height:22px}.p3-c{width:30px}.p3-fs{flex:1 1 100px}.p3-fc{flex:0 0 150px}.p3-op{gap:8px 10px}.p3-sg{gap:4px}.p3-k{font-size:12px}}
  @media (prefers-reduced-motion:reduce){.c3kn,.c3arm,.c3ball,.c3rod,.c3fd,.c3sh,.c3ped,.c3lit,.p3-im{transition:none}}
@@ -240,7 +537,7 @@ index ed75fb9..0050bd9 100644
  </style>
  </head>
  <body>
-@@ -4777,6 +4800,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4777,6 +4826,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
          <button class="btn v2-dbkeep db-mic" id="dbMic" type="button" aria-pressed="false" aria-label="Voice command" hidden><svg class="db-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
          <button class="btn" id="dbEdit" type="button" aria-pressed="false" aria-label="Edit board"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span class="db-bl">Edit</span></button>
          <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (programs)"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span class="db-bl">Blocks</span></button>
@@ -248,7 +545,7 @@ index ed75fb9..0050bd9 100644
          <button class="btn" id="dbAdd" type="button" aria-pressed="false" aria-label="Add widget" hidden>+ Add</button>
          <button class="btn" id="dbTpl" type="button" aria-label="Layout templates" hidden>Template</button>
          <button class="btn" id="dbTidy" type="button" aria-label="Tidy up widgets" hidden>Tidy</button>
-@@ -4901,7 +4925,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4901,7 +4951,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
          <p class="note">Touch and hold the joystick with one thumb. Up and down drives. Tilt the phone left or right like a steering wheel to steer. It works with the left joystick, or the first joystick on the Board. Hold the phone upright or sideways, not flat.</p>
        </section>
  
@@ -258,10 +555,31 @@ index ed75fb9..0050bd9 100644
          <h2>Programs</h2>
          <div class="sq-hd"><b>Your programs</b><small id="sqCount"></small></div>
 diff --git a/app/src/main/js/01-core-models.js b/app/src/main/js/01-core-models.js
-index 16d03e7..26c91af 100644
+index 16d03e7..422519d 100644
 --- a/app/src/main/js/01-core-models.js
 +++ b/app/src/main/js/01-core-models.js
-@@ -879,6 +879,8 @@ try{
+@@ -580,7 +580,10 @@ try{
+       if(!th) return;
+       // a safety net: far too many steps at one moment go on a little later, so the screen never freezes
+       if(++ops+R.xo>4000){R.th.forEach(function(q){if(!q.kids&&q.at<=T+E) q.at=T+0.05*R.sp});return}
+-      pgOp(R,th,now)}}
++      if(pgOp(R,th,now)) return}}
++  // build 382, step by step: true = this block waits for Step (see 03bk-step382.js)
++  function pgAt(R,th,q){if(th.pn!=null||(q.s&&!/^if/.test(q.t))||(q.t==='until'&&th.uq===q)) return false;
++    var b=R.sb;if(b){if(!(b.n>0)){b.nx=q;return true}b.n--;b.nx=null}R.ld=R.lc;R.lc=q;return false}
+   function pgOp(R,th,now){var f=th.st[th.st.length-1],q;R.cur=th;R.xt=th.at;
+     if(!f){R.th.splice(R.th.indexOf(th),1);
+       if(th.wh&&!th.up) th.wh.busy=false;
+@@ -594,6 +597,8 @@ try{
+       if(f.k==='rep'&&++f.n<f.of){f.i=0;return}
+       if(f.k==='prog') pgEnd(R,f.wh);
+       th.st.pop();return}
++    // build 382: step by step, the block that is about to begin waits here
++    if(pgAt(R,th,f.l[f.i])) return true;
+     q=f.l[f.i++];R.hot[pgNo(th,q)]=now||0;
+     if(q.t==='run'||q.t==='light'){if(q.m===3) delete R.act[q.c];else R.act[q.c]={p:q.p,e:q.e,m:q.m,d:q.d,k:q.k,t0:th.at,t1:th.at+q.d,th:th};th.at+=q.d;th.leaf=q}
+     else if(q.t==='wait'){th.at+=q.d;th.leaf=q}
+@@ -879,6 +884,8 @@ try{
        if(out.length>n0){
          var it0=out[out.length-1], g1=cleanG(x.g,it0.k,48,24,it0.k==='i'?it0.hz:it0.v);
          if(x.h===2&&it0.k!=='d') it0.h=2;
@@ -270,6 +588,38 @@ index 16d03e7..26c91af 100644
          // build 380: the look (1 steel, 2 yellow cab, 3 carbon), its colour, and the size on the upright board
          if(C3K[it0.k]||C3S[it0.k]){if([1,2,3].indexOf(x.sk)>=0&&!(C3K[it0.k]&&x.sk===1)&&it0.k!=='dd') it0.sk=x.sk;if([1,2,3,4,5].indexOf(x.cl)>=0&&it0.k!=='dd'&&c3On(it0)) it0.cl=x.cl;if((x.sz===1||x.sz===3)&&c3On(it0)) it0.sz=x.sz}
          if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
+@@ -1095,7 +1102,7 @@ try{
+         if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
+       if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
+       if(n) r[k]={b:b,a:a}});return r}
+-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{my3:cleanMy3(p.my3),practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
++  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{my3:cleanMy3(p.my3),practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),pcs:cleanPcs(p.pcs),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
+     // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
+     hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
+   /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
+@@ -1104,6 +1111,9 @@ try{
+      vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
+      fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
+      wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
++  // build 382: saved pieces of a program, for every model
++  var PC_MAX=40;
++  function cleanPcs(l){var o=[];(Array.isArray(l)?l:[]).slice(0,40).forEach(function(x){var n=x&&qName(x.n),p=n&&cleanPg(x.pg);if(p&&p.s.length&&!p.s[0].h&&p.s[0].s&&p.s[0].s.length) o.push({id:typeof x.id==='string'&&/^[\w-]{1,40}$/.test(x.id)?x.id:uid(),n:n,pg:p})});return o}
+   function prefs294(p,o){
+     var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=false;
+     var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;
+diff --git a/app/src/main/js/01b-wake.js b/app/src/main/js/01b-wake.js
+index ac0e8d1..774c957 100644
+--- a/app/src/main/js/01b-wake.js
++++ b/app/src/main/js/01b-wake.js
+@@ -29,7 +29,7 @@
+     // a LEGO motor turning by degrees stops on the way; Go on turns only what is left
+     R.turns.forEach(function(t){if(t.st) pgTurnAsk(t,0);if(t.st!==2) t.p0=null;t.st=0;t.on=0;t.a.p=0});
+     pgHold(p,now);last=null;paintRec();return true}
+-  function pgGoOn(){var p=S.play;if(!p||!p.pg||!p.paused) return false;var now=performance.now(),R=p.pg,d=now-p.paused,inf=null;
++  function pgGoOn(){var p=S.play;if(!p||!p.pg||!p.paused) return false;var now=performance.now(),R=p.pg,d=now-p.paused,inf=null;R.sb=null;
+     p.start+=d;Object.keys(R.hot).forEach(function(k){R.hot[k]+=d});p.paused=0;p.seen=now;R.tw=0;
+     R.turns=R.turns.filter(function(t){if(t.p0==null) return true;
+       if(!inf) try{inf=JSON.parse(NB.hubInfo()||'[]')}catch(_){inf=[]}
 diff --git a/app/src/main/js/02-channels-timelines.js b/app/src/main/js/02-channels-timelines.js
 index 491c819..549e801 100644
 --- a/app/src/main/js/02-channels-timelines.js
@@ -292,6 +642,222 @@ index 491c819..549e801 100644
        var d=goal-rt.o[i];
        rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;
        var o=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-o:o)||0;
+diff --git a/app/src/main/js/03-sticks-settings-link.js b/app/src/main/js/03-sticks-settings-link.js
+index 7d98915..be49e16 100644
+--- a/app/src/main/js/03-sticks-settings-link.js
++++ b/app/src/main/js/03-sticks-settings-link.js
+@@ -8,7 +8,7 @@
+     SHK.p=SHK.p.filter(function(t){return n-t<1000});if(!SHK.p.length||n-SHK.p[SHK.p.length-1]>=90) SHK.p.push(n);if(SHK.p.length>=3){SHK.on=n;SHK.p=[n]}}
+   function qShaken(){return !!SHK.on&&performance.now()-SHK.on<400}
+   function gyroAny(){return !!(C.board&&C.board.some(function(o){return o.k==='st'&&o.gy}))}
+-  function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&PGE.see&&PGE.see.tilt)))}catch(e){}} }
++  function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&(PGE.sp||PGE.see&&PGE.see.tilt))))}catch(e){}} }
+   /* Build 368 (Azim: "lock page tilt steering tidak berfungsi. Dashboard landscape ambil alih bila phone diputar"): while the Tilt steering
+      page is in view the screen stays upright, and it is given back to the phone as soon as the page is left. Only this page, and nothing
+      else: 367 also held the screen while a stick was touched and while a program ran, and was wrong about which way the phone lay.
+@@ -659,6 +659,7 @@
+     if(el<0){for(i=0;i<NMAX;i++) pgOut(p,i,0);return}
+     var T=el/1000*R.sp;pgStep(R,T,now);
+     if(R.why){progLost(R.why,false,R.whyN);return}
++    if(R.sb&&R.sb.nx){pgPause();return}
+     if(R.turns.length&&(why=pgTurns(R,T,now))){progLost(why,false,R.bad);return}
+     if(R.done&&T>=R.end-1e-9){stopPlay(p.fr?'own':true,['ok']);if(window.mk6PadEv) window.mk6PadEv('seq');return}
+     for(i=0;i<NMAX;i++) pgOut(p,i,isActive(i)&&!pgHeld(R,i)?pgVal(R,i,T):0);
+@@ -693,7 +694,7 @@
+   document.addEventListener('visibilitychange',function(){if(document.hidden&&S.play&&S.play.pg){stopPlay(true,['fault','you left the app']);if(PGE.el) pgePaint()}});
+   // what the running program is doing, for its tile and the editor: {t text, ids blocks, f 0..1 or -1}
+   function progNow(name){var p=S.play;if(!p||!p.pg) return null;var now=p.paused||performance.now(),el=now-p.start;
+-    if(p.paused) return {t:'Paused',z:1,ids:el<0?[]:pgNow(p.pg,el/1000*p.pg.sp,now).ids,f:p.rec.dur?Math.max(0,Math.min(1,el/p.rec.dur)):-1,s:Math.max(0,el/1000)};
++    if(p.paused) return {t:'Paused',z:1,ids:p.pg.sb&&p.pg.sb.nx?[p.pg.sb.nx._n]:el<0?[]:pgNow(p.pg,el/1000*p.pg.sp,now).ids,f:p.rec.dur?Math.max(0,Math.min(1,el/p.rec.dur)):-1,s:Math.max(0,el/1000)};
+     if(el<0) return {t:'Starts in '+Math.ceil(-el/1000)+' s',ids:[],f:-1,w:1};
+     var n=pgNow(p.pg,el/1000*p.pg.sp,now),t=n.on.length===1&&name?tagOf(n.on[0])+' '+C.ch[n.on[0]].name:n.on.slice(0,3).map(tagOf).join(' + ')+(n.on.length>3?' +'+(n.on.length-3):'');
+     return {t:(n.tap?'Waiting for your tap':n.ask?'Waiting for your answer':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
+diff --git a/app/src/main/js/03b-programs.js b/app/src/main/js/03b-programs.js
+index 3738b83..a4d9665 100644
+--- a/app/src/main/js/03b-programs.js
++++ b/app/src/main/js/03b-programs.js
+@@ -200,6 +200,11 @@
+     sen('p_cnt','hash',function(r){r.appendField('count reaches').appendField(CN(5,1),'V')});
+     qDefs({B:B,icon:icon,paint:paint,chain:chain,ch:ch,drop:drop,own:own,Num:Num,Txt:Txt,PP:PP});
+     Object.keys(B.Blocks).forEach(function(k){if(PGFOLD.test(k)) B.Blocks[k].toString=pgeFoldStr});
++    // build 382: from the start block one block at a time; and a row of blocks kept as a piece
++    B.ContextMenuRegistry.registry.register({id:'pgs',weight:.05,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Run step by step'},
++      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||b.type!=='p_start'?'hidden':!b.getNextBlock()||S.play||S.rec||S.estop||CL.q?'disabled':'enabled'},callback:stFirst});
++    B.ContextMenuRegistry.registry.register({id:'pgp',weight:2.2,scopeType:B.ContextMenuRegistry.ScopeType.BLOCK,displayText:function(){return 'Save as piece'},
++      preconditionFn:function(s){var b=s.block;return !b||b.isInFlyout||!b.previousConnection?'hidden':'enabled'},callback:function(s){pgeOwn();pcSave(s.block)}});
+     var S={};Object.keys(PGK).forEach(function(k){S['k_'+k]={colourPrimary:PGK[k]}});
+     PGE.theme=B.Theme.defineTheme('mk6pg',{base:B.Themes.Zelos,blockStyles:S,startHats:false,fontStyle:{family:'"IBM Plex Sans",sans-serif',weight:'700',size:12.5},
+       componentStyles:{workspaceBackgroundColour:'#10141a',toolboxBackgroundColour:'#171b22',flyoutBackgroundColour:'#161b22',flyoutOpacity:1,scrollbarColour:'#4a5363'}});
+@@ -307,7 +312,7 @@
+     nm.addEventListener('input',function(){PGE.q.name=nm.value.slice(0,24)});nm.addEventListener('change',function(){save();syncSeq()});
+     nm.addEventListener('keydown',function(e){if(e.key==='Enter') nm.blur()});nm.addEventListener('blur',function(){setTimeout(pgeSize,300)});
+     el.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');feedback('tap');
+-      if(a==='back') pgeClose();else if(a==='run') pgeRun();else if(a==='pa'){noteInput();pgPauseTog();pgePaint();pgtPaint()}else if(PGE.ws) PGE.ws.undo(a==='redo')});
++      if(a==='back') pgeClose();else if(a==='run') pgeRun();else if(a==='pa'){noteInput();pgPauseTog();pgePaint();pgtPaint()}else if(a==='st'){noteInput();stGo();pgePaint();pgtPaint()}else if(PGE.ws) PGE.ws.undo(a==='redo')});
+     window.addEventListener('resize',pgeSize);['pointerdown','mousedown','mouseup','click'].forEach(function(k){window.addEventListener(k,pgeRest,true)});
+     // where the finger is: a tap on a block's row opens the nearest box, a tap on a block in the list adds it to the program
+     el.addEventListener('pointerdown',function(e){PGE.dn=[e.clientX,e.clientY,!!(e.target.closest&&e.target.closest('.blocklyFlyout'))];PGE.touch=Date.now();PGE.tap=0;
+@@ -504,22 +509,22 @@
+     var has=pgHas(q),l=has&&!on?pgLen(pgOf(q),{_sp:q.speed||1}):null,s=l?l.s/(q.speed||1):0;
+     // build 357: paused, and how the last run of these same blocks ended when it was not the end or your own Stop
+     var pz=on&&!!S.play.paused,lr=!on&&has&&!S.estop?runLast(q.id):null;if(lr&&(lr.k!=='fault'||lr.sg!==runSig(pgOf(q)))) lr=null;
+-    var vc=!S.estop&&!!qVaChips(),t=on&&!pz&&!S.play.test&&vc?'<b>Running</b>':pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first: tap Play':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
++    var sp=on&&(pz||!!S.play.pg.sb),vc=!S.estop&&!sp&&!!qVaChips(),t=on&&!pz&&!S.play.test&&vc?'<b>Running</b>':pz?'<b>Paused</b> \u00b7 '+runSec(n?n.s:0)+' in, motors at 0':lr?'<b class="bad">'+(lr.no?'Did not start':'Stopped after '+runSec(lr.s))+'</b> \u00b7 '+tkEsc(lr.w):on&&S.play.test?'<b>Testing</b> \u00b7 '+tkEsc(S.play.test.t):on?'<b>Running</b> \u00b7 '+tkEsc(n?n.t:'')+(n&&n.rep?', repeat '+n.rep[0]+' of '+n.rep[1]:''):S.estop?'E-Stop is on':!has?'Add a block under \u201cwhen tapped\u201d':l.w==='end'?'Runs until a block ends it':l.w==='when'?'Listens until you tap Stop':l.inf?'Runs until you tap Stop':l.v?(l.w==='tap'?'Waits for your tap':l.w==='rnd'?'A different time each run':l.w==='answer'?'Waits for your answer':l.w==='model'?'Measure your model first: tap Play':'How long it takes depends on the '+(l.w||'sensor')):'Takes '+(s<60?String(r1(s)):fmtTime(s*1000))+(s<60?' s':'');
+     var of=on||S.estop?0:pgOffs(pgOf(q)),ch=has&&!S.estop?pgeChips():'';if(of){if(ch) ch+='<span class="pge-c"><i>Off</i>'+of+'</span>';else t+=' \u00b7 '+of+(of>1?' blocks off':' block off')}
+-    var dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,pz,t,ch,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
+-    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('flt',!!lr);el.classList.toggle('va',vc);fdSoon();
++    var dis=!on&&(!has||S.estop||!!S.play||!!S.rec),k=[on,pz,sp,t,ch,dis,ws?1:0,ws&&ws.getUndoStack().length>0,ws&&ws.getRedoStack().length>0].join('|');
++    if(k!==PGE.key){PGE.key=k;el.classList.toggle('on',on);el.classList.toggle('pz',pz);el.classList.toggle('sp',sp);$('.pge-st',el).hidden=!pz;el.classList.toggle('flt',!!lr);el.classList.toggle('va',vc);fdSoon();
+       var r=$('.pge-run',el);if(r._on!==on){r._on=on;r.innerHTML=pgeI(on?'square':'play')+(on?'<span class="b7-vh">Stop</span>':'Play');r.setAttribute('aria-label',on?'Stop':'Play');r.classList.toggle('stop',on)}r.disabled=dis;
+       var pa=$('.pge-pa',el);if(pa.hidden===on) pa.hidden=!on;if(on&&pa._z!==pz){pa._z=pz;pa.innerHTML=pgeI(pz?'play':'pause')+(pz?'Go on':'Pause')}
+       pglInfo(t,ch,on,pz,lr);
+       $('[data-a=undo]',el).disabled=!(ws&&ws.getUndoStack().length);$('[data-a=redo]',el).disabled=!(ws&&ws.getRedoStack().length)}
+-    if(!ws) return;
++    stPaint(sp,n);if(!ws) return;
+     // the block it stopped on keeps a red edge until something changes
+     if(lr&&PGE.ran!==lr.at){PGE.ran=lr.at;if(!PGE.bad&&lr.n!=null&&PGE.ids[lr.n]&&ws.getBlockById(PGE.ids[lr.n])){PGE.bad=PGE.ids[lr.n];pgeMark()}}
+     // light up what runs now; if the blocks were changed since it started, the old numbers no longer fit and nothing lights up
+     if(on&&PGE.R!==S.play.pg){PGE.R=S.play.pg;PGE.map=S.play.test?S.play.test.ids:JSON.stringify(pgOf(q))===PGE.R.sig?PGE.ids.slice():[]}
+     var lit=on?n.ids.map(function(i){var b=PGE.map[i]&&ws.getBlockById(PGE.map[i]);return b?pgeVis(b).id:''}).filter(function(x,i,l){return x&&l.indexOf(x)===i}):[];if(!on) PGE.R=null;
+     if(lit.join()!==PGE.lit.join()){PGE.lit.concat(lit).forEach(function(id){var b=ws.getBlockById(id);if(b) b.getSvgRoot().classList.toggle('now',lit.indexOf(id)>=0)});PGE.lit=lit;
+-      var nw=Date.now();if(lit.length&&nw-(PGE.touch||0)>2500&&nw-(PGE.sc||0)>500){PGE.sc=nw;pgeShow(ws.getBlockById(lit[0]))}}}
++      var nw=Date.now();if(lit.length&&(pz||nw-(PGE.touch||0)>2500&&nw-(PGE.sc||0)>500)){PGE.sc=nw;pgeShow(ws.getBlockById(lit[0]))}}}
+ 
+   // ---- the two sheets behind the boxes ----
+   // build 349: a sheet opens as the finger lifts; the phone then sends the rest of that same tap (mouse down, click) to whatever
+diff --git a/app/src/main/js/03bi-layout375.js b/app/src/main/js/03bi-layout375.js
+index 4f0cdcc..11ddebc 100644
+--- a/app/src/main/js/03bi-layout375.js
++++ b/app/src/main/js/03bi-layout375.js
+@@ -5,12 +5,12 @@
+      are the place to throw it away. */
+   var PGL={open:false,cat:1};
+   function pglI(k){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+{x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',fit:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect width="10" height="8" x="7" y="8" rx="1"/>',
+-    bin:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'}[k]+'</svg>'}
++    step:'<path d="M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/><path d="M3 4v16"/>',bin:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'}[k]+'</svg>'}
+   function pglHtml(){var ib=function(a,l,i){return '<button type="button" class="pge-ib'+(a==='back'?'':' pge-ur')+'" data-a="'+a+'" aria-label="'+l+'">'+pgeI(i)+'</button>'};
+     return '<div class="pge-top">'+ib('back','Back','arrow-left')+'<label class="pgl-nm"><input class="pge-nm" type="text" maxlength="24" autocomplete="off" aria-label="Program name"><b class="pgl-t1"></b><small class="pge-ti"></small></label>'+
+-      ib('undo','Undo','undo-2')+ib('redo','Redo','redo-2')+'<button type="button" class="pge-ib pgl-fit" aria-label="Whole program">'+pglI('fit')+'<span>Fit</span></button><button type="button" class="pge-pa" data-a="pa" hidden></button><button type="button" class="pge-run" data-a="run"></button></div>'+
++      ib('undo','Undo','undo-2')+ib('redo','Redo','redo-2')+'<button type="button" class="pge-ib pgl-fit" aria-label="Whole program">'+pglI('fit')+'<span>Fit</span></button><button type="button" class="pge-pa" data-a="pa" hidden></button><button type="button" class="pge-pa pge-st" data-a="st" hidden>'+pglI('step')+'Step</button><button type="button" class="pge-run" data-a="run"></button></div>'+
+       '<div class="pge-ws"><p class="pge-wait">Opening the blocks\u2026</p></div><div class="pge-foot" hidden></div><i class="pgl-safe"></i><div class="pgl-hd"><span></span><button type="button" class="pgl-x" aria-label="Close the list of blocks">'+pglI('x')+'</button></div><em class="pgl-pc"></em>'}
+-  function pglShell(el){el.classList.add('pgl');PGL.open=false;PGL.g=null;
++  function pglShell(el){el.classList.add('pgl');PGL.open=false;PGL.g=null;PGE.sp=0;PGL.pm=false;
+     [['.pgl-x',function(){pglOpen(false)}],['.pgl-fit',pglFit]].forEach(function(k){$(k[0],el).addEventListener('click',function(){if(PGE.ws){feedback('tap');k[1]()}})});
+     // a program that starts has the screen to itself
+     $('[data-a=run]',el).addEventListener('click',function(){if(PGL.open) pglOpen(false)},true);$('.pge-nm',el).addEventListener('input',pglNm)}
+@@ -40,7 +40,11 @@
+       g.grid=[l,t,64,H-t-b];g.d=[0,0,g.fx,H];g.hd=[g.x,t,w,y1-t];g.list=[g.x,y1,w,H-y1]}
+     else{g.row=52;g.bar=q.m?Math.max(52,t):t+52;g.x=g.fx=0;var y=H-b-104,h=Math.round(Math.min(262,Math.max(150,H*.3)));
+       g.grid=[0,y,W,104];g.d=o?[0,y-h,W,H-y+h]:[0,y,W,H-y];g.hd=[0,y-h,W,38];g.list=[0,y-h+38,W,h-38]}
+-    g.free={l:g.fx+14,t:g.bar+12+(el.classList.contains('bn')?32:0)+(k?k.offsetHeight:0),r:W-r-10,b:(PGE.land?H:g.d[1])-8};g.cw=W/5;return g}
++    g.free={l:g.fx+14,t:g.bar+12+(el.classList.contains('bn')?32:0)+(k?k.offsetHeight:0),r:W-r-10,b:(PGE.land?H:g.d[1])-8};g.cw=W/5;
++    // build 382: the panel of Step by step, and the tabs Blocks and Pieces of the group Mine
++    if(PGE.sp){if(PGE.land) g.free.r-=236+(q.sd==='r'?q.w:0);else g.free.b=H-PGE.sp-8}
++    if(pcOn()){var z=g.list;if(PGE.land){g.pc=[z[0],z[1],z[2],PGL.pc?z[3]:58];g.list=[z[0],z[1]+58,z[2],z[3]-58]}else{g.pc=[z[0],z[1],PGL.pc?z[2]:96,z[3]];g.list=[z[0]+96,z[1],z[2]-96,z[3]]}}
++    return g}
+   function pglPut(){var el=PGE.el;if(!el||!PGE.ws) return;var set=function(g){PGL.g=g;[['bar',g.bar],['row',g.row],['x',g.fx],['sx',g.x],['by',g.grid[1]],['cw',g.cw]].forEach(function(k){el.style.setProperty('--g-'+k[0],k[1]+'px')})};
+     // while the keyboard is up the places stay as they were
+     if(!PGL.g||!pgeKb()){set(pglGeo());if($('.cl-k',el)) set(pglGeo())} // the bar of Ask Claude is as wide as the room beside the groups, and that sets how high it is
+@@ -48,7 +52,7 @@
+     if(g.gap){el.dataset.gap=1;el.style.setProperty('--c-t',g.gap[0]+'px');el.style.setProperty('--c-r',g.gap[1]+'px')}else delete el.dataset.gap;pglNm();
+     var px=function(q,b){var e=$(q,el);if(e) ['left','top','width','height'].forEach(function(k,i){e.style.setProperty(k,b[i]+'px','important')})};px('.pgl-d',g.d);px('.pgl-hd',g.hd);px('.blocklyToolbox',g.grid);
+     // messages, and the bar of a program that waits for you, stand above the groups or the list, not on them
+-    document.documentElement.style.setProperty('--pge-b',(PGE.land?20:Math.max(20,innerHeight-g.d[1]+10))+'px')}
++    document.documentElement.style.setProperty('--pge-b',(PGE.land?20:Math.max(20,innerHeight-(PGE.sp?g.free.b:g.d[1])+10))+'px')}
+   // sideways beside the hole the name lies on the canvas, as wide as its words, so that the rest of the canvas is free
+   function pglNm(){var el=PGE.el,n=$('.pge-nm',el);if(!PGL.g||PGL.g.cut.m!=='strip'){n.style.width='';return}
+     var x=document.createElement('canvas').getContext('2d'),c=getComputedStyle(n);x.font='700 '+c.fontSize+' '+c.fontFamily;n.style.width=Math.min(220,Math.max(48,Math.ceil(x.measureText(n.value).width)+6))+'px'}
+@@ -83,12 +87,12 @@
+     if(e.type==='drag'){var fr=!!e.isStart&&PGL.open&&!!(PGE.dn&&PGE.dn[2]);el.classList.toggle('dr',!!e.isStart);el.classList.toggle('fresh',fr);if(e.isStart) $('.pgl-d span',el).textContent=fr?'Drop here to put it back':PGE.land&&!PGL.open?'Delete':'Drop here to delete';else el.classList.remove('hot')}
+     if(e.type==='viewport_change'&&PGL.sc!==ws.scale){if(PGL.sc) pglPct();PGL.sc=ws.scale}
+     // a tap on a group picks it and opens the list; a tap on the group that is open, its x, Back, Search or Play lets go of it
+-    if(e.type==='toolbox_item_select'){if(e.newItem){ws.getToolbox().getToolboxItems().forEach(function(t,i){if(t.getName&&t.getName()===e.newItem) PGL.cat=i});pglName()}if(!!ws.getToolbox().getSelectedItem()!==PGL.open) pglOpen(!PGL.open)}}
++    if(e.type==='toolbox_item_select'){if(e.newItem){ws.getToolbox().getToolboxItems().forEach(function(t,i){if(t.getName&&t.getName()===e.newItem) PGL.cat=i});pglName()}if(!!ws.getToolbox().getSelectedItem()!==PGL.open) pglOpen(!PGL.open);pcPut()}}
+   function pglName(){var t=PGE.ws.getToolbox().getSelectedItem();if(t) $('.pgl-hd span',PGE.el).textContent=t.getName().trim()}
+   function pglOpen(on,first){var ws=PGE.ws,el=PGE.el;if(!ws||PGL.open===on&&!first) return;var a=pglGeo().free,tb=ws.getToolbox();PGL.open=on;el.classList.toggle('lst',on);
+     // to pick the group that is picked already would let go of it
+     if(on){var it=tb.getToolboxItems()[PGL.cat];if(!it||tb.getSelectedItem()!==it) tb.selectItemByPosition(PGL.cat);if(!tb.getSelectedItem()) tb.selectItemByPosition(1)}else tb.clearSelection();
+-    pglPut();tb.getFlyout().position();pglName();ws.recordDragTargets();if(first){pglHome();return}
++    pglPut();tb.getFlyout().position();pglName();ws.recordDragTargets();pcPut(true);if(first){pglHome();return}
+     // sideways the program steps aside, so it is never behind the list, and comes back when the list closes
+     var z=PGL.g.free,x=ws.getBlocksBoundingBox().left*ws.scale+ws.scrollX;if(Math.abs(x-a.l)<40||on&&x<z.l) pglMove(function(){ws.scroll(ws.scrollX+z.l-x,ws.scrollY)})}
+   function pglMove(f){var ws=PGE.ws;PGE.sc=Date.now();if(!rmOn()){clearTimeout(PGE.zt);ws.beginCanvasTransition();PGE.zt=setTimeout(function(){ws.endCanvasTransition()},240)}f()}
+diff --git a/app/src/main/js/03bk-step382.js b/app/src/main/js/03bk-step382.js
+new file mode 100644
+index 0000000..0486549
+--- /dev/null
++++ b/app/src/main/js/03bk-step382.js
+@@ -0,0 +1,70 @@
++  /* ---------- build 382 (Azim picked sketches 5 and 6 of mk6-lakaran-setara-mocpilot) ----------
++     Step by step: a paused program gets a Step button beside Go on. Step runs up to the next block and pauses again with the motors at 0; a panel says what was
++     just done, what comes next, what each motor does and what the sensors and variables hold. R.sb = {n blocks that may still begin, nx the block that waits};
++     R.lc and R.ld are the last two blocks that began. Without R.sb a program runs as it always did. */
++  function stGo(){var p=S.play;if(!p||!p.pg||!p.paused) return;var n=p.pg.sb&&p.pg.sb.nx?1:0;pgGoOn();p.pg.sb={n:n,nx:null}}
++  // from the start block: the program begins, and stops before its first block
++  function stFirst(){if(!PGE.ws||S.play) return;pgeSave();pgeRunAs();if(S.play&&S.play.pg&&S.play.seq===PGE.q.id){S.play.pg.sb={n:0,nx:null};pgePaint()}}
++  // a block in words, as it stands on the screen: the channel as its letter, then the name and what is in the boxes
++  function stTx(q){if(!q) return '';var id=PGE.map&&PGE.map[q._n],b=id&&PGE.ws&&PGE.ws.getBlockById(id),o='',was=0,ch=q.c>=0&&C.ch[q.c]&&(!b||b.getField('C')),F=Blockly.FieldLabel;
++    var add=function(t,ed){t=String(t||'').trim();if(!t) return;o+=(o?(ed&&was?', ':' '):'')+t;was=ed};
++    var walk=function(x){x.inputList.forEach(function(i){i.fieldRow.forEach(function(f){if(f.name==='C'&&ch) return;if(f instanceof F) add(f.getText(),0);else if(f.EDITABLE) add(f.getText(),1)});
++      var t=i.type===Blockly.inputs.inputTypes.VALUE&&i.connection&&i.connection.targetBlock();if(t) walk(t)})};
++    if(b) walk(b);else{if(!ch) add(q.t==='wait'?'wait':'a block',0);if(q.p!=null) add(q.p+'%',1);if(q.d) add(q.d+' s',1)}
++    return (ch?stCh(q.c)+'<span>'+tkEsc(C.ch[q.c].name)+' ':'<span>')+tkEsc(o)+'</span>'}
++  function stCh(c){var t=tagOf(c);return '<i class="p3-cc" style="--pc:'+(pcolOf(t)||'#a9b1bd')+'">'+tkEsc(t)+'</i>'}
++  function stEl(){var d=document.createElement('div');d.className='st-p';d.setAttribute('role','region');d.setAttribute('aria-label','Step by step');
++    d.innerHTML='<div class="st-h"><p>Just done</p><button type="button" class="st-go" data-a="pa">'+pgeI('play')+'Go on</button></div><div class="st-t st-d"></div><p>Next</p><div class="st-t st-n"></div><p class="st-l">Motors now</p><div class="st-m"></div><p class="st-l">Values</p><div class="st-v"></div>';return d}
++  function stPaint(sp,n){var el=PGE.el,d=$('.st-p',el),p=S.play;
++    if(!sp||!PGE.ws){if(d||PGE.sp){if(d) d.remove();PGE.sp=0;PGE.sz=null;tiltNative();if(PGE.ws) pglPut()}return}
++    var R=p.pg,w=R.sb&&R.sb.nx,own=Object.keys(p.own||{}).map(Number).filter(isActive).sort(function(a,b){return a-b}),T=function(q,h){var e=$(q,d);if(e._h!==h){e._h=h;e.innerHTML=h}};
++    if(!d){d=stEl();el.appendChild(d);PGE.sp=1;tiltNative()}
++    T('.st-d',stTx(w?R.lc:R.ld)||'<span>Nothing yet</span>');T('.st-n',stTx(w||R.lc)||'<span>Nothing</span>');
++    var k=own.join();if(d._k!==k){d._k=k;$('.st-m',d).innerHTML=own.map(function(c){return '<div class="st-r">'+stCh(c)+'<b>'+tkEsc(C.ch[c].name)+'</b><s><u></u></s><em></em></div>'}).join('')||'<div class="st-r"><b>No motor in this program</b></div>'}
++    [].forEach.call(d.querySelectorAll('.st-m em'),function(e,i){var v=Math.round(p.paused?0:rt.t[own[i]])||0;if(p.paused&&tkLight(own[i])) v=Math.round(rt.t[own[i]])||0;if(e._v===v) return;e._v=v;e.textContent=v+'%';e.classList.toggle('on',!!v);e.previousSibling.firstChild.style.width=Math.min(100,Math.abs(v))+'%'});
++    var c=pgeChips(),t=n&&n.s!=null?n.s:Math.max(0,((p.paused||performance.now())-p.start)/1000),g=null,row=function(a,v){return '<span class="pge-c"><i>'+a+'</i>'+v+'</span>'};
++    if(!/<i>Phone</.test(c)&&TILT.has){g=micGrav();if(!PGE.sz) PGE.sz=g;var x=g[0]-PGE.sz[0],y=g[1]-PGE.sz[1];c=row('Phone',x<-PG_TILT?'left':x>PG_TILT?'right':y>PG_TILT?'forward':y<-PG_TILT?'back':'level')+c}
++    T('.st-v',c+row('Time',runSec(t)));
++    // the program keeps the rest of the screen; a block that lights up is moved there
++    var h=PGE.land?1:d.offsetHeight;if(PGE.sp!==h||!PGE.sg){PGE.sp=h;pglPut()}}
++
++  /* Pieces: a row of blocks kept under a name, for every program and every model (store.prefs.pcs). A piece is a small program: {v:1, s:[the row without a
++     start block, the own blocks that it uses]}. They stand in the group Mine, beside its blocks. */
++  function pcRows(b){for(var o=[],r=pgeRead(PGE.ws);b;b=b.getNextBlock()) o.push(r.at[b.id]);return {l:o.filter(Boolean),d:r.pg.s.filter(function(k){return k.h===4})}}
++  function pcPg(r,n){var s=r.l.slice(0,n),need={},got=[],see=function(l){pgEach(l,function(q){if(q.t==='call'&&q.id&&!need[q.id]){need[q.id]=1;r.d.forEach(function(k){if(k.id===q.id){got.push(k);see(k.s)}})}})};see(s);
++    return cleanPg({v:1,s:[{x:10,y:10,s:s}].concat(got.map(function(k,i){return {x:10,y:900*(i+1),h:4,id:k.id,n:k.n,a:k.a,s:k.s}}))})}
++  function pcN(pg){var n=0;pgEach(pg.s[0].s,function(){n++});return n}
++  function pcCt(n){return n+(n===1?' block':' blocks')}
++  function pcPic(pg,box,k,mh){try{pgxPic({v:1,s:[pg.s[0]].concat(pg.s.slice(1))},box);var sv=$('svg.blocklySvg',box),g=[].slice.call(sv.children),q=g[0].getBBox(),w=q.width+8,h=q.height+8;
++      // only the row itself; the own blocks that travel with it are counted in no picture
++      g.slice(1).forEach(function(x){x.remove()});var z=Math.min(k,(box.clientWidth||200)/w,mh?mh/h:9);z=Math.max(z,.3);sv.setAttribute('viewBox',[0,0,w,h].join(' '));sv.setAttribute('width',Math.floor(w*z));sv.setAttribute('height',Math.ceil(h*z))}catch(e){box.textContent='';try{mk6Err('Pieces',String(e&&e.message||e))}catch(_){}}}
++  function pcSave(b){var r=pcRows(b),all=r.l.length,n=all,L=store.prefs.pcs;if(!all) return;if(L.length>=PC_MAX){toast('There are '+PC_MAX+' pieces already. Hold one in Mine to delete it.',4000);return}
++    var s=qSheet('Save as piece','qsd pcs'),bt=function(d,t){return '<button type="button" data-d="'+d+'" aria-label="'+t+'">'+pgeI(d>0?'plus':'minus')+'</button>'};
++    s.in.innerHTML='<input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name" placeholder="Name, such as Dig">'+(all>1?'<p class="pcs-l">How many blocks, from the one you held</p><div class="pgn-v">'+bt(-1,'Fewer')+'<label class="pcs-n"></label>'+bt(1,'More')+'</div>':'')+'<div class="pgi-x pge" aria-hidden="true"></div>';
++    var i=$('input',s.in),bx=$('.pgi-x',s.in),paint=function(){var e=$('.pcs-n',s.in);if(e){e.textContent=n+' of '+all;$('[data-d="-1"]',s.in).disabled=n<2;$('[data-d="1"]',s.in).disabled=n>=all}bx.innerHTML='';pcPic(pcPg(r,n),bx,.7)};
++    s.in.addEventListener('click',function(e){var x=e.target.closest('[data-d]');if(!x) return;n=Math.max(1,Math.min(all,n+ +x.getAttribute('data-d')));feedback('tick');paint()});
++    $('.pgn-ok',s.sh).textContent='Save';i.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter') i.blur()});
++    s.show(function(){var m=qName(i.value);if(!m){s.err('Type a name first.');return}if(L.some(function(x){return x.n.toLowerCase()===m.toLowerCase()})){s.err('There is already one with that name.');return}
++      L.push({id:uid(),n:m,pg:pcPg(r,n)});save();s.close();feedback('ok');PGL.pc=true;pcPut(true);toast('\u201c'+m+'\u201d is in Mine \u203a Pieces, for every model. Hold it there to rename or delete it.',4500)});paint()}
++  function pcAdd(x){var ws=PGE.ws;if(!ws||S.play&&S.play.seq===PGE.q.id) return;if(ws.remainingCapacity()<pgCount(x.pg)){toast('This program is full. Delete a block first.');return}
++    feedback('ok');var E=Blockly.Events,g=E.getGroup();E.setGroup(true);
++    try{var have=qDfs().map(function(d){return d.id}),y=qLow()+34,pg=JSON.parse(JSON.stringify(x.pg)),b;pg.s=pg.s.filter(function(k){return k.h!==4||have.indexOf(k.id)<0});
++      var j=pgeJson(pg).blocks.blocks;j.slice(1).forEach(function(k,i){k.x=10;k.y=y+900*(i+1);Blockly.serialization.blocks.append(k,ws,{recordUndo:true})});
++      j[0].x=10;j[0].y=y;b=Blockly.serialization.blocks.append(j[0],ws,{recordUndo:true});pgeAttach(b,E.getGroup())}
++    finally{E.setGroup(g)}pgeSave()}
++  function pcHold(x){var L=store.prefs.pcs,s=qSheet(x.n,'qsd pcs'),bn=function(i,t,f){var b=document.createElement('button');b.type='button';b.className='btn pcs-b';b.innerHTML=pgeI(i)+'<span></span>';$('span',b).textContent=t;b.addEventListener('click',function(){s.close();f()});s.in.appendChild(b)};
++    bn('pencil','Rename',function(){qNameSheet('Rename piece',x.n,L.map(function(k){return k.n}),function(n){x.n=n;save();pcPut(true)})});
++    bn('trash','Delete',function(){var i=L.indexOf(x);if(i<0) return;L.splice(i,1);save();pcPut(true);undoToast('Piece \u201c'+x.n+'\u201d deleted',function(){store.prefs.pcs.splice(i,0,x);save();pcPut(true)})});s.show(s.close)}
++  function pcOn(){return !!PGE.ws&&PGL.open&&PGL.cat===7}
++  // the two tabs, and the pieces as pictures; again only when something about them changed
++  function pcPut(re){var el=PGE.el;if(!el) return;var d=$('.pc-p',el),on=pcOn(),k;if(on!==!!PGL.pm||re&&on){PGL.pm=on;pglPut();var f=PGE.ws&&PGE.ws.getFlyout();if(f&&f.isVisible()) f.reflow()}
++    el.classList.toggle('pcs',on&&!!PGL.pc);if(!on){if(d) d.remove();return}
++    if(!d){d=document.createElement('div');d.className='pc-p';d.innerHTML='<div class="pc-s" role="tablist"><button type="button" role="tab">Blocks</button><button type="button" role="tab">Pieces</button></div><div class="pc-l"></div>';
++      [].forEach.call(d.querySelectorAll('.pc-s button'),function(b,i){b.addEventListener('click',function(){if(!!PGL.pc===!!i) return;feedback('tick');PGL.pc=!!i;pcPut(true)})});
++      var tm,at,hd=0,off=function(){clearTimeout(tm)},pick=function(e){var c=e.target.closest('.pc-c');return c&&store.prefs.pcs.filter(function(x){return x.id===c.dataset.id})[0]},l=$('.pc-l',d);
++      l.addEventListener('pointerdown',function(e){var x=pick(e);off();hd=0;at=[e.clientX,e.clientY];if(x) tm=setTimeout(function(){hd=1;pgeOwn();pcHold(x)},550)});l.addEventListener('pointermove',function(e){if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10) off()});
++      ['pointerup','pointercancel','scroll'].forEach(function(k){l.addEventListener(k,off)});l.addEventListener('contextmenu',function(e){e.preventDefault()});l.addEventListener('click',function(e){var x=pick(e);off();if(x&&!hd) pcAdd(x)});el.appendChild(d)}
++    var g=PGL.g.pc;['left','top','width','height'].forEach(function(q,i){d.style[q]=g[i]+'px'});[].forEach.call(d.querySelectorAll('.pc-s button'),function(b,i){b.setAttribute('aria-selected',!!PGL.pc===!!i)});
++    var l=$('.pc-l',d);l.hidden=!PGL.pc;k=PGL.pc?[PGE.land,g.join(),C.ch.map(function(c){return c.name}).join('|'),store.prefs.pcs.map(function(x){return x.id+x.n}).join()].join('#'):'';if(!PGL.pc||l._k===k) return;l._k=k;l.innerHTML='';
++    if(!store.prefs.pcs.length){l.innerHTML='<p class="pc-e">Hold a block in your program and tap \u201cSave as piece\u201d. The piece then stands here for every program and model.</p>';return}
++    store.prefs.pcs.forEach(function(x){var b=document.createElement('button'),n=pcN(x.pg);b.type='button';b.className='pc-c';b.dataset.id=x.id;b.setAttribute('aria-label','Add '+x.n+', '+pcCt(n));b.innerHTML='<b><span></span><small>'+(PGE.land?pcCt(n):n)+'</small></b><div class="pgi-x pge" aria-hidden="true"></div>';$('span',b).textContent=x.n;l.appendChild(b);pcPic(x.pg,$('.pgi-x',b),.46,PGE.land?0:l.clientHeight-46)})}
 diff --git a/app/src/main/js/03d-controls380.js b/app/src/main/js/03d-controls380.js
 index d07b995..d202b30 100644
 --- a/app/src/main/js/03d-controls380.js
@@ -324,7 +890,7 @@ index d07b995..d202b30 100644
      WSPEC.sl={t:'Turn stalk settings',f:[F_SK3,F_CL,I('Push the stalk up for right and down for left, or tap an arrow. The same again switches it off.')]};
      WSPEC.dd={t:'Speed display settings',f:[{k:'v',l:'Shows',ch:[0,1],lab:['Speed and gear','Lights and time'],only:true,def:0}]};
 diff --git a/app/src/main/js/04-dashboard-widgets.js b/app/src/main/js/04-dashboard-widgets.js
-index 2086e48..12fc742 100644
+index 2086e48..62e54f1 100644
 --- a/app/src/main/js/04-dashboard-widgets.js
 +++ b/app/src/main/js/04-dashboard-widgets.js
 @@ -485,7 +485,7 @@
@@ -345,6 +911,15 @@ index 2086e48..12fc742 100644
      function paint(){
        bx.innerHTML='';
        var h=chMk('h3');h.appendChild(chMk('span','Channels'));if(R.length>1||role.l!=='Channel'){h.appendChild(document.createTextNode(' · '));h.appendChild(chMk('span',role.l))}bx.appendChild(h);
+@@ -2589,7 +2589,7 @@
+     wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
+     if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
+   bdSetKind('s');
+-  if(/[?&]mk6test\b/.test(location.search)) window.__t={vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
++  if(/[?&]mk6test\b/.test(location.search)) window.__t={pc:{save:pcSave,add:pcAdd},vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
+   // build 324: hub type helpers for the C1 tests
+   if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
+   // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
 diff --git a/app/src/main/js/08zy-feel381.js b/app/src/main/js/08zy-feel381.js
 new file mode 100644
 index 0000000..b043b37
@@ -440,55 +1015,65 @@ index 0000000..b043b37
 +  (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
 +    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&!document.getElementById('gEdit')&&mk6P4()) return true;return bk.apply(this,arguments)}})();
 diff --git a/app/src/main/js/09-extras.js b/app/src/main/js/09-extras.js
-index 6f18438..e85a193 100644
+index 6f18438..8a9e9a7 100644
 --- a/app/src/main/js/09-extras.js
 +++ b/app/src/main/js/09-extras.js
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,8 @@
    // ---- What's new, version and update check ----
    // the last 10 builds; older notes are on the GitHub releases page
    var CHANGES=[
++    {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
 +    {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
      {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
      {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
      {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
-diff --git a/sketch/b381.js b/sketch/b381.js
+diff --git a/sketch/b382.js b/sketch/b382.js
 new file mode 100644
-index 0000000..27ab9e2
+index 0000000..d43df4e
 --- /dev/null
-+++ b/sketch/b381.js
-@@ -0,0 +1,27 @@
-+// Build 381 as it is, at every screen size, to lay beside the approved sketches mk6-lakaran-setara-mocpilot 3 and 4. Nothing is drawn here: the app itself is photographed.
++++ b/sketch/b382.js
+@@ -0,0 +1,23 @@
++// Build 382 as it is, at every screen size, to lay beside the approved sketches mk6-lakaran-setara-mocpilot 5 and 6. Nothing is drawn here: the app itself is photographed.
 +const fs0 = require('fs'), path0 = require('path'), F = path0.join(__dirname, '../tests/ideas357/sketch.js'), src = fs0.readFileSync(F, 'utf8');
 +const a = src.indexOf('// 1 fix a channel on the spot'), b = src.indexOf('(async () => {');
 +const mine = String.raw`
 +const NOH = ({ p }) => p.addStyleTag({ content: '.hint1,.tp-tip{display:none!important}' });
 +const L = ['realL'], U = ['real'], B = ['real', 'realL'], ALL = ['real', 'realL', 'narrow', 'redmi', 'redmiL', 'oppo', 'oppoL'];
-+const pick = (id, o) => seqf(ev(() => { onHubState('off'); }), wt(300), ev(() => document.getElementById(innerWidth > innerHeight ? 'dbEdit' : 'bdEdit').click()), wt(700), ev(() => document.getElementById(innerWidth > innerHeight ? 'dbAdd' : 'bdPk').click()), wt(300),
-+  async ({ p }) => { await p.evaluate(([id, o]) => { document.querySelector('#p3 .p3-li[data-i=bdT' + id + ']').click(); if (o.look !== undefined) document.querySelectorAll('#p3 .p3-k')[o.look].click(); if (o.top) document.querySelector('.p3-bd').scrollTop = o.top; if (o.q) { const i = document.querySelector('.p3-se input'); i.value = o.q; i.dispatchEvent(new Event('input')); } }, [id, o || {}]); await p.waitForTimeout(600); });
-+const car = sk => [{ k: 'dd', c: 0, g: [32, 1, 16, 6] }, { k: 'tc', c: 0, sk, g: [16, 0, 8, 11] }, { k: 'hk', c: 0, sk, g: [25, 0, 6, 11] }, { k: 'mg', c: 0, sk, g: [16, 11, 8, 13] }, { k: 'sl', c: 5, sk, g: [24, 12, 8, 5] }, { k: 'e', w: 1, sk, g: [25, 17, 6, 7] }, { k: 'st', c: 1, sk, g: [0, 0, 16, 24] }, { k: 'pd', c: 0, w: 2, sk, g: [32, 7, 16, 17] }];
-+const train = [{ k: 'tn', c: 0, sk: 2, g: [0, 0, 17, 24] }, { k: 'dd', c: 0, g: [18, 1, 16, 6] }, { k: 'sl', c: 5, sk: 2, g: [18, 8, 15, 8] }, { k: 'dd', c: 0, v: 1, g: [18, 17, 10, 6] }, { k: 'e', w: 1, sk: 2, g: [28, 16, 6, 8] }, { k: 'hk', c: 0, sk: 2, g: [36, 0, 12, 24] }];
-+const joys = [{ k: 'j', c: 0, d: 1, m: 'axis', w: 1, sk: 2, g: [0, 0, 16, 24] }, { k: 'd', c: 0, d: 1, e: 2, f: 3, m: 'axis', w: 2, sk: 3, g: [16, 0, 24, 14] }, { k: 'ag', c: 4, sk: 1, g: [40, 0, 8, 16] }, { k: 's', c: 2, w: 1, g: [16, 14, 12, 10] }, { k: 'e', w: 1, sk: 1, g: [40, 16, 8, 8] }, { k: 'mg', c: 2, n: 4, sk: 3, cl: 3, g: [30, 14, 8, 10] }];
-+const fing = (sel, fx, fy, tx, ty) => async ({ p }) => { const q = await p.evaluate(s => { const e = document.querySelector(s); if (innerHeight > innerWidth) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, sel); const c = await p.context().newCDPSession(p), P = (x, y) => [{ x: q[0] + q[2] * x, y: q[1] + q[3] * y }];
-+  await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: P(fx, fy) }); if (tx !== undefined) for (let i = 1; i <= 5; i++) await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: P(fx + (tx - fx) * i / 5, fy + (ty - fy) * i / 5) }); await p.waitForTimeout(500); };
-+const set = o => async ({ p }) => { await p.evaluate(o => { for (const i of __t.C.board) if (o[i.k]) Object.assign(i, o[i.k]); }, o); await p.waitForTimeout(900); };
-+const S = (z, brd, ...f) => ({ z, brd, act: seqf(NOH, ...f) });
-+const fcar = [{ k: 'st', c: 1, w: 1, sk: 1, g: [0, 0, 16, 24] }, { k: 'pd', c: 0, w: 2, sk: 1, cap: 80, fl: { m: 4, u: 24, d: 30, b: 6, g: 1 }, g: [32, 7, 16, 17] }, { k: 'hk', c: 0, sk: 1, g: [25, 0, 6, 11] }, { k: 'l', c: 5, w: 1, g: [16, 0, 8, 8] }, { k: 'wn', c: 8, w: 2, r: 0, g: [16, 11, 14, 13] }, { k: 'tc', c: 0, sk: 1, g: [32, 0, 6, 7] }];
-+const links = seqf(ev(() => document.getElementById(innerWidth > innerHeight ? 'dbLinks' : 'dtLinks').click()), wt(500));
-+const feel = i => seqf(links, ev(() => document.querySelectorAll('#p4Links .p4-a')[1].click()), wt(300), ev(() => [...document.querySelectorAll('#gEdit .ws-chb')].pop().click()), wt(400), async ({ p }) => { if (i !== undefined) await p.evaluate(i => document.querySelectorAll('.p4-sg .p3-b')[i].click(), i); await p.waitForTimeout(300); });
-+const live = ev(() => { const r = __t.rt; r.t[1] = -38; r.t[5] = 100; });
-+P['3a'] = S(ALL, fcar, feel()); P['3b'] = S(B, fcar, feel(0)); P['3c'] = S(['real', 'narrow'], fcar, feel(3)); P['4a'] = S(ALL, fcar, live, links, live, wt(900)); P['4b'] = S(B, joys, links); P['4c'] = S(['real'], fcar, ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); }), feel()); P['4d'] = S(['real'], fcar, links, ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); })); P['4e'] = S(B, fcar, links, ev(() => document.querySelectorAll('#p4Links .p4-a')[1].click()), wt(500));
++const cat = n => async ({ p }) => { const r = p.locator('.blocklyToolboxCategory').nth(n); const q = await r.boundingBox(); await p.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); await p.waitForTimeout(700); };
++const S = (z, ...f) => ({ z, act: seqf(NOH, ...f) });
++const tilt = ev(() => { window.onTilt(0, 0, 0, 0); }), click = q => ev(new Function("document.querySelector('" + q + "').click()"));
++const PZ = seqf(editor, tilt, erun(900), click('.pge-pa'), wt(400), click('.pge-st'), wt(1500));
++const piece = (n, k, name) => async ({ p }) => { await p.evaluate(([n, k, name]) => { __t.pc.save(__t.pge().ws.getAllBlocks(true).filter(b => /^p_(run|rep)/.test(b.type))[n]); for (; k--;) document.querySelector('[data-d="-1"]').click(); const i = document.querySelector('.pcs .pgn-t'); i.value = name; }, [n, k, name]); await p.waitForTimeout(300); };
++const ok = seqf(click('.pcs .pgn-ok'), wt(300)), lite = ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); }), notoast = ev(() => { document.querySelectorAll('.toast,#toast').forEach(e => e.style.visibility = 'hidden'); });
++const two = seqf(editor, piece(0, 3, 'Dig'), ok, piece(2, 2, 'Shake'), ok, cat(7), click('.pc-s button:last-child'), notoast, wt(500));
++P['5a'] = S(ALL, PZ); P['5b'] = S(['real'], lite, PZ); P['5c'] = S(B, PZ, click('.pge-st'), wt(400));
++P['6a'] = S(ALL, two); P['6b'] = S(['real', 'realL', 'narrow'], editor, piece(0, 3, 'Dig')); P['6c'] = S(B, editor, cat(7)); P['6d'] = S(['real'], lite, two); P['6e'] = S(U, editor, cat(7), click('.pc-s button:last-child'), wt(300));
++P['6f'] = S(B, editor, async ({ p }) => { await p.evaluate(() => { const b = __t.pge().ws.getAllBlocks(true)[1]; b.showContextMenu(new PointerEvent('contextmenu', { clientX: 120, clientY: 130 })); }); await p.waitForTimeout(400); });
 +`;
 +let code = src.slice(0, a) + mine + src.slice(b);
 +const R = (x, y) => { if (!code.includes(x)) throw Error('gone: ' + x); code = code.replace(x, y); };
 +R("if (ONLY && !ONLY.includes(n[0])) continue;", "if (P[n].z && !P[n].z.includes(z)) continue; if (ONLY && !ONLY.includes(n)) continue;"); R("OUT = path.join(__dirname, 'out')", "OUT = '/tmp/out'"); R('board, dgv: 2, ch:', 'board: o.brd || board, dgv: 2, ch:');
-+R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.p4 *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
++R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.st-p *,.pc-s *,.pc-c>b,.pge-top *,.pcs *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
 +R('oppoL: [924, 413]', 'oppoL: [924, 413], real: [360, 805], realL: [805, 360]');
 +const m = new module.constructor(F, module); m.filename = F; m.paths = module.constructor._nodeModulePaths(__dirname); m._compile(code, F);
+diff --git a/tests/prog/test_prog.js b/tests/prog/test_prog.js
+index 263ae7c..4bcc313 100644
+--- a/tests/prog/test_prog.js
++++ b/tests/prog/test_prog.js
+@@ -116,4 +116,8 @@ for (const [d, u, o] of [[50, true, false], [99, true, false], [100, false, true
+   let R = go(S1([{ t: 'servo', c: 8, v: -45 }, rn(0, 1), { t: 'servo', c: 8, v: 90 }, rn(0, 1), { t: 'stop', c: -1 }, { t: 'wait', d: 1 }])), v = walk(R, 0, .9); ok('servo: holds its place while the next block runs', v(8) === -50 && v(0) === 50); v = walk(R, .95, 1.5); ok('servo: to the next place', v(8) === 100); v = walk(R, 1.55, 2.5); ok('stop all motors: the servo back to 0', v(8) === 0 && !R.done); ok('servo takes no time', F.pgLen(F.cleanPg(S1([{ t: 'servo', c: 8, v: 9 }, { t: 'wait', d: 2 }]))).s === 2); delete ctx.C.ch[1].hm; }
+ { const Q = v => ({ k: 'lean', v }), hit = () => [0, 1, 2, 3, 4].map(v => { const R = go(S1([{ t: 'if', q: Q(v), s: [{ t: 'set', c: 0, p: 9 }] }, { t: 'wait', d: 1 }])); return at(R, 0)(0) ? 1 : 0; }).join(''), L = (x, y) => (ctx.LEAN = { x, y }, hit()); ok('model leans: left, right, front down, front up, any way, past 15 degrees', [L(0, 0), L(-16, 0), L(20, 3), L(0, -30), L(2, 16), L(15, -15)].join() === '00000,10001,01001,00101,00011,00000', [L(0, 0), L(-16, 0), L(20, 3), L(0, -30), L(2, 16), L(15, -15)]);
+   const n = F.pgNeeds(S1([{ t: 'until', q: Q(3) }])); ok('model leans: asks for a reading', n.sen.length === 1 && n.sen[0][0] === 'lean' && !n.tilt && F.pgSenWhy(n.sen) === ''); ctx.LEAN = null; ok('model leans: no reading, no go, and never true', /No tilt reading/.test(F.pgSenWhy(n.sen)) && hit() === '00000'); }
++// build 382: step by step begins one block at a time, in the order and with the powers of a run without stops
++{ const B = [rn(0, 1), { t: 'set', c: 1, p: 40 }, { t: 'rep', n: 2, s: [rn(2, 1), { t: 'if', q: { k: 'dist', c: 9, v: 10 }, s: [rn(3, 1)], x: [rn(4, 1)] }] }, { t: 'stop', c: -1 }, { t: 'wait', d: 1 }]; near(50); const R = go(S1(B)); R.sb = { n: 0, nx: null }; const seen = []; let T = 0, zero = true;
++  for (let i = 0; i < 40 && !R.done; i++) { while (!R.sb.nx && !R.done && T < 60) { T += .02; F.pgStep(R, T, T * 1000); } if (R.sb.nx) { seen.push(R.sb.nx._n); if (R.lc && R.lc.t === 'run' && F.pgVal(R, R.lc.c, T)) zero = false; R.sb = { n: 1, nx: null }; F.pgStep(R, T, T * 1000); } }
++  ok('step: every block waits its turn', seen.join() === '1,2,4,5,7,4,5,7,9,10', seen.join()); ok('step: the block before has ended', zero); ok('step: it takes as long as a run without stops', R.done && Math.abs(T - 6) < .3, T); }
+ console.log(JSON.stringify({ sequences: N, cutByRepeatZone: cut, softOrSlow: ease, unevenOverlap: uneven, loops, oldTableSlips: slip, checks, bad })); process.exit(bad ? 1 : 0);
 diff --git a/tests/ui/test_ui.py b/tests/ui/test_ui.py
-index 097ad76..d669afa 100644
+index 097ad76..d539bdc 100644
 --- a/tests/ui/test_ui.py
 +++ b/tests/ui/test_ui.py
-@@ -10334,6 +10334,42 @@ async def t_b380_every(b):
+@@ -10334,6 +10334,86 @@ async def t_b380_every(b):
          check('B380 all 51 widgets go on the board from the picker, in every look' + at, r[0] >= 51 + 15 + 12 and not r[1], r)
          check('B380 no JS errors, every widget' + at, not pg.errors, pg.errors[:3]); await ctx.close()
  
@@ -528,15 +1113,59 @@ index 097ad76..d669afa 100644
 +        await pg.evaluate("mk6Back()"); r = [await pg.evaluate("!!document.getElementById('p4Feel')+','+!!document.getElementById('gEdit')")]; await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(150); await pg.evaluate("mk6Back()"); r.append(await pg.evaluate("document.querySelectorAll('.p4,#gEdit').length")); check('B381 Back closes one page at a time' + at, r == ['false,true', 0], r)
 +        check('B381 no JS errors, pages' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 +
++B382_SEQ = """[{id:'s1',name:'Dig and dump',nq:true,loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[0],z:null,mk:[]},pg:__t.cleanPg({v:1,s:[{x:10,y:10,h:1,s:[{t:'run',c:2,p:60,d:.6,e:0},{t:'run',c:3,p:50,d:.5,e:0},{t:'wait',d:.3},{t:'rep',n:2,s:[{t:'run',c:2,p:-40,d:.4,e:0}]},{t:'run',c:4,p:30,d:3,e:0}]}]})}]"""
++async def b382_open(b, w, h):
++    ctx, pg = await b380_board(b, w, h, [{'k': 'dd', 'c': 0}]); await pg.evaluate("mk6Go('d-seq')"); await pg.evaluate("__t.C.seq=" + B382_SEQ + ";__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
++    await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000); await pg.wait_for_timeout(400); return ctx, pg
++B382_CUT = "[...document.querySelectorAll('.st-p,.st-p *,.pge-top button,.pc-p,.pc-p>*,.pc-s *,.pc-c,.pc-c>b')].filter(e=>{var r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1.5&&s.visibility!=='hidden'&&!e.closest('svg')&&!e.closest('.pc-l>*')&&(r.left<-1||r.right>innerWidth+1||(e.scrollWidth>e.clientWidth+2&&s.display!=='inline'&&s.textOverflow!=='ellipsis'&&!e.matches('.pc-l')))}).map(e=>(e.className||e.tagName)+':'+e.textContent.slice(0,20))"
++B382_AT = "[document.querySelector('.st-d').textContent,document.querySelector('.st-n').textContent,!!__t.S.play.paused,__t.rt.o.slice(0,6).map(Math.round).join()]"
++async def t_b382_step(b):
++    for w, h in ((805, 360), (360, 805), (413, 924), (310, 690), (690, 310)):
++        at = ' (%dx%d)' % (w, h); L = w > h; ctx, pg = await b382_open(b, w, h); vis = "s=>[...document.querySelectorAll(s)].filter(e=>e.offsetWidth&&getComputedStyle(e).visibility!=='hidden').map(e=>e.textContent.trim()).join()"
++        r = await pg.evaluate(vis, '.pge-pa,.st-p'); check('B382 no Step and no panel before a program is paused' + at, r == '', r)
++        await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(250); await pg.evaluate("document.querySelector('.pge-pa').click()"); await pg.wait_for_timeout(200)
++        r = [await pg.evaluate(vis, '.pge-pa,.st-go')] + await pg.evaluate(B382_AT); check('B382 paused: Step, Go on, and the block it is on comes next' + at, r == ['Go on,Step' if L else 'Step,Go on', 'Nothing yet', 'CArm 60%, 0.6 s', True, '0,0,0,0,0,0'], r)
++        r = await pg.evaluate(B382_CUT); check('B382 step: nothing is cut' + at, not r, r[:5])
++        r = await pg.evaluate("(()=>{var p=document.querySelector('.st-p').getBoundingClientRect(),n=document.querySelector('.pge .now>.blocklyPath').getBoundingClientRect(),L=innerWidth>innerHeight;return [document.querySelectorAll('.pge .now').length,L?n.left<p.left:n.top+20<p.top,[...document.querySelectorAll('.st-m b')].map(e=>e.textContent).join()]})()"); check('B382 the next block is lit, beside the panel, with its three motors' + at, r[0] == 1 and r[1] and len(r[2].split(',')) == 3, r)
++        out = []
++        for i in range(6):
++            await pg.evaluate("document.querySelector('.pge-st').click()"); await pg.wait_for_function("__t.S.play&&__t.S.play.paused", timeout=5000); await pg.wait_for_timeout(130); out.append(await pg.evaluate(B382_AT))
++        r = [x[0] + '>' + x[1] for x in out]; want = ['CArm 60%, 0.6 s>DScoop 50%, 0.5 s', 'DScoop 50%, 0.5 s>wait 0.3 s', 'wait 0.3 s>CArm -40%, 0.4 s', 'CArm -40%, 0.4 s>CArm -40%, 0.4 s', 'CArm -40%, 0.4 s>EWinch 30%, 3 s']
++        check('B382 Step goes one block at a time, into the repeat and out of it' + at, r[:5] == want, r)
++        check('B382 the motors are at 0 while it waits' + at, all(x[2] and x[3] == '0,0,0,0,0,0' for x in out[:5]), [x[3] for x in out]); check('B382 no JS errors, step' + at, not pg.errors, pg.errors[:3]); await ctx.close()
++async def t_b382_step2(b):
++    ctx, pg = await b382_open(b, 360, 805)
++    # from the start block: it waits before the first block, then Go on runs the rest without stops
++    await pg.evaluate("(()=>{var W=__t.pge().ws,b=W.getAllBlocks(true)[0],R=Blockly.ContextMenuRegistry.registry;R.getItem('pgs').callback({block:b})})()"); await pg.wait_for_timeout(300); r = await pg.evaluate(B382_AT); check('B382 Run step by step stops before the first block', r[0] == 'Nothing yet' and r[1] == 'CArm 60%, 0.6 s' and r[2], r)
++    await pg.evaluate("document.querySelector('.st-go').click()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[!!document.querySelector('.st-p'),Math.round(__t.rt.o[2])]"); check('B382 Go on: the panel closes and the motor runs', r == [False, 60], r)
++    await pg.wait_for_timeout(1500); r = await pg.evaluate("[!!__t.S.play,!!__t.S.play.paused]"); check('B382 after Go on it does not stop by itself', r == [True, False], r)
++    # Stop, E-Stop and leaving the app end it from a pause too
++    await pg.evaluate("document.querySelector('.pge-pa').click()"); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('.pge-run').click()"); await pg.wait_for_timeout(200); r = await pg.evaluate("[!!__t.S.play,!!document.querySelector('.st-p'),__t.rt.t.some(v=>v)]"); check('B382 Stop closes the panel', r == [False, False, False], r)
++    check('B382 no JS errors, step 2', not pg.errors, pg.errors[:3]); await ctx.close()
++async def t_b382_pieces(b):
++    for w, h in ((805, 360), (360, 805), (310, 690), (690, 310)):
++        at = ' (%dx%d)' % (w, h); L = w > h; ctx, pg = await b382_open(b, w, h); cat = "(()=>{var t=__t.pge().ws.getToolbox();t.selectItemByPosition(7)})()"
++        await pg.evaluate(cat); await pg.wait_for_timeout(400); r = await pg.evaluate("[[...document.querySelectorAll('.pc-s button')].map(e=>e.textContent+e.getAttribute('aria-selected')).join(),!!document.querySelector('.blocklyToolboxFlyout').getBoundingClientRect().width]"); check('B382 Mine has two tabs and opens at Blocks' + at, r == ['Blockstrue,Piecesfalse', True], r)
++        await pg.evaluate("document.querySelectorAll('.pc-s button')[1].click()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[document.querySelector('.pc-l').textContent.slice(0,12),!!document.querySelector('.blocklyToolboxFlyout').getBoundingClientRect().width]"); check('B382 Pieces is empty and says how to make one' + at, r == ['Hold a block ', False] or r == ['Hold a block', False], r)
++        await pg.evaluate("__t.pc.save(__t.pge().ws.getAllBlocks(true).find(b=>b.type==='p_run'))"); await pg.wait_for_timeout(300); r = await pg.evaluate("document.querySelector('.pcs-n').textContent"); check('B382 it takes the held block and all below' + at, r == '5 of 5', r)
++        await pg.evaluate("(()=>{var d=document.querySelector('[data-d=\"-1\"]');d.click();d.click();document.querySelector('.pcs .pgn-t').value='Dig'})()"); r = await pg.evaluate("(()=>{var q=document.querySelector('.pcs').getBoundingClientRect(),o=document.querySelector('.pcs .pgn-ok').getBoundingClientRect();return [q.top>=0,o.bottom<=innerHeight+1]})()"); check('B382 the sheet fits' + at, r == [True, True], r)
++        await pg.evaluate("document.querySelector('.pcs .pgn-ok').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[document.querySelector('.pc-c>b').textContent,document.querySelectorAll('.pc-c svg.blocklySvg').length,__t.store.prefs.pcs.length]"); check('B382 the piece stands in Mine with its picture' + at, r == ['Dig3 blocks' if L else 'Dig3', 1, 1], r)
++        r = await pg.evaluate(B382_CUT); check('B382 pieces: nothing is cut' + at, not r, r[:5])
++        n = await pg.evaluate("__t.pge().ws.getAllBlocks(false).length"); await pg.evaluate("document.querySelector('.pc-c').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[__t.pge().ws.getAllBlocks(false).length,JSON.stringify(__t.pge().q.pg.s[0].s.slice(-3).map(q=>[q.t,q.c,q.p,q.d])),__t.pge().q.pg.s.length]"); check('B382 a tap adds it at the end of the program' + at, r == [n + 3, '[["run",2,60,0.6],["run",3,50,0.5],["wait",null,null,0.3]]', 1], r)
++        await pg.evaluate("__t.pge().ws.undo(false)"); await pg.wait_for_timeout(200); r = await pg.evaluate("__t.pge().ws.getAllBlocks(false).length"); check('B382 one Undo takes the whole piece away' + at, r == n, [r, n])
++        r = await pg.evaluate("JSON.stringify(__t.cleanPrefs(JSON.parse(JSON.stringify(__t.store.prefs))).pcs)===JSON.stringify(__t.store.prefs.pcs)"); check('B382 a piece is kept as it is' + at, r, r)
++        await pg.evaluate("__t.pge().ws.getToolbox().selectItemByPosition(1)"); await pg.wait_for_timeout(400); r = await pg.evaluate("[!!document.querySelector('.pc-p'),!!document.querySelector('.blocklyToolboxFlyout').getBoundingClientRect().width]"); check('B382 the other groups are as they were' + at, r == [False, True], r)
++        check('B382 no JS errors, pieces' + at, not pg.errors, pg.errors[:3]); await ctx.close()
++
  async def main():
      async with async_playwright() as p:
          b = await p.chromium.launch()
-@@ -10342,7 +10378,7 @@ async def main():
+@@ -10342,7 +10422,7 @@ async def main():
              async def ring_context(**k):
                  c = await nc(**k); c.on('console', lambda m: m.text.startswith('RINGCUT') and m.text not in seen and (seen.add(m.text), print(m.text, flush=True))); return c
              b.new_context = ring_context
 -        TESTS = (t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
-+        TESTS = (t_b381_feel, t_b381_pages, t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
++        TESTS = (t_b382_step, t_b382_step2, t_b382_pieces, t_b381_feel, t_b381_pages, t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
          if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
              k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]
          if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168
