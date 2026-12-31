@@ -6,7 +6,7 @@ index c2f5311..fae5138 100644
 -380
 +381
 diff --git a/app/src/main/assets/app.js b/app/src/main/assets/app.js
-index 3de6c1d..241f691 100644
+index 76f12db..f79a694 100644
 --- a/app/src/main/assets/app.js
 +++ b/app/src/main/assets/app.js
 @@ -879,6 +879,8 @@ try{
