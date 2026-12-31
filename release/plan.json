@@ -2,6 +2,30 @@
  "build": 384,
  "items": [
   {
+   "news": "Vehicle feel for pedals",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 3"
+  },
+  {
+   "news": "All links, in Drive tools",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 4"
+  },
+  {
+   "news": "Programs, step by step",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 5"
+  },
+  {
+   "news": "Pieces: hold a block",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 6"
+  },
+  {
+   "news": "New model: four boards",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 8"
+  },
+  {
+   "news": "Share a model in three ways",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 8"
+  },
+  {
    "news": "Second phone, in Drive tools",
    "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 7"
   }
@@ -9,12 +33,18 @@
  "looks": [
   {
    "news": "Second phone, in Drive tools",
-   "why": "Only the build number on Settings > Help & about, 383 now 384; a larger difference still counts",
+   "why": "Only the build number on Settings > Help & about, 380 now 384; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
  "retired": [],
  "not_checked": [
+  "Rasa kereta dengan motor sebenar: berapa lama model memecut dan berhenti",
+  "Tukar gear sendiri dengan motor sebenar",
+  "Satu blok demi satu dengan hub dan motor sebenar",
+  "Tekan lama pada blok dan pada kumpulan blok di telefon sebenar",
+  "Hantar fail melalui WhatsApp, Telegram dan Quick Share",
+  "Model besar melalui Wi-Fi antara dua telefon sebenar",
   "Dua telefon sebenar pada satu Wi-Fi: sambungan, kelewatan dan bila sambungan putus",
   "Imbas kod dengan kamera telefon",
   "Penghala yang menghalang telefon bercakap sesama sendiri"
