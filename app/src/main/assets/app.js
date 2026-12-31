@@ -7684,12 +7684,12 @@ try{
     return (ch?stCh(q.c)+'<span>'+tkEsc(C.ch[q.c].name)+' ':'<span>')+tkEsc(o)+'</span>'}
   function stCh(c){var t=tagOf(c);return '<i class="p3-cc" style="--pc:'+(pcolOf(t)||'#a9b1bd')+'">'+tkEsc(t)+'</i>'}
   function stEl(){var d=document.createElement('div');d.className='st-p';d.setAttribute('role','region');d.setAttribute('aria-label','Step by step');
-    d.innerHTML='<div class="st-h"><p>Just done</p><button type="button" class="st-go" data-a="pa">'+pgeI('play')+'Go on</button></div><div class="st-t st-d"></div><p>Next</p><div class="st-t st-n"></div><p class="st-l">Motors now</p><div class="st-m"></div><p class="st-l">Values</p><div class="st-v"></div>';return d}
+    d.innerHTML='<div class="st-h"><p>Just done</p><button type="button" class="st-go" data-a="pa">'+pgeI('play')+'Go on</button></div><div class="st-t st-d"></div><p class="st-w"></p><div class="st-t st-n"></div><p class="st-l">Motors now</p><div class="st-m"></div><p class="st-l">Values</p><div class="st-v"></div>';return d}
   function stPaint(sp,n){var el=PGE.el,d=$('.st-p',el),p=S.play;
     if(!sp||!PGE.ws){if(d||PGE.sp){if(d) d.remove();PGE.sp=0;PGE.sz=null;tiltNative();if(PGE.ws) pglPut()}return}
     var R=p.pg,w=R.sb&&R.sb.nx,own=Object.keys(p.own||{}).map(Number).filter(isActive).sort(function(a,b){return a-b}),T=function(q,h){var e=$(q,d);if(e._h!==h){e._h=h;e.innerHTML=h}};
     if(!d){d=stEl();el.appendChild(d);PGE.sp=1;tiltNative()}
-    T('.st-d',stTx(w?R.lc:R.ld)||'<span>Nothing yet</span>');T('.st-n',stTx(w||R.lc)||'<span>Nothing</span>');
+    T('.st-d',stTx(w?R.lc:R.ld)||'<span>Nothing yet</span>');T('.st-w',p.paused?'Next':'Now');T('.st-n',stTx(w||R.lc)||'<span>Nothing</span>');
     var k=own.join();if(d._k!==k){d._k=k;$('.st-m',d).innerHTML=own.map(function(c){return '<div class="st-r">'+stCh(c)+'<b>'+tkEsc(C.ch[c].name)+'</b><s><u></u></s><em></em></div>'}).join('')||'<div class="st-r"><b>No motor in this program</b></div>'}
     [].forEach.call(d.querySelectorAll('.st-m em'),function(e,i){var v=Math.round(p.paused?0:rt.t[own[i]])||0;if(p.paused&&tkLight(own[i])) v=Math.round(rt.t[own[i]])||0;if(e._v===v) return;e._v=v;e.textContent=v+'%';e.classList.toggle('on',!!v);e.previousSibling.firstChild.style.width=Math.min(100,Math.abs(v))+'%'});
     var c=pgeChips(),t=n&&n.s!=null?n.s:Math.max(0,((p.paused||performance.now())-p.start)/1000),g=null,row=function(a,v){return '<span class="pge-c"><i>'+a+'</i>'+v+'</span>'};
@@ -7709,9 +7709,9 @@ try{
       // only the row itself; the own blocks that travel with it are counted in no picture
       g.slice(1).forEach(function(x){x.remove()});var z=Math.min(k,(box.clientWidth||200)/w,mh?mh/h:9);z=Math.max(z,.3);sv.setAttribute('viewBox',[0,0,w,h].join(' '));sv.setAttribute('width',Math.floor(w*z));sv.setAttribute('height',Math.ceil(h*z))}catch(e){box.textContent='';try{mk6Err('Pieces',String(e&&e.message||e))}catch(_){}}}
   function pcSave(b){var r=pcRows(b),all=r.l.length,n=all,L=store.prefs.pcs;if(!all) return;if(L.length>=PC_MAX){toast('There are '+PC_MAX+' pieces already. Hold one in Mine to delete it.',4000);return}
-    var s=qSheet('Save as piece','qsd pcs'),bt=function(d,t){return '<button type="button" data-d="'+d+'" aria-label="'+t+'">'+pgeI(d>0?'plus':'minus')+'</button>'};
+    var s=qSheet('Save as piece','qsd pcsh'),bt=function(d,t){return '<button type="button" data-d="'+d+'" aria-label="'+t+'">'+pgeI(d>0?'plus':'minus')+'</button>'};
     s.in.innerHTML='<input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name" placeholder="Name, such as Dig">'+(all>1?'<p class="pcs-l">How many blocks, from the one you held</p><div class="pgn-v">'+bt(-1,'Fewer')+'<label class="pcs-n"></label>'+bt(1,'More')+'</div>':'')+'<div class="pgi-x pge" aria-hidden="true"></div>';
-    var i=$('input',s.in),bx=$('.pgi-x',s.in),paint=function(){var e=$('.pcs-n',s.in);if(e){e.textContent=n+' of '+all;$('[data-d="-1"]',s.in).disabled=n<2;$('[data-d="1"]',s.in).disabled=n>=all}bx.innerHTML='';pcPic(pcPg(r,n),bx,.7)};
+    var i=$('input',s.in),bx=$('.pgi-x',s.in),paint=function(){var e=$('.pcs-n',s.in);if(e){e.textContent=n+' of '+all;$('[data-d="-1"]',s.in).disabled=n<2;$('[data-d="1"]',s.in).disabled=n>=all}bx.innerHTML='';pcPic(pcPg(r,n),bx,.7)};if(all>1) s.sh.classList.add('two');
     s.in.addEventListener('click',function(e){var x=e.target.closest('[data-d]');if(!x) return;n=Math.max(1,Math.min(all,n+ +x.getAttribute('data-d')));feedback('tick');paint()});
     $('.pgn-ok',s.sh).textContent='Save';i.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter') i.blur()});
     s.show(function(){var m=qName(i.value);if(!m){s.err('Type a name first.');return}if(L.some(function(x){return x.n.toLowerCase()===m.toLowerCase()})){s.err('There is already one with that name.');return}
@@ -7722,7 +7722,7 @@ try{
       var j=pgeJson(pg).blocks.blocks;j.slice(1).forEach(function(k,i){k.x=10;k.y=y+900*(i+1);Blockly.serialization.blocks.append(k,ws,{recordUndo:true})});
       j[0].x=10;j[0].y=y;b=Blockly.serialization.blocks.append(j[0],ws,{recordUndo:true});pgeAttach(b,E.getGroup())}
     finally{E.setGroup(g)}pgeSave()}
-  function pcHold(x){var L=store.prefs.pcs,s=qSheet(x.n,'qsd pcs'),bn=function(i,t,f){var b=document.createElement('button');b.type='button';b.className='btn pcs-b';b.innerHTML=pgeI(i)+'<span></span>';$('span',b).textContent=t;b.addEventListener('click',function(){s.close();f()});s.in.appendChild(b)};
+  function pcHold(x){var L=store.prefs.pcs,s=qSheet(x.n,'qsd pcsh'),bn=function(i,t,f){var b=document.createElement('button');b.type='button';b.className='btn pcs-b';b.innerHTML=pgeI(i)+'<span></span>';$('span',b).textContent=t;b.addEventListener('click',function(){s.close();f()});s.in.appendChild(b)};
     bn('pencil','Rename',function(){qNameSheet('Rename piece',x.n,L.map(function(k){return k.n}),function(n){x.n=n;save();pcPut(true)})});
     bn('trash','Delete',function(){var i=L.indexOf(x);if(i<0) return;L.splice(i,1);save();pcPut(true);undoToast('Piece \u201c'+x.n+'\u201d deleted',function(){store.prefs.pcs.splice(i,0,x);save();pcPut(true)})});s.show(s.close)}
   function pcOn(){return !!PGE.ws&&PGL.open&&PGL.cat===7}
@@ -15222,7 +15222,7 @@ return API;
   var F_FL={k:'fl',l:'Vehicle feel',ed:true,g:function(it){F_FL.it=it;return 0},s:function(){},mk:function(){var it=F_FL.it,b=nwEl('button','btn ws-chb');b.type='button';var p=function(){b.innerHTML='<span class="ws-chn"></span><em class="ws-chv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></em>';b.firstChild.textContent=it.fl?FLN[it.fl.m]:'Off'};p();b.addEventListener('click',function(){flOpen(it,p)});return b}};
   ['pd','j','s'].forEach(function(k){WSPEC[k].f=[F_FL].concat(WSPEC[k].f)});
   (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
-    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&!document.getElementById('gEdit')&&mk6P4()) return true;return bk.apply(this,arguments)}})();
+    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&(document.getElementById('p4Feel')||!document.getElementById('gEdit'))&&mk6P4()) return true;return bk.apply(this,arguments)}})();
   /* ---------- build 380: the control picker (approved sketch mk6-lakaran-setara-mocpilot 1): a page of its own in place of the panel with three half-seen
      cards. The list, a large preview, the looks, the size, the colour and the channel. It works the old panel's own buttons (#bdT.., #bdAdd) and fields,
      so every kind of widget is made by the same code as before. ---------- */
