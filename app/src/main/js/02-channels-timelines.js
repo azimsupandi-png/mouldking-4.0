@@ -216,6 +216,8 @@
       if(!hold&&goal&&window.mk6MkF&&!pgSvOn(i)) goal=Math.round(goal*window.mk6MkF(i));
       // build 374: the Distance widget: less power towards something close, none at the stop distance (at once, without the ramp)
       var dsf=hold||!goal?1:dsF(i);if(dsf!==1){goal=Math.round(goal*dsf);if(!dsf) rt.o[i]=0}
+      // build 380: gears, 4x4 selector and handbrake on the board stand between the controls and this motor
+      if(!hold&&goal&&!isLight(i)){var dlf=dlF(i);if(dlf!==1){goal=Math.round(goal*dlf);if(!dlf) rt.o[i]=0}}
       if(hold) rt.o[i]=0;
       var d=goal-rt.o[i];
       rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;

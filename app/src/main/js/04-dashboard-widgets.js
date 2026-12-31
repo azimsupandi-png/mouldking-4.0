@@ -6,6 +6,7 @@
     return dashSetMode()&&!DASH_OFF;
   }
   function dashSize(it){
+    if(C3S[it.k]&&c3On(it)){var s380=c3Size(it,DG.k==='g');if(s380) return s380}
     var k=it.k, wd=it.w===2, L=DG.k==='g';
     if(k==='j') return L?[12,16]:[16,18];
     if(k==='d') return L?[24,16]:[24,14];
@@ -398,6 +399,7 @@
   var CHKN={s:'Slider',j:'Joystick',d:'Double stick',l:'Light',b:'Turbo',t:'Toggle',m:'Mix',w:'Switch',a:'Auto-stop',y:'Ramp',f:'Meter',i:'Bar meter',k:'Graph',n:'Dial',g:'Gear',lv:'Lever',st:'Steering wheel',xy:'XY pad',xf:'Crossfader',ro:'Rotor',ax:'Motor axle',sw:'Swing angle',dp:'D-pad',lx:'LED widget',wn:'Winch',pd:'Pedals',jg:'Fine step'};
   function chName(o){return o.lbl||CHKN[o.k]||'Widget'}
   function chRoles(it){
+    if(C3K[it.k]) return c3Roles(it);
     var k=it.k,tk=it.m==='tank';
     if(k==='m') return (Array.isArray(it.t)?it.t:[]).map(function(z,j){return {k:'t'+j,l:'Channel '+(j+1)}});
     // build 318: universal joystick: Car = Drive (one or two motors) + Steer; Custom = three outputs
@@ -551,7 +553,7 @@
     ov.addEventListener('click',function(e){if(e.target===ov) ov.remove()});
     document.body.appendChild(ov);
   }
-  var KNAME={wn:'Winch',dm:'Safety hold',pd:'Pedals',jg:'Fine step',sw:'Swing angle',tl:'Timeline',pg:'Program',s:'Slider',j:'Joystick',d:'Dual joystick',b:'Button',t:'Toggle',m:'Meter',f:'Arc meter',g:'Gear',lv:'Lever',st:'Steering wheel',e:'Emergency stop',xy:'XY pad',xf:'Crossfader',ro:'Rotor',ax:'Motor axle',a:'Light'};
+  var KNAME={mg:'Manual gears',ag:'Auto gears',hk:'Handbrake',tc:'4x4 selector',tn:'Train control',sl:'Turn stalk',dd:'Speed display',wn:'Winch',dm:'Safety hold',pd:'Pedals',jg:'Fine step',sw:'Swing angle',tl:'Timeline',pg:'Program',s:'Slider',j:'Joystick',d:'Dual joystick',b:'Button',t:'Toggle',m:'Meter',f:'Arc meter',g:'Gear',lv:'Lever',st:'Steering wheel',e:'Emergency stop',xy:'XY pad',xf:'Crossfader',ro:'Rotor',ax:'Motor axle',a:'Light'};
   function bdA11y(el,it){
     var hs=el.querySelector('.bdw-h > span'), nm=(it.lbl)||(hs&&(hs.title||hs.textContent))||KNAME[it.k]||'Widget';
     if(it.lbl&&KNAME[it.k]) nm=it.lbl+', '+KNAME[it.k];
@@ -566,7 +568,8 @@
     // like the sideways board: only the widget you tapped shows its tools, as round buttons over its corner
     if(dash&&it!==bdPick){ed.classList.add('empty');return ed}
     var defs=dash?[]:[['◀','Move earlier',function(){bdMove(it,-1)}],['▶','Move later',function(){bdMove(it,1)}]];
-    if(!dash&&it.k!=='d') defs.push([(it.w===2?'2':'1')+'\u00d7'+(it.h===2?'2':'1'),'Size',function(){
+    if(!dash&&c3On(it)) defs.push([['','S','M','L'][it.sz||2],'Size',function(){var z=(it.sz||2)%3+1;if(z===2) delete it.sz;else it.sz=z;save();syncBoard();toast('Size '+['','S','M','L'][z])}]);
+    else if(!dash&&it.k!=='d') defs.push([(it.w===2?'2':'1')+'\u00d7'+(it.h===2?'2':'1'),'Size',function(){
       var sz=(it.w===2?2:1)+'x'+(it.h===2?2:1), nx={'1x1':'2x1','2x1':'1x2','1x2':'2x2','2x2':'1x1'}[sz];
       it.w=+nx[0];if(nx[2]==='2') it.h=2; else delete it.h;save();syncBoard();toast('Size '+nx.replace('x','\u00d7'))}]);
     if(it.k==='s'||it.k==='m') defs.push(['\u2195','Vertical or horizontal',function(){it.v=!it.v;if(dashOn()) dashRefit(it);save();syncBoard()},!!it.v]);
@@ -575,20 +578,20 @@
       (it.t?it.t.map(function(z){return z.c}):[it.c,it.d,it.e,it.f]).forEach(function(q){if(q!==undefined&&q>=0) setT(q,0,false)});
       save();syncBoard();
     },!it.hold]);
-    if(it.k==='d') defs.push(['\u2699','Joystick settings',function(){jcShow(it)}]);
+    if(it.k==='d') defs.push(['\u2699','Joystick settings',function(){jcShow(it)}],['\u25D0','Look and colour',function(){wsEdit(it)}]);
     if(it.k==='tl') defs.push(['\u223F','Edit timeline',function(){tlEdit(it)}]);
     if(it.k==='di') defs.push(['\u2699','Distance settings',function(){dsSheet(it)}]);
     if(it.k==='vs') defs.push(['\u2699','Slider settings',function(){vsSheet(it.q,it.n)}]);
     if(it.k==='pg') defs.push(['\u2699','Choose program',function(){pgtPick(it)}]);
     if(dashOn()&&it[DG.k]) defs.push(['\u25A3','Match size',function(){matchStart(it)}]);
     if(it.k==='g'||it.k==='lv') defs.push(['\u2699','Gear settings',function(){gearEdit(it)}]);
-    else if(WSPEC[it.k]) defs.push(['\u2699','Widget settings',function(){wsEdit(it)}]);
+    else if(WSPEC[it.k]&&it.k!=='d') defs.push(['\u2699','Widget settings',function(){wsEdit(it)}]);
     if(it.k!=='e') defs.push(['\u270E','Rename widget',function(e){bdRename(it,e.target.closest('.bdw-h'))}]);
     if(it.k!=='e') defs.push(['\u29C9','Duplicate',function(){bdDup(it)}]);
     if(dash) defs.push(['\u229E','Select several',function(){bdGroupTog(it)},BD_SEL.length>0]);
     defs.push(['\u2715','Remove',function(){var q=C.board.indexOf(it);if(q>=0){BD_UNDO.push({it:JSON.parse(JSON.stringify(it)),q:q});if(BD_UNDO.length>20)BD_UNDO.shift();C.board.splice(q,1)}save();syncBoard()}]);
     defs.forEach(function(d){
-      var b=document.createElement('button');b.type='button';b.className='btn';var ik={'\u2699':'gear','\u270E':'pen','\u29C9':'copy','\u229E':'grid','\u2715':'x','\u223F':'wave','\u25A3':'size','\u2195':'updown'}[d[0]];if(ik) b.innerHTML=icoSvg(ik); else b.textContent=d[0];b.setAttribute('aria-label',d[1]);
+      var b=document.createElement('button');b.type='button';b.className='btn';var ik={'\u2699':'gear','\u270E':'pen','\u29C9':'copy','\u229E':'grid','\u2715':'x','\u223F':'wave','\u25A3':'size','\u2195':'updown','\u25D0':'swatch'}[d[0]];if(ik) b.innerHTML=icoSvg(ik); else b.textContent=d[0];b.setAttribute('aria-label',d[1]);
       if(d.length>3) b.setAttribute('aria-pressed',String(d[3]));
       b.addEventListener('click',function(e){if(dashOn()&&Date.now()-bdPickAt<150){e.preventDefault();return}d[2](e)});ed.appendChild(b);
     });
@@ -910,7 +913,7 @@
       mm0.forEach(function(e){if(MIMIX.indexOf(e)<0) miMixOut(e.c,e.d)})}
     if(window.mk6MiTb) window.mk6MiTb();
     var dash0=dashOn();
-    bdEditor.hidden=dash0?!(bdEditing&&dashAdd):!bdEditing;
+    bdEditor.hidden=dash0?!(bdEditing&&dashAdd):!bdEditing;if(P3) p3Sync();
     $('#dbAdd').hidden=!bdEditing;
     $('#dbBack').hidden=!BD_UNDO.length;
     $('#dbTpl').hidden=!bdEditing;
@@ -927,20 +930,20 @@
         if(o.k==='f'&&o.g&&o.g[2]===14&&o.g[3]===10){var t=[o.g[0],o.g[1],10,12];if(t[1]+12<=DG.y&&!dashHits(o,t)){o.g=t;mig=true}}});
         if(mig) save()}
     }
-    bdGrid.classList.toggle('editing',dash&&bdEditing);
+    bdGrid.classList.toggle('editing',dash&&bdEditing);bdGrid.classList.toggle('c3g',!dash&&C.board.some(c3On));
     $('#dbEdit').setAttribute('aria-pressed',String(bdEditing));
     (function(){var de=$('#dbEdit'),bl=de.querySelector('.db-bl');if(bl) bl.textContent=bdEditing?'Done':'Edit'; else de.textContent=bdEditing?'Done':'Edit';de.classList.toggle('db-txt',!!bdEditing)})();
     var tiltTaken=false;
     C.board.forEach(function(it){
       var el=document.createElement('div');
       el.className='bdw'+((it.w===2||it.k==='d')&&!dash?' w2':'')+(it.h===2&&!dash?' h2':'')+(bdEditing?' editing':'');
-      el.setAttribute('data-k',it.k);if(it.k==='e') el.classList.add('v2-es');
+      if(c3On(it)) el.style.setProperty('--sp',c3Span(it));el.setAttribute('data-k',it.k);if(it.k==='e') el.classList.add('v2-es');
       if(typeof it.c==='number'&&it.c>=0) el.setAttribute('data-c',it.c);if(typeof it.d==='number'&&it.d>=0) el.setAttribute('data-d',it.d);
       var w={it:it,drag:false,out:null,rng:null,sg:bdSig(it)};
       if(it.k==='e'){
         var eb=document.createElement('button');eb.type='button';eb.className='dw-es';eb.setAttribute('aria-label','Emergency stop');
         eb.addEventListener('click',function(){setEstop(!S.estop)});
-        el.appendChild(eb);w.es=eb;
+        el.appendChild(eb);w.es=eb;if(c3On(it)){el.classList.add('c3w');c3Stop(it,eb)}
         if(bdEditing) el.appendChild(bdToolbar(it));
       }else if(it.k==='j'){
         if(!isActive(it.c)||(it.d>=0&&!isActive(it.d))) return;
@@ -972,6 +975,7 @@
             save();feedback('tap');syncBoard();toast(jax==='x'?'This stick now moves up and down.':'This stick now moves left and right.')});
           el.appendChild(jrb);
         }
+        if(c3On(it)&&!jmx) c3Joy(el,it,w,true);
         if(BD_SL&&BD_SL.it===it){el.classList.add(BD_SL.d>0?'slL':'slR');BD_SL=null}
         var jpad=el.querySelector('.pad');if(it.ng&&jpad) jpad.classList.add('nog');
         swPairs(el,it,'.pad');
@@ -982,7 +986,7 @@
         var pr=document.createElement('div');pr.className='bd-pads';
         var tpd=C.tilt.all||!tiltTaken;tiltTaken=true;
         pr.appendChild(bdPad(it.c,it.d,it.m,it.hold,tpd,it));pr.appendChild(bdPad(it.e,it.f,it.m,it.hold,!!C.tilt.all,it));
-        el.appendChild(pr);
+        el.appendChild(pr);if(c3On(it)) c3Joy(el,it,w,false);
       }else if(it.k==='l'){
         var lc=it.c;
         if(!isActive(lc)) return;
@@ -1375,6 +1379,7 @@
           if(!it.hold&&!S.estop&&!plk(it)&&rt.t[sc]!==0) RAMP[sc]={t0:performance.now(),from:rt.t[sc],to:0,d:0.25};
         })});
         sk.addEventListener('contextmenu',function(e){e.preventDefault()});
+        if(c3On(it)){el.classList.add('c3w');sk.innerHTML=c3Wheel(it);ssv.style.display='none';var sh3=el.querySelector('.bdw-h');if(sh3) sh3.classList.add('c3h','c3chip')}
         sbx.appendChild(sk);sw0.appendChild(sbx);el.appendChild(sw0);w.stw={c:sc,k:sk,rg:srg,zs:sz};
       }else if(it.k==='lv'){
         var lvc=it.c;
@@ -1703,7 +1708,7 @@
     paintBoard();tiltNative();cabSync();
   }
   function mirrorPairs(){
-    if(S.estop||plkA()||!C.board) return;
+    if(S.estop||plkA()||!C.board) return;dlMirror();
     C.board.forEach(function(it){
       if(typeof it.pc!=='number'||it.pc===it.c) return;
       var v=(it.pi?-1:1)*(rt.t[it.c]||0);
@@ -1970,10 +1975,10 @@
     paintPads();
     lvFrames();
     bdW.forEach(function(w){
-      if(w.el&&w.el.__xyd) xyDots(w);
+      if(w.el&&w.el.__xyd) xyDots(w);if(w.c3j) w.c3j.forEach(function(q){q()});
       if(w.es){
         w.es.classList.toggle('on',!!S.estop);
-        w.es.textContent=S.estop?'RELEASE':'E-STOP';
+        if(w.es.__c3) c3Txt(w.es.__c3,S.estop?'RELEASE':'E-STOP');else w.es.textContent=S.estop?'RELEASE':'E-STOP';
       }else if(w.lb){
         var lv=rt.t[w.it.c]>0, lmd=lightMode(w.it.c);
         w.lb.classList.toggle('on',lv);w.lb.classList.toggle('blink',lmd===4);
@@ -2113,11 +2118,11 @@
   $('#dbEdit').addEventListener('click',function(){if(!bdEditing&&store.prefs.bdlock){toast('Board locked. Tap the lock to unlock.');return}bdEditing=!bdEditing;if(!bdEditing){dashAdd=false;snapBoard()}syncBoard()});
   $('#dbAdd').addEventListener('click',function(){dashAdd=!dashAdd;syncBoard()});
   // build 217: the add-widget panel closes with ×, Back (see mk6Back), + Add again or a tap outside it
-  function dashAddClose(){if(!dashAdd) return false;dashAdd=false;syncBoard();return true}
+  function dashAddClose(){if(P3F.open){P3F.open=false;p3Sync();return true}if(!dashAdd) return false;dashAdd=false;syncBoard();return true}
   window.mk6AddClose=dashAddClose;
   $('#bdAddX').addEventListener('click',function(){dashAddClose();feedback('tap')});
   document.addEventListener('pointerdown',function(e){if(!dashAdd||!bdEditing||!dashOn()) return;var t=e.target;
-    if(t.closest&&t.closest('#bdEditor,#dashBar,.v2-top,#gEdit,#toast')) return;dashAddClose();e.preventDefault();e.stopPropagation()},true);
+    if(t.closest&&t.closest('#bdEditor,.p3,.pk-ov,#dashBar,.v2-top,#gEdit,#toast')) return;dashAddClose();e.preventDefault();e.stopPropagation()},true);
   var rstT=0;
   $('#dbReset').addEventListener('click',function(){
     var b=$('#dbReset');
@@ -2543,6 +2548,7 @@
       if(mt.length<n.filter(function(x){return x>=0}).length){bdNote.textContent='Pick different channels.';return}
       C.board.push({k:'m',t:mt,c:mt[0].c,w:ww,hold:hd,v:false});
     }
+    else if(C3K[bdK]){var a380=clean380({k:bdK,c:n[0],d:n[1],e:n[2],f:n[3]},ww);if(!a380) return;C.board.push(a380)}
     else if(bdK==='s') C.board.push({k:'s',c:n[0],w:ww,hold:hd});
     else{
       var used=(bdK==='j'?n.slice(0,2):n).filter(function(x){return x>=0});
@@ -2550,8 +2556,10 @@
       if(bdK==='j') C.board.push({k:'j',c:n[0],d:n[1],m:m,w:ww,hold:hd});
       else C.board.push({k:'d',c:n[0],d:n[1],e:n[2],f:n[3],m:m,w:2,hold:hd});
     }
+    // build 380: the look, colour and size picked beside the preview
+    if(P3F.on) p3Dress(C.board[C.board.length-1]);
     if(dashOn()){
-      var lastIt=C.board[C.board.length-1], lg=lastIt&&dashFind(lastIt,1);
+      var lastIt=C.board[C.board.length-1], lg=lastIt&&dashFind(lastIt,P3F.f);
       if(!lg){C.board.pop();save();toast('No space. Make room or remove a widget first.');return}
       lastIt[DG.k]=lg;
       dashAdd=false;
@@ -2563,6 +2571,9 @@
   // A part the user already picked is never changed.
   function wrPartsOf(it){var o=[],add=function(i,t){if(typeof i==='number'&&i>=0&&i<NMAX) o.push([i,t])},tank=it.m==='tank';
     switch(it.k){
+      case 'mg':case 'ag':case 'tn':add(it.c,'l');break;
+      case 'tc':add(it.c,'l');add(it.d,'l');add(it.e,'m');add(it.f,'m');break;
+      case 'sl':add(it.c,'lt');add(it.d,'lt');break;
       case 'st':add(it.c,'sv');break;
       case 'lv':add(it.c,'xl');break;
       case 'g':add(it.c,'l');break;

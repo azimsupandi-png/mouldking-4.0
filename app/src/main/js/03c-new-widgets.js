@@ -260,7 +260,7 @@
   function pdBuild(el,it,w){
     var c=it.c;if(!isActive(c)) return false;
     var hd=bdHead(el,'Pedals · '+tagOf(c)+' · '+C.ch[c].name,it,true);
-    el.classList.add('pdw');
+    var sk3=c3On(it),st3=null;el.classList.add('pdw');if(sk3) el.classList.add('c3w');
     var row=nwEl('div','pd-row');
     function pedal(cls,txt,lab){var b=nwEl('button','pd-p '+cls);b.type='button';b.setAttribute('aria-label',lab);
       b.innerHTML='<span class="pd-f"></span><b>'+txt+'</b>';return b}
@@ -270,8 +270,10 @@
     var mid=nwEl('div','pd-mid');mid.appendChild(mt);
     // build 255: the value sits at the top right of the widget, so a longer word (BRAKE, R 40%) never squeezes the pedals
     var hdr=el.querySelector('.bdw-h');if(hdr&&!bdEditing) hdr.appendChild(mv);
-    row.appendChild(bB);row.appendChild(mid);row.appendChild(bG);el.appendChild(row);
-    var hint=nwEl('div','pd-hint','Press lower on GAS for more power');el.appendChild(hint);
+    // build 380: a brake plate and a long gas pedal in place of the card's two buttons
+    if(sk3){st3=c3Stage(370,310,'');st3.classList.add('c3pd');bB.className='c3ped brk';bG.className='c3ped gas';bB.innerHTML=c3L(it,'brake','base');bG.innerHTML=c3L(it,'gas','base');st3.a.appendChild(bB);st3.a.appendChild(bG);el.appendChild(st3);if(hdr) hdr.classList.add('c3h')}
+    else{row.appendChild(bB);row.appendChild(mid);row.appendChild(bG);el.appendChild(row);
+    var hint=nwEl('div','pd-hint','Press lower on GAS for more power');el.appendChild(hint)}
     var gas=0,bd=0,brk=false,rev=false,bt0=0,tm=0;
     var depth=function(e,b){var r=b.getBoundingClientRect();return Math.max(.2,Math.min(1,(e.clientY-r.top)/(r.height*.8)))};
     var apply=function(){
@@ -482,9 +484,10 @@
   },700);
 
   /* ---- Picker, sizes, settings ---- */
-  var NWKIND={wn:1,dm:1,pd:1,jg:1};
-  function nwBuild(el,it,w){return it.k==='wn'?wnBuild(el,it,w):it.k==='dm'?dmBuild(el,it,w):it.k==='pd'?pdBuild(el,it,w):jgBuild(el,it,w)}
+  var NWKIND={wn:1,dm:1,pd:1,jg:1,mg:1,ag:1,hk:1,tc:1,tn:1,sl:1,dd:1};
+  function nwBuild(el,it,w){return C3K[it.k]?c3Build(el,it,w):it.k==='wn'?wnBuild(el,it,w):it.k==='dm'?dmBuild(el,it,w):it.k==='pd'?pdBuild(el,it,w):jgBuild(el,it,w)}
   function nwSize(it,L){
+    if(C3K[it.k]) return c3Size(it,L);
     if(it.k==='wn') return L?[16,15]:[24,15]; // build 259: room for P1-P3
     if(it.k==='dm') return L?[10,12]:[12,12];
     if(it.k==='pd') return L?[18,12]:[24,12];
@@ -495,7 +498,7 @@
   var NWT=0;
   function nwStep(now){
     var dt=NWT?Math.min(.25,(now-NWT)/1000):0;NWT=now;
-    jgStep(now);swGoStep();if(dt) wnStep(dt);wnGoStep();
+    jgStep(now);slStep(now);swGoStep();if(dt) wnStep(dt);wnGoStep();
     Object.keys(NWFAST).forEach(function(k){if(!JOG[k]&&!PDB[k]&&!SWGO[k]&&!WNGO[k]&&Math.abs(rt.o[k]||0)<1) delete NWFAST[k]});
   }
   /* Build 257 (overall review pick 11): measure the rope speed instead of typing it. Wind at full power while the hook
