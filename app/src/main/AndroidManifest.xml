@@ -62,6 +62,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/json" />
             </intent-filter>
+            <!-- build 383: the page that another phone's code opens has a button that comes here -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mk6console" android:host="link" />
+            </intent-filter>
         </activity>
 
         <provider

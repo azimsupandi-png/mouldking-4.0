@@ -12002,7 +12002,7 @@ try{
   function mmOpen(card,p,kb){mmClose();if(V2.v!=='models') return;
     var dim=document.createElement('div');dim.className='mm-dim';var pop=document.createElement('div');pop.className='mm-pop';pop.setAttribute('role','menu');pop.setAttribute('aria-label',profLbl(p));
     var fav=!!(p.cfg&&p.cfg.fav),one=store.profiles.length<=1;
-    var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share as a code'],['dup','Duplicate'],['del','Delete']];
+    var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share'],['dup','Duplicate'],['del','Delete']];
     pop.innerHTML=it.map(function(x){return '<button type="button" role="menuitem" data-a="'+x[0]+'"'+(x[0]==='del'?' class="del"':'')+(x[0]==='del'&&one?' disabled':'')+'><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+MMI[x[0]]+'</svg><span></span></button>'}).join('');
     Array.prototype.forEach.call(pop.children,function(b,k){b.querySelector('span').textContent=it[k][1]});
     document.body.appendChild(dim);document.body.appendChild(pop);card.classList.add('mm-on');
@@ -12016,7 +12016,7 @@ try{
     pop.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');
       if(a==='pin'){if(p.cfg){p.cfg.fav=!p.cfg.fav;save();feedback('tick')}mmClose();v2Models();return}
       if(a==='set'){mmClose();if(p.id!==store.active) switchProfile(p.id);v2Go('medit');return} // build 340: no growing card (Azim: not to his taste)
-      if(a==='qr'){mmClose();if(p.id!==store.active) switchProfile(p.id);if(window.mk6QrShow) window.mk6QrShow();return}
+      if(a==='qr'){mmClose();shOpen(p);return}
       if(a==='dup'){mmClose();if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
         var cp={id:uid(),name:(p.name||'Model')+' copy',cfg:sanitizeCfg(JSON.parse(JSON.stringify(p.cfg||{})))};if(cp.cfg) cp.cfg.fav=false;
         store.profiles.splice(store.profiles.indexOf(p)+1,0,cp);save();feedback('ok');toast('Copied: '+cp.name);v2Models();return}
@@ -15135,6 +15135,59 @@ return API;
     document.addEventListener('pointerup',function(e){var o=d[e.pointerId];delete d[e.pointerId];if(!o||Date.now()-o.at>o.ms||Math.hypot(e.clientX-o.x,e.clientY-o.y)>14||!o.t.isConnected||o.t.disabled) return;
       eat=Date.now();eatT=o.t;(o.e.isConnected?o.e:o.t).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
     document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-eat<400&&eatT&&eatT.contains(e.target)){e.stopPropagation();e.preventDefault()}},true)})();
+  /* ---------- build 383 (Azim picked sketch 8 of mk6-lakaran-setara-mocpilot): boards that are ready to drive, and giving a model away ----------
+     Four templates made of the 3D controls stand above the plain ones on the New model page. They need nothing but a hub: every control has its channel. */
+  var T3=[
+    ['t4x4','4x4 truck','Wheel, pedals, gears, 4x4',1,['st','pd','tc'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'mg',c:0,g:[16,11,8,13]},{k:'tc',c:0,g:[16,0,8,11]},{k:'hk',c:0,g:[25,0,6,11]},{k:'dd',c:0,g:[32,1,16,6]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
+    ['tspo','Sports car','Wheel, pedals, auto gears',3,['st','pd','ag'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'ag',c:0,g:[16,0,8,15]},{k:'dd',c:0,g:[32,1,16,6]},{k:'hk',c:0,g:[25,0,6,11]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Channel D','Channel E','Channel F']],
+    ['ttow','Tow truck','Joystick, stalk, handbrake',2,['j','hk'],[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,18,24]},{k:'hk',c:0,g:[40,0,8,14]},{k:'sl',c:2,g:[19,0,20,9]},{k:'wn',c:3,w:2,r:0,g:[19,10,20,14]},{k:'e',w:1,g:[40,15,8,9]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
+    ['ttrn','Train','8 notches, forward and back',2,['tn','hk'],[{k:'tn',c:0,g:[0,0,18,24]},{k:'hk',c:0,g:[36,0,12,24]},{k:'dd',c:0,g:[19,1,16,6]},{k:'sl',c:2,g:[19,8,16,8]},{k:'e',w:1,g:[23,16,8,8]}],['Drive','Channel B','Lights','Channel D','Channel E','Channel F']]];
+  T3.forEach(function(t){DTPL[t[0]]=t[5].map(function(o){if(C3K[o.k]||C3S[o.k]) o.sk=t[3];return o});V2TPL[t[0]]={name:t[1],ch:t[6],light:[2]}});
+  (function(){var g=$('#scrTpl .tp-grid');if(!g) return;var h=nwEl('p','t3-h','Ready to drive, 3D controls'),d=nwEl('div','t3-g'),n=0;
+    T3.forEach(function(t){var b=p3Btn('t3-c','<span class="t3-a n'+t[4].length+'"></span><b>'+t[1]+'</b><small>'+t[2]+'</small>',function(){v2NewTpl(t[0])});b.dataset.wiz=t[0];d.appendChild(b)});
+    g.before(h,d,nwEl('p','t3-h','Start plain'));
+    // the pictures only when the page is opened for the first time
+    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i>'+c3Pic(k,t[3],0)+'</i>'}).join('')})},120)})();
+
+  // ---- giving a model away: one sheet with three ways, from My models and from Model settings ----
+  // what goes along: the board, the channels and the programs; never the Bluetooth addresses of the hubs or the address of a WiFi camera
+  function shCfg(p){var c=JSON.parse(JSON.stringify(p.cfg||{}));delete c.hubA;delete c.cabu;if(c.cabp==='wifi') delete c.cabp;delete c.st;delete c.fav;(c.board||[]).forEach(function(o){if(o.k==='cam') delete o.url});return c}
+  function shJson(p){return JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:shCfg(p)}]})}
+  function shFile(p){var fn=v2SafeName(profLbl(p)),json=shJson(p);if(NB&&NB.shareFile){try{NB.shareFile(fn,json,tr('Share model'));return}catch(_){}}shDown(fn,json)}
+  function shDown(fn,json){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('Model saved as '+fn)}catch(_){toast('Could not share the model.')}}
+  function shSave(p){var fn=v2SafeName(profLbl(p)),json=shJson(p);if(NB&&NB.exportFile){try{NB.exportFile(fn,json);return}catch(_){}}shDown(fn,json)}
+  function shOpen(p){if(!p) return;feedback('tap');var ov=document.createElement('div'),nm=profLbl(p),rows=[['share','Send the file','WhatsApp, Telegram, Quick Share',function(){shFile(p)}],['qr','Give to a phone beside you','It scans a code on this screen',function(){if(p.id!==store.active) switchProfile(p.id);mk6QrShow()}],['file','Save to Files',v2SafeName(nm),function(){shSave(p)}]];
+    ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><p>Board, channels and programs. No hub addresses.</p></div>';var sh=ov.firstChild,close=function(){ov.remove()};$('h3',sh).textContent='Share '+nm;sh.setAttribute('aria-label','Share '+nm);
+    rows.forEach(function(r){var b=p3Btn('sh-r','<span class="sh-i">'+icoSvg('sh'+r[0])+'</span><span class="sh-t"><b>'+r[1]+'</b><small></small></span>',function(){close();r[3]()});$('small',b).textContent=r[2];sh.appendChild(b)});
+    ov.addEventListener('click',function(e){if(e.target===ov) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)}
+  window.mk6ShareModel=function(){shOpen(activeProfile())};
+  ICO.shshare='<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>';
+  ICO.shqr='<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>';
+  ICO.shfile='<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/>';
+
+  // ---- the direct link between two phones on one Wi-Fi (PhoneLink.java). Here it only hands over a model that is too big for a code ----
+  var PHO={on:null};
+  function phHas(){return !!(NB&&NB.phoneHost)}
+  window.onPhone=function(w,d){if(PHO.on) try{PHO.on(w,String(d==null?'':d))}catch(e){mk6Err('Phone link',String(e&&e.message||e))}};
+  function phStop(){PHO.on=null;try{NB.phoneStop()}catch(_){}}
+  function phWhy(w){return w==='wifi'?'Join the same Wi-Fi on both phones, or the hotspot of one of them.':w==='code'?'That code is not right, or it has expired. Look at the other phone.':w==='busy'?'Another phone is already in.':w==='version'?'Update MK6 Console on both phones.':'No answer from the other phone. Are both on the same Wi-Fi?'}
+  // the QR holds a web address of the first phone: its own camera app opens it too
+  function phUrl(d){var q=d.split(' ');return 'http://'+q[1]+':'+q[2]+'/'+q[0]}
+  function phCode(c){return '<span class="ph-c">'+c.split('').map(function(x){return '<i>'+x+'</i>'}).join('')+'</span>'}
+  // a big model: this phone waits until the other one has taken it
+  function phGive(p,box,st,sh){if(!phHas()) return false;var stop=sh._stop;sh._stop=function(){if(stop) stop();phStop()};box.hidden=false;
+    PHO.on=function(w,d){if(w==='ready') libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q||!PHO.on) return;var u=phUrl(d),qr=q(0,'M');qr.addData(u,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});window.mk6QrText=u;st.innerHTML='A big model goes over the Wi-Fi: both phones on the same one. Or type '+phCode(d.split(' ')[0])});
+      else if(w==='sent'){feedback('ok');st.textContent='The other phone has the model.'}else if(w==='fail') {box.hidden=true;st.textContent=phWhy(d)+' Or use Share file.'}};
+    NB.phoneHost(shJson(p),v2SafeName(profLbl(p)));return true}
+  // the other side: a scanned address, a link opened by the camera app, or a typed code
+  function phTake(h,p,c,done){PHO.on=function(w,d){if(w==='model'){phStop();done('');window.onSharedModel(d)}else if(w==='fail'||w==='end'){phStop();done(phWhy(d))}else if(w==='join') phJoined(done)};if(h) NB.phoneJoinAt(h,+p,c,phMe());else NB.phoneJoin(c,phMe())}
+  function phMe(){try{return String(NB.phoneName&&NB.phoneName()||'Phone')}catch(_){return 'Phone'}}
+  function phJoined(done){phStop();done('The other phone wants to drive together. Update MK6 Console first.')}
+  function phAddr(t){var m=/^http:\/\/(\d{1,3}(?:\.\d{1,3}){3}):(\d{4,5})\/(\d{6})$/.exec(t||'');return m&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(m[1])?m:null}
+  // the camera app of this phone opened MK6 Console with the address: ask first, a web page could have done that too
+  window.onPhoneLink=function(h,p,c){if(!phHas()||!phAddr('http://'+h+':'+p+'/'+c)) return;var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true" aria-label="Another phone"><div class="pk-gr" aria-hidden="true"></div><h3>Join the other phone?</h3><p>Only if you just scanned its code. '+phCode(c)+'</p><button type="button" class="btn pri">Join</button><p class="qs-e" role="alert"></p></div>';
+    var sh=ov.firstChild,close=function(){ov.remove()},b=$('.btn',sh);b.addEventListener('click',function(){b.disabled=true;feedback('tap');phTake(h,p,c,function(e){if(!e) close();else{b.disabled=false;$('.qs-e',sh).textContent=e}})});ov.addEventListener('click',function(e){if(e.target===ov) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)};
   /* ---------- build 381 (Azim, Dec 31, sketches mk6-lakaran-setara-mocpilot 3 and 4): Vehicle feel and All links ----------
      Feel (it.fl on pedals, joystick and slider): the power of the drive channels rises, rolls out and brakes over a time, faster at first and slower at the
      top as a car does. Only what a hand asks for: a program stays exact. E-Stop, a lost hub, Safety hold, a handbrake and leaving the app put 0 at once.
@@ -15297,6 +15350,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
     {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
     {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
     {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
@@ -15574,14 +15628,7 @@ return API;
 
   // ---- Share one model as a file; open a model file sent by a friend ----
   function v2SafeName(n){return (String(n||'model').replace(/[^A-Za-z0-9 ._()-]+/g,'_').trim().slice(0,40)||'model')+'.mk6.json'}
-  v2Click('#mShare',function(){
-    var p=activeProfile();if(!p) return;
-    var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:p.cfg}]});
-    var fn=v2SafeName(profLbl(p));
-    if(NB&&NB.shareFile){try{NB.shareFile(fn,json,tr('Share model'));return}catch(_){}}
-    try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();
-      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('Model saved as '+fn)}catch(_){toast('Could not share the model.')}
-  });
+  v2Click('#mShare',function(){shOpen(activeProfile())}); // build 383: a sheet with three ways (08zx-share383.js)
   var v2Inbox=null;
   window.onSharedModel=function(text){
     var d=null;try{d=JSON.parse(text)}catch(_){}
@@ -16704,7 +16751,7 @@ return API;
       Object.keys(A).concat(Object.keys(B)).forEach(function(k){if(!same(A[k],B[k])) ok=false});if(ok) return out}catch(_){}
     return cfg}
   // build 346: a program changed in the editor also carries its original sequence; that copy is left out only when the code would be too big
-  function qrPayload(p,small){var cfg=JSON.parse(JSON.stringify(p.cfg||{}));cfg.rec=[];
+  function qrPayload(p,small){var cfg=shCfg(p);cfg.rec=[];
     (cfg.seq||[]).forEach(function(q){if(q&&q.rec) delete q.rec;if(small&&q&&q.pg&&q.tk) q.tk={b:[],l:[],z:null,mk:[]}});
     cfg=qrSlim(cfg);
     var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:cfg}]});
@@ -16719,14 +16766,14 @@ return API;
     var qa=inn.querySelector('.qr-acts');if(qa&&!qa.children.length) qa.hidden=true;
     winX(inn,close,'x');winOpen(sh,close);return sh}
   function qrShow(){var p=activeProfile();if(!p) return;
-    qrSheet(function(inn,close){
-      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Hubs, channels, board and programs come along; recordings stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
+    qrSheet(function(inn,close,sh){
+      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Board, channels and programs come along; recordings and hub addresses stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
       inn.querySelector('h3').textContent=tr2('Share')+' “'+profLbl(p)+'”';
       inn.querySelector('[data-a=x]').addEventListener('click',close);
-      inn.querySelector('[data-a=f]').addEventListener('click',function(){close();var b=$('#mShare');if(b) b.click()});
+      inn.querySelector('[data-a=f]').addEventListener('click',function(){close();shFile(p)});
       var box=inn.querySelector('.qr-box'),st=inn.querySelector('.qr-st');st.textContent='Making the code…';
       qrPayload(p).then(function(txt){return txt.length>QR_MAX?qrPayload(p,true):txt}).then(function(txt){
-        if(txt.length>QR_MAX){box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
+        if(txt.length>QR_MAX){if(phGive(p,box,st,sh)) return;box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
         libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q){st.textContent='Could not make the code.';return}
           var qr=q(0,'L');qr.addData(txt,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});box.setAttribute('data-len',txt.length);st.textContent='';window.mk6QrText=txt})
       },function(){box.hidden=true;st.textContent='This phone cannot make codes. Use Share file instead.'})
@@ -16744,6 +16791,7 @@ return API;
       var v=inn.querySelector('video'),st=inn.querySelector('.qr-st'),stream=null,tm=0,done=false,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),det=null,jsqr=null;
       sh._stop=function(){done=true;clearTimeout(tm);if(stream) stream.getTracks().forEach(function(t){t.stop()})};
       var found=function(txt){if(done) return;
+        var pa=phHas()&&phAddr(txt);if(pa){done=true;st.textContent='Asking the other phone\u2026';phTake(pa[1],pa[2],pa[3],function(e){if(!e){feedback('ok');close()}else{done=false;st.textContent=e;tm=setTimeout(tick,1500)}});return}
         if(!/^MK6M1:/.test(txt)){st.textContent='That code is not an MK6 model.';return}
         done=true;feedback('ok');qrAccept(txt).then(function(){close()},function(){done=false;st.textContent='Could not read that model. Try again.'})};
       var tick=function(){if(done) return;

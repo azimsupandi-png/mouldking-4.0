@@ -279,7 +279,7 @@
   function mmOpen(card,p,kb){mmClose();if(V2.v!=='models') return;
     var dim=document.createElement('div');dim.className='mm-dim';var pop=document.createElement('div');pop.className='mm-pop';pop.setAttribute('role','menu');pop.setAttribute('aria-label',profLbl(p));
     var fav=!!(p.cfg&&p.cfg.fav),one=store.profiles.length<=1;
-    var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share as a code'],['dup','Duplicate'],['del','Delete']];
+    var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share'],['dup','Duplicate'],['del','Delete']];
     pop.innerHTML=it.map(function(x){return '<button type="button" role="menuitem" data-a="'+x[0]+'"'+(x[0]==='del'?' class="del"':'')+(x[0]==='del'&&one?' disabled':'')+'><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+MMI[x[0]]+'</svg><span></span></button>'}).join('');
     Array.prototype.forEach.call(pop.children,function(b,k){b.querySelector('span').textContent=it[k][1]});
     document.body.appendChild(dim);document.body.appendChild(pop);card.classList.add('mm-on');
@@ -293,7 +293,7 @@
     pop.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');
       if(a==='pin'){if(p.cfg){p.cfg.fav=!p.cfg.fav;save();feedback('tick')}mmClose();v2Models();return}
       if(a==='set'){mmClose();if(p.id!==store.active) switchProfile(p.id);v2Go('medit');return} // build 340: no growing card (Azim: not to his taste)
-      if(a==='qr'){mmClose();if(p.id!==store.active) switchProfile(p.id);if(window.mk6QrShow) window.mk6QrShow();return}
+      if(a==='qr'){mmClose();shOpen(p);return}
       if(a==='dup'){mmClose();if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
         var cp={id:uid(),name:(p.name||'Model')+' copy',cfg:sanitizeCfg(JSON.parse(JSON.stringify(p.cfg||{})))};if(cp.cfg) cp.cfg.fav=false;
         store.profiles.splice(store.profiles.indexOf(p)+1,0,cp);save();feedback('ok');toast('Copied: '+cp.name);v2Models();return}

@@ -553,6 +553,7 @@ public class MainActivity extends Activity {
         }
         setTilt(false);
         if (wifiDirect != null) wifiDirect.close();
+        phoneClose();
         if (legoRemote != null) {
             legoRemote.close();
             legoRemote = null;
@@ -1378,6 +1379,19 @@ public class MainActivity extends Activity {
             if (o instanceof Uri) uri = (Uri) o;
         }
         if (uri == null) return;
+        if ("mk6console".equals(uri.getScheme())) {
+            // the QR code of another phone, opened by this phone's camera; the page asks before it joins
+            intent.setData(null);
+            try {
+                String h = uri.getQueryParameter("h"), p = uri.getQueryParameter("p"), c = uri.getQueryParameter("c");
+                if (h != null && h.matches("\\d{1,3}(\\.\\d{1,3}){3}") && p != null && p.matches("\\d{4,5}") && c != null && c.matches("\\d{6}")) {
+                    pendingLink = "'" + h + "','" + p + "','" + c + "'";
+                    deliverShared();
+                }
+            } catch (RuntimeException ignored) {
+            }
+            return;
+        }
         final Uri u = uri;
         intent.setData(null);
         intent.removeExtra(Intent.EXTRA_STREAM);
@@ -1399,7 +1413,37 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    // ---- build 383: the direct link with another phone (PhoneLink.java); what happens there goes to window.onPhone ----
+    private volatile PhoneLink phone;
+    private String pendingLink;
+
+    private synchronized PhoneLink phoneNew() {
+        phoneClose();
+        final PhoneLink[] me = new PhoneLink[1];
+        me[0] = new PhoneLink((what, data) -> {
+            WebView w = web;
+            if (w == null || phone != me[0]) return;
+            String js = "window.onPhone&&window.onPhone('" + what + "'," + JSONObject.quote(data) + ")";
+            w.post(() -> {
+                if (phone == me[0]) w.evaluateJavascript(js, null);
+            });
+        });
+        phone = me[0];
+        return me[0];
+    }
+
+    private synchronized void phoneClose() {
+        PhoneLink p = phone;
+        phone = null;
+        if (p != null) p.close();
+    }
+
     private void deliverShared() {
+        if (pageReady && pendingLink != null && web != null) {
+            String js = "window.onPhoneLink&&window.onPhoneLink(" + pendingLink + ")";
+            pendingLink = null;
+            web.post(() -> web.evaluateJavascript(js, null));
+        }
         if (!pageReady || pendingShared == null || web == null) return;
         String js = "window.onSharedModel&&window.onSharedModel(" + JSONObject.quote(pendingShared) + ")";
         pendingShared = null;
@@ -2091,6 +2135,44 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (web != null) web.getSettings().setTextZoom(p);
             });
+        }
+
+        /** Build 383: listen for another phone on this Wi-Fi; model = what it gets, empty = it drives along. */
+        @JavascriptInterface
+        public void phoneHost(String model, String name) {
+            phoneNew().host(model == null || model.isEmpty() ? null : model, name);
+        }
+
+        @JavascriptInterface
+        public void phoneJoin(String code, String name) {
+            phoneNew().join(code, name);
+        }
+
+        @JavascriptInterface
+        public void phoneJoinAt(String host, int port, String code, String name) {
+            phoneNew().join(host, port, code, name);
+        }
+
+        @JavascriptInterface
+        public void phoneSend(String line) {
+            PhoneLink p = phone;
+            if (p != null) p.send(line);
+        }
+
+        @JavascriptInterface
+        public void phoneDrop() {
+            PhoneLink p = phone;
+            if (p != null) p.drop();
+        }
+
+        @JavascriptInterface
+        public void phoneStop() {
+            phoneClose();
+        }
+
+        @JavascriptInterface
+        public String phoneName() {
+            return android.os.Build.MODEL == null ? "Phone" : android.os.Build.MODEL;
         }
 
         /** Share one model as a .json file through the Android share sheet. */

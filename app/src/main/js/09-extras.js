@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
     {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
     {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
     {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
@@ -278,14 +279,7 @@
 
   // ---- Share one model as a file; open a model file sent by a friend ----
   function v2SafeName(n){return (String(n||'model').replace(/[^A-Za-z0-9 ._()-]+/g,'_').trim().slice(0,40)||'model')+'.mk6.json'}
-  v2Click('#mShare',function(){
-    var p=activeProfile();if(!p) return;
-    var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:p.cfg}]});
-    var fn=v2SafeName(profLbl(p));
-    if(NB&&NB.shareFile){try{NB.shareFile(fn,json,tr('Share model'));return}catch(_){}}
-    try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();
-      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('Model saved as '+fn)}catch(_){toast('Could not share the model.')}
-  });
+  v2Click('#mShare',function(){shOpen(activeProfile())}); // build 383: a sheet with three ways (08zx-share383.js)
   var v2Inbox=null;
   window.onSharedModel=function(text){
     var d=null;try{d=JSON.parse(text)}catch(_){}
@@ -1408,7 +1402,7 @@
       Object.keys(A).concat(Object.keys(B)).forEach(function(k){if(!same(A[k],B[k])) ok=false});if(ok) return out}catch(_){}
     return cfg}
   // build 346: a program changed in the editor also carries its original sequence; that copy is left out only when the code would be too big
-  function qrPayload(p,small){var cfg=JSON.parse(JSON.stringify(p.cfg||{}));cfg.rec=[];
+  function qrPayload(p,small){var cfg=shCfg(p);cfg.rec=[];
     (cfg.seq||[]).forEach(function(q){if(q&&q.rec) delete q.rec;if(small&&q&&q.pg&&q.tk) q.tk={b:[],l:[],z:null,mk:[]}});
     cfg=qrSlim(cfg);
     var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:cfg}]});
@@ -1423,14 +1417,14 @@
     var qa=inn.querySelector('.qr-acts');if(qa&&!qa.children.length) qa.hidden=true;
     winX(inn,close,'x');winOpen(sh,close);return sh}
   function qrShow(){var p=activeProfile();if(!p) return;
-    qrSheet(function(inn,close){
-      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Hubs, channels, board and programs come along; recordings stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
+    qrSheet(function(inn,close,sh){
+      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Board, channels and programs come along; recordings and hub addresses stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
       inn.querySelector('h3').textContent=tr2('Share')+' “'+profLbl(p)+'”';
       inn.querySelector('[data-a=x]').addEventListener('click',close);
-      inn.querySelector('[data-a=f]').addEventListener('click',function(){close();var b=$('#mShare');if(b) b.click()});
+      inn.querySelector('[data-a=f]').addEventListener('click',function(){close();shFile(p)});
       var box=inn.querySelector('.qr-box'),st=inn.querySelector('.qr-st');st.textContent='Making the code…';
       qrPayload(p).then(function(txt){return txt.length>QR_MAX?qrPayload(p,true):txt}).then(function(txt){
-        if(txt.length>QR_MAX){box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
+        if(txt.length>QR_MAX){if(phGive(p,box,st,sh)) return;box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
         libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q){st.textContent='Could not make the code.';return}
           var qr=q(0,'L');qr.addData(txt,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});box.setAttribute('data-len',txt.length);st.textContent='';window.mk6QrText=txt})
       },function(){box.hidden=true;st.textContent='This phone cannot make codes. Use Share file instead.'})
@@ -1448,6 +1442,7 @@
       var v=inn.querySelector('video'),st=inn.querySelector('.qr-st'),stream=null,tm=0,done=false,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),det=null,jsqr=null;
       sh._stop=function(){done=true;clearTimeout(tm);if(stream) stream.getTracks().forEach(function(t){t.stop()})};
       var found=function(txt){if(done) return;
+        var pa=phHas()&&phAddr(txt);if(pa){done=true;st.textContent='Asking the other phone\u2026';phTake(pa[1],pa[2],pa[3],function(e){if(!e){feedback('ok');close()}else{done=false;st.textContent=e;tm=setTimeout(tick,1500)}});return}
         if(!/^MK6M1:/.test(txt)){st.textContent='That code is not an MK6 model.';return}
         done=true;feedback('ok');qrAccept(txt).then(function(){close()},function(){done=false;st.textContent='Could not read that model. Try again.'})};
       var tick=function(){if(done) return;
