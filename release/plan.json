@@ -1,31 +1,26 @@
 {
- "build": 380,
+ "build": 382,
  "items": [
   {
-   "news": "A new page to add a widget",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 1"
+   "news": "Programs, step by step",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 5"
   },
   {
-   "news": "3D controls, in steel, yellow cab or carbon",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 2"
-  },
-  {
-   "news": "Controls for a vehicle",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 2"
+   "news": "Pieces: hold a block",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 6"
   }
  ],
  "looks": [
   {
-   "news": "A new page to add a widget",
-   "why": "Only the build number on Settings > Help & about, 379 now 380; a larger difference still counts",
+   "news": "Programs, step by step",
+   "why": "Only the build number on Settings > Help & about, 381 now 382; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
  "retired": [],
  "not_checked": [
-  "Kawalan 3D dan halaman pemilih pada telefon sebenar: diuji di komputer sahaja",
-  "Gear, brek tangan, 4x4 dan kawalan kereta api dengan hub dan motor sebenar",
-  "Kelancaran papan penuh kawalan 3D pada telefon sebenar"
+  "Satu blok demi satu dengan hub dan motor sebenar",
+  "Tekan lama pada blok dan pada kumpulan blok di telefon sebenar"
  ],
  "css_dropped": []
 }
