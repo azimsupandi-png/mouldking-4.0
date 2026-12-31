@@ -221,7 +221,7 @@
     if(old){if(old.__wStop) old.__wStop();else camStop();old.remove()}
     A.src=p;if(p==='off') return;var el=document.createElement('div');el.className='bdw camw cab-cw';A.camE.appendChild(el);
     camBuild(el,{k:'cam',w:1,c:-1,d:-1,hu:2,np:1,nr:1,ct:c.ct,fr:c.fr,q:c.q,src:p==='wifi'?'wifi':undefined,url:A.f.c?c.url:C.cabu||''});A.cam=el;A.cm=$('.cam-msg',el);A.cv=$('.camv',el)}
-  function cabRetry(){var A=CAB;if(!A||!A.cam||!(A.lost||A.slow||A.cam.__camErr)) return;feedback('tap');if(A.slow) CAM.starting=null;A.slow=false;A.wt=0;A.lost=0;A.pg=null;A.cam.__wOn=0;A.cam.__camErr=0;A.cam.__camStart()}
+  function cabRetry(){var A=CAB;if(!A||!A.cam||!(A.lost||A.slow||A.cam.__camErr)) return;feedback('tap');if(A.slow) CAM.starting=null;CAM.no=0;A.slow=false;A.wt=0;A.lost=0;A.pg=null;A.cam.__wOn=0;A.cam.__camErr=0;A.cam.__camStart()}
   function cabLose(A){A.lost=1;if(A.src==='wifi'){A.cam.__wStop();A.cam.__camErr=1;A.cm.hidden=false}}
   // the old phone's picture is one long stream: when the phone goes away the last picture just stays. So its address is asked every 2 s while the picture runs.
   // Only a phone that did answer once can be called lost, since some cameras serve one visitor at a time
@@ -246,7 +246,7 @@
   function cabPick(){var A=CAB;if(!A) return;if(A.pick){A.pick.remove();A.pick=null;return}if(A.mnu){A.mnu.remove();A.mnu=null}feedback('tap');
     var e=A.pick=cabSheet('cab-pk'),D=A.D,w=Math.max(238*A.k,236),x=(D.pic[0]+D.pic[2]/2)*A.k+(A.w-D.W*A.k)/2-w/2;e.setAttribute('aria-label','Picture on the screen');
     var draw=function(){e.innerHTML='<h4>Picture</h4>';var p=cabPic();[['off','3D excavator',''],['phone','This phone',(A.f.c&&A.f.c.fr)?'Front camera':'Rear camera'],['wifi','Old phone over WiFi','']].forEach(function(q){var b=document.createElement('button');b.type='button';b.className=q[0]===p?'on':'';b.setAttribute('aria-pressed',String(q[0]===p));b.innerHTML='<i></i><span><b></b><small></small></span>';$('b',b).textContent=q[1];$('small',b).textContent=q[2];$('small',b).hidden=!q[2];
-        b.addEventListener('click',function(){if(cabPic()===q[0]) return;feedback('tap');C.cabp=q[0];if(A.f.c&&q[0]!=='off'){if(q[0]==='wifi') A.f.c.src='wifi';else delete A.f.c.src}save();cabCamMk();draw()});e.appendChild(b)});
+        b.addEventListener('click',function(){if(cabPic()===q[0]) return;feedback('tap');CAM.no=0;C.cabp=q[0];if(A.f.c&&q[0]!=='off'){if(q[0]==='wifi') A.f.c.src='wifi';else delete A.f.c.src}save();cabCamMk();draw()});e.appendChild(b)});
       if(p==='wifi'){var u=camUrlEd(function(){return A.f.c?A.f.c.url:C.cabu},function(v){v=String(v||'').trim().slice(0,200);if(A.f.c){if(v) A.f.c.url=v;else delete A.f.c.url}else C.cabu=v;save();clearTimeout(A.ut);A.ut=setTimeout(function(){if(CAB===A) cabCamMk()},900)});e.appendChild(u)}
       var o=document.createElement('button');o.type='button';o.className='cab-ok';o.textContent='Done';o.addEventListener('click',function(){cabPick()});e.appendChild(o)};
     draw();cabPlace(e,x,Math.max(6,D.pic[1]*A.k),w)}
