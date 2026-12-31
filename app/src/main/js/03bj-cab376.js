@@ -4,8 +4,8 @@
      To add a look: its pictures in img/, a row in CABS with the place of everything sideways and upright (design units), and a button in Model settings. */
   var CABS={y:{nm:'Yellow cab',d:'img/cab-y/',
     // boom, arm and bucket turn about these points of the machine's picture; o is the middle of its turntable
-    pv:{boom:[.46187,.58127],arm:[.75585,.25341],bucket:[.87124,.67038],o:[.3495,.85909]},
-    land:{W:873,H:393,sx:27,stk:[[213,290],[660,290]],R:131,q:1,lv:[[55,222],[818,222]],lh:178,la:24,es:[436.5,325],er:46,gl:[283,13,590,187],m:[318,38,236],pic:[283,13,307,174],chip:[506,16,79,27],pill:[288,13],
+    pv:{boom:[.46224,.58049],arm:[.74006,.16687],bucket:[.88605,.58539],o:[.35525,.84537]},
+    land:{W:873,H:393,sx:27,stk:[[213,290],[660,290]],R:131,q:1,lv:[[55,222],[818,222]],lh:178,la:24,es:[436.5,325],er:46,gl:[283,13,590,187],m:[318,40.8,236],pic:[283,13,307,174],chip:[506,16,79,27],pill:[288,13],
       keys:{lock:[347,214,54,29],rec:[409.5,214,54,29],more:[472,214,54,29]},gp:[[93,10,164,108],[616,10,164,108]],mt:[[97,15,156,98],[620,15,156,98]],ty:55,ct:[[92,379],[781,379]],ban:[318,46,238],note:52},
     port:{W:360,H:737,sx:0,stk:[[94,626],[266,626]],R:85,q:.808,lv:[[31,361],[329,361]],lh:172,la:0,es:[180,407],er:52,gl:[15,13,345,203],m:[58,44,240],pic:[15,13,330,190],chip:[260,19,79,27],pill:[20,13],
       keys:{lock:[74,395,40,38],rec:[246,395,40,38]},gp:[[71,231,218,92]],mt:[[70,230,220,90]],ty:232,ct:[[94,722],[266,722]],ban:[78,112,204],note:474}}};
@@ -209,7 +209,7 @@
     A.ks.forEach(function(q){if(q[0]&&q[1]) cabCls(q[0],'on',q[1].getAttribute('aria-pressed')==='true')});
     if(A.eo!==!!S.estop){A.eo=!!S.estop;A.est.classList.toggle('on',A.eo);A.est.firstChild.textContent=A.eo?'RELEASE':'E-STOP'}cabCamStep(A,now);
     if(A.live) return;if(A.x3){x3Frame(A,now);return}var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
-    var b=go('b',v(ro.b)*.10),a=go('a',v(ro.a)*.16),kk=go('k',v(ro.k)*.26),key=[b.toFixed(2),a.toFixed(2),kk.toFixed(2)].join();
+    var b=go('b',v(ro.b)*.10),a=go('a',v(ro.a)*.16),kk=go('k',v(ro.k)*.08),key=[b.toFixed(2),a.toFixed(2),kk.toFixed(2)].join();
     if(key!==A.pk){A.pk=key;var bo=cabAf(A,'boom',b),ma=bo.multiply(cabAf(A,'arm',a));cabTf(A.pt.boom,bo.toString());cabTf(A.pt.arm,ma.toString());cabTf(A.pt.bucket,ma.multiply(cabAf(A,'bucket',kk)).toString())}
     // the arrows on the tracks: the way the machine goes. Turning on the spot it goes neither way, and only the tracks light up
     var L=v(ro.l),Rr=v(ro.r),go2=L+Rr,w={base:L||Rr,upper:v(ro.s),boom:v(ro.b),arm:v(ro.a),bucket:v(ro.k)},any=false;Object.keys(w).forEach(function(n){if(w[n]) any=true;cabCls(A.pt[n],'on',w[n])});cabCls(A.mach,'wk',any);

@@ -64,7 +64,9 @@
     'vec3 k=bg*.45+lt+tc*t*mix(.5,1.,s)+vec3(1.,.78,.08)*rb*.9;o=vec4(pow(k,vec3(.4545)),mix(1.,1.-ps,f));}';
   function x3Prog(g,v,f){var p=g.createProgram();[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]].forEach(function(q){var s=g.createShader(q[0]);g.shaderSource(s,q[1]);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS)&&!g.isContextLost()) throw new Error('3D shader: '+g.getShaderInfoLog(s));g.attachShader(p,s)});g.linkProgram(p);
     if(!g.getProgramParameter(p,g.LINK_STATUS)) throw new Error('3D link: '+g.getProgramInfoLog(p));var u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(var i=0;i<n;i++){var a=g.getActiveUniform(p,i).name.replace('[0]','');u[a]=g.getUniformLocation(p,a)}return {p:p,u:u}}
-  function x3Make(data){var cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'default',preserveDrawingBuffer:!!X3S.keep});if(!g) return null;cv.className='cab-3d';
+  function x3Make(data){var cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'default',preserveDrawingBuffer:!!X3S.keep,failIfMajorPerformanceCaveat:!X3S.force});if(!g) return null;
+    // a picture worked out by the processor instead of a graphics chip is far too slow: then the still picture stays
+    var ri=g.getExtension('WEBGL_debug_renderer_info');if(!X3S.force&&ri&&/swiftshader|llvmpipe|softpipe|software/i.test(String(g.getParameter(ri.UNMASKED_RENDERER_WEBGL)))) return null;cv.className='cab-3d';
     var G={cv:cv,g:g,d:data,ti:0,ms:0,n:0,lit:{b:1,u:1,o:1,a:1,k:1,l:1,r:1},cam:null,mk:0};
     var bs=atob(data.b),by=new Uint8Array(bs.length);for(var i=0;i<bs.length;i++) by[i]=bs.charCodeAt(i);var nv=data.nv*12;
     G.vao=g.createVertexArray();g.bindVertexArray(G.vao);var vb=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,by.subarray(0,nv),g.STATIC_DRAW);var ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);
@@ -102,7 +104,7 @@
     var Pj=new Float32Array([2*n/(r-l),0,0,0,0,2*n/(t-b),0,0,(r+l)/(r-l),(t+b)/(t-b),-(F+n)/(F-n),-1,0,0,-2*F*n/(F-n),0]),Vw=m4look(E,z);G.E=E;
     var iP=new Float32Array([(r-l)/(2*n),0,0,0,0,(t-b)/(2*n),0,0,0,0,0,-(F-n)/(2*F*n),(r+l)/(2*n),(t+b)/(2*n),-1,(F+n)/(2*F*n)]),iV=new Float32Array([x[0],x[1],x[2],0,y[0],y[1],y[2],0,z[0],z[1],z[2],0,E[0],E[1],E[2],1]);G.I=m4(iV,iP);G.V=m4(Pj,Vw);G.px=2*hh/n/G.cv.height}
   var X3SM=(function(){var z=v3n([-2.5,-6,7.2]),T=[1.2,0,1.2],e=[0,1,2].map(function(i){return T[i]+z[i]*14}),s=6.9;return m4(new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-1/13,0,0,0,-14/13,1]),m4look(e,z))})();
-  function x3Draw(G,P,V,snap){var g=G.g,q=X3Q[G.ti],W=Math.max(2,Math.round(G.w*Math.min(G.dpr,q[0]))),H=Math.max(2,Math.round(G.h*Math.min(G.dpr,q[0])));if(G.cv.width!==W||G.cv.height!==H){G.cv.width=W;G.cv.height=H}
+  function x3Draw(G,P,V,snap){if(X3S.nd){G.nd=(G.nd||0)+1;return}var g=G.g,q=X3Q[G.ti],W=Math.max(2,Math.round(G.w*Math.min(G.dpr,q[0]))),H=Math.max(2,Math.round(G.h*Math.min(G.dpr,q[0])));if(G.cv.width!==W||G.cv.height!==H){G.cv.width=W;G.cv.height=H}
     x3Cam(G,P,V,snap);var L=x3List(P),pr=G.d.p,run=function(pg,vp,main,fd,mir){var u=pg.u;g.useProgram(pg.p);g.uniformMatrix4fv(u.V,false,vp);L.forEach(function(q){if(mir&&q[0].charAt(0)==='c') return;var p=pr[q[0]],B=q[3];g.uniformMatrix4fv(u.M,false,q[1]);g.uniform1f(u.s,p.s);g.uniform4f(u.B,B?1:0,B?B[1]:0,B?B[2]:0,0);if(main) g.uniform1f(u.lit,G.lit[q[2]]);
       if(B) g.drawElementsInstanced(g.TRIANGLES,p.c,g.UNSIGNED_SHORT,p.i*2,44);else g.drawElements(g.TRIANGLES,p.c,g.UNSIGNED_SHORT,p.i*2)})};
     g.bindVertexArray(G.vao);g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.disable(g.BLEND);
@@ -117,7 +119,7 @@
   function x3In(A){if(X3S.off) return;x3Load(function(){if(CAB!==A||!X3) return;var G=X3,D=A.D,k=A.k,g=D.gl,u=A.ew/8.8,L=(A.w-D.W*k)/2,T=A.mode==='land'?(A.h-D.H*k)/2:0;
     G.w=(g[2]-g[0])*k;G.h=(g[3]-g[1])*k;G.dpr=window.devicePixelRatio||1;G.cv.style.cssText='left:'+(g[0]*k+L)+'px;top:'+(g[1]*k+T)+'px;width:'+G.w+'px;height:'+G.h+'px;border-radius:'+6*k+'px';
     var cx=(g[0]+g[2])/2,cy=(g[1]+g[3])/2,mx=D.m[0]+D.m[2]/2,my=D.m[1]+D.m[2]*5.2/8.8/2;A.x3={V:{hw:G.w/2/u,hh:G.h/2/u,cx:(cx-mx)*k/u,cy:(my-cy)*k/u,top:Math.max(.4,1-(D.chip[1]+D.chip[3]+2-g[1])/((g[3]-g[1])/2))},f:1,t:0};
-    A.box.insertBefore(G.cv,A.camE);A.box.classList.add('cab-3');G.m=0;
+    A.box.insertBefore(G.cv,A.camE);A.box.classList.add('cab-3');G.cv.classList.toggle('cab-3n',!G.seen&&!cabStill());G.seen=1;G.m=0;
     var b=A.rst=document.createElement('button');b.type='button';b.className='cab-hot cab-rst';b.setAttribute('aria-label','Put the excavator picture back');b.hidden=true;b.innerHTML='<i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></i>';
     b.style.cssText='width:44px;height:44px;left:'+((D.pic[0]+D.pic[2])*k+L-46)+'px;top:'+((D.pic[1]+D.pic[3])*k+T-(A.mode==='land'?58:46))+'px';b.addEventListener('click',function(){x3Pose().home=1;feedback('tap')});A.box.appendChild(b);x3Frame(A,performance.now())})}
   // what is really sent to each part: nothing while the E-Stop is on, after the link was lost, or for a hub that is left out
@@ -137,3 +139,5 @@
     // a slow phone gets a coarser picture, then half the pictures, and at last the still one
     if(G.run){G.ms+=now-G.last;if(!X3S.fix&&++G.n>=40){var a=G.ms/G.n;G.ms=G.n=0;if(a>(G.ti===3?75:25)){if(G.ti<3) G.ti++;else{x3Off('slow');return false}}}}else G.ms=G.n=0;G.run=1;G.last=now;
     G.odd=(G.odd||0)+1;if(G.odd%q[2]&&!z.f) return true;x3Draw(G,P,z.V,!!z.f||still);z.f=0;return true}
+  // for the tests, whose computers have no graphics chip: force = draw all the same, nd = count the drawings but draw nothing, fix = keep the finest picture
+  if(/[?&]mk6test\b/.test(location.search)) window.__x3={s:X3S,g:function(){return X3},cab:function(){return CAB},pose:x3Pose,put:function(P){X3P[store.active]=P},J:X3J,lim:X3L,list:x3List,hit:x3Hit,step:x3Step,draw:x3Draw,rest:X3R,set:function(i,v){setT(i,v,false)},again:function(o){X3=null;delete X3S.off;Object.keys(o||{}).forEach(function(k){X3S[k]=o[k]});syncBoard()}};

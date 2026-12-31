@@ -4,6 +4,10 @@
   {
    "news": "Yellow cab: no green or silver ring around the camera button and the hub panel",
    "yes": "Dec 31: \"Buang cincin hijau & silver\", with his photo of the camera picture in the yellow cab"
+  },
+  {
+   "news": "Yellow cab: the excavator on the screen is a 3D model that m",
+   "yes": "Dec 31: \"Adakah awak boleh buat full animasi 3d excavator? Contoh track berpusing, body swing kiri kanan, etc.\", then after the video: \"Betulkan animasi excavator, saya lihat ada kecacatan pada penyambung cylinder yg menghubungkan bucket. ... kemudian terbitkan 385\""
   }
  ],
  "looks": [
@@ -15,6 +19,11 @@
   {
    "news": "Yellow cab: no green or silver ring around the camera button and the hub panel",
    "why": "The outlines of the hub panel and the camera button are gone; nothing else in the cab differs, and what a finger finds may not differ",
+   "match": "^LOOK \\| cab( locked| locked, E-Stop on| open again)? \\|"
+  },
+  {
+   "news": "Yellow cab: the excavator on the screen is a 3D model that m",
+   "why": "The still picture on the cab's screen, which these computers show, is taken from the new model at rest: boom a little higher, steel linkage at the bucket. The model itself has its own tests (t_b385_exc*)",
    "match": "^LOOK \\| cab( locked| locked, E-Stop on| open again)? \\|"
   }
  ],
@@ -36,7 +45,9 @@
   "Imbas kod dengan kamera telefon",
   "Penghala yang menghalang telefon bercakap sesama sendiri",
   "Joystick 3D dalam kabin kuning dengan jari dan motor sebenar",
-  "Panel lut sinar di atas gambar kamera sebenar di luar rumah"
+  "Panel lut sinar di atas gambar kamera sebenar di luar rumah",
+  "Jengkaut 3D pada telefon sebenar: kelancaran, haba dan bateri. Komputer ujian tiada cip grafik",
+  "Arah dan laju jengkaut 3D berbanding model sebenar"
  ],
  "css_dropped": [
   {

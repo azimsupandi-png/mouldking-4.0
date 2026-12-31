@@ -7404,8 +7404,8 @@ try{
      To add a look: its pictures in img/, a row in CABS with the place of everything sideways and upright (design units), and a button in Model settings. */
   var CABS={y:{nm:'Yellow cab',d:'img/cab-y/',
     // boom, arm and bucket turn about these points of the machine's picture; o is the middle of its turntable
-    pv:{boom:[.46187,.58127],arm:[.75585,.25341],bucket:[.87124,.67038],o:[.3495,.85909]},
-    land:{W:873,H:393,sx:27,stk:[[213,290],[660,290]],R:131,q:1,lv:[[55,222],[818,222]],lh:178,la:24,es:[436.5,325],er:46,gl:[283,13,590,187],m:[318,38,236],pic:[283,13,307,174],chip:[506,16,79,27],pill:[288,13],
+    pv:{boom:[.46224,.58049],arm:[.74006,.16687],bucket:[.88605,.58539],o:[.35525,.84537]},
+    land:{W:873,H:393,sx:27,stk:[[213,290],[660,290]],R:131,q:1,lv:[[55,222],[818,222]],lh:178,la:24,es:[436.5,325],er:46,gl:[283,13,590,187],m:[318,40.8,236],pic:[283,13,307,174],chip:[506,16,79,27],pill:[288,13],
       keys:{lock:[347,214,54,29],rec:[409.5,214,54,29],more:[472,214,54,29]},gp:[[93,10,164,108],[616,10,164,108]],mt:[[97,15,156,98],[620,15,156,98]],ty:55,ct:[[92,379],[781,379]],ban:[318,46,238],note:52},
     port:{W:360,H:737,sx:0,stk:[[94,626],[266,626]],R:85,q:.808,lv:[[31,361],[329,361]],lh:172,la:0,es:[180,407],er:52,gl:[15,13,345,203],m:[58,44,240],pic:[15,13,330,190],chip:[260,19,79,27],pill:[20,13],
       keys:{lock:[74,395,40,38],rec:[246,395,40,38]},gp:[[71,231,218,92]],mt:[[70,230,220,90]],ty:232,ct:[[94,722],[266,722]],ban:[78,112,204],note:474}}};
@@ -7609,7 +7609,7 @@ try{
     A.ks.forEach(function(q){if(q[0]&&q[1]) cabCls(q[0],'on',q[1].getAttribute('aria-pressed')==='true')});
     if(A.eo!==!!S.estop){A.eo=!!S.estop;A.est.classList.toggle('on',A.eo);A.est.firstChild.textContent=A.eo?'RELEASE':'E-STOP'}cabCamStep(A,now);
     if(A.live) return;if(A.x3){x3Frame(A,now);return}var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
-    var b=go('b',v(ro.b)*.10),a=go('a',v(ro.a)*.16),kk=go('k',v(ro.k)*.26),key=[b.toFixed(2),a.toFixed(2),kk.toFixed(2)].join();
+    var b=go('b',v(ro.b)*.10),a=go('a',v(ro.a)*.16),kk=go('k',v(ro.k)*.08),key=[b.toFixed(2),a.toFixed(2),kk.toFixed(2)].join();
     if(key!==A.pk){A.pk=key;var bo=cabAf(A,'boom',b),ma=bo.multiply(cabAf(A,'arm',a));cabTf(A.pt.boom,bo.toString());cabTf(A.pt.arm,ma.toString());cabTf(A.pt.bucket,ma.multiply(cabAf(A,'bucket',kk)).toString())}
     // the arrows on the tracks: the way the machine goes. Turning on the spot it goes neither way, and only the tracks light up
     var L=v(ro.l),Rr=v(ro.r),go2=L+Rr,w={base:L||Rr,upper:v(ro.s),boom:v(ro.b),arm:v(ro.a),bucket:v(ro.k)},any=false;Object.keys(w).forEach(function(n){if(w[n]) any=true;cabCls(A.pt[n],'on',w[n])});cabCls(A.mach,'wk',any);
@@ -7741,7 +7741,9 @@ try{
     'vec3 k=bg*.45+lt+tc*t*mix(.5,1.,s)+vec3(1.,.78,.08)*rb*.9;o=vec4(pow(k,vec3(.4545)),mix(1.,1.-ps,f));}';
   function x3Prog(g,v,f){var p=g.createProgram();[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]].forEach(function(q){var s=g.createShader(q[0]);g.shaderSource(s,q[1]);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS)&&!g.isContextLost()) throw new Error('3D shader: '+g.getShaderInfoLog(s));g.attachShader(p,s)});g.linkProgram(p);
     if(!g.getProgramParameter(p,g.LINK_STATUS)) throw new Error('3D link: '+g.getProgramInfoLog(p));var u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(var i=0;i<n;i++){var a=g.getActiveUniform(p,i).name.replace('[0]','');u[a]=g.getUniformLocation(p,a)}return {p:p,u:u}}
-  function x3Make(data){var cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'default',preserveDrawingBuffer:!!X3S.keep});if(!g) return null;cv.className='cab-3d';
+  function x3Make(data){var cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'default',preserveDrawingBuffer:!!X3S.keep,failIfMajorPerformanceCaveat:!X3S.force});if(!g) return null;
+    // a picture worked out by the processor instead of a graphics chip is far too slow: then the still picture stays
+    var ri=g.getExtension('WEBGL_debug_renderer_info');if(!X3S.force&&ri&&/swiftshader|llvmpipe|softpipe|software/i.test(String(g.getParameter(ri.UNMASKED_RENDERER_WEBGL)))) return null;cv.className='cab-3d';
     var G={cv:cv,g:g,d:data,ti:0,ms:0,n:0,lit:{b:1,u:1,o:1,a:1,k:1,l:1,r:1},cam:null,mk:0};
     var bs=atob(data.b),by=new Uint8Array(bs.length);for(var i=0;i<bs.length;i++) by[i]=bs.charCodeAt(i);var nv=data.nv*12;
     G.vao=g.createVertexArray();g.bindVertexArray(G.vao);var vb=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,by.subarray(0,nv),g.STATIC_DRAW);var ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);
@@ -7779,7 +7781,7 @@ try{
     var Pj=new Float32Array([2*n/(r-l),0,0,0,0,2*n/(t-b),0,0,(r+l)/(r-l),(t+b)/(t-b),-(F+n)/(F-n),-1,0,0,-2*F*n/(F-n),0]),Vw=m4look(E,z);G.E=E;
     var iP=new Float32Array([(r-l)/(2*n),0,0,0,0,(t-b)/(2*n),0,0,0,0,0,-(F-n)/(2*F*n),(r+l)/(2*n),(t+b)/(2*n),-1,(F+n)/(2*F*n)]),iV=new Float32Array([x[0],x[1],x[2],0,y[0],y[1],y[2],0,z[0],z[1],z[2],0,E[0],E[1],E[2],1]);G.I=m4(iV,iP);G.V=m4(Pj,Vw);G.px=2*hh/n/G.cv.height}
   var X3SM=(function(){var z=v3n([-2.5,-6,7.2]),T=[1.2,0,1.2],e=[0,1,2].map(function(i){return T[i]+z[i]*14}),s=6.9;return m4(new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-1/13,0,0,0,-14/13,1]),m4look(e,z))})();
-  function x3Draw(G,P,V,snap){var g=G.g,q=X3Q[G.ti],W=Math.max(2,Math.round(G.w*Math.min(G.dpr,q[0]))),H=Math.max(2,Math.round(G.h*Math.min(G.dpr,q[0])));if(G.cv.width!==W||G.cv.height!==H){G.cv.width=W;G.cv.height=H}
+  function x3Draw(G,P,V,snap){if(X3S.nd){G.nd=(G.nd||0)+1;return}var g=G.g,q=X3Q[G.ti],W=Math.max(2,Math.round(G.w*Math.min(G.dpr,q[0]))),H=Math.max(2,Math.round(G.h*Math.min(G.dpr,q[0])));if(G.cv.width!==W||G.cv.height!==H){G.cv.width=W;G.cv.height=H}
     x3Cam(G,P,V,snap);var L=x3List(P),pr=G.d.p,run=function(pg,vp,main,fd,mir){var u=pg.u;g.useProgram(pg.p);g.uniformMatrix4fv(u.V,false,vp);L.forEach(function(q){if(mir&&q[0].charAt(0)==='c') return;var p=pr[q[0]],B=q[3];g.uniformMatrix4fv(u.M,false,q[1]);g.uniform1f(u.s,p.s);g.uniform4f(u.B,B?1:0,B?B[1]:0,B?B[2]:0,0);if(main) g.uniform1f(u.lit,G.lit[q[2]]);
       if(B) g.drawElementsInstanced(g.TRIANGLES,p.c,g.UNSIGNED_SHORT,p.i*2,44);else g.drawElements(g.TRIANGLES,p.c,g.UNSIGNED_SHORT,p.i*2)})};
     g.bindVertexArray(G.vao);g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.disable(g.BLEND);
@@ -7794,7 +7796,7 @@ try{
   function x3In(A){if(X3S.off) return;x3Load(function(){if(CAB!==A||!X3) return;var G=X3,D=A.D,k=A.k,g=D.gl,u=A.ew/8.8,L=(A.w-D.W*k)/2,T=A.mode==='land'?(A.h-D.H*k)/2:0;
     G.w=(g[2]-g[0])*k;G.h=(g[3]-g[1])*k;G.dpr=window.devicePixelRatio||1;G.cv.style.cssText='left:'+(g[0]*k+L)+'px;top:'+(g[1]*k+T)+'px;width:'+G.w+'px;height:'+G.h+'px;border-radius:'+6*k+'px';
     var cx=(g[0]+g[2])/2,cy=(g[1]+g[3])/2,mx=D.m[0]+D.m[2]/2,my=D.m[1]+D.m[2]*5.2/8.8/2;A.x3={V:{hw:G.w/2/u,hh:G.h/2/u,cx:(cx-mx)*k/u,cy:(my-cy)*k/u,top:Math.max(.4,1-(D.chip[1]+D.chip[3]+2-g[1])/((g[3]-g[1])/2))},f:1,t:0};
-    A.box.insertBefore(G.cv,A.camE);A.box.classList.add('cab-3');G.m=0;
+    A.box.insertBefore(G.cv,A.camE);A.box.classList.add('cab-3');G.cv.classList.toggle('cab-3n',!G.seen&&!cabStill());G.seen=1;G.m=0;
     var b=A.rst=document.createElement('button');b.type='button';b.className='cab-hot cab-rst';b.setAttribute('aria-label','Put the excavator picture back');b.hidden=true;b.innerHTML='<i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></i>';
     b.style.cssText='width:44px;height:44px;left:'+((D.pic[0]+D.pic[2])*k+L-46)+'px;top:'+((D.pic[1]+D.pic[3])*k+T-(A.mode==='land'?58:46))+'px';b.addEventListener('click',function(){x3Pose().home=1;feedback('tap')});A.box.appendChild(b);x3Frame(A,performance.now())})}
   // what is really sent to each part: nothing while the E-Stop is on, after the link was lost, or for a hub that is left out
@@ -7814,6 +7816,8 @@ try{
     // a slow phone gets a coarser picture, then half the pictures, and at last the still one
     if(G.run){G.ms+=now-G.last;if(!X3S.fix&&++G.n>=40){var a=G.ms/G.n;G.ms=G.n=0;if(a>(G.ti===3?75:25)){if(G.ti<3) G.ti++;else{x3Off('slow');return false}}}}else G.ms=G.n=0;G.run=1;G.last=now;
     G.odd=(G.odd||0)+1;if(G.odd%q[2]&&!z.f) return true;x3Draw(G,P,z.V,!!z.f||still);z.f=0;return true}
+  // for the tests, whose computers have no graphics chip: force = draw all the same, nd = count the drawings but draw nothing, fix = keep the finest picture
+  if(/[?&]mk6test\b/.test(location.search)) window.__x3={s:X3S,g:function(){return X3},cab:function(){return CAB},pose:x3Pose,put:function(P){X3P[store.active]=P},J:X3J,lim:X3L,list:x3List,hit:x3Hit,step:x3Step,draw:x3Draw,rest:X3R,set:function(i,v){setT(i,v,false)},again:function(o){X3=null;delete X3S.off;Object.keys(o||{}).forEach(function(k){X3S[k]=o[k]});syncBoard()}};
   /* ---------- build 382 (Azim picked sketches 5 and 6 of mk6-lakaran-setara-mocpilot) ----------
      Step by step: a paused program gets a Step button beside Go on. Step runs up to the next block and pauses again with the motors at 0; a panel says what was
      just done, what comes next, what each motor does and what the sensors and variables hold. R.sb = {n blocks that may still begin, nx the block that waits};
@@ -15585,7 +15589,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:385,items:[["better","Yellow cab: no green or silver ring around the camera button and the hub panel. The camera picture fills its screen up to the dark frame, with no pale edge."]]},
+    {b:385,items:[["better","Yellow cab: no green or silver ring around the camera button and the hub panel. The camera picture fills its screen up to the dark frame, with no pale edge."],["new","Yellow cab: the excavator on the screen is a 3D model that moves with your controls. The tracks run on their own, the body swings all the way round, and the boom, arm, bucket and their cylinders turn on their pins. It shows what is sent to the motors, not where the real model stands; the round button in the corner of the screen puts it back. E-Stop and a lost hub stop it at once. A phone that is too slow for it keeps the still picture."]]},
     {b:384,items:[["new","Second phone, in Drive tools: a friend\u2019s phone scans your code and drives the controls that you choose, such as the arm and the scoop, while you drive the rest. Both phones on the same Wi-Fi. E-Stop on either phone stops everything, and if the link is lost its motors stop."],["fix","Yellow cab: a joystick with a 3D look works in the cab again. It took no finger there; with the card look it did. The double joystick and E-Stop are put right in the same way."],["fix","Joystick settings: a Car drives as a Car after Save. Until the app was started again it drove like a Tank, and its second motor stood still."],["better","Yellow cab: the hub panel and the camera button are see-through, so the machine or the camera picture shows behind them."]]},
     {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
     {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},

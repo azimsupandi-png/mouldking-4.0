@@ -1608,3 +1608,74 @@ async def t_b385_rings(b):
         check('385 cab: the picture meets the dark frame, no pale edge' + at, not bad, [bad[:6], g])
         await pg.evaluate("document.querySelector('.cab-cw video').srcObject.getTracks()[0].stop();document.querySelector('.cab-cw video').srcObject.getTracks()[0].dispatchEvent(new Event('ended'))"); await pg.wait_for_timeout(700); await rings('lost')
         r = await pg.evaluate("[document.querySelector('.cab-chp s').textContent,getComputedStyle(document.querySelector('.cab-chp svg')).color,getComputedStyle(document.querySelector('.cab-msg')).display]"); check('385 cab: a lost camera is still said by word, icon and message' + at, r == ['No picture', 'rgb(255, 122, 114)', 'block'], r); check('385 cab: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 385 ("Adakah awak boleh buat full animasi 3d excavator? Contoh track berpusing, body swing kiri kanan"): the machine on the screen of the cab is a model in 3D that moves ----
+# The computers that test have no graphics chip, and then the app keeps its still picture. So the tests ask for the model: nd counts the drawings without making them, force makes them
+# his board: the left stick is both tracks, the right one boom + arm and bucket, both sliders the swing
+AZ385 = [{'k': 's', 'c': 4, 'w': 1, 'v': True, 'g': [0, 0, 7, 20]}, {'k': 'j', 'c': 0, 'd': 1, 'c2': -1, 'vh': 'tank', 'm': 'tank', 'w': 1, 'g': [7, 0, 17, 20]}, {'k': 'j', 'c': 2, 'c2': 5, 'd': 3, 'vh': 'car', 'm': 'axis', 'w': 1, 'g': [24, 0, 17, 20]}, {'k': 's', 'c': 4, 'w': 1, 'v': True, 'g': [41, 0, 7, 20]}]
+MESH385 = """()=>new Promise((ok,no)=>{var s=document.createElement('script');s.src='vendor/exc3d.js';s.onerror=no;s.onload=()=>{var d=window.MK6EXC;window.MK6EXC=null;var b=atob(d.b),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i);var v=new DataView(u.buffer),V={};
+  Object.keys(d.p).forEach(n=>{var p=d.p[n],o=[];for(var i=p.v;i<p.v+p.n;i++) o.push([0,2,4].map(k=>v.getInt16(i*12+k,true)/32767*p.s));V[n]=o});
+  // the middle of the pin nearest to a point: its outermost cap on the near side
+  var pin=(n,x,z)=>{var q=V[n].filter(p=>Math.hypot(p[0]-x,p[2]-z)<(n==='cC'?.12:.17));if(!q.length) return null;var m=Math.min(...q.map(p=>p[1]));q=q.filter(p=>p[1]<m+.004);var a=q.map(p=>p[0]),c=q.map(p=>p[2]);return [(Math.min(...a)+Math.max(...a))/2,(Math.min(...c)+Math.max(...c))/2]},J=__x3.J,off=(n,p)=>{var c=pin(n,p[0],p[1]);return c?+Math.hypot(c[0]-p[0],c[1]-p[1]).toFixed(4):9},mx=n=>Math.max(...V[n].map(p=>p[0]));
+  var L=V.link,z=L.map(p=>p[2]);
+  ok({pins:{'rocker on the arm':off('rocker',J.R),'rocker at the rod':off('rocker',J.J),'arm at the bucket':off('arm',J.at),'bucket on the arm':off('bucket',J.at),'bucket at the link':off('bucket',J.K),'rod end':off('cCr',[0,0]),'sleeve end':off('cC',[0,0]),'link, upper end':+Math.abs(Math.max(...z)-J.J[1]-.095).toFixed(4),'link, lower end':+Math.abs(Math.min(...z)-J.K[1]+.095).toFixed(4)},len:{cA:[mx('cA'),mx('cAr')],cB:[mx('cB'),mx('cBr')],cC:[mx('cC'),mx('cCr')]}})};document.head.appendChild(s)})"""
+JOIN385 = """len=>{var X=__x3,J=X.J,bad={},far={},n=0,ap=(M,p)=>[M[0]*p[0]+M[8]*p[1]+M[12],M[2]*p[0]+M[10]*p[1]+M[14]];
+  for(var b=X.lim.b[0];b<=X.lim.b[1];b+=8) for(var a=X.lim.a[0];a<=X.lim.a[1];a+=6) for(var k=X.lim.k[0];k<=X.lim.k[1]+.1;k+=X.lim.k[1]-k>0&&X.lim.k[1]-k<6?X.lim.k[1]-k:6){n++;var P={b:b,a:a,k:k,s:0,l:0,r:0},L=X.list(P),m=q=>L.find(x=>x[0]===q)[1],O=[0,0];
+    [['rocker on the arm','arm',J.R,'rocker',J.R],['rod on the rocker','rocker',J.J,'cCr',O],['link on the rocker','rocker',J.J,'link',J.J],['link on the bucket','link',J.K,'bucket',J.K],['bucket on the arm','arm',J.at,'bucket',J.at],['bucket cylinder on the arm','arm',[4.36,3.98],'cC',O],
+     ['arm on the boom','boom',J.af,'arm',J.af],['arm cylinder on the boom','boom',[2.45,4.10],'cB',O],['arm cylinder on the arm','arm',[4.0,4.22],'cBr',O],['boom cylinder on the body','upper',[1.38,1.42],'cA',O],['boom cylinder on the boom','boom',[2.32,3.28],'cAr',O]].forEach(q=>{var u=ap(m(q[1]),q[2]),v=ap(m(q[3]),q[4]),d=Math.hypot(u[0]-v[0],u[1]-v[1]);if(d>.004) bad[q[0]]=[b,a,k,+d.toFixed(3)]});
+    // the rod stays in its sleeve and never comes out at the back; the rocker and the link stay on the outer side of the arm
+    Object.keys(P.cy).forEach(c=>{var l=P.cy[c];if(l>len[c][0]+len[c][1]-.1||l<Math.max(len[c][0],len[c][1])+.02) far[c]=[b,a,k,+l.toFixed(2)]});var R=ap(m('arm'),J.R),T=ap(m('arm'),J.at),Q=ap(m('rocker'),J.J),ux=R[0]-T[0],uz=R[1]-T[1],s=((Q[0]-T[0])*uz-(Q[1]-T[1])*ux)/Math.hypot(ux,uz);if(s<.27) far.rocker=[b,a,k,+s.toFixed(2)]}return {n:n,bad:bad,far:far}}"""
+async def t_bug385_link(b):
+    """"saya lihat ada kecacatan pada penyambung cylinder yg menghubungkan bucket": the parts were stored 2 % too small, so the farther a pin lay from the middle of the machine, the more it missed its hole; and the link had its hinge inside the bucket. Every pin has to sit where it turns, in every pose."""
+    ctx, pg, touch = await opened376(b, 805, 360, AZ385, names=NM377); r = await pg.evaluate(MESH385); bad = {k: v for k, v in r['pins'].items() if v > .006}; check('385 excavator: every pin of the bucket linkage is made where it turns', len(r['pins']) == 9 and not bad, bad)
+    q = await pg.evaluate(JOIN385, r['len']); check('385 excavator: rod, rocker, link, bucket, arm and cylinders stay joined in every pose', q['n'] > 1500 and not q['bad'], q); check('385 excavator: no rod leaves its sleeve, the linkage stays clear of the arm', not q['far'], q['far']); await ctx.close()
+
+POSE385 = "(()=>{var p=__x3.pose(),g=__x3.g();return {b:p.b,a:p.a,k:p.k,s:p.s,l:p.l,r:p.r,h:p.h,nd:g?g.nd||0:-1,btn:!document.querySelector('.cab-rst').hidden,n:document.querySelectorAll('.cab-3d').length}})()"
+async def opened385(b, w, h, how, **k):
+    ctx, pg, touch = await opened376(b, w, h, AZ385, names=NM377, **k); await pg.evaluate("o=>__x3.again(o)", how); await pg.wait_for_function("!!document.querySelector('.cab-3d')", timeout=15000); await pg.wait_for_timeout(400); return ctx, pg, touch
+async def still385(pg):  # a machine that rests is not drawn again
+    for _ in range(12):
+        a = await pg.evaluate(POSE385); await pg.wait_for_timeout(400); c = await pg.evaluate(POSE385)
+        if a['nd'] == c['nd']: return c
+    return None
+async def exc385(b, w, h):
+    at = ' (%dx%d)' % (w, h); ctx, pg, touch = await opened385(b, w, h, {'force': 1, 'nd': 1, 'fix': 1}); a = await still385(pg); check('385 excavator: at rest it is drawn once and then left alone' + at, a and 0 < a['nd'] < 60 and a['n'] == 1 and not a['btn'], a)
+    mid = {n: await pg.evaluate("s=>{var r=document.querySelector(s).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}", q) for n, q in (('L', '.cab-p0'), ('R', '.cab-p1'), ('S', '.cab-s0 .bdv'))}; u = 60 if w > h else 45
+    for nm, n, dx, dy, want in (('left stick up: both tracks forward', 'L', 0, -u, {'l': 1, 'r': 1}), ('left stick down: both back', 'L', 0, u, {'l': -1, 'r': -1}), ('left stick right: it turns on the spot', 'L', u, 0, {'l': 1, 'r': -1, 'h': -1}),
+                                ('right stick up: boom and arm', 'R', 0, -u, {'b': 1, 'a': 1}), ('right stick right: bucket opens', 'R', u, 0, {'k': 1}), ('right stick left: bucket closes', 'R', -u, 0, {'k': -1}), ('slider up: the body swings right', 'S', 0, -u, {'s': 1}), ('slider down: it swings left', 'S', 0, u, {'s': -1})):
+        a = await still385(pg); x, y = mid[n]; await touch('touchStart', {1: (x, y)}); await touch('touchMove', {1: (x + dx / 2, y + dy / 2)}); await touch('touchMove', {1: (x + dx, y + dy)}, 900); await touch('touchEnd'); c = await still385(pg)
+        d = {k: round(c[k] - a[k], 3) for k in 'baksrlh'} if a and c else None; check('385 excavator: ' + nm + at, d and all((d[k] > .02) if s > 0 else (d[k] < -.02) for k, s in want.items()) and all(abs(d[k]) < .02 for k in d if k not in want), d)
+    a = await pg.evaluate(POSE385); check('385 excavator: moved away from rest, the button that puts it back is there' + at, a['btn'], a)
+    r = await pg.evaluate("(()=>{var m=document.querySelector('.cab-rst').getBoundingClientRect(),g=document.querySelector('.cab-gls').getBoundingClientRect(),t=document.elementFromPoint(m.left+22,m.top+22);return [m.width,m.height,m.left>=g.left&&m.right<=g.right+1&&m.top>=g.top&&m.bottom<=g.bottom+1,!!t.closest('.cab-rst')]})()"); check('385 excavator: that button is 44 px, inside the screen and free' + at, r == [44, 44, True, True], r)
+    x, y = await pg.evaluate("(()=>{var r=document.querySelector('.cab-rst').getBoundingClientRect();return [r.left+22,r.top+22]})()"); await touch('touchStart', {1: (x, y)}); await touch('touchEnd', wait=2600); c = await still385(pg); check('385 excavator: one tap puts it back' + at, c and all(c[k] == 0 for k in 'baks') and not c['btn'], c)
+    check('385 excavator: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b385_exc(b): await exc385(b, 805, 360)
+async def t_b385_exc_up(b): await exc385(b, 360, 805)
+async def t_b385_exc_nar(b): await exc385(b, 310, 690)
+
+async def t_b385_exc_stop(b):
+    """It shows what is really sent: E-Stop and a lost link stop it at once, also under a held finger; a program or gamepad, which only sets the output, moves it; page changes and turning the phone keep its pose; with Animations Off it stands still; behind the camera it is not drawn."""
+    ctx, pg, touch = await opened385(b, 805, 360, {'force': 1, 'nd': 1, 'fix': 1}, setup=CAM385); x, y = await pg.evaluate("(()=>{var r=document.querySelector('.cab-p0').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    P = lambda: pg.evaluate(POSE385); same = lambda a, c: all(a[k] == c[k] for k in 'baksrlh')
+    await pg.wait_for_function("(__x3.set(4,70),__x3.pose().s>.1)", timeout=9000, polling=200); await pg.evaluate("__x3.set(4,0)"); a = await still385(pg); check('385 excavator: an output set without a finger moves it', a and a['s'] > .1, a)
+    await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300); await pg.evaluate("mk6Go('drive')"); await pg.set_viewport_size({'width': 360, 'height': 805}); await pg.wait_for_timeout(1200); c = await still385(pg); check('385 excavator: another page and turning the phone keep its pose', c and same(a, c) and c['n'] == 1, [a, c]); await pg.set_viewport_size({'width': 805, 'height': 360}); await pg.wait_for_timeout(900)
+    for nm, js in (('E-Stop', "__t.setEstop(true)"), ('a lost link', "onHubState('error')")):
+        await touch('touchStart', {1: (x, y)}); await touch('touchMove', {1: (x, y - 60)}, 500); m = await P(); await pg.evaluate(js); await pg.wait_for_timeout(120); a = await P(); await touch('touchMove', {1: (x, y - 50)}, 700); c = await P(); check('385 excavator: %s stops it at once, also under a held finger' % nm, m['l'] != 0 and same(a, c), [m, a, c]); await touch('touchEnd'); await pg.evaluate("__t.setEstop(false)")
+    await pg.evaluate("onHubState('ready')"); await pg.wait_for_timeout(300); await pg.evaluate("document.querySelector('.cab-hot:not(.cab-rst)').click()"); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelectorAll('.cab-pk button')[1].click()"); await pg.wait_for_function("document.querySelector('.cab-x').classList.contains('cab-live')", timeout=15000)
+    a = await P(); await pg.evaluate("__x3.set(0,60)"); await pg.wait_for_timeout(600); c = await P(); v = await pg.evaluate("getComputedStyle(document.querySelector('.cab-3d')).visibility"); check('385 excavator: not drawn behind the camera picture', a['nd'] == c['nd'] and v == 'hidden', [a, c, v]); await pg.evaluate("__x3.set(0,0)"); await ctx.close()
+    ctx, pg, touch = await opened385(b, 805, 360, {'force': 1, 'nd': 1, 'fix': 1}, anim='off'); await still385(pg); await pg.evaluate("__x3.set(2,80)"); await pg.wait_for_timeout(700); c = await P(); l = await pg.evaluate("__x3.g().lit"); check('385 excavator: Animations Off: it stands still and lights the part that is driven', all(c[k] == 0 for k in 'baksrl') and l['o'] == 1 and l['k'] < .6, [c, l]); await ctx.close()
+
+async def t_b385_exc_draw(b):
+    """The model really is on the screen: painted, another picture after a swing, close to the still picture at rest; and without a graphics chip, or when the phone takes it away, the still picture stands there."""
+    import io
+    from PIL import Image, ImageChops
+    ctx, pg, touch = await opened376(b, 805, 360, AZ385, names=NM377); g = await pg.evaluate("(()=>{var r=document.querySelector('.cab-gls').getBoundingClientRect();return {x:r.left,y:r.top+34,width:r.width,height:r.height-34}})()")
+    async def pic(): return Image.open(io.BytesIO(await pg.screenshot(clip=g))).convert('RGB').resize((300, 150))
+    yel = lambda im: sum(1 for p in im.getdata() if p[0] > 150 and p[1] > 90 and p[2] < 90)
+    r = await pg.evaluate("[__x3.s.off||'',getComputedStyle(document.querySelector('.cab-mach')).display]"); s = await pic(); check('385 excavator: no graphics chip, so the still picture stays', r == ['no WebGL 2', 'block'] and yel(s) > 1000, [r, yel(s)])
+    await pg.evaluate("__x3.again({force:1,fix:1})"); await pg.wait_for_function("!!document.querySelector('.cab-3d')&&!!__x3.g()&&__x3.g().nd>0", timeout=20000); await pg.wait_for_timeout(2500); a = await pic()
+    def where(im): q = [(i % 300, i // 300) for i, p in enumerate(im.getdata()) if p[0] > 150 and p[1] > 90 and p[2] < 90]; return [min(x for x, _ in q), min(y for _, y in q), max(x for x, _ in q), max(y for _, y in q)]
+    check('385 excavator: the model stands where the still picture stood', yel(a) > 1000 and all(abs(m - n) <= 6 for m, n in zip(where(s)[:3], where(a)[:3])), [where(s), where(a), yel(a)])
+    await pg.evaluate("(()=>{var p=__x3.pose();p.s=1.4;p.b=10;__x3.cab().x3.f=1})()"); await pg.wait_for_timeout(2500); c = await pic(); d = sum(1 for p in ImageChops.difference(a, c).getdata() if max(p) > 40); check('385 excavator: the body turned on the screen', d > 4000, d)
+    await pg.evaluate("__x3.g().g.getExtension('WEBGL_lose_context').loseContext()"); await pg.wait_for_timeout(900); r = await pg.evaluate("[__x3.s.off,getComputedStyle(document.querySelector('.cab-mach')).display,document.querySelectorAll('.cab-3d').length]"); check('385 excavator: the graphics chip is taken away: the still picture comes back', r == ['lost', 'block', 0], r); check('385 excavator: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
