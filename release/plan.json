@@ -35,6 +35,46 @@
    "news": "Second phone, in Drive tools",
    "why": "Only the build number on Settings > Help & about, 380 now 384; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
+  },
+  {
+   "news": "All links, in Drive tools",
+   "why": "Two new rows in Drive tools, All links and Second phone, push the rows under them down and make the page 136 px longer",
+   "match": "^SCROLL \\| (drive|models > |tpl > |d-\\w+ > |m-\\w+ > ).*\\| \\['html\\S* 0,\\d+'\\] now \\['html\\S* 0,\\d+'\\]"
+  },
+  {
+   "news": "All links, in Drive tools",
+   "why": "The same two rows, seen further down the Drive page; its first screen is not covered by this",
+   "match": "^(LOOK|TAP) \\| drive scroll \\d+ \\|"
+  },
+  {
+   "news": "All links, in Drive tools",
+   "why": "The new rows themselves, and the three rows under them that stand lower",
+   "match": "^TAP \\| (drive|tpl|models|d-|m-).* \\| .*(now #dt(Links|Phone)\\[|#dt(Pad|Prac|Voice)\\[.* now )"
+  },
+  {
+   "news": "All links, in Drive tools",
+   "why": "The list of buttons on Drive holds the two new rows",
+   "match": "^PARTS \\| drive \\| different buttons: \\[\\[\\d+, '#dtLinks"
+  },
+  {
+   "news": "All links, in Drive tools",
+   "why": "Sideways the menu behind the three dots has the new button All links, so the ones after it stand further right",
+   "match": "^(LOOK|TAP|SCROLL) \\| .*> #dbMore\\[More\\]"
+  },
+  {
+   "news": "Pieces: hold a block",
+   "why": "The group Mine has two tabs at the top, Blocks and Pieces",
+   "match": "^(LOOK|TAP) \\| blocks > group 7 \\|"
+  },
+  {
+   "news": "New model: four boards",
+   "why": "Four ready boards with their pictures stand above the old templates, which keep their look and order",
+   "match": "^(LOOK|TAP|SCROLL) \\| tpl( scroll \\d+| unfolded)? \\|"
+  },
+  {
+   "news": "New model: four boards",
+   "why": "The list of buttons on Templates holds the four ready boards",
+   "match": "^PARTS \\| tpl \\| different buttons: \\[\\[\\d+, 'button\\.t3-c"
   }
  ],
  "retired": [
@@ -49,6 +89,34 @@
   {
    "match": "test t_swipegrp$",
    "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 3 adds the line Vehicle feel to a joystick's settings; every other check of the test still holds"
+  },
+  {
+   "match": "test t_newdash$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 puts four ready boards above the old templates, so the page starts with four more; every other check of the test still holds"
+  },
+  {
+   "match": "test t_b348_touch$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 6 adds Save as piece to the menu of a block; every other check of the test still holds"
+  },
+  {
+   "match": "test t_b350_edit$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketches 5 and 6 add Run step by step and Save as piece to the menus of a block; every other check of the test still holds"
+  },
+  {
+   "match": "test t_b372_ports$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 5 adds Run step by step to the menu of the start block, under Change ports; every other check of the test still holds"
+  },
+  {
+   "match": "test t_b214$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketches 4 and 7 add the rows All links and Second phone to Drive tools; every other check of the test still holds"
+  },
+  {
+   "match": "test t_bug377_hole$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 5 puts the Step by step panel where the groups are while a program is paused upright; every key of the bar must still be free; every other check of the test still holds"
+  },
+  {
+   "match": "test t_b354_edit$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 6 adds Save as piece to the menu of a block; every other check of the test still holds"
   }
  ],
  "not_checked": [

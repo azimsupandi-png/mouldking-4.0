@@ -168,6 +168,16 @@ async def run_board(b, v):
         if P[0].errs != P[1].errs: note('ERRORS', v, '%s now %s' % (P[0].errs[:2], P[1].errs[:2]))
     except Exception as e: note('FAILED', v, str(e)[:300])
     for c, _ in C: await c.close()
+def pairs(can):
+    """build 384: a button is found by its name (and by which one of that name it is), not by its place in the list: a new row above it used to make the
+    build before tap its neighbour. A button that only the new build has is told once (PARTS) and has nothing to be compared with."""
+    n = {}; old = {}
+    for i, nm in can[0]: k = n[nm] = n.get(nm, 0) + 1; old[(nm, k)] = i
+    n = {}; o = []
+    for i, nm in can[1]:
+        k = n[nm] = n.get(nm, 0) + 1
+        if (nm, k) in old: o.append(((old[(nm, k)], i), nm))
+    return o
 async def run_page(b, v):
     if v == 'blocks': return await run_blocks(b, v)
     if v in ('estop', 'cab'): return await run_board(b, v)
@@ -184,20 +194,23 @@ async def run_page(b, v):
         if can[0] != can[1]: note('PARTS', v, 'different buttons: %s' % [x for x in can[1] if x not in can[0]][:4])
         async def fresh(): await start(P); await page_to(P, v); await step(P, "()=>{document.querySelectorAll('details').forEach(d=>{if(d.closest('.v2-scr:not([hidden])')) d.open=true})}", ms=100); await step(P, '__can(false)', ms=50)
         IS = "([i,n])=>{const e=document.querySelector('[data-cmp=\"'+i+'\"]');return !!e&&__nm(e)===n}"
-        for i, nm in can[1][:int(os.environ.get('MAXB', '60'))]:
+        async def same(i, nm): return all(await asyncio.gather(*[p.evaluate(IS, [k, nm]) for p, k in zip(P, i)]))
+        async def click(i):
+            await asyncio.gather(*[p.evaluate("i=>{window.__ci=i}", k) for p, k in zip(P, i)]); return await step(P, '()=>(' + CLICK + ')(window.__ci)', None, 700)
+        for i, nm in pairs(can)[:int(os.environ.get('MAXB', '60'))]:
             w = v + ' > ' + nm
-            if not all(await both(P, lambda p: p.evaluate(IS, [i, nm]))): await fresh()  # an earlier tap changed the page
-            r = await step(P, CLICK, i, 700)
+            if not await same(i, nm): await fresh()  # an earlier tap changed the page
+            r = await click(i)
             if r[0] != r[1]:  # once more, from a fresh page
-                await fresh(); r = await step(P, CLICK, i, 700)
+                await fresh(); r = await click(i)
                 if r[0] != r[1]: note('PARTS', w, 'tap: %s now %s' % tuple(r)); continue
             if not r[1]: continue
             await look(P, w); over = await P[1].evaluate(OVER); sub = []
-            if over != clean and over.split(' ')[0] == v: sub = (await step(P, '__can(true)', ms=50))[1]
+            if over != clean and over.split(' ')[0] == v: sub = pairs(await step(P, '__can(true)', ms=50))
             for j, n2 in sub[:int(os.environ.get('MAXS', '8'))]:  # a sheet or menu: also what each of its own buttons does
-                if await P[1].evaluate(OVER) != over or not all(await both(P, lambda p: p.evaluate(IS, [j, n2]))):
-                    await fresh(); await step(P, CLICK, i, 700); await step(P, '__can(true)', ms=50)
-                r = await step(P, CLICK, j, 700)
+                if await P[1].evaluate(OVER) != over or not await same(j, n2):
+                    await fresh(); await click(i); await step(P, '__can(true)', ms=50)
+                r = await click(j)
                 if r[1]: await look(P, w + ' > ' + n2)
             if sub or await P[1].evaluate(OVER) != clean: await fresh()
         if P[0].errs != P[1].errs: note('ERRORS', v, '%s now %s' % (P[0].errs[:2], P[1].errs[:2]))

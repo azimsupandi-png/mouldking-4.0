@@ -2911,6 +2911,7 @@ html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbLinks,#dbReset,#dbBack)[hidden]{di
 html:not(.dash-l) #dashBar .db-bi{display:none}
 html.dash-l #dashBar > #dbEdit.db-txt{width:auto;padding:0 14px!important}html.dash-l #dashBar > #dbEdit.db-txt > .db-bi{display:none}html.dash-l #dashBar > #dbEdit.db-txt > .db-bl{position:static;width:auto;height:auto;clip:auto}
 html.dash-l #dbModel{min-width:130px!important}
+@media (max-width:719px){html.dash-l #dbModel{min-width:84px!important}} /* 384: room for All links, so the lock stays in view */
 html[data-v=drive] main > #dPause:not([hidden]){display:flex!important}#dPause{display:none}#dPause[hidden]{display:none!important}
 .dp-strip > .ic{flex:none;width:20px;height:20px;fill:currentColor;stroke:none}
 .dp-strip .dp-tx{flex:1;min-width:0;line-height:1.35;font-weight:600}

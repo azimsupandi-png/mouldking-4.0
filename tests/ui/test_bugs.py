@@ -183,8 +183,8 @@ S370 = {  # what opens over a page, or shows only after a tap: (page, steps)
     'logs': ('h-diag', ["document.querySelectorAll('#dgTools details').forEach(d=>d.open=true)", "TO('#dgTools');UP(80)"]), 'black box': ('h-diag', ["T('#sBb')"]), 'recording playing': ('d-rec', ["T('.rp-main')"]), 'recording menu': ('d-rec', ["T([...document.querySelectorAll('#recCard button')].find(b=>/more|menu/i.test(b.getAttribute('aria-label')||''))||'#recCard .sq-mo')"]),
     'gamepad rows': ('m-pad', ["document.querySelectorAll('#padCard details').forEach(d=>d.open=true)", "scrollTo(0,9999)"]), 'limits saved': ('safety', ["T('.lp-c')", "T('#limSaveGo')"]), "What's new": ('s-abt', ["T('#sNew')"])}
 W370 = 'j xy s f b n st pd dp sw'.split()  # the settings window of a widget
-# left dark on purpose, or drawn on a picture: the board and its widgets, the cards of a LEGO hub and of a model, the picture of the gamepad; white letters on a channel's own colour, as in Dark
-OK370 = r"\.bdw|\.pxc|\.pxi|\.ts-ring|\.v2-mcard|#gpPic|\.p2hr > svg|\.pring > svg|\.dis\b|hrsv|bdw-chip|\.tag$|chip[^>]* > i$|pk-tg$|ts-ports > span > i$|calPTags|nh-sh-h > i$|qs-es$|#sSysVolR"
+# left dark on purpose, or drawn on a picture: the board and its widgets, the cards of a LEGO hub and of a model, the picture of the gamepad, the letter on the lit yellow or red key of the 3D auto gears (384: also small, on a template's card); white letters on a channel's own colour, as in Dark
+OK370 = r"\.bdw|\.pxc|\.pxi|\.ts-ring|\.v2-mcard|#gpPic|\.p2hr > svg|\.pring > svg|\.dis\b|hrsv|bdw-chip|\.tag$|chip[^>]* > i$|pk-tg$|ts-ports > span > i$|calPTags|nh-sh-h > i$|qs-es$|#sSysVolR|\.c3ak\.on$"
 
 
 async def fresh370(pg):
@@ -717,7 +717,7 @@ async def t_b372_ports(b):
         ctx, pg, finger = await open372(b, w, h, ui, anim); at = ' (%dx%d, %s)' % (w, h, ui)
         async def pick(row, text): await press372(pg, finger, '.cp-r:nth-child(%d) .cp-b' % row); await item372(pg, finger, text)
         async def rows(): return await pg.evaluate("[...document.querySelectorAll('.cp-r')].map(e=>[...e.querySelectorAll('b,small,.cp-b span')].map(x=>x.textContent))")
-        m = await menu372(pg, finger); check('372 ports: the menu of “when tapped” has Change ports first, and the old rows after it' + at, m[0] == 'Change ports' and m[1:] == ['Duplicate', 'Delete Block', 'Info'], m)
+        m = await menu372(pg, finger); check('372 ports: the menu of “when tapped” has Change ports first, and the old rows after it' + at, m[0] == 'Change ports' and m[1:] == ['Run step by step', 'Duplicate', 'Delete Block', 'Info'], m)
         await item372(pg, finger, 'Change ports', dy=3); r = await rows(); check('372 ports: every port of the program with its number of blocks' + at, r == [['A1 Left wheel', '4 blocks', 'A1 stays'], ['B1 Right wheel', '2 blocks', 'B1 stays'], ['F1 Lights', '1 block', 'F1 stays']], r)
         check('372 ports: nothing to change yet, so the button rests' + at, await pg.evaluate("document.querySelector('.cp-sh .pgn-ok').disabled"))
         was = await pg.evaluate(PORTS372); await pick(1, 'C1'); r = [(await rows())[0][2], await pg.evaluate("document.querySelector('.cp-sh .pgn-ok').textContent"), await pg.evaluate("getComputedStyle(document.querySelector('.cp-sh .pgn-ok')).backgroundImage.indexOf('gradient')>0")]; check('372 ports: the new port and how many blocks change' + at, r == ['C1 Arm', 'Change 4 blocks', True], r)
@@ -1284,7 +1284,9 @@ async def t_bug377_hole(b):
         check('377 camera hole: every key is as large as a finger' + at, len(q) >= 5 and all(x[1] >= 42 and x[2] >= 39 for x in q), q)
         await press372(pg, finger, '.pge-run', wait=900); k = await pg.evaluate(KEYS375); r = await pg.evaluate(ROOM375); s = await pg.evaluate("[...document.querySelectorAll('.pgl-t1,.pge-ti,.pge-foot')].map(e=>e.getClientRects().length?e.innerText.replace(/\\s+/g,' ').trim():'').join(' | ')")
         check('377 camera hole: Play, then Pause and Stop beside it, and the values show' + at, await pg.evaluate("__t.S.play?1:0") and not k and r['l'] >= 6 and 4 <= r['t'] <= 40 and 'speed 60' in s, [k, r, s])
-        await press372(pg, finger, '.pge-pa'); z = await pg.evaluate("[!!__t.S.play&&!!__t.S.play.paused]"); k = await pg.evaluate(KEYS375); await press372(pg, finger, '.pge-run'); z += [await pg.evaluate("!__t.S.play")]; check('377 camera hole: Pause and Stop by finger' + at, z == [True, True] and not k, [z, k])
+        await press372(pg, finger, '.pge-pa'); z = await pg.evaluate("[!!__t.S.play&&!!__t.S.play.paused]"); k = await pg.evaluate(KEYS375)
+        # 384: paused and upright, the panel of Step by step stands where the groups are, as drawn; only the groups and Fit, which stands among them, may lie behind it, never a key of the bar
+        beh = await pg.evaluate("(()=>{var p=document.querySelector('.st-p');if(!p) return [];var s=p.getBoundingClientRect();return [...document.querySelectorAll('.pge .blocklyToolboxCategory,.pge .pgl-fit')].filter(e=>{var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return x>s.left&&x<s.right&&y>s.top&&y<s.bottom}).map(e=>(e.getAttribute('aria-label')||e.textContent||e.className).trim())})()"); k = [x for x in k if x.split(' covered by ')[0] not in beh]; await press372(pg, finger, '.pge-run'); z += [await pg.evaluate("!__t.S.play")]; check('377 camera hole: Pause and Stop by finger' + at, z == [True, True] and not k, [z, k])
         # a long name: whole or cut with dots, never over a key; and what is typed shows
         await pg.evaluate("()=>{var n=document.querySelector('.pge-nm');n.focus();n.value='Excavator dig and load it';n.dispatchEvent(new Event('input',{bubbles:true}));n.blur()}"); await pg.wait_for_timeout(300); k = await pg.evaluate(KEYS375); v = await pg.evaluate("(()=>{var e=document.querySelector('.pge-nm').getBoundingClientRect();return [e.left>=0,e.right<=innerWidth,e.width>=56]})()"); check('377 camera hole: a long name' + at, not k and all(v), [k, v])
         check('377 camera hole: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()

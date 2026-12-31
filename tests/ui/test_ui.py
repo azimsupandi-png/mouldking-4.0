@@ -2214,9 +2214,9 @@ async def t_b354_edit(b):
         fo = "JSON.stringify(__pg().s[0].s.map(q=>q.fo||0))"; und = "document.querySelector('.pge [data-a=undo]').click()"
         P = "[{t:'note',tx:'Go to the bricks'},{t:'rep',n:3,s:[{t:'run',c:0,p:50,d:.5,e:0},{t:'wait',d:.5},{t:'if',q:{k:'tilt',v:0},s:[{t:'run',c:2,p:40,d:1,e:0}]}]},{t:'all',s:[]},{t:'stop',c:-1}]"
         await b350_open(pg, "__set(%s)" % P); s0 = await pg.evaluate(SEE); j0 = await pg.evaluate("JSON.stringify(__pg())"); m = await hold('p_rep', 'Fold'); a = [await pg.evaluate(SEE), await pg.evaluate(fo)]
-        check('B354 hold a repeat, tap Fold: one row with what it is and how many blocks, the rest stays ' + z, s0 == 'p_start,p_note,p_rep,p_run,p_wait,p_if,p_tilt,p_run,p_all,p_stop' and a == ['p_start,p_note,p_rep[repeat 3\u00d7|4 blocks],p_all,p_stop', '[0,1,0,0]'] and [x[0] for x in m] == ['Run this block only', 'Run from here', 'Duplicate', 'Fold', 'Turn off this block', 'Delete 6 Blocks', 'Info'], [s0, a, m])
+        check('B354 hold a repeat, tap Fold: one row with what it is and how many blocks, the rest stays ' + z, s0 == 'p_start,p_note,p_rep,p_run,p_wait,p_if,p_tilt,p_run,p_all,p_stop' and a == ['p_start,p_note,p_rep[repeat 3\u00d7|4 blocks],p_all,p_stop', '[0,1,0,0]'] and [x[0] for x in m] == ['Run this block only', 'Run from here', 'Duplicate', 'Save as piece', 'Fold', 'Turn off this block', 'Delete 6 Blocks', 'Info'], [s0, a, m])
         c = await to('p_rep'); check('B354 the folded row is as high as any block, inside the screen ' + z, 40 <= c[2] <= 62 and await pg.evaluate("__t.pge().ws.getAllBlocks(true).find(b=>b.type==='p_rep').getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect().right<=innerWidth"), c)
-        m = await hold('p_all', 'none'); k = await hold('p_note', 'none'); check('B354 the menu: nothing inside to fold, and what a note offers ' + z, ['Fold', True] in m and [x[0] for x in k] == ['Run from here', 'Duplicate', 'Delete Block', 'Info'], [m, k])
+        m = await hold('p_all', 'none'); k = await hold('p_note', 'none'); check('B354 the menu: nothing inside to fold, and what a note offers ' + z, ['Fold', True] in m and [x[0] for x in k] == ['Run from here', 'Duplicate', 'Save as piece', 'Delete Block', 'Info'], [m, k])
         await tap('p_rep'); a = [await pg.evaluate(SEE), await pg.evaluate(fo)]; check('B354 a tap on the folded row opens it again, the program is as it was ' + z, a == [s0, '[0,0,0,0]'] and await pg.evaluate("JSON.stringify(__pg())") == j0, a)
         await pg.evaluate(und); await pg.wait_for_timeout(350); a = [await pg.evaluate(SEE)]; await pg.evaluate(und); await pg.wait_for_timeout(350); a.append(await pg.evaluate(SEE)); await pg.evaluate("__t.pge().ws.undo(true)"); await pg.wait_for_timeout(350); a.append(await pg.evaluate(SEE)); F1 = 'p_start,p_note,p_rep[repeat 3\u00d7|4 blocks],p_all,p_stop'; check('B354 undo and redo of Fold ' + z, a == [F1, s0, F1], a); u = await pg.evaluate("__t.pge().ws.getUndoStack().length"); await pg.wait_for_timeout(500); check('B354 a folded block stays quiet: nothing more to undo by itself ' + z, u == 1 and await pg.evaluate("__t.pge().ws.getUndoStack().length") == 1, u)
         await hold('p_rep', 'Delete 6 Blocks'); a = [await pg.evaluate(SEE)]; await pg.evaluate(und); await pg.wait_for_timeout(450); a += [await pg.evaluate(SEE), await pg.evaluate(fo)]; await hold('p_rep', 'Duplicate'); a.append((await pg.evaluate(SEE)).count('p_rep[repeat 3\u00d7|4 blocks]')); await pg.evaluate(und); await pg.wait_for_timeout(400)
@@ -2346,12 +2346,12 @@ async def t_b350_edit(b):
             await pg.evaluate("([t,k])=>{var W=__t.pge().ws,i=W.getAllBlocks(true).filter(b=>b.type===t)[k].inputList[0].fieldRow[0].getSvgRoot().getBoundingClientRect(),q=document.querySelector('.pge-ws').getBoundingClientRect();W.scroll(W.scrollX+q.left+130-i.left,W.scrollY+q.top+q.height*.25-i.top)}", [ty, k]); await pg.wait_for_timeout(280)
             c = await mid("__t.pge().ws.getAllBlocks(true).filter(b=>b.type==='%s')[%d].inputList[0].fieldRow[0].getSvgRoot()" % (ty, k)); await T('touchStart', *c); await pg.wait_for_timeout(1000); await T('touchEnd'); await pg.wait_for_timeout(250)
             return await pg.evaluate("(()=>{var m=document.querySelector('.pge .blocklyWidgetDiv .blocklyMenu');if(!m) return null;var q=m.getBoundingClientRect(),i=[...m.querySelectorAll('.blocklyMenuItem')];return [i.map(e=>e.innerText.trim()),i.every(e=>e.getBoundingClientRect().height>=44),q.left>=0&&q.top>=0&&q.right<=innerWidth&&q.bottom<=innerHeight]})()")
-        m = await hold('p_run', 0); it = lambda t: "[...document.querySelectorAll('.pge .blocklyMenuItem')].find(e=>e.innerText.trim()==='%s')" % t; full = [['Run this block only', 'Run from here', 'Duplicate', 'Turn off this block', 'Delete Block', 'Info'], True, True]
+        m = await hold('p_run', 0); it = lambda t: "[...document.querySelectorAll('.pge .blocklyMenuItem')].find(e=>e.innerText.trim()==='%s')" % t; full = [['Run this block only', 'Run from here', 'Duplicate', 'Save as piece', 'Turn off this block', 'Delete Block', 'Info'], True, True]
         await pg.wait_for_timeout(2000 if h > w else 1500); await tap(it('Run this block only')); r = await pg.evaluate("[!!__t.S.play,__t.rt.t[1],__t.rt.t[2]," + SAY375 + ",document.querySelectorAll('.bk.now').length]"); await pg.wait_for_timeout(700); e = await pg.evaluate("[!!__t.S.play,document.querySelectorAll('.bk.now').length]")
         check('B350 hold a block, Run this block only: that block alone, lit up, then it stops ' + z, m == full and r[0] is True and r[1] == 30 and r[2] == 0 and r[3].startswith('Testing') and 'this block only' in r[3] and r[4] >= 1 and e == [False, 0], [m, r, e])
         await pg.evaluate("window.__s=[];window.__si=setInterval(()=>{var v=[__t.rt.t[1],__t.rt.t[2]].join();if(__s[__s.length-1]!==v) __s.push(v)},15)"); m = await hold('p_run', 1); await tap(it('Run from here')); await pg.wait_for_timeout(2500); r = await pg.evaluate("(clearInterval(__si),[__s.filter(x=>x!=='0,0').join('|'),!!__t.S.play])")
         check('B350 Run from here, inside repeat 3: the rest of this round, then two more rounds, then on ' + z, m == full and r == ['0,40|30,0|0,40|30,0|0,40', False], [m, r])
-        m = await hold('p_start'); check('B350 the start block has no test choices ' + z, not m or 'Run' not in ' '.join(m[0]), m); await pg.evaluate("__t.pge().ws.hideChaff()")
+        m = await hold('p_start'); check('B350 the start block has no test choices ' + z, m and 'Run step by step' in m[0] and not [x for x in m[0] if x.startswith('Run') and x != 'Run step by step'], m); await pg.evaluate("__t.pge().ws.hideChaff()")
         # a tap in the list: "when" below everything, "until" at the end, a sensor into the first empty place
         await b350_open(pg, "__set([{t:'wait',d:1},{t:'stop',c:-1}])")
         async def pick(i, ty):
@@ -2529,7 +2529,7 @@ async def t_b348_touch(b):
         at = await place('p_set')
         await T('touchStart', *at); await pg.wait_for_timeout(1000); r = await pg.evaluate("""(()=>{var m=document.querySelector('.pge .blocklyWidgetDiv .blocklyMenu');if(!m) return null;var q=m.getBoundingClientRect(),i=[...m.querySelectorAll('.blocklyMenuItem')];
           return [i.map(e=>e.innerText.trim()),i.every(e=>e.getBoundingClientRect().height>=44),getComputedStyle(m).backgroundColor,q.left>=0&&q.top>=0&&q.right<=innerWidth&&q.bottom<=innerHeight]})()"""); p = await pg.evaluate(look); await T('touchEnd'); await pg.wait_for_timeout(200)
-        check('B348 long press: a dark menu that fits, with rows to tap (%dx%d)' % (w, h), bool(r) and r[0] == ['Run this block only', 'Run from here', 'Duplicate', 'Turn off this block', 'Delete Block', 'Info'] and r[1:] == [True, 'rgb(27, 32, 40)', True] and all(x == 'none|none|none' for x in p), [r, p])
+        check('B348 long press: a dark menu that fits, with rows to tap (%dx%d)' % (w, h), bool(r) and r[0] == ['Run this block only', 'Run from here', 'Duplicate', 'Save as piece', 'Turn off this block', 'Delete Block', 'Info'] and r[1:] == [True, 'rgb(27, 32, 40)', True] and all(x == 'none|none|none' for x in p), [r, p])
         n0 = await pg.evaluate("__t.pge().ws.getAllBlocks().length"); it = await pg.evaluate("(()=>{var i=[...document.querySelectorAll('.pge .blocklyMenuItem')].find(e=>/Dup/.test(e.innerText));if(!i) return null;var q=i.getBoundingClientRect();return [q.left+20,q.top+q.height/2]})()")
         if it: await pg.touchscreen.tap(*it)
         await pg.wait_for_timeout(400); n1 = await pg.evaluate("__t.pge().ws.getAllBlocks().length"); check('B348 Duplicate in the menu works (%dx%d)' % (w, h), n1 == n0 + 1, [n0, n1, it])
@@ -4084,7 +4084,7 @@ async def t_newdash(b):
     r = await pg.evaluate("document.documentElement.getAttribute('data-v')")
     check('(+): opens the Templates page', r == 'tpl', r)
     r = await pg.evaluate("[!!document.getElementById('tpName'),!!document.getElementById('tpFav'),!document.getElementById('tpSide'),[...document.querySelectorAll('#scrTpl [data-wiz]')].filter(b=>!b.hidden).map(b=>b.dataset.wiz).join()]")
-    check('(+): Templates has a name, the Favourites switch (no sideways switch) and all starts', r[0] and r[1] and r[2] and r[3] in ('car,exc,dual,four,copy,empty', 'car,exc,dual,four,empty'), r)
+    check('(+): Templates has a name, the Favourites switch (no sideways switch) and all starts', r[0] and r[1] and r[2] and r[3] in ('t4x4,tspo,ttow,ttrn,car,exc,dual,four,copy,empty', 't4x4,tspo,ttow,ttrn,car,exc,dual,four,empty'), r)
     await pg.evaluate("document.getElementById('tpName').value='Gali';document.getElementById('tpFav').click();document.querySelector('#scrTpl [data-wiz=exc]').click()")
     await pg.wait_for_timeout(300)
     r = await pg.evaluate("[__t.store.profiles.length,__t.store.profiles[1].name,__t.store.active===__t.store.profiles[1].id,__t.store.profiles[1].cfg.board.length>0,__t.store.profiles[1].cfg.fav,__calls.indexOf('orient:land')<0,document.documentElement.getAttribute('data-v')]")
@@ -4825,7 +4825,7 @@ async def t_b214(b):
     ctx, pg = await page(b, 412, 915)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
     r = await pg.evaluate("[document.querySelectorAll('#dTools .nh-li .ro-g').length,document.querySelectorAll('#nhTools .nh-li .ro-g').length]")
-    check('214 every tool row has a grip', r == [7, 4], r)
+    check('214 every tool row has a grip', r == [9, 4], r)
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(400)
     await pg.evaluate("document.getElementById('dTools').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(150)
     w = await pg.evaluate("document.querySelector('#dtSeq .ro-g').getBoundingClientRect().width")
@@ -4839,10 +4839,10 @@ async def t_b214(b):
     check('214 the dragged row lifts and its neighbours make room', r == [True, True], r)
     await pg.mouse.up(); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[mk6Reorder('drive').join(','),document.documentElement.getAttribute('data-v')]")
-    check('214 dropping reorders without opening the row', r == ['dtRec,dtQa,dtTilt,dtSeq,dtPad,dtPrac,dtVoice', 'drive'], r)
+    check('214 dropping reorders without opening the row', r == ['dtRec,dtQa,dtTilt,dtSeq,dtLinks,dtPhone,dtPad,dtPrac,dtVoice', 'drive'], r)
     await pg.reload(); await pg.wait_for_function('window.mk6Ready===true')
     r = await pg.evaluate("mk6Reorder('drive').join(',')")
-    check('214 the order is kept after restart', r == 'dtRec,dtQa,dtTilt,dtSeq,dtPad,dtPrac,dtVoice', r)
+    check('214 the order is kept after restart', r == 'dtRec,dtQa,dtTilt,dtSeq,dtLinks,dtPhone,dtPad,dtPrac,dtVoice', r)
     await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(300)
     await pg.focus('#nhHubs'); await pg.keyboard.press('Alt+ArrowUp')
     r = await pg.evaluate("[mk6Reorder('hub').join(','),document.activeElement.id,__t.store.prefs.htOrd.join(',')]")
