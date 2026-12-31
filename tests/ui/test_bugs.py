@@ -1585,4 +1585,26 @@ async def t_b384_glass(b):
     for w, h in ((805, 360), (360, 805), (310, 690)):
         ctx, pg, touch = await opened376(b, w, h, AZ377, names=NM377, link=False); at = ' (%dx%d)' % (w, h)
         r = await pg.evaluate("['.cab-plt','.cab-chp','#v2Pill'].map(s=>{var c=getComputedStyle(document.querySelector(s));return [c.backgroundColor,c.backgroundImage]})"); check('384 cab: the panel and the button are see-through' + at, all(x == ['rgba(0, 0, 0, 0)', 'none'] for x in r), r)
-        r = await pg.evaluate("[getComputedStyle(document.querySelector('.cab-plt')).borderTopWidth,getComputedStyle(document.querySelector('.cab-chp')).borderTopWidth,getComputedStyle(document.querySelector('#v2Pill .ptx')).textShadow,getComputedStyle(document.querySelector('.cab-chp s')).textShadow]"); check('384 cab: the outlines stay and the letters have a dark edge' + at, float(r[0][:-2]) >= .5 and float(r[1][:-2]) >= .5 and 'rgb(0, 0, 0)' in r[2] and 'rgb(0, 0, 0)' in r[3], r); await ctx.close()
+        r = await pg.evaluate("[getComputedStyle(document.querySelector('#v2Pill .ptx')).textShadow,getComputedStyle(document.querySelector('.cab-chp s')).textShadow]"); check('384 cab: the letters have a dark edge' + at, all('rgb(0, 0, 0)' in x for x in r), r); await ctx.close()
+
+
+# ---- build 385 (his photo of the camera in the cab: "Buang cincin hijau & silver") ----
+CAM385 = "navigator.mediaDevices.getUserMedia=async()=>{var c=document.createElement('canvas');c.width=1280;c.height=720;var x=c.getContext('2d'),f=()=>{x.fillStyle='#ff00ff';x.fillRect(0,0,1280,720)};f();setInterval(f,100);return c.captureStream(10)};"
+async def t_b385_rings(b):
+    """No outline on the hub panel and the camera button in any state; the camera picture reaches the dark frame on every side: no pale edge, measured in the picture itself."""
+    import io
+    from PIL import Image
+    for w, h in ((805, 360), (873, 393), (360, 805), (310, 690)):
+        ctx, pg, touch = await opened376(b, w, h, AZ377, names=NM377, setup=CAM385); at = ' (%dx%d)' % (w, h)
+        RING = "['.cab-plt','.cab-chp','#v2Pill'].map(s=>{var c=getComputedStyle(document.querySelector(s));return c.borderTopWidth+c.outlineStyle+c.boxShadow})"
+        async def rings(st): r = await pg.evaluate(RING); check('385 cab: no ring, %s%s' % (st, at), all(x == '0pxnonenone' for x in r), r)
+        await rings('3D'); await pg.evaluate("document.querySelector('.cab-hot').click()"); await pg.wait_for_timeout(300); await pg.evaluate("document.querySelector('.cab-pk button:nth-of-type(2)').click()"); await pg.wait_for_timeout(1200); await pg.evaluate("document.querySelector('.cab-pk .cab-ok').click()"); await pg.wait_for_timeout(600); await rings('camera')
+        g = await pg.evaluate("['.cab-cam','.cab-cw','.cab-cw .camx','.cab-cw video','.cab-gls'].map(s=>{var r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>+v.toFixed(1))})"); check('385 cab: the camera picture is as large as its screen' + at, all(abs(a - c) < 1 for q in g[1:4] for a, c in zip(q, g[0])), g)
+        im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); L, T, R, B = [v * 2 for v in g[0]]; bad = []
+        for n, (x, y, dx, dy) in {'left': (L, (T + B) / 2, 1, 0), 'right': (R, (T + B) / 2, -1, 0), 'top': ((L + R) / 2 + (60 if w > h else 30), T, 0, 1), 'bottom': ((L + R) / 2, B, 0, -1)}.items():
+            for i in range(-6, 7):
+                p = im.getpixel((int(x + dx * i), int(y + dy * i))); pink = p[0] - p[1] > 25 and p[2] - p[1] > 25; dark = max(p) < 110
+                if not pink and not dark or i > 3 and not pink: bad.append([n, i, p])
+        check('385 cab: the picture meets the dark frame, no pale edge' + at, not bad, [bad[:6], g])
+        await pg.evaluate("document.querySelector('.cab-cw video').srcObject.getTracks()[0].stop();document.querySelector('.cab-cw video').srcObject.getTracks()[0].dispatchEvent(new Event('ended'))"); await pg.wait_for_timeout(700); await rings('lost')
+        r = await pg.evaluate("[document.querySelector('.cab-chp s').textContent,getComputedStyle(document.querySelector('.cab-chp svg')).color,getComputedStyle(document.querySelector('.cab-msg')).display]"); check('385 cab: a lost camera is still said by word, icon and message' + at, r == ['No picture', 'rgb(255, 122, 114)', 'block'], r); check('385 cab: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()

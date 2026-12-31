@@ -1,182 +1,31 @@
 {
- "build": 384,
+ "build": 385,
  "items": [
   {
-   "news": "Vehicle feel for pedals",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 3"
-  },
-  {
-   "news": "All links, in Drive tools",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 4"
-  },
-  {
-   "news": "Programs, step by step",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 5"
-  },
-  {
-   "news": "Pieces: hold a block",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 6"
-  },
-  {
-   "news": "New model: four boards",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 8"
-  },
-  {
-   "news": "Share a model in three ways",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 8"
-  },
-  {
-   "news": "Second phone, in Drive tools",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 7"
-  },
-  {
-   "news": "Yellow cab: a joystick with a 3D look works in the cab again",
-   "yes": "Dec 31: his video of 380 with the right joystick dead in the yellow cab, and \"Ia pulih bila di tukar ke kad kembali\"",
-   "bug": "384-cab3d"
-  },
-  {
-   "news": "Joystick settings: a Car drives as a Car after Save",
-   "yes": "Dec 31: his video of 380 with the right joystick dead in the yellow cab, and \"Ia pulih bila di tukar ke kad kembali\"; the same video shows the label change after Save",
-   "bug": "384-car"
-  },
-  {
-   "news": "Yellow cab: the hub panel and the camera button are see-through",
-   "yes": "Dec 31: \"Buatkan background panel transparent\", with the hub panel and the camera button of the yellow cab circled in his photo"
+   "news": "Yellow cab: no green or silver ring around the camera button and the hub panel",
+   "yes": "Dec 31: \"Buang cincin hijau & silver\", with his photo of the camera picture in the yellow cab"
   }
  ],
  "looks": [
   {
-   "news": "Second phone, in Drive tools",
-   "why": "Only the build number on Settings > Help & about, 380 now 384; a larger difference still counts",
+   "news": "Yellow cab: no green or silver ring around the camera button and the hub panel",
+   "why": "Only the build number on Settings > Help & about, 384 now 385; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   },
   {
-   "news": "All links, in Drive tools",
-   "why": "Two new rows in Drive tools, All links and Second phone, push the rows under them down and make the page 136 px longer",
-   "match": "^SCROLL \\| (drive|cab|estop|models > |tpl > |medit > |d-\\w+ > |m-\\w+ > ).*\\| \\['html\\S* 0,\\d+'\\] now \\['html\\S* 0,\\d+'\\]"
-  },
-  {
-   "news": "All links, in Drive tools",
-   "why": "The same two rows, seen further down the Drive page; its first screen is not covered by this",
-   "match": "^(LOOK|TAP) \\| drive scroll \\d+ \\|"
-  },
-  {
-   "news": "All links, in Drive tools",
-   "why": "The new rows themselves, and the three rows under them that stand lower",
-   "match": "^TAP \\| (drive|tpl|models|d-|m-).* \\| .*(now #dt(Links|Phone)\\[|#dt(Pad|Prac|Voice)\\[.* now )"
-  },
-  {
-   "news": "All links, in Drive tools",
-   "why": "The list of buttons on Drive holds the two new rows",
-   "match": "^PARTS \\| drive \\| different buttons: \\[\\[\\d+, '#dtLinks"
-  },
-  {
-   "news": "All links, in Drive tools",
-   "why": "Sideways the menu behind the three dots has the new button All links, so the ones after it stand further right",
-   "match": "^(LOOK|TAP|SCROLL) \\| .*> #dbMore\\[More\\]"
-  },
-  {
-   "news": "Pieces: hold a block",
-   "why": "The group Mine has two tabs at the top, Blocks and Pieces",
-   "match": "^(LOOK|TAP) \\| blocks > group 7 \\|"
-  },
-  {
-   "news": "New model: four boards",
-   "why": "Four ready boards with their pictures stand above the old templates, which keep their look and order",
-   "match": "^(LOOK|TAP|SCROLL) \\| tpl( scroll \\d+| unfolded)? \\|"
-  },
-  {
-   "news": "New model: four boards",
-   "why": "The list of buttons on Templates holds the four ready boards",
-   "match": "^PARTS \\| tpl \\| different buttons: \\[\\[\\d+, 'button\\.t3-c"
-  },
-  {
-   "news": "New model: four boards",
-   "why": "The plus in the tab bar opens Templates, with the four ready boards above the old ones",
-   "match": "^(LOOK|TAP|SCROLL) \\| ([\\w-]+ > #tabPlus\\[New dashboard\\]|models > button\\.v2-mcard\\[New model[^|]*|tpl > #(v2Pill|tpFav|tpName)\\[[^|]*\\]) \\|"
-  },
-  {
-   "news": "Share a model in three ways",
-   "why": "Share this model opens a sheet with three ways, where it used to send the file at once; the sheet covers the page",
-   "match": "^(LOOK|TAP|SCROLL) \\| medit > #mShare\\[Share this model\\] \\|"
-  },
-  {
-   "news": "All links, in Drive tools",
-   "why": "A tap on the last rows of Drive tools scrolls the page to them, and they stand two rows lower now",
-   "match": "^(LOOK|TAP) \\| drive > #dt(Pad|Prac|Voice)\\[[^|]*\\] \\|"
-  },
-  {
-   "news": "All links, in Drive tools",
-   "why": "An empty board leaves the first screen of Drive to Drive tools, so the two new rows are seen there at once",
-   "match": "^(LOOK|TAP|SCROLL) \\| (models > button\\.v2-mmain\\[Truck1 hub[^|]*|tpl > button\\.btn\\[Empty board[^|]*) \\|"
-  },
-  {
-   "news": "Share a model in three ways",
-   "why": "Hub addresses no longer go along with a shared model: the words on the code's sheet say so, and the code itself holds less",
-   "match": "^(LOOK|TAP) \\| medit > #mQr\\[Share as a code\\] \\|"
-  },
-  {
-   "news": "All links, in Drive tools",
-   "why": "Drive opened from the tab bar, 136 px longer by the two new rows",
-   "match": "^SCROLL \\| [\\w-]+ > button\\[Drive\\] \\| \\['html\\S* 0,\\d+'\\] now \\['html\\S* 0,\\d+'\\]"
-  },
-  {
-   "news": "Yellow cab: the hub panel and the camera button are see-through",
-   "why": "The dark fill behind the hub panel and the camera button is gone, and letters and icons have a dark edge; nothing else in the cab differs, and what a finger finds may not differ",
+   "news": "Yellow cab: no green or silver ring around the camera button and the hub panel",
+   "why": "The outlines of the hub panel and the camera button are gone; nothing else in the cab differs, and what a finger finds may not differ",
    "match": "^LOOK \\| cab( locked| locked, E-Stop on| open again)? \\|"
   }
  ],
  "retired": [
   {
-   "match": "test t_extras$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 opens the Share sheet first, where Share used to send the file at once; the test now sends it from the sheet"
-  },
-  {
-   "match": "test t_b357_pause$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 5 moves Go on into the Step by step panel when the phone is upright, so the test presses it there; everything else it checks still holds"
-  },
-  {
-   "match": "test t_swipegrp$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 3 adds the line Vehicle feel to a joystick's settings; every other check of the test still holds"
-  },
-  {
-   "match": "test t_newdash$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 puts four ready boards above the old templates, so the page starts with four more; every other check of the test still holds"
-  },
-  {
-   "match": "test t_b348_touch$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 6 adds Save as piece to the menu of a block; every other check of the test still holds"
-  },
-  {
-   "match": "test t_b350_edit$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketches 5 and 6 add Run step by step and Save as piece to the menus of a block; every other check of the test still holds"
-  },
-  {
-   "match": "test t_b372_ports$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 5 adds Run step by step to the menu of the start block, under Change ports; every other check of the test still holds"
-  },
-  {
-   "match": "test t_b214$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketches 4 and 7 add the rows All links and Second phone to Drive tools; every other check of the test still holds"
-  },
-  {
-   "match": "test t_bug377_hole$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 5 puts the Step by step panel where the groups are while a program is paused upright; every key of the bar must still be free; every other check of the test still holds"
-  },
-  {
-   "match": "test t_b354_edit$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 6 adds Save as piece to the menu of a block; every other check of the test still holds"
-  },
-  {
-   "match": "test t_b370_read1$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 shows the auto gears small on the Sports car card: the dark P stands on a yellow key that is a picture, which this check cannot see (looked at: well readable); every other word is still checked"
-  },
-  {
-   "match": "test t_b370_read3$",
-   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 shows the auto gears small on the Sports car card: the dark P stands on a yellow key that is a picture, which this check cannot see (looked at: well readable); every other word is still checked"
+   "match": "test t_b384_glass$",
+   "yes": "Dec 31: \"Buang cincin hijau & silver\", with his photo of the camera picture in the yellow cab; the test asked for the outlines, now it asks that they are gone; the rest of it still holds"
   }
  ],
  "not_checked": [
+  "Gambar kamera sehingga ke bingkai pada OPPO dan Redmi sebenar",
   "Rasa kereta dengan motor sebenar: berapa lama model memecut dan berhenti",
   "Tukar gear sendiri dengan motor sebenar",
   "Satu blok demi satu dengan hub dan motor sebenar",
@@ -189,5 +38,10 @@
   "Joystick 3D dalam kabin kuning dengan jari dan motor sebenar",
   "Panel lut sinar di atas gambar kamera sebenar di luar rumah"
  ],
- "css_dropped": []
+ "css_dropped": [
+  {
+   "class": "cab-plt",
+   "why": "The outline of the hub panel in the yellow cab, which he asked to remove"
+  }
+ ]
 }
