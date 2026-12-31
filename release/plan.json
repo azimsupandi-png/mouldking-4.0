@@ -37,5 +37,11 @@
   "E-Stop pada papan berkunci dengan hub dan motor sebenar (daripada build 378)",
   "Lubang kamera sebenar pada OPPO dan Redmi (daripada build 377)",
   "Dalam kabin dan pada kad, gamepad masih boleh memandu semasa papan dikunci: Lock hanya untuk sentuhan"
+ ],
+ "css_dropped": [
+  {
+   "class": "cab-two",
+   "why": "The line between two dials of the yellow cab, which the sketch he picked does not have"
+  }
  ]
 }

@@ -12,8 +12,9 @@ of them: it can't see the screen. What it looks at:
   programs   tests/prog/*.js, on builds that have them
 
 Exit code: 0 all passed, 1 something failed, 2 nothing failed but a part could not be checked (a tool is missing).
-A class that was dropped on purpose: --css-ok name,name"""
-import argparse, concurrent.futures as cf, glob, os, re, shutil, subprocess, sys, tempfile, time
+A class that was dropped on purpose: --css-ok name,name , or for the run on GitHub "css_dropped" in release/plan.json, with the reason.
+The plan only counts for a name that is written nowhere in the app any more, and only for the build it is about."""
+import argparse, concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = 'app/src/main/assets/'
@@ -128,8 +129,9 @@ def c_css():
     if r.returncode:
         raise Skip('the build before this one is not in the git history here')
     html = read(A + 'index.html')
-    gone = classes(r.stdout.decode('utf-8')) - classes(html) - set(ARG.css_ok.split(','))
-    js = ''.join(map(read, parts()))
+    js = ''.join(map(read, parts())); pl = json.loads(read('release/plan.json')) if os.path.isfile('release/plan.json') else {}
+    meant = {x['class'] for x in pl.get('css_dropped', []) if x.get('why') and str(pl.get('build')) == read('BUILD').strip() and x['class'] not in js + html}
+    gone = classes(r.stdout.decode('utf-8')) - classes(html) - set(ARG.css_ok.split(',')) - meant
     body = re.sub(r'<style[^>]*>.*?</style>', '', html, flags=re.S)
     bad = []
     for c in sorted(gone):
