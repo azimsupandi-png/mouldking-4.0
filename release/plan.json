@@ -19,11 +19,16 @@
   },
   {
    "news": "Pro yellow: the sliders are levers in 3D",
-   "yes": "Jan 1, with a marked photo of 387: \"Buatkan slider lebih realistik ... Masukkan dlm build 388\", and before it \"Realistic Dari segi gerakan bola, awak boleh gunakan animasi yg sepatutnya supaya semua widget nampak hidup\""
+   "yes": "Jan 1, with a marked photo of 387: \"Buatkan slider lebih realistik ... Masukkan dlm build 388\", and before it \"Realistic Dari segi gerakan bola, awak boleh gunakan animasi yg sepatutnya supaya semua widget nampak hidup\"; on the sketch of it, Jan 1: \"Buang glow di dalam slider ... Terus terbitkan  388\""
   },
   {
    "news": "Pro yellow: the excavator carries the MK6 logo",
    "yes": "Jan 1, with a marked photo of 387: \"Tampal logo di belakang Dan sisi excavator. Buang tulisan mk6 hitam Dari excavator. Masukkan dlm build 388\""
+  },
+  {
+   "news": "Pro yellow: the two hoses that hung in the air",
+   "bug": "387-hoses",
+   "yes": "Jan 1, with a marked photo of 387: \"buang bug pada arm excavator dlm bulatan merah. Terus terbitkan  388\""
   }
  ],
  "looks": [

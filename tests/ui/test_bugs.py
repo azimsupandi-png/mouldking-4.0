@@ -1926,6 +1926,42 @@ async def t_b388_logo(b):
         s = [v for v in U if v[3] == 0 and on(v) and x0 < right(v) < x1 and z0 - .02 < v[2] < z1 + .12 and abs(v[1] if n == 'back' else v[0] + .81) < .5]; a, c = min(s, key=lambda v: v[2]), max(s, key=lambda v: v[2]); check('388 its slash rises to the right on the %s: not mirrored' % n, right(c) - right(a) > .2, [a, c])
     flat = [v for n in ('boom', 'boomd') for v in part(n) if v[3] == 2 and abs(v[5]) > 120 and 2.6 < v[0] < 3.4 and abs(v[1]) < .232]; check('388 no black letters on the boom', len(flat) < 60, len(flat)); dr = [v for v in part('upper') if v[3] == 2 and v[5] < -120 and -.80 < v[0] < -.15 and 1.45 < v[2] < 1.75]; check('388 no black letters on the door', len(dr) < 20, len(dr))
 
+# the pieces of the machine that touch nothing of their own part. r: the widest gap that still counts as touching (.025 = less than a pixel on the phone)
+LOOSE388 = r"""([src,r])=>{function loose(d,r){var b=Uint8Array.from(atob(d.b),c=>c.charCodeAt(0)),dv=new DataView(b.buffer),out=[],I0=d.nv*12,
+  G=[['base','based'],['upper','upperd','glass'],['boom','boomd'],['arm','armd'],['bucket','bucketd'],['shoe'],['wheel'],['roll'],['rocker'],['link'],['cA'],['cAr'],['cB'],['cBr'],['cC'],['cCr']];
+  G.forEach(function(g){var P=[],T=[],own=[],key={},par=[],find=function(a){while(par[a]!==a) a=par[a]=par[par[a]];return a};
+    g.forEach(function(n){var p=d.p[n];if(!p) return;var id=[];for(var i=0;i<p.n;i++){var o=(p.v+i)*12,v=[0,2,4].map(q=>dv.getInt16(o+q,true)/32767*p.s),k=v.map(q=>Math.round(q*2500)).join();if(key[k]===undefined){key[k]=P.length;P.push(v);par.push(P.length-1)}id.push(key[k])}
+      for(i=0;i<p.c;i+=3){var t=[0,1,2].map(q=>id[dv.getUint16(I0+(p.i+i+q)*2,true)]);T.push(t);par[find(t[0])]=find(t[1]);par[find(t[1])]=find(t[2])}});
+    var C=.12,grid={},cell=v=>Math.floor(v/C);T.forEach(function(t,j){var lo=[0,1,2].map(a=>cell(Math.min(...t.map(q=>P[q][a]))-r)),hi=[0,1,2].map(a=>cell(Math.max(...t.map(q=>P[q][a]))+r));for(var x=lo[0];x<=hi[0];x++) for(var y=lo[1];y<=hi[1];y++) for(var z=lo[2];z<=hi[2];z++) (grid[x+','+y+','+z]=grid[x+','+y+','+z]||[]).push(j)});
+    var sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+      dist=function(p,t){var a=P[t[0]],b=P[t[1]],c=P[t[2]],ab=sub(b,a),ac=sub(c,a),ap=sub(p,a),d1=dot(ab,ap),d2=dot(ac,ap),at=(u,v)=>Math.hypot(...[0,1,2].map(i=>a[i]+ab[i]*u+ac[i]*v-p[i]));if(d1<=0&&d2<=0) return at(0,0);var bp=sub(p,b),d3=dot(ab,bp),d4=dot(ac,bp);if(d3>=0&&d4<=d3) return at(1,0);var vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0) return at(d1/(d1-d3),0);var cp=sub(p,c),d5=dot(ab,cp),d6=dot(ac,cp);if(d6>=0&&d5<=d6) return at(0,1);var vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0) return at(0,d2/(d2-d6));var va=d3*d6-d5*d4;if(va<=0&&d4-d3>=0&&d5-d6>=0){var w=(d4-d3)/(d4-d3+d5-d6);return at(1-w,w)}var n=1/(va+vb+vc);return at(vb*n,vc*n)};
+    var try1=function(p,i){var l=grid[p.map(cell).join()];if(l) for(var j=0;j<l.length;j++){var t=T[l[j]];if(find(t[0])!==find(i)&&dist(p,t)<=r) par[find(t[0])]=find(i)}};
+    T.forEach(function(t){for(var e=0;e<3;e++){var a=P[t[e]],b=P[t[(e+1)%3]],L=Math.hypot(...sub(a,b)),n=Math.max(1,Math.ceil(L/.05));for(var k=0;k<n;k++) try1([0,1,2].map(q=>a[q]+(b[q]-a[q])*k/n),t[e])}});
+    var S={};P.forEach(function(p,i){var q=S[find(i)]=S[find(i)]||{n:0,lo:[9,9,9],hi:[-9,-9,-9]};q.n++;[0,1,2].forEach(a=>{q.lo[a]=Math.min(q.lo[a],p[a]);q.hi[a]=Math.max(q.hi[a],p[a])})});
+    var l=Object.values(S).sort((a,b)=>b.n-a.n);l.slice(1).forEach(q=>out.push([g[0],q.n,q.lo.map(v=>+v.toFixed(2)),q.hi.map(v=>+v.toFixed(2))]))});return out};return loose(JSON.parse(src),r)}"""
+async def t_b388_loose(b):
+    """"buang bug pada arm excavator dlm bulatan merah": two hoses hung in the air beside the arm. No piece of either machine stands apart from its part, so nothing floats in any pose; the meshes are measured, not looked at."""
+    pg = await b.new_page()
+    for f in ('exc3d-p.js', 'exc3d.js'):
+        t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app/src/main/assets/vendor', f), encoding='utf-8').read(); i = t.index('{', t.index('MK6EXC'))
+        l = await pg.evaluate(LOOSE388, [t[i:t.rindex('}') + 1], .025]); check('388 %s: no piece hangs in the air' % f, l == [], l)
+    await pg.close()
+async def t_b388_glow(b):
+    """"Buang glow di dalam slider": the slot of a slider is dark, at rest and pushed."""
+    import io
+    from PIL import Image
+    for w, h in ((805, 360), (360, 805)):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377); at = ' (%dx%d)' % (w, h); await pg.wait_for_timeout(300)
+        for i in (0, 1):
+            c = (await pg.evaluate(MID376 + "('.cab-s%d .bdv')" % i))[:2]
+            for n, dy in (('at rest', 0), ('pushed up', -150), ('pulled down', 150)):
+                if dy: await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0], c[1] + dy)}, 600)
+                g = await pg.evaluate("i=>{var A=__x3.cab(),x=document.querySelector('.cab-x').getBoundingClientRect(),c=A.D.lv[i];return [x.left+(A.w-A.D.W*A.k)/2+c[0]*A.k,x.top+A.dy+c[1]*A.k,A.D.lh/2*A.k]}", i); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); z = im.width / w
+                m = [max(im.getpixel((int((g[0] + dx) * z), int((g[1] + g[2] * f) * z)))) for f in ((-.75, -.6, .6, .75) if not dy else (.15, .35, .55, .8) if dy < 0 else (-.8, -.55, -.35, -.15)) for dx in (-3, 0, 3)]
+                check('388 slider %d %s: no light in its slot%s' % (i, n, at), max(m) < 130, m)
+                if dy: await touch('touchEnd', wait=600)
+        await ctx.close()
+
 async def t_b386_pick(b):
     """Model settings > Board look has three looks; Cards stays the start; each is kept; the one word that says which is on is right."""
     for w in (360, 310):
