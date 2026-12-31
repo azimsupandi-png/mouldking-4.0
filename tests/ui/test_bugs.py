@@ -1420,3 +1420,104 @@ async def t_b378_cab(b):
         s = await pg.evaluate(CLEAN378 + '(' + json.dumps(KEY) + ')'); check('378 cab locked: the lit key alone' + at, s == ['true', True, 0, 0, ''], s); y = await pg.evaluate('__say'); check('378 cab locked: no message came and went' + at, not any('ock' in x for x in y), y); check('378 cab locked: the controls keep their colours' + at, await pg.evaluate(LOOKS) == a0)
         await pg.evaluate('scrollTo(0,0)'); await pg.wait_for_timeout(250)  # upright the tools stand under the cab, and a swipe on a locked control scrolls to them, as on the cards
         await touch('touchStart', {1: q[:2]}); await touch('touchEnd', wait=500); check('378 cab unlocked: drives again' + at, not await pg.evaluate('!!__t.store.prefs.bdlock')); await touch('touchStart', {1: S0[:2]}); await touch('touchMove', {1: (S0[0], S0[1] - 40)}, 260); o = await pg.evaluate(OUT376); await touch('touchEnd'); check('378 cab unlocked: a slider moves its output' + at, o[5] > 10, o); check('378 cab: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 379: the two faults the owner found in 377 ("camera tidak boleh dibuka & peralihan dari yellow cab ke card menyebabkan masalah pada slider") ----
+async def turned379(pg, w, h, wait=1100): await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(wait)
+async def same379(pg, ref, clip):
+    """how far the board on screen is from the picture ref, in parts of the picture where any colour is off by more than 40"""
+    from PIL import Image, ImageChops
+    import io
+    a = Image.open(io.BytesIO(ref)).convert('RGB'); b = Image.open(io.BytesIO(await pg.screenshot(clip=clip))).convert('RGB'); d = ImageChops.difference(a, b).convert('L').point(lambda v: 255 if v > 40 else 0); n = sum(1 for v in d.getdata() if v); return round(n / (d.width * d.height), 4)
+STILL379 = "()=>{window.__cl=window.__cl||document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#toast,#v2Pill,.cab-msg,.v2-hint,.hintb,[class*=hint]{visibility:hidden!important}'}));return new Promise(r=>setTimeout(r,250))}"
+
+
+async def t_bug379_turn(b):
+    """Sideways the Drive board is on screen whatever page the phone was turned on, but the page's name stayed "medit", "home" and so on, and whatever asked for the page "drive" left the board alone: no sliders were drawn, the meters stood still, the camera never started. So the phone is turned here on every page, with the cards and with the cab, and the board has to look and work as when it was turned on Drive."""
+    PAGES = ['home', 'models', 'medit', 'm-ch', 'settings', 'tpl', 's-disp', 's-saf', 's-hub', 's-vib', 's-bat', 's-abt', 'h-hubs', 'h-wire', 'h-cal', 'h-prob', 'h-help', 'h-diag', 'd-rec', 'd-seq', 'd-qa', 'm-pad', 'safety', 'backup']
+    BD = AZ377[:1] + [{'k': 'd', 'c': 0, 'd': 1, 'e': 2, 'f': 3, 'm': 'axis', 'w': 2, 'g': [7, 0, 24, 24]}, {'k': 'f', 'c': 4, 'w': 1, 'g': [31, 0, 10, 12]}] + AZ377[2:]
+    for cab, board in (('', BD), ('y', AZ377)):
+        ctx, pg, touch = await opened376(b, 360, 805, board, cab=cab, names=NM377); clip = {'x': 0, 'y': 0, 'width': 805, 'height': 360}; await turned379(pg, 805, 360); await pg.evaluate(STILL379); ref = await pg.screenshot(clip=clip)
+        for v in PAGES:
+            at = ' (%s, turned on %s)' % ('cab' if cab else 'cards', v); await turned379(pg, 360, 805, 500); await pg.evaluate("v=>mk6Go(v)", v); await pg.wait_for_timeout(350); await turned379(pg, 805, 360); await pg.evaluate(STILL379)
+            d = await same379(pg, ref, clip); check('379 turned sideways: the board looks as from Drive' + at, d < .004, d)
+            if v not in ('home', 'medit', 'settings', 'd-seq'): continue
+            q = await pg.evaluate(MID376 + "('#boardGrid .bdw[data-k=s] .bdv')"); await touch('touchStart', {1: q[:2]}); await touch('touchMove', {1: (q[0], q[1] - 30)}); await touch('touchMove', {1: (q[0], q[1] - 55)}, 350); o = await pg.evaluate(OUT376); d = await same379(pg, ref, clip); await touch('touchEnd', wait=1300); z = await pg.evaluate(OUT376)
+            check('379 a slider drives, the board shows it, and it is 0 again' + at, o[5] > 20 and d > .004 and not any(z), [o, d, z])
+            if not cab: await pg.evaluate("__t.rt.t[4]=80"); await pg.wait_for_timeout(500); d = await same379(pg, ref, clip); await pg.evaluate("__t.rt.t[4]=0"); await pg.wait_for_timeout(700); check('379 the meter card moves' + at, d > .004, d)
+        check('379 turn: no page errors (%s)' % (cab or 'cards'), not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_bug379_ways(b):
+    """Every way out of the cab, several times there and back: Board look, Edit board, Exit full screen, Kids mode, another model, and the phone turned in between. The cards look as before the cab, their sliders and sticks drive, and nothing is left held or running."""
+    for w, h, anim in ((805, 360, 'on'), (873, 393, 'off'), (690, 310, 'on')):
+        ctx, pg, touch = await opened376(b, w, h, AZ377, cab='', names=NM377, anim=anim); at0 = '%dx%d' % (w, h); L = {'x': 0, 'y': 0, 'width': w, 'height': h}; U = {'x': 0, 'y': 0, 'width': h, 'height': w}; await pg.evaluate(STILL379)
+        ref = await pg.screenshot(clip=L); await turned379(pg, h, w); await pg.evaluate("mk6Go('drive')"); await pg.evaluate(STILL379); upr = await pg.screenshot(clip=U); LOOK = "v=>{mk6Go('medit');document.querySelector('#lookSeg [data-cab=\"'+v+'\"]').click()}"
+        async def cards(way, side=True, r=None):
+            at = ' (%s, %s)' % (way, at0); await pg.evaluate(STILL379); s = await pg.evaluate("[!!document.querySelector('.cab-x,.cab-mnu'),/cab-/.test(document.documentElement.className)]"); check('379 the cab is gone without a trace' + at, s == [False, False], s)
+            if side: d = await same379(pg, r or ref, L); check('379 the cards look as before the cab' + at, d < .004, d)
+            else: d = await same379(pg, upr, U); check('379 the cards look as before the cab' + at, d < .004, d)
+            for sel, dx, ch in (('#boardGrid .bdw[data-k=s] .bdv', 0, 5), ('#boardGrid .pad', 0, 0)):
+                q = await pg.evaluate(MID376 + '(' + json.dumps(sel) + ')'); await touch('touchStart', {1: q[:2]}); await touch('touchMove', {1: (q[0], q[1] - 20)}); await touch('touchMove', {1: (q[0], q[1] - 40)}, 260); o = await pg.evaluate(OUT376); await touch('touchEnd', wait=300); z = await pg.evaluate(OUT376); check('379 %s drives and is 0 again%s' % ('ABCDEF'[ch], at), o[ch] > 10 and not any(z), [o, z])
+        for n in range(3):
+            await pg.evaluate(LOOK, 'y'); await turned379(pg, w, h); check('379 the cab is there (%d, %s)' % (n, at0), await pg.evaluate("!!document.querySelector('.cab-x')")); q = await spots377(pg)
+            await touch('touchStart', {1: q[2][:2]}); await touch('touchMove', {1: (q[2][0], q[2][1] - 40)}, 200); o = await pg.evaluate(OUT376); await turned379(pg, h, w); await touch('touchEnd', wait=300); z = await pg.evaluate(OUT376); check('379 the phone turned with a finger on the slider of the cab: 0 once it lets go (%d, %s)' % (n, at0), o[5] > 10 and not any(z), [o, z])
+            await pg.evaluate(LOOK, ''); await turned379(pg, w, h); await cards('Board look back to Cards, turned on Model settings, time %d' % (n + 1)); await turned379(pg, h, w)
+        await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(400); await cards('and upright on Drive', False); await pg.evaluate(LOOK, 'y'); await pg.evaluate("mk6Go('drive')"); await turned379(pg, w, h)
+        await pg.evaluate("onHubState('off')"); await pg.wait_for_timeout(500)  # Edit works only without a hub
+        await pg.evaluate("document.getElementById('dbEdit').click()"); await pg.wait_for_timeout(400); s = await pg.evaluate("[!!document.querySelector('.cab-x'),[...document.querySelectorAll('#boardGrid .bdw[data-k=s] input')].map(e=>e.getBoundingClientRect().height>60&&e.style.getPropertyValue('--g')!=='')]"); check('379 Edit board: cards with their sliders (%s)' % at0, s[0] is False and len(s[1]) >= 2 and all(s[1]), s)
+        await pg.evaluate("document.getElementById('dbEdit').click()"); await pg.wait_for_timeout(400); check('379 Done: the cab again (%s)' % at0, await pg.evaluate("!!document.querySelector('.cab-x')"))
+        await pg.evaluate("__t.store.prefs.kid={on:1};__t.syncBoard?__t.syncBoard():onHubState('ready');mk6Go('drive')"); await turned379(pg, h, w); await turned379(pg, w, h)
+        if not await pg.evaluate("!!document.querySelector('.cab-x')"): s = await pg.evaluate("[...document.querySelectorAll('#boardGrid .bdw[data-k=s] input')].map(e=>e.getBoundingClientRect().height>60&&e.style.getPropertyValue('--g')!=='')"); check('379 Kids mode: cards with their sliders (%s)' % at0, len(s) >= 2 and all(s), s)
+        else: check('379 Kids mode shows the cards (%s)' % at0, False)
+        await pg.evaluate("__t.store.prefs.kid=null"); await turned379(pg, h, w); await turned379(pg, w, h); check('379 out of Kids mode: the cab again (%s)' % at0, await pg.evaluate("!!document.querySelector('.cab-x')"))
+        await pg.evaluate("document.getElementById('dbExit').click()"); await pg.wait_for_timeout(600); s = await pg.evaluate("[!!document.querySelector('.cab-x'),document.documentElement.classList.contains('dash'),[...document.querySelectorAll('#boardGrid .bdw[data-k=s] input')].map(e=>e.style.getPropertyValue('--g')!=='')]"); check('379 Exit full screen: cards with their sliders (%s)' % at0, s == [False, False, [True, True]], s)
+        check('379 ways: no page errors (%s)' % at0, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_bug379_cam(b):
+    """The camera opened from a board that was turned sideways on Model settings, in the cab and as a card. First time with a question that takes a while, then refused, then without any answer: the cab never waits for ever, and a tap starts it afresh."""
+    b2 = await b.browser_type.launch(**dict({'executable_path': os.environ['MK6_CHROME']} if os.environ.get('MK6_CHROME') else {}, args=['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])); ST = "(()=>{var b=document.querySelector('.cab-x'),m=document.querySelector('.cab-msg');return [b.classList.contains('cab-live')?'live':b.classList.contains('cab-lost')?'lost':b.classList.contains('cab-wait')?'wait':'off',document.querySelector('.cab-chp s').textContent,getComputedStyle(m).display==='none'?'':m.textContent]})()"
+    # the phone's answer: how long it takes, and what it is
+    ASK = "window.__ask={ms:0,no:0,n:0};(()=>{var g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=c=>{__ask.n++;var a=Object.assign({},__ask);return new Promise((r,j)=>{if(a.ms<0) return;setTimeout(()=>a.no?j(new DOMException('no','NotAllowedError')):g(c).then(r,j),a.ms)})}})();"
+    up = {'on': True}; JPG = open(os.path.join(HERE, '..', '..', 'app/src/main/assets/img/knob.webp'), 'rb').read()
+    async def route(r):
+        u = r.request.url
+        if not u.startswith('http'): return await r.continue_()
+        if '192.168.1.20' not in u: return await r.abort()
+        await r.fulfill(status=200, body=JPG, headers={'content-type': 'image/webp', 'cache-control': 'no-store'})
+    for w, h in ((805, 360), (690, 310)):
+        at = ' (%dx%d)' % (w, h); ctx, pg, touch = await opened376(b2, h, w, AZ377, cab='', names=NM377, setup=ASK, route=route); await pg.evaluate("mk6Go('medit');document.querySelector('#lookSeg [data-cab=y]').click()"); await turned379(pg, w, h)
+        async def tap(s, wait=300): q = await pg.evaluate(MID376 + '(' + json.dumps(s) + ')'); await touch('touchStart', {1: q[:2]}); await touch('touchEnd', wait=wait)
+        await pg.evaluate("__ask.ms=2500"); await tap('.cab-hot'); await tap('.cab-pk button:nth-of-type(2)', 700); s = await pg.evaluate(ST); check('379 while the phone asks: Wait, and why' + at, s[1] == 'Wait' and 'Starting' in s[2], s); await pg.wait_for_timeout(3200); s = await pg.evaluate(ST)
+        check("379 the look picked in Model settings, the phone turned: this phone's camera opens" + at, s == ['live', 'This phone', ''] and await pg.evaluate("document.querySelector('.cab-cw video').videoWidth>0"), s); await tap('.cab-pk .cab-ok')
+        await turned379(pg, h, w); s = await pg.evaluate("[document.documentElement.dataset.v,document.documentElement.classList.contains('cam-live')]"); check('379 upright on Model settings again: no camera behind the page' + at, s == ['medit', False], s); await pg.evaluate("__ask.ms=0"); await turned379(pg, w, h, 1800); s = await pg.evaluate(ST); check('379 sideways again: the picture comes by itself' + at, s[0] == 'live', s)
+        await tap('.cab-hot'); await tap('.cab-pk button:nth-of-type(3)'); await pg.fill('.cab-pk input', '192.168.1.20:8080'); await pg.wait_for_timeout(2000); s = await pg.evaluate(ST); check('379 the old phone over WiFi opens too' + at, s == ['live', 'WiFi', ''], s)
+        await pg.evaluate("__ask.no=1"); await tap('.cab-pk button:nth-of-type(2)', 900); s = await pg.evaluate(ST); check('379 refused: it says what to do, no Wait' + at, s[0] == 'lost' and s[1] == 'No picture' and 'not allowed' in s[2], s); await tap('.cab-pk .cab-ok')
+        await pg.evaluate("__ask.no=0"); await tap('.cab-msg', 1200); s = await pg.evaluate(ST); check('379 allowed after all: a tap opens it' + at, s[0] == 'live', s)
+        await tap('.cab-hot'); await tap('.cab-pk button:nth-of-type(1)'); await pg.evaluate("__ask.ms=-1"); await tap('.cab-pk button:nth-of-type(2)', 500); await tap('.cab-pk .cab-ok'); await pg.wait_for_timeout(15500); s = await pg.evaluate(ST); check('379 no answer at all: after 15 s it says so' + at, s == ['lost', 'No picture', 'The camera did not start. Tap to try again.'], s)
+        await pg.evaluate("__ask.ms=0"); await tap('.cab-msg', 1500); s = await pg.evaluate(ST); check('379 and a tap starts it afresh' + at, s[0] == 'live', s); check('379 camera: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+        # the Camera widget among the cards had the same fault
+        ctx, pg, touch = await opened376(b2, h, w, AZ377[:1] + [{'k': 'cam', 'w': 2, 'c': 0, 'd': 1, 'g': [10, 0, 28, 24]}], cab='', names=NM377); await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(900); await turned379(pg, w, h, 2200); s = await pg.evaluate("[document.querySelector('.cam-msg').hidden,document.querySelector('video.camv').videoWidth>0]"); check('379 the Camera card, turned on Home: it opens' + at, s == [True, True], s); await ctx.close()
+    await b2.close()
+
+
+async def t_b379_meter(b):
+    """"Buat jam kereta": the dial of the sketch mk6-meter-hd (1): steel ring, black face, red needle at the power, yellow light from 0 to the needle, dark at rest, with Animations On and Off, and the figures even if a picture is missing."""
+    from PIL import Image
+    import io
+    PX = "([c,p])=>{var e=[...document.querySelectorAll('.cab-it')].filter(e=>getComputedStyle(e).visibility==='visible').find(e=>e.querySelector('.cab-pt').textContent===c);if(!e) return null;var r=e.firstChild.getBoundingClientRect(),q=r.width/148,w=e.classList.contains('cab-wd'),G=w?[74,80,90,68,48]:[37,37.5,135,31,24],a=p/100*G[2]*Math.PI/180,at=(d,t)=>[r.left+(G[0]+d*Math.sin(t))*q,r.top+(G[1]-d*Math.cos(t))*q];return {n:+e.querySelector(w?'.cab-vw .cab-n':'.cab-vn .cab-n').textContent,needle:at(G[4],a),lit:at(G[3],a*.5),dark:at(G[3],-a*.5),wide:w}}"
+    async def look(pg, c, p):
+        r = await pg.evaluate(PX, [c, p])
+        if r: im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); r.update({k: im.getpixel((round(r[k][0] * 2), round(r[k][1] * 2))) for k in ('needle', 'lit', 'dark')})
+        return r
+    red = lambda c: c[0] > 150 and c[1] < 110 and c[2] < 110; yel = lambda c: c[0] > 110 and c[1] > 80 and c[2] < c[0] / 3; blk = lambda c: max(c) < 90
+    for w, h, fs, anim in ((805, 360, 0, 'on'), (873, 393, 0, 'off'), (360, 805, 0, 'on'), (393, 873, 0, 'off'), (310, 690, 112, 'on'), (690, 310, 112, 'on')):
+        ctx, pg, touch = await opened376(b, w, h, AZ377, names=NM377, anim=anim, font=fs); at = ' (%dx%d, Animations %s)' % (w, h, anim); check('379 dark at rest' + at, await pg.evaluate("[...document.querySelectorAll('.cab-it')].every(e=>getComputedStyle(e).visibility==='hidden')"))
+        for p in (62, -40, 97, 8):
+            await pg.evaluate("p=>{__t.rt.t[2]=p}", p); await pg.wait_for_timeout(700); r = await look(pg, 'C', p); check('379 one control at %d: the half dial, its needle and light there%s' % (p, at), r and r['wide'] and r['n'] == abs(p) and red(r['needle']) and (yel(r['lit']) or abs(p) < 10) and blk(r['dark']), r)
+        await pg.evaluate("__t.rt.t[2]=55;__t.rt.t[3]=-70"); await pg.wait_for_timeout(700)
+        for c, p in (('C', 55), ('D', -70)): r = await look(pg, c, p); check('379 two controls, %s at %d: a round dial, needle and light there%s' % (c, p, at), r and not r['wide'] and r['n'] == abs(p) and red(r['needle']) and yel(r['lit']) and blk(r['dark']), r)
+        await pg.evaluate("__t.rt.t[2]=__t.rt.t[3]=0"); await pg.wait_for_timeout(1500); check('379 dark again after it' + at, await pg.evaluate("[...document.querySelectorAll('.cab-it')].every(e=>getComputedStyle(e).visibility==='hidden')")); check('379 meter: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    async def nopic(r): u = r.request.url; await (r.abort() if u.startswith('http') or '/cab-y/dw-' in u or '/cab-y/dr-' in u else r.continue_())
+    ctx, pg, touch = await opened376(b, 805, 360, AZ377, names=NM377, route=nopic); await pg.evaluate("__t.rt.t[2]=44"); await pg.wait_for_timeout(700); s = await pg.evaluate("[...document.querySelectorAll('.cab-it')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>e.querySelector('.cab-vw .cab-n').textContent).join()"); check('379 a picture of the dial is missing: the figure still shows, no error', s == '44' and not pg.errors, [s, pg.errors[:2]]); await ctx.close()

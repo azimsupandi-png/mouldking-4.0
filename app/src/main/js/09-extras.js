@@ -1,6 +1,7 @@
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
     {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
     {b:377,items:[["better","Programs in full screen: the empty strip beside the front camera now holds the buttons, so the program gets more room. Upright the bar moves up into it. Held sideways, Back, Undo, Redo, Fit, Search and Play stand in the strip, on the side where the camera is, and the name lies on the canvas. The phone itself tells the app where the camera is; without a camera hole, or with a wide notch, the screen stays as it was."],["fix","Yellow cab: Lock really locks. The sticks and sliders no longer move a motor on a locked board, and each of them says Locked. E-Stop and the lock key keep working. A control that a running program holds, or whose hub is off, takes no touch either and says why."],["fix","Yellow cab: the excavator on the screen lights the part that really moves. The tracks light when a track runs, also when they are on a stick, and Arm on a slider lights the arm. The names of your channels decide."],["fix","Yellow cab: every meter keeps its place, in the order of the ports printed by the controls, whichever you push first."],["fix","Yellow cab: when one meter gives way to another they no longer show through each other for a moment."]]},
     {b:376,items:[["new","Yellow cab: a look for the Drive board, drawn as the cab of an excavator, for a board with two upright sliders and two joysticks. Pick it in Model settings, Board look. Cards stay as they are until you do."],["new","Yellow cab: a meter with a needle lights up only while you push, and shows the real port, its name, the power and the way it runs. The screen shows a 3D excavator, this phone\u2019s camera or an old phone over WiFi, and says so when the picture is lost."],["fix","A slider held under one finger keeps following it when another finger touches a joystick. Before, it stood still until you let go."]]},
@@ -963,7 +964,7 @@
   v2Click('#dRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
   v2Click('#dbRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
   // one 500 ms pass while recording: the record buttons' time and the Drive status line
-  setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint();if(S.rec&&V2.v==='drive'&&typeof nhPaint==='function') nhPaint()},500);
+  setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint();if(S.rec&&bdSeen()&&typeof nhPaint==='function') nhPaint()},500);
 
   // ---- 4 · Reconnect when the app is opened, if the hub link was on last time ----
   setTimeout(function(){
@@ -1623,7 +1624,7 @@
       if(e.textContent!==v) e.textContent=v;if(e.classList.contains('nh-off')===!!S.connected) e.classList.toggle('nh-off',!S.connected);var o=S.connected?Math.round(rt.o[i]||0):0,idle=!o;if(b.classList.contains('idle')!==idle) b.classList.toggle('idle',idle);var w=Math.min(100,Math.abs(o))+'%',sb=b.querySelector('u s');if(sb.style.width!==w) sb.style.width=w});
     if(NH.sh) nhSheetLive();
   }
-  uiEvery(function(){if(V2.v==='home') nhPaint(); else if(V2.v==='drive') nhPaint(); else if(V2.v==='m-pad') gpTabApply()},700);
+  uiEvery(function(){if(V2.v==='home'||bdSeen()) nhPaint(); else if(V2.v==='m-pad') gpTabApply()},700);
   uiEvery(function(){if(V2.v==='home'||NH.sh) nhLive()},150);
   // quick panel for one port: live power on an LED bar (green, yellow, red from the centre), Test 1.5 s, Reverse, Rename
   function nhSheetClose(){if(!NH.sh) return;nhTestStop();NH.sh.d.remove();NH.sh.p.remove();NH.sh=null}

@@ -69,11 +69,14 @@ window.addEventListener('error',function(e){if(/ResizeObserver loop/.test(String
 window.addEventListener('unhandledrejection',function(e){mk6Err('Script',e.reason)});
 // a crash of the app last time, or of its screen just now (Android sent every hub stop first): shown here once
 try{var lc=window.MK6Bridge&&MK6Bridge.lastCrash&&MK6Bridge.lastCrash();if(lc) mk6Err('App',lc)}catch(_){}
-// screen-only timers: they do nothing while the app is in the background, and board ones only run on the Drive page
 // build 257 (overall review pick 9): shrink a short label (min px) until it fits its box, instead of cutting it off
 function txtFit(el,min){if(!el||!el.clientWidth) return;el.style.fontSize='';var fs=parseFloat(getComputedStyle(el).fontSize)||12;
   while(el.scrollWidth>el.clientWidth+.5&&fs>(min||8)){fs-=.5;el.style.fontSize=fs+'px'}}
-function uiEvery(fn,ms,board){return setInterval(function(){if(document.hidden) return;if(board&&document.documentElement.getAttribute('data-v')!=='drive') return;fn()},ms)}
+// build 379: is the Drive board on screen? Sideways it always is, also when the phone was turned on another page (data-v then still names that page).
+// Asking only for the page 'drive' left such a board without sliders, with still meters and with a camera that never started
+function bdSeen(){var R=document.documentElement;return R.getAttribute('data-v')==='drive'||R.classList.contains('dash')}
+// screen-only timers: they do nothing while the app is in the background, and board ones only run while the board is on screen
+function uiEvery(fn,ms,board){return setInterval(function(){if(document.hidden) return;if(board&&!bdSeen()) return;fn()},ms)}
 function icoSvg(k,cls){return '<svg class="ico'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[k]||'')+'</svg>'}
 function pcolOf(t){var m=/([A-F])\d?\+?$/.exec(String(t||'').trim());return m?PCOL[m[1]]:''}
 function pcolInk(c){return c===PCOL.D?'#141414':'#ffffff'}

@@ -69,11 +69,14 @@ window.addEventListener('error',function(e){if(/ResizeObserver loop/.test(String
 window.addEventListener('unhandledrejection',function(e){mk6Err('Script',e.reason)});
 // a crash of the app last time, or of its screen just now (Android sent every hub stop first): shown here once
 try{var lc=window.MK6Bridge&&MK6Bridge.lastCrash&&MK6Bridge.lastCrash();if(lc) mk6Err('App',lc)}catch(_){}
-// screen-only timers: they do nothing while the app is in the background, and board ones only run on the Drive page
 // build 257 (overall review pick 9): shrink a short label (min px) until it fits its box, instead of cutting it off
 function txtFit(el,min){if(!el||!el.clientWidth) return;el.style.fontSize='';var fs=parseFloat(getComputedStyle(el).fontSize)||12;
   while(el.scrollWidth>el.clientWidth+.5&&fs>(min||8)){fs-=.5;el.style.fontSize=fs+'px'}}
-function uiEvery(fn,ms,board){return setInterval(function(){if(document.hidden) return;if(board&&document.documentElement.getAttribute('data-v')!=='drive') return;fn()},ms)}
+// build 379: is the Drive board on screen? Sideways it always is, also when the phone was turned on another page (data-v then still names that page).
+// Asking only for the page 'drive' left such a board without sliders, with still meters and with a camera that never started
+function bdSeen(){var R=document.documentElement;return R.getAttribute('data-v')==='drive'||R.classList.contains('dash')}
+// screen-only timers: they do nothing while the app is in the background, and board ones only run while the board is on screen
+function uiEvery(fn,ms,board){return setInterval(function(){if(document.hidden) return;if(board&&!bdSeen()) return;fn()},ms)}
 function icoSvg(k,cls){return '<svg class="ico'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[k]||'')+'</svg>'}
 function pcolOf(t){var m=/([A-F])\d?\+?$/.exec(String(t||'').trim());return m?PCOL[m[1]]:''}
 function pcolInk(c){return c===PCOL.D?'#141414':'#ffffff'}
@@ -4118,7 +4121,7 @@ try{
   // recording starts only on the Drive dashboard (gamepad, voice and the record buttons all come here)
   function recToggleDash(){
     if(S.rec){stopRecord();return true}
-    if(V2.v!=='drive'){toast('Recording starts from the Drive dashboard.');return false}
+    if(!bdSeen()){toast('Recording starts from the Drive dashboard.');return false}
     if(S.estop){toast('Release E-Stop first.');return false}
     if(S.play){toast('Stop the replay first.');return false}
     startRecord();return true;
@@ -4591,7 +4594,7 @@ try{
   function tick(){
     padPoll();tiltStep();bbRec(performance.now());
     // build 257 (overall review pick 5): the board is drawn only while Drive is on screen (it was drawn on Home and Settings too)
-    if(C.layout==='board'&&!document.hidden&&document.documentElement.getAttribute('data-v')==='drive') paintBoard();
+    if(C.layout==='board'&&!document.hidden&&bdSeen()) paintBoard();
     var now=performance.now();
     stepRecord(now);stepPlay(now);swStep(now);nwStep(now);
     safetyStep(now);
@@ -7217,7 +7220,7 @@ try{
     if(DS.mm==null){toast('No reading from the sensor yet.');return}if(!dsDrv().length){toast('Add a joystick for the wheels first.');return}
     DS.fol={at:performance.now(),p:0,far:0};feedback('hold');dsPaint()}
   function dsFolStep(it,n){var f=DS.fol,mm=DS.mm;if(!f) return;
-    if(!it||!it.fw||!S.connected||S.estop||S.play||S.rec||S.lock||bdEditing||document.hidden||V2.v!=='drive'){dsFolEnd(S.estop||!S.connected?'':'Follow my hand is off.');return}
+    if(!it||!it.fw||!S.connected||S.estop||S.play||S.rec||S.lock||bdEditing||document.hidden||!bdSeen()){dsFolEnd(S.estop||!S.connected?'':'Follow my hand is off.');return}
     if(mm==null){dsFolEnd('Follow my hand is off: no reading from the sensor.');return}
     var e=mm<0?0:mm-100,a=Math.abs(e),p=a<=15?0:Math.min(45,20+(a-15)*.35);if(e<0) p=-p;if(mm<0){if(!f.far) f.far=n;if(n-f.far>30000){dsFolEnd('Follow my hand is off: no hand for 30 seconds.');return}}else f.far=0;
     // another control (the gamepad, a voice command) moved a wheel: that one wins
@@ -7366,9 +7369,9 @@ try{
     // boom, arm and bucket turn about these points of the machine's picture; o is the middle of its turntable
     pv:{boom:[.46187,.58127],arm:[.75585,.25341],bucket:[.87124,.67038],o:[.3495,.85909]},
     land:{W:873,H:393,sx:27,stk:[[213,290],[660,290]],R:131,q:1,lv:[[55,222],[818,222]],lh:178,la:24,es:[436.5,325],er:46,gl:[283,13,590,187],m:[318,38,236],pic:[283,13,307,174],chip:[506,16,79,27],pill:[288,13],
-      keys:{lock:[347,214,54,29],rec:[409.5,214,54,29],more:[472,214,54,29]},mt:[[97,15,156,98],[620,15,156,98]],ty:55,ct:[[92,379],[781,379]],ban:[318,46,238],note:52},
+      keys:{lock:[347,214,54,29],rec:[409.5,214,54,29],more:[472,214,54,29]},gp:[[93,10,164,108],[616,10,164,108]],mt:[[97,15,156,98],[620,15,156,98]],ty:55,ct:[[92,379],[781,379]],ban:[318,46,238],note:52},
     port:{W:360,H:737,sx:0,stk:[[94,626],[266,626]],R:85,q:.808,lv:[[31,361],[329,361]],lh:172,la:0,es:[180,407],er:52,gl:[15,13,345,203],m:[58,44,240],pic:[15,13,330,190],chip:[260,19,79,27],pill:[20,13],
-      keys:{lock:[74,395,40,38],rec:[246,395,40,38]},mt:[[70,230,220,90]],ty:232,ct:[[94,722],[266,722]],ban:[78,112,204],note:474}}};
+      keys:{lock:[74,395,40,38],rec:[246,395,40,38]},gp:[[71,231,218,92]],mt:[[70,230,220,90]],ty:232,ct:[[94,722],[266,722]],ban:[78,112,204],note:474}}};
   var CAB=null,CABPC=['#ff6b62','#2fd39a','#55b7ff','#ffc81f','#b68cff','#ff9550'];
   function cabId(){return CABS[C.cab]?C.cab:''}
   // what the board gives the look: two sliders and two sticks from left to right, an E-Stop and a camera if there are, and nothing else
@@ -7398,21 +7401,37 @@ try{
   function cabTw(t,z){if(!CABTX) CABTX=document.createElement('canvas').getContext('2d');CABTX.font='600 '+z+'px "Barlow Condensed"';return CABTX.measureText(t).width}
   function cabCol(i){return CABPC[i%PER]||'#aeb8c4'}
   function cabPol(cx,cy,r,a){a*=Math.PI/180;return (cx+r*Math.sin(a)).toFixed(2)+' '+(cy-r*Math.cos(a)).toFixed(2)}
-  function cabArc(cx,cy,r,a,b){return 'M'+cabPol(cx,cy,r,a)+'A'+r+' '+r+' 0 '+(Math.abs(b-a)>180?1:0)+' '+(b>a?1:0)+' '+cabPol(cx,cy,r,b)}
-  // the face of the needle dial for one channel: the half dial when it is alone (148 x 98), the round one beside others (74 x 98)
-  function cabDial(i,big){var cx=big?74:37,cy=big?84:37.5,R=big?73:37,sw=big?90:135,o='',P=function(r,a){return cabPol(cx,cy,r,a)},A=function(r,a,b){return cabArc(cx,cy,r,a,b)};
-    o+='<path d="'+A(R-1,-sw,sw)+'" fill="none" stroke="#58636f" stroke-width="1.4"/><path d="'+A(R-5.5,-sw,sw)+'" fill="none" stroke="#1d242c" stroke-width="7.5"/><path d="'+A(R-5.5,-sw,-sw*.85)+A(R-5.5,sw*.85,sw)+'" fill="none" stroke="#6e1f17" stroke-width="7.5"/><path class="cab-r" fill="none" stroke="#ffc81f" stroke-width="7.5"/>';
-    for(var q=0;q<21;q++){var a=-sw+q*sw/10,b=q%5===0;o+='<path d="M'+P(R-1.4,a)+'L'+P(R-(b?12.5:8),a)+'" stroke="'+(Math.abs(q-10)>8?'#ff9a86':'#d9e0e8')+'" stroke-width="'+(b?2:1)+'"/>'}
-    if(big) [[-1,'100'],[-.5,'50'],[0,'0'],[.5,'50'],[1,'100']].forEach(function(m){var e=Math.abs(m[0])===1,c=P(R-(e?24:20),m[0]*sw).split(' ');o+='<text class="cab-tk" data-a="'+m[0]*sw+'" x="'+c[0]+'" y="'+(+c[1]+(e?0:4))+'" text-anchor="middle" font-size="11.5" fill="#aeb8c4">'+m[1]+'</text>'});
-    o+='<g class="cab-nd"><path d="M'+(cx-2.6)+' '+(cy-R*(big?.6:.56))+'L'+(cx-.9)+' '+(cy-R+1)+'h1.8L'+(cx+2.6)+' '+(cy-R*(big?.6:.56))+'z" fill="#ff5a36" stroke="#1a0703" stroke-width=".5"/></g>';
+  // ---- build 379 (Azim: "Buat jam kereta"; sketch mk6-meter-hd, 1): the needle dial is a car's clock, photographed in five pictures that lie over each other:
+  // the unlit face, the lit face, the needle with its light from the left and from the right, and the cap over the middle. They are put together on a small
+  // canvas under the words and figures, which stay text. dw = the half dial (148 x 86), dr = the round one (76 x 76)
+  var CABDI={},CABDS={},CABDF=[],CABDG={w:{W:148,H:86,x:0,y:0,cx:74,cy:80,s:90,hw:5},r:{W:76,H:76,x:-1,y:-.5,cx:37,cy:37.5,s:135,hw:4}};
+  function cabDiPic(dir,k,n){var u=dir+'d'+k+'-'+n+'.webp',i=CABDI[u];if(!i){i=CABDI[u]=new Image();i.onload=function(){CABDF.forEach(function(f){f()})};i.src=u}return i.complete&&i.naturalWidth?i:null}
+  // each picture once in the exact size it is shown, the needle cut out of its picture: then a frame only copies pixels
+  function cabDiAt(dir,k,n,q){var id=dir+k+n+q.toFixed(3),c=CABDS[id];if(c) return c;var G=CABDG[k],im=cabDiPic(dir,k,n==='sh'?'na':n);if(!im) return null;if(Object.keys(CABDS).length>36) CABDS={};
+    c=document.createElement('canvas');var x=c.getContext('2d'),nd=n==='na'||n==='nb'||n==='sh',cx=G.cx-G.x,W=Math.round(G.W*q),H=Math.round(G.H*q);x.imageSmoothingQuality='high';
+    if(!nd){c.width=W;c.height=H;x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,W,H)}
+    else{c.width=Math.ceil(2*G.hw*q);c.height=Math.ceil((G.cy-G.y+2)*q);x=c.getContext('2d');x.imageSmoothingQuality='high';var X=-(cx-G.hw)*q,o=0;if(n==='sh'){x.shadowColor='#000';x.shadowBlur=1.6*q;x.shadowOffsetX=o=4000}x.drawImage(im,X-o,2*q,G.W*q,G.H*q)}
+    return CABDS[id]=c}
+  function cabDiDraw(cv,dir,k,v){var x=cv.getContext('2d'),q=cv.width/148,G=CABDG[k],R=Math.PI/180,an=v/100*G.s,A=function(n){return cabDiAt(dir,k,n,q)},f=A('face'),l=A('lit'),a=A('na'),b=A('nb'),c=A('cap'),sh=A('sh');
+    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);if(!f||!l||!a||!b||!c||!sh) return;
+    var X=Math.round(G.x*q),Y=Math.round(G.y*q),cx=G.cx*q,cy=G.cy*q;x.drawImage(f,X,Y);
+    if(Math.round(Math.abs(v))){var p=-90*R,e=(an-90)*R;x.save();x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,90*q,Math.min(p,e),Math.max(p,e));x.closePath();x.clip();x.drawImage(l,X,Y);x.restore()}
+    // the light comes from the upper left: as the needle turns, it falls on its other side
+    var w=Math.max(0,Math.min(1,.5-.7*(.66*Math.cos(an*R)+.75*Math.sin(an*R)))),nd=function(im,d,o){x.save();x.globalAlpha=o;x.translate(cx+1.6*d*q,cy+2.4*d*q);x.rotate(an*R);x.drawImage(im,-G.hw*q,-(G.cy-G.y+2)*q);x.restore()};
+    nd(sh,1,.55);if(w<.98) nd(a,0,1);if(w>.02) nd(b,0,w);x.drawImage(c,X,Y)}
+  // the words and figures of one dial: the half dial when it is alone (148 x 98), the round one beside others (74 x 98)
+  function cabDial(i,big){var cx=big?74:37,cy=big?80:37.5,sw=big?90:135,o='';
+    if(big) [[-1,'100'],[-.5,'50'],[0,'0'],[.5,'50'],[1,'100']].forEach(function(m){var e=Math.abs(m[0])===1,c=cabPol(cx,cy,e?48:47,m[0]*(e?80.5:sw)).split(' '),t=function(d,f){return '<text x="'+(+c[0]+d*.5)+'" y="'+(+c[1]+4+d*.9)+'" text-anchor="middle" font-size="11.5" fill="'+f+'">'+m[1]+'</text>'};
+      o+='<g class="cab-tk" data-a="'+m[0]*sw+'">'+t(1,'#000')+t(0,'#f2f5f8')+'</g>'});
+    o+='<g class="cab-nd"></g>';
     // the figure, then the port, its name and the way it runs
-    o+='<text class="cab-n" x="'+cx+'" y="'+(big?77:47)+'" font-size="'+(big?41:27)+'" text-anchor="middle" letter-spacing="-.4" fill="#fff">0</text>';
-    var t=tagOf(i),z=big?13:12.6,tw=t.length>1?z*(.62+t.length*.42):z,nm=(C.ch[i]&&C.ch[i].name)||'',fz=z*1.16,mx=big?146-tw-z*1.6:73-tw-z*.32,w=cabTw(nm,fz);
+    o+='<text class="cab-n" x="'+cx+'" y="'+(big?74:46)+'" font-size="'+(big?35:24)+'" text-anchor="middle" fill="#fff">0</text>';
+    var t=tagOf(i),z=big?12.5:12.6,tw=t.length>1?z*(.62+t.length*.42):z,nm=(C.ch[i]&&C.ch[i].name)||'',fz=z*1.18,mx=big?146-tw-z*1.6:73-tw-z*.32,w=cabTw(nm,fz);
     if(w>mx){fz=Math.max(fz*.72,fz*mx/w);w=cabTw(nm,fz);while(w>mx&&nm.length>1){nm=nm.replace(/\s*.\u2026?$/,'')+'\u2026';w=cabTw(nm,fz)}}
-    var all=tw+z*.32+w+(big?z*1.15:0),x0=cx-all/2,y0=big?84:83;
+    var all=tw+z*.32+w+(big?z*1.15:0),x0=cx-all/2,y0=big?85:82.5;
     o+='<rect x="'+x0+'" y="'+y0+'" width="'+tw+'" height="'+z+'" rx="'+z*.22+'" fill="#07090c" stroke="'+cabCol(i)+'" stroke-width="1.2"/><text class="cab-pt" x="'+(x0+tw/2)+'" y="'+(y0+z*.8)+'" text-anchor="middle" font-size="'+z*.84+'" fill="'+cabCol(i)+'">'+t+'</text>'+
       '<text x="'+(x0+tw+z*.32)+'" y="'+(y0+z*.89)+'" font-size="'+fz+'" fill="#eef2f6">'+camEsc(nm)+'</text>';
-    var ax=big?[x0+tw+z*.32+w+z*.72,y0+z*.52,1]:[37,61,.95];
+    var ax=big?[x0+tw+z*.32+w+z*.72,y0+z*.52,1]:[37,63.2,.78];
     return o+'<g transform="translate('+ax[0]+' '+ax[1]+') scale('+ax[2]+')"><path class="cab-a" d="M0 -6L6.2 5.2H-6.2z" fill="#ffc81f"/></g>'}
   function cabMk(mode,f){
     var K=CABS[cabId()],D=K[mode],land=mode==='land',d=document,g=bdGrid,html=d.documentElement,A={mode:mode,f:f,K:K,D:D};CAB=A;
@@ -7446,7 +7465,7 @@ try{
       '<g clip-path="url(#cabGc)"><rect width="100%" height="100%" fill="url(#cabFg)"/><ellipse cx="'+(ox+.2*u)+'" cy="'+(oy+.02*u)+'" rx="'+3.2*u+'" ry="'+.95*u+'" fill="url(#cabSd)"/><ellipse cx="'+(ox+4.3*u)+'" cy="'+(oy+.35*u)+'" rx="'+1.1*u+'" ry="'+.3*u+'" fill="url(#cabSd)"/><g transform="matrix('+[.88295*u,.11358*u,-.4695*u,.2136*u,ox+.12*u,oy].join(' ')+') scale(.86)"><path class="cab-tck" d="'+tk+'"/><g class="cab-sw"><path class="cab-s1" d="M3.24 0.87A3.35 3.35 0 0 1 -1.2 3.128"/><path class="cab-s2" d="M-1.0 2.45L-2.35 2.72L-1.3 3.8z"/></g><g class="cab-sw"><path class="cab-s1" d="M-2.9 1.67A3.35 3.35 0 0 0 1.68 2.9"/><path class="cab-s2" d="M1.2 2.3L2.55 2.17L1.95 3.5z"/></g></g></g></svg><div class="cab-mach" style="'+bx(ex,ey,ew,eh)+'">'+
       PN.map(function(n){return '<div class="cab-pp" data-pt="'+n+'">'+im('m-'+n,0,0,ew,eh)+im('l-'+n,0,0,ew,eh,'cab-li')+'</div>'}).join('')+'<svg class="cab-trk" viewBox="0 0 8.8 5.2">'+[1,-1].map(function(q){return '<g>'+[0,1,2].map(function(i){var px=q>0?1.1+i*.42:2.6-i*.42;return '<path d="M'+px+' '+(4.66+px*.1286)+'l'+q*.2+' '+(.17+q*.026)+'l'+-q*.2+' '+(.17-q*.026)+'" style="animation-delay:'+i*.12+'s"/>'}).join('')+'</g>'}).join('')+'</svg></div>';
     var mw=Math.min(D.pic[2]-16,253),pc=D.pic;
-    box.innerHTML=im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+'<div class="cab-cam" style="'+bx(L(pc[0]),T(pc[1]),pc[2]*k,pc[3]*k)+'"></div><div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div><div class="cab-vals" style="'+bx(L(D.pic[0]+6),T(D.pic[1]+D.pic[3])-38,D.pic[2]*k-12*k,34)+'"></div>'+tags+'<div class="cab-plt" style="'+bx(L(D.pill[0]-2),T(D.pill[1]+(land?2.5:5)),10,27*k)+';border-radius:'+8*k+'px"></div>'+keys+
+    box.innerHTML=im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+'<div class="cab-cam" style="'+bx(L(pc[0]),T(pc[1]),pc[2]*k,pc[3]*k)+'"></div><div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div>'+D.gp.map(function(g){return '<div class="cab-smk" style="'+bx(L(g[0]),T(g[1]),g[2]*k,g[3]*k)+';border-radius:'+17*k+'px"></div>'}).join('')+'<div class="cab-vals" style="'+bx(L(D.pic[0]+6),T(D.pic[1]+D.pic[3])-38,D.pic[2]*k-12*k,34)+'"></div>'+tags+'<div class="cab-plt" style="'+bx(L(D.pill[0]-2),T(D.pill[1]+(land?2.5:5)),10,27*k)+';border-radius:'+8*k+'px"></div>'+keys+
       '<div class="cab-chp" style="'+bx(L(D.chip[0]),T(D.chip[1]),D.chip[2]*k,D.chip[3]*k)+';border-radius:'+8*k+'px"><svg viewBox="0 0 24 24">'+X374[0]+'</svg><s></s></div><div class="cab-msg" style="left:'+L(pc[0]+pc[2]/2-mw/2)+'px;top:'+T(pc[1]+(land?48:52))+'px;width:'+mw*k+'px"></div>'+
       lever(0,D.lv[0])+lever(1,D.lv[1])+stick(0,D.stk[0])+stick(1,D.stk[1])+'<div class="cab-est" style="'+bx(L(D.es[0])-60*k,T(D.es[1])-20*k,120*k,40*k)+';font-size:'+(land?16:18.5)*k+'px"><b>E-STOP</b></div>';
     // ---- build 377: why a control takes no finger: a program holds it, or its hub is left out. The cards say so too. Of a locked board only the
@@ -7501,28 +7520,30 @@ try{
     A.iv=setInterval(function(){if(CAB!==A) return;if(innerWidth!==A.w||(land&&innerHeight!==A.h)){if(!cabHeld()) syncBoard();return}if(cabSeen()) A.nb()},400);
     if(d.fonts&&d.fonts.status!=='loaded'&&d.fonts.ready) d.fonts.ready.then(function(){if(CAB===A) A.mt.forEach(function(m){m.face()})});
     A.loop=function(){if(CAB!==A) return;if(!cabSeen()){A.tm=setTimeout(A.loop,300);return}cabFrame(A);A.raf=requestAnimationFrame(A.loop)};cabFrame(A);box.classList.remove('cab-off');A.raf=requestAnimationFrame(A.loop)}
-  function cabSeen(){return !document.hidden&&(V2.v==='drive'||document.documentElement.classList.contains('dash'))}
+  function cabSeen(){return !document.hidden&&bdSeen()}
   // one meter beside each hand sideways, one for all upright. Dark at rest: a channel shows from 4 %, a second one only if it is meant (12 %, or 120 ms),
   // and after it is let go it stays 0.75 s at 0. Build 377: every channel has its place, from left to right as the ports are printed by the controls, and
   // the places change in one cut: a dial that leaves, or stands at 0 when another control starts, makes room at once, so no two ever lie over each other
   function cabMeters(A,PC,k,L,T){var f=A.f,flat=function(n){return PC[n].reduce(function(a,z){return a.concat(z[0])},[])},un=function(l){return l.filter(function(c,i){return l.indexOf(c)===i})};
     var sets=A.mode==='land'?[un([f.s[0].c].concat(flat(0))),un(flat(1).concat([f.s[1].c]))]:[un([f.s[0].c,f.s[1].c].concat(flat(0),flat(1)))],hz={};PC.forEach(function(gr){gr.forEach(function(z){if(z[1]==='h') z[0].forEach(function(c){hz[c]=1})})});f.s.forEach(function(o){delete hz[o.c]});
+    var dpx=Math.min(3,window.devicePixelRatio||1),dir=A.K.d;CABDF=[];
     return sets.map(function(ch,n){var m=A.D.mt[n],e=document.createElement('div'),W=m[2],H=m[3],list=[];e.className='cab-wg';e.style.cssText='left:'+L(m[0])+'px;top:'+T(m[1])+'px;width:'+W*k+'px;height:'+H*k+'px';
-      e.innerHTML=ch.map(function(c){return '<div class="cab-it"><svg class="cab-vw" width="148" height="98" viewBox="0 0 148 98"></svg><svg class="cab-vn" width="74" height="98" viewBox="0 0 74 98"></svg></div>'}).join('');$('.cab-mt',A.box).appendChild(e);
+      e.innerHTML=ch.map(function(c){return '<div class="cab-it"><canvas width="'+Math.round(148*k*dpx)+'" height="'+Math.round(88*k*dpx)+'"></canvas><svg class="cab-vw" width="148" height="98" viewBox="0 0 148 98"></svg><svg class="cab-vn" width="74" height="98" viewBox="0 0 74 98"></svg></div>'}).join('');$('.cab-mt',A.box).appendChild(e);
       var cut='',its=ch.map(function(c,j){return {c:c,e:e.children[j],x:0,y:0,z:0,o:0,D:0,sg:1,at:0,z0:0,on:false,wd:false,k:''}});
-      var face=function(){its.forEach(function(o){o.f=[0,1].map(function(big){var s=o.e.children[big?0:1],q=function(z){return s.querySelector(z)};s.innerHTML=cabDial(o.c,!!big);return {n:q('.cab-n'),a:q('.cab-a'),r:q('.cab-r'),nd:q('.cab-nd'),tk:[].slice.call(s.querySelectorAll('.cab-tk')),cx:big?74:37,cy:big?84:37.5,R:big?73:37,s:big?90:135}});o.k=''})};face();
+      var face=function(){its.forEach(function(o){o.f=[0,1].map(function(big){var s=o.e.children[big?1:2],q=function(z){return s.querySelector(z)};s.innerHTML=cabDial(o.c,!!big);return {n:q('.cab-n'),a:q('.cab-a'),nd:q('.cab-nd'),tk:[].slice.call(s.querySelectorAll('.cab-tk')),s:big?90:135}});o.k='';o.c0=''})};face();CABDF.push(function(){its.forEach(function(o){o.c0='';if(o.on||o.o) show(o)})});
       var slot=function(i,n){var nw=n===1?148:74,cw=W/n,z=Math.min(1,cw/nw*.95,H/98);return [cw*i+(cw-nw*z)/2,(H-98*z)/2,z]};
-      var show=function(o){var g=o.f[o.wd?1:0],v=Math.round(Math.abs(o.D)),key=v+'/'+o.sg+'/'+o.wd;if(o.k===key) return;o.k=key;var an=v/100*g.s*o.sg;
+      var show=function(o){var dk=o.D.toFixed(1)+'/'+o.wd;if(dk!==o.c0){o.c0=dk;cabDiDraw(o.e.firstChild,dir,o.wd?'w':'r',o.D)}
+        var g=o.f[o.wd?1:0],v=Math.round(Math.abs(o.D)),key=v+'/'+o.sg+'/'+o.wd;if(o.k===key) return;o.k=key;var an=v/100*g.s*o.sg;
         g.n.textContent=v;g.n.setAttribute('fill',v?'#fff':'#8893a1');g.a.setAttribute('transform','rotate('+(hz[o.c]?(o.sg>0?90:-90):(o.sg>0?0:180))+')');g.a.setAttribute('opacity',v?1:.22);
-        g.nd.setAttribute('transform','rotate('+an.toFixed(1)+' '+g.cx+' '+g.cy+')');g.r.setAttribute('d',v?cabArc(g.cx,g.cy,g.R-5.5,0,an):'');g.r.setAttribute('stroke',v>85?'#ff8f1f':'#ffc81f');
+        g.nd.setAttribute('transform','rotate('+an.toFixed(1)+')');
         // the needle never lies on a small figure: the figure makes room while the needle passes
-        g.tk.forEach(function(t){var q=Math.max(0,Math.min(1,(Math.abs(+t.getAttribute('data-a')-an)-9)/5)).toFixed(1);if(t._q!==q){t._q=q;t.setAttribute('opacity',q)}})};
+        g.tk.forEach(function(t){var q=Math.max(0,Math.min(1,(Math.abs(+t.getAttribute('data-a')-an)-(Math.abs(+t.getAttribute('data-a'))===90?13:9))/5)).toFixed(1);if(t._q!==q){t._q=q;t.setAttribute('opacity',q)}})};
       return {face:face,run:function(t,now,still){var busy=false;
         its.forEach(function(o){var v=Math.max(-100,Math.min(100,Math.round(t[o.c]||0))),a=Math.abs(v);if(v) o.sg=v<0?-1:1;if(a>=4){if(!o.at) o.at=now;o.z0=0}else{o.at=0;if(!o.z0) o.z0=now}
           if(!o.on&&o.at&&(!list.length||a>=12||now-o.at>120)){o.on=true;list.push(o);o.nw=1}else if(o.on&&o.z0&&now-o.z0>750&&(list.some(function(x){return x.v})||list.every(function(x){return x.z0&&now-x.z0>750}))){o.on=false;list=list.filter(function(x){return x!==o})}o.v=v;if(o.on||(o.at&&!o.on)) busy=true});
         var now1=list.map(function(o){return o.c}).join();
         if(now1!==cut){cut=now1;if(list.some(function(o){return o.nw})) list=list.filter(function(o){if(o.nw||o.v||!o.z0) return true;o.on=false});list.sort(function(a,b){return its.indexOf(a)-its.indexOf(b)});
-          cut=list.map(function(o){return o.c}).join();e.classList.toggle('cab-two',list.length===2);if(list.length) its.forEach(function(o){if(!o.on) o.o=0});list.forEach(function(o){o.mv=1})}
+          cut=list.map(function(o){return o.c}).join();if(list.length) its.forEach(function(o){if(!o.on) o.o=0});list.forEach(function(o){o.mv=1})}
         its.forEach(function(o){if(!o.on&&o.o<.01){if(o.o||o.vs){o.o=0;o.vs=0;o.e.style.visibility='hidden';o.D=0;o.op=null}return}busy=true;
           if(o.on){var s=slot(list.indexOf(o),list.length),wd=list.length===1;if(wd!==o.wd){o.wd=wd;o.e.classList.toggle('cab-wd',wd)}
             if(o.nw){o.nw=o.mv=0;o.o=0;o.x=s[0]+6*s[2];o.y=s[1]+6*s[2];o.z=s[2]*.88;o.D=0;o.vs=1;o.e.style.visibility='visible'}var q=still?1:.42;o.x+=(s[0]-o.x)*q;o.y+=(s[1]-o.y)*q;o.z+=(s[2]-o.z)*q;if(o.mv){o.mv=0;o.x=s[0];o.y=s[1];o.z=s[2]}}
@@ -7563,7 +7584,7 @@ try{
     if(old){if(old.__wStop) old.__wStop();else camStop();old.remove()}
     A.src=p;if(p==='off') return;var el=document.createElement('div');el.className='bdw camw cab-cw';A.camE.appendChild(el);
     camBuild(el,{k:'cam',w:1,c:-1,d:-1,hu:2,np:1,nr:1,ct:c.ct,fr:c.fr,q:c.q,src:p==='wifi'?'wifi':undefined,url:A.f.c?c.url:C.cabu||''});A.cam=el;A.cm=$('.cam-msg',el);A.cv=$('.camv',el)}
-  function cabRetry(){var A=CAB;if(!A||!A.cam||!(A.lost||A.cam.__camErr)) return;feedback('tap');A.lost=0;A.pg=null;A.cam.__wOn=0;A.cam.__camErr=0;A.cam.__camStart()}
+  function cabRetry(){var A=CAB;if(!A||!A.cam||!(A.lost||A.slow||A.cam.__camErr)) return;feedback('tap');if(A.slow) CAM.starting=null;A.slow=false;A.wt=0;A.lost=0;A.pg=null;A.cam.__wOn=0;A.cam.__camErr=0;A.cam.__camStart()}
   function cabLose(A){A.lost=1;if(A.src==='wifi'){A.cam.__wStop();A.cam.__camErr=1;A.cm.hidden=false}}
   // the old phone's picture is one long stream: when the phone goes away the last picture just stays. So its address is asked every 2 s while the picture runs.
   // Only a phone that did answer once can be called lost, since some cameras serve one visitor at a time
@@ -7577,7 +7598,9 @@ try{
       if(live){A.was=1;if(wifi) cabPing(A,now);else if(CAM.track&&(CAM.track.readyState==='ended'||(CAM.track.muted&&(A.mu=A.mu||now)&&now-A.mu>2000))) cabLose(A);else if(!CAM.track||!CAM.track.muted) A.mu=0}
       if(A.lost&&wifi&&A.pg) cabPing(A,now); // it comes back by itself when the old phone answers again
       if(A.lost&&!wifi&&CAM.track&&CAM.track.readyState==='live'&&!CAM.track.muted) A.lost=0;
-      s=A.lost||e?'lost':live?'live':'wait';tx=s==='live'?'':s==='lost'&&A.was?'Camera picture lost. The controls still work. Tap to try again.':A.cm.textContent||'Starting the camera\u2026'}
+      s=A.lost||e?'lost':live?'live':'wait';
+      // build 379: no endless wait. After 15 s without a picture or a reason it says so, and a tap starts it afresh; a picture that still comes is shown
+      if(s!=='wait') A.wt=0;else if(!A.wt) A.wt=now;var slow=s==='wait'&&now-A.wt>15000;if(slow) s='lost';A.slow=slow;tx=slow?'The camera did not start. Tap to try again.':s==='live'?'':s==='lost'&&A.was?'Camera picture lost. The controls still work. Tap to try again.':A.cm.textContent||'Starting the camera\u2026'}
     var k=s+'|'+tx;if(k===A.cs) return;A.cs=k;A.live=s==='live';['live','wait','lost'].forEach(function(n){A.box.classList.toggle('cab-'+n,s===n)});A.msg.textContent=tx;
     $('s',A.chp).textContent=s==='wait'?'Wait':s==='lost'?'No picture':A.src==='wifi'?'WiFi':A.src==='phone'?'This phone':'3D';if(s==='lost'&&A.was) feedback('warn')}
   function cabSheet(cls,r,D,k){var e=document.createElement('div');e.className='cab-mnu '+cls;e.setAttribute('role','dialog');document.body.appendChild(e);return e}
@@ -8915,12 +8938,12 @@ try{
       return;
     }
     // the camera stays on only while its picture is on screen: off at once on another page or while editing
-    var on=!bdEditing&&!document.hidden&&!(typeof V2!=='undefined'&&V2&&V2.v!=='drive')&&[].some.call(document.querySelectorAll('video.camv'),function(v){return v.isConnected&&v.offsetParent!==null&&v.srcObject===CAM.st});
+    var on=!bdEditing&&!document.hidden&&bdSeen()&&[].some.call(document.querySelectorAll('video.camv'),function(v){return v.isConnected&&v.offsetParent!==null&&v.srcObject===CAM.st});
     if(on) CAM.lastSeen=Date.now(); else if(!CAM.rec) camStop();
   },700);
   document.addEventListener('visibilitychange',function(){if(document.hidden){CAM.tapOn=false;camStop()} else setTimeout(camWake,300)});
   // the camera may start only for a widget that is really on screen, on the Drive page, not while editing
-  function camCan(el){return (!el.__ts||CAM.tapOn)&&!bdEditing&&!document.hidden&&el.isConnected&&el.offsetParent!==null&&!(typeof V2!=='undefined'&&V2&&V2.v!=='drive')}
+  function camCan(el){return (!el.__ts||CAM.tapOn)&&!bdEditing&&!document.hidden&&el.isConnected&&el.offsetParent!==null&&bdSeen()}
   function camWake(){[].forEach.call(document.querySelectorAll('.bdw.camw'),function(el){if(el.__camStart&&camCan(el)) el.__camStart()})}
   function camName(ext){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return 'MK6_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+ext}
   // saves to the phone's gallery (Pictures/MK6, Movies/MK6) through the app, in pieces; in a browser it downloads
@@ -9005,8 +9028,8 @@ try{
     el.appendChild(box);cbg=cbgBuild(el,it,v,box);
     if(CAM.torch&&bTo){bTo.classList.add('on');bTo.innerHTML=camI('ton')}if(CAM.zoom>1){bZm.textContent=CAM.zoom+'×'}
     var face=it.fr?'user':'environment',q=+it.q||720;
-    var start=function(){el.__camErr=0;msg.hidden=false;msg.textContent='Starting the camera…';
-      camGet(face,q).then(function(st){if(!v.isConnected) return;if(v.srcObject!==st) v.srcObject=st;var pr=v.play&&v.play();if(pr&&pr.catch) pr.catch(function(){});msg.hidden=true;CAM.lastSeen=Date.now()},
+    var start=function(){el.__camErr=0;var got=camGet(face,q);msg.hidden=false;msg.textContent='Starting the camera…'; // after camGet, which puts "Camera (off)" there while it clears the camera (until 379 that stayed for the whole wait)
+      got.then(function(st){if(!v.isConnected) return;if(v.srcObject!==st) v.srcObject=st;var pr=v.play&&v.play();if(pr&&pr.catch) pr.catch(function(){});msg.hidden=true;CAM.lastSeen=Date.now()},
         function(e){el.__camErr=1;if(!v.isConnected) return;var n=e&&e.name;msg.textContent=n==='NotAllowedError'||n==='SecurityError'?'Camera not allowed. Allow the camera for MK6 Console in the phone’s settings, then tap here.':n==='NotFoundError'||(e&&e.message==='nocam')?'No camera found on this phone.':'The camera could not start. Tap to try again.';
           if(n==='NotFoundError'||(e&&e.message==='nocam')){var nt=msg.textContent;msg.innerHTML='<span class="cam-tapi">'+camI('voff')+'</span><span></span>';msg.lastChild.textContent=nt}})};
     if(wifi){
@@ -14612,7 +14635,7 @@ return API;
     if(!b){b=b7Btn('b7-skip','');b.id='bdSkipGo';b.addEventListener('click',nhSkipGo);go.after(b)}
     if(b.hidden!==!can) b.hidden=!can;if(can) v2T(b,'Drive without '+nhNames(Object.keys(out)))}
   // true when the card is in view: then a message with the same words is not needed on top of it
-  function nhFailShow(){var bx=$('#bdNoHub');if(!bx) return false;bx.classList.remove('gone');nhFailPaint();var on=typeof V2!=='undefined'&&V2&&V2.v==='drive'&&C.layout==='board'&&!!C.board.length&&!bdEditing;
+  function nhFailShow(){var bx=$('#bdNoHub');if(!bx) return false;bx.classList.remove('gone');nhFailPaint();var on=bdSeen()&&C.layout==='board'&&!!C.board.length&&!bdEditing;
     // on a short screen, or a board scrolled down, the card comes into view by itself
     if(on) setTimeout(function(){var c=bx.querySelector('.bl-c'),r=c.getBoundingClientRect();if(r.height&&(r.top<56||r.bottom>innerHeight-(dashOn()?0:90))) c.scrollIntoView({block:'center'})},60);
     return on}
@@ -14721,6 +14744,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
     {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
     {b:377,items:[["better","Programs in full screen: the empty strip beside the front camera now holds the buttons, so the program gets more room. Upright the bar moves up into it. Held sideways, Back, Undo, Redo, Fit, Search and Play stand in the strip, on the side where the camera is, and the name lies on the canvas. The phone itself tells the app where the camera is; without a camera hole, or with a wide notch, the screen stays as it was."],["fix","Yellow cab: Lock really locks. The sticks and sliders no longer move a motor on a locked board, and each of them says Locked. E-Stop and the lock key keep working. A control that a running program holds, or whose hub is off, takes no touch either and says why."],["fix","Yellow cab: the excavator on the screen lights the part that really moves. The tracks light when a track runs, also when they are on a stick, and Arm on a slider lights the arm. The names of your channels decide."],["fix","Yellow cab: every meter keeps its place, in the order of the ports printed by the controls, whichever you push first."],["fix","Yellow cab: when one meter gives way to another they no longer show through each other for a moment."]]},
     {b:376,items:[["new","Yellow cab: a look for the Drive board, drawn as the cab of an excavator, for a board with two upright sliders and two joysticks. Pick it in Model settings, Board look. Cards stay as they are until you do."],["new","Yellow cab: a meter with a needle lights up only while you push, and shows the real port, its name, the power and the way it runs. The screen shows a 3D excavator, this phone\u2019s camera or an old phone over WiFi, and says so when the picture is lost."],["fix","A slider held under one finger keeps following it when another finger touches a joystick. Before, it stood still until you let go."]]},
@@ -15683,7 +15707,7 @@ return API;
   v2Click('#dRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
   v2Click('#dbRec',function(){var was=!!S.rec;if(recToggleDash()) feedback(was?'ok':'hold');dbRecPaint()});
   // one 500 ms pass while recording: the record buttons' time and the Drive status line
-  setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint();if(S.rec&&V2.v==='drive'&&typeof nhPaint==='function') nhPaint()},500);
+  setInterval(function(){if(S.rec||document.documentElement.classList.contains('db-recing')) dbRecPaint();if(S.rec&&bdSeen()&&typeof nhPaint==='function') nhPaint()},500);
 
   // ---- 4 · Reconnect when the app is opened, if the hub link was on last time ----
   setTimeout(function(){
@@ -16343,7 +16367,7 @@ return API;
       if(e.textContent!==v) e.textContent=v;if(e.classList.contains('nh-off')===!!S.connected) e.classList.toggle('nh-off',!S.connected);var o=S.connected?Math.round(rt.o[i]||0):0,idle=!o;if(b.classList.contains('idle')!==idle) b.classList.toggle('idle',idle);var w=Math.min(100,Math.abs(o))+'%',sb=b.querySelector('u s');if(sb.style.width!==w) sb.style.width=w});
     if(NH.sh) nhSheetLive();
   }
-  uiEvery(function(){if(V2.v==='home') nhPaint(); else if(V2.v==='drive') nhPaint(); else if(V2.v==='m-pad') gpTabApply()},700);
+  uiEvery(function(){if(V2.v==='home'||bdSeen()) nhPaint(); else if(V2.v==='m-pad') gpTabApply()},700);
   uiEvery(function(){if(V2.v==='home'||NH.sh) nhLive()},150);
   // quick panel for one port: live power on an LED bar (green, yellow, red from the centre), Test 1.5 s, Reverse, Rename
   function nhSheetClose(){if(!NH.sh) return;nhTestStop();NH.sh.d.remove();NH.sh.p.remove();NH.sh=null}

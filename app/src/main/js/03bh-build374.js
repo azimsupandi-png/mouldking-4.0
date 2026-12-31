@@ -91,7 +91,7 @@
     if(DS.mm==null){toast('No reading from the sensor yet.');return}if(!dsDrv().length){toast('Add a joystick for the wheels first.');return}
     DS.fol={at:performance.now(),p:0,far:0};feedback('hold');dsPaint()}
   function dsFolStep(it,n){var f=DS.fol,mm=DS.mm;if(!f) return;
-    if(!it||!it.fw||!S.connected||S.estop||S.play||S.rec||S.lock||bdEditing||document.hidden||V2.v!=='drive'){dsFolEnd(S.estop||!S.connected?'':'Follow my hand is off.');return}
+    if(!it||!it.fw||!S.connected||S.estop||S.play||S.rec||S.lock||bdEditing||document.hidden||!bdSeen()){dsFolEnd(S.estop||!S.connected?'':'Follow my hand is off.');return}
     if(mm==null){dsFolEnd('Follow my hand is off: no reading from the sensor.');return}
     var e=mm<0?0:mm-100,a=Math.abs(e),p=a<=15?0:Math.min(45,20+(a-15)*.35);if(e<0) p=-p;if(mm<0){if(!f.far) f.far=n;if(n-f.far>30000){dsFolEnd('Follow my hand is off: no hand for 30 seconds.');return}}else f.far=0;
     // another control (the gamepad, a voice command) moved a wheel: that one wins

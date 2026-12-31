@@ -755,12 +755,12 @@
       return;
     }
     // the camera stays on only while its picture is on screen: off at once on another page or while editing
-    var on=!bdEditing&&!document.hidden&&!(typeof V2!=='undefined'&&V2&&V2.v!=='drive')&&[].some.call(document.querySelectorAll('video.camv'),function(v){return v.isConnected&&v.offsetParent!==null&&v.srcObject===CAM.st});
+    var on=!bdEditing&&!document.hidden&&bdSeen()&&[].some.call(document.querySelectorAll('video.camv'),function(v){return v.isConnected&&v.offsetParent!==null&&v.srcObject===CAM.st});
     if(on) CAM.lastSeen=Date.now(); else if(!CAM.rec) camStop();
   },700);
   document.addEventListener('visibilitychange',function(){if(document.hidden){CAM.tapOn=false;camStop()} else setTimeout(camWake,300)});
   // the camera may start only for a widget that is really on screen, on the Drive page, not while editing
-  function camCan(el){return (!el.__ts||CAM.tapOn)&&!bdEditing&&!document.hidden&&el.isConnected&&el.offsetParent!==null&&!(typeof V2!=='undefined'&&V2&&V2.v!=='drive')}
+  function camCan(el){return (!el.__ts||CAM.tapOn)&&!bdEditing&&!document.hidden&&el.isConnected&&el.offsetParent!==null&&bdSeen()}
   function camWake(){[].forEach.call(document.querySelectorAll('.bdw.camw'),function(el){if(el.__camStart&&camCan(el)) el.__camStart()})}
   function camName(ext){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return 'MK6_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+ext}
   // saves to the phone's gallery (Pictures/MK6, Movies/MK6) through the app, in pieces; in a browser it downloads
@@ -845,8 +845,8 @@
     el.appendChild(box);cbg=cbgBuild(el,it,v,box);
     if(CAM.torch&&bTo){bTo.classList.add('on');bTo.innerHTML=camI('ton')}if(CAM.zoom>1){bZm.textContent=CAM.zoom+'×'}
     var face=it.fr?'user':'environment',q=+it.q||720;
-    var start=function(){el.__camErr=0;msg.hidden=false;msg.textContent='Starting the camera…';
-      camGet(face,q).then(function(st){if(!v.isConnected) return;if(v.srcObject!==st) v.srcObject=st;var pr=v.play&&v.play();if(pr&&pr.catch) pr.catch(function(){});msg.hidden=true;CAM.lastSeen=Date.now()},
+    var start=function(){el.__camErr=0;var got=camGet(face,q);msg.hidden=false;msg.textContent='Starting the camera…'; // after camGet, which puts "Camera (off)" there while it clears the camera (until 379 that stayed for the whole wait)
+      got.then(function(st){if(!v.isConnected) return;if(v.srcObject!==st) v.srcObject=st;var pr=v.play&&v.play();if(pr&&pr.catch) pr.catch(function(){});msg.hidden=true;CAM.lastSeen=Date.now()},
         function(e){el.__camErr=1;if(!v.isConnected) return;var n=e&&e.name;msg.textContent=n==='NotAllowedError'||n==='SecurityError'?'Camera not allowed. Allow the camera for MK6 Console in the phone’s settings, then tap here.':n==='NotFoundError'||(e&&e.message==='nocam')?'No camera found on this phone.':'The camera could not start. Tap to try again.';
           if(n==='NotFoundError'||(e&&e.message==='nocam')){var nt=msg.textContent;msg.innerHTML='<span class="cam-tapi">'+camI('voff')+'</span><span></span>';msg.lastChild.textContent=nt}})};
     if(wifi){

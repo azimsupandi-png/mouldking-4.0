@@ -573,7 +573,7 @@
   // recording starts only on the Drive dashboard (gamepad, voice and the record buttons all come here)
   function recToggleDash(){
     if(S.rec){stopRecord();return true}
-    if(V2.v!=='drive'){toast('Recording starts from the Drive dashboard.');return false}
+    if(!bdSeen()){toast('Recording starts from the Drive dashboard.');return false}
     if(S.estop){toast('Release E-Stop first.');return false}
     if(S.play){toast('Stop the replay first.');return false}
     startRecord();return true;
@@ -1046,7 +1046,7 @@
   function tick(){
     padPoll();tiltStep();bbRec(performance.now());
     // build 257 (overall review pick 5): the board is drawn only while Drive is on screen (it was drawn on Home and Settings too)
-    if(C.layout==='board'&&!document.hidden&&document.documentElement.getAttribute('data-v')==='drive') paintBoard();
+    if(C.layout==='board'&&!document.hidden&&bdSeen()) paintBoard();
     var now=performance.now();
     stepRecord(now);stepPlay(now);swStep(now);nwStep(now);
     safetyStep(now);

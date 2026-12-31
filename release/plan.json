@@ -1,43 +1,40 @@
 {
- "build": 378,
+ "build": 379,
  "items": [
   {
-   "news": "E-Stop works on a locked board too",
-   "yes": "Dec 31: \"Baiki e-stop.\", his answer to: Patutkah saya benarkan E-Stop ditekan semasa papan kad dikunci?",
-   "bug": "378-estop"
+   "news": "Yellow cab: the meter is drawn like the gauge of a car",
+   "yes": "Dec 31: \"Buat jam kereta\", his pick of the three sketches in mk6-meter-hd"
   },
   {
-   "news": "Yellow cab: a locked board shows it by the lit lock key alone",
-   "yes": "Dec 31: \"Buang locked dalam bulatan merah\", with red circles on the two Locked signs, the two locks on the sliders and the message, on the picture of 377"
+   "news": "Yellow cab: the camera opens again",
+   "yes": "Dec 31: \"Buat jam kereta. Bug, camera tidak boleh dibuka & peralihan Dari yellow cab ke card menyebabkan masalah pada slider. Betulkan sekali\"",
+   "bug": "379-camera"
+  },
+  {
+   "news": "The board is always complete when you turn the phone sideways",
+   "yes": "Dec 31: \"Buat jam kereta. Bug, camera tidak boleh dibuka & peralihan Dari yellow cab ke card menyebabkan masalah pada slider. Betulkan sekali\"",
+   "bug": "379-sliders"
   }
  ],
  "looks": [
   {
-   "news": "E-Stop works on a locked board too",
-   "why": "Only the build number on Settings > Help & about, 377 now 378; a larger difference still counts",
+   "news": "Yellow cab: the meter is drawn like the gauge of a car",
+   "why": "Only the build number on Settings > Help & about, 378 now 379; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   },
   {
-   "news": "E-Stop works on a locked board too",
-   "why": "A finger now finds E-Stop on a locked board of cards; nothing else there may differ, and no pixel",
-   "match": "^TAP \\| estop locked(, E-Stop on)? \\| nothing now button\\.dw-es\\["
-  },
-  {
-   "news": "Yellow cab: a locked board shows it by the lit lock key alone",
-   "why": "The cab while it is locked: without the signs and the darker controls. The open cab may not differ, nor what a finger finds",
-   "match": "^LOOK \\| cab locked(, E-Stop on)? \\|"
+   "news": "Yellow cab: the meter is drawn like the gauge of a car",
+   "why": "The cab at rest: only the dark glass the meter lies behind has a new shape, as on the sketch. What a finger finds may not differ",
+   "match": "^LOOK \\| cab( locked| locked, E-Stop on| open again)? \\|"
   }
  ],
- "retired": [
-  {
-   "match": "^test t_bug377_lock$",
-   "why": "The test of 377 asked for the Locked signs that he now had removed. All else in it is asked for as before: no output moves, E-Stop works, the key locks and unlocks",
-   "yes": "Dec 31: \"Buang locked dalam bulatan merah\", with red circles on the two Locked signs, the two locks on the sliders and the message, on the picture of 377"
-  }
- ],
+ "retired": [],
  "not_checked": [
-  "E-Stop pada papan berkunci dengan hub dan motor sebenar: diuji dengan sentuhan di komputer sahaja",
-  "Kabin kuning pada telefon dan motor sebenar",
+  "Kamera OPPO sebenar dalam kabin kuning: dibuka pada telefon maya Android dan di komputer sahaja",
+  "Kamera WiFi sebenar dari telefon lama",
+  "Kelancaran meter baharu pada telefon sebenar: di komputer yang diperlahankan 4 kali ia 57 hingga 59 gambar sesaat",
+  "Slider selepas kabin ditukar kepada kad, dengan motor sebenar",
+  "E-Stop pada papan berkunci dengan hub dan motor sebenar (daripada build 378)",
   "Lubang kamera sebenar pada OPPO dan Redmi (daripada build 377)",
   "Dalam kabin dan pada kad, gamepad masih boleh memandu semasa papan dikunci: Lock hanya untuk sentuhan"
  ]
