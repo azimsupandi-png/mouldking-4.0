@@ -10335,7 +10335,7 @@ async def t_b380_every(b):
         check('B380 no JS errors, every widget' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
 # ---- build 381 (Azim, Dec 31: "3 Rasa kereta 4 Semua pautan") ----
-B381 = [{'k': 'pd', 'c': 0, 'w': 2, 'sk': 1, 'fl': {'m': 4, 'g': 0}}, {'k': 'hk', 'c': 0}, {'k': 'l', 'c': 5, 'w': 1}, {'k': 'wn', 'c': 8, 'w': 2, 'r': 0}, {'k': 'e', 'w': 1}]
+B381 = [{'k': 'pd', 'c': 0, 'w': 2, 'sk': 1, 'fl': {'m': 4, 'u': 24, 'd': 30, 'b': 6, 'g': 0}}, {'k': 'hk', 'c': 0}, {'k': 'l', 'c': 5, 'w': 1}, {'k': 'wn', 'c': 8, 'w': 2, 'r': 0}, {'k': 'e', 'w': 1}]
 B381_LOG = "(()=>{window.__lg=[];clearInterval(window.__li);var t0=performance.now();window.__li=setInterval(()=>__lg.push([performance.now()-t0,Math.round(__t.rt.o[0])]),25)})()"
 async def t_b381_feel(b):
     ctx, pg = await b380_board(b, 805, 360, B381); gas = '.c3ped.gas'; o = "Math.round(__t.rt.o[0])"
@@ -10352,7 +10352,7 @@ async def t_b381_feel(b):
     # without a feel nothing changes: the output follows the pedal as before
     ctx, pg = await b380_board(b, 805, 360, [{'k': 'pd', 'c': 0, 'w': 2}]); await pg.finger('.pd-p.gas', [(.5, .9)], 400, up=False); a = await pg.evaluate(o); await pg.lift(); await pg.wait_for_timeout(300); c = await pg.evaluate(o); check('B381 pedals without a feel stop as before', a == 100 and c == 0, [a, c]); await ctx.close()
     # Change gear by itself: the lever goes through the gears with the power
-    ctx, pg = await b380_board(b, 805, 360, [{'k': 'pd', 'c': 0, 'w': 2, 'fl': {'m': 4}}, {'k': 'mg', 'c': 0}]); await pg.evaluate("(()=>{window.__gs=[];setInterval(()=>{var g=document.querySelector('.bdw[data-k=mg] .c3').getAttribute('aria-valuetext');if(__gs[__gs.length-1]!==g) __gs.push(g)},30)})()"); await pg.finger('.pd-p.gas', [(.5, .9)], 3200, up=False); a = await pg.evaluate("[__gs.join(),%s]" % o); await pg.lift()
+    ctx, pg = await b380_board(b, 805, 360, [{'k': 'pd', 'c': 0, 'w': 2, 'fl': {'m': 4, 'u': 24, 'd': 30, 'b': 6, 'g': 1}}, {'k': 'mg', 'c': 0}]); await pg.evaluate("(()=>{window.__gs=[];setInterval(()=>{var g=document.querySelector('.bdw[data-k=mg] .c3').getAttribute('aria-valuetext');if(__gs[__gs.length-1]!==g) __gs.push(g)},30)})()"); await pg.finger('.pd-p.gas', [(.5, .9)], 3200, up=False); a = await pg.evaluate("[__gs.join(),%s]" % o); await pg.lift()
     check('B381 it changes gear by itself, 1 to 6, to full power', a == ['1,2,3,4,5,6', 100], a); await ctx.close()
 
 async def t_b381_pages(b):

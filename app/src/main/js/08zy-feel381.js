@@ -10,7 +10,7 @@
     // the front axle of a 4x4 selector rolls with the drive channel
     var fr=c3Scan().f[i];return fr?m[fr.c]||null:null}
   // the next power of a channel: o now, goal asked, dt seconds
-  function flNext(it,i,o,goal,dt){var f=it.fl,x=Math.abs(o)/100,s=o<0?-1:1,same=goal===0?false:(goal<0?-1:1)===s,to=same?Math.abs(goal)/100:0,q=it._fs||(it._fs={}),now=performance.now();
+  function flNext(it,i,o,goal,dt){var f=it.fl;if(!(f.u>0&&f.d>0&&f.b>0)) f=it.fl=cleanFl(f)||flPre(1);var x=Math.min(1,Math.abs(o)/100)||0,s=o<0?-1:1,same=goal===0?false:(goal<0?-1:1)===s,to=same?Math.abs(goal)/100:0,q=it._fs||(it._fs={}),now=performance.now();
     if(o&&(!same||to<x)){var br=PDB[i]||(goal&&!same),T=Math.max(.05,(br?f.b:f.d)/10);x=Math.max(to,x-dt/T*1.0986*(.5+x));return x<.012?0:s*x*100}
     if(!goal) return 0;if(!o) s=goal<0?-1:1;to=Math.abs(goal)/100;var u=Math.max(.05,f.u/10),ps=f.g?Math.min(.18,u*.075):0;
     // it changes gear by itself: the power waits a moment at each change
@@ -62,7 +62,7 @@
       hk:'When on: speed 0',mg:'R, N and '+(it.n||6)+' gears',ag:'P, R, N, D',tc:'2H, 4H, N, 4L',tn:'8 notches',sl:'Blinks to that side',l:'Tap on, tap off',t:it.y==='dir'?'Forward, stop, back':'Tap on, tap off',b:it.bt==='t'||it.lock?'Tap on, tap off':'While you hold it',wn:'While you hold it',jg:'Short steps',g:'Gears',lv:'Gears',n:'Turn for power',a:'Stops after '+(it.s||20)+' s',y:'Rises over '+(it.d||4)+' s',sw:'Turns to an angle',
       f:'Shows power',i:'Shows power',k:'Shows power over time',dd:'Shows speed',ro:'Shows power',ax:'Shows power',lx:'Shows it in lights',cam:'Shown on the picture',m:'Moves several together'}[k];
     var o=[b,flSay(it)].filter(Boolean);if(it.cap) o.push('max '+it.cap+'%');if(it.inv) o.push('reversed');return o.join(', ')||KNAME[k]||'Widget'}
-  function lkRows(){var out=[];(C.board||[]).forEach(function(it){var R=chRoles(it),n=it.lbl||(it.k==='pd'?'Pedals':KNAME[it.k])||C3NM[it.k]||(it.k==='dp'?'D-pad':it.k==='lx'?'LED widget':it.k==='rs'?'Dial selector':it.k==='n'?'Dial':'Widget'),seen={};
+  function lkRows(){var out=[];(C.board||[]).forEach(function(it){var R=chRoles(it),n=it.lbl||({pd:'Pedals',l:'Light',a:'Auto-stop',y:'Ramp',m:'Mix'}[it.k]||KNAME[it.k])||C3NM[it.k]||(it.k==='dp'?'D-pad':it.k==='lx'?'LED widget':it.k==='rs'?'Dial selector':it.k==='n'?'Dial':'Widget'),seen={};
       R.forEach(function(r){var v=chGet(it,r.k);if(v<0&&r.none||(v>=0&&seen[v])) return;seen[v]=1;out.push({it:it,r:r,c:v,n:n,s:R.filter(function(q){return chGet(it,q.k)>=0}).length>1?r.l:'',bad:v<0||!isActive(v)})})});return out}
   function lkPic(it){if(c3On(it)) return c3Pic(it.k,c3Sk(it),it.cl);var t=bdTypes.filter(function(q){return q[0]===it.k&&(it.k!=='lx'||BPRE[q[1].id].t===it.t)})[0];return t?p3Card(t[1].id):''}
   function lkOpen(){
@@ -70,7 +70,7 @@
     o.bar.appendChild(p3Btn('p3-ib p4-add',icoSvg('p3plus'),function(){if(bdEditLocked()){toast(store.prefs.bdlock?'Board locked. Tap the lock to unlock.':'Stop the hub to edit the board.');return}o.shut();mk6Go('drive');bdEditing=true;if(dashOn()) dashAdd=true;else P3F.open=true;syncBoard()},'Add a widget'));
     var draw=function(){lv=[];o.bd.textContent='';var R=lkRows(),W={},bad=0;R.forEach(function(q){if(W.l!==q.it){W.l=q.it;W.n=(W.n||0)+1}
         var e=nwEl('div','p4-k'+(q.bad?' bad':'')),a=p3Btn('p4-a','<span class="p3-t">'+lkPic(q.it)+'</span><span class="p4-t"><b></b><small></small></span>',function(){if(WSPEC[q.it.k]&&(q.it.k!=='lx'||q.it.t)) lkSet(q.it,draw);else pickCh()},'Settings of '+q.n);
-        a.querySelector('b').textContent=q.n+(q.s?' \u00b7 '+q.s:'');a.querySelector('small').textContent=q.bad?(q.c<0?'No channel yet':'Its hub is not used'):lkSay(q.it);e.appendChild(a);
+        a.querySelector('.p4-t b').textContent=q.n+(q.s?' \u00b7 '+q.s:'');a.querySelector('small').textContent=q.bad?(q.c<0?'No channel yet':'Its hub is not used'):lkSay(q.it);e.appendChild(a);
         function pickCh(){chList(q.it,q.r.k,function(nv){chApply(q.it,q.r.k,nv,draw)})}
         if(q.bad){bad++;e.appendChild(p3Btn('p3-b p4-pk','Pick<i> channel</i>',pickCh))}
         else{var c=p3Btn('p4-ch',icoSvg('p4ar')+'<i class="p3-cc"></i><b></b>',pickCh,'Change channel');c.querySelector('i').textContent=tagOf(q.c);c.querySelector('i').style.setProperty('--pc',pcolOf(tagOf(q.c))||'#a9b1bd');c.querySelector('b').textContent=C.ch[q.c].name;e.appendChild(c);

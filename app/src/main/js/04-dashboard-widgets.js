@@ -485,7 +485,7 @@
     var ov=chMk('div','','chpop-ov');ov.id='chPop';
     var bx=chMk('div','','chpop');bx.setAttribute('role','dialog');bx.setAttribute('aria-label','Change channel');ov.appendChild(bx);
     var rk=k0||R[0].k, slots=activeSlots(), c0=chGet(it,rk), hub=c0>=0?Math.floor(c0/PER):(slots[0]||0);
-    if(slots.indexOf(hub)<0) slots=slots.concat([hub]);
+    if(slots.indexOf(hub)<0){slots=slots.concat([hub]);if(slots.length>1) hub=slots[0]} // build 381: a channel on a hub that is not used: start at one that is
     var close=function(){ov.remove()};
     function paint(){
       bx.innerHTML='';
@@ -527,7 +527,7 @@
     var ov=chMk('div','','gedit');ov.id='chList';
     var bx=chMk('div','','gbox chl');ov.appendChild(bx);
     var slots=activeSlots(), cur=chGet(it,rk), hub=cur>=0?Math.floor(cur/PER):(slots[0]||0);
-    if(slots.indexOf(hub)<0) slots=slots.concat([hub]);
+    if(slots.indexOf(hub)<0){slots=slots.concat([hub]);if(slots.length>1) hub=slots[0]} // build 381: a channel on a hub that is not used: start at one that is
     function paint(){
       bx.innerHTML='';
       var h=chMk('h3');h.appendChild(chMk('span','Channels'));if(R.length>1||role.l!=='Channel'){h.appendChild(document.createTextNode(' · '));h.appendChild(chMk('span',role.l))}bx.appendChild(h);
