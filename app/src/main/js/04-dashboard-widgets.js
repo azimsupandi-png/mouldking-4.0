@@ -930,7 +930,7 @@
         if(o.k==='f'&&o.g&&o.g[2]===14&&o.g[3]===10){var t=[o.g[0],o.g[1],10,12];if(t[1]+12<=DG.y&&!dashHits(o,t)){o.g=t;mig=true}}});
         if(mig) save()}
     }
-    bdGrid.classList.toggle('editing',dash&&bdEditing);bdGrid.classList.toggle('c3g',!dash&&C.board.some(c3On));
+    bdGrid.classList.toggle('editing',dash&&bdEditing);(function(){var q3=C.board.some(c3On);bdGrid.classList.toggle('c3g',!dash&&q3);document.documentElement.classList.toggle('c3on',q3)})();
     $('#dbEdit').setAttribute('aria-pressed',String(bdEditing));
     (function(){var de=$('#dbEdit'),bl=de.querySelector('.db-bl');if(bl) bl.textContent=bdEditing?'Done':'Edit'; else de.textContent=bdEditing?'Done':'Edit';de.classList.toggle('db-txt',!!bdEditing)})();
     var tiltTaken=false;

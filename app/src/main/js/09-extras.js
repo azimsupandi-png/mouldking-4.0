@@ -443,6 +443,7 @@
     });
     box.parentNode.insertBefore(tabs,box);
   })();
+  p3Build();p3Sync(); // build 380: the picker page (08zz-picker380.js) over the gallery
 
   // gallery pictures: one clear drawing per widget type (48 × 24)
   function v2KindIcon(k){

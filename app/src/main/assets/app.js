@@ -8283,8 +8283,8 @@ try{
   function gearBuild(el,it,w){var c=it.c,au=it.k==='ag';if(!isActive(c)) return false;
     var hd=c3Head(el,it,C3NM[it.k]+' · '+tagOf(c)+' · '+C.ch[c].name,true),P,ord,W=au?200:260,H=au?330:336,part=au?'auto':'man',h=c3L(it,part,'base');
     if(au){P={P:[84,96],R:[84,152],N:[84,208],D:[84,264]};ord=['P','R','N','D'];
-      h+='<span class="c3clip">'+c3L(it,'auto','keys')+'</span>'+ord.map(function(k){return '<b class="c3t" data-g="'+k+'" style="--x:141;--y:'+P[k][1]+';--z:26">'+k+'</b>'}).join('')}
-    else{P=mgPos(it);ord=['R','N'].concat([1,2,3,4,5,6].filter(function(i){return P[i]}).map(String));h+=c3L(it,'man','tag')+'<b class="c3t c3tag" style="--x:61;--y:280;--z:25"></b>'}
+      h+='<span class="c3clip">'+c3L(it,'auto','keys')+'</span>'+ord.map(function(k){return '<b class="c3t c3ak" data-g="'+k+'" style="--x:141;--y:'+(P[k][1]+16)+';--z:26">'+k+'</b>'}).join('')}
+    else{P=mgPos(it);ord=['R','N'].concat([1,2,3,4,5,6].filter(function(i){return P[i]}).map(String));h+=c3L(it,'man','tag')+'<b class="c3t c3tag" style="--x:61;--y:297;--z:25"></b>'}
     h+='<i class="c3sh" style="--x:'+(au?84:130)+';--y:'+(au?152:180)+';--lw:56;--lh:44"></i>'+c3L(it,part,'knob','c3kn');
     var b=c3Stage(W,H,h),kn=b.querySelector('.c3kn'),sh=b.querySelector('.c3sh'),cl=b.querySelector('.c3clip'),tg=b.querySelector('.c3tag'),tx=[].slice.call(b.querySelectorAll('[data-g]')),fr=null;b.__it=it;
     if(!au&&(it.n||6)<6) [].forEach.call([5,6,4,3].filter(function(i){return !P[i]}),function(i){var q=mgPos({n:6})[i],x=nwEl('i','c3cov');x.style.cssText='--x:'+(q[0]-13)+';--y:'+(i%2?84:190)+';--lw:26;--lh:'+(i%2?84:92);b.a.insertBefore(x,b.a.children[1])});
@@ -8306,7 +8306,7 @@ try{
       // alone it shows what the motor is really asked to do: E-Stop or another control that writes 0 puts it in neutral
       if(!busy()&&c3Alone(it)&&!rt.t[c]&&c3GearV(it,c3Gear(it))) it._g=au?'P':'N';
       var g=c3Gear(it),q=fr||{x:(P[g]||P.N)[0],y:(P[g]||P.N)[1]},ox=au?84:130,oy=au?152:180;c3Mv(kn,q.x-ox,q.y-oy);c3Mv(sh,q.x-ox,q.y-oy);
-      if(tg) c3Txt(tg,g);if(cl&&cl.__g!==g){cl.__g=g;var i=ord.indexOf(g);cl.style.clipPath='inset('+((96+56*i-28)/330*100)+'% 0 '+(100-(96+56*i+28)/330*100)+'% 0)'}
+      if(tg) c3Txt(tg,g);if(cl&&cl.__g!==g){cl.__g=g;var i=ord.indexOf(g);cl.style.clipPath='inset('+((112+56*i-28)/330*100)+'% 0 '+(100-(112+56*i+28)/330*100)+'% 0)'}
       tx.forEach(function(e){c3Tog(e,'on',e.getAttribute('data-g')===g)});
       if(b.__v!==g){b.__v=g;b.setAttribute('aria-valuetext',g)}
       if(hd) c3Txt(hd,g);c3Tog(b,'dis',!!S.estop||plk(it))};
@@ -8388,7 +8388,7 @@ try{
     var b=nwEl('div','c3dd'),L=[0,1,2].map(function(i){var q=nwEl('div',i?'':'y'),t=nwEl('b'),s=nwEl('small');q.appendChild(t);q.appendChild(s);b.appendChild(q);return [t,s,q]});b.setAttribute('role','status');b.setAttribute('aria-live','off');el.appendChild(b);var m={};
     m.upd=function(){var q=c3Scan().m[c]||{},o=Math.round(S.connected?(rt.o[c]||0):(rt.t[c]||0)*dlF(c)),v=[];
       if(it.v===1){var lt=(C.board||[]).filter(function(x){return x.k==='l'||x.k==='sl'})[0],li=activeIdx().filter(function(i){return isLight(i)}),on=li.some(function(i){return rt.t[i]>0}),r=RAMP[c],left=r?Math.max(0,r.d-(performance.now()-r.t0)/1000):0,sl=q.n?(q.n.rt===undefined?4:q.n.rt)*Math.abs(o)/100:0;
-        v=[[on?'ON':'OFF','Lights'],[(left||sl).toFixed((left||sl)<10&&(left||sl)%1?1:0)+'s',r&&Math.abs(r.to)>Math.abs(r.from)?'Speeds up in':'Slows in']]}
+        v=[[on?'ON':'OFF','Lights'],[(left||sl).toFixed((left||sl)<10&&(left||sl)%1?1:0)+'s',r&&Math.abs(r.to)>Math.abs(r.from)?'Rises in':'Slows in']]}
       else if(q.n) v=[[String(q.n._n||0),'Notch'],[String(Math.abs(o)),'Speed %'],[q.n._r?'R':'F','Way']];
       else{v=[[String(Math.abs(o)),'Speed %']];if(q.g) v.push([c3Gear(q.g),'Gear']);else v.push([o>0?'F':o<0?'R':'N','Way']);if(q.h&&q.h.some(function(h){return h._h})) v.push(['ON','Brake']);else if(q.t) v.push([c3Tc(q.t),'Drive'])}
       L.forEach(function(e,i){var z=v[i];if(e[2].hidden!==!z) e[2].hidden=!z;if(z){c3Txt(e[0],z[0]);c3Txt(e[1],z[1])}})};
@@ -8410,7 +8410,7 @@ try{
         // the head stays inside the round well: 46 units from the middle at full push
         var x=q[1]/R*46,y=q[2]/R*46,r=kn.classList.contains('rest');hd.classList.toggle('rest',r);c3Mv(hd,x,y);fd.forEach(function(e,i){e.classList.toggle('rest',r);c3Mv(e,x*C3FD[i],y*C3FD[i])})})})}
   function c3Stop(it,b){b.classList.add('c3es');b.innerHTML='<span class="c3a" style="--W:200;--H:200">'+c3StopPic(it)+'</span>';b.__c3=b.querySelector('b')}
-  function c3StopPic(it){return c3L(it,'stop','base')+'<span class="c3kn">'+c3L(it,'stop','head')+'<b class="c3t" style="--x:100;--y:100;--z:27">E-STOP</b></span>'}
+  function c3StopPic(it){return c3L(it,'stop','base')+'<span class="c3kn">'+c3L(it,'stop','head')+'<b class="c3t" style="--x:100;--y:89;--z:27">E-STOP</b></span>'}
 
   // ---- sizes, settings and clean-up ----
   function c3Size(it,L){var k=it.k,s={st:L?[14,17]:null,pd:L?[16,17]:null,j:L?[12,20]:null,d:L?[24,18]:null,e:L?[6,8]:null,mg:L?[8,12]:null,ag:L?[7,12]:null,hk:L?[6,12]:null,tc:L?[8,12]:null,tn:L?[16,22]:null,sl:L?[9,5]:null,dd:L?[16,7]:null}[k];return s||[12,12]}
@@ -8463,8 +8463,8 @@ try{
     if(k==='j') return S(300,300,c3JoyPic(it));
     if(k==='d') return S(620,300,['base',0,1,2,3,4,5,'head'].map(function(n){n=typeof n==='number'?'fold'+n:n;return M('joy',n)+M('joy',n,320,0)}).join(''));
     if(k==='e') return S(200,200,c3StopPic(it));
-    if(k==='mg') return S(260,336,M('man','base')+M('man','tag')+T('N',61,280,25,'c3tag')+M('man','knob'));
-    if(k==='ag') return S(200,330,M('auto','base')+'<span class="c3clip" style="clip-path:inset('+68/3.3+'% 0 '+206/3.3+'% 0)">'+M('auto','keys')+'</span>'+['P','R','N','D'].map(function(q,i){return T(q,141,96+56*i,26,i?'':'on')}).join('')+M('auto','knob',0,-56));
+    if(k==='mg') return S(260,336,M('man','base')+M('man','tag')+T('N',61,297,25,'c3tag')+M('man','knob'));
+    if(k==='ag') return S(200,330,M('auto','base')+'<span class="c3clip" style="clip-path:inset('+84/3.3+'% 0 '+190/3.3+'% 0)">'+M('auto','keys')+'</span>'+['P','R','N','D'].map(function(q,i){return T(q,141,112+56*i,26,'c3ak'+(i?'':' on'))}).join('')+M('auto','knob',0,-56));
     if(k==='hk') return S(170,320,M('hand','base')+M('hand','handle',0,72));
     if(k==='tc') return S(240,300,M('tcase','base')+M('tcase','dome')+M('tcase','k4H')+TCO.map(function(q){var a=TCA[q]*Math.PI/180;return T(q,120+98*Math.cos(a),122-90*Math.sin(a),19,'c3tl'+(q==='4H'?' on':''))}).join(''));
     if(k==='tn') return S(260,300,M('train','base')+[0,1,2,3,4,5,6,7,8].map(function(i){var a=(132-i*10.5)*Math.PI/180;return T(i,116+130*Math.cos(a),216-130*Math.sin(a),17)}).join('')+M('train','arm')+M('train','ball')+M('train','rev',0,-17));
@@ -9403,7 +9403,7 @@ try{
         if(o.k==='f'&&o.g&&o.g[2]===14&&o.g[3]===10){var t=[o.g[0],o.g[1],10,12];if(t[1]+12<=DG.y&&!dashHits(o,t)){o.g=t;mig=true}}});
         if(mig) save()}
     }
-    bdGrid.classList.toggle('editing',dash&&bdEditing);bdGrid.classList.toggle('c3g',!dash&&C.board.some(c3On));
+    bdGrid.classList.toggle('editing',dash&&bdEditing);(function(){var q3=C.board.some(c3On);bdGrid.classList.toggle('c3g',!dash&&q3);document.documentElement.classList.toggle('c3on',q3)})();
     $('#dbEdit').setAttribute('aria-pressed',String(bdEditing));
     (function(){var de=$('#dbEdit'),bl=de.querySelector('.db-bl');if(bl) bl.textContent=bdEditing?'Done':'Edit'; else de.textContent=bdEditing?'Done':'Edit';de.classList.toggle('db-txt',!!bdEditing)})();
     var tiltTaken=false;
@@ -15043,6 +15043,77 @@ return API;
     document.addEventListener('pointerup',function(e){var o=d[e.pointerId];delete d[e.pointerId];if(!o||Date.now()-o.at>o.ms||Math.hypot(e.clientX-o.x,e.clientY-o.y)>14||!o.t.isConnected||o.t.disabled) return;
       eat=Date.now();eatT=o.t;(o.e.isConnected?o.e:o.t).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
     document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-eat<400&&eatT&&eatT.contains(e.target)){e.stopPropagation();e.preventDefault()}},true)})();
+  /* ---------- build 380: the control picker (approved sketch mk6-lakaran-setara-mocpilot 1): a page of its own in place of the panel with three half-seen
+     cards. The list, a large preview, the looks, the size, the colour and the channel. It works the old panel's own buttons (#bdT.., #bdAdd) and fields,
+     so every kind of widget is made by the same code as before. ---------- */
+  var P3={id:'bdTST',sk:1,cl:0,sz:2,q:'',el:null,at:-1};
+  var P3G=[['Vehicle',['ST','PD','MG','AG','HK','TC','TN','SL','DD']],['Joysticks',['J','D','DP','XY']],['Sliders and dials',['S','M','N','XF','LV','G','Y','RS']],['Machine',['SW','WN','JG','TL','PG']],['Buttons and lights',['B','T','L']],
+    ['Meters and camera',['CAM','PV','HL','RK','DIS','F','FN','I','K','Z','RO','AX']],['LED',['Xmx','Xeq','Xts','Xgi','Xlp','Xtk']],['Safety',['E','DM','PS','A']]];
+  var P3L=['Card','Steel','Yellow cab','Carbon'],P3CN=['','Yellow','Red','Blue','Green','White'];
+  function p3Kind(id){for(var i=0;i<bdTypes.length;i++) if(bdTypes[i][1]&&bdTypes[i][1].id===id) return bdTypes[i][0];return ''}
+  function p3Name(id){var b=document.getElementById(id),g=b&&b.querySelector('.gl');return g?g.textContent:''}
+  function p3Card(id){var s=document.querySelector('#'+id+' .gt svg');return s?s.outerHTML:''}
+  // the looks a kind has: the card (every kind that was here before) and the three 3D ones
+  function p3Looks(k){return k==='dd'?[1]:C3K[k]?[1,2,3]:C3S[k]?[0,1,2,3]:[0]}
+  function p3Pic(id,sk,cl){var k=p3Kind(id);return sk&&(C3K[k]||C3S[k])?c3Pic(k,sk,cl):p3Card(id)}
+  function p3LookNow(k){var L=p3Looks(k);return L.indexOf(P3.sk)>=0?P3.sk:L[0]}
+  function p3Is(d){return d.i===P3.id&&d.sk===p3LookNow(p3Kind(P3.id))&&(d.cl||0)===(P3.cl||0)&&d.sz===P3.sz}
+  function p3Btn(cls,html,f,lab){var b=nwEl('button',cls);b.type='button';b.innerHTML=html;if(lab) b.setAttribute('aria-label',lab);b.addEventListener('click',f);return b}
+  function p3Pick(id,d){var k=p3Kind(id);if(!k) return;if(d){P3.sk=d.sk;P3.cl=d.cl||0;P3.sz=d.sz}else if(id!==P3.id) P3.cl=0;P3.id=id;bdBtn=BPRE[id]?id:null;bdSetKind(k);feedback('tap');p3Paint()}
+  function p3Build(){
+    var o=P3.el=nwEl('div','p3');o.id='p3';o.hidden=true;o.setAttribute('role','dialog');o.setAttribute('aria-label','Add a widget');
+    var bar=nwEl('div','p3-bar'),n=bdTypes.length;P3.n=n;
+    bar.appendChild(p3Btn('p3-ib',icoSvg('p3back'),function(){dashAddClose();feedback('tap')},'Back'));
+    var se=nwEl('label','p3-se');se.innerHTML=icoSvg('p3find')+'<input type="search" autocomplete="off" aria-label="Search widgets" placeholder="Search '+n+' widgets">';bar.appendChild(se);P3.in=se.querySelector('input');
+    P3.in.addEventListener('input',function(){P3.q=P3.in.value.trim().toLowerCase();p3List()});P3.in.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=P3.ls.querySelector('[data-i]');if(f&&P3.q) f.click();P3.in.blur()}});
+    P3.sv=p3Btn('p3-sv','',p3Save);bar.appendChild(P3.sv);
+    bar.appendChild(p3Btn('p3-pri',icoSvg('p3plus')+'<span>Add<i> to board</i></span>',p3Add,'Add to board'));o.appendChild(bar);
+    var bd=nwEl('div','p3-bd');P3.ls=nwEl('div','p3-ls');P3.pv=nwEl('div','p3-pv');P3.lk=nwEl('div','p3-lk');P3.op=nwEl('div','p3-op');
+    P3.nm=nwEl('b','p3-nm');P3.im=nwEl('div','p3-im');P3.s2=p3Btn('p3-ib p3-s2','',p3Save);P3.pv.appendChild(P3.im);P3.pv.appendChild(P3.nm);P3.pv.appendChild(P3.s2);
+    var sz=nwEl('div','p3-f p3-fs');sz.appendChild(nwEl('p','p3-l','Size'));P3.sg=nwEl('div','p3-sg');sz.appendChild(P3.sg);
+    [['S','Small'],['M','Medium'],['L','Large']].forEach(function(q,i){var b=p3Btn('p3-b',q[0],function(){P3.sz=i+1;feedback('tap');p3Paint()},q[1]);P3.sg.appendChild(b)});
+    P3.co=nwEl('div','p3-f p3-fc');P3.co.appendChild(nwEl('p','p3-l','Colour'));P3.cs=nwEl('div','p3-cs');P3.co.appendChild(P3.cs);
+    [1,2,3,4,5].forEach(function(i){var b=p3Btn('p3-c','<i style="background:'+C3COL[i]+'"></i>',function(){var s=p3LookNow(p3Kind(P3.id));P3.cl=i===(s===1?2:1)?0:i;feedback('tap');p3Paint()},P3CN[i]);P3.cs.appendChild(b)});
+    // the panel's own fields: channels, mode, and what only some kinds ask
+    P3.ch=nwEl('div','p3-f p3-ch');P3.ch.appendChild(nwEl('p','p3-l','Channel'));var fl=document.querySelector('#bdEditor .bd-fields');P3.ch.appendChild(fl);
+    bdFields.forEach(function(f){f.classList.add('p3-cf');f.appendChild(nwEl('i','p3-cc'))});
+    P3.ex=nwEl('div','p3-f p3-ex');['#bdLightRow','#bdTgRow','#bdMixRow','#bdSpringL'].forEach(function(q){P3.ex.appendChild($(q))});
+    [sz,P3.co,P3.ch,P3.ex].forEach(function(e){P3.op.appendChild(e)});
+    o.addEventListener('change',p3Chips);
+    [P3.ls,P3.pv,P3.lk,P3.op].forEach(function(e){bd.appendChild(e)});o.appendChild(bd);document.body.appendChild(o);
+    var pk=p3Btn('btn pri','Add a widget',function(){P3F.open=true;p3Sync();feedback('tap')});pk.id='bdPk';pk.innerHTML=icoSvg('p3plus')+'<span>Add a widget</span>';$('#bdEditor').insertBefore(pk,$('#bdEditor').firstChild);
+    p3List();
+  }
+  function p3Rows(){var q=P3.q,out=[],D=store.prefs.my3||[];
+    if(D.length){var m=D.map(function(d,i){return {i:d.i,d:d,n:p3Name(d.i),s:P3L[d.sk]}}).filter(function(r){return r.n&&(!q||(r.n+' '+r.s).toLowerCase().indexOf(q)>=0)});if(m.length) out.push(['My designs',m])}
+    P3G.forEach(function(g){var r=g[1].map(function(x){return {i:'bdT'+x,n:p3Name('bdT'+x)}}).filter(function(r){return r.n&&(!q||(r.n+' '+g[0]).toLowerCase().indexOf(q)>=0)});if(r.length) out.push([g[0],r])});return out}
+  function p3List(){var L=P3.ls;if(!L) return;L.textContent='';var R=p3Rows();
+    R.forEach(function(g){L.appendChild(nwEl('p','p3-g',g[0]));var bx=nwEl('div','p3-gr');g[1].forEach(function(r){var k=p3Kind(r.i),b=p3Btn('p3-li','<span class="p3-t">'+p3Pic(r.i,r.d?r.d.sk:C3K[k]||C3S[k]?P3.sk||1:0,r.d?r.d.cl:0)+'</span><b></b>',function(){p3Pick(r.i,r.d)});
+      b.setAttribute('data-i',r.i);b.lastChild.textContent=r.n;if(r.d){b.__d=r.d;var s=nwEl('small','',P3L[r.d.sk]);b.lastChild.appendChild(s)}bx.appendChild(b)});L.appendChild(bx)});
+    if(!R.length) L.appendChild(nwEl('p','p3-no','No widget has that name.'));p3Mark()}
+  function p3Mark(){var d=(store.prefs.my3||[]).filter(p3Is)[0];[].forEach.call(P3.ls.querySelectorAll('.p3-li'),function(b){b.setAttribute('aria-pressed',String(b.__d?b.__d===d:b.getAttribute('data-i')===P3.id&&!d))})}
+  function p3Chips(){var n=0;bdFields.forEach(function(f,q){if(f.hidden) return;n++;var v=Math.round(+bdSel[q].value),c=f.querySelector('.p3-cc'),t=v>=0?tagOf(v):'None';c.textContent=t;c.style.setProperty('--pc',v>=0?pcolOf(t)||'#a9b1bd':'#8a93a0')});P3.ch.hidden=!n&&bdModeF.hidden;
+    P3.ch.firstChild.hidden=n===1&&bdModeF.hidden;P3.ch.classList.toggle('one',n===1);P3.ex.hidden=![].some.call(P3.ex.children,function(e){return !e.hidden})}
+  function p3Paint(){if(!P3.el) return;var k=p3Kind(P3.id),L=p3Looks(k),s=p3LookNow(k),d3=!!(s&&k!=='dd'&&(C3K[k]||C3S[k])),cl=P3.cl||(s===1?2:1);
+    P3.nm.textContent=p3Name(P3.id);P3.im.className='p3-im'+(s?'':' card')+' z'+P3.sz;P3.im.innerHTML=p3Pic(P3.id,s,P3.cl);
+    P3.lk.textContent='';P3.lk.hidden=L.length<2;L.forEach(function(x){var b=p3Btn('p3-k','<span class="p3-t'+(x?'':' card')+'">'+p3Pic(P3.id,x,x===s?P3.cl:0)+'</span><b>'+P3L[x]+'</b>',function(){if(P3.sk!==x) P3.cl=0;P3.sk=x;feedback('tap');p3Paint()});b.setAttribute('aria-pressed',String(x===s));P3.lk.appendChild(b)});
+    [].forEach.call(P3.sg.children,function(b,i){b.setAttribute('aria-pressed',String(i+1===P3.sz))});P3.co.hidden=!d3;[].forEach.call(P3.cs.children,function(b,i){b.setAttribute('aria-pressed',String(i+1===cl))});
+    var on=(store.prefs.my3||[]).some(p3Is),h=icoSvg('p3star');P3.sv.innerHTML=h+'<span>'+(on?'Saved design':'Save as my design')+'</span>';P3.s2.innerHTML=h;
+    [P3.sv,P3.s2].forEach(function(b){b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Remove from my designs':'Save as my design')});p3Chips();p3Mark()}
+  function p3Save(){var D=store.prefs.my3||(store.prefs.my3=[]),i=-1;D.forEach(function(d,n){if(p3Is(d)) i=n});
+    if(i>=0){D.splice(i,1);toast('Removed from my designs.')}else{if(D.length>=12){toast('Up to 12 designs. Remove one first.');return}var o={i:P3.id,sk:p3LookNow(p3Kind(P3.id)),sz:P3.sz};if(P3.cl) o.cl=P3.cl;D.unshift(o);toast('Saved in My designs.')}
+    save();feedback('ok');p3List();p3Paint()}
+  // the look, the colour and the size go on the widget the panel's own button has just made
+  function p3Dress(it){if(!it) return;var k=it.k,s=p3LookNow(k);if(C3K[k]||C3S[k]){if(s&&!(C3K[k]&&s===1)&&k!=='dd') it.sk=s;if(P3.cl&&s&&k!=='dd') it.cl=P3.cl}
+    if(c3On(it)){if(P3.sz!==2) it.sz=P3.sz}else if(P3.sz===1){if(k!=='d') it.w=1}else if(P3.sz===3&&k!=='d'){it.w=2;it.h=2}}
+  function p3Add(){var n=C.board.length;bdNote.textContent='';P3F.on=true;P3F.f=[1,.78,1,1.3][P3.sz];try{$('#bdAdd').click()}finally{P3F.on=false;P3F.f=1}
+    if(C.board.length<=n){if(bdNote.textContent) toast(bdNote.textContent,3500);return}
+    P3F.open=false;p3Sync();feedback('ok');toast(p3Name(P3.id)+' added.');
+    if(!dashOn()) setTimeout(function(){var l=bdGrid.lastElementChild;if(l) l.scrollIntoView({block:'center'})},60)}
+  function p3Sync(){if(!P3.el) return;var on=bdEditing&&(dashOn()?dashAdd:P3F.open);if(!bdEditing) P3F.open=false;if(P3.el.hidden===!on){if(on) p3Chips();return}
+    P3.el.hidden=!on;document.documentElement.classList.toggle('p3on',on);if(on){P3.q='';P3.in.value='';var i=P3.id;p3List();P3.id='';p3Pick(i,{sk:P3.sk,cl:P3.cl,sz:P3.sz});var a=P3.ls.querySelector('[aria-pressed=true]');if(a&&dashOn()) P3.ls.scrollTop=Math.max(0,a.offsetTop-80);else P3.ls.scrollTop=0}}
+  ICO.p3back='<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>';ICO.p3find='<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>';ICO.p3plus='<path d="M5 12h14"/><path d="M12 5v14"/>';
+  ICO.p3star='<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>';
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
@@ -15488,6 +15559,7 @@ return API;
     });
     box.parentNode.insertBefore(tabs,box);
   })();
+  p3Build();p3Sync(); // build 380: the picker page (08zz-picker380.js) over the gallery
 
   // gallery pictures: one clear drawing per widget type (48 × 24)
   function v2KindIcon(k){
@@ -17691,78 +17763,6 @@ try{
   try{new MutationObserver(function(){show(true,true);lastY=window.scrollY||0;acc=0}).observe(root,{attributes:true,attributeFilter:['data-v']})}catch(_){}
   requestAnimationFrame(setH); // build 164: measure after the first paint, not during start-up
 })();
-  /* ---------- build 380: the control picker (approved sketch mk6-lakaran-setara-mocpilot 1): a page of its own in place of the panel with three half-seen
-     cards. The list, a large preview, the looks, the size, the colour and the channel. It works the old panel's own buttons (#bdT.., #bdAdd) and fields,
-     so every kind of widget is made by the same code as before. ---------- */
-  var P3={id:'bdTST',sk:1,cl:0,sz:2,q:'',el:null,at:-1};
-  var P3G=[['Vehicle',['ST','PD','MG','AG','HK','TC','TN','SL','DD']],['Joysticks',['J','D','DP','XY']],['Sliders and dials',['S','M','N','XF','LV','G','Y','RS']],['Machine',['SW','WN','JG','TL','PG']],['Buttons and lights',['B','T','L']],
-    ['Meters and camera',['CAM','PV','HL','RK','DIS','F','FN','I','K','Z','RO','AX']],['LED',['Xmx','Xeq','Xts','Xgi','Xlp','Xtk']],['Safety',['E','DM','PS','A']]];
-  var P3L=['Card','Steel','Yellow cab','Carbon'],P3CN=['','Yellow','Red','Blue','Green','White'];
-  function p3Kind(id){for(var i=0;i<bdTypes.length;i++) if(bdTypes[i][1]&&bdTypes[i][1].id===id) return bdTypes[i][0];return ''}
-  function p3Name(id){var b=document.getElementById(id),g=b&&b.querySelector('.gl');return g?g.textContent:''}
-  function p3Card(id){var s=document.querySelector('#'+id+' .gt svg');return s?s.outerHTML:''}
-  // the looks a kind has: the card (every kind that was here before) and the three 3D ones
-  function p3Looks(k){return k==='dd'?[1]:C3K[k]?[1,2,3]:C3S[k]?[0,1,2,3]:[0]}
-  function p3Pic(id,sk,cl){var k=p3Kind(id);return sk&&(C3K[k]||C3S[k])?c3Pic(k,sk,cl):p3Card(id)}
-  function p3LookNow(k){var L=p3Looks(k);return L.indexOf(P3.sk)>=0?P3.sk:L[0]}
-  function p3Is(d){return d.i===P3.id&&d.sk===p3LookNow(p3Kind(P3.id))&&(d.cl||0)===(P3.cl||0)&&d.sz===P3.sz}
-  function p3Btn(cls,html,f,lab){var b=nwEl('button',cls);b.type='button';b.innerHTML=html;if(lab) b.setAttribute('aria-label',lab);b.addEventListener('click',f);return b}
-  function p3Pick(id,d){var k=p3Kind(id);if(!k) return;if(d){P3.sk=d.sk;P3.cl=d.cl||0;P3.sz=d.sz}else if(id!==P3.id) P3.cl=0;P3.id=id;bdBtn=BPRE[id]?id:null;bdSetKind(k);feedback('tap');p3Paint()}
-  function p3Build(){
-    var o=P3.el=nwEl('div','p3');o.id='p3';o.hidden=true;o.setAttribute('role','dialog');o.setAttribute('aria-label','Add a widget');
-    var bar=nwEl('div','p3-bar'),n=bdTypes.length;P3.n=n;
-    bar.appendChild(p3Btn('p3-ib',icoSvg('p3back'),function(){dashAddClose();feedback('tap')},'Back'));
-    var se=nwEl('label','p3-se');se.innerHTML=icoSvg('p3find')+'<input type="search" autocomplete="off" aria-label="Search widgets" placeholder="Search '+n+' widgets">';bar.appendChild(se);P3.in=se.querySelector('input');
-    P3.in.addEventListener('input',function(){P3.q=P3.in.value.trim().toLowerCase();p3List()});P3.in.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=P3.ls.querySelector('[data-i]');if(f&&P3.q) f.click();P3.in.blur()}});
-    P3.sv=p3Btn('p3-sv','',p3Save);bar.appendChild(P3.sv);
-    bar.appendChild(p3Btn('p3-pri',icoSvg('p3plus')+'<span>Add<i> to board</i></span>',p3Add,'Add to board'));o.appendChild(bar);
-    var bd=nwEl('div','p3-bd');P3.ls=nwEl('div','p3-ls');P3.pv=nwEl('div','p3-pv');P3.lk=nwEl('div','p3-lk');P3.op=nwEl('div','p3-op');
-    P3.nm=nwEl('b','p3-nm');P3.im=nwEl('div','p3-im');P3.s2=p3Btn('p3-ib p3-s2','',p3Save);P3.pv.appendChild(P3.im);P3.pv.appendChild(P3.nm);P3.pv.appendChild(P3.s2);
-    var sz=nwEl('div','p3-f p3-fs');sz.appendChild(nwEl('p','p3-l','Size'));P3.sg=nwEl('div','p3-sg');sz.appendChild(P3.sg);
-    [['S','Small'],['M','Medium'],['L','Large']].forEach(function(q,i){var b=p3Btn('p3-b',q[0],function(){P3.sz=i+1;feedback('tap');p3Paint()},q[1]);P3.sg.appendChild(b)});
-    P3.co=nwEl('div','p3-f p3-fc');P3.co.appendChild(nwEl('p','p3-l','Colour'));P3.cs=nwEl('div','p3-cs');P3.co.appendChild(P3.cs);
-    [1,2,3,4,5].forEach(function(i){var b=p3Btn('p3-c','<i style="background:'+C3COL[i]+'"></i>',function(){var s=p3LookNow(p3Kind(P3.id));P3.cl=i===(s===1?2:1)?0:i;feedback('tap');p3Paint()},P3CN[i]);P3.cs.appendChild(b)});
-    // the panel's own fields: channels, mode, and what only some kinds ask
-    P3.ch=nwEl('div','p3-f p3-ch');P3.ch.appendChild(nwEl('p','p3-l','Channel'));var fl=document.querySelector('#bdEditor .bd-fields');P3.ch.appendChild(fl);
-    bdFields.forEach(function(f){f.classList.add('p3-cf');f.appendChild(nwEl('i','p3-cc'))});
-    P3.ex=nwEl('div','p3-f p3-ex');['#bdLightRow','#bdTgRow','#bdMixRow','#bdSpringL'].forEach(function(q){P3.ex.appendChild($(q))});
-    [sz,P3.co,P3.ch,P3.ex].forEach(function(e){P3.op.appendChild(e)});
-    o.addEventListener('change',p3Chips);
-    [P3.ls,P3.pv,P3.lk,P3.op].forEach(function(e){bd.appendChild(e)});o.appendChild(bd);document.body.appendChild(o);
-    var pk=p3Btn('btn pri','Add a widget',function(){P3F.open=true;p3Sync();feedback('tap')});pk.id='bdPk';pk.innerHTML=icoSvg('p3plus')+'<span>Add a widget</span>';$('#bdEditor').insertBefore(pk,$('#bdEditor').firstChild);
-    p3List();
-  }
-  function p3Rows(){var q=P3.q,out=[],D=store.prefs.my3||[];
-    if(D.length){var m=D.map(function(d,i){return {i:d.i,d:d,n:p3Name(d.i),s:P3L[d.sk]}}).filter(function(r){return r.n&&(!q||(r.n+' '+r.s).toLowerCase().indexOf(q)>=0)});if(m.length) out.push(['My designs',m])}
-    P3G.forEach(function(g){var r=g[1].map(function(x){return {i:'bdT'+x,n:p3Name('bdT'+x)}}).filter(function(r){return r.n&&(!q||(r.n+' '+g[0]).toLowerCase().indexOf(q)>=0)});if(r.length) out.push([g[0],r])});return out}
-  function p3List(){var L=P3.ls;if(!L) return;L.textContent='';var R=p3Rows();
-    R.forEach(function(g){L.appendChild(nwEl('p','p3-g',g[0]));var bx=nwEl('div','p3-gr');g[1].forEach(function(r){var k=p3Kind(r.i),b=p3Btn('p3-li','<span class="p3-t">'+p3Pic(r.i,r.d?r.d.sk:C3K[k]||C3S[k]?P3.sk||1:0,r.d?r.d.cl:0)+'</span><b></b>',function(){p3Pick(r.i,r.d)});
-      b.setAttribute('data-i',r.i);b.lastChild.textContent=r.n;if(r.d){b.__d=r.d;var s=nwEl('small','',P3L[r.d.sk]);b.lastChild.appendChild(s)}bx.appendChild(b)});L.appendChild(bx)});
-    if(!R.length) L.appendChild(nwEl('p','p3-no','No widget has that name.'));p3Mark()}
-  function p3Mark(){var d=(store.prefs.my3||[]).filter(p3Is)[0];[].forEach.call(P3.ls.querySelectorAll('.p3-li'),function(b){b.setAttribute('aria-pressed',String(b.__d?b.__d===d:b.getAttribute('data-i')===P3.id&&!d))})}
-  function p3Chips(){var n=0;bdFields.forEach(function(f,q){if(f.hidden) return;n++;var v=Math.round(+bdSel[q].value),c=f.querySelector('.p3-cc'),t=v>=0?tagOf(v):'None';c.textContent=t;c.style.setProperty('--pc',v>=0?pcolOf(t)||'#a9b1bd':'#8a93a0')});P3.ch.hidden=!n&&bdModeF.hidden;
-    P3.ch.firstChild.hidden=n===1&&bdModeF.hidden;P3.ch.classList.toggle('one',n===1);P3.ex.hidden=![].some.call(P3.ex.children,function(e){return !e.hidden})}
-  function p3Paint(){if(!P3.el) return;var k=p3Kind(P3.id),L=p3Looks(k),s=p3LookNow(k),d3=!!(s&&k!=='dd'&&(C3K[k]||C3S[k])),cl=P3.cl||(s===1?2:1);
-    P3.nm.textContent=p3Name(P3.id);P3.im.className='p3-im'+(s?'':' card')+' z'+P3.sz;P3.im.innerHTML=p3Pic(P3.id,s,P3.cl);
-    P3.lk.textContent='';P3.lk.hidden=L.length<2;L.forEach(function(x){var b=p3Btn('p3-k','<span class="p3-t'+(x?'':' card')+'">'+p3Pic(P3.id,x,x===s?P3.cl:0)+'</span><b>'+P3L[x]+'</b>',function(){if(P3.sk!==x) P3.cl=0;P3.sk=x;feedback('tap');p3Paint()});b.setAttribute('aria-pressed',String(x===s));P3.lk.appendChild(b)});
-    [].forEach.call(P3.sg.children,function(b,i){b.setAttribute('aria-pressed',String(i+1===P3.sz))});P3.co.hidden=!d3;[].forEach.call(P3.cs.children,function(b,i){b.setAttribute('aria-pressed',String(i+1===cl))});
-    var on=(store.prefs.my3||[]).some(p3Is),h=icoSvg('p3star');P3.sv.innerHTML=h+'<span>'+(on?'Saved design':'Save as my design')+'</span>';P3.s2.innerHTML=h;
-    [P3.sv,P3.s2].forEach(function(b){b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Remove from my designs':'Save as my design')});p3Chips();p3Mark()}
-  function p3Save(){var D=store.prefs.my3||(store.prefs.my3=[]),i=-1;D.forEach(function(d,n){if(p3Is(d)) i=n});
-    if(i>=0){D.splice(i,1);toast('Removed from my designs.')}else{if(D.length>=12){toast('Up to 12 designs. Remove one first.');return}var o={i:P3.id,sk:p3LookNow(p3Kind(P3.id)),sz:P3.sz};if(P3.cl) o.cl=P3.cl;D.unshift(o);toast('Saved in My designs.')}
-    save();feedback('ok');p3List();p3Paint()}
-  // the look, the colour and the size go on the widget the panel's own button has just made
-  function p3Dress(it){if(!it) return;var k=it.k,s=p3LookNow(k);if(C3K[k]||C3S[k]){if(s&&!(C3K[k]&&s===1)&&k!=='dd') it.sk=s;if(P3.cl&&s&&k!=='dd') it.cl=P3.cl}
-    if(c3On(it)){if(P3.sz!==2) it.sz=P3.sz}else if(P3.sz===1){if(k!=='d') it.w=1}else if(P3.sz===3&&k!=='d'){it.w=2;it.h=2}}
-  function p3Add(){var n=C.board.length;bdNote.textContent='';P3F.on=true;P3F.f=[1,.78,1,1.3][P3.sz];try{$('#bdAdd').click()}finally{P3F.on=false;P3F.f=1}
-    if(C.board.length<=n){if(bdNote.textContent) toast(bdNote.textContent,3500);return}
-    P3F.open=false;p3Sync();feedback('ok');toast(p3Name(P3.id)+' added.');
-    if(!dashOn()) setTimeout(function(){var l=bdGrid.lastElementChild;if(l) l.scrollIntoView({block:'center'})},60)}
-  function p3Sync(){if(!P3.el) return;var on=bdEditing&&(dashOn()?dashAdd:P3F.open);if(!bdEditing) P3F.open=false;if(P3.el.hidden===!on){if(on) p3Chips();return}
-    P3.el.hidden=!on;document.documentElement.classList.toggle('p3on',on);if(on){P3.q='';P3.in.value='';var i=P3.id;p3List();P3.id='';p3Pick(i,{sk:P3.sk,cl:P3.cl,sz:P3.sz});var a=P3.ls.querySelector('[aria-pressed=true]');if(a&&dashOn()) P3.ls.scrollTop=Math.max(0,a.offsetTop-80);else P3.ls.scrollTop=0}}
-  ICO.p3back='<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>';ICO.p3find='<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>';ICO.p3plus='<path d="M5 12h14"/><path d="M12 5v14"/>';
-  ICO.p3star='<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>';
-  p3Build();p3Sync();
 
 // ---- Build 341 (Azim: "Buat 1,2 & 3", from the approved sketches in mk6-uiux-340/lakaran) ----
 // Build 342: the build 341 floor that drew dial and meter text (SVG) at 12 px or more is gone: it made the text

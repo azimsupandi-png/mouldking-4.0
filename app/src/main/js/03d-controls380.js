@@ -86,8 +86,8 @@
   function gearBuild(el,it,w){var c=it.c,au=it.k==='ag';if(!isActive(c)) return false;
     var hd=c3Head(el,it,C3NM[it.k]+' · '+tagOf(c)+' · '+C.ch[c].name,true),P,ord,W=au?200:260,H=au?330:336,part=au?'auto':'man',h=c3L(it,part,'base');
     if(au){P={P:[84,96],R:[84,152],N:[84,208],D:[84,264]};ord=['P','R','N','D'];
-      h+='<span class="c3clip">'+c3L(it,'auto','keys')+'</span>'+ord.map(function(k){return '<b class="c3t" data-g="'+k+'" style="--x:141;--y:'+P[k][1]+';--z:26">'+k+'</b>'}).join('')}
-    else{P=mgPos(it);ord=['R','N'].concat([1,2,3,4,5,6].filter(function(i){return P[i]}).map(String));h+=c3L(it,'man','tag')+'<b class="c3t c3tag" style="--x:61;--y:280;--z:25"></b>'}
+      h+='<span class="c3clip">'+c3L(it,'auto','keys')+'</span>'+ord.map(function(k){return '<b class="c3t c3ak" data-g="'+k+'" style="--x:141;--y:'+(P[k][1]+16)+';--z:26">'+k+'</b>'}).join('')}
+    else{P=mgPos(it);ord=['R','N'].concat([1,2,3,4,5,6].filter(function(i){return P[i]}).map(String));h+=c3L(it,'man','tag')+'<b class="c3t c3tag" style="--x:61;--y:297;--z:25"></b>'}
     h+='<i class="c3sh" style="--x:'+(au?84:130)+';--y:'+(au?152:180)+';--lw:56;--lh:44"></i>'+c3L(it,part,'knob','c3kn');
     var b=c3Stage(W,H,h),kn=b.querySelector('.c3kn'),sh=b.querySelector('.c3sh'),cl=b.querySelector('.c3clip'),tg=b.querySelector('.c3tag'),tx=[].slice.call(b.querySelectorAll('[data-g]')),fr=null;b.__it=it;
     if(!au&&(it.n||6)<6) [].forEach.call([5,6,4,3].filter(function(i){return !P[i]}),function(i){var q=mgPos({n:6})[i],x=nwEl('i','c3cov');x.style.cssText='--x:'+(q[0]-13)+';--y:'+(i%2?84:190)+';--lw:26;--lh:'+(i%2?84:92);b.a.insertBefore(x,b.a.children[1])});
@@ -109,7 +109,7 @@
       // alone it shows what the motor is really asked to do: E-Stop or another control that writes 0 puts it in neutral
       if(!busy()&&c3Alone(it)&&!rt.t[c]&&c3GearV(it,c3Gear(it))) it._g=au?'P':'N';
       var g=c3Gear(it),q=fr||{x:(P[g]||P.N)[0],y:(P[g]||P.N)[1]},ox=au?84:130,oy=au?152:180;c3Mv(kn,q.x-ox,q.y-oy);c3Mv(sh,q.x-ox,q.y-oy);
-      if(tg) c3Txt(tg,g);if(cl&&cl.__g!==g){cl.__g=g;var i=ord.indexOf(g);cl.style.clipPath='inset('+((96+56*i-28)/330*100)+'% 0 '+(100-(96+56*i+28)/330*100)+'% 0)'}
+      if(tg) c3Txt(tg,g);if(cl&&cl.__g!==g){cl.__g=g;var i=ord.indexOf(g);cl.style.clipPath='inset('+((112+56*i-28)/330*100)+'% 0 '+(100-(112+56*i+28)/330*100)+'% 0)'}
       tx.forEach(function(e){c3Tog(e,'on',e.getAttribute('data-g')===g)});
       if(b.__v!==g){b.__v=g;b.setAttribute('aria-valuetext',g)}
       if(hd) c3Txt(hd,g);c3Tog(b,'dis',!!S.estop||plk(it))};
@@ -191,7 +191,7 @@
     var b=nwEl('div','c3dd'),L=[0,1,2].map(function(i){var q=nwEl('div',i?'':'y'),t=nwEl('b'),s=nwEl('small');q.appendChild(t);q.appendChild(s);b.appendChild(q);return [t,s,q]});b.setAttribute('role','status');b.setAttribute('aria-live','off');el.appendChild(b);var m={};
     m.upd=function(){var q=c3Scan().m[c]||{},o=Math.round(S.connected?(rt.o[c]||0):(rt.t[c]||0)*dlF(c)),v=[];
       if(it.v===1){var lt=(C.board||[]).filter(function(x){return x.k==='l'||x.k==='sl'})[0],li=activeIdx().filter(function(i){return isLight(i)}),on=li.some(function(i){return rt.t[i]>0}),r=RAMP[c],left=r?Math.max(0,r.d-(performance.now()-r.t0)/1000):0,sl=q.n?(q.n.rt===undefined?4:q.n.rt)*Math.abs(o)/100:0;
-        v=[[on?'ON':'OFF','Lights'],[(left||sl).toFixed((left||sl)<10&&(left||sl)%1?1:0)+'s',r&&Math.abs(r.to)>Math.abs(r.from)?'Speeds up in':'Slows in']]}
+        v=[[on?'ON':'OFF','Lights'],[(left||sl).toFixed((left||sl)<10&&(left||sl)%1?1:0)+'s',r&&Math.abs(r.to)>Math.abs(r.from)?'Rises in':'Slows in']]}
       else if(q.n) v=[[String(q.n._n||0),'Notch'],[String(Math.abs(o)),'Speed %'],[q.n._r?'R':'F','Way']];
       else{v=[[String(Math.abs(o)),'Speed %']];if(q.g) v.push([c3Gear(q.g),'Gear']);else v.push([o>0?'F':o<0?'R':'N','Way']);if(q.h&&q.h.some(function(h){return h._h})) v.push(['ON','Brake']);else if(q.t) v.push([c3Tc(q.t),'Drive'])}
       L.forEach(function(e,i){var z=v[i];if(e[2].hidden!==!z) e[2].hidden=!z;if(z){c3Txt(e[0],z[0]);c3Txt(e[1],z[1])}})};
@@ -213,7 +213,7 @@
         // the head stays inside the round well: 46 units from the middle at full push
         var x=q[1]/R*46,y=q[2]/R*46,r=kn.classList.contains('rest');hd.classList.toggle('rest',r);c3Mv(hd,x,y);fd.forEach(function(e,i){e.classList.toggle('rest',r);c3Mv(e,x*C3FD[i],y*C3FD[i])})})})}
   function c3Stop(it,b){b.classList.add('c3es');b.innerHTML='<span class="c3a" style="--W:200;--H:200">'+c3StopPic(it)+'</span>';b.__c3=b.querySelector('b')}
-  function c3StopPic(it){return c3L(it,'stop','base')+'<span class="c3kn">'+c3L(it,'stop','head')+'<b class="c3t" style="--x:100;--y:100;--z:27">E-STOP</b></span>'}
+  function c3StopPic(it){return c3L(it,'stop','base')+'<span class="c3kn">'+c3L(it,'stop','head')+'<b class="c3t" style="--x:100;--y:89;--z:27">E-STOP</b></span>'}
 
   // ---- sizes, settings and clean-up ----
   function c3Size(it,L){var k=it.k,s={st:L?[14,17]:null,pd:L?[16,17]:null,j:L?[12,20]:null,d:L?[24,18]:null,e:L?[6,8]:null,mg:L?[8,12]:null,ag:L?[7,12]:null,hk:L?[6,12]:null,tc:L?[8,12]:null,tn:L?[16,22]:null,sl:L?[9,5]:null,dd:L?[16,7]:null}[k];return s||[12,12]}
@@ -266,8 +266,8 @@
     if(k==='j') return S(300,300,c3JoyPic(it));
     if(k==='d') return S(620,300,['base',0,1,2,3,4,5,'head'].map(function(n){n=typeof n==='number'?'fold'+n:n;return M('joy',n)+M('joy',n,320,0)}).join(''));
     if(k==='e') return S(200,200,c3StopPic(it));
-    if(k==='mg') return S(260,336,M('man','base')+M('man','tag')+T('N',61,280,25,'c3tag')+M('man','knob'));
-    if(k==='ag') return S(200,330,M('auto','base')+'<span class="c3clip" style="clip-path:inset('+68/3.3+'% 0 '+206/3.3+'% 0)">'+M('auto','keys')+'</span>'+['P','R','N','D'].map(function(q,i){return T(q,141,96+56*i,26,i?'':'on')}).join('')+M('auto','knob',0,-56));
+    if(k==='mg') return S(260,336,M('man','base')+M('man','tag')+T('N',61,297,25,'c3tag')+M('man','knob'));
+    if(k==='ag') return S(200,330,M('auto','base')+'<span class="c3clip" style="clip-path:inset('+84/3.3+'% 0 '+190/3.3+'% 0)">'+M('auto','keys')+'</span>'+['P','R','N','D'].map(function(q,i){return T(q,141,112+56*i,26,'c3ak'+(i?'':' on'))}).join('')+M('auto','knob',0,-56));
     if(k==='hk') return S(170,320,M('hand','base')+M('hand','handle',0,72));
     if(k==='tc') return S(240,300,M('tcase','base')+M('tcase','dome')+M('tcase','k4H')+TCO.map(function(q){var a=TCA[q]*Math.PI/180;return T(q,120+98*Math.cos(a),122-90*Math.sin(a),19,'c3tl'+(q==='4H'?' on':''))}).join(''));
     if(k==='tn') return S(260,300,M('train','base')+[0,1,2,3,4,5,6,7,8].map(function(i){var a=(132-i*10.5)*Math.PI/180;return T(i,116+130*Math.cos(a),216-130*Math.sin(a),17)}).join('')+M('train','arm')+M('train','ball')+M('train','rev',0,-17));

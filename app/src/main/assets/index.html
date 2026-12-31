@@ -4296,7 +4296,7 @@ html.cab-on:is(.dash,[data-v=drive]):not(#z#z):not(.pge-open) #toast{bottom:auto
 .c3kn,.c3arm,.c3ball,.c3rod,.c3fd{transition:transform .14s ease-out}.c3 span.c3kn:not(.c3l){position:absolute;inset:0}
 .c3.drag .c3kn,.c3.drag .c3sh{transition:none}.c3j .c3kn:not(.rest),.c3j .c3fd:not(.rest){transition:none}
 .c3t{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));transform:translate(-50%,-50%);font:800 calc(var(--z)*var(--u))/1 var(--f-body);color:#e8e8ea;white-space:nowrap;pointer-events:none}
-.c3t[data-g].on,.c3t.on,.c3tag{color:var(--ink,#0b0d11)}.c3tl,.c3tn{color:#c9ced6}.c3tl.on,.c3tn.on{color:var(--on)}
+.c3ak.on,.c3tag{color:var(--ink,#0b0d11)}.c3tl,.c3tn{color:#c9ced6}.c3tl.on,.c3tn.on{color:var(--on)}
 .c3sh{position:absolute;left:calc((var(--x) - var(--lw)/2)*var(--u));top:calc((var(--y) - var(--lh)/2 + 9)*var(--u));width:calc(var(--lw)*var(--u));height:calc(var(--lh)*var(--u));border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.62),transparent);pointer-events:none;transition:transform .14s ease-out}
 .c3lit{opacity:0;transition:opacity .08s}.c3lit.on{opacity:1}
 .c3tk{opacity:0}.c3tk.on,.c3s .c3tk{opacity:1}
@@ -4323,7 +4323,8 @@ html.cab-on:is(.dash,[data-v=drive]):not(#z#z):not(.pge-open) #toast{bottom:auto
 :root:not(#a) .bdw.c3w:not(.editing)>.bdw-h.c3chip .bdw-chip{font-size:12px;margin:0}
 :root:not(#a) .bdw.c3w:not(.editing)>.bdw-h.c3chip>:not(span:first-child){display:none!important}
 .bdw.c3w .stw{height:auto}.bdw.c3w .stk:not(#z){inset:0;filter:none}.bdw.c3w .stk .c3a{pointer-events:none}
-:root.dash .dw.c3w{display:flex;flex-direction:column}:root.dash .dw.c3w>.bd-pads{flex:1 1 auto;min-height:0;display:flex;gap:8px}
+:root.dash .dw.c3w{display:flex;flex-direction:column}:root.dash .dw.c3w>.bd-pads{flex:1 1 0;height:0;min-height:0;display:flex;flex-direction:row;align-items:stretch;gap:8px}:root.dash .dw.c3w>.bd-pads>.c3{flex:1 1 0;width:0;height:auto}
+:root.dash.c3on:not(.cab-on) #boardCard{background:#0d1014 repeating-linear-gradient(45deg,#11151a 0 6px,#0d1014 6px 12px)!important}
 :root:not(.dash) .c3w>.c3,:root:not(.dash) .c3w .bd-pads>.c3{aspect-ratio:var(--W)/var(--H);flex:none}
 :root:not(.dash) .bdw.c3w .stw{aspect-ratio:1;height:auto}
 :root:not(.dash) .c3w>.c3dd{height:82px;flex:none}
