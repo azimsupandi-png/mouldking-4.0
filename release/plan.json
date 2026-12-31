@@ -39,7 +39,7 @@
   {
    "news": "All links, in Drive tools",
    "why": "Two new rows in Drive tools, All links and Second phone, push the rows under them down and make the page 136 px longer",
-   "match": "^SCROLL \\| (drive|cab|models > |tpl > |medit > |d-\\w+ > |m-\\w+ > ).*\\| \\['html\\S* 0,\\d+'\\] now \\['html\\S* 0,\\d+'\\]"
+   "match": "^SCROLL \\| (drive|cab|estop|models > |tpl > |medit > |d-\\w+ > |m-\\w+ > ).*\\| \\['html\\S* 0,\\d+'\\] now \\['html\\S* 0,\\d+'\\]"
   },
   {
    "news": "All links, in Drive tools",
@@ -95,6 +95,16 @@
    "news": "All links, in Drive tools",
    "why": "An empty board leaves the first screen of Drive to Drive tools, so the two new rows are seen there at once",
    "match": "^(LOOK|TAP|SCROLL) \\| (models > button\\.v2-mmain\\[Truck1 hub[^|]*|tpl > button\\.btn\\[Empty board[^|]*) \\|"
+  },
+  {
+   "news": "Share a model in three ways",
+   "why": "Hub addresses no longer go along with a shared model: the words on the code's sheet say so, and the code itself holds less",
+   "match": "^(LOOK|TAP) \\| medit > #mQr\\[Share as a code\\] \\|"
+  },
+  {
+   "news": "All links, in Drive tools",
+   "why": "Drive opened from the tab bar, 136 px longer by the two new rows",
+   "match": "^SCROLL \\| [\\w-]+ > button\\[Drive\\] \\| \\['html\\S* 0,\\d+'\\] now \\['html\\S* 0,\\d+'\\]"
   }
  ],
  "retired": [
