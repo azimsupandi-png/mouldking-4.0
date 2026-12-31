@@ -1721,8 +1721,8 @@ async def pro386(b, w, h, font=0, anim='on'):
     # both sliders: the grip in the middle at rest, in the slot at full power, and as much panel above the slot as below it
     g = await pg.evaluate("[0,1].map(i=>{var A=__x3.cab(),r=document.querySelector('img.cab-v'+i).getBoundingClientRect(),x=document.querySelector('.cab-x').getBoundingClientRect(),T=x.top+A.dy;return (r.top+r.height/2-T)/A.k-A.D.lv[i][1]})"); check('386 the grips rest in the middle of their slots' + at, all(abs(v) < .3 for v in g), g)
     await pg.wait_for_timeout(300); await touch('touchStart', {1: S0[:2]}); await touch('touchMove', {1: (S0[0], S0[1] - 20)}); await touch('touchStart', {1: (S0[0], S0[1] - 20), 2: R[:2]}); await touch('touchMove', {1: (S0[0], S0[1] - 45), 2: (R[0] + 20, R[1] - 25)}); o = await pg.evaluate(OUT376); check('386 a slider and a stick at the same time' + at, o[0] > 25 and o[3] > 5 and o[4] > 5 and not o[1] and not o[2] and not o[5], o)
-    await pg.evaluate("document.querySelector('.cab-e .dw-es').click()"); await pg.wait_for_timeout(500); check('386 E-Stop: every port at 0, the button says so and ALARM is lit' + at, await pg.evaluate("__t.S.estop&&" + OUT376 + ".every(v=>!v)&&document.querySelector('.cab-est').textContent==='RELEASE'&&[...document.querySelectorAll('.pr-lp')].map(e=>+e.classList.contains('on')).join('')==='001'")); await touch('touchEnd')
-    bn = await M('#esBanner'); check('386 the E-Stop note lies on the screen, clear of the controls' + at, bn[2] > 60 and all(abs(bn[0] - c[0]) > (bn[2] + c[2]) / 2 - 24 or abs(bn[1] - c[1]) > (bn[3] + c[3]) / 2 - 24 for c in (L, R, S0, S1, ES)), [bn, L, ES]); await touch('touchStart', {1: ES[:2]}); await touch('touchEnd', wait=500); check('386 a tap on the red button releases it, READY is lit' + at, await pg.evaluate("!__t.S.estop&&[...document.querySelectorAll('.pr-lp')].map(e=>+e.classList.contains('on')).join('')==='100'"))
+    await pg.evaluate("document.querySelector('.cab-e .dw-es').click()"); await pg.wait_for_timeout(500); check('386 E-Stop: every port at 0, the button is down and ALARM is lit' + at, await pg.evaluate("__t.S.estop&&" + OUT376 + ".every(v=>!v)&&document.querySelector('.pr-es').classList.contains('on')&&[...document.querySelectorAll('.pr-lp')].map(e=>+e.classList.contains('on')).join('')==='001'")); await touch('touchEnd')
+    await touch('touchStart', {1: ES[:2]}); await touch('touchEnd', wait=500); check('386 a tap on the red button releases it, READY is lit' + at, await pg.evaluate("!__t.S.estop&&[...document.querySelectorAll('.pr-lp')].map(e=>+e.classList.contains('on')).join('')==='100'"))
     r = await pg.evaluate("""l=>{var o=[],B=[];(l?['#dbLock','#dbRec','#dbMore']:['#bdLock','#dRec']).concat('.cab-e .dw-es','#v2Pill','.cab-hot:not(.pr-hot)','.pr-hot','.cab-s0 .bdv','.cab-s1 .bdv').forEach(s=>{var e=document.querySelector(s),q=e.getBoundingClientRect(),t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
         if(!t||!(e.contains(t)||t===e)) o.push(s+' is covered by '+(t&&(t.id||t.className)));if(q.left<-1||q.right>innerWidth+1||q.top<-1||q.bottom>innerHeight+1&&!/cab-s/.test(s)) o.push(s+' is cut '+[q.left,q.top,q.right,q.bottom].map(Math.round));if(s!=='#v2Pill'&&(q.width<(innerWidth<750&&l?37:43.5)||q.height<43.5)) o.push(s+' is small '+q.width+'x'+q.height);B.push([s,q])});
         for(var i=0;i<B.length;i++) for(var j=0;j<i;j++){var a=B[i][1],c=B[j][1],x=Math.min(a.right,c.right)-Math.max(a.left,c.left),y=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(x>4&&y>4) o.push(B[i][0]+' lies on '+B[j][0]+' '+Math.round(x)+'x'+Math.round(y))}
@@ -1841,21 +1841,87 @@ async def t_b387_slider(b):
         t = await pg.evaluate("(()=>{var o=[],l=[...document.querySelectorAll('.pr-pc.on :is(.pr-t,.pr-n)')].filter(e=>e.textContent).map(e=>[e.textContent,e.getBoundingClientRect()]);l.forEach((a,i)=>{if(/\u2026/.test(a[0])) o.push('cut: '+a[0]);l.slice(0,i).forEach(c=>{if(Math.min(a[1].right,c[1].right)-Math.max(a[1].left,c[1].left)>.5&&Math.min(a[1].bottom,c[1].bottom)-Math.max(a[1].top,c[1].top)>4) o.push(a[0]+' on '+c[0])})});return [l.map(a=>a[0]),o]})()"); check('387 the names under the meters are whole and apart' + at, t[0] and not t[1], t)
         await touch('touchEnd', wait=500); check('387 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 async def t_b387_tracks(b):
-    """"Ketika stick excavator track di tolak ke kanan @ kiri, track perlu berpusing ke kanan@kiri juga. Body stay, track berpusing": in Pro yellow only; the yellow cab stays as it was."""
+    """"Ketika stick excavator track di tolak ke kanan @ kiri, track perlu berpusing ke kanan@kiri juga. Body stay, track berpusing", and for the yellow cab, on 387: "Ya buat juga di kabin kuning"."""
     for v in ('p', 'y'):
         ctx, pg, touch = await opened376(b, 805, 360, AZ385, cab=v, names=NM377); await pg.evaluate("__x3.again({force:1,fix:1,nd:1})"); await pg.wait_for_function("!!document.querySelector('.cab-3d')", timeout=60000); await pg.wait_for_timeout(500); c = (await pg.evaluate(MID376 + "('.cab-p0')"))[:2]
         # the angle that the undercarriage, a wheel and the body are drawn at, seen from above, in degrees
         A = "(()=>{var P=__x3.pose(),l=__x3.list(P),f=(n,i)=>{var m=l.filter(e=>e[0]===n)[0][1];return Math.atan2(m[i+1],m[i])*57.2958};return {base:f('base',0),shoe:f('shoe',0),upper:f('upper',0),away:!!document.querySelector('.cab-rst')&&!document.querySelector('.cab-rst').hidden}})()"; r = await pg.evaluate(A); check('387 %s: at rest the tracks point the way of the body' % v, abs(r['base']) < .1 and abs(r['upper']) < .1, r)
         for n, dx, sg in (('right', 34, -1), ('left', -34, 1)):
             await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0] + dx, c[1])}, 700); q = await pg.evaluate(A); await touch('touchEnd', wait=900); u = await pg.evaluate(A)
-            if v == 'p':
-                check('387 stick to the %s: the tracks turn %s' % (n, n), q['base'] * sg > 3 and abs(q['base'] - q['shoe']) < .01, q); check('387 stick to the %s: the body stays' % n, abs(q['upper']) < .1 and abs(u['upper']) < .1, [q, u])
-                check('387 the round button is there', u['away'], u); await pg.evaluate("document.querySelector('.cab-rst').click()"); await pg.wait_for_timeout(2500); u = await pg.evaluate(A); check('387 the round button puts the tracks back', abs(u['base']) < .3, u)
-            else: check('387 yellow cab: the machine stays as it was, stick to the %s' % n, abs(q['base']) < .01 and abs(q['upper']) < .01, q)
-        if v == 'p':
-            await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0], c[1] - 34)}, 600); q = await pg.evaluate(A); await touch('touchEnd', wait=300); check('387 straight on: nothing turns', abs(q['base']) < .3, q)
-            k = await pg.evaluate("(()=>{var L=__x3.lim,n=0,bad=0,P=__x3.pose();for(var h=-3.1;h<3.1;h+=.2) for(var s=-3;s<3;s+=.5){n++;if(Math.abs(__x3.hit(0,0,0,s+h)-__x3.hit(0,0,0,s+h+2*Math.PI))>1e-6) bad++}return [n,bad]})()"); check('387 the bucket minds the tracks at every angle between them', k[0] > 100 and not k[1], k)
+            check('387 stick to the %s: the tracks turn %s' % (n, n), q['base'] * sg > 3 and abs(q['base'] - q['shoe']) < .01, q); check('387 stick to the %s: the body stays' % n, abs(q['upper']) < .1 and abs(u['upper']) < .1, [q, u])
+            check('387 the round button is there', u['away'], u); await pg.evaluate("document.querySelector('.cab-rst').click()"); await pg.wait_for_timeout(2500); u = await pg.evaluate(A); check('387 the round button puts the tracks back', abs(u['base']) < .3, u)
+        await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0], c[1] - 34)}, 600); q = await pg.evaluate(A); await touch('touchEnd', wait=300); check('387 straight on: nothing turns', abs(q['base']) < .3, q)
+        k = await pg.evaluate("(()=>{var L=__x3.lim,n=0,bad=0,P=__x3.pose();for(var h=-3.1;h<3.1;h+=.2) for(var s=-3;s<3;s+=.5){n++;if(Math.abs(__x3.hit(0,0,0,s+h)-__x3.hit(0,0,0,s+h+2*Math.PI))>1e-6) bad++}return [n,bad]})()"); check('387 the bucket minds the tracks at every angle between them', k[0] > 100 and not k[1], k)
         check('387 no page errors ' + v, not pg.errors, pg.errors[:3]); await ctx.close()
+
+# ---- build 388, his words on 387 with a marked photo ----
+async def t_b388_stop(b):
+    """"Photo1, buang release & kotak e-stop": in Pro yellow neither the word nor the red box is there while E-Stop is on. It must still be plain that all is stopped, and a tap on the red button must release it, also when Volume Up set it. The yellow cab and other pages keep the box."""
+    V = "(()=>{var e=document.querySelector('#esBanner'),q=e.getBoundingClientRect(),c=getComputedStyle(e);return !e.hidden&&q.width>0&&+c.opacity>.1&&c.visibility!=='hidden'})()"
+    for w, h, an in ((805, 360, 'on'), (360, 805, 'off'), (310, 690, 'on')):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, anim=an); at = ' (%dx%d, animations %s)' % (w, h, an); E = (await pg.evaluate(MID376 + "('.cab-e .dw-es')"))[:2]; L = (await pg.evaluate(MID376 + "('.cab-p0')"))[:2]
+        for how, on in (('Volume Up', "window.mk6VolUp()"), ('a gamepad', "window.mk6VolUp('Gamepad')"), ('the red button', None)):
+            if on: await pg.evaluate(on)
+            else: await touch('touchStart', {1: E}); await touch('touchEnd')
+            await pg.wait_for_timeout(500); q = await pg.evaluate("[__t.S.estop," + V + ",+getComputedStyle(document.querySelector('.cab-est b')).opacity,document.querySelector('.pr-es').classList.contains('on'),+getComputedStyle(document.querySelector('.pr-er')).opacity>.15,document.querySelector('.pr-lp[data-l=ALARM]').classList.contains('on')]")
+            check('388 stopped by %s: no box, no word RELEASE; the button is down, its ring and ALARM are lit%s' % (how, at), q == [True, False, 0, True, True, True], q)
+            t = await pg.evaluate("(()=>{var q=document.querySelector('.cab-cam').getBoundingClientRect(),e=document.elementFromPoint(q.left+q.width/2,q.top+q.height*.3);return e&&e.id})()"); check('388 nothing unseen lies over the screen' + at, t != 'esBanner', t)
+            await touch('touchStart', {1: L}); await touch('touchMove', {1: (L[0], L[1] - 34)}, 300); o = await pg.evaluate("[" + OUT376 + ".every(v=>!v),document.querySelectorAll('.pr-ar.on').length]"); await touch('touchEnd', wait=300); check('388 a stick pushed while stopped drives nothing, and its arrows stay white' + at, o == [True, 0], o)
+            await touch('touchStart', {1: E}); await touch('touchEnd', wait=500); q = await pg.evaluate("[__t.S.estop,document.querySelector('.pr-es').classList.contains('on')]"); check('388 a tap on the red button releases it after %s%s' % (how, at), q == [False, False], q)
+        await pg.evaluate("window.mk6VolUp()"); await pg.evaluate("window.mk6VolUp()"); q = await pg.evaluate("[__t.S.estop,document.querySelector('#toast').textContent]"); check('388 a second Volume Up releases nothing and names the red button' + at, q[0] and 'red button' in q[1], q)
+        check('388 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    ctx, pg, touch = await opened376(b, 805, 360, AZ385, cab='y', names=NM377); await pg.evaluate("window.mk6VolUp()"); await pg.wait_for_timeout(500); check('388 the yellow cab keeps its box', await pg.evaluate(V)); await ctx.close()
+async def t_b388_arrows(b):
+    """"Buang lengkung kuning & gantikan anak panah putih dengan warna kuning glow apabila joystick aktif"."""
+    for w, h, an in ((805, 360, 'on'), (360, 805, 'off')):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, anim=an); at = ' (%dx%d, animations %s)' % (w, h, an); c = [(await pg.evaluate(MID376 + "('.cab-p%d')" % i))[:2] for i in (0, 1)]; await pg.wait_for_timeout(300)
+        A = "[...document.querySelectorAll('.pr-ar')].map(e=>[+(+getComputedStyle(e).opacity).toFixed(2),Object.fromEntries([...e.querySelectorAll('[data-a]')].map((g,i)=>[g.dataset.a+(g.classList.contains('pr-ac')?'c':''),+g.firstChild.style.opacity]))])"
+        q = await pg.evaluate(A); check('388 at rest the arrows are white' + at, len(q) == 2 and all(v[0] == 0 for v in q), q); check('388 the yellow arc is gone' + at, await pg.evaluate("!document.querySelector('.cab-x :is(.cab-g0,.cab-g1),.cab-x img[src*=beam]')"))
+        for i in (0, 1):
+            for n, x, y, top in (('up', 0, -1, 'u'), ('right', 1, 0, 'r'), ('down', 0, 1, 'd'), ('left', -1, 0, 'l'), ('up and right', .7, -.7, 'ur')):
+                await touch('touchStart', {1: c[i]}); await touch('touchMove', {1: (c[i][0] + 30 * x, c[i][1] + 30 * y)}, 450); q = await pg.evaluate(A); await touch('touchEnd', wait=500); u = await pg.evaluate(A); g = q[i][1] if len(q) == 2 else {}
+                check('388 stick %d pushed %s: its arrows are yellow, the ones it goes to glow most, the other stick stays white%s' % (i, n, at), len(q) == 2 and q[i][0] > .95 and q[1 - i][0] == 0 and len(g) == 6 and all((v >= .55) == (k[0] in top) for k, v in g.items()), q); check('388 let go: white again' + at, len(u) == 2 and u[i][0] < .05, u)
+        # each lit arrow lies on the white one that is in the picture
+        d = await pg.evaluate("(()=>{var A=__x3.cab(),x=document.querySelector('.cab-x').getBoundingClientRect(),D=A.D;return [...document.querySelectorAll('.pr-ar')].map((e,i)=>[...e.querySelectorAll('[data-a]:not(.pr-ac)')].map(g=>{var q=g.lastChild.getBoundingClientRect(),X=x.left+(A.w-D.W*A.k)/2+D.stk[i][0]*A.k,Y=x.top+A.dy+D.stk[i][1]*A.k;return Math.hypot(q.left+q.width/2-X,q.top+q.height/2-Y)/A.k/D.Ri}))})()"); check('388 the lit arrows lie on the white ones' + at, len(d) == 2 and all(.80 < v < .87 for l in d for v in l), d)
+        check('388 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b388_keys(b):
+    """"Masukkan animasi pada 5 butang": each key goes down under the finger, its icon moves, a ring runs out; it comes back. With Animations Off it only goes down. The dot of Record keeps beating while it records."""
+    for w, h, an in ((805, 360, 'on'), (360, 805, 'on'), (805, 360, 'off')):
+        l = w > h; ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, anim=an); at = ' (%dx%d, animations %s)' % (w, h, an); await pg.wait_for_timeout(300)
+        S = "k=>{var e=document.querySelector('.pr-ky[data-key='+k+']');if(!e||!e.querySelector('.pr-kb')) return null;return [new DOMMatrix(getComputedStyle(e.querySelector('.pr-kb')).transform).a,e.getAnimations({subtree:true}).filter(a=>a.animationName).length]}"
+        for k, s in (('lock', '#dbLock' if l else '#bdLock'), ('rec', '#dbRec' if l else '#dRec'), ('cam', '.cab-hot:not(.pr-hot):not(.cab-rst)'), ('prog', '.pr-hot')) + ((('more', '#dbMore'),) if l else ()):
+            c = (await pg.evaluate(MID376 + '(' + json.dumps(s) + ')'))[:2]; r = await pg.evaluate(S, k); await touch('touchStart', {1: c}, 0); await pg.wait_for_timeout(120); d = await pg.evaluate(S, k); await touch('touchCancel', wait=900); u = await pg.evaluate(S, k)
+            check('388 %s goes down under the finger%s%s' % (k, ' and moves' if an == 'on' else ', without movement', at), r and d and r == [1, 0] and d[0] < .93 and (d[1] >= 2 if an == 'on' else d[1] == 0), [r, d]); check('388 %s is back after it%s' % (k, at), u and abs(u[0] - 1) < .01 and u[1] == 0, u)
+        check('388 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b388_slider(b):
+    """"Buatkan slider lebih realistik", and before it "Realistic Dari segi gerakan bola ... supaya semua widget nampak hidup": the slider of Pro yellow is a lever in a rubber boot. The parts follow the finger each its own share, so it leans; at rest all are in the middle, and it goes the whole way."""
+    for w, h, an in ((805, 360, 'on'), (360, 805, 'off'), (310, 690, 'on')):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, anim=an); at = ' (%dx%d, animations %s)' % (w, h, an); await pg.wait_for_timeout(300)
+        G = "i=>{var A=__x3.cab(),x=document.querySelector('.cab-x').getBoundingClientRect(),c=A.D.lv[i];return [...document.querySelectorAll('img.cab-v'+i)].map(e=>{var r=e.getBoundingClientRect();return e.naturalWidth?[+((r.left+r.width/2-x.left-(A.w-A.D.W*A.k)/2)/A.k-c[0]).toFixed(2),+((c[1]-(r.top+r.height/2-x.top-A.dy)/A.k)/(A.D.lh/2)).toFixed(3)]:null})}"
+        ok = await pg.evaluate("[...document.querySelectorAll('.cab-x img')].every(e=>e.naturalWidth>0)&&document.querySelectorAll('.pr-sp').length"); check('388 each slider stands on its own panel, and every picture is there' + at, ok == 2, ok)
+        for i in (0, 1):
+            c = (await pg.evaluate(MID376 + "('.cab-s%d .bdv')" % i))[:2]; r = await pg.evaluate(G, i); check('388 slider %d rests in the middle, all its parts' % i + at, len(r) >= 5 and all(v and abs(v[0]) < .5 and abs(v[1]) < .01 for v in r), r)
+            for sg in (1, -1):
+                await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0], c[1] - sg * 25)}, 60); await touch('touchMove', {1: (c[0], c[1] - sg * 150)}, 700); q = await pg.evaluate(G, i); y = [v[1] * sg for v in q]
+                check('388 slider %d %s: the pad goes the whole way, the boot stays behind in order%s' % (i, 'up' if sg > 0 else 'down', at), len(y) >= 5 and abs(y[-1] - 1) < .02 and y == sorted(y) and y[-1] - y[0] > .1, q); await touch('touchEnd', wait=900); u = await pg.evaluate(G, i); check('388 slider %d let go: back in the middle%s' % (i, at), all(abs(v[1]) < .01 for v in u), u)
+        check('388 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b388_logo(b):
+    """"Tampal logo di belakang Dan sisi excavator. Buang tulisan mk6 hitam Dari excavator": the machine of Pro yellow carries the light grey logo with its yellow slash on the back and on both sides, never mirrored, and no black letters on the boom or the door."""
+    import base64, struct
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app/src/main/assets/vendor/exc3d-p.js'), encoding='utf-8').read(); d = json.loads(t[t.index('{'):t.rindex('}') + 1]); raw = base64.b64decode(d['b'])
+    def part(n):
+        p = d['p'][n]; o = []
+        for i in range(p['v'], p['v'] + p['n']): x, y, z, m, ao, a, b_, c, _ = struct.unpack_from('<hhhBBbbbb', raw, i * 12); o.append((x / 32767 * p['s'], y / 32767 * p['s'], z / 32767 * p['s'], m, a, b_, c))
+        return o
+    U = part('upperd')
+    # which way is right for someone who looks at that face
+    for n, on, right in (('right side', lambda v: v[1] < -1.2 and v[5] < -100, lambda v: v[0]), ('left side', lambda v: v[1] > 1.2 and v[5] > 100, lambda v: -v[0]), ('back', lambda v: v[0] < -2.3 and v[4] < -100, lambda v: -v[1])):
+        g = [v for v in U if v[3] == 10 and on(v)]; check('388 the logo is on the ' + n, len(g) > 60, len(g))
+        if not g: continue
+        x0, x1 = min(map(right, g)), max(map(right, g)); z0, z1 = min(v[2] for v in g), max(v[2] for v in g); check('388 the logo on the %s is large' % n, x1 - x0 > 1.2 and z1 - z0 > .25, [x0, x1, z0, z1])
+        s = [v for v in U if v[3] == 0 and on(v) and x0 < right(v) < x1 and z0 - .02 < v[2] < z1 + .12 and abs(v[1] if n == 'back' else v[0] + .81) < .5]; a, c = min(s, key=lambda v: v[2]), max(s, key=lambda v: v[2]); check('388 its slash rises to the right on the %s: not mirrored' % n, right(c) - right(a) > .2, [a, c])
+    flat = [v for n in ('boom', 'boomd') for v in part(n) if v[3] == 2 and abs(v[5]) > 120 and 2.6 < v[0] < 3.4 and abs(v[1]) < .232]; check('388 no black letters on the boom', len(flat) < 60, len(flat)); dr = [v for v in part('upper') if v[3] == 2 and v[5] < -120 and -.80 < v[0] < -.15 and 1.45 < v[2] < 1.75]; check('388 no black letters on the door', len(dr) < 20, len(dr))
 
 async def t_b386_pick(b):
     """Model settings > Board look has three looks; Cards stays the start; each is kept; the one word that says which is on is right."""

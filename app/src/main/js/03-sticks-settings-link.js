@@ -1012,7 +1012,7 @@
   // The on-screen E-Stop button is gone: Volume Up turns E-Stop on (MainActivity sends the key here),
   // and only a tap on the red banner releases it, so a second panic press never restarts the motors.
   window.mk6Awake=function(){awake(!!S.connected)};
-  window.mk6VolUp=function(w){if(!S.estop) setEstop(true,w||'Volume Up');else toast('E-Stop is on. Tap the red banner to release it.')};
+  window.mk6VolUp=function(w){if(!S.estop) setEstop(true,w||'Volume Up');else toast('E-Stop is on. Tap the red '+(document.documentElement.classList.contains('cab-pro')?'button':'banner')+' to release it.')};
   banner.setAttribute('tabindex','0');
   banner.addEventListener('click',function(){if(S.estop){setEstop(false);feedback('ok')}});
   banner.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&S.estop){e.preventDefault();setEstop(false)}});

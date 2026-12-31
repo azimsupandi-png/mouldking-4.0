@@ -203,13 +203,16 @@
     if(!A.lim) A.lim=A.kn.map(function(q){return q.p&&q.p.jp.offsetWidth?Math.max(8,(q.p.jp.offsetWidth-q.p.kn.offsetWidth*.6)/2-7):0});if(A.lim.some(function(v){return !v})) A.lim=null;
     A.kn.forEach(function(q,i){var s=q.p?q.p.kn.style.transform:'';if(s!==q.s&&A.lim){q.s=s;var m=/translate\(\s*(-?[\d.e-]+)(?:px)?(?:\s*,\s*(-?[\d.e-]+)(?:px)?)?/.exec(s||''),X=m?+m[1]:0,Y=m?+(m[2]||0):0,h=Math.hypot(X,Y),l=A.lim[i];if(h>l){X*=l/h;Y*=l/h}q.tx=X/l||0;q.ty=Y/l||0}
       var held=q.p&&q.p.busy(),e=still||held?1:.4;q.x+=(q.tx-q.x)*e;q.y+=(q.ty-q.y)*e;if(Math.abs(q.tx-q.x)+Math.abs(q.ty-q.y)<.004){q.x=q.tx;q.y=q.ty}
-      var key=q.x.toFixed(3)+','+q.y.toFixed(3);if(key===q.k) return;q.k=key;var tl='';if(A.K.pro){var pl=Math.min(1,Math.hypot(q.x,q.y)),pa=(Math.atan2(q.y,q.x)*180/Math.PI).toFixed(1);if(pl>.01) tl=' rotate('+pa+'deg) scaleX('+Math.sqrt(1-.2116*pl*pl).toFixed(3)+') rotate('+-pa+'deg)';if(!prBall(A,i,q.x,q.y)) q.k=null}
+      var key=q.x.toFixed(3)+','+q.y.toFixed(3)+(A.K.pro&&S.estop?'s':'');if(key===q.k) return;q.k=key;var tl='';if(A.K.pro){var pl=Math.min(1,Math.hypot(q.x,q.y)),pa=(Math.atan2(q.y,q.x)*180/Math.PI).toFixed(1);if(pl>.01) tl=' rotate('+pa+'deg) scaleX('+Math.sqrt(1-.2116*pl*pl).toFixed(3)+') rotate('+-pa+'deg)';if(!prBall(A,i,q.x,q.y)) q.k=null}
       q.e.forEach(function(z){cabTf(z[0],'translate('+(q.x*z[1]*A.rx).toFixed(2)+'px,'+(q.y*z[1]*A.ry).toFixed(2)+'px)'+tl)});
+      if(A.K.pro){prGlow(A,i,q.x,q.y);return}
       var m2=Math.min(1,Math.hypot(q.x,q.y)),an=Math.atan2(q.y,q.x)*180/Math.PI,CI=2*Math.PI*92,len=CI*(.07+.15*m2),on=m2>.04?1:0;if(on!==q.o){q.o=on;q.l.style.opacity=on}
-      if(A.K.pro){if(on){q.l.style.opacity=Math.min(1,.35+m2*.75).toFixed(2);cabTf(q.l,'rotate('+(an+90).toFixed(1)+'deg)')}return}
       // the light turns as one picture; it is drawn again only when it gets longer or shorter
       if(on){len=CI*Math.round(len/CI*50)/50;cabTf(q.l,'rotate('+(an-len/CI*180).toFixed(1)+'deg)');if(len!==q.len){q.len=len;q.c2.forEach(function(c){c.setAttribute('stroke-dasharray',len.toFixed(1)+' '+CI.toFixed(1))})}}});
-    A.vl.forEach(function(q){var r=q.w.rng,v=r?+r.value/100:0,e=still||q.w.drag?1:.5;q.c+=(v-q.c)*e;if(Math.abs(v-q.c)<.004) q.c=v;var s='translateY('+(-q.c*A.tr).toFixed(1)+'px)';q.e.forEach(function(x){cabTf(x,s)})});
+    A.vl.forEach(function(q){var r=q.w.rng,v=r?+r.value/100:0,e=still||q.w.drag?1:.5;q.c+=(v-q.c)*e;if(Math.abs(v-q.c)<.004) q.c=v;
+      // a part with data-f goes only that share of the way and comes a moment later: a lever that leans in its boot
+      q.b=q.b===undefined||still?q.c:q.b+(q.c-q.b)*.28;if(Math.abs(q.c-q.b)<.003) q.b=q.c;
+      q.e.forEach(function(x){var f=+(x.getAttribute('data-f')||1);cabTf(x,'translateY('+(-(q.c*f+(q.b-q.c)*(1-f)*2.4)*A.tr).toFixed(1)+'px)')})});
     // the meters are drawn 30 times a second: the eye sees no difference and the phone does half the work
     if(still||(A.odd=!A.odd)) A.mt.forEach(function(m){m.run(t,now,still)});
     A.ks.forEach(function(q){if(q[0]&&q[1]) cabCls(q[0],'on',q[1].getAttribute('aria-pressed')==='true')});

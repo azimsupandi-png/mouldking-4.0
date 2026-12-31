@@ -12,16 +12,15 @@
   // how deep the bucket or arm is in the floor, the body or a track: a move that makes it deeper stops there
   function x3Hit(b,a,k,s){var f=x3Fk(b,a,k),d=0,c=Math.cos(s),q=Math.sin(s);[[4.18,.3],[4.6,.4],[5.2,.36],[5.62,.6],[5.78,1.1],[4.9,1.1]].map(f.K).concat([f.at,f.A([5.0,2.4])]).forEach(function(p){
     d=Math.max(d,.04-p[1]);if(p[1]<3.1) d=Math.max(d,Math.min(1.75-p[0],3.1-p[1]));if(p[1]<1.05){var x=p[0]*c,y=-p[0]*q,ax=2.65-Math.abs(x),ay=2.05-Math.abs(y);if(ax>0&&ay>0) d=Math.max(d,Math.min(ax,ay,1.05-p[1]))}});return d}
-  // build 387 ("Body stay, track berpusing"): with yw set (Pro yellow) the tracks turn on the ground, by h, and the body keeps the way it looks; without it the floor turns under the machine
-  function x3Yaw(P){return P.yw?P.h:0}
+  // build 387 ("Body stay, track berpusing"), in the yellow cab too since 388 ("Ya buat juga di kabin kuning"): the tracks turn on the ground, by h, and the body keeps the way it looks
   function x3Step(P,v,dt){var mv=false,e=1-Math.exp(-dt/.11);['l','r','s','b','a','k'].forEach(function(n){var t=v[n]||0,u=P.v[n]||0;u+=(t-u)*e;if(Math.abs(t-u)<.6) u=t;P.v[n]=u;if(u) mv=true});var q=P.v;
-    if(P.home){var g=1-Math.exp(-dt/.16),far=0;P.s=((P.s+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;P.h=((P.h+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;['b','a','k','s'].concat(P.yw?['h']:[]).forEach(function(n){P[n]-=P[n]*g;far=Math.max(far,Math.abs(P[n])*(n==='s'||n==='h'?57:1))});if(far<.05){P.b=P.a=P.k=P.s=0;if(P.yw) P.h=0;P.home=0}mv=true}
+    if(P.home){var g=1-Math.exp(-dt/.16),far=0;P.s=((P.s+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;P.h=((P.h+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;['b','a','k','s','h'].forEach(function(n){P[n]-=P[n]*g;far=Math.max(far,Math.abs(P[n])*(n==='s'||n==='h'?57:1))});if(far<.05){P.b=P.a=P.k=P.s=P.h=0;P.home=0}mv=true}
     if(!mv) return false;
-    var yw=x3Yaw(P),d0=x3Hit(P.b,P.a,P.k,P.s+yw);['b','a','k'].forEach(function(n){if(!q[n]) return;var o=P[n],w=Math.max(X3L[n][0],Math.min(X3L[n][1],o+q[n]/100*X3SP[n]*dt)),z={b:P.b,a:P.a,k:P.k};z[n]=w;var d=x3Hit(z.b,z.a,z.k,P.s+yw);if(d>d0+1e-5&&d>0) return;d0=d;P[n]=w});
+    var yw=P.h,d0=x3Hit(P.b,P.a,P.k,P.s+yw);['b','a','k'].forEach(function(n){if(!q[n]) return;var o=P[n],w=Math.max(X3L[n][0],Math.min(X3L[n][1],o+q[n]/100*X3SP[n]*dt)),z={b:P.b,a:P.a,k:P.k};z[n]=w;var d=x3Hit(z.b,z.a,z.k,P.s+yw);if(d>d0+1e-5&&d>0) return;d0=d;P[n]=w});
     if(q.s){var s=P.s+q.s/100*X3SP.sw*X3D*dt,d2=x3Hit(P.b,P.a,P.k,s+yw);if(!(d2>d0+1e-5&&d2>0)) P.s=s}
     var L=q.l/100*X3SP.tr,R=q.r/100*X3SP.tr,m=(L+R)/2*dt;P.l+=L*dt;P.r+=R*dt;P.h+=(R-L)/2.56*dt;P.x+=m*Math.cos(P.h);P.y+=m*Math.sin(P.h);
     var W=11.2;P.x-=Math.floor(P.x/W)*W;P.y-=Math.floor(P.y/W)*W;return true}
-  function x3Away(P){return P.yw&&Math.abs(Math.sin(P.h/2))>.004||Math.abs(P.b)>.3||Math.abs(P.a)>.3||Math.abs(P.k)>.3||Math.abs(Math.sin(P.s/2))>.004}
+  function x3Away(P){return Math.abs(Math.sin(P.h/2))>.004||Math.abs(P.b)>.3||Math.abs(P.a)>.3||Math.abs(P.k)>.3||Math.abs(Math.sin(P.s/2))>.004}
   // ---- 4 x 4 matrices, column by column
   function m4(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++) for(var r=0;r<4;r++) o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
   function m4t(x,y,z){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1])}
@@ -38,7 +37,7 @@
   // the light of the studio: four soft boxes as in the still picture, each with its size, and the room
   var X3LT='const vec3 LC[4]=vec3[4](vec3(-1.,-6.,9.),vec3(9.,-5.,3.),vec3(-8.,3.,5.),vec3(3.,8.,6.));const vec2 LH[4]=vec2[4](vec2(3.5,1.5),vec2(1.,3.),vec2(1.,3.),vec2(4.5,1.));const vec3 LE[4]=vec3[4](vec3(1500.,1440.,1350.),vec3(525.,602.,700.),vec3(1300.,975.,650.),vec3(1050.,1275.,1500.));const vec3 TG=vec3(1.5,0.,2.1);\n'+
     'vec3 sky(vec3 r){float h=r.z*.5+.5;return mix(vec3(.07,.075,.08),vec3(.34,.40,.48),smoothstep(.3,.95,h))+vec3(.34,.38,.42)*exp(-abs(r.z-.08)*7.);}\n';
-  var X3FS='#version 300 es\nprecision highp float;precision highp sampler2DShadow;precision highp int;in vec3 w,N,lp;flat in int m;in float ao;out vec4 o;uniform vec3 E;uniform mat4 S;uniform sampler2DShadow D;uniform float lit,fd,bk;uniform vec4 T[20];\n'+X3LT+
+  var X3FS='#version 300 es\nprecision highp float;precision highp sampler2DShadow;precision highp int;in vec3 w,N,lp;flat in int m;in float ao;out vec4 o;uniform vec3 E;uniform mat4 S;uniform sampler2DShadow D;uniform float lit,fd,bk;uniform vec4 T[22];\n'+X3LT+
     'float sh(vec3 p,vec3 n){vec4 q=S*vec4(p+n*.075,1.);vec3 c=q.xyz*.5+.5;c.z-=.0016;if(any(lessThan(c.xy,vec2(0.)))||any(greaterThan(c.xy,vec2(1.)))) return 1.;float a=0.,e=1./float(textureSize(D,0).x);for(int i=0;i<9;i++){vec2 k=vec2(float(i%3)-1.,float(i/3)-1.)*1.7*e;a+=texture(D,vec3(c.xy+k,c.z));}return a/9.;}\n'+
     'vec3 box(vec3 p,vec3 r,float ro){vec3 s=vec3(0.);for(int i=0;i<4;i++){vec3 z=normalize(TG-LC[i]),x=normalize(cross(z,vec3(0.,0.,1.))),y=cross(x,z);float d=dot(r,-z);if(d<.02) continue;vec3 q=p+r*(dot(LC[i]-p,-z)/d)-LC[i];float g=dot(LC[i]-p,-z)/d;if(g<0.) continue;vec2 a=vec2(dot(q,x),dot(q,y)),h=LH[i];float b=ro*ro*g*1.25+.12;vec2 c=smoothstep(h+b,h-b,abs(a));vec2 k=min(vec2(1.),h/(b*.9));s+=(i==3?.35:.6)*LE[i]/(12.566*h.x*h.y)*c.x*c.y*k.x*k.y;}return s;}\n'+
     'vec3 pbr(vec3 c){float x=min(c.r,min(c.g,c.b)),f=x<.08?x-6.25*x*x:.04;c-=f;float p=max(c.r,max(c.g,c.b));if(p<.76) return c;float d=.24,n=1.-d*d/(p+d-.76);c*=n/p;float g=1.-1./(.15*(p-n)+1.);return mix(c,vec3(n),g);}\n'+
@@ -56,11 +55,11 @@
     'float ln(float x,float w,float a){float d=abs(fract(x-.5)-.5);return 1.-smoothstep(w,w+a,d);}\n'+
     'float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}\n'+
     'void main(){vec4 a=I*vec4(u,1.,1.);vec3 d=normalize(a.xyz/a.w-E);vec3 bg=mix(vec3(.0016,.0022,.0032),vec3(.017,.024,.034),exp(-dot(u-vec2(.05,-.1),u-vec2(.05,-.1))*2.1));if(d.z>-.02){o=vec4(pow(bg,vec3(.4545)),1.);return;}'+
-    'vec3 p=E+d*(-E.z/d.z);float r=length(p.xy-vec2(.6,0.)),R=length(p.xy);vec2 g=vec2(cos(O.z)*p.x-sin(O.z)*p.y,sin(O.z)*p.x+cos(O.z)*p.y)+O.xy;'+
+    'vec3 p=E+d*(-E.z/d.z);float r=length(p.xy-vec2(.6,0.)),R=length(p.xy);vec2 g=p.xy+O.xy;'+
     'float aa=px*length(p-E)/max(-d.z,.12);vec2 q=g/1.4;float l=max(ln(q.x,.007,aa*.72),ln(q.y,.007,aa*.72));vec2 ci=mod(floor(q+.5),8.);float sl=h2(ci);'+
     'float f=exp(-r*r*.032),s=sh(p);vec3 lt=vec3(.021,.028,.037)*(.80+.4*sl);vec2 sp=mod(g,11.2)*5.;float dt=h2(floor(sp));vec2 sf=fract(sp)-.5;lt+=vec3(.022,.027,.033)*step(.93,dt)*(1.-smoothstep(.06,.06+aa*5.,length(sf)));lt=mix(lt,vec3(.075,.092,.112),l*.55);lt*=f*mix(.16,1.,s);'+
     // contact shade under the tracks
-    'vec2 c=vec2(max(abs(p.x)-1.9,0.),max(abs(abs(p.y)-1.28)-.30,0.));lt*=mix(.10,1.,smoothstep(0.,.75,length(c)));lt*=mix(.55,1.,smoothstep(1.,2.6,R));'+
+    'vec2 pt=vec2(cos(O.z)*p.x+sin(O.z)*p.y,cos(O.z)*p.y-sin(O.z)*p.x);vec2 c=vec2(max(abs(pt.x)-1.9,0.),max(abs(abs(pt.y)-1.28)-.30,0.));lt*=mix(.10,1.,smoothstep(0.,.75,length(c)));lt*=mix(.55,1.,smoothstep(1.,2.6,R));'+
     'float an=atan(p.y,p.x),nt=an/6.2831853*48.,tk=abs(fract(nt+.5)-.5)*6.2831853*R/48.,id=floor(nt+.5),le=mod(id,12.)<.5?.42:mod(id,4.)<.5?.26:.15;float t=(1.-smoothstep(.022,.022+aa,tk))*smoothstep(3.0-aa,3.0,R)*(1.-smoothstep(3.0+le,3.0+le+aa,R));'+
     'float wv=K.x!=0.?pow(max(0.,cos(an*3.+K.y*sign(K.x))),3.):0.;vec3 tc=mix(vec3(.30,.36,.42)*.42,vec3(1.,.80,.12),wv*abs(K.x));float rb=wv*abs(K.x)*(1.-smoothstep(.02,.05+aa,abs(R-3.52)));'+
     'vec3 k=bg*.45+lt+tc*t*mix(.5,1.,s)+vec3(1.,.78,.08)*rb*.9;o=vec4(pow(k,vec3(.4545)),mix(1.,1.-ps,f));}';
@@ -87,7 +86,7 @@
   function x3Load(K,cb){if(X3S.off) return;var src=K.x3||'vendor/exc3d.js';if(X3&&X3.src===src) return cb();X3S.cb=cb;if(X3S.w===src) return;X3S.w=src;libLoad(src,'MK6EXC',function(d){window.MK6EXC=null;if(X3S.w!==src) return;X3S.w=null;if(!d){X3S.off='file';return}x3Drop();try{X3=x3Make(d,K.pro);if(X3) X3.src=src;else X3S.off='no WebGL 2'}catch(e){X3=null;X3S.off='error';mk6Err('3D excavator',e)}if(X3) X3S.cb()})}
   function x3Drop(){var G=X3,e;X3=null;if(!G) return;G.cv.remove();e=G.g.getExtension('WEBGL_lose_context');if(e) e.loseContext()}
   // the list of what is drawn: [part, matrix, group that lights up, belt]
-  function x3List(P){var f=x3Fk(P.b,P.a,P.k),U=m4z(-P.s),Y=m4z(x3Yaw(P)),J=X3J,l=[],b=(P.b+X3R[0])*X3D,a=b+(P.a+X3R[1])*X3D,k=a+(P.k+X3R[2])*X3D,y=function(m){return m4(U,m)},r=.44*.86/.86;
+  function x3List(P){var f=x3Fk(P.b,P.a,P.k),U=m4z(-P.s),Y=m4z(P.h),J=X3J,l=[],b=(P.b+X3R[0])*X3D,a=b+(P.a+X3R[1])*X3D,k=a+(P.k+X3R[2])*X3D,y=function(m){return m4(U,m)},r=.44*.86/.86;
     l.push(['base',Y,'b'],['upper',U,'u'],['boom',y(m4y(f.B(J.bf),b,0,J.bf)),'o'],['arm',y(m4y(f.af,a,0,J.af)),'a'],['bucket',y(m4y(f.at,k,0,J.at)),'k']);
     // the rocker and the link that turn the bucket: where two circles meet
     var R=f.A(J.R),K=f.K(J.K),l1=Math.hypot(J.J[0]-J.R[0],J.J[1]-J.R[1]),l2=Math.hypot(J.J[0]-J.K[0],J.J[1]-J.K[1]),dx=K[0]-R[0],dz=K[1]-R[1],d=Math.max(Math.abs(l1-l2)+1e-4,Math.min(l1+l2-1e-4,Math.hypot(dx,dz))),q=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-q*q)),ex=dx/Math.hypot(dx,dz),ez=dz/Math.hypot(dx,dz);
@@ -122,7 +121,7 @@
     g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.viewport(0,0,G.ss,G.ss);g.clear(g.DEPTH_BUFFER_BIT);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.5,2);run(G.H,X3SM,false);g.disable(g.POLYGON_OFFSET_FILL);
     g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,W,H);if(G.pro) g.clearColor(0,0,0,0);else g.clearColor(.02,.026,.034,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);var A=G.A;g.useProgram(A.p);g.uniform4fv(A.u.T,G.T);g.uniform3fv(A.u.E,G.E);g.uniformMatrix4fv(A.u.S,false,X3SM);g.uniform1i(A.u.D,0);if(G.pro) g.uniform1i(A.u.Z,1);g.uniform1f(A.u.bk,G.bk);
     if(mir1){g.frontFace(g.CW);g.uniform1f(A.u.fd,.62);var mz=new Float32Array([1,0,0,0,0,1,0,0,0,0,-1,0,0,0,0,1]);run(A,m4(G.V,mz),true,1,true);g.frontFace(g.CCW);g.clear(g.DEPTH_BUFFER_BIT)}
-    var F=G.F;g.useProgram(F.p);g.bindVertexArray(G.e);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);if(mir1){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)}g.uniformMatrix4fv(F.u.I,false,G.I);g.uniformMatrix4fv(F.u.S,false,X3SM);g.uniform3fv(F.u.E,G.E);g.uniform1i(F.u.D,0);g.uniform4f(F.u.O,P.x,P.y,P.h,x3Yaw(P));g.uniform4f(F.u.K,G.sw||0,G.swp||0,0,0);g.uniform1f(F.u.px,G.px);g.uniform1f(F.u.ps,q[1]?.36:0);g.drawArrays(g.TRIANGLES,0,3);
+    var F=G.F;g.useProgram(F.p);g.bindVertexArray(G.e);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);if(mir1){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)}g.uniformMatrix4fv(F.u.I,false,G.I);g.uniformMatrix4fv(F.u.S,false,X3SM);g.uniform3fv(F.u.E,G.E);g.uniform1i(F.u.D,0);g.uniform4f(F.u.O,P.x,P.y,P.h,0);g.uniform4f(F.u.K,G.sw||0,G.swp||0,0,0);g.uniform1f(F.u.px,G.px);g.uniform1f(F.u.ps,q[1]?.36:0);g.drawArrays(g.TRIANGLES,0,3);
     g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.bindVertexArray(G.vao);g.useProgram(A.p);g.uniform1f(A.u.fd,0);run(A,G.V,true);g.disable(g.BLEND);g.bindVertexArray(null);G.nd=(G.nd||0)+1}
   // finest first: pixels for each screen pixel, mirror in the floor, every how many frames
   var X3Q=[[3,1,1],[2,1,1],[1.5,0,1],[1.25,0,2]];
@@ -136,12 +135,12 @@
   // what is really sent to each part: nothing while the E-Stop is on, after the link was lost, or for a hub that is left out
   function x3Vals(A){var ro=A.role,o=S.connected?rt.o:rt.t,v={},c0=!!S.connected;if(X3S.c&&!c0&&hubMsg) X3S.hold=1;if(c0||!hubMsg) X3S.hold=0;X3S.c=c0;
     ['l','r','s','b','a','k'].forEach(function(n){var c=ro[n];v[n]=c>=0&&!S.estop&&!X3S.hold&&!hubSkip((c/PER)|0)?Math.max(-100,Math.min(100,o[c]||0)):0});return v}
-  function x3Frame(A,now){var G=X3,z=A.x3;if(!G||!z) return false;var P=x3Pose();P.yw=A.K.pro?1:0;var still=cabStill(),v=x3Vals(A),any=false,q=X3Q[G.ti],id=store.active;if(G.id!==id){G.id=id;z.f=1}
+  function x3Frame(A,now){var G=X3,z=A.x3;if(!G||!z) return false;var P=x3Pose(),still=cabStill(),v=x3Vals(A),any=false,q=X3Q[G.ti],id=store.active;if(G.id!==id){G.id=id;z.f=1}
     ['l','r','s','b','a','k'].forEach(function(n){if(v[n]) any=true});if(any) P.home=0;
     var dt=Math.min(.05,(now-(z.t||now))/1000);z.t=now;G.ce=1-Math.exp(-dt/.13);
     // Animations Off: the machine stands still in its rest pose and only lights up the part that is driven, as the still picture did
     if(S.estop||X3S.hold) P.v={}; // these stop at once, without the soft end
-    var mv=false;if(still){if(x3Away(P)||P.home){P=X3P[id]=null;P=x3Pose();P.yw=A.K.pro?1:0;z.f=1}}else mv=x3Step(P,v,dt);
+    var mv=false;if(still){if(x3Away(P)||P.home){P=X3P[id]=null;P=x3Pose();z.f=1}}else mv=x3Step(P,v,dt);
     var on={l:v.l,r:v.r,b:v.l||v.r,u:v.s,o:v.s||v.b,a:v.s||v.a,k:v.s||v.k},li=false,e=still?1:1-Math.exp(-dt/.06);Object.keys(on).forEach(function(n){var w=!any||on[n]?1:.46,c=G.lit[n];if(c===w) return;c+=(w-c)*e;if(Math.abs(c-w)<.01) c=w;G.lit[n]=c;li=true});
     G.sw=still?(v.s?v.s/100:0):P.v.s/100||0;if(G.sw&&!still) G.swp=(G.swp||0)+dt*5;if(still&&G.sw!==z.sw){z.sw=G.sw;li=true}
     var bk=mv&&!P.home?.35+2.2*Math.pow(Math.max(0,Math.sin(now/170)),4):1;if(bk!==G.bk){G.bk=bk;li=true}

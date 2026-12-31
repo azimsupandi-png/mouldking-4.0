@@ -1,32 +1,35 @@
 {
- "build": 387,
+ "build": 388,
  "items": [
   {
-   "news": "Pro yellow: E-Stop has a yellow ring",
-   "yes": "Dec 31, with two marked photos of 386: \"buatkan gelang kuning luar untuk e-stop button. Button ini perlu ada animation apabila ditekan\""
+   "news": "Yellow cab: push the track joystick left or right",
+   "yes": "Jan 1, on the question whether the tracks should turn in the yellow cab too: \"Ya buat juga di kabin kuning\""
   },
   {
-   "news": "Pro yellow: the ball under each joystick turns",
-   "yes": "Dec 31, with two marked photos of 386: \"Perbaiki animasi joystick supaya nampak real. Bola di bawah stick tidak bergerak, hanya stick yg bergerak\""
+   "news": "Pro yellow: no red box and no word RELEASE",
+   "yes": "Jan 1, with a marked photo of 387: \"buang release & kotak e-stop (bulatan merah)\""
   },
   {
-   "news": "Pro yellow: a pushed slider shows only its name",
-   "yes": "Dec 31, with two marked photos of 386: \"value pada slider tidak diperlukan sebab value sudah ada pada paparan power bar\""
+   "news": "Pro yellow: the arrows of a joystick glow yellow",
+   "yes": "Jan 1, with a marked photo of 387: \"Buang lengkung kuning & gantikan anak panah putih dengan warna kuning glow apabila joystick aktif (bulatan biru)\""
   },
   {
-   "news": "Pro yellow: push the track joystick left or right and the tracks of the 3D excavator turn that way",
-   "yes": "Dec 31, with two marked photos of 386: \"Ketika stick excavator track di tolak ke kanan @ kiri, track perlu berpusing ke kanan@kiri juga. Body stay, track berpusing\""
+   "news": "Pro yellow: Lock, Record, Camera, Programs and More move",
+   "yes": "Jan 1, with a marked photo of 387: \"Masukkan animasi pada 5 butang dalam bulatan kuning\""
   },
   {
-   "news": "Pro yellow: names of two words under the power meter",
-   "bug": "386-names",
-   "yes": "A fix, not asked for by him: Claude saw it on his photo of 386 (Dec 31). His standing words, Dec 28: \"setiap build mesti menambah kualiti, bukan mengurangkannya\""
+   "news": "Pro yellow: the sliders are levers in 3D",
+   "yes": "Jan 1, with a marked photo of 387: \"Buatkan slider lebih realistik ... Masukkan dlm build 388\", and before it \"Realistic Dari segi gerakan bola, awak boleh gunakan animasi yg sepatutnya supaya semua widget nampak hidup\""
+  },
+  {
+   "news": "Pro yellow: the excavator carries the MK6 logo",
+   "yes": "Jan 1, with a marked photo of 387: \"Tampal logo di belakang Dan sisi excavator. Buang tulisan mk6 hitam Dari excavator. Masukkan dlm build 388\""
   }
  ],
  "looks": [
   {
-   "news": "Pro yellow: E-Stop has a yellow ring",
-   "why": "Only the build number on Settings > Help & about, 386 now 387; a larger difference still counts",
+   "news": "Yellow cab: push the track joystick left or right",
+   "why": "Only the build number on Settings > Help & about, 387 now 388; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
@@ -49,6 +52,6 @@
   "Pro yellow pada telefon sebenar: kelancaran jengkaut yang lebih terperinci, haba dan bateri",
   "Slider Pro yellow yang lebih pendek (gerakan kira-kira 22 mm melintang) dengan ibu jari dan motor sebenar",
   "Kelancaran joystick 3D Pro yellow pada telefon sebenar",
-  "Pusingan track jengkaut Pro yellow berbanding arah model sebenar, dengan motor sebenar"
+  "Pusingan track jengkaut berbanding arah model sebenar, dengan motor sebenar"
  ]
 }
