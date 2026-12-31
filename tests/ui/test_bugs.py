@@ -1608,3 +1608,40 @@ async def t_b385_rings(b):
         check('385 cab: the picture meets the dark frame, no pale edge' + at, not bad, [bad[:6], g])
         await pg.evaluate("document.querySelector('.cab-cw video').srcObject.getTracks()[0].stop();document.querySelector('.cab-cw video').srcObject.getTracks()[0].dispatchEvent(new Event('ended'))"); await pg.wait_for_timeout(700); await rings('lost')
         r = await pg.evaluate("[document.querySelector('.cab-chp s').textContent,getComputedStyle(document.querySelector('.cab-chp svg')).color,getComputedStyle(document.querySelector('.cab-msg')).display]"); check('385 cab: a lost camera is still said by word, icon and message' + at, r == ['No picture', 'rgb(255, 122, 114)', 'block'], r); check('385 cab: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 385: the app did not start with a saved 4x4 truck or Sports car board (384). Every ready board, and every kind of widget in every look, is started from a saved model ----
+async def start385(pg, board, cab=''):
+    """Puts the board in the saved model, starts the app anew, and says what went wrong."""
+    pg.errors.clear(); await pg.evaluate("p=>{window.mk6Flush&&mk6Flush();var s=JSON.parse(localStorage.getItem('mk6v2')),c=s.profiles.filter(x=>x.id===s.active)[0].cfg;c.board=p[0];if(p[1]) c.cab=p[1];else delete c.cab;window.mk6Flush=null;Storage.prototype.setItem.call(localStorage,'mk6v2',JSON.stringify(s));Storage.prototype.setItem=function(){}}", [board, cab])
+    await pg.reload()
+    try: await pg.wait_for_function('window.mk6Ready===true', timeout=9000)
+    except Exception: return ['does not start'] + pg.errors[:2]
+    await pg.wait_for_timeout(250); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(200); n = await pg.evaluate("[__t.C.board.length,document.querySelectorAll('#boardGrid>.bdw,#boardGrid>.dw').length]")
+    return pg.errors[:2] + ([] if n[0] and n[1] >= n[0] else ['empty Drive %s' % n])
+async def t_bug384_start(b):
+    for w, h in ((805, 360), (360, 805)):
+        ctx, pg, touch = await opened376(b, w, h, [{'k': 'dd', 'c': 0, 'w': 1}], cab=''); await pg.evaluate("mk6Go('tpl')"); await pg.wait_for_timeout(400); n = await pg.evaluate("[document.querySelectorAll('.t3-c').length,document.querySelectorAll('.tp-grid .tp-c').length]"); boards = []
+        for sel, k in (('.t3-c', n[0]), ('.tp-grid .tp-c', n[1])):
+            for i in range(k):
+                await pg.evaluate("__t.switchProfile('m2');mk6Go('tpl')"); await pg.wait_for_timeout(150)
+                boards.append((sel, i, await pg.evaluate("p=>{var a=document.querySelectorAll(p[0])[p[1]],n=a.textContent.slice(0,24);a.click();var c=__t.store.profiles.filter(p=>p.id===__t.store.active)[0].cfg;return [n,JSON.parse(JSON.stringify(c.board||[]))]}", [sel, i]))); await pg.wait_for_timeout(250)
+        check('384 the ready boards are found (%dx%d)' % (w, h), n[0] >= 4 and n[1] >= 5 and sum(1 for x in boards if x[2][1]) >= 9, [n, [x[2][0] for x in boards if not x[2][1]]])
+        for sel, i, (nm, bd) in boards:
+            if not bd: continue
+            r = await start385(pg, bd); check('384 the app starts with the ready board %s (%dx%d)' % (nm, w, h), not r, r)
+        await ctx.close()
+async def kinds385(b, sk):
+    """Every kind of widget, in one look, beside manual gears or auto gears on the same channel, with Vehicle feel on, as cards and in the cab."""
+    ctx, pg, touch = await opened376(b, 805, 360, EX376, cab=''); K = await pg.evaluate("Object.keys(__t.WSPEC)"); K = [k for k in dict.fromkeys(K + ['s', 'j', 'd', 'e', 'st', 'pd', 'mg', 'ag', 'hk', 'tc', 'tn', 'sl', 'dd', 'cam'])]
+    check('384 kinds of widget found', len(K) >= 40, K); have = set()
+    for n in range(0, len(K), 7):
+        for gear in ('mg', 'ag'):
+            bd = [dict({'k': k, 'c': 0, 'd': 1, 'w': 1, 'g': [6 * i, 0, 6, 12]}, **({'sk': sk} if sk else {}), **({'fl': {'m': 1, 'u': 10, 'd': 15, 'b': 5, 'g': 1}} if k in ('s', 'j', 'pd') else {})) for i, k in enumerate(K[n:n + 7])]
+            bd += [dict({'k': gear, 'c': 0, 'w': 1, 'g': [0, 12, 8, 12]}, **({'sk': sk} if sk else {})), {'k': 'dd', 'c': 0, 'w': 1, 'g': [8, 12, 16, 6]}, {'k': 'pd', 'c': 0, 'w': 2, 'g': [26, 12, 14, 12], 'fl': {'m': 4, 'u': 24, 'd': 30, 'b': 6, 'g': 1}}]
+            r = await start385(pg, bd); have |= set(await pg.evaluate("window.__t?__t.C.board.map(x=>x.k):[]")); check('384 the app starts with %s and %s, look %d' % (' '.join(K[n:n + 7]), gear, sk), not r, r)
+    B = [dict(x, **({'sk': sk} if sk and x['k'] == 'd' else {})) for x in EX376]; r = await start385(pg, B, 'y'); check('384 the app starts in the yellow cab, look %d' % sk, not r and await pg.evaluate("!!document.querySelector('.cab-x')"), r); print('     kinds not kept by the board:', sorted(set(K) - have)); await ctx.close()
+async def t_bug384_kinds1(b): await kinds385(b, 0)
+async def t_bug384_kinds2(b): await kinds385(b, 1)
+async def t_bug384_kinds3(b): await kinds385(b, 2)
+async def t_bug384_kinds4(b): await kinds385(b, 3)

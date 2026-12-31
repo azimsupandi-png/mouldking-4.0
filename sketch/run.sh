@@ -1,6 +1,5 @@
-# Build 385 beside 384: the cab without its rings, and the picture up to the frame; publishes nothing. Try 2
+# The start of the app with every saved board, on 385 and on 384, where it must fail; publishes nothing. Try 3
 mkdir -p /tmp/w/old /tmp/out; git archive pre-384-r255 | tar x -C /tmp/w/old
-(python3 tests/ui/gate_ui.py --only t_b385_rings,t_b384_glass,t_b376_light,t_bug379_cam 2>&1 | cut -c1-900 | sed 's/^/NEW /') &
-(python3 tests/ui/gate_ui.py --only t_b385_rings --app /tmp/w/old 2>&1 | cut -c1-900 | sed 's/^/OLD /') &
-python3 sketch/glass384.py /tmp/w 2>&1 | sed 's/^/PIC /'; wait
-for f in /tmp/out/*.jpg; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
+T=t_bug384_start,t_bug384_kinds1,t_bug384_kinds2,t_bug384_kinds3,t_bug384_kinds4
+(python3 tests/ui/gate_ui.py --only $T 2>&1 | cut -c1-900 | sed 's/^/NEW /') &
+(python3 tests/ui/gate_ui.py --only t_bug384_start,t_bug384_kinds1 --app /tmp/w/old 2>&1 | cut -c1-500 | sed 's/^/OLD /') & wait

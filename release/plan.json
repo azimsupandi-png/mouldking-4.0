@@ -4,6 +4,11 @@
   {
    "news": "Yellow cab: no green or silver ring around the camera button and the hub panel",
    "yes": "Dec 31: \"Buang cincin hijau & silver\", with his photo of the camera picture in the yellow cab"
+  },
+  {
+   "news": "The app starts again with the ready-made boards 4x4 truck and Sports car",
+   "yes": "Found by Claude, a fault of 384; Azim was told on Dec 31 not to use the two boards until 385 has the fix",
+   "bug": "384-start"
   }
  ],
  "looks": [

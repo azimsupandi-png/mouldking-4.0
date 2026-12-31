@@ -2,6 +2,9 @@
      A look (it.sk) is a set of pictures: 1 steel, 2 yellow cab, 3 carbon; none = the card as before. Every part of a control is a layer with its place in
      design units (C3M, made with the pictures); a layer that takes the colour (it.cl) has a second, grey picture that a filter colours in.
      New controls: mg manual gears, ag automatic gears, hk handbrake, tc 4x4 selector, tn train control, sl turn stalk, dd speed display. */
+  // build 385: set here, not with the rest of Vehicle feel (08zy), because the speed display and the gears ask for them while the first board is drawn;
+  // the app did not start with the 4x4 truck or Sports car board
+  var FLK3={pd:1,j:1,s:1},FLQ={g:-1,m:{}};
   var C3NM={mg:'Manual gears',ag:'Auto gears',hk:'Handbrake',tc:'4x4 selector',tn:'Train control',sl:'Turn stalk',dd:'Speed display'};
   // what the picker (09y-picker380.js) asks of the panel's own Add button; the designs he saved
   var P3F={on:false,f:1,open:false};
