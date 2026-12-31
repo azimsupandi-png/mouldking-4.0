@@ -10220,7 +10220,7 @@ async def t_b367_touch(b):
 async def b380_board(b, w, h, board, hubs='[0,-1,-1]'):
     ctx, pg = await page(b, w, h, touch=True)
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
-    await pg.evaluate("([bd,hb])=>{var x=document.getElementById('gSkip');x&&x.click();__t.C.hubs=JSON.parse(hb);__t.C.hubT=[6,6,6];__t.C.layout='board';__t.C.ch[4].kind=__t.C.ch[5].kind='light';__t.C.board=bd;__t.save();__t.switchProfile(__t.store.active);mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')}", [board, hubs]); await pg.wait_for_timeout(900)
+    await pg.evaluate("([bd,hb])=>{var x=document.getElementById('gSkip');x&&x.click();__t.C.hubs=JSON.parse(hb);__t.C.hubT=[6,6,6];__t.C.layout='board';__t.C.ch.forEach((q,i)=>{q.kind=i===4||i===5?'light':'slider'});__t.C.board=bd;__t.save();__t.switchProfile(__t.store.active);mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')}", [board, hubs]); await pg.wait_for_timeout(900)
     cdp = await ctx.new_cdp_session(pg)
     async def finger(sel, pts, hold=0, up=True, each=30):  # pts: parts of the element's box, first down, then moves
         q = await pg.evaluate("s=>{var e=document.querySelector(s);if(innerHeight>innerWidth) e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}", sel)
@@ -10238,7 +10238,7 @@ async def t_b380_car(b):
     for w, h in ((805, 360), (360, 805)):
         at = ' (%dx%d)' % (w, h); ctx, pg = await b380_board(b, w, h, B380_CAR)
         r = await pg.evaluate("[__t.C.board.map(o=>o.k).join(),document.querySelectorAll('#boardGrid .c3w').length,[...document.querySelectorAll('#boardGrid .c3l img')].filter(i=>!i.complete||!i.naturalWidth).length]")
-        check('B380 the eight controls are on the board and every picture of them loads' + at, r == ['pd,mg,tc,hk,st,dd,sl,e', 7, 0], r)
+        check('B380 the eight controls are on the board and every picture of them loads' + at, r == ['pd,mg,tc,hk,st,dd,sl,e', 8, 0], r)
         o = "(c=>Math.round(__t.rt.o[c]))"; gas = '.c3ped.gas'
         await pg.finger(gas, [(.5, .9)], 900, up=False); a = await pg.evaluate(o + "(0)"); ax = await pg.evaluate(o + "(2)"); sp = await pg.evaluate("document.querySelector('.c3dd b').textContent")
         check('B380 gas right down in gear 1 gives 35 on the motor and on the front axle, and the display says so' + at, a == 35 and ax == 35 and sp == '35', [a, ax, sp]); await pg.lift(); await pg.wait_for_timeout(700)

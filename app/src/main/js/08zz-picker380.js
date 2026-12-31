@@ -48,10 +48,10 @@
     if(!R.length) L.appendChild(nwEl('p','p3-no','No widget has that name.'));p3Mark()}
   function p3Mark(){var d=(store.prefs.my3||[]).filter(p3Is)[0];[].forEach.call(P3.ls.querySelectorAll('.p3-li'),function(b){b.setAttribute('aria-pressed',String(b.__d?b.__d===d:b.getAttribute('data-i')===P3.id&&!d))})}
   function p3Chips(){var n=0;bdFields.forEach(function(f,q){if(f.hidden) return;n++;var v=Math.round(+bdSel[q].value),c=f.querySelector('.p3-cc'),t=v>=0?tagOf(v):'None';c.textContent=t;c.style.setProperty('--pc',v>=0?pcolOf(t)||'#a9b1bd':'#8a93a0')});P3.ch.hidden=!n&&bdModeF.hidden;
-    P3.ch.firstChild.hidden=n===1&&bdModeF.hidden;P3.ch.classList.toggle('one',n===1);P3.ex.hidden=![].some.call(P3.ex.children,function(e){return !e.hidden})}
+    P3.ch.firstChild.hidden=n===1&&bdModeF.hidden&&innerHeight>innerWidth;P3.ch.classList.toggle('few',n<3&&bdModeF.hidden);P3.ch.classList.toggle('one',n===1);P3.ex.hidden=![].some.call(P3.ex.children,function(e){return !e.hidden})}
   function p3Paint(){if(!P3.el) return;var k=p3Kind(P3.id),L=p3Looks(k),s=p3LookNow(k),d3=!!(s&&k!=='dd'&&(C3K[k]||C3S[k])),cl=P3.cl||(s===1?2:1);
-    P3.nm.textContent=p3Name(P3.id);P3.im.className='p3-im'+(s?'':' card')+' z'+P3.sz;P3.im.innerHTML=p3Pic(P3.id,s,P3.cl);
-    P3.lk.textContent='';P3.lk.hidden=L.length<2;L.forEach(function(x){var b=p3Btn('p3-k','<span class="p3-t'+(x?'':' card')+'">'+p3Pic(P3.id,x,x===s?P3.cl:0)+'</span><b>'+P3L[x]+'</b>',function(){if(P3.sk!==x) P3.cl=0;P3.sk=x;feedback('tap');p3Paint()});b.setAttribute('aria-pressed',String(x===s));P3.lk.appendChild(b)});
+    P3.nm.textContent=p3Name(P3.id);P3.im.className='p3-im'+(s?'':' p3cd')+' z'+P3.sz;P3.im.innerHTML=p3Pic(P3.id,s,P3.cl);
+    P3.lk.textContent='';P3.lk.hidden=L.length<2;L.forEach(function(x){var b=p3Btn('p3-k','<span class="p3-t'+(x?'':' p3cd')+'">'+p3Pic(P3.id,x,x===s?P3.cl:0)+'</span><b>'+P3L[x]+'</b>',function(){if(P3.sk!==x) P3.cl=0;P3.sk=x;feedback('tap');p3Paint()});b.setAttribute('aria-pressed',String(x===s));P3.lk.appendChild(b)});
     [].forEach.call(P3.sg.children,function(b,i){b.setAttribute('aria-pressed',String(i+1===P3.sz))});P3.co.hidden=!d3;[].forEach.call(P3.cs.children,function(b,i){b.setAttribute('aria-pressed',String(i+1===cl))});
     var on=(store.prefs.my3||[]).some(p3Is),h=icoSvg('p3star');P3.sv.innerHTML=h+'<span>'+(on?'Saved design':'Save as my design')+'</span>';P3.s2.innerHTML=h;
     [P3.sv,P3.s2].forEach(function(b){b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Remove from my designs':'Save as my design')});p3Chips();p3Mark()}
@@ -66,6 +66,6 @@
     P3F.open=false;p3Sync();feedback('ok');toast(p3Name(P3.id)+' added.');
     if(!dashOn()) setTimeout(function(){var l=bdGrid.lastElementChild;if(l) l.scrollIntoView({block:'center'})},60)}
   function p3Sync(){if(!P3.el) return;var on=bdEditing&&(dashOn()?dashAdd:P3F.open);if(!bdEditing) P3F.open=false;if(P3.el.hidden===!on){if(on) p3Chips();return}
-    P3.el.hidden=!on;document.documentElement.classList.toggle('p3on',on);if(on){P3.q='';P3.in.value='';var i=P3.id;p3List();P3.id='';p3Pick(i,{sk:P3.sk,cl:P3.cl,sz:P3.sz});var a=P3.ls.querySelector('[aria-pressed=true]');if(a&&dashOn()) P3.ls.scrollTop=Math.max(0,a.offsetTop-80);else P3.ls.scrollTop=0}}
+    P3.el.hidden=!on;document.documentElement.classList.toggle('p3on',on);if(on){P3.q='';P3.in.value='';P3.in.placeholder=innerWidth<340?'Search':'Search '+P3.n+' widgets';var i=P3.id;p3List();P3.id='';p3Pick(i,{sk:P3.sk,cl:P3.cl,sz:P3.sz});var a=P3.ls.querySelector('[aria-pressed=true]');if(a&&dashOn()) P3.ls.scrollTop=Math.max(0,a.offsetTop-80);else P3.ls.scrollTop=0}}
   ICO.p3back='<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>';ICO.p3find='<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>';ICO.p3plus='<path d="M5 12h14"/><path d="M12 5v14"/>';
   ICO.p3star='<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>';

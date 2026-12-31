@@ -1,47 +1,25 @@
 {
- "build": 379,
+ "build": 380,
  "items": [
   {
-   "news": "Yellow cab: the meter is drawn like the gauge of a car",
-   "yes": "Dec 31: \"Buat jam kereta\", his pick of the three sketches in mk6-meter-hd"
+   "news": "A new page to add a widget",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 1"
   },
   {
-   "news": "Yellow cab: the camera opens again",
-   "yes": "Dec 31: \"Buat jam kereta. Bug, camera tidak boleh dibuka & peralihan Dari yellow cab ke card menyebabkan masalah pada slider. Betulkan sekali\"",
-   "bug": "379-camera"
+   "news": "3D controls, in steel, yellow cab or carbon",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 2"
   },
   {
-   "news": "The board is always complete when you turn the phone sideways",
-   "yes": "Dec 31: \"Buat jam kereta. Bug, camera tidak boleh dibuka & peralihan Dari yellow cab ke card menyebabkan masalah pada slider. Betulkan sekali\"",
-   "bug": "379-sliders"
+   "news": "Controls for a vehicle",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\", his pick of the eight sketches in mk6-lakaran-setara-mocpilot; this is sketch 2"
   }
  ],
- "looks": [
-  {
-   "news": "Yellow cab: the meter is drawn like the gauge of a car",
-   "why": "Only the build number on Settings > Help & about, 378 now 379; a larger difference still counts",
-   "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
-  },
-  {
-   "news": "Yellow cab: the meter is drawn like the gauge of a car",
-   "why": "The cab at rest: only the dark glass the meter lies behind has a new shape, as on the sketch. What a finger finds may not differ",
-   "match": "^LOOK \\| cab( locked| locked, E-Stop on| open again)? \\|"
-  }
- ],
+ "looks": [],
  "retired": [],
  "not_checked": [
-  "Kamera OPPO sebenar dalam kabin kuning: dibuka pada telefon maya Android dan di komputer sahaja",
-  "Kamera WiFi sebenar dari telefon lama",
-  "Kelancaran meter baharu pada telefon sebenar: di komputer yang diperlahankan 4 kali ia 57 hingga 59 gambar sesaat",
-  "Slider selepas kabin ditukar kepada kad, dengan motor sebenar",
-  "E-Stop pada papan berkunci dengan hub dan motor sebenar (daripada build 378)",
-  "Lubang kamera sebenar pada OPPO dan Redmi (daripada build 377)",
-  "Dalam kabin dan pada kad, gamepad masih boleh memandu semasa papan dikunci: Lock hanya untuk sentuhan"
+  "Kawalan 3D dan halaman pemilih pada telefon sebenar: diuji di komputer sahaja",
+  "Gear, brek tangan, 4x4 dan kawalan kereta api dengan hub dan motor sebenar",
+  "Kelancaran papan penuh kawalan 3D pada telefon sebenar"
  ],
- "css_dropped": [
-  {
-   "class": "cab-two",
-   "why": "The line between two dials of the yellow cab, which the sketch he picked does not have"
-  }
- ]
+ "css_dropped": []
 }
