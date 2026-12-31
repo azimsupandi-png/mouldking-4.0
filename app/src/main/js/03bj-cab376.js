@@ -76,12 +76,12 @@
   function cabMk(mode,f){
     var K=CABS[cabId()],D=K[mode],land=mode==='land',d=document,g=bdGrid,html=d.documentElement,A={mode:mode,f:f,K:K,D:D};CAB=A;
     A.w=innerWidth;A.h=innerHeight;var nav=$('#tabbar');html.classList.add('cab-on',land?'cab-l':'cab-u');var pro=!!K.pro;if(pro) html.classList.add('cab-pro');
-    var nh=!land&&nav?nav.getBoundingClientRect().height||68:0,k=A.k=land?Math.min(Math.max(A.w/D.W,A.h/D.H),A.w/(D.W-2*D.sx)):Math.min(A.w/D.W,(A.h-nh)/705);
-    var dx=(A.w-D.W*k)/2,dy=land?(A.h-D.H*k)/2:0,H=land?A.h:D.H*k,vb=Math.min(D.H,land?D.H:(A.h-nh)/k); // vb: the lowest design unit in view upright
+    var nh=!land&&nav?nav.getBoundingClientRect().height||68:0,k=A.k=land?Math.min(Math.max(A.w/D.W,A.h/D.H),A.w/(D.W-2*D.sx)):Math.min(A.w/D.W,(A.h-nh)/(pro?D.H:705));
+    var dx=(A.w-D.W*k)/2,dy=A.dy=land?(A.h-D.H*k)/2:pro?A.h-nh-D.H*k:0,H=land?A.h:pro?A.h-nh:D.H*k,vb=Math.min(D.H,land?D.H:(A.h-nh)/k); // vb: the lowest design unit in view upright
     var L=function(v){return Math.round((v*k+dx)*100)/100},T=function(v){return Math.round((v*k+dy)*100)/100},qk=D.q*k,kk=Math.max(k,.9);
     var bx=function(x,y,w,h){return 'left:'+Math.round(x*100)/100+'px;top:'+Math.round(y*100)/100+'px;width:'+Math.round(w*100)/100+'px;height:'+Math.round(h*100)/100+'px'};
     var im=function(n,x,y,w,h,c){return '<img alt="" draggable="false" class="'+(c||'')+'" src="'+K.d+n+'.webp" style="'+bx(x,y,w,h)+'">'};
-    var box=A.box=d.createElement('div');box.className='cab-x cab-off';box.setAttribute('aria-hidden','true');
+    var box=A.box=d.createElement('div');box.className='cab-x cab-off';if(pro) box.style.background='linear-gradient(#120d08 '+(T(D.sy)-1)+'px,#e39d00 '+T(D.sy)+'px)';box.setAttribute('aria-hidden','true');
     // ---- the sticks: a ring of light, the folds of the boot that follow a little, and the head. At rest the head stands in the middle of its base
     var FO=[[224,0],[200,.10],[174,.26],[150,.46],[128,.66],[110,.86]];
     var stick=function(i,c){var x=L(c[0]),y=T(c[1]),hh=104*qk,s='<div class="cab-led" style="'+bx(x-130*qk,y-110*qk,260*qk,220*qk)+'"><div class="cab-lx" style="'+bx(0,-20*qk,260*qk,260*qk)+'"><svg class="cab-g'+i+'" viewBox="-130 -130 260 260"><circle r="92" class="cab-l1"/><circle r="92" class="cab-l2"/></svg></div></div><div class="cab-wel" style="'+bx(x-92*qk,y-75*qk,184*qk,150*qk)+'">';

@@ -3,7 +3,7 @@
  "items": [
   {
    "news": "Pro yellow: one more look for the Drive board",
-   "yes": "Dec 31: \"bina gaya kuning, balance kan ruang slider bahagian atas & bawah\", \"Guna logo mk6\", then after the pictures: \"Betulkan 1&2, buang perkataan e-stop putih. Ada bnyk ruang kosong di sebelah joystick, buat sesuatu supaya slider boleh dipanjangkan ke bawah\" and \"Pastikan balance & sesuai\""
+   "yes": "Dec 31: \"bina gaya kuning, balance kan ruang slider bahagian atas & bawah\", \"Guna logo mk6\", then after the pictures: \"Betulkan 1&2, buang perkataan e-stop putih. Ada bnyk ruang kosong di sebelah joystick, buat sesuatu supaya slider boleh dipanjangkan ke bawah\" and \"Pastikan balance & sesuai\"; then for the layout it has now, Dec 31: \"Kekalkan design di dalam bulatan merah, jangan ubah. Awak buat susunan yg lain. Pastikan skrin segi empat tidak terpotong\", \"menu terlalu rapat. Bucu petak, sepatutnya lengkung\", \"masukkan bayang warna seperti gambar original\", \"Buatkan joystick lebih realistik\", \"Joystick C\" and \"Bina dengan 1\""
   },
   {
    "news": "Pro yellow: a more detailed 3D excavator",
@@ -15,6 +15,16 @@
    "news": "Pro yellow: one more look for the Drive board",
    "why": "Only the build number on Settings > Help & about, 385 now 386; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
+  },
+  {
+   "news": "Pro yellow: one more look for the Drive board",
+   "why": "Model settings > Board look has a third button, Pro yellow, so its two buttons are narrower; nothing else on the page may differ",
+   "match": "^LOOK \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| (2\\d|3\\d|4[01])\\d\\d px differ"
+  },
+  {
+   "news": "Pro yellow: one more look for the Drive board",
+   "why": "The same three buttons, as a finger finds them",
+   "match": "^TAP \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| (button\\.btn\\[(Cards|Yellow cab)\\]|nothing) now (button\\.btn\\[(Yellow cab|Pro yellow)\\]|nothing), \\d+ places"
   }
  ],
  "retired": [],
@@ -34,6 +44,7 @@
   "Jengkaut 3D pada telefon sebenar: kelancaran, haba dan bateri. Komputer ujian tiada cip grafik",
   "Arah dan laju jengkaut 3D berbanding model sebenar",
   "Pro yellow pada telefon sebenar: kelancaran jengkaut yang lebih terperinci, haba dan bateri",
-  "Slider panjang Pro yellow dengan ibu jari dan motor sebenar, dan lubang kamera OPPO di tepinya"
+  "Slider Pro yellow yang lebih pendek (gerakan kira-kira 22 mm melintang) dengan ibu jari dan motor sebenar",
+  "Kelancaran joystick 3D Pro yellow pada telefon sebenar"
  ]
 }
