@@ -1705,7 +1705,7 @@ async def t_bug384_start(b):
 async def kinds385(b, sk):
     """Every kind of widget, in one look, beside manual gears or auto gears on the same channel, with Vehicle feel on, as cards and in the cab."""
     ctx, pg, touch = await opened376(b, 805, 360, EX376, cab=''); have = set(); K = 'a ax b cam di dm dp e f g hl i jg k l lv n pd pg ps pv rk ro rs s j st sw t tl vs wn xf xy y z mg ag hk tc tn sl dd'.split()
-    ALL = [{'k': k, 'c': 0, 'd': 1} for k in K] + [{'k': 'd', 'c': 0, 'd': 1, 'e': 2, 'f': 3}, {'k': 'm', 'c': 0, 't': [{'c': 0, 'r': 100}, {'c': 1, 'r': -50}]}] + [{'k': 'lx', 't': t, 'c': 0, 'd': 1, 'cs': [0, 1]} for t in ('mx', 'eq', 'ts', 'gi', 'lp', 'tk')]
+    ALL = [dict({'k': k, 'c': 0, 'd': 1}, **{'tl': {'tl': 'a1'}, 'vs': {'q': 'a1', 'n': 'Speed'}}.get(k, {})) for k in K] + [{'k': 'd', 'c': 0, 'd': 1, 'e': 2, 'f': 3}, {'k': 'm', 'c': 0, 't': [{'c': 0, 'r': 100}, {'c': 1, 'r': -50}]}] + [{'k': 'lx', 't': t, 'c': 0, 'd': 1, 'cs': [0, 1]} for t in ('mx', 'eq', 'ts', 'gi', 'lp', 'tk')]
     for n in range(0, len(ALL), 10):
         for gear in ('mg', 'ag'):
             part = ALL[n:n + 10]; bd = [dict(x, w=1, g=[4 * i, 0, 4, 12], **({'sk': sk} if sk else {}), **({'fl': {'m': 1, 'u': 10, 'd': 15, 'b': 5, 'g': 1}} if x['k'] in ('s', 'j', 'pd') else {})) for i, x in enumerate(part)]
