@@ -7435,7 +7435,7 @@ try{
   function cabHeld(){return BD_PADS.some(function(p){return p.jp.isConnected&&p.busy()})||bdW.some(function(w){return w.drag})}
   // build 384 (Azim's video of 380): a joystick or E-Stop with a 3D look keeps its touch area inside its picture, which the cab hides; the area then lay
   // somewhere else, away from the drawn stick. In the cab the look of the cab counts, so the area comes out of the picture. The next drawing of the board puts it back
-  function cabFlat(el,p){if(!el.classList.contains('c3w')) return;el.classList.remove('c3w');if(p){p.classList.remove('c3p');el.appendChild(p)}var b=el.querySelector('.dw-es.c3es');if(b) b.classList.remove('c3es')}
+  function cabFlat(el){if(!el.classList.contains('c3w')) return;el.classList.remove('c3w');[].forEach.call(el.querySelectorAll('.pad.c3p'),function(p){var c=p.closest('.c3');p.classList.remove('c3p');if(c) c.parentNode.insertBefore(p,c)});var b=el.querySelector('.dw-es.c3es');if(b) b.classList.remove('c3es')}
   function cabStill(){return (typeof rmOn==='function')&&rmOn()}
   var CABTX=null;
   function cabTw(t,z){if(!CABTX) CABTX=document.createElement('canvas').getContext('2d');CABTX.font='600 '+z+'px "Barlow Condensed"';return CABTX.measureText(t).width}
@@ -7515,7 +7515,7 @@ try{
     // ---- the board's own controls, unseen, in the places of the drawn ones
     g.insertBefore(box,g.firstChild);var W=function(o){return bdW.filter(function(w){return w.it===o})[0]};
     A.lv=f.s.map(function(o,i){var w=W(o);w.el.classList.add('cab-s'+i);return w});
-    A.pd=f.p.map(function(q,i){var w=W(q[0]),p=w.el.querySelectorAll('.pad')[q[1]];cabFlat(w.el,p);p.classList.add('cab-p'+i);return BD_PADS.filter(function(z){return z.jp===p})[0]});
+    A.pd=f.p.map(function(q,i){var w=W(q[0]),p;cabFlat(w.el);p=w.el.querySelectorAll('.pad')[q[1]];p.classList.add('cab-p'+i);return BD_PADS.filter(function(z){return z.jp===p})[0]});
     if(f.e){cabFlat(W(f.e).el);W(f.e).el.classList.add('cab-e')}else{A.es=d.createElement('div');A.es.className='bdw v2-es cab-e';A.es.setAttribute('data-k','e');var eb=d.createElement('button');eb.type='button';eb.className='dw-es';eb.setAttribute('aria-label','Emergency stop');eb.addEventListener('click',function(){setEstop(!S.estop)});A.es.appendChild(eb);g.appendChild(A.es)}
     if(f.c) W(f.c).el.remove();
     var tr=A.tr=(D.lh/2+D.la)*k,R=D.R*k,er=D.er*k,st=A.st=d.createElement('style');d.head.appendChild(st);

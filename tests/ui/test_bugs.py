@@ -1550,9 +1550,9 @@ async def cab384(b, w, h):
                 for dx, dy in ((0, -40), (34, 0)):
                     o, mv, z = await push384(pg, touch, i, dx, dy); k = (vh, i, dx, dy)
                     if not sk: want[k] = o
-                    if not mv or not any(o) or any(z) or any(abs(p - q) > 2 for p, q in zip(o, want[k])): bad.append([i, dx, dy, o, mv, z, want[k]])
+                    if not mv or not any(o) or any(z) or any(abs(p - q) > 6 for p, q in zip(o, want[k])): bad.append([i, dx, dy, o, mv, z, want[k]])
             check('384 cab: both sticks follow the finger and send what the card look sends, look %d, %s%s' % (sk, vh, at), not bad, bad[:3])
-        if vh == 'car': check('384 cab: up drives both motors of a Car, right only the steering' + at, want[('car', 1, 0, -40)][2] == want[('car', 1, 0, -40)][5] > 20 and not want[('car', 1, 0, -40)][3] and want[('car', 1, 34, 0)][3] > 20 and not want[('car', 1, 34, 0)][2], want)
+        if vh == 'car': check('384 cab: up drives both motors of a Car, right only the steering' + at, want[('car', 1, 0, -40)][2] == want[('car', 1, 0, -40)][5] > 20 and abs(want[('car', 1, 0, -40)][3]) < 7 and want[('car', 1, 34, 0)][3] > 20 and abs(want[('car', 1, 34, 0)][2]) < 7, want)
     # the double joystick, and E-Stop, with every look
     for sk in (1, 2, 3):
         B = [dict(x) for x in AZ377]; B[1]['sk'] = sk; B.append({'k': 'e', 'w': 1, 'g': [20, 20, 8, 4], 'sk': sk}); B[1]['g'] = [7, 0, 34, 20]

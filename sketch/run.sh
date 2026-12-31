@@ -1,4 +1,4 @@
-# The new tests on build 384 and on 380, where they must fail, and the cab panel before and after; publishes nothing. Try 21
+# The new tests on build 384 and on 380, where they must fail, and the cab panel before and after; publishes nothing. Try 22
 mkdir -p /tmp/w/old /tmp/out; git archive pre-380-r249 | tar x -C /tmp/w/old
 T=t_bug384_cab3d,t_bug384_cab3dup,t_bug384_car,t_b384_glass
 (python3 tests/ui/gate_ui.py --only $T,t_b376_light 2>&1 | sed 's/^/NEW /') &
