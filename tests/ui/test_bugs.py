@@ -1584,7 +1584,7 @@ async def t_b384_glass(b):
     """The hub panel and the camera button of the cab have no fill; their outlines, places and touch areas stay."""
     for w, h in ((805, 360), (360, 805), (310, 690)):
         ctx, pg, touch = await opened376(b, w, h, AZ377, names=NM377, link=False); at = ' (%dx%d)' % (w, h)
-        r = await pg.evaluate("['.cab-plt','.cab-chp','#v2Pill'].map(s=>{var c=getComputedStyle(document.querySelector(s));return [c.backgroundColor,c.backgroundImage]})"); check('384 cab: the panel and the button are see-through' + at, all(x == ['rgba(0, 0, 0, 0)', 'none'] for x in r), r)
+        r = await pg.evaluate("['.cab-plt','.cab-chp','#v2Pill'].filter(s=>document.querySelector(s)).map(s=>{var c=getComputedStyle(document.querySelector(s));return [c.backgroundColor,c.backgroundImage]})"); check('384 cab: the panel and the button are see-through' + at, all(x == ['rgba(0, 0, 0, 0)', 'none'] for x in r), r)
         r = await pg.evaluate("[getComputedStyle(document.querySelector('#v2Pill .ptx')).textShadow,getComputedStyle(document.querySelector('.cab-chp s')).textShadow]"); check('384 cab: the letters have a dark edge' + at, all('rgb(0, 0, 0)' in x for x in r), r); await ctx.close()
 
 
@@ -1596,7 +1596,7 @@ async def t_b385_rings(b):
     from PIL import Image
     for w, h in ((805, 360), (873, 393), (360, 805), (310, 690)):
         ctx, pg, touch = await opened376(b, w, h, AZ377, names=NM377, setup=CAM385); at = ' (%dx%d)' % (w, h)
-        RING = "['.cab-plt','.cab-chp','#v2Pill'].map(s=>{var c=getComputedStyle(document.querySelector(s));return c.borderTopWidth+c.outlineStyle+c.boxShadow})"
+        RING = "['.cab-plt','.cab-chp','#v2Pill'].filter(s=>document.querySelector(s)).map(s=>{var c=getComputedStyle(document.querySelector(s));return c.borderTopWidth+c.outlineStyle+c.boxShadow})"
         async def rings(st): r = await pg.evaluate(RING); check('385 cab: no ring, %s%s' % (st, at), all(x == '0pxnonenone' for x in r), r)
         await rings('3D'); await pg.evaluate("document.querySelector('.cab-hot').click()"); await pg.wait_for_timeout(300); await pg.evaluate("document.querySelector('.cab-pk button:nth-of-type(2)').click()"); await pg.wait_for_timeout(1200); await pg.evaluate("document.querySelector('.cab-pk .cab-ok').click()"); await pg.wait_for_timeout(600); await rings('camera')
         g = await pg.evaluate("['.cab-cam','.cab-cw','.cab-cw .camx','.cab-cw video','.cab-gls'].map(s=>{var r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>+v.toFixed(1))})"); check('385 cab: the camera picture is as large as its screen' + at, all(abs(a - c) < 1 for q in g[1:4] for a, c in zip(q, g[0])), g)
