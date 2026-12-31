@@ -1,0 +1,501 @@
+diff --git a/BUILD b/BUILD
+index c2f5311..fae5138 100644
+--- a/BUILD
++++ b/BUILD
+@@ -1 +1 @@
+-380
++381
+diff --git a/app/src/main/assets/app.js b/app/src/main/assets/app.js
+index 3de6c1d..241f691 100644
+--- a/app/src/main/assets/app.js
++++ b/app/src/main/assets/app.js
+@@ -879,6 +879,8 @@ try{
+       if(out.length>n0){
+         var it0=out[out.length-1], g1=cleanG(x.g,it0.k,48,24,it0.k==='i'?it0.hz:it0.v);
+         if(x.h===2&&it0.k!=='d') it0.h=2;
++        // build 381: how a car's weight is felt (08zy-feel381.js)
++        if(x.fl&&(it0.k==='pd'||it0.k==='j'||it0.k==='s')){var fl0=cleanFl(x.fl);if(fl0) it0.fl=fl0}
+         // build 380: the look (1 steel, 2 yellow cab, 3 carbon), its colour, and the size on the upright board
+         if(C3K[it0.k]||C3S[it0.k]){if([1,2,3].indexOf(x.sk)>=0&&!(C3K[it0.k]&&x.sk===1)&&it0.k!=='dd') it0.sk=x.sk;if([1,2,3,4,5].indexOf(x.cl)>=0&&it0.k!=='dd'&&c3On(it0)) it0.cl=x.cl;if((x.sz===1||x.sz===3)&&c3On(it0)) it0.sz=x.sz}
+         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
+@@ -1865,7 +1867,7 @@ try{
+   window.mk6LkStay=lkStay;window.mk6LkZero=lkZero;
+   function outStep(){
+     var vals=new Array(NMAX),dmg=dmGate();
+-    lkStep();dsStep();
++    lkStep();dsStep();var fdt=flDt();
+     for(var i=0;i<NMAX;i++){
+       if(!isActive(i)){vals[i]=0;continue}
+       // build 251: brake, fine step and arriving at a saved position move the output at once
+@@ -1880,6 +1882,8 @@ try{
+       // build 380: gears, 4x4 selector and handbrake on the board stand between the controls and this motor
+       if(!hold&&goal&&!isLight(i)){var dlf=dlF(i);if(dlf!==1){goal=Math.round(goal*dlf);if(!dlf) rt.o[i]=0}}
+       if(hold) rt.o[i]=0;
++      // build 381: a control with Vehicle feel: the power rises, rolls out and brakes over a time
++      var fl=hold||!rt.o[i]&&!goal||NWFAST[i]&&!PDB[i]?null:flOf(i);if(fl){if(goal||dlF(i)) rt.o[i]=flNext(fl,i,rt.o[i],goal,fdt);else rt.o[i]=0;var fo=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-fo:fo)||0;continue}
+       var d=goal-rt.o[i];
+       rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;
+       var o=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-o:o)||0;
+@@ -8260,7 +8264,7 @@ try{
+     if(!q) return 1;
+     if(q.h.some(function(o){return o._h})) return 0;
+     if(q.t){var t=c3Tc(q.t);if(t==='N') return 0;if(t==='4L') f=(q.t.lo||40)/100}
+-    if(q.g&&!c3Alone(q.g)) f*=c3GearV(q.g,c3Gear(q.g))/100;
++    if(q.g&&!c3Alone(q.g)){if(flAuto(c,q.g)) flGear(c,q.g);else f*=c3GearV(q.g,c3Gear(q.g))/100}
+     return f}
+   // channels held at 0 by a handbrake, N or P stop at once, without the ramp
+   function dlHeld(c){return dlF(c)===0}
+@@ -8432,7 +8436,7 @@ try{
+     var rng=function(n,a,b,d){q=Math.round(+x[n]);if(x[n]!==undefined&&q>=a&&q<=b&&q!==d) o[n]=q};
+     if(k==='mg'){rng('n',2,6,6);rng('rp',10,100,40);if(Array.isArray(x.gf)){var g=[0,1,2,3,4,5].map(function(i){var v=Math.round(+x.gf[i]);return v>=5&&v<=100?v:C3GF[i]});if(g.join()!==C3GF.join()) o.gf=g}}
+     else if(k==='ag') rng('rp',10,100,50);
+-    else if(k==='tc'){rng('lo',10,90,40);rng('lp',10,100,100);var u=[c];['d','e','f'].forEach(function(n){var v=ok(x[n]);if(v>=0&&u.indexOf(v)<0){o[n]=v;u.push(v)}})}
++    else if(k==='tc'){rng('lo',10,100,40);rng('lp',10,100,100);var u=[c];['d','e','f'].forEach(function(n){var v=ok(x[n]);if(v>=0&&u.indexOf(v)<0){o[n]=v;u.push(v)}})}
+     else if(k==='tn'){q=Math.round(+x.rt*2)/2;if(x.rt!==undefined&&q>=0&&q<=15&&q!==4) o.rt=q}
+     else if(k==='sl'){var d=ok(x.d);if(d>=0&&d!==c) o.d=d}
+     else if(k==='dd') rng('v',0,1,0);
+@@ -8447,7 +8451,7 @@ try{
+     WSPEC.mg={t:'Manual gears settings',f:[{k:'n',l:'Gears',ch:[2,3,4,5,6],only:true,def:6}].concat(gf,[P('rp','Power in reverse',40),F_SK3,F_CL,I('With pedals, a slider or a stick on the same channel, the gear sets how much of its power reaches the motor, and R turns it round. Alone, the gear runs the motor itself.')])};
+     WSPEC.ag={t:'Auto gears settings',f:[P('rp','Power in reverse',50),F_SK3,F_CL,I('D drives forward, R backward, N and P hold the motor still. With pedals, a slider or a stick on the same channel they set the way it drives; alone, D runs the motor itself.')]};
+     WSPEC.hk={t:'Handbrake settings',f:[F_SK3,F_CL,I('Pull it up and this channel stays at 0, whatever the other controls ask. Push it down to drive again.')]};
+-    WSPEC.tc={t:'4x4 selector settings',f:[{k:'lo',l:'Power in 4L',u:'%',min:10,max:90,st:5,ch:[30,40,50,60],def:40},P('lp','Power of a lock motor',100),F_SK3,F_CL,I('4L limits the drive for climbing, N lets go of it. A front axle motor runs in 4H and 4L and rests in 2H. FRONT and REAR switch the motor of an axle lock; without one they do nothing.')]};
++    WSPEC.tc={t:'4x4 selector settings',f:[{k:'lo',l:'Power in 4L',u:'%',min:10,max:100,st:5,ch:[30,40,50,100],def:40},P('lp','Power of a lock motor',100),F_SK3,F_CL,I('4L limits the drive for climbing, N lets go of it. A front axle motor runs in 4H and 4L and rests in 2H. FRONT and REAR switch the motor of an axle lock; without one they do nothing.')]};
+     WSPEC.tn={t:'Train control settings',f:[F_INV,F_CAP,{k:'rt',l:'From 0 to full speed',u:'s',min:0,max:15,st:.5,ch:[0,2,4,8],def:4},F_SK3,F_CL,I('Eight notches. The train glides to the speed of each notch. F and R change only at 0.')]};
+     WSPEC.sl={t:'Turn stalk settings',f:[F_SK3,F_CL,I('Push the stalk up for right and down for left, or tap an arrow. The same again switches it off.')]};
+     WSPEC.dd={t:'Speed display settings',f:[{k:'v',l:'Shows',ch:[0,1],lab:['Speed and gear','Lights and time'],only:true,def:0}]};
+@@ -15043,6 +15047,94 @@ return API;
+     document.addEventListener('pointerup',function(e){var o=d[e.pointerId];delete d[e.pointerId];if(!o||Date.now()-o.at>o.ms||Math.hypot(e.clientX-o.x,e.clientY-o.y)>14||!o.t.isConnected||o.t.disabled) return;
+       eat=Date.now();eatT=o.t;(o.e.isConnected?o.e:o.t).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
+     document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-eat<400&&eatT&&eatT.contains(e.target)){e.stopPropagation();e.preventDefault()}},true)})();
++  /* ---------- build 381 (Azim, Dec 31, sketches mk6-lakaran-setara-mocpilot 3 and 4): Vehicle feel and All links ----------
++     Feel (it.fl on pedals, joystick and slider): the power of the drive channels rises, rolls out and brakes over a time, faster at first and slower at the
++     top as a car does. Only what a hand asks for: a program stays exact. E-Stop, a lost hub, Safety hold, a handbrake and leaving the app put 0 at once.
++     it.fl = {m:1 car|2 off-road|3 sport|4 truck, u: speeds up in, d: rolls to a stop in, b: brake stops in (tenths of a second), g:1 changes gear by itself} */
++  var FLN=['Off','Car','Off-road','Sport','Truck'],FLP=[null,{u:10,d:15,b:5},{u:16,d:12,b:6},{u:5,d:12,b:3},{u:24,d:30,b:6}],FLK3={pd:1,j:1,s:1},FLQ={g:-1,m:{}},FLT=0;
++  function flPre(m){return {m:m,u:FLP[m].u,d:FLP[m].d,b:FLP[m].b,g:1}}
++  function flCh(it){return (it.k==='j'?(it.mx?[]:it.m==='tank'||it.vh==='tank'?[it.c,it.d]:[it.c,it.c2]):[it.c,it.pc]).filter(function(c){return typeof c==='number'&&c>=0&&!isLight(c)})}
++  function flScan(){var g=window.__bdGen||0;if(FLQ.g===g&&FLQ.b===C.board) return FLQ.m;var m={};(C.board||[]).forEach(function(it){if(it.fl&&FLK3[it.k]) flCh(it).forEach(function(c){if(!m[c]) m[c]=it})});FLQ={g:g,b:C.board,m:m};return m}
++  function flOf(i){if(S.play||cal) return null;var m=flScan(),it=m[i];if(it) return it;
++    // the front axle of a 4x4 selector rolls with the drive channel
++    var fr=c3Scan().f[i];return fr?m[fr.c]||null:null}
++  // the next power of a channel: o now, goal asked, dt seconds
++  function flNext(it,i,o,goal,dt){var f=it.fl,x=Math.abs(o)/100,s=o<0?-1:1,same=goal===0?false:(goal<0?-1:1)===s,to=same?Math.abs(goal)/100:0,q=it._fs||(it._fs={}),now=performance.now();
++    if(o&&(!same||to<x)){var br=PDB[i]||(goal&&!same),T=Math.max(.05,(br?f.b:f.d)/10);x=Math.max(to,x-dt/T*1.0986*(.5+x));return x<.012?0:s*x*100}
++    if(!goal) return 0;if(!o) s=goal<0?-1:1;to=Math.abs(goal)/100;var u=Math.max(.05,f.u/10),ps=f.g?Math.min(.18,u*.075):0;
++    // it changes gear by itself: the power waits a moment at each change
++    if(ps&&q[i]>now) return s*x*100;var y=Math.min(to,x+dt/Math.max(.05,u-3*ps)*1.0986*(1.5-x));
++    if(ps) [.3,.55,.8].forEach(function(z){if(x<z&&y>=z) q[i]=now+ps*1000});return s*y*100}
++  function flDt(){var n=performance.now(),d=FLT?Math.min(.2,(n-FLT)/1000):.05;FLT=n;return d}
++  // with manual gears on the channel and Change gear by itself, the lever moves by the power
++  function flAuto(c,g){var it=flScan()[c];return !!(it&&it.fl.g&&g.k==='mg'&&!S.play&&['R','N'].indexOf(c3Gear(g))<0)}
++  function flGear(c,g){var v=Math.abs(rt.o[c]||0),n=g.n||6;for(var i=1;i<n;i++) if(v<=c3GearV(g,String(i))+.5) break;if(!GPDc(g)) g._g=String(i)}
++  function GPDc(g){var w=(bdW||[]).filter(function(x){return x.it===g})[0];return !!(w&&w.el&&w.el.querySelector('.drag'))}
++  document.addEventListener('visibilitychange',function(){if(document.hidden) Object.keys(flScan()).forEach(function(c){rt.o[c]=0})});
++  function cleanFl(x){if(!x||typeof x!=='object') return null;var m=Math.round(+x.m),n=function(v,a,d){v=Math.round(+v);return v>=a&&v<=50?v:d};if(!(m>=1&&m<=4)) return null;return {m:m,u:n(x.u,1,FLPd(m,'u')),d:n(x.d,1,FLPd(m,'d')),b:n(x.b,1,FLPd(m,'b')),g:x.g===0?0:1}}
++  function FLPd(m,k){return {u:[0,10,16,5,24],d:[0,15,12,12,30],b:[0,5,6,3,6]}[k][m]}
++  function flIs(f){var p=FLP[f.m];return p.u===f.u&&p.d===f.d&&p.b===f.b}
++
++  /* ---- a page over everything, in the style of the picker ---- */
++  function pg4(id,ttl,sub){var old=document.getElementById(id);if(old) old.remove();var o=nwEl('div','p3 p4');o.id=id;o.setAttribute('role','dialog');o.setAttribute('aria-label',ttl);var bar=nwEl('div','p3-bar'),h=nwEl('h3','p4-h',ttl),s=nwEl('small','',sub||'');h.appendChild(s);
++    var shut=function(){if(o.iv) clearInterval(o.iv);o.remove();if(o.done) o.done()};o.shut=shut;bar.appendChild(p3Btn('p3-ib',icoSvg('p3back'),function(){shut();feedback('tap')},'Back'));bar.appendChild(h);o.bar=bar;o.sub=s;o.appendChild(bar);o.bd=nwEl('div','p4-bd');o.appendChild(o.bd);document.body.appendChild(o);return o}
++  window.mk6P4=function(){var a=document.querySelectorAll('.p4');if(!a.length) return false;a[a.length-1].shut();return true};
++
++  /* ---- Vehicle feel ---- */
++  function flName(it){return (it.lbl||(it.k==='pd'?'Gas pedal':KNAME[it.k]))+', '+flCh(it).map(tagOf).join(' + ')}
++  function flSay(it){return it.fl?FLN[it.fl.m]+' feel':''}
++  function flOpen(it,done){
++    var o=pg4('p4Feel','Vehicle feel',flName(it)),tc=c3Scan().m[it.c]&&c3Scan().m[it.c].t;o.done=done;
++    o.bar.appendChild(p3Btn('p3-pri','<span>Try it</span>',function(){o.shut();var l=$('#p4Links');if(l) l.shut();var g=$('#gEdit');if(g) g.remove();if(bdEditing) bdEditEnd();mk6Go('drive')}));
++    var L=nwEl('div','p4-l'),R=nwEl('div','p4-c'),sg=nwEl('div','p3-sg p4-sg'),gr=nwEl('div','p4-c p4-gr'),nt=nwEl('div','p4-n');
++    nt.innerHTML=icoSvg('p4ok')+'<span>E-Stop, a lost hub and leaving the app still stop the motors at once.</span>';L.appendChild(sg);L.appendChild(gr);L.appendChild(nt);o.bd.appendChild(L);o.bd.appendChild(R);o.bd.classList.add('p4-2');
++    FLN.forEach(function(n,m){sg.appendChild(p3Btn('p3-b',n,function(){if(m) it.fl=flPre(m);else delete it.fl;window.__bdGen=(window.__bdGen||0)+1;save();feedback('tap');paint()}))});
++    var rows=[['u','Speeds up in',40],['d','Rolls to a stop in',40],['b','Brake stops in',20]].map(function(q){var r=nwEl('label','p4-r');r.innerHTML='<b></b><input type="range" min="1" max="'+q[2]+'" step="1"><em></em>';r.querySelector('b').textContent=q[1];var i=r.querySelector('input');i.setAttribute('aria-label',q[1]);
++      i.addEventListener('input',function(){if(!it.fl) return;it.fl[q[0]]=+i.value;save();paint(true)});R.appendChild(r);return [q[0],i,r.querySelector('em'),r]});
++    var tg=function(t,get,set){var b=p3Btn('p4-r p4-tg','<b></b><i></i>',function(){set(!get());save();feedback('tap');paint()});b.setAttribute('role','switch');b.firstChild.textContent=t;R.appendChild(b);return [b,get]};
++    var ts=[tg('Change gear by itself',function(){return !!(it.fl&&it.fl.g)},function(v){if(it.fl) it.fl.g=v?1:0})];if(tc) ts.push(tg('4L limits speed to 40%',function(){return (tc.lo||40)<100},function(v){if(v) delete tc.lo;else tc.lo=100}));
++    function paint(keep){var f=it.fl,mm=f?f.m:0;[].forEach.call(sg.children,function(b,m){b.setAttribute('aria-pressed',String(m===mm&&(!f||flIs(f))))});R.classList.toggle('off',!f);
++      rows.forEach(function(r){var v=f?f[r[0]]:1;if(!keep||+r[1].value!==v) r[1].value=v;r[1].disabled=!f;r[1].style.setProperty('--f',((v-1)/(+r[1].max-1)*100)+'%');r[2].textContent=f?(v/10).toFixed(1)+' s':'\u2013'});
++      ts.forEach(function(t,n){t[0].disabled=!f&&!n;t[0].setAttribute('aria-checked',String(t[1]()))});gr.innerHTML=flGraph(f)}
++    paint();return o}
++  // power over time: the pedal goes down, stays, and is let go; worked out by the very steps that drive the motor
++  function flGraph(f){var W=320,H=118,up=f?f.u/10:0,dn=f?f.d/10:0,tot=Math.max(1.2,up+dn+.5),X=function(t){return 20+t/tot*285},Y=function(v){return 112-v*.88},d='M20 112',t=0,o=0,dt=.02,x=X(up);
++    if(f){for(;t<up;t+=dt){o=Math.min(100,o+dt/up*109.86*(1.5-o/100));d+='L'+X(t+dt).toFixed(1)+' '+Y(o).toFixed(1)}o=100;d+='L'+X(up).toFixed(1)+' '+Y(100);for(t=0;t<dn&&o>0;t+=dt){o=Math.max(0,o-dt/dn*109.86*(.5+o/100));d+='L'+X(up+t+dt).toFixed(1)+' '+Y(o).toFixed(1)}}
++    var tx=f?X(up+dn*.5):0,end=tx>210;
++    return '<svg viewBox="0 0 320 140" role="img" aria-label="Speed over time"><rect width="320" height="118" rx="8" fill="#07090c"/><path d="M0 29.5H320M0 59H320M0 88.5H320" stroke="#1d232b"/>'+(f?'<path d="M'+x.toFixed(1)+' 0V118" stroke="#59616f" stroke-dasharray="4 4"/>':'')+
++      '<path d="M20 112V24H'+(f?x.toFixed(1):150)+'V112H305" fill="none" stroke="#7d8796" stroke-width="2.5" stroke-dasharray="6 5"/>'+(f?'<path d="'+d+'L20 112Z" fill="rgba(255,196,0,.13)"/><path d="'+d+'L305 112" fill="none" stroke="#ffc400" stroke-width="3.5" stroke-linejoin="round"/><text x="'+(x>190?x-7:x+7).toFixed(1)+'" y="15" font-size="12" font-weight="600" fill="#c5ccd6"'+(x>190?' text-anchor="end"':'')+'>Pedal let go</text><text x="'+(end?306:tx+12).toFixed(1)+'" y="58" font-size="12.5" font-weight="700" fill="#ffd84a"'+(end?' text-anchor="end"':'')+'>'+(flIs(f)?FLN[f.m]:'Your own')+': '+(dn%1?dn.toFixed(1):dn)+' s</text>':'')+
++      '<text x="24" y="135" font-size="12" fill="#a9b1bd">Grey: '+(f?'without it, ':'')+'stops at once</text><text x="314" y="135" font-size="12" fill="#a9b1bd" text-anchor="end">Speed over time</text></svg>'}
++  ICO.p4ok='<path d="M20 6 9 17l-5-5"/>';ICO.p4al='<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>';ICO.p4ar='<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
++
++  /* ---- All links: which control moves which motor, with what it does now ---- */
++  function lkSay(it){var k=it.k,b={st:it.hold?'Stays where you leave it':'Back to centre',pd:it.fl?'':'Press for power',s:it.tm?'Train, speed stays':it.hold?'Stays where you leave it':it.fl?'':'Back to 0',j:it.hold?'Stays where you leave it':it.fl?'':'Back to centre',d:it.hold?'Stays where you leave it':'Back to centre',xy:it.hd?'Stays where you leave it':'Back to centre',
++      hk:'When on: speed 0',mg:'R, N and '+(it.n||6)+' gears',ag:'P, R, N, D',tc:'2H, 4H, N, 4L',tn:'8 notches',sl:'Blinks to that side',l:'Tap on, tap off',t:it.y==='dir'?'Forward, stop, back':'Tap on, tap off',b:it.bt==='t'||it.lock?'Tap on, tap off':'While you hold it',wn:'While you hold it',jg:'Short steps',g:'Gears',lv:'Gears',n:'Turn for power',a:'Stops after '+(it.s||20)+' s',y:'Rises over '+(it.d||4)+' s',sw:'Turns to an angle',
++      f:'Shows power',i:'Shows power',k:'Shows power over time',dd:'Shows speed',ro:'Shows power',ax:'Shows power',lx:'Shows it in lights',cam:'Shown on the picture',m:'Moves several together'}[k];
++    var o=[b,flSay(it)].filter(Boolean);if(it.cap) o.push('max '+it.cap+'%');if(it.inv) o.push('reversed');return o.join(', ')||KNAME[k]||'Widget'}
++  function lkRows(){var out=[];(C.board||[]).forEach(function(it){var R=chRoles(it),n=it.lbl||(it.k==='pd'?'Pedals':KNAME[it.k])||C3NM[it.k]||(it.k==='dp'?'D-pad':it.k==='lx'?'LED widget':it.k==='rs'?'Dial selector':it.k==='n'?'Dial':'Widget'),seen={};
++      R.forEach(function(r){var v=chGet(it,r.k);if(v<0&&r.none||(v>=0&&seen[v])) return;seen[v]=1;out.push({it:it,r:r,c:v,n:n,s:R.filter(function(q){return chGet(it,q.k)>=0}).length>1?r.l:'',bad:v<0||!isActive(v)})})});return out}
++  function lkPic(it){if(c3On(it)) return c3Pic(it.k,c3Sk(it),it.cl);var t=bdTypes.filter(function(q){return q[0]===it.k&&(it.k!=='lx'||BPRE[q[1].id].t===it.t)})[0];return t?p3Card(t[1].id):''}
++  function lkOpen(){
++    var o=pg4('p4Links','All links',''),fx=p3Btn('p3-sv p4-fx','',function(){var b=o.bd.querySelector('.p4-k.bad');if(b) b.scrollIntoView({block:'center',behavior:'smooth'})}),lv=[];o.bar.appendChild(fx);
++    o.bar.appendChild(p3Btn('p3-ib p4-add',icoSvg('p3plus'),function(){if(bdEditLocked()){toast(store.prefs.bdlock?'Board locked. Tap the lock to unlock.':'Stop the hub to edit the board.');return}o.shut();mk6Go('drive');bdEditing=true;if(dashOn()) dashAdd=true;else P3F.open=true;syncBoard()},'Add a widget'));
++    var draw=function(){lv=[];o.bd.textContent='';var R=lkRows(),W={},bad=0;R.forEach(function(q){if(W.l!==q.it){W.l=q.it;W.n=(W.n||0)+1}
++        var e=nwEl('div','p4-k'+(q.bad?' bad':'')),a=p3Btn('p4-a','<span class="p3-t">'+lkPic(q.it)+'</span><span class="p4-t"><b></b><small></small></span>',function(){if(WSPEC[q.it.k]&&(q.it.k!=='lx'||q.it.t)) lkSet(q.it,draw);else pickCh()},'Settings of '+q.n);
++        a.querySelector('b').textContent=q.n+(q.s?' \u00b7 '+q.s:'');a.querySelector('small').textContent=q.bad?(q.c<0?'No channel yet':'Its hub is not used'):lkSay(q.it);e.appendChild(a);
++        function pickCh(){chList(q.it,q.r.k,function(nv){chApply(q.it,q.r.k,nv,draw)})}
++        if(q.bad){bad++;e.appendChild(p3Btn('p3-b p4-pk','Pick<i> channel</i>',pickCh))}
++        else{var c=p3Btn('p4-ch',icoSvg('p4ar')+'<i class="p3-cc"></i><b></b>',pickCh,'Change channel');c.querySelector('i').textContent=tagOf(q.c);c.querySelector('i').style.setProperty('--pc',pcolOf(tagOf(q.c))||'#a9b1bd');c.querySelector('b').textContent=C.ch[q.c].name;e.appendChild(c);
++          var m=nwEl('div','p4-v');m.innerHTML='<b>0%</b><i><u></u></i>';e.appendChild(m);lv.push([q.c,m.firstChild,m.querySelector('u'),null])}
++        o.bd.appendChild(e)});
++      o.sub.textContent=(W.n||0)+(W.n===1?' control, live':' controls, live');fx.hidden=!bad;fx.innerHTML=icoSvg('p4al')+'<span>'+bad+' to fix</span>';if(!R.length) o.bd.appendChild(nwEl('p','p3-no','No widget on this board moves a motor yet. Tap + to add one.'));tk()};
++    var tk=function(){lv.forEach(function(q){var v=Math.round(S.connected?(rt.o[q[0]]||0):(rt.t[q[0]]||0));if(v===q[3]) return;q[3]=v;q[1].textContent=v+'%';q[1].className=v?'on':'';q[2].style.cssText=(v<0?'left:'+(50+v/2)+'%;width:'+(-v/2)+'%':'left:50%;width:'+v/2+'%')})};
++    draw();o.iv=setInterval(tk,100);return o}
++  // the widget's own settings over the page; the page is drawn again when they close
++  function lkSet(it,done){wsEdit(it);var g=document.getElementById('gEdit');if(!g) return;g.style.zIndex='8200';new MutationObserver(function(m,ob){if(!document.getElementById('gEdit')){ob.disconnect();if(document.getElementById('p4Links')) done()}}).observe(document.body,{childList:true})}
++  // the row in a widget's settings that opens its feel
++  var F_FL={k:'fl',l:'Vehicle feel',ed:true,g:function(it){F_FL.it=it;return 0},s:function(){},mk:function(){var it=F_FL.it,b=nwEl('button','btn ws-chb');b.type='button';var p=function(){b.innerHTML='<span class="ws-chn"></span><em class="ws-chv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></em>';b.firstChild.textContent=it.fl?FLN[it.fl.m]:'Off'};p();b.addEventListener('click',function(){flOpen(it,p)});return b}};
++  ['pd','j','s'].forEach(function(k){WSPEC[k].f=[F_FL].concat(WSPEC[k].f)});
++  (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
++    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&!document.getElementById('gEdit')&&mk6P4()) return true;return bk.apply(this,arguments)}})();
+   /* ---------- build 380: the control picker (approved sketch mk6-lakaran-setara-mocpilot 1): a page of its own in place of the panel with three half-seen
+      cards. The list, a large preview, the looks, the size, the colour and the channel. It works the old panel's own buttons (#bdT.., #bdAdd) and fields,
+      so every kind of widget is made by the same code as before. ---------- */
+@@ -15117,6 +15209,7 @@ return API;
+   // ---- What's new, version and update check ----
+   // the last 10 builds; older notes are on the GitHub releases page
+   var CHANGES=[
++    {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
+     {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
+     {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
+     {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
+diff --git a/app/src/main/assets/index.html b/app/src/main/assets/index.html
+index ed75fb9..5b68636 100644
+--- a/app/src/main/assets/index.html
++++ b/app/src/main/assets/index.html
+@@ -2160,7 +2160,7 @@ main .card > h2 + *{margin-top:10px}
+ .kid-badge{display:none;align-items:center;gap:6px;height:34px;margin-left:8px;padding:0 12px;border-radius:999px;border:1px solid rgba(155,108,240,.7);background:rgba(155,108,240,.2);color:#d9c8ff;font:800 12px var(--f-body,sans-serif);flex:none}
+ .kid-badge .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+ html.kid .kid-badge:not([hidden]){display:inline-flex}
+-html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid #tabPlus,html.kid #bdEdit,html.kid #dbMore,html.kid #recCard,html.kid #seqCard,html.kid #bdLock,html.kid #profNew,html.kid #profDel{display:none!important}
++html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid #tabPlus,html.kid #bdEdit,html.kid #dbMore,html.kid #dtLinks,html.kid #recCard,html.kid #seqCard,html.kid #bdLock,html.kid #profNew,html.kid #profDel{display:none!important}
+ .kid-dlg{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:12px;background:rgba(6,8,11,.75);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+ .kid-in{width:min(340px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:22px;background:linear-gradient(180deg,#1d222b,#12151b);border:1px solid rgba(155,108,240,.45);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#e8e8ea}
+ .kid-h{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;margin-bottom:8px}
+@@ -2849,9 +2849,9 @@ html.kid[data-v=drive]:not(.dash) .kid-badge i{display:none}
+ 
+ /* build 206 · audit fixes */
+ html.dash-l #dashBar .db-bi{width:20px;height:20px;flex:none}
+-html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbReset,#dbBack) > .db-bl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+-html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbReset,#dbBack){width:40px;min-width:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+-html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbReset,#dbBack)[hidden]{display:none!important}
++html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbLinks,#dbReset,#dbBack) > .db-bl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
++html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbLinks,#dbReset,#dbBack){width:40px;min-width:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
++html.dash-l #dashBar :is(#dbEdit,#dbBlocks,#dbLinks,#dbReset,#dbBack)[hidden]{display:none!important}
+ html:not(.dash-l) #dashBar .db-bi{display:none}
+ html.dash-l #dashBar > #dbEdit.db-txt{width:auto;padding:0 14px!important}html.dash-l #dashBar > #dbEdit.db-txt > .db-bi{display:none}html.dash-l #dashBar > #dbEdit.db-txt > .db-bl{position:static;width:auto;height:auto;clip:auto}
+ html.dash-l #dbModel{min-width:130px!important}
+@@ -4371,6 +4371,28 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+ .p3-li{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:96px;border-radius:14px;border:1px solid var(--pe);background:#0d1014;color:#e8e8ea!important;padding:6px 2px;font-size:12.5px;line-height:1.15}.p3-li b{font-weight:700;overflow-wrap:anywhere}.p3-li small{display:block;color:#a9b1bd;font-weight:500;font-size:12px}.p3-li .p3-t{width:100%;height:58px;padding:0 6px}.p3-li[aria-pressed=true]{border:2px solid #ffc400;color:#ffd84a!important}}
+ @media (orientation:portrait) and (max-width:340px){.p3-c i{width:22px;height:22px}.p3-c{width:30px}.p3-fs{flex:1 1 100px}.p3-fc{flex:0 0 150px}.p3-op{gap:8px 10px}.p3-sg{gap:4px}.p3-k{font-size:12px}}
+ @media (prefers-reduced-motion:reduce){.c3kn,.c3arm,.c3ball,.c3rod,.c3fd,.c3sh,.c3ped,.c3lit,.p3-im{transition:none}}
++/* build 381 · Vehicle feel and All links (js/08zy-feel381.js), from the approved sketches mk6-lakaran-setara-mocpilot 3 and 4 */
++.p4{background:var(--p0) repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 6px,transparent 6px 12px)}.p4~.p4{z-index:8100}#chList.gedit{z-index:8300}
++.p4-h{margin:0;font-size:17px;font-weight:700;line-height:1.2;flex:1;min-width:0;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p4-h small{display:block;font-size:12.5px;font-weight:500;color:var(--pm);overflow:hidden;text-overflow:ellipsis}
++.p4-bd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:10px 12px 20px;display:flex;flex-direction:column;gap:10px}.p4-bd::-webkit-scrollbar{display:none}
++.p4-c,.p4-k{background:linear-gradient(180deg,#1d222b,#14181e);border:1px solid #3a414d;border-radius:16px;color:#e8e8ea}
++html[data-ui=light]:not(.dash) .p4-c:not(.p4-gr),html[data-ui=light]:not(.dash) .p4-k{background:#fff;border-color:#d5dae1;color:#14181e}
++.p4-l{display:flex;flex-direction:column;gap:12px;min-width:0}.p4-sg .p3-b{font-size:13px}.p4-gr{padding:10px}.p4-gr svg{display:block;width:100%;max-height:100%}.p4-c:not(.p4-gr){padding:2px 14px}
++.p4-r{display:flex;align-items:center;gap:12px;min-height:52px;margin:0;width:100%}.p4-r b{flex:1 1 0;min-width:0;font-size:14.5px;font-weight:600;text-align:left}.p4-r em{font:700 14px var(--f-mono);color:var(--po);width:46px;text-align:right;flex:none}.p4-c.off .p4-r em{color:var(--pm)}
++.p4-r input[type=range]{-webkit-appearance:none;appearance:none;flex:0 1 38%;min-width:70px;width:38%;height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none}
++.p4-r input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ffc400 var(--f,0%),#2b323d var(--f,0%));border:0;box-shadow:none}
++.p4-r input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#f2b600);border:3px solid #0d1015;box-shadow:none}.p4-r input:disabled{opacity:.4}
++.p4-tg{border:0;background:none;padding:0}.p4-tg i{width:46px;height:28px;border-radius:14px;background:#3a414d;position:relative;flex:none}.p4-tg i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#aab2be;transition:transform .15s}.p4-tg[aria-checked=true] i{background:#ffc400}.p4-tg[aria-checked=true] i::after{transform:translateX(18px);background:#15191f}.p4-tg:disabled{opacity:.45}
++.p4-n{display:flex;gap:9px;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.4;background:#1a1f26;color:#c5ccd6}.p4-n svg{color:#4bd69c}html[data-ui=light]:not(.dash) .p4-n{background:#e4f3ec;color:#20352c}html[data-ui=light]:not(.dash) .p4-n svg{color:#0f7a55}
++.p4-fx{border-color:#EF9F27;color:#ffbf6b!important}html[data-ui=light]:not(.dash) .p4-fx{color:#8a4b00!important}.p4-add{color:var(--po)!important}
++.p4-k{display:flex;align-items:center;gap:10px;padding:8px 10px}.p4-k.bad{border-color:#EF9F27}
++.p4-a{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:0;border:0;background:none;text-align:left;flex:1 1 0}.p4-a .p3-t{width:52px;height:52px;border-radius:12px;background:#0b0d11;flex:none;padding:3px}.p4-t{min-width:0;display:block}.p4-t b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis}.p4-t small{display:block;font-size:12.5px;color:var(--pm)}.p4-k.bad small{color:#ffbf6b}html[data-ui=light]:not(.dash) .p4-k.bad small{color:#8a4b00}
++.p4-ch{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:0;border:0;background:none;font-size:14px}.p4-ch svg.ico{width:18px;height:18px;color:#7d8796}.p4-ch b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.p4-v{width:78px;flex:none;text-align:right}.p4-v b{font:700 15px var(--f-mono);color:var(--pm)}.p4-v b.on{color:var(--po)}.p4-v i{display:block;position:relative;height:6px;border-radius:3px;background:#2b323d;overflow:hidden;margin-top:6px}.p4-v u{position:absolute;top:0;bottom:0;background:#1D9E75;border-radius:3px}
++.p4-pk{flex:none;padding:0 14px;border-color:#ffc400;color:var(--po);background:var(--pp)}.p4-pk i{font-style:normal}
++@media (orientation:landscape){.p4-bd{gap:6px}.p4-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start;padding-top:12px}.p4-gr svg{max-height:calc(100vh - 236px);min-height:96px}.p4-k{padding:4px 10px}.p4-a .p3-t{height:44px}.p4-a{flex:1 1 54%}.p4-t{flex:1;display:flex;align-items:center;gap:12px}.p4-t b{flex:0 0 44%}.p4-t small{flex:1;font-size:13.5px}.p4-ch{flex:0 0 27%}.p4-v{width:84px}}
++@media (orientation:portrait){.p4-k{flex-wrap:wrap;position:relative;min-height:88px;align-content:center;gap:0 10px}.p4-k.bad{min-height:72px;flex-wrap:nowrap}.p4-a{flex:1 1 100%;padding-right:88px;min-height:48px;align-items:flex-start}.p4-k.bad .p4-a{flex:1 1 0;padding:0;align-items:center}.p4-ch{margin:-6px 0 -4px 62px;max-width:calc(100% - 150px)}.p4-v{position:absolute;right:10px;top:50%;transform:translateY(-50%)}}
++@media (max-width:340px){.p4-v{width:58px}.p4-a{padding-right:66px}.p4-pk i,.p4-add{display:none}}
+ </style>
+ </head>
+ <body>
+@@ -4777,6 +4799,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+         <button class="btn v2-dbkeep db-mic" id="dbMic" type="button" aria-pressed="false" aria-label="Voice command" hidden><svg class="db-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
+         <button class="btn" id="dbEdit" type="button" aria-pressed="false" aria-label="Edit board"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span class="db-bl">Edit</span></button>
+         <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (programs)"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span class="db-bl">Blocks</span></button>
++        <button class="btn" id="dbLinks" type="button" aria-label="All links"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg><span class="db-bl">Links</span></button>
+         <button class="btn" id="dbAdd" type="button" aria-pressed="false" aria-label="Add widget" hidden>+ Add</button>
+         <button class="btn" id="dbTpl" type="button" aria-label="Layout templates" hidden>Template</button>
+         <button class="btn" id="dbTidy" type="button" aria-label="Tidy up widgets" hidden>Tidy</button>
+@@ -4901,7 +4924,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+         <p class="note">Touch and hold the joystick with one thumb. Up and down drives. Tilt the phone left or right like a steering wheel to steer. It works with the left joystick, or the first joystick on the Board. Hold the phone upright or sideways, not flat.</p>
+       </section>
+ 
+-        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" aria-pressed="false"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Programs</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button><button class="v2-li nh-li" type="button" id="dtVoice" aria-pressed="false"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span>Voice commands</span><small>Off</small></button></div><div class="vcl dt-vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
++        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" aria-pressed="false"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Programs</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtLinks"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg></span><span>All links</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button><button class="v2-li nh-li" type="button" id="dtVoice" aria-pressed="false"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span>Voice commands</span><small>Off</small></button></div><div class="vcl dt-vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
+       <section class="card" id="seqCard">
+         <h2>Programs</h2>
+         <div class="sq-hd"><b>Your programs</b><small id="sqCount"></small></div>
+diff --git a/app/src/main/js/01-core-models.js b/app/src/main/js/01-core-models.js
+index 16d03e7..26c91af 100644
+--- a/app/src/main/js/01-core-models.js
++++ b/app/src/main/js/01-core-models.js
+@@ -879,6 +879,8 @@ try{
+       if(out.length>n0){
+         var it0=out[out.length-1], g1=cleanG(x.g,it0.k,48,24,it0.k==='i'?it0.hz:it0.v);
+         if(x.h===2&&it0.k!=='d') it0.h=2;
++        // build 381: how a car's weight is felt (08zy-feel381.js)
++        if(x.fl&&(it0.k==='pd'||it0.k==='j'||it0.k==='s')){var fl0=cleanFl(x.fl);if(fl0) it0.fl=fl0}
+         // build 380: the look (1 steel, 2 yellow cab, 3 carbon), its colour, and the size on the upright board
+         if(C3K[it0.k]||C3S[it0.k]){if([1,2,3].indexOf(x.sk)>=0&&!(C3K[it0.k]&&x.sk===1)&&it0.k!=='dd') it0.sk=x.sk;if([1,2,3,4,5].indexOf(x.cl)>=0&&it0.k!=='dd'&&c3On(it0)) it0.cl=x.cl;if((x.sz===1||x.sz===3)&&c3On(it0)) it0.sz=x.sz}
+         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
+diff --git a/app/src/main/js/02-channels-timelines.js b/app/src/main/js/02-channels-timelines.js
+index 491c819..549e801 100644
+--- a/app/src/main/js/02-channels-timelines.js
++++ b/app/src/main/js/02-channels-timelines.js
+@@ -204,7 +204,7 @@
+   window.mk6LkStay=lkStay;window.mk6LkZero=lkZero;
+   function outStep(){
+     var vals=new Array(NMAX),dmg=dmGate();
+-    lkStep();dsStep();
++    lkStep();dsStep();var fdt=flDt();
+     for(var i=0;i<NMAX;i++){
+       if(!isActive(i)){vals[i]=0;continue}
+       // build 251: brake, fine step and arriving at a saved position move the output at once
+@@ -219,6 +219,8 @@
+       // build 380: gears, 4x4 selector and handbrake on the board stand between the controls and this motor
+       if(!hold&&goal&&!isLight(i)){var dlf=dlF(i);if(dlf!==1){goal=Math.round(goal*dlf);if(!dlf) rt.o[i]=0}}
+       if(hold) rt.o[i]=0;
++      // build 381: a control with Vehicle feel: the power rises, rolls out and brakes over a time
++      var fl=hold||!rt.o[i]&&!goal||NWFAST[i]&&!PDB[i]?null:flOf(i);if(fl){if(goal||dlF(i)) rt.o[i]=flNext(fl,i,rt.o[i],goal,fdt);else rt.o[i]=0;var fo=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-fo:fo)||0;continue}
+       var d=goal-rt.o[i];
+       rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;
+       var o=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-o:o)||0;
+diff --git a/app/src/main/js/03d-controls380.js b/app/src/main/js/03d-controls380.js
+index d07b995..d202b30 100644
+--- a/app/src/main/js/03d-controls380.js
++++ b/app/src/main/js/03d-controls380.js
+@@ -63,7 +63,7 @@
+     if(!q) return 1;
+     if(q.h.some(function(o){return o._h})) return 0;
+     if(q.t){var t=c3Tc(q.t);if(t==='N') return 0;if(t==='4L') f=(q.t.lo||40)/100}
+-    if(q.g&&!c3Alone(q.g)) f*=c3GearV(q.g,c3Gear(q.g))/100;
++    if(q.g&&!c3Alone(q.g)){if(flAuto(c,q.g)) flGear(c,q.g);else f*=c3GearV(q.g,c3Gear(q.g))/100}
+     return f}
+   // channels held at 0 by a handbrake, N or P stop at once, without the ramp
+   function dlHeld(c){return dlF(c)===0}
+@@ -235,7 +235,7 @@
+     var rng=function(n,a,b,d){q=Math.round(+x[n]);if(x[n]!==undefined&&q>=a&&q<=b&&q!==d) o[n]=q};
+     if(k==='mg'){rng('n',2,6,6);rng('rp',10,100,40);if(Array.isArray(x.gf)){var g=[0,1,2,3,4,5].map(function(i){var v=Math.round(+x.gf[i]);return v>=5&&v<=100?v:C3GF[i]});if(g.join()!==C3GF.join()) o.gf=g}}
+     else if(k==='ag') rng('rp',10,100,50);
+-    else if(k==='tc'){rng('lo',10,90,40);rng('lp',10,100,100);var u=[c];['d','e','f'].forEach(function(n){var v=ok(x[n]);if(v>=0&&u.indexOf(v)<0){o[n]=v;u.push(v)}})}
++    else if(k==='tc'){rng('lo',10,100,40);rng('lp',10,100,100);var u=[c];['d','e','f'].forEach(function(n){var v=ok(x[n]);if(v>=0&&u.indexOf(v)<0){o[n]=v;u.push(v)}})}
+     else if(k==='tn'){q=Math.round(+x.rt*2)/2;if(x.rt!==undefined&&q>=0&&q<=15&&q!==4) o.rt=q}
+     else if(k==='sl'){var d=ok(x.d);if(d>=0&&d!==c) o.d=d}
+     else if(k==='dd') rng('v',0,1,0);
+@@ -250,7 +250,7 @@
+     WSPEC.mg={t:'Manual gears settings',f:[{k:'n',l:'Gears',ch:[2,3,4,5,6],only:true,def:6}].concat(gf,[P('rp','Power in reverse',40),F_SK3,F_CL,I('With pedals, a slider or a stick on the same channel, the gear sets how much of its power reaches the motor, and R turns it round. Alone, the gear runs the motor itself.')])};
+     WSPEC.ag={t:'Auto gears settings',f:[P('rp','Power in reverse',50),F_SK3,F_CL,I('D drives forward, R backward, N and P hold the motor still. With pedals, a slider or a stick on the same channel they set the way it drives; alone, D runs the motor itself.')]};
+     WSPEC.hk={t:'Handbrake settings',f:[F_SK3,F_CL,I('Pull it up and this channel stays at 0, whatever the other controls ask. Push it down to drive again.')]};
+-    WSPEC.tc={t:'4x4 selector settings',f:[{k:'lo',l:'Power in 4L',u:'%',min:10,max:90,st:5,ch:[30,40,50,60],def:40},P('lp','Power of a lock motor',100),F_SK3,F_CL,I('4L limits the drive for climbing, N lets go of it. A front axle motor runs in 4H and 4L and rests in 2H. FRONT and REAR switch the motor of an axle lock; without one they do nothing.')]};
++    WSPEC.tc={t:'4x4 selector settings',f:[{k:'lo',l:'Power in 4L',u:'%',min:10,max:100,st:5,ch:[30,40,50,100],def:40},P('lp','Power of a lock motor',100),F_SK3,F_CL,I('4L limits the drive for climbing, N lets go of it. A front axle motor runs in 4H and 4L and rests in 2H. FRONT and REAR switch the motor of an axle lock; without one they do nothing.')]};
+     WSPEC.tn={t:'Train control settings',f:[F_INV,F_CAP,{k:'rt',l:'From 0 to full speed',u:'s',min:0,max:15,st:.5,ch:[0,2,4,8],def:4},F_SK3,F_CL,I('Eight notches. The train glides to the speed of each notch. F and R change only at 0.')]};
+     WSPEC.sl={t:'Turn stalk settings',f:[F_SK3,F_CL,I('Push the stalk up for right and down for left, or tap an arrow. The same again switches it off.')]};
+     WSPEC.dd={t:'Speed display settings',f:[{k:'v',l:'Shows',ch:[0,1],lab:['Speed and gear','Lights and time'],only:true,def:0}]};
+diff --git a/app/src/main/js/08zy-feel381.js b/app/src/main/js/08zy-feel381.js
+new file mode 100644
+index 0000000..5334579
+--- /dev/null
++++ b/app/src/main/js/08zy-feel381.js
+@@ -0,0 +1,88 @@
++  /* ---------- build 381 (Azim, Dec 31, sketches mk6-lakaran-setara-mocpilot 3 and 4): Vehicle feel and All links ----------
++     Feel (it.fl on pedals, joystick and slider): the power of the drive channels rises, rolls out and brakes over a time, faster at first and slower at the
++     top as a car does. Only what a hand asks for: a program stays exact. E-Stop, a lost hub, Safety hold, a handbrake and leaving the app put 0 at once.
++     it.fl = {m:1 car|2 off-road|3 sport|4 truck, u: speeds up in, d: rolls to a stop in, b: brake stops in (tenths of a second), g:1 changes gear by itself} */
++  var FLN=['Off','Car','Off-road','Sport','Truck'],FLP=[null,{u:10,d:15,b:5},{u:16,d:12,b:6},{u:5,d:12,b:3},{u:24,d:30,b:6}],FLK3={pd:1,j:1,s:1},FLQ={g:-1,m:{}},FLT=0;
++  function flPre(m){return {m:m,u:FLP[m].u,d:FLP[m].d,b:FLP[m].b,g:1}}
++  function flCh(it){return (it.k==='j'?(it.mx?[]:it.m==='tank'||it.vh==='tank'?[it.c,it.d]:[it.c,it.c2]):[it.c,it.pc]).filter(function(c){return typeof c==='number'&&c>=0&&!isLight(c)})}
++  function flScan(){var g=window.__bdGen||0;if(FLQ.g===g&&FLQ.b===C.board) return FLQ.m;var m={};(C.board||[]).forEach(function(it){if(it.fl&&FLK3[it.k]) flCh(it).forEach(function(c){if(!m[c]) m[c]=it})});FLQ={g:g,b:C.board,m:m};return m}
++  function flOf(i){if(S.play||cal) return null;var m=flScan(),it=m[i];if(it) return it;
++    // the front axle of a 4x4 selector rolls with the drive channel
++    var fr=c3Scan().f[i];return fr?m[fr.c]||null:null}
++  // the next power of a channel: o now, goal asked, dt seconds
++  function flNext(it,i,o,goal,dt){var f=it.fl,x=Math.abs(o)/100,s=o<0?-1:1,same=goal===0?false:(goal<0?-1:1)===s,to=same?Math.abs(goal)/100:0,q=it._fs||(it._fs={}),now=performance.now();
++    if(o&&(!same||to<x)){var br=PDB[i]||(goal&&!same),T=Math.max(.05,(br?f.b:f.d)/10);x=Math.max(to,x-dt/T*1.0986*(.5+x));return x<.012?0:s*x*100}
++    if(!goal) return 0;if(!o) s=goal<0?-1:1;to=Math.abs(goal)/100;var u=Math.max(.05,f.u/10),ps=f.g?Math.min(.18,u*.075):0;
++    // it changes gear by itself: the power waits a moment at each change
++    if(ps&&q[i]>now) return s*x*100;var y=Math.min(to,x+dt/Math.max(.05,u-3*ps)*1.0986*(1.5-x));
++    if(ps) [.3,.55,.8].forEach(function(z){if(x<z&&y>=z) q[i]=now+ps*1000});return s*y*100}
++  function flDt(){var n=performance.now(),d=FLT?Math.min(.2,(n-FLT)/1000):.05;FLT=n;return d}
++  // with manual gears on the channel and Change gear by itself, the lever moves by the power
++  function flAuto(c,g){var it=flScan()[c];return !!(it&&it.fl.g&&g.k==='mg'&&!S.play&&['R','N'].indexOf(c3Gear(g))<0)}
++  function flGear(c,g){var v=Math.abs(rt.o[c]||0),n=g.n||6;for(var i=1;i<n;i++) if(v<=c3GearV(g,String(i))+.5) break;if(!GPDc(g)) g._g=String(i)}
++  function GPDc(g){var w=(bdW||[]).filter(function(x){return x.it===g})[0];return !!(w&&w.el&&w.el.querySelector('.drag'))}
++  document.addEventListener('visibilitychange',function(){if(document.hidden) Object.keys(flScan()).forEach(function(c){rt.o[c]=0})});
++  function cleanFl(x){if(!x||typeof x!=='object') return null;var m=Math.round(+x.m),n=function(v,a,d){v=Math.round(+v);return v>=a&&v<=50?v:d};if(!(m>=1&&m<=4)) return null;return {m:m,u:n(x.u,1,FLPd(m,'u')),d:n(x.d,1,FLPd(m,'d')),b:n(x.b,1,FLPd(m,'b')),g:x.g===0?0:1}}
++  function FLPd(m,k){return {u:[0,10,16,5,24],d:[0,15,12,12,30],b:[0,5,6,3,6]}[k][m]}
++  function flIs(f){var p=FLP[f.m];return p.u===f.u&&p.d===f.d&&p.b===f.b}
++
++  /* ---- a page over everything, in the style of the picker ---- */
++  function pg4(id,ttl,sub){var old=document.getElementById(id);if(old) old.remove();var o=nwEl('div','p3 p4');o.id=id;o.setAttribute('role','dialog');o.setAttribute('aria-label',ttl);var bar=nwEl('div','p3-bar'),h=nwEl('h3','p4-h',ttl),s=nwEl('small','',sub||'');h.appendChild(s);
++    var shut=function(){if(o.iv) clearInterval(o.iv);o.remove();if(o.done) o.done()};o.shut=shut;bar.appendChild(p3Btn('p3-ib',icoSvg('p3back'),function(){shut();feedback('tap')},'Back'));bar.appendChild(h);o.bar=bar;o.sub=s;o.appendChild(bar);o.bd=nwEl('div','p4-bd');o.appendChild(o.bd);document.body.appendChild(o);return o}
++  window.mk6P4=function(){var a=document.querySelectorAll('.p4');if(!a.length) return false;a[a.length-1].shut();return true};
++
++  /* ---- Vehicle feel ---- */
++  function flName(it){return (it.lbl||(it.k==='pd'?'Gas pedal':KNAME[it.k]))+', '+flCh(it).map(tagOf).join(' + ')}
++  function flSay(it){return it.fl?FLN[it.fl.m]+' feel':''}
++  function flOpen(it,done){
++    var o=pg4('p4Feel','Vehicle feel',flName(it)),tc=c3Scan().m[it.c]&&c3Scan().m[it.c].t;o.done=done;
++    o.bar.appendChild(p3Btn('p3-pri','<span>Try it</span>',function(){o.shut();var l=$('#p4Links');if(l) l.shut();var g=$('#gEdit');if(g) g.remove();if(bdEditing) bdEditEnd();mk6Go('drive')}));
++    var L=nwEl('div','p4-l'),R=nwEl('div','p4-c'),sg=nwEl('div','p3-sg p4-sg'),gr=nwEl('div','p4-c p4-gr'),nt=nwEl('div','p4-n');
++    nt.innerHTML=icoSvg('p4ok')+'<span>E-Stop, a lost hub and leaving the app still stop the motors at once.</span>';L.appendChild(sg);L.appendChild(gr);L.appendChild(nt);o.bd.appendChild(L);o.bd.appendChild(R);o.bd.classList.add('p4-2');
++    FLN.forEach(function(n,m){sg.appendChild(p3Btn('p3-b',n,function(){if(m) it.fl=flPre(m);else delete it.fl;window.__bdGen=(window.__bdGen||0)+1;save();feedback('tap');paint()}))});
++    var rows=[['u','Speeds up in',40],['d','Rolls to a stop in',40],['b','Brake stops in',20]].map(function(q){var r=nwEl('label','p4-r');r.innerHTML='<b></b><input type="range" min="1" max="'+q[2]+'" step="1"><em></em>';r.querySelector('b').textContent=q[1];var i=r.querySelector('input');i.setAttribute('aria-label',q[1]);
++      i.addEventListener('input',function(){if(!it.fl) return;it.fl[q[0]]=+i.value;save();paint(true)});R.appendChild(r);return [q[0],i,r.querySelector('em'),r]});
++    var tg=function(t,get,set){var b=p3Btn('p4-r p4-tg','<b></b><i></i>',function(){set(!get());save();feedback('tap');paint()});b.setAttribute('role','switch');b.firstChild.textContent=t;R.appendChild(b);return [b,get]};
++    var ts=[tg('Change gear by itself',function(){return !!(it.fl&&it.fl.g)},function(v){if(it.fl) it.fl.g=v?1:0})];if(tc) ts.push(tg('4L limits speed to 40%',function(){return (tc.lo||40)<100},function(v){if(v) delete tc.lo;else tc.lo=100}));
++    function paint(keep){var f=it.fl,mm=f?f.m:0;[].forEach.call(sg.children,function(b,m){b.setAttribute('aria-pressed',String(m===mm&&(!f||flIs(f))))});R.classList.toggle('off',!f);
++      rows.forEach(function(r){var v=f?f[r[0]]:1;if(!keep||+r[1].value!==v) r[1].value=v;r[1].disabled=!f;r[1].style.setProperty('--f',((v-1)/(+r[1].max-1)*100)+'%');r[2].textContent=f?(v/10).toFixed(1)+' s':'\u2013'});
++      ts.forEach(function(t,n){t[0].disabled=!f&&!n;t[0].setAttribute('aria-checked',String(t[1]()))});gr.innerHTML=flGraph(f)}
++    paint();return o}
++  // power over time: the pedal goes down, stays, and is let go; worked out by the very steps that drive the motor
++  function flGraph(f){var W=320,H=118,up=f?f.u/10:0,dn=f?f.d/10:0,tot=Math.max(1.2,up+dn+.5),X=function(t){return 20+t/tot*285},Y=function(v){return 112-v*.88},d='M20 112',t=0,o=0,dt=.02,x=X(up);
++    if(f){for(;t<up;t+=dt){o=Math.min(100,o+dt/up*109.86*(1.5-o/100));d+='L'+X(t+dt).toFixed(1)+' '+Y(o).toFixed(1)}o=100;d+='L'+X(up).toFixed(1)+' '+Y(100);for(t=0;t<dn&&o>0;t+=dt){o=Math.max(0,o-dt/dn*109.86*(.5+o/100));d+='L'+X(up+t+dt).toFixed(1)+' '+Y(o).toFixed(1)}}
++    var tx=f?X(up+dn*.5):0,end=tx>210;
++    return '<svg viewBox="0 0 320 140" role="img" aria-label="Speed over time"><rect width="320" height="118" rx="8" fill="#07090c"/><path d="M0 29.5H320M0 59H320M0 88.5H320" stroke="#1d232b"/>'+(f?'<path d="M'+x.toFixed(1)+' 0V118" stroke="#59616f" stroke-dasharray="4 4"/>':'')+
++      '<path d="M20 112V24H'+(f?x.toFixed(1):150)+'V112H305" fill="none" stroke="#7d8796" stroke-width="2.5" stroke-dasharray="6 5"/>'+(f?'<path d="'+d+'L20 112Z" fill="rgba(255,196,0,.13)"/><path d="'+d+'L305 112" fill="none" stroke="#ffc400" stroke-width="3.5" stroke-linejoin="round"/><text x="'+(x>190?x-7:x+7).toFixed(1)+'" y="15" font-size="12" font-weight="600" fill="#c5ccd6"'+(x>190?' text-anchor="end"':'')+'>Pedal let go</text><text x="'+(end?306:tx+12).toFixed(1)+'" y="58" font-size="12.5" font-weight="700" fill="#ffd84a"'+(end?' text-anchor="end"':'')+'>'+(flIs(f)?FLN[f.m]:'Your own')+': '+(dn%1?dn.toFixed(1):dn)+' s</text>':'')+
++      '<text x="24" y="135" font-size="12" fill="#a9b1bd">Grey: '+(f?'without it, ':'')+'stops at once</text><text x="314" y="135" font-size="12" fill="#a9b1bd" text-anchor="end">Speed over time</text></svg>'}
++  ICO.p4ok='<path d="M20 6 9 17l-5-5"/>';ICO.p4al='<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>';ICO.p4ar='<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
++
++  /* ---- All links: which control moves which motor, with what it does now ---- */
++  function lkSay(it){var k=it.k,b={st:it.hold?'Stays where you leave it':'Back to centre',pd:it.fl?'':'Press for power',s:it.tm?'Train, speed stays':it.hold?'Stays where you leave it':it.fl?'':'Back to 0',j:it.hold?'Stays where you leave it':it.fl?'':'Back to centre',d:it.hold?'Stays where you leave it':'Back to centre',xy:it.hd?'Stays where you leave it':'Back to centre',
++      hk:'When on: speed 0',mg:'R, N and '+(it.n||6)+' gears',ag:'P, R, N, D',tc:'2H, 4H, N, 4L',tn:'8 notches',sl:'Blinks to that side',l:'Tap on, tap off',t:it.y==='dir'?'Forward, stop, back':'Tap on, tap off',b:it.bt==='t'||it.lock?'Tap on, tap off':'While you hold it',wn:'While you hold it',jg:'Short steps',g:'Gears',lv:'Gears',n:'Turn for power',a:'Stops after '+(it.s||20)+' s',y:'Rises over '+(it.d||4)+' s',sw:'Turns to an angle',
++      f:'Shows power',i:'Shows power',k:'Shows power over time',dd:'Shows speed',ro:'Shows power',ax:'Shows power',lx:'Shows it in lights',cam:'Shown on the picture',m:'Moves several together'}[k];
++    var o=[b,flSay(it)].filter(Boolean);if(it.cap) o.push('max '+it.cap+'%');if(it.inv) o.push('reversed');return o.join(', ')||KNAME[k]||'Widget'}
++  function lkRows(){var out=[];(C.board||[]).forEach(function(it){var R=chRoles(it),n=it.lbl||(it.k==='pd'?'Pedals':KNAME[it.k])||C3NM[it.k]||(it.k==='dp'?'D-pad':it.k==='lx'?'LED widget':it.k==='rs'?'Dial selector':it.k==='n'?'Dial':'Widget'),seen={};
++      R.forEach(function(r){var v=chGet(it,r.k);if(v<0&&r.none||(v>=0&&seen[v])) return;seen[v]=1;out.push({it:it,r:r,c:v,n:n,s:R.filter(function(q){return chGet(it,q.k)>=0}).length>1?r.l:'',bad:v<0||!isActive(v)})})});return out}
++  function lkPic(it){if(c3On(it)) return c3Pic(it.k,c3Sk(it),it.cl);var t=bdTypes.filter(function(q){return q[0]===it.k&&(it.k!=='lx'||BPRE[q[1].id].t===it.t)})[0];return t?p3Card(t[1].id):''}
++  function lkOpen(){
++    var o=pg4('p4Links','All links',''),fx=p3Btn('p3-sv p4-fx','',function(){var b=o.bd.querySelector('.p4-k.bad');if(b) b.scrollIntoView({block:'center',behavior:'smooth'})}),lv=[];o.bar.appendChild(fx);
++    o.bar.appendChild(p3Btn('p3-ib p4-add',icoSvg('p3plus'),function(){if(bdEditLocked()){toast(store.prefs.bdlock?'Board locked. Tap the lock to unlock.':'Stop the hub to edit the board.');return}o.shut();mk6Go('drive');bdEditing=true;if(dashOn()) dashAdd=true;else P3F.open=true;syncBoard()},'Add a widget'));
++    var draw=function(){lv=[];o.bd.textContent='';var R=lkRows(),W={},bad=0;R.forEach(function(q){if(W.l!==q.it){W.l=q.it;W.n=(W.n||0)+1}
++        var e=nwEl('div','p4-k'+(q.bad?' bad':'')),a=p3Btn('p4-a','<span class="p3-t">'+lkPic(q.it)+'</span><span class="p4-t"><b></b><small></small></span>',function(){if(WSPEC[q.it.k]&&(q.it.k!=='lx'||q.it.t)) lkSet(q.it,draw);else pickCh()},'Settings of '+q.n);
++        a.querySelector('b').textContent=q.n+(q.s?' \u00b7 '+q.s:'');a.querySelector('small').textContent=q.bad?(q.c<0?'No channel yet':'Its hub is not used'):lkSay(q.it);e.appendChild(a);
++        function pickCh(){chList(q.it,q.r.k,function(nv){chApply(q.it,q.r.k,nv,draw)})}
++        if(q.bad){bad++;e.appendChild(p3Btn('p3-b p4-pk','Pick<i> channel</i>',pickCh))}
++        else{var c=p3Btn('p4-ch',icoSvg('p4ar')+'<i class="p3-cc"></i><b></b>',pickCh,'Change channel');c.querySelector('i').textContent=tagOf(q.c);c.querySelector('i').style.setProperty('--pc',pcolOf(tagOf(q.c))||'#a9b1bd');c.querySelector('b').textContent=C.ch[q.c].name;e.appendChild(c);
++          var m=nwEl('div','p4-v');m.innerHTML='<b>0%</b><i><u></u></i>';e.appendChild(m);lv.push([q.c,m.firstChild,m.querySelector('u'),null])}
++        o.bd.appendChild(e)});
++      o.sub.textContent=(W.n||0)+(W.n===1?' control, live':' controls, live');fx.hidden=!bad;fx.innerHTML=icoSvg('p4al')+'<span>'+bad+' to fix</span>';if(!R.length) o.bd.appendChild(nwEl('p','p3-no','No widget on this board moves a motor yet. Tap + to add one.'));tk()};
++    var tk=function(){lv.forEach(function(q){var v=Math.round(S.connected?(rt.o[q[0]]||0):(rt.t[q[0]]||0));if(v===q[3]) return;q[3]=v;q[1].textContent=v+'%';q[1].className=v?'on':'';q[2].style.cssText=(v<0?'left:'+(50+v/2)+'%;width:'+(-v/2)+'%':'left:50%;width:'+v/2+'%')})};
++    draw();o.iv=setInterval(tk,100);return o}
++  // the widget's own settings over the page; the page is drawn again when they close
++  function lkSet(it,done){wsEdit(it);var g=document.getElementById('gEdit');if(!g) return;g.style.zIndex='8200';new MutationObserver(function(m,ob){if(!document.getElementById('gEdit')){ob.disconnect();if(document.getElementById('p4Links')) done()}}).observe(document.body,{childList:true})}
++  // the row in a widget's settings that opens its feel
++  var F_FL={k:'fl',l:'Vehicle feel',ed:true,g:function(it){F_FL.it=it;return 0},s:function(){},mk:function(){var it=F_FL.it,b=nwEl('button','btn ws-chb');b.type='button';var p=function(){b.innerHTML='<span class="ws-chn"></span><em class="ws-chv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></em>';b.firstChild.textContent=it.fl?FLN[it.fl.m]:'Off'};p();b.addEventListener('click',function(){flOpen(it,p)});return b}};
++  ['pd','j','s'].forEach(function(k){WSPEC[k].f=[F_FL].concat(WSPEC[k].f)});
++  (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
++    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&!document.getElementById('gEdit')&&mk6P4()) return true;return bk.apply(this,arguments)}})();
+diff --git a/app/src/main/js/09-extras.js b/app/src/main/js/09-extras.js
+index 6f18438..e85a193 100644
+--- a/app/src/main/js/09-extras.js
++++ b/app/src/main/js/09-extras.js
+@@ -1,6 +1,7 @@
+   // ---- What's new, version and update check ----
+   // the last 10 builds; older notes are on the GitHub releases page
+   var CHANGES=[
++    {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
+     {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
+     {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
+     {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
+diff --git a/sketch/b381.js b/sketch/b381.js
+new file mode 100644
+index 0000000..0af8c21
+--- /dev/null
++++ b/sketch/b381.js
+@@ -0,0 +1,27 @@
++// Build 381 as it is, at every screen size, to lay beside the approved sketches mk6-lakaran-setara-mocpilot 3 and 4. Nothing is drawn here: the app itself is photographed.
++const fs0 = require('fs'), path0 = require('path'), F = path0.join(__dirname, '../tests/ideas357/sketch.js'), src = fs0.readFileSync(F, 'utf8');
++const a = src.indexOf('// 1 fix a channel on the spot'), b = src.indexOf('(async () => {');
++const mine = String.raw`
++const NOH = ({ p }) => p.addStyleTag({ content: '.hint1,.tp-tip{display:none!important}' });
++const L = ['realL'], U = ['real'], B = ['real', 'realL'], ALL = ['real', 'realL', 'narrow', 'redmi', 'redmiL', 'oppo', 'oppoL'];
++const pick = (id, o) => seqf(ev(() => { onHubState('off'); }), wt(300), ev(() => document.getElementById(innerWidth > innerHeight ? 'dbEdit' : 'bdEdit').click()), wt(700), ev(() => document.getElementById(innerWidth > innerHeight ? 'dbAdd' : 'bdPk').click()), wt(300),
++  async ({ p }) => { await p.evaluate(([id, o]) => { document.querySelector('#p3 .p3-li[data-i=bdT' + id + ']').click(); if (o.look !== undefined) document.querySelectorAll('#p3 .p3-k')[o.look].click(); if (o.top) document.querySelector('.p3-bd').scrollTop = o.top; if (o.q) { const i = document.querySelector('.p3-se input'); i.value = o.q; i.dispatchEvent(new Event('input')); } }, [id, o || {}]); await p.waitForTimeout(600); });
++const car = sk => [{ k: 'dd', c: 0, g: [32, 1, 16, 6] }, { k: 'tc', c: 0, sk, g: [16, 0, 8, 11] }, { k: 'hk', c: 0, sk, g: [25, 0, 6, 11] }, { k: 'mg', c: 0, sk, g: [16, 11, 8, 13] }, { k: 'sl', c: 5, sk, g: [24, 12, 8, 5] }, { k: 'e', w: 1, sk, g: [25, 17, 6, 7] }, { k: 'st', c: 1, sk, g: [0, 0, 16, 24] }, { k: 'pd', c: 0, w: 2, sk, g: [32, 7, 16, 17] }];
++const train = [{ k: 'tn', c: 0, sk: 2, g: [0, 0, 17, 24] }, { k: 'dd', c: 0, g: [18, 1, 16, 6] }, { k: 'sl', c: 5, sk: 2, g: [18, 8, 15, 8] }, { k: 'dd', c: 0, v: 1, g: [18, 17, 10, 6] }, { k: 'e', w: 1, sk: 2, g: [28, 16, 6, 8] }, { k: 'hk', c: 0, sk: 2, g: [36, 0, 12, 24] }];
++const joys = [{ k: 'j', c: 0, d: 1, m: 'axis', w: 1, sk: 2, g: [0, 0, 16, 24] }, { k: 'd', c: 0, d: 1, e: 2, f: 3, m: 'axis', w: 2, sk: 3, g: [16, 0, 24, 14] }, { k: 'ag', c: 4, sk: 1, g: [40, 0, 8, 16] }, { k: 's', c: 2, w: 1, g: [16, 14, 12, 10] }, { k: 'e', w: 1, sk: 1, g: [40, 16, 8, 8] }, { k: 'mg', c: 2, n: 4, sk: 3, cl: 3, g: [30, 14, 8, 10] }];
++const fing = (sel, fx, fy, tx, ty) => async ({ p }) => { const q = await p.evaluate(s => { const e = document.querySelector(s); if (innerHeight > innerWidth) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, sel); const c = await p.context().newCDPSession(p), P = (x, y) => [{ x: q[0] + q[2] * x, y: q[1] + q[3] * y }];
++  await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: P(fx, fy) }); if (tx !== undefined) for (let i = 1; i <= 5; i++) await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: P(fx + (tx - fx) * i / 5, fy + (ty - fy) * i / 5) }); await p.waitForTimeout(500); };
++const set = o => async ({ p }) => { await p.evaluate(o => { for (const i of __t.C.board) if (o[i.k]) Object.assign(i, o[i.k]); }, o); await p.waitForTimeout(900); };
++const S = (z, brd, ...f) => ({ z, brd, act: seqf(NOH, ...f) });
++const fcar = [{ k: 'st', c: 1, w: 1, sk: 1, g: [0, 0, 16, 24] }, { k: 'pd', c: 0, w: 2, sk: 1, cap: 80, fl: { m: 4 }, g: [32, 7, 16, 17] }, { k: 'hk', c: 0, sk: 1, g: [25, 0, 6, 11] }, { k: 'l', c: 5, w: 1, g: [16, 0, 8, 8] }, { k: 'wn', c: 8, w: 2, r: 0, g: [16, 11, 14, 13] }, { k: 'tc', c: 0, sk: 1, g: [32, 0, 6, 7] }];
++const links = seqf(ev(() => document.getElementById(innerWidth > innerHeight ? 'dbLinks' : 'dtLinks').click()), wt(500));
++const feel = i => seqf(links, ev(() => document.querySelectorAll('#p4Links .p4-a')[1].click()), wt(300), ev(() => [...document.querySelectorAll('#gEdit .ws-chb')].pop().click()), wt(400), async ({ p }) => { if (i !== undefined) await p.evaluate(i => document.querySelectorAll('.p4-sg .p3-b')[i].click(), i); await p.waitForTimeout(300); });
++const live = ev(() => { const r = __t.rt; r.t[1] = -38; r.t[5] = 100; });
++P['3a'] = S(ALL, fcar, feel()); P['3b'] = S(B, fcar, feel(0)); P['3c'] = S(['real', 'narrow'], fcar, feel(3)); P['4a'] = S(ALL, fcar, live, links, live, wt(900)); P['4b'] = S(B, joys, links); P['4c'] = S(['real'], fcar, ev(() => { document.documentElement.setAttribute('data-ui', 'light'); }), feel()); P['4d'] = S(['real'], fcar, links, ev(() => { document.documentElement.setAttribute('data-ui', 'light'); })); P['4e'] = S(B, fcar, links, ev(() => document.querySelectorAll('#p4Links .p4-a')[1].click()), wt(500));
++`;
++let code = src.slice(0, a) + mine + src.slice(b);
++const R = (x, y) => { if (!code.includes(x)) throw Error('gone: ' + x); code = code.replace(x, y); };
++R("if (ONLY && !ONLY.includes(n[0])) continue;", "if (P[n].z && !P[n].z.includes(z)) continue; if (ONLY && !ONLY.includes(n)) continue;"); R("OUT = path.join(__dirname, 'out')", "OUT = '/tmp/out'"); R('board, dgv: 2, ch:', 'board: o.brd || board, dgv: 2, ch:');
++R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.p4 *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
++R('oppoL: [924, 413]', 'oppoL: [924, 413], real: [360, 805], realL: [805, 360]');
++const m = new module.constructor(F, module); m.filename = F; m.paths = module.constructor._nodeModulePaths(__dirname); m._compile(code, F);
+diff --git a/tests/ui/test_ui.py b/tests/ui/test_ui.py
+index 097ad76..01037a1 100644
+--- a/tests/ui/test_ui.py
++++ b/tests/ui/test_ui.py
+@@ -10334,6 +10334,42 @@ async def t_b380_every(b):
+         check('B380 all 51 widgets go on the board from the picker, in every look' + at, r[0] >= 51 + 15 + 12 and not r[1], r)
+         check('B380 no JS errors, every widget' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+ 
++# ---- build 381 (Azim, Dec 31: "3 Rasa kereta 4 Semua pautan") ----
++B381 = [{'k': 'pd', 'c': 0, 'w': 2, 'sk': 1, 'fl': {'m': 4, 'g': 0}}, {'k': 'hk', 'c': 0}, {'k': 'l', 'c': 5, 'w': 1}, {'k': 'wn', 'c': 8, 'w': 2, 'r': 0}, {'k': 'e', 'w': 1}]
++B381_LOG = "(()=>{window.__lg=[];clearInterval(window.__li);var t0=performance.now();window.__li=setInterval(()=>__lg.push([performance.now()-t0,Math.round(__t.rt.o[0])]),25)})()"
++async def t_b381_feel(b):
++    ctx, pg = await b380_board(b, 805, 360, B381); gas = '.c3ped.gas'; o = "Math.round(__t.rt.o[0])"
++    check('B381 the feel is kept with the widget', await pg.evaluate("JSON.stringify(__t.C.board[0].fl)") == '{"m":4,"u":24,"d":30,"b":6,"g":0}', await pg.evaluate("JSON.stringify(__t.C.board[0].fl)"))
++    await pg.evaluate(B381_LOG); await pg.finger(gas, [(.5, .9)], 3000, up=False); a = await pg.evaluate("[__lg.find(q=>q[1]>=99),__lg.find(q=>q[0]>1000)]")
++    check('B381 Truck: full power takes about 2.4 s, and rises faster at first', a[0] and 2000 < a[0][0] < 3000 and 45 < a[1][1] < 75, a)
++    await pg.evaluate(B381_LOG); await pg.lift(); await pg.wait_for_timeout(3500); a = await pg.evaluate("[__lg.find(q=>q[1]===0),__lg.find(q=>q[0]>1000)]")
++    check('B381 Truck: let go, it rolls to a stop in about 3 s', a[0] and 2500 < a[0][0] < 3500 and 40 < a[1][1] < 80, a)
++    await pg.finger(gas, [(.5, .9)], 2800); await pg.evaluate(B381_LOG); await pg.finger('.c3ped.brk', [(.5, .5)], 640, up=False); a = await pg.evaluate("__lg.find(q=>q[1]===0)"); await pg.lift(); check('B381 the brake stops it in about 0.6 s', a and 350 < a[0] < 900, a)
++    for nm, js in (('handbrake', "document.querySelector('.bdw[data-k=hk] .c3').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}))"), ('E-Stop', "document.querySelector('.dw-es').click()"), ('leaving the app', "(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))})()")):
++        await pg.finger(gas, [(.5, .9)], 1500); p = await pg.evaluate(o); await pg.evaluate(js); await pg.wait_for_timeout(110); a = await pg.evaluate(o)
++        check('B381 while it rolls out, ' + nm + ' puts 0 at once', p > 40 and a == 0, [p, a]); await pg.evaluate("document.querySelector('.bdw[data-k=hk] .c3').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));if(document.querySelector('.dw-es').textContent.includes('RELEASE')) document.querySelector('.dw-es').click()"); await pg.wait_for_timeout(500)
++    check('B381 no JS errors, feel', not pg.errors, pg.errors[:3]); await ctx.close()
++    # without a feel nothing changes: the output follows the pedal as before
++    ctx, pg = await b380_board(b, 805, 360, [{'k': 'pd', 'c': 0, 'w': 2}]); await pg.finger('.pd-p.gas', [(.5, .9)], 400, up=False); a = await pg.evaluate(o); await pg.lift(); await pg.wait_for_timeout(300); c = await pg.evaluate(o); check('B381 pedals without a feel stop as before', a == 100 and c == 0, [a, c]); await ctx.close()
++    # Change gear by itself: the lever goes through the gears with the power
++    ctx, pg = await b380_board(b, 805, 360, [{'k': 'pd', 'c': 0, 'w': 2, 'fl': {'m': 4}}, {'k': 'mg', 'c': 0}]); await pg.evaluate("(()=>{window.__gs=[];setInterval(()=>{var g=document.querySelector('.bdw[data-k=mg] .c3').getAttribute('aria-valuetext');if(__gs[__gs.length-1]!==g) __gs.push(g)},30)})()"); await pg.finger('.pd-p.gas', [(.5, .9)], 3200, up=False); a = await pg.evaluate("[__gs.join(),%s]" % o); await pg.lift()
++    check('B381 it changes gear by itself, 1 to 6, to full power', a == ['1,2,3,4,5,6', 100], a); await ctx.close()
++
++async def t_b381_pages(b):
++    for w, h in ((805, 360), (924, 413), (360, 805), (413, 924), (310, 690), (690, 310)):
++        at = ' (%dx%d)' % (w, h); L = w > h; ctx, pg = await b380_board(b, w, h, B381); await pg.evaluate("document.getElementById('%s').click()" % ('dbLinks' if L else 'dtLinks')); await pg.wait_for_timeout(400)
++        cut = "[...document.querySelectorAll('.p4 *')].filter(e=>{var r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1.5&&!e.closest('svg,.c3,.c3dd')&&(r.left<-1||r.right>innerWidth+1||(e.scrollWidth>e.clientWidth+2&&s.display!=='inline'))}).map(e=>(e.className||e.tagName)+':'+e.textContent.slice(0,20))"
++        r = await pg.evaluate("[document.querySelectorAll('.p4-k').length,document.querySelector('.p4-h small').textContent,document.querySelector('.p4-fx').textContent,document.querySelector('.p4-k.bad .p4-t').textContent]"); check('B381 All links: every control with its channel, and the one to fix' + at, r == [4, '4 controls, live', '1 to fix', 'WinchIts hub is not used'], r)
++        r = await pg.evaluate(cut); check('B381 All links: nothing is cut' + at, not r, r[:5])
++        await pg.evaluate("__t.rt.t[5]=100"); await pg.wait_for_timeout(500); r = await pg.evaluate("[...document.querySelectorAll('.p4-v b')].map(e=>e.textContent)"); check('B381 All links: the values are live' + at, r == ['0%', '0%', '100%'], r)
++        # the winch gets a channel from its row
++        await pg.evaluate("document.querySelector('.p4-pk').click()"); await pg.wait_for_timeout(300); await pg.evaluate("(()=>{var b=[...document.querySelectorAll('#chList button')].find(e=>/^D/.test(e.textContent.trim()));b.click()})()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[__t.C.board[3].c,document.querySelectorAll('.p4-k.bad').length,document.querySelector('.p4-fx').hidden]"); check('B381 All links: Pick channel mends the winch' + at, r == [3, 0, True], r)
++        await pg.evaluate("document.querySelector('.p4-a').click()"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('#gEdit .wsf')].find(e=>/Vehicle feel/.test(e.textContent)).querySelector('button').click()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[document.querySelector('#p4Feel .p4-h').textContent,document.querySelector('#p4Feel .p3-b[aria-pressed=true]').textContent]"); check('B381 Vehicle feel opens from the settings of the pedals' + at, r == ['Vehicle feelGas pedal, A', 'Truck'], r)
++        r = await pg.evaluate(cut); check('B381 Vehicle feel: nothing is cut' + at, not r, r[:5])
++        await pg.evaluate("document.querySelectorAll('.p4-sg .p3-b')[3].click()"); r = await pg.evaluate("[__t.C.board[0].fl.m,[...document.querySelectorAll('.p4-r em')].map(e=>e.textContent).join()]"); check('B381 Sport sets its own times' + at, r == [3, '0.5 s,1.2 s,0.3 s'], r)
++        await pg.evaluate("mk6Back()"); r = [await pg.evaluate("!!document.getElementById('p4Feel')+','+!!document.getElementById('gEdit')")]; await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(150); await pg.evaluate("mk6Back()"); r.append(await pg.evaluate("document.querySelectorAll('.p4,#gEdit').length")); check('B381 Back closes one page at a time' + at, r == ['false,true', 0], r)
++        check('B381 no JS errors, pages' + at, not pg.errors, pg.errors[:3]); await ctx.close()
++
+ async def main():
+     async with async_playwright() as p:
+         b = await p.chromium.launch()
+@@ -10342,7 +10378,7 @@ async def main():
+             async def ring_context(**k):
+                 c = await nc(**k); c.on('console', lambda m: m.text.startswith('RINGCUT') and m.text not in seen and (seen.add(m.text), print(m.text, flush=True))); return c
+             b.new_context = ring_context
+-        TESTS = (t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
++        TESTS = (t_b381_feel, t_b381_pages, t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
+         if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
+             k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]
+         if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168
