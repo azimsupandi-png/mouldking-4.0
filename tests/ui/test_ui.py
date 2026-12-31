@@ -338,7 +338,7 @@ async def t_twelve(b):
     check('9 size: a widget can be made 2x1', 'w2' in r, r)
     # 10 gallery: picture cards and category tabs
     r = await pg.evaluate("var t=[...document.querySelectorAll('.v2-gtabs .btn')].find(b=>b.textContent==='Meters');t.click();[document.querySelectorAll('.bd-types .gt svg').length,[...document.querySelectorAll('.bd-types > .btn')].filter(b=>!b.hidden).length]")
-    check('10 gallery: 44 picture cards (374 adds Distance; 346 adds Program; build 251 adds Winch, Safety hold, Pedals, Fine step; 280 adds Tilt meter; 295 adds Real speed; 307 removes Switch (SPDT); 330/331 added Mi Horn, Sounds, Drums and Music, 333 removed them), Meters tab shows 12', r == [44, 12], r)
+    check('10 gallery: 51 picture cards (380 adds seven vehicle controls; 374 adds Distance; 346 adds Program; build 251 adds Winch, Safety hold, Pedals, Fine step; 280 adds Tilt meter; 295 adds Real speed; 307 removes Switch (SPDT); 330/331 added Mi Horn, Sounds, Drums and Music, 333 removed them), Meters tab shows 12', r == [51, 12], r)
     await pg.evaluate("__ed()")
     # 8 model colour persists and tints the board
     await pg.evaluate("mk6Go('medit');document.querySelectorAll('#swatches .sw')[2].click()")
@@ -10216,6 +10216,124 @@ async def t_b367_touch(b):
                 await pg.wait_for_timeout(100)
         check('B367 rows of choices, hub tabs, pads and patterns: 48 px to tap, none takes the tap of another (%dx%d)' % (w, h), not bad, bad); await ctx.close()
 
+# ---- build 380 (Azim, Dec 31: "1 Pemilih kawalan, 2 Kawalan 3D"): the picker page and the 3D controls ----
+async def b380_board(b, w, h, board, hubs='[0,-1,-1]'):
+    ctx, pg = await page(b, w, h, touch=True)
+    await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=40000)
+    await pg.evaluate("([bd,hb])=>{var x=document.getElementById('gSkip');x&&x.click();__t.C.hubs=JSON.parse(hb);__t.C.hubT=[6,6,6];__t.C.layout='board';__t.C.ch[4].kind=__t.C.ch[5].kind='light';__t.C.board=bd;__t.save();__t.switchProfile(__t.store.active);mk6Go('home');document.getElementById('hubConn').click();onHubState('ready');mk6Go('drive')}", [board, hubs]); await pg.wait_for_timeout(900)
+    cdp = await ctx.new_cdp_session(pg)
+    async def finger(sel, pts, hold=0, up=True, each=30):  # pts: parts of the element's box, first down, then moves
+        q = await pg.evaluate("s=>{var e=document.querySelector(s);if(innerHeight>innerWidth) e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}", sel)
+        P = [{'x': q[0] + q[2] * x, 'y': q[1] + q[3] * y} for x, y in pts]
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [P[0]]})
+        for c in P[1:]: await pg.wait_for_timeout(each); await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [c]})
+        if hold: await pg.wait_for_timeout(hold)
+        if up: await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(120)
+    pg.finger = finger; pg.lift = lambda: cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    return ctx, pg
+
+B380_CAR = [{'k': 'pd', 'c': 0, 'w': 2, 'sk': 1}, {'k': 'mg', 'c': 0}, {'k': 'tc', 'c': 0, 'd': 2, 'e': 3}, {'k': 'hk', 'c': 0, 'sk': 3}, {'k': 'st', 'c': 1, 'sk': 2, 'cl': 3}, {'k': 'dd', 'c': 0}, {'k': 'sl', 'c': 5, 'd': 4}, {'k': 'e', 'w': 1, 'sk': 2}]
+
+async def t_b380_car(b):
+    for w, h in ((805, 360), (360, 805)):
+        at = ' (%dx%d)' % (w, h); ctx, pg = await b380_board(b, w, h, B380_CAR)
+        r = await pg.evaluate("[__t.C.board.map(o=>o.k).join(),document.querySelectorAll('#boardGrid .c3w').length,[...document.querySelectorAll('#boardGrid .c3l img')].filter(i=>!i.complete||!i.naturalWidth).length]")
+        check('B380 the eight controls are on the board and every picture of them loads' + at, r == ['pd,mg,tc,hk,st,dd,sl,e', 7, 0], r)
+        o = "(c=>Math.round(__t.rt.o[c]))"; gas = '.c3ped.gas'
+        await pg.finger(gas, [(.5, .9)], 900, up=False); a = await pg.evaluate(o + "(0)"); ax = await pg.evaluate(o + "(2)"); sp = await pg.evaluate("document.querySelector('.c3dd b').textContent")
+        check('B380 gas right down in gear 1 gives 35 on the motor and on the front axle, and the display says so' + at, a == 35 and ax == 35 and sp == '35', [a, ax, sp]); await pg.lift(); await pg.wait_for_timeout(700)
+        g = "document.querySelector('.bdw[data-k=mg] .c3').getAttribute('aria-valuetext')"
+        await pg.finger('.bdw[data-k=mg] .c3a', [(107.5 / 260, 98 / 336), (107.5 / 260, 180 / 336), (152.5 / 260, 180 / 336), (152.5 / 260, 130 / 336), (152.5 / 260, 95 / 336)]); r = await pg.evaluate(g)
+        check('B380 the stick goes from 1 through the middle to 3' + at, r == '3', r)
+        await pg.finger(gas, [(.5, .9)], 900, up=False); a = await pg.evaluate(o + "(0)"); await pg.lift(); await pg.wait_for_timeout(700)
+        check('B380 gear 3 gives 65' + at, a == 65, a)
+        # a tap on R, then gas: the motor turns the other way at the reverse power
+        await pg.finger('.bdw[data-k=mg] .c3a', [(62 / 260, 72 / 336)]); await pg.finger(gas, [(.5, .9)], 900, up=False); a = [await pg.evaluate(g), await pg.evaluate(o + "(0)")]; await pg.lift(); await pg.wait_for_timeout(700)
+        check('B380 R turns the motor round at 40' + at, a == ['R', -40], a)
+        await pg.finger('.bdw[data-k=mg] .c3a', [(152.5 / 260, 180 / 336)]); a = await pg.evaluate(g); await pg.finger(gas, [(.5, .9)], 500, up=False); a = [a, await pg.evaluate(o + "(0)")]; await pg.lift()
+        check('B380 N lets go of the motor' + at, a == ['N', 0], a)
+        await pg.finger('.bdw[data-k=mg] .c3a', [(198 / 260, 290 / 336)]); a = await pg.evaluate(g)
+        check('B380 a tap on 6 takes gear 6' + at, a == '6', a)
+        # 4x4: 2H rests the front axle, 4L limits, N holds both
+        tc = "document.querySelector('.bdw[data-k=tc] .c3').getAttribute('aria-valuetext')"
+        pos = {'2H': (.147, .257), '4H': (.36, .124), 'N': (.64, .124), '4L': (.853, .257)}; r = {}
+        for k in ('2H', '4L', 'N', '4H'):
+            await pg.finger('.bdw[data-k=tc] .c3a', [pos[k]]); await pg.finger(gas, [(.5, .9)], 1100, up=False); r[await pg.evaluate(tc)] = [await pg.evaluate(o + "(0)"), await pg.evaluate(o + "(2)")]; await pg.lift(); await pg.wait_for_timeout(700)
+        check('B380 4x4 selector: 2H, 4L, N and 4H' + at, r == {'2H': [100, 0], '4L': [40, 40], 'N': [0, 0], '4H': [100, 100]}, r)
+        await pg.finger('.bdw[data-k=tc] .c3b', [(.5, .5)]); a = await pg.evaluate("[__t.rt.t[3],document.querySelector('.bdw[data-k=tc] .c3b').getAttribute('aria-pressed')]")
+        check('B380 FRONT switches the motor of the front lock on' + at, a == [100, 'true'], a); await pg.finger('.bdw[data-k=tc] .c3b', [(.5, .5)])
+        # the handbrake stops the motor at once, without the ramp, and holds it
+        await pg.evaluate("__t.C.ramp=60"); await pg.finger(gas, [(.5, .9)], 3200, up=False); a = await pg.evaluate(o + "(0)")
+        await pg.evaluate("(()=>{var e=document.querySelector('.bdw[data-k=hk] .c3'),r=e.getBoundingClientRect(),q=t=>new PointerEvent(t,{bubbles:true,pointerId:77,clientX:r.left+r.width/2,clientY:r.top+r.height*.7});e.dispatchEvent(q('pointerdown'));e.dispatchEvent(q('pointerup'))})()"); await pg.wait_for_timeout(130); c = await pg.evaluate(o + "(0)"); await pg.wait_for_timeout(500); d = await pg.evaluate("[" + o + "(0),document.querySelector('.bdw[data-k=hk] .c3').getAttribute('aria-checked')]"); await pg.lift()
+        check('B380 handbrake: 0 at once while the gas is down, and it stays' + at, a > 60 and c == 0 and d == [0, 'true'], [a, c, d])
+        # turn stalk: up is right, blinks; the same again is off, and the light rests at 0
+        await pg.finger('.bdw[data-k=sl] .c3', [(.75, .6), (.75, .2)]); n = await pg.evaluate("new Promise(r=>{var a={},t=setInterval(()=>{a[__t.rt.t[4]]=1},40);setTimeout(()=>{clearInterval(t);r([Object.keys(a).sort().join(),__t.rt.t[5]])},1300)})")
+        check('B380 turn stalk up: the right light blinks, the left stays off' + at, n == ['0,100', 0], n)
+        await pg.finger('.bdw[data-k=sl] .c3', [(.75, .3), (.75, .8)]); await pg.wait_for_timeout(500); n = await pg.evaluate("[__t.rt.t[4],__t.rt.t[5]]")
+        check('B380 turn stalk back: off' + at, n == [0, 0], n)
+        await pg.finger('.dw-es' , [(.5, .5)]); await pg.wait_for_timeout(300); n = await pg.evaluate("[document.querySelector('.dw-es').textContent.trim(),!!document.querySelector('.dw-es .c3l')]")
+        check('B380 the 3D E-Stop stops and says RELEASE, and keeps its picture' + at, n == ['RELEASE', True], n)
+        check('B380 no JS errors, car' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b380_train(b):
+    ctx, pg = await b380_board(b, 805, 360, [{'k': 'tn', 'c': 0, 'sk': 2, 'rt': 1}, {'k': 'dd', 'c': 0, 'v': 1}, {'k': 'e', 'w': 1}, {'k': 'ag', 'c': 1}])
+    v = "[document.querySelector('.bdw[data-k=tn] .c3').getAttribute('aria-valuenow'),Math.round(__t.rt.t[0])]"
+    await pg.finger('.bdw[data-k=tn] .c3a', [(116 / 260, 100 / 300)]); await pg.wait_for_timeout(100); a = await pg.evaluate(v); await pg.wait_for_timeout(900); c = await pg.evaluate(v)
+    check('B380 train: notch 4 at once, the speed glides to 50', a[0] == '4' and 0 < a[1] < 45 and c == ['4', 50], [a, c])
+    await pg.finger('.bdw[data-k=tn] .c3a', [(213 / 260, 240 / 300)]); r = await pg.evaluate("[!!__t.C.board[0]._r].concat(" + v + ")")
+    check('B380 train: F and R do not change while it runs', r == [False, '4', 50], r)
+    await pg.finger('.bdw[data-k=tn] .c3a', [(116 / 260, 100 / 300), (60 / 260, 120 / 300), (28 / 260, 122 / 300)]); await pg.wait_for_timeout(900); r = await pg.evaluate(v)
+    check('B380 train: pulled back to 0', r == ['0', 0], r)
+    await pg.finger('.bdw[data-k=tn] .c3a', [(213 / 260, 240 / 300)]); await pg.finger('.bdw[data-k=tn] .c3a', [(116 / 260, 100 / 300)]); await pg.wait_for_timeout(1100); r = await pg.evaluate(v)
+    check('B380 train: R at 0, then notch 4 runs backwards', r == ['4', -50], r)
+    await pg.finger('.dw-es', [(.5, .5)]); await pg.wait_for_timeout(400); r = await pg.evaluate(v); check('B380 train: E-Stop puts the lever at 0', r == ['0', 0], r); await pg.finger('.dw-es', [(.5, .5)]); await pg.wait_for_timeout(600)
+    r = await pg.evaluate(v); check('B380 train: nothing starts again after E-Stop', r == ['0', 0], r)
+    # automatic gears alone on a channel run the motor themselves
+    await pg.finger('.bdw[data-k=ag] .c3a', [(.42, 264 / 330)]); await pg.wait_for_timeout(900); r = await pg.evaluate("[document.querySelector('.bdw[data-k=ag] .c3').getAttribute('aria-valuetext'),__t.rt.t[1]]"); check('B380 auto gears alone: D runs the motor', r == ['D', 100], r)
+    await pg.finger('.bdw[data-k=ag] .c3a', [(.42, 96 / 330)]); await pg.wait_for_timeout(200); r = await pg.evaluate("[document.querySelector('.bdw[data-k=ag] .c3').getAttribute('aria-valuetext'),Math.round(__t.rt.o[1])]"); check('B380 auto gears: P holds it', r == ['P', 0], r)
+    check('B380 no JS errors, train', not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b380_joy(b):
+    for w, h in ((805, 360), (360, 805)):
+        at = ' (%dx%d)' % (w, h); ctx, pg = await b380_board(b, w, h, [{'k': 'j', 'c': 0, 'd': 1, 'm': 'axis', 'w': 1, 'sk': 2}, {'k': 'd', 'c': 0, 'd': 1, 'e': 2, 'f': 3, 'm': 'axis', 'w': 2, 'sk': 3}])
+        # how far the head's edge is from the edge of the round well (194 of 300 across), in parts of the plate; and its middle from the plate's
+        m = "(()=>{var a=document.querySelector('.bdw[data-k=j] .c3a').getBoundingClientRect(),k=document.querySelector('.bdw[data-k=j] .c3kn').getBoundingClientRect(),s=a.width/300,x=(k.left+k.width/2-a.left-a.width/2)/s,y=(k.top+k.height/2-a.top-a.height/2)/s;return [Math.round(x),Math.round(y),Math.round(97-Math.hypot(x,y)-k.width/s/2)]})()"
+        r = await pg.evaluate(m); check('B380 3D joystick: the head rests in the middle of its base' + at, abs(r[0]) <= 1 and abs(r[1]) <= 1, r)
+        await pg.finger('.bdw[data-k=j] .c3a', [(.5, .5), (.7, .3), (.98, .02)], 300, up=False); r = await pg.evaluate(m + ".concat(Math.round(__t.rt.t[0]),Math.round(__t.rt.t[1]))"); await pg.lift(); await pg.wait_for_timeout(500); z = await pg.evaluate(m + ".concat(__t.rt.t[0],__t.rt.t[1])")
+        check('B380 3D joystick: pushed right over it stays inside its base and drives both channels' + at, r[0] > 25 and r[1] < -25 and r[2] >= -1 and r[3] > 40 and r[4] > 40, r)
+        check('B380 3D joystick: let go, back to the middle and 0' + at, abs(z[0]) <= 1 and abs(z[1]) <= 1 and z[3:] == [0, 0], z)
+        r = await pg.evaluate("[...document.querySelectorAll('.bdw[data-k=d] .c3a')].map(e=>Math.round(e.getBoundingClientRect().width))"); check('B380 double joystick: two plates of the same size' + at, len(r) == 2 and r[0] == r[1] and r[0] > 60, r)
+        check('B380 no JS errors, joysticks' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b380_pick(b):
+    for w, h in ((805, 360), (924, 413), (360, 805), (413, 924), (310, 690), (690, 310)):
+        at = ' (%dx%d)' % (w, h); L = w > h; ctx, pg = await b380_board(b, w, h, [{'k': 's', 'c': 0, 'w': 1}]); await pg.evaluate("onHubState('off')"); await pg.wait_for_timeout(300)
+        op = "(()=>{var e=document.getElementById('%s');if(document.documentElement.classList.contains('v2-editing')) return;e.click()})()" % ('dbEdit' if L else 'bdEdit'); go = "document.getElementById('%s').click()" % ('dbAdd' if L else 'bdPk')
+        await pg.evaluate(op); await pg.wait_for_timeout(300); await pg.evaluate(go); await pg.wait_for_timeout(500)
+        out = "[...document.querySelectorAll('#p3 *')].filter(e=>{var r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width&&!e.closest('svg,.c3,.c3dd,.p3-ls')&&(r.left<-1||r.right>innerWidth+1||(e.scrollWidth>e.clientWidth+2&&s.display!=='inline'&&!e.matches('select,input')))}).map(e=>(e.className||e.tagName)+':'+e.textContent.slice(0,20))"
+        r = await pg.evaluate("[document.getElementById('p3').hidden,document.querySelectorAll('#p3 .p3-li').length,document.querySelectorAll('.bd-types > .btn').length]"); check('B380 the picker opens with every widget in it' + at, r[0] is False and r[1] == r[2] == 51, r)
+        r = await pg.evaluate(out); check('B380 picker: nothing is cut or wider than the screen' + at, not r, r[:6])
+        r = await pg.evaluate("[...document.querySelectorAll('#p3 button')].filter(e=>{var r=e.getBoundingClientRect();return r.width&&(r.height<43.5||r.width<29.5)}).map(e=>e.className+' '+e.offsetWidth+'x'+e.offsetHeight)"); check('B380 picker: buttons are tall enough for a finger' + at, not r, r[:4])
+        await pg.evaluate("document.querySelector('.p3-li[data-i=bdTST]').click();document.querySelectorAll('.p3-k')[3].click();document.querySelectorAll('.p3-c')[2].click();document.querySelectorAll('.p3-b')[2].click()"); await pg.wait_for_timeout(150)
+        await pg.evaluate("document.querySelector(innerWidth>innerHeight?'.p3-sv':'.p3-s2').click()"); r = await pg.evaluate("[JSON.stringify(__t.store.prefs.my3),document.querySelector('.p3-g').textContent]"); check('B380 picker: a design is saved and stands first in the list' + at, r == ['[{"i":"bdTST","sk":3,"sz":3,"cl":3}]', 'My designs'], r)
+        await pg.evaluate("document.querySelector('.p3-pri').click()"); await pg.wait_for_timeout(500)
+        r = await pg.evaluate("(()=>{var o=__t.C.board[__t.C.board.length-1];return [__t.C.board.length,o.k,o.sk,o.cl,o.sz,document.getElementById('p3').hidden,document.querySelectorAll('.bdw[data-k=st] .c3l img').length>0]})()"); check('B380 picker: Add puts the wheel on the board with its look, colour and size, and closes' + at, r == [2, 'st', 3, 3, 3, True, True], r)
+        await pg.evaluate(go); await pg.wait_for_timeout(300); await pg.evaluate("(()=>{var i=document.querySelector('.p3-se input');i.value='gear';i.dispatchEvent(new Event('input'))})()"); r = await pg.evaluate("[...document.querySelectorAll('.p3-li b')].map(e=>e.firstChild.textContent).join()"); check('B380 picker: search finds the gears' + at, all(q in r for q in ('Manual gears', 'Auto gears', 'Gear lever')) and 'Pedals' not in r, r)
+        await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(200); r = await pg.evaluate("[document.getElementById('p3').hidden,document.documentElement.classList.contains('v2-editing')]"); check('B380 picker: Back closes it and the board stays in Edit' + at, r == [True, True], r)
+        check('B380 no JS errors, picker' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b380_every(b):
+    # every widget of the list goes on an empty board from the picker, in every look, and is still there after a restart
+    for w, h in ((805, 360), (360, 805)):
+        at = ' (%dx%d)' % (w, h); L = w > h; ctx, pg = await b380_board(b, w, h, [], '[0,1,-1]'); await pg.evaluate("onHubState('off')"); await pg.evaluate("document.getElementById('%s').click()" % ('dbEdit' if L else 'bdEdit')); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("""async land=>{var bad=[],n=0,sl=t=>new Promise(r=>setTimeout(r,t)),ids=[...document.querySelectorAll('#p3 .p3-li')];document.getElementById(land?'dbAdd':'bdPk').click();ids=[...new Set([...document.querySelectorAll('#p3 .p3-li')].map(e=>e.dataset.i))];if(land) document.getElementById('dbAdd').click();else mk6Back();
+          for(var i of ids){var m=1;for(var k=0;k<m;k++){__t.C.board.length=0;__t.syncBoard();document.getElementById(land?'dbAdd':'bdPk').click();document.querySelector('#p3 .p3-li[data-i='+i+']').click();var K=document.querySelectorAll('.p3-lk:not([hidden]) .p3-k');m=Math.max(1,K.length);if(K[k]) K[k].click();
+            if(!document.querySelector('.p3-im').firstChild) bad.push(i+' no picture');document.querySelector('.p3-pri').click();await sl(30);n++;document.querySelectorAll('.tled,#dashTpl,.gedit').forEach(e=>{e.hidden?0:0});
+            if(__t.C.board.length!==1) bad.push(i+' look '+k+' not added');else if(!document.querySelector('#boardGrid .bdw')) bad.push(i+' look '+k+' not drawn');else{var a=JSON.stringify(__t.C.board[0]);if(K[k]&&k&&!__t.C.board[0].sk&&!/MG|AG|HK|TC|TN|SL/.test(i)) bad.push(i+' look '+k+' lost')}}}
+          return [n,bad]}""", L)
+        check('B380 all 51 widgets go on the board from the picker, in every look' + at, r[0] >= 51 + 15 + 12 and not r[1], r)
+        check('B380 no JS errors, every widget' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -10224,7 +10342,7 @@ async def main():
             async def ring_context(**k):
                 c = await nc(**k); c.on('console', lambda m: m.text.startswith('RINGCUT') and m.text not in seen and (seen.add(m.text), print(m.text, flush=True))); return c
             b.new_context = ring_context
-        TESTS = (t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
+        TESTS = (t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
         if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
             k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]
         if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168
