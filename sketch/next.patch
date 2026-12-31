@@ -1,12 +1,30 @@
 diff --git a/BUILD b/BUILD
-index c2f5311..77851f1 100644
+index c2f5311..f138657 100644
 --- a/BUILD
 +++ b/BUILD
 @@ -1 +1 @@
 -380
-+382
++383
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 4ee525a..9d212a4 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -62,6 +62,13 @@
+                 <category android:name="android.intent.category.DEFAULT" />
+                 <data android:mimeType="application/json" />
+             </intent-filter>
++            <!-- build 383: the page that another phone's code opens has a button that comes here -->
++            <intent-filter>
++                <action android:name="android.intent.action.VIEW" />
++                <category android:name="android.intent.category.DEFAULT" />
++                <category android:name="android.intent.category.BROWSABLE" />
++                <data android:scheme="mk6console" android:host="link" />
++            </intent-filter>
+         </activity>
+ 
+         <provider
 diff --git a/app/src/main/assets/app.js b/app/src/main/assets/app.js
-index 76f12db..cff4d65 100644
+index 76f12db..a85c195 100644
 --- a/app/src/main/assets/app.js
 +++ b/app/src/main/assets/app.js
 @@ -580,7 +580,10 @@ try{
@@ -344,10 +362,81 @@ index 76f12db..cff4d65 100644
    // build 324: hub type helpers for the C1 tests
    if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
    // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
-@@ -15043,6 +15135,94 @@ return API;
+@@ -11910,7 +12002,7 @@ try{
+   function mmOpen(card,p,kb){mmClose();if(V2.v!=='models') return;
+     var dim=document.createElement('div');dim.className='mm-dim';var pop=document.createElement('div');pop.className='mm-pop';pop.setAttribute('role','menu');pop.setAttribute('aria-label',profLbl(p));
+     var fav=!!(p.cfg&&p.cfg.fav),one=store.profiles.length<=1;
+-    var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share as a code'],['dup','Duplicate'],['del','Delete']];
++    var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share'],['dup','Duplicate'],['del','Delete']];
+     pop.innerHTML=it.map(function(x){return '<button type="button" role="menuitem" data-a="'+x[0]+'"'+(x[0]==='del'?' class="del"':'')+(x[0]==='del'&&one?' disabled':'')+'><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+MMI[x[0]]+'</svg><span></span></button>'}).join('');
+     Array.prototype.forEach.call(pop.children,function(b,k){b.querySelector('span').textContent=it[k][1]});
+     document.body.appendChild(dim);document.body.appendChild(pop);card.classList.add('mm-on');
+@@ -11924,7 +12016,7 @@ try{
+     pop.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');
+       if(a==='pin'){if(p.cfg){p.cfg.fav=!p.cfg.fav;save();feedback('tick')}mmClose();v2Models();return}
+       if(a==='set'){mmClose();if(p.id!==store.active) switchProfile(p.id);v2Go('medit');return} // build 340: no growing card (Azim: not to his taste)
+-      if(a==='qr'){mmClose();if(p.id!==store.active) switchProfile(p.id);if(window.mk6QrShow) window.mk6QrShow();return}
++      if(a==='qr'){mmClose();shOpen(p);return}
+       if(a==='dup'){mmClose();if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
+         var cp={id:uid(),name:(p.name||'Model')+' copy',cfg:sanitizeCfg(JSON.parse(JSON.stringify(p.cfg||{})))};if(cp.cfg) cp.cfg.fav=false;
+         store.profiles.splice(store.profiles.indexOf(p)+1,0,cp);save();feedback('ok');toast('Copied: '+cp.name);v2Models();return}
+@@ -15043,6 +15135,147 @@ return API;
      document.addEventListener('pointerup',function(e){var o=d[e.pointerId];delete d[e.pointerId];if(!o||Date.now()-o.at>o.ms||Math.hypot(e.clientX-o.x,e.clientY-o.y)>14||!o.t.isConnected||o.t.disabled) return;
        eat=Date.now();eatT=o.t;(o.e.isConnected?o.e:o.t).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
      document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-eat<400&&eatT&&eatT.contains(e.target)){e.stopPropagation();e.preventDefault()}},true)})();
++  /* ---------- build 383 (Azim picked sketch 8 of mk6-lakaran-setara-mocpilot): boards that are ready to drive, and giving a model away ----------
++     Four templates made of the 3D controls stand above the plain ones on the New model page. They need nothing but a hub: every control has its channel. */
++  var T3=[
++    ['t4x4','4x4 truck','Wheel, pedals, gears, 4x4',1,['st','pd','tc'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'mg',c:0,g:[16,11,8,13]},{k:'tc',c:0,g:[16,0,8,11]},{k:'hk',c:0,g:[25,0,6,11]},{k:'dd',c:0,g:[32,1,16,6]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
++    ['tspo','Sports car','Wheel, pedals, auto gears',3,['st','pd','ag'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'ag',c:0,g:[16,0,8,15]},{k:'dd',c:0,g:[32,1,16,6]},{k:'hk',c:0,g:[25,0,6,11]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Channel D','Channel E','Channel F']],
++    ['ttow','Tow truck','Joystick, stalk, handbrake',2,['j','hk'],[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,18,24]},{k:'hk',c:0,g:[40,0,8,14]},{k:'sl',c:2,g:[19,0,20,9]},{k:'wn',c:3,w:2,r:0,g:[19,10,20,14]},{k:'e',w:1,g:[40,15,8,9]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
++    ['ttrn','Train','8 notches, forward and back',2,['tn','hk'],[{k:'tn',c:0,g:[0,0,18,24]},{k:'hk',c:0,g:[36,0,12,24]},{k:'dd',c:0,g:[19,1,16,6]},{k:'sl',c:2,g:[19,8,16,8]},{k:'e',w:1,g:[23,16,8,8]}],['Drive','Channel B','Lights','Channel D','Channel E','Channel F']]];
++  T3.forEach(function(t){DTPL[t[0]]=t[5].map(function(o){if(C3K[o.k]||C3S[o.k]) o.sk=t[3];return o});V2TPL[t[0]]={name:t[1],ch:t[6],light:[2]}});
++  (function(){var g=$('#scrTpl .tp-grid');if(!g) return;var h=nwEl('p','t3-h','Ready to drive, 3D controls'),d=nwEl('div','t3-g'),n=0;
++    T3.forEach(function(t){var b=p3Btn('t3-c','<span class="t3-a n'+t[4].length+'"></span><b>'+t[1]+'</b><small>'+t[2]+'</small>',function(){v2NewTpl(t[0])});b.dataset.wiz=t[0];d.appendChild(b)});
++    g.before(h,d,nwEl('p','t3-h','Start plain'));
++    // the pictures only when the page is opened for the first time
++    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i>'+c3Pic(k,t[3],0)+'</i>'}).join('')})},120)})();
++
++  // ---- giving a model away: one sheet with three ways, from My models and from Model settings ----
++  // what goes along: the board, the channels and the programs; never the Bluetooth addresses of the hubs or the address of a WiFi camera
++  function shCfg(p){var c=JSON.parse(JSON.stringify(p.cfg||{}));delete c.hubA;delete c.cabu;if(c.cabp==='wifi') delete c.cabp;delete c.st;delete c.fav;(c.board||[]).forEach(function(o){if(o.k==='cam') delete o.url});return c}
++  function shJson(p){return JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:shCfg(p)}]})}
++  function shFile(p){var fn=v2SafeName(profLbl(p)),json=shJson(p);if(NB&&NB.shareFile){try{NB.shareFile(fn,json,tr('Share model'));return}catch(_){}}shDown(fn,json)}
++  function shDown(fn,json){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();
++      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('Model saved as '+fn)}catch(_){toast('Could not share the model.')}}
++  function shSave(p){var fn=v2SafeName(profLbl(p)),json=shJson(p);if(NB&&NB.exportFile){try{NB.exportFile(fn,json);return}catch(_){}}shDown(fn,json)}
++  function shOpen(p){if(!p) return;feedback('tap');var ov=document.createElement('div'),nm=profLbl(p),rows=[['share','Send the file','WhatsApp, Telegram, Quick Share',function(){shFile(p)}],['qr','Give to a phone beside you','It scans a code on this screen',function(){if(p.id!==store.active) switchProfile(p.id);mk6QrShow()}],['file','Save to Files',v2SafeName(nm),function(){shSave(p)}]];
++    ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><p>Board, channels and programs. No hub addresses.</p></div>';var sh=ov.firstChild,close=function(){ov.remove()};$('h3',sh).textContent='Share '+nm;sh.setAttribute('aria-label','Share '+nm);
++    rows.forEach(function(r){var b=p3Btn('sh-r','<span class="sh-i">'+icoSvg('sh'+r[0])+'</span><span class="sh-t"><b>'+r[1]+'</b><small></small></span>',function(){close();r[3]()});$('small',b).textContent=r[2];sh.appendChild(b)});
++    ov.addEventListener('click',function(e){if(e.target===ov) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)}
++  window.mk6ShareModel=function(){shOpen(activeProfile())};
++  ICO.shshare='<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>';
++  ICO.shqr='<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>';
++  ICO.shfile='<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/>';
++
++  // ---- the direct link between two phones on one Wi-Fi (PhoneLink.java). Here it only hands over a model that is too big for a code ----
++  var PHO={on:null};
++  function phHas(){return !!(NB&&NB.phoneHost)}
++  window.onPhone=function(w,d){if(PHO.on) try{PHO.on(w,String(d==null?'':d))}catch(e){mk6Err('Phone link',String(e&&e.message||e))}};
++  function phStop(){PHO.on=null;try{NB.phoneStop()}catch(_){}}
++  function phWhy(w){return w==='wifi'?'Join the same Wi-Fi on both phones, or the hotspot of one of them.':w==='code'?'That code is not right, or it has expired. Look at the other phone.':w==='busy'?'Another phone is already in.':w==='version'?'Update MK6 Console on both phones.':'No answer from the other phone. Are both on the same Wi-Fi?'}
++  // the QR holds a web address of the first phone: its own camera app opens it too
++  function phUrl(d){var q=d.split(' ');return 'http://'+q[1]+':'+q[2]+'/'+q[0]}
++  function phCode(c){return '<span class="ph-c">'+c.split('').map(function(x){return '<i>'+x+'</i>'}).join('')+'</span>'}
++  // a big model: this phone waits until the other one has taken it
++  function phGive(p,box,st,sh){if(!phHas()) return false;var stop=sh._stop;sh._stop=function(){if(stop) stop();phStop()};box.hidden=false;
++    PHO.on=function(w,d){if(w==='ready') libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q||!PHO.on) return;var u=phUrl(d),qr=q(0,'M');qr.addData(u,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});window.mk6QrText=u;st.innerHTML='A big model goes over the Wi-Fi: both phones on the same one. Or type '+phCode(d.split(' ')[0])});
++      else if(w==='sent'){feedback('ok');st.textContent='The other phone has the model.'}else if(w==='fail') {box.hidden=true;st.textContent=phWhy(d)+' Or use Share file.'}};
++    NB.phoneHost(shJson(p),v2SafeName(profLbl(p)));return true}
++  // the other side: a scanned address, a link opened by the camera app, or a typed code
++  function phTake(h,p,c,done){PHO.on=function(w,d){if(w==='model'){phStop();done('');window.onSharedModel(d)}else if(w==='fail'||w==='end'){phStop();done(phWhy(d))}else if(w==='join') phJoined(done)};if(h) NB.phoneJoinAt(h,+p,c,phMe());else NB.phoneJoin(c,phMe())}
++  function phMe(){try{return String(NB.phoneName&&NB.phoneName()||'Phone')}catch(_){return 'Phone'}}
++  function phJoined(done){phStop();done('The other phone wants to drive together. Update MK6 Console first.')}
++  function phAddr(t){var m=/^http:\/\/(\d{1,3}(?:\.\d{1,3}){3}):(\d{4,5})\/(\d{6})$/.exec(t||'');return m&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(m[1])?m:null}
++  // the camera app of this phone opened MK6 Console with the address: ask first, a web page could have done that too
++  window.onPhoneLink=function(h,p,c){if(!phHas()||!phAddr('http://'+h+':'+p+'/'+c)) return;var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true" aria-label="Another phone"><div class="pk-gr" aria-hidden="true"></div><h3>Join the other phone?</h3><p>Only if you just scanned its code. '+phCode(c)+'</p><button type="button" class="btn pri">Join</button><p class="qs-e" role="alert"></p></div>';
++    var sh=ov.firstChild,close=function(){ov.remove()},b=$('.btn',sh);b.addEventListener('click',function(){b.disabled=true;feedback('tap');phTake(h,p,c,function(e){if(!e) close();else{b.disabled=false;$('.qs-e',sh).textContent=e}})});ov.addEventListener('click',function(e){if(e.target===ov) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)};
 +  /* ---------- build 381 (Azim, Dec 31, sketches mk6-lakaran-setara-mocpilot 3 and 4): Vehicle feel and All links ----------
 +     Feel (it.fl on pedals, joystick and slider): the power of the drive channels rises, rolls out and brakes over a time, faster at first and slower at the
 +     top as a car does. Only what a hand asks for: a program stays exact. E-Stop, a lost hub, Safety hold, a handbrake and leaving the app put 0 at once.
@@ -439,17 +528,70 @@ index 76f12db..cff4d65 100644
    /* ---------- build 380: the control picker (approved sketch mk6-lakaran-setara-mocpilot 1): a page of its own in place of the panel with three half-seen
       cards. The list, a large preview, the looks, the size, the colour and the channel. It works the old panel's own buttons (#bdT.., #bdAdd) and fields,
       so every kind of widget is made by the same code as before. ---------- */
-@@ -15117,6 +15297,8 @@ return API;
+@@ -15117,6 +15350,9 @@ return API;
    // ---- What's new, version and update check ----
    // the last 10 builds; older notes are on the GitHub releases page
    var CHANGES=[
++    {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
 +    {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
 +    {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
      {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
      {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
      {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
+@@ -15392,14 +15628,7 @@ return API;
+ 
+   // ---- Share one model as a file; open a model file sent by a friend ----
+   function v2SafeName(n){return (String(n||'model').replace(/[^A-Za-z0-9 ._()-]+/g,'_').trim().slice(0,40)||'model')+'.mk6.json'}
+-  v2Click('#mShare',function(){
+-    var p=activeProfile();if(!p) return;
+-    var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:p.cfg}]});
+-    var fn=v2SafeName(profLbl(p));
+-    if(NB&&NB.shareFile){try{NB.shareFile(fn,json,tr('Share model'));return}catch(_){}}
+-    try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();
+-      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('Model saved as '+fn)}catch(_){toast('Could not share the model.')}
+-  });
++  v2Click('#mShare',function(){shOpen(activeProfile())}); // build 383: a sheet with three ways (08zx-share383.js)
+   var v2Inbox=null;
+   window.onSharedModel=function(text){
+     var d=null;try{d=JSON.parse(text)}catch(_){}
+@@ -16522,7 +16751,7 @@ return API;
+       Object.keys(A).concat(Object.keys(B)).forEach(function(k){if(!same(A[k],B[k])) ok=false});if(ok) return out}catch(_){}
+     return cfg}
+   // build 346: a program changed in the editor also carries its original sequence; that copy is left out only when the code would be too big
+-  function qrPayload(p,small){var cfg=JSON.parse(JSON.stringify(p.cfg||{}));cfg.rec=[];
++  function qrPayload(p,small){var cfg=shCfg(p);cfg.rec=[];
+     (cfg.seq||[]).forEach(function(q){if(q&&q.rec) delete q.rec;if(small&&q&&q.pg&&q.tk) q.tk={b:[],l:[],z:null,mk:[]}});
+     cfg=qrSlim(cfg);
+     var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:cfg}]});
+@@ -16537,14 +16766,14 @@ return API;
+     var qa=inn.querySelector('.qr-acts');if(qa&&!qa.children.length) qa.hidden=true;
+     winX(inn,close,'x');winOpen(sh,close);return sh}
+   function qrShow(){var p=activeProfile();if(!p) return;
+-    qrSheet(function(inn,close){
+-      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Hubs, channels, board and programs come along; recordings stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
++    qrSheet(function(inn,close,sh){
++      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Board, channels and programs come along; recordings and hub addresses stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
+       inn.querySelector('h3').textContent=tr2('Share')+' “'+profLbl(p)+'”';
+       inn.querySelector('[data-a=x]').addEventListener('click',close);
+-      inn.querySelector('[data-a=f]').addEventListener('click',function(){close();var b=$('#mShare');if(b) b.click()});
++      inn.querySelector('[data-a=f]').addEventListener('click',function(){close();shFile(p)});
+       var box=inn.querySelector('.qr-box'),st=inn.querySelector('.qr-st');st.textContent='Making the code…';
+       qrPayload(p).then(function(txt){return txt.length>QR_MAX?qrPayload(p,true):txt}).then(function(txt){
+-        if(txt.length>QR_MAX){box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
++        if(txt.length>QR_MAX){if(phGive(p,box,st,sh)) return;box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
+         libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q){st.textContent='Could not make the code.';return}
+           var qr=q(0,'L');qr.addData(txt,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});box.setAttribute('data-len',txt.length);st.textContent='';window.mk6QrText=txt})
+       },function(){box.hidden=true;st.textContent='This phone cannot make codes. Use Share file instead.'})
+@@ -16562,6 +16791,7 @@ return API;
+       var v=inn.querySelector('video'),st=inn.querySelector('.qr-st'),stream=null,tm=0,done=false,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),det=null,jsqr=null;
+       sh._stop=function(){done=true;clearTimeout(tm);if(stream) stream.getTracks().forEach(function(t){t.stop()})};
+       var found=function(txt){if(done) return;
++        var pa=phHas()&&phAddr(txt);if(pa){done=true;st.textContent='Asking the other phone\u2026';phTake(pa[1],pa[2],pa[3],function(e){if(!e){feedback('ok');close()}else{done=false;st.textContent=e;tm=setTimeout(tick,1500)}});return}
+         if(!/^MK6M1:/.test(txt)){st.textContent='That code is not an MK6 model.';return}
+         done=true;feedback('ok');qrAccept(txt).then(function(){close()},function(){done=false;st.textContent='Could not read that model. Try again.'})};
+       var tick=function(){if(done) return;
 diff --git a/app/src/main/assets/index.html b/app/src/main/assets/index.html
-index ed75fb9..6ea9d89 100644
+index ed75fb9..984575a 100644
 --- a/app/src/main/assets/index.html
 +++ b/app/src/main/assets/index.html
 @@ -2160,7 +2160,7 @@ main .card > h2 + *{margin-top:10px}
@@ -461,7 +603,7 @@ index ed75fb9..6ea9d89 100644
  .kid-dlg{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:12px;background:rgba(6,8,11,.75);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
  .kid-in{width:min(340px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:22px;background:linear-gradient(180deg,#1d222b,#12151b);border:1px solid rgba(155,108,240,.45);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#e8e8ea}
  .kid-h{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;margin-bottom:8px}
-@@ -2679,6 +2679,32 @@ html[data-ui=light] .pge-top .pge-ib{background:none;border-color:var(--ln);colo
+@@ -2679,6 +2679,44 @@ html[data-ui=light] .pge-top .pge-ib{background:none;border-color:var(--ln);colo
  html[data-ui=light] .pge.flt .pge-foot{background:#FBE3E1;border-color:#EDBDB9;color:#7A1C16}
  html[data-ui=light] .pgl .blocklyToolboxCategoryLabel{color:var(--tx)!important}
  html[data-ui=light] .pge.dr.hot:not(.fresh) .pgl-d{background:#D93F3E}
@@ -491,10 +633,22 @@ index ed75fb9..6ea9d89 100644
 +html[data-ui=light] .pc-s button{background:#fff}html[data-ui=light] .pc-s button[aria-selected=true]{background:#FFF1C2;color:#6A4A00}html[data-ui=light] .pc-c{background:#fff}html[data-ui=light] .pc-c .pgi-x.pge{background:none}
 +.pcs-l{margin:0 2px 4px;font:500 14px/20px var(--f-body)}.pcsh .pgn-v button:disabled{opacity:.4}.pcsh .pgi-x.pge{max-height:30vh;overflow:auto}.pcs-b{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:10px;padding:0 16px}.pcs-b .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 +@media(orientation:landscape) and (max-height:520px){.pk-sh.pcsh{max-height:94vh}.pk-sh.pcsh.two{max-width:min(640px,96vw);width:min(640px,96vw)}.pcsh.two .qs-b{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:14px}.pcsh.two .qs-b>*{grid-column:1}.pcsh.two .pgi-x.pge{grid-column:2;grid-row:1/4;max-height:178px;margin:4px 0 0}}
++/* build 383 · boards ready to drive, and the sheet that gives a model away. js/08zx-share383.js */
++.t3-h{margin:14px 2px 8px!important;font:700 14px/20px var(--f-body)!important;color:#a9b1bd!important}
++.t3-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
++.t3-c{min-width:0;padding:8px 8px 11px;border:1px solid #3a414c;border-radius:16px;background:linear-gradient(180deg,#20262f,#171b22);color:#e8e8ea;text-align:left;font-family:var(--f-body)}.t3-c:active{border-color:#ffc400}
++.t3-a{height:92px;border-radius:10px;background:radial-gradient(circle at 50% 40%,#29313c,#0d1014 75%);display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;padding:0 5px}.t3-a i{height:76px;flex:1 1 0;min-width:0;display:grid;place-items:center}.t3-a i .c3{width:100%;height:100%;pointer-events:none;cursor:inherit}
++.t3-c b{display:block;margin:8px 3px 0;font-size:15px;font-weight:700;line-height:1.3}.t3-c small{display:block;margin:2px 3px 0;font-size:12.5px;font-weight:500;line-height:1.3;color:#a9b1bd}
++.pk-sh.sh383{border-top:3px solid #ffc400}.sh383 h3{margin:0 44px 4px 0}.sh383>p{margin:0 0 12px;font:500 14px/20px var(--f-body);color:#a9b1bd}
++.sh-r{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 0;border:0;border-top:1px solid #2b313c;background:none;color:#e8e8ea;text-align:left}.sh-r:active{background:#20262f}
++.sh-i{flex:none;width:46px;height:46px;border-radius:12px;background:#0b0d11;display:grid;place-items:center;color:#ffd84a}.sh-i svg{width:23px;height:23px}.sh-t{min-width:0}.sh-t b{display:block;font:700 15px/20px var(--f-body)}.sh-t small{display:block;font:500 13px/18px var(--f-body);color:#a9b1bd;overflow-wrap:anywhere}
++.ph-c{display:inline-flex;gap:4px;vertical-align:middle;font:700 18px/1 var(--f-mono);color:#ffd84a}.ph-c i{font-style:normal;padding:6px 7px;border:1px solid #3a414d;border-radius:8px;background:#07090c}.ph-c i:nth-child(4){margin-left:6px}
++html[data-ui=light] .t3-h{color:#4A5260!important}html[data-ui=light] .t3-c{background:#fff;border-color:#c9ced6;color:#14181D}html[data-ui=light] .t3-c small,html[data-ui=light] .sh383>p,html[data-ui=light] .sh-t small{color:#4A5260}html[data-ui=light] .sh-r{color:#14181D;border-color:#D3D9E0}html[data-ui=light] .sh-r:active{background:#E6EAEF}
++@media(orientation:landscape) and (max-height:520px){.pk-sh.sh383{max-height:94vh;overflow-y:auto}.sh-r{min-height:58px;padding:4px 0}}
  /* number sheet */
  .pgn-v{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin:4px 0 14px}
  .pgn-v button{height:56px;border-radius:16px;border:1px solid #343a43;background:#1d2229;color:#ffd84a;display:grid;place-items:center;padding:0}
-@@ -2849,9 +2875,9 @@ html.kid[data-v=drive]:not(.dash) .kid-badge i{display:none}
+@@ -2849,9 +2887,9 @@ html.kid[data-v=drive]:not(.dash) .kid-badge i{display:none}
  
  /* build 206 · audit fixes */
  html.dash-l #dashBar .db-bi{width:20px;height:20px;flex:none}
@@ -507,7 +661,7 @@ index ed75fb9..6ea9d89 100644
  html:not(.dash-l) #dashBar .db-bi{display:none}
  html.dash-l #dashBar > #dbEdit.db-txt{width:auto;padding:0 14px!important}html.dash-l #dashBar > #dbEdit.db-txt > .db-bi{display:none}html.dash-l #dashBar > #dbEdit.db-txt > .db-bl{position:static;width:auto;height:auto;clip:auto}
  html.dash-l #dbModel{min-width:130px!important}
-@@ -4371,6 +4397,30 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4371,6 +4409,30 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
  .p3-li{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:96px;border-radius:14px;border:1px solid var(--pe);background:#0d1014;color:#e8e8ea!important;padding:6px 2px;font-size:12.5px;line-height:1.15}.p3-li b{font-weight:700;overflow-wrap:anywhere}.p3-li small{display:block;color:#a9b1bd;font-weight:500;font-size:12px}.p3-li .p3-t{width:100%;height:58px;padding:0 6px}.p3-li[aria-pressed=true]{border:2px solid #ffc400;color:#ffd84a!important}}
  @media (orientation:portrait) and (max-width:340px){.p3-c i{width:22px;height:22px}.p3-c{width:30px}.p3-fs{flex:1 1 100px}.p3-fc{flex:0 0 150px}.p3-op{gap:8px 10px}.p3-sg{gap:4px}.p3-k{font-size:12px}}
  @media (prefers-reduced-motion:reduce){.c3kn,.c3arm,.c3ball,.c3rod,.c3fd,.c3sh,.c3ped,.c3lit,.p3-im{transition:none}}
@@ -538,7 +692,7 @@ index ed75fb9..6ea9d89 100644
  </style>
  </head>
  <body>
-@@ -4777,6 +4827,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4777,6 +4839,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
          <button class="btn v2-dbkeep db-mic" id="dbMic" type="button" aria-pressed="false" aria-label="Voice command" hidden><svg class="db-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
          <button class="btn" id="dbEdit" type="button" aria-pressed="false" aria-label="Edit board"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span class="db-bl">Edit</span></button>
          <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (programs)"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span class="db-bl">Blocks</span></button>
@@ -546,7 +700,7 @@ index ed75fb9..6ea9d89 100644
          <button class="btn" id="dbAdd" type="button" aria-pressed="false" aria-label="Add widget" hidden>+ Add</button>
          <button class="btn" id="dbTpl" type="button" aria-label="Layout templates" hidden>Template</button>
          <button class="btn" id="dbTidy" type="button" aria-label="Tidy up widgets" hidden>Tidy</button>
-@@ -4901,7 +4952,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4901,7 +4964,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
          <p class="note">Touch and hold the joystick with one thumb. Up and down drives. Tilt the phone left or right like a steering wheel to steer. It works with the left joystick, or the first joystick on the Board. Hold the phone upright or sideways, not flat.</p>
        </section>
  
@@ -555,6 +709,605 @@ index ed75fb9..6ea9d89 100644
        <section class="card" id="seqCard">
          <h2>Programs</h2>
          <div class="sq-hd"><b>Your programs</b><small id="sqCount"></small></div>
+diff --git a/app/src/main/java/com/azimsupandi/mk6console/MainActivity.java b/app/src/main/java/com/azimsupandi/mk6console/MainActivity.java
+index 7662195..c381626 100644
+--- a/app/src/main/java/com/azimsupandi/mk6console/MainActivity.java
++++ b/app/src/main/java/com/azimsupandi/mk6console/MainActivity.java
+@@ -553,6 +553,7 @@ public class MainActivity extends Activity {
+         }
+         setTilt(false);
+         if (wifiDirect != null) wifiDirect.close();
++        phoneClose();
+         if (legoRemote != null) {
+             legoRemote.close();
+             legoRemote = null;
+@@ -1378,6 +1379,19 @@ public class MainActivity extends Activity {
+             if (o instanceof Uri) uri = (Uri) o;
+         }
+         if (uri == null) return;
++        if ("mk6console".equals(uri.getScheme())) {
++            // the QR code of another phone, opened by this phone's camera; the page asks before it joins
++            intent.setData(null);
++            try {
++                String h = uri.getQueryParameter("h"), p = uri.getQueryParameter("p"), c = uri.getQueryParameter("c");
++                if (h != null && h.matches("\\d{1,3}(\\.\\d{1,3}){3}") && p != null && p.matches("\\d{4,5}") && c != null && c.matches("\\d{6}")) {
++                    pendingLink = "'" + h + "','" + p + "','" + c + "'";
++                    deliverShared();
++                }
++            } catch (RuntimeException ignored) {
++            }
++            return;
++        }
+         final Uri u = uri;
+         intent.setData(null);
+         intent.removeExtra(Intent.EXTRA_STREAM);
+@@ -1399,7 +1413,37 @@ public class MainActivity extends Activity {
+         }).start();
+     }
+ 
++    // ---- build 383: the direct link with another phone (PhoneLink.java); what happens there goes to window.onPhone ----
++    private volatile PhoneLink phone;
++    private String pendingLink;
++
++    private synchronized PhoneLink phoneNew() {
++        phoneClose();
++        final PhoneLink[] me = new PhoneLink[1];
++        me[0] = new PhoneLink((what, data) -> {
++            WebView w = web;
++            if (w == null || phone != me[0]) return;
++            String js = "window.onPhone&&window.onPhone('" + what + "'," + JSONObject.quote(data) + ")";
++            w.post(() -> {
++                if (phone == me[0]) w.evaluateJavascript(js, null);
++            });
++        });
++        phone = me[0];
++        return me[0];
++    }
++
++    private synchronized void phoneClose() {
++        PhoneLink p = phone;
++        phone = null;
++        if (p != null) p.close();
++    }
++
+     private void deliverShared() {
++        if (pageReady && pendingLink != null && web != null) {
++            String js = "window.onPhoneLink&&window.onPhoneLink(" + pendingLink + ")";
++            pendingLink = null;
++            web.post(() -> web.evaluateJavascript(js, null));
++        }
+         if (!pageReady || pendingShared == null || web == null) return;
+         String js = "window.onSharedModel&&window.onSharedModel(" + JSONObject.quote(pendingShared) + ")";
+         pendingShared = null;
+@@ -2093,6 +2137,44 @@ public class MainActivity extends Activity {
+             });
+         }
+ 
++        /** Build 383: listen for another phone on this Wi-Fi; model = what it gets, empty = it drives along. */
++        @JavascriptInterface
++        public void phoneHost(String model, String name) {
++            phoneNew().host(model == null || model.isEmpty() ? null : model, name);
++        }
++
++        @JavascriptInterface
++        public void phoneJoin(String code, String name) {
++            phoneNew().join(code, name);
++        }
++
++        @JavascriptInterface
++        public void phoneJoinAt(String host, int port, String code, String name) {
++            phoneNew().join(host, port, code, name);
++        }
++
++        @JavascriptInterface
++        public void phoneSend(String line) {
++            PhoneLink p = phone;
++            if (p != null) p.send(line);
++        }
++
++        @JavascriptInterface
++        public void phoneDrop() {
++            PhoneLink p = phone;
++            if (p != null) p.drop();
++        }
++
++        @JavascriptInterface
++        public void phoneStop() {
++            phoneClose();
++        }
++
++        @JavascriptInterface
++        public String phoneName() {
++            return android.os.Build.MODEL == null ? "Phone" : android.os.Build.MODEL;
++        }
++
+         /** Share one model as a .json file through the Android share sheet. */
+         @JavascriptInterface
+         public void shareFile(String fileName, String json, String title) {
+diff --git a/app/src/main/java/com/azimsupandi/mk6console/PhoneLink.java b/app/src/main/java/com/azimsupandi/mk6console/PhoneLink.java
+new file mode 100644
+index 0000000..a00b06b
+--- /dev/null
++++ b/app/src/main/java/com/azimsupandi/mk6console/PhoneLink.java
+@@ -0,0 +1,478 @@
++package com.azimsupandi.mk6console;
++
++import java.io.BufferedInputStream;
++import java.io.ByteArrayOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
++import java.net.Inet4Address;
++import java.net.InetAddress;
++import java.net.InetSocketAddress;
++import java.net.NetworkInterface;
++import java.net.ServerSocket;
++import java.net.Socket;
++import java.nio.charset.StandardCharsets;
++import java.security.SecureRandom;
++import java.util.ArrayDeque;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.concurrent.atomic.AtomicBoolean;
++
++/**
++ * Build 383: a direct link between two phones on the same Wi-Fi (or on the hotspot of one of them). No server, no internet, no extra
++ * permission. The first phone listens; the other one comes in with a code of six digits: they hold the last number of the first phone's
++ * address and a secret of three digits, so nothing has to be searched for. Text lines go both ways.
++ *
++ * "V ..." lines are the values of the second phone, many times a second. Only the newest one is kept while the Wi-Fi is slow, the first
++ * phone answers each with "E ..." so the other can measure the delay, and when none comes for LATE_MS the page is told ("late"): it puts
++ * those motors at 0. Nothing here knows about Android, so the tests run it as it is (tests/jvm PhoneLinkTest).
++ */
++final class PhoneLink {
++    static final int[] PORTS = {47382, 47383, 47384};
++    static final int LATE_MS = 700, QUIET_MS = 3500, CONNECT_MS = 1500, TRIES = 5, MAX_LINE = 6 * 1024, MAX_MODEL = 17 * 1024 * 1024;
++    private static final int M = 1000000, K = 387429, ADD = 271828;
++
++    interface Events {
++        /** what: ready, join, line, late, ok, end, fail, locked, sent */
++        void on(String what, String data);
++    }
++
++    private final Events ev;
++    private final SecureRandom rnd = new SecureRandom();
++    private volatile boolean closed;
++    private volatile ServerSocket server;
++    private volatile Peer peer;
++    private volatile String model;      // the model given away; null = the second phone drives along
++    private volatile String fileName = "model.mk6.json";
++    private volatile int pin, octet, port, wrong;
++    private String ip = "";
++
++    PhoneLink(Events ev) {
++        this.ev = ev;
++    }
++
++    // ---- the code ----
++    static String code(int octet, int pin) {
++        long n = (long) (octet * 1000 + pin) * K + ADD;
++        return String.format(java.util.Locale.US, "%06d", n % M);
++    }
++
++    /** {last number of the address, secret}, or null when no phone can have this code. */
++    static int[] decode(String c) {
++        if (c == null || !c.matches("\\d{6}")) return null;
++        long n = ((Long.parseLong(c) - ADD) % M + M) % M * INV % M;
++        int o = (int) (n / 1000);
++        return o >= 1 && o <= 254 ? new int[]{o, (int) (n % 1000)} : null;
++    }
++
++    private static final long INV = java.math.BigInteger.valueOf(K).modInverse(java.math.BigInteger.valueOf(M)).longValue();
++
++    /** The phone's own addresses on a Wi-Fi or its hotspot, the most likely first. */
++    static List<Inet4Address> own() {
++        List<Inet4Address> a = new ArrayList<>(), b = new ArrayList<>();
++        try {
++            for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
++                if (!n.isUp() || n.isLoopback() || n.isPointToPoint()) continue;
++                String s = n.getName() == null ? "" : n.getName();
++                if (s.startsWith("rmnet") || s.startsWith("ccmni") || s.startsWith("tun") || s.startsWith("ppp")) continue;
++                for (InetAddress x : Collections.list(n.getInetAddresses()))
++                    if (x instanceof Inet4Address && x.isSiteLocalAddress()) (s.startsWith("p2p") ? b : a).add((Inet4Address) x);
++            }
++        } catch (IOException | RuntimeException ignored) {
++        }
++        a.addAll(b);
++        return a;
++    }
++
++    // ---- the first phone ----
++    /** Starts to listen. give: the model to hand over, or null when the other phone is to drive. */
++    synchronized void host(String give, String name) {
++        List<Inet4Address> mine = own();
++        host(give, name, mine.isEmpty() ? null : mine.get(0));
++    }
++
++    synchronized void host(String give, String name, InetAddress at) {
++        if (at == null) {
++            fire("fail", "wifi");
++            return;
++        }
++        model = give;
++        if (name != null) fileName = name;
++        ServerSocket s = null;
++        for (int p : PORTS)
++            try {
++                s = new ServerSocket();
++                s.setReuseAddress(true);
++                s.bind(new InetSocketAddress(at, p), 4);
++                port = p;
++                break;
++            } catch (IOException e) {
++                quiet(s);
++                s = null;
++            }
++        if (s == null) {
++            fire("fail", "port");
++            return;
++        }
++        server = s;
++        ip = at.getHostAddress();
++        octet = at.getAddress()[3] & 255;
++        newPin();
++        final ServerSocket ss = s;
++        thread("phone-listen", () -> {
++            while (!closed)
++                try {
++                    Socket c = ss.accept();
++                    if (!(c.getInetAddress().isSiteLocalAddress() || c.getInetAddress().isLoopbackAddress())) {
++                        quiet(c);
++                        continue;
++                    }
++                    thread("phone-guest", () -> greet(c));
++                } catch (IOException e) {
++                    if (!closed) fire("end", "listen");
++                    return;
++                }
++        });
++    }
++
++    private void newPin() {
++        pin = rnd.nextInt(1000);
++        wrong = 0;
++        fire("ready", code(octet, pin) + " " + ip + " " + port);
++    }
++
++    private boolean right(String c) {
++        if (code(octet, pin).equals(c)) return true;
++        synchronized (this) {
++            // a wrong code five times: somebody is guessing, so the code changes
++            if (++wrong >= TRIES) {
++                fire("locked", "");
++                newPin();
++            }
++        }
++        return false;
++    }
++
++    /** The first line says who comes: a web browser (the QR code opened by the phone's camera) or the app. */
++    private void greet(Socket c) {
++        boolean kept = false;
++        try {
++            c.setSoTimeout(4000);
++            c.setTcpNoDelay(true);
++            InputStream in = new BufferedInputStream(c.getInputStream(), 8192);
++            String l = line(in, 300);
++            if (l == null) return;
++            if (l.startsWith("GET ")) {
++                web(c, l);
++                return;
++            }
++            String[] p = l.split(" ", 4);
++            if (p.length < 3 || !p[0].equals("MK6")) return;
++            if (!p[1].equals("1")) {
++                put(c, "NO version");
++                return;
++            }
++            if (!right(p[2])) {
++                put(c, "NO code");
++                return;
++            }
++            String who = p.length > 3 ? p[3] : "";
++            if (model != null) {
++                c.setSoTimeout(20000);
++                put(c, "MODEL " + model.replace('\n', ' ').replace('\r', ' '));
++                line(in, 20); // the other phone says that it has all of it
++                fire("sent", who);
++                return;
++            }
++            Peer q = new Peer(c, in, true);
++            synchronized (this) {
++                if (peer != null || closed) {
++                    put(c, "NO busy");
++                    return;
++                }
++                peer = q;
++            }
++            kept = true;
++            put(c, "OK");
++            q.start();
++            fire("join", who);
++            q.read();
++        } catch (IOException | RuntimeException ignored) {
++        } finally {
++            if (!kept) quiet(c);
++        }
++    }
++
++    /** What the camera of the other phone opens: one page with one button, which opens this app there. */
++    private void web(Socket c, String l) throws IOException {
++        String path = l.split(" ")[1];
++        boolean ok = path.length() == 7 && right(path.substring(1));
++        String cd = ok ? path.substring(1) : "", b = ok
++                ? "<h1>MK6 Console</h1><p>" + (model != null ? "Take the model from the other phone." : "Drive together with the other phone.") + "</p><a href=\"intent://link?h=" + ip + "&p=" + port + "&c=" + cd
++                + "#Intent;scheme=mk6console;package=com.azimsupandi.mk6console;end\">Open MK6 Console</a><p>Nothing opens? In MK6 Console type the code <b>" + cd.substring(0, 3) + " " + cd.substring(3) + "</b> under Second phone.</p>"
++                : "<h1>MK6 Console</h1><p>This code has expired. Look at the first phone for the new one.</p>";
++        byte[] h = ("<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>MK6 Console</title><style>body{margin:0;padding:12vh 24px;background:#0d1014;color:#e8e8ea;font:17px/1.5 sans-serif;text-align:center}h1{color:#ffc400;font-size:26px}a{display:block;margin:28px auto;max-width:320px;padding:16px;border-radius:16px;background:#ffc400;color:#16181c;font-weight:700;text-decoration:none}</style>" + b).getBytes(StandardCharsets.UTF_8);
++        OutputStream o = c.getOutputStream();
++        o.write(("HTTP/1.1 " + (ok ? "200 OK" : "404 Not Found") + "\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: " + h.length + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
++        o.write(h);
++        o.flush();
++    }
++
++    // ---- the second phone ----
++    void join(String code, String name) {
++        int[] d = decode(code);
++        if (d == null) {
++            fire("fail", "code");
++            return;
++        }
++        List<InetSocketAddress> at = new ArrayList<>();
++        for (Inet4Address a : own()) {
++            byte[] b = a.getAddress().clone();
++            if ((b[3] & 255) == d[0]) continue;
++            b[3] = (byte) d[0];
++            for (int p : PORTS)
++                try {
++                    at.add(new InetSocketAddress(InetAddress.getByAddress(b), p));
++                } catch (IOException ignored) {
++                }
++        }
++        join(at, code, name);
++    }
++
++    void join(String host, int p, String code, String name) {
++        List<InetSocketAddress> at = new ArrayList<>();
++        try {
++            if (host != null && host.matches("\\d{1,3}(\\.\\d{1,3}){3}") && p > 1023 && p < 65536) {
++                InetAddress a = InetAddress.getByName(host);
++                if (a.isSiteLocalAddress() || a.isLoopbackAddress()) at.add(new InetSocketAddress(a, p));
++            }
++        } catch (IOException ignored) {
++        }
++        join(at, code, name);
++    }
++
++    /** All the places at once; the first one that knows the code is the other phone. */
++    private void join(List<InetSocketAddress> at, String code, String name) {
++        if (at.isEmpty()) {
++            fire("fail", "wifi");
++            return;
++        }
++        final AtomicBoolean got = new AtomicBoolean();
++        final int[] left = {at.size()};
++        final String[] why = {"none"};
++        final String who = name == null ? "" : name.replaceAll("[\\r\\n]", " ").trim();
++        for (InetSocketAddress x : at)
++            thread("phone-join", () -> {
++                Socket c = new Socket();
++                String no = null;
++                boolean kept = false;
++                try {
++                    c.connect(x, CONNECT_MS);
++                    c.setTcpNoDelay(true);
++                    c.setSoTimeout(4000);
++                    put(c, "MK6 1 " + code + " " + (who.length() > 40 ? who.substring(0, 40) : who));
++                    InputStream in = new BufferedInputStream(c.getInputStream(), 16384);
++                    String r = line(in, MAX_MODEL);
++                    if (r == null) return;
++                    if (r.startsWith("NO ")) {
++                        no = r.substring(3);
++                        return;
++                    }
++                    if (closed || !got.compareAndSet(false, true)) return;
++                    if (r.startsWith("MODEL ")) {
++                        put(c, "GOT");
++                        fire("model", r.substring(6));
++                        return;
++                    }
++                    if (!r.equals("OK")) return;
++                    Peer q = new Peer(c, in, false);
++                    synchronized (this) {
++                        peer = q;
++                    }
++                    kept = true;
++                    q.start();
++                    fire("join", "");
++                    q.read();
++                } catch (IOException | RuntimeException ignored) {
++                } finally {
++                    if (!kept) quiet(c);
++                    synchronized (left) {
++                        if (no != null) why[0] = no;
++                        if (--left[0] == 0 && !got.get() && !closed) fire("fail", why[0]);
++                    }
++                }
++            });
++    }
++
++    // ---- both ----
++    /** Sends a line. A new "V" line takes the place of one that still waits. */
++    void send(String l) {
++        Peer q = peer;
++        if (q != null && l != null && l.length() <= MAX_MODEL) q.push(l.replace('\n', ' ').replace('\r', ' '));
++    }
++
++    /** The other phone goes, the code stays: it, or another one, can come back. */
++    void drop() {
++        Peer q = peer;
++        if (q != null) q.end("you");
++    }
++
++    void close() {
++        closed = true;
++        quiet(server);
++        Peer q = peer;
++        if (q != null) q.end("you");
++    }
++
++    private void fire(String w, String d) {
++        try {
++            ev.on(w, d);
++        } catch (RuntimeException ignored) {
++        }
++    }
++
++    private final class Peer {
++        final Socket s;
++        final InputStream in;
++        final boolean first;
++        final ArrayDeque<String> out = new ArrayDeque<>();
++        String v, e;
++        boolean over;
++        volatile long at = System.nanoTime(), vAt = 0;
++
++        Peer(Socket s, InputStream in, boolean first) {
++            this.s = s;
++            this.in = in;
++            this.first = first;
++        }
++
++        void start() throws IOException {
++            s.setSoTimeout(QUIET_MS);
++            thread("phone-send", () -> {
++                try {
++                    OutputStream o = s.getOutputStream();
++                    while (true) {
++                        String l;
++                        synchronized (out) {
++                            // a quiet link still says that it is there
++                            if (e == null && out.isEmpty() && v == null && !over) out.wait(1000);
++                            if (over) return;
++                            l = e != null ? e : !out.isEmpty() ? out.poll() : v != null ? v : "P";
++                            if (l == e) e = null;
++                            else if (l == v) v = null;
++                        }
++                        o.write((l + "\n").getBytes(StandardCharsets.UTF_8));
++                        o.flush();
++                    }
++                } catch (IOException x) {
++                    end("lost");
++                } catch (InterruptedException ignored) {
++                }
++            });
++            if (first) thread("phone-watch", () -> {
++                boolean late = false;
++                while (!over) {
++                    try {
++                        Thread.sleep(50);
++                    } catch (InterruptedException x) {
++                        return;
++                    }
++                    // only once values have come: before that the other phone still loads the model
++                    boolean l = vAt != 0 && System.nanoTime() - vAt > LATE_MS * 1000000L;
++                    if (l != late && !over) {
++                        late = l;
++                        fire(l ? "late" : "ok", "");
++                    }
++                }
++            });
++        }
++
++        void push(String l) {
++            synchronized (out) {
++                if (over) return;
++                if (l.startsWith("V ")) v = l;
++                else if (out.size() < 60) out.add(l);
++                out.notifyAll();
++            }
++        }
++
++        void read() {
++            String why = "lost";
++            try {
++                String l;
++                while ((l = line(in, first ? MAX_LINE : MAX_MODEL)) != null) {
++                    if (l.equals("P")) continue;
++                    if (l.equals("BYE")) {
++                        why = "bye";
++                        break;
++                    }
++                    if (first && l.startsWith("V ")) {
++                        vAt = System.nanoTime();
++                        int k = l.indexOf(' ', 2);
++                        synchronized (out) {
++                            e = "E " + (k > 0 ? l.substring(2, k) : l.substring(2));
++                            out.notifyAll();
++                        }
++                    }
++                    fire("line", l);
++                }
++            } catch (IOException ignored) {
++            }
++            end(why);
++        }
++
++        void end(String why) {
++            synchronized (out) {
++                if (over) return;
++                over = true;
++                out.notifyAll();
++            }
++            synchronized (PhoneLink.this) {
++                if (peer == this) peer = null;
++            }
++            if (why.equals("you")) thread("phone-bye", () -> {
++                try {
++                    put(s, "BYE");
++                } catch (IOException ignored) {
++                }
++                quiet(s);
++            });
++            else quiet(s);
++            fire("end", why);
++        }
++    }
++
++    // ---- small things ----
++    private static void put(Socket c, String l) throws IOException {
++        OutputStream o = c.getOutputStream();
++        synchronized (c) {
++            o.write((l + "\n").getBytes(StandardCharsets.UTF_8));
++            o.flush();
++        }
++    }
++
++    private static String line(InputStream in, int max) throws IOException {
++        ByteArrayOutputStream b = new ByteArrayOutputStream(256);
++        int c;
++        while ((c = in.read()) >= 0) {
++            if (c == '\n') return new String(b.toByteArray(), StandardCharsets.UTF_8).trim();
++            if (b.size() >= max) throw new IOException("long");
++            b.write(c);
++        }
++        return null;
++    }
++
++    private static void quiet(java.io.Closeable c) {
++        if (c != null) try {
++            c.close();
++        } catch (IOException ignored) {
++        }
++    }
++
++    private static void thread(String n, Runnable r) {
++        Thread t = new Thread(r, n);
++        t.setDaemon(true);
++        t.start();
++    }
++}
 diff --git a/app/src/main/js/01-core-models.js b/app/src/main/js/01-core-models.js
 index 16d03e7..422519d 100644
 --- a/app/src/main/js/01-core-models.js
@@ -921,6 +1674,87 @@ index 2086e48..62e54f1 100644
    // build 324: hub type helpers for the C1 tests
    if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
    // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
+diff --git a/app/src/main/js/06-screens.js b/app/src/main/js/06-screens.js
+index bd7b1e2..d0a6883 100644
+--- a/app/src/main/js/06-screens.js
++++ b/app/src/main/js/06-screens.js
+@@ -279,7 +279,7 @@
+   function mmOpen(card,p,kb){mmClose();if(V2.v!=='models') return;
+     var dim=document.createElement('div');dim.className='mm-dim';var pop=document.createElement('div');pop.className='mm-pop';pop.setAttribute('role','menu');pop.setAttribute('aria-label',profLbl(p));
+     var fav=!!(p.cfg&&p.cfg.fav),one=store.profiles.length<=1;
+-    var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share as a code'],['dup','Duplicate'],['del','Delete']];
++    var it=[['pin',fav?'Unpin':'Pin to top'],['set','Model settings'],['qr','Share'],['dup','Duplicate'],['del','Delete']];
+     pop.innerHTML=it.map(function(x){return '<button type="button" role="menuitem" data-a="'+x[0]+'"'+(x[0]==='del'?' class="del"':'')+(x[0]==='del'&&one?' disabled':'')+'><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+MMI[x[0]]+'</svg><span></span></button>'}).join('');
+     Array.prototype.forEach.call(pop.children,function(b,k){b.querySelector('span').textContent=it[k][1]});
+     document.body.appendChild(dim);document.body.appendChild(pop);card.classList.add('mm-on');
+@@ -293,7 +293,7 @@
+     pop.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');
+       if(a==='pin'){if(p.cfg){p.cfg.fav=!p.cfg.fav;save();feedback('tick')}mmClose();v2Models();return}
+       if(a==='set'){mmClose();if(p.id!==store.active) switchProfile(p.id);v2Go('medit');return} // build 340: no growing card (Azim: not to his taste)
+-      if(a==='qr'){mmClose();if(p.id!==store.active) switchProfile(p.id);if(window.mk6QrShow) window.mk6QrShow();return}
++      if(a==='qr'){mmClose();shOpen(p);return}
+       if(a==='dup'){mmClose();if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
+         var cp={id:uid(),name:(p.name||'Model')+' copy',cfg:sanitizeCfg(JSON.parse(JSON.stringify(p.cfg||{})))};if(cp.cfg) cp.cfg.fav=false;
+         store.profiles.splice(store.profiles.indexOf(p)+1,0,cp);save();feedback('ok');toast('Copied: '+cp.name);v2Models();return}
+diff --git a/app/src/main/js/08zx-share383.js b/app/src/main/js/08zx-share383.js
+new file mode 100644
+index 0000000..c68d64a
+--- /dev/null
++++ b/app/src/main/js/08zx-share383.js
+@@ -0,0 +1,53 @@
++  /* ---------- build 383 (Azim picked sketch 8 of mk6-lakaran-setara-mocpilot): boards that are ready to drive, and giving a model away ----------
++     Four templates made of the 3D controls stand above the plain ones on the New model page. They need nothing but a hub: every control has its channel. */
++  var T3=[
++    ['t4x4','4x4 truck','Wheel, pedals, gears, 4x4',1,['st','pd','tc'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'mg',c:0,g:[16,11,8,13]},{k:'tc',c:0,g:[16,0,8,11]},{k:'hk',c:0,g:[25,0,6,11]},{k:'dd',c:0,g:[32,1,16,6]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
++    ['tspo','Sports car','Wheel, pedals, auto gears',3,['st','pd','ag'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'ag',c:0,g:[16,0,8,15]},{k:'dd',c:0,g:[32,1,16,6]},{k:'hk',c:0,g:[25,0,6,11]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Channel D','Channel E','Channel F']],
++    ['ttow','Tow truck','Joystick, stalk, handbrake',2,['j','hk'],[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,18,24]},{k:'hk',c:0,g:[40,0,8,14]},{k:'sl',c:2,g:[19,0,20,9]},{k:'wn',c:3,w:2,r:0,g:[19,10,20,14]},{k:'e',w:1,g:[40,15,8,9]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
++    ['ttrn','Train','8 notches, forward and back',2,['tn','hk'],[{k:'tn',c:0,g:[0,0,18,24]},{k:'hk',c:0,g:[36,0,12,24]},{k:'dd',c:0,g:[19,1,16,6]},{k:'sl',c:2,g:[19,8,16,8]},{k:'e',w:1,g:[23,16,8,8]}],['Drive','Channel B','Lights','Channel D','Channel E','Channel F']]];
++  T3.forEach(function(t){DTPL[t[0]]=t[5].map(function(o){if(C3K[o.k]||C3S[o.k]) o.sk=t[3];return o});V2TPL[t[0]]={name:t[1],ch:t[6],light:[2]}});
++  (function(){var g=$('#scrTpl .tp-grid');if(!g) return;var h=nwEl('p','t3-h','Ready to drive, 3D controls'),d=nwEl('div','t3-g'),n=0;
++    T3.forEach(function(t){var b=p3Btn('t3-c','<span class="t3-a n'+t[4].length+'"></span><b>'+t[1]+'</b><small>'+t[2]+'</small>',function(){v2NewTpl(t[0])});b.dataset.wiz=t[0];d.appendChild(b)});
++    g.before(h,d,nwEl('p','t3-h','Start plain'));
++    // the pictures only when the page is opened for the first time
++    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i>'+c3Pic(k,t[3],0)+'</i>'}).join('')})},120)})();
++
++  // ---- giving a model away: one sheet with three ways, from My models and from Model settings ----
++  // what goes along: the board, the channels and the programs; never the Bluetooth addresses of the hubs or the address of a WiFi camera
++  function shCfg(p){var c=JSON.parse(JSON.stringify(p.cfg||{}));delete c.hubA;delete c.cabu;if(c.cabp==='wifi') delete c.cabp;delete c.st;delete c.fav;(c.board||[]).forEach(function(o){if(o.k==='cam') delete o.url});return c}
++  function shJson(p){return JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:shCfg(p)}]})}
++  function shFile(p){var fn=v2SafeName(profLbl(p)),json=shJson(p);if(NB&&NB.shareFile){try{NB.shareFile(fn,json,tr('Share model'));return}catch(_){}}shDown(fn,json)}
++  function shDown(fn,json){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();
++      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('Model saved as '+fn)}catch(_){toast('Could not share the model.')}}
++  function shSave(p){var fn=v2SafeName(profLbl(p)),json=shJson(p);if(NB&&NB.exportFile){try{NB.exportFile(fn,json);return}catch(_){}}shDown(fn,json)}
++  function shOpen(p){if(!p) return;feedback('tap');var ov=document.createElement('div'),nm=profLbl(p),rows=[['share','Send the file','WhatsApp, Telegram, Quick Share',function(){shFile(p)}],['qr','Give to a phone beside you','It scans a code on this screen',function(){if(p.id!==store.active) switchProfile(p.id);mk6QrShow()}],['file','Save to Files',v2SafeName(nm),function(){shSave(p)}]];
++    ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true"><div class="pk-gr" aria-hidden="true"></div><h3></h3><p>Board, channels and programs. No hub addresses.</p></div>';var sh=ov.firstChild,close=function(){ov.remove()};$('h3',sh).textContent='Share '+nm;sh.setAttribute('aria-label','Share '+nm);
++    rows.forEach(function(r){var b=p3Btn('sh-r','<span class="sh-i">'+icoSvg('sh'+r[0])+'</span><span class="sh-t"><b>'+r[1]+'</b><small></small></span>',function(){close();r[3]()});$('small',b).textContent=r[2];sh.appendChild(b)});
++    ov.addEventListener('click',function(e){if(e.target===ov) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)}
++  window.mk6ShareModel=function(){shOpen(activeProfile())};
++  ICO.shshare='<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>';
++  ICO.shqr='<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>';
++  ICO.shfile='<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/>';
++
++  // ---- the direct link between two phones on one Wi-Fi (PhoneLink.java). Here it only hands over a model that is too big for a code ----
++  var PHO={on:null};
++  function phHas(){return !!(NB&&NB.phoneHost)}
++  window.onPhone=function(w,d){if(PHO.on) try{PHO.on(w,String(d==null?'':d))}catch(e){mk6Err('Phone link',String(e&&e.message||e))}};
++  function phStop(){PHO.on=null;try{NB.phoneStop()}catch(_){}}
++  function phWhy(w){return w==='wifi'?'Join the same Wi-Fi on both phones, or the hotspot of one of them.':w==='code'?'That code is not right, or it has expired. Look at the other phone.':w==='busy'?'Another phone is already in.':w==='version'?'Update MK6 Console on both phones.':'No answer from the other phone. Are both on the same Wi-Fi?'}
++  // the QR holds a web address of the first phone: its own camera app opens it too
++  function phUrl(d){var q=d.split(' ');return 'http://'+q[1]+':'+q[2]+'/'+q[0]}
++  function phCode(c){return '<span class="ph-c">'+c.split('').map(function(x){return '<i>'+x+'</i>'}).join('')+'</span>'}
++  // a big model: this phone waits until the other one has taken it
++  function phGive(p,box,st,sh){if(!phHas()) return false;var stop=sh._stop;sh._stop=function(){if(stop) stop();phStop()};box.hidden=false;
++    PHO.on=function(w,d){if(w==='ready') libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q||!PHO.on) return;var u=phUrl(d),qr=q(0,'M');qr.addData(u,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});window.mk6QrText=u;st.innerHTML='A big model goes over the Wi-Fi: both phones on the same one. Or type '+phCode(d.split(' ')[0])});
++      else if(w==='sent'){feedback('ok');st.textContent='The other phone has the model.'}else if(w==='fail') {box.hidden=true;st.textContent=phWhy(d)+' Or use Share file.'}};
++    NB.phoneHost(shJson(p),v2SafeName(profLbl(p)));return true}
++  // the other side: a scanned address, a link opened by the camera app, or a typed code
++  function phTake(h,p,c,done){PHO.on=function(w,d){if(w==='model'){phStop();done('');window.onSharedModel(d)}else if(w==='fail'||w==='end'){phStop();done(phWhy(d))}else if(w==='join') phJoined(done)};if(h) NB.phoneJoinAt(h,+p,c,phMe());else NB.phoneJoin(c,phMe())}
++  function phMe(){try{return String(NB.phoneName&&NB.phoneName()||'Phone')}catch(_){return 'Phone'}}
++  function phJoined(done){phStop();done('The other phone wants to drive together. Update MK6 Console first.')}
++  function phAddr(t){var m=/^http:\/\/(\d{1,3}(?:\.\d{1,3}){3}):(\d{4,5})\/(\d{6})$/.exec(t||'');return m&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(m[1])?m:null}
++  // the camera app of this phone opened MK6 Console with the address: ask first, a web page could have done that too
++  window.onPhoneLink=function(h,p,c){if(!phHas()||!phAddr('http://'+h+':'+p+'/'+c)) return;var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true" aria-label="Another phone"><div class="pk-gr" aria-hidden="true"></div><h3>Join the other phone?</h3><p>Only if you just scanned its code. '+phCode(c)+'</p><button type="button" class="btn pri">Join</button><p class="qs-e" role="alert"></p></div>';
++    var sh=ov.firstChild,close=function(){ov.remove()},b=$('.btn',sh);b.addEventListener('click',function(){b.disabled=true;feedback('tap');phTake(h,p,c,function(e){if(!e) close();else{b.disabled=false;$('.qs-e',sh).textContent=e}})});ov.addEventListener('click',function(e){if(e.target===ov) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)};
 diff --git a/app/src/main/js/08zy-feel381.js b/app/src/main/js/08zy-feel381.js
 new file mode 100644
 index 0000000..17d9ce5
@@ -1016,47 +1850,188 @@ index 0000000..17d9ce5
 +  (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
 +    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&(document.getElementById('p4Feel')||!document.getElementById('gEdit'))&&mk6P4()) return true;return bk.apply(this,arguments)}})();
 diff --git a/app/src/main/js/09-extras.js b/app/src/main/js/09-extras.js
-index 6f18438..8a9e9a7 100644
+index 6f18438..6df7c76 100644
 --- a/app/src/main/js/09-extras.js
 +++ b/app/src/main/js/09-extras.js
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,9 @@
    // ---- What's new, version and update check ----
    // the last 10 builds; older notes are on the GitHub releases page
    var CHANGES=[
++    {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
 +    {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
 +    {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
      {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
      {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
      {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
-diff --git a/sketch/b382.js b/sketch/b382.js
+@@ -276,14 +279,7 @@
+ 
+   // ---- Share one model as a file; open a model file sent by a friend ----
+   function v2SafeName(n){return (String(n||'model').replace(/[^A-Za-z0-9 ._()-]+/g,'_').trim().slice(0,40)||'model')+'.mk6.json'}
+-  v2Click('#mShare',function(){
+-    var p=activeProfile();if(!p) return;
+-    var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:p.cfg}]});
+-    var fn=v2SafeName(profLbl(p));
+-    if(NB&&NB.shareFile){try{NB.shareFile(fn,json,tr('Share model'));return}catch(_){}}
+-    try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();
+-      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('Model saved as '+fn)}catch(_){toast('Could not share the model.')}
+-  });
++  v2Click('#mShare',function(){shOpen(activeProfile())}); // build 383: a sheet with three ways (08zx-share383.js)
+   var v2Inbox=null;
+   window.onSharedModel=function(text){
+     var d=null;try{d=JSON.parse(text)}catch(_){}
+@@ -1406,7 +1402,7 @@
+       Object.keys(A).concat(Object.keys(B)).forEach(function(k){if(!same(A[k],B[k])) ok=false});if(ok) return out}catch(_){}
+     return cfg}
+   // build 346: a program changed in the editor also carries its original sequence; that copy is left out only when the code would be too big
+-  function qrPayload(p,small){var cfg=JSON.parse(JSON.stringify(p.cfg||{}));cfg.rec=[];
++  function qrPayload(p,small){var cfg=shCfg(p);cfg.rec=[];
+     (cfg.seq||[]).forEach(function(q){if(q&&q.rec) delete q.rec;if(small&&q&&q.pg&&q.tk) q.tk={b:[],l:[],z:null,mk:[]}});
+     cfg=qrSlim(cfg);
+     var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:cfg}]});
+@@ -1421,14 +1417,14 @@
+     var qa=inn.querySelector('.qr-acts');if(qa&&!qa.children.length) qa.hidden=true;
+     winX(inn,close,'x');winOpen(sh,close);return sh}
+   function qrShow(){var p=activeProfile();if(!p) return;
+-    qrSheet(function(inn,close){
+-      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Hubs, channels, board and programs come along; recordings stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
++    qrSheet(function(inn,close,sh){
++      inn.insertAdjacentHTML('beforeend','<h3></h3><p>Scan it in MK6 Console on another phone (Models › Scan a model code). Board, channels and programs come along; recordings and hub addresses stay here.</p><div class="qr-box"></div><p class="qr-st"></p><div class="qr-acts"><button class="btn" type="button" data-a="x">Close</button><button class="btn pri" type="button" data-a="f">Share file</button></div>');
+       inn.querySelector('h3').textContent=tr2('Share')+' “'+profLbl(p)+'”';
+       inn.querySelector('[data-a=x]').addEventListener('click',close);
+-      inn.querySelector('[data-a=f]').addEventListener('click',function(){close();var b=$('#mShare');if(b) b.click()});
++      inn.querySelector('[data-a=f]').addEventListener('click',function(){close();shFile(p)});
+       var box=inn.querySelector('.qr-box'),st=inn.querySelector('.qr-st');st.textContent='Making the code…';
+       qrPayload(p).then(function(txt){return txt.length>QR_MAX?qrPayload(p,true):txt}).then(function(txt){
+-        if(txt.length>QR_MAX){box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
++        if(txt.length>QR_MAX){if(phGive(p,box,st,sh)) return;box.hidden=true;st.textContent='This model is too big for one code. Use Share file instead.';return}
+         libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q){st.textContent='Could not make the code.';return}
+           var qr=q(0,'L');qr.addData(txt,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});box.setAttribute('data-len',txt.length);st.textContent='';window.mk6QrText=txt})
+       },function(){box.hidden=true;st.textContent='This phone cannot make codes. Use Share file instead.'})
+@@ -1446,6 +1442,7 @@
+       var v=inn.querySelector('video'),st=inn.querySelector('.qr-st'),stream=null,tm=0,done=false,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),det=null,jsqr=null;
+       sh._stop=function(){done=true;clearTimeout(tm);if(stream) stream.getTracks().forEach(function(t){t.stop()})};
+       var found=function(txt){if(done) return;
++        var pa=phHas()&&phAddr(txt);if(pa){done=true;st.textContent='Asking the other phone\u2026';phTake(pa[1],pa[2],pa[3],function(e){if(!e){feedback('ok');close()}else{done=false;st.textContent=e;tm=setTimeout(tick,1500)}});return}
+         if(!/^MK6M1:/.test(txt)){st.textContent='That code is not an MK6 model.';return}
+         done=true;feedback('ok');qrAccept(txt).then(function(){close()},function(){done=false;st.textContent='Could not read that model. Try again.'})};
+       var tick=function(){if(done) return;
+diff --git a/sketch/b383.js b/sketch/b383.js
 new file mode 100644
-index 0000000..ca7ee86
+index 0000000..be7beaf
 --- /dev/null
-+++ b/sketch/b382.js
-@@ -0,0 +1,23 @@
-+// Build 382 as it is, at every screen size, to lay beside the approved sketches mk6-lakaran-setara-mocpilot 5 and 6. Nothing is drawn here: the app itself is photographed.
++++ b/sketch/b383.js
+@@ -0,0 +1,20 @@
++// Build 383 as it is, at every screen size, to lay beside the approved sketches mk6-lakaran-setara-mocpilot 8. Nothing is drawn here: the app itself is photographed.
 +const fs0 = require('fs'), path0 = require('path'), F = path0.join(__dirname, '../tests/ideas357/sketch.js'), src = fs0.readFileSync(F, 'utf8');
 +const a = src.indexOf('// 1 fix a channel on the spot'), b = src.indexOf('(async () => {');
 +const mine = String.raw`
 +const NOH = ({ p }) => p.addStyleTag({ content: '.hint1,.tp-tip{display:none!important}' });
-+const L = ['realL'], U = ['real'], B = ['real', 'realL'], ALL = ['real', 'realL', 'narrow', 'redmi', 'redmiL', 'oppo', 'oppoL'];
-+const cat = n => async ({ p }) => { const r = p.locator('.blocklyToolboxCategory').nth(n); const q = await r.boundingBox(); await p.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); await p.waitForTimeout(700); };
++const L = ['realL'], U = ['real'], B = ['real', 'realL'], UP = ['real', 'narrow', 'redmi', 'oppo'];
 +const S = (z, ...f) => ({ z, act: seqf(NOH, ...f) });
-+const tilt = ev(() => { window.onTilt(0, 0, 0, 0); }), click = q => ev(new Function("document.querySelector('" + q + "').click()"));
-+const PZ = seqf(editor, tilt, erun(900), click('.pge-pa'), wt(400), click('.pge-st'), wt(1500));
-+const piece = (n, k, name) => async ({ p }) => { await p.evaluate(([n, k, name]) => { __t.pc.save(__t.pge().ws.getAllBlocks(true).filter(b => /^p_(run|rep)/.test(b.type))[n]); for (; k--;) document.querySelector('.pcsh [data-d="-1"]').click(); const i = document.querySelector('.pcsh .pgn-t'); i.value = name; }, [n, k, name]); await p.waitForTimeout(300); };
-+const ok = seqf(click('.pcsh .pgn-ok'), wt(300)), lite = ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); }), notoast = ev(() => { document.querySelectorAll('.toast,#toast').forEach(e => e.style.visibility = 'hidden'); });
-+const two = seqf(editor, piece(0, 3, 'Dig'), ok, piece(2, 2, 'Shake'), ok, cat(7), click('.pc-s button:last-child'), notoast, wt(500));
-+P['5a'] = S(ALL, PZ); P['5b'] = S(['real'], lite, PZ); P['5c'] = S(B, PZ, click('.pge-st'), wt(400));
-+P['6a'] = S(ALL, two); P['6b'] = S(['real', 'realL', 'narrow'], editor, piece(0, 3, 'Dig')); P['6c'] = S(B, editor, cat(7)); P['6d'] = S(['real'], lite, two); P['6e'] = S(U, editor, cat(7), click('.pc-s button:last-child'), wt(300));
-+P['6f'] = S(B, editor, async ({ p }) => { await p.evaluate(() => { const b = __t.pge().ws.getAllBlocks(true)[1]; b.showContextMenu(new PointerEvent('contextmenu', { clientX: 120, clientY: 130 })); }); await p.waitForTimeout(400); });
++const lite = ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); });
++const tpl = seqf(go('tpl'), wt(500), ev(() => { const h = document.querySelector('.t3-h'); h.scrollIntoView({ block: 'start' }); scrollBy(0, -120); }), wt(400));
++const mk = i => async ({ p }) => { await p.evaluate(i => document.querySelectorAll('.t3-c')[i].click(), i); await p.waitForTimeout(1200); await p.evaluate(() => { document.querySelectorAll('.toast,#toast').forEach(e => e.style.visibility = 'hidden'); }); };
++const share = seqf(go('models'), wt(500), ev(() => mk6ModelMenu(0)), wt(200), ev(() => document.querySelector('.mm-pop [data-a=qr]').click()), wt(500));
++P['8a'] = S(UP, tpl); P['8b'] = S(UP, share); P['8c'] = S(U, lite, tpl); P['8d'] = S(U, lite, share); P['8e'] = S(U, go('models'), wt(500), ev(() => mk6ModelMenu(0)), wt(300));
++[0, 1, 2, 3].forEach(i => { P['8' + 'fghi'[i]] = S(['real', 'realL', 'redmiL'], mk(i)); });
 +`;
 +let code = src.slice(0, a) + mine + src.slice(b);
 +const R = (x, y) => { if (!code.includes(x)) throw Error('gone: ' + x); code = code.replace(x, y); };
 +R("if (ONLY && !ONLY.includes(n[0])) continue;", "if (P[n].z && !P[n].z.includes(z)) continue; if (ONLY && !ONLY.includes(n)) continue;"); R("OUT = path.join(__dirname, 'out')", "OUT = '/tmp/out'"); R('board, dgv: 2, ch:', 'board: o.brd || board, dgv: 2, ch:');
-+R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.st-p *,.pc-s *,.pc-c>b,.pge-top *,.pcsh *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
++R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.t3-c,.t3-c *,.sh383 *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
 +R('oppoL: [924, 413]', 'oppoL: [924, 413], real: [360, 805], realL: [805, 360]');
 +const m = new module.constructor(F, module); m.filename = F; m.paths = module.constructor._nodeModulePaths(__dirname); m._compile(code, F);
+diff --git a/tests/jvm/run.sh b/tests/jvm/run.sh
+index 5a30064..2aa2008 100644
+--- a/tests/jvm/run.sh
++++ b/tests/jvm/run.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+ # Hub protocol, watchdog and Bluetooth tests (plain Java, stubbed Android): every *Test.java in this folder.
+ set -e; cd "$(dirname "$0")/../.."; J=app/src/main/java/com/azimsupandi/mk6console; O=$(mktemp -d)
+-javac -encoding UTF-8 -nowarn -d $O $(find tests/jvm -name '*.java') $J/{Mk6Advertiser,Mk6Crypt,ConnLog,HallProtocol,HubSpec,CrashGuard,HallQueue,OtherSenderCheck,HallRetry,HallPosAsk,LegoProtocol,HapticGate,MiProtocol}.java
++javac -encoding UTF-8 -nowarn -d $O $(find tests/jvm -name '*.java') $J/{Mk6Advertiser,Mk6Crypt,ConnLog,HallProtocol,HubSpec,CrashGuard,HallQueue,OtherSenderCheck,HallRetry,HallPosAsk,LegoProtocol,HapticGate,MiProtocol,PhoneLink}.java
+ for t in $(find tests/jvm -name '*Test.java' | sort); do java -cp $O com.azimsupandi.mk6console.$(basename $t .java); done
+diff --git a/tests/jvm/src/com/azimsupandi/mk6console/PhoneLinkTest.java b/tests/jvm/src/com/azimsupandi/mk6console/PhoneLinkTest.java
+new file mode 100644
+index 0000000..232c94b
+--- /dev/null
++++ b/tests/jvm/src/com/azimsupandi/mk6console/PhoneLinkTest.java
+@@ -0,0 +1,74 @@
++package com.azimsupandi.mk6console;
++
++import java.io.*;
++import java.net.*;
++import java.util.*;
++import java.util.concurrent.*;
++
++/** Two real links over the computer's own network: the code, the values, the delay, and what happens when the other phone goes quiet or away. */
++public final class PhoneLinkTest {
++    static int fails;
++    static void check(String n, boolean ok) { System.out.println((ok ? "PASS " : "FAIL ") + n); if (!ok) fails++; }
++
++    static final class Box implements PhoneLink.Events {
++        final LinkedBlockingQueue<String> q = new LinkedBlockingQueue<>();
++        volatile String last = "";
++        volatile int lines;
++        PhoneLink echo;
++        final List<Long> rtt = Collections.synchronizedList(new ArrayList<>());
++        public void on(String w, String d) {
++            if (w.equals("line")) { lines++; last = d; if (d.startsWith("E ")) { rtt.add(System.nanoTime() - Long.parseLong(d.substring(2))); return; } if (d.startsWith("V ")) return; }
++            q.add(w + ":" + d);
++        }
++        String want(String w, int ms) throws InterruptedException {
++            long end = System.nanoTime() + ms * 1000000L;
++            for (long l; (l = end - System.nanoTime()) > 0; ) { String s = q.poll(l, TimeUnit.NANOSECONDS); if (s == null) return null; if (s.startsWith(w + ":")) return s.substring(w.length() + 1); }
++            return null;
++        }
++    }
++
++    public static void main(String[] a) throws Exception {
++        InetAddress me = InetAddress.getByName("127.0.0.1");
++        boolean ok = true, look = false; Set<String> seen = new HashSet<>();
++        for (int o = 1; o < 255; o++) for (int p = 0; p < 1000; p += 7) { String c = PhoneLink.code(o, p); int[] d = PhoneLink.decode(c); ok &= c.length() == 6 && d != null && d[0] == o && d[1] == p; seen.add(c); }
++        check("every address and secret comes back from its code", ok && seen.size() == 254 * 143);
++        int bad = 0; for (int i = 0; i < 1000000; i += 13) if (PhoneLink.decode(String.format("%06d", i)) == null) bad++;
++        check("most mistyped codes are refused at once", bad > 1000000 / 13 * .7);
++        check("letters are no code", PhoneLink.decode("12a456") == null && PhoneLink.decode("") == null && PhoneLink.decode(null) == null);
++
++        Box h = new Box(), g = new Box(); PhoneLink H = new PhoneLink(h), G = new PhoneLink(g);
++        H.host(null, null, me); String[] r = h.want("ready", 2000).split(" "); int port = Integer.parseInt(r[2]);
++        G.join(r[1], port, r[0], "Redmi"); check("the second phone gets in with the code", "".equals(g.want("join", 3000)) && "Redmi".equals(h.want("join", 3000)));
++        H.send("S {\"name\":\"Excavator\"}"); check("the model goes over", "S {\"name\":\"Excavator\"}".equals(g.want("line", 2000)));
++        for (int i = 0; i < 200; i++) { G.send("V " + System.nanoTime() + " 0,0,-" + (i % 100) + ",0"); Thread.sleep(10); }
++        Thread.sleep(150); check("200 values arrive, the last one last", h.lines >= 190 && h.last.endsWith("-99,0")); Collections.sort(g.rtt); double mid = g.rtt.get(g.rtt.size() / 2) / 1e6, p95 = g.rtt.get(g.rtt.size() * 95 / 100) / 1e6;
++        System.out.printf("     delay there and back on this computer: %.2f ms, 95%% under %.2f ms%n", mid, p95); check("the link itself adds next to no delay", mid < 15);
++        long t = System.nanoTime(); check("no values any more: late", h.want("late", 1500) != null); double q = (System.nanoTime() - t) / 1e6; check("within 0.8 s of the last value", q < 850);
++        G.send("V 1 0"); check("values again: ok", h.want("ok", 500) != null);
++        Box g2 = new Box(); PhoneLink G2 = new PhoneLink(g2); G2.join(r[1], port, r[0], "Third"); check("a third phone is told that it is busy", "busy".equals(g2.want("fail", 3000)));
++        G.close(); check("the second phone leaves: the first knows at once", "bye".equals(h.want("end", 1000)));
++        Box g3 = new Box(); PhoneLink G3 = new PhoneLink(g3); G3.join(r[1], port, r[0], "Redmi"); check("and can come back with the same code", g3.want("join", 3000) != null && h.want("join", 3000) != null);
++        H.drop(); check("Stop on the first phone ends it", "bye".equals(g3.want("end", 1000))); h.want("end", 500);
++
++        // the wire is cut without a word: a socket that just disappears
++        try (Socket s = new Socket(me, port)) { s.getOutputStream().write(("MK6 1 " + r[0] + " Wire\n").getBytes()); check("joined by hand", h.want("join", 1000) != null); s.getOutputStream().write("V 5 9\n".getBytes()); Thread.sleep(100); s.setSoLinger(true, 0); }
++        check("a cut link is seen at once", "lost".equals(h.want("end", 1000)));
++        try (Socket s = new Socket(me, port)) { s.getOutputStream().write(("MK6 1 " + r[0] + " Quiet\n").getBytes()); h.want("join", 1000); s.getOutputStream().write("V 5 9\n".getBytes()); check("a phone that hangs: late first", h.want("late", 1500) != null); check("then gone", "lost".equals(h.want("end", 5000))); }
++
++        // wrong codes
++        for (int i = 0; i < 5; i++) { Box b = new Box(); new PhoneLink(b).join(r[1], port, "000000", "X"); check("wrong code " + (i + 1), "code".equals(b.want("fail", 3000))); }
++        String[] r2 = h.want("ready", 1000).split(" "); check("after five wrong codes there is a new one", !r2[0].equals(r[0])); Box b = new Box(); new PhoneLink(b).join(r[1], port, r[0], "X"); check("the old code no longer works", "code".equals(b.want("fail", 3000)));
++        // junk and a very long first line do no harm
++        try (Socket s = new Socket(me, port)) { byte[] j = new byte[50000]; Arrays.fill(j, (byte) 'x'); try { s.getOutputStream().write(j); } catch (IOException ignored) { } }
++        // the page that the camera opens
++        HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + port + "/" + r2[0]).openConnection(); String page = new String(c.getInputStream().readAllBytes(), "UTF-8"); check("the camera's page opens the app with the code", c.getResponseCode() == 200 && page.contains("intent://link?h=127.0.0.1&p=" + port + "&c=" + r2[0]) && page.contains("scheme=mk6console"));
++        c = (HttpURLConnection) new URL("http://127.0.0.1:" + port + "/123456").openConnection(); check("a wrong address shows nothing", c.getResponseCode() == 404);
++        H.close(); Thread.sleep(100); boolean shut = false; try { new Socket(me, port).close(); } catch (IOException e) { shut = true; } check("closed is closed", shut);
++
++        // a model given away: 3 MB with photos
++        char[] big = new char[3000000]; Arrays.fill(big, 'q'); String m = "{\"a\":\"" + new String(big) + "\u00e9\"}"; Box h4 = new Box(), g4 = new Box(); PhoneLink H4 = new PhoneLink(h4); H4.host(m, "Excavator.mk6.json", me); String[] r4 = h4.want("ready", 1000).split(" "); new PhoneLink(g4).join(r4[1], Integer.parseInt(r4[2]), r4[0], "Redmi");
++        check("a model of 3 MB arrives whole", m.equals(g4.want("model", 8000)) && "Redmi".equals(h4.want("sent", 3000))); H4.close();
++        Box g5 = new Box(); new PhoneLink(g5).join("8.8.8.8", 47382, r[0], "X"); check("no address outside the own network", "wifi".equals(g5.want("fail", 1000)));
++        System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED"); System.exit(fails == 0 ? 0 : 1);
++    }
++}
 diff --git a/tests/prog/test_prog.js b/tests/prog/test_prog.js
 index 263ae7c..4bcc313 100644
 --- a/tests/prog/test_prog.js
@@ -1071,10 +2046,19 @@ index 263ae7c..4bcc313 100644
 +  ok('step: every block waits its turn', seen.join() === '1,2,4,5,7,4,5,7,9,10', seen.join()); ok('step: the block before has ended', zero); ok('step: it takes as long as a run without stops', R.done && Math.abs(T - 6) < .3, T); }
  console.log(JSON.stringify({ sequences: N, cutByRepeatZone: cut, softOrSlow: ease, unevenOverlap: uneven, loops, oldTableSlips: slip, checks, bad })); process.exit(bad ? 1 : 0);
 diff --git a/tests/ui/test_ui.py b/tests/ui/test_ui.py
-index 097ad76..449bd49 100644
+index 097ad76..6f6a59a 100644
 --- a/tests/ui/test_ui.py
 +++ b/tests/ui/test_ui.py
-@@ -10334,6 +10334,86 @@ async def t_b380_every(b):
+@@ -210,7 +210,7 @@ async def t_extras(b):
+     r = await pg.evaluate("[__calls.filter(c=>/^(zoom|theme)/.test(c)).join(','),document.documentElement.hasAttribute('data-hc'),document.getElementById('sTextV').textContent]")
+     check('text size, high contrast and status bar theme reach Android', 'zoom:120' in r[0] and 'theme:true' in r[0] and r[1] and r[2] == 'Large', r)
+     await pg.evaluate("document.getElementById('sLight').click();document.getElementById('sHC').click()")
+-    r = await pg.evaluate("mk6Go('medit');document.getElementById('mShare').click();new Promise(r=>setTimeout(()=>{var s=window.__share;r(s?[s[0],JSON.parse(s[1]).profiles.length,!!JSON.parse(s[1]).profiles[0].cfg]:null)},300))")
++    r = await pg.evaluate("mk6Go('medit');document.getElementById('mShare').click();document.querySelector('.sh-r').click();new Promise(r=>setTimeout(()=>{var s=window.__share;r(s?[s[0],JSON.parse(s[1]).profiles.length,!!JSON.parse(s[1]).profiles[0].cfg]:null)},300))")
+     check('Share model sends one model as a .mk6.json file', r and r[0].endswith('.mk6.json') and r[1] == 1 and r[2], r)
+     n0 = await pg.evaluate("document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)').length||(mk6Go('models'),document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)').length)")
+     await pg.evaluate("onSharedModel(window.__share[1])")
+@@ -10334,6 +10334,121 @@ async def t_b380_every(b):
          check('B380 all 51 widgets go on the board from the picker, in every look' + at, r[0] >= 51 + 15 + 12 and not r[1], r)
          check('B380 no JS errors, every widget' + at, not pg.errors, pg.errors[:3]); await ctx.close()
  
@@ -1158,15 +2142,50 @@ index 097ad76..449bd49 100644
 +        await pg.evaluate("__t.pge().ws.getToolbox().selectItemByPosition(1)"); await pg.wait_for_timeout(400); r = await pg.evaluate("[!!document.querySelector('.pc-p'),!!document.querySelector('.blocklyToolboxFlyout').getBoundingClientRect().width]"); check('B382 the other groups are as they were' + at, r == [False, True], r)
 +        check('B382 no JS errors, pieces' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 +
++B383_CUT = "s=>[...document.querySelectorAll(s)].filter(e=>{var r=e.getBoundingClientRect(),q=getComputedStyle(e);return r.width>1.5&&!e.closest('svg,.c3')&&(r.left<-1||r.right>innerWidth+1||(e.scrollWidth>e.clientWidth+2&&q.display!=='inline'))}).map(e=>(e.className||e.tagName)+':'+e.textContent.slice(0,20))"
++async def t_b383_boards(b):
++    for w, h in ((360, 805), (413, 924), (310, 690)):
++        at = ' (%dx%d)' % (w, h); ctx, pg = await b380_board(b, w, h, [{'k': 'dd', 'c': 0}]); await pg.evaluate("mk6Go('tpl')"); await pg.wait_for_timeout(500)
++        r = await pg.evaluate("[[...document.querySelectorAll('.t3-c')].map(e=>e.querySelector('b').textContent+e.querySelectorAll('.c3').length).join(),document.querySelectorAll('.tp-grid .tp-c').length]"); check('B383 four 3D boards above the plain templates' + at, r == ['4x4 truck3,Sports car3,Tow truck2,Train2', 6] or r[0] == '4x4 truck3,Sports car3,Tow truck2,Train2' and r[1] >= 5, r)
++        r = await pg.evaluate(B383_CUT, '.t3-c,.t3-c *,.t3-h'); check('B383 templates: nothing is cut' + at, not r, r[:5]); check('B383 no JS errors, templates' + at, not pg.errors, pg.errors[:3]); await ctx.close()
++    # every board: made, on Drive, its drive control moves the motor, E-Stop is there, and it is the same after a restart
++    for i, (nm, n, sel, pt) in enumerate((('4x4 truck', 8, '.c3ped.gas', (.5, .9)), ('Sports car', 7, '.c3ped.gas', (.5, .9)), ('Tow truck', 5, None, None), ('Train', 5, None, None))):
++        for w, h in ((805, 360), (360, 805)):
++            at = ' (%s, %dx%d)' % (nm, w, h); ctx, pg = await b380_board(b, w, h, [{'k': 'dd', 'c': 0}]); await pg.evaluate("document.querySelectorAll('.t3-c')[%d].click()" % i); await pg.wait_for_timeout(900)
++            r = await pg.evaluate("[__t.store.profiles.filter(p=>p.id===__t.store.active)[0].name,__t.C.board.length,document.querySelectorAll('#boardGrid .bdw').length,document.querySelectorAll('#boardGrid .dw-es').length,__t.C.ch[2].kind]"); check('B383 the board is made' + at, r == [nm, n, n, 1, 'light'], r)
++            r = await pg.evaluate("(()=>{var a=[...document.querySelectorAll('#boardGrid .bdw')].map(e=>[e.dataset.k,e.getBoundingClientRect()]),o=[];a.forEach((x,i)=>a.slice(i+1).forEach(y=>{var p=x[1],q=y[1],w=Math.min(p.right,q.right)-Math.max(p.left,q.left),h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(w>2&&h>2) o.push(x[0]+'+'+y[0])}));return o})()"); check('B383 no control lies on another' + at, not r, r)
++            if sel and w > h:
++                await pg.evaluate("onHubState('ready')"); await pg.finger(sel, [pt], 500, up=False); r = await pg.evaluate("Math.round(__t.rt.t[0])"); await pg.lift(); check('B383 the gas pedal drives channel A' + at, r > 20, r)
++            r = await pg.evaluate("(()=>{var a=JSON.stringify(__t.C.board);__t.save();__t.switchProfile(__t.store.active);return [a===JSON.stringify(__t.C.board),a.slice(0,300)]})()"); check('B383 the board is kept' + at, r[0], r)
++            check('B383 no JS errors, board' + at, not pg.errors, pg.errors[:3]); await ctx.close()
++async def t_b383_share(b):
++    for w, h in ((360, 805), (310, 690)):
++        at = ' (%dx%d)' % (w, h); ctx, pg = await b380_board(b, w, h, [{'k': 'dd', 'c': 0}]); await pg.evaluate("__t.C.hubA=[{a:'A4:34:F1:00:11:22',n:'Technic Hub'},{},{}];__t.C.cabu='http://192.168.1.9:8080/video';__t.C.board.push({k:'cam',c:0,d:1,w:2,src:'wifi',url:'http://192.168.1.9:8080/video'});__t.save();mk6Go('models')"); await pg.wait_for_timeout(400)
++        await pg.evaluate("mk6ModelMenu(0)"); await pg.wait_for_timeout(200); r = await pg.evaluate("[...document.querySelectorAll('.mm-pop button')].map(e=>e.textContent).join()"); check('B383 the menu of a card says Share' + at, r == 'Pin to top,Model settings,Share,Duplicate,Delete', r)
++        await pg.evaluate("document.querySelector('.mm-pop [data-a=qr]').click()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[document.querySelector('.sh383 h3').textContent.slice(0,6),[...document.querySelectorAll('.sh-r b')].map(e=>e.textContent).join()]"); check('B383 three ways to share' + at, r == ['Share ', 'Send the file,Give to a phone beside you,Save to Files'], r)
++        r = await pg.evaluate(B383_CUT, '.sh383,.sh383 *'); check('B383 the sheet: nothing is cut' + at, not r, r[:5])
++        await pg.evaluate("document.querySelector('.sh-r').click()"); r = await pg.evaluate("[window.__share[0],window.__share[1].includes('A4:34'),window.__share[1].includes('192.168.1.9'),JSON.parse(window.__share[1]).profiles[0].cfg.board.length]"); check('B383 the file has the board but no address of a hub or a camera' + at, r[0].endswith('.mk6.json') and r[1:] == [False, False, 2], r)
++        # the code; and a model that is too big for one goes over the Wi-Fi
++        await pg.evaluate("document.getElementById('mQr').click()"); await pg.wait_for_timeout(900); r = await pg.evaluate("[!!document.querySelector('.qr-box svg'),(window.mk6QrText||'').slice(0,6)]"); check('B383 a small model still fits in a code' + at, r == [True, 'MK6M1:'], r); await pg.evaluate("document.querySelector('.qr-sh .win-x').click()")
++        await pg.evaluate("window.__ph=[];Object.assign(MK6Bridge,{phoneHost:(m,n)=>{__ph.push(['host',m.length,n]);setTimeout(()=>onPhone('ready','482715 192.168.1.20 47382'),50)},phoneStop:()=>__ph.push(['stop']),phoneJoinAt:(h,p,c,n)=>__ph.push(['at',h,p,c]),phoneJoin:(c,n)=>__ph.push(['join',c]),phoneName:()=>'Redmi'});for(var i=0,x='';i<9000;i++) x+=String.fromCharCode(33+Math.random()*90);__t.C.board[1].url='';__t.store.profiles.filter(p=>p.id===__t.store.active)[0].cfg.photo='data:'+x;document.getElementById('mQr').click()"); await pg.wait_for_timeout(1500)
++        r = await pg.evaluate("[(__ph[0]||[])[0],(window.mk6QrText||''),[...document.querySelectorAll('.qr-st .ph-c i')].map(e=>e.textContent).join(''),!!document.querySelector('.qr-box svg')]"); check('B383 a big model goes over the Wi-Fi: the code holds the address' + at, r == ['host', 'http://192.168.1.20:47382/482715', '482715', True], r)
++        await pg.evaluate("onPhone('sent','Redmi')"); r = await pg.evaluate("document.querySelector('.qr-st').textContent"); check('B383 it says when the other phone has it' + at, 'has the model' in r, r); await pg.evaluate("document.querySelector('.qr-sh .win-x').click()"); r = await pg.evaluate("__ph[__ph.length-1][0]"); check('B383 closing the sheet closes the link' + at, r == 'stop', r)
++        # the other side: the camera app opened the link
++        await pg.evaluate("onPhoneLink('8.8.8.8','47382','482715')"); r = await pg.evaluate("!!document.querySelector('.sh383')"); check('B383 an address on the internet is refused' + at, not r, r)
++        await pg.evaluate("onPhoneLink('192.168.1.20','47382','482715')"); r = await pg.evaluate("[document.querySelector('.sh383 h3').textContent,__ph.filter(q=>q[0]==='at').length]"); check('B383 it asks before it joins' + at, r == ['Join the other phone?', 0], r)
++        await pg.evaluate("document.querySelector('.sh383 .btn').click();onPhone('fail','none')"); r = await pg.evaluate("[__ph.filter(q=>q[0]==='at')[0].join(),document.querySelector('.sh383 .qs-e').textContent.slice(0,9)]"); check('B383 no answer: it says so' + at, r == ['at,192.168.1.20,47382,482715', 'No answer'], r)
++        await pg.evaluate("window.__g=null;(()=>{var o=onSharedModel;window.onSharedModel=t=>{__g=t;o(t)}})();document.querySelector('.sh383 .btn').click();onPhone('model',window.__share[1])"); await pg.wait_for_timeout(300); r = await pg.evaluate("[!!document.querySelector('.sh383'),__g===window.__share[1]]"); check('B383 the model arrives and is offered as any shared model' + at, r == [False, True], r)
++        check('B383 no JS errors, share' + at, not pg.errors, pg.errors[:3]); await ctx.close()
++
  async def main():
      async with async_playwright() as p:
          b = await p.chromium.launch()
-@@ -10342,7 +10422,7 @@ async def main():
+@@ -10342,7 +10457,7 @@ async def main():
              async def ring_context(**k):
                  c = await nc(**k); c.on('console', lambda m: m.text.startswith('RINGCUT') and m.text not in seen and (seen.add(m.text), print(m.text, flush=True))); return c
              b.new_context = ring_context
 -        TESTS = (t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
-+        TESTS = (t_b382_step, t_b382_step2, t_b382_pieces, t_b381_feel, t_b381_pages, t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
++        TESTS = (t_b383_boards, t_b383_share, t_b382_step, t_b382_step2, t_b382_pieces, t_b381_feel, t_b381_pages, t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
          if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
              k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]
          if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168
