@@ -24,7 +24,7 @@ index 4ee525a..9d212a4 100644
  
          <provider
 diff --git a/app/src/main/assets/app.js b/app/src/main/assets/app.js
-index 76f12db..a85c195 100644
+index 76f12db..22a7fde 100644
 --- a/app/src/main/assets/app.js
 +++ b/app/src/main/assets/app.js
 @@ -580,7 +580,10 @@ try{
@@ -387,8 +387,8 @@ index 76f12db..a85c195 100644
 +  /* ---------- build 383 (Azim picked sketch 8 of mk6-lakaran-setara-mocpilot): boards that are ready to drive, and giving a model away ----------
 +     Four templates made of the 3D controls stand above the plain ones on the New model page. They need nothing but a hub: every control has its channel. */
 +  var T3=[
-+    ['t4x4','4x4 truck','Wheel, pedals, gears, 4x4',1,['st','pd','tc'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'mg',c:0,g:[16,11,8,13]},{k:'tc',c:0,g:[16,0,8,11]},{k:'hk',c:0,g:[25,0,6,11]},{k:'dd',c:0,g:[32,1,16,6]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
-+    ['tspo','Sports car','Wheel, pedals, auto gears',3,['st','pd','ag'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'ag',c:0,g:[16,0,8,15]},{k:'dd',c:0,g:[32,1,16,6]},{k:'hk',c:0,g:[25,0,6,11]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Channel D','Channel E','Channel F']],
++    ['t4x4','4x4 truck','Wheel, pedals, gears, 4x4',1,['st','gas','tc'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'mg',c:0,g:[16,11,8,13]},{k:'tc',c:0,g:[16,0,8,11]},{k:'hk',c:0,g:[25,0,6,11]},{k:'dd',c:0,g:[32,1,16,6]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
++    ['tspo','Sports car','Wheel, pedals, auto gears',3,['st','gas','ag'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'ag',c:0,g:[16,0,8,15]},{k:'dd',c:0,g:[32,1,16,6]},{k:'hk',c:0,g:[25,0,6,11]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Channel D','Channel E','Channel F']],
 +    ['ttow','Tow truck','Joystick, stalk, handbrake',2,['j','hk'],[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,18,24]},{k:'hk',c:0,g:[40,0,8,14]},{k:'sl',c:2,g:[19,0,20,9]},{k:'wn',c:3,w:2,r:0,g:[19,10,20,14]},{k:'e',w:1,g:[40,15,8,9]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
 +    ['ttrn','Train','8 notches, forward and back',2,['tn','hk'],[{k:'tn',c:0,g:[0,0,18,24]},{k:'hk',c:0,g:[36,0,12,24]},{k:'dd',c:0,g:[19,1,16,6]},{k:'sl',c:2,g:[19,8,16,8]},{k:'e',w:1,g:[23,16,8,8]}],['Drive','Channel B','Lights','Channel D','Channel E','Channel F']]];
 +  T3.forEach(function(t){DTPL[t[0]]=t[5].map(function(o){if(C3K[o.k]||C3S[o.k]) o.sk=t[3];return o});V2TPL[t[0]]={name:t[1],ch:t[6],light:[2]}});
@@ -396,7 +396,7 @@ index 76f12db..a85c195 100644
 +    T3.forEach(function(t){var b=p3Btn('t3-c','<span class="t3-a n'+t[4].length+'"></span><b>'+t[1]+'</b><small>'+t[2]+'</small>',function(){v2NewTpl(t[0])});b.dataset.wiz=t[0];d.appendChild(b)});
 +    g.before(h,d,nwEl('p','t3-h','Start plain'));
 +    // the pictures only when the page is opened for the first time
-+    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i>'+c3Pic(k,t[3],0)+'</i>'}).join('')})},120)})();
++    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i class="'+k+'">'+(k==='gas'?'<div class="c3 c3s" style="--W:140;--H:310"><div class="c3a" style="--W:140;--H:310">'+c3L({k:'pd',sk:t[3]},'gas','base')+'</div></div>':c3Pic(k,t[3],0))+'</i>'}).join('')})},120)})();
 +
 +  // ---- giving a model away: one sheet with three ways, from My models and from Model settings ----
 +  // what goes along: the board, the channels and the programs; never the Bluetooth addresses of the hubs or the address of a WiFi camera
@@ -591,7 +591,7 @@ index 76f12db..a85c195 100644
          done=true;feedback('ok');qrAccept(txt).then(function(){close()},function(){done=false;st.textContent='Could not read that model. Try again.'})};
        var tick=function(){if(done) return;
 diff --git a/app/src/main/assets/index.html b/app/src/main/assets/index.html
-index ed75fb9..984575a 100644
+index ed75fb9..7a278af 100644
 --- a/app/src/main/assets/index.html
 +++ b/app/src/main/assets/index.html
 @@ -2160,7 +2160,7 @@ main .card > h2 + *{margin-top:10px}
@@ -637,13 +637,13 @@ index ed75fb9..984575a 100644
 +.t3-h{margin:14px 2px 8px!important;font:700 14px/20px var(--f-body)!important;color:#a9b1bd!important}
 +.t3-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
 +.t3-c{min-width:0;padding:8px 8px 11px;border:1px solid #3a414c;border-radius:16px;background:linear-gradient(180deg,#20262f,#171b22);color:#e8e8ea;text-align:left;font-family:var(--f-body)}.t3-c:active{border-color:#ffc400}
-+.t3-a{height:92px;border-radius:10px;background:radial-gradient(circle at 50% 40%,#29313c,#0d1014 75%);display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;padding:0 5px}.t3-a i{height:76px;flex:1 1 0;min-width:0;display:grid;place-items:center}.t3-a i .c3{width:100%;height:100%;pointer-events:none;cursor:inherit}
-+.t3-c b{display:block;margin:8px 3px 0;font-size:15px;font-weight:700;line-height:1.3}.t3-c small{display:block;margin:2px 3px 0;font-size:12.5px;font-weight:500;line-height:1.3;color:#a9b1bd}
++.t3-a{height:92px;border-radius:10px;background:radial-gradient(circle at 50% 40%,#29313c,#0d1014 75%);display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;padding:0 5px}.t3-a i{height:78px;flex:2 1 0;min-width:0;display:grid;place-items:center}.t3-a i.gas{flex-grow:1}.t3-a i .c3{width:100%;height:100%;pointer-events:none;cursor:inherit}
++.t3-c>b{display:block;margin:8px 3px 0;font-size:15px;font-weight:700;line-height:1.3}.t3-c>small{display:block;margin:2px 3px 0;font-size:12.5px;font-weight:500;line-height:1.3;color:#a9b1bd}
 +.pk-sh.sh383{border-top:3px solid #ffc400}.sh383 h3{margin:0 44px 4px 0}.sh383>p{margin:0 0 12px;font:500 14px/20px var(--f-body);color:#a9b1bd}
 +.sh-r{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 0;border:0;border-top:1px solid #2b313c;background:none;color:#e8e8ea;text-align:left}.sh-r:active{background:#20262f}
 +.sh-i{flex:none;width:46px;height:46px;border-radius:12px;background:#0b0d11;display:grid;place-items:center;color:#ffd84a}.sh-i svg{width:23px;height:23px}.sh-t{min-width:0}.sh-t b{display:block;font:700 15px/20px var(--f-body)}.sh-t small{display:block;font:500 13px/18px var(--f-body);color:#a9b1bd;overflow-wrap:anywhere}
 +.ph-c{display:inline-flex;gap:4px;vertical-align:middle;font:700 18px/1 var(--f-mono);color:#ffd84a}.ph-c i{font-style:normal;padding:6px 7px;border:1px solid #3a414d;border-radius:8px;background:#07090c}.ph-c i:nth-child(4){margin-left:6px}
-+html[data-ui=light] .t3-h{color:#4A5260!important}html[data-ui=light] .t3-c{background:#fff;border-color:#c9ced6;color:#14181D}html[data-ui=light] .t3-c small,html[data-ui=light] .sh383>p,html[data-ui=light] .sh-t small{color:#4A5260}html[data-ui=light] .sh-r{color:#14181D;border-color:#D3D9E0}html[data-ui=light] .sh-r:active{background:#E6EAEF}
++html[data-ui=light] .t3-h{color:#4A5260!important}html[data-ui=light] .t3-c{background:#fff;border-color:#c9ced6;color:#14181D}html[data-ui=light] .t3-c>small,html[data-ui=light] .sh383>p,html[data-ui=light] .sh-t small{color:#4A5260}html[data-ui=light] .sh-r{color:#14181D;border-color:#D3D9E0}html[data-ui=light] .sh-r:active{background:#E6EAEF}
 +@media(orientation:landscape) and (max-height:520px){.pk-sh.sh383{max-height:94vh;overflow-y:auto}.sh-r{min-height:58px;padding:4px 0}}
  /* number sheet */
  .pgn-v{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin:4px 0 14px}
@@ -1698,15 +1698,15 @@ index bd7b1e2..d0a6883 100644
          store.profiles.splice(store.profiles.indexOf(p)+1,0,cp);save();feedback('ok');toast('Copied: '+cp.name);v2Models();return}
 diff --git a/app/src/main/js/08zx-share383.js b/app/src/main/js/08zx-share383.js
 new file mode 100644
-index 0000000..c68d64a
+index 0000000..5d1e01e
 --- /dev/null
 +++ b/app/src/main/js/08zx-share383.js
 @@ -0,0 +1,53 @@
 +  /* ---------- build 383 (Azim picked sketch 8 of mk6-lakaran-setara-mocpilot): boards that are ready to drive, and giving a model away ----------
 +     Four templates made of the 3D controls stand above the plain ones on the New model page. They need nothing but a hub: every control has its channel. */
 +  var T3=[
-+    ['t4x4','4x4 truck','Wheel, pedals, gears, 4x4',1,['st','pd','tc'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'mg',c:0,g:[16,11,8,13]},{k:'tc',c:0,g:[16,0,8,11]},{k:'hk',c:0,g:[25,0,6,11]},{k:'dd',c:0,g:[32,1,16,6]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
-+    ['tspo','Sports car','Wheel, pedals, auto gears',3,['st','pd','ag'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'ag',c:0,g:[16,0,8,15]},{k:'dd',c:0,g:[32,1,16,6]},{k:'hk',c:0,g:[25,0,6,11]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Channel D','Channel E','Channel F']],
++    ['t4x4','4x4 truck','Wheel, pedals, gears, 4x4',1,['st','gas','tc'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'mg',c:0,g:[16,11,8,13]},{k:'tc',c:0,g:[16,0,8,11]},{k:'hk',c:0,g:[25,0,6,11]},{k:'dd',c:0,g:[32,1,16,6]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
++    ['tspo','Sports car','Wheel, pedals, auto gears',3,['st','gas','ag'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'ag',c:0,g:[16,0,8,15]},{k:'dd',c:0,g:[32,1,16,6]},{k:'hk',c:0,g:[25,0,6,11]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Channel D','Channel E','Channel F']],
 +    ['ttow','Tow truck','Joystick, stalk, handbrake',2,['j','hk'],[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,18,24]},{k:'hk',c:0,g:[40,0,8,14]},{k:'sl',c:2,g:[19,0,20,9]},{k:'wn',c:3,w:2,r:0,g:[19,10,20,14]},{k:'e',w:1,g:[40,15,8,9]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
 +    ['ttrn','Train','8 notches, forward and back',2,['tn','hk'],[{k:'tn',c:0,g:[0,0,18,24]},{k:'hk',c:0,g:[36,0,12,24]},{k:'dd',c:0,g:[19,1,16,6]},{k:'sl',c:2,g:[19,8,16,8]},{k:'e',w:1,g:[23,16,8,8]}],['Drive','Channel B','Lights','Channel D','Channel E','Channel F']]];
 +  T3.forEach(function(t){DTPL[t[0]]=t[5].map(function(o){if(C3K[o.k]||C3S[o.k]) o.sk=t[3];return o});V2TPL[t[0]]={name:t[1],ch:t[6],light:[2]}});
@@ -1714,7 +1714,7 @@ index 0000000..c68d64a
 +    T3.forEach(function(t){var b=p3Btn('t3-c','<span class="t3-a n'+t[4].length+'"></span><b>'+t[1]+'</b><small>'+t[2]+'</small>',function(){v2NewTpl(t[0])});b.dataset.wiz=t[0];d.appendChild(b)});
 +    g.before(h,d,nwEl('p','t3-h','Start plain'));
 +    // the pictures only when the page is opened for the first time
-+    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i>'+c3Pic(k,t[3],0)+'</i>'}).join('')})},120)})();
++    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i class="'+k+'">'+(k==='gas'?'<div class="c3 c3s" style="--W:140;--H:310"><div class="c3a" style="--W:140;--H:310">'+c3L({k:'pd',sk:t[3]},'gas','base')+'</div></div>':c3Pic(k,t[3],0))+'</i>'}).join('')})},120)})();
 +
 +  // ---- giving a model away: one sheet with three ways, from My models and from Model settings ----
 +  // what goes along: the board, the channels and the programs; never the Bluetooth addresses of the hubs or the address of a WiFi camera
@@ -1917,7 +1917,7 @@ index 6f18438..6df7c76 100644
        var tick=function(){if(done) return;
 diff --git a/sketch/b383.js b/sketch/b383.js
 new file mode 100644
-index 0000000..be7beaf
+index 0000000..1b43211
 --- /dev/null
 +++ b/sketch/b383.js
 @@ -0,0 +1,20 @@
@@ -1930,7 +1930,7 @@ index 0000000..be7beaf
 +const S = (z, ...f) => ({ z, act: seqf(NOH, ...f) });
 +const lite = ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); });
 +const tpl = seqf(go('tpl'), wt(500), ev(() => { const h = document.querySelector('.t3-h'); h.scrollIntoView({ block: 'start' }); scrollBy(0, -120); }), wt(400));
-+const mk = i => async ({ p }) => { await p.evaluate(i => document.querySelectorAll('.t3-c')[i].click(), i); await p.waitForTimeout(1200); await p.evaluate(() => { document.querySelectorAll('.toast,#toast').forEach(e => e.style.visibility = 'hidden'); }); };
++const mk = i => async ({ p }) => { await p.evaluate(i => { onHubState('off'); __t.store.prefs.practice = true; document.querySelectorAll('.t3-c')[i].click(); setTimeout(() => document.getElementById('hubConn').click(), 300); }, i); await p.waitForTimeout(1500); await p.evaluate(() => { document.querySelectorAll('.toast,#toast').forEach(e => e.style.visibility = 'hidden'); }); };
 +const share = seqf(go('models'), wt(500), ev(() => mk6ModelMenu(0)), wt(200), ev(() => document.querySelector('.mm-pop [data-a=qr]').click()), wt(500));
 +P['8a'] = S(UP, tpl); P['8b'] = S(UP, share); P['8c'] = S(U, lite, tpl); P['8d'] = S(U, lite, share); P['8e'] = S(U, go('models'), wt(500), ev(() => mk6ModelMenu(0)), wt(300));
 +[0, 1, 2, 3].forEach(i => { P['8' + 'fghi'[i]] = S(['real', 'realL', 'redmiL'], mk(i)); });
@@ -1938,7 +1938,7 @@ index 0000000..be7beaf
 +let code = src.slice(0, a) + mine + src.slice(b);
 +const R = (x, y) => { if (!code.includes(x)) throw Error('gone: ' + x); code = code.replace(x, y); };
 +R("if (ONLY && !ONLY.includes(n[0])) continue;", "if (P[n].z && !P[n].z.includes(z)) continue; if (ONLY && !ONLY.includes(n)) continue;"); R("OUT = path.join(__dirname, 'out')", "OUT = '/tmp/out'"); R('board, dgv: 2, ch:', 'board: o.brd || board, dgv: 2, ch:');
-+R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.t3-c,.t3-c *,.sh383 *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
++R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.t3-c,.t3-c>*,.sh383 *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
 +R('oppoL: [924, 413]', 'oppoL: [924, 413], real: [360, 805], realL: [805, 360]');
 +const m = new module.constructor(F, module); m.filename = F; m.paths = module.constructor._nodeModulePaths(__dirname); m._compile(code, F);
 diff --git a/tests/jvm/run.sh b/tests/jvm/run.sh
@@ -2046,7 +2046,7 @@ index 263ae7c..4bcc313 100644
 +  ok('step: every block waits its turn', seen.join() === '1,2,4,5,7,4,5,7,9,10', seen.join()); ok('step: the block before has ended', zero); ok('step: it takes as long as a run without stops', R.done && Math.abs(T - 6) < .3, T); }
  console.log(JSON.stringify({ sequences: N, cutByRepeatZone: cut, softOrSlow: ease, unevenOverlap: uneven, loops, oldTableSlips: slip, checks, bad })); process.exit(bad ? 1 : 0);
 diff --git a/tests/ui/test_ui.py b/tests/ui/test_ui.py
-index 097ad76..6f6a59a 100644
+index 097ad76..c32bff7 100644
 --- a/tests/ui/test_ui.py
 +++ b/tests/ui/test_ui.py
 @@ -210,7 +210,7 @@ async def t_extras(b):
@@ -2146,12 +2146,12 @@ index 097ad76..6f6a59a 100644
 +async def t_b383_boards(b):
 +    for w, h in ((360, 805), (413, 924), (310, 690)):
 +        at = ' (%dx%d)' % (w, h); ctx, pg = await b380_board(b, w, h, [{'k': 'dd', 'c': 0}]); await pg.evaluate("mk6Go('tpl')"); await pg.wait_for_timeout(500)
-+        r = await pg.evaluate("[[...document.querySelectorAll('.t3-c')].map(e=>e.querySelector('b').textContent+e.querySelectorAll('.c3').length).join(),document.querySelectorAll('.tp-grid .tp-c').length]"); check('B383 four 3D boards above the plain templates' + at, r == ['4x4 truck3,Sports car3,Tow truck2,Train2', 6] or r[0] == '4x4 truck3,Sports car3,Tow truck2,Train2' and r[1] >= 5, r)
-+        r = await pg.evaluate(B383_CUT, '.t3-c,.t3-c *,.t3-h'); check('B383 templates: nothing is cut' + at, not r, r[:5]); check('B383 no JS errors, templates' + at, not pg.errors, pg.errors[:3]); await ctx.close()
++        r = await pg.evaluate("[[...document.querySelectorAll('.t3-c')].map(e=>e.children[1].textContent+e.querySelectorAll('.c3').length).join(),document.querySelectorAll('.tp-grid .tp-c').length]"); check('B383 four 3D boards above the plain templates' + at, r == ['4x4 truck3,Sports car3,Tow truck2,Train2', 6] or r[0] == '4x4 truck3,Sports car3,Tow truck2,Train2' and r[1] >= 5, r)
++        r = await pg.evaluate(B383_CUT, '.t3-c,.t3-c>*,.t3-h'); check('B383 templates: nothing is cut' + at, not r, r[:5]); check('B383 no JS errors, templates' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 +    # every board: made, on Drive, its drive control moves the motor, E-Stop is there, and it is the same after a restart
 +    for i, (nm, n, sel, pt) in enumerate((('4x4 truck', 8, '.c3ped.gas', (.5, .9)), ('Sports car', 7, '.c3ped.gas', (.5, .9)), ('Tow truck', 5, None, None), ('Train', 5, None, None))):
 +        for w, h in ((805, 360), (360, 805)):
-+            at = ' (%s, %dx%d)' % (nm, w, h); ctx, pg = await b380_board(b, w, h, [{'k': 'dd', 'c': 0}]); await pg.evaluate("document.querySelectorAll('.t3-c')[%d].click()" % i); await pg.wait_for_timeout(900)
++            at = ' (%s, %dx%d)' % (nm, w, h); ctx, pg = await b380_board(b, w, h, [{'k': 'dd', 'c': 0}]); await pg.evaluate("__t.switchProfile(__t.store.active);document.querySelectorAll('.t3-c')[%d].click();__t.C=__t.store.profiles.filter(p=>p.id===__t.store.active)[0].cfg" % i); await pg.wait_for_timeout(900)
 +            r = await pg.evaluate("[__t.store.profiles.filter(p=>p.id===__t.store.active)[0].name,__t.C.board.length,document.querySelectorAll('#boardGrid .bdw').length,document.querySelectorAll('#boardGrid .dw-es').length,__t.C.ch[2].kind]"); check('B383 the board is made' + at, r == [nm, n, n, 1, 'light'], r)
 +            r = await pg.evaluate("(()=>{var a=[...document.querySelectorAll('#boardGrid .bdw')].map(e=>[e.dataset.k,e.getBoundingClientRect()]),o=[];a.forEach((x,i)=>a.slice(i+1).forEach(y=>{var p=x[1],q=y[1],w=Math.min(p.right,q.right)-Math.max(p.left,q.left),h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(w>2&&h>2) o.push(x[0]+'+'+y[0])}));return o})()"); check('B383 no control lies on another' + at, not r, r)
 +            if sel and w > h:

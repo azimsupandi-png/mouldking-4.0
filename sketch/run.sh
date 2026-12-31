@@ -1,4 +1,4 @@
-# Photographs of the app at every size, to lay beside the approved sketches; prints the pictures in the log, publishes nothing. Try 12
+# Photographs of the app at every size, to lay beside the approved sketches; prints the pictures in the log, publishes nothing. Try 13
 export NODE_PATH=/tmp/nm/node_modules; mkdir -p /tmp/nm /tmp/out; V=$(python -c "import importlib.metadata as m;print(m.version('playwright'))")
 git apply sketch/next.patch && python3 tools/join_js.py
 (cd /tmp/nm && npm i --silent playwright@$V >/dev/null 2>&1 || npm i --silent playwright >/dev/null 2>&1; npx playwright install chromium >/dev/null 2>&1)
