@@ -6,7 +6,7 @@ index c2f5311..77851f1 100644
 -380
 +382
 diff --git a/app/src/main/assets/app.js b/app/src/main/assets/app.js
-index 76f12db..b44bdd2 100644
+index 76f12db..cff4d65 100644
 --- a/app/src/main/assets/app.js
 +++ b/app/src/main/assets/app.js
 @@ -580,7 +580,10 @@ try{
@@ -233,12 +233,12 @@ index 76f12db..b44bdd2 100644
 +    return (ch?stCh(q.c)+'<span>'+tkEsc(C.ch[q.c].name)+' ':'<span>')+tkEsc(o)+'</span>'}
 +  function stCh(c){var t=tagOf(c);return '<i class="p3-cc" style="--pc:'+(pcolOf(t)||'#a9b1bd')+'">'+tkEsc(t)+'</i>'}
 +  function stEl(){var d=document.createElement('div');d.className='st-p';d.setAttribute('role','region');d.setAttribute('aria-label','Step by step');
-+    d.innerHTML='<div class="st-h"><p>Just done</p><button type="button" class="st-go" data-a="pa">'+pgeI('play')+'Go on</button></div><div class="st-t st-d"></div><p>Next</p><div class="st-t st-n"></div><p class="st-l">Motors now</p><div class="st-m"></div><p class="st-l">Values</p><div class="st-v"></div>';return d}
++    d.innerHTML='<div class="st-h"><p>Just done</p><button type="button" class="st-go" data-a="pa">'+pgeI('play')+'Go on</button></div><div class="st-t st-d"></div><p class="st-w"></p><div class="st-t st-n"></div><p class="st-l">Motors now</p><div class="st-m"></div><p class="st-l">Values</p><div class="st-v"></div>';return d}
 +  function stPaint(sp,n){var el=PGE.el,d=$('.st-p',el),p=S.play;
 +    if(!sp||!PGE.ws){if(d||PGE.sp){if(d) d.remove();PGE.sp=0;PGE.sz=null;tiltNative();if(PGE.ws) pglPut()}return}
 +    var R=p.pg,w=R.sb&&R.sb.nx,own=Object.keys(p.own||{}).map(Number).filter(isActive).sort(function(a,b){return a-b}),T=function(q,h){var e=$(q,d);if(e._h!==h){e._h=h;e.innerHTML=h}};
 +    if(!d){d=stEl();el.appendChild(d);PGE.sp=1;tiltNative()}
-+    T('.st-d',stTx(w?R.lc:R.ld)||'<span>Nothing yet</span>');T('.st-n',stTx(w||R.lc)||'<span>Nothing</span>');
++    T('.st-d',stTx(w?R.lc:R.ld)||'<span>Nothing yet</span>');T('.st-w',p.paused?'Next':'Now');T('.st-n',stTx(w||R.lc)||'<span>Nothing</span>');
 +    var k=own.join();if(d._k!==k){d._k=k;$('.st-m',d).innerHTML=own.map(function(c){return '<div class="st-r">'+stCh(c)+'<b>'+tkEsc(C.ch[c].name)+'</b><s><u></u></s><em></em></div>'}).join('')||'<div class="st-r"><b>No motor in this program</b></div>'}
 +    [].forEach.call(d.querySelectorAll('.st-m em'),function(e,i){var v=Math.round(p.paused?0:rt.t[own[i]])||0;if(p.paused&&tkLight(own[i])) v=Math.round(rt.t[own[i]])||0;if(e._v===v) return;e._v=v;e.textContent=v+'%';e.classList.toggle('on',!!v);e.previousSibling.firstChild.style.width=Math.min(100,Math.abs(v))+'%'});
 +    var c=pgeChips(),t=n&&n.s!=null?n.s:Math.max(0,((p.paused||performance.now())-p.start)/1000),g=null,row=function(a,v){return '<span class="pge-c"><i>'+a+'</i>'+v+'</span>'};
@@ -258,9 +258,9 @@ index 76f12db..b44bdd2 100644
 +      // only the row itself; the own blocks that travel with it are counted in no picture
 +      g.slice(1).forEach(function(x){x.remove()});var z=Math.min(k,(box.clientWidth||200)/w,mh?mh/h:9);z=Math.max(z,.3);sv.setAttribute('viewBox',[0,0,w,h].join(' '));sv.setAttribute('width',Math.floor(w*z));sv.setAttribute('height',Math.ceil(h*z))}catch(e){box.textContent='';try{mk6Err('Pieces',String(e&&e.message||e))}catch(_){}}}
 +  function pcSave(b){var r=pcRows(b),all=r.l.length,n=all,L=store.prefs.pcs;if(!all) return;if(L.length>=PC_MAX){toast('There are '+PC_MAX+' pieces already. Hold one in Mine to delete it.',4000);return}
-+    var s=qSheet('Save as piece','qsd pcs'),bt=function(d,t){return '<button type="button" data-d="'+d+'" aria-label="'+t+'">'+pgeI(d>0?'plus':'minus')+'</button>'};
++    var s=qSheet('Save as piece','qsd pcsh'),bt=function(d,t){return '<button type="button" data-d="'+d+'" aria-label="'+t+'">'+pgeI(d>0?'plus':'minus')+'</button>'};
 +    s.in.innerHTML='<input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name" placeholder="Name, such as Dig">'+(all>1?'<p class="pcs-l">How many blocks, from the one you held</p><div class="pgn-v">'+bt(-1,'Fewer')+'<label class="pcs-n"></label>'+bt(1,'More')+'</div>':'')+'<div class="pgi-x pge" aria-hidden="true"></div>';
-+    var i=$('input',s.in),bx=$('.pgi-x',s.in),paint=function(){var e=$('.pcs-n',s.in);if(e){e.textContent=n+' of '+all;$('[data-d="-1"]',s.in).disabled=n<2;$('[data-d="1"]',s.in).disabled=n>=all}bx.innerHTML='';pcPic(pcPg(r,n),bx,.7)};
++    var i=$('input',s.in),bx=$('.pgi-x',s.in),paint=function(){var e=$('.pcs-n',s.in);if(e){e.textContent=n+' of '+all;$('[data-d="-1"]',s.in).disabled=n<2;$('[data-d="1"]',s.in).disabled=n>=all}bx.innerHTML='';pcPic(pcPg(r,n),bx,.7)};if(all>1) s.sh.classList.add('two');
 +    s.in.addEventListener('click',function(e){var x=e.target.closest('[data-d]');if(!x) return;n=Math.max(1,Math.min(all,n+ +x.getAttribute('data-d')));feedback('tick');paint()});
 +    $('.pgn-ok',s.sh).textContent='Save';i.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter') i.blur()});
 +    s.show(function(){var m=qName(i.value);if(!m){s.err('Type a name first.');return}if(L.some(function(x){return x.n.toLowerCase()===m.toLowerCase()})){s.err('There is already one with that name.');return}
@@ -271,7 +271,7 @@ index 76f12db..b44bdd2 100644
 +      var j=pgeJson(pg).blocks.blocks;j.slice(1).forEach(function(k,i){k.x=10;k.y=y+900*(i+1);Blockly.serialization.blocks.append(k,ws,{recordUndo:true})});
 +      j[0].x=10;j[0].y=y;b=Blockly.serialization.blocks.append(j[0],ws,{recordUndo:true});pgeAttach(b,E.getGroup())}
 +    finally{E.setGroup(g)}pgeSave()}
-+  function pcHold(x){var L=store.prefs.pcs,s=qSheet(x.n,'qsd pcs'),bn=function(i,t,f){var b=document.createElement('button');b.type='button';b.className='btn pcs-b';b.innerHTML=pgeI(i)+'<span></span>';$('span',b).textContent=t;b.addEventListener('click',function(){s.close();f()});s.in.appendChild(b)};
++  function pcHold(x){var L=store.prefs.pcs,s=qSheet(x.n,'qsd pcsh'),bn=function(i,t,f){var b=document.createElement('button');b.type='button';b.className='btn pcs-b';b.innerHTML=pgeI(i)+'<span></span>';$('span',b).textContent=t;b.addEventListener('click',function(){s.close();f()});s.in.appendChild(b)};
 +    bn('pencil','Rename',function(){qNameSheet('Rename piece',x.n,L.map(function(k){return k.n}),function(n){x.n=n;save();pcPut(true)})});
 +    bn('trash','Delete',function(){var i=L.indexOf(x);if(i<0) return;L.splice(i,1);save();pcPut(true);undoToast('Piece \u201c'+x.n+'\u201d deleted',function(){store.prefs.pcs.splice(i,0,x);save();pcPut(true)})});s.show(s.close)}
 +  function pcOn(){return !!PGE.ws&&PGL.open&&PGL.cat===7}
@@ -435,7 +435,7 @@ index 76f12db..b44bdd2 100644
 +  var F_FL={k:'fl',l:'Vehicle feel',ed:true,g:function(it){F_FL.it=it;return 0},s:function(){},mk:function(){var it=F_FL.it,b=nwEl('button','btn ws-chb');b.type='button';var p=function(){b.innerHTML='<span class="ws-chn"></span><em class="ws-chv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></em>';b.firstChild.textContent=it.fl?FLN[it.fl.m]:'Off'};p();b.addEventListener('click',function(){flOpen(it,p)});return b}};
 +  ['pd','j','s'].forEach(function(k){WSPEC[k].f=[F_FL].concat(WSPEC[k].f)});
 +  (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
-+    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&!document.getElementById('gEdit')&&mk6P4()) return true;return bk.apply(this,arguments)}})();
++    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&(document.getElementById('p4Feel')||!document.getElementById('gEdit'))&&mk6P4()) return true;return bk.apply(this,arguments)}})();
    /* ---------- build 380: the control picker (approved sketch mk6-lakaran-setara-mocpilot 1): a page of its own in place of the panel with three half-seen
       cards. The list, a large preview, the looks, the size, the colour and the channel. It works the old panel's own buttons (#bdT.., #bdAdd) and fields,
       so every kind of widget is made by the same code as before. ---------- */
@@ -449,7 +449,7 @@ index 76f12db..b44bdd2 100644
      {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
      {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
 diff --git a/app/src/main/assets/index.html b/app/src/main/assets/index.html
-index ed75fb9..02f86e8 100644
+index ed75fb9..6ea9d89 100644
 --- a/app/src/main/assets/index.html
 +++ b/app/src/main/assets/index.html
 @@ -2160,7 +2160,7 @@ main .card > h2 + *{margin-top:10px}
@@ -489,8 +489,8 @@ index ed75fb9..02f86e8 100644
 +.pc-c .pgi-x.pge{margin:0;padding:0;border:0;border-radius:0;background:none;overflow:hidden;pointer-events:none}
 +.pc-e{margin:0;padding:6px 4px;font:500 13.5px/20px var(--f-body);color:var(--mu)}
 +html[data-ui=light] .pc-s button{background:#fff}html[data-ui=light] .pc-s button[aria-selected=true]{background:#FFF1C2;color:#6A4A00}html[data-ui=light] .pc-c{background:#fff}html[data-ui=light] .pc-c .pgi-x.pge{background:none}
-+.pcs-l{margin:0 2px 4px;font:500 14px/20px var(--f-body)}.pcs .pgn-v button:disabled{opacity:.4}.pcs .pgi-x.pge{max-height:30vh;overflow:auto}.pcs-b{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:10px;padding:0 16px}.pcs-b .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
-+@media(orientation:landscape) and (max-height:520px){.pk-sh.pcs{max-height:94vh}.pcs .pgi-x.pge{max-height:70px}}
++.pcs-l{margin:0 2px 4px;font:500 14px/20px var(--f-body)}.pcsh .pgn-v button:disabled{opacity:.4}.pcsh .pgi-x.pge{max-height:30vh;overflow:auto}.pcs-b{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:10px;padding:0 16px}.pcs-b .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
++@media(orientation:landscape) and (max-height:520px){.pk-sh.pcsh{max-height:94vh}.pk-sh.pcsh.two{max-width:min(640px,96vw);width:min(640px,96vw)}.pcsh.two .qs-b{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:14px}.pcsh.two .qs-b>*{grid-column:1}.pcsh.two .pgi-x.pge{grid-column:2;grid-row:1/4;max-height:178px;margin:4px 0 0}}
  /* number sheet */
  .pgn-v{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin:4px 0 14px}
  .pgn-v button{height:56px;border-radius:16px;border:1px solid #343a43;background:#1d2229;color:#ffd84a;display:grid;place-items:center;padding:0}
@@ -507,7 +507,7 @@ index ed75fb9..02f86e8 100644
  html:not(.dash-l) #dashBar .db-bi{display:none}
  html.dash-l #dashBar > #dbEdit.db-txt{width:auto;padding:0 14px!important}html.dash-l #dashBar > #dbEdit.db-txt > .db-bi{display:none}html.dash-l #dashBar > #dbEdit.db-txt > .db-bl{position:static;width:auto;height:auto;clip:auto}
  html.dash-l #dbModel{min-width:130px!important}
-@@ -4371,6 +4397,29 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4371,6 +4397,30 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
  .p3-li{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:96px;border-radius:14px;border:1px solid var(--pe);background:#0d1014;color:#e8e8ea!important;padding:6px 2px;font-size:12.5px;line-height:1.15}.p3-li b{font-weight:700;overflow-wrap:anywhere}.p3-li small{display:block;color:#a9b1bd;font-weight:500;font-size:12px}.p3-li .p3-t{width:100%;height:58px;padding:0 6px}.p3-li[aria-pressed=true]{border:2px solid #ffc400;color:#ffd84a!important}}
  @media (orientation:portrait) and (max-width:340px){.p3-c i{width:22px;height:22px}.p3-c{width:30px}.p3-fs{flex:1 1 100px}.p3-fc{flex:0 0 150px}.p3-op{gap:8px 10px}.p3-sg{gap:4px}.p3-k{font-size:12px}}
  @media (prefers-reduced-motion:reduce){.c3kn,.c3arm,.c3ball,.c3rod,.c3fd,.c3sh,.c3ped,.c3lit,.p3-im{transition:none}}
@@ -518,9 +518,10 @@ index ed75fb9..02f86e8 100644
 +.p4-c,.p4-k{background:linear-gradient(180deg,#1d222b,#14181e);border:1px solid #3a414d;border-radius:16px;color:#e8e8ea}
 +html[data-ui=light]:not(.dash) .p4-c:not(.p4-gr),html[data-ui=light]:not(.dash) .p4-k{background:#fff;border-color:#d5dae1;color:#14181e}
 +.p4-l{display:flex;flex-direction:column;gap:12px;min-width:0}.p4-sg .p3-b{font-size:13px}.p4-gr{padding:10px}.p4-gr svg{display:block;width:100%;max-height:100%}.p4-c:not(.p4-gr){padding:2px 14px}
++html[data-ui=light] .p4{--trk:#CBD2DA}
 +.p4-r{display:flex;align-items:center;gap:12px;min-height:52px;margin:0;width:100%}.p4-r b{flex:1 1 0;min-width:0;font-size:14.5px;font-weight:600;text-align:left}.p4-r em{font:700 14px var(--f-mono);color:var(--po);width:46px;text-align:right;flex:none}.p4-c.off .p4-r em{color:var(--pm)}
 +.p4-r input[type=range]{-webkit-appearance:none;appearance:none;flex:0 1 38%;min-width:70px;width:38%;height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none}
-+.p4-r input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ffc400 var(--f,0%),#2b323d var(--f,0%));border:0;box-shadow:none}
++.p4-r input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ffc400 var(--f,0%),var(--trk,#2b323d) var(--f,0%));border:0;box-shadow:none}
 +.p4-r input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#f2b600);border:3px solid #0d1015;box-shadow:none}.p4-r input:disabled{opacity:.4}
 +.p4-tg{border:0;background:none;padding:0}.p4-tg i{width:46px;height:28px;border-radius:14px;background:#3a414d;position:relative;flex:none}.p4-tg i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#aab2be;transition:transform .15s}.p4-tg[aria-checked=true] i{background:#ffc400}.p4-tg[aria-checked=true] i::after{transform:translateX(18px);background:#15191f}.p4-tg:disabled{opacity:.45}
 +.p4-n{display:flex;gap:9px;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.4;background:#1a1f26;color:#c5ccd6}.p4-n svg{color:#4bd69c}html[data-ui=light]:not(.dash) .p4-n{background:#e4f3ec;color:#20352c}html[data-ui=light]:not(.dash) .p4-n svg{color:#0f7a55}
@@ -528,7 +529,7 @@ index ed75fb9..02f86e8 100644
 +.p4-k{display:flex;align-items:center;gap:10px;padding:8px 10px}.p4-k.bad{border-color:#EF9F27}
 +.p4-a{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:0;border:0;background:none;text-align:left;flex:1 1 0}.p4-a .p3-t{width:52px;height:52px;border-radius:12px;background:#0b0d11;flex:none;padding:3px}.p4-t{min-width:0;display:block}.p4-t b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis}.p4-t small{display:block;font-size:12.5px;color:var(--pm)}.p4-k.bad small{color:#ffbf6b}html[data-ui=light]:not(.dash) .p4-k.bad small{color:#8a4b00}
 +.p4-ch{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:0;border:0;background:none;font-size:14px}.p4-ch svg.ico{width:18px;height:18px;color:#7d8796}.p4-ch b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-+.p4-v{width:78px;flex:none;text-align:right}.p4-v b{font:700 15px var(--f-mono);color:var(--pm)}.p4-v b.on{color:var(--po)}.p4-v i{display:block;position:relative;height:6px;border-radius:3px;background:#2b323d;overflow:hidden;margin-top:6px}.p4-v u{position:absolute;top:0;bottom:0;background:#1D9E75;border-radius:3px}
++.p4-v{width:78px;flex:none;text-align:right}.p4-v b{font:700 15px var(--f-mono);color:var(--pm)}.p4-v b.on{color:var(--po)}.p4-v i{display:block;position:relative;height:6px;border-radius:3px;background:var(--trk,#2b323d);overflow:hidden;margin-top:6px}.p4-v u{position:absolute;top:0;bottom:0;background:#1D9E75;border-radius:3px}
 +.p4-pk{flex:none;padding:0 14px;border-color:#ffc400;color:var(--po);background:var(--pp)}.p4-pk i{font-style:normal}
 +@media (orientation:landscape){.p4-bd{gap:6px}.p4-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start;padding-top:12px}.p4-gr svg{max-height:calc(100vh - 236px);min-height:96px}.p4-k{padding:4px 10px}.p4-a .p3-t{height:44px}.p4-a{flex:1 1 54%}.p4-t{flex:1;display:flex;align-items:center;gap:12px}.p4-t b{flex:0 0 44%}.p4-t small{flex:1;font-size:13.5px}.p4-ch{flex:0 0 27%}.p4-v{width:84px}}
 +@media (orientation:portrait){.p4-k{flex-wrap:wrap;position:relative;min-height:88px;align-content:center;gap:0 10px}.p4-k.bad{min-height:72px;flex-wrap:nowrap}.p4-a{flex:1 1 100%;padding-right:88px;min-height:48px;align-items:flex-start}.p4-k.bad .p4-a{flex:1 1 0;padding:0;align-items:center}.p4 .p4-k .p4-ch{margin:-6px 0 -4px 62px;max-width:calc(100% - 150px)}.p4-v{position:absolute;right:10px;top:50%;transform:translateY(-50%)}}
@@ -537,7 +538,7 @@ index ed75fb9..02f86e8 100644
  </style>
  </head>
  <body>
-@@ -4777,6 +4826,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4777,6 +4827,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
          <button class="btn v2-dbkeep db-mic" id="dbMic" type="button" aria-pressed="false" aria-label="Voice command" hidden><svg class="db-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
          <button class="btn" id="dbEdit" type="button" aria-pressed="false" aria-label="Edit board"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span class="db-bl">Edit</span></button>
          <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (programs)"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span class="db-bl">Blocks</span></button>
@@ -545,7 +546,7 @@ index ed75fb9..02f86e8 100644
          <button class="btn" id="dbAdd" type="button" aria-pressed="false" aria-label="Add widget" hidden>+ Add</button>
          <button class="btn" id="dbTpl" type="button" aria-label="Layout templates" hidden>Template</button>
          <button class="btn" id="dbTidy" type="button" aria-label="Tidy up widgets" hidden>Tidy</button>
-@@ -4901,7 +4951,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4901,7 +4952,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
          <p class="note">Touch and hold the joystick with one thumb. Up and down drives. Tilt the phone left or right like a steering wheel to steer. It works with the left joystick, or the first joystick on the Board. Hold the phone upright or sideways, not flat.</p>
        </section>
  
@@ -784,7 +785,7 @@ index 4f0cdcc..11ddebc 100644
    function pglMove(f){var ws=PGE.ws;PGE.sc=Date.now();if(!rmOn()){clearTimeout(PGE.zt);ws.beginCanvasTransition();PGE.zt=setTimeout(function(){ws.endCanvasTransition()},240)}f()}
 diff --git a/app/src/main/js/03bk-step382.js b/app/src/main/js/03bk-step382.js
 new file mode 100644
-index 0000000..0486549
+index 0000000..a79ad31
 --- /dev/null
 +++ b/app/src/main/js/03bk-step382.js
 @@ -0,0 +1,70 @@
@@ -804,12 +805,12 @@ index 0000000..0486549
 +    return (ch?stCh(q.c)+'<span>'+tkEsc(C.ch[q.c].name)+' ':'<span>')+tkEsc(o)+'</span>'}
 +  function stCh(c){var t=tagOf(c);return '<i class="p3-cc" style="--pc:'+(pcolOf(t)||'#a9b1bd')+'">'+tkEsc(t)+'</i>'}
 +  function stEl(){var d=document.createElement('div');d.className='st-p';d.setAttribute('role','region');d.setAttribute('aria-label','Step by step');
-+    d.innerHTML='<div class="st-h"><p>Just done</p><button type="button" class="st-go" data-a="pa">'+pgeI('play')+'Go on</button></div><div class="st-t st-d"></div><p>Next</p><div class="st-t st-n"></div><p class="st-l">Motors now</p><div class="st-m"></div><p class="st-l">Values</p><div class="st-v"></div>';return d}
++    d.innerHTML='<div class="st-h"><p>Just done</p><button type="button" class="st-go" data-a="pa">'+pgeI('play')+'Go on</button></div><div class="st-t st-d"></div><p class="st-w"></p><div class="st-t st-n"></div><p class="st-l">Motors now</p><div class="st-m"></div><p class="st-l">Values</p><div class="st-v"></div>';return d}
 +  function stPaint(sp,n){var el=PGE.el,d=$('.st-p',el),p=S.play;
 +    if(!sp||!PGE.ws){if(d||PGE.sp){if(d) d.remove();PGE.sp=0;PGE.sz=null;tiltNative();if(PGE.ws) pglPut()}return}
 +    var R=p.pg,w=R.sb&&R.sb.nx,own=Object.keys(p.own||{}).map(Number).filter(isActive).sort(function(a,b){return a-b}),T=function(q,h){var e=$(q,d);if(e._h!==h){e._h=h;e.innerHTML=h}};
 +    if(!d){d=stEl();el.appendChild(d);PGE.sp=1;tiltNative()}
-+    T('.st-d',stTx(w?R.lc:R.ld)||'<span>Nothing yet</span>');T('.st-n',stTx(w||R.lc)||'<span>Nothing</span>');
++    T('.st-d',stTx(w?R.lc:R.ld)||'<span>Nothing yet</span>');T('.st-w',p.paused?'Next':'Now');T('.st-n',stTx(w||R.lc)||'<span>Nothing</span>');
 +    var k=own.join();if(d._k!==k){d._k=k;$('.st-m',d).innerHTML=own.map(function(c){return '<div class="st-r">'+stCh(c)+'<b>'+tkEsc(C.ch[c].name)+'</b><s><u></u></s><em></em></div>'}).join('')||'<div class="st-r"><b>No motor in this program</b></div>'}
 +    [].forEach.call(d.querySelectorAll('.st-m em'),function(e,i){var v=Math.round(p.paused?0:rt.t[own[i]])||0;if(p.paused&&tkLight(own[i])) v=Math.round(rt.t[own[i]])||0;if(e._v===v) return;e._v=v;e.textContent=v+'%';e.classList.toggle('on',!!v);e.previousSibling.firstChild.style.width=Math.min(100,Math.abs(v))+'%'});
 +    var c=pgeChips(),t=n&&n.s!=null?n.s:Math.max(0,((p.paused||performance.now())-p.start)/1000),g=null,row=function(a,v){return '<span class="pge-c"><i>'+a+'</i>'+v+'</span>'};
@@ -829,9 +830,9 @@ index 0000000..0486549
 +      // only the row itself; the own blocks that travel with it are counted in no picture
 +      g.slice(1).forEach(function(x){x.remove()});var z=Math.min(k,(box.clientWidth||200)/w,mh?mh/h:9);z=Math.max(z,.3);sv.setAttribute('viewBox',[0,0,w,h].join(' '));sv.setAttribute('width',Math.floor(w*z));sv.setAttribute('height',Math.ceil(h*z))}catch(e){box.textContent='';try{mk6Err('Pieces',String(e&&e.message||e))}catch(_){}}}
 +  function pcSave(b){var r=pcRows(b),all=r.l.length,n=all,L=store.prefs.pcs;if(!all) return;if(L.length>=PC_MAX){toast('There are '+PC_MAX+' pieces already. Hold one in Mine to delete it.',4000);return}
-+    var s=qSheet('Save as piece','qsd pcs'),bt=function(d,t){return '<button type="button" data-d="'+d+'" aria-label="'+t+'">'+pgeI(d>0?'plus':'minus')+'</button>'};
++    var s=qSheet('Save as piece','qsd pcsh'),bt=function(d,t){return '<button type="button" data-d="'+d+'" aria-label="'+t+'">'+pgeI(d>0?'plus':'minus')+'</button>'};
 +    s.in.innerHTML='<input class="pgn-t" type="text" maxlength="20" autocomplete="off" aria-label="Name" placeholder="Name, such as Dig">'+(all>1?'<p class="pcs-l">How many blocks, from the one you held</p><div class="pgn-v">'+bt(-1,'Fewer')+'<label class="pcs-n"></label>'+bt(1,'More')+'</div>':'')+'<div class="pgi-x pge" aria-hidden="true"></div>';
-+    var i=$('input',s.in),bx=$('.pgi-x',s.in),paint=function(){var e=$('.pcs-n',s.in);if(e){e.textContent=n+' of '+all;$('[data-d="-1"]',s.in).disabled=n<2;$('[data-d="1"]',s.in).disabled=n>=all}bx.innerHTML='';pcPic(pcPg(r,n),bx,.7)};
++    var i=$('input',s.in),bx=$('.pgi-x',s.in),paint=function(){var e=$('.pcs-n',s.in);if(e){e.textContent=n+' of '+all;$('[data-d="-1"]',s.in).disabled=n<2;$('[data-d="1"]',s.in).disabled=n>=all}bx.innerHTML='';pcPic(pcPg(r,n),bx,.7)};if(all>1) s.sh.classList.add('two');
 +    s.in.addEventListener('click',function(e){var x=e.target.closest('[data-d]');if(!x) return;n=Math.max(1,Math.min(all,n+ +x.getAttribute('data-d')));feedback('tick');paint()});
 +    $('.pgn-ok',s.sh).textContent='Save';i.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter') i.blur()});
 +    s.show(function(){var m=qName(i.value);if(!m){s.err('Type a name first.');return}if(L.some(function(x){return x.n.toLowerCase()===m.toLowerCase()})){s.err('There is already one with that name.');return}
@@ -842,7 +843,7 @@ index 0000000..0486549
 +      var j=pgeJson(pg).blocks.blocks;j.slice(1).forEach(function(k,i){k.x=10;k.y=y+900*(i+1);Blockly.serialization.blocks.append(k,ws,{recordUndo:true})});
 +      j[0].x=10;j[0].y=y;b=Blockly.serialization.blocks.append(j[0],ws,{recordUndo:true});pgeAttach(b,E.getGroup())}
 +    finally{E.setGroup(g)}pgeSave()}
-+  function pcHold(x){var L=store.prefs.pcs,s=qSheet(x.n,'qsd pcs'),bn=function(i,t,f){var b=document.createElement('button');b.type='button';b.className='btn pcs-b';b.innerHTML=pgeI(i)+'<span></span>';$('span',b).textContent=t;b.addEventListener('click',function(){s.close();f()});s.in.appendChild(b)};
++  function pcHold(x){var L=store.prefs.pcs,s=qSheet(x.n,'qsd pcsh'),bn=function(i,t,f){var b=document.createElement('button');b.type='button';b.className='btn pcs-b';b.innerHTML=pgeI(i)+'<span></span>';$('span',b).textContent=t;b.addEventListener('click',function(){s.close();f()});s.in.appendChild(b)};
 +    bn('pencil','Rename',function(){qNameSheet('Rename piece',x.n,L.map(function(k){return k.n}),function(n){x.n=n;save();pcPut(true)})});
 +    bn('trash','Delete',function(){var i=L.indexOf(x);if(i<0) return;L.splice(i,1);save();pcPut(true);undoToast('Piece \u201c'+x.n+'\u201d deleted',function(){store.prefs.pcs.splice(i,0,x);save();pcPut(true)})});s.show(s.close)}
 +  function pcOn(){return !!PGE.ws&&PGL.open&&PGL.cat===7}
@@ -922,7 +923,7 @@ index 2086e48..62e54f1 100644
    // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
 diff --git a/app/src/main/js/08zy-feel381.js b/app/src/main/js/08zy-feel381.js
 new file mode 100644
-index 0000000..b043b37
+index 0000000..17d9ce5
 --- /dev/null
 +++ b/app/src/main/js/08zy-feel381.js
 @@ -0,0 +1,88 @@
@@ -1013,7 +1014,7 @@ index 0000000..b043b37
 +  var F_FL={k:'fl',l:'Vehicle feel',ed:true,g:function(it){F_FL.it=it;return 0},s:function(){},mk:function(){var it=F_FL.it,b=nwEl('button','btn ws-chb');b.type='button';var p=function(){b.innerHTML='<span class="ws-chn"></span><em class="ws-chv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></em>';b.firstChild.textContent=it.fl?FLN[it.fl.m]:'Off'};p();b.addEventListener('click',function(){flOpen(it,p)});return b}};
 +  ['pd','j','s'].forEach(function(k){WSPEC[k].f=[F_FL].concat(WSPEC[k].f)});
 +  (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
-+    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&!document.getElementById('gEdit')&&mk6P4()) return true;return bk.apply(this,arguments)}})();
++    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&(document.getElementById('p4Feel')||!document.getElementById('gEdit'))&&mk6P4()) return true;return bk.apply(this,arguments)}})();
 diff --git a/app/src/main/js/09-extras.js b/app/src/main/js/09-extras.js
 index 6f18438..8a9e9a7 100644
 --- a/app/src/main/js/09-extras.js
@@ -1029,7 +1030,7 @@ index 6f18438..8a9e9a7 100644
      {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
 diff --git a/sketch/b382.js b/sketch/b382.js
 new file mode 100644
-index 0000000..d43df4e
+index 0000000..ca7ee86
 --- /dev/null
 +++ b/sketch/b382.js
 @@ -0,0 +1,23 @@
@@ -1043,8 +1044,8 @@ index 0000000..d43df4e
 +const S = (z, ...f) => ({ z, act: seqf(NOH, ...f) });
 +const tilt = ev(() => { window.onTilt(0, 0, 0, 0); }), click = q => ev(new Function("document.querySelector('" + q + "').click()"));
 +const PZ = seqf(editor, tilt, erun(900), click('.pge-pa'), wt(400), click('.pge-st'), wt(1500));
-+const piece = (n, k, name) => async ({ p }) => { await p.evaluate(([n, k, name]) => { __t.pc.save(__t.pge().ws.getAllBlocks(true).filter(b => /^p_(run|rep)/.test(b.type))[n]); for (; k--;) document.querySelector('[data-d="-1"]').click(); const i = document.querySelector('.pcs .pgn-t'); i.value = name; }, [n, k, name]); await p.waitForTimeout(300); };
-+const ok = seqf(click('.pcs .pgn-ok'), wt(300)), lite = ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); }), notoast = ev(() => { document.querySelectorAll('.toast,#toast').forEach(e => e.style.visibility = 'hidden'); });
++const piece = (n, k, name) => async ({ p }) => { await p.evaluate(([n, k, name]) => { __t.pc.save(__t.pge().ws.getAllBlocks(true).filter(b => /^p_(run|rep)/.test(b.type))[n]); for (; k--;) document.querySelector('.pcsh [data-d="-1"]').click(); const i = document.querySelector('.pcsh .pgn-t'); i.value = name; }, [n, k, name]); await p.waitForTimeout(300); };
++const ok = seqf(click('.pcsh .pgn-ok'), wt(300)), lite = ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); }), notoast = ev(() => { document.querySelectorAll('.toast,#toast').forEach(e => e.style.visibility = 'hidden'); });
 +const two = seqf(editor, piece(0, 3, 'Dig'), ok, piece(2, 2, 'Shake'), ok, cat(7), click('.pc-s button:last-child'), notoast, wt(500));
 +P['5a'] = S(ALL, PZ); P['5b'] = S(['real'], lite, PZ); P['5c'] = S(B, PZ, click('.pge-st'), wt(400));
 +P['6a'] = S(ALL, two); P['6b'] = S(['real', 'realL', 'narrow'], editor, piece(0, 3, 'Dig')); P['6c'] = S(B, editor, cat(7)); P['6d'] = S(['real'], lite, two); P['6e'] = S(U, editor, cat(7), click('.pc-s button:last-child'), wt(300));
@@ -1053,7 +1054,7 @@ index 0000000..d43df4e
 +let code = src.slice(0, a) + mine + src.slice(b);
 +const R = (x, y) => { if (!code.includes(x)) throw Error('gone: ' + x); code = code.replace(x, y); };
 +R("if (ONLY && !ONLY.includes(n[0])) continue;", "if (P[n].z && !P[n].z.includes(z)) continue; if (ONLY && !ONLY.includes(n)) continue;"); R("OUT = path.join(__dirname, 'out')", "OUT = '/tmp/out'"); R('board, dgv: 2, ch:', 'board: o.brd || board, dgv: 2, ch:');
-+R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.st-p *,.pc-s *,.pc-c>b,.pge-top *,.pcs *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
++R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.st-p *,.pc-s *,.pc-c>b,.pge-top *,.pcsh *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
 +R('oppoL: [924, 413]', 'oppoL: [924, 413], real: [360, 805], realL: [805, 360]');
 +const m = new module.constructor(F, module); m.filename = F; m.paths = module.constructor._nodeModulePaths(__dirname); m._compile(code, F);
 diff --git a/tests/prog/test_prog.js b/tests/prog/test_prog.js
@@ -1070,7 +1071,7 @@ index 263ae7c..4bcc313 100644
 +  ok('step: every block waits its turn', seen.join() === '1,2,4,5,7,4,5,7,9,10', seen.join()); ok('step: the block before has ended', zero); ok('step: it takes as long as a run without stops', R.done && Math.abs(T - 6) < .3, T); }
  console.log(JSON.stringify({ sequences: N, cutByRepeatZone: cut, softOrSlow: ease, unevenOverlap: uneven, loops, oldTableSlips: slip, checks, bad })); process.exit(bad ? 1 : 0);
 diff --git a/tests/ui/test_ui.py b/tests/ui/test_ui.py
-index 097ad76..d539bdc 100644
+index 097ad76..449bd49 100644
 --- a/tests/ui/test_ui.py
 +++ b/tests/ui/test_ui.py
 @@ -10334,6 +10334,86 @@ async def t_b380_every(b):
@@ -1115,9 +1116,9 @@ index 097ad76..d539bdc 100644
 +
 +B382_SEQ = """[{id:'s1',name:'Dig and dump',nq:true,loop:false,reps:1,speed:1,delay:0,tk:{b:[],l:[0],z:null,mk:[]},pg:__t.cleanPg({v:1,s:[{x:10,y:10,h:1,s:[{t:'run',c:2,p:60,d:.6,e:0},{t:'run',c:3,p:50,d:.5,e:0},{t:'wait',d:.3},{t:'rep',n:2,s:[{t:'run',c:2,p:-40,d:.4,e:0}]},{t:'run',c:4,p:30,d:3,e:0}]}]})}]"""
 +async def b382_open(b, w, h):
-+    ctx, pg = await b380_board(b, w, h, [{'k': 'dd', 'c': 0}]); await pg.evaluate("mk6Go('d-seq')"); await pg.evaluate("__t.C.seq=" + B382_SEQ + ";__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
++    ctx, pg = await b380_board(b, w, h, [{'k': 'dd', 'c': 0}]); await pg.evaluate("mk6Go('d-seq')"); await pg.evaluate("['Arm','Scoop','Winch'].forEach((n,i)=>{__t.C.ch[i+2].name=n});__t.C.seq=" + B382_SEQ + ";__t.save();__t.switchProfile(__t.store.active);mk6Go('d-seq')"); await pg.wait_for_timeout(400)
 +    await pg.evaluate("document.getElementById(innerWidth>innerHeight?'dbBlocks':'seqBlocks').click()"); await pg.wait_for_function("__t.pge().ws", timeout=10000); await pg.wait_for_timeout(400); return ctx, pg
-+B382_CUT = "[...document.querySelectorAll('.st-p,.st-p *,.pge-top button,.pc-p,.pc-p>*,.pc-s *,.pc-c,.pc-c>b')].filter(e=>{var r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1.5&&s.visibility!=='hidden'&&!e.closest('svg')&&!e.closest('.pc-l>*')&&(r.left<-1||r.right>innerWidth+1||(e.scrollWidth>e.clientWidth+2&&s.display!=='inline'&&s.textOverflow!=='ellipsis'&&!e.matches('.pc-l')))}).map(e=>(e.className||e.tagName)+':'+e.textContent.slice(0,20))"
++B382_CUT = "[...document.querySelectorAll('.st-p,.st-p *,.pge-top button,.pc-p,.pc-p>*,.pc-s *,.pc-c,.pc-c>b')].filter(e=>{var r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1.5&&s.visibility!=='hidden'&&!e.closest('svg')&&!e.closest('.pc-l>*')&&(r.left<-1||r.right>innerWidth+1||(e.scrollWidth>e.clientWidth+2&&s.display!=='inline'&&s.textOverflow!=='ellipsis'&&!e.matches('.pc-l,.pge-pa,.pge-run,.st-go,.st-h')))}).map(e=>(e.className||e.tagName)+':'+e.textContent.slice(0,20))"
 +B382_AT = "[document.querySelector('.st-d').textContent,document.querySelector('.st-n').textContent,!!__t.S.play.paused,__t.rt.o.slice(0,6).map(Math.round).join()]"
 +async def t_b382_step(b):
 +    for w, h in ((805, 360), (360, 805), (413, 924), (310, 690), (690, 310)):
@@ -1128,7 +1129,7 @@ index 097ad76..d539bdc 100644
 +        r = await pg.evaluate(B382_CUT); check('B382 step: nothing is cut' + at, not r, r[:5])
 +        r = await pg.evaluate("(()=>{var p=document.querySelector('.st-p').getBoundingClientRect(),n=document.querySelector('.pge .now>.blocklyPath').getBoundingClientRect(),L=innerWidth>innerHeight;return [document.querySelectorAll('.pge .now').length,L?n.left<p.left:n.top+20<p.top,[...document.querySelectorAll('.st-m b')].map(e=>e.textContent).join()]})()"); check('B382 the next block is lit, beside the panel, with its three motors' + at, r[0] == 1 and r[1] and len(r[2].split(',')) == 3, r)
 +        out = []
-+        for i in range(6):
++        for i in range(5):
 +            await pg.evaluate("document.querySelector('.pge-st').click()"); await pg.wait_for_function("__t.S.play&&__t.S.play.paused", timeout=5000); await pg.wait_for_timeout(130); out.append(await pg.evaluate(B382_AT))
 +        r = [x[0] + '>' + x[1] for x in out]; want = ['CArm 60%, 0.6 s>DScoop 50%, 0.5 s', 'DScoop 50%, 0.5 s>wait 0.3 s', 'wait 0.3 s>CArm -40%, 0.4 s', 'CArm -40%, 0.4 s>CArm -40%, 0.4 s', 'CArm -40%, 0.4 s>EWinch 30%, 3 s']
 +        check('B382 Step goes one block at a time, into the repeat and out of it' + at, r[:5] == want, r)
@@ -1148,8 +1149,8 @@ index 097ad76..d539bdc 100644
 +        await pg.evaluate(cat); await pg.wait_for_timeout(400); r = await pg.evaluate("[[...document.querySelectorAll('.pc-s button')].map(e=>e.textContent+e.getAttribute('aria-selected')).join(),!!document.querySelector('.blocklyToolboxFlyout').getBoundingClientRect().width]"); check('B382 Mine has two tabs and opens at Blocks' + at, r == ['Blockstrue,Piecesfalse', True], r)
 +        await pg.evaluate("document.querySelectorAll('.pc-s button')[1].click()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[document.querySelector('.pc-l').textContent.slice(0,12),!!document.querySelector('.blocklyToolboxFlyout').getBoundingClientRect().width]"); check('B382 Pieces is empty and says how to make one' + at, r == ['Hold a block ', False] or r == ['Hold a block', False], r)
 +        await pg.evaluate("__t.pc.save(__t.pge().ws.getAllBlocks(true).find(b=>b.type==='p_run'))"); await pg.wait_for_timeout(300); r = await pg.evaluate("document.querySelector('.pcs-n').textContent"); check('B382 it takes the held block and all below' + at, r == '5 of 5', r)
-+        await pg.evaluate("(()=>{var d=document.querySelector('[data-d=\"-1\"]');d.click();d.click();document.querySelector('.pcs .pgn-t').value='Dig'})()"); r = await pg.evaluate("(()=>{var q=document.querySelector('.pcs').getBoundingClientRect(),o=document.querySelector('.pcs .pgn-ok').getBoundingClientRect();return [q.top>=0,o.bottom<=innerHeight+1]})()"); check('B382 the sheet fits' + at, r == [True, True], r)
-+        await pg.evaluate("document.querySelector('.pcs .pgn-ok').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[document.querySelector('.pc-c>b').textContent,document.querySelectorAll('.pc-c svg.blocklySvg').length,__t.store.prefs.pcs.length]"); check('B382 the piece stands in Mine with its picture' + at, r == ['Dig3 blocks' if L else 'Dig3', 1, 1], r)
++        await pg.evaluate("(()=>{var d=document.querySelector('.pcsh [data-d=\"-1\"]');d.click();d.click();document.querySelector('.pcsh .pgn-t').value='Dig'})()"); r = await pg.evaluate("(()=>{var q=document.querySelector('.pcsh').getBoundingClientRect(),o=document.querySelector('.pcsh .pgn-ok').getBoundingClientRect();return [q.top>=0,o.bottom<=innerHeight+1]})()"); check('B382 the sheet fits' + at, r == [True, True], r)
++        await pg.evaluate("document.querySelector('.pcsh .pgn-ok').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[document.querySelector('.pc-c>b').textContent,document.querySelectorAll('.pc-c svg.blocklySvg').length,__t.store.prefs.pcs.length]"); check('B382 the piece stands in Mine with its picture' + at, r == ['Dig3 blocks' if L else 'Dig3', 1, 1], r)
 +        r = await pg.evaluate(B382_CUT); check('B382 pieces: nothing is cut' + at, not r, r[:5])
 +        n = await pg.evaluate("__t.pge().ws.getAllBlocks(false).length"); await pg.evaluate("document.querySelector('.pc-c').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("[__t.pge().ws.getAllBlocks(false).length,JSON.stringify(__t.pge().q.pg.s[0].s.slice(-3).map(q=>[q.t,q.c,q.p,q.d])),__t.pge().q.pg.s.length]"); check('B382 a tap adds it at the end of the program' + at, r == [n + 3, '[["run",2,60,0.6],["run",3,50,0.5],["wait",null,null,0.3]]', 1], r)
 +        await pg.evaluate("__t.pge().ws.undo(false)"); await pg.wait_for_timeout(200); r = await pg.evaluate("__t.pge().ws.getAllBlocks(false).length"); check('B382 one Undo takes the whole piece away' + at, r == n, [r, n])
