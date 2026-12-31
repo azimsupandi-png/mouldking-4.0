@@ -70,4 +70,15 @@ def tilt(*was_now, name='upright'):
     with contextlib.redirect_stdout(io.StringIO()): return gate.drive(*o)
 for what, now, want in [('61 next to 63', ('+63', '+63'), 0), ('the same', ('+61', '+61'), 0), ('the wrong way', ('-61', '-61'), 1), ('one motor the wrong way', ('+61', '-61'), 1), ('10 too weak', ('+51', '+51'), 1), ('8 too strong', ('+69', '+69'), 1), ('one motor weaker', ('+61', '+53'), 1), ('still', ('0', '0'), 1)]:
     eq('tilt drive, 61 before: ' + what, tilt(('+61', '+61'), now), want)
+# 385: the first 0.3 s after the tilt page count only when the motor moves; everything after it counts as before
+def held(rec, end='"now","side","drive","",[]'):
+    o = []
+    for f, r, e in (('/tmp/use-a1.txt', '[0.2,"side",0]', '"now","side","drive","",[]'), ('/tmp/use-c1.txt', rec, end)):
+        o.append(f); L = ['part %d [[[0.1,"side",0]],"now","side","drive","",[]]' % i for i in range(6)] + ['then Drive, phone sideways and level, joystick held [[%s],%s]' % (r, e)]; open(f, 'w').write('\n'.join('USE ' + l for l in L))
+    with contextlib.redirect_stdout(io.StringIO()): return gate.drive(*o)
+for what, a, want in [('the same', ('[0.1,"side",0]',), 0), ('upright for 0.2 s first, motor still', ('[0.1,"up",0],[0.2,"side",0]',), 0), ('upright for 0.3 s first, motor still', ('[0.1,"up",0],[0.3,"side",0]',), 0),
+    ('upright for 0.4 s', ('[0.1,"up",0],[0.4,"side",0]',), 1), ('upright all the time', ('[0.1,"up",0]',), 1), ('turned away again later', ('[0.1,"side",0],[2,"up",0],[3,"side",0]',), 1), ('two turns, the second later', ('[0.1,"up",0],[0.2,"side",0],[2,"up",0]',), 1),
+    ('the motor moves in the first moment', ('[0.1,"up",40],[0.2,"side",0]',), 1), ('the motor moves after it', ('[0.1,"up",0],[0.2,"side",0],[1,"side",40]',), 1), ('the motor backwards after it', ('[0.1,"side",0],[1,"side",-40]',), 1),
+    ('ends upright', ('[0.1,"side",0]', '"now","up","drive","",[]'), 1), ('ends on another page', ('[0.1,"side",0]', '"now","side","home","",[]'), 1), ('ends in E-Stop', ('[0.1,"side",0]', '"now","side","drive","estop",[]'), 1)]:
+    eq('after the tilt page: ' + what, held(*a), want)
 print('reuse: %d proofs, %d failed' % (n, len(bad))); sys.exit(1 if bad else 0)
