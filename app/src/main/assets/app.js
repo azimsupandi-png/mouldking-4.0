@@ -15138,8 +15138,8 @@ return API;
   /* ---------- build 383 (Azim picked sketch 8 of mk6-lakaran-setara-mocpilot): boards that are ready to drive, and giving a model away ----------
      Four templates made of the 3D controls stand above the plain ones on the New model page. They need nothing but a hub: every control has its channel. */
   var T3=[
-    ['t4x4','4x4 truck','Wheel, pedals, gears, 4x4',1,['st','pd','tc'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'mg',c:0,g:[16,11,8,13]},{k:'tc',c:0,g:[16,0,8,11]},{k:'hk',c:0,g:[25,0,6,11]},{k:'dd',c:0,g:[32,1,16,6]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
-    ['tspo','Sports car','Wheel, pedals, auto gears',3,['st','pd','ag'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'ag',c:0,g:[16,0,8,15]},{k:'dd',c:0,g:[32,1,16,6]},{k:'hk',c:0,g:[25,0,6,11]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Channel D','Channel E','Channel F']],
+    ['t4x4','4x4 truck','Wheel, pedals, gears, 4x4',1,['st','gas','tc'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'mg',c:0,g:[16,11,8,13]},{k:'tc',c:0,g:[16,0,8,11]},{k:'hk',c:0,g:[25,0,6,11]},{k:'dd',c:0,g:[32,1,16,6]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
+    ['tspo','Sports car','Wheel, pedals, auto gears',3,['st','gas','ag'],[{k:'st',c:1,w:1,g:[0,0,16,24]},{k:'pd',c:0,w:2,g:[32,7,16,17]},{k:'ag',c:0,g:[16,0,8,15]},{k:'dd',c:0,g:[32,1,16,6]},{k:'hk',c:0,g:[25,0,6,11]},{k:'sl',c:2,g:[24,12,8,5]},{k:'e',w:1,g:[25,17,6,7]}],['Drive','Steering','Lights','Channel D','Channel E','Channel F']],
     ['ttow','Tow truck','Joystick, stalk, handbrake',2,['j','hk'],[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,18,24]},{k:'hk',c:0,g:[40,0,8,14]},{k:'sl',c:2,g:[19,0,20,9]},{k:'wn',c:3,w:2,r:0,g:[19,10,20,14]},{k:'e',w:1,g:[40,15,8,9]}],['Drive','Steering','Lights','Winch','Channel E','Channel F']],
     ['ttrn','Train','8 notches, forward and back',2,['tn','hk'],[{k:'tn',c:0,g:[0,0,18,24]},{k:'hk',c:0,g:[36,0,12,24]},{k:'dd',c:0,g:[19,1,16,6]},{k:'sl',c:2,g:[19,8,16,8]},{k:'e',w:1,g:[23,16,8,8]}],['Drive','Channel B','Lights','Channel D','Channel E','Channel F']]];
   T3.forEach(function(t){DTPL[t[0]]=t[5].map(function(o){if(C3K[o.k]||C3S[o.k]) o.sk=t[3];return o});V2TPL[t[0]]={name:t[1],ch:t[6],light:[2]}});
@@ -15147,7 +15147,7 @@ return API;
     T3.forEach(function(t){var b=p3Btn('t3-c','<span class="t3-a n'+t[4].length+'"></span><b>'+t[1]+'</b><small>'+t[2]+'</small>',function(){v2NewTpl(t[0])});b.dataset.wiz=t[0];d.appendChild(b)});
     g.before(h,d,nwEl('p','t3-h','Start plain'));
     // the pictures only when the page is opened for the first time
-    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i>'+c3Pic(k,t[3],0)+'</i>'}).join('')})},120)})();
+    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i class="'+k+'">'+(k==='gas'?'<div class="c3 c3s" style="--W:140;--H:310"><div class="c3a" style="--W:140;--H:310">'+c3L({k:'pd',sk:t[3]},'gas','base')+'</div></div>':c3Pic(k,t[3],0))+'</i>'}).join('')})},120)})();
 
   // ---- giving a model away: one sheet with three ways, from My models and from Model settings ----
   // what goes along: the board, the channels and the programs; never the Bluetooth addresses of the hubs or the address of a WiFi camera
