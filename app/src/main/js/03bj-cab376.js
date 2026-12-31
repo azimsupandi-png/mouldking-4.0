@@ -31,7 +31,7 @@
   // called at the end of every drawing of the board
   function cabSync(){var m=cabWant(),f=m&&cabFit();cabOff();if(f) try{cabMk(m,f)}catch(e){cabOff();mk6Err('Cab look',e)}cabSetPaint()}
   function cabOff(){if(!CAB) return;var A=CAB;CAB=null;cancelAnimationFrame(A.raf);clearTimeout(A.tm);clearInterval(A.iv);if(A.ro) A.ro.disconnect();A.box.remove();A.st.remove();A.sp.remove();[A.mnu,A.pick,A.hot,A.es].forEach(function(x){if(x) x.remove()});
-    document.documentElement.classList.remove('cab-on','cab-l','cab-u')}
+    document.documentElement.classList.remove('cab-on','cab-l','cab-u','cab-pro')}
   function cabHeld(){return BD_PADS.some(function(p){return p.jp.isConnected&&p.busy()})||bdW.some(function(w){return w.drag})}
   // build 384 (Azim's video of 380): a joystick or E-Stop with a 3D look keeps its touch area inside its picture, which the cab hides; the area then lay
   // somewhere else, away from the drawn stick. In the cab the look of the cab counts, so the area comes out of the picture. The next drawing of the board puts it back
@@ -75,7 +75,7 @@
     return o+'<g transform="translate('+ax[0]+' '+ax[1]+') scale('+ax[2]+')"><path class="cab-a" d="M0 -6L6.2 5.2H-6.2z" fill="#ffc81f"/></g>'}
   function cabMk(mode,f){
     var K=CABS[cabId()],D=K[mode],land=mode==='land',d=document,g=bdGrid,html=d.documentElement,A={mode:mode,f:f,K:K,D:D};CAB=A;
-    A.w=innerWidth;A.h=innerHeight;var nav=$('#tabbar');html.classList.add('cab-on',land?'cab-l':'cab-u');
+    A.w=innerWidth;A.h=innerHeight;var nav=$('#tabbar');html.classList.add('cab-on',land?'cab-l':'cab-u');var pro=!!K.pro;if(pro) html.classList.add('cab-pro');
     var nh=!land&&nav?nav.getBoundingClientRect().height||68:0,k=A.k=land?Math.min(Math.max(A.w/D.W,A.h/D.H),A.w/(D.W-2*D.sx)):Math.min(A.w/D.W,(A.h-nh)/705);
     var dx=(A.w-D.W*k)/2,dy=land?(A.h-D.H*k)/2:0,H=land?A.h:D.H*k,vb=Math.min(D.H,land?D.H:(A.h-nh)/k); // vb: the lowest design unit in view upright
     var L=function(v){return Math.round((v*k+dx)*100)/100},T=function(v){return Math.round((v*k+dy)*100)/100},qk=D.q*k,kk=Math.max(k,.9);
@@ -91,8 +91,8 @@
     // ---- the port letters printed by each control: the real ports of this board
     var ic={v:'m7 17 5 5 5-5M12 2v20M7 7l5-5 5 5',h:'m17 7 5 5-5 5M2 12h20M7 7l-5 5 5 5'},tw=function(i){return tagOf(i).length>1?7+6.6*tagOf(i).length:13};
     var tag=function(i,x,y){return '<i class="cab-tg" style="--c:'+cabCol(i)+';'+bx(x,y-6.5*kk,tw(i)*kk,13*kk)+';font-size:'+10.5*kk+'px;line-height:'+13*kk+'px">'+tagOf(i)+'</i>'};
-    var tags='',PC=f.p.map(cabCh);f.s.forEach(function(o,i){var w=tw(o.c)*kk,x=L(D.lv[i][0])-w/2;tags+=tag(o.c,Math.max(1,Math.min(A.w-w-1,x)),T(D.ty))});
-    PC.forEach(function(gr,n){var x=0,o='',list=[];gr.forEach(function(q){q[0].forEach(function(c){list.push([c,x]);x+=tw(c)+2});if(q[1]){list.push([q[1],x]);x+=14}else x+=3;x+=3});x-=6;
+    var tags='',PC=f.p.map(cabCh);if(!pro) f.s.forEach(function(o,i){var w=tw(o.c)*kk,x=L(D.lv[i][0])-w/2;tags+=tag(o.c,Math.max(1,Math.min(A.w-w-1,x)),T(D.ty))});
+    if(!pro) PC.forEach(function(gr,n){var x=0,o='',list=[];gr.forEach(function(q){q[0].forEach(function(c){list.push([c,x]);x+=tw(c)+2});if(q[1]){list.push([q[1],x]);x+=14}else x+=3;x+=3});x-=6;
       var c=D.ct[n],y=T(Math.min(c[1],vb-12)),W=(x+10)*kk,x0=land?(n?L(c[0])-W:L(c[0])):L(c[0])-W/2;
       o='<div class="cab-tp" style="'+bx(x0,y-9*kk,W,18*kk)+'"></div>';list.forEach(function(q){var X=x0+(5+q[1])*kk;o+=typeof q[0]==='number'?tag(q[0],X,y):'<svg class="cab-ax" viewBox="0 0 24 24" style="'+bx(X,y-5*kk,10*kk,10*kk)+'"><path d="'+ic[q[0]]+'"/></svg>'});tags+=o});
     // ---- the drawn keys (the real buttons of the bar lie unseen on top)
@@ -104,10 +104,11 @@
     var mach='<svg class="cab-flr" width="'+A.w+'" height="'+H+'"><defs><radialGradient id="cabFg" gradientUnits="userSpaceOnUse" cx="'+(ox+.8*u)+'" cy="'+(oy-1.6*u)+'" r="'+5.4*u+'"><stop stop-color="#5d7084" stop-opacity=".6"/><stop offset=".45" stop-color="#2d3946" stop-opacity=".5"/><stop offset="1" stop-color="#0a0f15" stop-opacity="0"/></radialGradient><radialGradient id="cabSd"><stop stop-color="#000" stop-opacity=".9"/><stop offset=".6" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="cabGc"><rect x="'+L(D.gl[0])+'" y="'+T(D.gl[1])+'" width="'+(D.gl[2]-D.gl[0])*k+'" height="'+(D.gl[3]-D.gl[1])*k+'" rx="'+6*k+'"/></clipPath></defs>'+
       '<g clip-path="url(#cabGc)"><rect width="100%" height="100%" fill="url(#cabFg)"/><ellipse cx="'+(ox+.2*u)+'" cy="'+(oy+.02*u)+'" rx="'+3.2*u+'" ry="'+.95*u+'" fill="url(#cabSd)"/><ellipse cx="'+(ox+4.3*u)+'" cy="'+(oy+.35*u)+'" rx="'+1.1*u+'" ry="'+.3*u+'" fill="url(#cabSd)"/><g transform="matrix('+[.88295*u,.11358*u,-.4695*u,.2136*u,ox+.12*u,oy].join(' ')+') scale(.86)"><path class="cab-tck" d="'+tk+'"/><g class="cab-sw"><path class="cab-s1" d="M3.24 0.87A3.35 3.35 0 0 1 -1.2 3.128"/><path class="cab-s2" d="M-1.0 2.45L-2.35 2.72L-1.3 3.8z"/></g><g class="cab-sw"><path class="cab-s1" d="M-2.9 1.67A3.35 3.35 0 0 0 1.68 2.9"/><path class="cab-s2" d="M1.2 2.3L2.55 2.17L1.95 3.5z"/></g></g></g></svg><div class="cab-mach" style="'+bx(ex,ey,ew,eh)+'">'+
       PN.map(function(n){return '<div class="cab-pp" data-pt="'+n+'">'+im('m-'+n,0,0,ew,eh)+im('l-'+n,0,0,ew,eh,'cab-li')+'</div>'}).join('')+'<svg class="cab-trk" viewBox="0 0 8.8 5.2">'+[1,-1].map(function(q){return '<g>'+[0,1,2].map(function(i){var px=q>0?1.1+i*.42:2.6-i*.42;return '<path d="M'+px+' '+(4.66+px*.1286)+'l'+q*.2+' '+(.17+q*.026)+'l'+-q*.2+' '+(.17-q*.026)+'" style="animation-delay:'+i*.12+'s"/>'}).join('')+'</g>'}).join('')+'</svg></div>';
-    var mw=Math.min(D.pic[2]-16,253),pc=D.pic;
-    box.innerHTML=im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+'<div class="cab-cam" style="'+bx(L(pc[0]-.4),T(pc[1]-.4),(pc[2]+.8)*k,(pc[3]+1.2)*k)+';border-radius:'+6*k+'px"></div><div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div>'+D.gp.map(function(g){return '<div class="cab-smk" style="'+bx(L(g[0]),T(g[1]),g[2]*k,g[3]*k)+';border-radius:'+17*k+'px"></div>'}).join('')+'<div class="cab-vals" style="'+bx(L(D.pic[0]+6),T(D.pic[1]+D.pic[3])-38,D.pic[2]*k-12*k,34)+'"></div>'+tags+keys+
+    var mw=Math.min(D.pic[2]-16,253),pc=D.pic,X=pro?prHtml(A,D,PC,k,L,T,bx,im,land):0,cam='<div class="cab-cam" style="'+bx(L(pc[0]-.4),T(pc[1]-.4),(pc[2]+.8)*k,(pc[3]+1.2)*k)+(pro?';clip-path:path(\''+prScr(D,k,pc[0]-.4,pc[1]-.4)+'\')':';border-radius:'+6*k+'px')+'"></div>',
+      vals='<div class="cab-vals" style="'+(D.vl?bx(L(D.vl[0]),T(D.vl[1]),D.vl[2]*k,34):bx(L(D.pic[0]+6),T(D.pic[1]+D.pic[3])-38,D.pic[2]*k-12*k,34))+'"></div>';
+    box.innerHTML=(pro?im('body-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+X[0]+cam+X[1]+vals:im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+cam+'<div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div>'+D.gp.map(function(g){return '<div class="cab-smk" style="'+bx(L(g[0]),T(g[1]),g[2]*k,g[3]*k)+';border-radius:'+17*k+'px"></div>'}).join('')+vals+tags+keys)+
       '<div class="cab-chp" style="'+bx(L(D.chip[0]),T(D.chip[1]),D.chip[2]*k,D.chip[3]*k)+';border-radius:'+8*k+'px"><svg viewBox="0 0 24 24">'+X374[0]+'</svg><s></s></div><div class="cab-msg" style="left:'+L(pc[0]+pc[2]/2-mw/2)+'px;top:'+T(pc[1]+(land?48:52))+'px;width:'+mw*k+'px"></div>'+
-      lever(0,D.lv[0])+lever(1,D.lv[1])+stick(0,D.stk[0])+stick(1,D.stk[1])+'<div class="cab-est" style="'+bx(L(D.es[0])-60*k,T(D.es[1])-20*k,120*k,40*k)+';font-size:'+(land?16:18.5)*k+'px"><b>E-STOP</b></div>';
+      (pro?X[2]:lever(0,D.lv[0])+lever(1,D.lv[1])+stick(0,D.stk[0])+stick(1,D.stk[1]))+'<div class="cab-est" style="'+bx(L(D.es[0])-60*k,T(D.es[1])-20*k,120*k,40*k)+';font-size:'+(land?16:18.5)*k+'px"><b>E-STOP</b></div>';
     // ---- build 377: why a control takes no finger: a program holds it, or its hub is left out. The cards say so too. Of a locked board only the
     // lit lock key tells (build 378, Azim: "Buang locked dalam bulatan merah")
     var bdg=function(i,x,y,w,c){return '<div class="cab-bg" data-b="'+i+'" style="'+bx(x-w/2,y-13*kk,w,26*kk)+';font-size:'+13.5*kk+'px"><i class="'+c+'"><svg viewBox="0 0 24 24"></svg><s></s></i></div>'};
@@ -128,25 +129,26 @@
       D.stk.forEach(function(c,i){css+=Q+'.cab-p'+i+I(at(L(c[0])-R,T(c[1])-R,2*R,2*R))});
       D.lv.forEach(function(c,i){var ww=Math.max(44,52*k),hh=2*tr+48;css+=Q+'.cab-s'+i+' .bdv'+I(at(L(c[0])-ww/2,T(c[1])-hh/2,ww,hh))+Q+'.cab-s'+i+' .bdv input'+I('width:'+hh+'px;margin-left:'+-hh/2+'px')});
       css+=Q+'.cab-e .dw-es'+I(at(L(D.es[0])-er,T(D.es[1])-er,2*er,2*er));
-      Object.keys(D.keys).forEach(function(n){var r=D.keys[n],w=Math.max(44,r[2]*k),h=Math.max(44,r[3]*k);css+=Q+':is('+ht[n]+',#z#z#z#z)'+I(bx(L(r[0]+r[2]/2)-w/2,Math.max(0,T(r[1]+r[3]/2)-h/2),w,h))});
+      Object.keys(D.keys).forEach(function(n){var r=D.keys[n],w=Math.min(Math.max(44,r[2]*k),(D.kw||999)*k),h=Math.max(44,r[3]*k);css+=Q+':is('+ht[n]+',#z#z#z#z)'+I(bx(L(r[0]+r[2]/2)-w/2,Math.max(0,T(r[1]+r[3]/2)-h/2),w,h))});
       st.textContent=css;A.lim=null;A.pil()};
     // the words of the hub panel have their own sheet: when they grow or shrink, nothing under a finger is laid out again (build 385)
-    A.pil=function(){var Q='html.cab-on:is(.dash,[data-v="drive"]) ',I=function(o){return '{'+o.split(';').filter(Boolean).map(function(x){return x+'!important'}).join(';')+'}'},css='',p=$('#v2Pill'),pw=(p&&p.offsetWidth)||220,ps=Math.min(.86*Math.max(k,.9),(L(D.chip[0])-L(D.pill[0])-5)/pw);A.pw=pw;
-      css+=Q+':is(#v2Pill,#z#z#z#z)'+I('left:'+L(D.pill[0])+'px;top:'+Math.max(0,T(D.pill[1]))+'px;transform:scale('+ps+');height:'+(land?36:44)+'px');
+    A.pil=function(){var Q='html.cab-on:is(.dash,[data-v="drive"]) ',I=function(o){return '{'+o.split(';').filter(Boolean).map(function(x){return x+'!important'}).join(';')+'}'},css='',p=$('#v2Pill'),pw=(p&&p.offsetWidth)||220,ps=Math.min(.86*Math.max(k,.9),((D.pw?D.pw*k:L(D.chip[0])-L(D.pill[0]))-5)/pw);A.pw=pw;
+      css+=Q+':is(#v2Pill,#z#z#z#z)'+I('left:'+L(D.pill[0])+'px;top:'+Math.max(0,pro&&land?Math.min(T(D.pill[1]),A.h-36*ps):T(D.pill[1]))+'px;transform:scale('+ps+');height:'+(land?36:44)+'px');
       css+=Q+':is(#lostBanner,#esBanner)'+I('left:'+L(D.ban[0])+'px;top:'+T(D.ban[1])+'px;width:'+D.ban[2]*k+'px')+'html.cab-on:is(.dash,[data-v="drive"]):not(#z#z):not(.pge-open) #toast'+I('top:'+T(D.pic[1]+(land?104:122))+'px')+Q+'#bdNoHub>.bl-c'+I('top:'+(land?D.note*k:T(D.note))+'px');
       if(css!==sp.textContent) sp.textContent=css};
     A.lay();
     // ---- the picture on the screen
     A.camE=$('.cab-cam',box);A.vals=$('.cab-vals',box);A.msg=$('.cab-msg',box);A.chp=$('.cab-chp',box);
-    A.hot=d.createElement('button');A.hot.type='button';A.hot.className='cab-hot';A.hot.setAttribute('aria-label','Picture on the screen');var hw=Math.max(44,D.chip[2]*k);A.hot.style.cssText=bx(L(D.chip[0]+D.chip[2]/2)-hw/2,Math.max(0,T(D.chip[1]+D.chip[3]/2)-22),hw,44);
+    A.hot=d.createElement('button');A.hot.type='button';A.hot.className='cab-hot';A.hot.setAttribute('aria-label','Picture on the screen');var hw=Math.min(Math.max(44,D.chip[2]*k),(D.kw||999)*k);A.hot.style.cssText=bx(L(D.chip[0]+D.chip[2]/2)-hw/2,Math.max(0,T(D.chip[1]+D.chip[3]/2)-22),hw,44);
     A.hot.addEventListener('click',function(){if(!cabHeld()) cabPick()});box.appendChild(A.hot);
+    if(D.prg){var pb=d.createElement('button');pb.type='button';pb.className='cab-hot pr-hot';pb.setAttribute('aria-label','Programs');pb.style.cssText=bx(L(D.prg[0]+D.prg[2]/2)-Math.min(44,(D.kw||999)*k)/2,T(D.prg[1]+D.prg[3]/2)-22,Math.min(44,(D.kw||999)*k),44);pb.addEventListener('click',function(){if(cabHeld()) return;feedback('tap');pgeOpen()});box.appendChild(pb)}
     A.msg.addEventListener('click',function(){cabRetry()});
     cabCamMk();
     // ---- the needle dials
-    A.t=[];A.mt=cabMeters(A,PC,k,L,T);
+    A.t=[];A.mt=pro?[prRun(A,D,k,T)]:cabMeters(A,PC,k,L,T);
     var q=function(s){return [].slice.call(box.querySelectorAll(s))};
     A.kn=[0,1].map(function(i){var p=A.pd[i];return {p:p,e:q('.cab-k'+i).map(function(e){return [e,+e.getAttribute('data-f')]}),l:q('.cab-g'+i)[0],c2:q('.cab-g'+i+' circle'),x:0,y:0,tx:0,ty:0,s:null,o:-1}});
-    A.vl=[0,1].map(function(i){return {w:A.lv[i],e:q('.cab-v'+i),c:0,k:null}});A.rx=.42*104*qk;A.ry=.305*104*qk;
+    A.vl=[0,1].map(function(i){return {w:A.lv[i],e:q('.cab-v'+i),c:0,k:null}});A.rx=pro?.53*D.Ri*k:.42*104*qk;A.ry=pro?A.rx:.305*104*qk;
     A.bg=['p0','p1','s0','s1'].map(function(n){var i=+n[1],p=n[0]==='p',e=q('[data-b='+n+']')[0];return {e:e,w:p?W(f.p[i][0]):A.lv[i],d:q(p?'img.cab-k'+i+',.cab-g'+i:'img.cab-v'+i),v:$('svg',e),t:$('s',e),k:null}});
     A.ks=Object.keys(D.keys).filter(function(n){return n!=='more'}).map(function(n){return [$('[data-key='+n+']',box),$(ht[n])]});
     A.pt={};PN.forEach(function(n){A.pt[n]=$('[data-pt='+n+']',box)});A.mach=$('.cab-mach',box);A.sg=q('.cab-sw').concat(q('.cab-trk g'));A.ps={b:0,a:0,k:0};A.est=$('.cab-est',box);
@@ -203,6 +205,7 @@
       var held=q.p&&q.p.busy(),e=still||held?1:.4;q.x+=(q.tx-q.x)*e;q.y+=(q.ty-q.y)*e;if(Math.abs(q.tx-q.x)+Math.abs(q.ty-q.y)<.004){q.x=q.tx;q.y=q.ty}
       var key=q.x.toFixed(3)+','+q.y.toFixed(3);if(key===q.k) return;q.k=key;q.e.forEach(function(z){cabTf(z[0],'translate('+(q.x*z[1]*A.rx).toFixed(2)+'px,'+(q.y*z[1]*A.ry).toFixed(2)+'px)')});
       var m2=Math.min(1,Math.hypot(q.x,q.y)),an=Math.atan2(q.y,q.x)*180/Math.PI,CI=2*Math.PI*92,len=CI*(.07+.15*m2),on=m2>.04?1:0;if(on!==q.o){q.o=on;q.l.style.opacity=on}
+      if(A.K.pro){if(on){q.l.style.opacity=Math.min(1,.35+m2*.75).toFixed(2);cabTf(q.l,'rotate('+(an+90).toFixed(1)+'deg)')}return}
       // the light turns as one picture; it is drawn again only when it gets longer or shorter
       if(on){len=CI*Math.round(len/CI*50)/50;cabTf(q.l,'rotate('+(an-len/CI*180).toFixed(1)+'deg)');if(len!==q.len){q.len=len;q.c2.forEach(function(c){c.setAttribute('stroke-dasharray',len.toFixed(1)+' '+CI.toFixed(1))})}}});
     A.vl.forEach(function(q){var r=q.w.rng,v=r?+r.value/100:0,e=still||q.w.drag?1:.5;q.c+=(v-q.c)*e;if(Math.abs(v-q.c)<.004) q.c=v;var s='translateY('+(-q.c*A.tr).toFixed(1)+'px)';q.e.forEach(function(x){cabTf(x,s)})});
@@ -210,7 +213,7 @@
     if(still||(A.odd=!A.odd)) A.mt.forEach(function(m){m.run(t,now,still)});
     A.ks.forEach(function(q){if(q[0]&&q[1]) cabCls(q[0],'on',q[1].getAttribute('aria-pressed')==='true')});
     if(A.eo!==!!S.estop){A.eo=!!S.estop;A.est.classList.toggle('on',A.eo);A.est.firstChild.textContent=A.eo?'RELEASE':'E-STOP'}cabCamStep(A,now);
-    if(A.live) return;if(A.x3){x3Frame(A,now);return}var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
+    if(A.live) return;if(A.x3){x3Frame(A,now);return}if(A.K.pro) return;var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
     var b=go('b',v(ro.b)*.10),a=go('a',v(ro.a)*.16),kk=go('k',v(ro.k)*.08),key=[b.toFixed(2),a.toFixed(2),kk.toFixed(2)].join();
     if(key!==A.pk){A.pk=key;var bo=cabAf(A,'boom',b),ma=bo.multiply(cabAf(A,'arm',a));cabTf(A.pt.boom,bo.toString());cabTf(A.pt.arm,ma.toString());cabTf(A.pt.bucket,ma.multiply(cabAf(A,'bucket',kk)).toString())}
     // the arrows on the tracks: the way the machine goes. Turning on the spot it goes neither way, and only the tracks light up
@@ -272,8 +275,9 @@
 
   // ---- the choice: Model settings > Board look. Cards stay as they are until the person picks another look ----
   function cabSetPaint(){var s=$('#lookSeg');if(!s) return;var v=cabId();[].forEach.call(s.querySelectorAll('button'),function(b){var on=(b.getAttribute('data-cab')||'')===v;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
-    var n=$('#lookNote'),t=!v?'':cabFit()?'Drive shows the cab. Edit board shows the cards.':'This board shows its cards: the cab needs two upright sliders and two joysticks, and nothing else but E-Stop and Camera.';if(n&&n.textContent!==t) n.textContent=t;if(n&&n.hidden!==!t) n.hidden=!t}
+    var n=$('#lookNote'),t=!v?'':cabFit()?'Drive shows '+(v==='p'?'Pro yellow':'the cab')+'. Edit board shows the cards.':'This board shows its cards: '+(v==='p'?'Pro yellow':'the cab')+' needs two upright sliders and two joysticks, and nothing else but E-Stop and Camera.';if(n&&n.textContent!==t) n.textContent=t;if(n&&n.hidden!==!t) n.hidden=!t}
   function cabSet(v){if(v===cabId()) return;if(v&&!cabFit()){
-      toast('The yellow cab needs the Excavator controls: two upright sliders and two joysticks.',9000,function(){dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and yellow cab are on Drive. Back in Edit board brings the old board back.',5000)},1);var u=toastEl&&toastEl.querySelector('.t-undo');if(u) u.textContent='Use Excavator';return}
+      var nm=v==='p'?'Pro yellow':'yellow cab';toast((v==='p'?'Pro yellow':'The yellow cab')+' needs the Excavator controls: two upright sliders and two joysticks.',9000,function(){dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and '+nm+' are on Drive. Back in Edit board brings the old board back.',5000)},1);var u=toastEl&&toastEl.querySelector('.t-undo');if(u) u.textContent='Use Excavator';return}
+    if(X3S.off==='slow') delete X3S.off; // the other machine gets its own try
     if(v) C.cab=v;else delete C.cab;save();syncBoard();feedback('ok')}
   (function(){var s=$('#lookSeg');if(s) s.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b) cabSet(b.getAttribute('data-cab')||'')})})();

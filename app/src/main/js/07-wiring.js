@@ -907,6 +907,7 @@ return API;
       var da=(rs==='on'?Math.round(mx):0)+' 100',a=r.querySelector('.ra');if(a._da!==da){a._da=da;a.setAttribute('stroke-dasharray',da)}});
   }
   function v2Paint(){
+    prTick(); // the clock of the Pro yellow board
     var busy=S.connected&&hubMsg==='Pairing…', real=RH();
     var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
     var st=!S.connected?'off':busy?'busy':'on';

@@ -1015,7 +1015,7 @@ try{
     if(Array.isArray(d.ch)) for(var pk=0;pk<NMAX;pk++) if(d.ch[pk]&&d.ch[pk].kind==='light'&&PF_OK.indexOf(d.pf[pk])>=0&&d.pf[pk]!=='lt') d.ch[pk].kind='slider';
     d.layout='board';
     // build 376: the look of the board ('' = cards), the picture on its screen and the address of its WiFi camera
-    if(c.cab==='y') d.cab='y';if(c.cabp==='off'||c.cabp==='phone'||c.cabp==='wifi') d.cabp=c.cabp;if(typeof c.cabu==='string'&&c.cabu.trim()) d.cabu=c.cabu.trim().slice(0,200);
+    if(c.cab==='y'||c.cab==='p') d.cab=c.cab;if(c.cabp==='off'||c.cabp==='phone'||c.cabp==='wifi') d.cabp=c.cabp;if(typeof c.cabu==='string'&&c.cabu.trim()) d.cabu=c.cabu.trim().slice(0,200);
     // old 'Speed' setting (x0.4 / x0.7) multiplied the power limit; fold it in once and drop it
     if(c.speed==='slow'||c.speed==='normal') d.limit=Math.max(10,Math.round(d.limit*(c.speed==='slow'?0.4:0.7)));
     CLEAN_HUBT=d.hubT||null;d.board=cleanBoard(c.board);CLEAN_HUBT=null;
@@ -7431,7 +7431,7 @@ try{
   // called at the end of every drawing of the board
   function cabSync(){var m=cabWant(),f=m&&cabFit();cabOff();if(f) try{cabMk(m,f)}catch(e){cabOff();mk6Err('Cab look',e)}cabSetPaint()}
   function cabOff(){if(!CAB) return;var A=CAB;CAB=null;cancelAnimationFrame(A.raf);clearTimeout(A.tm);clearInterval(A.iv);if(A.ro) A.ro.disconnect();A.box.remove();A.st.remove();A.sp.remove();[A.mnu,A.pick,A.hot,A.es].forEach(function(x){if(x) x.remove()});
-    document.documentElement.classList.remove('cab-on','cab-l','cab-u')}
+    document.documentElement.classList.remove('cab-on','cab-l','cab-u','cab-pro')}
   function cabHeld(){return BD_PADS.some(function(p){return p.jp.isConnected&&p.busy()})||bdW.some(function(w){return w.drag})}
   // build 384 (Azim's video of 380): a joystick or E-Stop with a 3D look keeps its touch area inside its picture, which the cab hides; the area then lay
   // somewhere else, away from the drawn stick. In the cab the look of the cab counts, so the area comes out of the picture. The next drawing of the board puts it back
@@ -7475,7 +7475,7 @@ try{
     return o+'<g transform="translate('+ax[0]+' '+ax[1]+') scale('+ax[2]+')"><path class="cab-a" d="M0 -6L6.2 5.2H-6.2z" fill="#ffc81f"/></g>'}
   function cabMk(mode,f){
     var K=CABS[cabId()],D=K[mode],land=mode==='land',d=document,g=bdGrid,html=d.documentElement,A={mode:mode,f:f,K:K,D:D};CAB=A;
-    A.w=innerWidth;A.h=innerHeight;var nav=$('#tabbar');html.classList.add('cab-on',land?'cab-l':'cab-u');
+    A.w=innerWidth;A.h=innerHeight;var nav=$('#tabbar');html.classList.add('cab-on',land?'cab-l':'cab-u');var pro=!!K.pro;if(pro) html.classList.add('cab-pro');
     var nh=!land&&nav?nav.getBoundingClientRect().height||68:0,k=A.k=land?Math.min(Math.max(A.w/D.W,A.h/D.H),A.w/(D.W-2*D.sx)):Math.min(A.w/D.W,(A.h-nh)/705);
     var dx=(A.w-D.W*k)/2,dy=land?(A.h-D.H*k)/2:0,H=land?A.h:D.H*k,vb=Math.min(D.H,land?D.H:(A.h-nh)/k); // vb: the lowest design unit in view upright
     var L=function(v){return Math.round((v*k+dx)*100)/100},T=function(v){return Math.round((v*k+dy)*100)/100},qk=D.q*k,kk=Math.max(k,.9);
@@ -7491,8 +7491,8 @@ try{
     // ---- the port letters printed by each control: the real ports of this board
     var ic={v:'m7 17 5 5 5-5M12 2v20M7 7l5-5 5 5',h:'m17 7 5 5-5 5M2 12h20M7 7l-5 5 5 5'},tw=function(i){return tagOf(i).length>1?7+6.6*tagOf(i).length:13};
     var tag=function(i,x,y){return '<i class="cab-tg" style="--c:'+cabCol(i)+';'+bx(x,y-6.5*kk,tw(i)*kk,13*kk)+';font-size:'+10.5*kk+'px;line-height:'+13*kk+'px">'+tagOf(i)+'</i>'};
-    var tags='',PC=f.p.map(cabCh);f.s.forEach(function(o,i){var w=tw(o.c)*kk,x=L(D.lv[i][0])-w/2;tags+=tag(o.c,Math.max(1,Math.min(A.w-w-1,x)),T(D.ty))});
-    PC.forEach(function(gr,n){var x=0,o='',list=[];gr.forEach(function(q){q[0].forEach(function(c){list.push([c,x]);x+=tw(c)+2});if(q[1]){list.push([q[1],x]);x+=14}else x+=3;x+=3});x-=6;
+    var tags='',PC=f.p.map(cabCh);if(!pro) f.s.forEach(function(o,i){var w=tw(o.c)*kk,x=L(D.lv[i][0])-w/2;tags+=tag(o.c,Math.max(1,Math.min(A.w-w-1,x)),T(D.ty))});
+    if(!pro) PC.forEach(function(gr,n){var x=0,o='',list=[];gr.forEach(function(q){q[0].forEach(function(c){list.push([c,x]);x+=tw(c)+2});if(q[1]){list.push([q[1],x]);x+=14}else x+=3;x+=3});x-=6;
       var c=D.ct[n],y=T(Math.min(c[1],vb-12)),W=(x+10)*kk,x0=land?(n?L(c[0])-W:L(c[0])):L(c[0])-W/2;
       o='<div class="cab-tp" style="'+bx(x0,y-9*kk,W,18*kk)+'"></div>';list.forEach(function(q){var X=x0+(5+q[1])*kk;o+=typeof q[0]==='number'?tag(q[0],X,y):'<svg class="cab-ax" viewBox="0 0 24 24" style="'+bx(X,y-5*kk,10*kk,10*kk)+'"><path d="'+ic[q[0]]+'"/></svg>'});tags+=o});
     // ---- the drawn keys (the real buttons of the bar lie unseen on top)
@@ -7504,10 +7504,11 @@ try{
     var mach='<svg class="cab-flr" width="'+A.w+'" height="'+H+'"><defs><radialGradient id="cabFg" gradientUnits="userSpaceOnUse" cx="'+(ox+.8*u)+'" cy="'+(oy-1.6*u)+'" r="'+5.4*u+'"><stop stop-color="#5d7084" stop-opacity=".6"/><stop offset=".45" stop-color="#2d3946" stop-opacity=".5"/><stop offset="1" stop-color="#0a0f15" stop-opacity="0"/></radialGradient><radialGradient id="cabSd"><stop stop-color="#000" stop-opacity=".9"/><stop offset=".6" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="cabGc"><rect x="'+L(D.gl[0])+'" y="'+T(D.gl[1])+'" width="'+(D.gl[2]-D.gl[0])*k+'" height="'+(D.gl[3]-D.gl[1])*k+'" rx="'+6*k+'"/></clipPath></defs>'+
       '<g clip-path="url(#cabGc)"><rect width="100%" height="100%" fill="url(#cabFg)"/><ellipse cx="'+(ox+.2*u)+'" cy="'+(oy+.02*u)+'" rx="'+3.2*u+'" ry="'+.95*u+'" fill="url(#cabSd)"/><ellipse cx="'+(ox+4.3*u)+'" cy="'+(oy+.35*u)+'" rx="'+1.1*u+'" ry="'+.3*u+'" fill="url(#cabSd)"/><g transform="matrix('+[.88295*u,.11358*u,-.4695*u,.2136*u,ox+.12*u,oy].join(' ')+') scale(.86)"><path class="cab-tck" d="'+tk+'"/><g class="cab-sw"><path class="cab-s1" d="M3.24 0.87A3.35 3.35 0 0 1 -1.2 3.128"/><path class="cab-s2" d="M-1.0 2.45L-2.35 2.72L-1.3 3.8z"/></g><g class="cab-sw"><path class="cab-s1" d="M-2.9 1.67A3.35 3.35 0 0 0 1.68 2.9"/><path class="cab-s2" d="M1.2 2.3L2.55 2.17L1.95 3.5z"/></g></g></g></svg><div class="cab-mach" style="'+bx(ex,ey,ew,eh)+'">'+
       PN.map(function(n){return '<div class="cab-pp" data-pt="'+n+'">'+im('m-'+n,0,0,ew,eh)+im('l-'+n,0,0,ew,eh,'cab-li')+'</div>'}).join('')+'<svg class="cab-trk" viewBox="0 0 8.8 5.2">'+[1,-1].map(function(q){return '<g>'+[0,1,2].map(function(i){var px=q>0?1.1+i*.42:2.6-i*.42;return '<path d="M'+px+' '+(4.66+px*.1286)+'l'+q*.2+' '+(.17+q*.026)+'l'+-q*.2+' '+(.17-q*.026)+'" style="animation-delay:'+i*.12+'s"/>'}).join('')+'</g>'}).join('')+'</svg></div>';
-    var mw=Math.min(D.pic[2]-16,253),pc=D.pic;
-    box.innerHTML=im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+'<div class="cab-cam" style="'+bx(L(pc[0]-.4),T(pc[1]-.4),(pc[2]+.8)*k,(pc[3]+1.2)*k)+';border-radius:'+6*k+'px"></div><div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div>'+D.gp.map(function(g){return '<div class="cab-smk" style="'+bx(L(g[0]),T(g[1]),g[2]*k,g[3]*k)+';border-radius:'+17*k+'px"></div>'}).join('')+'<div class="cab-vals" style="'+bx(L(D.pic[0]+6),T(D.pic[1]+D.pic[3])-38,D.pic[2]*k-12*k,34)+'"></div>'+tags+keys+
+    var mw=Math.min(D.pic[2]-16,253),pc=D.pic,X=pro?prHtml(A,D,PC,k,L,T,bx,im,land):0,cam='<div class="cab-cam" style="'+bx(L(pc[0]-.4),T(pc[1]-.4),(pc[2]+.8)*k,(pc[3]+1.2)*k)+(pro?';clip-path:path(\''+prScr(D,k,pc[0]-.4,pc[1]-.4)+'\')':';border-radius:'+6*k+'px')+'"></div>',
+      vals='<div class="cab-vals" style="'+(D.vl?bx(L(D.vl[0]),T(D.vl[1]),D.vl[2]*k,34):bx(L(D.pic[0]+6),T(D.pic[1]+D.pic[3])-38,D.pic[2]*k-12*k,34))+'"></div>';
+    box.innerHTML=(pro?im('body-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+X[0]+cam+X[1]+vals:im('con-'+(land?'l':'p'),L(0),T(0),D.W*k,D.H*k)+mach+cam+'<div class="cab-gls" style="'+bx(L(D.gl[0]),T(D.gl[1]),(D.gl[2]-D.gl[0])*k,(D.gl[3]-D.gl[1])*k)+';border-radius:'+6*k+'px"></div><div class="cab-mt"></div>'+D.gp.map(function(g){return '<div class="cab-smk" style="'+bx(L(g[0]),T(g[1]),g[2]*k,g[3]*k)+';border-radius:'+17*k+'px"></div>'}).join('')+vals+tags+keys)+
       '<div class="cab-chp" style="'+bx(L(D.chip[0]),T(D.chip[1]),D.chip[2]*k,D.chip[3]*k)+';border-radius:'+8*k+'px"><svg viewBox="0 0 24 24">'+X374[0]+'</svg><s></s></div><div class="cab-msg" style="left:'+L(pc[0]+pc[2]/2-mw/2)+'px;top:'+T(pc[1]+(land?48:52))+'px;width:'+mw*k+'px"></div>'+
-      lever(0,D.lv[0])+lever(1,D.lv[1])+stick(0,D.stk[0])+stick(1,D.stk[1])+'<div class="cab-est" style="'+bx(L(D.es[0])-60*k,T(D.es[1])-20*k,120*k,40*k)+';font-size:'+(land?16:18.5)*k+'px"><b>E-STOP</b></div>';
+      (pro?X[2]:lever(0,D.lv[0])+lever(1,D.lv[1])+stick(0,D.stk[0])+stick(1,D.stk[1]))+'<div class="cab-est" style="'+bx(L(D.es[0])-60*k,T(D.es[1])-20*k,120*k,40*k)+';font-size:'+(land?16:18.5)*k+'px"><b>E-STOP</b></div>';
     // ---- build 377: why a control takes no finger: a program holds it, or its hub is left out. The cards say so too. Of a locked board only the
     // lit lock key tells (build 378, Azim: "Buang locked dalam bulatan merah")
     var bdg=function(i,x,y,w,c){return '<div class="cab-bg" data-b="'+i+'" style="'+bx(x-w/2,y-13*kk,w,26*kk)+';font-size:'+13.5*kk+'px"><i class="'+c+'"><svg viewBox="0 0 24 24"></svg><s></s></i></div>'};
@@ -7528,25 +7529,26 @@ try{
       D.stk.forEach(function(c,i){css+=Q+'.cab-p'+i+I(at(L(c[0])-R,T(c[1])-R,2*R,2*R))});
       D.lv.forEach(function(c,i){var ww=Math.max(44,52*k),hh=2*tr+48;css+=Q+'.cab-s'+i+' .bdv'+I(at(L(c[0])-ww/2,T(c[1])-hh/2,ww,hh))+Q+'.cab-s'+i+' .bdv input'+I('width:'+hh+'px;margin-left:'+-hh/2+'px')});
       css+=Q+'.cab-e .dw-es'+I(at(L(D.es[0])-er,T(D.es[1])-er,2*er,2*er));
-      Object.keys(D.keys).forEach(function(n){var r=D.keys[n],w=Math.max(44,r[2]*k),h=Math.max(44,r[3]*k);css+=Q+':is('+ht[n]+',#z#z#z#z)'+I(bx(L(r[0]+r[2]/2)-w/2,Math.max(0,T(r[1]+r[3]/2)-h/2),w,h))});
+      Object.keys(D.keys).forEach(function(n){var r=D.keys[n],w=Math.min(Math.max(44,r[2]*k),(D.kw||999)*k),h=Math.max(44,r[3]*k);css+=Q+':is('+ht[n]+',#z#z#z#z)'+I(bx(L(r[0]+r[2]/2)-w/2,Math.max(0,T(r[1]+r[3]/2)-h/2),w,h))});
       st.textContent=css;A.lim=null;A.pil()};
     // the words of the hub panel have their own sheet: when they grow or shrink, nothing under a finger is laid out again (build 385)
-    A.pil=function(){var Q='html.cab-on:is(.dash,[data-v="drive"]) ',I=function(o){return '{'+o.split(';').filter(Boolean).map(function(x){return x+'!important'}).join(';')+'}'},css='',p=$('#v2Pill'),pw=(p&&p.offsetWidth)||220,ps=Math.min(.86*Math.max(k,.9),(L(D.chip[0])-L(D.pill[0])-5)/pw);A.pw=pw;
-      css+=Q+':is(#v2Pill,#z#z#z#z)'+I('left:'+L(D.pill[0])+'px;top:'+Math.max(0,T(D.pill[1]))+'px;transform:scale('+ps+');height:'+(land?36:44)+'px');
+    A.pil=function(){var Q='html.cab-on:is(.dash,[data-v="drive"]) ',I=function(o){return '{'+o.split(';').filter(Boolean).map(function(x){return x+'!important'}).join(';')+'}'},css='',p=$('#v2Pill'),pw=(p&&p.offsetWidth)||220,ps=Math.min(.86*Math.max(k,.9),((D.pw?D.pw*k:L(D.chip[0])-L(D.pill[0]))-5)/pw);A.pw=pw;
+      css+=Q+':is(#v2Pill,#z#z#z#z)'+I('left:'+L(D.pill[0])+'px;top:'+Math.max(0,pro&&land?Math.min(T(D.pill[1]),A.h-36*ps):T(D.pill[1]))+'px;transform:scale('+ps+');height:'+(land?36:44)+'px');
       css+=Q+':is(#lostBanner,#esBanner)'+I('left:'+L(D.ban[0])+'px;top:'+T(D.ban[1])+'px;width:'+D.ban[2]*k+'px')+'html.cab-on:is(.dash,[data-v="drive"]):not(#z#z):not(.pge-open) #toast'+I('top:'+T(D.pic[1]+(land?104:122))+'px')+Q+'#bdNoHub>.bl-c'+I('top:'+(land?D.note*k:T(D.note))+'px');
       if(css!==sp.textContent) sp.textContent=css};
     A.lay();
     // ---- the picture on the screen
     A.camE=$('.cab-cam',box);A.vals=$('.cab-vals',box);A.msg=$('.cab-msg',box);A.chp=$('.cab-chp',box);
-    A.hot=d.createElement('button');A.hot.type='button';A.hot.className='cab-hot';A.hot.setAttribute('aria-label','Picture on the screen');var hw=Math.max(44,D.chip[2]*k);A.hot.style.cssText=bx(L(D.chip[0]+D.chip[2]/2)-hw/2,Math.max(0,T(D.chip[1]+D.chip[3]/2)-22),hw,44);
+    A.hot=d.createElement('button');A.hot.type='button';A.hot.className='cab-hot';A.hot.setAttribute('aria-label','Picture on the screen');var hw=Math.min(Math.max(44,D.chip[2]*k),(D.kw||999)*k);A.hot.style.cssText=bx(L(D.chip[0]+D.chip[2]/2)-hw/2,Math.max(0,T(D.chip[1]+D.chip[3]/2)-22),hw,44);
     A.hot.addEventListener('click',function(){if(!cabHeld()) cabPick()});box.appendChild(A.hot);
+    if(D.prg){var pb=d.createElement('button');pb.type='button';pb.className='cab-hot pr-hot';pb.setAttribute('aria-label','Programs');pb.style.cssText=bx(L(D.prg[0]+D.prg[2]/2)-Math.min(44,(D.kw||999)*k)/2,T(D.prg[1]+D.prg[3]/2)-22,Math.min(44,(D.kw||999)*k),44);pb.addEventListener('click',function(){if(cabHeld()) return;feedback('tap');pgeOpen()});box.appendChild(pb)}
     A.msg.addEventListener('click',function(){cabRetry()});
     cabCamMk();
     // ---- the needle dials
-    A.t=[];A.mt=cabMeters(A,PC,k,L,T);
+    A.t=[];A.mt=pro?[prRun(A,D,k,T)]:cabMeters(A,PC,k,L,T);
     var q=function(s){return [].slice.call(box.querySelectorAll(s))};
     A.kn=[0,1].map(function(i){var p=A.pd[i];return {p:p,e:q('.cab-k'+i).map(function(e){return [e,+e.getAttribute('data-f')]}),l:q('.cab-g'+i)[0],c2:q('.cab-g'+i+' circle'),x:0,y:0,tx:0,ty:0,s:null,o:-1}});
-    A.vl=[0,1].map(function(i){return {w:A.lv[i],e:q('.cab-v'+i),c:0,k:null}});A.rx=.42*104*qk;A.ry=.305*104*qk;
+    A.vl=[0,1].map(function(i){return {w:A.lv[i],e:q('.cab-v'+i),c:0,k:null}});A.rx=pro?.53*D.Ri*k:.42*104*qk;A.ry=pro?A.rx:.305*104*qk;
     A.bg=['p0','p1','s0','s1'].map(function(n){var i=+n[1],p=n[0]==='p',e=q('[data-b='+n+']')[0];return {e:e,w:p?W(f.p[i][0]):A.lv[i],d:q(p?'img.cab-k'+i+',.cab-g'+i:'img.cab-v'+i),v:$('svg',e),t:$('s',e),k:null}});
     A.ks=Object.keys(D.keys).filter(function(n){return n!=='more'}).map(function(n){return [$('[data-key='+n+']',box),$(ht[n])]});
     A.pt={};PN.forEach(function(n){A.pt[n]=$('[data-pt='+n+']',box)});A.mach=$('.cab-mach',box);A.sg=q('.cab-sw').concat(q('.cab-trk g'));A.ps={b:0,a:0,k:0};A.est=$('.cab-est',box);
@@ -7603,6 +7605,7 @@ try{
       var held=q.p&&q.p.busy(),e=still||held?1:.4;q.x+=(q.tx-q.x)*e;q.y+=(q.ty-q.y)*e;if(Math.abs(q.tx-q.x)+Math.abs(q.ty-q.y)<.004){q.x=q.tx;q.y=q.ty}
       var key=q.x.toFixed(3)+','+q.y.toFixed(3);if(key===q.k) return;q.k=key;q.e.forEach(function(z){cabTf(z[0],'translate('+(q.x*z[1]*A.rx).toFixed(2)+'px,'+(q.y*z[1]*A.ry).toFixed(2)+'px)')});
       var m2=Math.min(1,Math.hypot(q.x,q.y)),an=Math.atan2(q.y,q.x)*180/Math.PI,CI=2*Math.PI*92,len=CI*(.07+.15*m2),on=m2>.04?1:0;if(on!==q.o){q.o=on;q.l.style.opacity=on}
+      if(A.K.pro){if(on){q.l.style.opacity=Math.min(1,.35+m2*.75).toFixed(2);cabTf(q.l,'rotate('+(an+90).toFixed(1)+'deg)')}return}
       // the light turns as one picture; it is drawn again only when it gets longer or shorter
       if(on){len=CI*Math.round(len/CI*50)/50;cabTf(q.l,'rotate('+(an-len/CI*180).toFixed(1)+'deg)');if(len!==q.len){q.len=len;q.c2.forEach(function(c){c.setAttribute('stroke-dasharray',len.toFixed(1)+' '+CI.toFixed(1))})}}});
     A.vl.forEach(function(q){var r=q.w.rng,v=r?+r.value/100:0,e=still||q.w.drag?1:.5;q.c+=(v-q.c)*e;if(Math.abs(v-q.c)<.004) q.c=v;var s='translateY('+(-q.c*A.tr).toFixed(1)+'px)';q.e.forEach(function(x){cabTf(x,s)})});
@@ -7610,7 +7613,7 @@ try{
     if(still||(A.odd=!A.odd)) A.mt.forEach(function(m){m.run(t,now,still)});
     A.ks.forEach(function(q){if(q[0]&&q[1]) cabCls(q[0],'on',q[1].getAttribute('aria-pressed')==='true')});
     if(A.eo!==!!S.estop){A.eo=!!S.estop;A.est.classList.toggle('on',A.eo);A.est.firstChild.textContent=A.eo?'RELEASE':'E-STOP'}cabCamStep(A,now);
-    if(A.live) return;if(A.x3){x3Frame(A,now);return}var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
+    if(A.live) return;if(A.x3){x3Frame(A,now);return}if(A.K.pro) return;var ro=A.role,v=function(c){return c>=0?t[c]||0:0},P=A.ps,go=function(n,w){P[n]+=(w-P[n])*(still?1:.16);if(Math.abs(w-P[n])<.02) P[n]=w;return P[n]};
     var b=go('b',v(ro.b)*.10),a=go('a',v(ro.a)*.16),kk=go('k',v(ro.k)*.08),key=[b.toFixed(2),a.toFixed(2),kk.toFixed(2)].join();
     if(key!==A.pk){A.pk=key;var bo=cabAf(A,'boom',b),ma=bo.multiply(cabAf(A,'arm',a));cabTf(A.pt.boom,bo.toString());cabTf(A.pt.arm,ma.toString());cabTf(A.pt.bucket,ma.multiply(cabAf(A,'bucket',kk)).toString())}
     // the arrows on the tracks: the way the machine goes. Turning on the spot it goes neither way, and only the tracks light up
@@ -7672,9 +7675,10 @@ try{
 
   // ---- the choice: Model settings > Board look. Cards stay as they are until the person picks another look ----
   function cabSetPaint(){var s=$('#lookSeg');if(!s) return;var v=cabId();[].forEach.call(s.querySelectorAll('button'),function(b){var on=(b.getAttribute('data-cab')||'')===v;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
-    var n=$('#lookNote'),t=!v?'':cabFit()?'Drive shows the cab. Edit board shows the cards.':'This board shows its cards: the cab needs two upright sliders and two joysticks, and nothing else but E-Stop and Camera.';if(n&&n.textContent!==t) n.textContent=t;if(n&&n.hidden!==!t) n.hidden=!t}
+    var n=$('#lookNote'),t=!v?'':cabFit()?'Drive shows '+(v==='p'?'Pro yellow':'the cab')+'. Edit board shows the cards.':'This board shows its cards: '+(v==='p'?'Pro yellow':'the cab')+' needs two upright sliders and two joysticks, and nothing else but E-Stop and Camera.';if(n&&n.textContent!==t) n.textContent=t;if(n&&n.hidden!==!t) n.hidden=!t}
   function cabSet(v){if(v===cabId()) return;if(v&&!cabFit()){
-      toast('The yellow cab needs the Excavator controls: two upright sliders and two joysticks.',9000,function(){dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and yellow cab are on Drive. Back in Edit board brings the old board back.',5000)},1);var u=toastEl&&toastEl.querySelector('.t-undo');if(u) u.textContent='Use Excavator';return}
+      var nm=v==='p'?'Pro yellow':'yellow cab';toast((v==='p'?'Pro yellow':'The yellow cab')+' needs the Excavator controls: two upright sliders and two joysticks.',9000,function(){dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and '+nm+' are on Drive. Back in Edit board brings the old board back.',5000)},1);var u=toastEl&&toastEl.querySelector('.t-undo');if(u) u.textContent='Use Excavator';return}
+    if(X3S.off==='slow') delete X3S.off; // the other machine gets its own try
     if(v) C.cab=v;else delete C.cab;save();syncBoard();feedback('ok')}
   (function(){var s=$('#lookSeg');if(s) s.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b) cabSet(b.getAttribute('data-cab')||'')})})();
   /* ---------- the moving 3D excavator of the yellow cab (Azim: "full animasi 3d excavator? Contoh track berpusing, body swing kiri kanan") ----------
@@ -7743,24 +7747,26 @@ try{
     'vec3 k=bg*.45+lt+tc*t*mix(.5,1.,s)+vec3(1.,.78,.08)*rb*.9;o=vec4(pow(k,vec3(.4545)),mix(1.,1.-ps,f));}';
   function x3Prog(g,v,f){var p=g.createProgram();[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]].forEach(function(q){var s=g.createShader(q[0]);g.shaderSource(s,q[1]);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS)&&!g.isContextLost()) throw new Error('3D shader: '+g.getShaderInfoLog(s));g.attachShader(p,s)});g.linkProgram(p);
     if(!g.getProgramParameter(p,g.LINK_STATUS)) throw new Error('3D link: '+g.getProgramInfoLog(p));var u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(var i=0;i<n;i++){var a=g.getActiveUniform(p,i).name.replace('[0]','');u[a]=g.getUniformLocation(p,a)}return {p:p,u:u}}
-  function x3Make(data){var cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'default',preserveDrawingBuffer:!!X3S.keep,failIfMajorPerformanceCaveat:!X3S.force});if(!g) return null;
+  function x3Make(data,pro){var cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:!!pro,antialias:true,depth:true,powerPreference:'default',preserveDrawingBuffer:!!X3S.keep,failIfMajorPerformanceCaveat:!X3S.force});if(!g) return null;
     // a picture worked out by the processor instead of a graphics chip is far too slow: then the still picture stays
     var ri=g.getExtension('WEBGL_debug_renderer_info');if(!X3S.force&&ri&&/swiftshader|llvmpipe|softpipe|software/i.test(String(g.getParameter(ri.UNMASKED_RENDERER_WEBGL)))) return null;cv.className='cab-3d';
-    var G={cv:cv,g:g,d:data,ti:0,ms:0,n:0,lit:{b:1,u:1,o:1,a:1,k:1,l:1,r:1},cam:null,mk:0};
+    var G={cv:cv,g:g,d:data,pro:pro,ti:0,ms:0,n:0,lit:{b:1,u:1,o:1,a:1,k:1,l:1,r:1},cam:null,mk:0};
     var bs=atob(data.b),by=new Uint8Array(bs.length);for(var i=0;i<bs.length;i++) by[i]=bs.charCodeAt(i);var nv=data.nv*12;
     G.vao=g.createVertexArray();g.bindVertexArray(G.vao);var vb=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,by.subarray(0,nv),g.STATIC_DRAW);var ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);
     // every part counts its corners from 0; here they are counted through
     var id=new Uint16Array(by.buffer.slice(nv)),ix=id;Object.keys(data.p).forEach(function(k){var q=data.p[k];for(var j=q.i;j<q.i+q.c;j++) ix[j]=id[j]+q.v});g.bufferData(g.ELEMENT_ARRAY_BUFFER,ix,g.STATIC_DRAW);
     g.enableVertexAttribArray(0);g.vertexAttribPointer(0,3,g.SHORT,true,12,0);g.enableVertexAttribArray(1);g.vertexAttribPointer(1,2,g.UNSIGNED_BYTE,true,12,6);g.enableVertexAttribArray(2);g.vertexAttribPointer(2,3,g.BYTE,true,12,8);G.e=g.createVertexArray();
-    G.A=x3Prog(g,X3VS,X3FS);G.H=x3Prog(g,X3VS,X3SV);G.F=x3Prog(g,X3BV,X3FF);
+    G.A=x3Prog(g,X3VS,pro?X3FSP():X3FS);G.H=x3Prog(g,X3VS,X3SV);G.F=x3Prog(g,X3BV,pro?X3FFP():X3FF);if(pro) x3Noise(g);
     var sz=G.ss=1024,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,sz,sz);[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE],[g.TEXTURE_COMPARE_FUNC,g.LEQUAL]].forEach(function(q){g.texParameteri(g.TEXTURE_2D,q[0],q[1])});
     G.fb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE) return null;g.bindFramebuffer(g.FRAMEBUFFER,null);
     // paint, dark steel, black, steel, chrome, rubber, glass, lamp, beacon, bucket link: colour + roughness, then metal, clear coat, own light
-    G.T=new Float32Array([.86,.375,.004,.30, 0,.7,0,0, .022,.024,.028,.45, 0,.2,0,0, .008,.008,.009,.7, 0,0,0,0, .32,.33,.35,.32, 1,0,0,0, .85,.86,.88,.14, 1,0,0,0, .03,.031,.034,.55, .6,0,0,0, .015,.03,.045,.06, 0,1,0,0, 1,.93,.75,.2, 0,0,2.2,0, 1,.16,.02,.3, 0,0,1.3,0, .20,.215,.235,.36, .25,.35,0,0]);
-    cv.addEventListener('webglcontextlost',function(e){e.preventDefault();x3Off('lost')});return G}
+    G.T=new Float32Array(pro?X3TP:[.86,.375,.004,.30, 0,.7,0,0, .022,.024,.028,.45, 0,.2,0,0, .008,.008,.009,.7, 0,0,0,0, .32,.33,.35,.32, 1,0,0,0, .85,.86,.88,.14, 1,0,0,0, .03,.031,.034,.55, .6,0,0,0, .015,.03,.045,.06, 0,1,0,0, 1,.93,.75,.2, 0,0,2.2,0, 1,.16,.02,.3, 0,0,1.3,0, .20,.215,.235,.36, .25,.35,0,0]);
+    cv.addEventListener('webglcontextlost',function(e){e.preventDefault();if(X3===G) x3Off('lost')});return G}
   // the still picture comes back; the board is drawn again with it
   function x3Off(why){X3S.off=why;X3=null;if(CAB) syncBoard()}
-  function x3Load(cb){if(X3S.off) return;if(X3) return cb();if(X3S.w){X3S.w.push(cb);return}X3S.w=[cb];libLoad('vendor/exc3d.js','MK6EXC',function(d){var w=X3S.w;X3S.w=null;if(!d){X3S.off='file';return}try{X3=x3Make(d);if(!X3) X3S.off='no WebGL 2'}catch(e){X3=null;X3S.off='error';mk6Err('3D excavator',e)}window.MK6EXC=null;if(X3) w.forEach(function(f){f()})})}
+  // Each look has its own machine; only one is kept in the graphics chip
+  function x3Load(K,cb){if(X3S.off) return;var src=K.x3||'vendor/exc3d.js';if(X3&&X3.src===src) return cb();X3S.cb=cb;if(X3S.w===src) return;X3S.w=src;libLoad(src,'MK6EXC',function(d){window.MK6EXC=null;if(X3S.w!==src) return;X3S.w=null;if(!d){X3S.off='file';return}x3Drop();try{X3=x3Make(d,K.pro);if(X3) X3.src=src;else X3S.off='no WebGL 2'}catch(e){X3=null;X3S.off='error';mk6Err('3D excavator',e)}if(X3) X3S.cb()})}
+  function x3Drop(){var G=X3,e;X3=null;if(!G) return;G.cv.remove();e=G.g.getExtension('WEBGL_lose_context');if(e) e.loseContext()}
   // the list of what is drawn: [part, matrix, group that lights up, belt]
   function x3List(P){var f=x3Fk(P.b,P.a,P.k),U=m4z(-P.s),J=X3J,l=[],b=(P.b+X3R[0])*X3D,a=b+(P.a+X3R[1])*X3D,k=a+(P.k+X3R[2])*X3D,y=function(m){return m4(U,m)},r=.44*.86/.86;
     l.push(['base',m4z(0),'b'],['upper',U,'u'],['boom',y(m4y(f.B(J.bf),b,0,J.bf)),'o'],['arm',y(m4y(f.af,a,0,J.af)),'a'],['bucket',y(m4y(f.at,k,0,J.at)),'k']);
@@ -7773,34 +7779,41 @@ try{
     [[1.28,P.l,'l'],[-1.28,P.r,'r']].forEach(function(t){l.push(['shoe',m4z(0),t[2],[1,-t[1],t[0]]]);[-1.95,1.95].forEach(function(x){l.push(['wheel',m4y([x,.52],-t[1]/r,t[0]),t[2]])});for(var i=0;i<6;i++) l.push(['roll',m4y([-1.3+i*.52,.26],-t[1]/.15,t[0]),t[2]])});l.f=f;return l}
   // the camera stands where the still picture was taken from. Only when the arm would leave the screen it steps back and follows
   var X3CD=(function(){var y=28*X3D,e=14*X3D;return [Math.sin(y)*Math.cos(e),-Math.cos(y)*Math.cos(e),Math.sin(e)]})();
-  function x3Cam(G,P,V,snap){var f=x3Fk(P.b,P.a,P.k),c=Math.cos(-P.s),s=Math.sin(-P.s),z=X3CD,x=v3n(v3x([0,0,1],z)),y=v3x(z,x),pt=[[-2.4,-1.64,0],[2.4,-1.64,0],[-2.4,1.64,0],[2.4,1.64,0]],up=function(X,Y,Z){pt.push([c*X-s*Y,s*X+c*Y,Z])};
+  var X3CDP=(function(){var y=21*X3D,e=6*X3D;return [Math.sin(y)*Math.cos(e),-Math.cos(y)*Math.cos(e),Math.sin(e)]})();
+  function x3Mid(l){var o=[];l.forEach(function(p,i){l.slice(i+1).forEach(function(q){if(Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<3.4) o.push([0,1,2].map(function(j){return (p[j]+q[j])/2}))})});return o}
+  function x3Cam(G,P,V,snap){var f=x3Fk(P.b,P.a,P.k),c=Math.cos(-P.s),s=Math.sin(-P.s),z=G.pro?X3CDP:X3CD,x=v3n(v3x([0,0,1],z)),y=v3x(z,x),pt=[[-2.4,-1.64,0],[2.4,-1.64,0],[-2.4,1.64,0],[2.4,1.64,0]],up=function(X,Y,Z){pt.push([c*X-s*Y,s*X+c*Y,Z])};
     [[-2.3,-1.24,1.1],[-2.3,1.24,1.1],[-2,-1.24,2.2],[-2,1.24,2.2],[.3,-.77,3.3],[1.1,-1.2,3.1]].forEach(function(p){up(p[0],p[1],p[2])});[f.B([2.6,4.24]),f.A([4.02,4.4]),f.B([2.35,4.05])].forEach(function(p){up(p[0],0,p[1])});[[4.18,.3],[5.2,.36],[5.78,1.1],[5.55,1.8]].forEach(function(p){var k=f.K(p);up(k[0],-.46,k[1]);up(k[0],.46,k[1])});
-    var lo=[9,9],hi=[-9,-9],T=[1.5,0,2.1],D=G.dist=30;pt.forEach(function(p){var q=[p[0]-T[0],p[1]-T[1],p[2]-T[2]],w=D/(D-v3d(q,z)),a=v3d(q,x)*w,b=v3d(q,y)*w;lo[0]=Math.min(lo[0],a);hi[0]=Math.max(hi[0],a);lo[1]=Math.min(lo[1],b);hi[1]=Math.max(hi[1],b)});
-    // V: half width and half height of the screen in machine units at rest, the place of its middle, and the room to keep free at the top
-    var sx=V.hw*.95,st=V.hh*V.top,sb=V.hh*.95,k=Math.max(1,(hi[0]-lo[0])/(2*sx),(hi[1]-lo[1])/(st+sb)),cx=Math.max(hi[0]-sx*k,Math.min(lo[0]+sx*k,V.cx*k)),cy=Math.max(hi[1]-st*k,Math.min(lo[1]+sb*k,V.cy*k)),w=[cx,cy,k];
+    var lo=[9,9],hi=[-9,-9],l2=9,h2=-9,T=[1.5,0,2.1],D=G.dist=G.pro?20:30;pt.forEach(function(p,i){var q=[p[0]-T[0],p[1]-T[1],p[2]-T[2]],w=D/(D-v3d(q,z)),a=v3d(q,x)*w,b=v3d(q,y)*w;if(i>3){l2=Math.min(l2,a);h2=Math.max(h2,a)}lo[0]=Math.min(lo[0],a);hi[0]=Math.max(hi[0],a);lo[1]=Math.min(lo[1],b);hi[1]=Math.max(hi[1],b)});
+    // fw: how far the machine above its tracks may reach to each side, where something stands beside it. V: half width and half height of the screen in machine units at rest, the place of its middle, and the room to keep free at the top
+    var sx=V.hw*.95,st=V.hh*V.top,sb=V.hh*.95,fx=V.fw||sx,k=Math.max(1,(hi[0]-lo[0])/(2*sx),(h2-l2)/(2*fx),(hi[1]-lo[1])/(st+sb)),cx=Math.max(h2-fx*k,Math.min(l2+fx*k,Math.max(hi[0]-sx*k,Math.min(lo[0]+sx*k,V.cx*k)))),cy=Math.max(hi[1]-st*k,Math.min(lo[1]+sb*k,V.cy*k)),w=[cx,cy,k];
+    // lx, ly: a corner at the upper left that something stands in (the logo of Pro yellow upright). A part of the machine that comes near it takes the whole picture lower, bit by bit
+    if(V.lx!=null){var near=0;pt.push.apply(pt,x3Mid(pt.slice(10)));pt.slice(4).forEach(function(p){var q=[p[0]-T[0],p[1]-T[1],p[2]-T[2]],v=D/(D-v3d(q,z)),X=(v3d(q,x)*v-cx)/k,Y=(v3d(q,y)*v-cy)/k;near=Math.max(near,Math.min(1,Math.max(0,(V.lx+1.7-X)/1.2))*Math.min(1,Math.max(0,(Y-V.ly+1)/.8)))});
+      if(near){st-=near*Math.max(0,st-V.ly);k=Math.max(k,(hi[1]-lo[1])/(st+sb));cx=Math.max(h2-fx*k,Math.min(l2+fx*k,Math.max(hi[0]-sx*k,Math.min(lo[0]+sx*k,V.cx*k))));cy=Math.max(hi[1]-st*k,Math.min(lo[1]+sb*k,V.cy*k));w=[cx,cy,k]}}
     var C=G.cam;if(!C||snap) C=G.cam=w.slice();else{for(var i=0;i<3;i++) C[i]+=(w[i]-C[i])*G.ce}G.cb=Math.abs(C[0]-w[0])+Math.abs(C[1]-w[1])+Math.abs(C[2]-w[2])>.004;if(!G.cb) G.cam=C=w;
     var E=[0,1,2].map(function(i){return T[i]+z[i]*D}),n=D-14,F=D+16,hw=V.hw*C[2]*n/D,hh=V.hh*C[2]*n/D,ox=C[0]*n/D,oy=C[1]*n/D,l=ox-hw,r=ox+hw,b=oy-hh,t=oy+hh;
     var Pj=new Float32Array([2*n/(r-l),0,0,0,0,2*n/(t-b),0,0,(r+l)/(r-l),(t+b)/(t-b),-(F+n)/(F-n),-1,0,0,-2*F*n/(F-n),0]),Vw=m4look(E,z);G.E=E;
     var iP=new Float32Array([(r-l)/(2*n),0,0,0,0,(t-b)/(2*n),0,0,0,0,0,-(F-n)/(2*F*n),(r+l)/(2*n),(t+b)/(2*n),-1,(F+n)/(2*F*n)]),iV=new Float32Array([x[0],x[1],x[2],0,y[0],y[1],y[2],0,z[0],z[1],z[2],0,E[0],E[1],E[2],1]);G.I=m4(iV,iP);G.V=m4(Pj,Vw);G.px=2*hh/n/G.cv.height}
   var X3SM=(function(){var z=v3n([-2.5,-6,7.2]),T=[1.2,0,1.2],e=[0,1,2].map(function(i){return T[i]+z[i]*14}),s=6.9;return m4(new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-1/13,0,0,0,-14/13,1]),m4look(e,z))})();
   function x3Draw(G,P,V,snap){if(X3S.nd){G.nd=(G.nd||0)+1;return}var g=G.g,q=X3Q[G.ti],W=Math.max(2,Math.round(G.w*Math.min(G.dpr,q[0]))),H=Math.max(2,Math.round(G.h*Math.min(G.dpr,q[0])));if(G.cv.width!==W||G.cv.height!==H){G.cv.width=W;G.cv.height=H}
-    x3Cam(G,P,V,snap);var L=x3List(P),pr=G.d.p,run=function(pg,vp,main,fd,mir){var u=pg.u;g.useProgram(pg.p);g.uniformMatrix4fv(u.V,false,vp);L.forEach(function(q){if(mir&&q[0].charAt(0)==='c') return;var p=pr[q[0]],B=q[3];g.uniformMatrix4fv(u.M,false,q[1]);g.uniform1f(u.s,p.s);g.uniform4f(u.B,B?1:0,B?B[1]:0,B?B[2]:0,0);if(main) g.uniform1f(u.lit,G.lit[q[2]]);
+    x3Cam(G,P,V,snap);var L=x3List(P),L2=L,mir1=q[1]&&!G.pro,pr=G.d.p,run=function(pg,vp,main,fd,mir){var u=pg.u;g.useProgram(pg.p);g.uniformMatrix4fv(u.V,false,vp);(main?L2:L).forEach(function(q){if(q[0]==='glass'){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}if(mir&&q[0].charAt(0)==='c') return;var p=pr[q[0]],B=q[3];g.uniformMatrix4fv(u.M,false,q[1]);g.uniform1f(u.s,p.s);g.uniform4f(u.B,B?1:0,B?B[1]:0,B?B[2]:0,0);if(main) g.uniform1f(u.lit,G.lit[q[2]]);
       if(B) g.drawElementsInstanced(g.TRIANGLES,p.c,g.UNSIGNED_SHORT,p.i*2,44);else g.drawElements(g.TRIANGLES,p.c,g.UNSIGNED_SHORT,p.i*2)})};
+    // the small parts (rails, bolts, plates) throw no shadow of their own; the glass comes last, for what is behind it shows through
+    if(G.pro) L2=L.concat(L.slice(0,5).map(function(q){return [q[0]+'d',q[1],q[2]]}),[['glass',L[1][1],'u']]);
     g.bindVertexArray(G.vao);g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.disable(g.BLEND);
     g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.viewport(0,0,G.ss,G.ss);g.clear(g.DEPTH_BUFFER_BIT);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.5,2);run(G.H,X3SM,false);g.disable(g.POLYGON_OFFSET_FILL);
-    g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,W,H);g.clearColor(.02,.026,.034,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);var A=G.A;g.useProgram(A.p);g.uniform4fv(A.u.T,G.T);g.uniform3fv(A.u.E,G.E);g.uniformMatrix4fv(A.u.S,false,X3SM);g.uniform1i(A.u.D,0);g.uniform1f(A.u.bk,G.bk);
-    if(q[1]){g.frontFace(g.CW);g.uniform1f(A.u.fd,.62);var mz=new Float32Array([1,0,0,0,0,1,0,0,0,0,-1,0,0,0,0,1]);run(A,m4(G.V,mz),true,1,true);g.frontFace(g.CCW);g.clear(g.DEPTH_BUFFER_BIT)}
-    var F=G.F;g.useProgram(F.p);g.bindVertexArray(G.e);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);if(q[1]){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)}g.uniformMatrix4fv(F.u.I,false,G.I);g.uniformMatrix4fv(F.u.S,false,X3SM);g.uniform3fv(F.u.E,G.E);g.uniform1i(F.u.D,0);g.uniform4f(F.u.O,P.x,P.y,P.h,0);g.uniform4f(F.u.K,G.sw||0,G.swp||0,0,0);g.uniform1f(F.u.px,G.px);g.uniform1f(F.u.ps,q[1]?.36:0);g.drawArrays(g.TRIANGLES,0,3);
-    g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.bindVertexArray(G.vao);g.useProgram(A.p);g.uniform1f(A.u.fd,0);run(A,G.V,true);g.bindVertexArray(null);G.nd=(G.nd||0)+1}
+    g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,W,H);if(G.pro) g.clearColor(0,0,0,0);else g.clearColor(.02,.026,.034,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);var A=G.A;g.useProgram(A.p);g.uniform4fv(A.u.T,G.T);g.uniform3fv(A.u.E,G.E);g.uniformMatrix4fv(A.u.S,false,X3SM);g.uniform1i(A.u.D,0);if(G.pro) g.uniform1i(A.u.Z,1);g.uniform1f(A.u.bk,G.bk);
+    if(mir1){g.frontFace(g.CW);g.uniform1f(A.u.fd,.62);var mz=new Float32Array([1,0,0,0,0,1,0,0,0,0,-1,0,0,0,0,1]);run(A,m4(G.V,mz),true,1,true);g.frontFace(g.CCW);g.clear(g.DEPTH_BUFFER_BIT)}
+    var F=G.F;g.useProgram(F.p);g.bindVertexArray(G.e);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);if(mir1){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)}g.uniformMatrix4fv(F.u.I,false,G.I);g.uniformMatrix4fv(F.u.S,false,X3SM);g.uniform3fv(F.u.E,G.E);g.uniform1i(F.u.D,0);g.uniform4f(F.u.O,P.x,P.y,P.h,0);g.uniform4f(F.u.K,G.sw||0,G.swp||0,0,0);g.uniform1f(F.u.px,G.px);g.uniform1f(F.u.ps,q[1]?.36:0);g.drawArrays(g.TRIANGLES,0,3);
+    g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.bindVertexArray(G.vao);g.useProgram(A.p);g.uniform1f(A.u.fd,0);run(A,G.V,true);g.disable(g.BLEND);g.bindVertexArray(null);G.nd=(G.nd||0)+1}
   // finest first: pixels for each screen pixel, mirror in the floor, every how many frames
   var X3Q=[[3,1,1],[2,1,1],[1.5,0,1],[1.25,0,2]];
   // ---- in the cab: the drawing stands where the still picture stood, and takes its place once it is ready
-  function x3In(A){if(X3S.off) return;x3Load(function(){if(CAB!==A||!X3) return;var G=X3,D=A.D,k=A.k,g=D.gl,u=A.ew/8.8,L=(A.w-D.W*k)/2,T=A.mode==='land'?(A.h-D.H*k)/2:0;
-    G.w=(g[2]-g[0])*k;G.h=(g[3]-g[1])*k;G.dpr=window.devicePixelRatio||1;G.cv.style.cssText='left:'+(g[0]*k+L)+'px;top:'+(g[1]*k+T)+'px;width:'+G.w+'px;height:'+G.h+'px;border-radius:'+6*k+'px';
-    var cx=(g[0]+g[2])/2,cy=(g[1]+g[3])/2,mx=D.m[0]+D.m[2]/2,my=D.m[1]+D.m[2]*5.2/8.8/2;A.x3={V:{hw:G.w/2/u,hh:G.h/2/u,cx:(cx-mx)*k/u,cy:(my-cy)*k/u,top:Math.max(.4,1-(D.chip[1]+D.chip[3]+2-g[1])/((g[3]-g[1])/2))},f:1,t:0};
+  function x3In(A){if(X3S.off) return;x3Load(A.K,function(){if(CAB!==A||!X3) return;var G=X3,D=A.D,k=A.k,g=D.gl,u=A.ew/8.8,L=(A.w-D.W*k)/2,T=A.mode==='land'?(A.h-D.H*k)/2:0;
+    G.w=(g[2]-g[0])*k;G.h=(g[3]-g[1])*k;G.dpr=window.devicePixelRatio||1;G.cv.style.cssText='left:'+(g[0]*k+L)+'px;top:'+(g[1]*k+T)+'px;width:'+G.w+'px;height:'+G.h+'px;'+(A.K.pro?'clip-path:path("'+prScr(D,k,g[0],g[1])+'")':'border-radius:'+6*k+'px');
+    var cx=(g[0]+g[2])/2,cy=(g[1]+g[3])/2,mx=D.m[0]+D.m[2]/2,my=D.m[1]+D.m[2]*5.2/8.8/2;A.x3={V:{fw:(D.fw||0)*k/u,hw:G.w/2/u,hh:G.h/2/u,cx:(cx-mx)*k/u,cy:(my-cy)*k/u,lx:D.lg?(D.lg[0]-cx)*k/u:null,ly:D.lg?(cy-D.lg[1])*k/u:0,top:Math.max(.4,1-((D.tp||D.chip[1]+D.chip[3]+2)-g[1])/((g[3]-g[1])/2))},f:1,t:0};
     A.box.insertBefore(G.cv,A.camE);A.box.classList.add('cab-3');G.cv.classList.toggle('cab-3n',!G.seen&&!cabStill());G.seen=1;G.m=0;
     var b=A.rst=document.createElement('button');b.type='button';b.className='cab-hot cab-rst';b.setAttribute('aria-label','Put the excavator picture back');b.hidden=true;b.innerHTML='<i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></i>';
-    b.style.cssText='width:44px;height:44px;left:'+((D.pic[0]+D.pic[2])*k+L-46)+'px;top:'+((D.pic[1]+D.pic[3])*k+T-(A.mode==='land'?58:46))+'px';b.addEventListener('click',function(){x3Pose().home=1;feedback('tap')});A.box.appendChild(b);x3Frame(A,performance.now())})}
+    b.style.cssText='width:44px;height:44px;left:'+(D.rs?D.rs[0]*k+L+'px;top:'+(D.rs[1]*k+T)+'px':((D.pic[0]+D.pic[2])*k+L-46)+'px;top:'+((D.pic[1]+D.pic[3])*k+T-(A.mode==='land'?58:46))+'px');b.addEventListener('click',function(){x3Pose().home=1;feedback('tap')});A.box.appendChild(b);x3Frame(A,performance.now())})}
   // what is really sent to each part: nothing while the E-Stop is on, after the link was lost, or for a hub that is left out
   function x3Vals(A){var ro=A.role,o=S.connected?rt.o:rt.t,v={},c0=!!S.connected;if(X3S.c&&!c0&&hubMsg) X3S.hold=1;if(c0||!hubMsg) X3S.hold=0;X3S.c=c0;
     ['l','r','s','b','a','k'].forEach(function(n){var c=ro[n];v[n]=c>=0&&!S.estop&&!X3S.hold&&!hubSkip((c/PER)|0)?Math.max(-100,Math.min(100,o[c]||0)):0});return v}
@@ -7820,6 +7833,102 @@ try{
     G.odd=(G.odd||0)+1;if(G.odd%q[2]&&!z.f) return true;x3Draw(G,P,z.V,!!z.f||still);z.f=0;return true}
   // for the tests, whose computers have no graphics chip: force = draw all the same, nd = count the drawings but draw nothing, fix = keep the finest picture
   if(/[?&]mk6test\b/.test(location.search)) window.__x3={s:X3S,g:function(){return X3},cab:function(){return CAB},pose:x3Pose,put:function(P){X3P[store.active]=P},J:X3J,lim:X3L,list:x3List,hit:x3Hit,step:x3Step,draw:x3Draw,rest:X3R,set:function(i,v){setT(i,v,false)},again:function(o){X3=null;delete X3S.off;Object.keys(o||{}).forEach(function(k){X3S[k]=o[k]});syncBoard()}};
+  /* ---------- build 386 (Azim: "bina gaya kuning"; pictures mk6-papan-jengkaut-pro/gaya-kuning): Pro yellow, one more look for the board ----------
+     It is a row in CABS as the yellow cab is, with pro:1. What never moves is one picture (body-l / body-p: panels, dials, slider slots, E-Stop, landscape); names, icons
+     and the logo are drawn over it as vectors, so they stay sharp. What moves is a picture of its own on its own layer, so the phone only shifts it: the four folds and
+     the head of a stick (.cab-k0/1), the beam of light (.cab-g0/1) and the grip of a slider (.cab-v0/1) go the way the cab's own parts go, in cabFrame. */
+  (function(){var y=CABS.y;CABS.p={nm:'Pro yellow',d:'img/cab-p/',pro:1,x3:'vendor/exc3d-p.js',pv:y.pv,
+    // gl screen, cut the round cut of the dials in it, m the machine at rest, fw how far it may reach to each side (the meters stand beside it), tp free at the top; ky icons, lp lamps, wi meters, lo logo
+    land:{W:873,H:393,sx:27,stk:[[199,284],[674,284]],R:118,q:1,Ri:86,Rn:96.4,nf:14.5,lv:[[44,201.5],[829,201.5]],lh:327,la:0,lw:50,sl:22.0,es:[733,69],er:43,el:[733,129,11.5],gl:[206,12,667,272],cut:125,m:[282,68,276],fw:123,pic:[206,12,461,260],tp:24,rs:[498,220],vl:[318,222,176],
+      chip:[414.5,285,44,44],prg:[462.5,285,44,44],pill:[270,361],pw:262,kw:48,keys:{lock:[318.5,285,44,44],rec:[366.5,285,44,44],more:[510.5,285,44,44]},kf:10.5,ky:[['lock',340.5,307,'LOCK'],['rec',388.5,307,'RECORD'],['cam',436.5,307,'CAMERA'],['prog',484.5,307,'PROGRAMS'],['more',532.5,307,'MORE']],
+      wi:[[215,20,91,128],[567,20,91,128]],lp:[[102,98],[140,98],[178,98]],lo:[140,49,102],st:[566,380.6],hu:[270,376,250],gp:[],mt:[],ban:[318,46,238],note:52},
+    port:{W:360,H:737,sx:0,stk:[[94,628],[266,628]],R:85,q:.72,Ri:67,Rn:72.9,nf:11.5,lv:[[36,410],[324,410]],lh:132,la:0,lw:52,sl:328,es:[180,450],er:46,el:[180,516,12],gl:[10,8,350,262],m:[48,24,268],pic:[10,8,340,254],tp:24,lg:[97,57],
+      chip:[186,316,44,44],prg:[243,316,44,44],pill:[72,268],pw:224,keys:{lock:[73,316,44,44],rec:[130,316,44,44]},kf:10,ky:[['lock',95,338,'LOCK'],['rec',152,338,'RECORD'],['cam',208,338,'CAMERA'],['prog',265,338,'PROGRAMS']],
+      wi:[[18,188,160,68],[182,188,160,68]],lp:[[96,422],[96,454],[96,486]],lo:[56,32,78],st:[264,446,1],hu:[180,288,226],gp:[],mt:[],ban:[58,52,244],note:474}}})();
+  var PRC={ac:'#ffc81f',hi:'#fff6cf',ink:'#17150e',w:'#f4f3ef'},PRL=[['READY','#2ee66b'],['WARN','#ffb020'],['ALARM','#ff3b30']];
+  // the MK6 mark of the owner's picture ("Guna logo mk6"), drawn afresh
+  var PRLOGO='<g fill="#e6e7ea" fill-rule="evenodd"><path d="M107 520L228 155H384L439 330L606 155H766L691 442L580 520H532L594 314L432 468H365L308 312L241 520Z"/><path d="M749 407L821 155H950L917 270L1088 155H1204ZM733 520L874 432L853 520ZM928 390L1022 328L1181 520H1025Z"/><path d="M1685 155L1655 238H1440Q1400 238 1390 262L1378 294H1572Q1665 296 1650 372L1638 432Q1614 518 1528 520H1290Q1196 516 1212 418L1252 246Q1282 158 1382 155ZM1385 366Q1360 366 1354 384L1345 416Q1343 437 1366 437H1478Q1500 437 1506 418L1515 386Q1517 366 1494 366Z"/></g><path d="M612 520L920 334Q1190 178 1385 70Q1260 178 1022 322Q880 412 722 520Z" fill="#ffc81f"/>';
+  var PRI={lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path class="cab-ko" d="M8 11V7a4 4 0 0 1 7.9-.8"/><path class="cab-kc" d="M8 11V7a4 4 0 0 1 8 0v4"/>',rec:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="#ff4238" stroke="none"/>',cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/>',prog:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/>',more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'};
+  // the outline of the screen, in units of the board or, for a clip-path, in px from a corner
+  function prScr(D,s,x0,y0){var g=D.gl,r=20,X=function(v){return ((v-(x0||0))*(s||1)).toFixed(2)},Y=function(v){return ((v-(y0||0))*(s||1)).toFixed(2)},A=function(R,w,x,y){R=(R*(s||1)).toFixed(2);return 'A'+R+' '+R+' 0 0 '+w+' '+X(x)+' '+Y(y)},o='M'+X(g[0]+r)+' '+Y(g[1])+'H'+X(g[2]-r)+A(r,1,g[2],g[1]+r);
+    if(!D.cut) return o+'V'+Y(g[3]-r)+A(r,1,g[2]-r,g[3])+'H'+X(g[0]+r)+A(r,1,g[0],g[3]-r)+'V'+Y(g[1]+r)+A(r,1,g[0]+r,g[1])+'Z';
+    var c=D.stk[0],R=D.cut,a=c[1]-Math.sqrt(R*R-Math.pow(g[0]-c[0],2)),b=c[0]+Math.sqrt(R*R-Math.pow(g[3]-c[1],2)),W=g[0]+g[2],e=7,Q=function(x,y,x2,y2){return 'Q'+X(x)+' '+Y(y)+' '+X(x2)+' '+Y(y2)};
+    return o+'V'+Y(a-e)+Q(g[2],a,g[2]-e,a+.6)+A(R,0,W-b-.6,g[3]-e)+Q(W-b,g[3],W-b-e,g[3])+'H'+X(b+e)+Q(b,g[3],b+.6,g[3]-e)+A(R,0,g[0]+e,a+.6)+Q(g[0],a,g[0],a-e)+'V'+Y(g[1]+r)+A(r,1,g[0]+r,g[1])+'Z'}
+  function prNm(c){return String((C.ch[c]&&C.ch[c].name)||'')}
+  // words that keep to their place, measured as they are drawn: smaller first, then cut. mx = the room they have, z = the size they would like
+  function prFit(e,z,mx,len){var t=e._full||(e._full=e.textContent),w;e.textContent=t;e.style.fontSize=z+'px';w=len();if(w>mx){var lo=z*.76;z=Math.max(lo,z*mx/w*.99);for(;;){e.style.fontSize=z.toFixed(2)+'px';if(z<=lo||len()<=mx) break;z=Math.max(lo,z*.97)}while(len()>mx&&t.length>1){t=t.replace(/\s*.\u2026?$/,'')+'\u2026';e.textContent=t}}}
+  // what a stick drives, in two groups: up and down, left and right; a stick that mixes them (tank): its left side, its right side
+  function prRows(gr){if(gr.length===1&&!gr[0][1]){var l=gr[0][0],h=Math.ceil(l.length/2);return [l.slice(0,h),l.slice(h)].filter(function(x){return x.length})}return gr.map(function(z){return z[0]})}
+  function prChs(f,PC){var l=[],a=function(c){if(l.indexOf(c)<0) l.push(c)};PC.forEach(function(g){g.forEach(function(z){z[0].forEach(a)})});f.s.forEach(function(o){a(o.c)});return l.sort(function(a,b){return a-b})}
+  function prHtml(A,D,PC,k,L,T,bx,im,land){var f=A.f,W=D.W,H=D.H,ac=PRC.ac,at=function(x,y,w,h){return bx(L(x),T(y),w*k,h*k)},svg=function(cls,x,y,w,h,s){return '<svg class="'+cls+'" viewBox="'+[x,y,w,h].join(' ')+'" style="'+at(x,y,w,h)+'">'+s+'</svg>'},
+      tx=function(x,y,t,z,c,an,cls){return '<text class="'+(cls||'pr-t')+'" x="'+x+'" y="'+y+'" text-anchor="'+(an||'middle')+'" style="font-size:'+z+'px;fill:'+c+'">'+t+'</text>'},g=D.gl,o='',scr=prScr(D);
+    // over the picture of the machine or the camera: a dark edge, a dark top and a reflection
+    var gls=svg('pr-gls',g[0],g[1],g[2]-g[0],g[3]-g[1],'<defs><clipPath id="prSc"><path d="'+scr+'"/></clipPath><linearGradient id="prTp" x2="0" y2="1"><stop stop-color="#05060a" stop-opacity=".88"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/></linearGradient></defs><path d="'+scr+'" fill="none" stroke="#000" stroke-width="7" opacity=".35" clip-path="url(#prSc)"/><path d="'+scr+'" fill="none" stroke="'+ac+'" opacity=".5"/><g clip-path="url(#prSc)"><rect x="'+g[0]+'" y="'+g[1]+'" width="'+(g[2]-g[0])+'" height="44" fill="url(#prTp)"/><path d="M'+(g[0]+(g[2]-g[0])*.52)+' '+g[1]+'h70l-150 '+(g[3]-g[1])+'h-70z" fill="#fff" opacity=".035"/></g>');
+    // words, icons and the logo. pr-ms: words on a curve lose what does not fit, so they are measured on this straight line
+    o+='<text class="pr-n pr-ms" visibility="hidden"></text>';
+    PC.forEach(function(gr,n){var c=D.stk[n],R=D.Rn,P=function(a){a*=Math.PI/180;return (c[0]+R*Math.cos(a)).toFixed(1)+' '+(c[1]+R*Math.sin(a)).toFixed(1)};
+      prRows(gr).forEach(function(r,j){var a=j?[272,346]:[194,268];o+='<path id="prA'+n+j+'" fill="none" d="M'+P(a[0])+'A'+R+' '+R+' 0 0 1 '+P(a[1])+'"/><text class="pr-n" text-anchor="middle" style="fill:'+ac+'"><textPath class="pr-ft" data-z="'+D.nf+'" data-mx="'+(R*Math.PI*65/180).toFixed(1)+'" href="#prA'+n+j+'" startOffset="'+(j?'52.7%':'47.3%')+'">'+camEsc(r.map(function(c){return tagOf(c)+' '+prNm(c)}).join(' + '))+'</textPath></text>'})});
+    o+=tx(D.el[0],D.el[1],'EMERGENCY STOP',D.el[2],PRC.ink);D.lp.forEach(function(q,i){o+=tx(q[0],q[1]+16.5,PRL[i][0],9,PRC.ink)});
+    D.ky.forEach(function(q){o+='<g class="pr-ky" data-key="'+q[0]+'" transform="translate('+q[1]+' '+q[2]+')"><circle class="pr-on" r="17.6"/><g transform="scale(.952) translate(-12 -12)">'+PRI[q[0]]+'</g></g>'+tx(q[1],q[2]+34,q[3],D.kf,PRC.ink)});
+    var lw=D.lo[2],lh=lw*.412,z=lw*.88/1578;o+='<g transform="translate('+(D.lo[0]-lw/2)+' '+(D.lo[1]-lh/2)+')"><defs><linearGradient id="prPl" x2="0" y2="1"><stop stop-color="#26272b"/><stop offset="1" stop-color="#111215"/></linearGradient></defs><rect x="-1.5" y="-1.5" width="'+(lw+3)+'" height="'+(lh+3)+'" rx="7" fill="#fff" opacity=".28"/><rect y="-.5" width="'+lw+'" height="'+(lh+.5)+'" rx="6" fill="#0b0c0e"/><rect x="1" y=".5" width="'+(lw-2)+'" height="'+(lh-1.5)+'" rx="5" fill="url(#prPl)"/><g transform="translate('+(lw*.06-107*z)+' '+(lh*.665-520*z)+') scale('+z+')">'+PRLOGO+'</g><text class="pr-t" x="'+lw*.06+'" y="'+lh*.9+'" textLength="'+lw*.88+'" lengthAdjust="spacingAndGlyphs" style="font-size:'+lw*.083+'px;fill:#e6e7ea">EXCAVATOR CONTROL SYSTEM</text></g>';
+    var s=svg('pr-tx',0,0,W,H,o)+PRL.map(function(q,i){return '<i class="pr-lp" data-l="'+q[0]+'" style="--c:'+q[1]+';'+at(D.lp[i][0]-10,D.lp[i][1]-3.2,20,6.4)+'"></i>'}).join('');
+    // power of every port in use, on the screen: glowing bars, up = forward, down = back. Nothing of it is there at rest (Azim: "background power meter transparent & hanya muncul bila suis ditolak")
+    var l=prChs(f,PC),n=Math.max(3,Math.ceil(l.length/2)),N=land?12:10,bh=land?70:52,sh=bh/N,bw=land?17:11;
+    l.forEach(function(c,i){var wi=D.wi[i<n?0:1],w=wi[2]/n,x=wi[0]+w*(i%n),y=wi[1],by=y+(land?28:8),bx0=land?x+(w-Math.min(bw,w-4))/2:x+Math.min(7,w*.12),b=Math.min(bw,w-4),p='',nm=n>3?'':camEsc(prNm(c)),nf=land?10.5:11,fx=' data-z="'+nf+'" data-mx="'+(land?w:w-7-b-4)+'"',cx=x+w/2,tz=n>3?Math.min(12,w*.62):12;for(var j=0;j<N;j++) p+='<rect x="'+bx0+'" y="'+(by+j*sh+.7)+'" width="'+b+'" height="'+(sh-1.4)+'" rx="1.2"/>';
+      s+=svg('pr-pc',x-6,y-4,w+12,wi[3]+8,'<clipPath id="prP'+c+'">'+p+'</clipPath><g fill="#07080a" opacity=".42">'+p+'</g><rect class="pr-pg" x="'+(bx0-2)+'" width="'+(b+4)+'" y="'+(by+bh/2)+'" height="0" rx="3" fill="'+ac+'" opacity=".22"/><g clip-path="url(#prP'+c+')"><rect class="pr-pb" x="'+bx0+'" width="'+b+'" y="'+(by+bh/2)+'" height="0" fill="url(#prPg)"/></g><path d="M'+(bx0-3)+' '+(by+bh/2)+'h'+(b+6)+'" stroke="#fff" stroke-width="1.2" opacity=".85"/>'+
+        (land?tx(cx,y+19,'0',n>3?tz:16,'#fff','middle','pr-n pr-v')+tx(cx,y+110,tagOf(c),tz,ac,'middle','pr-n')+tx(cx,y+122,nm,nf,PRC.w).replace('<text class="','<text'+fx+' class="pr-ft '):tx(bx0+b+(n>3?2:5),y+19,tagOf(c),tz,ac,'start','pr-n')+tx(bx0+b+5,y+33,nm,nf,PRC.w,'start').replace('<text class="','<text'+fx+' class="pr-ft ')+tx(bx0+b+(n>3?2:5),y+54,'0',n>3?tz:17,'#fff','start','pr-n pr-v'))).replace('<svg','<svg data-c="'+c+'" data-y="'+(by+bh/2)+'" data-h="'+bh/2+'"')});
+    s+='<svg width="0" height="0"><linearGradient id="prPg" x2="0" y2="1"><stop stop-color="'+PRC.hi+'"/><stop offset=".5" stop-color="'+ac+'"/><stop offset="1" stop-color="'+ac+'"/></linearGradient></svg>'+svg('pr-hu',0,D.hu[1]-20,W,40,'<g></g>')+svg('pr-tm',D.st[0]-90,D.st[1]-18,180,46,'<text class="pr-t" text-anchor="middle"></text>');
+    // the sliders: the lit part of the slot, the grip, and above it what it drives or, while it is pushed, its power
+    D.lv.forEach(function(c,i){s+='<i class="pr-fl" data-i="'+i+'" style="'+at(c[0]-4.5,c[1],9,0)+';border-radius:'+4.5*k+'px"></i>'+im('grip',L(c[0]-40),T(c[1]-40),80*k,80*k,'cab-v'+i)+'<div class="pr-sl" data-i="'+i+'" style="'+at(c[0]-D.lw/2,D.sl-9,D.lw,18)+';font-size:'+12.4*k+'px"><span><i style="--c:'+cabCol(f.s[i].c)+'">'+tagOf(f.s[i].c)+'</i><u>'+camEsc(prNm(f.s[i].c))+'</u></span><b></b></div>'});
+    // the sticks
+    D.stk.forEach(function(c,i){var R=D.Ri,p=function(n,h,cl,x){return im(n,L(c[0]-h),T(c[1]-h),2*h*k,2*h*k,cl+(x?'" data-f="'+x:''))};s+=p('beam',R,'cab-g'+i);[[.12,.64],[.34,.57],[.56,.51],[.78,.455]].forEach(function(q){s+=p('boot',R*q[1]*1.25,'cab-k'+i,q[0])});s+=p('cap',R*.43*1.9,'cab-k'+i,1)});
+    return ['<div class="cab-mach">'+im('still-'+(land?'l':'p'),L(g[0]),T(g[1]),(g[2]-g[0])*k,(g[3]-g[1])*k)+'</div>',gls,s]}
+  // how long the hub is connected, whatever page is open
+  var PRT={on:false,at:0};function prTick(){var on=!!S.connected&&!hubMsg;if(on!==PRT.on){PRT.on=on;PRT.at=performance.now()}}
+  // one frame, 30 times a second: the light in the slots, the meters, the lamps and the words. The sticks and grips themselves move in cabFrame
+  function prRun(A,D,k,T){var q=function(s){return [].slice.call(A.box.querySelectorAll(s))},pc=q('.pr-pc').map(function(e){return {e:e,c:+e.getAttribute('data-c'),y:+e.getAttribute('data-y'),h:+e.getAttribute('data-h'),b:[].slice.call(e.querySelectorAll('.pr-pb,.pr-pg')),n:e.querySelector('.pr-v'),v:0}}),fl=q('.pr-fl'),sl=q('.pr-sl').map(function(e){return {e:e,b:e.lastChild,v:0}}),lp=q('.pr-lp'),tm=q('.pr-tm text')[0],hu=q('.pr-hu g')[0];
+    var ms=q('.pr-ms')[0],todo=1,face=function(){todo=A.box.offsetWidth?0:1;if(todo) return; // built behind another page: measured when it is seen
+        q('.pr-ft').forEach(function(e){prFit(e,+e.getAttribute('data-z'),+e.getAttribute('data-mx'),function(){if(e.tagName==='text') return e.getComputedTextLength();ms.textContent=e.textContent;ms.style.fontSize=e.style.fontSize;return ms.getComputedTextLength()})});ms.textContent='';
+        sl.forEach(function(o){var u=$('u',o.e),i=$('i',o.e);if(u) prFit(u,12.4*k,(D.lw-2)*k-i.offsetWidth-4*k,function(){return u.offsetWidth})})};face();
+    // the letters may come a moment after the board: then all words are measured again
+    if(document.fonts&&document.fonts.load) Promise.all(['600','700'].map(function(w){return document.fonts.load(w+' 12px "Barlow Condensed"')})).then(function(){if(CAB===A) face()},function(){});
+    return {face:face,run:function(t,now){if(todo) face();var V=function(c){return Math.max(-100,Math.min(100,Math.round(t[c]||0)))};
+      pc.forEach(function(p){var v=V(p.c);if(v===p.v) return;p.v=v;cabCls(p.e,'on',v);if(!v) return;var h=p.h*Math.abs(v)/100;p.b.forEach(function(b){b.setAttribute('y',v>0?p.y-h:p.y);b.setAttribute('height',h)});p.n.textContent=Math.abs(v)});
+      A.vl.forEach(function(s,i){var h=s.c*D.lh/2;if(s.h1!==h){s.h1=h;fl[i].style.top=T(D.lv[i][1]+Math.min(0,-h)-(h?3:0))+'px';fl[i].style.height=(h?Math.abs(h)+6:0)*k+'px'}
+        var o=sl[i],v=V(A.f.s[i].c);if(o.v!==v){o.v=v;cabCls(o.e,'on',v);if(v) o.b.innerHTML='<svg viewBox="-8 -8 16 16"><path transform="rotate('+(v>0?0:180)+')" d="M0 -6L6.2 5.2H-6.2z"/></svg>'+Math.abs(v)}});
+      if(A.prAt&&now-A.prAt<240) return;A.prAt=now;prTick();var warn=prHub(A,D,hu),on=[PRT.on&&!S.estop&&!warn[1],warn[0],!!S.estop||warn[1]];lp.forEach(function(e,i){cabCls(e,'on',on[i])});
+      var s=Math.floor((now-PRT.at)/1000),c=Math.floor(s/60)+':'+('0'+s%60).slice(-2),x=PRT.on?c:'';if(tm._t===x) return;tm._t=x;var X=D.st[0],Y=D.st[1];
+      if(D.st[2]){tm.style.fill=PRC.ink;tm.innerHTML='<tspan x="'+X+'" y="'+Y+'" style="font-size:9.5px">'+(x?'CONNECTED':'NOT')+'</tspan><tspan x="'+X+'" dy="'+(x?19:13)+'" style="font-size:'+(x?20:9.5)+'px">'+(x||'CONNECTED')+'</tspan>'}else{tm.setAttribute('x',X);tm.setAttribute('y',Y);tm.style.cssText='font-size:12px;fill:#e9e6df';tm.textContent=x?'Connected '+x:'Not connected'}}}}
+  // one lamp for each hub (Azim: "No.3"; green as READY when it is connected, for yellow on yellow told nothing), the signal and battery that a hub tells, the phone's battery; words only when something needs the eye. The real hub button of the
+  // top bar lies unseen over it and is where everything is read from. Answers [a weak link or a low battery, a lost hub]
+  function prHub(A,D,g){var pl=$('#v2Pill');if(!pl) return [false,false];var land=A.mode==='land',hs=[].map.call(pl.querySelectorAll('.pring'),function(e){return e.getAttribute('data-st')||'off'}),st=pl.getAttribute('data-st'),B=function(c){var e=pl.querySelector(c);return e&&!e.hidden&&e.querySelector('b')?e.querySelector('b').textContent:''},bt=B('.pbat'),hb=B('.phbat'),hl=!!hb&&!!pl.querySelector('.phbat.low'),bl=!!bt&&!!pl.querySelector('.pbat.low:not(.pdbat):not(.phbat)'),wd='',bad=false,lost=false,sg=-1;
+    hs.forEach(function(s,i){if(s==='lost'&&!lost){lost=true;wd=hs.length>1?'Hub '+(i+1)+' lost':'Hub lost';bad=true}});if(!wd&&(st!=='on'||pl.getAttribute('data-lock')==='1')) wd=pl.querySelector('.ptx').textContent;
+    if(st==='on') linkSlots().forEach(function(s,h){var d=LG&&lgInf(h);if(d&&d.rssi!=null){var v=d.rssi>=-65?3:d.rssi>=-80?2:1;sg=sg<0?v:Math.min(sg,v)}});if(sg===1&&!wd){wd='Weak signal';bad=true}
+    var ans=[sg===1||hl||bl,lost],key=[hs.join(),wd,bt,hb,hl,bl,sg].join('|');if(A.prH===key) return ans;A.prH=key;
+    var ink=land?PRC.w:PRC.ink,red=land?'#ff5a4a':'#7a0c05',am=PRC.ac,o='',x=0,t=function(x,y,w,z,c,a,f){return '<text class="'+(f||'pr-n')+'" x="'+x+'" y="'+y+'" text-anchor="'+(a||'start')+'" style="font-size:'+z+'px;fill:'+c+';letter-spacing:.01em">'+camEsc(w)+'</text>'};
+    hs.forEach(function(s,i){var c=s==='on'?PRL[0][1]:s==='busy'?PRL[1][1]:s==='lost'?'#ff3b30':'#6b6d73',on=s==='on'||s==='lost';o+='<g transform="translate('+x+' 0)">'+(on?'<rect x="-2.5" y="-13" width="33" height="16" rx="7" fill="'+c+'" opacity=".16"/><rect x="-1" y="-11.500" width="30" height="13" rx="5.500" fill="'+c+'" opacity=".28"/>':'')+'<rect y="-10.500" width="28" height="11" rx="4.500" fill="#0a0a0b" stroke="#fff" stroke-opacity=".28"/>'+(on?'<rect x="1.500" y="-9" width="25" height="8" rx="4" fill="'+c+'" opacity=".45"/>':'')+'<rect x="3" y="-7.500" width="22" height="5" rx="2.500" fill="'+c+'" opacity="'+(on?1:s==='busy'?.6:.35)+'"/>'+t(14,10.6,hs.length>1?'HUB '+(i+1):'HUB',9.5,ink,'middle','pr-t')+'</g>';x+=33});if(hs.length) x+=3;
+    if(sg>0){[5,8.5,12].forEach(function(h,i){o+='<rect x="'+(x+i*4.6)+'" y="'+(6-h)+'" width="3.200" height="'+h+'" rx=".8" fill="'+(i<sg?(sg===1?red:land?am:ink):ink)+'" opacity="'+(i<sg?1:.25)+'"/>'});x+=20}
+    if(hb){var c=hl?red:ink;o+='<rect x="'+x+'" y="-5" width="17" height="10" rx="2" fill="none" stroke="'+c+'" stroke-width="1.500"/><rect x="'+(x+17.8)+'" y="-2" width="1.800" height="4" fill="'+c+'"/><rect x="'+(x+2)+'" y="-3" width="'+Math.max(2,13*parseInt(hb,10)/100)+'" height="6" fill="'+c+'"/>'+t(x+23,5,hb,13.5,c);x+=54}
+    if(wd){o+=t(x+1,4.8,wd,13.5,bad?red:ink);x+=cabTw(wd,13.5)*1.04+9}
+    if(bt){var b=bl?red:ink;x+=2;o+='<path d="M'+x+' -7v14" stroke="'+ink+'" opacity=".35"/>';x+=8;o+='<rect x="'+x+'" y="-7" width="8.500" height="14" rx="1.800" fill="none" stroke="'+b+'" stroke-width="1.400"/><path d="M'+(x+3)+' 4.600h2.500" stroke="'+b+'" stroke-width="1.200"/>'+t(x+13,4.8,bt,13.5,b);x+=38}
+    var z=Math.min(1,D.hu[2]/Math.max(1,x));g.setAttribute('transform',land?'translate('+D.hu[0]+' '+D.hu[1]+') scale('+z+')':'translate('+(D.hu[0]-x*z/2)+' '+D.hu[1]+') scale('+z+')');g.innerHTML=o;return ans}
+
+  // ---- its excavator: the same machine as the cab's with more detail (rails, plates, glass, black bucket), weathered paint, and no floor: it stands in the landscape of the picture
+  var X3PZ=function(s,l){l.forEach(function(q){if(s.indexOf(q[0])<0) throw new Error('3D shader part: '+q[0].slice(0,40));s=s.replace(q[0],function(){return q[1]})});return s};
+  var X3FSP=function(){return X3PZ(X3FS,[
+      ['return mix(vec3(.07,.075,.08),vec3(.34,.40,.48),smoothstep(.3,.95,h))+vec3(.34,.38,.42)*exp(-abs(r.z-.08)*7.);}\n','return mix(vec3(.075,.052,.036),vec3(.24,.30,.38),smoothstep(.42,.95,h))+vec3(.62,.42,.25)*exp(-abs(r.z-.06)*6.);}\nuniform highp sampler3D Z;\n'],
+      ['ks=sh(w,n);vec3 r=reflect(-v,n);float nv=max(dot(n,v),.03),fr=pow(1.-nv,5.);vec3 dn=fwidth(n);','ks=sh(w,n),nv=max(dot(n,v),.03);vec3 r=reflect(-v,n),dn=fwidth(n);'+
+        // soft stains, dust that settles low, grime in the corners, bare metal at worn edges
+        'float wr=0.;if(m<6||m==9){vec3 sp=lp+vec3(float(m)*3.1);vec4 z1=texture(Z,sp*.055),z2=texture(Z,sp*.17+.31),z3=texture(Z,sp*vec3(.95,.95,.11)),z4=texture(Z,sp*.62);float n1=z1.r*.55+z2.r*.45,n2=z4.g;if(m==0){n=normalize(n+(z2.gba-.5)*.075+(z4.rba-.5)*.035);r=reflect(-v,n);nv=max(dot(n,v),.03);}float cu=length(dn)/(length(fwidth(w))+1e-5);'+
+        'float low=m==5?.30:smoothstep(2.1,.15,w.z+(n1-.5)*1.3);float du=clamp(low*(.35+.75*n1)*(.55+.6*n2)+(m==0?.16*smoothstep(.52,.75,n1)+.20*smoothstep(.62,.8,z3.r)*step(abs(n.z),.5):.05),0.,.85);float gr=smoothstep(.95,.35,ao)*(.45+.75*n2);'+
+        'if(m==0||m==9){al*=mix(.86,1.08,n1);al=mix(al,al*vec3(.30,.24,.26),clamp(gr*.75,0.,.8));du*=.62;ro+=.12*n2;wr=smoothstep(9.,26.,cu)*smoothstep(.50,.66,z4.r*.6+z2.b*.4);al=mix(al,vec3(.30,.27,.24),wr*.8);me=mix(me,.8,wr*.7);ro=mix(ro,.42,wr);}'+
+        'al=mix(al,vec3(.120,.088,.058),du*.55);ro=mix(clamp(ro+(n2-.5)*.18,.08,1.),.88,du);me*=1.-du*.8;ct*=(1.-du)*(1.-wr);}float fr=pow(1.-nv,5.);'],
+      ['c*=lit*.86;','c*=lit*(m==0?.70:.86);'],['if(fd>0.) c*=max(0.,1.+w.z*.42)*fd;o=vec4(c,1.);}','if(m==6){float aa=clamp(.16+.55*fr+dot(c,vec3(.12)),0.,.85);o=vec4(c*.42,aa);}else o=vec4(c,1.);}']])},
+    X3FFP=function(){return X3PZ(X3FF,[['o=vec4(pow(bg,vec3(.4545)),1.);return;','o=vec4(0.);return;'],['o=vec4(pow(k,vec3(.4545)),mix(1.,1.-ps,f));}','float ca=mix(.80,0.,smoothstep(0.,.75,length(c)));float al=max(ca,(1.-s)*.62*exp(-r*r*.02));vec3 gl=tc*t*.55*s+vec3(1.,.70,.10)*rb*.8;o=vec4(gl,al);}']])};
+  // paint, dark steel, black, steel, chrome, rubber, glass, lamp, beacon, black paint of the bucket
+  var X3TP=[.88,.40,.010,.36, 0,.42,0,0, .026,.026,.027,.52, 0,.10,0,0, .008,.008,.009,.7, 0,0,0,0, .32,.33,.35,.32, 1,0,0,0, .85,.86,.88,.14, 1,0,0,0, .050,.047,.044,.55, .75,0,0,0, .015,.03,.045,.06, 0,1,0,0, 1,.93,.75,.2, 0,0,2.2,0, 1,.16,.02,.3, 0,0,1.3,0, .034,.035,.038,.40, .15,.35,0,0];
+  // a small block of noise that the stains are read from
+  function x3Noise(g){var n=32,b=new Uint8Array(n*n*n*4),s=7,i,t=g.createTexture();for(i=0;i<b.length;i++){s=(s*16807)%2147483647;b[i]=s>>8&255}g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_3D,t);g.texImage3D(g.TEXTURE_3D,0,g.RGBA8,n,n,n,0,g.RGBA,g.UNSIGNED_BYTE,b);g.generateMipmap(g.TEXTURE_3D);g.texParameteri(g.TEXTURE_3D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_3D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.activeTexture(g.TEXTURE0)}
   /* ---------- build 382 (Azim picked sketches 5 and 6 of mk6-lakaran-setara-mocpilot) ----------
      Step by step: a paused program gets a Step button beside Go on. Step runs up to the next block and pauses again with the motors at 0; a panel says what was
      just done, what comes next, what each motor does and what the sensors and variables hold. R.sb = {n blocks that may still begin, nx the block that waits};
@@ -13211,6 +13320,7 @@ return API;
       var da=(rs==='on'?Math.round(mx):0)+' 100',a=r.querySelector('.ra');if(a._da!==da){a._da=da;a.setAttribute('stroke-dasharray',da)}});
   }
   function v2Paint(){
+    prTick(); // the clock of the Pro yellow board
     var busy=S.connected&&hubMsg==='Pairing…', real=RH();
     var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
     var st=!S.connected?'off':busy?'busy':'on';
@@ -15594,6 +15704,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:386,items:[["new","Pro yellow: one more look for the Drive board, in Model settings, Board look. Yellow metal with two long sliders, 3D joysticks, the MK6 logo, a lamp for each hub, and keys for Lock, Record, Camera and Programs. Cards and the yellow cab stay as they are."],["new","Pro yellow: a more detailed 3D excavator with a black bucket stands in a work site and moves with your controls. The power meter lies on the picture without a background, and only the ports that you push are shown."]]},
     {b:385,items:[["better","Yellow cab: no green or silver ring around the camera button and the hub panel. The camera picture fills its screen up to the dark frame, with no pale edge."],["fix","The app starts again with the ready-made boards 4x4 truck and Sports car, and with any board that has a speed display and manual or auto gears on one channel."],["fix","Yellow cab: a slider that you hold no longer jumps, for a moment even to full reverse, when the words of the hub panel change."],["new","Yellow cab: the excavator on the screen is a 3D model that moves with your controls. The tracks run on their own, the body swings all the way round, and the boom, arm, bucket and their cylinders turn on their pins. It shows what is sent to the motors, not where the real model stands; the round button in the corner of the screen puts it back. E-Stop and a lost hub stop it at once. A phone that is too slow for it keeps the still picture."]]},
     {b:384,items:[["new","Second phone, in Drive tools: a friend\u2019s phone scans your code and drives the controls that you choose, such as the arm and the scoop, while you drive the rest. Both phones on the same Wi-Fi. E-Stop on either phone stops everything, and if the link is lost its motors stop."],["fix","Yellow cab: a joystick with a 3D look works in the cab again. It took no finger there; with the card look it did. The double joystick and E-Stop are put right in the same way."],["fix","Joystick settings: a Car drives as a Car after Save. Until the app was started again it drove like a Tank, and its second motor stood still."],["better","Yellow cab: the hub panel and the camera button are see-through, so the machine or the camera picture shows behind them."]]},
     {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},

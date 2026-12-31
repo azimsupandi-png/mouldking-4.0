@@ -1,48 +1,23 @@
 {
- "build": 385,
+ "build": 386,
  "items": [
   {
-   "news": "Yellow cab: no green or silver ring around the camera button and the hub panel",
-   "yes": "Dec 31: \"Buang cincin hijau & silver\", with his photo of the camera picture in the yellow cab"
+   "news": "Pro yellow: one more look for the Drive board",
+   "yes": "Dec 31: \"bina gaya kuning, balance kan ruang slider bahagian atas & bawah\", \"Guna logo mk6\", then after the pictures: \"Betulkan 1&2, buang perkataan e-stop putih. Ada bnyk ruang kosong di sebelah joystick, buat sesuatu supaya slider boleh dipanjangkan ke bawah\" and \"Pastikan balance & sesuai\""
   },
   {
-   "news": "The app starts again with the ready-made boards 4x4 truck and Sports car",
-   "yes": "Found by Claude, a fault of 384; Azim was told on Dec 31 not to use the two boards until 385 has the fix",
-   "bug": "384-start"
-  },
-  {
-   "news": "Yellow cab: a slider that you hold no longer jumps",
-   "yes": "Found by Claude in the build that Azim has, not by him; a fault that can turn a motor the wrong way",
-   "bug": "384-slide"
-  },
-  {
-   "news": "Yellow cab: the excavator on the screen is a 3D model that m",
-   "yes": "Dec 31: \"Adakah awak boleh buat full animasi 3d excavator? Contoh track berpusing, body swing kiri kanan, etc.\", then after the video: \"Betulkan animasi excavator, saya lihat ada kecacatan pada penyambung cylinder yg menghubungkan bucket. ... kemudian terbitkan 385\""
+   "news": "Pro yellow: a more detailed 3D excavator",
+   "yes": "Dec 31: \"No.3, excavator 3d buatkan lebih detail\" and \"Bucket warna hitam, background power meter transparent & hanya muncul bila suis ditolak\""
   }
  ],
  "looks": [
   {
-   "news": "Yellow cab: no green or silver ring around the camera button and the hub panel",
-   "why": "Only the build number on Settings > Help & about, 384 now 385; a larger difference still counts",
+   "news": "Pro yellow: one more look for the Drive board",
+   "why": "Only the build number on Settings > Help & about, 385 now 386; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
-  },
-  {
-   "news": "Yellow cab: no green or silver ring around the camera button and the hub panel",
-   "why": "The outlines of the hub panel and the camera button are gone; nothing else in the cab differs, and what a finger finds may not differ",
-   "match": "^LOOK \\| cab( locked| locked, E-Stop on| open again)? \\|"
-  },
-  {
-   "news": "Yellow cab: the excavator on the screen is a 3D model that m",
-   "why": "The still picture on the cab's screen, which these computers show, is taken from the new model at rest: boom a little higher, steel linkage at the bucket. The model itself has its own tests (t_b385_exc*)",
-   "match": "^LOOK \\| cab( locked| locked, E-Stop on| open again)? \\|"
   }
  ],
- "retired": [
-  {
-   "match": "test t_b384_glass$",
-   "yes": "Dec 31: \"Buang cincin hijau & silver\", with his photo of the camera picture in the yellow cab; the test asked for the outlines, now it asks that they are gone; the rest of it still holds"
-  }
- ],
+ "retired": [],
  "not_checked": [
   "Gambar kamera sehingga ke bingkai pada OPPO dan Redmi sebenar",
   "Rasa kereta dengan motor sebenar: berapa lama model memecut dan berhenti",
@@ -57,12 +32,8 @@
   "Joystick 3D dalam kabin kuning dengan jari dan motor sebenar",
   "Panel lut sinar di atas gambar kamera sebenar di luar rumah",
   "Jengkaut 3D pada telefon sebenar: kelancaran, haba dan bateri. Komputer ujian tiada cip grafik",
-  "Arah dan laju jengkaut 3D berbanding model sebenar"
- ],
- "css_dropped": [
-  {
-   "class": "cab-plt",
-   "why": "The outline of the hub panel in the yellow cab, which he asked to remove; the part itself is gone too"
-  }
+  "Arah dan laju jengkaut 3D berbanding model sebenar",
+  "Pro yellow pada telefon sebenar: kelancaran jengkaut yang lebih terperinci, haba dan bateri",
+  "Slider panjang Pro yellow dengan ibu jari dan motor sebenar, dan lubang kamera OPPO di tepinya"
  ]
 }

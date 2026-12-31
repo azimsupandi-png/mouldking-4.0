@@ -1614,7 +1614,7 @@ async def t_b385_rings(b):
 # The computers that test have no graphics chip, and then the app keeps its still picture. So the tests ask for the model: nd counts the drawings without making them, force makes them
 # his board: the left stick is both tracks, the right one boom + arm and bucket, both sliders the swing
 AZ385 = [{'k': 's', 'c': 4, 'w': 1, 'v': True, 'g': [0, 0, 7, 20]}, {'k': 'j', 'c': 0, 'd': 1, 'c2': -1, 'vh': 'tank', 'm': 'tank', 'w': 1, 'g': [7, 0, 17, 20]}, {'k': 'j', 'c': 2, 'c2': 5, 'd': 3, 'vh': 'car', 'm': 'axis', 'w': 1, 'g': [24, 0, 17, 20]}, {'k': 's', 'c': 4, 'w': 1, 'v': True, 'g': [41, 0, 7, 20]}]
-MESH385 = """()=>new Promise((ok,no)=>{var s=document.createElement('script');s.src='vendor/exc3d.js';s.onerror=no;s.onload=()=>{var d=window.MK6EXC;window.MK6EXC=null;var b=atob(d.b),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i);var v=new DataView(u.buffer),V={};
+MESH385 = """(src)=>new Promise((ok,no)=>{var s=document.createElement('script');s.src=src||'vendor/exc3d.js';s.onerror=no;s.onload=()=>{var d=window.MK6EXC;window.MK6EXC=null;var b=atob(d.b),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i);var v=new DataView(u.buffer),V={};
   Object.keys(d.p).forEach(n=>{var p=d.p[n],o=[];for(var i=p.v;i<p.v+p.n;i++) o.push([0,2,4].map(k=>v.getInt16(i*12+k,true)/32767*p.s));V[n]=o});
   // the middle of the pin nearest to a point: its outermost cap on the near side
   var pin=(n,x,z)=>{var q=V[n].filter(p=>Math.hypot(p[0]-x,p[2]-z)<(n==='cC'?.12:.17));if(!q.length) return null;var m=Math.min(...q.map(p=>p[1]));q=q.filter(p=>p[1]<m+.004);var a=q.map(p=>p[0]),c=q.map(p=>p[2]);return [(Math.min(...a)+Math.max(...a))/2,(Math.min(...c)+Math.max(...c))/2]},J=__x3.J,off=(n,p)=>{var c=pin(n,p[0],p[1]);return c?+Math.hypot(c[0]-p[0],c[1]-p[1]).toFixed(4):9},mx=n=>Math.max(...V[n].map(p=>p[0]));
@@ -1702,6 +1702,113 @@ async def t_bug384_start(b):
             if not bd: continue
             r = await start385(pg, bd); check('384 the app starts with the ready board %s (%dx%d)' % (nm, w, h), not r, r)
         await ctx.close()
+# ---- build 386 ("bina gaya kuning", "background power meter transparent & hanya muncul bila suis ditolak", "balance kan ruang slider bahagian atas & bawah", "Guna logo mk6"): Pro yellow, one more look ----
+PRO386 = "(()=>{var on=[...document.querySelectorAll('.pr-pc')].filter(e=>+getComputedStyle(e).opacity>.02).map(e=>[[...e.querySelectorAll('text')].map(t=>t.textContent).filter(t=>/^[A-F]\\d?$/.test(t))[0],+e.querySelector('.pr-v').textContent]);return on})()"
+async def pro386(b, w, h, font=0, anim='on'):
+    import math
+    ctx, pg, touch = await opened376(b, w, h, cab='p', font=font, anim=anim); at = ' (%dx%d)' % (w, h); M = lambda s: pg.evaluate(MID376 + '(' + json.dumps(s) + ')')
+    check('386 Pro yellow is on Drive' + at, await pg.evaluate("!!document.querySelector('.cab-x')&&document.documentElement.classList.contains('cab-pro')")); check('386 at rest nothing of the power meter is on the screen' + at, await pg.evaluate(PRO386) == [])
+    L, R, S0, S1, ES = await M('.cab-p0'), await M('.cab-p1'), await M('.cab-s0 .bdv'), await M('.cab-s1 .bdv'), await M('.cab-e .dw-es')
+    for n, c, dx, dy, ch, sg in (('A', S0, 0, -40, 0, 1), ('B', S1, 0, 40, 1, -1), ('C', L, 0, -30, 2, 1), ('F', L, 30, 0, 5, 1), ('D', R, 0, 30, 3, -1), ('E', R, -30, 0, 4, -1)):
+        await touch('touchStart', {1: c[:2]}); await touch('touchMove', {1: (c[0] + dx, c[1] + dy)}, 420); o = await pg.evaluate(OUT376); m = await pg.evaluate(PRO386)
+        check('386 %s moves only its own port%s' % (n, at), sum(1 for v in o if v) == 1 and o[ch] * sg > 5, o); check('386 the meter shows only %s, with its figure%s' % (n, at), m == [[n, abs(o[ch])]], [m, o]); await touch('touchEnd', wait=700); check('386 %s let go: 0, and the meter is gone%s' % (n, at), not any(await pg.evaluate(OUT376)) and await pg.evaluate(PRO386) == [])
+    K = "(i=>{var q=[...document.querySelectorAll('.cab-x>img.cab-k'+i)],h=q.pop().getBoundingClientRect(),l=__x3.cab(),D=l.D,c=D.stk[i],x=document.querySelector('.cab-x').getBoundingClientRect(),X=x.left+(l.w-D.W*l.k)/2+c[0]*l.k,Y=x.top+(l.mode==='land'?(l.h-D.H*l.k)/2:0)+c[1]*l.k;return [(h.left+h.width/2-X)/l.k/D.Ri,(h.top+h.height/2-Y)/l.k/D.Ri]})"
+    for i, c in ((0, L), (1, R)):
+        p = await pg.evaluate(K + '(%d)' % i); check('386 stick %d rests in the middle of its base%s' % (i, at), abs(p[0]) < .012 and abs(p[1]) < .012, p)
+        for a in range(0, 360, 45):
+            x, y = math.cos(math.radians(a)), math.sin(math.radians(a)); await touch('touchStart', {1: c[:2]}); await touch('touchMove', {1: (max(2, min(w - 2, c[0] + 200 * x)), max(2, min(h - 2, c[1] + 200 * y)))}, 90); p = await pg.evaluate(K + '(%d)' % i); await touch('touchEnd', wait=30)
+            check('386 stick %d stays in its ring at %d degrees%s' % (i, a, at), .2 < math.hypot(*p) <= .535, p)
+    # both sliders: the grip in the middle at rest, in the slot at full power, and as much panel above the slot as below it
+    g = await pg.evaluate("[0,1].map(i=>{var A=__x3.cab(),r=document.querySelector('img.cab-v'+i).getBoundingClientRect(),x=document.querySelector('.cab-x').getBoundingClientRect(),T=x.top+(A.mode==='land'?(A.h-A.D.H*A.k)/2:0);return (r.top+r.height/2-T)/A.k-A.D.lv[i][1]})"); check('386 the grips rest in the middle of their slots' + at, all(abs(v) < .3 for v in g), g)
+    await pg.wait_for_timeout(300); await touch('touchStart', {1: S0[:2]}); await touch('touchMove', {1: (S0[0], S0[1] - 20)}); await touch('touchStart', {1: (S0[0], S0[1] - 20), 2: R[:2]}); await touch('touchMove', {1: (S0[0], S0[1] - 45), 2: (R[0] + 20, R[1] - 25)}); o = await pg.evaluate(OUT376); check('386 a slider and a stick at the same time' + at, o[0] > 25 and o[3] > 5 and o[4] > 5 and not o[1] and not o[2] and not o[5], o)
+    await pg.evaluate("document.querySelector('.cab-e .dw-es').click()"); await pg.wait_for_timeout(500); check('386 E-Stop: every port at 0, the button says so and ALARM is lit' + at, await pg.evaluate("__t.S.estop&&" + OUT376 + ".every(v=>!v)&&document.querySelector('.cab-est').textContent==='RELEASE'&&[...document.querySelectorAll('.pr-lp')].map(e=>+e.classList.contains('on')).join('')==='001'")); await touch('touchEnd')
+    bn = await M('#esBanner'); check('386 the E-Stop note lies on the screen, clear of the controls' + at, bn[2] > 60 and all(abs(bn[0] - c[0]) > (bn[2] + c[2]) / 2 - 24 or abs(bn[1] - c[1]) > (bn[3] + c[3]) / 2 - 24 for c in (L, R, S0, S1, ES)), [bn, L, ES]); await touch('touchStart', {1: ES[:2]}); await touch('touchEnd', wait=500); check('386 a tap on the red button releases it, READY is lit' + at, await pg.evaluate("!__t.S.estop&&[...document.querySelectorAll('.pr-lp')].map(e=>+e.classList.contains('on')).join('')==='100'"))
+    r = await pg.evaluate("""l=>{var o=[],B=[];(l?['#dbLock','#dbRec','#dbMore']:['#bdLock','#dRec']).concat('.cab-e .dw-es','#v2Pill','.cab-hot:not(.pr-hot)','.pr-hot','.cab-s0 .bdv','.cab-s1 .bdv').forEach(s=>{var e=document.querySelector(s),q=e.getBoundingClientRect(),t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
+        if(!t||!(e.contains(t)||t===e)) o.push(s+' is covered by '+(t&&(t.id||t.className)));if(q.left<-1||q.right>innerWidth+1||q.top<-1||q.bottom>innerHeight+1&&!/cab-s/.test(s)) o.push(s+' is cut '+[q.left,q.top,q.right,q.bottom].map(Math.round));if(s!=='#v2Pill'&&(q.width<(innerWidth<750&&l?37:43.5)||q.height<43.5)) o.push(s+' is small '+q.width+'x'+q.height);B.push([s,q])});
+        for(var i=0;i<B.length;i++) for(var j=0;j<i;j++){var a=B[i][1],c=B[j][1],x=Math.min(a.right,c.right)-Math.max(a.left,c.left),y=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(x>4&&y>4) o.push(B[i][0]+' lies on '+B[j][0]+' '+Math.round(x)+'x'+Math.round(y))}
+        // each key is drawn under its own touch area
+        var A=__x3.cab();[...document.querySelectorAll('.pr-ky')].forEach(e=>{var n=e.dataset.key,t=document.querySelector({lock:l?'#dbLock':'#bdLock',rec:l?'#dbRec':'#dRec',more:'#dbMore',cam:'.cab-hot:not(.pr-hot)',prog:'.pr-hot'}[n]).getBoundingClientRect(),c=e.querySelector('.pr-on').getBoundingClientRect();if(Math.abs(t.left+t.width/2-c.left-c.width/2)>1.5||Math.abs(t.top+t.height/2-c.top-c.height/2)>1.5) o.push(n+' is drawn beside its touch area')});return o}""", w > h)
+    check('386 every button is reached, none lies on another, each is drawn where it is touched' + at, not r, r); check('386 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b386_pro(b): await pro386(b, 805, 360); await pro386(b, 360, 805)
+async def t_b386_pro2(b): await pro386(b, 873, 393, anim='off'); await pro386(b, 393, 873, anim='off')
+async def t_b386_pro3(b): await pro386(b, 310, 690, 112); await pro386(b, 690, 310, 112)
+async def t_b386_pro4(b): await pro386(b, 413, 924); await pro386(b, 924, 413); await pro386(b, 320, 640, 112)
+
+async def t_b386_words(b):
+    """Names keep to their place, whatever they are; the ports are the board's own; the clock runs from when the hub joined; lost and not connected are said."""
+    LONG = ['Left track motor', 'Right track motor', 'Big boom with a very long name', 'Grab bucket', 'Swing of the cabin', 'Arm extension']
+    for w, h, nm, fs in ((805, 360, LONG, 0), (360, 805, LONG, 0), (310, 690, LONG, 112), (805, 360, NM377, 0), (360, 805, NM377, 0)):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=nm, hubs=(0, 1, 2), font=fs); at = ' (%dx%d, %s)' % (w, h, nm[0]); await pg.evaluate("document.fonts.ready"); await pg.wait_for_timeout(300)
+        bad = await pg.evaluate("[...document.querySelectorAll('.pr-ft')].filter(e=>e.tagName==='text'&&e.getComputedTextLength()>+e.dataset.mx+.6).map(e=>e.textContent).concat([...document.querySelectorAll('.pr-sl')].filter(e=>{var a=e.getBoundingClientRect();return [...e.querySelectorAll('span *')].some(x=>{var r=x.getBoundingClientRect();return r.left<a.left-.5||r.right>a.right+.5})}).map(e=>e.textContent))"); check('386 long names stay inside their place' + at, not bad, bad)
+        # words on a curve: the last letter is drawn, so nothing fell off the end
+        end = await pg.evaluate("[...document.querySelectorAll('textPath')].filter(e=>{var t=e.parentNode,n=t.getNumberOfChars();try{var a=t.getExtentOfChar(0),z=t.getExtentOfChar(n-1);return !(a.width>0&&z.width>0)||e.getComputedTextLength()>1.05*+e.dataset.mx}catch(_){return true}}).map(e=>e.textContent)"); check('386 the names round the sticks are whole' + at, not end, end)
+        t = await pg.evaluate("[...document.querySelectorAll('textPath')].map(e=>e.textContent)")
+        if nm is NM377: check('386 the names of his board are written out' + at, t == ['A1 Left track', 'B1 Right track', 'C1 Boom + F1 Arm', 'D1 Bucket'] and await pg.evaluate("[...document.querySelectorAll('.pr-sl span')].map(e=>e.textContent).join()") == 'E1Swing,E1Swing', t)
+        c = await pg.evaluate("document.querySelector('.pr-tm').textContent"); check('386 the clock runs' + at, 'onnected' in c.lower() and ':' in c, c); hb = await pg.evaluate("document.querySelector('.pr-hu').textContent"); check('386 one lamp for each hub' + at, all('HUB %d' % i in hb for i in (1, 2, 3)), hb)
+        await pg.evaluate("onHubState('error')"); await pg.wait_for_timeout(600); r = await pg.evaluate("[document.querySelector('.pr-tm').textContent.toLowerCase().replace(/\\s/g,''),[...document.querySelectorAll('.pr-lp')].map(e=>+e.classList.contains('on')).join('')]"); check('386 a lost link: not connected, READY is off' + at, r == ['notconnected', '000'], r); check('386 words: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b386_keys(b):
+    """LOCK, RECORD, CAMERA, PROGRAMS and MORE do what they say, and a lit key shows it."""
+    for w, h in ((805, 360), (360, 805)):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, setup=CAM385); at = ' (%dx%d)' % (w, h); lit = lambda n: pg.evaluate("n=>document.querySelector('.pr-ky[data-key='+n+']').classList.contains('on')", n)
+        async def tap(s, wait=350): q = await pg.evaluate(MID376 + '(' + json.dumps(s) + ')'); await touch('touchStart', {1: q[:2]}); await touch('touchEnd', wait=wait)
+        LK, RC = ('#dbLock', '#dbRec') if w > h else ('#bdLock', '#dRec'); await tap(LK); check('386 LOCK is lit' + at, await lit('lock')); S = await pg.evaluate(MID376 + "('.cab-s0 .bdv')"); await touch('touchStart', {1: S[:2]}); await touch('touchMove', {1: (S[0], S[1] - 40)}, 300); o = await pg.evaluate(OUT376); await touch('touchEnd'); check('386 a locked board moves nothing' + at, not any(o), o); await pg.evaluate('scrollTo(0,0)'); await pg.wait_for_timeout(250); await tap(LK); check('386 LOCK is out again' + at, not await lit('lock'))
+        await tap('.cab-hot:not(.pr-hot)'); await pg.evaluate("document.querySelectorAll('.cab-pk button')[1].click()"); await pg.wait_for_function("document.querySelector('.cab-x').classList.contains('cab-live')", timeout=15000); await pg.evaluate("document.querySelector('.cab-pk .cab-ok').click()"); await pg.wait_for_timeout(500)
+        import io
+        from PIL import Image
+        await pg.add_style_tag(content='#toast{visibility:hidden!important}'); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); q = await pg.evaluate("(()=>{var A=__x3.cab(),D=A.D,g=D.gl,X=v=>((A.w-D.W*A.k)/2+v*A.k)*2,Y=v=>((A.mode==='land'?(A.h-D.H*A.k)/2:0)+v*A.k)*2,c=D.stk[0];return [[X((g[0]+g[2])/2),Y((g[1]+g[3])/2)],[X(c[0]+(A.mode==='land'?30:0)),Y(c[1]-(A.mode==='land'?0:0))]]})()"); a, z = [im.getpixel((int(x), int(y))) for x, y in q]
+        pink = lambda p: p[0] - p[1] > 60 and p[2] - p[1] > 60; check('386 the camera picture fills the screen and leaves the sticks free' + at, pink(a) and not pink(z), [a, z])
+        await tap(RC); check('386 RECORD is lit' + at, await lit('rec')); await tap(RC, 500); check('386 RECORD is out again' + at, not await lit('rec')); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(300)
+        await tap('.pr-hot', 700); check('386 PROGRAMS opens the block editor' + at, await pg.evaluate("document.documentElement.classList.contains('pge-open')")); check('386 keys: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b386_even(b):
+    """"Pastikan balance & sesuai", "supaya slider boleh dipanjangkan ke bawah", "Jauhkan slider", "buang perkataan e-stop putih", green hub lamps, the logo in a corner of the screen upright. Measured, not judged: left and right mirror each other, the gaps are even, the slider runs along nearly the whole height sideways and keeps 8 mm from the stick."""
+    for w, h, mm in ((805, 360, 5.15), (873, 393, 5.59), (360, 805, 5.15), (393, 873, 5.59)):  # px to a mm on the OPPO and the Redmi
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, hubs=(0, 1, 2)); at = ' (%dx%d)' % (w, h)
+        d = await pg.evaluate("(()=>{var A=__x3.cab(),D=A.D;return JSON.parse(JSON.stringify({k:A.k,W:D.W,H:D.H,stk:D.stk,lv:D.lv,lh:D.lh,lw:D.lw,Ri:D.Ri,es:D.es,lo:D.lo,gl:D.gl,keys:D.ky.map(q=>q[1])}))})()"); W = d['W']; near = lambda a, c, t=.6: abs(a - c) <= t
+        check('386 left and right mirror each other' + at, near(d['stk'][0][0] + d['stk'][1][0], W) and near(d['lv'][0][0] + d['lv'][1][0], W) and d['lv'][0][1] == d['lv'][1][1] and d['stk'][0][1] == d['stk'][1][1] and near(d['gl'][0] + d['gl'][2], W, 1.1), d)
+        if w > h:
+            check('386 E-Stop mirrors the logo, the keys stand in the middle' + at, near(d['es'][0] + d['lo'][0], W) and near(sum(d['keys']) / 5, W / 2), d); top = d['lv'][0][1] - d['lh'] / 2 - 26; low = d['H'] - (d['lv'][0][1] + d['lh'] / 2 + 16); check('386 even space above and below the sliders, and they run nearly the whole height' + at, near(top, low, 1) and 8 <= top <= 16 and d['lh'] > .8 * d['H'], [top, low])
+            gap = d['stk'][0][0] - d['Ri'] * 1.05 - (d['lv'][0][0] + 8); check('386 at least 8 mm between slider and stick' + at, gap * d['k'] / mm >= 8, gap * d['k'] / mm); a, c = d['lv'][0][0] - d['lw'] / 2, d['stk'][0][0] - 114 - d['lv'][0][0] - d['lw'] / 2; check('386 the slider stands in the middle between the edge and the joystick' + at, near(a, c, 4), [a, c])
+        else: r = await pg.evaluate("(()=>{var A=__x3.cab(),q=A.D.lo;return [(q[0]-q[2]/2)*A.k,(q[0]+q[2]/2)*A.k,(q[1]+q[2]*.206)*A.k]})()"); check("386 upright the logo is in the corner of the screen, clear of the phone's camera hole" + at, r[0] > 10 and r[1] < 155 and r[2] < 60, r)
+        e = await pg.evaluate("[getComputedStyle(document.querySelector('.cab-est b')).opacity,document.querySelector('.cab-e .dw-es').getAttribute('aria-label')||document.querySelector('.cab-e .dw-es').textContent,[...document.querySelectorAll('.pr-tx text')].some(t=>t.textContent==='EMERGENCY STOP')]"); check('386 no white word on the red button; its label under it and its spoken name stay' + at, e[0] == '0' and e[1].strip() and e[2], e)
+        c = await pg.evaluate("[...document.querySelectorAll('.pr-hu g g')].map(g=>g.lastElementChild.previousElementSibling.getAttribute('fill'))"); check('386 the lamps of the hubs are green when they are connected' + at, len(c) == 3 and set(c) == {'#2ee66b'}, c)
+        # the longer way of the grip: the whole power at both ends, 0 in the middle, and finer steps between
+        S = await pg.evaluate(MID376 + "('.cab-s0 .bdv')"); n = d['lh'] / 2 * d['k']; got = []
+        for q in (1, .5, .25, -.5, -1): await touch('touchStart', {1: S[:2]}); await touch('touchMove', {1: (S[0], S[1] - n * q / 2)}); await touch('touchMove', {1: (S[0], S[1] - n * q)}, 250); got.append(await pg.evaluate("(()=>{return +__x3.cab().lv[0].rng.value})()")); await touch('touchEnd', wait=250)
+        check('386 full, half, a quarter and back: the grip is under the finger' + at, all(abs(g - 100 * q) <= 5 for g, q in zip(got, (1, .5, .25, -.5, -1))), got); check('386 let go: 0 in the middle' + at, await pg.evaluate("+__x3.cab().lv[0].rng.value===0")); check('386 even: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b386_logo(b):
+    """Upright the machine never lies on the logo or runs out of the screen, however it stands."""
+    ctx, pg, touch = await opened376(b, 360, 805, AZ385, cab='p', names=NM377); await pg.evaluate("__x3.again({force:1,fix:1})"); await pg.wait_for_function("!!document.querySelector('.cab-3d')", timeout=60000); await pg.wait_for_timeout(800)
+    r = await pg.evaluate("""()=>{var G=__x3.g(),A=__x3.cab(),D=A.D,P=__x3.pose(),bad=[],c=document.createElement('canvas'),x,g=D.gl,W=170,H=127;G.dpr=.6;c.width=W;c.height=H;x=c.getContext('2d',{willReadFrequently:true});var L=[(D.lo[0]-D.lo[2]/2-g[0])/(g[2]-g[0])*W,(D.lo[1]-D.lo[2]*.206-g[1])/(g[3]-g[1])*H,D.lo[2]/(g[2]-g[0])*W,D.lo[2]*.412/(g[3]-g[1])*H],n=0;
+      for(var s=-180;s<180;s+=30) [[0,0,0],[20,30,0],[22,56,-40],[22,-20,30],[-30,-30,0]].forEach(q=>{P.s=s*Math.PI/180;P.b=q[0];P.a=q[1];P.k=q[2];__x3.draw(G,P,A.x3.V,true);x.clearRect(0,0,W,H);x.drawImage(G.cv,0,0,W,H);var d=x.getImageData(L[0],L[1],L[2],L[3]).data,m=0,t=x.getImageData(0,0,W,1).data,u=0;for(var i=3;i<d.length;i+=4) if(d[i]>150) m++;for(i=3;i<t.length;i+=4) if(t[i]>150) u++;n++;if(m/(d.length/4)>.02||u>2) bad.push([s,q,+(m/(d.length/4)).toFixed(3),u])});return [n,bad]}"""); check('386 the logo is free in every pose, and the machine stays under the top edge', r[0] == 60 and not r[1], r); await ctx.close()
+
+async def t_b386_exc(b):
+    """Its excavator: the same movements as the cab's, pins where they turn, painted without a floor over the landscape; changing between the two looks brings each one's own machine and never the still picture."""
+    import io
+    from PIL import Image, ImageChops
+    ctx, pg, touch = await opened376(b, 805, 360, AZ385, cab='p', names=NM377); r = await pg.evaluate(MESH385, 'vendor/exc3d-p.js'); bad = {k: v for k, v in r['pins'].items() if v > .03}; check('386 excavator: every pin of the bucket linkage is made where it turns', len(r['pins']) == 9 and not bad, r['pins'])
+    q = await pg.evaluate(JOIN385, r['len']); check('386 excavator: rods, rocker and link stay joined in every pose', q['n'] > 1500 and not q['bad'], q)
+    s = await pg.evaluate("[__x3.s.off||'',getComputedStyle(document.querySelector('.cab-mach')).display,document.querySelector('.cab-mach img').naturalWidth]"); check('386 excavator: no graphics chip: its still picture stands there', s[0] and s[1] != 'none' and s[2] > 500, s)
+    async def pic(): return Image.open(io.BytesIO(await pg.screenshot(clip={'x': 290, 'y': 40, 'width': 230, 'height': 150}))).convert('RGB')
+    a = await pic(); await pg.evaluate("__x3.again({force:1,fix:1})"); await pg.wait_for_function("!!document.querySelector('.cab-3d')", timeout=60000); await pg.wait_for_timeout(2500); c = await pic(); d = ImageChops.difference(a, c).convert('L'); n = sum(d.histogram()[60:]) / (d.width * d.height); check('386 excavator: the model at rest is the still picture', n < .05, n)
+    await pg.evaluate("__x3.set(4,90)"); await pg.wait_for_function("__x3.pose().s>.25", timeout=60000); await pg.evaluate("__x3.set(4,0)"); await pg.wait_for_timeout(1500); e = await pic(); d = ImageChops.difference(c, e).convert('L'); n = sum(d.histogram()[60:]) / (d.width * d.height); check('386 excavator: it swings', n > .05, n)
+    src = "[__x3.g()&&__x3.g().src,__x3.s.off||'',document.querySelectorAll('.cab-3d').length]"
+    for v, f in (('y', 'vendor/exc3d.js'), ('p', 'vendor/exc3d-p.js')):
+        await pg.evaluate("v=>{__t.C.cab=v;__t.save();__t.syncBoard()}", v); await pg.wait_for_function("f=>__x3.g()&&__x3.g().src===f&&document.querySelector('.cab-3d')", arg=f, timeout=60000); await pg.wait_for_timeout(600); g = await pg.evaluate(src); check('386 excavator: the look %s has its own machine' % v, g == [f, '', 1], g)
+    check('386 excavator: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b386_pick(b):
+    """Model settings > Board look has three looks; Cards stays the start; each is kept; the one word that says which is on is right."""
+    for w in (360, 310):
+        ctx, pg, touch = await opened376(b, w, 805 if w == 360 else 690, cab='', font=0 if w == 360 else 112, link=False); at = ' (%d)' % w; await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(400)
+        r = await pg.evaluate("[...document.querySelectorAll('#lookSeg button')].map(e=>[e.textContent,e.getAttribute('aria-pressed'),e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height>=43.5])"); check('386 three looks, Cards is on, every word fits' + at, r == [['Cards', 'true', True], ['Yellow cab', 'false', True], ['Pro yellow', 'false', True]], r)
+        await pg.evaluate("document.querySelector('#lookSeg [data-cab=p]').click()"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); check('386 the choice stays after a restart' + at, await pg.evaluate("__t.C.cab==='p'&&!!document.querySelector('.pr-tx')"))
+        await pg.evaluate("mk6Go('medit');document.querySelector('#lookSeg [data-cab=y]').click();mk6Go('drive')"); await pg.wait_for_timeout(600); check('386 the yellow cab is the yellow cab' + at, await pg.evaluate("!!document.querySelector('.cab-led')&&!document.querySelector('.pr-tx')&&!document.documentElement.classList.contains('cab-pro')"))
+        await pg.evaluate("mk6Go('medit');document.querySelector('#lookSeg [data-cab=\"\"]').click();mk6Go('drive')"); await pg.wait_for_timeout(500); check('386 Cards: gone without a trace' + at, await pg.evaluate("!document.querySelector('.cab-x')&&!/cab/.test(document.documentElement.className)&&!('cab' in __t.C)")); check('386 pick: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
 async def kinds385(b, sk):
     """Every kind of widget, in one look, beside manual gears or auto gears on the same channel, with Vehicle feel on, as cards and in the cab."""
     ctx, pg, touch = await opened376(b, 805, 360, EX376, cab=''); have = set(); K = 'a ax b cam di dm dp e f g hl i jg k l lv n pd pg ps pv rk ro rs s j st sw t tl vs wn xf xy y z mg ag hk tc tn sl dd'.split()
