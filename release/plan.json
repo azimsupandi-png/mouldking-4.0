@@ -37,7 +37,12 @@
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "match": "test t_extras$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 opens the Share sheet first, where Share used to send the file at once; the test now sends it from the sheet"
+  }
+ ],
  "not_checked": [
   "Rasa kereta dengan motor sebenar: berapa lama model memecut dan berhenti",
   "Tukar gear sendiri dengan motor sebenar",

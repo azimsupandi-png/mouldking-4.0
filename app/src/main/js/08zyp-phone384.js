@@ -15,7 +15,7 @@
   // at first: the controls that do not share a motor with the main one (the first pedals, wheel, joystick or slider of the board)
   function p2Def(){var l=p2List(),m={},main=l.filter(function(i){return /^(pd|st|j|tn|xy)$/.test(i.k)});(main.length?main:l.slice(0,1)).forEach(function(i){if(main.length&&i!==main[0]&&!/^(pd|st)$/.test(i.k)) return;p2Ch(i).forEach(function(c){m[c]=1})});
     var o=l.filter(function(i){return !p2Ch(i).some(function(c){return m[c]})});return o.length?o:l.slice(-1)}
-  function p2Set(){var k=C.p2,l=p2List();if(Array.isArray(k)){var o=l.filter(function(i){return k.indexOf(p2Key(i))>=0});if(o.length) return o}return p2Def()}
+  function p2Cur(){var k=C.p2,l=p2List();if(Array.isArray(k)){var o=l.filter(function(i){return k.indexOf(p2Key(i))>=0});if(o.length) return o}return p2Def()}
   function p2Say(){return p2And(HST.set.map(p2Nm))||'Nothing yet'}
   function p2Own(){var o={};(HST.set||[]).forEach(function(i){p2Ch(i).forEach(function(c){o[c]=1})});return o}
 
@@ -34,8 +34,8 @@
   // "V t c:v,c:v": only channels that it was given, only while the hub is on and nothing here holds the motors
   function hsVals(l){var a=l.split(' ')[2],own=p2Own();if(!a||HST.late||S.estop||!S.connected||C!==HST.C) return;a.split(',').forEach(function(x){var q=x.split(':'),c=+q[0],v=Math.round(+q[1]);if(!own[c]||!isFinite(v)) return;v=Math.max(-100,Math.min(100,v));if(v!==(HST.v[c]||0)||v&&rt.t[c]!==v){HST.v[c]=v;setT(c,v)}})}
   function hsBeat(){if(!HST.who) return;if(C!==HST.C){var n=HST.who;hsZero(true);NB.phoneDrop();toast('The model was changed, so '+n+' has left.',4500);return}
-    if(hsSig()!==HST.g&&!bdEditing){hsZero(true);HST.set=p2Set();hsSend();hsPaint()}else hsHb()}
-  function hsStart(){HST.on=1;HST.set=p2Set();HST.err='';HST.code='';PHO.on=hsEvent;NB.phoneHost('',phMe())}
+    if(hsSig()!==HST.g&&!bdEditing){hsZero(true);HST.set=p2Cur();hsSend();hsPaint()}else hsHb()}
+  function hsStart(){HST.on=1;HST.set=p2Cur();HST.err='';HST.code='';PHO.on=hsEvent;NB.phoneHost('',phMe())}
   function hsStop(){if(!HST.on) return;clearInterval(HST.iv);if(HST.who) hsZero(true);HST.on=0;HST.who='';PHO.on=null;phStop();p2Dim();p2Tile()}
   function hsPick(done){var l=p2List(),s=qSheet('What the second phone drives','qsd p2s');
     l.forEach(function(it){var b=p3Btn('p4-r p4-tg','<b></b><i></i>',function(){var k=HST.set.indexOf(it);if(k>=0){if(HST.set.length<2){toast('It needs one control at least.');return}HST.set.splice(k,1)}else HST.set.push(it);feedback('tap');C.p2=HST.set.map(p2Key);save();b.setAttribute('aria-checked',String(HST.set.indexOf(it)>=0))});b.setAttribute('role','switch');b.setAttribute('aria-checked',String(HST.set.indexOf(it)>=0));$('b',b).textContent=p2Nm(it);s.in.appendChild(b)});
