@@ -879,6 +879,8 @@ try{
       if(out.length>n0){
         var it0=out[out.length-1], g1=cleanG(x.g,it0.k,48,24,it0.k==='i'?it0.hz:it0.v);
         if(x.h===2&&it0.k!=='d') it0.h=2;
+        // build 381: how a car's weight is felt (08zy-feel381.js)
+        if(x.fl&&(it0.k==='pd'||it0.k==='j'||it0.k==='s')){var fl0=cleanFl(x.fl);if(fl0) it0.fl=fl0}
         // build 380: the look (1 steel, 2 yellow cab, 3 carbon), its colour, and the size on the upright board
         if(C3K[it0.k]||C3S[it0.k]){if([1,2,3].indexOf(x.sk)>=0&&!(C3K[it0.k]&&x.sk===1)&&it0.k!=='dd') it0.sk=x.sk;if([1,2,3,4,5].indexOf(x.cl)>=0&&it0.k!=='dd'&&c3On(it0)) it0.cl=x.cl;if((x.sz===1||x.sz===3)&&c3On(it0)) it0.sz=x.sz}
         if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;

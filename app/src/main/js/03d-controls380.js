@@ -63,7 +63,7 @@
     if(!q) return 1;
     if(q.h.some(function(o){return o._h})) return 0;
     if(q.t){var t=c3Tc(q.t);if(t==='N') return 0;if(t==='4L') f=(q.t.lo||40)/100}
-    if(q.g&&!c3Alone(q.g)) f*=c3GearV(q.g,c3Gear(q.g))/100;
+    if(q.g&&!c3Alone(q.g)){if(flAuto(c,q.g)) flGear(c,q.g);else f*=c3GearV(q.g,c3Gear(q.g))/100}
     return f}
   // channels held at 0 by a handbrake, N or P stop at once, without the ramp
   function dlHeld(c){return dlF(c)===0}
@@ -235,7 +235,7 @@
     var rng=function(n,a,b,d){q=Math.round(+x[n]);if(x[n]!==undefined&&q>=a&&q<=b&&q!==d) o[n]=q};
     if(k==='mg'){rng('n',2,6,6);rng('rp',10,100,40);if(Array.isArray(x.gf)){var g=[0,1,2,3,4,5].map(function(i){var v=Math.round(+x.gf[i]);return v>=5&&v<=100?v:C3GF[i]});if(g.join()!==C3GF.join()) o.gf=g}}
     else if(k==='ag') rng('rp',10,100,50);
-    else if(k==='tc'){rng('lo',10,90,40);rng('lp',10,100,100);var u=[c];['d','e','f'].forEach(function(n){var v=ok(x[n]);if(v>=0&&u.indexOf(v)<0){o[n]=v;u.push(v)}})}
+    else if(k==='tc'){rng('lo',10,100,40);rng('lp',10,100,100);var u=[c];['d','e','f'].forEach(function(n){var v=ok(x[n]);if(v>=0&&u.indexOf(v)<0){o[n]=v;u.push(v)}})}
     else if(k==='tn'){q=Math.round(+x.rt*2)/2;if(x.rt!==undefined&&q>=0&&q<=15&&q!==4) o.rt=q}
     else if(k==='sl'){var d=ok(x.d);if(d>=0&&d!==c) o.d=d}
     else if(k==='dd') rng('v',0,1,0);
@@ -250,7 +250,7 @@
     WSPEC.mg={t:'Manual gears settings',f:[{k:'n',l:'Gears',ch:[2,3,4,5,6],only:true,def:6}].concat(gf,[P('rp','Power in reverse',40),F_SK3,F_CL,I('With pedals, a slider or a stick on the same channel, the gear sets how much of its power reaches the motor, and R turns it round. Alone, the gear runs the motor itself.')])};
     WSPEC.ag={t:'Auto gears settings',f:[P('rp','Power in reverse',50),F_SK3,F_CL,I('D drives forward, R backward, N and P hold the motor still. With pedals, a slider or a stick on the same channel they set the way it drives; alone, D runs the motor itself.')]};
     WSPEC.hk={t:'Handbrake settings',f:[F_SK3,F_CL,I('Pull it up and this channel stays at 0, whatever the other controls ask. Push it down to drive again.')]};
-    WSPEC.tc={t:'4x4 selector settings',f:[{k:'lo',l:'Power in 4L',u:'%',min:10,max:90,st:5,ch:[30,40,50,60],def:40},P('lp','Power of a lock motor',100),F_SK3,F_CL,I('4L limits the drive for climbing, N lets go of it. A front axle motor runs in 4H and 4L and rests in 2H. FRONT and REAR switch the motor of an axle lock; without one they do nothing.')]};
+    WSPEC.tc={t:'4x4 selector settings',f:[{k:'lo',l:'Power in 4L',u:'%',min:10,max:100,st:5,ch:[30,40,50,100],def:40},P('lp','Power of a lock motor',100),F_SK3,F_CL,I('4L limits the drive for climbing, N lets go of it. A front axle motor runs in 4H and 4L and rests in 2H. FRONT and REAR switch the motor of an axle lock; without one they do nothing.')]};
     WSPEC.tn={t:'Train control settings',f:[F_INV,F_CAP,{k:'rt',l:'From 0 to full speed',u:'s',min:0,max:15,st:.5,ch:[0,2,4,8],def:4},F_SK3,F_CL,I('Eight notches. The train glides to the speed of each notch. F and R change only at 0.')]};
     WSPEC.sl={t:'Turn stalk settings',f:[F_SK3,F_CL,I('Push the stalk up for right and down for left, or tap an arrow. The same again switches it off.')]};
     WSPEC.dd={t:'Speed display settings',f:[{k:'v',l:'Shows',ch:[0,1],lab:['Speed and gear','Lights and time'],only:true,def:0}]};

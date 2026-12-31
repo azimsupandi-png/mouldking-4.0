@@ -204,7 +204,7 @@
   window.mk6LkStay=lkStay;window.mk6LkZero=lkZero;
   function outStep(){
     var vals=new Array(NMAX),dmg=dmGate();
-    lkStep();dsStep();
+    lkStep();dsStep();var fdt=flDt();
     for(var i=0;i<NMAX;i++){
       if(!isActive(i)){vals[i]=0;continue}
       // build 251: brake, fine step and arriving at a saved position move the output at once
@@ -219,6 +219,8 @@
       // build 380: gears, 4x4 selector and handbrake on the board stand between the controls and this motor
       if(!hold&&goal&&!isLight(i)){var dlf=dlF(i);if(dlf!==1){goal=Math.round(goal*dlf);if(!dlf) rt.o[i]=0}}
       if(hold) rt.o[i]=0;
+      // build 381: a control with Vehicle feel: the power rises, rolls out and brakes over a time
+      var fl=hold||!rt.o[i]&&!goal||NWFAST[i]&&!PDB[i]?null:flOf(i);if(fl){if(goal||dlF(i)) rt.o[i]=flNext(fl,i,rt.o[i],goal,fdt);else rt.o[i]=0;var fo=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-fo:fo)||0;continue}
       var d=goal-rt.o[i];
       rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;
       var o=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-o:o)||0;
