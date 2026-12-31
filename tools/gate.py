@@ -210,6 +210,9 @@ def drive(a, c):
             if not m: o[(l.split(' | ')[0] if l.startswith('Tilt drive') else l.split(' [')[0].split(' c0=')[0])] = re.sub(r'c0=-?\d+', '', l); continue
             try: d = json.loads(m.group(2))
             except ValueError: continue
+            # the emulator needs 0.1 to 0.2 s to turn after the tilt page, in either build. With his yes (Dec 31: "Betulkan ujian tilt drive") the first 0.3 s are
+            # left out, only while the motor stands still. The way of the screen after that, the motor and the end are compared as before
+            if len(d[0]) > 1 and not d[0][0][2] and d[0][1][0] <= .3: d[0].pop(0)
             way = []; pw = []
             for _, side, v in d[0]:
                 if not way or way[-1] != side: way.append(side)
