@@ -848,10 +848,12 @@
     el.appendChild(box);cbg=cbgBuild(el,it,v,box);
     if(CAM.torch&&bTo){bTo.classList.add('on');bTo.innerHTML=camI('ton')}if(CAM.zoom>1){bZm.textContent=CAM.zoom+'×'}
     var face=it.fr?'user':'environment',q=+it.q||720;
-    var start=function(){el.__camErr=0;var got=camGet(face,q);msg.hidden=false;msg.textContent='Starting the camera…'; // after camGet, which puts "Camera (off)" there while it clears the camera (until 379 that stayed for the whole wait)
+    var fail=function(e){el.__camErr=1;if(!v.isConnected) return;var n=e&&e.name;msg.hidden=false;msg.textContent=n==='NotAllowedError'||n==='SecurityError'?'Camera not allowed. Allow the camera for MK6 Console in the phone’s settings, then tap here.':n==='NotFoundError'||(e&&e.message==='nocam')?'No camera found on this phone.':'The camera could not start. Tap to try again.';
+      if(n==='NotFoundError'||(e&&e.message==='nocam')){var nt=msg.textContent;msg.innerHTML='<span class="cam-tapi">'+camI('voff')+'</span><span></span>';msg.lastChild.textContent=nt}};
+    // build 379: once refused (CAM.no), only a tap asks again. Android's question takes the app out of sight for a moment, and coming back into sight asked anew: the question came back without end
+    var start=function(){if(CAM.no) return fail({name:'NotAllowedError'});el.__camErr=0;var got=camGet(face,q);msg.hidden=false;msg.textContent='Starting the camera…'; // after camGet, which writes "Camera (off)" while it clears the camera; until 379 that stayed for the whole wait
       got.then(function(st){if(!v.isConnected) return;if(v.srcObject!==st) v.srcObject=st;var pr=v.play&&v.play();if(pr&&pr.catch) pr.catch(function(){});msg.hidden=true;CAM.lastSeen=Date.now()},
-        function(e){el.__camErr=1;if(!v.isConnected) return;var n=e&&e.name;msg.textContent=n==='NotAllowedError'||n==='SecurityError'?'Camera not allowed. Allow the camera for MK6 Console in the phone’s settings, then tap here.':n==='NotFoundError'||(e&&e.message==='nocam')?'No camera found on this phone.':'The camera could not start. Tap to try again.';
-          if(n==='NotFoundError'||(e&&e.message==='nocam')){var nt=msg.textContent;msg.innerHTML='<span class="cam-tapi">'+camI('voff')+'</span><span></span>';msg.lastChild.textContent=nt}})};
+        function(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')) CAM.no=1;fail(e)})};
     if(wifi){
       var wt=0;
       var wStop=function(){clearTimeout(wt);v.onload=v.onerror=null;v.removeAttribute('src');el.__wOn=0};
@@ -868,7 +870,7 @@
     // shown while the camera is off: with "When I tap it" the picture waits for a tap
     el.__camIdle=function(){if(wifi?el.__wOn:CAM.st) return;if(wifi&&el.__camErr) return;msg.hidden=false;msg.classList.toggle('tap',!!it.ts&&!bdEditing);
       msg.innerHTML=bdEditing?'Camera (off while editing)':it.ts?'<span class="cam-tapi">'+camI('von')+'</span><span>Tap to start the camera</span>':wifi?'WiFi camera (off)':'Camera (off)'};
-    msg.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;if(it.ts) CAM.tapOn=true;if(wifi) el.__wOn=0;start()});
+    msg.addEventListener('click',function(e){e.stopPropagation();if(bdEditing) return;if(it.ts) CAM.tapOn=true;if(wifi) el.__wOn=0;CAM.no=0;start()});
     if(bdEditing||it.ts&&!CAM.tapOn) el.__camIdle(); else setTimeout(function(){if(camCan(el)) start(); else el.__camIdle()},0);
     var lastP='',lastR='',lastRec='';
     var upd=function(){
