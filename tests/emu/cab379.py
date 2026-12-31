@@ -33,7 +33,7 @@ sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); sh
 print('cameras of this Android:', [l.strip() for l in sh('dumpsys', 'media.camera').splitlines() if 'Number of camera' in l], flush=True)
 start(True); look('y'); turn(1); print('   ', run("[innerWidth,innerHeight,document.documentElement.dataset.v,!!document.querySelector('.cab-x')].join()"), flush=True)
 # the first time: Android asks, he says no, then yes
-pick(1); time.sleep(3); shot('ask'); a = answer('Deny'); time.sleep(3); again = 'permission' in sh('dumpsys', 'activity', 'activities').split('mResumedActivity')[-1][:200]; check('refused: Android is not asked again by itself', not again, sh('dumpsys', 'activity', 'activities').split('mResumedActivity')[-1][:200])
+pick(1); time.sleep(3); shot('ask'); a = answer('Deny'); time.sleep(3); top = (sh('dumpsys', 'activity', 'activities').split('mResumedActivity')[-1].splitlines() or [''])[0]; again = PK not in top; check('refused: Android is not asked again by itself', not again, top)
 if again: answer('Deny', 'Deny & don’t ask again'); time.sleep(3)
 s = seen(); print('   no:', a, s, flush=True); check('Android asks for the camera', a == 'tapped Deny', a)
 check('refused: the cab says what to do, no endless Wait', bool(s) and s[-1][0] == 'lost' and 'not allowed' in s[-1][2], s); shot('refused')
