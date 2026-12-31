@@ -38,7 +38,13 @@
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "match": "^test t_b387_tracks$",
+   "yes": "Jan 1, asked whether the tracks of the yellow cab should turn too: \"Ya buat juga di kabin kuning\"",
+   "why": "The test of 387 said that the yellow cab stays as it was. The test of 388 with the same name keeps every other check and has the yellow cab turn"
+  }
+ ],
  "not_checked": [
   "Gambar kamera sehingga ke bingkai pada OPPO dan Redmi sebenar",
   "Rasa kereta dengan motor sebenar: berapa lama model memecut dan berhenti",
@@ -57,6 +63,7 @@
   "Pro yellow pada telefon sebenar: kelancaran jengkaut yang lebih terperinci, haba dan bateri",
   "Slider Pro yellow yang lebih pendek (gerakan kira-kira 22 mm melintang) dengan ibu jari dan motor sebenar",
   "Kelancaran joystick 3D Pro yellow pada telefon sebenar",
-  "Pusingan track jengkaut berbanding arah model sebenar, dengan motor sebenar"
+  "Pusingan track jengkaut berbanding arah model sebenar, dengan motor sebenar",
+  "Kelancaran slider yang condong, anak panah dan animasi butang Pro yellow pada telefon sebenar"
  ]
 }
