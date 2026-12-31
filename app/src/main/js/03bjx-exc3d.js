@@ -12,14 +12,16 @@
   // how deep the bucket or arm is in the floor, the body or a track: a move that makes it deeper stops there
   function x3Hit(b,a,k,s){var f=x3Fk(b,a,k),d=0,c=Math.cos(s),q=Math.sin(s);[[4.18,.3],[4.6,.4],[5.2,.36],[5.62,.6],[5.78,1.1],[4.9,1.1]].map(f.K).concat([f.at,f.A([5.0,2.4])]).forEach(function(p){
     d=Math.max(d,.04-p[1]);if(p[1]<3.1) d=Math.max(d,Math.min(1.75-p[0],3.1-p[1]));if(p[1]<1.05){var x=p[0]*c,y=-p[0]*q,ax=2.65-Math.abs(x),ay=2.05-Math.abs(y);if(ax>0&&ay>0) d=Math.max(d,Math.min(ax,ay,1.05-p[1]))}});return d}
+  // build 387 ("Body stay, track berpusing"): with yw set (Pro yellow) the tracks turn on the ground, by h, and the body keeps the way it looks; without it the floor turns under the machine
+  function x3Yaw(P){return P.yw?P.h:0}
   function x3Step(P,v,dt){var mv=false,e=1-Math.exp(-dt/.11);['l','r','s','b','a','k'].forEach(function(n){var t=v[n]||0,u=P.v[n]||0;u+=(t-u)*e;if(Math.abs(t-u)<.6) u=t;P.v[n]=u;if(u) mv=true});var q=P.v;
-    if(P.home){var g=1-Math.exp(-dt/.16),far=0;P.s=((P.s+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;P.h=((P.h+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;['b','a','k','s'].forEach(function(n){P[n]-=P[n]*g;far=Math.max(far,Math.abs(P[n])*(n==='s'?57:1))});if(far<.05){P.b=P.a=P.k=P.s=0;P.home=0}mv=true}
+    if(P.home){var g=1-Math.exp(-dt/.16),far=0;P.s=((P.s+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;P.h=((P.h+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;['b','a','k','s'].concat(P.yw?['h']:[]).forEach(function(n){P[n]-=P[n]*g;far=Math.max(far,Math.abs(P[n])*(n==='s'||n==='h'?57:1))});if(far<.05){P.b=P.a=P.k=P.s=0;if(P.yw) P.h=0;P.home=0}mv=true}
     if(!mv) return false;
-    var d0=x3Hit(P.b,P.a,P.k,P.s);['b','a','k'].forEach(function(n){if(!q[n]) return;var o=P[n],w=Math.max(X3L[n][0],Math.min(X3L[n][1],o+q[n]/100*X3SP[n]*dt)),z={b:P.b,a:P.a,k:P.k};z[n]=w;var d=x3Hit(z.b,z.a,z.k,P.s);if(d>d0+1e-5&&d>0) return;d0=d;P[n]=w});
-    if(q.s){var s=P.s+q.s/100*X3SP.sw*X3D*dt,d2=x3Hit(P.b,P.a,P.k,s);if(!(d2>d0+1e-5&&d2>0)) P.s=s}
+    var yw=x3Yaw(P),d0=x3Hit(P.b,P.a,P.k,P.s+yw);['b','a','k'].forEach(function(n){if(!q[n]) return;var o=P[n],w=Math.max(X3L[n][0],Math.min(X3L[n][1],o+q[n]/100*X3SP[n]*dt)),z={b:P.b,a:P.a,k:P.k};z[n]=w;var d=x3Hit(z.b,z.a,z.k,P.s+yw);if(d>d0+1e-5&&d>0) return;d0=d;P[n]=w});
+    if(q.s){var s=P.s+q.s/100*X3SP.sw*X3D*dt,d2=x3Hit(P.b,P.a,P.k,s+yw);if(!(d2>d0+1e-5&&d2>0)) P.s=s}
     var L=q.l/100*X3SP.tr,R=q.r/100*X3SP.tr,m=(L+R)/2*dt;P.l+=L*dt;P.r+=R*dt;P.h+=(R-L)/2.56*dt;P.x+=m*Math.cos(P.h);P.y+=m*Math.sin(P.h);
     var W=11.2;P.x-=Math.floor(P.x/W)*W;P.y-=Math.floor(P.y/W)*W;return true}
-  function x3Away(P){return Math.abs(P.b)>.3||Math.abs(P.a)>.3||Math.abs(P.k)>.3||Math.abs(Math.sin(P.s/2))>.004}
+  function x3Away(P){return P.yw&&Math.abs(Math.sin(P.h/2))>.004||Math.abs(P.b)>.3||Math.abs(P.a)>.3||Math.abs(P.k)>.3||Math.abs(Math.sin(P.s/2))>.004}
   // ---- 4 x 4 matrices, column by column
   function m4(a,b){var o=new Float32Array(16);for(var c=0;c<4;c++) for(var r=0;r<4;r++) o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
   function m4t(x,y,z){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1])}
@@ -85,15 +87,15 @@
   function x3Load(K,cb){if(X3S.off) return;var src=K.x3||'vendor/exc3d.js';if(X3&&X3.src===src) return cb();X3S.cb=cb;if(X3S.w===src) return;X3S.w=src;libLoad(src,'MK6EXC',function(d){window.MK6EXC=null;if(X3S.w!==src) return;X3S.w=null;if(!d){X3S.off='file';return}x3Drop();try{X3=x3Make(d,K.pro);if(X3) X3.src=src;else X3S.off='no WebGL 2'}catch(e){X3=null;X3S.off='error';mk6Err('3D excavator',e)}if(X3) X3S.cb()})}
   function x3Drop(){var G=X3,e;X3=null;if(!G) return;G.cv.remove();e=G.g.getExtension('WEBGL_lose_context');if(e) e.loseContext()}
   // the list of what is drawn: [part, matrix, group that lights up, belt]
-  function x3List(P){var f=x3Fk(P.b,P.a,P.k),U=m4z(-P.s),J=X3J,l=[],b=(P.b+X3R[0])*X3D,a=b+(P.a+X3R[1])*X3D,k=a+(P.k+X3R[2])*X3D,y=function(m){return m4(U,m)},r=.44*.86/.86;
-    l.push(['base',m4z(0),'b'],['upper',U,'u'],['boom',y(m4y(f.B(J.bf),b,0,J.bf)),'o'],['arm',y(m4y(f.af,a,0,J.af)),'a'],['bucket',y(m4y(f.at,k,0,J.at)),'k']);
+  function x3List(P){var f=x3Fk(P.b,P.a,P.k),U=m4z(-P.s),Y=m4z(x3Yaw(P)),J=X3J,l=[],b=(P.b+X3R[0])*X3D,a=b+(P.a+X3R[1])*X3D,k=a+(P.k+X3R[2])*X3D,y=function(m){return m4(U,m)},r=.44*.86/.86;
+    l.push(['base',Y,'b'],['upper',U,'u'],['boom',y(m4y(f.B(J.bf),b,0,J.bf)),'o'],['arm',y(m4y(f.af,a,0,J.af)),'a'],['bucket',y(m4y(f.at,k,0,J.at)),'k']);
     // the rocker and the link that turn the bucket: where two circles meet
     var R=f.A(J.R),K=f.K(J.K),l1=Math.hypot(J.J[0]-J.R[0],J.J[1]-J.R[1]),l2=Math.hypot(J.J[0]-J.K[0],J.J[1]-J.K[1]),dx=K[0]-R[0],dz=K[1]-R[1],d=Math.max(Math.abs(l1-l2)+1e-4,Math.min(l1+l2-1e-4,Math.hypot(dx,dz))),q=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-q*q)),ex=dx/Math.hypot(dx,dz),ez=dz/Math.hypot(dx,dz);
     var jj=[R[0]+ex*q-ez*h,R[1]+ez*q+ex*h];l.push(['rocker',y(m4y(R,Math.atan2(jj[1]-R[1],jj[0]-R[0])-Math.atan2(J.J[1]-J.R[1],J.J[0]-J.R[0]),0,J.R)),'k'],['link',y(m4y(jj,Math.atan2(K[1]-jj[1],K[0]-jj[0])-Math.atan2(J.K[1]-J.J[1],J.K[0]-J.J[0]),0,J.J)),'k']);
     var cy=function(n,A,B,g,yy){var t=Math.atan2(B[1]-A[1],B[0]-A[0]);l.push([n,y(m4y(A,t,yy)),g],[n+'r',y(m4y(B,t+Math.PI,yy)),g]);P.cy=P.cy||{};P.cy[n]=Math.hypot(B[0]-A[0],B[1]-A[1])};
     cy('cA',[1.38,1.42],f.B([2.32,3.28]),'o',-.3);cy('cA',[1.38,1.42],f.B([2.32,3.28]),'o',.3);cy('cB',f.B([2.45,4.10]),f.A([4.0,4.22]),'a',0);cy('cC',f.A([4.36,3.98]),jj,'k',0);
     // tracks: left is the far side (y +1.28), right the near one
-    [[1.28,P.l,'l'],[-1.28,P.r,'r']].forEach(function(t){l.push(['shoe',m4z(0),t[2],[1,-t[1],t[0]]]);[-1.95,1.95].forEach(function(x){l.push(['wheel',m4y([x,.52],-t[1]/r,t[0]),t[2]])});for(var i=0;i<6;i++) l.push(['roll',m4y([-1.3+i*.52,.26],-t[1]/.15,t[0]),t[2]])});l.f=f;return l}
+    [[1.28,P.l,'l'],[-1.28,P.r,'r']].forEach(function(t){l.push(['shoe',Y,t[2],[1,-t[1],t[0]]]);[-1.95,1.95].forEach(function(x){l.push(['wheel',m4(Y,m4y([x,.52],-t[1]/r,t[0])),t[2]])});for(var i=0;i<6;i++) l.push(['roll',m4(Y,m4y([-1.3+i*.52,.26],-t[1]/.15,t[0])),t[2]])});l.f=f;return l}
   // the camera stands where the still picture was taken from. Only when the arm would leave the screen it steps back and follows
   var X3CD=(function(){var y=28*X3D,e=14*X3D;return [Math.sin(y)*Math.cos(e),-Math.cos(y)*Math.cos(e),Math.sin(e)]})();
   var X3CDP=(function(){var y=21*X3D,e=6*X3D;return [Math.sin(y)*Math.cos(e),-Math.cos(y)*Math.cos(e),Math.sin(e)]})();
@@ -120,12 +122,12 @@
     g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.viewport(0,0,G.ss,G.ss);g.clear(g.DEPTH_BUFFER_BIT);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.5,2);run(G.H,X3SM,false);g.disable(g.POLYGON_OFFSET_FILL);
     g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,W,H);if(G.pro) g.clearColor(0,0,0,0);else g.clearColor(.02,.026,.034,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);var A=G.A;g.useProgram(A.p);g.uniform4fv(A.u.T,G.T);g.uniform3fv(A.u.E,G.E);g.uniformMatrix4fv(A.u.S,false,X3SM);g.uniform1i(A.u.D,0);if(G.pro) g.uniform1i(A.u.Z,1);g.uniform1f(A.u.bk,G.bk);
     if(mir1){g.frontFace(g.CW);g.uniform1f(A.u.fd,.62);var mz=new Float32Array([1,0,0,0,0,1,0,0,0,0,-1,0,0,0,0,1]);run(A,m4(G.V,mz),true,1,true);g.frontFace(g.CCW);g.clear(g.DEPTH_BUFFER_BIT)}
-    var F=G.F;g.useProgram(F.p);g.bindVertexArray(G.e);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);if(mir1){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)}g.uniformMatrix4fv(F.u.I,false,G.I);g.uniformMatrix4fv(F.u.S,false,X3SM);g.uniform3fv(F.u.E,G.E);g.uniform1i(F.u.D,0);g.uniform4f(F.u.O,P.x,P.y,P.h,0);g.uniform4f(F.u.K,G.sw||0,G.swp||0,0,0);g.uniform1f(F.u.px,G.px);g.uniform1f(F.u.ps,q[1]?.36:0);g.drawArrays(g.TRIANGLES,0,3);
+    var F=G.F;g.useProgram(F.p);g.bindVertexArray(G.e);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);if(mir1){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)}g.uniformMatrix4fv(F.u.I,false,G.I);g.uniformMatrix4fv(F.u.S,false,X3SM);g.uniform3fv(F.u.E,G.E);g.uniform1i(F.u.D,0);g.uniform4f(F.u.O,P.x,P.y,P.h,x3Yaw(P));g.uniform4f(F.u.K,G.sw||0,G.swp||0,0,0);g.uniform1f(F.u.px,G.px);g.uniform1f(F.u.ps,q[1]?.36:0);g.drawArrays(g.TRIANGLES,0,3);
     g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.bindVertexArray(G.vao);g.useProgram(A.p);g.uniform1f(A.u.fd,0);run(A,G.V,true);g.disable(g.BLEND);g.bindVertexArray(null);G.nd=(G.nd||0)+1}
   // finest first: pixels for each screen pixel, mirror in the floor, every how many frames
   var X3Q=[[3,1,1],[2,1,1],[1.5,0,1],[1.25,0,2]];
   // ---- in the cab: the drawing stands where the still picture stood, and takes its place once it is ready
-  function x3In(A){if(X3S.off) return;x3Load(A.K,function(){if(CAB!==A||!X3) return;var G=X3,D=A.D,k=A.k,g=D.gl,u=A.ew/8.8,L=(A.w-D.W*k)/2,T=A.mode==='land'?(A.h-D.H*k)/2:0;
+  function x3In(A){if(X3S.off) return;x3Load(A.K,function(){if(CAB!==A||!X3) return;var G=X3,D=A.D,k=A.k,g=D.gl,u=A.ew/8.8,L=(A.w-D.W*k)/2,T=A.dy;
     G.w=(g[2]-g[0])*k;G.h=(g[3]-g[1])*k;G.dpr=window.devicePixelRatio||1;G.cv.style.cssText='left:'+(g[0]*k+L)+'px;top:'+(g[1]*k+T)+'px;width:'+G.w+'px;height:'+G.h+'px;'+(A.K.pro?'clip-path:path("'+prScr(D,k,g[0],g[1])+'")':'border-radius:'+6*k+'px');
     var cx=(g[0]+g[2])/2,cy=(g[1]+g[3])/2,mx=D.m[0]+D.m[2]/2,my=D.m[1]+D.m[2]*5.2/8.8/2;A.x3={V:{fw:(D.fw||0)*k/u,hw:G.w/2/u,hh:G.h/2/u,cx:(cx-mx)*k/u,cy:(my-cy)*k/u,lx:D.lg?(D.lg[0]-cx)*k/u:null,ly:D.lg?(cy-D.lg[1])*k/u:0,top:Math.max(.4,1-((D.tp||D.chip[1]+D.chip[3]+2)-g[1])/((g[3]-g[1])/2))},f:1,t:0};
     A.box.insertBefore(G.cv,A.camE);A.box.classList.add('cab-3');G.cv.classList.toggle('cab-3n',!G.seen&&!cabStill());G.seen=1;G.m=0;
@@ -134,12 +136,12 @@
   // what is really sent to each part: nothing while the E-Stop is on, after the link was lost, or for a hub that is left out
   function x3Vals(A){var ro=A.role,o=S.connected?rt.o:rt.t,v={},c0=!!S.connected;if(X3S.c&&!c0&&hubMsg) X3S.hold=1;if(c0||!hubMsg) X3S.hold=0;X3S.c=c0;
     ['l','r','s','b','a','k'].forEach(function(n){var c=ro[n];v[n]=c>=0&&!S.estop&&!X3S.hold&&!hubSkip((c/PER)|0)?Math.max(-100,Math.min(100,o[c]||0)):0});return v}
-  function x3Frame(A,now){var G=X3,z=A.x3;if(!G||!z) return false;var P=x3Pose(),still=cabStill(),v=x3Vals(A),any=false,q=X3Q[G.ti],id=store.active;if(G.id!==id){G.id=id;z.f=1}
+  function x3Frame(A,now){var G=X3,z=A.x3;if(!G||!z) return false;var P=x3Pose();P.yw=A.K.pro?1:0;var still=cabStill(),v=x3Vals(A),any=false,q=X3Q[G.ti],id=store.active;if(G.id!==id){G.id=id;z.f=1}
     ['l','r','s','b','a','k'].forEach(function(n){if(v[n]) any=true});if(any) P.home=0;
     var dt=Math.min(.05,(now-(z.t||now))/1000);z.t=now;G.ce=1-Math.exp(-dt/.13);
     // Animations Off: the machine stands still in its rest pose and only lights up the part that is driven, as the still picture did
     if(S.estop||X3S.hold) P.v={}; // these stop at once, without the soft end
-    var mv=false;if(still){if(x3Away(P)||P.home){P=X3P[id]=null;P=x3Pose();z.f=1}}else mv=x3Step(P,v,dt);
+    var mv=false;if(still){if(x3Away(P)||P.home){P=X3P[id]=null;P=x3Pose();P.yw=A.K.pro?1:0;z.f=1}}else mv=x3Step(P,v,dt);
     var on={l:v.l,r:v.r,b:v.l||v.r,u:v.s,o:v.s||v.b,a:v.s||v.a,k:v.s||v.k},li=false,e=still?1:1-Math.exp(-dt/.06);Object.keys(on).forEach(function(n){var w=!any||on[n]?1:.46,c=G.lit[n];if(c===w) return;c+=(w-c)*e;if(Math.abs(c-w)<.01) c=w;G.lit[n]=c;li=true});
     G.sw=still?(v.s?v.s/100:0):P.v.s/100||0;if(G.sw&&!still) G.swp=(G.swp||0)+dt*5;if(still&&G.sw!==z.sw){z.sw=G.sw;li=true}
     var bk=mv&&!P.home?.35+2.2*Math.pow(Math.max(0,Math.sin(now/170)),4):1;if(bk!==G.bk){G.bk=bk;li=true}

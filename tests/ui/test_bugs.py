@@ -1803,6 +1803,60 @@ async def t_b386_exc(b):
         await pg.evaluate("v=>{__t.C.cab=v;__t.save();__t.syncBoard()}", v); await pg.wait_for_function("f=>__x3.g()&&__x3.g().src===f&&document.querySelector('.cab-3d')", arg=f, timeout=60000); await pg.wait_for_timeout(600); g = await pg.evaluate(src); check('386 excavator: the look %s has its own machine' % v, g == [f, '', 1], g)
     check('386 excavator: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
 
+# ---- build 387, his words on 386 with two marked photos ----
+async def t_b387_estop(b):
+    """"Buatkan gelang kuning luar untuk e-stop button. Button ini perlu ada animation apabila ditekan": a yellow ring all round the button; its head goes down under the finger at once, stays down while everything is stopped and comes up on release, also with Animations Off."""
+    import io, math
+    from PIL import Image
+    for w, h, an in ((805, 360, 'on'), (360, 805, 'off')):
+        ctx, pg, touch = await opened376(b, w, h, cab='p', anim=an); at = ' (%dx%d, animations %s)' % (w, h, an); await pg.wait_for_timeout(500)
+        c = await pg.evaluate("(()=>{var A=__x3.cab(),D=A.D,x=document.querySelector('.cab-x').getBoundingClientRect();return [x.left+(A.w-D.W*A.k)/2+D.es[0]*A.k,x.top+A.dy+D.es[1]*A.k,D.eR*A.k]})()")
+        im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); z = im.width / w; bad = []
+        for a in range(0, 360, 15):
+            q = im.getpixel((int((c[0] + 1.445 * c[2] * math.cos(math.radians(a))) * z), int((c[1] + 1.445 * c[2] * math.sin(math.radians(a))) * z)))
+            if not (q[0] > 190 and q[1] > 110 and q[2] < 140): bad.append((a, q))
+        check('387 E-Stop has a yellow ring all round' + at, not bad, bad)
+        S = "(()=>{var e=document.querySelector('.pr-es img');return e?[new DOMMatrix(getComputedStyle(e).transform).a,+getComputedStyle(document.querySelector('.pr-er')).opacity]:null})()"
+        r = await pg.evaluate(S); await touch('touchStart', {1: c[:2]}, 0); await pg.wait_for_timeout(200); d = await pg.evaluate(S); check('387 E-Stop goes down under the finger, and its ring lights up' + at, r and d and r[0] == 1 and r[1] == 0 and d[0] < .95 and d[1] > .5, [r, d])
+        await touch('touchEnd', wait=700); u = await pg.evaluate(S); check('387 E-Stop stays down while everything is stopped' + at, u and u[0] < .97 and u[1] > .1 and await pg.evaluate("__t.S.estop"), u)
+        await touch('touchStart', {1: c[:2]}); await touch('touchEnd', wait=900); u = await pg.evaluate(S); check('387 E-Stop released: the head is up again, the light is out' + at, u and abs(u[0] - 1) < .01 and u[1] < .02 and not await pg.evaluate("__t.S.estop"), u); check('387 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b387_ball(b):
+    """"Bola di bawah stick tidak bergerak, hanya stick yg bergerak": the ball under the stick turns with it, its marks go the way of the push, and it comes back."""
+    for w, h, an in ((805, 360, 'on'), (360, 805, 'off')):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, anim=an); at = ' (%dx%d, animations %s)' % (w, h, an); c = (await pg.evaluate(MID376 + "('.cab-p0')"))[:2]; await pg.wait_for_timeout(400)
+        # what is drawn on the ball: how much, and where its middle lies, from -1 to 1
+        B = "(()=>{var e=document.querySelector('.pr-ball');if(!e) return null;var d=e.getContext('2d').getImageData(0,0,e.width,e.height).data,n=0,x=0,y=0;for(var i=3,j=0;i<d.length;i+=4,j++) if(d[i]>40){n++;x+=j%e.width;y+=j/e.width|0}return [n/(e.width*e.height),x/n/e.width*2-1,y/n/e.height*2-1]})()"
+        r = await pg.evaluate(B); check('387 the ball has marks that show how it turns' + at, r and r[0] > .02 and abs(r[1]) < .02 and abs(r[2]) < .02, r)
+        for n, x, y in (('left', -1, 0), ('right', 1, 0), ('up', 0, -1), ('down', 0, 1), ('up and right', .7, -.7)):
+            await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0] + 34 * x, c[1] + 34 * y)}, 450); q = await pg.evaluate(B); k = await pg.evaluate("(()=>{var e=[...document.querySelectorAll('.cab-x>img.cab-k0')].pop().style.transform;return e})()"); await touch('touchEnd', wait=700); u = await pg.evaluate(B)
+            m = q and [q[1] - r[1], q[2] - r[2]]; check('387 pushed %s: the ball turns with the stick%s' % (n, at), q and abs(m[0]) + abs(m[1]) > .03 and (m[0] * x + m[1] * y) ** 2 > .8 * (m[0] ** 2 + m[1] ** 2), [r, q, k]); check('387 let go after %s: the ball is back%s' % (n, at), u and all(abs(p - o) < .002 for p, o in zip(u, r)), [r, u])
+        check('387 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b387_slider(b):
+    """"value pada slider tidak diperlukan sebab value sudah ada pada paparan power bar": a pushed slider shows its name and no figure; the figure is on the meter. A name of two words fits under its meter."""
+    for w, h in ((805, 360), (360, 805)):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377); at = ' (%dx%d)' % (w, h); s = (await pg.evaluate(MID376 + "('.cab-s0 .bdv')"))[:2]; L = (await pg.evaluate(MID376 + "('.cab-p0')"))[:2]
+        await touch('touchStart', {1: s, 2: L}); await touch('touchMove', {1: (s[0], s[1] - 60), 2: (L[0], L[1] - 30)}, 500)
+        q = await pg.evaluate("[...document.querySelectorAll('.pr-sl')].map(e=>[e.textContent.trim(),!!e.querySelector('b,svg'),+getComputedStyle(e.querySelector('span')).opacity])"); check('387 a pushed slider shows its name and no figure' + at, len(q) == 2 and all('Swing' in t and not any(x.isdigit() for x in t) and not v and o == 1 for t, v, o in q), q)
+        m = await pg.evaluate(PRO386); check('387 the figure is on the meter' + at, any(v[1] > 20 for v in m), m)
+        t = await pg.evaluate("(()=>{var o=[],l=[...document.querySelectorAll('.pr-pc.on :is(.pr-t,.pr-n)')].filter(e=>e.textContent).map(e=>[e.textContent,e.getBoundingClientRect()]);l.forEach((a,i)=>{if(/\u2026/.test(a[0])) o.push('cut: '+a[0]);l.slice(0,i).forEach(c=>{if(Math.min(a[1].right,c[1].right)-Math.max(a[1].left,c[1].left)>.5&&Math.min(a[1].bottom,c[1].bottom)-Math.max(a[1].top,c[1].top)>4) o.push(a[0]+' on '+c[0])})});return [l.map(a=>a[0]),o]})()"); check('387 the names under the meters are whole and apart' + at, t[0] and not t[1], t)
+        await touch('touchEnd', wait=500); check('387 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b387_tracks(b):
+    """"Ketika stick excavator track di tolak ke kanan @ kiri, track perlu berpusing ke kanan@kiri juga. Body stay, track berpusing": in Pro yellow only; the yellow cab stays as it was."""
+    for v in ('p', 'y'):
+        ctx, pg, touch = await opened376(b, 805, 360, AZ385, cab=v, names=NM377); await pg.evaluate("__x3.again({force:1,fix:1,nd:1})"); await pg.wait_for_function("!!document.querySelector('.cab-3d')", timeout=60000); await pg.wait_for_timeout(500); c = (await pg.evaluate(MID376 + "('.cab-p0')"))[:2]
+        # the angle that the undercarriage, a wheel and the body are drawn at, seen from above, in degrees
+        A = "(()=>{var P=__x3.pose(),l=__x3.list(P),f=(n,i)=>{var m=l.filter(e=>e[0]===n)[0][1];return Math.atan2(m[i+1],m[i])*57.2958};return {base:f('base',0),shoe:f('shoe',0),upper:f('upper',0),away:!!document.querySelector('.cab-rst')&&!document.querySelector('.cab-rst').hidden}})()"; r = await pg.evaluate(A); check('387 %s: at rest the tracks point the way of the body' % v, abs(r['base']) < .1 and abs(r['upper']) < .1, r)
+        for n, dx, sg in (('right', 34, -1), ('left', -34, 1)):
+            await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0] + dx, c[1])}, 700); q = await pg.evaluate(A); await touch('touchEnd', wait=900); u = await pg.evaluate(A)
+            if v == 'p':
+                check('387 stick to the %s: the tracks turn %s' % (n, n), q['base'] * sg > 3 and abs(q['base'] - q['shoe']) < .01, q); check('387 stick to the %s: the body stays' % n, abs(q['upper']) < .1 and abs(u['upper']) < .1, [q, u])
+                check('387 the round button is there', u['away'], u); await pg.evaluate("document.querySelector('.cab-rst').click()"); await pg.wait_for_timeout(2500); u = await pg.evaluate(A); check('387 the round button puts the tracks back', abs(u['base']) < .3, u)
+            else: check('387 yellow cab: the machine stays as it was, stick to the %s' % n, abs(q['base']) < .01 and abs(q['upper']) < .01, q)
+        if v == 'p':
+            await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0], c[1] - 34)}, 600); q = await pg.evaluate(A); await touch('touchEnd', wait=300); check('387 straight on: nothing turns', abs(q['base']) < .3, q)
+            k = await pg.evaluate("(()=>{var L=__x3.lim,n=0,bad=0,P=__x3.pose();for(var h=-3.1;h<3.1;h+=.2) for(var s=-3;s<3;s+=.5){n++;if(Math.abs(__x3.hit(0,0,0,s+h)-__x3.hit(0,0,0,s+h+2*Math.PI))>1e-6) bad++}return [n,bad]})()"); check('387 the bucket minds the tracks at every angle between them', k[0] > 100 and not k[1], k)
+        check('387 no page errors ' + v, not pg.errors, pg.errors[:3]); await ctx.close()
+
 async def t_b386_pick(b):
     """Model settings > Board look has three looks; Cards stays the start; each is kept; the one word that says which is on is right."""
     for w in (360, 310):
