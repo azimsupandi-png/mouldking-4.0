@@ -2282,10 +2282,10 @@ index 32ee41e..c1f4d74 100644
          done=true;feedback('ok');qrAccept(txt).then(function(){close()},function(){done=false;st.textContent='Could not read that model. Try again.'})};
        var tick=function(){if(done) return;
 diff --git a/release/plan.json b/release/plan.json
-index 19674cb..d9d9a9f 100644
+index 19674cb..9d85c82 100644
 --- a/release/plan.json
 +++ b/release/plan.json
-@@ -1,31 +1,53 @@
+@@ -1,31 +1,58 @@
  {
 - "build": 380,
 + "build": 384,
@@ -2334,7 +2334,13 @@ index 19674cb..d9d9a9f 100644
     "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
    }
   ],
-  "retired": [],
+- "retired": [],
++ "retired": [
++  {
++   "match": "test t_extras$",
++   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 opens the Share sheet first, where Share used to send the file at once; the test now sends it from the sheet"
++  }
++ ],
   "not_checked": [
 -  "Kawalan 3D dan halaman pemilih pada telefon sebenar: diuji di komputer sahaja",
 -  "Gear, brek tangan, 4x4 dan kawalan kereta api dengan hub dan motor sebenar",

@@ -4712,7 +4712,7 @@ async def t_swipegrp(b):
         await pg.evaluate("[...document.querySelectorAll('#gEdit .gact .btn')].find(b=>b.textContent==='Save').click()"); await pg.wait_for_timeout(300)
     labs = await pg.evaluate("""(()=>{var o=[];[0,1].forEach(i=>{__t.wsEdit(__t.C.board[i]);o.push([...document.querySelectorAll('#gEdit .wsl')].map(x=>x.textContent).join(','));document.getElementById('gEdit').remove()});return o})()""")
     check('pair: Stick settings start with the Vehicle (build 318), XY pad with channels and drive mode; LED rails on the XY pad only',
-          labs[0] == 'VehicleNEW,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid'
+          labs[0] == 'VehicleNEW,Look,Colour,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid'
           and labs[1] == 'Channels,Drive mode,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid,LED rails', labs)
     # XY pad: axis lock + power limit shape what is sent
     await setf(1, [('Axis lock', 'Left / right')], [('Power limit', 50)])
@@ -4896,6 +4896,10 @@ async def t_b217(b):
         else: await pg.evaluate("document.getElementById('dbAdd').click()")
         await pg.wait_for_timeout(250)
         r = await pg.evaluate("[document.getElementById('bdEditor').hidden,document.documentElement.classList.contains('v2-editing')]")
+        if how == 'tap':  # since 380 the panel is a page of its own: there is no board beside it to tap, and a tap on its bar keeps it open
+            check('217 a tap on the add page keeps it open', op and r == [False, True], [op, r])
+            await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(250)
+            r = await pg.evaluate("[document.getElementById('bdEditor').hidden,document.documentElement.classList.contains('v2-editing')]")
         check('217 add panel closes with %s and editing goes on' % how, op and r == [True, True], [op, r])
     await pg.evaluate("__ed()")
     await ctx.close()

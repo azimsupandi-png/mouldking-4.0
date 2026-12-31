@@ -19,9 +19,37 @@
    "news": "A new page to add a widget",
    "why": "Only the build number on Settings > Help & about, 379 now 380; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
+  },
+  {
+   "news": "A new page to add a widget",
+   "why": "Sketch 1: the panel with three half-seen cards under the board is a page of its own now, so an empty board (and Edit) shows the yellow Add a widget button there, and the tools below move up",
+   "match": "^LOOK \\| (tpl > button\\.btn\\[Empty board|drive > #bdEdit\\[Edit board\\]).* \\| .*px differ"
+  },
+  {
+   "news": "A new page to add a widget",
+   "why": "Sketch 1: the panel with three half-seen cards under the board is a page of its own now, so an empty board (and Edit) shows the yellow Add a widget button there, and the tools below move up; only the old panel's own cards and tabs lose their place",
+   "match": "^TAP \\| (tpl > button\\.btn\\[Empty board|drive > #bdEdit\\[Edit board\\]).* \\| ((#bdT\\w+|button\\.btn\\[(All|Drive|Lights & buttons|Meters|LED)\\]).* now |nothing now #(bdPk|dt\\w+)\\[)"
+  },
+  {
+   "news": "A new page to add a widget",
+   "why": "The old panel's row of tabs, which scrolled sideways, is gone from under the board",
+   "match": "^SCROLL \\| (tpl > button\\.btn\\[Empty board|drive > #bdEdit\\[Edit board\\]).* \\| .*gtabs"
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "match": "test t_twelve$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 2 adds seven vehicle controls, so the gallery holds 51 cards and not 44; every other check of the test still holds"
+  },
+  {
+   "match": "test t_b217$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 1 makes the add panel a page of its own, so there is no board beside it to tap; the other three ways to close it are still tested"
+  },
+  {
+   "match": "test t_swipegrp$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 2 adds the lines Look and Colour to a joystick's settings; every other check of the test still holds"
+  }
+ ],
  "not_checked": [
   "Kawalan 3D dan halaman pemilih pada telefon sebenar: diuji di komputer sahaja",
   "Gear, brek tangan, 4x4 dan kawalan kereta api dengan hub dan motor sebenar",
