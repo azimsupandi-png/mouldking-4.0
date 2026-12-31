@@ -733,7 +733,7 @@ async def t_b372_ports(b):
             check('372 ports: a drive block never gets one port for both motors; it says so' + at, 'Pick two different ports' in e[0] and e[1] and await pg.evaluate(PORTS372) == was, [r, e]); check('372 ports: a sensor has a row of its own' + at, [x[0] for x in r].count(r[0][0][:2] + ' sensor') == 1, r)
         else: check('372 ports: Change ports is offered with a drive block' + at, False, [m, r])
         check('372 ports: no page errors, nothing in the Error log' + at, not pg.errors and not await pg.evaluate("mk6ErrText()"), [pg.errors[:3], (await pg.evaluate("mk6ErrText()"))[:300]]); await ctx.close()
-    ctx, pg, finger = await open372(b, 360, 805, steps="[{t:'wait',d:1}]"); m = await menu372(pg, finger); check('372 ports: in a program without ports the row rests', m == ['Change ports (off)', 'Duplicate', 'Delete Block', 'Info'], m); await ctx.close()
+    ctx, pg, finger = await open372(b, 360, 805, steps="[{t:'wait',d:1}]"); m = await menu372(pg, finger); check('372 ports: in a program without ports the row rests', m == ['Change ports (off)', 'Run step by step', 'Duplicate', 'Delete Block', 'Info'], m); await ctx.close()
 
 
 async def t_b372_sheets(b):

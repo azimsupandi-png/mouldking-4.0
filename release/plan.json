@@ -39,7 +39,7 @@
   {
    "news": "All links, in Drive tools",
    "why": "Two new rows in Drive tools, All links and Second phone, push the rows under them down and make the page 136 px longer",
-   "match": "^SCROLL \\| (drive|models > |tpl > |d-\\w+ > |m-\\w+ > ).*\\| \\['html\\S* 0,\\d+'\\] now \\['html\\S* 0,\\d+'\\]"
+   "match": "^SCROLL \\| (drive|cab|models > |tpl > |medit > |d-\\w+ > |m-\\w+ > ).*\\| \\['html\\S* 0,\\d+'\\] now \\['html\\S* 0,\\d+'\\]"
   },
   {
    "news": "All links, in Drive tools",
@@ -75,6 +75,26 @@
    "news": "New model: four boards",
    "why": "The list of buttons on Templates holds the four ready boards",
    "match": "^PARTS \\| tpl \\| different buttons: \\[\\[\\d+, 'button\\.t3-c"
+  },
+  {
+   "news": "New model: four boards",
+   "why": "The plus in the tab bar opens Templates, with the four ready boards above the old ones",
+   "match": "^(LOOK|TAP|SCROLL) \\| ([\\w-]+ > #tabPlus\\[New dashboard\\]|models > button\\.v2-mcard\\[New model[^|]*|tpl > #(v2Pill|tpFav|tpName)\\[[^|]*\\]) \\|"
+  },
+  {
+   "news": "Share a model in three ways",
+   "why": "Share this model opens a sheet with three ways, where it used to send the file at once; the sheet covers the page",
+   "match": "^(LOOK|TAP|SCROLL) \\| medit > #mShare\\[Share this model\\] \\|"
+  },
+  {
+   "news": "All links, in Drive tools",
+   "why": "A tap on the last rows of Drive tools scrolls the page to them, and they stand two rows lower now",
+   "match": "^(LOOK|TAP) \\| drive > #dt(Pad|Prac|Voice)\\[[^|]*\\] \\|"
+  },
+  {
+   "news": "All links, in Drive tools",
+   "why": "An empty board leaves the first screen of Drive to Drive tools, so the two new rows are seen there at once",
+   "match": "^(LOOK|TAP|SCROLL) \\| (models > button\\.v2-mmain\\[Truck1 hub[^|]*|tpl > button\\.btn\\[Empty board[^|]*) \\|"
   }
  ],
  "retired": [
@@ -117,6 +137,14 @@
   {
    "match": "test t_b354_edit$",
    "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 6 adds Save as piece to the menu of a block; every other check of the test still holds"
+  },
+  {
+   "match": "test t_b370_read1$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 shows the auto gears small on the Sports car card: the dark P stands on a yellow key that is a picture, which this check cannot see (looked at: well readable); every other word is still checked"
+  },
+  {
+   "match": "test t_b370_read3$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 shows the auto gears small on the Sports car card: the dark P stands on a yellow key that is a picture, which this check cannot see (looked at: well readable); every other word is still checked"
   }
  ],
  "not_checked": [
