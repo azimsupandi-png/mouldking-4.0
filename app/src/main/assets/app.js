@@ -7615,7 +7615,7 @@ try{
       if(A.lost&&!wifi&&CAM.track&&CAM.track.readyState==='live'&&!CAM.track.muted) A.lost=0;
       s=A.lost||e?'lost':live?'live':'wait';
       // build 379: no endless wait. After 15 s without a picture or a reason it says so, and a tap starts it afresh; a picture that still comes is shown
-      if(s!=='wait') A.wt=0;else if(!A.wt) A.wt=now;var slow=s==='wait'&&now-A.wt>15000;if(slow) s='lost';A.slow=slow;tx=slow?'The camera did not start. Tap to try again.':s==='live'?'':s==='lost'&&A.was?'Camera picture lost. The controls still work. Tap to try again.':A.cm.textContent||'Starting the camera\u2026'}
+      if(s!=='wait') A.wt=0;else if(!A.wt) A.wt=now;var slow=s==='wait'&&now-A.wt>15000;if(slow) s='lost';A.slow=slow;tx=slow?'The camera did not start. Tap to try again.':s==='live'?'':s==='lost'&&A.was?'Camera picture lost. The controls still work. Tap to try again.':!wifi&&s==='wait'?'Starting the camera\u2026':A.cm.textContent}
     var k=s+'|'+tx;if(k===A.cs) return;A.cs=k;A.live=s==='live';['live','wait','lost'].forEach(function(n){A.box.classList.toggle('cab-'+n,s===n)});A.msg.textContent=tx;
     $('s',A.chp).textContent=s==='wait'?'Wait':s==='lost'?'No picture':A.src==='wifi'?'WiFi':A.src==='phone'?'This phone':'3D';if(s==='lost'&&A.was) feedback('warn')}
   function cabSheet(cls,r,D,k){var e=document.createElement('div');e.className='cab-mnu '+cls;e.setAttribute('role','dialog');document.body.appendChild(e);return e}
@@ -15169,7 +15169,7 @@ return API;
     // the panel's own fields: channels, mode, and what only some kinds ask
     P3.ch=nwEl('div','p3-f p3-ch');P3.ch.appendChild(nwEl('p','p3-l','Channel'));var fl=document.querySelector('#bdEditor .bd-fields');P3.ch.appendChild(fl);
     bdFields.forEach(function(f){f.classList.add('p3-cf');f.appendChild(nwEl('i','p3-cc'))});
-    P3.ex=nwEl('div','p3-f p3-ex');['#bdLightRow','#bdTgRow','#bdMixRow','#bdSpringL'].forEach(function(q){P3.ex.appendChild($(q))});
+    P3.ex=nwEl('div','p3-f p3-ex');['#bdFM','#bdLightRow','#bdTgRow','#bdMixRow','#bdSpringL'].forEach(function(q){P3.ex.appendChild($(q))});
     [sz,P3.co,P3.ch,P3.ex].forEach(function(e){P3.op.appendChild(e)});
     o.addEventListener('change',p3Chips);
     [P3.ls,P3.pv,P3.lk,P3.op].forEach(function(e){bd.appendChild(e)});o.appendChild(bd);document.body.appendChild(o);
@@ -15184,8 +15184,8 @@ return API;
       b.setAttribute('data-i',r.i);b.lastChild.textContent=r.n;if(r.d){b.__d=r.d;var s=nwEl('small','',P3L[r.d.sk]);b.lastChild.appendChild(s)}bx.appendChild(b)});L.appendChild(bx)});
     if(!R.length) L.appendChild(nwEl('p','p3-no','No widget has that name.'));p3Mark()}
   function p3Mark(){var d=(store.prefs.my3||[]).filter(p3Is)[0];[].forEach.call(P3.ls.querySelectorAll('.p3-li'),function(b){b.setAttribute('aria-pressed',String(b.__d?b.__d===d:b.getAttribute('data-i')===P3.id&&!d))})}
-  function p3Chips(){var n=0;bdFields.forEach(function(f,q){if(f.hidden) return;n++;var v=Math.round(+bdSel[q].value),c=f.querySelector('.p3-cc'),t=v>=0?tagOf(v):'None';c.textContent=t;c.style.setProperty('--pc',v>=0?pcolOf(t)||'#a9b1bd':'#8a93a0')});P3.ch.hidden=!n&&bdModeF.hidden;
-    P3.ch.firstChild.hidden=n===1&&bdModeF.hidden&&innerHeight>innerWidth;P3.ch.classList.toggle('few',n<3&&bdModeF.hidden);P3.ch.classList.toggle('one',n===1);P3.ex.hidden=![].some.call(P3.ex.children,function(e){return !e.hidden})}
+  function p3Chips(){var n=0;bdFields.forEach(function(f,q){if(f.hidden) return;n++;var v=Math.round(+bdSel[q].value),c=f.querySelector('.p3-cc'),t=v>=0?tagOf(v):'None';c.textContent=t;c.style.setProperty('--pc',v>=0?pcolOf(t)||'#a9b1bd':'#8a93a0')});P3.ch.hidden=!n;
+    P3.ch.firstChild.hidden=n===1&&innerHeight>innerWidth;P3.ch.classList.toggle('few',n<3);P3.ch.classList.toggle('one',n===1);P3.ex.hidden=![].some.call(P3.ex.children,function(e){return !e.hidden})}
   function p3Paint(){if(!P3.el) return;var k=p3Kind(P3.id),L=p3Looks(k),s=p3LookNow(k),d3=!!(s&&k!=='dd'&&(C3K[k]||C3S[k])),cl=P3.cl||(s===1?2:1);
     P3.nm.textContent=p3Name(P3.id);P3.im.className='p3-im'+(s?'':' p3cd')+' z'+P3.sz;P3.im.innerHTML=p3Pic(P3.id,s,P3.cl);
     P3.lk.textContent='';P3.lk.hidden=L.length<2;L.forEach(function(x){var b=p3Btn('p3-k','<span class="p3-t'+(x?'':' p3cd')+'">'+p3Pic(P3.id,x,x===s?P3.cl:0)+'</span><b>'+P3L[x]+'</b>',function(){if(P3.sk!==x) P3.cl=0;P3.sk=x;feedback('tap');p3Paint()});b.setAttribute('aria-pressed',String(x===s));P3.lk.appendChild(b)});
