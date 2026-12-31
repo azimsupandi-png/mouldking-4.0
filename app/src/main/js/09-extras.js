@@ -805,7 +805,7 @@
 
   // ---- 7 · Practice simulator: a virtual model drives on screen with your controls ----
   var V2SIM={x:.5,y:.6,a:-Math.PI/2,v:0,tr:[],raf:0,last:0};
-  function v2SimOn(){return !!S.connected&&!RH()&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')&&!(C.board||[]).some(function(o){return o.k==='pv'})}
+  function v2SimOn(){return !!S.connected&&!RH()&&!GST.on&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')&&!(C.board||[]).some(function(o){return o.k==='pv'})}
   // build 164: one simulation step (move + draw) for any state and canvas: the Practice card and the board widget share it
   function simNew(){return {x:.5,y:.6,a:-Math.PI/2,v:0,tr:[]}}
   function simStep(st,cv,dt){

@@ -908,7 +908,7 @@ return API;
   }
   function v2Paint(){
     var busy=S.connected&&hubMsg==='Pairing…', real=RH();
-    var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
+    var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
     var st=!S.connected?'off':busy?'busy':'on';
     var nm=(C.hubNames&&C.hubNames[hubNk(0)])||'', n=activeSlots().length;
     if(typeof dbRecPaint==='function') dbRecPaint();
@@ -918,7 +918,7 @@ return API;
     if(pl){
       var many=real&&activeSlots().length>1;
       var cn=0;if(st==='busy'){var dd=(typeof LK!=='undefined'&&LK.d)||{};if(dd.alive) cn=dd.alive.filter(function(x){return x===1||x===true}).length}
-      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
+      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
       // safety lock (after connect, a model switch or a gamepad reconnect): say what lets the outputs start
       var lkd=st==='on'&&!!S.lock,lks=lkd&&lkStay();if(lkd) ptx=lks?'Centre controls to start':'Let go to start';
       // build 344: a Stay control holds the lock: say once how to free it

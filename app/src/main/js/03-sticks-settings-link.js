@@ -851,7 +851,7 @@
   function paintLink(){
     link.setAttribute('aria-pressed',String(S.connected));
     paintLamps();
-    var t=RH()?(hubMsg||(S.connected?'Hub active':'Connect hub')):(NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
+    var t=RH()?(hubMsg||(S.connected?'Hub active':'Connect hub')):(GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
     $('#linkText').textContent=t;
     var hs=$('#hubStat');if(hs){hs.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));hs.querySelector('span').textContent=t}
     link.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));
@@ -869,6 +869,7 @@
   }
   link.addEventListener('click',function(){
     if(bdEditing){toast('Finish editing first, then connect the hub.');return}
+    if(GST.on){toast('The hub is on the other phone. Tap Leave to go back to your own model.',4000);return}
     last=null;
     if(RH()){
       if(S.connected){wantLink=false;NB.stop();S.connected=false;hubMsg='';stopPlay(true,['fault','the hub was disconnected']);if(store.prefs.linkOn){store.prefs.linkOn=false;save()}}

@@ -4,7 +4,8 @@ const a = src.indexOf('// 1 fix a channel on the spot'), b = src.indexOf('(async
 const mine = String.raw`
 const NOH = ({ p }) => p.addStyleTag({ content: '.hint1,.tp-tip{display:none!important}' });
 const L = ['realL'], U = ['real'], B = ['real', 'realL'], ALL = ['real', 'realL', 'narrow', 'redmi', 'redmiL', 'oppo', 'oppoL'];
-const S = (z, ...f) => ({ z, act: seqf(NOH, ...f) });
+const brd = [{ k: 'j', c: 0, d: 1, m: 'axis', w: 1, lbl: 'Wheels', g: [0, 0, 14, 24] }, { k: 's', c: 2, w: 1, g: [14, 0, 17, 11] }, { k: 's', c: 3, w: 1, g: [14, 11, 17, 13] }, { k: 's', c: 4, w: 1, g: [31, 11, 17, 13] }, { k: 'l', c: 5, w: 1, g: [31, 0, 9, 11] }, { k: 'e', w: 1, g: [40, 0, 8, 11] }];
+const S = (z, ...f) => ({ z, brd, act: seqf(NOH, ...f) });
 const lite = ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); });
 const br = ev(() => { Object.assign(MK6Bridge, { phoneHost: () => setTimeout(() => onPhone('ready', '482715 192.168.1.20 47382'), 30), phoneJoin: () => {}, phoneSend: () => {}, phoneDrop: () => {}, phoneStop: () => {}, phoneName: () => 'Redmi' }); });
 const some = ev(() => { const l = __t.p2.list().filter(i => /^(Arm|Scoop)$/.test(__t.p2.nm(i))); if (l.length) __t.C.p2 = l.map(i => i.k + ':' + i.c); });

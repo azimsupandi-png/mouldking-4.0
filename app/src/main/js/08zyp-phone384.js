@@ -66,9 +66,10 @@
       else if(w==='end'||w==='fail'){if(GST.on) gsLeave(d==='bye'?'The other phone has ended it.':'The link is lost. Its motors are at 0.');else{phStop();done(phWhy(''))}}};done.t=0}
   function gsEnter(m){var c=sanitizeCfg(m.cfg||{}),fresh=!GST.on;c.hubs=(m.cfg.hubs||c.hubs).slice();
     if(fresh){if(bdEditing) bdEditEnd();if(S.connected) v2Conn();saveNow();GST.C=C;GST.on=true;GST.ms=0;GST.he=0}
-    stopPlay(false,['fault','the second phone was joined']);S.rec=null;zeroAll();C=c;GST.name=String(m.name||'Model').slice(0,24);GST.it=(Array.isArray(m.on)?m.on:[]).map(function(i){return C.board[i]}).filter(Boolean);
+    stopPlay(false,['fault','the second phone was joined']);S.rec=null;zeroAll();C=c;GST.name=String(m.name||'Model').slice(0,24);GST.it=(Array.isArray(m.on)?m.on:[]).map(function(i){return C.board[i]}).filter(Boolean);GST.ch={};GST.it.forEach(function(i){p2Ch(i).forEach(function(c){GST.ch[c]=1})});
     [].forEach.call(document.querySelectorAll('.p4,.qr-sh,.sh383'),function(e){if(e.shut) e.shut();else{if(e._stop&&e.classList.contains('qr-sh')) e._stop=null;(e.closest('.pk-ov')||e).remove()}});
     syncAll();if(!S.connected){S.connected=true;hubMsg='';paintLink()}clearInterval(GST.iv);GST.iv=setInterval(gsTick,50);mk6Go('drive');gsPill();p2Dim();p2Tile();if(fresh){feedback('ok');toast('You drive '+p2And(GST.it.map(p2Nm))+' of '+GST.name+'.',4500)}}
+  function gsTx(){return GST.hc===0?'Hub off':'Hub active'}
   function gsTick(){if(!GST.on||document.hidden) return;var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':'+(S.estop?0:Math.round(rt.t[c])||0))})});NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','));if(!document.getElementById('p2Pill')) gsPill()}
   function gsEcho(t){var d=performance.now()-t;if(!(d>=0&&d<5000)) return;GST.ms=GST.ms?GST.ms*.9+d*.1:d;var n=performance.now();if(n-(GST.pt||0)>700){GST.pt=n;gsPill()}}
   function gsHb(h){GST.he=h.e;GST.hc=h.c;if(!!h.e!==!!S.estop){GST.sy=1;setEstop(!!h.e,'the first phone');GST.sy=0}gsPill()}
@@ -79,8 +80,8 @@
   // E-Stop on the second phone stops the model at once; only the first phone lets it go again
   (function(){var f=setEstop;setEstop=function(on,why){if(GST.on&&!GST.sy){if(on) NB.phoneSend('X');else if(GST.he){toast('Release E-Stop on the first phone.',3500);return}}return f(on,why)}})();
   // on the second phone the rest of the board sleeps; on the first one the part that it gave away
-  function p2Dim(){var on=GST.on||!!HST.who;bdW.forEach(function(w){if(!w.el||!w.it) return;var z=on&&w.it.k!=='e'&&!P2SEE[w.it.k]&&(GST.on?GST.it.indexOf(w.it)<0:HST.set.indexOf(w.it)>=0);w.el.classList.toggle('p2z',z);if(z) w.el.setAttribute('inert','');else w.el.removeAttribute('inert')})}
-  var P2SEE={dd:1,f:1,i:1,k:1,cam:1};
+  function p2Dim(){var on=GST.on||!!HST.who;bdW.forEach(function(w){if(!w.el||!w.it) return;var z=on&&w.it.k!=='e'&&!(P2SEE[w.it.k]&&(HST.who||w.it.k==='dd'||w.it.k==='cam'||GST.ch[w.it.c]))&&(GST.on?GST.it.indexOf(w.it)<0:HST.set.indexOf(w.it)>=0);w.el.classList.toggle('p2z',z);if(z) w.el.setAttribute('inert','');else w.el.removeAttribute('inert')})}
+  var P2SEE={dd:1,f:1,i:1,k:1,cam:1}; // these only show something
   uiEvery(function(){if(!GST.on&&!HST.who) return;var g=window.__bdGen||0,k=g+'|'+(bdW[0]&&bdW[0].el?1:0)+bdW.length;if(HST.dk!==k||bdW.some(function(w){return w.el&&!w._p2})){HST.dk=k;bdW.forEach(function(w){w._p2=1});p2Dim()}},200);
   document.addEventListener('visibilitychange',function(){if(document.hidden&&GST.on){zeroAll();var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':0')})});try{NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','))}catch(_){}}});
   ICO.p2ph='<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>';

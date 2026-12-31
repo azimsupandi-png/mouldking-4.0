@@ -4421,7 +4421,7 @@ try{
   function paintLink(){
     link.setAttribute('aria-pressed',String(S.connected));
     paintLamps();
-    var t=RH()?(hubMsg||(S.connected?'Hub active':'Connect hub')):(NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
+    var t=RH()?(hubMsg||(S.connected?'Hub active':'Connect hub')):(GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
     $('#linkText').textContent=t;
     var hs=$('#hubStat');if(hs){hs.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));hs.querySelector('span').textContent=t}
     link.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));
@@ -4439,6 +4439,7 @@ try{
   }
   link.addEventListener('click',function(){
     if(bdEditing){toast('Finish editing first, then connect the hub.');return}
+    if(GST.on){toast('The hub is on the other phone. Tap Leave to go back to your own model.',4000);return}
     last=null;
     if(RH()){
       if(S.connected){wantLink=false;NB.stop();S.connected=false;hubMsg='';stopPlay(true,['fault','the hub was disconnected']);if(store.prefs.linkOn){store.prefs.linkOn=false;save()}}
@@ -13058,7 +13059,7 @@ return API;
   }
   function v2Paint(){
     var busy=S.connected&&hubMsg==='Pairing…', real=RH();
-    var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
+    var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
     var st=!S.connected?'off':busy?'busy':'on';
     var nm=(C.hubNames&&C.hubNames[hubNk(0)])||'', n=activeSlots().length;
     if(typeof dbRecPaint==='function') dbRecPaint();
@@ -13068,7 +13069,7 @@ return API;
     if(pl){
       var many=real&&activeSlots().length>1;
       var cn=0;if(st==='busy'){var dd=(typeof LK!=='undefined'&&LK.d)||{};if(dd.alive) cn=dd.alive.filter(function(x){return x===1||x===true}).length}
-      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
+      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
       // safety lock (after connect, a model switch or a gamepad reconnect): say what lets the outputs start
       var lkd=st==='on'&&!!S.lock,lks=lkd&&lkStay();if(lkd) ptx=lks?'Centre controls to start':'Let go to start';
       // build 344: a Stay control holds the lock: say once how to free it
@@ -15346,9 +15347,10 @@ return API;
       else if(w==='end'||w==='fail'){if(GST.on) gsLeave(d==='bye'?'The other phone has ended it.':'The link is lost. Its motors are at 0.');else{phStop();done(phWhy(''))}}};done.t=0}
   function gsEnter(m){var c=sanitizeCfg(m.cfg||{}),fresh=!GST.on;c.hubs=(m.cfg.hubs||c.hubs).slice();
     if(fresh){if(bdEditing) bdEditEnd();if(S.connected) v2Conn();saveNow();GST.C=C;GST.on=true;GST.ms=0;GST.he=0}
-    stopPlay(false,['fault','the second phone was joined']);S.rec=null;zeroAll();C=c;GST.name=String(m.name||'Model').slice(0,24);GST.it=(Array.isArray(m.on)?m.on:[]).map(function(i){return C.board[i]}).filter(Boolean);
+    stopPlay(false,['fault','the second phone was joined']);S.rec=null;zeroAll();C=c;GST.name=String(m.name||'Model').slice(0,24);GST.it=(Array.isArray(m.on)?m.on:[]).map(function(i){return C.board[i]}).filter(Boolean);GST.ch={};GST.it.forEach(function(i){p2Ch(i).forEach(function(c){GST.ch[c]=1})});
     [].forEach.call(document.querySelectorAll('.p4,.qr-sh,.sh383'),function(e){if(e.shut) e.shut();else{if(e._stop&&e.classList.contains('qr-sh')) e._stop=null;(e.closest('.pk-ov')||e).remove()}});
     syncAll();if(!S.connected){S.connected=true;hubMsg='';paintLink()}clearInterval(GST.iv);GST.iv=setInterval(gsTick,50);mk6Go('drive');gsPill();p2Dim();p2Tile();if(fresh){feedback('ok');toast('You drive '+p2And(GST.it.map(p2Nm))+' of '+GST.name+'.',4500)}}
+  function gsTx(){return GST.hc===0?'Hub off':'Hub active'}
   function gsTick(){if(!GST.on||document.hidden) return;var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':'+(S.estop?0:Math.round(rt.t[c])||0))})});NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','));if(!document.getElementById('p2Pill')) gsPill()}
   function gsEcho(t){var d=performance.now()-t;if(!(d>=0&&d<5000)) return;GST.ms=GST.ms?GST.ms*.9+d*.1:d;var n=performance.now();if(n-(GST.pt||0)>700){GST.pt=n;gsPill()}}
   function gsHb(h){GST.he=h.e;GST.hc=h.c;if(!!h.e!==!!S.estop){GST.sy=1;setEstop(!!h.e,'the first phone');GST.sy=0}gsPill()}
@@ -15359,8 +15361,8 @@ return API;
   // E-Stop on the second phone stops the model at once; only the first phone lets it go again
   (function(){var f=setEstop;setEstop=function(on,why){if(GST.on&&!GST.sy){if(on) NB.phoneSend('X');else if(GST.he){toast('Release E-Stop on the first phone.',3500);return}}return f(on,why)}})();
   // on the second phone the rest of the board sleeps; on the first one the part that it gave away
-  function p2Dim(){var on=GST.on||!!HST.who;bdW.forEach(function(w){if(!w.el||!w.it) return;var z=on&&w.it.k!=='e'&&!P2SEE[w.it.k]&&(GST.on?GST.it.indexOf(w.it)<0:HST.set.indexOf(w.it)>=0);w.el.classList.toggle('p2z',z);if(z) w.el.setAttribute('inert','');else w.el.removeAttribute('inert')})}
-  var P2SEE={dd:1,f:1,i:1,k:1,cam:1};
+  function p2Dim(){var on=GST.on||!!HST.who;bdW.forEach(function(w){if(!w.el||!w.it) return;var z=on&&w.it.k!=='e'&&!(P2SEE[w.it.k]&&(HST.who||w.it.k==='dd'||w.it.k==='cam'||GST.ch[w.it.c]))&&(GST.on?GST.it.indexOf(w.it)<0:HST.set.indexOf(w.it)>=0);w.el.classList.toggle('p2z',z);if(z) w.el.setAttribute('inert','');else w.el.removeAttribute('inert')})}
+  var P2SEE={dd:1,f:1,i:1,k:1,cam:1}; // these only show something
   uiEvery(function(){if(!GST.on&&!HST.who) return;var g=window.__bdGen||0,k=g+'|'+(bdW[0]&&bdW[0].el?1:0)+bdW.length;if(HST.dk!==k||bdW.some(function(w){return w.el&&!w._p2})){HST.dk=k;bdW.forEach(function(w){w._p2=1});p2Dim()}},200);
   document.addEventListener('visibilitychange',function(){if(document.hidden&&GST.on){zeroAll();var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':0')})});try{NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','))}catch(_){}}});
   ICO.p2ph='<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>';
@@ -16243,7 +16245,7 @@ return API;
 
   // ---- 7 · Practice simulator: a virtual model drives on screen with your controls ----
   var V2SIM={x:.5,y:.6,a:-Math.PI/2,v:0,tr:[],raf:0,last:0};
-  function v2SimOn(){return !!S.connected&&!RH()&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')&&!(C.board||[]).some(function(o){return o.k==='pv'})}
+  function v2SimOn(){return !!S.connected&&!RH()&&!GST.on&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')&&!(C.board||[]).some(function(o){return o.k==='pv'})}
   // build 164: one simulation step (move + draw) for any state and canvas: the Practice card and the board widget share it
   function simNew(){return {x:.5,y:.6,a:-Math.PI/2,v:0,tr:[]}}
   function simStep(st,cv,dt){
