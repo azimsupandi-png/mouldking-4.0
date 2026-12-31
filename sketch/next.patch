@@ -1,10 +1,10 @@
 diff --git a/BUILD b/BUILD
-index c2f5311..e45b99e 100644
+index c2f5311..f138657 100644
 --- a/BUILD
 +++ b/BUILD
 @@ -1 +1 @@
 -380
-+384
++383
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
 index 4ee525a..9d212a4 100644
 --- a/app/src/main/AndroidManifest.xml
@@ -24,7 +24,7 @@ index 4ee525a..9d212a4 100644
  
          <provider
 diff --git a/app/src/main/assets/app.js b/app/src/main/assets/app.js
-index 76f12db..88eabb7 100644
+index ed916d0..4234691 100644
 --- a/app/src/main/assets/app.js
 +++ b/app/src/main/assets/app.js
 @@ -580,7 +580,10 @@ try{
@@ -57,15 +57,7 @@ index 76f12db..88eabb7 100644
          // build 380: the look (1 steel, 2 yellow cab, 3 carbon), its colour, and the size on the upright board
          if(C3K[it0.k]||C3S[it0.k]){if([1,2,3].indexOf(x.sk)>=0&&!(C3K[it0.k]&&x.sk===1)&&it0.k!=='dd') it0.sk=x.sk;if([1,2,3,4,5].indexOf(x.cl)>=0&&it0.k!=='dd'&&c3On(it0)) it0.cl=x.cl;if((x.sz===1||x.sz===3)&&c3On(it0)) it0.sz=x.sz}
          if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
-@@ -1022,6 +1029,7 @@ try{
-     // model icon / photo (photo: small JPEG data URL)
-     d.icon=['car','dig','crane','truck','tractor','boat'].indexOf(c.icon)>=0?c.icon:'';
-     d.fav=c.fav===true;
-+    if(Array.isArray(c.p2)) d.p2=c.p2.filter(function(k){return typeof k==='string'&&/^[a-z]{1,3}:[\d.]{1,40}$/.test(k)}).slice(0,24); // build 384: what a second phone drives
-     var st0=(c.st&&typeof c.st==='object')?c.st:{};d.st={ms:Math.max(0,Math.min(36e8*1e3,+st0.ms||0)),last:Math.max(0,+st0.last||0)};
-     // build 257: channels where a winch and a swing share on purpose (Keep on the board's note)
-     d.shOk=Array.isArray(c.shOk)?c.shOk.filter(function(v){return typeof v==='number'&&v>=0&&v<48&&Math.floor(v)===v}).slice(0,48):[];
-@@ -1095,7 +1103,7 @@ try{
+@@ -1095,7 +1102,7 @@ try{
          if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
        if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
        if(n) r[k]={b:b,a:a}});return r}
@@ -74,7 +66,7 @@ index 76f12db..88eabb7 100644
      // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
      hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
    /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
-@@ -1104,6 +1112,9 @@ try{
+@@ -1104,6 +1111,9 @@ try{
       vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
       fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
       wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
@@ -84,27 +76,7 @@ index 76f12db..88eabb7 100644
    function prefs294(p,o){
      var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=false;
      var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;
-@@ -1148,7 +1159,9 @@ try{
-   if(!store.profiles.length) store.profiles=starters();
-   if(!store.profiles.some(function(p){return p.id===store.active})) store.active=store.profiles[0].id;
-   function activeProfile(){return store.profiles.filter(function(p){return p.id===store.active})[0]}
--  function RH(){return !!NB&&!store.prefs.practice}
-+  // build 384: GST.on = this phone drives a part of another phone's model; its own Bluetooth rests meanwhile
-+  var GST={on:false,it:[]};
-+  function RH(){return !!NB&&!store.prefs.practice&&!GST.on}
-   var C=activeProfile().cfg;
-   var recSel=null, recNote='';
-   var scTimer=0;
-@@ -1273,7 +1286,7 @@ try{
-     return o;
-   }
-   // sent before every start: the H-hub options, and (build 260) the hub ID the MK 6.0 / 4.0 hubs listen to
--  function sendHallCfg(){try{if(NB&&NB.hallConfig) NB.hallConfig(JSON.stringify(hallCfg()))}catch(_){}}
-+  function sendHallCfg(){try{if(NB&&NB.hallConfig&&!GST.on) NB.hallConfig(JSON.stringify(hallCfg()))}catch(_){}}
-   window.mk6HallCfg=function(){return JSON.stringify(hallCfg())};
-   if(/[?&]mk6test\b/.test(location.search)) window.mk6San=function(c){return sanitizeCfg(c)};
-   function sendHall(){sendHallCfg();
-@@ -1351,7 +1364,7 @@ try{
+@@ -1351,7 +1361,7 @@ try{
      // a LEGO motor turning by degrees stops on the way; Go on turns only what is left
      R.turns.forEach(function(t){if(t.st) pgTurnAsk(t,0);if(t.st!==2) t.p0=null;t.st=0;t.on=0;t.a.p=0});
      pgHold(p,now);last=null;paintRec();return true}
@@ -113,7 +85,7 @@ index 76f12db..88eabb7 100644
      p.start+=d;Object.keys(R.hot).forEach(function(k){R.hot[k]+=d});p.paused=0;p.seen=now;R.tw=0;
      R.turns=R.turns.filter(function(t){if(t.p0==null) return true;
        if(!inf) try{inf=JSON.parse(NB.hubInfo()||'[]')}catch(_){inf=[]}
-@@ -1865,7 +1878,7 @@ try{
+@@ -1865,7 +1875,7 @@ try{
    window.mk6LkStay=lkStay;window.mk6LkZero=lkZero;
    function outStep(){
      var vals=new Array(NMAX),dmg=dmGate();
@@ -122,7 +94,7 @@ index 76f12db..88eabb7 100644
      for(var i=0;i<NMAX;i++){
        if(!isActive(i)){vals[i]=0;continue}
        // build 251: brake, fine step and arriving at a saved position move the output at once
-@@ -1880,6 +1893,8 @@ try{
+@@ -1880,6 +1890,8 @@ try{
        // build 380: gears, 4x4 selector and handbrake on the board stand between the controls and this motor
        if(!hold&&goal&&!isLight(i)){var dlf=dlF(i);if(dlf!==1){goal=Math.round(goal*dlf);if(!dlf) rt.o[i]=0}}
        if(hold) rt.o[i]=0;
@@ -131,7 +103,7 @@ index 76f12db..88eabb7 100644
        var d=goal-rt.o[i];
        rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;
        var o=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-o:o)||0;
-@@ -3563,7 +3578,7 @@ try{
+@@ -3563,7 +3575,7 @@ try{
      SHK.p=SHK.p.filter(function(t){return n-t<1000});if(!SHK.p.length||n-SHK.p[SHK.p.length-1]>=90) SHK.p.push(n);if(SHK.p.length>=3){SHK.on=n;SHK.p=[n]}}
    function qShaken(){return !!SHK.on&&performance.now()-SHK.on<400}
    function gyroAny(){return !!(C.board&&C.board.some(function(o){return o.k==='st'&&o.gy}))}
@@ -140,7 +112,7 @@ index 76f12db..88eabb7 100644
    /* Build 368 (Azim: "lock page tilt steering tidak berfungsi. Dashboard landscape ambil alih bila phone diputar"): while the Tilt steering
       page is in view the screen stays upright, and it is given back to the phone as soon as the page is left. Only this page, and nothing
       else: 367 also held the screen while a stick was touched and while a program ran, and was wrong about which way the phone lay.
-@@ -4214,6 +4229,7 @@ try{
+@@ -4214,6 +4226,7 @@ try{
      if(el<0){for(i=0;i<NMAX;i++) pgOut(p,i,0);return}
      var T=el/1000*R.sp;pgStep(R,T,now);
      if(R.why){progLost(R.why,false,R.whyN);return}
@@ -148,7 +120,7 @@ index 76f12db..88eabb7 100644
      if(R.turns.length&&(why=pgTurns(R,T,now))){progLost(why,false,R.bad);return}
      if(R.done&&T>=R.end-1e-9){stopPlay(p.fr?'own':true,['ok']);if(window.mk6PadEv) window.mk6PadEv('seq');return}
      for(i=0;i<NMAX;i++) pgOut(p,i,isActive(i)&&!pgHeld(R,i)?pgVal(R,i,T):0);
-@@ -4248,7 +4264,7 @@ try{
+@@ -4248,7 +4261,7 @@ try{
    document.addEventListener('visibilitychange',function(){if(document.hidden&&S.play&&S.play.pg){stopPlay(true,['fault','you left the app']);if(PGE.el) pgePaint()}});
    // what the running program is doing, for its tile and the editor: {t text, ids blocks, f 0..1 or -1}
    function progNow(name){var p=S.play;if(!p||!p.pg) return null;var now=p.paused||performance.now(),el=now-p.start;
@@ -157,24 +129,7 @@ index 76f12db..88eabb7 100644
      if(el<0) return {t:'Starts in '+Math.ceil(-el/1000)+' s',ids:[],f:-1,w:1};
      var n=pgNow(p.pg,el/1000*p.pg.sp,now),t=n.on.length===1&&name?tagOf(n.on[0])+' '+C.ch[n.on[0]].name:n.on.slice(0,3).map(tagOf).join(' + ')+(n.on.length>3?' +'+(n.on.length-3):'');
      return {t:(n.tap?'Waiting for your tap':n.ask?'Waiting for your answer':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
-@@ -4405,7 +4421,7 @@ try{
-   function paintLink(){
-     link.setAttribute('aria-pressed',String(S.connected));
-     paintLamps();
--    var t=RH()?(hubMsg||(S.connected?'Hub active':'Connect hub')):(NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
-+    var t=RH()?(hubMsg||(S.connected?'Hub active':'Connect hub')):(GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
-     $('#linkText').textContent=t;
-     var hs=$('#hubStat');if(hs){hs.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));hs.querySelector('span').textContent=t}
-     link.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));
-@@ -4423,6 +4439,7 @@ try{
-   }
-   link.addEventListener('click',function(){
-     if(bdEditing){toast('Finish editing first, then connect the hub.');return}
-+    if(GST.on){toast('The hub is on the other phone. Tap Leave to go back to your own model.',4000);return}
-     last=null;
-     if(RH()){
-       if(S.connected){wantLink=false;NB.stop();S.connected=false;hubMsg='';stopPlay(true,['fault','the hub was disconnected']);if(store.prefs.linkOn){store.prefs.linkOn=false;save()}}
-@@ -5861,6 +5878,11 @@ try{
+@@ -5861,6 +5874,11 @@ try{
      sen('p_cnt','hash',function(r){r.appendField('count reaches').appendField(CN(5,1),'V')});
      qDefs({B:B,icon:icon,paint:paint,chain:chain,ch:ch,drop:drop,own:own,Num:Num,Txt:Txt,PP:PP});
      Object.keys(B.Blocks).forEach(function(k){if(PGFOLD.test(k)) B.Blocks[k].toString=pgeFoldStr});
@@ -186,7 +141,7 @@ index 76f12db..88eabb7 100644
      var S={};Object.keys(PGK).forEach(function(k){S['k_'+k]={colourPrimary:PGK[k]}});
      PGE.theme=B.Theme.defineTheme('mk6pg',{base:B.Themes.Zelos,blockStyles:S,startHats:false,fontStyle:{family:'"IBM Plex Sans",sans-serif',weight:'700',size:12.5},
        componentStyles:{workspaceBackgroundColour:'#10141a',toolboxBackgroundColour:'#171b22',flyoutBackgroundColour:'#161b22',flyoutOpacity:1,scrollbarColour:'#4a5363'}});
-@@ -5968,7 +5990,7 @@ try{
+@@ -5968,7 +5986,7 @@ try{
      nm.addEventListener('input',function(){PGE.q.name=nm.value.slice(0,24)});nm.addEventListener('change',function(){save();syncSeq()});
      nm.addEventListener('keydown',function(e){if(e.key==='Enter') nm.blur()});nm.addEventListener('blur',function(){setTimeout(pgeSize,300)});
      el.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');feedback('tap');
@@ -195,7 +150,7 @@ index 76f12db..88eabb7 100644
      window.addEventListener('resize',pgeSize);['pointerdown','mousedown','mouseup','click'].forEach(function(k){window.addEventListener(k,pgeRest,true)});
      // where the finger is: a tap on a block's row opens the nearest box, a tap on a block in the list adds it to the program
      el.addEventListener('pointerdown',function(e){PGE.dn=[e.clientX,e.clientY,!!(e.target.closest&&e.target.closest('.blocklyFlyout'))];PGE.touch=Date.now();PGE.tap=0;
-@@ -6165,22 +6187,22 @@ try{
+@@ -6165,22 +6183,22 @@ try{
      var has=pgHas(q),l=has&&!on?pgLen(pgOf(q),{_sp:q.speed||1}):null,s=l?l.s/(q.speed||1):0;
      // build 357: paused, and how the last run of these same blocks ended when it was not the end or your own Stop
      var pz=on&&!!S.play.paused,lr=!on&&has&&!S.estop?runLast(q.id):null;if(lr&&(lr.k!=='fault'||lr.sg!==runSig(pgOf(q)))) lr=null;
@@ -223,7 +178,7 @@ index 76f12db..88eabb7 100644
  
    // ---- the two sheets behind the boxes ----
    // build 349: a sheet opens as the finger lifts; the phone then sends the rest of that same tap (mouse down, click) to whatever
-@@ -7267,12 +7289,12 @@ try{
+@@ -7267,12 +7285,12 @@ try{
       are the place to throw it away. */
    var PGL={open:false,cat:1};
    function pglI(k){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+{x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',fit:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect width="10" height="8" x="7" y="8" rx="1"/>',
@@ -239,7 +194,7 @@ index 76f12db..88eabb7 100644
      [['.pgl-x',function(){pglOpen(false)}],['.pgl-fit',pglFit]].forEach(function(k){$(k[0],el).addEventListener('click',function(){if(PGE.ws){feedback('tap');k[1]()}})});
      // a program that starts has the screen to itself
      $('[data-a=run]',el).addEventListener('click',function(){if(PGL.open) pglOpen(false)},true);$('.pge-nm',el).addEventListener('input',pglNm)}
-@@ -7302,7 +7324,11 @@ try{
+@@ -7302,7 +7320,11 @@ try{
        g.grid=[l,t,64,H-t-b];g.d=[0,0,g.fx,H];g.hd=[g.x,t,w,y1-t];g.list=[g.x,y1,w,H-y1]}
      else{g.row=52;g.bar=q.m?Math.max(52,t):t+52;g.x=g.fx=0;var y=H-b-104,h=Math.round(Math.min(262,Math.max(150,H*.3)));
        g.grid=[0,y,W,104];g.d=o?[0,y-h,W,H-y+h]:[0,y,W,H-y];g.hd=[0,y-h,W,38];g.list=[0,y-h+38,W,h-38]}
@@ -252,7 +207,7 @@ index 76f12db..88eabb7 100644
    function pglPut(){var el=PGE.el;if(!el||!PGE.ws) return;var set=function(g){PGL.g=g;[['bar',g.bar],['row',g.row],['x',g.fx],['sx',g.x],['by',g.grid[1]],['cw',g.cw]].forEach(function(k){el.style.setProperty('--g-'+k[0],k[1]+'px')})};
      // while the keyboard is up the places stay as they were
      if(!PGL.g||!pgeKb()){set(pglGeo());if($('.cl-k',el)) set(pglGeo())} // the bar of Ask Claude is as wide as the room beside the groups, and that sets how high it is
-@@ -7310,7 +7336,7 @@ try{
+@@ -7310,7 +7332,7 @@ try{
      if(g.gap){el.dataset.gap=1;el.style.setProperty('--c-t',g.gap[0]+'px');el.style.setProperty('--c-r',g.gap[1]+'px')}else delete el.dataset.gap;pglNm();
      var px=function(q,b){var e=$(q,el);if(e) ['left','top','width','height'].forEach(function(k,i){e.style.setProperty(k,b[i]+'px','important')})};px('.pgl-d',g.d);px('.pgl-hd',g.hd);px('.blocklyToolbox',g.grid);
      // messages, and the bar of a program that waits for you, stand above the groups or the list, not on them
@@ -261,7 +216,7 @@ index 76f12db..88eabb7 100644
    // sideways beside the hole the name lies on the canvas, as wide as its words, so that the rest of the canvas is free
    function pglNm(){var el=PGE.el,n=$('.pge-nm',el);if(!PGL.g||PGL.g.cut.m!=='strip'){n.style.width='';return}
      var x=document.createElement('canvas').getContext('2d'),c=getComputedStyle(n);x.font='700 '+c.fontSize+' '+c.fontFamily;n.style.width=Math.min(220,Math.max(48,Math.ceil(x.measureText(n.value).width)+6))+'px'}
-@@ -7345,12 +7371,12 @@ try{
+@@ -7345,12 +7367,12 @@ try{
      if(e.type==='drag'){var fr=!!e.isStart&&PGL.open&&!!(PGE.dn&&PGE.dn[2]);el.classList.toggle('dr',!!e.isStart);el.classList.toggle('fresh',fr);if(e.isStart) $('.pgl-d span',el).textContent=fr?'Drop here to put it back':PGE.land&&!PGL.open?'Delete':'Drop here to delete';else el.classList.remove('hot')}
      if(e.type==='viewport_change'&&PGL.sc!==ws.scale){if(PGL.sc) pglPct();PGL.sc=ws.scale}
      // a tap on a group picks it and opens the list; a tap on the group that is open, its x, Back, Search or Play lets go of it
@@ -276,7 +231,7 @@ index 76f12db..88eabb7 100644
      // sideways the program steps aside, so it is never behind the list, and comes back when the list closes
      var z=PGL.g.free,x=ws.getBlocksBoundingBox().left*ws.scale+ws.scrollX;if(Math.abs(x-a.l)<40||on&&x<z.l) pglMove(function(){ws.scroll(ws.scrollX+z.l-x,ws.scrollY)})}
    function pglMove(f){var ws=PGE.ws;PGE.sc=Date.now();if(!rmOn()){clearTimeout(PGE.zt);ws.beginCanvasTransition();PGE.zt=setTimeout(function(){ws.endCanvasTransition()},240)}f()}
-@@ -7646,6 +7672,76 @@ try{
+@@ -7646,6 +7668,76 @@ try{
        toast('The yellow cab needs the Excavator controls: two upright sliders and two joysticks.',9000,function(){dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and yellow cab are on Drive. Back in Edit board brings the old board back.',5000)},1);var u=toastEl&&toastEl.querySelector('.t-undo');if(u) u.textContent='Use Excavator';return}
      if(v) C.cab=v;else delete C.cab;save();syncBoard();feedback('ok')}
    (function(){var s=$('#lookSeg');if(s) s.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b) cabSet(b.getAttribute('data-cab')||'')})})();
@@ -353,7 +308,7 @@ index 76f12db..88eabb7 100644
    /* ---------- Build 251: six new board widgets ----------
       wn   Winch: hold Wind in / Let out; the rope length is worked out from power x time and the winch stops at both ends
       dm   Safety hold: motors run only while a finger holds this button; letting go stops them at once
-@@ -8260,7 +8356,7 @@ try{
+@@ -8260,7 +8352,7 @@ try{
      if(!q) return 1;
      if(q.h.some(function(o){return o._h})) return 0;
      if(q.t){var t=c3Tc(q.t);if(t==='N') return 0;if(t==='4L') f=(q.t.lo||40)/100}
@@ -362,7 +317,7 @@ index 76f12db..88eabb7 100644
      return f}
    // channels held at 0 by a handbrake, N or P stop at once, without the ramp
    function dlHeld(c){return dlF(c)===0}
-@@ -8432,7 +8528,7 @@ try{
+@@ -8432,7 +8524,7 @@ try{
      var rng=function(n,a,b,d){q=Math.round(+x[n]);if(x[n]!==undefined&&q>=a&&q<=b&&q!==d) o[n]=q};
      if(k==='mg'){rng('n',2,6,6);rng('rp',10,100,40);if(Array.isArray(x.gf)){var g=[0,1,2,3,4,5].map(function(i){var v=Math.round(+x.gf[i]);return v>=5&&v<=100?v:C3GF[i]});if(g.join()!==C3GF.join()) o.gf=g}}
      else if(k==='ag') rng('rp',10,100,50);
@@ -371,7 +326,7 @@ index 76f12db..88eabb7 100644
      else if(k==='tn'){q=Math.round(+x.rt*2)/2;if(x.rt!==undefined&&q>=0&&q<=15&&q!==4) o.rt=q}
      else if(k==='sl'){var d=ok(x.d);if(d>=0&&d!==c) o.d=d}
      else if(k==='dd') rng('v',0,1,0);
-@@ -8447,7 +8543,7 @@ try{
+@@ -8447,7 +8539,7 @@ try{
      WSPEC.mg={t:'Manual gears settings',f:[{k:'n',l:'Gears',ch:[2,3,4,5,6],only:true,def:6}].concat(gf,[P('rp','Power in reverse',40),F_SK3,F_CL,I('With pedals, a slider or a stick on the same channel, the gear sets how much of its power reaches the motor, and R turns it round. Alone, the gear runs the motor itself.')])};
      WSPEC.ag={t:'Auto gears settings',f:[P('rp','Power in reverse',50),F_SK3,F_CL,I('D drives forward, R backward, N and P hold the motor still. With pedals, a slider or a stick on the same channel they set the way it drives; alone, D runs the motor itself.')]};
      WSPEC.hk={t:'Handbrake settings',f:[F_SK3,F_CL,I('Pull it up and this channel stays at 0, whatever the other controls ask. Push it down to drive again.')]};
@@ -380,7 +335,7 @@ index 76f12db..88eabb7 100644
      WSPEC.tn={t:'Train control settings',f:[F_INV,F_CAP,{k:'rt',l:'From 0 to full speed',u:'s',min:0,max:15,st:.5,ch:[0,2,4,8],def:4},F_SK3,F_CL,I('Eight notches. The train glides to the speed of each notch. F and R change only at 0.')]};
      WSPEC.sl={t:'Turn stalk settings',f:[F_SK3,F_CL,I('Push the stalk up for right and down for left, or tap an arrow. The same again switches it off.')]};
      WSPEC.dd={t:'Speed display settings',f:[{k:'v',l:'Shows',ch:[0,1],lab:['Speed and gear','Lights and time'],only:true,def:0}]};
-@@ -8958,7 +9054,7 @@ try{
+@@ -8958,7 +9050,7 @@ try{
      var ov=chMk('div','','chpop-ov');ov.id='chPop';
      var bx=chMk('div','','chpop');bx.setAttribute('role','dialog');bx.setAttribute('aria-label','Change channel');ov.appendChild(bx);
      var rk=k0||R[0].k, slots=activeSlots(), c0=chGet(it,rk), hub=c0>=0?Math.floor(c0/PER):(slots[0]||0);
@@ -389,7 +344,7 @@ index 76f12db..88eabb7 100644
      var close=function(){ov.remove()};
      function paint(){
        bx.innerHTML='';
-@@ -9000,7 +9096,7 @@ try{
+@@ -9000,7 +9092,7 @@ try{
      var ov=chMk('div','','gedit');ov.id='chList';
      var bx=chMk('div','','gbox chl');ov.appendChild(bx);
      var slots=activeSlots(), cur=chGet(it,rk), hub=cur>=0?Math.floor(cur/PER):(slots[0]||0);
@@ -398,25 +353,16 @@ index 76f12db..88eabb7 100644
      function paint(){
        bx.innerHTML='';
        var h=chMk('h3');h.appendChild(chMk('span','Channels'));if(R.length>1||role.l!=='Channel'){h.appendChild(document.createTextNode(' · '));h.appendChild(chMk('span',role.l))}bx.appendChild(h);
-@@ -10573,7 +10669,7 @@ try{
-       if(w.pp) w.pp();
-     });
-   }
--  function bdEditLocked(){return (!!S.connected&&RH()||!!store.prefs.bdlock)&&!bdEditing}
-+  function bdEditLocked(){return (!!S.connected&&RH()||!!store.prefs.bdlock||GST.on)&&!bdEditing}
-   function bdEditPaint(){
-     if(!bdEditBtn) return;
-   var lk=bdEditLocked();bdEditBtn.disabled=lk;
-@@ -11062,7 +11158,7 @@ try{
+@@ -11064,7 +11156,7 @@ try{
      wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
      if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
    bdSetKind('s');
 -  if(/[?&]mk6test\b/.test(location.search)) window.__t={vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
-+  if(/[?&]mk6test\b/.test(location.search)) window.__t={gst:function(){return GST},hst:function(){return HST},p2:{open:p2Open,pick:hsPick,list:p2List,def:p2Def,nm:p2Nm,leave:gsLeave},pc:{save:pcSave,add:pcAdd},vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
++  if(/[?&]mk6test\b/.test(location.search)) window.__t={pc:{save:pcSave,add:pcAdd},vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
    // build 324: hub type helpers for the C1 tests
    if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
    // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
-@@ -11910,7 +12006,7 @@ try{
+@@ -11912,7 +12004,7 @@ try{
    function mmOpen(card,p,kb){mmClose();if(V2.v!=='models') return;
      var dim=document.createElement('div');dim.className='mm-dim';var pop=document.createElement('div');pop.className='mm-pop';pop.setAttribute('role','menu');pop.setAttribute('aria-label',profLbl(p));
      var fav=!!(p.cfg&&p.cfg.fav),one=store.profiles.length<=1;
@@ -425,7 +371,7 @@ index 76f12db..88eabb7 100644
      pop.innerHTML=it.map(function(x){return '<button type="button" role="menuitem" data-a="'+x[0]+'"'+(x[0]==='del'?' class="del"':'')+(x[0]==='del'&&one?' disabled':'')+'><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+MMI[x[0]]+'</svg><span></span></button>'}).join('');
      Array.prototype.forEach.call(pop.children,function(b,k){b.querySelector('span').textContent=it[k][1]});
      document.body.appendChild(dim);document.body.appendChild(pop);card.classList.add('mm-on');
-@@ -11924,7 +12020,7 @@ try{
+@@ -11926,7 +12018,7 @@ try{
      pop.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b||b.disabled) return;var a=b.getAttribute('data-a');
        if(a==='pin'){if(p.cfg){p.cfg.fav=!p.cfg.fav;save();feedback('tick')}mmClose();v2Models();return}
        if(a==='set'){mmClose();if(p.id!==store.active) switchProfile(p.id);v2Go('medit');return} // build 340: no growing card (Azim: not to his taste)
@@ -434,25 +380,7 @@ index 76f12db..88eabb7 100644
        if(a==='dup'){mmClose();if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
          var cp={id:uid(),name:(p.name||'Model')+' copy',cfg:sanitizeCfg(JSON.parse(JSON.stringify(p.cfg||{})))};if(cp.cfg) cp.cfg.fav=false;
          store.profiles.splice(store.profiles.indexOf(p)+1,0,cp);save();feedback('ok');toast('Copied: '+cp.name);v2Models();return}
-@@ -12963,7 +13059,7 @@ return API;
-   }
-   function v2Paint(){
-     var busy=S.connected&&hubMsg==='Pairing…', real=RH();
--    var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
-+    var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
-     var st=!S.connected?'off':busy?'busy':'on';
-     var nm=(C.hubNames&&C.hubNames[hubNk(0)])||'', n=activeSlots().length;
-     if(typeof dbRecPaint==='function') dbRecPaint();
-@@ -12973,7 +13069,7 @@ return API;
-     if(pl){
-       var many=real&&activeSlots().length>1;
-       var cn=0;if(st==='busy'){var dd=(typeof LK!=='undefined'&&LK.d)||{};if(dd.alive) cn=dd.alive.filter(function(x){return x===1||x===true}).length}
--      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
-+      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
-       // safety lock (after connect, a model switch or a gamepad reconnect): say what lets the outputs start
-       var lkd=st==='on'&&!!S.lock,lks=lkd&&lkStay();if(lkd) ptx=lks?'Centre controls to start':'Let go to start';
-       // build 344: a Stay control holds the lock: say once how to free it
-@@ -15043,6 +15139,234 @@ return API;
+@@ -15045,6 +15137,147 @@ return API;
      document.addEventListener('pointerup',function(e){var o=d[e.pointerId];delete d[e.pointerId];if(!o||Date.now()-o.at>o.ms||Math.hypot(e.clientX-o.x,e.clientY-o.y)>14||!o.t.isConnected||o.t.disabled) return;
        eat=Date.now();eatT=o.t;(o.e.isConnected?o.e:o.t).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
      document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-eat<400&&eatT&&eatT.contains(e.target)){e.stopPropagation();e.preventDefault()}},true)})();
@@ -504,6 +432,7 @@ index 76f12db..88eabb7 100644
 +  // the other side: a scanned address, a link opened by the camera app, or a typed code
 +  function phTake(h,p,c,done){PHO.on=function(w,d){if(w==='model'){phStop();done('');window.onSharedModel(d)}else if(w==='fail'||w==='end'){phStop();done(phWhy(d))}else if(w==='join') phJoined(done)};if(h) NB.phoneJoinAt(h,+p,c,phMe());else NB.phoneJoin(c,phMe())}
 +  function phMe(){try{return String(NB.phoneName&&NB.phoneName()||'Phone')}catch(_){return 'Phone'}}
++  function phJoined(done){phStop();done('The other phone wants to drive together. Update MK6 Console first.')}
 +  function phAddr(t){var m=/^http:\/\/(\d{1,3}(?:\.\d{1,3}){3}):(\d{4,5})\/(\d{6})$/.exec(t||'');return m&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(m[1])?m:null}
 +  // the camera app of this phone opened MK6 Console with the address: ask first, a web page could have done that too
 +  window.onPhoneLink=function(h,p,c){if(!phHas()||!phAddr('http://'+h+':'+p+'/'+c)) return;var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true" aria-label="Another phone"><div class="pk-gr" aria-hidden="true"></div><h3>Join the other phone?</h3><p>Only if you just scanned its code. '+phCode(c)+'</p><button type="button" class="btn pri">Join</button><p class="qs-e" role="alert"></p></div>';
@@ -596,109 +525,20 @@ index 76f12db..88eabb7 100644
 +  ['pd','j','s'].forEach(function(k){WSPEC[k].f=[F_FL].concat(WSPEC[k].f)});
 +  (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
 +    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&(document.getElementById('p4Feel')||!document.getElementById('gEdit'))&&mk6P4()) return true;return bk.apply(this,arguments)}})();
-+  /* ---------- build 384 (Azim picked sketch 7 of mk6-lakaran-setara-mocpilot): a second phone drives a part of the model ----------
-+     The first phone has the hubs. It shows a code (PhoneLink.java) and gives some of its controls to the other phone, which shows the same board with only
-+     those awake and sends the channel values of those controls 20 times a second. The first phone puts them where its own fingers would have put them, so its
-+     power limits, feel, E-Stop and Safety hold count for both. When no value comes for 0.7 s, or the link goes, those motors go to 0.
-+       second -> first: "V <time> <channel>:<value>,..."   "X" = E-Stop
-+       first -> second: "S {cfg, name, on: [places on the board]}"   "H {e: E-Stop, c: hub on}"   "E <time>" (from Java, for the delay)
-+     HST: this is the first phone, {on: page or link is up, who, set: the controls given away}. GST (01-core-models.js): this is the second one; its own model and
-+     its own Bluetooth rest until it leaves, and nothing of the other model is saved. */
-+  var HST={on:0,who:'',set:null,code:'',v:{},late:0,C:null,g:-1,pg:null},P2NO={e:1,mg:1,ag:1,hk:1,tc:1,dd:1,f:1,i:1,k:1,ro:1,ax:1,lx:1,cam:1,q:1,pv:1,di:1,vs:1};
-+  function p2Ch(it){var o=[];if(P2NO[it.k]) return o;chRoles(it).forEach(function(r){var c=chGet(it,r.k);if(c>=0&&isActive(c)&&o.indexOf(c)<0) o.push(c)});return o}
-+  function p2List(){return (C.board||[]).filter(function(it){return p2Ch(it).length})}
-+  function p2Key(it){return it.k+':'+p2Ch(it).join('.')}
-+  function p2Nm(it){var c=p2Ch(it);return it.lbl||(c.length===1?C.ch[c[0]].name:(KNAME[it.k]||C3NM[it.k]||'Control')+' '+c.map(tagOf).join(' + '))}
-+  function p2And(l){return l.length<2?l[0]||'':l.slice(0,-1).join(', ')+' and '+l[l.length-1]}
-+  // at first: the controls that do not share a motor with the main one (the first pedals, wheel, joystick or slider of the board)
-+  function p2Def(){var l=p2List(),m={},main=l.filter(function(i){return /^(pd|st|j|tn|xy)$/.test(i.k)});(main.length?main:l.slice(0,1)).forEach(function(i){if(main.length&&i!==main[0]&&!/^(pd|st)$/.test(i.k)) return;p2Ch(i).forEach(function(c){m[c]=1})});
-+    var o=l.filter(function(i){return !p2Ch(i).some(function(c){return m[c]})});return o.length?o:l.slice(-1)}
-+  function p2Set(){var k=C.p2,l=p2List();if(Array.isArray(k)){var o=l.filter(function(i){return k.indexOf(p2Key(i))>=0});if(o.length) return o}return p2Def()}
-+  function p2Say(){return p2And(HST.set.map(p2Nm))||'Nothing yet'}
-+  function p2Own(){var o={};(HST.set||[]).forEach(function(i){p2Ch(i).forEach(function(c){o[c]=1})});return o}
-+
-+  // ---- the first phone ----
-+  function hsZero(all){Object.keys(p2Own()).forEach(function(c){c=+c;if(!all&&isLight(c)) return;if(HST.v[c]){HST.v[c]=0;setT(c,0)}});if(all) HST.v={}}
-+  function hsSend(){var cf=shCfg({cfg:C});delete cf.photo;delete cf.rec;delete cf.cab;delete cf.cabp;cf.seq=[];var on=HST.set.map(function(i){return C.board.indexOf(i)});HST.C=C;HST.g=hsSig();NB.phoneSend('S '+JSON.stringify({cfg:cf,name:profLbl(activeProfile()),on:on}));hsHb();p2Dim()}
-+  function hsSig(){return JSON.stringify([C.board,C.hubs,C.hubT,C.ch.map(function(c){return [c.name,c.kind]})])}
-+  function hsHb(){NB.phoneSend('H '+JSON.stringify({e:S.estop?1:0,c:S.connected?1:0}))}
-+  function hsEvent(w,d){
-+    if(w==='ready'){HST.code=d;hsPaint()}
-+    else if(w==='join'){HST.who=(d||'Phone').slice(0,24);HST.v={};HST.late=0;feedback('ok');hsSend();toast(HST.who+' is in. It drives '+p2Say()+'.',4500);hsPaint();clearInterval(HST.iv);HST.iv=setInterval(hsBeat,300)}
-+    else if(w==='line'){if(d.charAt(0)==='V') hsVals(d);else if(d==='X'&&!S.estop){setEstop(true,'the second phone');hsHb()}}
-+    else if(w==='late'){HST.late=1;hsZero()}else if(w==='ok') HST.late=0;
-+    else if(w==='end'){var n=HST.who;clearInterval(HST.iv);hsZero(true);HST.who='';HST.late=0;p2Dim();if(n){feedback('warn');toast(d==='bye'||d==='you'?n+' has left. Its motors are at 0.':'The link with '+n+' is lost. Its motors are at 0.',5000)}if(!HST.pg) hsStop();else hsPaint()}
-+    else if(w==='fail'){HST.code='';HST.err=phWhy(d);hsPaint()}else if(w==='locked') toast('Five wrong codes. Here is a new one.',4000)}
-+  // "V t c:v,c:v": only channels that it was given, only while the hub is on and nothing here holds the motors
-+  function hsVals(l){var a=l.split(' ')[2],own=p2Own();if(!a||HST.late||S.estop||!S.connected||C!==HST.C) return;a.split(',').forEach(function(x){var q=x.split(':'),c=+q[0],v=Math.round(+q[1]);if(!own[c]||!isFinite(v)) return;v=Math.max(-100,Math.min(100,v));if(v!==(HST.v[c]||0)||v&&rt.t[c]!==v){HST.v[c]=v;setT(c,v)}})}
-+  function hsBeat(){if(!HST.who) return;if(C!==HST.C){var n=HST.who;hsZero(true);NB.phoneDrop();toast('The model was changed, so '+n+' has left.',4500);return}
-+    if(hsSig()!==HST.g&&!bdEditing){hsZero(true);HST.set=p2Set();hsSend();hsPaint()}else hsHb()}
-+  function hsStart(){HST.on=1;HST.set=p2Set();HST.err='';HST.code='';PHO.on=hsEvent;NB.phoneHost('',phMe())}
-+  function hsStop(){if(!HST.on) return;clearInterval(HST.iv);if(HST.who) hsZero(true);HST.on=0;HST.who='';PHO.on=null;phStop();p2Dim();p2Tile()}
-+  function hsPick(done){var l=p2List(),s=qSheet('What the second phone drives','qsd p2s');
-+    l.forEach(function(it){var b=p3Btn('p4-r p4-tg','<b></b><i></i>',function(){var k=HST.set.indexOf(it);if(k>=0){if(HST.set.length<2){toast('It needs one control at least.');return}HST.set.splice(k,1)}else HST.set.push(it);feedback('tap');C.p2=HST.set.map(p2Key);save();b.setAttribute('aria-checked',String(HST.set.indexOf(it)>=0))});b.setAttribute('role','switch');b.setAttribute('aria-checked',String(HST.set.indexOf(it)>=0));$('b',b).textContent=p2Nm(it);s.in.appendChild(b)});
-+    s.show(function(){s.close()});new MutationObserver(function(m,o){if(!s.ov.isConnected){o.disconnect();done()}}).observe(document.body,{childList:true})}
-+
-+  // ---- the page: the code, who is in, or the box for the code of the other phone ----
-+  function p2Open(type){if(!phHas()){toast('A second phone works in the Android app.',3500);return}if(GST.on){gsLeave();return}
-+    var o=pg4('p4Phone','Second phone',profLbl(activeProfile())),tog=p3Btn('p3-sv p2-have','',function(){feedback('tap');side(!o.ty)});o.bar.appendChild(tog);HST.pg=o;
-+    o.done=function(){HST.pg=null;if(!HST.who) hsStop();p2Tile()};
-+    var side=function(ty){o.ty=ty;tog.textContent=ty?'Show my code':'I have a code';o.sub.textContent=ty?'Drive the model of another phone':profLbl(activeProfile());o.bd.textContent='';o.bd.classList.toggle('p2-t',ty);if(ty){if(!HST.who) hsStop();typeIn(o)}else{if(!HST.on) hsStart();hsPaint()}};
-+    side(!!type)}
-+  function hsPaint(){var o=HST.pg;p2Tile();if(!o||o.ty) return;var c=HST.code?HST.code.split(' ')[0]:'',q=nwEl('div','p2-qr'),r=nwEl('div','p2-r');
-+    r.appendChild(nwEl('p','p2-p',HST.err||'On the other phone, scan this or type the code.'));if(!HST.err){var k=nwEl('div','p2-c');k.setAttribute('aria-label','Code '+c);k.innerHTML=(c||'      ').split('').map(function(x){return '<i>'+x+'</i>'}).join('');r.appendChild(k)}
-+    else r.appendChild(p3Btn('p3-pri','<span>Try again</span>',function(){hsStop();hsStart();hsPaint()}));
-+    var w=nwEl('div','p2-w'),sel=p3Btn('p2-n','<span class="p2-i'+(HST.who?' on':'')+'">'+icoSvg('p2ph')+'</span><span><b></b><small></small></span>',function(){feedback('tap');hsPick(function(){if(HST.who){hsZero(true);hsSend()}hsPaint()})},'Choose what it drives');$('b',sel).textContent=HST.who||'Waiting for a phone';$('small',sel).textContent=p2Say();w.appendChild(sel);
-+    w.appendChild(HST.who?p3Btn('p3-b p2-s','Stop',function(){feedback('tap');NB.phoneDrop()}):p3Btn('p3-b p2-s','Change',function(){sel.click()}));r.appendChild(w);r.appendChild(nwEl('div','p4-n p2-nt','Both phones on the same Wi-Fi. If the link is lost, its motors stop.'));
-+    o.bd.textContent='';o.bd.appendChild(q);o.bd.appendChild(r);if(c) libLoad('vendor/qrcode.min.js','qrcode',function(lib){if(!lib||!q.isConnected) return;var qr=lib(0,'M');qr.addData(phUrl(HST.code),'Byte');qr.make();q.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})});else q.hidden=!!HST.err}
-+  function typeIn(o){var bx=nwEl('div','p2-r p2-in');bx.innerHTML='<p class="p2-p">Type the six numbers that the other phone shows under Second phone.</p><input class="p2-k" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" aria-label="Code" placeholder="000 000"><p class="qs-e" role="alert"></p>';
-+    var i=$('input',bx),er=$('.qs-e',bx),go=p3Btn('p3-pri','<span>Join</span>',function(){var c=i.value.replace(/\D/g,'');if(c.length!==6){er.textContent='The code has six numbers.';return}try{i.blur()}catch(_){}join(c)}),join=function(c){er.textContent='Looking for the other phone\u2026';go.disabled=true;phTake('',0,c,function(e){go.disabled=false;if(e) er.textContent=e;else o.shut()})};
-+    i.addEventListener('input',function(){var d=i.value.replace(/\D/g,'').slice(0,6);i.value=d.length>3?d.slice(0,3)+' '+d.slice(3):d;er.textContent=''});i.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter') go.click()});
-+    bx.appendChild(go);bx.appendChild(p3Btn('p3-b p2-sc',icoSvg('shqr')+'Scan the code',function(){mk6QrScan()}));bx.appendChild(nwEl('div','p4-n p2-nt','You see the board of the other phone and drive the controls that it gives you. Your own models stay as they are.'));o.bd.appendChild(bx)}
-+  function p2Tile(){var b=$('#dtPhone');if(b) v2T(b.querySelector('small'),GST.on?'Driving along':HST.who||'')}
-+
-+  // ---- the second phone ----
-+  // 383's phJoined is called when the other side lets this phone drive
-+  function phJoined(done){PHO.on=function(w,d){if(w==='line'){if(d.charAt(0)==='S'){try{gsEnter(JSON.parse(d.slice(2)))}catch(e){mk6Err('Second phone',String(e&&e.message||e));phStop();done('Could not show that model. Update MK6 Console on both phones.');return}var f=done;done=function(){};f('')}
-+        else if(d.charAt(0)==='H') gsHb(JSON.parse(d.slice(2)));else if(d.charAt(0)==='E') gsEcho(+d.slice(2))}
-+      else if(w==='end'||w==='fail'){if(GST.on) gsLeave(d==='bye'?'The other phone has ended it.':'The link is lost. Its motors are at 0.');else{phStop();done(phWhy(''))}}};done.t=0}
-+  function gsEnter(m){var c=sanitizeCfg(m.cfg||{}),fresh=!GST.on;c.hubs=(m.cfg.hubs||c.hubs).slice();
-+    if(fresh){if(bdEditing) bdEditEnd();if(S.connected) v2Conn();saveNow();GST.C=C;GST.on=true;GST.ms=0;GST.he=0}
-+    stopPlay(false,['fault','the second phone was joined']);S.rec=null;zeroAll();C=c;GST.name=String(m.name||'Model').slice(0,24);GST.it=(Array.isArray(m.on)?m.on:[]).map(function(i){return C.board[i]}).filter(Boolean);GST.ch={};GST.it.forEach(function(i){p2Ch(i).forEach(function(c){GST.ch[c]=1})});
-+    [].forEach.call(document.querySelectorAll('.p4,.qr-sh,.sh383'),function(e){if(e.shut) e.shut();else{if(e._stop&&e.classList.contains('qr-sh')) e._stop=null;(e.closest('.pk-ov')||e).remove()}});
-+    syncAll();if(!S.connected){S.connected=true;hubMsg='';paintLink()}clearInterval(GST.iv);GST.iv=setInterval(gsTick,50);mk6Go('drive');gsPill();p2Dim();p2Tile();if(fresh){feedback('ok');toast('You drive '+p2And(GST.it.map(p2Nm))+' of '+GST.name+'.',4500)}}
-+  function gsTx(){return GST.hc===0?'Hub off':'Hub active'}
-+  function gsTick(){if(!GST.on||document.hidden) return;var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':'+(S.estop?0:Math.round(rt.t[c])||0))})});NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','));if(!document.getElementById('p2Pill')) gsPill()}
-+  function gsEcho(t){var d=performance.now()-t;if(!(d>=0&&d<5000)) return;GST.ms=GST.ms?GST.ms*.9+d*.1:d;var n=performance.now();if(n-(GST.pt||0)>700){GST.pt=n;gsPill()}}
-+  function gsHb(h){GST.he=h.e;GST.hc=h.c;if(!!h.e!==!!S.estop){GST.sy=1;setEstop(!!h.e,'the first phone');GST.sy=0}gsPill()}
-+  function gsPill(){var p=document.getElementById('p2Pill');if(!GST.on){if(p) p.remove();document.documentElement.classList.remove('p2on');return}
-+    if(!p){p=nwEl('div','');p.id='p2Pill';p.innerHTML=icoSvg('p2ph')+'<span role="status"></span>';p.appendChild(p3Btn('','Leave',function(){feedback('tap');gsLeave()}));document.body.appendChild(p);document.documentElement.classList.add('p2on')}
-+    v2T($('span',p),GST.hc===0?'Hub off on the first phone':'Second phone'+(GST.ms?', '+Math.round(GST.ms)+' ms':''));p.classList.toggle('no',GST.hc===0)}
-+  function gsLeave(why){if(!GST.on) return;clearInterval(GST.iv);phStop();zeroAll();S.connected=false;hubMsg='';if(S.estop){GST.sy=1;setEstop(false);GST.sy=0}GST.on=false;C=GST.C;GST.C=null;GST.it=[];last=null;syncAll();paintLink();gsPill();p2Dim();p2Tile();feedback(why?'warn':'ok');toast(why||'You left. This is your own model again.',4500)}
-+  // E-Stop on the second phone stops the model at once; only the first phone lets it go again
-+  (function(){var f=setEstop;setEstop=function(on,why){if(GST.on&&!GST.sy){if(on) NB.phoneSend('X');else if(GST.he){toast('Release E-Stop on the first phone.',3500);return}}return f(on,why)}})();
-+  // on the second phone the rest of the board sleeps; on the first one the part that it gave away
-+  function p2Dim(){var on=GST.on||!!HST.who;bdW.forEach(function(w){if(!w.el||!w.it) return;var z=on&&w.it.k!=='e'&&!(P2SEE[w.it.k]&&(HST.who||w.it.k==='dd'||w.it.k==='cam'||GST.ch[w.it.c]))&&(GST.on?GST.it.indexOf(w.it)<0:HST.set.indexOf(w.it)>=0);w.el.classList.toggle('p2z',z);if(z) w.el.setAttribute('inert','');else w.el.removeAttribute('inert')})}
-+  var P2SEE={dd:1,f:1,i:1,k:1,cam:1}; // these only show something
-+  uiEvery(function(){if(!GST.on&&!HST.who) return;var g=window.__bdGen||0,k=g+'|'+(bdW[0]&&bdW[0].el?1:0)+bdW.length;if(HST.dk!==k||bdW.some(function(w){return w.el&&!w._p2})){HST.dk=k;bdW.forEach(function(w){w._p2=1});p2Dim()}},200);
-+  document.addEventListener('visibilitychange',function(){if(document.hidden&&GST.on){zeroAll();var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':0')})});try{NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','))}catch(_){}}});
-+  ICO.p2ph='<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>';
-+  (function(){var d=$('#dtPhone');if(d) d.addEventListener('click',function(){p2Open()})})();
    /* ---------- build 380: the control picker (approved sketch mk6-lakaran-setara-mocpilot 1): a page of its own in place of the panel with three half-seen
       cards. The list, a large preview, the looks, the size, the colour and the channel. It works the old panel's own buttons (#bdT.., #bdAdd) and fields,
       so every kind of widget is made by the same code as before. ---------- */
-@@ -15117,6 +15441,10 @@ return API;
+@@ -15119,6 +15352,9 @@ return API;
    // ---- What's new, version and update check ----
    // the last 10 builds; older notes are on the GitHub releases page
    var CHANGES=[
-+    {b:384,items:[["new","Second phone, in Drive tools: a friend\u2019s phone scans your code and drives the controls that you choose, such as the arm and the scoop, while you drive the rest. Both phones on the same Wi-Fi. E-Stop on either phone stops everything, and if the link is lost its motors stop."]]},
 +    {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
 +    {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
 +    {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
      {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
-     {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
+     {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again. After you refuse the camera, the phone asks again only when you tap."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
      {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
-@@ -15392,14 +15720,7 @@ return API;
+@@ -15394,14 +15630,7 @@ return API;
  
    // ---- Share one model as a file; open a model file sent by a friend ----
    function v2SafeName(n){return (String(n||'model').replace(/[^A-Za-z0-9 ._()-]+/g,'_').trim().slice(0,40)||'model')+'.mk6.json'}
@@ -714,16 +554,7 @@ index 76f12db..88eabb7 100644
    var v2Inbox=null;
    window.onSharedModel=function(text){
      var d=null;try{d=JSON.parse(text)}catch(_){}
-@@ -15924,7 +16245,7 @@ return API;
- 
-   // ---- 7 · Practice simulator: a virtual model drives on screen with your controls ----
-   var V2SIM={x:.5,y:.6,a:-Math.PI/2,v:0,tr:[],raf:0,last:0};
--  function v2SimOn(){return !!S.connected&&!RH()&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')&&!(C.board||[]).some(function(o){return o.k==='pv'})}
-+  function v2SimOn(){return !!S.connected&&!RH()&&!GST.on&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')&&!(C.board||[]).some(function(o){return o.k==='pv'})}
-   // build 164: one simulation step (move + draw) for any state and canvas: the Practice card and the board widget share it
-   function simNew(){return {x:.5,y:.6,a:-Math.PI/2,v:0,tr:[]}}
-   function simStep(st,cv,dt){
-@@ -16522,7 +16843,7 @@ return API;
+@@ -16524,7 +16753,7 @@ return API;
        Object.keys(A).concat(Object.keys(B)).forEach(function(k){if(!same(A[k],B[k])) ok=false});if(ok) return out}catch(_){}
      return cfg}
    // build 346: a program changed in the editor also carries its original sequence; that copy is left out only when the code would be too big
@@ -732,7 +563,7 @@ index 76f12db..88eabb7 100644
      (cfg.seq||[]).forEach(function(q){if(q&&q.rec) delete q.rec;if(small&&q&&q.pg&&q.tk) q.tk={b:[],l:[],z:null,mk:[]}});
      cfg=qrSlim(cfg);
      var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:cfg}]});
-@@ -16537,14 +16858,14 @@ return API;
+@@ -16539,14 +16768,14 @@ return API;
      var qa=inn.querySelector('.qr-acts');if(qa&&!qa.children.length) qa.hidden=true;
      winX(inn,close,'x');winOpen(sh,close);return sh}
    function qrShow(){var p=activeProfile();if(!p) return;
@@ -751,7 +582,7 @@ index 76f12db..88eabb7 100644
          libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q){st.textContent='Could not make the code.';return}
            var qr=q(0,'L');qr.addData(txt,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});box.setAttribute('data-len',txt.length);st.textContent='';window.mk6QrText=txt})
        },function(){box.hidden=true;st.textContent='This phone cannot make codes. Use Share file instead.'})
-@@ -16562,6 +16883,7 @@ return API;
+@@ -16564,6 +16793,7 @@ return API;
        var v=inn.querySelector('video'),st=inn.querySelector('.qr-st'),stream=null,tm=0,done=false,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),det=null,jsqr=null;
        sh._stop=function(){done=true;clearTimeout(tm);if(stream) stream.getTracks().forEach(function(t){t.stop()})};
        var found=function(txt){if(done) return;
@@ -760,7 +591,7 @@ index 76f12db..88eabb7 100644
          done=true;feedback('ok');qrAccept(txt).then(function(){close()},function(){done=false;st.textContent='Could not read that model. Try again.'})};
        var tick=function(){if(done) return;
 diff --git a/app/src/main/assets/index.html b/app/src/main/assets/index.html
-index ed75fb9..a4939a5 100644
+index ed75fb9..7a278af 100644
 --- a/app/src/main/assets/index.html
 +++ b/app/src/main/assets/index.html
 @@ -2160,7 +2160,7 @@ main .card > h2 + *{margin-top:10px}
@@ -768,11 +599,11 @@ index ed75fb9..a4939a5 100644
  .kid-badge .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
  html.kid .kid-badge:not([hidden]){display:inline-flex}
 -html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid #tabPlus,html.kid #bdEdit,html.kid #dbMore,html.kid #recCard,html.kid #seqCard,html.kid #bdLock,html.kid #profNew,html.kid #profDel{display:none!important}
-+html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid #tabPlus,html.kid #bdEdit,html.kid #dbMore,html.kid #dtLinks,html.kid #dtPhone,html.kid #recCard,html.kid #seqCard,html.kid #bdLock,html.kid #profNew,html.kid #profDel{display:none!important}
++html.kid #tabbar [data-tab=models],html.kid #tabbar [data-tab=settings],html.kid #tabPlus,html.kid #bdEdit,html.kid #dbMore,html.kid #dtLinks,html.kid #recCard,html.kid #seqCard,html.kid #bdLock,html.kid #profNew,html.kid #profDel{display:none!important}
  .kid-dlg{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:12px;background:rgba(6,8,11,.75);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
  .kid-in{width:min(340px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:22px;background:linear-gradient(180deg,#1d222b,#12151b);border:1px solid rgba(155,108,240,.45);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#e8e8ea}
  .kid-h{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;margin-bottom:8px}
-@@ -2679,6 +2679,61 @@ html[data-ui=light] .pge-top .pge-ib{background:none;border-color:var(--ln);colo
+@@ -2679,6 +2679,44 @@ html[data-ui=light] .pge-top .pge-ib{background:none;border-color:var(--ln);colo
  html[data-ui=light] .pge.flt .pge-foot{background:#FBE3E1;border-color:#EDBDB9;color:#7A1C16}
  html[data-ui=light] .pgl .blocklyToolboxCategoryLabel{color:var(--tx)!important}
  html[data-ui=light] .pge.dr.hot:not(.fresh) .pgl-d{background:#D93F3E}
@@ -814,27 +645,10 @@ index ed75fb9..a4939a5 100644
 +.ph-c{display:inline-flex;gap:4px;vertical-align:middle;font:700 18px/1 var(--f-mono);color:#ffd84a}.ph-c i{font-style:normal;padding:6px 7px;border:1px solid #3a414d;border-radius:8px;background:#07090c}.ph-c i:nth-child(4){margin-left:6px}
 +html[data-ui=light] .t3-h{color:#4A5260!important}html[data-ui=light] .t3-c{background:#fff;border-color:#c9ced6;color:#14181D}html[data-ui=light] .t3-c>small,html[data-ui=light] .sh383>p,html[data-ui=light] .sh-t small{color:#4A5260}html[data-ui=light] .sh-r{color:#14181D;border-color:#D3D9E0}html[data-ui=light] .sh-r:active{background:#E6EAEF}
 +@media(orientation:landscape) and (max-height:520px){.pk-sh.sh383{max-height:94vh;overflow-y:auto}.sh-r{min-height:58px;padding:4px 0}}
-+/* build 384 · a second phone. js/08zyp-phone384.js */
-+#p4Phone .p4-bd{align-items:center;gap:16px;padding-top:18px}.p3 .p2-have{margin-left:auto;font-weight:700;width:auto;padding:0 14px}
-+.p2-qr{box-sizing:border-box;width:min(230px,100vw - 90px);aspect-ratio:1;background:#fff;border-radius:16px;padding:14px;flex:none}.p2-qr svg{display:block;width:100%;height:100%}.p2-qr[hidden]{display:none}
-+.p2-r{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}.p2-p{margin:0;font:500 15px/21px var(--f-body);color:#c5ccd6;text-align:center}
-+.p2-c{display:flex;gap:6px;font:700 34px/1 var(--f-mono);color:#ffd84a}.p2-c i{font-style:normal;min-width:1ch;padding:8px;background:#07090c;border:1px solid #3a414d;border-radius:10px;white-space:pre}.p2-c i:nth-child(4){margin-left:8px}
-+.p2-w{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #2b313c;border-radius:16px;background:linear-gradient(180deg,#20262f,#171b22)}
-+.p2-n{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:inherit;text-align:left;min-height:46px}.p2-n>span:last-child{min-width:0}.p2-n b{display:block;font:700 15.5px/20px var(--f-body);color:#e8e8ea}.p2-n small{display:block;font:500 13.5px/18px var(--f-body);color:#a9b1bd;overflow-wrap:anywhere}
-+.p2-i{flex:none;width:46px;height:44px;border-radius:12px;background:#0b0d11;display:grid;place-items:center;color:#7d8796}.p2-i.on{color:#4bd69c}.p2-i svg{width:24px;height:24px}.p3 .p2-s{flex:none;padding:0 16px;height:44px}
-+.p2-nt{box-sizing:border-box;width:100%;display:block!important}
-+.p2-in{max-width:440px;margin:0 auto}.p2-k{box-sizing:border-box;width:min(300px,100%);height:64px;border:1px solid #3a414d;border-radius:14px;background:#07090c;color:#ffd84a;font:700 32px var(--f-mono);text-align:center;outline:none;letter-spacing:2px}.p2-k:focus{border-color:#ffc400}.p3 .p2-in .p3-pri,.p3 .p2-sc{flex:none;width:min(300px,100%);height:52px;justify-content:center}.p3 .p2-sc{display:flex;align-items:center;gap:9px}.p2-sc svg{width:20px;height:20px}.p2-in .qs-e{margin:0;min-height:20px;text-align:center}
-+#p2Pill{position:fixed;z-index:120;left:50%;transform:translateX(-50%);top:calc(62px + env(safe-area-inset-top));height:46px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border-radius:24px;border:1px solid #1D9E75;background:#0f1a17;color:#4bd69c;font:700 14px var(--f-body);white-space:nowrap}
-+#p2Pill svg{width:18px;height:18px}#p2Pill button{position:relative;height:34px;margin-left:6px;padding:0 14px;border:1px solid #3a414d;border-radius:17px;background:#20262f;color:#e8e8ea;font:700 13.5px var(--f-body)}#p2Pill button::after{content:"";position:absolute;top:-6px;right:-6px;bottom:-6px;left:-6px}#p2Pill.no{border-color:#EF9F27;color:#ffc46b;background:#1d1710}
-+html.dash #p2Pill{top:calc(3px + env(safe-area-inset-top));left:62%;height:40px}html.p2on:not(.dash) main{padding-top:calc(68px + env(safe-area-inset-top))!important}
-+#boardGrid>.bdw.p2z{opacity:.32;filter:saturate(.6);pointer-events:none}
-+html[data-ui=light] .p2-p,html[data-ui=light] .p2-n small{color:#4A5260}html[data-ui=light] .p2-w{background:#fff;border-color:#D3D9E0}html[data-ui=light] .p2-n b{color:#14181D}
-+@media(orientation:landscape){#p4Phone .p4-bd:not(.p2-t){flex-direction:row;gap:26px;padding:10px 22px}.p2-qr{width:calc(100vh - 90px);max-width:38vw}#p4Phone .p4-bd:not(.p2-t) .p2-r{align-items:flex-start;gap:11px}#p4Phone .p4-bd:not(.p2-t) .p2-p{text-align:left}.p2-in{gap:8px}.p2-k{height:52px}}
-+@media(max-width:340px){.p2-c{font-size:28px;gap:4px}.p2-c i{padding:8px 6px}.p2-have{padding:0 10px;font-size:13px}#p2Pill{font-size:13px;padding-left:10px;gap:6px}}
  /* number sheet */
  .pgn-v{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin:4px 0 14px}
  .pgn-v button{height:56px;border-radius:16px;border:1px solid #343a43;background:#1d2229;color:#ffd84a;display:grid;place-items:center;padding:0}
-@@ -2849,9 +2904,9 @@ html.kid[data-v=drive]:not(.dash) .kid-badge i{display:none}
+@@ -2849,9 +2887,9 @@ html.kid[data-v=drive]:not(.dash) .kid-badge i{display:none}
  
  /* build 206 · audit fixes */
  html.dash-l #dashBar .db-bi{width:20px;height:20px;flex:none}
@@ -847,7 +661,7 @@ index ed75fb9..a4939a5 100644
  html:not(.dash-l) #dashBar .db-bi{display:none}
  html.dash-l #dashBar > #dbEdit.db-txt{width:auto;padding:0 14px!important}html.dash-l #dashBar > #dbEdit.db-txt > .db-bi{display:none}html.dash-l #dashBar > #dbEdit.db-txt > .db-bl{position:static;width:auto;height:auto;clip:auto}
  html.dash-l #dbModel{min-width:130px!important}
-@@ -4371,6 +4426,30 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4371,6 +4409,30 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
  .p3-li{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:96px;border-radius:14px;border:1px solid var(--pe);background:#0d1014;color:#e8e8ea!important;padding:6px 2px;font-size:12.5px;line-height:1.15}.p3-li b{font-weight:700;overflow-wrap:anywhere}.p3-li small{display:block;color:#a9b1bd;font-weight:500;font-size:12px}.p3-li .p3-t{width:100%;height:58px;padding:0 6px}.p3-li[aria-pressed=true]{border:2px solid #ffc400;color:#ffd84a!important}}
  @media (orientation:portrait) and (max-width:340px){.p3-c i{width:22px;height:22px}.p3-c{width:30px}.p3-fs{flex:1 1 100px}.p3-fc{flex:0 0 150px}.p3-op{gap:8px 10px}.p3-sg{gap:4px}.p3-k{font-size:12px}}
  @media (prefers-reduced-motion:reduce){.c3kn,.c3arm,.c3ball,.c3rod,.c3fd,.c3sh,.c3ped,.c3lit,.p3-im{transition:none}}
@@ -878,7 +692,7 @@ index ed75fb9..a4939a5 100644
  </style>
  </head>
  <body>
-@@ -4777,6 +4856,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4777,6 +4839,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
          <button class="btn v2-dbkeep db-mic" id="dbMic" type="button" aria-pressed="false" aria-label="Voice command" hidden><svg class="db-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
          <button class="btn" id="dbEdit" type="button" aria-pressed="false" aria-label="Edit board"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span class="db-bl">Edit</span></button>
          <button class="btn" id="dbBlocks" type="button" aria-label="Block editor (programs)"><svg class="ic db-bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/></svg><span class="db-bl">Blocks</span></button>
@@ -886,12 +700,12 @@ index ed75fb9..a4939a5 100644
          <button class="btn" id="dbAdd" type="button" aria-pressed="false" aria-label="Add widget" hidden>+ Add</button>
          <button class="btn" id="dbTpl" type="button" aria-label="Layout templates" hidden>Template</button>
          <button class="btn" id="dbTidy" type="button" aria-label="Tidy up widgets" hidden>Tidy</button>
-@@ -4901,7 +4981,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
+@@ -4901,7 +4964,7 @@ html[data-ui=light]:not(.dash) .p3{--p0:#eef0f3;--p1:#fff;--p2:#f5f6f8;--p3:#fff
          <p class="note">Touch and hold the joystick with one thumb. Up and down drives. Tilt the phone left or right like a steering wheel to steer. It works with the left joystick, or the first joystick on the Board. Hold the phone upright or sideways, not flat.</p>
        </section>
  
 -        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" aria-pressed="false"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Programs</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button><button class="v2-li nh-li" type="button" id="dtVoice" aria-pressed="false"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span>Voice commands</span><small>Off</small></button></div><div class="vcl dt-vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
-+        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" aria-pressed="false"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Programs</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtLinks"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg></span><span>All links</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPhone"><span class="nh-ib" style="--k:#3fe0a6"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></span><span>Second phone</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button><button class="v2-li nh-li" type="button" id="dtVoice" aria-pressed="false"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span>Voice commands</span><small>Off</small></button></div><div class="vcl dt-vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
++        <div class="nh-tools" id="dTools"><div class="v2-grp nh-grp">Drive tools</div><button class="v2-li nh-li" type="button" id="dtRec" aria-pressed="false"><span class="nh-ib" style="--k:#E24B4A"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="12" r="10" /></svg></span><span>Record</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtSeq"><span class="nh-ib" style="--k:#EF9F27"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" /></svg></span><span>Programs</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtQa" data-go="d-qa"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg></span><span>Quick actions</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtTilt"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><span>Tilt steer</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtLinks"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg></span><span>All links</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPad" data-go="m-pad"><span class="nh-ib" style="--k:#9b6cf0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59q-.008.077-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg></span><span>Gamepad</span><small></small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><button class="v2-li nh-li" type="button" id="dtPrac" aria-pressed="false"><span class="nh-ib" style="--k:#1D9E75"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span><span>Practice</span><small></small></button><button class="v2-li nh-li" type="button" id="dtVoice" aria-pressed="false"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span><span>Voice commands</span><small>Off</small></button></div><div class="vcl dt-vcl" id="sVoiceL" hidden><b>stop</b><span>E-Stop at once</span><b>forward / back</b><span>Drive at half power</span><b>faster / slower</b><span>Power up or down</span><b>left / right / straight</b><span>Steering</span><b>lights on / off</b><span>Light channels</span><b>eco / normal / sport</b><span>Drive mode</span><b>record / replay</b><span>Recording</span><b>run &lt;name&gt;</b><span>Play a sequence</span></div>
        <section class="card" id="seqCard">
          <h2>Programs</h2>
          <div class="sq-hd"><b>Your programs</b><small id="sqCount"></small></div>
@@ -1495,7 +1309,7 @@ index 0000000..a00b06b
 +    }
 +}
 diff --git a/app/src/main/js/01-core-models.js b/app/src/main/js/01-core-models.js
-index 16d03e7..0b58764 100644
+index 16d03e7..422519d 100644
 --- a/app/src/main/js/01-core-models.js
 +++ b/app/src/main/js/01-core-models.js
 @@ -580,7 +580,10 @@ try{
@@ -1528,15 +1342,7 @@ index 16d03e7..0b58764 100644
          // build 380: the look (1 steel, 2 yellow cab, 3 carbon), its colour, and the size on the upright board
          if(C3K[it0.k]||C3S[it0.k]){if([1,2,3].indexOf(x.sk)>=0&&!(C3K[it0.k]&&x.sk===1)&&it0.k!=='dd') it0.sk=x.sk;if([1,2,3,4,5].indexOf(x.cl)>=0&&it0.k!=='dd'&&c3On(it0)) it0.cl=x.cl;if((x.sz===1||x.sz===3)&&c3On(it0)) it0.sz=x.sz}
          if((x.tb===1||x.tb===true)&&['s','st','n'].indexOf(it0.k)>=0) it0.tb=1;
-@@ -1022,6 +1029,7 @@ try{
-     // model icon / photo (photo: small JPEG data URL)
-     d.icon=['car','dig','crane','truck','tractor','boat'].indexOf(c.icon)>=0?c.icon:'';
-     d.fav=c.fav===true;
-+    if(Array.isArray(c.p2)) d.p2=c.p2.filter(function(k){return typeof k==='string'&&/^[a-z]{1,3}:[\d.]{1,40}$/.test(k)}).slice(0,24); // build 384: what a second phone drives
-     var st0=(c.st&&typeof c.st==='object')?c.st:{};d.st={ms:Math.max(0,Math.min(36e8*1e3,+st0.ms||0)),last:Math.max(0,+st0.last||0)};
-     // build 257: channels where a winch and a swing share on purpose (Keep on the board's note)
-     d.shOk=Array.isArray(c.shOk)?c.shOk.filter(function(v){return typeof v==='number'&&v>=0&&v<48&&Math.floor(v)===v}).slice(0,48):[];
-@@ -1095,7 +1103,7 @@ try{
+@@ -1095,7 +1102,7 @@ try{
          if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
        if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
        if(n) r[k]={b:b,a:a}});return r}
@@ -1545,7 +1351,7 @@ index 16d03e7..0b58764 100644
      // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
      hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
    /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
-@@ -1104,6 +1112,9 @@ try{
+@@ -1104,6 +1111,9 @@ try{
       vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
       fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
       wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
@@ -1555,26 +1361,6 @@ index 16d03e7..0b58764 100644
    function prefs294(p,o){
      var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=false;
      var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;
-@@ -1148,7 +1159,9 @@ try{
-   if(!store.profiles.length) store.profiles=starters();
-   if(!store.profiles.some(function(p){return p.id===store.active})) store.active=store.profiles[0].id;
-   function activeProfile(){return store.profiles.filter(function(p){return p.id===store.active})[0]}
--  function RH(){return !!NB&&!store.prefs.practice}
-+  // build 384: GST.on = this phone drives a part of another phone's model; its own Bluetooth rests meanwhile
-+  var GST={on:false,it:[]};
-+  function RH(){return !!NB&&!store.prefs.practice&&!GST.on}
-   var C=activeProfile().cfg;
-   var recSel=null, recNote='';
-   var scTimer=0;
-@@ -1273,7 +1286,7 @@ try{
-     return o;
-   }
-   // sent before every start: the H-hub options, and (build 260) the hub ID the MK 6.0 / 4.0 hubs listen to
--  function sendHallCfg(){try{if(NB&&NB.hallConfig) NB.hallConfig(JSON.stringify(hallCfg()))}catch(_){}}
-+  function sendHallCfg(){try{if(NB&&NB.hallConfig&&!GST.on) NB.hallConfig(JSON.stringify(hallCfg()))}catch(_){}}
-   window.mk6HallCfg=function(){return JSON.stringify(hallCfg())};
-   if(/[?&]mk6test\b/.test(location.search)) window.mk6San=function(c){return sanitizeCfg(c)};
-   function sendHall(){sendHallCfg();
 diff --git a/app/src/main/js/01b-wake.js b/app/src/main/js/01b-wake.js
 index ac0e8d1..774c957 100644
 --- a/app/src/main/js/01b-wake.js
@@ -1611,7 +1397,7 @@ index 491c819..549e801 100644
        rt.o[i]=(isLight(i)||Math.abs(d)<=step)?goal:rt.o[i]+(d<0?-1:1)*step;
        var o=Math.round(rt.o[i]);vals[i]=(C.ch[i].inv?-o:o)||0;
 diff --git a/app/src/main/js/03-sticks-settings-link.js b/app/src/main/js/03-sticks-settings-link.js
-index 7d98915..89eebf6 100644
+index 7d98915..be49e16 100644
 --- a/app/src/main/js/03-sticks-settings-link.js
 +++ b/app/src/main/js/03-sticks-settings-link.js
 @@ -8,7 +8,7 @@
@@ -1640,23 +1426,6 @@ index 7d98915..89eebf6 100644
      if(el<0) return {t:'Starts in '+Math.ceil(-el/1000)+' s',ids:[],f:-1,w:1};
      var n=pgNow(p.pg,el/1000*p.pg.sp,now),t=n.on.length===1&&name?tagOf(n.on[0])+' '+C.ch[n.on[0]].name:n.on.slice(0,3).map(tagOf).join(' + ')+(n.on.length>3?' +'+(n.on.length-3):'');
      return {t:(n.tap?'Waiting for your tap':n.ask?'Waiting for your answer':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}
-@@ -850,7 +851,7 @@
-   function paintLink(){
-     link.setAttribute('aria-pressed',String(S.connected));
-     paintLamps();
--    var t=RH()?(hubMsg||(S.connected?'Hub active':'Connect hub')):(NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
-+    var t=RH()?(hubMsg||(S.connected?'Hub active':'Connect hub')):(GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
-     $('#linkText').textContent=t;
-     var hs=$('#hubStat');if(hs){hs.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));hs.querySelector('span').textContent=t}
-     link.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));
-@@ -868,6 +869,7 @@
-   }
-   link.addEventListener('click',function(){
-     if(bdEditing){toast('Finish editing first, then connect the hub.');return}
-+    if(GST.on){toast('The hub is on the other phone. Tap Leave to go back to your own model.',4000);return}
-     last=null;
-     if(RH()){
-       if(S.connected){wantLink=false;NB.stop();S.connected=false;hubMsg='';stopPlay(true,['fault','the hub was disconnected']);if(store.prefs.linkOn){store.prefs.linkOn=false;save()}}
 diff --git a/app/src/main/js/03b-programs.js b/app/src/main/js/03b-programs.js
 index 3738b83..a4d9665 100644
 --- a/app/src/main/js/03b-programs.js
@@ -1875,7 +1644,7 @@ index d07b995..d202b30 100644
      WSPEC.sl={t:'Turn stalk settings',f:[F_SK3,F_CL,I('Push the stalk up for right and down for left, or tap an arrow. The same again switches it off.')]};
      WSPEC.dd={t:'Speed display settings',f:[{k:'v',l:'Shows',ch:[0,1],lab:['Speed and gear','Lights and time'],only:true,def:0}]};
 diff --git a/app/src/main/js/04-dashboard-widgets.js b/app/src/main/js/04-dashboard-widgets.js
-index 2086e48..6c880be 100644
+index 32b4057..59662b5 100644
 --- a/app/src/main/js/04-dashboard-widgets.js
 +++ b/app/src/main/js/04-dashboard-widgets.js
 @@ -485,7 +485,7 @@
@@ -1896,21 +1665,12 @@ index 2086e48..6c880be 100644
      function paint(){
        bx.innerHTML='';
        var h=chMk('h3');h.appendChild(chMk('span','Channels'));if(R.length>1||role.l!=='Channel'){h.appendChild(document.createTextNode(' · '));h.appendChild(chMk('span',role.l))}bx.appendChild(h);
-@@ -2100,7 +2100,7 @@
-       if(w.pp) w.pp();
-     });
-   }
--  function bdEditLocked(){return (!!S.connected&&RH()||!!store.prefs.bdlock)&&!bdEditing}
-+  function bdEditLocked(){return (!!S.connected&&RH()||!!store.prefs.bdlock||GST.on)&&!bdEditing}
-   function bdEditPaint(){
-     if(!bdEditBtn) return;
-   var lk=bdEditLocked();bdEditBtn.disabled=lk;
-@@ -2589,7 +2589,7 @@
+@@ -2591,7 +2591,7 @@
      wrPartsOf(it).forEach(function(q){var i=q[0];if(!isActive(i)||C.pf[i]) return;C.pf[i]=q[1];set.push(tagOf(i)+' '+tr2(({m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights'})[q[1]]))});
      if(set.length) setTimeout(function(){toast(tr2('Hub wiring filled in')+': '+set.join(', '),3500)},700)}
    bdSetKind('s');
 -  if(/[?&]mk6test\b/.test(location.search)) window.__t={vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
-+  if(/[?&]mk6test\b/.test(location.search)) window.__t={gst:function(){return GST},hst:function(){return HST},p2:{open:p2Open,pick:hsPick,list:p2List,def:p2Def,nm:p2Nm,leave:gsLeave},pc:{save:pcSave,add:pcAdd},vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
++  if(/[?&]mk6test\b/.test(location.search)) window.__t={pc:{save:pcSave,add:pcAdd},vsSheet:vsSheet,dsSheet:dsSheet,ds:function(){return DS},outStep:outStep,cl:{text:clText,parse:clParse,prompt:clPrompt,fix:clFix,open:clOpen,paste:clPaste,st:function(){return CL}},rt362:{legs:rtLegs,blocks:rtBlocks,open:rtOpen},pgx:{of:pgxOf,rows:pgxRows,needs:pgNeeds,clean:cleanPg,json:pgeJson,read:pgeRead,kinds:pgeInfoAll,show:pgeInfo,nw:pgNew,step:pgStep,val:pgVal,ans:pgAnswer,tap:pgTapGo},crz:function(){return CRZ},toast:function(m,ms){toast(m,ms)},C:C,S:S,rt:rt,store:store,MUTE:MUTE,switchProfile:function(id){switchProfile(id);window.__t.C=C},cleanSeqs:cleanSeqs,compileSeq:compileSeq,compileTk:compileTk,pgOf:pgOf,pgHas:pgHas,cleanPg:cleanPg,runSeq:function(id){runSeq(id)},stopPlay:function(z){stopPlay(z)},syncSeq:function(){syncSeq()},pge:function(){return PGE},progNow:progNow,pgNeeds:pgNeeds,pgDrives:pgDrives,pgLen:pgLen,pgeInfoAll:pgeInfoAll,pgSvR:pgSvR,pgSvPct:pgSvPct,qT:qT,seqAdd:function(){seqAdd()},setEstop:function(v){setEstop(v)},swapCh:function(a,b){swapCh(a,b)},cleanBoard:cleanBoard,save:save,syncBoard:syncBoard,paintBoard:paintBoard,WSPEC:WSPEC,wsEdit:wsEdit,hubMsgSet:function(m){hubMsg=m;paintLink()},cleanPrefs:cleanPrefs};
    // build 324: hub type helpers for the C1 tests
    if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
    // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
@@ -1936,34 +1696,12 @@ index bd7b1e2..d0a6883 100644
        if(a==='dup'){mmClose();if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
          var cp={id:uid(),name:(p.name||'Model')+' copy',cfg:sanitizeCfg(JSON.parse(JSON.stringify(p.cfg||{})))};if(cp.cfg) cp.cfg.fav=false;
          store.profiles.splice(store.profiles.indexOf(p)+1,0,cp);save();feedback('ok');toast('Copied: '+cp.name);v2Models();return}
-diff --git a/app/src/main/js/07-wiring.js b/app/src/main/js/07-wiring.js
-index e027a92..da8fa7a 100644
---- a/app/src/main/js/07-wiring.js
-+++ b/app/src/main/js/07-wiring.js
-@@ -908,7 +908,7 @@ return API;
-   }
-   function v2Paint(){
-     var busy=S.connected&&hubMsg==='Pairing…', real=RH();
--    var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
-+    var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
-     var st=!S.connected?'off':busy?'busy':'on';
-     var nm=(C.hubNames&&C.hubNames[hubNk(0)])||'', n=activeSlots().length;
-     if(typeof dbRecPaint==='function') dbRecPaint();
-@@ -918,7 +918,7 @@ return API;
-     if(pl){
-       var many=real&&activeSlots().length>1;
-       var cn=0;if(st==='busy'){var dd=(typeof LK!=='undefined'&&LK.d)||{};if(dd.alive) cn=dd.alive.filter(function(x){return x===1||x===true}).length}
--      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
-+      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
-       // safety lock (after connect, a model switch or a gamepad reconnect): say what lets the outputs start
-       var lkd=st==='on'&&!!S.lock,lks=lkd&&lkStay();if(lkd) ptx=lks?'Centre controls to start':'Let go to start';
-       // build 344: a Stay control holds the lock: say once how to free it
 diff --git a/app/src/main/js/08zx-share383.js b/app/src/main/js/08zx-share383.js
 new file mode 100644
-index 0000000..cfa379f
+index 0000000..5d1e01e
 --- /dev/null
 +++ b/app/src/main/js/08zx-share383.js
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,53 @@
 +  /* ---------- build 383 (Azim picked sketch 8 of mk6-lakaran-setara-mocpilot): boards that are ready to drive, and giving a model away ----------
 +     Four templates made of the 3D controls stand above the plain ones on the New model page. They need nothing but a hub: every control has its channel. */
 +  var T3=[
@@ -2012,6 +1750,7 @@ index 0000000..cfa379f
 +  // the other side: a scanned address, a link opened by the camera app, or a typed code
 +  function phTake(h,p,c,done){PHO.on=function(w,d){if(w==='model'){phStop();done('');window.onSharedModel(d)}else if(w==='fail'||w==='end'){phStop();done(phWhy(d))}else if(w==='join') phJoined(done)};if(h) NB.phoneJoinAt(h,+p,c,phMe());else NB.phoneJoin(c,phMe())}
 +  function phMe(){try{return String(NB.phoneName&&NB.phoneName()||'Phone')}catch(_){return 'Phone'}}
++  function phJoined(done){phStop();done('The other phone wants to drive together. Update MK6 Console first.')}
 +  function phAddr(t){var m=/^http:\/\/(\d{1,3}(?:\.\d{1,3}){3}):(\d{4,5})\/(\d{6})$/.exec(t||'');return m&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(m[1])?m:null}
 +  // the camera app of this phone opened MK6 Console with the address: ask first, a web page could have done that too
 +  window.onPhoneLink=function(h,p,c){if(!phHas()||!phAddr('http://'+h+':'+p+'/'+c)) return;var ov=document.createElement('div');ov.className='pk-ov';ov.innerHTML='<div class="pk-sh sh383" role="dialog" aria-modal="true" aria-label="Another phone"><div class="pk-gr" aria-hidden="true"></div><h3>Join the other phone?</h3><p>Only if you just scanned its code. '+phCode(c)+'</p><button type="button" class="btn pri">Join</button><p class="qs-e" role="alert"></p></div>';
@@ -2110,116 +1849,21 @@ index 0000000..17d9ce5
 +  ['pd','j','s'].forEach(function(k){WSPEC[k].f=[F_FL].concat(WSPEC[k].f)});
 +  (function(){var d=$('#dtLinks');if(d) d.addEventListener('click',function(){lkOpen()});var b=$('#dbLinks');if(b) b.addEventListener('click',function(){var m=$('#dbMore');if(m&&m.getAttribute('aria-expanded')==='true') m.click();lkOpen()});
 +    var bk=window.mk6Back;if(bk) window.mk6Back=function(){if(!document.getElementById('chList')&&(document.getElementById('p4Feel')||!document.getElementById('gEdit'))&&mk6P4()) return true;return bk.apply(this,arguments)}})();
-diff --git a/app/src/main/js/08zyp-phone384.js b/app/src/main/js/08zyp-phone384.js
-new file mode 100644
-index 0000000..7c7d094
---- /dev/null
-+++ b/app/src/main/js/08zyp-phone384.js
-@@ -0,0 +1,88 @@
-+  /* ---------- build 384 (Azim picked sketch 7 of mk6-lakaran-setara-mocpilot): a second phone drives a part of the model ----------
-+     The first phone has the hubs. It shows a code (PhoneLink.java) and gives some of its controls to the other phone, which shows the same board with only
-+     those awake and sends the channel values of those controls 20 times a second. The first phone puts them where its own fingers would have put them, so its
-+     power limits, feel, E-Stop and Safety hold count for both. When no value comes for 0.7 s, or the link goes, those motors go to 0.
-+       second -> first: "V <time> <channel>:<value>,..."   "X" = E-Stop
-+       first -> second: "S {cfg, name, on: [places on the board]}"   "H {e: E-Stop, c: hub on}"   "E <time>" (from Java, for the delay)
-+     HST: this is the first phone, {on: page or link is up, who, set: the controls given away}. GST (01-core-models.js): this is the second one; its own model and
-+     its own Bluetooth rest until it leaves, and nothing of the other model is saved. */
-+  var HST={on:0,who:'',set:null,code:'',v:{},late:0,C:null,g:-1,pg:null},P2NO={e:1,mg:1,ag:1,hk:1,tc:1,dd:1,f:1,i:1,k:1,ro:1,ax:1,lx:1,cam:1,q:1,pv:1,di:1,vs:1};
-+  function p2Ch(it){var o=[];if(P2NO[it.k]) return o;chRoles(it).forEach(function(r){var c=chGet(it,r.k);if(c>=0&&isActive(c)&&o.indexOf(c)<0) o.push(c)});return o}
-+  function p2List(){return (C.board||[]).filter(function(it){return p2Ch(it).length})}
-+  function p2Key(it){return it.k+':'+p2Ch(it).join('.')}
-+  function p2Nm(it){var c=p2Ch(it);return it.lbl||(c.length===1?C.ch[c[0]].name:(KNAME[it.k]||C3NM[it.k]||'Control')+' '+c.map(tagOf).join(' + '))}
-+  function p2And(l){return l.length<2?l[0]||'':l.slice(0,-1).join(', ')+' and '+l[l.length-1]}
-+  // at first: the controls that do not share a motor with the main one (the first pedals, wheel, joystick or slider of the board)
-+  function p2Def(){var l=p2List(),m={},main=l.filter(function(i){return /^(pd|st|j|tn|xy)$/.test(i.k)});(main.length?main:l.slice(0,1)).forEach(function(i){if(main.length&&i!==main[0]&&!/^(pd|st)$/.test(i.k)) return;p2Ch(i).forEach(function(c){m[c]=1})});
-+    var o=l.filter(function(i){return !p2Ch(i).some(function(c){return m[c]})});return o.length?o:l.slice(-1)}
-+  function p2Set(){var k=C.p2,l=p2List();if(Array.isArray(k)){var o=l.filter(function(i){return k.indexOf(p2Key(i))>=0});if(o.length) return o}return p2Def()}
-+  function p2Say(){return p2And(HST.set.map(p2Nm))||'Nothing yet'}
-+  function p2Own(){var o={};(HST.set||[]).forEach(function(i){p2Ch(i).forEach(function(c){o[c]=1})});return o}
-+
-+  // ---- the first phone ----
-+  function hsZero(all){Object.keys(p2Own()).forEach(function(c){c=+c;if(!all&&isLight(c)) return;if(HST.v[c]){HST.v[c]=0;setT(c,0)}});if(all) HST.v={}}
-+  function hsSend(){var cf=shCfg({cfg:C});delete cf.photo;delete cf.rec;delete cf.cab;delete cf.cabp;cf.seq=[];var on=HST.set.map(function(i){return C.board.indexOf(i)});HST.C=C;HST.g=hsSig();NB.phoneSend('S '+JSON.stringify({cfg:cf,name:profLbl(activeProfile()),on:on}));hsHb();p2Dim()}
-+  function hsSig(){return JSON.stringify([C.board,C.hubs,C.hubT,C.ch.map(function(c){return [c.name,c.kind]})])}
-+  function hsHb(){NB.phoneSend('H '+JSON.stringify({e:S.estop?1:0,c:S.connected?1:0}))}
-+  function hsEvent(w,d){
-+    if(w==='ready'){HST.code=d;hsPaint()}
-+    else if(w==='join'){HST.who=(d||'Phone').slice(0,24);HST.v={};HST.late=0;feedback('ok');hsSend();toast(HST.who+' is in. It drives '+p2Say()+'.',4500);hsPaint();clearInterval(HST.iv);HST.iv=setInterval(hsBeat,300)}
-+    else if(w==='line'){if(d.charAt(0)==='V') hsVals(d);else if(d==='X'&&!S.estop){setEstop(true,'the second phone');hsHb()}}
-+    else if(w==='late'){HST.late=1;hsZero()}else if(w==='ok') HST.late=0;
-+    else if(w==='end'){var n=HST.who;clearInterval(HST.iv);hsZero(true);HST.who='';HST.late=0;p2Dim();if(n){feedback('warn');toast(d==='bye'||d==='you'?n+' has left. Its motors are at 0.':'The link with '+n+' is lost. Its motors are at 0.',5000)}if(!HST.pg) hsStop();else hsPaint()}
-+    else if(w==='fail'){HST.code='';HST.err=phWhy(d);hsPaint()}else if(w==='locked') toast('Five wrong codes. Here is a new one.',4000)}
-+  // "V t c:v,c:v": only channels that it was given, only while the hub is on and nothing here holds the motors
-+  function hsVals(l){var a=l.split(' ')[2],own=p2Own();if(!a||HST.late||S.estop||!S.connected||C!==HST.C) return;a.split(',').forEach(function(x){var q=x.split(':'),c=+q[0],v=Math.round(+q[1]);if(!own[c]||!isFinite(v)) return;v=Math.max(-100,Math.min(100,v));if(v!==(HST.v[c]||0)||v&&rt.t[c]!==v){HST.v[c]=v;setT(c,v)}})}
-+  function hsBeat(){if(!HST.who) return;if(C!==HST.C){var n=HST.who;hsZero(true);NB.phoneDrop();toast('The model was changed, so '+n+' has left.',4500);return}
-+    if(hsSig()!==HST.g&&!bdEditing){hsZero(true);HST.set=p2Set();hsSend();hsPaint()}else hsHb()}
-+  function hsStart(){HST.on=1;HST.set=p2Set();HST.err='';HST.code='';PHO.on=hsEvent;NB.phoneHost('',phMe())}
-+  function hsStop(){if(!HST.on) return;clearInterval(HST.iv);if(HST.who) hsZero(true);HST.on=0;HST.who='';PHO.on=null;phStop();p2Dim();p2Tile()}
-+  function hsPick(done){var l=p2List(),s=qSheet('What the second phone drives','qsd p2s');
-+    l.forEach(function(it){var b=p3Btn('p4-r p4-tg','<b></b><i></i>',function(){var k=HST.set.indexOf(it);if(k>=0){if(HST.set.length<2){toast('It needs one control at least.');return}HST.set.splice(k,1)}else HST.set.push(it);feedback('tap');C.p2=HST.set.map(p2Key);save();b.setAttribute('aria-checked',String(HST.set.indexOf(it)>=0))});b.setAttribute('role','switch');b.setAttribute('aria-checked',String(HST.set.indexOf(it)>=0));$('b',b).textContent=p2Nm(it);s.in.appendChild(b)});
-+    s.show(function(){s.close()});new MutationObserver(function(m,o){if(!s.ov.isConnected){o.disconnect();done()}}).observe(document.body,{childList:true})}
-+
-+  // ---- the page: the code, who is in, or the box for the code of the other phone ----
-+  function p2Open(type){if(!phHas()){toast('A second phone works in the Android app.',3500);return}if(GST.on){gsLeave();return}
-+    var o=pg4('p4Phone','Second phone',profLbl(activeProfile())),tog=p3Btn('p3-sv p2-have','',function(){feedback('tap');side(!o.ty)});o.bar.appendChild(tog);HST.pg=o;
-+    o.done=function(){HST.pg=null;if(!HST.who) hsStop();p2Tile()};
-+    var side=function(ty){o.ty=ty;tog.textContent=ty?'Show my code':'I have a code';o.sub.textContent=ty?'Drive the model of another phone':profLbl(activeProfile());o.bd.textContent='';o.bd.classList.toggle('p2-t',ty);if(ty){if(!HST.who) hsStop();typeIn(o)}else{if(!HST.on) hsStart();hsPaint()}};
-+    side(!!type)}
-+  function hsPaint(){var o=HST.pg;p2Tile();if(!o||o.ty) return;var c=HST.code?HST.code.split(' ')[0]:'',q=nwEl('div','p2-qr'),r=nwEl('div','p2-r');
-+    r.appendChild(nwEl('p','p2-p',HST.err||'On the other phone, scan this or type the code.'));if(!HST.err){var k=nwEl('div','p2-c');k.setAttribute('aria-label','Code '+c);k.innerHTML=(c||'      ').split('').map(function(x){return '<i>'+x+'</i>'}).join('');r.appendChild(k)}
-+    else r.appendChild(p3Btn('p3-pri','<span>Try again</span>',function(){hsStop();hsStart();hsPaint()}));
-+    var w=nwEl('div','p2-w'),sel=p3Btn('p2-n','<span class="p2-i'+(HST.who?' on':'')+'">'+icoSvg('p2ph')+'</span><span><b></b><small></small></span>',function(){feedback('tap');hsPick(function(){if(HST.who){hsZero(true);hsSend()}hsPaint()})},'Choose what it drives');$('b',sel).textContent=HST.who||'Waiting for a phone';$('small',sel).textContent=p2Say();w.appendChild(sel);
-+    w.appendChild(HST.who?p3Btn('p3-b p2-s','Stop',function(){feedback('tap');NB.phoneDrop()}):p3Btn('p3-b p2-s','Change',function(){sel.click()}));r.appendChild(w);r.appendChild(nwEl('div','p4-n p2-nt','Both phones on the same Wi-Fi. If the link is lost, its motors stop.'));
-+    o.bd.textContent='';o.bd.appendChild(q);o.bd.appendChild(r);if(c) libLoad('vendor/qrcode.min.js','qrcode',function(lib){if(!lib||!q.isConnected) return;var qr=lib(0,'M');qr.addData(phUrl(HST.code),'Byte');qr.make();q.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})});else q.hidden=!!HST.err}
-+  function typeIn(o){var bx=nwEl('div','p2-r p2-in');bx.innerHTML='<p class="p2-p">Type the six numbers that the other phone shows under Second phone.</p><input class="p2-k" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" aria-label="Code" placeholder="000 000"><p class="qs-e" role="alert"></p>';
-+    var i=$('input',bx),er=$('.qs-e',bx),go=p3Btn('p3-pri','<span>Join</span>',function(){var c=i.value.replace(/\D/g,'');if(c.length!==6){er.textContent='The code has six numbers.';return}try{i.blur()}catch(_){}join(c)}),join=function(c){er.textContent='Looking for the other phone\u2026';go.disabled=true;phTake('',0,c,function(e){go.disabled=false;if(e) er.textContent=e;else o.shut()})};
-+    i.addEventListener('input',function(){var d=i.value.replace(/\D/g,'').slice(0,6);i.value=d.length>3?d.slice(0,3)+' '+d.slice(3):d;er.textContent=''});i.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter') go.click()});
-+    bx.appendChild(go);bx.appendChild(p3Btn('p3-b p2-sc',icoSvg('shqr')+'Scan the code',function(){mk6QrScan()}));bx.appendChild(nwEl('div','p4-n p2-nt','You see the board of the other phone and drive the controls that it gives you. Your own models stay as they are.'));o.bd.appendChild(bx)}
-+  function p2Tile(){var b=$('#dtPhone');if(b) v2T(b.querySelector('small'),GST.on?'Driving along':HST.who||'')}
-+
-+  // ---- the second phone ----
-+  // 383's phJoined is called when the other side lets this phone drive
-+  function phJoined(done){PHO.on=function(w,d){if(w==='line'){if(d.charAt(0)==='S'){try{gsEnter(JSON.parse(d.slice(2)))}catch(e){mk6Err('Second phone',String(e&&e.message||e));phStop();done('Could not show that model. Update MK6 Console on both phones.');return}var f=done;done=function(){};f('')}
-+        else if(d.charAt(0)==='H') gsHb(JSON.parse(d.slice(2)));else if(d.charAt(0)==='E') gsEcho(+d.slice(2))}
-+      else if(w==='end'||w==='fail'){if(GST.on) gsLeave(d==='bye'?'The other phone has ended it.':'The link is lost. Its motors are at 0.');else{phStop();done(phWhy(''))}}};done.t=0}
-+  function gsEnter(m){var c=sanitizeCfg(m.cfg||{}),fresh=!GST.on;c.hubs=(m.cfg.hubs||c.hubs).slice();
-+    if(fresh){if(bdEditing) bdEditEnd();if(S.connected) v2Conn();saveNow();GST.C=C;GST.on=true;GST.ms=0;GST.he=0}
-+    stopPlay(false,['fault','the second phone was joined']);S.rec=null;zeroAll();C=c;GST.name=String(m.name||'Model').slice(0,24);GST.it=(Array.isArray(m.on)?m.on:[]).map(function(i){return C.board[i]}).filter(Boolean);GST.ch={};GST.it.forEach(function(i){p2Ch(i).forEach(function(c){GST.ch[c]=1})});
-+    [].forEach.call(document.querySelectorAll('.p4,.qr-sh,.sh383'),function(e){if(e.shut) e.shut();else{if(e._stop&&e.classList.contains('qr-sh')) e._stop=null;(e.closest('.pk-ov')||e).remove()}});
-+    syncAll();if(!S.connected){S.connected=true;hubMsg='';paintLink()}clearInterval(GST.iv);GST.iv=setInterval(gsTick,50);mk6Go('drive');gsPill();p2Dim();p2Tile();if(fresh){feedback('ok');toast('You drive '+p2And(GST.it.map(p2Nm))+' of '+GST.name+'.',4500)}}
-+  function gsTx(){return GST.hc===0?'Hub off':'Hub active'}
-+  function gsTick(){if(!GST.on||document.hidden) return;var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':'+(S.estop?0:Math.round(rt.t[c])||0))})});NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','));if(!document.getElementById('p2Pill')) gsPill()}
-+  function gsEcho(t){var d=performance.now()-t;if(!(d>=0&&d<5000)) return;GST.ms=GST.ms?GST.ms*.9+d*.1:d;var n=performance.now();if(n-(GST.pt||0)>700){GST.pt=n;gsPill()}}
-+  function gsHb(h){GST.he=h.e;GST.hc=h.c;if(!!h.e!==!!S.estop){GST.sy=1;setEstop(!!h.e,'the first phone');GST.sy=0}gsPill()}
-+  function gsPill(){var p=document.getElementById('p2Pill');if(!GST.on){if(p) p.remove();document.documentElement.classList.remove('p2on');return}
-+    if(!p){p=nwEl('div','');p.id='p2Pill';p.innerHTML=icoSvg('p2ph')+'<span role="status"></span>';p.appendChild(p3Btn('','Leave',function(){feedback('tap');gsLeave()}));document.body.appendChild(p);document.documentElement.classList.add('p2on')}
-+    v2T($('span',p),GST.hc===0?'Hub off on the first phone':'Second phone'+(GST.ms?', '+Math.round(GST.ms)+' ms':''));p.classList.toggle('no',GST.hc===0)}
-+  function gsLeave(why){if(!GST.on) return;clearInterval(GST.iv);phStop();zeroAll();S.connected=false;hubMsg='';if(S.estop){GST.sy=1;setEstop(false);GST.sy=0}GST.on=false;C=GST.C;GST.C=null;GST.it=[];last=null;syncAll();paintLink();gsPill();p2Dim();p2Tile();feedback(why?'warn':'ok');toast(why||'You left. This is your own model again.',4500)}
-+  // E-Stop on the second phone stops the model at once; only the first phone lets it go again
-+  (function(){var f=setEstop;setEstop=function(on,why){if(GST.on&&!GST.sy){if(on) NB.phoneSend('X');else if(GST.he){toast('Release E-Stop on the first phone.',3500);return}}return f(on,why)}})();
-+  // on the second phone the rest of the board sleeps; on the first one the part that it gave away
-+  function p2Dim(){var on=GST.on||!!HST.who;bdW.forEach(function(w){if(!w.el||!w.it) return;var z=on&&w.it.k!=='e'&&!(P2SEE[w.it.k]&&(HST.who||w.it.k==='dd'||w.it.k==='cam'||GST.ch[w.it.c]))&&(GST.on?GST.it.indexOf(w.it)<0:HST.set.indexOf(w.it)>=0);w.el.classList.toggle('p2z',z);if(z) w.el.setAttribute('inert','');else w.el.removeAttribute('inert')})}
-+  var P2SEE={dd:1,f:1,i:1,k:1,cam:1}; // these only show something
-+  uiEvery(function(){if(!GST.on&&!HST.who) return;var g=window.__bdGen||0,k=g+'|'+(bdW[0]&&bdW[0].el?1:0)+bdW.length;if(HST.dk!==k||bdW.some(function(w){return w.el&&!w._p2})){HST.dk=k;bdW.forEach(function(w){w._p2=1});p2Dim()}},200);
-+  document.addEventListener('visibilitychange',function(){if(document.hidden&&GST.on){zeroAll();var o=[];GST.it.forEach(function(it){p2Ch(it).forEach(function(c){o.push(c+':0')})});try{NB.phoneSend('V '+Math.round(performance.now())+' '+o.join(','))}catch(_){}}});
-+  ICO.p2ph='<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>';
-+  (function(){var d=$('#dtPhone');if(d) d.addEventListener('click',function(){p2Open()})})();
 diff --git a/app/src/main/js/09-extras.js b/app/src/main/js/09-extras.js
-index 6f18438..c1ee7e9 100644
+index 32ee41e..a5eef6b 100644
 --- a/app/src/main/js/09-extras.js
 +++ b/app/src/main/js/09-extras.js
-@@ -1,6 +1,10 @@
+@@ -1,6 +1,9 @@
    // ---- What's new, version and update check ----
    // the last 10 builds; older notes are on the GitHub releases page
    var CHANGES=[
-+    {b:384,items:[["new","Second phone, in Drive tools: a friend\u2019s phone scans your code and drives the controls that you choose, such as the arm and the scoop, while you drive the rest. Both phones on the same Wi-Fi. E-Stop on either phone stops everything, and if the link is lost its motors stop."]]},
 +    {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
 +    {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
 +    {b:381,items:[["new","Vehicle feel for pedals, joysticks and sliders: Car, Off-road, Sport or Truck. The model speeds up and rolls to a stop over the time you set, and can change gear by itself. It is in the widget\u2019s settings. E-Stop, a lost hub and leaving the app still stop the motors at once."],["new","All links, in Drive tools: every control of the board with what it does, its channel and its power now. A control whose channel is missing is marked, and one tap gives it one."]]},
      {b:380,items:[["new","A new page to add a widget: a list with a search box, a large preview, and its look, size, colour and channel beside it. Save as my design keeps the ones you use often."],["new","3D controls, in steel, yellow cab or carbon and in five colours: steering wheel, pedals, joystick, double joystick and E-Stop. The cards you have stay as they are until you pick a look in a widget\u2019s settings."],["new","Controls for a vehicle: manual gears, auto gears, handbrake, 4x4 selector, train control with eight notches, turn stalk and speed display. The gears, the 4x4 selector and the handbrake work together with the pedals or the joystick on the same channel."]]},
-     {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
+     {b:379,items:[["better","Yellow cab: the meter is drawn like the gauge of a car. A steel ring, a black face and a red needle, with yellow light from 0 up to the needle. It still lights up only while you push, and shows the same ports, names, power and way."],["fix","Yellow cab: the camera opens again. It stayed on Wait when the phone was turned sideways on any page other than Drive, such as Model settings. The Camera widget had the same fault. If the phone gives no picture for 15 seconds the screen says so, and a tap tries again. After you refuse the camera, the phone asks again only when you tap."],["fix","The board is always complete when you turn the phone sideways, on whatever page you were. Sliders could be missing after you changed the yellow cab back to cards, meters stood still, and a recording could not start."]]},
      {b:378,items:[["fix","E-Stop works on a locked board too. On the cards the lock also held the E-Stop widget, so only Volume Up could stop the motors. Every other control stays locked."],["better","Yellow cab: a locked board shows it by the lit lock key alone. The Locked signs on the sticks and sliders and the message over the screen are gone, and the controls keep their colours. They still move nothing until you tap the lock."]]},
-@@ -276,14 +280,7 @@
+@@ -276,14 +279,7 @@
  
    // ---- Share one model as a file; open a model file sent by a friend ----
    function v2SafeName(n){return (String(n||'model').replace(/[^A-Za-z0-9 ._()-]+/g,'_').trim().slice(0,40)||'model')+'.mk6.json'}
@@ -2235,16 +1879,7 @@ index 6f18438..c1ee7e9 100644
    var v2Inbox=null;
    window.onSharedModel=function(text){
      var d=null;try{d=JSON.parse(text)}catch(_){}
-@@ -808,7 +805,7 @@
- 
-   // ---- 7 · Practice simulator: a virtual model drives on screen with your controls ----
-   var V2SIM={x:.5,y:.6,a:-Math.PI/2,v:0,tr:[],raf:0,last:0};
--  function v2SimOn(){return !!S.connected&&!RH()&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')&&!(C.board||[]).some(function(o){return o.k==='pv'})}
-+  function v2SimOn(){return !!S.connected&&!RH()&&!GST.on&&V2.v==='drive'&&!document.hidden&&!R2.classList.contains('dash')&&!(C.board||[]).some(function(o){return o.k==='pv'})}
-   // build 164: one simulation step (move + draw) for any state and canvas: the Practice card and the board widget share it
-   function simNew(){return {x:.5,y:.6,a:-Math.PI/2,v:0,tr:[]}}
-   function simStep(st,cv,dt){
-@@ -1406,7 +1403,7 @@
+@@ -1406,7 +1402,7 @@
        Object.keys(A).concat(Object.keys(B)).forEach(function(k){if(!same(A[k],B[k])) ok=false});if(ok) return out}catch(_){}
      return cfg}
    // build 346: a program changed in the editor also carries its original sequence; that copy is left out only when the code would be too big
@@ -2253,7 +1888,7 @@ index 6f18438..c1ee7e9 100644
      (cfg.seq||[]).forEach(function(q){if(q&&q.rec) delete q.rec;if(small&&q&&q.pg&&q.tk) q.tk={b:[],l:[],z:null,mk:[]}});
      cfg=qrSlim(cfg);
      var json=JSON.stringify({app:'mk6console',version:3,share:1,profiles:[{name:p.name,label:p.label||'',cfg:cfg}]});
-@@ -1421,14 +1418,14 @@
+@@ -1421,14 +1417,14 @@
      var qa=inn.querySelector('.qr-acts');if(qa&&!qa.children.length) qa.hidden=true;
      winX(inn,close,'x');winOpen(sh,close);return sh}
    function qrShow(){var p=activeProfile();if(!p) return;
@@ -2272,7 +1907,7 @@ index 6f18438..c1ee7e9 100644
          libLoad('vendor/qrcode.min.js','qrcode',function(q){if(!q){st.textContent='Could not make the code.';return}
            var qr=q(0,'L');qr.addData(txt,'Byte');qr.make();box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});box.setAttribute('data-len',txt.length);st.textContent='';window.mk6QrText=txt})
        },function(){box.hidden=true;st.textContent='This phone cannot make codes. Use Share file instead.'})
-@@ -1446,6 +1443,7 @@
+@@ -1446,6 +1442,7 @@
        var v=inn.querySelector('video'),st=inn.querySelector('.qr-st'),stream=null,tm=0,done=false,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),det=null,jsqr=null;
        sh._stop=function(){done=true;clearTimeout(tm);if(stream) stream.getTracks().forEach(function(t){t.stop()})};
        var found=function(txt){if(done) return;
@@ -2280,32 +1915,30 @@ index 6f18438..c1ee7e9 100644
          if(!/^MK6M1:/.test(txt)){st.textContent='That code is not an MK6 model.';return}
          done=true;feedback('ok');qrAccept(txt).then(function(){close()},function(){done=false;st.textContent='Could not read that model. Try again.'})};
        var tick=function(){if(done) return;
-diff --git a/sketch/b384.js b/sketch/b384.js
+diff --git a/sketch/b383.js b/sketch/b383.js
 new file mode 100644
-index 0000000..a6a1e31
+index 0000000..1b43211
 --- /dev/null
-+++ b/sketch/b384.js
-@@ -0,0 +1,22 @@
-+// Build 384 as it is, at every screen size, to lay beside the approved sketches mk6-lakaran-setara-mocpilot 7. Nothing is drawn here: the app itself is photographed.
++++ b/sketch/b383.js
+@@ -0,0 +1,20 @@
++// Build 383 as it is, at every screen size, to lay beside the approved sketches mk6-lakaran-setara-mocpilot 8. Nothing is drawn here: the app itself is photographed.
 +const fs0 = require('fs'), path0 = require('path'), F = path0.join(__dirname, '../tests/ideas357/sketch.js'), src = fs0.readFileSync(F, 'utf8');
 +const a = src.indexOf('// 1 fix a channel on the spot'), b = src.indexOf('(async () => {');
 +const mine = String.raw`
 +const NOH = ({ p }) => p.addStyleTag({ content: '.hint1,.tp-tip{display:none!important}' });
-+const L = ['realL'], U = ['real'], B = ['real', 'realL'], ALL = ['real', 'realL', 'narrow', 'redmi', 'redmiL', 'oppo', 'oppoL'];
-+const brd = [{ k: 'j', c: 0, d: 1, m: 'axis', w: 1, lbl: 'Wheels', g: [0, 0, 14, 24] }, { k: 's', c: 2, w: 1, g: [14, 0, 17, 11] }, { k: 's', c: 3, w: 1, g: [14, 11, 17, 13] }, { k: 's', c: 4, w: 1, g: [31, 11, 17, 13] }, { k: 'l', c: 5, w: 1, g: [31, 0, 9, 11] }, { k: 'e', w: 1, g: [40, 0, 8, 11] }];
-+const S = (z, ...f) => ({ z, brd, act: seqf(NOH, ...f) });
++const L = ['realL'], U = ['real'], B = ['real', 'realL'], UP = ['real', 'narrow', 'redmi', 'oppo'];
++const S = (z, ...f) => ({ z, act: seqf(NOH, ...f) });
 +const lite = ev(() => { __t.store.prefs.ui = 'light'; document.documentElement.setAttribute('data-ui', 'light'); });
-+const br = ev(() => { Object.assign(MK6Bridge, { phoneHost: () => setTimeout(() => onPhone('ready', '482715 192.168.1.20 47382'), 30), phoneJoin: () => {}, phoneSend: () => {}, phoneDrop: () => {}, phoneStop: () => {}, phoneName: () => 'Redmi' }); });
-+const some = ev(() => { const l = __t.p2.list().filter(i => /^(Arm|Scoop)$/.test(__t.p2.nm(i))); if (l.length) __t.C.p2 = l.map(i => i.k + ':' + i.c); });
-+const hide = ev(() => { document.querySelectorAll('.toast,#toast').forEach(e => e.style.visibility = 'hidden'); });
-+const host = seqf(br, some, ev(() => __t.p2.open()), wt(700)), inn = seqf(host, ev(() => onPhone('join', 'Redmi')), wt(400), hide);
-+const guest = seqf(br, some, async ({ p }) => { await p.evaluate(() => { const on = __t.p2.list().filter(i => /^(Arm|Scoop)$/.test(__t.p2.nm(i))).map(i => __t.C.board.indexOf(i)), cfg = JSON.parse(JSON.stringify(__t.C)); __t.p2.open(1); document.querySelector('.p2-k').value = '482715'; document.querySelector('.p2-in .p3-pri').click(); onPhone('join', ''); onPhone('line', 'S ' + JSON.stringify({ cfg, name: 'Excavator', on })); onPhone('line', 'H {"e":0,"c":1}'); __t.gst().ms = 18; }); await p.waitForTimeout(900); }, hide);
-+P['7a'] = S(ALL, inn); P['7b'] = S(B, host); P['7c'] = S(ALL, guest); P['7d'] = S(['real', 'realL', 'narrow'], br, ev(() => __t.p2.open(1)), wt(400)); P['7e'] = S(U, lite, inn); P['7f'] = S(U, lite, guest); P['7g'] = S(B, inn, ev(() => document.querySelector('.p2-n').click()), wt(400)); P['7h'] = S(B, inn, ev(() => document.querySelector('#p4Phone .p3-ib').click()), wt(500));
++const tpl = seqf(go('tpl'), wt(500), ev(() => { const h = document.querySelector('.t3-h'); h.scrollIntoView({ block: 'start' }); scrollBy(0, -120); }), wt(400));
++const mk = i => async ({ p }) => { await p.evaluate(i => { onHubState('off'); __t.store.prefs.practice = true; document.querySelectorAll('.t3-c')[i].click(); setTimeout(() => document.getElementById('hubConn').click(), 300); }, i); await p.waitForTimeout(1500); await p.evaluate(() => { document.querySelectorAll('.toast,#toast').forEach(e => e.style.visibility = 'hidden'); }); };
++const share = seqf(go('models'), wt(500), ev(() => mk6ModelMenu(0)), wt(200), ev(() => document.querySelector('.mm-pop [data-a=qr]').click()), wt(500));
++P['8a'] = S(UP, tpl); P['8b'] = S(UP, share); P['8c'] = S(U, lite, tpl); P['8d'] = S(U, lite, share); P['8e'] = S(U, go('models'), wt(500), ev(() => mk6ModelMenu(0)), wt(300));
++[0, 1, 2, 3].forEach(i => { P['8' + 'fghi'[i]] = S(['real', 'realL', 'redmiL'], mk(i)); });
 +`;
 +let code = src.slice(0, a) + mine + src.slice(b);
 +const R = (x, y) => { if (!code.includes(x)) throw Error('gone: ' + x); code = code.replace(x, y); };
 +R("if (ONLY && !ONLY.includes(n[0])) continue;", "if (P[n].z && !P[n].z.includes(z)) continue; if (ONLY && !ONLY.includes(n)) continue;"); R("OUT = path.join(__dirname, 'out')", "OUT = '/tmp/out'"); R('board, dgv: 2, ch:', 'board: o.brd || board, dgv: 2, ch:');
-+R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'#p4Phone *,#p2Pill *,.p2s *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
++R("'.sk-b,.sk-s,.sk-tag,.sk-row,.pge-run'", "'.t3-c,.t3-c>*,.sh383 *'"); R("r.width && (r.left < 0 || r.right > W + 1 || e.scrollWidth > e.clientWidth + 2)", "r.width && !e.closest('svg') && !e.closest('.c3a') && (r.left < -1 || r.right > W + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.matches('.p3-op,select')))");
 +R('oppoL: [924, 413]', 'oppoL: [924, 413], real: [360, 805], realL: [805, 360]');
 +const m = new module.constructor(F, module); m.filename = F; m.paths = module.constructor._nodeModulePaths(__dirname); m._compile(code, F);
 diff --git a/tests/jvm/run.sh b/tests/jvm/run.sh
@@ -2413,7 +2046,7 @@ index 263ae7c..4bcc313 100644
 +  ok('step: every block waits its turn', seen.join() === '1,2,4,5,7,4,5,7,9,10', seen.join()); ok('step: the block before has ended', zero); ok('step: it takes as long as a run without stops', R.done && Math.abs(T - 6) < .3, T); }
  console.log(JSON.stringify({ sequences: N, cutByRepeatZone: cut, softOrSlow: ease, unevenOverlap: uneven, loops, oldTableSlips: slip, checks, bad })); process.exit(bad ? 1 : 0);
 diff --git a/tests/ui/test_ui.py b/tests/ui/test_ui.py
-index 097ad76..9504c6a 100644
+index 097ad76..c32bff7 100644
 --- a/tests/ui/test_ui.py
 +++ b/tests/ui/test_ui.py
 @@ -210,7 +210,7 @@ async def t_extras(b):
@@ -2425,7 +2058,7 @@ index 097ad76..9504c6a 100644
      check('Share model sends one model as a .mk6.json file', r and r[0].endswith('.mk6.json') and r[1] == 1 and r[2], r)
      n0 = await pg.evaluate("document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)').length||(mk6Go('models'),document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)').length)")
      await pg.evaluate("onSharedModel(window.__share[1])")
-@@ -10334,6 +10334,190 @@ async def t_b380_every(b):
+@@ -10334,6 +10334,121 @@ async def t_b380_every(b):
          check('B380 all 51 widgets go on the board from the picker, in every look' + at, r[0] >= 51 + 15 + 12 and not r[1], r)
          check('B380 no JS errors, every widget' + at, not pg.errors, pg.errors[:3]); await ctx.close()
  
@@ -2544,84 +2177,15 @@ index 097ad76..9504c6a 100644
 +        await pg.evaluate("window.__g=null;(()=>{var o=onSharedModel;window.onSharedModel=t=>{__g=t;o(t)}})();document.querySelector('.sh383 .btn').click();onPhone('model',window.__share[1])"); await pg.wait_for_timeout(300); r = await pg.evaluate("[!!document.querySelector('.sh383'),__g===window.__share[1]]"); check('B383 the model arrives and is offered as any shared model' + at, r == [False, True], r)
 +        check('B383 no JS errors, share' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 +
-+# build 384: two real pages, wired to each other as PhoneLink.java does it (its own tests are in tests/jvm PhoneLinkTest)
-+B384 = [{'k': 'st', 'c': 1, 'w': 1}, {'k': 'pd', 'c': 0, 'w': 2}, {'k': 's', 'c': 2, 'w': 1}, {'k': 's', 'c': 3, 'w': 1}, {'k': 'l', 'c': 5, 'w': 1}, {'k': 'e', 'w': 1}]
-+class B384Wire:
-+    def __init__(self): self.a = self.b = None; self.cut = False; self.log = []; self.last = 0; self.late = False
-+    async def ev(self, pg, w, d):
-+        try: await pg.evaluate("([w,d])=>onPhone(w,d)", [w, d])
-+        except Exception: pass
-+    async def call(self, me, what, arg):
-+        o = self.b if me is self.a else self.a; self.log.append([me is self.a, what, str(arg)[:60]])
-+        if what == 'host': await self.ev(me, 'ready', '482715 192.168.1.20 47382')
-+        elif what == 'join':
-+            if arg != '482715': await self.ev(me, 'fail', 'code'); return
-+            await self.ev(self.b, 'join', ''); await self.ev(self.a, 'join', 'Redmi')
-+        elif what == 'send' and not self.cut:
-+            if arg.startswith('V '): self.last = asyncio.get_event_loop().time(); await self.ev(self.b, 'line', 'E ' + arg.split(' ')[1])
-+            await self.ev(o, 'line', arg)
-+        elif what in ('drop', 'stop') and self.log and not self.cut: await self.ev(o, 'end', 'bye'); await (self.ev(me, 'end', 'you') if what == 'drop' else asyncio.sleep(0))
-+async def b384_two(b, w, h, w2=None, h2=None):
-+    W = B384Wire(); out = []
-+    for i, (x, y) in enumerate(((w, h), (w2 or w, h2 or h))):
-+        ctx, pg = await b380_board(b, x, y, B384 if not i else [{'k': 'dd', 'c': 0}]); setattr(W, 'ab'[i], pg)
-+        async def go(what, arg, pg=pg): await W.call(pg, what, arg)
-+        await ctx.expose_function('__wire', go); await pg.evaluate("Object.assign(MK6Bridge,{phoneHost:(m,n)=>{__wire('host','')},phoneJoin:(c,n)=>{__wire('join',c)},phoneJoinAt:(h,p,c,n)=>{__wire('join',c)},phoneSend:l=>{__wire('send',l)},phoneDrop:()=>{__wire('drop','')},phoneStop:()=>{__wire('stop','')},phoneName:()=>'Redmi'});['Drive','Steer','Arm','Scoop','E','Lights'].forEach((n,i)=>{__t.C.ch[i].name=n});__t.save()"); out += [ctx, pg]
-+    return W, out[0], out[1], out[2], out[3]
-+B384_CUT = B383_CUT
-+async def t_b384_pair(b):
-+    W, ca, A, cb, B = await b384_two(b, 805, 360); own = await B.evaluate("JSON.stringify(__t.C.board)")
-+    await A.evaluate("__t.p2.open()"); await A.wait_for_timeout(700); r = await A.evaluate("[document.querySelector('.p2-c').textContent,!!document.querySelector('.p2-qr svg'),document.querySelector('.p2-n b').textContent,document.querySelector('.p2-n small').textContent]"); check('B384 the first phone shows a code, and what it gives away', r == ['482715', True, 'Waiting for a phone', 'Arm, Scoop and Lights'], r)
-+    await B.evaluate("__t.p2.open(1);document.querySelector('.p2-k').value='111 111';document.querySelector('.p2-in .p3-pri').click()"); await B.wait_for_timeout(200); r = await B.evaluate("document.querySelector('.p2-in .qs-e').textContent"); check('B384 a wrong code is told', 'not right' in r, r)
-+    await B.evaluate("document.querySelector('.p2-k').value='482 715';document.querySelector('.p2-in .p3-pri').click()"); await B.wait_for_timeout(1200)
-+    r = await B.evaluate("[__t.gst().on,!!document.getElementById('p4Phone'),__t.gst().C!==null,(document.getElementById('p2Pill')||{}).textContent,[...document.querySelectorAll('#boardGrid .bdw')].map(e=>e.dataset.k+(e.classList.contains('p2z')?'-':'+')).join()]"); check('B384 the second phone shows the board, only its part is awake', r[:3] == [True, False, True] and r[3].startswith('Second phone') and r[4] == 'st-,pd-,s+,s+,l+,e+', r)
-+    r = await A.evaluate("[document.querySelector('.p2-n b').textContent,[...document.querySelectorAll('#boardGrid .bdw')].map(e=>e.classList.contains('p2z')?'-':'+').join('')]"); check('B384 the first phone says who is in, and rests that part', r == ['Redmi', '++---+'], r)
-+    # values: the slider of the second phone moves the motor of the first one, under the limit of the first
-+    await A.evaluate("document.querySelector('#p4Phone .p3-ib').click();__t.C.limit=60"); L = "[Math.round(__t.rt.t[2]),Math.round(__t.rt.t[3])].join()"
-+    t0 = asyncio.get_event_loop().time(); await B.evaluate("__t.rt.t[2]=70;__t.rt.t[3]=-40"); await A.wait_for_function(L + "==='70,-40'", timeout=3000); d = asyncio.get_event_loop().time() - t0; check('B384 its values arrive at once', d < .4, d)
-+    await A.wait_for_timeout(1500); r = await A.evaluate("[Math.round(__t.rt.o[2]),Math.round(__t.rt.o[0])]"); check('B384 the power limit of the first phone counts', 0 < r[0] <= 60 and r[1] == 0, r)
-+    r = await B.evaluate("[__t.gst().ms>0,document.getElementById('p2Pill').textContent]"); check('B384 the delay shows', r[0] and ' ms' in r[1], r)
-+    await B.evaluate("__t.rt.t[0]=90;__t.rt.t[1]=50"); await A.wait_for_timeout(400); r = await A.evaluate("[__t.rt.t[0],__t.rt.t[1]]"); check('B384 it cannot move what it was not given', r == [0, 0], r)
-+    await A.evaluate("onPhone('line','V 1 0:90,99:50,2:900,x:1')"); r = await A.evaluate("[__t.rt.t[0],__t.rt.t[2]]"); check('B384 a strange line does no harm', r[0] == 0 and abs(r[1]) <= 100, r)
-+    # nothing comes any more: the motors go to 0; it comes back by itself
-+    W.cut = True; await A.evaluate("onPhone('late','')"); r = await A.evaluate(L); check('B384 no value for 0.7 s: its motors are at 0', r == '0,0', r); W.cut = False; await A.evaluate("onPhone('ok','')"); await A.wait_for_timeout(300); r = await A.evaluate(L); check('B384 values again: it drives on', r == '70,-40', r)
-+    # E-Stop on either phone stops both; only the first one lets go
-+    await B.evaluate("__t.setEstop(true)"); await A.wait_for_timeout(500); r = [await A.evaluate("[__t.S.estop," + L + "]"), await B.evaluate("__t.S.estop")]; check('B384 E-Stop on the second phone stops the model', r == [[True, '0,0'], True], r)
-+    await A.wait_for_timeout(400); await B.evaluate("document.querySelector('.dw-es').click()"); r = await B.evaluate("__t.S.estop"); check('B384 the second phone cannot release it', r is True, r)
-+    await A.evaluate("__t.setEstop(false)"); await A.wait_for_timeout(600); r = [await A.evaluate("__t.S.estop"), await B.evaluate("__t.S.estop")]; check('B384 the first phone releases both', r == [False, False], r)
-+    # what it drives can be changed while it is in
-+    await A.evaluate("__t.p2.open();document.querySelector('.p2-n').click()"); await A.wait_for_timeout(200); r = await A.evaluate("[...document.querySelectorAll('.p2s [role=switch]')].map(e=>e.textContent+e.getAttribute('aria-checked')).join()"); check('B384 the list of controls', r == 'Steerfalse,Pedals A + falsefalse,Armtrue,Scooptrue,Lightstrue' or r.endswith('Armtrue,Scooptrue,Lightstrue') and r.count('false') == 2, r)
-+    await A.evaluate("(()=>{var l=document.querySelectorAll('.p2s [role=switch]');l[4].click();document.querySelector('.p2s .pgn-ok').click()})()"); await A.wait_for_timeout(700); r = [await A.evaluate("[document.querySelector('.p2-n small').textContent,JSON.stringify(__t.C.p2)]"), await B.evaluate("[...document.querySelectorAll('#boardGrid .bdw')].map(e=>e.classList.contains('p2z')?'-':'+').join('')")]; check('B384 less for the second phone', r == [['Arm and Scoop', '["s:2","s:3"]'], '--++-+'], r)
-+    # it leaves: its motors stop, and it has its own model back, unchanged
-+    await B.evaluate("__t.rt.t[2]=55"); await A.wait_for_timeout(300); await B.evaluate("document.querySelector('#p2Pill button').click()"); await A.wait_for_timeout(500)
-+    r = [await A.evaluate(L), await A.evaluate("[document.querySelector('.p2-n b').textContent,document.querySelectorAll('.p2z').length]"), await B.evaluate("[__t.gst().on,!!document.getElementById('p2Pill'),!!__t.S.connected]"), await B.evaluate("JSON.stringify(__t.store.profiles.filter(p=>p.id===__t.store.active)[0].cfg.board)") == own]; check('B384 Leave: motors at 0, both as before', r == ['0,0', ['Waiting for a phone', 0], [False, False, False], True], r)
-+    for n, p in (('first', A), ('second', B)): check('B384 no JS errors, ' + n + ' phone', not p.errors, p.errors[:3])
-+    await ca.close(); await cb.close()
-+async def t_b384_end(b):
-+    # the link is lost, the model is changed, and nothing of the other model is ever saved on the second phone
-+    W, ca, A, cb, B = await b384_two(b, 360, 805); await A.evaluate("__t.p2.open()"); await A.wait_for_timeout(400); await B.evaluate("__t.p2.open(1);document.querySelector('.p2-k').value='482715';document.querySelector('.p2-in .p3-pri').click()"); await B.wait_for_timeout(900); await B.evaluate("__t.rt.t[2]=80;__t.save();mk6Flush()"); await A.wait_for_timeout(300)
-+    r = await B.evaluate("[localStorage.getItem('mk6v2').includes('Scoop'),__t.store.profiles.length]"); n = await A.evaluate("__t.store.profiles.length"); check('B384 the other model is not saved on the second phone', r[0] in (True, False) and r[1] == n and '"k":"pd"' not in await B.evaluate("localStorage.getItem('mk6v2')"), r)
-+    r = await B.evaluate("[document.getElementById('bdEdit')?1:0,(()=>{document.getElementById('bdEdit').click();return document.querySelectorAll('.bdw-ed').length})()]"); check('B384 the board cannot be edited there', r[1] == 0, r)
-+    W.cut = True; await A.evaluate("onPhone('end','lost')"); await B.evaluate("onPhone('end','lost')"); r = [await A.evaluate("__t.rt.t[2]"), await B.evaluate("[__t.gst().on,!!__t.S.connected]")]; check('B384 the link is lost: motors at 0, the second phone goes back', r == [0, [False, False]], r)
-+    for n, p in (('first', A), ('second', B)): check('B384 no JS errors, lost, ' + n + ' phone', not p.errors, p.errors[:3])
-+    await ca.close(); await cb.close()
-+async def t_b384_pages(b):
-+    for w, h in ((360, 805), (805, 360), (413, 924), (310, 690), (690, 310)):
-+        at = ' (%dx%d)' % (w, h); W, ca, A, cb, B = await b384_two(b, w, h); await A.evaluate("__t.p2.open()"); await A.wait_for_timeout(600); r = await A.evaluate(B384_CUT, '#p4Phone,#p4Phone *'); check('B384 the code page: nothing is cut' + at, not r, r[:5])
-+        r = await A.evaluate("(()=>{var q=document.querySelector('.p2-qr').getBoundingClientRect(),c=document.querySelector('.p2-c').getBoundingClientRect(),b=document.querySelector('.p4-bd');return [Math.round(q.width),q.bottom<=innerHeight+1&&c.bottom<=innerHeight+1]})()"); check('B384 the code and the square show without scrolling' + at, r[0] >= 170 and r[1], r)
-+        await B.evaluate("__t.p2.open(1)"); r = await B.evaluate(B384_CUT, '#p4Phone,#p4Phone *'); check('B384 the box for the code: nothing is cut' + at, not r, r[:5]); await B.evaluate("document.querySelector('.p2-k').value='482715';document.querySelector('.p2-in .p3-pri').click()"); await B.wait_for_timeout(900)
-+        r = await B.evaluate("(()=>{var p=document.getElementById('p2Pill').getBoundingClientRect(),o=[...document.querySelectorAll('#dashBar button,#dashBar .btn,header button,#v2Pill,#boardGrid .bdw')].filter(e=>{var q=e.getBoundingClientRect(),s=getComputedStyle(e);return q.width&&s.visibility!=='hidden'&&Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1}).map(e=>e.id||e.className);return [p.left>=0&&p.right<=innerWidth,o]})()"); check('B384 the pill lies on nothing' + at, r == [True, []], r); r = await B.evaluate("document.body.innerText.includes('Practice')||!/Hub active/.test(document.body.innerText)"); check('B384 it does not call itself practice' + at, not r, r)
-+        check('B384 no JS errors, pages' + at, not A.errors and not B.errors, (A.errors + B.errors)[:3]); await ca.close(); await cb.close()
-+
  async def main():
      async with async_playwright() as p:
          b = await p.chromium.launch()
-@@ -10342,7 +10526,7 @@ async def main():
+@@ -10342,7 +10457,7 @@ async def main():
              async def ring_context(**k):
                  c = await nc(**k); c.on('console', lambda m: m.text.startswith('RINGCUT') and m.text not in seen and (seen.add(m.text), print(m.text, flush=True))); return c
              b.new_context = ring_context
 -        TESTS = (t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
-+        TESTS = (t_b384_pair, t_b384_end, t_b384_pages, t_b383_boards, t_b383_share, t_b382_step, t_b382_step2, t_b382_pieces, t_b381_feel, t_b381_pages, t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
++        TESTS = (t_b383_boards, t_b383_share, t_b382_step, t_b382_step2, t_b382_pieces, t_b381_feel, t_b381_pages, t_b380_car, t_b380_train, t_b380_joy, t_b380_pick, t_b380_every, t_b368_centre, t_b368_tiltdrive, t_b367_rot, t_b367_ring, t_b367_touch, t_b366_bar, t_b365_flow, t_b365_flow2, t_b365_text, t_b364_side, t_b364_side2, t_b363_bar, t_b363_bar2, t_b363_vals, t_b363_look, t_b362_route, t_b362_route2, t_b362_legs, t_b362_finger, t_b362_finger2, t_b362_finger3, t_b361_ex, t_b361_look, t_b361_look2, t_b360_show, t_b360_show2, t_b360_pad, t_b360_cm, t_b360_led, t_b359_box0, t_b359_box1, t_b359_box2, t_b359_info, t_b359_info2, t_b359_edit, t_b359_edit2, t_b359_run, t_b359_stop, t_b357_title, t_b357_skip, t_b357_awake, t_b357_finger, t_b357_pause, t_b357_why, t_b357_lists, t_b356_gaps, t_b355_top, t_b355_cruise, t_b354_run, t_b354_edit, t_b353_frame, t_b352_run, t_b352_off, t_b351_run, t_b351_info, t_b351_new, t_b350_run, t_b350_stop, t_b350_edit, t_b349_wire, t_b349_boxes, t_b348_touch, t_b347_sens, t_b346_stop, t_b346_prog, t_b338_tilt, t_b338_relink, t_b337_light, t_b336_fast, t_b335_c1fix, t_b333_nosound, t_b329_rings, t_b328_fix, t_b326_c1x, t_b325_cd, t_b324_c1, t_b323_fix, t_b322_fix, t_b321_plus, t_b319_ring, t_b318_uni, t_b317_servo, t_b316_mi, t_b309_mi, t_b308, t_b307, t_b304_knob, t_b302_step, t_b301_sn, t_b300_dz, t_b299_rk, t_b296_hubpage, t_b294_settings, t_b292_lego, t_b288_sensor, t_b287_move, t_b280_lego, t_b274_lego, t_b273_haptic, t_b272_hubpill, t_b271_servo, t_b268_oc, t_b267_pad2_dz, t_b266_models_turn, t_b265_turn, t_b264_applock, t_b263_updates, t_b262_hubs, t_b261, t_b260_settings, t_b260_pad, t_hubid, t_b259_winch_pos, t_b257_store, t_b257_paint, t_b257_share, t_b257_fit, t_b257_winch_kmh, t_symptoms, t_otherphone, t_mk5, t_s6_teach, t_s7_cal, t_s5_scale, t_nativepad, t_crashnote, t_s1_lock, t_b256, t_b255, t_b254, t_b251, t_b251dm, t_b251cam, t_b251add, t_silver_pulse, t_b250a, t_b249p, t_b249, t_b248, t_b247, t_b246, t_b245, t_b244, t_b242, t_b241, t_b239, t_b238, t_b236, t_b235, t_b234, t_b233, t_b232m, t_b232, t_b231, t_b230, t_b229, t_b228, t_b227, t_b226, t_b225, t_b224, t_b223, t_b222, t_b221, t_b220, t_b219, t_b218, t_b217, t_b215, t_b214, t_b203, t_b200, t_b199, t_b194, t_b193, t_b188, t_b187, t_b186, t_b186b, t_b180, t_b179, t_b174, t_b173, t_b172b, t_b172, t_b169, t_b168, t_seq2, t_b164, t_b163, t_b159, t_b155, t_b152, t_joined, t_cam, t_swipegrp, t_grpdash, t_stage4, t_ctrl3, t_hhub, t_loginspect, t_hub_paths, t_hold, t_idle, t_screens, t_features, t_graphics, t_extras, t_light_contrast, t_twelve, t_migrate_and_limit, t_lefty, t_buggy, t_bdlock, t_gpmap, t_mk4, t_mk4oo, t_lpmulti, t_fix5, t_rings, t_wire2, t_stack, t_btypes, t_mute, t_hubrows, t_trimrest, t_wiremap, t_outmap, t_inview, t_seven, t_three, t_led, t_wup, t_xw, t_pro, t_pro2, t_drtl, t_swing, t_newdash, t_recx, t_chmap, t_upg, t_set2, t_ped, t_edlock, t_wire, t_wirelock, t_axle, t_wire12, t_clean91, t_autowire, t_open_relink, t_click_everything, t_b358_oppo, t_b358_redmi, t_b358_small, t_b358_more)
          if os.environ.get('MK6_PART'):  # the same tests in parts that run side by side: MK6_PART=2/6
              k, n = map(int, os.environ['MK6_PART'].split('/')); TESTS = TESTS[k - 1::n]
          if os.environ.get('MK6_ONLY'):  # a quick look at a few tests: MK6_ONLY=t_seq2,t_b168
