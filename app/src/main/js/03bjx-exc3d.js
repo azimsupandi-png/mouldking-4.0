@@ -6,7 +6,7 @@
   var X3SP={tr:1.3,sw:38,b:13,a:21,k:46},X3L={b:[-42,22],a:[-46,56],k:[-72,62]},X3R=[7,-1,-6]; // units and degrees a second at full power; end stops in degrees from the rest pose; the rest pose itself: the bucket a little above the floor, so the boom has room both ways
   function x3Pose(){return X3P[store.active]||(X3P[store.active]={b:0,a:0,k:0,s:0,l:0,r:0,h:0,x:0,y:0,v:{}})}
   // ---- places: the machine's own side view (x forward, z up), turned part by part
-  var X3J={bf:[1.12,1.62],af:[4.05,3.72],at:[5.2,1.62],R:[5.22,1.98],J:[5.42,2.42],K:[5.46,1.74]},X3D=Math.PI/180;
+  var X3J={bf:[1.12,1.62],af:[4.05,3.72],at:[5.2,1.62],R:[4.958,2.115],J:[5.54,2.328],K:[5.625,1.734]},X3D=Math.PI/180;
   function x3T(p,o,d){var c=Math.cos(d*X3D),s=Math.sin(d*X3D),x=p[0]-o[0],z=p[1]-o[1];return [o[0]+c*x-s*z,o[1]+s*x+c*z]}
   function x3Fk(b,a,k){b+=X3R[0];a+=X3R[1];k+=X3R[2];var o={},B=function(p){return x3T(p,X3J.bf,b)},A=function(p){return B(x3T(p,X3J.af,a))};o.af=B(X3J.af);o.at=A(X3J.at);o.B=B;o.A=A;o.K=function(p){return A(x3T(p,X3J.at,k))};return o}
   // how deep the bucket or arm is in the floor, the body or a track: a move that makes it deeper stops there
@@ -74,8 +74,8 @@
     G.A=x3Prog(g,X3VS,X3FS);G.H=x3Prog(g,X3VS,X3SV);G.F=x3Prog(g,X3BV,X3FF);
     var sz=G.ss=1024,t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,sz,sz);[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE],[g.TEXTURE_COMPARE_FUNC,g.LEQUAL]].forEach(function(q){g.texParameteri(g.TEXTURE_2D,q[0],q[1])});
     G.fb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE) return null;g.bindFramebuffer(g.FRAMEBUFFER,null);
-    // paint, dark steel, black, steel, chrome, rubber, glass, lamp, beacon, letters: colour + roughness, then metal, clear coat, own light
-    G.T=new Float32Array([.86,.375,.004,.30, 0,.7,0,0, .022,.024,.028,.45, 0,.2,0,0, .008,.008,.009,.7, 0,0,0,0, .32,.33,.35,.32, 1,0,0,0, .85,.86,.88,.14, 1,0,0,0, .03,.031,.034,.55, .6,0,0,0, .015,.03,.045,.06, 0,1,0,0, 1,.93,.75,.2, 0,0,2.2,0, 1,.16,.02,.3, 0,0,1.3,0, .04,.042,.046,.8, 0,0,0,0]);
+    // paint, dark steel, black, steel, chrome, rubber, glass, lamp, beacon, bucket link: colour + roughness, then metal, clear coat, own light
+    G.T=new Float32Array([.86,.375,.004,.30, 0,.7,0,0, .022,.024,.028,.45, 0,.2,0,0, .008,.008,.009,.7, 0,0,0,0, .32,.33,.35,.32, 1,0,0,0, .85,.86,.88,.14, 1,0,0,0, .03,.031,.034,.55, .6,0,0,0, .015,.03,.045,.06, 0,1,0,0, 1,.93,.75,.2, 0,0,2.2,0, 1,.16,.02,.3, 0,0,1.3,0, .20,.215,.235,.36, .25,.35,0,0]);
     cv.addEventListener('webglcontextlost',function(e){e.preventDefault();x3Off('lost')});return G}
   // the still picture comes back; the board is drawn again with it
   function x3Off(why){X3S.off=why;X3=null;if(CAB) syncBoard()}
