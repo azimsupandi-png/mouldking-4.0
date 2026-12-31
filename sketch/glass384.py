@@ -12,7 +12,9 @@ async def main():
             for w, h in ((805, 360), (360, 805)):
                 for cam in (0, 1):
                     if n == 'a': sts = [('ready', 'dark')]
-                    else: sts = [('ready', 'dark'), ('off', 'dark'), ('error', 'dark'), ('connecting', 'dark'), ('low', 'dark'), ('', 'dark')]
+                    else: sts = [('ready', 'dark'), ('error', 'dark')]
+                    if n == 'a' and cam:
+                        pass
                     ctx, pg, touch = await g['opened376'](b, w, h, g['AZ377'], names=g['NM377'], setup=CAM, hubs=(0, 1, 2))
                     if cam:
                         await pg.evaluate("document.querySelector('.cab-hot').click()"); await pg.wait_for_timeout(300); await pg.evaluate("document.querySelector('.cab-pk button:nth-of-type(2)').click()"); await pg.wait_for_timeout(700); await pg.evaluate("(document.querySelector('.cab-pk .cab-ok')||{click(){}}).click()")
@@ -20,6 +22,7 @@ async def main():
                         await pg.evaluate("p=>{__t.store.prefs.ui=p[1];if(p[0]==='') __t.S.connected=false,window.hubMsg='',onHubState('disconnected');else if(p[0]!=='low') onHubState(p[0]);else{onHubState('ready');setTimeout(()=>{var e=document.querySelector('#v2Pill .pbat');e.classList.add('low');e.querySelector('b').textContent='9%'},640)}mk6Go('drive')}", [st, ui]); await pg.wait_for_timeout(700)
                         print(n, w, cam, st, ui, await pg.evaluate("[document.querySelector('#v2Pill').innerText,document.querySelector('.cab-chp').innerText,document.querySelector('.cab-x').className]"))
                         await pg.screenshot(path='%s/%s-%s-%s-%s-%s.jpg' % (OUT, n, 'l' if w > h else 'p', 'cam' if cam else '3d', st or 'idle', ui), type='jpeg', quality=88 if st == 'ready' else 80, **({} if ui == 'dark' and st == 'ready' else {'clip': {'x': 0, 'y': 0, 'width': w, 'height': 200 if w > h else 420}}))
+                    if cam: print('BOX', await pg.evaluate("[...document.querySelectorAll('.cab-cam,.cab-cam *')].slice(0,6).map(e=>{var c=getComputedStyle(e),r=e.getBoundingClientRect();return [e.className.baseVal||e.className,r.left,r.top,r.width,r.height,c.borderWidth,c.padding,c.margin,c.backgroundImage.slice(0,80),c.backgroundColor,c.boxShadow.slice(0,60)].join(' ')})"))
                     await ctx.close()
         await b.close()
 asyncio.run(main())
