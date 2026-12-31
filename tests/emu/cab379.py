@@ -14,7 +14,11 @@ def answer(*names): return subprocess.run([sys.executable, os.path.join(HERE, 't
 # the page writes down what the cab shows, since each look from outside brings the app to the front again
 REC = """window.__cs=[];clearInterval(window.__ci);window.__ci=setInterval(function(){var b=document.querySelector('.cab-x'),v=document.querySelector('.cab-cw video'),m=document.querySelector('.cab-msg'),l=__cs[__cs.length-1],
  s=!b?'no cab':b.classList.contains('cab-live')&&v&&v.videoWidth>0?'live':b.classList.contains('cab-lost')?'lost':b.classList.contains('cab-wait')?'wait':'off',k=[s,b?document.querySelector('.cab-chp s').textContent:'',m&&s!=='live'?m.textContent:''];if(!l||l.join()!==k.join()) __cs.push(k)},100);"""
-def seen(): return json.loads(run("JSON.stringify(window.__cs||[])") or '[]')
+def seen():
+    for _ in range(4):  # the first look after Android's question can come back empty
+        r = run("JSON.stringify(window.__cs||[])")
+        if r: return json.loads(r)
+    return []
 def pick(n): run(REC + "document.querySelector('.cab-hot').click();document.querySelectorAll('.cab-pk button')[%d].click();var o=document.querySelector('.cab-pk .cab-ok');o&&o.click();'ok'" % n)
 def look(v): run("mk6Go('medit');document.querySelector('#lookSeg [data-cab=\"%s\"]').click();'ok'" % v); time.sleep(1)
 BOARD = [{'k': 's', 'c': 5, 'w': 1, 'v': True, 'g': [0, 0, 7, 24]}, {'k': 'd', 'c': 0, 'd': 1, 'e': 2, 'f': 3, 'm': 'axis', 'w': 2, 'g': [7, 0, 34, 24]}, {'k': 's', 'c': 4, 'w': 1, 'v': True, 'g': [41, 0, 7, 24]}]
@@ -38,7 +42,11 @@ turn(0); time.sleep(2); r = run("[document.documentElement.dataset.v,document.do
 for side in (1, 3):
     run(REC + "'ok'"); turn(side); time.sleep(3); s = seen(); check('turned sideways again (%d): the picture comes by itself' % side, any(x[0] == 'live' for x in s), s); turn(0)
 run("mk6Go('drive');" + REC + "'ok'"); time.sleep(4); s = seen(); check('upright on Drive: the picture too', any(x[0] == 'live' for x in s), s)
-sh('am', 'force-stop', PK); start(False); run("mk6Go('drive');" + REC + "'ok'"); time.sleep(5); s = seen(); check('after a restart: the picture comes by itself', any(x[0] == 'live' for x in s), s)
+# a restart as he does it: the app is closed with the camera on, opened again, and goes to Drive
+sh('input', 'keyevent', 'HOME'); time.sleep(3); sh('am', 'force-stop', PK); subprocess.run(['adb', 'shell', 'am', 'start', '-W', '-n', PK + '/.MainActivity'], capture_output=True); time.sleep(12); run(REC + "var g=document.getElementById('gSkip');g&&g.click();mk6Go('drive');'ok'"); time.sleep(8); s = seen()
+if not any(x[0] == 'live' for x in s):
+    print('   ', run("[document.documentElement.dataset.v,document.hidden,navigator.mediaDevices?1:0,(document.querySelector('.cab-msg')||{}).textContent].join('|')")); print(subprocess.run("adb logcat -d | grep -i 'camera\\|VideoCapture\\|permission' | tail -40", shell=True, capture_output=True, text=True).stdout[-5000:]); print(sh('dumpsys', 'media.camera')[:1800], flush=True); shot('restart')
+check('after a restart: the picture comes by itself', any(x[0] == 'live' for x in s), s); start(False)
 # back to the cards, sideways from Model settings: the sliders are drawn and drive by finger, three times there and back
 for n in range(3):
     turn(0); look('y'); turn(1); turn(0); look(''); turn(1 if n % 2 == 0 else 3)

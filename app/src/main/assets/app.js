@@ -7611,7 +7611,7 @@ try{
       if(A.lost&&!wifi&&CAM.track&&CAM.track.readyState==='live'&&!CAM.track.muted) A.lost=0;
       s=A.lost||e?'lost':live?'live':'wait';
       // build 379: no endless wait. After 15 s without a picture or a reason it says so, and a tap starts it afresh; a picture that still comes is shown
-      if(s!=='wait') A.wt=0;else if(!A.wt) A.wt=now;var slow=s==='wait'&&now-A.wt>15000;if(slow) s='lost';A.slow=slow;tx=slow?'The camera did not start. Tap to try again.':s==='live'?'':s==='lost'&&A.was?'Camera picture lost. The controls still work. Tap to try again.':A.cm.textContent||'Starting the camera\u2026'}
+      if(s!=='wait') A.wt=0;else if(!A.wt) A.wt=now;var slow=s==='wait'&&now-A.wt>15000;if(slow) s='lost';A.slow=slow;tx=slow?'The camera did not start. Tap to try again.':s==='live'?'':s==='lost'&&A.was?'Camera picture lost. The controls still work. Tap to try again.':!wifi&&s==='wait'?'Starting the camera\u2026':A.cm.textContent}
     var k=s+'|'+tx;if(k===A.cs) return;A.cs=k;A.live=s==='live';['live','wait','lost'].forEach(function(n){A.box.classList.toggle('cab-'+n,s===n)});A.msg.textContent=tx;
     $('s',A.chp).textContent=s==='wait'?'Wait':s==='lost'?'No picture':A.src==='wifi'?'WiFi':A.src==='phone'?'This phone':'3D';if(s==='lost'&&A.was) feedback('warn')}
   function cabSheet(cls,r,D,k){var e=document.createElement('div');e.className='cab-mnu '+cls;e.setAttribute('role','dialog');document.body.appendChild(e);return e}
