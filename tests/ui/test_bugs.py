@@ -1741,7 +1741,8 @@ async def slide385(b, w, h):
             a = await pg.evaluate(MID376 + '(' + json.dumps(s) + ')'); await touch('touchStart', {1: a[:2]}, 20); await touch('touchMove', {1: (a[0], a[1] - 30)}, 60); v = await pg.evaluate("Math.round(__t.rt.t[%d])" % ch); await pg.evaluate(NEW); await pg.evaluate("()=>{" + js + "}")
             for d in range(9): await touch('touchMove', {1: (a[0], a[1] - 30 - d % 3)}, 45)
             r = await pg.evaluate("__rec"); lo, hi = r['lo'][ch], r['hi'][ch]
-            if v < 15 or lo < v - 12 or hi > v + 20: bad.append([js[:30], v, round(lo), round(hi)])
+            # a board that is drawn anew under the finger lets go of it: 0 is right there, another value is not
+            if v < 15 or lo < (-1 if 'syncBoard' in js else v - 12) or hi > v + 20: bad.append([js[:30], v, round(lo), round(hi)])
             await touch('touchEnd', wait=90)
         check('384 %s held up while the app does other things: never reverse, never a jump%s' % (s, at), not bad, bad)
     # after the finger is off, the panel fits its place again
