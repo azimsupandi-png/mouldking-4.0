@@ -41,6 +41,14 @@
   {
    "match": "test t_extras$",
    "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 8 opens the Share sheet first, where Share used to send the file at once; the test now sends it from the sheet"
+  },
+  {
+   "match": "test t_b357_pause$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 5 moves Go on into the Step by step panel when the phone is upright, so the test presses it there; everything else it checks still holds"
+  },
+  {
+   "match": "test t_swipegrp$",
+   "yes": "Dec 31: \"1 Pemilih kawalan 2 Kawalan 3D 3 Rasa kereta 4 Semua pautan 5 Satu blok demi satu 6 Simpan kumpulan blok 7 Telefon kedua 8 Papan siap guna, kongsi\"; sketch 3 adds the line Vehicle feel to a joystick's settings; every other check of the test still holds"
   }
  ],
  "not_checked": [
