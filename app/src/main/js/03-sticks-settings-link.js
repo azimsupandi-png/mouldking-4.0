@@ -8,7 +8,7 @@
     SHK.p=SHK.p.filter(function(t){return n-t<1000});if(!SHK.p.length||n-SHK.p[SHK.p.length-1]>=90) SHK.p.push(n);if(SHK.p.length>=3){SHK.on=n;SHK.p=[n]}}
   function qShaken(){return !!SHK.on&&performance.now()-SHK.on<400}
   function gyroAny(){return !!(C.board&&C.board.some(function(o){return o.k==='st'&&o.gy}))}
-  function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&PGE.see&&PGE.see.tilt)))}catch(e){}} }
+  function tiltNative(){ if(NB&&NB.tilt){try{NB.tilt(!!((C.tilt&&C.tilt.on)||gyroAny()||(S.play&&S.play.pg&&S.play.pg.tilt)||(PGE&&PGE.el&&(PGE.sp||PGE.see&&PGE.see.tilt))))}catch(e){}} }
   /* Build 368 (Azim: "lock page tilt steering tidak berfungsi. Dashboard landscape ambil alih bila phone diputar"): while the Tilt steering
      page is in view the screen stays upright, and it is given back to the phone as soon as the page is left. Only this page, and nothing
      else: 367 also held the screen while a stick was touched and while a program ran, and was wrong about which way the phone lay.
@@ -659,6 +659,7 @@
     if(el<0){for(i=0;i<NMAX;i++) pgOut(p,i,0);return}
     var T=el/1000*R.sp;pgStep(R,T,now);
     if(R.why){progLost(R.why,false,R.whyN);return}
+    if(R.sb&&R.sb.nx){pgPause();return}
     if(R.turns.length&&(why=pgTurns(R,T,now))){progLost(why,false,R.bad);return}
     if(R.done&&T>=R.end-1e-9){stopPlay(p.fr?'own':true,['ok']);if(window.mk6PadEv) window.mk6PadEv('seq');return}
     for(i=0;i<NMAX;i++) pgOut(p,i,isActive(i)&&!pgHeld(R,i)?pgVal(R,i,T):0);
@@ -693,7 +694,7 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden&&S.play&&S.play.pg){stopPlay(true,['fault','you left the app']);if(PGE.el) pgePaint()}});
   // what the running program is doing, for its tile and the editor: {t text, ids blocks, f 0..1 or -1}
   function progNow(name){var p=S.play;if(!p||!p.pg) return null;var now=p.paused||performance.now(),el=now-p.start;
-    if(p.paused) return {t:'Paused',z:1,ids:el<0?[]:pgNow(p.pg,el/1000*p.pg.sp,now).ids,f:p.rec.dur?Math.max(0,Math.min(1,el/p.rec.dur)):-1,s:Math.max(0,el/1000)};
+    if(p.paused) return {t:'Paused',z:1,ids:p.pg.sb&&p.pg.sb.nx?[p.pg.sb.nx._n]:el<0?[]:pgNow(p.pg,el/1000*p.pg.sp,now).ids,f:p.rec.dur?Math.max(0,Math.min(1,el/p.rec.dur)):-1,s:Math.max(0,el/1000)};
     if(el<0) return {t:'Starts in '+Math.ceil(-el/1000)+' s',ids:[],f:-1,w:1};
     var n=pgNow(p.pg,el/1000*p.pg.sp,now),t=n.on.length===1&&name?tagOf(n.on[0])+' '+C.ch[n.on[0]].name:n.on.slice(0,3).map(tagOf).join(' + ')+(n.on.length>3?' +'+(n.on.length-3):'');
     return {t:(n.tap?'Waiting for your tap':n.ask?'Waiting for your answer':t||(n.wait?'Waiting'+(n.rw?' '+r1(n.rw)+' s':''):'Checking'))+(n.cnt?', '+n.cnt:''),rep:n.rep,ids:n.ids,f:p.rec.dur?Math.min(1,el/p.rec.dur):-1}}

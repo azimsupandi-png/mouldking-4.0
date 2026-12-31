@@ -29,7 +29,7 @@
     // a LEGO motor turning by degrees stops on the way; Go on turns only what is left
     R.turns.forEach(function(t){if(t.st) pgTurnAsk(t,0);if(t.st!==2) t.p0=null;t.st=0;t.on=0;t.a.p=0});
     pgHold(p,now);last=null;paintRec();return true}
-  function pgGoOn(){var p=S.play;if(!p||!p.pg||!p.paused) return false;var now=performance.now(),R=p.pg,d=now-p.paused,inf=null;
+  function pgGoOn(){var p=S.play;if(!p||!p.pg||!p.paused) return false;var now=performance.now(),R=p.pg,d=now-p.paused,inf=null;R.sb=null;
     p.start+=d;Object.keys(R.hot).forEach(function(k){R.hot[k]+=d});p.paused=0;p.seen=now;R.tw=0;
     R.turns=R.turns.filter(function(t){if(t.p0==null) return true;
       if(!inf) try{inf=JSON.parse(NB.hubInfo()||'[]')}catch(_){inf=[]}

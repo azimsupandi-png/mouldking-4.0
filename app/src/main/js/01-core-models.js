@@ -580,7 +580,10 @@ try{
       if(!th) return;
       // a safety net: far too many steps at one moment go on a little later, so the screen never freezes
       if(++ops+R.xo>4000){R.th.forEach(function(q){if(!q.kids&&q.at<=T+E) q.at=T+0.05*R.sp});return}
-      pgOp(R,th,now)}}
+      if(pgOp(R,th,now)) return}}
+  // build 382, step by step: true = this block waits for Step (see 03bk-step382.js)
+  function pgAt(R,th,q){if(th.pn!=null||(q.s&&!/^if/.test(q.t))||(q.t==='until'&&th.uq===q)) return false;
+    var b=R.sb;if(b){if(!(b.n>0)){b.nx=q;return true}b.n--;b.nx=null}R.ld=R.lc;R.lc=q;return false}
   function pgOp(R,th,now){var f=th.st[th.st.length-1],q;R.cur=th;R.xt=th.at;
     if(!f){R.th.splice(R.th.indexOf(th),1);
       if(th.wh&&!th.up) th.wh.busy=false;
@@ -594,6 +597,8 @@ try{
       if(f.k==='rep'&&++f.n<f.of){f.i=0;return}
       if(f.k==='prog') pgEnd(R,f.wh);
       th.st.pop();return}
+    // build 382: step by step, the block that is about to begin waits here
+    if(pgAt(R,th,f.l[f.i])) return true;
     q=f.l[f.i++];R.hot[pgNo(th,q)]=now||0;
     if(q.t==='run'||q.t==='light'){if(q.m===3) delete R.act[q.c];else R.act[q.c]={p:q.p,e:q.e,m:q.m,d:q.d,k:q.k,t0:th.at,t1:th.at+q.d,th:th};th.at+=q.d;th.leaf=q}
     else if(q.t==='wait'){th.at+=q.d;th.leaf=q}
@@ -1097,7 +1102,7 @@ try{
         if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
       if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
       if(n) r[k]={b:b,a:a}});return r}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{my3:cleanMy3(p.my3),practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{my3:cleanMy3(p.my3),practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),pcs:cleanPcs(p.pcs),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
     // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
     hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
   /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
@@ -1106,6 +1111,9 @@ try{
      vol: App volume 0-100 (0 = the old Click sound off). keep: Keep screen on, On or Off (Driving and Always became On).
      fs: Small 90, Medium 100, Large 120 (115 and 130 become Large). font: app or sys. saverMin: Hub battery saver 0 (Off), 5, 10, 15 minutes.
      wd: Wifi direct for the old phone camera; wdPass its password; wdCam the camera address found on it. */
+  // build 382: saved pieces of a program, for every model
+  var PC_MAX=40;
+  function cleanPcs(l){var o=[];(Array.isArray(l)?l:[]).slice(0,40).forEach(function(x){var n=x&&qName(x.n),p=n&&cleanPg(x.pg);if(p&&p.s.length&&!p.s[0].h&&p.s[0].s&&p.s[0].s.length) o.push({id:typeof x.id==='string'&&/^[\w-]{1,40}$/.test(x.id)?x.id:uid(),n:n,pg:p})});return o}
   function prefs294(p,o){
     var ac=typeof p.ac==='boolean'?p.ac:p.relink!==false;o.ac=ac;o.relink=ac;o.autoConn=false;
     var v=Math.round(+p.vol);o.vol=(typeof p.vol==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):(p.sound===false?0:100);o.sound=o.vol>0;

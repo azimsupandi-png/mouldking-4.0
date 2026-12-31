@@ -5,12 +5,12 @@
      are the place to throw it away. */
   var PGL={open:false,cat:1};
   function pglI(k){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+{x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',fit:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect width="10" height="8" x="7" y="8" rx="1"/>',
-    bin:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'}[k]+'</svg>'}
+    step:'<path d="M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/><path d="M3 4v16"/>',bin:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'}[k]+'</svg>'}
   function pglHtml(){var ib=function(a,l,i){return '<button type="button" class="pge-ib'+(a==='back'?'':' pge-ur')+'" data-a="'+a+'" aria-label="'+l+'">'+pgeI(i)+'</button>'};
     return '<div class="pge-top">'+ib('back','Back','arrow-left')+'<label class="pgl-nm"><input class="pge-nm" type="text" maxlength="24" autocomplete="off" aria-label="Program name"><b class="pgl-t1"></b><small class="pge-ti"></small></label>'+
-      ib('undo','Undo','undo-2')+ib('redo','Redo','redo-2')+'<button type="button" class="pge-ib pgl-fit" aria-label="Whole program">'+pglI('fit')+'<span>Fit</span></button><button type="button" class="pge-pa" data-a="pa" hidden></button><button type="button" class="pge-run" data-a="run"></button></div>'+
+      ib('undo','Undo','undo-2')+ib('redo','Redo','redo-2')+'<button type="button" class="pge-ib pgl-fit" aria-label="Whole program">'+pglI('fit')+'<span>Fit</span></button><button type="button" class="pge-pa" data-a="pa" hidden></button><button type="button" class="pge-pa pge-st" data-a="st" hidden>'+pglI('step')+'Step</button><button type="button" class="pge-run" data-a="run"></button></div>'+
       '<div class="pge-ws"><p class="pge-wait">Opening the blocks\u2026</p></div><div class="pge-foot" hidden></div><i class="pgl-safe"></i><div class="pgl-hd"><span></span><button type="button" class="pgl-x" aria-label="Close the list of blocks">'+pglI('x')+'</button></div><em class="pgl-pc"></em>'}
-  function pglShell(el){el.classList.add('pgl');PGL.open=false;PGL.g=null;
+  function pglShell(el){el.classList.add('pgl');PGL.open=false;PGL.g=null;PGE.sp=0;PGL.pm=false;
     [['.pgl-x',function(){pglOpen(false)}],['.pgl-fit',pglFit]].forEach(function(k){$(k[0],el).addEventListener('click',function(){if(PGE.ws){feedback('tap');k[1]()}})});
     // a program that starts has the screen to itself
     $('[data-a=run]',el).addEventListener('click',function(){if(PGL.open) pglOpen(false)},true);$('.pge-nm',el).addEventListener('input',pglNm)}
@@ -40,7 +40,11 @@
       g.grid=[l,t,64,H-t-b];g.d=[0,0,g.fx,H];g.hd=[g.x,t,w,y1-t];g.list=[g.x,y1,w,H-y1]}
     else{g.row=52;g.bar=q.m?Math.max(52,t):t+52;g.x=g.fx=0;var y=H-b-104,h=Math.round(Math.min(262,Math.max(150,H*.3)));
       g.grid=[0,y,W,104];g.d=o?[0,y-h,W,H-y+h]:[0,y,W,H-y];g.hd=[0,y-h,W,38];g.list=[0,y-h+38,W,h-38]}
-    g.free={l:g.fx+14,t:g.bar+12+(el.classList.contains('bn')?32:0)+(k?k.offsetHeight:0),r:W-r-10,b:(PGE.land?H:g.d[1])-8};g.cw=W/5;return g}
+    g.free={l:g.fx+14,t:g.bar+12+(el.classList.contains('bn')?32:0)+(k?k.offsetHeight:0),r:W-r-10,b:(PGE.land?H:g.d[1])-8};g.cw=W/5;
+    // build 382: the panel of Step by step, and the tabs Blocks and Pieces of the group Mine
+    if(PGE.sp){if(PGE.land) g.free.r-=236+(q.sd==='r'?q.w:0);else g.free.b=H-PGE.sp-8}
+    if(pcOn()){var z=g.list;if(PGE.land){g.pc=[z[0],z[1],z[2],PGL.pc?z[3]:58];g.list=[z[0],z[1]+58,z[2],z[3]-58]}else{g.pc=[z[0],z[1],PGL.pc?z[2]:96,z[3]];g.list=[z[0]+96,z[1],z[2]-96,z[3]]}}
+    return g}
   function pglPut(){var el=PGE.el;if(!el||!PGE.ws) return;var set=function(g){PGL.g=g;[['bar',g.bar],['row',g.row],['x',g.fx],['sx',g.x],['by',g.grid[1]],['cw',g.cw]].forEach(function(k){el.style.setProperty('--g-'+k[0],k[1]+'px')})};
     // while the keyboard is up the places stay as they were
     if(!PGL.g||!pgeKb()){set(pglGeo());if($('.cl-k',el)) set(pglGeo())} // the bar of Ask Claude is as wide as the room beside the groups, and that sets how high it is
@@ -48,7 +52,7 @@
     if(g.gap){el.dataset.gap=1;el.style.setProperty('--c-t',g.gap[0]+'px');el.style.setProperty('--c-r',g.gap[1]+'px')}else delete el.dataset.gap;pglNm();
     var px=function(q,b){var e=$(q,el);if(e) ['left','top','width','height'].forEach(function(k,i){e.style.setProperty(k,b[i]+'px','important')})};px('.pgl-d',g.d);px('.pgl-hd',g.hd);px('.blocklyToolbox',g.grid);
     // messages, and the bar of a program that waits for you, stand above the groups or the list, not on them
-    document.documentElement.style.setProperty('--pge-b',(PGE.land?20:Math.max(20,innerHeight-g.d[1]+10))+'px')}
+    document.documentElement.style.setProperty('--pge-b',(PGE.land?20:Math.max(20,innerHeight-(PGE.sp?g.free.b:g.d[1])+10))+'px')}
   // sideways beside the hole the name lies on the canvas, as wide as its words, so that the rest of the canvas is free
   function pglNm(){var el=PGE.el,n=$('.pge-nm',el);if(!PGL.g||PGL.g.cut.m!=='strip'){n.style.width='';return}
     var x=document.createElement('canvas').getContext('2d'),c=getComputedStyle(n);x.font='700 '+c.fontSize+' '+c.fontFamily;n.style.width=Math.min(220,Math.max(48,Math.ceil(x.measureText(n.value).width)+6))+'px'}
@@ -83,12 +87,12 @@
     if(e.type==='drag'){var fr=!!e.isStart&&PGL.open&&!!(PGE.dn&&PGE.dn[2]);el.classList.toggle('dr',!!e.isStart);el.classList.toggle('fresh',fr);if(e.isStart) $('.pgl-d span',el).textContent=fr?'Drop here to put it back':PGE.land&&!PGL.open?'Delete':'Drop here to delete';else el.classList.remove('hot')}
     if(e.type==='viewport_change'&&PGL.sc!==ws.scale){if(PGL.sc) pglPct();PGL.sc=ws.scale}
     // a tap on a group picks it and opens the list; a tap on the group that is open, its x, Back, Search or Play lets go of it
-    if(e.type==='toolbox_item_select'){if(e.newItem){ws.getToolbox().getToolboxItems().forEach(function(t,i){if(t.getName&&t.getName()===e.newItem) PGL.cat=i});pglName()}if(!!ws.getToolbox().getSelectedItem()!==PGL.open) pglOpen(!PGL.open)}}
+    if(e.type==='toolbox_item_select'){if(e.newItem){ws.getToolbox().getToolboxItems().forEach(function(t,i){if(t.getName&&t.getName()===e.newItem) PGL.cat=i});pglName()}if(!!ws.getToolbox().getSelectedItem()!==PGL.open) pglOpen(!PGL.open);pcPut()}}
   function pglName(){var t=PGE.ws.getToolbox().getSelectedItem();if(t) $('.pgl-hd span',PGE.el).textContent=t.getName().trim()}
   function pglOpen(on,first){var ws=PGE.ws,el=PGE.el;if(!ws||PGL.open===on&&!first) return;var a=pglGeo().free,tb=ws.getToolbox();PGL.open=on;el.classList.toggle('lst',on);
     // to pick the group that is picked already would let go of it
     if(on){var it=tb.getToolboxItems()[PGL.cat];if(!it||tb.getSelectedItem()!==it) tb.selectItemByPosition(PGL.cat);if(!tb.getSelectedItem()) tb.selectItemByPosition(1)}else tb.clearSelection();
-    pglPut();tb.getFlyout().position();pglName();ws.recordDragTargets();if(first){pglHome();return}
+    pglPut();tb.getFlyout().position();pglName();ws.recordDragTargets();pcPut(true);if(first){pglHome();return}
     // sideways the program steps aside, so it is never behind the list, and comes back when the list closes
     var z=PGL.g.free,x=ws.getBlocksBoundingBox().left*ws.scale+ws.scrollX;if(Math.abs(x-a.l)<40||on&&x<z.l) pglMove(function(){ws.scroll(ws.scrollX+z.l-x,ws.scrollY)})}
   function pglMove(f){var ws=PGE.ws;PGE.sc=Date.now();if(!rmOn()){clearTimeout(PGE.zt);ws.beginCanvasTransition();PGE.zt=setTimeout(function(){ws.endCanvasTransition()},240)}f()}
