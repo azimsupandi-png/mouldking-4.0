@@ -32,7 +32,7 @@
     // the panel's own fields: channels, mode, and what only some kinds ask
     P3.ch=nwEl('div','p3-f p3-ch');P3.ch.appendChild(nwEl('p','p3-l','Channel'));var fl=document.querySelector('#bdEditor .bd-fields');P3.ch.appendChild(fl);
     bdFields.forEach(function(f){f.classList.add('p3-cf');f.appendChild(nwEl('i','p3-cc'))});
-    P3.ex=nwEl('div','p3-f p3-ex');['#bdFM','#bdLightRow','#bdTgRow','#bdMixRow','#bdSpringL'].forEach(function(q){P3.ex.appendChild($(q))});
+    P3.ex=nwEl('div','p3-f p3-ex');P3.ex.appendChild(bdModeF);['#bdLightRow','#bdTgRow','#bdMixRow','#bdSpringL'].forEach(function(q){P3.ex.appendChild($(q))});
     [sz,P3.co,P3.ch,P3.ex].forEach(function(e){P3.op.appendChild(e)});
     o.addEventListener('change',p3Chips);
     [P3.ls,P3.pv,P3.lk,P3.op].forEach(function(e){bd.appendChild(e)});o.appendChild(bd);document.body.appendChild(o);
