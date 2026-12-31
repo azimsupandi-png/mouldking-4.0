@@ -2,7 +2,7 @@
      Feel (it.fl on pedals, joystick and slider): the power of the drive channels rises, rolls out and brakes over a time, faster at first and slower at the
      top as a car does. Only what a hand asks for: a program stays exact. E-Stop, a lost hub, Safety hold, a handbrake and leaving the app put 0 at once.
      it.fl = {m:1 car|2 off-road|3 sport|4 truck, u: speeds up in, d: rolls to a stop in, b: brake stops in (tenths of a second), g:1 changes gear by itself} */
-  var FLN=['Off','Car','Off-road','Sport','Truck'],FLP=[null,{u:10,d:15,b:5},{u:16,d:12,b:6},{u:5,d:12,b:3},{u:24,d:30,b:6}],FLK3={pd:1,j:1,s:1},FLQ={g:-1,m:{}},FLT=0;
+  var FLN=['Off','Car','Off-road','Sport','Truck'],FLP=[null,{u:10,d:15,b:5},{u:16,d:12,b:6},{u:5,d:12,b:3},{u:24,d:30,b:6}],FLT=0;
   function flPre(m){return {m:m,u:FLP[m].u,d:FLP[m].d,b:FLP[m].b,g:1}}
   function flCh(it){return (it.k==='j'?(it.mx?[]:it.m==='tank'||it.vh==='tank'?[it.c,it.d]:[it.c,it.c2]):[it.c,it.pc]).filter(function(c){return typeof c==='number'&&c>=0&&!isLight(c)})}
   function flScan(){var g=window.__bdGen||0;if(FLQ.g===g&&FLQ.b===C.board) return FLQ.m;var m={};(C.board||[]).forEach(function(it){if(it.fl&&FLK3[it.k]) flCh(it).forEach(function(c){if(!m[c]) m[c]=it})});FLQ={g:g,b:C.board,m:m};return m}

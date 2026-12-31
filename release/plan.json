@@ -6,6 +6,11 @@
    "yes": "Dec 31: \"Buang cincin hijau & silver\", with his photo of the camera picture in the yellow cab"
   },
   {
+   "news": "The app starts again with the ready-made boards 4x4 truck and Sports car",
+   "yes": "Found by Claude, a fault of 384; Azim was told on Dec 31 not to use the two boards until 385 has the fix",
+   "bug": "384-start"
+  },
+  {
    "news": "Yellow cab: the excavator on the screen is a 3D model that m",
    "yes": "Dec 31: \"Adakah awak boleh buat full animasi 3d excavator? Contoh track berpusing, body swing kiri kanan, etc.\", then after the video: \"Betulkan animasi excavator, saya lihat ada kecacatan pada penyambung cylinder yg menghubungkan bucket. ... kemudian terbitkan 385\""
   }

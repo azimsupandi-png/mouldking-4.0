@@ -1626,8 +1626,8 @@ JOIN385 = """len=>{var X=__x3,J=X.J,bad={},far={},n=0,ap=(M,p)=>[M[0]*p[0]+M[8]*
      ['arm on the boom','boom',J.af,'arm',J.af],['arm cylinder on the boom','boom',[2.45,4.10],'cB',O],['arm cylinder on the arm','arm',[4.0,4.22],'cBr',O],['boom cylinder on the body','upper',[1.38,1.42],'cA',O],['boom cylinder on the boom','boom',[2.32,3.28],'cAr',O]].forEach(q=>{var u=ap(m(q[1]),q[2]),v=ap(m(q[3]),q[4]),d=Math.hypot(u[0]-v[0],u[1]-v[1]);if(d>.004) bad[q[0]]=[b,a,k,+d.toFixed(3)]});
     // the rod stays in its sleeve and never comes out at the back; the rocker and the link stay on the outer side of the arm
     Object.keys(P.cy).forEach(c=>{var l=P.cy[c];if(l>len[c][0]+len[c][1]-.1||l<Math.max(len[c][0],len[c][1])+.02) far[c]=[b,a,k,+l.toFixed(2)]});var R=ap(m('arm'),J.R),T=ap(m('arm'),J.at),Q=ap(m('rocker'),J.J),ux=R[0]-T[0],uz=R[1]-T[1],s=((Q[0]-T[0])*uz-(Q[1]-T[1])*ux)/Math.hypot(ux,uz);if(s<.27) far.rocker=[b,a,k,+s.toFixed(2)]}return {n:n,bad:bad,far:far}}"""
-async def t_bug385_link(b):
-    """"saya lihat ada kecacatan pada penyambung cylinder yg menghubungkan bucket": the parts were stored 2 % too small, so the farther a pin lay from the middle of the machine, the more it missed its hole; and the link had its hinge inside the bucket. Every pin has to sit where it turns, in every pose."""
+async def t_b385_link(b):
+    """"saya lihat ada kecacatan pada penyambung cylinder yg menghubungkan bucket", in the video of the trial. No published build has had this fault, so there is none to prove it on and it isn't in release/bugs.json; the model of commit a85bacd fails here. The parts were stored 2 % too small, so the farther a pin lay from the middle of the machine, the more it missed its hole; and the link had its hinge inside the bucket. Every pin has to sit where it turns, in every pose."""
     ctx, pg, touch = await opened376(b, 805, 360, AZ385, names=NM377); r = await pg.evaluate(MESH385); bad = {k: v for k, v in r['pins'].items() if v > .006}; check('385 excavator: every pin of the bucket linkage is made where it turns', len(r['pins']) == 9 and not bad, bad)
     q = await pg.evaluate(JOIN385, r['len']); check('385 excavator: rod, rocker, link, bucket, arm and cylinders stay joined in every pose', q['n'] > 1500 and not q['bad'], q); check('385 excavator: no rod leaves its sleeve, the linkage stays clear of the arm', not q['far'], q['far']); await ctx.close()
 
@@ -1679,3 +1679,41 @@ async def t_b385_exc_draw(b):
     check('385 excavator: the model stands where the still picture stood', yel(a) > 1000 and all(abs(m - n) <= 6 for m, n in zip(where(s)[:3], where(a)[:3])), [where(s), where(a), yel(a)])
     await pg.evaluate("(()=>{var p=__x3.pose();p.s=1.4;p.b=10;__x3.cab().x3.f=1})()"); await pg.wait_for_timeout(2500); c = await pic(); d = sum(1 for p in ImageChops.difference(a, c).getdata() if max(p) > 40); check('385 excavator: the body turned on the screen', d > 4000, d)
     await pg.evaluate("__x3.g().g.getExtension('WEBGL_lose_context').loseContext()"); await pg.wait_for_timeout(900); r = await pg.evaluate("[__x3.s.off,getComputedStyle(document.querySelector('.cab-mach')).display,document.querySelectorAll('.cab-3d').length]"); check('385 excavator: the graphics chip is taken away: the still picture comes back', r == ['lost', 'block', 0], r); check('385 excavator: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 385: the app did not start with a saved 4x4 truck or Sports car board (384). Every ready board, and every kind of widget in every look, is started from a saved model ----
+async def start385(pg, board, cab=''):
+    """Puts the board in the saved model, starts the app anew, and says what went wrong."""
+    pg.errors.clear(); await pg.evaluate("p=>{window.mk6Flush&&mk6Flush();var s=JSON.parse(localStorage.getItem('mk6v2')),c=s.profiles.filter(x=>x.id===s.active)[0].cfg;c.board=p[0];if(p[1]) c.cab=p[1];else delete c.cab;window.mk6Flush=null;var o=Storage.prototype.setItem;o.call(localStorage,'mk6v2',JSON.stringify(s));Storage.prototype.setItem=function(k,v){if(k!=='mk6v2') o.call(this,k,v)}}", [board, cab])
+    await pg.reload()
+    try: await pg.wait_for_function('window.mk6Ready===true', timeout=9000)
+    except Exception: return ['does not start'] + pg.errors[:2]
+    await pg.wait_for_timeout(250); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(200); n = await pg.evaluate("[__t.C.board.length,document.querySelectorAll('#boardGrid>.bdw,#boardGrid>.dw').length]")
+    return pg.errors[:2] + ([] if n[0] and n[1] >= n[0] else ['empty Drive %s' % n])
+async def t_bug384_start(b):
+    for w, h in ((805, 360), (360, 805)):
+        ctx, pg, touch = await opened376(b, w, h, [{'k': 'dd', 'c': 0, 'w': 1}], cab=''); await pg.evaluate("mk6Go('tpl')"); await pg.wait_for_timeout(400); n = await pg.evaluate("[document.querySelectorAll('.t3-c').length,document.querySelectorAll('.tp-grid .tp-c').length]"); boards = []
+        for sel, k in (('.t3-c', n[0]), ('.tp-grid .tp-c', n[1])):
+            for i in range(k):
+                await pg.evaluate("__t.switchProfile('m2');mk6Go('tpl')"); await pg.wait_for_timeout(150)
+                boards.append((sel, i, await pg.evaluate("p=>{var a=document.querySelectorAll(p[0])[p[1]],n=a.textContent.slice(0,24);a.click();var c=__t.store.profiles.filter(p=>p.id===__t.store.active)[0].cfg;return [n,JSON.parse(JSON.stringify(c.board||[]))]}", [sel, i]))); await pg.wait_for_timeout(250)
+        check('384 the ready boards are found (%dx%d)' % (w, h), n[0] >= 4 and n[1] >= 5 and sum(1 for x in boards if x[2][1]) == 8, [n, [x[2][0] for x in boards if not x[2][1]]])
+        for sel, i, (nm, bd) in boards:
+            if not bd: continue
+            r = await start385(pg, bd); check('384 the app starts with the ready board %s (%dx%d)' % (nm, w, h), not r, r)
+        await ctx.close()
+async def kinds385(b, sk):
+    """Every kind of widget, in one look, beside manual gears or auto gears on the same channel, with Vehicle feel on, as cards and in the cab."""
+    ctx, pg, touch = await opened376(b, 805, 360, EX376, cab=''); have = set(); K = 'a ax b cam di dm dp e f g hl i jg k l lv n pd pg ps pv rk ro rs s j st sw t tl vs wn xf xy y z mg ag hk tc tn sl dd'.split()
+    ALL = [{'k': k, 'c': 0, 'd': 1} for k in K] + [{'k': 'd', 'c': 0, 'd': 1, 'e': 2, 'f': 3}, {'k': 'm', 'c': 0, 't': [{'c': 0, 'r': 100}, {'c': 1, 'r': -50}]}] + [{'k': 'lx', 't': t, 'c': 0, 'd': 1, 'cs': [0, 1]} for t in ('mx', 'eq', 'ts', 'gi', 'lp', 'tk')]
+    for n in range(0, len(ALL), 10):
+        for gear in ('mg', 'ag'):
+            part = ALL[n:n + 10]; bd = [dict(x, w=1, g=[4 * i, 0, 4, 12], **({'sk': sk} if sk else {}), **({'fl': {'m': 1, 'u': 10, 'd': 15, 'b': 5, 'g': 1}} if x['k'] in ('s', 'j', 'pd') else {})) for i, x in enumerate(part)]
+            bd += [dict({'k': gear, 'c': 0, 'w': 1, 'g': [0, 12, 8, 12]}, **({'sk': sk} if sk else {})), {'k': 'dd', 'c': 0, 'w': 1, 'g': [8, 12, 16, 6]}, {'k': 'pd', 'c': 0, 'w': 2, 'g': [26, 12, 14, 12], 'fl': {'m': 4, 'u': 24, 'd': 30, 'b': 6, 'g': 1}}]
+            r = await start385(pg, bd); have |= set(await pg.evaluate("window.__t?__t.C.board.map(x=>x.k):[]")); check('384 the app starts with %s and %s, look %d' % (' '.join(x['k'] for x in part), gear, sk), not r, r)
+    left = sorted({x['k'] for x in ALL} - have); check('384 every kind of widget was on the board', not left, left)
+    B = [dict(x, **({'sk': sk} if sk and x['k'] == 'd' else {})) for x in EX376]; r = await start385(pg, B, 'y'); check('384 the app starts in the yellow cab, look %d' % sk, not r and await pg.evaluate("!!document.querySelector('.cab-x')"), r); await ctx.close()
+async def t_bug384_kinds1(b): await kinds385(b, 0)
+async def t_bug384_kinds2(b): await kinds385(b, 1)
+async def t_bug384_kinds3(b): await kinds385(b, 2)
+async def t_bug384_kinds4(b): await kinds385(b, 3)

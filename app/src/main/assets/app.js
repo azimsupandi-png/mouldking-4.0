@@ -8441,6 +8441,9 @@ try{
      A look (it.sk) is a set of pictures: 1 steel, 2 yellow cab, 3 carbon; none = the card as before. Every part of a control is a layer with its place in
      design units (C3M, made with the pictures); a layer that takes the colour (it.cl) has a second, grey picture that a filter colours in.
      New controls: mg manual gears, ag automatic gears, hk handbrake, tc 4x4 selector, tn train control, sl turn stalk, dd speed display. */
+  // build 385: set here, not with the rest of Vehicle feel (08zy), because the speed display and the gears ask for them while the first board is drawn;
+  // the app did not start with the 4x4 truck or Sports car board
+  var FLK3={pd:1,j:1,s:1},FLQ={g:-1,m:{}};
   var C3NM={mg:'Manual gears',ag:'Auto gears',hk:'Handbrake',tc:'4x4 selector',tn:'Train control',sl:'Turn stalk',dd:'Speed display'};
   // what the picker (09y-picker380.js) asks of the panel's own Add button; the designs he saved
   var P3F={on:false,f:1,open:false};
@@ -15343,7 +15346,7 @@ return API;
      Feel (it.fl on pedals, joystick and slider): the power of the drive channels rises, rolls out and brakes over a time, faster at first and slower at the
      top as a car does. Only what a hand asks for: a program stays exact. E-Stop, a lost hub, Safety hold, a handbrake and leaving the app put 0 at once.
      it.fl = {m:1 car|2 off-road|3 sport|4 truck, u: speeds up in, d: rolls to a stop in, b: brake stops in (tenths of a second), g:1 changes gear by itself} */
-  var FLN=['Off','Car','Off-road','Sport','Truck'],FLP=[null,{u:10,d:15,b:5},{u:16,d:12,b:6},{u:5,d:12,b:3},{u:24,d:30,b:6}],FLK3={pd:1,j:1,s:1},FLQ={g:-1,m:{}},FLT=0;
+  var FLN=['Off','Car','Off-road','Sport','Truck'],FLP=[null,{u:10,d:15,b:5},{u:16,d:12,b:6},{u:5,d:12,b:3},{u:24,d:30,b:6}],FLT=0;
   function flPre(m){return {m:m,u:FLP[m].u,d:FLP[m].d,b:FLP[m].b,g:1}}
   function flCh(it){return (it.k==='j'?(it.mx?[]:it.m==='tank'||it.vh==='tank'?[it.c,it.d]:[it.c,it.c2]):[it.c,it.pc]).filter(function(c){return typeof c==='number'&&c>=0&&!isLight(c)})}
   function flScan(){var g=window.__bdGen||0;if(FLQ.g===g&&FLQ.b===C.board) return FLQ.m;var m={};(C.board||[]).forEach(function(it){if(it.fl&&FLK3[it.k]) flCh(it).forEach(function(c){if(!m[c]) m[c]=it})});FLQ={g:g,b:C.board,m:m};return m}
@@ -15589,7 +15592,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:385,items:[["better","Yellow cab: no green or silver ring around the camera button and the hub panel. The camera picture fills its screen up to the dark frame, with no pale edge."],["new","Yellow cab: the excavator on the screen is a 3D model that moves with your controls. The tracks run on their own, the body swings all the way round, and the boom, arm, bucket and their cylinders turn on their pins. It shows what is sent to the motors, not where the real model stands; the round button in the corner of the screen puts it back. E-Stop and a lost hub stop it at once. A phone that is too slow for it keeps the still picture."]]},
+    {b:385,items:[["better","Yellow cab: no green or silver ring around the camera button and the hub panel. The camera picture fills its screen up to the dark frame, with no pale edge."],["fix","The app starts again with the ready-made boards 4x4 truck and Sports car, and with any board that has a speed display and manual or auto gears on one channel."],["new","Yellow cab: the excavator on the screen is a 3D model that moves with your controls. The tracks run on their own, the body swings all the way round, and the boom, arm, bucket and their cylinders turn on their pins. It shows what is sent to the motors, not where the real model stands; the round button in the corner of the screen puts it back. E-Stop and a lost hub stop it at once. A phone that is too slow for it keeps the still picture."]]},
     {b:384,items:[["new","Second phone, in Drive tools: a friend\u2019s phone scans your code and drives the controls that you choose, such as the arm and the scoop, while you drive the rest. Both phones on the same Wi-Fi. E-Stop on either phone stops everything, and if the link is lost its motors stop."],["fix","Yellow cab: a joystick with a 3D look works in the cab again. It took no finger there; with the card look it did. The double joystick and E-Stop are put right in the same way."],["fix","Joystick settings: a Car drives as a Car after Save. Until the app was started again it drove like a Tank, and its second motor stood still."],["better","Yellow cab: the hub panel and the camera button are see-through, so the machine or the camera picture shows behind them."]]},
     {b:383,items:[["new","New model: four boards ready to drive with 3D controls: 4x4 truck, Sports car, Tow truck and Train."],["new","Share a model in three ways from one sheet: send the file, give it to a phone beside you with a code, or save it to Files. The Bluetooth addresses of your hubs no longer go along. A model that is too big for a code goes over the Wi-Fi."]]},
     {b:382,items:[["new","Programs, step by step: tap Pause, then Step runs one block and waits again with the motors at 0. A panel shows what was just done, what comes next, each motor, and the values. Hold \u201cwhen tapped\u201d and tap Run step by step to begin at the first block."],["new","Pieces: hold a block, tap Save as piece, and use that row of blocks again in any program of any model. They are in Mine \u203a Pieces."]]},
