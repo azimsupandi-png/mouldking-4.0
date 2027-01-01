@@ -7878,7 +7878,7 @@ try{
     PC.forEach(function(gr,n){var c=D.stk[n],R=D.Rn,P=function(a){a*=Math.PI/180;return (c[0]+R*Math.cos(a)).toFixed(1)+' '+(c[1]+R*Math.sin(a)).toFixed(1)};
       prRows(gr).forEach(function(r,j){var a=j?[278,348]:[192,262];o+='<path id="prA'+n+j+'" fill="none" d="M'+P(a[0])+'A'+R+' '+R+' 0 0 1 '+P(a[1])+'"/><text class="pr-n" text-anchor="middle" style="fill:'+PRC.bk+'"><textPath class="pr-ft" data-z="'+D.nf+'" data-mx="'+(R*Math.PI*57/180).toFixed(1)+'" href="#prA'+n+j+'" startOffset="50%">'+camEsc(r.map(function(c){return tagOf(c)+' '+prNm(c)}).join(' + '))+'</textPath></text>';
         // a short white line beside the name, as long as the name leaves room; build 390 ("buat seperti anak panah lengkung"): white, thickness, curve and dark edge are those of the curved arrows in the picture
-        var w=Math.min(cabTw(r.map(function(c){return tagOf(c)+' '+prNm(c)}).join(' + '),D.nf)*1.02,R*Math.PI*57/180)/R*90/Math.PI,p=j?305.5-w:234.5+w,z=j?Math.max(p-12,274):Math.min(p+12,266);
+        var w=Math.min(cabTw(r.map(function(c){return tagOf(c)+' '+prNm(c)}).join(' + '),D.nf)*1.02,R*Math.PI*57/180)/R*90/Math.PI,u=Math.max(0,Math.min(2.5,30-w-.01)),p=j?308-w-u:232+w+u,z=j?Math.max(p-12,274):Math.min(p+12,266);
         if(j?p-z>4:z-p>4){R=(D.Ri+D.Ro)/2;var dl='<path d="M'+P(p)+'A'+R+' '+R+' 0 0 '+(j?0:1)+' '+P(z)+'" fill="none" stroke-linecap="round" ';o+='<g class="pr-da">'+dl+'stroke="'+PRC.dk+'" stroke-width="'+(land?3.9:3.4)+'"/>'+dl+'stroke="#fffdf8" stroke-width="'+(land?2.2:1.8)+'"/></g>';R=D.Rn}})});
     D.jl.forEach(function(q,i){o+=tx(q[0],q[1],i?'RIGHT JOYSTICK':'LEFT JOYSTICK',q[2],PRC.bk)});
     o+=tx(D.el[0],D.el[1],'EMERGENCY STOP',D.el[2],PRC.bk);D.lp.forEach(function(q,i){o+=tx(q[0],q[1]+16.5,PRL[i][0],9,PRC.bk)});
