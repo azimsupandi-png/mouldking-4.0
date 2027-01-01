@@ -154,12 +154,12 @@ async def run_blocks(b, v):
         if P[0].errs != P[1].errs: note('ERRORS', v, '%s now %s' % (P[0].errs[:2], P[1].errs[:2]))
     except Exception as e: note('FAILED', v, str(e)[:300])
     for c, _ in C: await c.close()
-# build 378: a board with E-Stop on it, as cards and as the yellow cab, open and locked. BOARD above has no E-Stop, and the cab was never in the comparison
+# build 378: a board with E-Stop on it, as cards and with its look (the yellow cab until 388, Pro yellow since), open and locked. BOARD above has no E-Stop, and the cab was never in the comparison
 EXC = [{'k': 's', 'c': 0, 'w': 1, 'v': True, 'g': [0, 0, 7, 24]}, {'k': 'd', 'c': 1, 'd': 2, 'e': 0, 'f': 1, 'm': 'axis', 'w': 2, 'g': [7, 0, 27, 24]}, {'k': 's', 'c': 2, 'w': 1, 'v': True, 'g': [41, 0, 7, 24]}, {'k': 'e', 'w': 1, 'g': [34, 8, 7, 8]}]
 async def run_board(b, v):
     C = [await opn(b, OLD), await opn(b, NEW)] if not REST else [await opn(b, NEW, 'on'), await opn(b, NEW, 'off' if REST == '1' else 'auto')]; P = [x[1] for x in C]; LOCK = "document.querySelector(innerWidth>innerHeight?'#dbLock':'#bdLock').click()"
     try:
-        await start(P); await step(P, "([o,c])=>{__t.C.board=o;if(c) __t.C.cab='y';__t.save();__t.syncBoard()}", [EXC, v == 'cab']); await page_to(P, 'drive'); await step(P, '1', ms=1500)
+        await start(P); await step(P, "([o,c])=>{__t.C.board=o;if(c) __t.C.cab='p';__t.save();__t.syncBoard()}", [EXC, v == 'cab']); await page_to(P, 'drive'); await step(P, '1', ms=1500)
         for p in P: assert await p.evaluate("document.documentElement.classList.contains('cab-on')") == (v == 'cab') and await p.evaluate("!!document.querySelector('#boardGrid .dw-es')"), 'the board was not drawn'
         await look(P, v); await step(P, LOCK, ms=5000); await look(P, v + ' locked'); await step(P, "document.querySelector('#boardGrid .dw-es').click()", ms=5000); 
         # with E-Stop on, the cards blink red with Animations On and glow without a blink with Off, on purpose (lvBlink in index.html): no picture at rest, so only build next to build

@@ -1,6 +1,6 @@
   /* ---------- the moving 3D excavator of the yellow cab (Azim: "full animasi 3d excavator? Contoh track berpusing, body swing kiri kanan") ----------
      A real 3D model, drawn by the phone's graphics chip (WebGL 2) on the screen of the cab. It follows what is really sent to the motors; the hubs send no
-     angle back, so it shows the commands, not the place of the real model. The shape is in vendor/exc3d.js (made in Blender from the same excavator as
+     angle back, so it shows the commands, not the place of the real model. The shape is in vendor/exc3d-p.js (made in Blender from the same excavator as
      the still picture), loaded when the cab first opens. No WebGL 2, a lost graphics chip or a phone that is too slow: the still picture comes back. */
   var X3=null,X3S={},X3P={}; // X3 the drawing, X3S its state (off = still picture), X3P the pose of each model
   var X3SP={tr:1.3,sw:38,b:13,a:21,k:46},X3L={b:[-42,22],a:[-46,56],k:[-72,62]},X3R=[7,-1,-6]; // units and degrees a second at full power; end stops in degrees from the rest pose; the rest pose itself: the bucket a little above the floor, so the boom has room both ways
@@ -83,7 +83,7 @@
   // the still picture comes back; the board is drawn again with it
   function x3Off(why){X3S.off=why;X3=null;if(CAB) syncBoard()}
   // Each look has its own machine; only one is kept in the graphics chip
-  function x3Load(K,cb){if(X3S.off) return;var src=K.x3||'vendor/exc3d.js';if(X3&&X3.src===src) return cb();X3S.cb=cb;if(X3S.w===src) return;X3S.w=src;libLoad(src,'MK6EXC',function(d){window.MK6EXC=null;if(X3S.w!==src) return;X3S.w=null;if(!d){X3S.off='file';return}x3Drop();try{X3=x3Make(d,K.pro);if(X3) X3.src=src;else X3S.off='no WebGL 2'}catch(e){X3=null;X3S.off='error';mk6Err('3D excavator',e)}if(X3) X3S.cb()})}
+  function x3Load(K,cb){if(X3S.off) return;var src=K.x3;if(X3&&X3.src===src) return cb();X3S.cb=cb;if(X3S.w===src) return;X3S.w=src;libLoad(src,'MK6EXC',function(d){window.MK6EXC=null;if(X3S.w!==src) return;X3S.w=null;if(!d){X3S.off='file';return}x3Drop();try{X3=x3Make(d,K.pro);if(X3) X3.src=src;else X3S.off='no WebGL 2'}catch(e){X3=null;X3S.off='error';mk6Err('3D excavator',e)}if(X3) X3S.cb()})}
   function x3Drop(){var G=X3,e;X3=null;if(!G) return;G.cv.remove();e=G.g.getExtension('WEBGL_lose_context');if(e) e.loseContext()}
   // the list of what is drawn: [part, matrix, group that lights up, belt]
   function x3List(P){var f=x3Fk(P.b,P.a,P.k),U=m4z(-P.s),Y=m4z(P.h),J=X3J,l=[],b=(P.b+X3R[0])*X3D,a=b+(P.a+X3R[1])*X3D,k=a+(P.k+X3R[2])*X3D,y=function(m){return m4(U,m)},r=.44*.86/.86;

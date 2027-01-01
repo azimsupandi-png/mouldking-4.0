@@ -5388,7 +5388,7 @@ async def t_b229(b):
     check('229 sequence patterns fit in one row', r == 1, r)
     await pg.evaluate("mk6Err('Bluetooth','x');mk6Go('h-diag');document.getElementById('errBox').open=true"); await pg.wait_for_timeout(1300)
     check('229 error card says how long ago', await pg.evaluate("/^(just now|\\d+ min ago) · \\d\\d:\\d\\d/.test(document.querySelector('#errCards .err-card small').textContent)"))
-    await pg.evaluate("(()=>{var D=mk6Drv();D.d=(t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))(new Date());D.today=20*60000;D.last=5*60000;D.pmd=D.d;D.pm={};D.pm[__t.store.active]=20*60000})();mk6Go('home')"); await pg.wait_for_timeout(1300)
+    await pg.evaluate("(()=>{var D=mk6Drv();D.d=(t=>t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate())(new Date());D.today=20*60000;D.last=5*60000;D.pmd=D.d;D.pm={};D.pm[__t.store.active]=20*60000})();mk6Go('home')"); await pg.wait_for_timeout(1300)
     await pg.locator('#nhSum').tap(); await pg.wait_for_timeout(1300)
     r = await pg.evaluate("[!document.getElementById('nhWeek').hidden,document.querySelectorAll('#nhWeek .nh-wkb > div').length,document.querySelector('#nhWeek .nh-wkb > div:last-child small').textContent]")
     check('229 tap the drive summary for this week', r == [True, 7, 'Today'], r)

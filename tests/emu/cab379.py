@@ -31,7 +31,7 @@ def start(seed):
 for p in ('BLUETOOTH_SCAN', 'BLUETOOTH_CONNECT', 'BLUETOOTH_ADVERTISE', 'ACCESS_FINE_LOCATION'): sh('pm', 'grant', PK, 'android.permission.' + p)
 sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); turn(0)
 print('cameras of this Android:', [l.strip() for l in sh('dumpsys', 'media.camera').splitlines() if 'Number of camera' in l], flush=True)
-start(True); look('y'); turn(1); print('   ', run("[innerWidth,innerHeight,document.documentElement.dataset.v,!!document.querySelector('.cab-x')].join()"), flush=True)
+start(True); look('p'); turn(1); print('   ', run("[innerWidth,innerHeight,document.documentElement.dataset.v,!!document.querySelector('.cab-x')].join()"), flush=True)
 # the first time: Android asks, he says no, then yes
 pick(1); time.sleep(3); shot('ask'); a = answer('Deny'); time.sleep(3); top = (sh('dumpsys', 'activity', 'activities').split('mResumedActivity')[-1].splitlines() or [''])[0]; again = PK not in top; check('refused: Android is not asked again by itself', not again, top)
 if again: answer('Deny', 'Deny & don’t ask again'); time.sleep(3)
@@ -51,7 +51,7 @@ if not any(x[0] == 'live' for x in s):
 check('after a restart: the picture comes by itself', any(x[0] == 'live' for x in s), s); start(False)
 # back to the cards, sideways from Model settings: the sliders are drawn and drive by finger, three times there and back
 for n in range(3):
-    turn(0); look('y'); turn(1); turn(0); look(''); turn(1 if n % 2 == 0 else 3)
+    turn(0); look('p'); turn(1); turn(0); look(''); turn(1 if n % 2 == 0 else 3)
     r = json.loads(run("JSON.stringify([innerWidth>innerHeight,!!document.querySelector('.cab-x'),window.devicePixelRatio].concat([].map.call(document.querySelectorAll('#boardGrid .bdw[data-k=s]'),function(e){var i=e.querySelector('input'),q=e.querySelector('.bdv').getBoundingClientRect();return [i.style.getPropertyValue('--g').trim(),q.left+q.width/2,q.top+q.height/2]})))") or '[]'); at = ' (time %d)' % (n + 1)
     check('cards sideways, no trace of the cab' + at, r[:2] == [True, False], r); check('both sliders are drawn' + at, len(r) == 5 and all(x[0] != '' for x in r[3:]), r); n == 0 and shot('cards')
     for x, c in zip(r[3:], (5, 4)):

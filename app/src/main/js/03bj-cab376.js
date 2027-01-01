@@ -2,13 +2,7 @@
      A look is a picture with places. It is laid over a board that holds two track sliders and two joysticks, as the Excavator template makes it. The board's
      own sliders, pads and E-Stop stay where the look puts them, unseen, and do all the work: what a finger does there goes the same way as on the cards.
      To add a look: its pictures in img/, a row in CABS with the place of everything sideways and upright (design units), and a button in Model settings. */
-  var CABS={y:{nm:'Yellow cab',d:'img/cab-y/',
-    // boom, arm and bucket turn about these points of the machine's picture; o is the middle of its turntable
-    pv:{boom:[.46224,.58049],arm:[.74006,.16687],bucket:[.88605,.58539],o:[.35525,.84537]},
-    land:{W:873,H:393,sx:27,stk:[[213,290],[660,290]],R:131,q:1,lv:[[55,222],[818,222]],lh:178,la:24,es:[436.5,325],er:46,gl:[283,13,590,187],m:[318,40.8,236],pic:[283,13,307,174],chip:[506,16,79,27],pill:[288,13],
-      keys:{lock:[347,214,54,29],rec:[409.5,214,54,29],more:[472,214,54,29]},gp:[[93,10,164,108],[616,10,164,108]],mt:[[97,15,156,98],[620,15,156,98]],ty:55,ct:[[92,379],[781,379]],ban:[318,46,238],note:52},
-    port:{W:360,H:737,sx:0,stk:[[94,626],[266,626]],R:85,q:.808,lv:[[31,361],[329,361]],lh:172,la:0,es:[180,407],er:52,gl:[15,13,345,203],m:[58,44,240],pic:[15,13,330,190],chip:[260,19,79,27],pill:[20,13],
-      keys:{lock:[74,395,40,38],rec:[246,395,40,38]},gp:[[71,231,218,92]],mt:[[70,230,220,90]],ty:232,ct:[[94,722],[266,722]],ban:[78,112,204],note:474}}};
+  var CABS={}; // the looks, each in its own file; build 389 took the yellow cab away (Azim: "Buang yellow cab")
   var CAB=null,CABPC=['#ff6b62','#2fd39a','#55b7ff','#ffc81f','#b68cff','#ff9550'];
   function cabId(){return CABS[C.cab]?C.cab:''}
   // what the board gives the look: two sliders and two sticks from left to right, an E-Stop and a camera if there are, and nothing else
@@ -127,7 +121,7 @@
       var at=function(x,y,w,h){return bx(x-X0,y-Y0,w,h)};
       css+=Q+'#boardGrid'+I(land?'':'height:'+(H-Y0)+'px')+Q+'.cab-x'+I(at(0,0,A.w,H));
       D.stk.forEach(function(c,i){css+=Q+'.cab-p'+i+I(at(L(c[0])-R,T(c[1])-R,2*R,2*R))});
-      D.lv.forEach(function(c,i){var ww=Math.max(44,52*k),hh=2*tr+48;css+=Q+'.cab-s'+i+' .bdv'+I(at(L(c[0])-ww/2,T(c[1])-hh/2,ww,hh))+Q+'.cab-s'+i+' .bdv input'+I('width:'+hh+'px;margin-left:'+-hh/2+'px')});
+      D.lv.forEach(function(c,i){var ww=Math.max(44,52*k),hh=2*tr+48;var z=D.hz;css+=Q+'.cab-s'+i+' .bdv'+I(z?at(L(c[0])-hh/2,T(c[1])-ww/2,hh,ww):at(L(c[0])-ww/2,T(c[1])-hh/2,ww,hh))+Q+'.cab-s'+i+' .bdv input'+I('width:'+hh+'px;margin-left:'+-hh/2+'px'+(z?';transform:none':''))});
       css+=Q+'.cab-e .dw-es'+I(at(L(D.es[0])-er,T(D.es[1])-er,2*er,2*er));
       Object.keys(D.keys).forEach(function(n){var r=D.keys[n],w=Math.min(Math.max(44,r[2]*k),(D.kw||999)*k),h=Math.max(44,r[3]*k);css+=Q+':is('+ht[n]+',#z#z#z#z)'+I(bx(L(r[0]+r[2]/2)-w/2,Math.max(0,T(r[1]+r[3]/2)-h/2),w,h))});
       st.textContent=css;A.lim=null;A.pil()};
@@ -212,7 +206,7 @@
     A.vl.forEach(function(q){var r=q.w.rng,v=r?+r.value/100:0,e=still||q.w.drag?1:.5;q.c+=(v-q.c)*e;if(Math.abs(v-q.c)<.004) q.c=v;
       // the grip is one rigid piece that only slides; its shadow lies lower, and comes nearer while a finger presses it down
       var dn=q.w.drag?1:0;q.d=q.d===undefined||still?dn:q.d+(dn-q.d)*.3;if(Math.abs(dn-q.d)<.01) q.d=dn;
-      q.e.forEach(function(x){cabTf(x,'translateY('+(-q.c*A.tr+(x.classList.contains('pr-fs')?(5.4-2.8*q.d-1.6*q.c)*A.k:0)).toFixed(1)+'px)')})});
+      q.e.forEach(function(x){var s=x.classList.contains('pr-fs')?(5.4-2.8*q.d-(A.D.hz?0:1.6*q.c))*A.k*(A.D.hz||1):0,z=q.c*A.tr;cabTf(x,A.D.hz?'translate('+z.toFixed(1)+'px,'+s.toFixed(1)+'px)':'translateY('+(-z+s).toFixed(1)+'px)')})});
     // the meters are drawn 30 times a second: the eye sees no difference and the phone does half the work
     if(still||(A.odd=!A.odd)) A.mt.forEach(function(m){m.run(t,now,still)});
     A.ks.forEach(function(q){if(q[0]&&q[1]) cabCls(q[0],'on',q[1].getAttribute('aria-pressed')==='true')});
@@ -279,9 +273,9 @@
 
   // ---- the choice: Model settings > Board look. Cards stay as they are until the person picks another look ----
   function cabSetPaint(){var s=$('#lookSeg');if(!s) return;var v=cabId();[].forEach.call(s.querySelectorAll('button'),function(b){var on=(b.getAttribute('data-cab')||'')===v;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
-    var n=$('#lookNote'),t=!v?'':cabFit()?'Drive shows '+(v==='p'?'Pro yellow':'the cab')+'. Edit board shows the cards.':'This board shows its cards: '+(v==='p'?'Pro yellow':'the cab')+' needs two upright sliders and two joysticks, and nothing else but E-Stop and Camera.';if(n&&n.textContent!==t) n.textContent=t;if(n&&n.hidden!==!t) n.hidden=!t}
+    var n=$('#lookNote'),t=!v?'':cabFit()?'Drive shows '+CABS[v].nm+'. Edit board shows the cards.':'This board shows its cards: '+CABS[v].nm+' needs two upright sliders and two joysticks, and nothing else but E-Stop and Camera.';if(n&&n.textContent!==t) n.textContent=t;if(n&&n.hidden!==!t) n.hidden=!t}
   function cabSet(v){if(v===cabId()) return;if(v&&!cabFit()){
-      var nm=v==='p'?'Pro yellow':'yellow cab';toast((v==='p'?'Pro yellow':'The yellow cab')+' needs the Excavator controls: two upright sliders and two joysticks.',9000,function(){dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and '+nm+' are on Drive. Back in Edit board brings the old board back.',5000)},1);var u=toastEl&&toastEl.querySelector('.t-undo');if(u) u.textContent='Use Excavator';return}
+      var nm=CABS[v].nm;toast(nm+' needs the Excavator controls: two upright sliders and two joysticks.',9000,function(){dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and '+nm+' are on Drive. Back in Edit board brings the old board back.',5000)},1);var u=toastEl&&toastEl.querySelector('.t-undo');if(u) u.textContent='Use Excavator';return}
     if(X3S.off==='slow') delete X3S.off; // the other machine gets its own try
     if(v) C.cab=v;else delete C.cab;save();syncBoard();feedback('ok')}
   (function(){var s=$('#lookSeg');if(s) s.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b) cabSet(b.getAttribute('data-cab')||'')})})();
