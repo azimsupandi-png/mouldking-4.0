@@ -1461,7 +1461,7 @@ async def push384(pg, touch, i, dx, dy):
     a = await pg.evaluate(HEAD384 + '(%d)' % i); await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0] + dx, c[1] + dy)}, 260); o = await pg.evaluate(OUT376); b = await pg.evaluate(HEAD384 + '(%d)' % i)
     await touch('touchEnd', wait=160); z = await pg.evaluate(OUT376); return o, a != b, z
 async def cab384(b, w, h):
-    ctx, pg, touch = await opened376(b, w, h, az384(), names=NM377); at = ' (%dx%d)' % (w, h); want = {}
+    ctx, pg, touch = await opened376(b, w, h, az384(), cab='p', names=NM377); at = ' (%dx%d)' % (w, h); want = {}
     SET = "(b=>{__t.C.board=__t.cleanBoard(b);__t.save();__t.syncBoard()})"
     for vh in ('car', 'tank', 'own'):
         for sk in (0, 1, 2, 3):
