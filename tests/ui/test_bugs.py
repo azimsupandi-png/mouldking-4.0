@@ -1778,9 +1778,9 @@ async def t_b386_even(b):
         e = await pg.evaluate("[getComputedStyle(document.querySelector('.cab-est b')).opacity,document.querySelector('.cab-e .dw-es').getAttribute('aria-label')||document.querySelector('.cab-e .dw-es').textContent,[...document.querySelectorAll('.pr-tx text')].some(t=>t.textContent==='EMERGENCY STOP')]"); check('386 no white word on the red button; its label under it and its spoken name stay' + at, e[0] == '0' and e[1].strip() and e[2], e)
         c = await pg.evaluate("[...document.querySelectorAll('.pr-hu>g>g:first-child>g')].map(g=>g.lastElementChild.previousElementSibling.getAttribute('fill'))"); check('386 the lamps of the hubs are green when they are connected' + at, len(c) == 3 and set(c) == {'#2ee66b'}, c)
         # the longer way of the grip: the whole power at both ends, 0 in the middle, and finer steps between
-        S = await pg.evaluate(MID376 + "('.cab-s0 .bdv')"); n = d['lh'] / 2 * d['k']; got = []
+        S = await pg.evaluate(MID376 + "('.cab-s0 .bdv')"); n = d['lh'] / 2 * d['k']; got = []  # a shorter way makes each px worth more, so the finger and the grip are compared in px
         for q in (1, .5, .25, -.5, -1): await touch('touchStart', {1: S[:2]}); await touch('touchMove', {1: (S[0], S[1] - n * (.5 if q > 0 else -.5))}); await touch('touchMove', {1: (S[0], S[1] - n * q)}, 250); got.append(await pg.evaluate("(()=>{return +__x3.cab().lv[0].rng.value})()")); await touch('touchEnd', wait=250)
-        check('386 full, half, a quarter and back: the grip is under the finger' + at, all(abs(g - 100 * q) <= 5 for g, q in zip(got, (1, .5, .25, -.5, -1))), got); check('386 let go: 0 in the middle' + at, await pg.evaluate("+__x3.cab().lv[0].rng.value===0")); check('386 even: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+        check('386 full, half, a quarter and back: the grip is under the finger' + at, all(abs(g - 100 * q) * n / 100 <= 5 for g, q in zip(got, (1, .5, .25, -.5, -1))), got); await touch('touchStart', {1: S[:2]}); await touch('touchMove', {1: (S[0], S[1] + n * .5)}); await touch('touchMove', {1: (S[0], S[1] + n + 8)}, 250); v = await pg.evaluate("+__x3.cab().lv[0].rng.value"); await touch('touchEnd', wait=250); check('389 a finger that goes on a little gives the whole power backwards too' + at, v == -100, v); check('386 let go: 0 in the middle' + at, await pg.evaluate("+__x3.cab().lv[0].rng.value===0")); check('386 even: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
 async def t_b386_logo(b):
     """Upright the machine never lies on the logo or runs out of the screen, however it stands."""
@@ -1894,23 +1894,27 @@ async def t_b388_keys(b):
             check('388 %s goes down under the finger%s%s' % (k, ' and moves' if an == 'on' else ', without movement', at), r and d and r == [1, 0] and d[0] < .93 and (d[1] >= 2 if an == 'on' else d[1] == 0), [r, d]); check('388 %s is back after it%s' % (k, at), u and abs(u[0] - 1) < .01 and u[1] == 0, u)
         check('388 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
-async def t_b388_slider(b):
-    """"Buatkan slider lebih realistik", and before it "Realistic Dari segi gerakan bola ... supaya semua widget nampak hidup": the slider of Pro yellow is a lever in a rubber boot. The parts follow the finger each its own share, so it leans; at rest all are in the middle, and it goes the whole way."""
-    for w, h, an in ((805, 360, 'on'), (360, 805, 'off'), (310, 690, 'on')):
+async def t_b389_slider(b):
+    """"butang slider adalah jenis pegun yg hanya boleh diseret. Ia tidak bekerja seperti joystick yg ada leher", "Pendekkan slider sedikit supaya duduk dalam panel", "Pendekkan slider sedikit lagi": the grip of Pro yellow is one rigid piece that only slides. It never leans, goes the whole way, and stays on its black panel and clear of its name."""
+    import io
+    from PIL import Image
+    for w, h, an in ((805, 360, 'on'), (360, 805, 'off'), (310, 690, 'on'), (690, 310, 'on')):
         ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, anim=an); at = ' (%dx%d, animations %s)' % (w, h, an); await pg.wait_for_timeout(300)
-        G = "i=>{var A=__x3.cab(),x=document.querySelector('.cab-x').getBoundingClientRect(),c=A.D.lv[i];return [...document.querySelectorAll('img.cab-v'+i)].map(e=>{var r=e.getBoundingClientRect();return e.naturalWidth?[+((r.left+r.width/2-x.left-(A.w-A.D.W*A.k)/2)/A.k-c[0]).toFixed(2),+((c[1]-(r.top+r.height/2-x.top-A.dy)/A.k)/(A.D.lh/2)).toFixed(3)]:null})}"
-        ok = await pg.evaluate("[...document.querySelectorAll('.cab-x img')].every(e=>e.naturalWidth>0)&&document.querySelectorAll('.pr-sp').length"); check('388 each slider stands on its own panel, and every picture is there' + at, ok == 2, ok)
+        G = "i=>{var A=__x3.cab(),x=document.querySelector('.cab-x').getBoundingClientRect(),c=A.D.lv[i];return [...document.querySelectorAll('.cab-v'+i)].map(e=>{var r=e.getBoundingClientRect(),t=new DOMMatrix(getComputedStyle(e).transform);return [e.tagName,+((r.left+r.width/2-x.left-(A.w-A.D.W*A.k)/2)/A.k-c[0]).toFixed(2),+((c[1]-(r.top+r.height/2-x.top-A.dy)/A.k)/(A.D.lh/2)).toFixed(3),+t.a.toFixed(3),+t.b.toFixed(3)]})}"
+        ok = await pg.evaluate("[...document.querySelectorAll('.cab-x img')].every(e=>e.naturalWidth>0)&&[0,1].every(i=>document.querySelectorAll('img.cab-v'+i).length===1)"); check('389 the grip of each slider is one piece, and every picture is there' + at, ok, ok)
         for i in (0, 1):
-            c = (await pg.evaluate(MID376 + "('.cab-s%d .bdv')" % i))[:2]; r = await pg.evaluate(G, i); check('388 slider %d rests in the middle, all its parts' % i + at, len(r) >= 5 and all(v and abs(v[0]) < .5 and abs(v[1]) < .01 for v in r), r)
+            c = (await pg.evaluate(MID376 + "('.cab-s%d .bdv')" % i))[:2]; r = [v for v in await pg.evaluate(G, i) if v[0] == 'IMG']; check('389 slider %d rests in the middle%s' % (i, at), len(r) == 1 and abs(r[0][1]) < .5 and abs(r[0][2]) < .01, r)
             for sg in (1, -1):
-                await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0], c[1] - sg * 25)}, 60); await touch('touchMove', {1: (c[0], c[1] - sg * 150)}, 700); q = await pg.evaluate(G, i); y = [v[1] * sg for v in q]
-                if sg > 0:
-                    # the letters themselves, tail of the g included, and the yellow rim of the grip (28 of 85 parts of its picture, half of that upwards)
-                    z = await pg.evaluate("i=>{var A=__x3.cab(),u=document.querySelectorAll('.pr-sl u')[i],r=u.getBoundingClientRect(),c=document.createElement('canvas').getContext('2d'),f=getComputedStyle(u);c.font=f.fontWeight+' '+f.fontSize+' '+f.fontFamily;var m=c.measureText(u.textContent),h=m.fontBoundingBoxAscent+m.fontBoundingBoxDescent,b=r.top+(r.height-h)/2+m.fontBoundingBoxAscent+m.actualBoundingBoxDescent,g=[...document.querySelectorAll('img.cab-v'+i)][3].getBoundingClientRect();return [b/A.k,(g.top+g.height/2)/A.k-14*(A.K.sg[3][2]/61.06)]}", i); check('388 slider %d at the top: the grip is clear of the name%s' % (i, at), z[1] - z[0] > .3, z)
-                check('388 slider %d %s: the pad goes the whole way, the boot stays behind in order%s' % (i, 'up' if sg > 0 else 'down', at), len(y) >= 5 and abs(y[-1] - 1) < .02 and y == sorted(y) and y[-1] - y[0] > .1, q); await touch('touchEnd', wait=900); u = await pg.evaluate(G, i); check('388 slider %d let go: back in the middle%s' % (i, at), all(abs(v[1]) < .01 for v in u), u)
-        check('388 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
-async def t_b388_logo(b):
-    """"Tampal logo di belakang Dan sisi excavator. Buang tulisan mk6 hitam Dari excavator": the machine of Pro yellow carries the light grey logo with its yellow slash on the back and on both sides, never mirrored, and no black letters on the boom or the door."""
+                await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0] + 9, c[1] - sg * 25)}, 60); await touch('touchMove', {1: (c[0] + 14, c[1] - sg * 150)}, 700); q = await pg.evaluate(G, i); g = [v for v in q if v[0] == 'IMG'][0]; n = 'up' if sg > 0 else 'down'
+                check('389 slider %d %s: the grip goes the whole way, straight, and does not lean%s' % (i, n, at), abs(g[2] * sg - 1) < .02 and abs(g[1]) < .5 and all(v[3] == 1 and v[4] == 0 for v in q), q)
+                z = await pg.evaluate("i=>{var A=__x3.cab(),u=document.querySelectorAll('.pr-sl u')[i],m=document.createRange();m.selectNodeContents(u);var t=m.getBoundingClientRect(),g=document.querySelector('img.cab-v'+i).getBoundingClientRect();return [t.bottom,g.top+g.height*.17,g.bottom-g.height*.17,g.left+g.width/2,A.k]}", i); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); s = im.width / w
+                if sg > 0: check('389 slider %d at the top: the grip is clear of the name%s' % (i, at), z[1] - z[0] > -2.5 * z[4], z)
+                # from the lower edge of the grip at its lowest: panel first, the yellow only after it
+                else: m = [max(im.getpixel((int((z[3] + dx) * s), int((z[2] + 2.5 * z[4]) * s)))) for dx in (-16, -8, 8, 16)]; check('389 slider %d at the bottom: the grip stays on its black panel%s' % (i, at), max(m) < 110, m)
+                await touch('touchEnd', wait=900); u = [v for v in await pg.evaluate(G, i) if v[0] == 'IMG']; check('389 slider %d let go: back in the middle%s' % (i, at), abs(u[0][2]) < .01, u)
+        check('389 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+async def t_b389_logo(b):
+    """388: "Tampal logo di belakang Dan sisi excavator. Buang tulisan mk6 hitam Dari excavator"; 389: "Tukar logo pada excavator": black letters with the yellow slash on a white plate, on the back and on both sides, never mirrored; still no black letters on the boom or the door."""
     import base64, struct
     t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app/src/main/assets/vendor/exc3d-p.js'), encoding='utf-8').read(); d = json.loads(t[t.index('{'):t.rindex('}') + 1]); raw = base64.b64decode(d['b'])
     def part(n):
@@ -1920,11 +1924,14 @@ async def t_b388_logo(b):
     U = part('upperd')
     # which way is right for someone who looks at that face
     for n, on, right in (('right side', lambda v: v[1] < -1.2 and v[5] < -100, lambda v: v[0]), ('left side', lambda v: v[1] > 1.2 and v[5] > 100, lambda v: -v[0]), ('back', lambda v: v[0] < -2.3 and v[4] < -100, lambda v: -v[1])):
-        g = [v for v in U if v[3] == 10 and on(v)]; check('388 the logo is on the ' + n, len(g) > 60, len(g))
+        e = [v for v in U if v[3] == 10 and on(v)]; check('389 a white plate is on the ' + n, len(e) >= 4, len(e))
+        if not e: continue
+        a0, a1, c0, c1 = min(map(right, e)), max(map(right, e)), min(v[2] for v in e), max(v[2] for v in e)
+        g = [v for v in U if v[3] == 2 and on(v) and a0 < right(v) < a1 and c0 < v[2] < c1]; check('389 the logo is black, on its plate on the ' + n, len(g) > 60, len(g))
         if not g: continue
-        x0, x1 = min(map(right, g)), max(map(right, g)); z0, z1 = min(v[2] for v in g), max(v[2] for v in g); check('388 the logo on the %s is large' % n, x1 - x0 > 1.2 and z1 - z0 > .25, [x0, x1, z0, z1])
-        s = [v for v in U if v[3] == 0 and on(v) and x0 < right(v) < x1 and z0 - .02 < v[2] < z1 + .12 and abs(v[1] if n == 'back' else v[0] + .81) < .5]; a, c = min(s, key=lambda v: v[2]), max(s, key=lambda v: v[2]); check('388 its slash rises to the right on the %s: not mirrored' % n, right(c) - right(a) > .2, [a, c])
-    flat = [v for n in ('boom', 'boomd') for v in part(n) if v[3] == 2 and abs(v[5]) > 120 and 2.6 < v[0] < 3.4 and abs(v[1]) < .232]; check('388 no black letters on the boom', len(flat) < 60, len(flat)); dr = [v for v in part('upper') if v[3] == 2 and v[5] < -120 and -.80 < v[0] < -.15 and 1.45 < v[2] < 1.75]; check('388 no black letters on the door', len(dr) < 20, len(dr))
+        x0, x1 = min(map(right, g)), max(map(right, g)); z0, z1 = min(v[2] for v in g), max(v[2] for v in g); check('389 the logo on the %s is large' % n, x1 - x0 > 1.2 and z1 - z0 > .25, [x0, x1, z0, z1])
+        s = [v for v in U if v[3] == 0 and on(v) and x0 < right(v) < x1 and z0 - .02 < v[2] < z1 + .12 and abs(v[1] if n == 'back' else v[0] + .81) < .5]; a, c = min(s, key=lambda v: v[2]), max(s, key=lambda v: v[2]); check('389 its slash rises to the right on the %s: not mirrored' % n, right(c) - right(a) > .2, [a, c])
+    flat = [v for n in ('boom', 'boomd') for v in part(n) if v[3] == 2 and abs(v[5]) > 120 and 2.6 < v[0] < 3.4 and abs(v[1]) < .232]; check('389 no black letters on the boom', len(flat) < 60, len(flat)); dr = [v for v in part('upper') if v[3] == 2 and v[5] < -120 and -.80 < v[0] < -.15 and 1.45 < v[2] < 1.75]; check('389 no black letters on the door', len(dr) < 20, len(dr))
 
 # the pieces of the machine that touch nothing of their own part. r: the widest gap that still counts as touching (.025 = less than a pixel on the phone)
 LOOSE388 = r"""([src,r])=>{function loose(d,r){var b=Uint8Array.from(atob(d.b),c=>c.charCodeAt(0)),dv=new DataView(b.buffer),out=[],I0=d.nv*12,
@@ -1946,8 +1953,8 @@ async def t_b388_loose(b):
         t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app/src/main/assets/vendor', f), encoding='utf-8').read(); i = t.index('{', t.index('MK6EXC'))
         l = await pg.evaluate(LOOSE388, [t[i:t.rindex('}') + 1], .025]); check('388 %s: no piece hangs in the air' % f, l == [], l)
     await pg.close()
-async def t_b388_glow(b):
-    """"Buang glow di dalam slider": the slot of a slider is dark, at rest and pushed."""
+async def t_b389_line(b):
+    """"Buang glow di dalam slider" (388), then "Kembalikan line kuning di dalam line seretan slider, tiada glowing": one flat yellow line in the slot, the same from end to end, at rest and pushed, and nothing shines beside it."""
     import io
     from PIL import Image
     for w, h in ((805, 360), (360, 805)):
@@ -1957,11 +1964,30 @@ async def t_b388_glow(b):
             for n, dy in (('at rest', 0), ('pushed up', -150), ('pulled down', 150)):
                 if dy: await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0], c[1] + dy)}, 600)
                 g = await pg.evaluate("i=>{var A=__x3.cab(),x=document.querySelector('.cab-x').getBoundingClientRect(),c=A.D.lv[i];return [x.left+(A.w-A.D.W*A.k)/2+c[0]*A.k,x.top+A.dy+c[1]*A.k,A.D.lh/2*A.k]}", i); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); z = im.width / w
-                m = [max(im.getpixel((int((g[0] + dx) * z), int((g[1] + g[2] * f) * z)))) for f in ((-.75, -.6, .6, .75) if not dy else (.15, .35, .55, .8) if dy < 0 else (-.8, -.55, -.35, -.15)) for dx in (-3, 0, 3)]
-                check('388 slider %d %s: no light in its slot%s' % (i, n, at), max(m) < 130, m)
+                F = (-.75, -.6, .6, .75) if not dy else (.15, .35, .55, .8) if dy < 0 else (-.8, -.55, -.35, -.15); px = lambda dx, f: im.getpixel((int((g[0] + dx) * z), int((g[1] + g[2] * f) * z)))
+                l = [px(0, f) for f in F]; m = [max(px(dx, f)) for f in F for dx in (-4, -3, 3, 4)]
+                check('389 slider %d %s: a yellow line in its slot, the same from end to end%s' % (i, n, at), all(p[0] > 200 and 130 < p[1] < 215 and p[2] < 110 for p in l) and max(p[0] for p in l) - min(p[0] for p in l) < 25, l); check('389 slider %d %s: nothing shines beside the line%s' % (i, n, at), max(m) < 130, m)
                 if dy: await touch('touchEnd', wait=600)
         await ctx.close()
-
+async def t_b389_words(b):
+    """"Buang background dibelakang button & panel notifikasi. Tukar tulisan kepada warna hitam": every word that stands on the yellow is black and easy to read, and there is yellow, not a black plate, between the keys, between the lamps and round the hubs and the battery. Also with a low battery and with a lost hub, which are red."""
+    import io
+    from PIL import Image
+    lum = lambda c: sum(k * ((v / 255 / 12.92) if v / 255 <= .03928 else ((v / 255 + .055) / 1.055) ** 2.4) for k, v in zip((.2126, .7152, .0722), c))
+    for w, h in ((805, 360), (360, 805), (310, 690), (924, 413)):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, hubs=(0, 1, 2)); at = ' (%dx%d)' % (w, h); await pg.wait_for_timeout(500)
+        async def words(n):
+            T = await pg.evaluate("""()=>{var A=__x3.cab(),s=document.querySelector('.pr-gls').getBoundingClientRect(),o=[];[...document.querySelectorAll('.cab-x text,.cab-x textPath')].forEach(e=>{if(!e.textContent.trim()||e.querySelector('textPath')||e.closest('.pr-pc,.pr-es')) return;var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(!r.width||x>s.left&&x<s.right&&y>s.top&&y<s.bottom) return;
+                for(var q=e,v=1;q&&q.nodeType===1;q=q.parentElement) v*=+getComputedStyle(q).opacity;if(v<.05) return;o.push([e.textContent.trim(),getComputedStyle(e.querySelector('tspan')||e).fill,[r.left,r.top,r.right,r.bottom]])});return o}"""); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); z = im.width / w; bad = []
+            for t, f, r in T:
+                c = tuple(int(float(v)) for v in f[f.index('(') + 1:f.index(')')].split(',')[:3]); q = im.crop([int(v * z) for v in r]); p = sorted(q.getdata(), key=lum); g = p[int(len(p) * .75)]; k = (lum(g) + .05) / (lum(c) + .05)
+                red = c[0] > 150 and max(c[1:]) < 60
+                if not (max(c) < 50 and k >= 7 or red and k >= 3): bad.append([t, c, g, round(k, 1)])
+            check('389 %s: every word on the yellow is black and easy to read%s' % (n, at), len(T) >= 12 and not bad, bad or [t[0] for t in T]); return T, im, z
+        T, im, z = await words('connected'); P = await pg.evaluate("""()=>{var o=[],m=e=>{var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.left,r.right,r.top,r.bottom]},k=[...document.querySelectorAll('.pr-ky .pr-on')].map(m).sort((a,b)=>a[0]-b[0]);for(var i=1;i<k.length;i++) o.push(['between two keys',(k[i][0]+k[i-1][0])/2,k[i][1]]);
+            var l=[...document.querySelectorAll('.pr-lp')].map(m);for(i=1;i<l.length;i++) o.push(['beside a lamp',Math.abs(l[i][1]-l[0][1])<4?(l[i][0]+l[i-1][0])/2:l[i][3]+7,l[i][1]]);var b=m(document.querySelector('.pr-bt')),h=m(document.querySelector('.pr-hu>g>g'));o.push(['beside the battery',b[2]-7,b[1]],['beside the hubs',h[2]-7,h[1]],['under the battery',b[0],b[5]+4]);return o}""")
+        q = [[n, im.getpixel((int(x * z), int(y * z)))] for n, x, y in P]; check('389 yellow, and no black plate, between the keys, the lamps, the hubs and the battery' + at, len(q) >= 8 and all(c[0] > 170 and c[1] > 100 for _, c in q), q)
+        await pg.evaluate("onHubState('error')"); await pg.wait_for_timeout(600); await words('not connected'); check('389 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 async def t_b386_pick(b):
     """Model settings > Board look has three looks; Cards stays the start; each is kept; the one word that says which is on is right."""
     for w in (360, 310):

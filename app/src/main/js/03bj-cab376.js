@@ -81,7 +81,7 @@
     var L=function(v){return Math.round((v*k+dx)*100)/100},T=function(v){return Math.round((v*k+dy)*100)/100},qk=D.q*k,kk=Math.max(k,.9);
     var bx=function(x,y,w,h){return 'left:'+Math.round(x*100)/100+'px;top:'+Math.round(y*100)/100+'px;width:'+Math.round(w*100)/100+'px;height:'+Math.round(h*100)/100+'px'};
     var im=function(n,x,y,w,h,c){return '<img alt="" draggable="false" class="'+(c||'')+'" src="'+K.d+n+'.webp" style="'+bx(x,y,w,h)+'">'};
-    var box=A.box=d.createElement('div');box.className='cab-x cab-off';if(pro) box.style.background='linear-gradient(#120d08 '+(T(D.sy)-1)+'px,#e39d00 '+T(D.sy)+'px)';box.setAttribute('aria-hidden','true');
+    var box=A.box=d.createElement('div');box.className='cab-x cab-off';if(pro) box.style.background='#eaa812';box.setAttribute('aria-hidden','true');
     // ---- the sticks: a ring of light, the folds of the boot that follow a little, and the head. At rest the head stands in the middle of its base
     var FO=[[224,0],[200,.10],[174,.26],[150,.46],[128,.66],[110,.86]];
     var stick=function(i,c){var x=L(c[0]),y=T(c[1]),hh=104*qk,s='<div class="cab-led" style="'+bx(x-130*qk,y-110*qk,260*qk,220*qk)+'"><div class="cab-lx" style="'+bx(0,-20*qk,260*qk,260*qk)+'"><svg class="cab-g'+i+'" viewBox="-130 -130 260 260"><circle r="92" class="cab-l1"/><circle r="92" class="cab-l2"/></svg></div></div><div class="cab-wel" style="'+bx(x-92*qk,y-75*qk,184*qk,150*qk)+'">';
@@ -210,9 +210,9 @@
       // the light turns as one picture; it is drawn again only when it gets longer or shorter
       if(on){len=CI*Math.round(len/CI*50)/50;cabTf(q.l,'rotate('+(an-len/CI*180).toFixed(1)+'deg)');if(len!==q.len){q.len=len;q.c2.forEach(function(c){c.setAttribute('stroke-dasharray',len.toFixed(1)+' '+CI.toFixed(1))})}}});
     A.vl.forEach(function(q){var r=q.w.rng,v=r?+r.value/100:0,e=still||q.w.drag?1:.5;q.c+=(v-q.c)*e;if(Math.abs(v-q.c)<.004) q.c=v;
-      // a part with data-f goes only that share of the way and comes a moment later: a lever that leans in its boot
-      q.b=q.b===undefined||still?q.c:q.b+(q.c-q.b)*.28;if(Math.abs(q.c-q.b)<.003) q.b=q.c;
-      q.e.forEach(function(x){var f=+(x.getAttribute('data-f')||1);cabTf(x,'translateY('+(-(q.c*f+(q.b-q.c)*(1-f)*2.4)*A.tr).toFixed(1)+'px)')})});
+      // the grip is one rigid piece that only slides; its shadow lies lower, and comes nearer while a finger presses it down
+      var dn=q.w.drag?1:0;q.d=q.d===undefined||still?dn:q.d+(dn-q.d)*.3;if(Math.abs(dn-q.d)<.01) q.d=dn;
+      q.e.forEach(function(x){cabTf(x,'translateY('+(-q.c*A.tr+(x.classList.contains('pr-fs')?(5.4-2.8*q.d-1.6*q.c)*A.k:0)).toFixed(1)+'px)')})});
     // the meters are drawn 30 times a second: the eye sees no difference and the phone does half the work
     if(still||(A.odd=!A.odd)) A.mt.forEach(function(m){m.run(t,now,still)});
     A.ks.forEach(function(q){if(q[0]&&q[1]) cabCls(q[0],'on',q[1].getAttribute('aria-pressed')==='true')});
