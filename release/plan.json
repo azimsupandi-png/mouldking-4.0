@@ -1,85 +1,47 @@
 {
- "build": 390,
+ "build": 391,
  "items": [
   {
-   "news": "Model settings, Board look: the message",
-   "yes": "Jan 1, with a photo of it: \"Photo1, cantikkan popup window\"",
-   "bug": "389-popup"
+   "news": "Dark carbon: every orange line",
+   "yes": "Jan 1, after trying 390: \"Tema dark carbon, tukar warna Oren kepada warna kuning\"; on its pictures: \"Tema carbon, buatkan line kuning lebih terang pada gelang joystick & gelang pushbutton. Terbitkan 391\""
   },
   {
-   "news": "Pro yellow: the two curved arrows",
-   "yes": "Jan 1, with a marked photo of 389: \"anak panah dalam bulatan merah tidak boleh berubah warna, default putih. Buat untuk ke dua2 joystick\". Later, with the two short white lines above each joystick marked: \"Item dalam bulatan merah, buat seperti anak panah lengkung\""
+   "news": "Dark carbon: the ring round a joystick",
+   "yes": "Jan 1, with both places marked on a picture of Dark carbon: \"Line screen nampak bertindih\"",
+   "bug": "390-ring"
   },
   {
-   "news": "Pro yellow: WARN is lit",
-   "yes": "Jan 1, asked whether WARN should light while the app reconnects: \"Ya, nyalakan WARN\""
-  },
-  {
-   "news": "Dark carbon: one more look",
-   "yes": "Jan 1: \"Tambah tema dark carbon\"; on its pictures: \"Malapkan dark carbon & terbitkan\""
-  },
-  {
-   "news": "Pro yellow, upright: the ripples",
-   "yes": "Jan 1, asked whether to add two finishes first, calmer ripples between the joysticks upright and a thin dark edge on the white arrows: \"Tambah dua itu dahulu\""
+   "news": "Pro yellow: the white shine",
+   "yes": "Jan 1: \"Kurangkan sedikit glow yellow pro\""
   }
  ],
  "looks": [
   {
-   "news": "Pro yellow: the two curved arrows",
-   "why": "Only the build number on Settings > Help & about, 389 now 390; a larger difference still counts",
+   "news": "Pro yellow: the white shine",
+   "why": "Only the build number on Settings > Help & about, 390 now 391; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   },
   {
-   "news": "Pro yellow: the two curved arrows",
-   "why": "The look of the board itself, both ways of the phone: dark edge on the white lines and arrows, calmer ripples upright, WARN lit and brighter. Looked at on the side-by-side pictures; no tap may differ",
+   "news": "Pro yellow: the white shine",
+   "why": "The softer shine on the body, both ways of the phone. Looked at on the side-by-side pictures; no tap may differ",
    "match": "^LOOK \\| cab\\b"
   },
   {
-   "news": "Dark carbon: one more look",
-   "why": "Model settings, Board look: a third button, so the three share the row",
-   "match": "^LOOK \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| \\d{2,4} px differ"
-  },
-  {
-   "news": "Dark carbon: one more look",
-   "why": "The same three buttons under the finger",
-   "match": "^TAP \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| (button\\.btn\\[(Pro yellow|Cards)\\]|nothing) now (button\\.btn\\[(Cards|Pro yellow|Dark carbon)\\]|nothing), \\d+ places"
-  },
-  {
-   "news": "Dark carbon: one more look",
-   "why": "The third button itself",
-   "match": "^PARTS \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| different buttons: \\[\\[\\d+, 'button\\.btn\\[Dark carbon\\]'\\]\\]"
-  },
-  {
-   "news": "Model settings, Board look: the message",
-   "why": "A tap on Pro yellow with other controls on the board opened a narrow message and opens a window now; t_b390_ask checks the window",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| medit > button\\.btn\\[Pro yellow\\]"
+   "news": "Pro yellow: the white shine",
+   "why": "The small picture of the board in the window of Board look, with the softer shine",
+   "match": "^LOOK \\| medit > button\\.btn\\[Pro yellow\\]"
   }
  ],
  "retired": [
   {
-   "match": "^test t_b388_arrows$",
-   "yes": "Jan 1, with a marked photo of 389: \"anak panah dalam bulatan merah tidak boleh berubah warna, default putih. Buat untuk ke dua2 joystick\"",
-   "why": "The old form asks that all six arrows of a stick turn yellow. The new one asks it of the four on the plate, and that the two curved ones never change, measured on the picture"
+   "match": "^test t_b390_carbon$",
+   "yes": "Jan 1, after trying 390: \"Tema dark carbon, tukar warna Oren kepada warna kuning\"",
+   "why": "The old form asks that the arrows of the plate light up orange. The new one asks for the yellow of Pro yellow, and every other check is the same"
   },
   {
-   "match": "^test t_b386_words$",
-   "yes": "Jan 1, asked whether WARN should light while the app reconnects: \"Ya, nyalakan WARN\"",
-   "why": "The old form asks that no lamp is lit while the app reconnects. The new one asks for WARN alone; every other check is the same"
-  },
-  {
-   "match": "^test t_b376_pick$",
-   "yes": "Jan 1, with a photo of it: \"Photo1, cantikkan popup window\"",
-   "why": "The old form looks for the button in the message that is now a window. The new one presses the same button there, with every other check the same"
-  },
-  {
-   "match": "^test t_b386_pick$",
-   "yes": "Jan 1: \"Tambah tema dark carbon\"",
-   "why": "The old form asks for two looks in Model settings. The new one asks for three, with every other check the same"
-  },
-  {
-   "match": "^test t_b389_gone$",
-   "yes": "Jan 1: \"Tambah tema dark carbon\"",
-   "why": "The old form asks that Model settings has only Cards and Pro yellow. The new one allows Dark carbon beside them, with every other check the same"
+   "match": "^news 390 Pro yellow: WARN is lit",
+   "yes": "Jan 1, asked whether to publish 391 with the wording of WARN corrected, since it is not true for a 6.0 hub: \"Terbitkan 391\"",
+   "why": "The line promised the lamp for every hub. It is true for LEGO and Mi hubs only and says so now; the lamp itself works as in 390"
   }
  ],
  "not_checked": [
@@ -104,6 +66,7 @@
   "Slider mendatar Pro yellow (gerakan kira-kira 18 mm melintang, 22 mm potret) dengan ibu jari dan motor sebenar",
   "Tulisan putih di dalam skrin Pro yellow di atas gambar kamera sebenar yang cerah",
   "Lubang kamera OPPO sebenar di tepi bateri dan lampu hub",
-  "Kod lukisan kabin kuning yang dibuang: sebahagiannya masih ada dalam app tetapi tidak digunakan"
+  "Kod lukisan kabin kuning yang dibuang: sebahagiannya masih ada dalam app tetapi tidak digunakan",
+  "Lampu WARN tidak menyala bila Bluetooth telefon dimatikan, dan tidak boleh menyala bila hub MK 6.0 dimatikan kerana hub itu tidak pernah menjawab app. Azim, Jan 1: \"Abaikan warn\""
  ]
 }

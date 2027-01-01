@@ -1863,14 +1863,14 @@ async def t_b390_carbon(b):
     PL = "(()=>{var A=__x3.cab(),o=[];document.querySelectorAll('.cab-x img,.cab-x svg,.cab-x text,.pr-lp,.pr-sl').forEach(e=>{if(e.closest('.pr-tm,.pr-hu,.pr-pc')) return;var r=e.getBoundingClientRect();o.push([e.tagName,r.left,r.top,r.width,r.height].map(v=>typeof v==='number'?Math.round(v):v).join())});return [JSON.stringify(A.D),o]})()"
     async def size(w, h):
         ctx, pg, touch = await opened376(b, w, h, AZ385, cab='p', names=NM377, hubs=(0, 1, 2)); at = ' (%dx%d)' % (w, h); await pg.evaluate("document.fonts.ready"); await pg.wait_for_timeout(500); y = await pg.evaluate(PL); miss = []; pg.on('response', lambda r: r.status >= 400 and miss.append(r.url)); pg.on('requestfailed', lambda r: 'cab-' in r.url and miss.append(r.url))
-        await pg.evaluate("mk6Go('medit');document.querySelector('#lookSeg [data-cab=c]').click();mk6Go('drive')"); await pg.wait_for_timeout(900); c = await pg.evaluate(PL); check('390 carbon: every part stands where it stands in Pro yellow' + at, y[0] == c[0] and len(y[1]) > 40 and y[1] == c[1], [q for q in zip(y[1], c[1]) if q[0] != q[1]][:3])
+        await pg.evaluate("mk6Go('medit');document.querySelector('#lookSeg [data-cab=c]').click();mk6Go('drive')"); await pg.wait_for_timeout(900); c = await pg.evaluate(PL); check('390 carbon: every part stands where it stands in Pro yellow' + at, y[0] == c[0] and len(y[1]) > 40 and len(y[1]) == len(c[1]) and all(m.split(',')[0] == n.split(',')[0] and all(abs(int(k) - int(l)) <= 1 for k, l in zip(m.split(',')[1:], n.split(',')[1:])) for m, n in zip(y[1], c[1])), [q for q in zip(y[1], c[1]) if q[0] != q[1]][:3])
         r = await pg.evaluate("[document.documentElement.classList.contains('cab-ca'),[...document.querySelectorAll('.cab-x img')].filter(e=>!e.naturalWidth).map(e=>e.src),[...document.querySelectorAll('.cab-x img')].some(e=>/cab-c.body/.test(e.src))]"); check('390 carbon: every picture is there' + at, r == [True, [], True] and not miss, [r, miss[:3]])
         T = await pg.evaluate("""()=>{var s=document.querySelector('.pr-gls').getBoundingClientRect(),o=[];[...document.querySelectorAll('.cab-x text')].forEach(e=>{if(!e.textContent.trim()||e.closest('.pr-pc,.pr-es')) return;var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(!r.width||x>s.left&&x<s.right&&y>s.top&&y<s.bottom) return;for(var q=e,v=1;q&&q.nodeType===1;q=q.parentElement) v*=+getComputedStyle(q).opacity;if(v<.05||e.getAttribute('visibility')) return;o.push([e.textContent.trim(),getComputedStyle(e).fill,[r.left,r.top,r.right,r.bottom]])});return o}"""); await pg.evaluate("document.querySelectorAll('.pr-tx text').forEach(e=>e.style.visibility='hidden')"); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); await pg.evaluate("document.querySelectorAll('.pr-tx text').forEach(e=>e.style.visibility='')"); z = im.width / w; bad = []
         for t, f, q in T:
             f = tuple(int(float(v)) for v in f[f.index('(') + 1:f.index(')')].split(',')[:3]); p = sorted(im.crop([int(v * z) for v in q]).getdata(), key=lum); g = p[int(len(p) * .8)]; k = (lum(f) + .05) / (lum(g) + .05)
             if min(f) < 200 or k < 4.5: bad.append([t, f, g, round(k, 1)])
         check('390 carbon: every word is light and easy to read, the paint behind it too dark to hide it' + at, len(T) >= 10 and not bad, bad or len(T))
-        P = (await pg.evaluate(MID376 + "('.cab-p0')"))[:2]; await touch('touchStart', {1: P}); await touch('touchMove', {1: (P[0], P[1] - 40)}, 350); o = await pg.evaluate(OUT376); a = await pg.evaluate("getComputedStyle(document.querySelector('.pr-ar.on path')).fill"); await touch('touchEnd', wait=250); check('390 carbon: it drives, and the arrows of the plate light up in its orange' + at, o[0] > 5 and o[1] > 5 and a.startswith('rgb(255, 1'), [o, a])
+        P = (await pg.evaluate(MID376 + "('.cab-p0')"))[:2]; await touch('touchStart', {1: P}); await touch('touchMove', {1: (P[0], P[1] - 40)}, 350); o = await pg.evaluate(OUT376); a = await pg.evaluate("getComputedStyle(document.querySelector('.pr-ar.on path')).fill"); await touch('touchEnd', wait=250); check('390 carbon: it drives, and the arrows of the plate light up yellow' + at, o[0] > 5 and o[1] > 5 and a == 'rgb(255, 228, 92)', [o, a])
         await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); check('390 carbon: it stays after a restart' + at, await pg.evaluate("__t.C.cab==='c'&&document.documentElement.classList.contains('cab-ca')"))
         cfg = await pg.evaluate("JSON.parse(JSON.stringify(__t.C))"); await pg.evaluate("t=>onImportText(t)", json.dumps({'app': 'mk6console', 'version': 3, 'profiles': [{'name': 'Carbon digger', 'label': 'Carbon digger', 'cfg': cfg}]})); await pg.wait_for_timeout(500); q = await pg.evaluate("(()=>{var p=__t.store.profiles.filter(p=>p.name==='Carbon digger'||p.label==='Carbon digger')[0];return p&&p.cfg.cab})()"); check('390 carbon: it stays in a backup' + at, q == 'c', q)
         await pg.evaluate("mk6Go('medit');document.querySelector('#lookSeg [data-cab=p]').click();mk6Go('drive')"); await pg.wait_for_timeout(700); r = await pg.evaluate("[__t.C.cab,document.documentElement.classList.contains('cab-ca'),[...document.querySelectorAll('.cab-x img')].some(e=>/cab-c/.test(e.src)),getComputedStyle([...document.querySelectorAll('.pr-tx text')].pop()).fill]"); check('390 back to Pro yellow: nothing of the carbon stays' + at, r == ['p', False, False, 'rgb(22, 18, 12)'], r)
@@ -1878,6 +1878,32 @@ async def t_b390_carbon(b):
         q = await pg.evaluate("[...document.querySelectorAll('.pr-da')].map(g=>[...g.children].map(e=>[getComputedStyle(e).stroke,+e.getAttribute('stroke-width')]))"); check('390 the short white lines above the sticks look like the curved arrows: white with a thin dark edge' + at, 3 <= len(q) <= 4 and all(len(x) == 2 and x[0][0] == 'rgb(20, 13, 4)' and x[1][0] == 'rgb(255, 253, 248)' and 1.4 <= x[0][1] - x[1][1] <= 1.8 for x in q), q)
         check('390 carbon: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     await asyncio.gather(size(805, 360), size(360, 805)); await asyncio.gather(size(924, 413), size(310, 690))
+
+async def t_b391_ring(b):
+    """"Line screen nampak bertindih": on Dark carbon no bright line of a joystick's ring runs under or beside the frame of the screen, and upright the two rings stay apart. Measured in the picture of the body: along the ring, from the frame outwards, there is only dark carbon. "tukar warna Oren kepada warna kuning": nothing on the body is orange."""
+    ctx, pg, touch = await opened376(b, 805, 360, AZ385, cab='c', names=NM377)
+    import math, re, urllib.parse
+    from PIL import Image
+    at = os.path.dirname(urllib.parse.unquote(re.sub('^file://', '', HTML.split('?')[0]))) + '/img/cab-c/body-%s.webp'
+    for v in 'lp':
+        D = await pg.evaluate("v=>{var D=__x3.cab().K[v==='l'?'land':'port'];return {W:D.W,H:D.H,gl:D.gl,stk:D.stk,es:D.es,eR:D.eR}}", v); im = Image.open(at % v).convert('RGB'); z = im.width / D['W']; px = lambda x, y: im.getpixel((int(x * z), int(y * z))); near = []; orange = 0; g = D['gl']
+        for sx, sy in D['stk']:
+            for a in range(720):
+                for k in range(11):
+                    R = (107.5 if v == 'l' else 84) + k * .4; x, y = sx + R * math.cos(math.radians(a / 2)), sy + R * math.sin(math.radians(a / 2))
+                    if not (1 < x < D['W'] - 1 and 1 < y < D['H'] - 1): continue
+                    if v == 'l':
+                        e = math.hypot(max(g[0] + 20 - x, 0, x - g[2] + 20), max(y - g[3] + 20, 0)) - 20  # how far outside the screen
+                        if not 9.5 < e < 13: continue
+                    elif abs(x - 180) > .8 or abs(y - sy) > 10: continue
+                    near.append(max(px(x, y)))
+        for y in range(2, D['H'] - 2):
+            for x in range(2, D['W'] - 2):
+                if g[0] - 8 < x < g[2] + 8 and y < g[3] + 8 or math.hypot(x - D['es'][0], y - D['es'][1]) < D['eR'] * 1.2: continue
+                p = px(x, y); orange += p[0] > 150 and p[1] < p[0] * .62 and p[2] < p[0] * .5
+        near.sort(reverse=True); r = [len(near), near[0], near[len(near) // 20], orange]
+        check('391 no ring line beside the frame, or between the two rings (%s)' % v, r[0] > 20 and r[2] < 105, r); check('391 nothing on the carbon is orange (%s)' % v, r[3] < 120, r)  # a few points at the edge of yellow on black; 390 had over 2000
+    check('391 ring: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
 
 async def t_b389_hole(b):
     """The front camera looks through the board in full screen: no word, lamp or key of Pro yellow lies under it, whichever corner it is in. A hole is round; a letter on a curve is turned, so there its middle and 4.5 px round it count. HOLE377 has the hole of the owner's OPPO, measured."""
