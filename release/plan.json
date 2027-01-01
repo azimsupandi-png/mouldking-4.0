@@ -1,23 +1,37 @@
 {
- "build": 393,
+ "build": 394,
  "items": [
   {
-   "news": "Dark carbon and Pro yellow: the button on the screen",
-   "yes": "Jan 1, with a phone picture of Pro yellow: \"Masukkan transparent return to default switch, sekarang berwarna kuning\"; on its pictures, asked about this button, the camera message and publishing 393: \"Buat semua 393\""
+   "news": "Dark carbon and Pro yellow: the grip",
+   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\""
   },
   {
-   "news": "Dark carbon and Pro yellow: the message of the camera",
-   "yes": "Jan 1, asked whether to match the camera message to the rest of the screen too and publish, or publish the button alone: \"Buat semua 393\""
+   "news": "Dark carbon and Pro yellow: the line",
+   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\""
+  },
+  {
+   "news": "Dark carbon and Pro yellow: the shaded side",
+   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\""
+  },
+  {
+   "news": "Dark carbon and Pro yellow, sideways: it is calm",
+   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\""
   }
  ],
  "looks": [
   {
-   "news": "Dark carbon and Pro yellow: the button on the screen",
-   "why": "Only the build number on Settings > Help & about, 392 now 393; a larger difference still counts",
+   "news": "Dark carbon and Pro yellow: the grip",
+   "why": "Only the build number on Settings > Help & about, 393 now 394; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "match": "^test t_b389_line$",
+   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\"",
+   "why": "The old form asks for the same bright yellow from end to end of the line. The new one asks for it from the middle to the grip and for the dark yellow elsewhere; that nothing shines beside the line is asked as before"
+  }
+ ],
  "not_checked": [
   "Gambar kamera sehingga ke bingkai pada OPPO dan Redmi sebenar",
   "Rasa kereta dengan motor sebenar: berapa lama model memecut dan berhenti",
@@ -42,6 +56,7 @@
   "Lubang kamera OPPO sebenar di tepi bateri dan lampu hub",
   "Kod lukisan kabin kuning yang dibuang: sebahagiannya masih ada dalam app tetapi tidak digunakan",
   "Lampu WARN tidak menyala bila Bluetooth telefon dimatikan, dan tidak boleh menyala bila hub MK 6.0 dimatikan kerana hub itu tidak pernah menjawab app. Azim, Jan 1: \"Abaikan warn\"",
-  "Mesej kamera pada telefon sebenar semasa Android bertanya kebenaran kamera"
+  "Mesej kamera pada telefon sebenar semasa Android bertanya kebenaran kamera",
+  "Garis slider yang malap di bawah cahaya matahari pada telefon sebenar"
  ]
 }

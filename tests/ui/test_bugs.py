@@ -1971,6 +1971,56 @@ async def t_b393_cam(b):
         check('393 it lights up under the finger, and the tap starts the camera again' + at, d['ink'] == 'rgb(240, 176, 24)' and q['st'] == 'wait' and await pg.evaluate("__ask.n") > n, [d['ink'], q['st'], n]); check('393 camera message: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     for cab in 'pc': await asyncio.gather(one(cab, 805, 360), one(cab, 360, 805)); await asyncio.gather(one(cab, 690, 310), one(cab, 310, 690))
 
+async def t_b394_line(b):
+    """"Bina 394" on the sketch of a slider line that is bright from the middle to where the grip is pushed: on both boards, both ways of the phone, both directions, as far as the grip and no further, with Animations On and Off, on a port that runs in reverse too; dark again when it is let go and under Emergency Stop, also while the finger still holds the grip."""
+    import io
+    from PIL import Image
+    async def one(cab, w, h, an):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab=cab, names=NM377, anim=an, extra={'ch': [{'name': n, 'kind': 'slider', **({'inv': True} if n == 'Swing' else {})} for n in NM377]}); at = ' (%s, %dx%d, animations %s)' % (cab, w, h, an); await pg.wait_for_timeout(300)
+        async def lit(i):
+            g = await pg.evaluate("i=>{var A=__x3.cab(),x=document.querySelector('.cab-x').getBoundingClientRect(),c=A.D.lv[i],r=document.querySelector('img.cab-v'+i).getBoundingClientRect(),X=x.left+(A.w-A.D.W*A.k)/2+c[0]*A.k,l=A.D.lh/2*A.k;return [X,x.top+A.dy+c[1]*A.k,l,(r.left+r.width/2-X)/l,r.width/2/l]}", i); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); z = im.width / w; o = []
+            for n in range(-48, 49):
+                f = n / 50
+                if abs(f - g[3]) < g[4] * .85 or abs(f) < .03: continue
+                p = im.getpixel((int((g[0] + g[2] * f) * z), int(g[1] * z))); o.append((f, 1 if p[0] > 215 and p[1] > 150 else 0 if 70 < p[0] < 150 and p[2] < 50 else -1))
+            return g[3], [f for f, v in o if v == 1], [f for f, v in o if v == 0], [f for f, v in o if v < 0]
+        for i in (0, 1):
+            c = (await pg.evaluate(MID376 + "('.cab-s%d .bdv')" % i))[:2]; L = (await pg.evaluate("__x3.cab().tr"))
+            p, a, d, x = await lit(i); check('394 slider %d at rest: all of the line is dark%s' % (i, at), abs(p) < .02 and not a and len(d) > 50 and not x, [p, a, x])
+            for sg in (1, -1):
+                for far in (.5, 1):
+                    await touch('touchStart', {1: c}); await touch('touchMove', {1: (c[0] + sg * L * far * .5, c[1])}, 60); await touch('touchMove', {1: (c[0] + sg * L * far * (1.2 if far == 1 else 1), c[1])}, 500); p, a, d, x = await lit(i); n = '%s %s' % ('half' if far < 1 else 'all the way', 'right' if sg > 0 else 'left')
+                    check('394 slider %d pushed %s: bright from the middle to the grip, dark everywhere else%s' % (i, n, at), p * sg > .35 * far and len(a) > 5 * far and all(0 < f * sg < p * sg for f in a) and all(f * sg < 0 or f * sg > p * sg for f in d) and len(d) > 20 and not x, [p, x, len(d), a])
+                    if far == 1:
+                        o = (await pg.evaluate(OUT376))[4]; check('394 slider %d pushed %s drives%s' % (i, n, at), abs(o) > 90, o)
+                        if sg > 0: await pg.evaluate("__t.setEstop(true)"); await pg.wait_for_timeout(300); p, a, d, x = await lit(i); check('394 slider %d: Emergency Stop makes the line dark, with the finger still on the grip%s' % (i, at), not a and not x, [p, a, x])
+                    await touch('touchEnd', wait=500); await pg.evaluate("__t.setEstop(false)"); await pg.wait_for_timeout(500); p, a, d, x = await lit(i); check('394 slider %d let go: dark again%s' % (i, at), abs(p) < .02 and not a and not x, [p, a, x])
+        check('394 slider line: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    for cab in 'pc': await asyncio.gather(one(cab, 805, 360, 'on'), one(cab, 360, 805, 'off'))
+    await asyncio.gather(one('p', 360, 805, 'on'), one('c', 805, 360, 'off'))
+
+async def t_b394_looks(b):
+    """The other finishes of the sketch, in the pictures as the phone shows them: the grip stands out from its black panel with an edge that catches the light, the slot has a dark upper and a lighter lower wall, the shade of the yellow on a joystick is gold and not green, and sideways it is calm on both sides of the logo."""
+    import io, colorsys
+    from PIL import Image
+    for cab in 'pc':
+        for w, h in ((805, 360), (360, 805)):
+            ctx, pg, touch = await opened376(b, w, h, AZ385, cab=cab, names=NM377); at = ' (%s, %dx%d)' % (cab, w, h); await pg.wait_for_timeout(400)
+            q = await pg.evaluate("""()=>{var A=__x3.cab(),D=A.D,X=v=>(A.w-D.W*A.k)/2+v*A.k,Y=v=>A.dy+v*A.k,r=document.querySelector('img.cab-v0').getBoundingClientRect();return {k:A.k,lv:[X(D.lv[0][0]),Y(D.lv[0][1])],g:[r.left,r.top,r.right,r.bottom],stk:[X(D.stk[0][0]),Y(D.stk[0][1]),D.Ri*A.k],lo:[X(D.lo[0]),Y(D.lo[1])]}}"""); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); z = im.width / w; px = lambda x, y: im.getpixel((int(x * z), int(y * z))); k = q['k']
+            col = [max(px(q['lv'][0] + 4 * k, q['g'][1] + n * .25)) for n in range(int((q['lv'][1] - q['g'][1]) * 4))]; check('394 the upper edge of the grip catches the light' + at, max(col) > 85, max(col))
+            up = [max(px(q['lv'][0] - 35 * k, q['lv'][1] - d * k)) for d in (3.4, 4.2, 5)]; lo = [max(px(q['lv'][0] - 35 * k, q['lv'][1] + d * k)) for d in (4.6, 5.4, 6.2, 7)]; check('394 the slot is deep: dark above the line, light on its lower wall' + at, max(up) < 30 and max(lo) > max(up) + 18, [up, lo])
+            sh = []
+            x0, y0, R = q['stk']
+            for a in range(int((x0 - R * .75) * z), int((x0 + R * .75) * z)):
+                for e in range(int((y0 - R * .75) * z), int((y0 + R * .75) * z)):
+                    p = im.getpixel((a, e))
+                    if 60 < max(p) < 170 and max(p) - min(p) > .7 * max(p): sh.append(colorsys.rgb_to_hsv(*p)[0] * 360)
+            sh.sort(); check('394 the shade of the yellow on a joystick is gold, neither green nor orange' + at, len(sh) > 80 and 34 < sh[len(sh) // 2] < 41.6 and sh[-len(sh) // 20] < 44.5, [len(sh), sh and [round(v, 1) for v in (sh[len(sh) // 20], sh[len(sh) // 2], sh[-len(sh) // 20])]])
+            if w > h:
+                for n, xs in (('left', (-170, -75)), ('right', (75, 170))):
+                    v = [sum(sum(px(q['lo'][0] + x * k, q['lo'][1] + y * k)) / 3 for y in (-2, 0, 2, 4, 6)) / 5 for x in range(*xs, 1)]; sm = [sum(v[i:i + 7]) / 7 for i in range(len(v) - 6)]; check('394 it is calm on the %s of the logo%s' % (n, at), max(sm) - min(sm) < (30 if cab == "p" else 26), [round(min(sm)), round(max(sm))])
+            check('394 looks: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
 async def t_b389_hole(b):
     """The front camera looks through the board in full screen: no word, lamp or key of Pro yellow lies under it, whichever corner it is in. A hole is round; a letter on a curve is turned, so there its middle and 4.5 px round it count. HOLE377 has the hole of the owner's OPPO, measured."""
     BOX = "(()=>{var o=[],a=(n,r)=>{if(r.width>0) o.push([n,r.left,r.top,r.right,r.bottom])};document.querySelectorAll('.pr-tm text,.pr-bt,.pr-hu>g>g>*,.pr-tx>text:not(.pr-ms),.pr-tx .pr-ky .pr-kb,.pr-lp,.pr-es,.pr-sl span').forEach(e=>{var c=e.querySelector('textPath'),m;if(!c) return a(e.textContent||e.getAttribute('class'),e.getBoundingClientRect());m=e.getScreenCTM();for(var i=0;i<e.getNumberOfChars();i++){var q=e.getExtentOfChar(i);var x=(q.x+q.width/2)*m.a+m.e,y=(q.y+q.height/2)*m.d+m.f;a(c.textContent+' '+i,new DOMRect(x-4.5,y-4.5,9,9))}});return o})()"
@@ -2059,7 +2109,7 @@ async def t_b388_loose(b):
         l = await pg.evaluate(LOOSE388, [t[i:t.rindex('}') + 1], .025]); check('388 %s: no piece hangs in the air' % f, l == [], l)
     await pg.close()
 async def t_b389_line(b):
-    """"Buang glow di dalam slider" (388), then "Kembalikan line kuning di dalam line seretan slider, tiada glowing": one flat yellow line in the slot, the same from end to end, at rest and pushed, and nothing shines beside it."""
+    """"Buang glow di dalam slider" (388), then "Kembalikan line kuning di dalam line seretan slider, tiada glowing": one flat yellow line in the slot, and nothing shines beside it. Since 394 it is bright only from the middle to the grip and dark yellow elsewhere."""
     import io
     from PIL import Image
     for w, h in ((805, 360), (360, 805)):
@@ -2069,9 +2119,9 @@ async def t_b389_line(b):
             for n, dy in (('at rest', 0), ('pushed forward', -150), ('pulled back', 150)):
                 if dy: await touch('touchStart', {1: c}); await touch('touchMove', {1: slid(w, h, c, -dy)}, 600)
                 g = await pg.evaluate("i=>{var A=__x3.cab(),x=document.querySelector('.cab-x').getBoundingClientRect(),c=A.D.lv[i];return [x.left+(A.w-A.D.W*A.k)/2+c[0]*A.k,x.top+A.dy+c[1]*A.k,A.D.lh/2*A.k]}", i); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); z = im.width / w
-                F = (-.75, -.6, .6, .75) if not dy else (.15, .35, .55, .8) if dy < 0 else (-.8, -.55, -.35, -.15); px = (lambda dx, f: im.getpixel((int((g[0] - g[2] * f) * z), int((g[1] + dx) * z)))) 
-                l = [px(0, f) for f in F]; m = [max(px(dx, f)) for f in F for dx in (-4, -3, 3, 4)]
-                check('389 slider %d %s: a yellow line in its slot, the same from end to end%s' % (i, n, at), all(p[0] > 200 and 130 < p[1] < 215 and p[2] < 110 for p in l) and max(p[0] for p in l) - min(p[0] for p in l) < 25, l); check('389 slider %d %s: nothing shines beside the line%s' % (i, n, at), max(m) < 130, m)
+                F = () if not dy else (-.7, -.45, -.25, -.08) if dy < 0 else (.08, .25, .45, .7); O = (-.75, -.6, .6, .75) if not dy else (.08, .3, .5, .75) if dy < 0 else (-.75, -.5, -.3, -.08); px = (lambda dx, f: im.getpixel((int((g[0] - g[2] * f) * z), int((g[1] + dx) * z)))) 
+                l = [px(0, f) for f in F]; u = [px(0, f) for f in O]; m = [max(px(dx, f)) for f in F + O for dx in (-4, -3, 3, 4)]
+                check('389 slider %d %s: a yellow line in its slot, bright and even from the middle to the grip, dark and even elsewhere%s' % (i, n, at), all(p[0] > 225 and 150 < p[1] < 200 and p[2] < 70 for p in l) and all(70 < p[0] < 150 and p[1] < p[0] * .8 and p[2] < 50 for p in u) and max(p[0] for p in u) - min(p[0] for p in u) < 25, [l, u]); check('389 slider %d %s: nothing shines beside the line%s' % (i, n, at), max(m) < 130, m)
                 if dy: await touch('touchEnd', wait=600)
         await ctx.close()
 async def t_b389_words(b):

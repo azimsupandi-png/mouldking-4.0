@@ -144,7 +144,7 @@
     A.t=[];A.mt=pro?[prRun(A,D,k,T)]:cabMeters(A,PC,k,L,T);
     var q=function(s){return [].slice.call(box.querySelectorAll(s))};
     A.kn=[0,1].map(function(i){var p=A.pd[i];return {p:p,e:q('.cab-k'+i).map(function(e){return [e,+e.getAttribute('data-f')]}),l:q('.cab-g'+i)[0],c2:q('.cab-g'+i+' circle'),x:0,y:0,tx:0,ty:0,s:null,o:-1}});
-    A.vl=[0,1].map(function(i){return {w:A.lv[i],e:q('.cab-v'+i),c:0,k:null}});A.rx=pro?.53*D.Ri*k:.42*104*qk;A.ry=pro?A.rx:.305*104*qk;
+    A.vl=[0,1].map(function(i){return {w:A.lv[i],e:q('.cab-v'+i),ln:q('.pr-ln[data-i="'+i+'"]')[0],c:0,k:null}});A.rx=pro?.53*D.Ri*k:.42*104*qk;A.ry=pro?A.rx:.305*104*qk;
     A.bg=['p0','p1','s0','s1'].map(function(n){var i=+n[1],p=n[0]==='p',e=q('[data-b='+n+']')[0];return {e:e,w:p?W(f.p[i][0]):A.lv[i],d:q(p?'img.cab-k'+i+',.cab-g'+i:'img.cab-v'+i),v:$('svg',e),t:$('s',e),k:null}});
     A.ks=Object.keys(D.keys).filter(function(n){return n!=='more'}).map(function(n){return [$('[data-key='+n+']',box),$(ht[n])]});
     A.pt={};PN.forEach(function(n){A.pt[n]=$('[data-pt='+n+']',box)});A.mach=$('.cab-mach',box);A.sg=q('.cab-sw').concat(q('.cab-trk g'));A.ps={b:0,a:0,k:0};A.est=$('.cab-est',box);
@@ -205,7 +205,7 @@
       var m2=Math.min(1,Math.hypot(q.x,q.y)),an=Math.atan2(q.y,q.x)*180/Math.PI,CI=2*Math.PI*92,len=CI*(.07+.15*m2),on=m2>.04?1:0;if(on!==q.o){q.o=on;q.l.style.opacity=on}
       // the light turns as one picture; it is drawn again only when it gets longer or shorter
       if(on){len=CI*Math.round(len/CI*50)/50;cabTf(q.l,'rotate('+(an-len/CI*180).toFixed(1)+'deg)');if(len!==q.len){q.len=len;q.c2.forEach(function(c){c.setAttribute('stroke-dasharray',len.toFixed(1)+' '+CI.toFixed(1))})}}});
-    A.vl.forEach(function(q){var r=q.w.rng,v=r?+r.value/100:0,e=still||q.w.drag?1:.5;q.c+=(v-q.c)*e;if(Math.abs(v-q.c)<.004) q.c=v;
+    A.vl.forEach(function(q){var r=q.w.rng,v=r?+r.value/100:0,e=still||q.w.drag?1:.5;q.c+=(v-q.c)*e;if(Math.abs(v-q.c)<.004) q.c=v;if(q.ln) cabTf(q.ln,'scaleX('+(S.estop?0:q.c).toFixed(3)+')');
       // the grip is one rigid piece that only slides; its shadow lies lower, and comes nearer while a finger presses it down
       var dn=q.w.drag?1:0;q.d=q.d===undefined||still?dn:q.d+(dn-q.d)*.3;if(Math.abs(dn-q.d)<.01) q.d=dn;
       q.e.forEach(function(x){var s=x.classList.contains('pr-fs')?(5.4-2.8*q.d-(A.D.hz?0:1.6*q.c))*A.k*(A.D.hz||1):0,z=q.c*A.tr;cabTf(x,A.D.hz?'translate('+z.toFixed(1)+'px,'+s.toFixed(1)+'px)':'translateY('+(-z+s).toFixed(1)+'px)')})});
