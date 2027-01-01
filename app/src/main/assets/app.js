@@ -7539,7 +7539,7 @@ try{
     A.hot=d.createElement('button');A.hot.type='button';A.hot.className='cab-hot';A.hot.setAttribute('aria-label','Picture on the screen');var hw=Math.min(Math.max(44,D.chip[2]*k),(D.kw||999)*k);A.hot.style.cssText=bx(L(D.chip[0]+D.chip[2]/2)-hw/2,Math.max(0,T(D.chip[1]+D.chip[3]/2)-22),hw,44);
     A.hot.addEventListener('click',function(){if(!cabHeld()) cabPick()});box.appendChild(A.hot);
     if(D.prg){var pb=d.createElement('button');pb.type='button';pb.className='cab-hot pr-hot';pb.setAttribute('aria-label','Programs');pb.style.cssText=bx(L(D.prg[0]+D.prg[2]/2)-Math.min(44,(D.kw||999)*k)/2,T(D.prg[1]+D.prg[3]/2)-22,Math.min(44,(D.kw||999)*k),44);pb.addEventListener('click',function(){if(cabHeld()) return;feedback('tap');pgeOpen()});box.appendChild(pb)}
-    A.msg.addEventListener('click',function(){cabRetry()});
+    A.msg.addEventListener('click',function(){cabRetry()});cabDn(A.msg);
     cabCamMk();
     // ---- the needle dials
     A.t=[];A.mt=pro?[prRun(A,D,k,T)]:cabMeters(A,PC,k,L,T);
@@ -7630,6 +7630,8 @@ try{
     if(old){if(old.__wStop) old.__wStop();else camStop();old.remove()}
     A.src=p;if(p==='off') return;var el=document.createElement('div');el.className='bdw camw cab-cw';A.camE.appendChild(el);
     camBuild(el,{k:'cam',w:1,c:-1,d:-1,hu:2,np:1,nr:1,ct:c.ct,fr:c.fr,q:c.q,src:p==='wifi'?'wifi':undefined,url:A.f.c?c.url:C.cabu||''});A.cam=el;A.cm=$('.cam-msg',el);A.cv=$('.camv',el)}
+  // dn while a finger is on it
+  function cabDn(e){['pointerdown','pointerup','pointercancel','pointerleave'].forEach(function(n,i){e.addEventListener(n,function(){e.classList.toggle('dn',!i)})})}
   function cabRetry(){var A=CAB;if(!A||!A.cam||!(A.lost||A.slow||A.cam.__camErr)) return;feedback('tap');if(A.slow) CAM.starting=null;CAM.no=0;A.slow=false;A.wt=0;A.lost=0;A.pg=null;A.cam.__wOn=0;A.cam.__camErr=0;A.cam.__camStart()}
   function cabLose(A){A.lost=1;if(A.src==='wifi'){A.cam.__wStop();A.cam.__camErr=1;A.cm.hidden=false}}
   // the old phone's picture is one long stream: when the phone goes away the last picture just stays. So its address is asked every 2 s while the picture runs.
@@ -7820,7 +7822,7 @@ try{
     var cx=(g[0]+g[2])/2,cy=(g[1]+g[3])/2,mx=D.m[0]+D.m[2]/2,my=D.m[1]+D.m[2]*5.2/8.8/2;A.x3={V:{fw:(D.fw||0)*k/u,hw:G.w/2/u,hh:G.h/2/u,cx:(cx-mx)*k/u,cy:(my-cy)*k/u,lx:D.lg?(D.lg[0]-cx)*k/u:null,ly:D.lg?(cy-D.lg[1])*k/u:0,top:Math.max(.4,1-((D.tp||D.chip[1]+D.chip[3]+2)-g[1])/((g[3]-g[1])/2))},f:1,t:0};
     A.box.insertBefore(G.cv,A.camE);A.box.classList.add('cab-3');G.cv.classList.toggle('cab-3n',!G.seen&&!cabStill());G.seen=1;G.m=0;
     var b=A.rst=document.createElement('button');b.type='button';b.className='cab-hot cab-rst';b.setAttribute('aria-label','Put the excavator picture back');b.hidden=true;b.innerHTML='<i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></i>';
-    b.style.cssText='width:44px;height:44px;left:'+(D.rs?D.rs[0]*k+L+'px;top:'+(D.rs[1]*k+T)+'px':((D.pic[0]+D.pic[2])*k+L-46)+'px;top:'+((D.pic[1]+D.pic[3])*k+T-(A.mode==='land'?58:46))+'px');b.addEventListener('click',function(){x3Pose().home=1;feedback('tap')});A.box.appendChild(b);x3Frame(A,performance.now())})}
+    b.style.cssText='width:44px;height:44px;left:'+(D.rs?D.rs[0]*k+L+'px;top:'+(D.rs[1]*k+T)+'px':((D.pic[0]+D.pic[2])*k+L-46)+'px;top:'+((D.pic[1]+D.pic[3])*k+T-(A.mode==='land'?58:46))+'px');b.addEventListener('click',function(){x3Pose().home=1;feedback('tap')});cabDn(b);A.box.appendChild(b);x3Frame(A,performance.now())})}
   // what is really sent to each part: nothing while the E-Stop is on, after the link was lost, or for a hub that is left out
   function x3Vals(A){var ro=A.role,o=S.connected?rt.o:rt.t,v={},c0=!!S.connected;if(X3S.c&&!c0&&hubMsg) X3S.hold=1;if(c0||!hubMsg) X3S.hold=0;X3S.c=c0;
     ['l','r','s','b','a','k'].forEach(function(n){var c=ro[n];v[n]=c>=0&&!S.estop&&!X3S.hold&&!hubSkip((c/PER)|0)?Math.max(-100,Math.min(100,o[c]||0)):0});return v}
@@ -15752,6 +15754,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:393,items:[["better","Dark carbon and Pro yellow: the button on the screen that puts the excavator back is see-through now, a white arrow with a dark edge. It turns back and lights up yellow under your finger."],["better","Dark carbon and Pro yellow: the message of the camera on that screen has no box behind it any more, only white words with a dark edge. When it waits for your tap it keeps a red outline."]]},
     {b:392,items:[["better","Dark carbon and Pro yellow: one yellow for every ring, key, letter, arrow and light, the yellow of the line in the sliders. On Pro yellow the slash in the MK6 logo is white, so that it stands out from the yellow body."],["better","Dark carbon and Pro yellow: the pictures of the board are drawn again at the full pixels of an FHD phone, so the weave, the rings, the sliders and the land behind the excavator are sharp. The excavator is drawn finer too where the phone is fast enough."],["fix","Dark carbon and Pro yellow, upright: the frame of the screen keeps clear of Emergency Stop and of the sliders below it."]]},
     {b:391,items:[["better","Dark carbon: every orange line, ring, letter and light is yellow now. The rings round the joysticks and the five keys are bright yellow."],["fix","Dark carbon: the ring round a joystick ends before the silver frame of the screen, so the two lines no longer lie over each other. Upright the rings of the two joysticks no longer touch."],["better","Pro yellow: the white shine on the yellow is softer, sideways and upright."]]},
     {b:390,items:[["new","Dark carbon: one more look for the Drive board, in Model settings, Board look. The board of Pro yellow, with the same places and the same movement, in woven carbon with orange lines and white words."],["fix","Model settings, Board look: the message about the Excavator controls is a window of its own, with a picture of the board and two clear buttons. It waits for your answer. Messages with a button, such as Undo, no longer push it out of the box."],["better","Pro yellow: the two curved arrows beside each joystick stay white. The four arrows on the plate still glow yellow while you push. They and the short white lines above the joystick have a thin dark edge that makes them clear on the yellow."],["better","Pro yellow, upright: the ripples run out before the middle, so it is calm between the two joysticks."],["better","Pro yellow: WARN is lit while the app is getting a lost LEGO or Mi hub back. A Mould King hub never answers the app, so the app can\u2019t tell when one is switched off."]]},

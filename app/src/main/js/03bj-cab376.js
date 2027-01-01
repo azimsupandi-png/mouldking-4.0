@@ -138,7 +138,7 @@
     A.hot=d.createElement('button');A.hot.type='button';A.hot.className='cab-hot';A.hot.setAttribute('aria-label','Picture on the screen');var hw=Math.min(Math.max(44,D.chip[2]*k),(D.kw||999)*k);A.hot.style.cssText=bx(L(D.chip[0]+D.chip[2]/2)-hw/2,Math.max(0,T(D.chip[1]+D.chip[3]/2)-22),hw,44);
     A.hot.addEventListener('click',function(){if(!cabHeld()) cabPick()});box.appendChild(A.hot);
     if(D.prg){var pb=d.createElement('button');pb.type='button';pb.className='cab-hot pr-hot';pb.setAttribute('aria-label','Programs');pb.style.cssText=bx(L(D.prg[0]+D.prg[2]/2)-Math.min(44,(D.kw||999)*k)/2,T(D.prg[1]+D.prg[3]/2)-22,Math.min(44,(D.kw||999)*k),44);pb.addEventListener('click',function(){if(cabHeld()) return;feedback('tap');pgeOpen()});box.appendChild(pb)}
-    A.msg.addEventListener('click',function(){cabRetry()});
+    A.msg.addEventListener('click',function(){cabRetry()});cabDn(A.msg);
     cabCamMk();
     // ---- the needle dials
     A.t=[];A.mt=pro?[prRun(A,D,k,T)]:cabMeters(A,PC,k,L,T);
@@ -229,6 +229,8 @@
     if(old){if(old.__wStop) old.__wStop();else camStop();old.remove()}
     A.src=p;if(p==='off') return;var el=document.createElement('div');el.className='bdw camw cab-cw';A.camE.appendChild(el);
     camBuild(el,{k:'cam',w:1,c:-1,d:-1,hu:2,np:1,nr:1,ct:c.ct,fr:c.fr,q:c.q,src:p==='wifi'?'wifi':undefined,url:A.f.c?c.url:C.cabu||''});A.cam=el;A.cm=$('.cam-msg',el);A.cv=$('.camv',el)}
+  // dn while a finger is on it
+  function cabDn(e){['pointerdown','pointerup','pointercancel','pointerleave'].forEach(function(n,i){e.addEventListener(n,function(){e.classList.toggle('dn',!i)})})}
   function cabRetry(){var A=CAB;if(!A||!A.cam||!(A.lost||A.slow||A.cam.__camErr)) return;feedback('tap');if(A.slow) CAM.starting=null;CAM.no=0;A.slow=false;A.wt=0;A.lost=0;A.pg=null;A.cam.__wOn=0;A.cam.__camErr=0;A.cam.__camStart()}
   function cabLose(A){A.lost=1;if(A.src==='wifi'){A.cam.__wStop();A.cam.__camErr=1;A.cm.hidden=false}}
   // the old phone's picture is one long stream: when the phone goes away the last picture just stays. So its address is asked every 2 s while the picture runs.

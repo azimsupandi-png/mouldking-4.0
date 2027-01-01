@@ -1939,6 +1939,38 @@ async def t_b392_yellow(b):
         check('392 yellow: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     for cab in 'cp': await asyncio.gather(one(cab, 805, 360), one(cab, 360, 805))
 
+async def t_b393_back(b):
+    """"Masukkan transparent return to default switch, sekarang berwarna kuning": on both boards, both ways of the phone, the button that puts the excavator back has no plate of its own, only a white arrow with a dark edge; it keeps its 44 px, answers the finger and still puts the machine back."""
+    for cab, w, h in (('p', 805, 360), ('p', 360, 805), ('c', 805, 360), ('c', 360, 805)):
+        at = ' (%s, %dx%d)' % (cab, w, h); ctx, pg, touch = await opened385(b, w, h, {'force': 1, 'nd': 1, 'fix': 1}, cab=cab); await pg.evaluate("(()=>{var p=__x3.pose();p.b-=8;p.k+=20})()"); x, y = (await pg.evaluate(MID376 + "('.cab-p1')"))[:2]; await touch('touchStart', {1: (x, y)}); await touch('touchMove', {1: (x + 5, y + 30)}, 400); await touch('touchEnd', wait=300); await still385(pg)
+        Q = """()=>{var e=document.querySelector('.cab-rst'),i=e.firstElementChild,s=i.firstElementChild,r=e.getBoundingClientRect(),c=getComputedStyle(i),v=getComputedStyle(s);return {off:e.hidden,at:[r.left+22,r.top+22],size:[r.width,r.height],plate:[c.backgroundColor,c.backgroundImage,c.borderTopColor,getComputedStyle(e).backgroundColor],ink:v.stroke,edge:v.filter,turn:v.transform}}"""
+        r = await pg.evaluate(Q); check('393 no plate, a white arrow with a dark edge, 44 px' + at, not r['off'] and r['size'] == [44, 44] and r['plate'] == ['rgba(0, 0, 0, 0)', 'none', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'] and r['ink'] == 'rgb(255, 255, 255)' and r['edge'].count('drop-shadow(rgb(7, 8, 10)') == 4, r)
+        if r['off']: await ctx.close(); continue
+        await touch('touchStart', {1: r['at']}, 150); d = await pg.evaluate(Q); await touch('touchEnd', wait=2600); q = await pg.evaluate(POSE385)
+        check('393 it lights up and turns under the finger' + at, d['ink'] == 'rgb(240, 176, 24)' and d['turn'] not in ('none', r['turn']), [d['ink'], d['turn']]); check('393 one tap puts the excavator back' + at, not q['btn'] and q['b'] == 0 and q['k'] == 0, q); check('393 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b393_cam(b):
+    """The camera's message on the screen of both boards, whatever it says: no box behind it, white words with a dark edge, whole, inside the screen and clear of the battery, the clock and the hub lamps. One that waits for a tap keeps an outline and 44 px, answers the finger, and a tap starts the camera again."""
+    ASK = "window.__ask={e:sessionStorage.askE||''};navigator.mediaDevices.getUserMedia=()=>new Promise((y,n)=>{__ask.n=(__ask.n||0)+1;if(__ask.e) setTimeout(()=>n(Object.assign(new Error(__ask.e),{name:__ask.e})),30)});"
+    Q = """()=>{var b=document.querySelector('.cab-x'),m=document.querySelector('.cab-msg'),c=getComputedStyle(m),r=m.getBoundingClientRect(),g=document.querySelector('.pr-gls').getBoundingClientRect(),t=document.createRange();t.selectNodeContents(m);var x=t.getBoundingClientRect(),h=[...document.querySelectorAll('.pr-tm text,.pr-hu text,.pr-bt')].map(e=>e.getBoundingClientRect()).filter(q=>q.width&&q.left<x.right&&q.right>x.left&&q.top<x.bottom&&q.bottom>x.top).length;
+      return {st:b.classList.contains('cab-lost')?'lost':b.classList.contains('cab-wait')?'wait':'',tx:m.textContent,bg:[c.backgroundColor,c.backgroundImage],ink:c.color,edge:(c.textShadow.match(/rgb.7, 8, 10./g)||[]).length,line:c.borderTopColor,h:r.height,in:x.left>=g.left+6&&x.right<=g.right-6&&x.top>=g.top+6&&x.bottom<=g.bottom-6&&r.bottom<=g.bottom-4,over:h,at:[r.left+r.width/2,r.top+r.height/2]}}"""
+    async def one(cab, w, h):
+        at = ' (%s, %dx%d)' % (cab, w, h); ctx, pg, touch = await opened376(b, w, h, AZ385, cab=cab, names=NM377, hubs=(0, 1, 2), extra={'cabp': 'phone'}, setup=ASK); await pg.evaluate("document.fonts.ready"); await pg.wait_for_timeout(500); r = await pg.evaluate(Q)
+        ok = lambda r: r['bg'] == ['rgba(0, 0, 0, 0)', 'none'] and r['ink'] == 'rgb(255, 255, 255)' and r['edge'] >= 8 and r['in'] and not r['over']
+        check('393 while the camera starts: white words, no box' + at, r['st'] == 'wait' and 'Starting' in r['tx'] and ok(r) and r['line'] == 'rgba(0, 0, 0, 0)', r)
+        for e, say in (('NotAllowedError', 'not allowed'), ('NotFoundError', 'No camera found'), ('AbortError', 'could not start')):
+            await pg.evaluate("e=>{__ask.e=e}", e)
+            if e == 'NotAllowedError': await pg.evaluate("e=>{sessionStorage.askE=e}", e); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.evaluate("mk6Go('home');var c=document.getElementById('hubConn');c&&c.click();onHubState('ready');mk6Go('drive')"); await pg.evaluate("document.fonts.ready")
+            else: await touch('touchStart', {1: r['at']}); await touch('touchEnd', wait=300)
+            for _ in range(30):
+                r = await pg.evaluate(Q)
+                if r['st'] == 'lost' and say in r['tx']: break
+                await pg.wait_for_timeout(200)
+            check('393 %s: it says what to do, without a box, and looks like a button' % say + at, r['st'] == 'lost' and say in r['tx'] and ok(r) and r['line'] == 'rgb(255, 122, 114)' and r['h'] >= 44, r)
+        n = await pg.evaluate("__ask.n"); await pg.evaluate("__ask.e=''"); await touch('touchStart', {1: r['at']}, 150); d = await pg.evaluate(Q); await touch('touchEnd', wait=500); q = await pg.evaluate(Q)
+        check('393 it lights up under the finger, and the tap starts the camera again' + at, d['ink'] == 'rgb(240, 176, 24)' and q['st'] == 'wait' and await pg.evaluate("__ask.n") > n, [d['ink'], q['st'], n]); check('393 camera message: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    for cab in 'pc': await asyncio.gather(one(cab, 805, 360), one(cab, 360, 805)); await asyncio.gather(one(cab, 690, 310), one(cab, 310, 690))
+
 async def t_b389_hole(b):
     """The front camera looks through the board in full screen: no word, lamp or key of Pro yellow lies under it, whichever corner it is in. A hole is round; a letter on a curve is turned, so there its middle and 4.5 px round it count. HOLE377 has the hole of the owner's OPPO, measured."""
     BOX = "(()=>{var o=[],a=(n,r)=>{if(r.width>0) o.push([n,r.left,r.top,r.right,r.bottom])};document.querySelectorAll('.pr-tm text,.pr-bt,.pr-hu>g>g>*,.pr-tx>text:not(.pr-ms),.pr-tx .pr-ky .pr-kb,.pr-lp,.pr-es,.pr-sl span').forEach(e=>{var c=e.querySelector('textPath'),m;if(!c) return a(e.textContent||e.getAttribute('class'),e.getBoundingClientRect());m=e.getScreenCTM();for(var i=0;i<e.getNumberOfChars();i++){var q=e.getExtentOfChar(i);var x=(q.x+q.width/2)*m.a+m.e,y=(q.y+q.height/2)*m.d+m.f;a(c.textContent+' '+i,new DOMRect(x-4.5,y-4.5,9,9))}});return o})()"
