@@ -12,8 +12,8 @@
     jy:[['jb',0,-1.0237,-1.0237,2.0475,2.0475],['jc0',0,-0.69,-0.69,1.38,1.38],['jc1',0.52,-0.4725,-0.4725,0.945,0.945],['jc2',0.64,-0.42,-0.42,0.84,0.84],['jc3',0.75,-0.375,-0.375,0.75,0.75],['jc4',0.84,-0.2887,-0.2887,0.5775,0.5775],['jc5',0.95,-0.6375,-0.6375,1.275,1.275],['jc6',1.0,-0.3863,-0.3863,0.7725,0.7725]]};
     // build 390 ("Tambah tema dark carbon"): the same board in woven carbon; its lines are yellow since build 391 ("tukar warna Oren kepada warna kuning"). Places, movement and the machine are Pro yellow's own, so the two can't drift apart; only what has another colour is here
     CABS.c=Object.assign({},CABS.p,{nm:'Dark carbon',d:'img/cab-c/',of:'p',own:['body-l','body-p','kd','look'],cls:'cab-ca',
-      col:{bk:'#f3efe6',ac:'#f0b018',hi:'#fff6cf',w:'#f4f3ef',lg:'#f0b018',dk:'#000',ed:'#141415'}})})();
-  // bk words and icons on the body, ac accent, hi its light end, w words on the screen, lg the slash of the logo (white on Pro yellow: the yellow of the sliders is the body's own there), dk the thin edge of the white lines, ed the edge beside the board
+      col:{bk:'#f3efe6',ac:'#f0b018',hi:'#fff6cf',w:'#f4f3ef',lg:'#f0b018',dk:'#000'}})})();
+  // bk words and icons on the body, ac accent, hi its light end, w words on the screen, lg the slash of the logo (white on Pro yellow: the yellow of the sliders is the body's own there), dk the thin edge of the white lines
   // build 392 ("Untuk warna kuning, gunakan warna kuning dari dalam slider"): every yellow of the board is #f0b018, the line of the sliders; the pictures keep only light and shade of it
   var PRY={bk:'#16120c',ac:'#f0b018',hi:'#fff6cf',w:'#f4f3ef',lg:'#fffdf8',dk:'#140d04'},PRC=PRY,PRL=[['READY','#2ee66b'],['WARN','#ffb020'],['ALARM','#ff3b30']];
   // the MK6 mark of the owner's picture ("Guna logo mk6"), drawn afresh
