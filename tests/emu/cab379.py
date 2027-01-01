@@ -19,6 +19,11 @@ def seen():
         r = run("JSON.stringify(window.__cs||[])")
         if r: return json.loads(r)
     return []
+def live(t=16):
+    """waits for the picture as long as the app itself does (15 s, then it says so), and prints how long it took: this Android has no graphics chip and opens its camera in 3 to 12 s"""
+    t0 = time.time(); s = seen()
+    while not any(x[0] == 'live' for x in s) and time.time() - t0 < t: time.sleep(1); s = seen()
+    print('    the picture came after %.0f s' % (time.time() - t0) if any(x[0] == 'live' for x in s) else '    no picture in %d s' % t, flush=True); return s
 def pick(n): run(REC + "document.querySelector('.cab-hot').click();document.querySelectorAll('.cab-pk button')[%d].click();var o=document.querySelector('.cab-pk .cab-ok');o&&o.click();'ok'" % n)
 def look(v): run("mk6Go('medit');document.querySelector('#lookSeg [data-cab=\"%s\"]').click();'ok'" % v); time.sleep(1)
 BOARD = [{'k': 's', 'c': 5, 'w': 1, 'v': True, 'g': [0, 0, 7, 24]}, {'k': 'd', 'c': 0, 'd': 1, 'e': 2, 'f': 3, 'm': 'axis', 'w': 2, 'g': [7, 0, 34, 24]}, {'k': 's', 'c': 4, 'w': 1, 'v': True, 'g': [41, 0, 7, 24]}]
@@ -42,10 +47,10 @@ check('asked again and allowed: the picture of this phone is in the cab', a.star
 # with the permission given: turned back to Model settings the camera is off, sideways it is on again, on both sides
 turn(0); time.sleep(2); r = run("[document.documentElement.dataset.v,document.documentElement.classList.contains('cam-live')].join()"); check('upright on Model settings: no camera behind the page', r == 'medit,false', r)
 for side in (1, 3):
-    run(REC + "'ok'"); turn(side); time.sleep(3); s = seen(); check('turned sideways again (%d): the picture comes by itself' % side, any(x[0] == 'live' for x in s), s); turn(0)
-run("mk6Go('drive');" + REC + "'ok'"); time.sleep(4); s = seen(); check('upright on Drive: the picture too', any(x[0] == 'live' for x in s), s)
+    run(REC + "'ok'"); turn(side); time.sleep(3); s = live(); check('turned sideways again (%d): the picture comes by itself' % side, any(x[0] == 'live' for x in s), s); turn(0)
+run("mk6Go('drive');" + REC + "'ok'"); time.sleep(1); s = live(); check('upright on Drive: the picture too', any(x[0] == 'live' for x in s), s)
 # a restart as he does it: the app is closed with the camera on, opened again, and goes to Drive
-sh('input', 'keyevent', 'HOME'); time.sleep(3); sh('am', 'force-stop', PK); subprocess.run(['adb', 'shell', 'am', 'start', '-W', '-n', PK + '/.MainActivity'], capture_output=True); time.sleep(12); run(REC + "var g=document.getElementById('gSkip');g&&g.click();mk6Go('drive');'ok'"); time.sleep(8); s = seen()
+sh('input', 'keyevent', 'HOME'); time.sleep(3); sh('am', 'force-stop', PK); subprocess.run(['adb', 'shell', 'am', 'start', '-W', '-n', PK + '/.MainActivity'], capture_output=True); time.sleep(12); run(REC + "var g=document.getElementById('gSkip');g&&g.click();mk6Go('drive');'ok'"); time.sleep(1); s = live()
 if not any(x[0] == 'live' for x in s):
     print('   ', run("[document.documentElement.dataset.v,document.hidden,navigator.mediaDevices?1:0,(document.querySelector('.cab-msg')||{}).textContent].join('|')")); print(subprocess.run("adb logcat -d | grep -i 'camera\\|VideoCapture\\|permission' | tail -40", shell=True, capture_output=True, text=True).stdout[-5000:]); print(sh('dumpsys', 'media.camera')[:1800], flush=True); shot('restart')
 check('after a restart: the picture comes by itself', any(x[0] == 'live' for x in s), s); start(False)
