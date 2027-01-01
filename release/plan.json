@@ -23,6 +23,16 @@
    "news": "Dark carbon and Pro yellow: the grip",
    "why": "Only the build number on Settings > Help & about, 393 now 394; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
+  },
+  {
+   "news": "Dark carbon and Pro yellow: the grip",
+   "why": "The board itself: grips, slots, line, shade of the joysticks and calm beside the logo, as on the sketch. Compared with the sketch picture by picture; no tap may differ",
+   "match": "^LOOK \\| cab\\b"
+  },
+  {
+   "news": "Dark carbon and Pro yellow: the grip",
+   "why": "The small picture of the board in the window of Board look",
+   "match": "^LOOK \\| medit > button\\.btn\\[Pro yellow\\]"
   }
  ],
  "retired": [
