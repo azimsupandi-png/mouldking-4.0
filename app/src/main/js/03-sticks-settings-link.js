@@ -1332,18 +1332,24 @@
 
   // ---- Feedback (sound, vibration), toast, safety ----
   var AC=null, toastEl=$('#toast'), toastTimer=0;
-  // build 294: Settings › Sound › App volume (0-100 %, 100 % = the loudness before)
+  // build 294: Settings › Sound › App volume (0-100 %)
   function appVol(){var v=+store.prefs.vol;return isFinite(v)?Math.max(0,Math.min(100,v))/100:1}
-  function beep(freqs,dur){
+  // build 395 (Azim: "sound mcm ada masalah, app volume dah 100%"): until 394 a beep used 7 % of the loudness a phone can play and faded at once, so 100 % was
+  // still hard to hear. A warning (E-Stop, hub lost, warn, idle) now holds its tone at half, the other beeps and the dial's click start at 0.3. Two sounds
+  // at once stay under 1, so nothing crackles. One touch that asks for two beeps (the release of E-Stop) gets one.
+  var SNDW=.5,SNDB=.3,SNDT=-1e9;
+  function sndOn(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    // not only 'suspended': a call or another app can leave it 'interrupted'
+    if(AC.state!=='running'&&AC.resume){var p=AC.resume();if(p&&p.catch) p.catch(function(){})}return AC.currentTime}
+  function beep(freqs,dur,loud){
     var av=appVol();if(!av) return;
+    var nw=performance.now();if(!loud&&nw-SNDT<50) return;SNDT=nw;
     try{
-      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-      if(AC.state==='suspended'&&AC.resume) AC.resume();
-      var t=AC.currentTime;
+      var t=sndOn(),lv=(loud?SNDW:SNDB)*av;
       freqs.forEach(function(f,i){
         var o=AC.createOscillator(),g=AC.createGain(),st=t+i*dur;
         o.type='square';o.frequency.value=f;
-        g.gain.setValueAtTime(0.07*av,st);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
+        g.gain.setValueAtTime(lv,st);if(loud) g.gain.setValueAtTime(lv,st+dur*.7);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
         o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+dur);
       });
     }catch(e){}
@@ -1354,18 +1360,16 @@
   function clickSnd(){
     var av=appVol();if(!av) return;
     try{
-      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-      if(AC.state==='suspended'&&AC.resume) AC.resume();
-      var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+      var t=sndOn(),o=AC.createOscillator(),g=AC.createGain();
       o.type='square';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(700,t+.025);
-      g.gain.setValueAtTime(.06*av,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
+      g.gain.setValueAtTime(SNDB*av,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
       o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.035);
     }catch(e){}
   }
   function feedback(kind){
     var f=FB[kind];if(!f) return;
     if(kind==='warn'||kind==='idle'){var nw=Date.now();if(nw-(FBLAST.w||0)<2500) return;FBLAST.w=nw}
-    if(f[0].length) beep(f[0],f[1]);
+    if(f[0].length) beep(f[0],f[1],kind==='estop'||kind==='lost'||kind==='warn'||kind==='idle');
     if((HAPWARN[kind]?hapW():hapT())&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
   }
   // a toast with Undo for 6 s after something is deleted

@@ -2204,3 +2204,34 @@ async def slide385(b, w, h):
 async def t_bug384_slide1(b): await slide385(b, 360, 805)
 async def t_bug384_slide2(b): await slide385(b, 393, 873)
 async def t_bug384_slide3(b): await slide385(b, 805, 360)
+
+
+# ---- Azim on 394: "Saya rasa sound mcm ada masalah, app volume dah 100%": at 100 % a beep used 7 % of the loudness a phone can play ----
+SND395 = """(function(){var P=OfflineAudioContext.prototype;window.__off=null;window.__rs=0;window.__state='';window.__sec=1.5;P.resume=function(){__rs++;return Promise.resolve()};
+  window.AudioContext=window.webkitAudioContext=function(){var R=new OfflineAudioContext(1,48000*__sec,48000);window.__off=R;var c={destination:R.destination,get currentTime(){return window.__at||0},get state(){return __state||'running'},
+    resume:function(){__rs++;return Promise.resolve()},createGain:function(){return __off.createGain()},createOscillator:function(){return __off.createOscillator()}};window.__ctx=c;return c};
+  // what was played since the last call: the loudest point, the loudest 100 ms (both in dB under full scale) and how long it sounds (ms)
+  window.__heard=async function(){var R=__off;if(!R) return [-120,-120,0];window.__off=new OfflineAudioContext(1,48000*__sec,48000);__ctx.destination=__off.destination;
+    var a=(await R.startRendering()).getChannelData(0),pk=0,e=0,best=0,W=4800,f=-1,l=0;for(var i=0;i<a.length;i++){var v=Math.abs(a[i]);if(v>pk) pk=v;if(v>1e-3){if(f<0) f=i;l=i}e+=a[i]*a[i];if(i>=W) e-=a[i-W]*a[i-W];if(e>best) best=e}
+    var d=x=>x>0?Math.round(200*Math.log10(x))/10:-120;return [d(pk),d(Math.sqrt(best/W)),f<0?0:Math.round((l-f)/48)]}})();"""
+
+
+async def t_bug394_loud(b):
+    """Each sound is started the way a player starts it, and what the app really plays is measured."""
+    ctx, pg, finger = await opened(b, 393, 873); await pg.close(); pg = await ctx.new_page(); pg.errors = []; pg.on('pageerror', lambda e: pg.errors.append(str(e)[:160]))
+    await pg.add_init_script(STUB + SND395 + "localStorage.setItem('mk6guide','1');localStorage.setItem('mk6wnSeen','9999');"); await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    async def heard(js, wait=200):
+        await pg.evaluate("__heard()"); await pg.evaluate("()=>{" + js + "}"); await pg.wait_for_timeout(wait); return await pg.evaluate("__heard()")
+    vol = lambda v: "var a=document.getElementById('sAppVol');a.value=%d;a.dispatchEvent(new Event('input'));a.dispatchEvent(new Event('change'))" % v
+    await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(300)
+    ok = await heard(vol(100)); check('394 App volume 100 %: an ordinary beep starts at a quarter of full or more', -12.5 <= ok[0] <= -6, ok)
+    es = await heard("mk6VolUp()"); check('394 App volume 100 %: E-Stop is as loud as music', -7 <= es[0] <= -1 and es[1] >= -10 and es[2] >= 180, es)
+    re = await heard("document.getElementById('esBanner').click()"); check('394 E-Stop released: one short beep, not two over each other', re[0] <= ok[0] + 1 and 150 <= re[2] <= 220 and re[0] > -13, re)
+    await pg.evaluate("onHubState('ready')"); lo = await heard("onHubState('lost')"); check('394 App volume 100 %: a lost hub is as loud as music', -7 <= lo[0] <= -1 and lo[1] >= -10, lo)
+    wa = await heard("mk6Go('s-vib');document.querySelector('#sVibSeg [data-f=warn]').click()"); check('394 App volume 100 %: a warning is as loud as music', -7 <= wa[0] <= -1 and wa[1] >= -10, wa)
+    half = await heard(vol(50)); check('394 App volume 50 % is half of 100 %', abs(half[0] - (ok[0] - 6)) < .6, [ok, half])
+    off = await heard(vol(0)); check('394 App volume 0 is silent', off[0] == -120, off)
+    await heard(vol(100)); two = await heard("mk6VolUp();onHubState('lost')"); check('394 two warnings at once do not crackle', two[0] <= 0, two)
+    # a phone call or another app can leave the sound of the page "interrupted"; the next beep wakes it up
+    r = await pg.evaluate("()=>new Promise(d=>{__state='interrupted';__rs=0;" + vol(100) + ";setTimeout(()=>{var n=__rs;__state='';d(n)},250)})"); check('394 sound that the phone paused is woken up by the next beep', r >= 1, r)
+    check('394 sounds: no errors', not pg.errors, pg.errors[:3]); await ctx.close()
