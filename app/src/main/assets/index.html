@@ -3224,6 +3224,14 @@ html.dash-l:not(.v2-dbopen) #dashBar > .un-dk:not([hidden]){display:inline-grid!
 .pk-btn:disabled{opacity:.5}.pk-btn:focus-visible{outline:2px solid #ffc400;outline-offset:2px}
 .pk-ov{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:geIn .18s ease-out}
 .pk-sh{position:relative;width:100%;max-width:560px;max-height:72vh;display:flex;flex-direction:column;background:#171a20;border:1px solid #343a43;border-bottom:0;border-radius:24px 24px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 50px rgba(0,0,0,.6)}
+/* build 390: the window of Board look when the board has other controls */
+.pk-ov.ck-ov{align-items:center;padding:16px}.pk-sh.ck-sh{max-width:372px;max-height:94vh;overflow-y:auto;border:1px solid #4a515c;border-top:3px solid #ffc400;border-radius:24px;padding:0 16px 16px;box-shadow:0 24px 60px #000c;animation:ckIn .26s cubic-bezier(.2,1.25,.4,1)}@keyframes ckIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.ck-im{flex:none;margin:0 -16px;border-bottom:1px solid #0009;background:#eeab22}.ck-im img{display:block;width:100%;aspect-ratio:805/360}.pk-sh.ck-sh h3{margin:16px 0 12px;font:700 19px/24px var(--f-body);overflow-wrap:anywhere}
+.ck-sh ul{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}.ck-sh li{flex:1 1 130px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:12px;background:#0b0d11;border:1px solid #2b313c;color:#e8e8ea;font:600 14px/18px var(--f-body)}.ck-sh li svg{flex:none;width:22px;height:22px;fill:none;stroke:#ffc400;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ck-sh p{margin:0 0 16px;color:#a9b1bd;font:500 14px/20px var(--f-body)}.ck-b{display:flex;flex-wrap:wrap;gap:10px}.ck-b button{flex:1 1 120px;min-height:50px;padding:8px 12px;border-radius:16px;border:1px solid #3a414c;background:#1d2229;color:#e8e8ea;font:700 15px/19px var(--f-body);cursor:pointer;transition:transform .12s}.ck-b button:active{transform:scale(.96)}.ck-b .ck-go{flex-grow:1.35;border-color:transparent;background:linear-gradient(180deg,#ffd84a,#ffc400);color:#111}
+.ck-sh .win-x{background:#0b0d11e0;border-color:#ffffff40;color:#fff}
+[data-ui=light] .ck-sh{background:#fff!important;border-color:#c9ced6!important;border-top-color:#ffc400!important}[data-ui=light] .ck-sh h3{color:#14181d!important}[data-ui=light] .ck-sh p{color:#4a5260}[data-ui=light] .ck-sh li{background:#f1f3f6;border-color:#d6dbe3;color:#14181d}[data-ui=light] .ck-sh li svg{stroke:#9a6a00}[data-ui=light] .ck-b .ck-no{background:#e9ecf1;border-color:#9aa3b0;color:#14181d}
+@media (prefers-reduced-motion:reduce){.pk-sh.ck-sh{animation:none}}
 .pk-gr{width:42px;height:5px;border-radius:3px;background:#3a414c;margin:0 auto 12px;flex:none}
 .pk-sh h3{margin:2px 50px 12px 2px;color:#fff;font-size:17px}
 .pk-q{margin:0 0 10px;flex:none}
@@ -3321,7 +3329,7 @@ html.kid body #profNew{display:none!important}
 #nhCal small{max-width:none}
 html.pge-open.pge-open.pge-open .toast{bottom:var(--pge-b,20px);width:max-content;pointer-events:none}
 html.pge-open.pge-open.pge-open .toast.t-has{pointer-events:auto}
-.toast.t-has{display:flex;align-items:center;gap:10px;pointer-events:auto}
+.toast.t-has{display:flex;align-items:center;gap:10px;pointer-events:auto;width:max-content} /* build 390: as wide as its words, not half the screen: the button hung out of the box */
 .toast.t-has[hidden]{display:none}
 .toast .t-ok{flex:none;width:26px;height:26px;border-radius:50%;background:#1D9E75;display:grid;place-items:center}
 .toast .t-ok svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -4355,7 +4363,6 @@ html.cab-on:is(.dash,[data-v=drive]):not(#z#z):not(.pge-open) #toast{bottom:auto
 .pr-es>i{inset:-7% -7% -13%;border-radius:50%;background:radial-gradient(closest-side,#000c 78%,#0000);transition:transform .28s cubic-bezier(.3,1.7,.5,1),opacity .2s}.pr-es>img{transition:transform .28s cubic-bezier(.3,1.9,.5,1),filter .2s}.pr-es:is(.on,.dn)>img{transform:translateY(1.6%) scale(.915);filter:brightness(.80) saturate(1.1);transition:transform .07s ease-in,filter .07s}.pr-es:is(.on,.dn)>i{transform:scale(.90);opacity:.5;transition:transform .07s ease-in,opacity .07s}.pr-es.on:not(.dn)>img{transform:translateY(1.2%) scale(.94);filter:brightness(.92)}
 .cab-pro .cab-rst i{right:13px;bottom:11px;background:#eeb026;border-color:#b87d0c}.cab-pro .cab-rst svg{left:5.5px;top:5.5px;stroke:#16120c}.pr-er{border-radius:50%;opacity:0;box-shadow:0 0 0 2.5px #fffbe0,0 0 5px 4px #ff3a12,0 0 20px 9px #ff4a14cc,inset 0 0 12px 4px #ffe14acc;transition:opacity .25s}.pr-er.dn{opacity:1;transition:opacity .05s}.pr-er.on{opacity:.9;animation:prEr .9s ease-in-out infinite alternate}@keyframes prEr{to{opacity:.25}}.pr-er.st,.pr-er.st.on{animation:none;transition:none}.pr-es.st>:is(img,i){transition:none}
 .pr-ar{overflow:visible;opacity:0;transition:opacity .14s}.pr-ar.on{opacity:1;transition:opacity .06s}.pr-ar *{position:static}.pr-ar path{fill:#ffcf1f;stroke:#ffcf1f;stroke-width:.6;stroke-linecap:round;stroke-linejoin:round}.pr-ag{filter:drop-shadow(0 0 3px #ffb800) drop-shadow(0 0 7px #ffa200)}.pr-ar .pr-ag path{fill:#ffe45c;stroke:#ffe45c}
-.pr-ar .pr-ac path{fill:#fff36b;stroke:#fff36b}.pr-ar .pr-ac{filter:drop-shadow(0 0 1px #6b2f00) drop-shadow(0 0 1.5px #8a4300)}.pr-ar .pr-ac .pr-ag{filter:drop-shadow(0 0 4px #fff9c0) drop-shadow(0 0 6px #ffe000)}
 .pr-ky :is(.pr-kb,.pr-kr,.pr-ic *){transform-box:fill-box;transform-origin:50% 50%}.pr-kb{transition:transform .32s cubic-bezier(.3,2.1,.5,1),filter .2s}.pr-ky.dn .pr-kb{transform:scale(.88);filter:brightness(1.35);transition:transform .06s ease-in,filter .06s}.pr-still .pr-kb{transition:none!important}
 .pr-kr{fill:none;stroke:#fff3c4;stroke-width:2.6;opacity:0}.pr-ky.dn .pr-kr{opacity:.9}.pr-ky.go .pr-kr{animation:prKr .6s ease-out}@keyframes prKr{0%{transform:scale(1);opacity:1}100%{transform:scale(1.42);opacity:0}}
 .pr-ky.go[data-key=lock] .pr-il{animation:prKl .5s ease-out}@keyframes prKl{0%,100%{transform:rotate(0)}20%{transform:rotate(-13deg)}45%{transform:rotate(11deg)}70%{transform:rotate(-6deg)}}
@@ -4364,6 +4371,11 @@ html.cab-on:is(.dash,[data-v=drive]):not(#z#z):not(.pge-open) #toast{bottom:auto
 .pr-ky.go[data-key=prog] .pr-il>*{animation:prKg .36s ease-out both}@keyframes prKg{0%{transform:scale(1)}40%{transform:scale(.3)}75%{transform:scale(1.2)}100%{transform:scale(1)}}.pr-ky.go[data-key=prog] .pr-il>:nth-child(2){animation-delay:.07s}.pr-ky.go[data-key=prog] .pr-il>:nth-child(4){animation-delay:.14s}.pr-ky.go[data-key=prog] .pr-il>:nth-child(3){animation-delay:.21s}
 .pr-ky.go[data-key=more] .pr-il>*{animation:prKm .38s ease-out both}@keyframes prKm{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}75%{transform:translateY(1.500px)}}.pr-ky.go[data-key=more] .pr-il>:nth-child(2){animation-delay:.09s}.pr-ky.go[data-key=more] .pr-il>:nth-child(3){animation-delay:.18s}
 .pr-lp{border-radius:9px;background:var(--c);opacity:.42}.pr-lp.on{opacity:1;box-shadow:0 0 6px 2px color-mix(in srgb,var(--c) 70%,transparent)}
+/* build 390: amber on yellow paint told nothing. A lit WARN is a white-hot lamp in an orange rim, and its black housing stays black */
+.pr-lp[data-l="WARN"].on{background:radial-gradient(60% 90% at 50% 50%,#fff 35%,#ffe27a 62%,#ff7a00);box-shadow:0 0 0 2px #15100a,0 0 7px 4px rgba(255,80,0,.85)}
+/* build 390: Dark carbon, Pro yellow's board in woven carbon: only the colours that differ */
+.cab-ca .pr-ar path{fill:#ff9a3c;stroke:#ff9a3c}.cab-ca .pr-ar .pr-ag path{fill:#ffb15e;stroke:#ffb15e}.cab-ca .pr-ag{filter:drop-shadow(0 0 3px #ff7a10) drop-shadow(0 0 7px #ff6a00)}.cab-ca .pr-sl i{color:#ff9a3c}.cab-ca .pr-kr{stroke:#ffb877}
+.cab-ca .pr-ky.on[data-key=lock] .pr-ic,.cab-ca.cab-wait .pr-ky[data-key=cam] .pr-ic,.cab-ca .cab-wait .pr-ky[data-key=cam] .pr-ic{stroke:#ff9a3c}.cab-ca .pr-ky.on[data-key=lock] .pr-on{fill:#ff9a3c2e;stroke:#ff9a3c}.cab-ca .cab-rst i{background:#1b1b1d;border-color:#ff8a24}.cab-ca .cab-rst svg{stroke:#f3efe6}
 .pr-pc{opacity:0;transition:opacity .16s}.pr-pc.on{opacity:1}:is(.pr-pc,.pr-in) text{paint-order:stroke;stroke:#07080a;stroke-width:3px;stroke-linejoin:round;letter-spacing:0}
 .pr-sl{font-family:"Barlow Condensed",var(--f-body);font-weight:600;line-height:1.1;letter-spacing:.02em;color:#f4f3ef;overflow:hidden}.pr-sl span{inset:0;display:flex;align-items:center;justify-content:center;gap:.32em;white-space:nowrap}.pr-sl :is(i,u){position:static;text-decoration:none}.pr-sl i{font:700 .84em/1.32 var(--f-body);color:#f5bb2c;background:#07090c;border-radius:.28em;padding:0 .34em;letter-spacing:0;flex:none}
 html.cab-pro.cab-on:is(.dash,[data-v=drive]) #v2Pill#v2Pill{opacity:0!important}
@@ -4768,7 +4780,7 @@ html[data-ui=light] .p4{--trk:#CBD2DA}
       <button class="btn" id="limP2" type="button" aria-pressed="false"><span>Sport</span><small id="limV2"></small></button>
     </div>
     <div class="seglbl" id="lookLbl">Board look</div>
-    <div class="seg" id="lookSeg" role="group" aria-label="Board look"><button class="btn" type="button" data-cab="" aria-pressed="true"><span>Cards</span></button><button class="btn" type="button" data-cab="p" aria-pressed="false"><span>Pro yellow</span></button></div>
+    <div class="seg" id="lookSeg" role="group" aria-label="Board look"><button class="btn" type="button" data-cab="" aria-pressed="true"><span>Cards</span></button><button class="btn" type="button" data-cab="p" aria-pressed="false"><span>Pro yellow</span></button><button class="btn" type="button" data-cab="c" aria-pressed="false"><span>Dark carbon</span></button></div>
     <p class="note" id="lookNote" hidden></p>
     <div class="v2-ssbox" id="ssBox">
       <button class="v2-li v2-sw" type="button" id="ssOn" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.07 11.483 2.341 9.412" /><path d="M12 22v-8" /><path d="m13.933 11.483 7.728-2.071" /><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="2" /></svg><span>Steering eases at speed</span><i class="tg" aria-hidden="true"></i></button>

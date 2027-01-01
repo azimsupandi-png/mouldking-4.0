@@ -1,285 +1,85 @@
 {
- "build": 389,
+ "build": 390,
  "items": [
   {
-   "news": "Pro yellow has a new look",
-   "yes": "Jan 1, on three boards shown to him, asked which one to build as 389: \"Riak\""
+   "news": "Model settings, Board look: the message",
+   "yes": "Jan 1, with a photo of it: \"Photo1, cantikkan popup window\"",
+   "bug": "389-popup"
   },
   {
-   "news": "Pro yellow: no black background behind the keys",
-   "yes": "Jan 1, on the board he picked: \"Buang background dibelakang button & panel notifikasi. Tukar tulisan kepada warna hitam.\""
+   "news": "Pro yellow: the two curved arrows",
+   "yes": "Jan 1, with a marked photo of 389: \"anak panah dalam bulatan merah tidak boleh berubah warna, default putih. Buat untuk ke dua2 joystick\". Later, with the two short white lines above each joystick marked: \"Item dalam bulatan merah, buat seperti anak panah lengkung\""
   },
   {
-   "news": "Pro yellow: the grip of a slider is one rigid piece",
-   "yes": "Jan 1: \"butang slider adalah jenis pegun yg hanya boleh diseret. Ia tidak bekerja seperti joystick yg ada leher.\"; \"Kembalikan line kuning di dalam line seretan slider, tiada glowing\"; \"Butang slider warna hitam matte, line kuning di tengah butang\""
+   "news": "Pro yellow: WARN is lit",
+   "yes": "Jan 1, asked whether WARN should light while the app reconnects: \"Ya, nyalakan WARN\""
   },
   {
-   "news": "Pro yellow: the sliders are shorter",
-   "yes": "Jan 1: \"Pendekkan slider sedikit supaya duduk dalam panel\", \"Pendekkan juga slider di potrait\", and on the board he picked: \"Pendekkan slider sedikit lagi\""
+   "news": "Dark carbon: one more look",
+   "yes": "Jan 1: \"Tambah tema dark carbon\"; on its pictures: \"Malapkan dark carbon & terbitkan\""
   },
   {
-   "news": "Pro yellow: the five keys are matte black",
-   "yes": "Jan 1: \"Tukar 5 butang menu warna hitam matte, icon warna putih.\""
-  },
-  {
-   "news": "Pro yellow: E-Stop has a black and yellow striped ring",
-   "yes": "Jan 1: \"Sesuai kan kombinasi warna emergency stop\""
-  },
-  {
-   "news": "Pro yellow: the logo on the excavator",
-   "yes": "Jan 1: \"Tukar logo pada excavator\""
-  },
-  {
-   "news": "The Yellow cab board look is taken out",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\""
-  },
-  {
-   "news": "Pro yellow: with the phone upright and a 3D look on E-Stop",
-   "yes": "A fix, not asked for by him: Claude found it while the tests were moved to Pro yellow. His standing words, Dec 28: \"setiap build mesti menambah kualiti, bukan mengurangkannya\"",
-   "bug": "386-estop3d"
-  },
-  {
-   "news": "Pro yellow, sideways and upright: the battery",
-   "yes": "Jan 1, with a marked picture of the board: \"1. Pindah notification ke dalam screen sebelah atas. 2. Dua slider disusun di sebelah atas kanan 3. Emergency stop pindah ke sebelah atas kiri. 4. Ready, warn, alarm disusun menegak di sebelah emergency stop 5. Logo pindah ke bawah butang camera.\"; and then \"Kecilkan slider / Status panel transparent dimasukkan ke dalam screen, ratakan lengkung\"; upright too: \"Buat perubahan juga pada screen potrait\"; on the picture of both, asked whether to publish 389: \"Terbitkan 389\""
+   "news": "Pro yellow, upright: the ripples",
+   "yes": "Jan 1, asked whether to add two finishes first, calmer ripples between the joysticks upright and a thin dark edge on the white arrows: \"Tambah dua itu dahulu\""
   }
  ],
  "looks": [
   {
-   "news": "Pro yellow has a new look",
-   "why": "Only the build number on Settings > Help & about, 388 now 389; a larger difference still counts",
+   "news": "Pro yellow: the two curved arrows",
+   "why": "Only the build number on Settings > Help & about, 389 now 390; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   },
   {
-   "news": "Pro yellow, sideways and upright: the battery",
-   "why": "The board in Pro yellow (the page cab of the comparison): its base, its layout and its words are new, as on the pictures he said yes to. The card board, the page estop, has no allowance",
+   "news": "Pro yellow: the two curved arrows",
+   "why": "The look of the board itself, both ways of the phone: dark edge on the white lines and arrows, calmer ripples upright, WARN lit and brighter. Looked at on the side-by-side pictures; no tap may differ",
    "match": "^LOOK \\| cab\\b"
   },
   {
-   "news": "Pro yellow, sideways and upright: the battery",
-   "why": "The same board, as a finger finds it: the sliders, E-Stop, the keys and the hub button stand where the pictures show them",
-   "match": "^TAP \\| cab\\b"
-  },
-  {
-   "news": "The Yellow cab board look is taken out",
-   "why": "Model settings > Board look has two buttons, Cards and Pro yellow, and no longer three, so they are wider; nothing else on the page may differ",
+   "news": "Dark carbon: one more look",
+   "why": "Model settings, Board look: a third button, so the three share the row",
    "match": "^LOOK \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| \\d{2,4} px differ"
   },
   {
-   "news": "The Yellow cab board look is taken out",
-   "why": "The same two buttons, as a finger finds them",
-   "match": "^TAP \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| (button\\.btn\\[(Yellow cab|Pro yellow|Cards)\\]|nothing) now (button\\.btn\\[(Cards|Pro yellow)\\]|nothing), \\d+ places"
+   "news": "Dark carbon: one more look",
+   "why": "The same three buttons under the finger",
+   "match": "^TAP \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| (button\\.btn\\[(Pro yellow|Cards)\\]|nothing) now (button\\.btn\\[(Cards|Pro yellow|Dark carbon)\\]|nothing), \\d+ places"
   },
   {
-   "news": "The Yellow cab board look is taken out",
-   "why": "The list of buttons of Model settings is one shorter: Yellow cab is gone",
-   "match": "^PARTS \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| different buttons: \\[\\[\\d+, 'button\\.btn\\[(Yellow cab|Pro yellow)\\]'\\]\\]"
+   "news": "Dark carbon: one more look",
+   "why": "The third button itself",
+   "match": "^PARTS \\| (medit|m-ch > #subBack\\[Back\\])[^|]* \\| different buttons: \\[\\[\\d+, 'button\\.btn\\[Dark carbon\\]'\\]\\]"
+  },
+  {
+   "news": "Model settings, Board look: the message",
+   "why": "A tap on Pro yellow with other controls on the board opened a narrow message and opens a window now; t_b390_ask checks the window",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| medit > button\\.btn\\[Pro yellow\\]"
   }
  ],
  "retired": [
   {
-   "match": "^test t_b388_slider$",
-   "yes": "Jan 1: \"butang slider adalah jenis pegun yg hanya boleh diseret. Ia tidak bekerja seperti joystick yg ada leher.\"",
-   "why": "The test of 388 asks for a lever that leans in a boot. Its place is taken by t_b389_slider: one rigid grip, the whole way, back to the middle"
-  },
-  {
-   "match": "^test t_b388_glow$",
-   "yes": "Jan 1: \"Kembalikan line kuning di dalam line seretan slider, tiada glowing\"",
-   "why": "The test of 388 asks for a slot with no yellow at all. Its place is taken by t_b389_line: one flat line, and still no light beside it"
-  },
-  {
-   "match": "^test t_b388_logo$",
-   "yes": "Jan 1: \"Tukar logo pada excavator\"",
-   "why": "The test of 388 asks for light grey letters. Its place is taken by t_b389_logo: black letters on a white plate, every other check as it was"
-  },
-  {
-   "match": "^test t_b386_even$",
-   "yes": "Jan 1: \"Pendekkan slider sedikit lagi\"",
-   "why": "Every check stays. Only the finger and the grip are compared in px and no longer in hundredths, because on a shorter way each px is worth more; a check that the whole power backwards is reached is new"
-  },
-  {
-   "match": "^test t_b376_cab$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "Tests only the yellow cab: its drawing, its printed names or its dial. The look is taken out, and t_b389_gone checks that a model with it opens in Pro yellow with every control kept"
-  },
-  {
-   "match": "^test t_b376_cab2$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "Tests only the yellow cab: its drawing, its printed names or its dial. The look is taken out, and t_b389_gone checks that a model with it opens in Pro yellow with every control kept"
-  },
-  {
-   "match": "^test t_b376_cab3$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "Tests only the yellow cab: its drawing, its printed names or its dial. The look is taken out, and t_b389_gone checks that a model with it opens in Pro yellow with every control kept"
-  },
-  {
-   "match": "^test t_b376_names$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "Tests only the yellow cab: its drawing, its printed names or its dial. The look is taken out, and t_b389_gone checks that a model with it opens in Pro yellow with every control kept"
-  },
-  {
-   "match": "^test t_b379_meter$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "Tests only the yellow cab: its drawing, its printed names or its dial. The look is taken out, and t_b389_gone checks that a model with it opens in Pro yellow with every control kept"
-  },
-  {
-   "match": "^test t_b376_stop$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b376_pick$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_bug377_lock$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_bug377_parts$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_bug377_dials$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b378_cab$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_bug379_ways$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_bug379_cam$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_bug384_cab3d$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_bug384_cab3dup$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_bug384_car$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b385_rings$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b385_link$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b385_exc$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b385_exc_up$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b385_exc_nar$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b385_exc_draw$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b388_stop$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b388_loose$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b386_pick$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b386_exc$",
-   "yes": "Jan 1, with a picture of the board in the old look: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form needs the yellow cab: its board, its machine or its button. The test stays, with the same checks, on Pro yellow, where the sliders lie"
-  },
-  {
-   "match": "^test t_b386_logo$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
-  },
-  {
-   "match": "^test t_b386_pro$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
-  },
-  {
-   "match": "^test t_b386_pro2$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
-  },
-  {
-   "match": "^test t_b386_pro3$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
-  },
-  {
-   "match": "^test t_b386_pro4$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
+   "match": "^test t_b388_arrows$",
+   "yes": "Jan 1, with a marked photo of 389: \"anak panah dalam bulatan merah tidak boleh berubah warna, default putih. Buat untuk ke dua2 joystick\"",
+   "why": "The old form asks that all six arrows of a stick turn yellow. The new one asks it of the four on the plate, and that the two curved ones never change, measured on the picture"
   },
   {
    "match": "^test t_b386_words$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
+   "yes": "Jan 1, asked whether WARN should light while the app reconnects: \"Ya, nyalakan WARN\"",
+   "why": "The old form asks that no lamp is lit while the app reconnects. The new one asks for WARN alone; every other check is the same"
   },
   {
-   "match": "^test t_bug379_turn$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
+   "match": "^test t_b376_pick$",
+   "yes": "Jan 1, with a photo of it: \"Photo1, cantikkan popup window\"",
+   "why": "The old form looks for the button in the message that is now a window. The new one presses the same button there, with every other check the same"
   },
   {
-   "match": "^test t_bug384_slide1$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
+   "match": "^test t_b386_pick$",
+   "yes": "Jan 1: \"Tambah tema dark carbon\"",
+   "why": "The old form asks for two looks in Model settings. The new one asks for three, with every other check the same"
   },
   {
-   "match": "^test t_bug384_slide2$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
-  },
-  {
-   "match": "^test t_bug384_slide3$",
-   "yes": "Jan 1, on the layout of Pro yellow: \"Dua slider disusun di sebelah atas kanan\", \"Kecilkan slider. Status panel transparent dimasukkan ke dalam screen\", \"Buat perubahan juga pada screen potrait\"; on its picture: \"Terbitkan 389\"",
-   "why": "The old form pushes the sliders up and down, or looks for a part where it stood before. The test stays with its checks; the places and the way of the slider are the new ones, and t_b389_hole and t_b386_even measure them"
-  },
-  {
-   "match": "^test t_b229$",
-   "yes": "Jan 1, asked about three things at once, one of them to set the old version of this test aside because of its wrong date: \"Buang yellow cab & terbitkan 389\"",
-   "why": "The old form expects the day as 2027-01-01, the app writes 2027-1-1 as it always did: it can only pass from October on, on two-digit days. Only the expected date is mended"
+   "match": "^test t_b389_gone$",
+   "yes": "Jan 1: \"Tambah tema dark carbon\"",
+   "why": "The old form asks that Model settings has only Cards and Pro yellow. The new one allows Dark carbon beside them, with every other check the same"
   }
  ],
  "not_checked": [
@@ -304,7 +104,6 @@
   "Slider mendatar Pro yellow (gerakan kira-kira 18 mm melintang, 22 mm potret) dengan ibu jari dan motor sebenar",
   "Tulisan putih di dalam skrin Pro yellow di atas gambar kamera sebenar yang cerah",
   "Lubang kamera OPPO sebenar di tepi bateri dan lampu hub",
-  "Semasa app menyambung semula ke hub, tiada satu pun lampu READY, WARN atau ALARM menyala, sama seperti sejak 386; belum diubah",
   "Kod lukisan kabin kuning yang dibuang: sebahagiannya masih ada dalam app tetapi tidak digunakan"
  ]
 }

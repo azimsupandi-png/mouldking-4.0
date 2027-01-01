@@ -1015,7 +1015,7 @@ try{
     if(Array.isArray(d.ch)) for(var pk=0;pk<NMAX;pk++) if(d.ch[pk]&&d.ch[pk].kind==='light'&&PF_OK.indexOf(d.pf[pk])>=0&&d.pf[pk]!=='lt') d.ch[pk].kind='slider';
     d.layout='board';
     // build 376: the look of the board ('' = cards), the picture on its screen and the address of its WiFi camera
-    if(c.cab==='y'||c.cab==='p') d.cab='p'; // build 389: a model that wore the yellow cab wears Pro yellow
+    if(c.cab==='y'||c.cab==='p') d.cab='p';else if(c.cab==='c') d.cab='c'; // build 389: a model that wore the yellow cab wears Pro yellow
     if(c.cabp==='off'||c.cabp==='phone'||c.cabp==='wifi') d.cabp=c.cabp;if(typeof c.cabu==='string'&&c.cabu.trim()) d.cabu=c.cabu.trim().slice(0,200);
     // old 'Speed' setting (x0.4 / x0.7) multiplied the power limit; fold it in once and drop it
     if(c.speed==='slow'||c.speed==='normal') d.limit=Math.max(10,Math.round(d.limit*(c.speed==='slow'?0.4:0.7)));

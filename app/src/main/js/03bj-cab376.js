@@ -4,6 +4,8 @@
      To add a look: its pictures in img/, a row in CABS with the place of everything sideways and upright (design units), and a button in Model settings. */
   var CABS={}; // the looks, each in its own file; build 389 took the yellow cab away (Azim: "Buang yellow cab")
   var CAB=null,CABPC=['#ff6b62','#2fd39a','#55b7ff','#ffc81f','#b68cff','#ff9550'];
+  // a picture of a look. A look that is another's in other colours (of) has only the pictures in own, the rest are the other's
+  function cabImg(K,n){return (K.of&&K.own.indexOf(n)<0?CABS[K.of].d:K.d)+n+'.webp'}
   function cabId(){return CABS[C.cab]?C.cab:''}
   // what the board gives the look: two sliders and two sticks from left to right, an E-Stop and a camera if there are, and nothing else
   function cabFit(){var s=[],p=[],e=null,c=null,bad=false,at=function(o){var g=o[DG.k]||o.g||[0,0,0,0];return g[0]+g[2]/2};
@@ -25,7 +27,7 @@
   // called at the end of every drawing of the board
   function cabSync(){var m=cabWant(),f=m&&cabFit();cabOff();if(f) try{cabMk(m,f)}catch(e){cabOff();mk6Err('Cab look',e)}cabSetPaint()}
   function cabOff(){if(!CAB) return;var A=CAB;CAB=null;cancelAnimationFrame(A.raf);clearTimeout(A.tm);clearInterval(A.iv);if(A.ro) A.ro.disconnect();A.box.remove();A.st.remove();A.sp.remove();[A.mnu,A.pick,A.hot,A.es].forEach(function(x){if(x) x.remove()});
-    document.documentElement.classList.remove('cab-on','cab-l','cab-u','cab-pro')}
+    document.documentElement.classList.remove('cab-on','cab-l','cab-u','cab-pro','cab-ca')}
   function cabHeld(){return BD_PADS.some(function(p){return p.jp.isConnected&&p.busy()})||bdW.some(function(w){return w.drag})}
   // build 384 (Azim's video of 380): a joystick or E-Stop with a 3D look keeps its touch area inside its picture, which the cab hides; the area then lay
   // somewhere else, away from the drawn stick. In the cab the look of the cab counts, so the area comes out of the picture. The next drawing of the board puts it back
@@ -69,13 +71,13 @@
     return o+'<g transform="translate('+ax[0]+' '+ax[1]+') scale('+ax[2]+')"><path class="cab-a" d="M0 -6L6.2 5.2H-6.2z" fill="#ffc81f"/></g>'}
   function cabMk(mode,f){
     var K=CABS[cabId()],D=K[mode],land=mode==='land',d=document,g=bdGrid,html=d.documentElement,A={mode:mode,f:f,K:K,D:D};CAB=A;
-    A.w=innerWidth;A.h=innerHeight;var nav=$('#tabbar');html.classList.add('cab-on',land?'cab-l':'cab-u');var pro=!!K.pro;if(pro) html.classList.add('cab-pro');
+    A.w=innerWidth;A.h=innerHeight;var nav=$('#tabbar');html.classList.add('cab-on',land?'cab-l':'cab-u');var pro=!!K.pro;if(pro) html.classList.add('cab-pro');html.classList.toggle('cab-ca',K.cls==='cab-ca');
     var nh=!land&&nav?nav.getBoundingClientRect().height||68:0,k=A.k=land?Math.min(Math.max(A.w/D.W,A.h/D.H),A.w/(D.W-2*D.sx)):Math.min(A.w/D.W,(A.h-nh)/(pro?D.H:705));
     var dx=(A.w-D.W*k)/2,dy=A.dy=land?(A.h-D.H*k)/2:pro?A.h-nh-D.H*k:0,H=land?A.h:pro?A.h-nh:D.H*k,vb=Math.min(D.H,land?D.H:(A.h-nh)/k); // vb: the lowest design unit in view upright
     var L=function(v){return Math.round((v*k+dx)*100)/100},T=function(v){return Math.round((v*k+dy)*100)/100},qk=D.q*k,kk=Math.max(k,.9);
     var bx=function(x,y,w,h){return 'left:'+Math.round(x*100)/100+'px;top:'+Math.round(y*100)/100+'px;width:'+Math.round(w*100)/100+'px;height:'+Math.round(h*100)/100+'px'};
-    var im=function(n,x,y,w,h,c){return '<img alt="" draggable="false" class="'+(c||'')+'" src="'+K.d+n+'.webp" style="'+bx(x,y,w,h)+'">'};
-    var box=A.box=d.createElement('div');box.className='cab-x cab-off';if(pro) box.style.background='#eaa812';box.setAttribute('aria-hidden','true');
+    var im=function(n,x,y,w,h,c){return '<img alt="" draggable="false" class="'+(c||'')+'" src="'+cabImg(K,n)+'" style="'+bx(x,y,w,h)+'">'};
+    var box=A.box=d.createElement('div');box.className='cab-x cab-off';if(pro) box.style.background=K.col?K.col.ed:'#eaa812';box.setAttribute('aria-hidden','true');
     // ---- the sticks: a ring of light, the folds of the boot that follow a little, and the head. At rest the head stands in the middle of its base
     var FO=[[224,0],[200,.10],[174,.26],[150,.46],[128,.66],[110,.86]];
     var stick=function(i,c){var x=L(c[0]),y=T(c[1]),hh=104*qk,s='<div class="cab-led" style="'+bx(x-130*qk,y-110*qk,260*qk,220*qk)+'"><div class="cab-lx" style="'+bx(0,-20*qk,260*qk,260*qk)+'"><svg class="cab-g'+i+'" viewBox="-130 -130 260 260"><circle r="92" class="cab-l1"/><circle r="92" class="cab-l2"/></svg></div></div><div class="cab-wel" style="'+bx(x-92*qk,y-75*qk,184*qk,150*qk)+'">';
@@ -274,8 +276,13 @@
   // ---- the choice: Model settings > Board look. Cards stay as they are until the person picks another look ----
   function cabSetPaint(){var s=$('#lookSeg');if(!s) return;var v=cabId();[].forEach.call(s.querySelectorAll('button'),function(b){var on=(b.getAttribute('data-cab')||'')===v;if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))});
     var n=$('#lookNote'),t=!v?'':cabFit()?'Drive shows '+CABS[v].nm+'. Edit board shows the cards.':'This board shows its cards: '+CABS[v].nm+' needs two upright sliders and two joysticks, and nothing else but E-Stop and Camera.';if(n&&n.textContent!==t) n.textContent=t;if(n&&n.hidden!==!t) n.hidden=!t}
-  function cabSet(v){if(v===cabId()) return;if(v&&!cabFit()){
-      var nm=CABS[v].nm;toast(nm+' needs the Excavator controls: two upright sliders and two joysticks.',9000,function(){dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and '+nm+' are on Drive. Back in Edit board brings the old board back.',5000)},1);var u=toastEl&&toastEl.querySelector('.t-undo');if(u) u.textContent='Use Excavator';return}
+  // build 390 ("cantikkan popup window"): a board without the right controls. Until 389 this was a narrow message with its button outside it, gone after 9 s. Now a window with a picture of the look; it waits for the answer
+  function cabAsk(v){var K=CABS[v],nm=K.nm,ov=nwEl('div','pk-ov ck-ov'),close=function(){ov.remove()};feedback('tap');
+    ov.innerHTML='<div class="pk-sh ck-sh" role="dialog" aria-modal="true" aria-labelledby="ckT"><div class="ck-im"><img src="'+K.d+'look.webp" alt=""></div><h3 id="ckT">'+nm+' needs the Excavator controls</h3><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h7M16 8h5M3 16h3M12 16h9"/><rect x="10" y="5" width="6" height="6" rx="2"/><rect x="6" y="13" width="6" height="6" rx="2"/></svg>Two sliders</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/></svg>Two joysticks</li></ul><p>They take the place of the controls on Drive. Back in Edit board brings your old board back.</p></div>';
+    var sh=ov.firstChild,b=nwEl('div','ck-b'),bt=function(c,t,f){var e=nwEl('button',c);e.type='button';e.textContent=t;e.addEventListener('click',f);b.appendChild(e)};
+    bt('ck-no','Not now',function(){feedback('tap');close()});bt('ck-go','Use Excavator',function(){close();feedback('ok');dtplApply(DTPL.exc,'Excavator');C.cab=v;save();syncBoard();toast('Excavator controls and '+nm+' are on Drive.',3500)});
+    sh.appendChild(b);ov.addEventListener('click',function(e){if(e.target===ov) close()});document.body.appendChild(ov);winX(sh,close);winOpen(ov,close)}
+  function cabSet(v){if(v===cabId()) return;if(v&&!cabFit()){cabAsk(v);return}
     if(X3S.off==='slow') delete X3S.off; // the other machine gets its own try
     if(v) C.cab=v;else delete C.cab;save();syncBoard();feedback('ok')}
   (function(){var s=$('#lookSeg');if(s) s.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b) cabSet(b.getAttribute('data-cab')||'')})})();
