@@ -1,47 +1,43 @@
 {
- "build": 391,
+ "build": 392,
  "items": [
   {
-   "news": "Dark carbon: every orange line",
-   "yes": "Jan 1, after trying 390: \"Tema dark carbon, tukar warna Oren kepada warna kuning\"; on its pictures: \"Tema carbon, buatkan line kuning lebih terang pada gelang joystick & gelang pushbutton. Terbitkan 391\""
+   "news": "Dark carbon and Pro yellow: one yellow",
+   "yes": "Jan 1, with two phone pictures of 391: \"Semak semula penggunaan warna kuning yg pelbagai jenis. Untuk warna kuning, gunakan warna kuning dari dalam slider. Pastikan quality FHD.\"; on the pictures of 392, asked whether to make the slash of the logo on Pro yellow white and then publish: \"Ya Dan terbitkan 392\"",
+   "bug": "391-yellows"
   },
   {
-   "news": "Dark carbon: the ring round a joystick",
-   "yes": "Jan 1, with both places marked on a picture of Dark carbon: \"Line screen nampak bertindih\"",
-   "bug": "390-ring"
+   "news": "Dark carbon and Pro yellow: the pictures",
+   "yes": "Jan 1: \"Semak semula penggunaan warna kuning yg pelbagai jenis. Untuk warna kuning, gunakan warna kuning dari dalam slider. Pastikan quality FHD.\""
   },
   {
-   "news": "Pro yellow: the white shine",
-   "yes": "Jan 1: \"Kurangkan sedikit glow yellow pro\""
+   "news": "Dark carbon and Pro yellow, upright",
+   "yes": "Jan 1, both places circled in red on the phone picture sent with: \"Semak semula penggunaan warna kuning yg pelbagai jenis. Untuk warna kuning, gunakan warna kuning dari dalam slider. Pastikan quality FHD.\"",
+   "bug": "391-frame"
   }
  ],
  "looks": [
   {
-   "news": "Pro yellow: the white shine",
-   "why": "Only the build number on Settings > Help & about, 390 now 391; a larger difference still counts",
+   "news": "Dark carbon and Pro yellow: one yellow",
+   "why": "Only the build number on Settings > Help & about, 391 now 392; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   },
   {
-   "news": "Pro yellow: the white shine",
-   "why": "The softer shine on the body, both ways of the phone. Looked at on the side-by-side pictures; no tap may differ",
+   "news": "Dark carbon and Pro yellow: the pictures",
+   "why": "The board drawn again: one yellow, sharper pictures, the screen 9 units shorter upright. Looked at on the side-by-side pictures; no tap may differ",
    "match": "^LOOK \\| cab\\b"
   },
   {
-   "news": "Pro yellow: the white shine",
-   "why": "The small picture of the board in the window of Board look, with the softer shine",
+   "news": "Dark carbon and Pro yellow: the pictures",
+   "why": "The small picture of the board in the window of Board look",
    "match": "^LOOK \\| medit > button\\.btn\\[Pro yellow\\]"
   }
  ],
  "retired": [
   {
    "match": "^test t_b390_carbon$",
-   "yes": "Jan 1, after trying 390: \"Tema dark carbon, tukar warna Oren kepada warna kuning\"",
-   "why": "The old form asks that the arrows of the plate light up orange. The new one asks for the yellow of Pro yellow, and every other check is the same"
-  },
-  {
-   "match": "^news 390 Pro yellow: WARN is lit",
-   "yes": "Jan 1, asked whether to publish 391 with the wording of WARN corrected, since it is not true for a 6.0 hub: \"Terbitkan 391\"",
-   "why": "The line promised the lamp for every hub. It is true for LEGO and Mi hubs only and says so now; the lamp itself works as in 390"
+   "yes": "Jan 1: \"Semak semula penggunaan warna kuning yg pelbagai jenis. Untuk warna kuning, gunakan warna kuning dari dalam slider. Pastikan quality FHD.\"",
+   "why": "The old form asks for a brighter yellow in the arrows of the plate. The new one asks for the yellow of the sliders, and every other check is the same"
   }
  ],
  "not_checked": [

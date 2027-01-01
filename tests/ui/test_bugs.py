@@ -1870,7 +1870,7 @@ async def t_b390_carbon(b):
             f = tuple(int(float(v)) for v in f[f.index('(') + 1:f.index(')')].split(',')[:3]); p = sorted(im.crop([int(v * z) for v in q]).getdata(), key=lum); g = p[int(len(p) * .8)]; k = (lum(f) + .05) / (lum(g) + .05)
             if min(f) < 200 or k < 4.5: bad.append([t, f, g, round(k, 1)])
         check('390 carbon: every word is light and easy to read, the paint behind it too dark to hide it' + at, len(T) >= 10 and not bad, bad or len(T))
-        P = (await pg.evaluate(MID376 + "('.cab-p0')"))[:2]; await touch('touchStart', {1: P}); await touch('touchMove', {1: (P[0], P[1] - 40)}, 350); o = await pg.evaluate(OUT376); a = await pg.evaluate("getComputedStyle(document.querySelector('.pr-ar.on path')).fill"); await touch('touchEnd', wait=250); check('390 carbon: it drives, and the arrows of the plate light up yellow' + at, o[0] > 5 and o[1] > 5 and a == 'rgb(255, 228, 92)', [o, a])
+        P = (await pg.evaluate(MID376 + "('.cab-p0')"))[:2]; await touch('touchStart', {1: P}); await touch('touchMove', {1: (P[0], P[1] - 40)}, 350); o = await pg.evaluate(OUT376); a = await pg.evaluate("getComputedStyle(document.querySelector('.pr-ar.on path')).fill"); await touch('touchEnd', wait=250); check('390 carbon: it drives, and the arrows of the plate light up yellow' + at, o[0] > 5 and o[1] > 5 and a == 'rgb(240, 176, 24)', [o, a])
         await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); check('390 carbon: it stays after a restart' + at, await pg.evaluate("__t.C.cab==='c'&&document.documentElement.classList.contains('cab-ca')"))
         cfg = await pg.evaluate("JSON.parse(JSON.stringify(__t.C))"); await pg.evaluate("t=>onImportText(t)", json.dumps({'app': 'mk6console', 'version': 3, 'profiles': [{'name': 'Carbon digger', 'label': 'Carbon digger', 'cfg': cfg}]})); await pg.wait_for_timeout(500); q = await pg.evaluate("(()=>{var p=__t.store.profiles.filter(p=>p.name==='Carbon digger'||p.label==='Carbon digger')[0];return p&&p.cfg.cab})()"); check('390 carbon: it stays in a backup' + at, q == 'c', q)
         await pg.evaluate("mk6Go('medit');document.querySelector('#lookSeg [data-cab=p]').click();mk6Go('drive')"); await pg.wait_for_timeout(700); r = await pg.evaluate("[__t.C.cab,document.documentElement.classList.contains('cab-ca'),[...document.querySelectorAll('.cab-x img')].some(e=>/cab-c/.test(e.src)),getComputedStyle([...document.querySelectorAll('.pr-tx text')].pop()).fill]"); check('390 back to Pro yellow: nothing of the carbon stays' + at, r == ['p', False, False, 'rgb(22, 18, 12)'], r)
@@ -1904,6 +1904,40 @@ async def t_b391_ring(b):
         near.sort(reverse=True); r = [len(near), near[0], near[len(near) // 20], orange]
         check('391 no ring line beside the frame, or between the two rings (%s)' % v, r[0] > 20 and r[2] < 105, r); check('391 nothing on the carbon is orange (%s)' % v, r[3] < 120, r)  # a few points at the edge of yellow on black; 390 had over 2000
     check('391 ring: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+async def t_b392_yellow(b):
+    """"Untuk warna kuning, gunakan warna kuning dari dalam slider. Pastikan quality FHD": on both boards every yellow is the one of the line in the sliders, in the words and in the pictures, every picture has the pixels of the owner's OPPO (1240 across), and upright the frame of the screen touches nothing below it."""
+    import colorsys, io
+    from PIL import Image
+    Y = 'rgb(240, 176, 24)'; HUE = colorsys.rgb_to_hsv(240, 176, 24)[0] * 360
+    async def one(cab, w, h):
+        ctx, pg, touch = await opened376(b, w, h, AZ385, cab=cab, names=NM377, hubs=(0, 1, 2)); at = ' (%s, %dx%d)' % (cab, w, h); await pg.wait_for_timeout(600)
+        r = await pg.evaluate("""()=>{var c=(s,k)=>[...document.querySelectorAll(s)].map(e=>getComputedStyle(e)[k]),A=__x3.cab(),z=[...document.querySelectorAll('.cab-x img')].map(e=>[e.src.split('/').pop(),+(e.naturalWidth/e.offsetWidth).toFixed(2)]);
+          return {tag:c('.pr-sl i','color'),arrow:c('.pr-ar path','fill'),logo:[...document.querySelectorAll('.pr-tx path[d^="M612 520"]')].map(e=>e.getAttribute('fill')),thin:z.filter(q=>q[1]<3.4),n:z.length}}""")
+        check('392 words, arrows and logo have the yellow of the sliders, the slash of the logo is white on the yellow body' + at, len(r['tag']) == 2 and len(r['arrow']) >= 16 and set(r['tag'] + r['arrow']) == {Y} and r['logo'] == ['#f0b018' if cab == 'c' else '#fffdf8'], r)
+        check('392 every picture has a pixel for each pixel of the phone' + at, r['n'] > 20 and not r['thin'], r['thin'])
+        q = await pg.evaluate("""()=>{var A=__x3.cab(),D=A.D,X=v=>(A.w-D.W*A.k)/2+v*A.k,Y=v=>A.dy+v*A.k;return {k:A.k,gl:D.gl.map((v,i)=>i%2?Y(v):X(v)),es:[X(D.es[0]),Y(D.es[1]),D.eR*A.k],stk:D.stk.map(c=>[X(c[0]),Y(c[1]),D.Ri*A.k]),key:D.ky.map(c=>[X(c[1]),Y(c[2]),D.kr*A.k]),lv:D.lv.map(c=>[X(c[0]),Y(c[1]),D.lh*A.k])}}""")
+        im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); z = im.width / w; import math
+        def hues(c, r0, r1):
+            o = []
+            for a in range(0, 360, 2):
+                for k in range(9):
+                    R = r0 + (r1 - r0) * k / 8; p = im.getpixel((min(im.width - 1, max(0, int((c[0] + R * math.cos(math.radians(a))) * z))), min(im.height - 1, max(0, int((c[1] + R * math.sin(math.radians(a))) * z)))))
+                    if p[0] > 130 and max(p) - min(p) > 80 and p[1] > p[2] + 40: o.append(colorsys.rgb_to_hsv(*p)[0] * 360)
+            o.sort(); return o
+        S = [('E-Stop ring', q['es'], q['es'][2] * 1.41, q['es'][2] * 1.47), ('knob', q['stk'][0], q['stk'][0][2] * .33, q['stk'][0][2] * .41), ('key', q['key'][0], q['key'][0][2] * .78, q['key'][0][2] * .93)] + ([('ring of the joystick', q['stk'][0], (107 if w > h else 82.6) * q['k'], (108.6 if w > h else 84.2) * q['k'])] if cab == 'c' else [])
+        for n, c, r0, r1 in S:
+            o = hues(c, r0, r1); check('392 %s: the yellow of the sliders' % n + at, len(o) > 60 and abs(o[len(o) // 2] - HUE) < 2.5 and abs(o[len(o) // 20] - HUE) < 7 and abs(o[-len(o) // 20] - HUE) < 7, [len(o), HUE] + (o and [o[len(o) // 20], o[len(o) // 2], o[-len(o) // 20]]))
+        if h > w and cab == 'c':
+            # from the frame down to what stands below it there is a quiet band of dark carbon
+            k = q['k']; bad = []
+            for x in (q['es'][0], q['lv'][0][0] - 50 * k, q['lv'][0][0], q['lv'][0][0] + 50 * k):
+                y0 = q['gl'][3] + 7.6 * k; row = [max(im.getpixel((int(x * z), int((y0 + d * k / 4) * z)))) for d in range(20)]; n = m = 0
+                for v in row: n = n + 1 if v < 90 else 0; m = max(m, n)
+                if m < 16: bad.append([round(x), row])
+            check('392 upright the frame of the screen touches nothing below it' + at, not bad, bad)
+        check('392 yellow: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    for cab in 'cp': await asyncio.gather(one(cab, 805, 360), one(cab, 360, 805))
 
 async def t_b389_hole(b):
     """The front camera looks through the board in full screen: no word, lamp or key of Pro yellow lies under it, whichever corner it is in. A hole is round; a letter on a curve is turned, so there its middle and 4.5 px round it count. HOLE377 has the hole of the owner's OPPO, measured."""

@@ -124,7 +124,7 @@
     var F=G.F;g.useProgram(F.p);g.bindVertexArray(G.e);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);if(mir1){g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)}g.uniformMatrix4fv(F.u.I,false,G.I);g.uniformMatrix4fv(F.u.S,false,X3SM);g.uniform3fv(F.u.E,G.E);g.uniform1i(F.u.D,0);g.uniform4f(F.u.O,P.x,P.y,P.h,0);g.uniform4f(F.u.K,G.sw||0,G.swp||0,0,0);g.uniform1f(F.u.px,G.px);g.uniform1f(F.u.ps,q[1]?.36:0);g.drawArrays(g.TRIANGLES,0,3);
     g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.bindVertexArray(G.vao);g.useProgram(A.p);g.uniform1f(A.u.fd,0);run(A,G.V,true);g.disable(g.BLEND);g.bindVertexArray(null);G.nd=(G.nd||0)+1}
   // finest first: pixels for each screen pixel, mirror in the floor, every how many frames
-  var X3Q=[[3,1,1],[2,1,1],[1.5,0,1],[1.25,0,2]];
+  var X3Q=[[3.5,1,1],[3,1,1],[2,1,1],[1.5,0,1],[1.25,0,2]];
   // ---- in the cab: the drawing stands where the still picture stood, and takes its place once it is ready
   function x3In(A){if(X3S.off) return;x3Load(A.K,function(){if(CAB!==A||!X3) return;var G=X3,D=A.D,k=A.k,g=D.gl,u=A.ew/8.8,L=(A.w-D.W*k)/2,T=A.dy;
     G.w=(g[2]-g[0])*k;G.h=(g[3]-g[1])*k;G.dpr=window.devicePixelRatio||1;G.cv.style.cssText='left:'+(g[0]*k+L)+'px;top:'+(g[1]*k+T)+'px;width:'+G.w+'px;height:'+G.h+'px;'+(A.K.pro?'clip-path:path("'+prScr(D,k,g[0],g[1])+'")':'border-radius:'+6*k+'px');
@@ -147,7 +147,7 @@
     var sh=!still&&x3Away(P)&&!mv;if(A.rst.hidden===sh) A.rst.hidden=!sh;
     if(!(mv||li||z.f||G.cb)){G.run=0;return false}
     // a slow phone gets a coarser picture, then half the pictures, and at last the still one
-    if(G.run){G.ms+=now-G.last;if(!X3S.fix&&++G.n>=40){var a=G.ms/G.n;G.ms=G.n=0;if(a>(G.ti===3?75:25)){if(G.ti<3) G.ti++;else{x3Off('slow');return false}}}}else G.ms=G.n=0;G.run=1;G.last=now;
+    if(G.run){G.ms+=now-G.last;if(!X3S.fix&&++G.n>=40){var a=G.ms/G.n;G.ms=G.n=0;if(a>(G.ti===4?75:25)){if(G.ti<4) G.ti++;else{x3Off('slow');return false}}}}else G.ms=G.n=0;G.run=1;G.last=now;
     G.odd=(G.odd||0)+1;if(G.odd%q[2]&&!z.f) return true;x3Draw(G,P,z.V,!!z.f||still);z.f=0;return true}
   // for the tests, whose computers have no graphics chip: force = draw all the same, nd = count the drawings but draw nothing, fix = keep the finest picture
   if(/[?&]mk6test\b/.test(location.search)) window.__x3={s:X3S,g:function(){return X3},cab:function(){return CAB},pose:x3Pose,put:function(P){X3P[store.active]=P},J:X3J,lim:X3L,list:x3List,hit:x3Hit,step:x3Step,draw:x3Draw,rest:X3R,set:function(i,v){setT(i,v,false)},again:function(o){X3=null;delete X3S.off;Object.keys(o||{}).forEach(function(k){X3S[k]=o[k]});syncBoard()}};
