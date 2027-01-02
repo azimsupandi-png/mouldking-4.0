@@ -152,6 +152,16 @@
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
    "why": "Help & about: the word at the top and the build number, together",
    "match": "^LOOK \\| s-abt( unfolded)? \\| ([5-9]|1[0-4])\\d\\d px differ in \\(\\d+, 3,"
+  },
+  {
+   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
+   "why": "The word at the top, and three px in the drawing of the Home button that the test browser rounds another way; looked at, enlarged",
+   "match": "^LOOK \\| [^|]+\\| 1[012]\\d\\d px differ in \\(4[89], 3, 266, 8[24]\\d\\)"
+  },
+  {
+   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
+   "why": "Sideways the keys beside the status stand up to 7 px further to the left, because the word is shorter than the bars were",
+   "match": "^TAP \\| [^|]+\\| (nothing|#db(Rec|Edit|Blocks)\\[[^|]*) now (nothing|#db(Rec|Edit|Blocks)\\[[^|]*), [2-9] places at \\(\\d+, 10\\)"
   }
  ],
  "retired": [
