@@ -32,6 +32,7 @@ if r.get('n'):
     X = lambda x: int(x * d); Y = lambda y: int((y + oy) * d); cy = (r['card'][1] + r['card'][3]) / 2; mid = r['w'] / 2
     sh('input', 'swipe', X(r['w'] * .8), Y(cy), X(r['w'] * .35), Y(cy), 700); time.sleep(2); s = look('a slow swipe'); shot('swipe'); check('a slow swipe moves the cards, rests on one and changes no model', s['front'] > r['front'] and abs(s['at'] - s['front']) < .05 and s['act'] == 'm3' and s['v'] == 'models', s)
     sh('input', 'swipe', X(r['w'] * .3), Y(cy), X(r['w'] * .9), Y(cy), 90); time.sleep(2.5); q = look('a quick swipe'); check('a quick swipe flings back and rests on a card', q['front'] < s['front'] and abs(q['at'] - q['front']) < .05, q)
+    run("mk6Go('models');'ok'"); time.sleep(1.5); q = look('the model in use again')
     sh('input', 'swipe', X(mid), Y(cy), X(mid), Y(cy), 1100); time.sleep(1.5); m = look('held'); shot('menu'); check('hold opens the menu; the lift of the finger presses nothing', m['pop'] and not m['ov'] and m['v'] == 'models' and m['n'] == 9, m)
     run("document.querySelector('.mm-dim').click();'ok'"); time.sleep(1); i = q['front']
     sh('input', 'tap', X(r['w'] * .95), Y(cy)); time.sleep(2); s = look('a tap beside'); check('a tap on the card beside brings it to the front, no more', s['front'] == i + 1 and s['v'] == 'models' and s['act'] == 'm3', s)

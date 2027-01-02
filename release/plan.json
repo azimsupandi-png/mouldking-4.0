@@ -25,6 +25,11 @@
    "news": "My models: one model stands in front",
    "why": "The page My models itself: the grid is a carousel now, with a rail and a button. Compared with the sketch; the page's own tests are t_b395_*, and its grid was compared with build 394",
    "match": "^(LOOK|TAP|SCROLL|PARTS) \\| models\\b"
+  },
+  {
+   "news": "My models: one model stands in front",
+   "why": "The same page My models, reached from the switch on Home's picture and by Back from Model settings and New model",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (home > #nhSwitch\\[|(medit|tpl) > #subBack\\[)"
   }
  ],
  "retired": [],
