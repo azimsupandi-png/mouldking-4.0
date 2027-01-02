@@ -2381,3 +2381,143 @@ async def t_bug396_new(b):
         if r[0] and not r[1]: no.append(k)
         n0 = await pg.evaluate('__t.store.profiles.length'); await pg.evaluate("__t.store.profiles.length>8&&__t.store.profiles.splice(1,4)")
     no = [k for k in no if k not in ('copy', 'empty')]; check('396 every ready board has E-Stop', len(K) > 5 and not no, [K, no]); await ctx.close()
+
+
+# ---- Azim on 394: "Saya rasa sound mcm ada masalah, app volume dah 100%": at 100 % a beep used 7 % of the loudness a phone can play ----
+SND395 = """(function(){var P=OfflineAudioContext.prototype;window.__off=null;window.__rs=0;window.__state='';window.__sec=1.5;P.resume=function(){__rs++;return Promise.resolve()};
+  window.AudioContext=window.webkitAudioContext=function(){var R=new OfflineAudioContext(1,48000*__sec,48000);window.__off=R;var c={destination:R.destination,get currentTime(){return window.__at||0},get state(){return __state||'running'},
+    resume:function(){__rs++;return Promise.resolve()},createGain:function(){return __off.createGain()},createOscillator:function(){return __off.createOscillator()}};window.__ctx=c;return c};
+  // what was played since the last call: the loudest point, the loudest 100 ms (both in dB under full scale) and how long it sounds (ms)
+  window.__heard=async function(){var R=__off;if(!R) return [-120,-120,0];window.__off=new OfflineAudioContext(1,48000*__sec,48000);__ctx.destination=__off.destination;
+    var a=(await R.startRendering()).getChannelData(0),pk=0,e=0,best=0,W=4800,f=-1,l=0;for(var i=0;i<a.length;i++){var v=Math.abs(a[i]);if(v>pk) pk=v;if(v>1e-3){if(f<0) f=i;l=i}e+=a[i]*a[i];if(i>=W) e-=a[i-W]*a[i-W];if(e>best) best=e}
+    var d=x=>x>0?Math.round(200*Math.log10(x))/10:-120;return [d(pk),d(Math.sqrt(best/W)),f<0?0:Math.round((l-f)/48)]}})();"""
+
+
+async def t_bug394_loud(b):
+    """Each sound is started the way a player starts it, and what the app really plays is measured."""
+    ctx, pg, finger = await opened(b, 393, 873); await pg.close(); pg = await ctx.new_page(); pg.errors = []; pg.on('pageerror', lambda e: pg.errors.append(str(e)[:160]))
+    await pg.add_init_script(STUB + SND395 + "localStorage.setItem('mk6guide','1');localStorage.setItem('mk6wnSeen','9999');"); await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+    async def heard(js, wait=200):
+        await pg.evaluate("__heard()"); await pg.evaluate("()=>{" + js + "}"); await pg.wait_for_timeout(wait); return await pg.evaluate("__heard()")
+    vol = lambda v: "var a=document.getElementById('sAppVol');a.value=%d;a.dispatchEvent(new Event('input'));a.dispatchEvent(new Event('change'))" % v
+    await pg.evaluate("mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(300)
+    ok = await heard(vol(100)); check('394 App volume 100 %: an ordinary beep starts at a quarter of full or more', -12.5 <= ok[0] <= -6, ok)
+    es = await heard("mk6VolUp()"); check('394 App volume 100 %: E-Stop is as loud as music', -7 <= es[0] <= -1 and es[1] >= -10 and es[2] >= 180, es)
+    re = await heard("document.getElementById('esBanner').click()"); check('394 E-Stop released: one short beep, not two over each other', re[0] <= ok[0] + 1 and 150 <= re[2] <= 220 and re[0] > -13, re)
+    await pg.evaluate("onHubState('ready')"); lo = await heard("onHubState('lost')"); check('394 App volume 100 %: a lost hub is as loud as music', -7 <= lo[0] <= -1 and lo[1] >= -10, lo)
+    wa = await heard("mk6Go('s-vib');document.querySelector('#sVibSeg [data-f=warn]').click()"); check('394 App volume 100 %: a warning is as loud as music', -7 <= wa[0] <= -1 and wa[1] >= -10, wa)
+    half = await heard(vol(50)); check('394 App volume 50 % is half of 100 %', abs(half[0] - (ok[0] - 6)) < .6, [ok, half])
+    off = await heard(vol(0)); check('394 App volume 0 is silent', off[0] == -120, off)
+    await heard(vol(100)); two = await heard("mk6VolUp();onHubState('lost')"); check('394 two warnings at once do not crackle', two[0] <= 0, two)
+    # a phone call or another app can leave the sound of the page "interrupted"; the next beep wakes it up
+    r = await pg.evaluate("()=>new Promise(d=>{__state='interrupted';__rs=0;" + vol(100) + ";setTimeout(()=>{var n=__rs;__state='';d(n)},250)})"); check('394 sound that the phone paused is woken up by the next beep', r >= 1, r)
+    check('394 sounds: no errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+# ---- build 395: carousel depth on My models ----
+CF395 = "(()=>{var l=document.getElementById('mList'),c=[...l.querySelectorAll('.cf-s')],p=c[0]?c[0].getBoundingClientRect().width:1,f=c.findIndex(e=>e.classList.contains('cf-on'));return {n:c.length,at:l.scrollLeft/p,front:f,id:f<0?null:c[f].querySelector('.v2-mcard').getAttribute('data-pid'),act:__t.store.active,v:document.documentElement.getAttribute('data-v'),n2:document.getElementById('cfN').textContent}})()"
+PIC395 = "(()=>{var c=document.createElement('canvas');c.width=c.height=%d;var g=c.getContext('2d');g.fillStyle='hsl('+%s+',60%%,45%%)';g.fillRect(0,0,2000,2000);g.fillStyle='#fff';g.fillRect(c.width*.2,c.width*.2,c.width*.3,c.width*.3);return c.toDataURL('image/jpeg',.8)})()"
+
+
+async def opened395(b, w, h, n=6, prefs=None, pic=0, link=False, act=1):
+    ctx, pg, finger = await opened(b, w, h, link=link)
+    await pg.evaluate("""([n,prefs,act])=>{var s=__t.store,c=JSON.stringify(s.profiles[0].cfg),N=['MkV Control+','Excavator / crane','Xiaomi Hub','Mouldking 6.0','Excavator V1 (2)','MK Control+ (2)'];
+      s.profiles=Array.from({length:n},(_,i)=>({id:'m'+(i+1),name:(N[i%6]+(i>5?' '+(i+1):'')),cfg:JSON.parse(c)}));if(n>1) s.profiles[1].cfg.fav=false;Object.assign(s.prefs,prefs||{});__t.switchProfile('m'+act)}""", [n, prefs or {}, act])
+    if pic: await pg.evaluate("()=>{__t.store.profiles.forEach((p,i)=>{p.cfg.photo=" + PIC395 % (pic, 'i*37%360') + "})}")
+    await pg.evaluate("localStorage.setItem('mk6hint_mhold','1');mk6Go('home');mk6Go('models')"); await pg.wait_for_timeout(1000); return ctx, pg, finger
+
+
+async def swipe395(pg, finger, x0, y0, x1, y1, ms=200, hold=0):
+    await finger('touchStart', x0, y0)
+    for i in range(1, 11): await pg.wait_for_timeout(ms / 10); await finger('touchMove', x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10)
+    if hold: await pg.wait_for_timeout(hold)
+    await finger('touchEnd')
+
+
+async def t_b395_touch(b):
+    """A swipe only moves the cards; a tap on a card beside brings it to the front; only a tap on the front card opens its model."""
+    for w, h, ui in ((360, 805, 'dark'), (393, 873, 'light'), (310, 690, 'dark')):
+        ctx, pg, finger = await opened395(b, w, h, prefs={'ui': ui}); at = ' (%dx%d %s)' % (w, h, ui); y = h // 2; st = lambda: pg.evaluate(CF395)
+        r = await st(); check('395 My models opens at the model in use' + at, r['id'] == 'm1' and r['n'] == 7 and r['n2'] == '1 of 6', r)
+        await pg.evaluate("__calls.length=0"); await swipe395(pg, finger, w * .8, y, w * .35, y, 300, 90); await pg.wait_for_timeout(1000); s = await st()
+        check('395 a slow swipe moves the cards and rests on one' + at, s['front'] > r['front'] and abs(s['at'] - s['front']) < .03, s)
+        check('395 a swipe changes no model, opens nothing and does not vibrate' + at, s['act'] == 'm1' and s['v'] == 'models' and not [c for c in await pg.evaluate("__calls") if 'haptic' in c], s)
+        await swipe395(pg, finger, w * .25, y, w * .9, y, 60); await pg.wait_for_timeout(1400); q = await st(); check('395 a quick swipe goes back again' + at, q['front'] < s['front'], [s, q])
+        await pg.evaluate("document.getElementById('cfRail').value=3;document.getElementById('cfRail').dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(800)
+        await tap371(pg, finger, w * .07, y); await pg.wait_for_timeout(900); s = await st(); check('395 a tap on the card beside brings it to the front and opens nothing' + at, s['front'] == 2 and s['v'] == 'models' and s['act'] == 'm1', s)
+        y0 = await pg.evaluate("(()=>{document.body.style.minHeight='2400px';return scrollY})()"); await swipe395(pg, finger, w / 2, y, w / 2, y - 150); await pg.wait_for_timeout(700); m = await pg.evaluate("scrollY"); s = await st()
+        check('395 a swipe up over the cards scrolls the page, not the cards' + at, m > y0 + 60 and abs(s['at'] - 2) < .03, [m, s]); await pg.evaluate("document.body.style.minHeight='';scrollTo(0,0)"); await pg.wait_for_timeout(200)
+        await tap371(pg, finger, w / 2, y); await pg.wait_for_timeout(700); s = await st(); check('395 a tap on the front card opens its model on Drive' + at, s['v'] == 'drive' and s['act'] == 'm2', s)
+        await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(700); s = await st(); check('395 back on My models the model in use is in front' + at, s['id'] == 'm2', s); check('395 carousel: no errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    # a hub is on: a swipe must not let go of it
+    ctx, pg, finger = await opened395(b, 360, 805, link=True); await pg.evaluate("mk6Go('home');if(!__t.S.connected){document.getElementById('hubConn').click();onHubState('ready')}mk6Go('models')"); await pg.wait_for_timeout(800); await pg.evaluate("__calls.length=0")
+    await swipe395(pg, finger, 300, 400, 60, 400, 120); await pg.wait_for_timeout(1200); s = await pg.evaluate(CF395); c = await pg.evaluate("[__t.S.connected,__calls.indexOf('stop')]")
+    check('395 hub on: a swipe keeps the model and the hub link', s['act'] == 'm1' and s['front'] > 1 and c == [True, -1], [s, c])
+    await tap371(pg, finger, 180, 400); await pg.wait_for_timeout(800); s = await pg.evaluate(CF395); c = await pg.evaluate("__calls.indexOf('stop')"); check('395 hub on: a tap on the front card changes the model and stops the old link first', s['act'] != 'm1' and c >= 0, [s, c]); await ctx.close()
+
+
+async def t_b395_menu(b):
+    """Hold, Pin, Duplicate, Delete and Undo on the cards, with Animations On and Off; the lift of the holding finger presses nothing."""
+    for w, h, anim in ((360, 805, 'on'), (310, 690, 'off'), (393, 873, 'on')):
+        ctx, pg, finger = await opened395(b, w, h, act=3, prefs={'anim': anim}); at = ' (%dx%d, Animations %s)' % (w, h, anim); y = h // 2; st = lambda: pg.evaluate(CF395); M = "!!document.querySelector('.mm-pop')"
+        await finger('touchStart', w / 2, y); await pg.wait_for_timeout(750); o = await pg.evaluate(M); await finger('touchEnd'); await pg.wait_for_timeout(350)
+        r = await pg.evaluate("(()=>{var m=document.querySelector('.mm-pop'),c=document.querySelector('.mm-on');if(!m||!c) return null;var a=m.getBoundingClientRect(),b=c.getBoundingClientRect(),t=document.elementFromPoint(b.left+b.width/2,b.top+30);return [a.top-b.top>b.height*.5,a.left>=0&&a.right<=innerWidth&&a.bottom<=innerHeight,!!(t&&t.closest('.mm-on'))]})()")
+        check('395 hold opens the menu and it stays when the finger lifts' + at, o and await pg.evaluate(M) and await pg.evaluate("!document.querySelector('.pk-ov')"), r); check('395 the menu hangs under its card, whole on the screen, and the card stands above the dimmed page' + at, r == [True, True, True], r)
+        q = await pg.evaluate("(()=>{var r=document.querySelector('.mm-pop [data-a=del]').getBoundingClientRect();return [r.left+40,r.top+r.height/2]})()"); await tap371(pg, finger, *q); await pg.wait_for_timeout(200); await tap371(pg, finger, *q); await pg.wait_for_timeout(60)
+        mv = await pg.evaluate("[...document.querySelectorAll('#mList > *')].filter(e=>e.getAnimations().length).length"); await pg.wait_for_timeout(900); s = await st()
+        check('395 Delete by finger: the card goes, the next one takes its place, still in front' + at, s['n'] == 6 and s['id'] == 'm4' and abs(s['at'] - s['front']) < .03 and (mv > 0) == (anim == 'on'), [s, mv])
+        q = await pg.evaluate("(()=>{var r=document.querySelector('.undo-t .btn').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await tap371(pg, finger, *q); await pg.wait_for_timeout(500); s = await st(); check('395 Undo brings the model back to the front' + at, s['n'] == 7 and s['id'] == 'm3', s)
+        await pg.evaluate("mk6ModelMenu(4);document.querySelector('.mm-pop [data-a=pin]').click()"); await pg.wait_for_timeout(300); s = await st(); check('395 Pin: the model stays in front, now first in the list' + at, s['id'] == 'm5' and s['front'] == 1, s)
+        await pg.evaluate("mk6ModelMenu(0);document.querySelector('.mm-pop [data-a=dup]').click()"); await pg.wait_for_timeout(300); s = await st(); check('395 Duplicate: one more card' + at, s['n'] == 8, s)
+        # the last one goes: the one before it comes to the front
+        await pg.evaluate("(()=>{var n=document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)').length;mk6ModelMenu(n-1);var d=document.querySelector('.mm-pop [data-a=del]');d.click();d.click()})()"); await pg.wait_for_timeout(900); s = await st(); check('395 the last model deleted: the one before it is in front' + at, s['n'] == 7 and s['front'] == 6 and abs(s['at'] - 6) < .03, s)
+        await finger('touchStart', w * .6, y); await pg.wait_for_timeout(250)
+        for i in range(1, 9): await finger('touchMove', w * .6 - i * 9, y); await pg.wait_for_timeout(40)
+        await pg.wait_for_timeout(350); check('395 a hold that becomes a swipe opens no menu' + at, not await pg.evaluate(M)); await finger('touchEnd'); check('395 menu: no errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b395_list(b):
+    """Search, sort, New model, the grid button (kept after a restart), 1 and 30 models, turning the phone."""
+    ctx, pg, finger = await opened395(b, 360, 805, act=3); st = lambda: pg.evaluate(CF395); S = "q=>{var e=document.getElementById('mSearch');e.value=q;e.dispatchEvent(new Event('input'))}"
+    await pg.evaluate(S, 'mou'); await pg.wait_for_timeout(200); s = await st(); check('395 search: the match is in front', s['n'] == 1 and s['id'] == 'm4', s)
+    await pg.evaluate(S, 'zzz'); await pg.wait_for_timeout(200); check('395 search without a match: the message, and no rail', await pg.evaluate("!document.getElementById('mNone').hidden&&document.getElementById('cfBar').hidden"))
+    await pg.evaluate(S, ''); await pg.wait_for_timeout(200); s = await st(); check('395 search cleared: all cards, the model in use in front', s['n'] == 7 and s['id'] == 'm3', s)
+    await pg.evaluate("document.querySelector('#mSort [data-s=a]').click()"); await pg.wait_for_timeout(300); s = await st(); check('395 A-Z: the first of the new order is in front', s['front'] == 1 and s['id'] == 'm2', s)
+    await pg.evaluate("document.querySelector('#mSort [data-s=f]').click()"); await pg.evaluate("document.getElementById('cfPrev').click()"); await pg.wait_for_timeout(800); s = await st(); check('395 left of the first model stands New model', s['front'] == 0 and s['n2'] == 'New' and await pg.evaluate("document.getElementById('cfPrev').disabled"), s)
+    await tap371(pg, finger, 180, 400); await pg.wait_for_timeout(500); s = await st(); check('395 a tap on New model opens the templates', s['v'] == 'tpl', s)
+    await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(700); await pg.evaluate("document.getElementById('cfNext').click()"); await pg.wait_for_timeout(700); await pg.set_viewport_size({'width': 805, 'height': 360}); await pg.wait_for_timeout(500); await pg.set_viewport_size({'width': 360, 'height': 805}); await pg.wait_for_timeout(900); s = await st()
+    check('395 the phone turned and back: the same card is in front, in its place', s['id'] == 'm4' and abs(s['at'] - s['front']) < .03, s)
+    q = await pg.evaluate("(()=>{var r=document.getElementById('cfView').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await tap371(pg, finger, *q); await pg.wait_for_timeout(400)
+    G395 = "[document.getElementById('mList').classList.contains('cf'),document.querySelectorAll('#mList > .v2-mcard').length,document.getElementById('cfBar').hidden,document.querySelector('#mList').lastElementChild.classList.contains('v2-madd')]"
+    r = await pg.evaluate(G395); check('395 the button beside the title brings the grid of build 394', r == [False, 7, True, True], r)
+    await pg.evaluate("__t.save()"); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(900); r = await pg.evaluate(G395); check('395 the grid stays chosen after a restart', r == [False, 7, True, True], r)
+    await pg.evaluate("document.querySelectorAll('#mList .v2-mmain')[3].click()"); await pg.wait_for_timeout(400); s = await st(); check('395 grid: a tap on a card opens its model', s['v'] == 'drive' and s['act'] == 'm4', s); check('395 list: no errors', not pg.errors, pg.errors[:3]); await ctx.close()
+    ctx, pg, finger = await opened395(b, 360, 805, n=1); s = await pg.evaluate(CF395); check('395 one model: it stands in front of New model', s['n'] == 2 and s['front'] == 1 and s['n2'] == '1 of 1', s); await ctx.close()
+    ctx, pg, finger = await opened395(b, 360, 805, n=30, pic=360, act=2); s = await pg.evaluate(CF395); q = await pg.evaluate("(()=>{var r=document.getElementById('cfRail').getBoundingClientRect();return [r.left,r.width,r.top+r.height/2]})()")
+    check('395 30 models with photos: only the cards near the front are drawn', s['n'] == 31 and await pg.evaluate("[...document.querySelectorAll('.cf-c')].filter(e=>e.style.visibility!=='hidden').length") <= 7, s)
+    await swipe395(pg, finger, q[0] + 9 + (q[1] - 18) * 2 / 30, q[2], q[0] + q[1] * .7, q[2], 500, 80); await pg.wait_for_timeout(900); s = await pg.evaluate(CF395); check('395 30 models: one drag on the rail reaches the twenties and rests on a card', s['front'] >= 17 and abs(s['at'] - s['front']) < .03 and s['act'] == 'm2', s); check('395 30 models: no errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b395_fit(b):
+    """Names, buttons and cards fit at every width, theme and Text size; the buttons take a finger of 48 px; TalkBack gets names."""
+    import asyncio
+    async def one(w, h, prefs, z, wide):
+        ctx, pg, finger = await opened395(b, w, h, prefs=prefs, act=2); at = ' (%dx%d %s, Text size x%s%s)' % (w, h, json.dumps(prefs), z, ', wide letters' if wide else '')
+        if wide: await pg.add_style_tag(content='#scrModels *{letter-spacing:.3px}')
+        if z != 1: await pg.evaluate("z=>{[...document.querySelectorAll('#scrModels *')].map(e=>[e,parseFloat(getComputedStyle(e).fontSize)]).forEach(x=>x[0].style.setProperty('font-size',x[1]*z+'px','important'));dispatchEvent(new Event('resize'))}", z)
+        await pg.wait_for_timeout(300)
+        r = await pg.evaluate("""()=>{var o=[],W=innerWidth,f=document.querySelector('.cf-on .v2-mcard'),b=f.getBoundingClientRect(),l=document.getElementById('mList').getBoundingClientRect();
+          if(document.documentElement.scrollWidth>W) o.push('page wider than the screen');if(Math.abs(b.left+b.width/2-W/2)>1) o.push('front card off the middle '+b.left);if(b.bottom+10>l.bottom||b.top<l.top+10) o.push('front card cut '+[b.top,b.bottom,l.top,l.bottom]);
+          f.querySelectorAll('b,small,.v2-mst').forEach(e=>{var r=e.getBoundingClientRect();if(r.right>b.right-3||r.left<b.left||r.bottom>b.bottom) o.push('text out of the card: '+e.textContent)});
+          ['cfPrev','cfNext','cfView'].forEach(i=>{var e=document.getElementById(i),r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;[[0,0],[-22,0],[22,0],[0,-22],[0,22]].forEach(d=>{var X=Math.max(1,Math.min(W-2,x+d[0])),t=document.elementFromPoint(X,y+d[1]);if(y+d[1]<innerHeight-90&&t&&t.closest('button')!==e) o.push(i+' misses a finger at '+d+': '+(t.id||t.className))})});
+          var t=document.querySelector('.cf-head .v2-big').getBoundingClientRect(),v=document.getElementById('cfView').getBoundingClientRect(),q=document.querySelector('#scrModels .v2-search').getBoundingClientRect();if(t.right>v.left) o.push('title under the button');if(v.bottom>q.top+1) o.push('the button covers the search box '+[v.bottom,q.top]);if(v.top<document.querySelector('header,.bar').getBoundingClientRect().bottom-1) o.push('the button is under the top bar');
+          var n=document.getElementById('cfN');if(n.scrollWidth>n.clientWidth+1||n.getBoundingClientRect().height>34) o.push('count does not fit');return o}""")
+        check('395 My models fits' + at, not r, r); check('395 fit: no errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    sem = asyncio.Semaphore(3)
+    async def go(*a):
+        async with sem: await one(*a)
+    await asyncio.gather(*[go(*a) for a in ((413, 924, {}, 1, False), (393, 873, {'ui': 'light'}, 1.3, False), (360, 805, {}, .85, False), (360, 805, {'hc': True}, 1.15, False), (320, 690, {'ui': 'light', 'hc': True}, 1, True), (310, 690, {}, 1.3, True), (300, 640, {'cb': True}, 1, True))])
+    ctx, pg, finger = await opened395(b, 360, 805); cdp = await ctx.new_cdp_session(pg); ax = await cdp.send('Accessibility.getFullAXTree'); nm = [(n['role'].get('value'), (n.get('name') or {}).get('value', '')) for n in ax['nodes'] if n.get('role') and not n.get('ignored')]
+    for role, name in (('button', 'Show models as a grid'), ('button', 'Previous model'), ('button', 'Next model'), ('slider', 'Browse models')): check('395 TalkBack gets the name: ' + name, (role, name) in nm, [x for x in nm if x[0] in ('button', 'slider')][:12])
+    check('395 TalkBack: the rail says which model is in front', (await pg.evaluate("document.getElementById('cfRail').getAttribute('aria-valuetext')")) == 'MkV Control+, 1 of 6'); check('395 TalkBack: a double tap names the card itself, so a card beside opens too', await pg.evaluate("(()=>{document.querySelectorAll('#mList .v2-mmain')[2].click();return [document.documentElement.getAttribute('data-v'),__t.store.active]})()") == ['drive', 'm3'])
+    await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(700); await pg.focus('#mList .cf-on .v2-mmain'); await pg.keyboard.press('ArrowRight'); await pg.wait_for_timeout(700); s = await pg.evaluate(CF395); check('395 keys: an arrow goes to the next card', s['id'] == 'm4', s); await ctx.close()

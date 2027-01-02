@@ -1105,7 +1105,7 @@ try{
         if(e[0]===0){b[+s]=[0,+e[1]];n++}else if(e[0]===1&&nv(e[2])!==null&&nv(e[3])!==null){b[+s]=[1,+e[1],nv(e[2]),nv(e[3])];n++}});
       if(v.a&&typeof v.a==='object') Object.keys(v.a).forEach(function(s){var e=v.a[s];if(!ix(s)||+s>3||!Array.isArray(e)||!ix(e[0])||(e[1]!==1&&e[1]!==-1)) return;a[+s]=[+e[0],e[1]];n++});
       if(n) r[k]={b:b,a:a}});return r}
-  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{my3:cleanMy3(p.my3),practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),pcs:cleanPcs(p.pcs),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
+  function cleanPrefs(p){p=(p&&typeof p==='object')?p:{};return prefs294(p,{my3:cleanMy3(p.my3),practice:p.practice===true,sound:p.sound!==false,haptic:p.haptic!==false,hapS:pickOf(p.hapS,[1,2,3],2),lang:'en',voice:p.voice===true,padSeen:p.padSeen===true,seen:p.seen===true,lim:cleanLim(p.lim),autoBackup:p.autoBackup!==false,bkFreq:['d','w','m'].indexOf(p.bkFreq)>=0?p.bkFreq:'w',kid:cleanKid(p.kid),full:p.full!==false,relink:p.relink!==false,lastBackup:Math.max(0,+p.lastBackup||0),tpls:cleanTpls(p.tpls),ui:p.ui==='light'?'light':p.ui==='auto'?'auto':'dark',fs:pickOf(p.fs,[100,115,130],100),hc:p.hc===true,cb:p.cb===true,wn:(typeof p.wn==='number'&&p.wn>=0)?Math.floor(p.wn):0,upAt:(typeof p.upAt==='number'&&p.upAt>0)?p.upAt:0,msort:['f','r','a'].indexOf(p.msort)>=0?p.msort:'f',mview:p.mview==='g'?'g':'c',linkOn:p.linkOn===true,playLim:pickOf(p.playLim,[0,10,20,30,45,60],0),lframe:p.lframe!==false,wrlock:p.wrlock!==false,bdlock:p.bdlock===true,wrall:p.wrall===true,saver:p.saver===true,anim:['on','off','auto'].indexOf(p.anim)>=0?p.anim:'on',dtOrd:ordOf(p.dtOrd),htOrd:ordOf(p.htOrd),dgOrd:ordOf(p.dgOrd),pcs:cleanPcs(p.pcs),padCal:cleanPadCal(p.padCal),padMap:cleanPadMap(p.padMap),alock:cleanAlk(p.alock),
     // build 293: Settings › Vibration & sound, Hubs & connection, Controls, Display
     hapFor:['all','tap','warn'].indexOf(p.hapFor)>=0?p.hapFor:'all',endClk:p.endClk!==false,sig:p.sig!==false,lowBat:pickOf(p.lowBat,[0,5,10,20,30],20)})}
   /* build 294 (Azim's Settings list): Display, Sound, Vibration, Connection, Battery.
@@ -4920,18 +4920,24 @@ try{
 
   // ---- Feedback (sound, vibration), toast, safety ----
   var AC=null, toastEl=$('#toast'), toastTimer=0;
-  // build 294: Settings › Sound › App volume (0-100 %, 100 % = the loudness before)
+  // build 294: Settings › Sound › App volume (0-100 %)
   function appVol(){var v=+store.prefs.vol;return isFinite(v)?Math.max(0,Math.min(100,v))/100:1}
-  function beep(freqs,dur){
+  // build 395 (Azim: "sound mcm ada masalah, app volume dah 100%"): until 394 a beep used 7 % of the loudness a phone can play and faded at once, so 100 % was
+  // still hard to hear. A warning (E-Stop, hub lost, warn, idle) now holds its tone at half, the other beeps and the dial's click start at 0.3. Two sounds
+  // at once stay under 1, so nothing crackles. One touch that asks for two beeps (the release of E-Stop) gets one.
+  var SNDW=.5,SNDB=.3,SNDT=-1e9;
+  function sndOn(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    // not only 'suspended': a call or another app can leave it 'interrupted'
+    if(AC.state!=='running'&&AC.resume){var p=AC.resume();if(p&&p.catch) p.catch(function(){})}return AC.currentTime}
+  function beep(freqs,dur,loud){
     var av=appVol();if(!av) return;
+    var nw=performance.now();if(!loud&&nw-SNDT<50) return;SNDT=nw;
     try{
-      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-      if(AC.state==='suspended'&&AC.resume) AC.resume();
-      var t=AC.currentTime;
+      var t=sndOn(),lv=(loud?SNDW:SNDB)*av;
       freqs.forEach(function(f,i){
         var o=AC.createOscillator(),g=AC.createGain(),st=t+i*dur;
         o.type='square';o.frequency.value=f;
-        g.gain.setValueAtTime(0.07*av,st);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
+        g.gain.setValueAtTime(lv,st);if(loud) g.gain.setValueAtTime(lv,st+dur*.7);g.gain.exponentialRampToValueAtTime(0.0001,st+dur*0.9);
         o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+dur);
       });
     }catch(e){}
@@ -4942,18 +4948,16 @@ try{
   function clickSnd(){
     var av=appVol();if(!av) return;
     try{
-      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-      if(AC.state==='suspended'&&AC.resume) AC.resume();
-      var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+      var t=sndOn(),o=AC.createOscillator(),g=AC.createGain();
       o.type='square';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(700,t+.025);
-      g.gain.setValueAtTime(.06*av,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
+      g.gain.setValueAtTime(SNDB*av,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);
       o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.035);
     }catch(e){}
   }
   function feedback(kind){
     var f=FB[kind];if(!f) return;
     if(kind==='warn'||kind==='idle'){var nw=Date.now();if(nw-(FBLAST.w||0)<2500) return;FBLAST.w=nw}
-    if(f[0].length) beep(f[0],f[1]);
+    if(f[0].length) beep(f[0],f[1],kind==='estop'||kind==='lost'||kind==='warn'||kind==='idle');
     if((HAPWARN[kind]?hapW():hapT())&&NB&&NB.haptic){hapSend();try{NB.haptic(f[2])}catch(e){}}
   }
   // a toast with Undo for 6 s after something is deleted
@@ -12093,7 +12097,7 @@ try{
     var sub=!!V2PARENT[v];$('#subHead').hidden=!sub;if(sub) $('#subTitle').textContent=V2TITLE[v];
     $('#subDone').hidden=v!=='medit';
     try{window.scrollTo(0,0)}catch(_){}
-    if(v==='models') v2Models();
+    if(v==='models'){cfWant=store.active;v2Models()}
     if(v==='safety') sfPaint(true);
     if(v==='home'||v==='h-hubs') v2Slots();
     if(v==='h-diag'){var dg=$('#hubDiag');if(dg&&!dg.open) dg.open=true}
@@ -12303,9 +12307,10 @@ try{
     add.addEventListener('click',function(){v2Go('tpl')});
     if(!q) box.appendChild(add);
     $('#mNone').hidden=n>0;var mnt=$('#mNoneT');if(mnt&&!n) mnt.textContent=q?'No model called \u201c'+(($('#mSearch')||{}).value||'').trim()+'\u201d':'No model matches your search';
+    cfBuild();
   }
-  (function(){var s=$('#mSearch');if(s) s.addEventListener('input',v2Models);
-    var sb=$('#mSort');if(sb) sb.addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b) return;store.prefs.msort=b.dataset.s;save();feedback('tick');v2Models()})})();
+  (function(){var s=$('#mSearch');if(s) s.addEventListener('input',function(){cfWant=s.value.trim()?1:store.active;v2Models()});
+    var sb=$('#mSort');if(sb) sb.addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b) return;store.prefs.msort=b.dataset.s;save();feedback('tick');cfWant=1;v2Models()})})();
 
   // ---- build 212 · model card menu (long-press): Pin, Model settings, Share as a code, Duplicate, Delete ----
   var MMI={pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
@@ -12316,7 +12321,7 @@ try{
   // ---- build 339 (Azim picked sketch 7.1; 7.2, the card growing into Model settings, was taken out again in build 340) ----
   // 7.1 Delete: the deleted card fades and shrinks, the cards and the rows under them slide into the gap (idea: formkit/auto-animate, MIT).
   //     The list itself changes at once (Undo and the tests see the new list straight away); only the look catches up, in under half a second.
-  function mcKey(c){return c.classList.contains('v2-madd')?'+add':c.getAttribute('data-pid')}
+  function mcKey(c){if(c.classList.contains('cf-s')) c=c.querySelector('.v2-mcard');return c.classList.contains('v2-madd')?'+add':c.getAttribute('data-pid')}
   function mcSnap(){var l=$('#mList'),m={},els=[];if(!l) return null;
     [].forEach.call(l.children,function(c){if(!c.getClientRects().length) return;var k=mcKey(c);if(k) m[k]=c.getBoundingClientRect()});
     var s=l.nextElementSibling;while(s){if(s.getClientRects().length) els.push([s,s.getBoundingClientRect()]);s=s.nextElementSibling}
@@ -12334,7 +12339,7 @@ try{
     try{var a=g.animate([{opacity:1,transform:'scale(.95)',boxShadow:'0 0 0 2px rgba(226,75,74,.9)'},{opacity:0,transform:'scale(.88)',boxShadow:'0 0 0 2px rgba(226,75,74,.45)'}],{duration:170,easing:'ease-in',fill:'forwards'});a.onfinish=done}catch(_){done()}
     setTimeout(done,700)}
   var MM=null;
-  function mmClose(){if(!MM) return;MM.card.classList.remove('mm-on');MM.dim.remove();MM.pop.remove();document.removeEventListener('keydown',MM.esc);MM=null}
+  function mmClose(){if(!MM) return;MM.card.classList.remove('mm-on');if(CF.length) cfAsk();MM.dim.remove();MM.pop.remove();document.removeEventListener('keydown',MM.esc);MM=null}
   function mmOpen(card,p,kb){mmClose();if(V2.v!=='models') return;
     var dim=document.createElement('div');dim.className='mm-dim';var pop=document.createElement('div');pop.className='mm-pop';pop.setAttribute('role','menu');pop.setAttribute('aria-label',profLbl(p));
     var fav=!!(p.cfg&&p.cfg.fav),one=store.profiles.length<=1;
@@ -12344,7 +12349,7 @@ try{
     document.body.appendChild(dim);document.body.appendChild(pop);card.classList.add('mm-on');
     var r=card.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight,W=innerWidth,Hh=innerHeight;
     var x=r.right-14;if(x+pw>W-8) x=Math.max(8,r.left+14-pw);if(x<8) x=8;var y=r.top+16;if(y+ph>Hh-8) y=Math.max(8,Hh-8-ph);
-    pop.style.left=x+'px';pop.style.top=y+'px';
+    pop.style.left=x+'px';pop.style.top=y+'px';if(CF.length) cfMenu(card,pop,dim);
     var esc=function(e){if(e.key==='Escape') mmClose()};document.addEventListener('keydown',esc);
     MM={card:card,pop:pop,dim:dim,esc:esc};dim.addEventListener('click',mmClose);
     var f=pop.querySelector('button');if(f&&kb) try{f.focus({preventScroll:true})}catch(_){}
@@ -12361,8 +12366,8 @@ try{
         var fl=!rmOn()&&!!card.animate,snap=fl?mcSnap():null;if(fl) mcGhost(card);
         mmClose();var pix=store.profiles.indexOf(p);store.profiles=store.profiles.filter(function(q){return q.id!==p.id});
         if(p.id===store.active) switchProfile(store.profiles[0].id); else save();
-        v2Models();if(snap) mcSlide(snap);
-        undoToast('"'+(p.name||'Model')+'" deleted',function(){if(store.profiles.some(function(q){return q.id===p.id})) return;store.profiles.splice(Math.min(pix,store.profiles.length),0,p);save();v2Models()});
+        v2Models();if(snap){mcSlide(snap);if(CF.length){cfMove=performance.now()+420;cfLay()}}
+        undoToast('"'+(p.name||'Model')+'" deleted',function(){if(store.profiles.some(function(q){return q.id===p.id})) return;store.profiles.splice(Math.min(pix,store.profiles.length),0,p);save();cfWant=p.id;v2Models()});
       }});
   }
   uiEvery(function(){if(MM&&V2.v!=='models') mmClose()},300);
@@ -12481,6 +12486,71 @@ try{
   }
   var s293Paint=s294Paint;
 
+  // ---- build 395: carousel depth on My models (Azim: "Carousel depth, Cuba aplikasikan", then "My models sahaja") ----
+  // One card stands in front, its neighbours recede behind it. The list is a plain sideways scroller, so the finger, the fling and the snap are the
+  // phone's own; here each card is only placed by where the list stands. A swipe never changes the model: only a tap on the card that stands still
+  // in front does. The grid stays on the button beside the title (prefs.mview). CF: one entry per card.
+  var CF=[],CFP=1,CFW=1,cfRaf=0,cfF=-1,cfDrag=0,cfWant=null,cfMove=0;
+  var CFI={g:'<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    c:'<path d="M2 7v10"/><path d="M6 5v14"/><rect width="12" height="18" x="10" y="3" rx="2"/>'};
+  function cfOn(){return store.prefs.mview!=='g'}
+  function cfPid(i){var q=CF[i];return q?(q.card.getAttribute('data-pid')||'+add'):null}
+  function cfMeas(){if(!CF[0]||!$('#mList').clientWidth) return false;CFP=CF[0].s.getBoundingClientRect().width||1;CFW=CF[0].c.offsetWidth||1;return true}
+  function cfAsk(){if(!cfRaf) cfRaf=requestAnimationFrame(cfLay)}
+  function cfLay(){cfRaf=0;var l=$('#mList'),n=CF.length;if(!n||!l||!l.clientWidth) return;
+    var pos=l.scrollLeft/CFP,f=Math.max(0,Math.min(n-1,Math.round(pos))),mv=performance.now()<cfMove,mid=mv?l.getBoundingClientRect().left+l.clientWidth/2:0;
+    CF.forEach(function(q,i){
+      // while a deleted card's gap closes the places themselves slide, and the depth goes along with them
+      var d=i-pos;if(mv&&Math.abs(d)<5){var b=q.s.getBoundingClientRect();d=(b.left+b.width/2-mid)/CFP}
+      var a=Math.abs(d),g=d<0?-1:1,near=Math.min(1,a),far=Math.max(0,a-1),off=a>3.2;
+      if(q.off!==off){q.off=off;q.c.style.visibility=off?'hidden':''}
+      if(off) return;
+      var e=near*near*(3-2*near),x=g*CFP*(near+.42*far)-d*CFP,z=-CFW*(.52*e+.34*far),r=-g*(34*e+5*Math.min(1,far));
+      q.c.style.transform=a<.002?'none':'perspective('+Math.round(CFW*3.6)+'px) translate3d('+x.toFixed(2)+'px,0,'+z.toFixed(2)+'px) rotateY('+r.toFixed(2)+'deg)';
+      q.v.style.opacity=(.52*e+.2*Math.min(1,far)).toFixed(3);q.f.style.opacity=(1-.75*e).toFixed(2);
+      var zi=q.card.classList.contains('mm-on')?'9501':String(100-Math.round(a*10));if(q.z!==zi) q.s.style.zIndex=q.z=zi;
+      if(q.im) q.im.style.transform='translate3d('+(Math.max(-1,Math.min(1,d))*-5).toFixed(2)+'%,0,0)';
+      if(q.g){q.g.style.transform='translate3d('+(d*46).toFixed(2)+'%,0,0)';q.g.style.opacity=Math.min(1,a*4).toFixed(2);q.g.style.display=a<.01?'none':'block'}
+    });
+    if(f!==cfF){cfF=f;CF.forEach(function(q,i){q.s.classList.toggle('cf-on',i===f)});$('#cfPrev').disabled=f===0;$('#cfNext').disabled=f===n-1;
+      var ad=cfPid(0)==='+add'?1:0,t=f>=ad?(f+1-ad)+' of '+(n-ad):'New';v2T($('#cfN'),t);
+      $('#cfRail').setAttribute('aria-valuetext',((CF[f].card.querySelector('b')||{}).textContent||'')+(f>=ad?', '+t:''))}
+    var rl=$('#cfRail');if(!cfDrag) rl.value=pos;rl.style.setProperty('--k',n>1?Math.max(0,Math.min(1,pos/(n-1))).toFixed(4):0);
+    if(mv) cfAsk()}
+  function cfTo(i,now){var l=$('#mList');i=Math.max(0,Math.min(CF.length-1,i));
+    if(now||rmOn()){l.style.scrollSnapType='none';l.scrollLeft=i*CFP;cfLay();l.style.scrollSnapType=''}else l.scrollTo({left:i*CFP,behavior:'smooth'})}
+  // the list was drawn anew (v2Models): each card gets its place. cfWant: a model's id, or 1 = the first model (sort, search); else the card that was in front stays there
+  function cfBuild(){var l=$('#mList'),b=$('#cfView'),bar=$('#cfBar');if(!l||!b) return;var on=cfOn(),was=cfPid(cfF),wi=cfF;CF=[];
+    l.classList.toggle('cf',on);var bi=on?'g':'c';if(b.getAttribute('data-i')!==bi){b.setAttribute('data-i',bi);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+CFI[bi]+'</svg>';b.setAttribute('aria-label',on?'Show models as a grid':'Show models one at a time')}
+    if(!on){bar.hidden=true;cfF=-1;return}
+    var cs=[].slice.call(l.children),add=cs[cs.length-1];if(add&&add.classList.contains('v2-madd')){cs.pop();cs.unshift(add)}
+    cs.forEach(function(card){var s=document.createElement('div'),c=document.createElement('div'),f=document.createElement('span'),v=document.createElement('span'),g=null;
+      s.className='cf-s';c.className='cf-c';f.className='cf-f';v.className='cf-v';c.appendChild(f);c.appendChild(card);
+      if(card!==add||!card.classList.contains('v2-madd')){g=document.createElement('span');g.className='cf-g';g.innerHTML='<i></i>';c.appendChild(g)}
+      c.appendChild(v);s.appendChild(c);l.appendChild(s);CF.push({s:s,c:c,card:card,v:v,f:f,g:g&&g.firstChild,im:card.querySelector('.v2-mph')})});
+    bar.hidden=CF.length<2;$('#cfRail').max=Math.max(1,CF.length-1);
+    var ad=cfPid(0)==='+add'?1:0,want=cfWant===1?cfPid(Math.min(ad,CF.length-1)):cfWant||was,i=-1;CF.forEach(function(q,k){if(cfPid(k)===want) i=k});
+    if(i<0) i=Math.max(0,Math.min(wi<0?ad:wi,CF.length-1));
+    cfWant=null;cfF=-1;if(cfMeas()) cfTo(i,1);else cfF=i}
+  // the card menu hangs under its card, so the model stays in view; the lift of the finger that held the card never presses a row
+  function cfMenu(card,pop,dim){var i=-1;CF.forEach(function(q,k){if(q.card===card) i=k});if(i<0) return;cfTo(i,1);
+    var r=CF[i].s.getBoundingClientRect(),y=Math.min(r.bottom-34,innerHeight-8-pop.offsetHeight);
+    pop.style.left=Math.round((innerWidth-pop.offsetWidth)/2)+'px';pop.style.top=Math.round(Math.max(8,y))+'px';
+    var fresh=0;[pop,dim].forEach(function(x){x.addEventListener('pointerdown',function(){fresh=1},true);
+      x.addEventListener('click',function(e){if(!fresh&&e.detail>0){e.preventDefault();e.stopImmediatePropagation()}},true)})}
+  (function(){var l=$('#mList'),rl=$('#cfRail'),last=0;if(!l||!rl) return;
+    l.addEventListener('scroll',function(){last=performance.now();if(CF.length) cfAsk()},{passive:true});
+    l.addEventListener('click',function(e){if(!CF.length) return;var s=e.target.closest('.cf-s'),i=-1;CF.forEach(function(q,k){if(q.s===s) i=k});if(i<0||e.detail===0) return; // detail 0: a key or TalkBack names the card itself
+      var d=Math.abs(i-l.scrollLeft/CFP);if(d>.06||(performance.now()-last<60&&d>.01)){e.preventDefault();e.stopPropagation();cfTo(i)}},true);
+    l.addEventListener('focusin',function(e){if(!CF.length) return;try{if(!e.target.matches(':focus-visible')) return}catch(_){return}
+      var s=e.target.closest('.cf-s');CF.forEach(function(q,k){if(q.s===s) cfTo(k)})});
+    l.addEventListener('keydown',function(e){var k={ArrowLeft:-1,ArrowRight:1}[e.key];if(!k||!CF.length) return;e.preventDefault();var q=CF[cfF+k];if(q) (q.card.querySelector('.v2-mmain')||q.card).focus()});
+    v2Click('#cfPrev',function(){cfTo(cfF-1)});v2Click('#cfNext',function(){cfTo(cfF+1)});
+    rl.addEventListener('input',function(){cfDrag=1;l.style.scrollSnapType='none';l.scrollLeft=rl.value*CFP});
+    rl.addEventListener('change',function(){cfDrag=0;l.style.scrollSnapType='';cfTo(Math.round(rl.value))});
+    rl.addEventListener('keydown',function(e){var k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(k){e.preventDefault();cfTo(cfF+k)}});
+    v2Click('#cfView',function(){store.prefs.mview=cfOn()?'g':'c';save();feedback('tick');cfWant=store.active;v2Models()});
+    window.addEventListener('resize',function(){if(!CF.length||cfF<0) return;var i=cfF,p=CFP,w=CFW;if(cfMeas()&&(p!==CFP||w!==CFW||Math.abs(l.scrollLeft/CFP-i)>.5)) cfTo(i,1)})})();
   // ---- 5 · Hub: output LEDs, channel-test knobs with LED rings, add a second / third hub ----
   // build 323: the Hubs & names card is called after the hubs in use: one kind -> its name (Mi Robot Builder, LEGO Move Hub,
   // Mould King 6.0 ...); several kinds of one brand -> LEGO hubs / Mould King hubs; mixed brands -> Mould King + Mi
@@ -15857,6 +15927,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
+    {b:395,items:[["new","My models: one model stands in front with a large picture, and the others stand behind it. Swipe to turn them, tap a card beside to bring it forward, and tap the card in front to open it. A swipe never changes the model. Drag the yellow line to go fast when you have many. Hold a card for its menu, as before."],["new","My models: the button beside the title brings back the grid, and the app remembers your choice."],["fix","The sounds of the app are much louder at App volume 100%: warnings such as E-Stop and a lost hub most of all, and beeps and the click of a dial too. Releasing E-Stop gives one beep, not two over each other."]]},
     {b:394,items:[["better","Dark carbon and Pro yellow: the grip of each slider is thicker, with fluted sides, an edge that catches the light and a shadow under it, and it sits in a deep slot. It is still one rigid piece that only slides."],["better","Dark carbon and Pro yellow: the line of a slider is bright from the middle to the grip, so you see at a glance which way and how far it is pushed. The rest of the line is dark yellow."],["better","Dark carbon and Pro yellow: the shaded side of the yellow on the joysticks is warm gold, no longer greenish."],["better","Dark carbon and Pro yellow, sideways: it is calm on both sides of the logo, so that the logo stands out."]]},
     {b:393,items:[["better","Dark carbon and Pro yellow: the button on the screen that puts the excavator back is see-through now, a white arrow with a dark edge. It turns back and lights up yellow under your finger."],["better","Dark carbon and Pro yellow: the message of the camera on that screen has no box behind it any more, only white words with a dark edge. When it waits for your tap it keeps a red outline."]]},
     {b:392,items:[["better","Dark carbon and Pro yellow: one yellow for every ring, key, letter, arrow and light, the yellow of the line in the sliders. On Pro yellow the slash in the MK6 logo is white, so that it stands out from the yellow body."],["better","Dark carbon and Pro yellow: the pictures of the board are drawn again at the full pixels of an FHD phone, so the weave, the rings, the sliders and the land behind the excavator are sharp. The excavator is drawn finer too where the phone is fast enough."],["fix","Dark carbon and Pro yellow, upright: the frame of the screen keeps clear of Emergency Stop and of the sliders below it."]]},
@@ -17005,7 +17076,7 @@ return API;
     var h=document.createElement('div');h.className='hint1 '+(cls||'');h.setAttribute('role','note');h.textContent=text;host.appendChild(h);
     var done=function(){try{localStorage.setItem(k,'1')}catch(_){}h.remove();document.removeEventListener('pointerdown',done,true)};setTimeout(function(){document.addEventListener('pointerdown',done,true)},300)}
   window.mk6HintOnce=hintOnce;
-  uiEvery(function(){if(V2.v==='models'){var c=document.querySelector('#mList .v2-mcard:not(.v2-madd)');if(c) hintOnce('mhold',c,'Hold a model for Pin, Share, Duplicate','hint-card')}
+  uiEvery(function(){if(V2.v==='models'){var c=document.querySelector('#mList .cf-on .v2-mcard:not(.v2-madd)')||(CF.length?null:document.querySelector('#mList .v2-mcard:not(.v2-madd)'));if(c) hintOnce('mhold',c,'Hold a model for Pin, Share, Duplicate','hint-card')}
     if(V2.v==='home'||V2.v==='drive'){var tb=$('#tabbar');if(tb&&store.profiles.length<2) hintOnce('plus',tb,'Tap + to make a new model','hint-plus')}},1200);
   // build 228: widget count on each template
   (function(){[].forEach.call(document.querySelectorAll('.tp-c[data-wiz]'),function(b){var k=b.getAttribute('data-wiz'),t=DTPL&&DTPL[k];if(!t||!t.length||b.querySelector('.tp-n')) return;var e=document.createElement('em');e.className='tp-n';e.textContent=t.length+' widgets';b.appendChild(e)})})();
