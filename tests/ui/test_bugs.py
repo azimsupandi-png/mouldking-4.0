@@ -2570,6 +2570,15 @@ async def t_reach_last(b):
     r = await pg.evaluate("[...document.querySelectorAll('.pk-list>*')].filter(e=>e.getClientRects().length).map(e=>e.textContent)"); check('397 a long list: what is typed leaves only the rows that hold it', ok and q and r and all('inch' in x for x in r), [ok, q, r[:5]]); await ctx.close()
 
 
+async def t_reach_sim(b):
+    """Practice: the little model drives away on its card, and a tap puts it back in the middle."""
+    ctx, pg, finger = await opened(b, 360, 805, link=False, board=[{'k': 's', 'c': 0, 'hold': True, 'w': 1}, {'k': 's', 'c': 1, 'hold': True, 'w': 1}]); await pg.evaluate("mk6Go('settings');document.getElementById('dtPrac').click();mk6Go('home');document.getElementById('hubConn').click();mk6Go('drive')"); await pg.wait_for_timeout(600)
+    AT = "(()=>{var c=document.getElementById('simCv'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,x=0,y=0,n=0;for(var i=0;i<d.length;i+=4)if(d[i]===17&&d[i+1]===17&&d[i+2]===17&&d[i+3]>250){x+=(i/4)%c.width;y+=Math.floor(i/4/c.width);n++}return n?[x/n/c.width,y/n/c.height]:null})()"
+    o = await pg.evaluate(AT); await pg.evaluate("document.querySelectorAll('#boardGrid input[type=range]').forEach((r,i)=>{r.value=i?30:60;r.dispatchEvent(new Event('input',{bubbles:true}))})"); await pg.wait_for_timeout(900); await pg.evaluate("document.querySelectorAll('#boardGrid input[type=range]').forEach(r=>{r.value=0;r.dispatchEvent(new Event('input',{bubbles:true}))})"); await pg.wait_for_timeout(900)
+    a = await pg.evaluate(AT); ok = await press397(pg, finger, '#simCv', wait=400); z = await pg.evaluate(AT); far = lambda p: abs(p[0] - .5) + abs(p[1] - .6) if p else -1
+    check('397 practice: a tap on the card puts the model back in the middle', ok and far(a) > .08 and 0 <= far(z) < .05, [o, a, ok, z]); check('397 practice: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
 async def t_bug397_more(b):
     """Six faults that the walk found beside the sixteen, and that the owner asked for on Jan 2 ("Ya, guna semua"), each as a finger meets it."""
     ctx, pg, finger = await opened(b, 360, 805, link=False, board=[{'k': 'e', 'w': 1}, {'k': 's', 'c': 0, 'w': 1}]); await pg.evaluate("mk6Go('drive');var x=document.querySelector('#bdNoHub .bl-x');x&&x.click();document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(700); ok = await press397(pg, finger, '.dw-es', wait=500); r = await pg.evaluate("[__t.S.estop,document.querySelector('.ebar,.msBar,#ebar')?document.querySelector('.ebar,.msBar,#ebar').textContent:'']"); check('397 Edit: a tap on E-Stop picks it and does not set it off', ok and not r[0], [ok, r]); await ctx.close()
@@ -2631,6 +2640,9 @@ async def t_reach_messages(b):
          says('cruise and its button', 'Cruise off: its gamepad button is gone.', "__t.crz().on=true", 900, link=True),
          says('link from last time', 'Reconnecting the hub from last time.', 2500, init="if(!sessionStorage.__l){sessionStorage.__l=1;var q=JSON.parse(localStorage.getItem('mk6v2'));q.prefs.relink=true;q.prefs.linkOn=true;localStorage.setItem('mk6v2',JSON.stringify(q))}"),
          says('the play time is up', 'Play time is up. Motors are slowing down.', "__t.store.prefs.playLim=.02", 3200, link=True),
+         says('record away from Drive', 'Recording starts from the Drive dashboard.', "mk6Go('home')", 300, "mk6VoiceRun(['record'])", link=True),
+         says('record with E-Stop on', 'Release E-Stop first.', "mk6Go('drive')", 300, "__t.setEstop(true);mk6VoiceRun(['record'])", link=True),
+         says('record during a replay', 'Stop the replay first.', REC, 200, "mk6Go('d-rec');document.getElementById('playBtn').click()", 400, "mk6Go('drive')", 400, "mk6VoiceRun(['record'])", link=True),
          says('held controls', 'Every control is back at 0. Output on.', "mk6Go('drive')", 200, PUSH, 200, "document.getElementById('hubConn').click();onHubState('ready')", 600, "document.getElementById('v2Pill').click()", board=J[1:])]
     await asyncio.gather(*T)
     ctx, pg, finger = await opened(b, 360, 805, link=False); await pg.evaluate("for(var i=__t.store.profiles.length;i<30;i++){var q=JSON.parse(JSON.stringify(__t.store.profiles[1]));q.id='x'+i;__t.store.profiles.push(q)}__t.save();mk6Go('models')"); await pg.wait_for_timeout(700); await pg.evaluate(SAY397)

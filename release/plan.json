@@ -85,6 +85,11 @@
    "news": "Second phone, upright: the button I have a code is b",
    "yes": "Jan 2, \"Perbetulkan cara ujian supaya tidak ada lagi bahagian yg tertinggal\": found by the new tests",
    "bug": "397-code"
+  },
+  {
+   "news": "Voice: say record when it can't record just then, ",
+   "yes": "Jan 2, \"Perbetulkan cara ujian supaya tidak ada lagi bahagian yg tertinggal\": found by the new tests",
+   "bug": "397-voice"
   }
  ],
  "looks": [
