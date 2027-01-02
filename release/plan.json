@@ -1,47 +1,33 @@
 {
- "build": 394,
+ "build": 395,
  "items": [
   {
-   "news": "Dark carbon and Pro yellow: the grip",
-   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\""
+   "news": "My models: one model stands in front",
+   "yes": "Jan 2, on the sketches (mk6-carousel-depth), asked where to build the carousel: \"My models sahaja\"; asked what goes into 395: \"Carousel sahaja\", then \"Bersama bunyi\""
   },
   {
-   "news": "Dark carbon and Pro yellow: the line",
-   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\""
+   "news": "My models: the button beside the title",
+   "yes": "Jan 2, on the sketches (mk6-carousel-depth), asked where to build the carousel: \"My models sahaja\"; asked what goes into 395: \"Carousel sahaja\", then \"Bersama bunyi\""
   },
   {
-   "news": "Dark carbon and Pro yellow: the shaded side",
-   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\""
-  },
-  {
-   "news": "Dark carbon and Pro yellow, sideways: it is calm",
-   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\""
+   "news": "The sounds of the app are much louder",
+   "yes": "Jan 2: \"Saya rasa sound mcm ada masalah, app volume dah 100%\"; asked what goes into 395: \"Carousel sahaja\", then \"Bersama bunyi\"",
+   "bug": "394-sound"
   }
  ],
  "looks": [
   {
-   "news": "Dark carbon and Pro yellow: the grip",
-   "why": "Only the build number on Settings > Help & about, 393 now 394; a larger difference still counts",
+   "news": "My models: one model stands in front",
+   "why": "Only the build number on Settings > Help & about, 394 now 395; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   },
   {
-   "news": "Dark carbon and Pro yellow: the grip",
-   "why": "The board itself: grips, slots, line, shade of the joysticks and calm beside the logo, as on the sketch. Compared with the sketch picture by picture; no tap may differ",
-   "match": "^LOOK \\| cab\\b"
-  },
-  {
-   "news": "Dark carbon and Pro yellow: the grip",
-   "why": "The small picture of the board in the window of Board look",
-   "match": "^LOOK \\| medit > button\\.btn\\[Pro yellow\\]"
+   "news": "My models: one model stands in front",
+   "why": "The page My models itself: the grid is a carousel now, with a rail and a button. Compared with the sketch; the page's own tests are t_b395_*, and its grid was compared with build 394",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| models\\b"
   }
  ],
- "retired": [
-  {
-   "match": "^test t_b389_line$",
-   "yes": "Jan 1, on the sketches (kemasan-394), asked \"Boleh saya bina lima kemasan ini dan terbitkan 394 selepas semua semakan lulus?\": \"Bina 394\"",
-   "why": "The old form asks for the same bright yellow from end to end of the line. The new one asks for it from the middle to the grip and for the dark yellow elsewhere; that nothing shines beside the line is asked as before"
-  }
- ],
+ "retired": [],
  "not_checked": [
   "Gambar kamera sehingga ke bingkai pada OPPO dan Redmi sebenar",
   "Rasa kereta dengan motor sebenar: berapa lama model memecut dan berhenti",
@@ -67,6 +53,10 @@
   "Kod lukisan kabin kuning yang dibuang: sebahagiannya masih ada dalam app tetapi tidak digunakan",
   "Lampu WARN tidak menyala bila Bluetooth telefon dimatikan, dan tidak boleh menyala bila hub MK 6.0 dimatikan kerana hub itu tidak pernah menjawab app. Azim, Jan 1: \"Abaikan warn\"",
   "Mesej kamera pada telefon sebenar semasa Android bertanya kebenaran kamera",
-  "Garis slider yang malap di bawah cahaya matahari pada telefon sebenar"
+  "Garis slider yang malap di bawah cahaya matahari pada telefon sebenar",
+  "Rasa leret carousel My models dengan jari dan kelancarannya pada telefon sebenar",
+  "Carousel My models dengan TalkBack yang sebenar; nama butang dan kad sudah disemak",
+  "Carousel My models pada Android yang lebih lama daripada 11",
+  "Kuat bunyi app pada pembesar suara telefon sebenar, dan bunyi selepas panggilan telefon atau selepas app di latar belakang"
  ]
 }

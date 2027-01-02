@@ -36,7 +36,7 @@
     var sub=!!V2PARENT[v];$('#subHead').hidden=!sub;if(sub) $('#subTitle').textContent=V2TITLE[v];
     $('#subDone').hidden=v!=='medit';
     try{window.scrollTo(0,0)}catch(_){}
-    if(v==='models') v2Models();
+    if(v==='models'){cfWant=store.active;v2Models()}
     if(v==='safety') sfPaint(true);
     if(v==='home'||v==='h-hubs') v2Slots();
     if(v==='h-diag'){var dg=$('#hubDiag');if(dg&&!dg.open) dg.open=true}
@@ -244,9 +244,10 @@
     add.addEventListener('click',function(){v2Go('tpl')});
     if(!q) box.appendChild(add);
     $('#mNone').hidden=n>0;var mnt=$('#mNoneT');if(mnt&&!n) mnt.textContent=q?'No model called \u201c'+(($('#mSearch')||{}).value||'').trim()+'\u201d':'No model matches your search';
+    cfBuild();
   }
-  (function(){var s=$('#mSearch');if(s) s.addEventListener('input',v2Models);
-    var sb=$('#mSort');if(sb) sb.addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b) return;store.prefs.msort=b.dataset.s;save();feedback('tick');v2Models()})})();
+  (function(){var s=$('#mSearch');if(s) s.addEventListener('input',function(){cfWant=s.value.trim()?1:store.active;v2Models()});
+    var sb=$('#mSort');if(sb) sb.addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b) return;store.prefs.msort=b.dataset.s;save();feedback('tick');cfWant=1;v2Models()})})();
 
   // ---- build 212 · model card menu (long-press): Pin, Model settings, Share as a code, Duplicate, Delete ----
   var MMI={pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
@@ -257,7 +258,7 @@
   // ---- build 339 (Azim picked sketch 7.1; 7.2, the card growing into Model settings, was taken out again in build 340) ----
   // 7.1 Delete: the deleted card fades and shrinks, the cards and the rows under them slide into the gap (idea: formkit/auto-animate, MIT).
   //     The list itself changes at once (Undo and the tests see the new list straight away); only the look catches up, in under half a second.
-  function mcKey(c){return c.classList.contains('v2-madd')?'+add':c.getAttribute('data-pid')}
+  function mcKey(c){if(c.classList.contains('cf-s')) c=c.querySelector('.v2-mcard');return c.classList.contains('v2-madd')?'+add':c.getAttribute('data-pid')}
   function mcSnap(){var l=$('#mList'),m={},els=[];if(!l) return null;
     [].forEach.call(l.children,function(c){if(!c.getClientRects().length) return;var k=mcKey(c);if(k) m[k]=c.getBoundingClientRect()});
     var s=l.nextElementSibling;while(s){if(s.getClientRects().length) els.push([s,s.getBoundingClientRect()]);s=s.nextElementSibling}
@@ -275,7 +276,7 @@
     try{var a=g.animate([{opacity:1,transform:'scale(.95)',boxShadow:'0 0 0 2px rgba(226,75,74,.9)'},{opacity:0,transform:'scale(.88)',boxShadow:'0 0 0 2px rgba(226,75,74,.45)'}],{duration:170,easing:'ease-in',fill:'forwards'});a.onfinish=done}catch(_){done()}
     setTimeout(done,700)}
   var MM=null;
-  function mmClose(){if(!MM) return;MM.card.classList.remove('mm-on');MM.dim.remove();MM.pop.remove();document.removeEventListener('keydown',MM.esc);MM=null}
+  function mmClose(){if(!MM) return;MM.card.classList.remove('mm-on');if(CF.length) cfAsk();MM.dim.remove();MM.pop.remove();document.removeEventListener('keydown',MM.esc);MM=null}
   function mmOpen(card,p,kb){mmClose();if(V2.v!=='models') return;
     var dim=document.createElement('div');dim.className='mm-dim';var pop=document.createElement('div');pop.className='mm-pop';pop.setAttribute('role','menu');pop.setAttribute('aria-label',profLbl(p));
     var fav=!!(p.cfg&&p.cfg.fav),one=store.profiles.length<=1;
@@ -285,7 +286,7 @@
     document.body.appendChild(dim);document.body.appendChild(pop);card.classList.add('mm-on');
     var r=card.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight,W=innerWidth,Hh=innerHeight;
     var x=r.right-14;if(x+pw>W-8) x=Math.max(8,r.left+14-pw);if(x<8) x=8;var y=r.top+16;if(y+ph>Hh-8) y=Math.max(8,Hh-8-ph);
-    pop.style.left=x+'px';pop.style.top=y+'px';
+    pop.style.left=x+'px';pop.style.top=y+'px';if(CF.length) cfMenu(card,pop,dim);
     var esc=function(e){if(e.key==='Escape') mmClose()};document.addEventListener('keydown',esc);
     MM={card:card,pop:pop,dim:dim,esc:esc};dim.addEventListener('click',mmClose);
     var f=pop.querySelector('button');if(f&&kb) try{f.focus({preventScroll:true})}catch(_){}
@@ -302,8 +303,8 @@
         var fl=!rmOn()&&!!card.animate,snap=fl?mcSnap():null;if(fl) mcGhost(card);
         mmClose();var pix=store.profiles.indexOf(p);store.profiles=store.profiles.filter(function(q){return q.id!==p.id});
         if(p.id===store.active) switchProfile(store.profiles[0].id); else save();
-        v2Models();if(snap) mcSlide(snap);
-        undoToast('"'+(p.name||'Model')+'" deleted',function(){if(store.profiles.some(function(q){return q.id===p.id})) return;store.profiles.splice(Math.min(pix,store.profiles.length),0,p);save();v2Models()});
+        v2Models();if(snap){mcSlide(snap);if(CF.length){cfMove=performance.now()+420;cfLay()}}
+        undoToast('"'+(p.name||'Model')+'" deleted',function(){if(store.profiles.some(function(q){return q.id===p.id})) return;store.profiles.splice(Math.min(pix,store.profiles.length),0,p);save();cfWant=p.id;v2Models()});
       }});
   }
   uiEvery(function(){if(MM&&V2.v!=='models') mmClose()},300);
