@@ -112,7 +112,11 @@ def classes(html):
 
 
 def before():
-    """the last commit of the build before this one, else the last commit"""
+    """the build before this one as it was published, else the last commit before BUILD was raised, else the last commit"""
+    code, out = run('git', 'tag', '--merged', 'HEAD', '-l', 'pre-*'); b = int(read('BUILD').strip())
+    t = [(int(m.group(1)), x) for x in out.split() for m in [re.match(r'pre-(\d+)', x)] if m and int(m.group(1)) < b] if not code else []
+    if t:
+        return max(t)[1]
     code, out = run('git', 'log', '-1', '--format=%H', '--', 'BUILD')
     if code or not out.strip():
         raise Skip('no git history here to compare with')
