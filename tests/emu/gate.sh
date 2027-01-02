@@ -31,6 +31,11 @@ if [ "$W" = claude ]; then  # Ask Claude: copy, open the Claude app (a stand-in)
   if [ $T = 0 ] && python3 -c "import sys; sys.path.insert(0, 'tools'); import gate; sys.exit(0 if gate.base()[0] < 395 else 1)"; then
     put "$BASE"; timeout 240 python3 tests/emu/carousel395.py | grep -v ^SHOT; [ "${PIPESTATUS[0]}" = 1 ] || { echo "REFUSED: the carousel test does not fail on the build before"; R=9; }
   fi
+  # 20 models with photos on a page as wide as on his OPPO: every card keeps its frame; the build before 396 has to fail here
+  for t in 1 2; do put "$NEW"; timeout 300 python3 tests/emu/cards396.py | grep -v ^SHOT; T=${PIPESTATUS[0]}; [ $T = 0 ] && break; [ $t = 1 ] && echo "== once more"; done; [ $T = 0 ] || R=$T
+  if [ $T = 0 ] && python3 -c "import sys; sys.path.insert(0, 'tools'); import gate; sys.exit(0 if gate.base()[0] < 396 else 1)"; then
+    put "$BASE"; timeout 300 python3 tests/emu/cards396.py | grep -v ^SHOT; [ "${PIPESTATUS[0]}" = 1 ] || { echo "REFUSED: the cards test does not fail on the build before"; R=9; }
+  fi
   $G result claude $R; exit 0
 fi
 # a backup with model photos is 3 MB: written, listed and read back the same, twice the same day

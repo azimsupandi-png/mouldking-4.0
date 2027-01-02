@@ -92,7 +92,7 @@ async def t_bug368_rings(b):
     for a in ('on', 'off', 'on'):
         await pg.evaluate("a=>{var s=JSON.parse(localStorage.getItem('mk6v2'));mk6Go('s-disp');document.querySelector('#sAnimSeg [data-v=\"'+a+'\"],#sAnimSeg button:nth-child('+({auto:1,on:2,off:3})[a]+')').click();mk6Go('models')}", a); await pg.wait_for_timeout(2500)
         got[a] = [await pg.evaluate("document.documentElement.dataset.anim"), await pg.evaluate(S)]
-    check('368 My models: with Animations Off the cards keep their silver ring, and the active one its red ring', got['on'][0] == 'on' and got['off'][0] == 'off' and len(got['on'][1]) == 3 and got['on'][1] == got['off'][1], [got['on'][0], got['off'][0], [x[:200] for x in got['off'][1][:2]], [x[:200] for x in got['on'][1][:2]]]); await ctx.close()
+    check('368 My models: with Animations Off the cards keep their silver ring, and the active one its own ring', got['on'][0] == 'on' and got['off'][0] == 'off' and len(got['on'][1]) == 3 and got['on'][1] == got['off'][1], [got['on'][0], got['off'][0], [x[:200] for x in got['off'][1][:2]], [x[:200] for x in got['on'][1][:2]]]); await ctx.close()
 
 
 async def t_bug369_score(b):
@@ -2662,6 +2662,69 @@ async def swipe395(pg, finger, x0, y0, x1, y1, ms=200, hold=0):
     for i in range(1, 11): await pg.wait_for_timeout(ms / 10); await finger('touchMove', x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10)
     if hold: await pg.wait_for_timeout(hold)
     await finger('touchEnd')
+
+
+class Phone395:
+    """the same browser with the pixels of Azim's OPPO (360 px wide = 1240 real ones); opened() itself draws only 2 x"""
+    def __init__(self, b): self.b = b
+    async def new_context(self, **k): k['device_scale_factor'] = 3.44; return await self.b.new_context(**k)
+
+
+NOISE395 = "(()=>{var c=document.createElement('canvas');c.width=c.height=1080;var g=c.getContext('2d'),s=i*7919+1,r=()=>(s=s*16807%2147483647)/2147483647;for(var k=0;k<3000;k++){g.fillStyle='hsl('+(i*37+k*5)%360+',60%,'+(20+k%60)+'%)';g.fillRect(r()*1080,r()*1080,50,50)}return c.toDataURL('image/jpeg',.85)})()"
+
+
+async def photos395(b, anim='on'):
+    """20 models as on his phone, each with a photo of 1080 px as the app saves it; waits until the page is at rest"""
+    ctx, pg, finger = await opened395(Phone395(b), 360, 805, n=20, act=4, prefs={'anim': anim}); await pg.evaluate("()=>{__t.store.profiles.forEach((p,i)=>{p.cfg.photo=" + NOISE395 + "});mk6Go('home');mk6Go('models')}"); await pg.wait_for_timeout(4500); return ctx, pg, finger
+
+
+async def t_bug395_frame(b):
+    """395 on his phone: a card stood there without the upper part of its frame. The phone had no graphics memory left for all the layers of the cards, so pieces of them
+    were not drawn. The same page is drawn with much and with little of that memory (72 MB); both pictures have to be the same, at rest and under the finger."""
+    import io
+    from PIL import Image, ImageChops
+    exe = os.environ.get('MK6_CHROME'); pic = {}
+    for mb in (1024, 72):
+        q = await b.browser_type.launch(**({'executable_path': exe} if exe else {}), args=['--no-sandbox', '--disable-lcd-text', '--force-gpu-mem-available-mb=%d' % mb]); pic[mb] = []
+        ctx, pg, finger = await photos395(q)
+        for k in range(3):
+            await finger('touchStart', 300, 400)
+            for i in range(1, 9): await finger('touchMove', 300 - i * 20, 400); await pg.wait_for_timeout(30)
+            await pg.wait_for_timeout(500); pic[mb].append([await pg.evaluate("document.getElementById('mList').scrollLeft"), await pg.screenshot()]); await finger('touchEnd'); await pg.wait_for_timeout(1100); pic[mb].append([await pg.evaluate("document.getElementById('mList').scrollLeft"), await pg.screenshot()])
+        check('395 frame: no errors with %d MB' % mb, not pg.errors, pg.errors[:3]); await q.close()
+    for k, (a, c) in enumerate(zip(pic[1024], pic[72])):
+        d = ImageChops.difference(Image.open(io.BytesIO(a[1])).convert('L'), Image.open(io.BytesIO(c[1])).convert('L')).crop((0, 420, 1238, 2050)); n = sum(d.histogram()[40:])
+        check('395 swipe %d, %s: every piece of every card is drawn with little graphics memory too' % (k // 2 + 1, 'at rest' if k % 2 else 'under the finger'), abs(a[0] - c[0]) < 1 and n < 1500, [a[0], c[0], n])
+
+
+async def t_bug395_smooth(b):
+    """395 on his phone: swiping was not smooth, above all on cards with a photo. Counted instead of timed, because this computer has no graphics chip: how much has to be
+    kept and put on the screen for each picture, and what is drawn again while the finger moves."""
+    ctx, pg, finger = await photos395(b); cdp = await ctx.new_cdp_session(pg); L = []
+    cdp.on('LayerTree.layerTreeDidChange', lambda e: e.get('layers') and L.append(e['layers']));
+    px = await pg.evaluate("[...document.querySelectorAll('.cf-s')].filter(e=>e.firstChild.style.visibility!=='hidden').map(e=>e.querySelector('.v2-mph')).filter(Boolean).map(e=>e.naturalWidth/(e.clientWidth*devicePixelRatio))")
+    check('395 photos: the cards show a copy in their own size, not the 1080 px original', px and max(px) <= 1.2 and min(px) >= .95, px)
+    await cdp.send('LayerTree.enable'); await finger('touchStart', 320, 400); most = 0; lay = 0
+    # only what the graphics chip can move by itself (transform, opacity) may change at every step; anything else makes the phone work the page out again
+    await pg.evaluate("()=>{window.__w=0;window.__s=0;var t=s=>(s||'').replace(/(^|;)\\s*(transform|opacity):[^;]*/g,'').replace(/[;\\s]+/g,'');new MutationObserver(m=>m.forEach(x=>{t(x.oldValue)===t(x.target.getAttribute('style'))?__s++:__w++})).observe(document.getElementById('scrModels'),{subtree:true,attributes:true,attributeFilter:['style'],attributeOldValue:true})}")
+    for i in range(1, 29):
+        await finger('touchMove', 320 - i * 10, 400); await pg.wait_for_timeout(35)
+        if L: t = [x for x in L[-1] if x.get('drawsContent') and x['height'] < 600 and x['width'] < 500 and not (x['width'] >= 390)]; most = max(most, sum(x['width'] * x['height'] for x in t) * 3.44 ** 2 * 4 / 1e6); lay = max(lay, len(t))
+    n, m = await pg.evaluate('[__w,__s]'); await finger('touchEnd'); print('       395 smooth: %.0f MB of cards, %d layers, %d heavy and %d light changes in 28 steps' % (most, lay, n, m))
+    check('395 swipe: the cards take at most 45 MB of graphics memory', 5 < most <= 45, most); check('395 swipe: a card is one layer and its veil', 4 <= lay <= 16, lay); check('395 swipe: the cards are only moved, the page is not worked out again at every step', m > 60 and n <= 40, [n, m])
+    check('395 smooth: no errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_b396_ring(b):
+    """Jan 2, Azim: "Sekarang gelang aktif berwarna merah, tukarkan kepada warna kuning": the model in use, in the carousel and in the grid, every theme, Animations On and Off, menu open or not"""
+    import asyncio
+    R = "()=>{var c=document.querySelector('#mList .v2on'),o=document.querySelector('#mList .v2-mcard:not(.v2on):not(.v2-madd)'),g=e=>{var s=getComputedStyle(e);return s.backgroundImage.split('padding-box')[0]+s.boxShadow},hue=s=>(s.match(/rgba?\\([^)]+\\)/g)||[]).map(x=>x.match(/[\\d.]+/g).map(Number)).filter(x=>Math.max(x[0],x[1],x[2])-Math.min(x[0],x[1],x[2])>60);var a=hue(g(c));return [a.length,a.filter(x=>!(x[0]>x[1]&&x[1]>x[0]*.6&&x[2]<x[1]*.85)).length,hue(g(o)).length,getComputedStyle(c).borderTopWidth]}"
+    async def one(prefs, w, h):
+        ctx, pg, finger = await opened395(b, w, h, prefs=prefs, act=3); at = ' (%s)' % json.dumps(prefs); r = await pg.evaluate(R)
+        check('396 the ring of the model in use is yellow, no other card has one' + at, r[0] >= 5 and r[1] == 0 and r[2] == 0 and r[3] == '3px', r)
+        await pg.evaluate("mk6ModelMenu([...document.querySelectorAll('#mList .v2-mcard:not(.v2-madd)')].findIndex(e=>e.classList.contains('v2on')))"); await pg.wait_for_timeout(300); r = await pg.evaluate(R); check('396 and it stays so while its menu is open' + at, r[0] >= 5 and r[1] == 0 and r[2] == 0, r)
+        check('396 ring: no errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    for v in ('c', 'g'): await asyncio.gather(*[one(dict(p, mview=v), 360, 805) for p in ({}, {'ui': 'light'}, {'hc': True}, {'cb': True, 'anim': 'off'})])
 
 
 async def t_b395_touch(b):
