@@ -1,4 +1,4 @@
-  /* ---------- build 396 (Azim, Jan 2: "Selesaikan 8 masalah utama"): what the motors really get, and what an MK hub really tells ----------
+  /* ---------- build 397 (Azim, Jan 2: "Selesaikan 8 masalah utama"): what the motors really get, and what an MK hub really tells ----------
      Five things lower the power, in five places (drive mode, stick range, a joystick's own limit, a port's maximum, Kids mode). Home said "Sport 100%" while the
      motors got 50%. One line says the real figure and what lowers it; a tap lists all of them, each with its way there. */
   function pwrNow(){var k=store.prefs.kid,kd=!!(k&&k.on),L=[],lo=101,hi=-1,md=document.querySelector('#dMode [aria-pressed=true]'),B=C.board||[],st={j:1,xy:1,d:1,dp:1},zn=C.zone||100,sticks=false,seen={};

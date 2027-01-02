@@ -925,13 +925,13 @@ html,body{overflow-anchor:none}
 .gbox .grow .wsb{height:40px;font-size:22px}
 .gbox .grow input{height:38px;text-align:center}
 .gbox .gact{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-/* build 396: Done stays in view while a long window scrolls */
+/* build 397: Done stays in view while a long window scrolls */
 .gbox .ws-act{position:sticky;bottom:-14px;z-index:3;display:flex;margin:4px -14px -14px;padding:10px 14px 14px;background:#16181d;border-top:1px solid #2b2f36}.gbox .ws-act .btn{flex:1;min-width:0;min-height:48px;margin:0}[data-ui=light] .gbox .ws-act{background:#fff;border-color:#d6dbe3}
-/* build 396: what the motors really get, under the drive modes */
+/* build 397: what the motors really get, under the drive modes */
 .pw-ln{display:none}html[data-v=home]:not(.dash) .pw-ln{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:8px 14px 0;width:calc(100% - 28px)!important;padding:7px 12px;border:1px solid rgba(255,196,0,.45);border-radius:14px;background:rgba(255,196,0,.07);color:var(--fg);text-align:left;font-family:var(--f-body);box-sizing:border-box}html[data-v=home]:not(.dash) .pw-ln[hidden]{display:none}
 .pw-ln span{flex:1;min-width:0}.pw-ln b{display:block;font-size:14px;line-height:1.3}.pw-ln small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}.pw-ln svg{flex:none;width:20px;height:20px;fill:none;stroke:#ffc400;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}[data-ui=light] .pw-ln svg{stroke:#9a6b00}
 .pw-t{margin:0 0 12px;font:600 14px/1.45 var(--f-body)}.b7-b.pw-r{width:100%;justify-content:flex-start;margin-bottom:8px;white-space:normal;text-align:left;padding:8px 12px}.pw-r span{flex:1;min-width:0}.pw-r b{font-size:16px;color:#ffd84a}.pw-r.full b{color:inherit}.pw-r em{font:600 12.5px var(--f-body);color:#ffd84a;border:1px solid rgba(255,196,0,.5);border-radius:999px;padding:5px 10px}[data-ui=light] .pw-r:not(.full) b,[data-ui=light] .pw-r em{color:#7a5a00}.pw-n{margin:4px 0 0;font:500 13px/1.45 var(--f-body);color:#a3a8ae}[data-ui=light] .pw-n{color:#4a5260}
-/* build 396: Edit board upright: one bar with the tools, Done in the top bar */
+/* build 397: Edit board upright: one bar with the tools, Done in the top bar */
 .ebar,.eb-done{display:none}html.eb-on.v2-unon:not(.dash) .toast{bottom:calc(228px + env(safe-area-inset-bottom,0px));z-index:61}
 html.eb-on .ebar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));background:#14171c;border-top:1px solid #2f3641;box-shadow:0 -14px 30px rgba(0,0,0,.45);font-family:var(--f-body);box-sizing:border-box}
 .eb-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.eb-h b{flex:1;min-width:0;font-size:15px;color:#ffd84a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-h b.no{color:#a9b1bd;font-weight:600;white-space:normal;line-height:1.25}
@@ -944,13 +944,13 @@ html.eb-on .eb-done{display:block;margin-left:auto;min-height:40px;padding:0 18p
 html.eb-on #tabbar,html.eb-on #tabPlus,html.eb-on #bdLock,html.eb-on #dRec,html.eb-on #v2Undo,html.eb-on #boardCard>.wr-head,html.eb-on #bdEdit,html.eb-on #bdPk,html.eb-on #bdEditor{display:none!important}
 :root.eb-on:not(.dash) #boardGrid>.bdw .bdw-ed.bdw-ed{display:none!important}html.eb-on main{padding-bottom:250px!important}
 html[data-ui=light].eb-on .ebar{background:#fff;border-color:#d6dbe3;box-shadow:0 -10px 24px rgba(20,24,29,.16)}[data-ui=light] :is(.eb-i,.eb-b){background:#f1f3f6;border-color:#c9d0d9;color:#14181d}[data-ui=light] .eb-h b{color:#7a5a00}[data-ui=light] .eb-h b.no{color:#4a5260}[data-ui=light] .eb-b[aria-pressed=true]{background:#ffefb8;border-color:#d6a800;color:#7a5a00}[data-ui=light] .eb-b.del{color:#b3261e;border-color:#e0b0ad}
-/* build 396: Hub wiring: the parts as pictures, and the offer to fill in what the board knows */
+/* build 397: Hub wiring: the parts as pictures, and the offer to fill in what the board knows */
 .wp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:6px}@media(min-width:600px){.wp-g{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .wp-b{min-width:0;min-height:96px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;border:1px solid #3a414d;border-radius:14px;background:#1d2229;color:#e8e8ea;font-family:var(--f-body)}.wp-b img{height:48px;max-width:88%;object-fit:contain}.wp-b i{font:400 34px/48px var(--f-body);color:#8a93a0}.wp-b b{font-size:12.5px;line-height:1.2;text-align:center}.wp-b.on{border-color:#ffc400;background:rgba(255,196,0,.1)}
 .wr-fill{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:12px;border:1px solid rgba(255,196,0,.45);border-radius:16px;background:rgba(255,196,0,.07);font-family:var(--f-body)}.wr-fill[hidden]{display:none}.wr-fill p{flex:1 1 100%;margin:0}.wr-fill b{display:block;font-size:15px;line-height:1.3}.wr-fill small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}.wr-fill .b7-b{flex:1}
 [data-ui=light] .wp-b{background:#f1f3f6;border-color:#c9d0d9;color:#14181d}[data-ui=light] .wp-b.on{background:#ffefb8;border-color:#d6a800}
 .t3-k{padding:0!important}.t3-k img{width:100%;height:100%;object-fit:cover}
-/* build 396: the question about the hub's light */
+/* build 397: the question about the hub's light */
 .hk-ask{margin:12px 0;padding:14px;border:1px solid rgba(255,196,0,.55);border-radius:18px;background:#1a1e25;color:#e8e8ea;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-family:var(--f-body);box-sizing:border-box}.hk-ask p{margin:0}.hk-ask b{display:block;font-size:15px;line-height:1.3}.hk-ask small{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:#a3a8ae}.hk-ask>div{grid-column:1/-1;display:flex;gap:8px}.hk-ask .b7-b{flex:1;white-space:normal}
 #nhHero .hk-ask{margin:12px 14px 0}.hk-ask[hidden]{display:none}.hk-l{width:16px;height:16px;border-radius:50%;background:#3fe0a6;box-shadow:0 0 10px #3fe0a6;animation:v2blink 1s ease-in-out infinite}
 .hk-h{margin:0 0 14px;padding-left:22px;font:500 14px/1.5 var(--f-body)}.hk-h li{margin-bottom:8px}.hk-b{display:flex;gap:8px}.hk-b .b7-b{flex:1}.winfo .wi-set{width:100%;margin-top:10px}.wi-set svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -4448,7 +4448,7 @@ html.cab-pro.cab-on:is(.dash,[data-v=drive]) #v2Pill#v2Pill{opacity:0!important}
 .bdgrid.c3g{grid-template-columns:repeat(24,minmax(0,1fr));gap:10px 0}
 .bdgrid.c3g>.bdw{grid-column:span 12;margin:0 5px}.bdgrid.c3g>.bdw.w2{grid-column:span 24}.bdgrid.c3g>.bdw.c3w{grid-column:span var(--sp,12);align-self:center}
 .bdgrid.c3g>.bdw.c3w:not(.editing){margin:0 3px}
-/* build 396: Edit upright keeps the 3D controls where they are on Drive (each used to get a card, so the board came apart) */
+/* build 397: Edit upright keeps the 3D controls where they are on Drive (each used to get a card, so the board came apart) */
 :root.eb-on:not(#a):not(#b) #boardGrid>.bdw.c3w.editing{background:none!important;border-color:transparent!important;box-shadow:none!important;padding:2px!important;margin-inline:3px}
 :root.eb-on:not(#a):not(#b) #boardGrid>.bdw.c3w.editing.psel{outline:3px solid #ffc400;outline-offset:3px;border-radius:16px}
 :root.eb-on:not(#a) .bdw.c3w.editing>.bdw-h.c3h:not(.c3chip):not(:has(.bdw-lbl)){display:none}

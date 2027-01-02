@@ -1382,7 +1382,7 @@
     var bx=document.createElement('div');bx.className='gbox';ov.appendChild(bx);
     function mk(tag,txt,cls){var e=document.createElement(tag);if(txt) e.textContent=txt;if(cls) e.className=cls;return e}
     bx.appendChild(mk('h3',sp.t));
-    // build 396: with the hub on, the motors of this widget stand still while its settings are open
+    // build 397: with the hub on, the motors of this widget stand still while its settings are open
     if(S.connected) chRoles(it).forEach(function(r){var v=chGet(it,r.k);if(v>=0) setT(v,0,false)});
     var was=JSON.stringify(it),live=false,dirty=false;
     // build 318: the universal joystick: one place for every hub (Mould King, LEGO, Mi): the vehicle, then Drive and Steer
@@ -1438,7 +1438,7 @@
       ins[f.k]=inp;boxes[f.k]=box;set(vals[f.k]);
     });
     refreshDep();
-    // build 396: a change counts the moment it is made. Before, only Save at the very bottom kept it, and × threw everything away without a word
+    // build 397: a change counts the moment it is made. Before, only Save at the very bottom kept it, and × threw everything away without a word
     function put(){
       var sc0=!!it.sc, hz0=!!it.hz;
       sp.f.forEach(function(f){
@@ -1496,7 +1496,7 @@
       var more=mk('button','Direction & limit','btn');more.type='button';
       more.addEventListener('click',function(){grab();it.gr=rv;it.gf=fw.slice();save();ov.remove();wsEdit(it)});
       bx.appendChild(more);
-      // build 396: kept however the window is closed, like the other settings
+      // build 397: kept however the window is closed, like the other settings
       var act2=mk('div','', 'gact ws-act'),sv=mk('button','Done','btn pri');sv.type='button';sv.setAttribute('aria-pressed','true');sv.addEventListener('click',done);
       act2.appendChild(sv);bx.appendChild(act2);winX(bx,done);
     }

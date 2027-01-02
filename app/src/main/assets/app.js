@@ -1295,14 +1295,14 @@ try{
     try{if(NB&&NB.hubId) NB.hubId(C.hubId==='ae18'?'ae18':'7ba7')}catch(_){}}
   function hubsReady(){var bad=linkSlots().filter(function(s){return isHall(s)&&!hubAddr(s)});
     if(bad.length){hubFindAsk(bad[0]);return false}return true}
-  // build 396: a LEGO, Mi or H hub that was never found: the sheet that finds it opens right there (it used to send people to Settings, where no such button is)
+  // build 397: a LEGO, Mi or H hub that was never found: the sheet that finds it opens right there (it used to send people to Settings, where no such button is)
   function hubFindAsk(s){if(window.mk6HubSheet) window.mk6HubSheet(s);toast('Hub '+(s+1)+' is not found yet. Switch it on and tap Find hubs.',5000)}
   function activeSlots(){var o=[];for(var s=0;s<HMAX;s++) if(slotOn(s)) o.push(s);return o}
   // build 357: hubs left out with "Drive without Hub n" (S.skip) are not in the link, so everything the link numbers (frames, hub answers) goes by this list
   function hubSkip(s){return !!(S.skip&&S.skip[s])}
   function linkSlots(){return activeSlots().filter(function(s){return !hubSkip(s)})}
   // is hub q on the air (d = the link's stats, in link order)
-  // build 396: an MK 6.0, 4.0 or 5.0 hub only listens. The app knows that it sends, never that the hub hears it, so it does not say "Hub active" for them
+  // build 397: an MK 6.0, 4.0 or 5.0 hub only listens. The app knows that it sends, never that the hub hears it, so it does not say "Hub active" for them
   function hubOneWay(){var l=linkSlots();return l.length>0&&l.every(function(s){return !isHall(s)})}
   function hubOnTx(short){return hubOneWay()?'Sending':short?'Active':'Hub active'}
   function hubAlive(d,q){var h=linkSlots().indexOf(q);return h>=0&&(!d||!d.alive||d.alive[h]!==0)}
@@ -3063,7 +3063,7 @@ try{
     var bx=document.createElement('div');bx.className='gbox';ov.appendChild(bx);
     function mk(tag,txt,cls){var e=document.createElement(tag);if(txt) e.textContent=txt;if(cls) e.className=cls;return e}
     bx.appendChild(mk('h3',sp.t));
-    // build 396: with the hub on, the motors of this widget stand still while its settings are open
+    // build 397: with the hub on, the motors of this widget stand still while its settings are open
     if(S.connected) chRoles(it).forEach(function(r){var v=chGet(it,r.k);if(v>=0) setT(v,0,false)});
     var was=JSON.stringify(it),live=false,dirty=false;
     // build 318: the universal joystick: one place for every hub (Mould King, LEGO, Mi): the vehicle, then Drive and Steer
@@ -3119,7 +3119,7 @@ try{
       ins[f.k]=inp;boxes[f.k]=box;set(vals[f.k]);
     });
     refreshDep();
-    // build 396: a change counts the moment it is made. Before, only Save at the very bottom kept it, and × threw everything away without a word
+    // build 397: a change counts the moment it is made. Before, only Save at the very bottom kept it, and × threw everything away without a word
     function put(){
       var sc0=!!it.sc, hz0=!!it.hz;
       sp.f.forEach(function(f){
@@ -3177,7 +3177,7 @@ try{
       var more=mk('button','Direction & limit','btn');more.type='button';
       more.addEventListener('click',function(){grab();it.gr=rv;it.gf=fw.slice();save();ov.remove();wsEdit(it)});
       bx.appendChild(more);
-      // build 396: kept however the window is closed, like the other settings
+      // build 397: kept however the window is closed, like the other settings
       var act2=mk('div','', 'gact ws-act'),sv=mk('button','Done','btn pri');sv.type='button';sv.setAttribute('aria-pressed','true');sv.addEventListener('click',done);
       act2.appendChild(sv);bx.appendChild(act2);winX(bx,done);
     }
@@ -4180,7 +4180,7 @@ try{
     var rec={id:uid(),name:'Take '+(C.rec.length+1),dur:pts[pts.length-1][0],pts:pts,at:Date.now()};
     C.rec.push(rec);recSel=rec.id;recNote='Saved '+rec.name+' ('+fmtTime(rec.dur)+').';
     save();syncRec();
-    // build 396: the board says that it was kept, and can show it at once (only the Record page said so)
+    // build 397: the board says that it was kept, and can show it at once (only the Record page said so)
     if(S.estop) toast(rec.name+' is saved.');else toast(rec.name+' is saved ('+fmtTime(rec.dur)+').',6000,function(){if(!S.play&&!S.rec) startPlay(rec)},'Replay',true);
   }
   function startPlay(rec0,opts){
@@ -4599,7 +4599,7 @@ try{
   // and only a tap on the red banner releases it, so a second panic press never restarts the motors.
   window.mk6Awake=function(){awake(!!S.connected)};
   window.mk6VolUp=function(w){if(!S.estop){setEstop(true,w||'Volume Up');
-      // build 396: said once, at the first press: a phone's volume keys do something else in every other app
+      // build 397: said once, at the first press: a phone's volume keys do something else in every other app
       try{if(!localStorage.getItem('mk6volTold')){localStorage.setItem('mk6volTold','1');setTimeout(function(){if(S.estop) toast('In this app both volume keys are the emergency stop. The loudness is in Settings: App volume and System volume.',8000)},250)}}catch(_){}}
     else toast('E-Stop is on. Tap the red '+(document.documentElement.classList.contains('cab-pro')?'button':'banner')+' to release it.')};
   banner.setAttribute('tabindex','0');
@@ -11037,7 +11037,7 @@ try{
   var DTPL={
     car:[{k:'s',c:0,w:1,v:true,g:[0,0,12,24]},{k:'l',c:2,w:1,g:[12,0,13,7]},{k:'b',c:0,w:1,g:[12,7,13,7]},
          {k:'t',c:3,y:'dir',w:1,g:[25,0,14,7]},{k:'l',c:4,w:1,g:[25,7,14,7]},{k:'e',w:1,g:[39,0,9,14]},{k:'s',c:1,w:1,g:[12,14,36,10]}],
-    // build 396: E-Stop on these three too; every other ready board had it
+    // build 397: E-Stop on these three too; every other ready board had it
     exc:[{k:'s',c:0,w:1,v:true,g:[0,0,7,24]},{k:'s',c:1,w:1,v:true,g:[41,0,7,24]},{k:'d',c:2,d:5,e:3,f:4,m:'axis',w:2,g:[7,7,34,17]},{k:'e',w:1,g:[19,0,10,7]}],
     mon:[{k:'i',c:0,w:1,g:[0,0,8,24]},{k:'f',c:0,w:1,g:[8,0,16,16]},{k:'s',c:0,w:1,g:[8,16,16,8]},{k:'k',c:0,w:1,g:[24,0,24,12]},{k:'y',c:0,w:1,p:80,d:4,sc:1,g:[24,12,14,12]},{k:'e',w:1,g:[38,12,10,12]}],
     four:[{k:'f',c:0,w:1,g:[0,0,12,10]},{k:'f',c:1,w:1,g:[12,0,12,10]},{k:'f',c:2,w:1,g:[24,0,12,10]},{k:'f',c:3,w:1,g:[36,0,12,10]},{k:'j',c:0,d:1,m:'axis',w:1,g:[0,10,22,14]},{k:'k',c:0,w:1,g:[22,10,16,14]},{k:'e',w:1,g:[38,10,10,14]}],
@@ -12213,7 +12213,7 @@ try{
     var b=document.createElement('button');b.type='button';b.id='v2Pill';b.className='v2-pill';b.setAttribute('data-st','off');b.setAttribute('data-bt','on');
     b.innerHTML=v2Ic('bt','ic pbt')+'<i class="pdv" aria-hidden="true"></i><i class="pdot" aria-hidden="true"></i><span class="prings" aria-hidden="true"></span><span class="ptx"></span><span class="pwv" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span><span class="psig" hidden role="img"><s></s><s></s><s></s></span><span class="pbats"><em class="pbat" hidden>'+v2Ic('phone','pbi')+'<b></b></em><em class="pbat pdbat" hidden>'+v2Ic('pad','pbi')+'<b></b></em><em class="pbat phbat" hidden>'+v2Ic('hub','pbi')+'<b></b></em></span>';
     b.addEventListener('click',function(){if(S.bt===false){$('#btBtn').click();return}
-      // build 396: a tap while the hub is on opens its panel, with Disconnect in it. It used to end the link at once, in the middle of a drive
+      // build 397: a tap while the hub is on opens its panel, with Disconnect in it. It used to end the link at once, in the middle of a drive
       if(S.connected&&RH()&&window.mk6Quick){window.mk6Quick();return}v2Conn()});
     bi.insertBefore(b,bi.firstChild);
   })();
@@ -13158,7 +13158,7 @@ function wrGrid(box,cur){var g=box.querySelector('.wr-grid');if(!g) return;var o
   else if(t&&!isLg()&&baseOf(cur||'')===k) o+='<button type="button" class="wr-stk wr-add" data-p="'+k2+'" data-t=""><em>'+k+'</em><i class="wr-none">＋</i><b></b><small></small></button>'});
  g.innerHTML=o;
  [].forEach.call(g.children,function(b){var x=ST[b.getAttribute('data-p')];if(x&&x.bi){b.querySelector('b').textContent=tr2('Built-in motor');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'\u2014';return}if(!x){b.querySelector('b').textContent=tr2('Stack a part');b.querySelector('small').textContent=tr2('same channel');return}var t=x.t||'';b.querySelector('b').textContent=tr2(t?PARTS[t]:'Nothing');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'—'})}
-// a tap on a card opens that port and its parts as pictures (build 396; it used to step to the next of eleven parts)
+// a tap on a card opens that port and its parts as pictures (build 397; it used to step to the next of eleven parts)
 function wrCyc(k){var s2=isStk(k)&&!ST[k];if(s2){var b=baseOf(k);if(!ST[b]||ST[b].na||!ST[b].t) return}else if(!ST[k]||ST[k].na) return;
  own();WR.cur=k;if(!s2) wrPanel();window.mk6WrParts(k,s2?'':ST[k].t||'',s2?cycOf().slice(1):cycOf(),tagOf(s2?ST[baseOf(k)].i:ST[k].i),function(t){own();WR.cur=k;wrSetPart(t)})}
 // new part on the open port; its trim starts again at 0 (trim belongs to the part that was there)
@@ -15433,7 +15433,7 @@ return API;
     if(!bx._t){bx._t=t.textContent;bx._p=p.textContent}
     var out=on?nhSkipSet():{},left=activeSlots().filter(function(s){return !out[s]}).length,can=on&&left>0,tg=on?hubKindTag(f):'';
     var w=on?(n>1?'All hubs stopped. Switch Hub '+(f+1)+' on and try again'+(can?', or drive without it.':'.'):'Switch it on and hold it close to the phone, then try again.'):'';
-    // build 396: while the app tries again by itself the card says so (it kept "tap below" over a button that reads Stop trying), and a refused permission
+    // build 397: while the app tries again by itself the card says so (it kept "tap below" over a button that reads Stop trying), and a refused permission
     // has its own words and the way to Android's settings: after two refusals Android does not ask again, so Try again alone led nowhere
     var den=!on&&!S.connected&&hubMsg===HUB_TEXT.denied;
     if(RC.on) w=(RC.left>0?'Next try in '+RC.left+' sec':'Trying now')+'. The motors are at 0.';
@@ -15561,7 +15561,7 @@ return API;
   T3.forEach(function(t){DTPL[t[0]]=t[5].map(function(o){if(C3K[o.k]||C3S[o.k]) o.sk=t[3];return o});V2TPL[t[0]]={name:t[1],ch:t[6],light:[2]}});
   (function(){var g=$('#scrTpl .tp-grid');if(!g) return;var h=nwEl('p','t3-h','Ready to drive, 3D controls'),d=nwEl('div','t3-g'),n=0;
     T3.forEach(function(t){var b=p3Btn('t3-c','<span class="t3-a n'+t[4].length+'"></span><b>'+t[1]+'</b><small>'+t[2]+'</small>',function(){v2NewTpl(t[0])});b.dataset.wiz=t[0];d.appendChild(b)});
-    // build 396: the excavator with its machine screen, from here in two taps (it was seven: make an Excavator, then Models, hold, Model settings, Board look)
+    // build 397: the excavator with its machine screen, from here in two taps (it was seven: make an Excavator, then Models, hold, Model settings, Board look)
     [['p','Pro yellow'],['c','Dark carbon']].forEach(function(q){var b=p3Btn('t3-c','<span class="t3-a t3-k"></span><b>Excavator</b><small>'+q[1]+' machine screen</small>',function(){v2NewTpl('exc',q[0])});b.dataset.wiz='exc-'+q[0];d.appendChild(b)});
     g.before(h,d,nwEl('p','t3-h','Start plain'));
     // the pictures only when the page is opened for the first time
@@ -15852,7 +15852,7 @@ return API;
     P3.el.hidden=!on;document.documentElement.classList.toggle('p3on',on);if(on){P3.q='';P3.in.value='';P3.in.placeholder=innerWidth<340?'Search':'Search '+P3.n+' widgets';var i=P3.id;p3List();P3.id='';p3Pick(i,{sk:P3.sk,cl:P3.cl,sz:P3.sz});var a=P3.ls.querySelector('[aria-pressed=true]');if(a&&dashOn()) P3.ls.scrollTop=Math.max(0,a.offsetTop-80);else P3.ls.scrollTop=0}}
   ICO.p3back='<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>';ICO.p3find='<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>';ICO.p3plus='<path d="M5 12h14"/><path d="M12 5v14"/>';
   ICO.p3star='<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>';
-  /* ---------- build 396 (Azim, Jan 2: "Selesaikan 8 masalah utama"): what the motors really get, and what an MK hub really tells ----------
+  /* ---------- build 397 (Azim, Jan 2: "Selesaikan 8 masalah utama"): what the motors really get, and what an MK hub really tells ----------
      Five things lower the power, in five places (drive mode, stick range, a joystick's own limit, a port's maximum, Kids mode). Home said "Sport 100%" while the
      motors got 50%. One line says the real figure and what lowers it; a tap lists all of them, each with its way there. */
   function pwrNow(){var k=store.prefs.kid,kd=!!(k&&k.on),L=[],lo=101,hi=-1,md=document.querySelector('#dMode [aria-pressed=true]'),B=C.board||[],st={j:1,xy:1,d:1,dp:1},zn=C.zone||100,sticks=false,seen={};
@@ -15888,7 +15888,7 @@ return API;
   function hakHelp(){var o=b7Sheet('The light still blinks'),l=nwEl('ol','hk-h');['Hold the button on the hub for 2 seconds, until its light blinks.','Count the blinks: '+linkSlots().map(function(s){return 'Hub '+(s+1)+' needs '+(C.hubs[s]+1)}).join(', ')+'. The button on the hub changes the number.','Close the Mould King app, also on other phones.'].forEach(function(t){l.appendChild(nwEl('li','',t))});o.in.appendChild(l);
     var w=nwEl('div','hk-b');w.appendChild(b7Btn('','Hub settings',function(){o.close();v2Go('h-hubs')}));w.appendChild(b7Btn('pri','Connect again',function(){o.close();feedback('tap');if(S.connected){v2Conn();setTimeout(function(){if(!S.connected) v2Conn()},700)}else v2Conn()}));o.in.appendChild(w)}
   uiEvery(function(){var e=$('#hubAsk');if(!e) return;if(!S.connected) hakShut();else hakPlace()},400);
-  /* ---------- build 396 (Azim, Jan 2, main problem 7): Edit board upright ----------
+  /* ---------- build 397 (Azim, Jan 2, main problem 7): Edit board upright ----------
      The widget that is picked had eight small buttons on top of itself, half of them past the edge of the screen; Done lay under the whole board. Now one bar at the
      bottom holds its tools with their words, Undo and Redo, and Done is always in the top bar. The bar works the widget's own buttons, so each does what it did. */
   var EBW={'Move earlier':'Earlier','Move later':'Later','Size':'Size','Vertical or horizontal':'Turn','Return to 0 on release':'Back to 0','Joystick settings':'Settings','Look and colour':'Look','Edit timeline':'Timeline','Distance settings':'Settings','Slider settings':'Settings','Choose program':'Program','Gear settings':'Settings','Widget settings':'Settings','Rename widget':'Rename','Duplicate':'Copy','Remove':'Remove'},
@@ -15910,13 +15910,13 @@ return API;
     if(el&&EB.pk!==it){EB.pk=it;setTimeout(function(){var q=document.querySelector('#boardGrid>.bdw.psel');if(!q) return;var b=q.getBoundingClientRect(),y=EB.getBoundingClientRect().top-10;if(b.bottom>y) window.scrollBy({top:Math.min(b.bottom-y,b.top-70),behavior:rmOn()?'auto':'smooth'})},30)}if(!el) EB.pk=null}
   window.mk6EdBar=ebPaint;
   uiEvery(function(){if(EB||bdEditing){if(document.documentElement.classList.contains('eb-on')!==ebOn()) ebPaint();else if(EB&&ebOn()){var u=$('#unU'),r=$('#unR');if(u&&EB.u.disabled!==u.disabled) EB.u.disabled=u.disabled;if(r&&EB.r.disabled!==r.disabled) EB.r.disabled=r.disabled}}},250);
-  /* ---------- build 396 (Azim, Jan 2, main problem 8): Hub wiring ----------
+  /* ---------- build 397 (Azim, Jan 2, main problem 8): Hub wiring ----------
      A tap on a port stepped through eleven parts, one at a time and only one way round; and a model whose board drives five ports still said "Nothing" on all of them.
      Now a tap opens the parts as pictures, and an empty wiring page offers to fill in what the board already knows. */
   function wrPartList(k,cur,parts,tag,set){var o=b7Sheet('What is plugged into '+tag+'?'),g=nwEl('div','wp-g');
-    parts.forEach(function(t){var b=nwEl('button','wp-b'+(t===cur?' on':''));b.type='button';b.setAttribute('aria-pressed',String(t===cur));b.innerHTML=t?'<img src="img/pf/'+t+'.webp" alt="">':'<i aria-hidden="true">\u2205</i>';b.appendChild(nwEl('b','',t?PARTS396[t]:'Nothing'));b.addEventListener('click',function(){o.close();feedback('ok');set(t)});g.appendChild(b)});o.in.appendChild(g)}
+    parts.forEach(function(t){var b=nwEl('button','wp-b'+(t===cur?' on':''));b.type='button';b.setAttribute('aria-pressed',String(t===cur));b.innerHTML=t?'<img src="img/pf/'+t+'.webp" alt="">':'<i aria-hidden="true">\u2205</i>';b.appendChild(nwEl('b','',t?PARTS397[t]:'Nothing'));b.addEventListener('click',function(){o.close();feedback('ok');set(t)});g.appendChild(b)});o.in.appendChild(g)}
   window.mk6WrParts=wrPartList;
-  var PARTS396={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL',lg_cd:'Colour & distance sensor'};
+  var PARTS397={m:'Motor M',l:'Motor L',xl:'Motor XL',bg:'Buggy motor',sv:'Servo',lt:'LED lights',mk_m:'MK Motor M',mk_l:'MK Motor L',mk_xl:'MK Motor XL',mk_sv:'MK Servo',lg_m:'LEGO Motor M',lg_l:'LEGO Motor L',lg_xl:'LEGO Motor XL',lg_cd:'Colour & distance sensor'};
   // what the board says about its ports: a light is a light, a channel called Steering is a servo, the rest are motors
   function wrGuess(){var G={};(C.board||[]).forEach(function(it){chRoles(it).forEach(function(r){var i=chGet(it,r.k);if(!(i>=0)||!isActive(i)||G[i]||isBuiltIn(i)) return;var c=C.ch[i],lg=isLego((i/PER)|0);G[i]=c.kind==='light'||it.k==='l'?(lg?'':'lt'):/steer/i.test(c.name||'')||it.k==='st'?(lg?'lg_l':'mk_sv'):lg?'lg_l':'mk_l'})});return G}
   function wrFill(){var pf=C.pf||[],G=wrGuess(),K=Object.keys(G).filter(function(i){return G[i]}),any=activeIdx().some(function(i){return pf[i]});return !any&&K.length&&!(C.pfno)?{G:G,K:K}:null}
@@ -15927,7 +15927,7 @@ return API;
   // ---- What's new, version and update check ----
   // the last 10 builds; older notes are on the GitHub releases page
   var CHANGES=[
-    {b:396,items:[["fix","The guided tour: every card lies whole on the screen, also on a narrow phone and sideways. Its third card lay above the screen, and nobody could go on."],["fix","Connect with a LEGO, Mi, H4.0 or H6.0 hub that was not found yet opens the window that finds it, with one button: Find hubs."],["fix","An MK 4.0, 5.0 or 6.0 hub never answers the app. The app now says Sending, without signal bars, and the first time it asks you whether the light on the hub is steady. If it still blinks, it says what to do."],["fix","Home says how much power the motors really get when something lowers it: the drive mode, the stick range, the limit of a joystick, the maximum of a port or Kids mode. Tap the line to see them all and change them."],["fix","A tap on the hub button at the top shows the hub, and no longer ends the link. Disconnect is a button in that window."],["fix","Hold the name of a joystick and tap Settings: two steps, also while the hub is on. Every change holds at once, × keeps it, Undo changes takes all of it back, and Done is always in view."],["fix","Edit board, upright: Done is in the top bar, and the tools of the picked widget are in one bar at the bottom, with their words. A board of 3D controls stays as it is while you edit it."],["fix","Hub wiring: the app offers to fill in the parts that your board already knows, and a part is picked from pictures, no longer by tapping through eleven of them."],["fix","When the link to a hub is lost, the card on Drive says that it connects again, and which try it is."],["fix","Bluetooth permission refused: a button opens the settings of this app on the phone, where you can allow it."],["fix","A recording that stops on Drive says that it is saved, with Replay beside it, or that nothing was recorded."],["fix","The first time a volume key is pressed, the app says that both volume keys are the emergency stop, and where the loudness is."],["fix","New model: Pro yellow and Dark carbon excavators are ready boards now, two taps from the + button. Every ready board has E-Stop, also Excavator and Robot."],["fix","Programs and the settings no longer compare with how the app was before, and the labels NEW of older builds are gone."]]},
+    {b:397,items:[["fix","The guided tour: every card lies whole on the screen, also on a narrow phone and sideways. Its third card lay above the screen, and nobody could go on."],["fix","Connect with a LEGO, Mi, H4.0 or H6.0 hub that was not found yet opens the window that finds it, with one button: Find hubs."],["fix","An MK 4.0, 5.0 or 6.0 hub never answers the app. The app now says Sending, without signal bars, and the first time it asks you whether the light on the hub is steady. If it still blinks, it says what to do."],["fix","Home says how much power the motors really get when something lowers it: the drive mode, the stick range, the limit of a joystick, the maximum of a port or Kids mode. Tap the line to see them all and change them."],["fix","A tap on the hub button at the top shows the hub, and no longer ends the link. Disconnect is a button in that window."],["fix","Hold the name of a joystick and tap Settings: two steps, also while the hub is on. Every change holds at once, × keeps it, Undo changes takes all of it back, and Done is always in view."],["fix","Edit board, upright: Done is in the top bar, and the tools of the picked widget are in one bar at the bottom, with their words. A board of 3D controls stays as it is while you edit it."],["fix","Hub wiring: the app offers to fill in the parts that your board already knows, and a part is picked from pictures, no longer by tapping through eleven of them."],["fix","When the link to a hub is lost, the card on Drive says that it connects again, and which try it is."],["fix","Bluetooth permission refused: a button opens the settings of this app on the phone, where you can allow it."],["fix","A recording that stops on Drive says that it is saved, with Replay beside it, or that nothing was recorded."],["fix","The first time a volume key is pressed, the app says that both volume keys are the emergency stop, and where the loudness is."],["fix","New model: Pro yellow and Dark carbon excavators are ready boards now, two taps from the + button. Every ready board has E-Stop, also Excavator and Robot."],["fix","Programs and the settings no longer compare with how the app was before, and the labels NEW of older builds are gone."]]},
     {b:395,items:[["new","My models: one model stands in front with a large picture, and the others stand behind it. Swipe to turn them, tap a card beside to bring it forward, and tap the card in front to open it. A swipe never changes the model. Drag the yellow line to go fast when you have many. Hold a card for its menu, as before."],["new","My models: the button beside the title brings back the grid, and the app remembers your choice."],["fix","The sounds of the app are much louder at App volume 100%: warnings such as E-Stop and a lost hub most of all, and beeps and the click of a dial too. Releasing E-Stop gives one beep, not two over each other."]]},
     {b:394,items:[["better","Dark carbon and Pro yellow: the grip of each slider is thicker, with fluted sides, an edge that catches the light and a shadow under it, and it sits in a deep slot. It is still one rigid piece that only slides."],["better","Dark carbon and Pro yellow: the line of a slider is bright from the middle to the grip, so you see at a glance which way and how far it is pushed. The rest of the line is dark yellow."],["better","Dark carbon and Pro yellow: the shaded side of the yellow on the joysticks is warm gold, no longer greenish."],["better","Dark carbon and Pro yellow, sideways: it is calm on both sides of the logo, so that the logo stands out."]]},
     {b:393,items:[["better","Dark carbon and Pro yellow: the button on the screen that puts the excavator back is see-through now, a white arrow with a dark edge. It turns back and lights up yellow under your finger."],["better","Dark carbon and Pro yellow: the message of the camera on that screen has no box behind it any more, only white words with a dark edge. When it waits for your tap it keeps a red outline."]]},
@@ -16639,7 +16639,7 @@ return API;
       hole.hidden=false;hole.style.left=(r.left-pad)+'px';hole.style.top=(r.top-pad)+'px';hole.style.width=(r.width+pad*2)+'px';hole.style.height=(r.height+pad*2)+'px';
       hole.style.borderRadius=Math.min(28,Math.max(r.width,r.height)/2+pad)+'px';
       hand.hidden=false;hand.style.left=(r.left+r.width*0.6)+'px';hand.style.top=(r.top+r.height*0.55)+'px';
-      // build 396: the card goes where there is room, and always lies whole on the screen. A target taller than the room (the model on Home) used to push it
+      // build 397: the card goes where there is room, and always lies whole on the screen. A target taller than the room (the model on Home) used to push it
       // off the top edge, with Skip and Next out of reach (since 270)
       var ch=card.offsetHeight,up=r.top-18-ch,dn=r.bottom+18,mx=Math.max(12,innerHeight-ch-12),y=r.top+r.height/2<innerHeight/2?(dn<=mx?dn:up>=12?up:mx):(up>=12?up:dn<=mx?dn:r.top>innerHeight-r.bottom?12:mx);
       card.style.bottom='auto';card.style.top=Math.max(12,Math.min(mx,y))+'px';
@@ -17285,7 +17285,7 @@ return API;
       var g=document.createElement('dl');rows.forEach(function(r){var dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r[0];dd.textContent=r[1];g.appendChild(dt);g.appendChild(dd)});d.appendChild(g);
       if(fx){var gd=g.querySelectorAll('dd');upd.push(wiFix(d,v,gd[1],gd[2]))}
     });
-    // build 396: the widget's settings from right here, also while the hub is on (it took stopping the hub, Edit, and five taps more)
+    // build 397: the widget's settings from right here, also while the hub is on (it took stopping the hub, Edit, and five taps more)
     if(typeof wsHas==='function'&&wsHas(it)&&!kidOn()){var sg=b7Btn('wi-set',icoSvg('p3gear')+'<span>Settings</span>',function(){wInfoClose();feedback('tap');wsEdit(it)});d.querySelector('.wi-k').after(sg)}
     d.querySelector('.wi-h button').addEventListener('click',wInfoClose);
     document.body.appendChild(d);WI.el=d;

@@ -1159,7 +1159,7 @@ async def t_b376_pick(b):
     await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(400); Y = "document.querySelector('#lookSeg [data-cab=p]')"
     check('376 Model settings: Cards is on', await pg.evaluate("document.querySelector('#lookSeg [data-cab=\"\"]').getAttribute('aria-pressed')") == 'true'); await pg.evaluate(Y + '.click()'); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[__t.C.cab||'',__t.C.board.length,document.querySelector('.ck-sh .ck-go').textContent]"); check('376 another board: it says what the cab needs and changes nothing', r == ['', 1, 'Use Excavator'], r)
-    await pg.evaluate("document.querySelector('.ck-sh .ck-go').click()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[__t.C.cab,__t.C.board.map(o=>o.k).join()]"); check('376 Use Excavator gives the controls and the cab', r == ['p', 's,s,d,e'], r)  # 396: with an E-Stop
+    await pg.evaluate("document.querySelector('.ck-sh .ck-go').click()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[__t.C.cab,__t.C.board.map(o=>o.k).join()]"); check('376 Use Excavator gives the controls and the cab', r == ['p', 's,s,d,e'], r)  # 397: with an E-Stop
     await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); check('376 the cab is on Drive', await pg.evaluate("!!document.querySelector('.cab-x')")); await pg.evaluate("document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(300)
     check('376 Edit board shows the cards', await pg.evaluate("!document.querySelector('.cab-x')&&!document.documentElement.classList.contains('cab-on')")); await pg.evaluate("document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(300); check('376 Done brings the cab back', await pg.evaluate("!!document.querySelector('.cab-x')"))
     await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); check('376 the choice stays after a restart', await pg.evaluate("!!document.querySelector('.cab-x')"))
@@ -2206,110 +2206,110 @@ async def t_bug384_slide2(b): await slide385(b, 393, 873)
 async def t_bug384_slide3(b): await slide385(b, 805, 360)
 
 
-# ---- build 396: what the review of 394 found. Every step here is a real finger on the spot where the thing lies, never a click by code ----
+# ---- build 397: what the review of 394 found. Every step here is a real finger on the spot where the thing lies, never a click by code ----
 import re
-SPOT396 = """s=>{var e=typeof s==='string'&&s[0]==='='?[...document.querySelectorAll('button,[role=button]')].filter(b=>b.getClientRects().length&&((b.innerText||'').replace(/\\s+/g,' ').trim()===s.slice(1)||b.getAttribute('aria-label')===s.slice(1))).pop():document.querySelector(s);if(!e) return null;
+SPOT397 = """s=>{var e=typeof s==='string'&&s[0]==='='?[...document.querySelectorAll('button,[role=button]')].filter(b=>b.getClientRects().length&&((b.innerText||'').replace(/\\s+/g,' ').trim()===s.slice(1)||b.getAttribute('aria-label')===s.slice(1))).pop():document.querySelector(s);if(!e) return null;
       var r=e.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-70){e.scrollIntoView({block:'center',behavior:'instant'});r=e.getBoundingClientRect()}for(var p of [[.5,.5],[.25,.5],[.75,.5]]){var x=r.left+r.width*p[0],y=r.top+r.height*p[1],t=document.elementFromPoint(x,y);if(t&&(t===e||e.contains(t))) return [x,y]}return null}"""
-async def press396(pg, finger, sel, ms=45, wait=450):
+async def press397(pg, finger, sel, ms=45, wait=450):
     """A person's tap: the thing is brought into view as a person scrolls, and the finger must land on it. False = it can't be pressed there."""
-    r = await pg.evaluate(SPOT396, sel)
+    r = await pg.evaluate(SPOT397, sel)
     if not r:  # a person whose button lies under a message or the bar scrolls a little, or waits until the message has gone
         await pg.evaluate("s=>{var e=s[0]==='='?null:document.querySelector(s);e&&e.scrollIntoView({block:'center',behavior:'instant'})}", sel)
         for _ in range(12):
             if r: break
-            await pg.wait_for_timeout(250); r = await pg.evaluate(SPOT396, sel)
+            await pg.wait_for_timeout(250); r = await pg.evaluate(SPOT397, sel)
     if not r: return False
     await finger('touchStart', *r); await pg.wait_for_timeout(ms); await finger('touchEnd'); await pg.wait_for_timeout(wait); return True
-IN396 = "s=>{var e=document.querySelector(s);if(!e) return null;var r=e.getBoundingClientRect();return r.top>=-.5&&r.left>=-.5&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5?'':[r.left,r.top,r.right,r.bottom].map(Math.round).join()}"
-SIZES396 = ((360, 805), (393, 873), (413, 924), (310, 690), (805, 360), (873, 393), (690, 310))
+IN397 = "s=>{var e=document.querySelector(s);if(!e) return null;var r=e.getBoundingClientRect();return r.top>=-.5&&r.left>=-.5&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5?'':[r.left,r.top,r.right,r.bottom].map(Math.round).join()}"
+SIZES397 = ((360, 805), (393, 873), (413, 924), (310, 690), (805, 360), (873, 393), (690, 310))
 
 
-async def t_bug396_tour(b):
+async def t_bug397_tour(b):
     """394 and before: the third card of the guided tour lay above the screen, with Skip and Next on it. Nobody could go on."""
     async def one(w, h):
         ctx, pg, finger = await opened(b, w, h, link=False); at = ' (%dx%d)' % (w, h); await pg.evaluate("mk6Go('settings')"); await pg.wait_for_timeout(400)
         if w == 310: await pg.add_style_tag(content='#guide *{letter-spacing:.05em}')
-        bad = []; n = 0; await press396(pg, finger, '#sTour') or await pg.evaluate("document.getElementById('sTour').click()"); await pg.wait_for_timeout(500)
+        bad = []; n = 0; await press397(pg, finger, '#sTour') or await pg.evaluate("document.getElementById('sTour').click()"); await pg.wait_for_timeout(500)
         while n < 12 and await pg.evaluate("!!document.getElementById('guide')"):
-            n += 1; o = await pg.evaluate(IN396, '#guide .co-card'); hid = await pg.evaluate("(()=>{var c=document.querySelector('#guide .co-card');return c.scrollHeight>c.clientHeight+2})()")
+            n += 1; o = await pg.evaluate(IN397, '#guide .co-card'); hid = await pg.evaluate("(()=>{var c=document.querySelector('#guide .co-card');return c.scrollHeight>c.clientHeight+2})()")
             if o or hid: bad.append([n, o, hid])
-            if not await press396(pg, finger, '#gNext', wait=650): bad.append([n, 'Next out of reach']); break
-        check('396 tour: every card lies whole on the screen and a finger gets to its end' + at, not bad and n >= 7, [n, bad]); check('396 tour: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
-    await asyncio.gather(*[one(*s) for s in SIZES396[:4]]); await asyncio.gather(*[one(*s) for s in SIZES396[4:]])
+            if not await press397(pg, finger, '#gNext', wait=650): bad.append([n, 'Next out of reach']); break
+        check('397 tour: every card lies whole on the screen and a finger gets to its end' + at, not bad and n >= 7, [n, bad]); check('397 tour: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    await asyncio.gather(*[one(*s) for s in SIZES397[:4]]); await asyncio.gather(*[one(*s) for s in SIZES397[4:]])
 
 
-async def t_bug396_connect(b):
+async def t_bug397_connect(b):
     """394 and before: Connect with a LEGO or Mi hub that was never found said "Open Settings, tap Find hub", and Settings has no such button."""
     for ty, name in ((24, 'LEGO'), (30, 'Mi'), (16, 'H6.0')):
         for page, go in (('home', '#nhConnGo'), ('drive', '#bdNoHubGo'), ('drive', '#v2Pill')):
             ctx, pg, finger = await opened(b, 360, 805, hubT=(ty, 6, 6), link=False); at = ' (%s, %s on %s)' % (name, go, page)
             await pg.evaluate("window.MK6Bridge.scanStart=()=>{window.__sc=1};window.MK6Bridge.scanStop=()=>{window.__sc=0};window.MK6Bridge.scanResults=()=>JSON.stringify({scanning:!!window.__sc,err:0,list:[%s]})" % {24: "{a:'AA:BB:CC:DD:EE:01',n:'Technic Hub',r:-50,m:'0397: 00 80'}", 30: "{a:'AA:BB:CC:DD:EE:02',n:'Mibot',r:-50}", 16: "{a:'AA:BB:CC:DD:EE:03',n:'YX-06',r:-50}"}[ty])
-            await pg.evaluate("p=>mk6Go(p)", page); await pg.wait_for_timeout(500); ok = await press396(pg, finger, go); r = await pg.evaluate("[!!document.getElementById('wizSheet'),(document.querySelector('.toast')||{}).innerText||'']")
-            check('396 Connect opens the sheet that finds the hub, and sends nobody elsewhere' + at, ok and r[0] and 'Settings' not in r[1], r)
-            f = await pg.evaluate("(()=>{var b=[...document.querySelectorAll('#wizSheet button')].find(x=>/^Find/.test(x.textContent));return b?b.textContent:''})()"); ok = bool(f) and await press396(pg, finger, '=' + f, wait=900); li = await pg.evaluate("document.querySelectorAll('#wizSheet li.hub').length")
-            check('396 the find button names every brand and finds the hub' + at, ok and li == 1 and all(x in f for x in ('LEGO', 'Mi', 'H4.0', 'H6.0')), [f, li]); ok = await press396(pg, finger, '#wizSheet li.hub') and await press396(pg, finger, '#wizSheet .btn.pri')
-            check('396 then Connect connects' + at, ok and await pg.evaluate("__t.S.connected&&!document.getElementById('wizSheet')"), ok); check('396 connect: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+            await pg.evaluate("p=>mk6Go(p)", page); await pg.wait_for_timeout(500); ok = await press397(pg, finger, go); r = await pg.evaluate("[!!document.getElementById('wizSheet'),(document.querySelector('.toast')||{}).innerText||'']")
+            check('397 Connect opens the sheet that finds the hub, and sends nobody elsewhere' + at, ok and r[0] and 'Settings' not in r[1], r)
+            f = await pg.evaluate("(()=>{var b=[...document.querySelectorAll('#wizSheet button')].find(x=>/^Find/.test(x.textContent));return b?b.textContent:''})()"); ok = bool(f) and await press397(pg, finger, '=' + f, wait=900); li = await pg.evaluate("document.querySelectorAll('#wizSheet li.hub').length")
+            check('397 the find button names every brand and finds the hub' + at, ok and li == 1 and all(x in f for x in ('LEGO', 'Mi', 'H4.0', 'H6.0')), [f, li]); ok = await press397(pg, finger, '#wizSheet li.hub') and await press397(pg, finger, '#wizSheet .btn.pri')
+            check('397 then Connect connects' + at, ok and await pg.evaluate("__t.S.connected&&!document.getElementById('wizSheet')"), ok); check('397 connect: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
 
-async def t_bug396_lost(b):
+async def t_bug397_lost(b):
     """394 and before: while the app tried again by itself, the card on Drive said "Hold the hub button, then tap below" over a button "Stop trying"."""
     for w, h in ((360, 805), (310, 690), (805, 360)):
         ctx, pg, finger = await opened(b, w, h); at = ' (%dx%d)' % (w, h); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(400); await pg.evaluate("__t.store.prefs.relink=true;onHubState('error')"); await pg.wait_for_timeout(600)
         C = "(()=>{var b=document.getElementById('bdNoHub');return [b.innerText.replace(/\\s+/g,' '),document.getElementById('bdNoHubGo').textContent]})()"; r = await pg.evaluate(C)
-        check('396 link lost: the card says that it reconnects and which try it is' + at, r[1] == 'Stop trying' and 'Hub link lost: try 1 of 5' in r[0] and 'tap below' not in r[0], r)
-        await press396(pg, finger, '#bdNoHubGo'); r = await pg.evaluate(C); check('396 after Stop trying the card is the old one again' + at, r[1] == 'Connect hub' and ('tap below' in r[0]) == (w < h) and 'of 5' not in r[0], r); check('396 lost: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+        check('397 link lost: the card says that it reconnects and which try it is' + at, r[1] == 'Stop trying' and 'Hub link lost: try 1 of 5' in r[0] and 'tap below' not in r[0], r)
+        await press397(pg, finger, '#bdNoHubGo'); r = await pg.evaluate(C); check('397 after Stop trying the card is the old one again' + at, r[1] == 'Connect hub' and ('tap below' in r[0]) == (w < h) and 'of 5' not in r[0], r); check('397 lost: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
 
-async def t_bug396_permission(b):
+async def t_bug397_permission(b):
     """394 and before: with the Bluetooth permission refused there was only Try again, and after two refusals Android does not ask any more."""
     for w, h in ((360, 805), (310, 690), (805, 360)):
         ctx, pg, finger = await opened(b, w, h, link=False); at = ' (%dx%d)' % (w, h); await pg.evaluate("window.__as=0;window.MK6Bridge.appSettings=()=>{__as++};document.getElementById('hubConn').click();onHubState('denied')")
         for page, root in (('home', '#hAlerts'), ('drive', '#bdNoHub')):
             if page == 'home' and w > h: continue  # sideways the app shows the board
-            await pg.evaluate("p=>mk6Go(p)", page); await pg.wait_for_timeout(900); n = await pg.evaluate('__as'); t = await pg.evaluate("s=>document.querySelector(s).innerText.replace(/\\s+/g,' ')", root); ok = await press396(pg, finger, '=App settings')
-            check('396 permission refused: %s says so, and a finger on App settings opens them%s' % (page, at), ok and await pg.evaluate('__as') == n + 1 and 'permission is off' in t.lower() and (w > h or 'Nearby devices' in t), [ok, t])  # sideways the card has no second line
-        check('396 permission: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
-    J = open(os.path.join(HERE, '../../app/src/main/java/com/azimsupandi/mk6console/MainActivity.java'), encoding='utf-8').read(); check('396 the phone side opens this app\'s own page in Android settings', 'public void appSettings()' in J and 'ACTION_APPLICATION_DETAILS_SETTINGS' in J)
+            await pg.evaluate("p=>mk6Go(p)", page); await pg.wait_for_timeout(900); n = await pg.evaluate('__as'); t = await pg.evaluate("s=>document.querySelector(s).innerText.replace(/\\s+/g,' ')", root); ok = await press397(pg, finger, '=App settings')
+            check('397 permission refused: %s says so, and a finger on App settings opens them%s' % (page, at), ok and await pg.evaluate('__as') == n + 1 and 'permission is off' in t.lower() and (w > h or 'Nearby devices' in t), [ok, t])  # sideways the card has no second line
+        check('397 permission: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+    J = open(os.path.join(HERE, '../../app/src/main/java/com/azimsupandi/mk6console/MainActivity.java'), encoding='utf-8').read(); check('397 the phone side opens this app\'s own page in Android settings', 'public void appSettings()' in J and 'ACTION_APPLICATION_DETAILS_SETTINGS' in J)
 
 
-async def t_bug396_record(b):
+async def t_bug397_record(b):
     """394 and before: a recording stopped on Drive was kept without a word; only the Record page said so."""
     for w, h in ((360, 805), (805, 360)):
         ctx, pg, finger = await opened(b, w, h); at = ' (%dx%d)' % (w, h); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); T = "(()=>{var t=document.querySelector('.toast');return t&&!t.hidden?t.innerText.replace(/\\s+/g,' '):''})()"
-        REC = "(()=>{var b=[...document.querySelectorAll('#dbRec,#recPill,.v2-rec,[aria-label=Record],[aria-label^=\"Stop recording\"]')].filter(e=>e.getClientRects().length)[0];if(!b) return 0;b.setAttribute('data-r396','1');return 1})()"
-        async def rec(): return bool(await pg.evaluate(REC)) and await press396(pg, finger, '[data-r396]', wait=300)
-        ok = [await rec(), await pg.evaluate('!!__t.S.rec'), await rec(), not await pg.evaluate('!!__t.S.rec')]; r = await pg.evaluate(T); check('396 nothing moved: it says that nothing was recorded' + at, all(ok) and 'Nothing was recorded' in r, [ok, r])
+        REC = "(()=>{var b=[...document.querySelectorAll('#dbRec,#recPill,.v2-rec,[aria-label=Record],[aria-label^=\"Stop recording\"]')].filter(e=>e.getClientRects().length)[0];if(!b) return 0;b.setAttribute('data-r397','1');return 1})()"
+        async def rec(): return bool(await pg.evaluate(REC)) and await press397(pg, finger, '[data-r397]', wait=300)
+        ok = [await rec(), await pg.evaluate('!!__t.S.rec'), await rec(), not await pg.evaluate('!!__t.S.rec')]; r = await pg.evaluate(T); check('397 nothing moved: it says that nothing was recorded' + at, all(ok) and 'Nothing was recorded' in r, [ok, r])
         await rec(); await pg.evaluate("__t.rt.t[0]=40"); await pg.wait_for_timeout(500); await pg.evaluate("__t.rt.t[0]=0"); await pg.wait_for_timeout(200); await rec(); r = await pg.evaluate(T)
-        check('396 the recording is kept and the board says so' + at, 'is saved' in r and 'Replay' in r, r); ok = await press396(pg, finger, '.toast .t-undo', wait=250); check('396 a finger on Replay plays it' + at, ok and await pg.evaluate('!!__t.S.play'), ok); check('396 record: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+        check('397 the recording is kept and the board says so' + at, 'is saved' in r and 'Replay' in r, r); ok = await press397(pg, finger, '.toast .t-undo', wait=250); check('397 a finger on Replay plays it' + at, ok and await pg.evaluate('!!__t.S.play'), ok); check('397 record: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 
 
-async def t_bug396_words(b):
+async def t_bug397_words(b):
     """394 and before: nothing said that the volume keys are E-Stop; words that only make sense to somebody who knew the older builds; NEW on things of build 294."""
     ctx, pg, finger = await opened(b, 360, 805); T = "(()=>{var t=document.querySelector('.toast');return t&&!t.hidden?t.innerText:''})()"; await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(1500); await pg.evaluate("window.mk6VolUp('Volume Down')"); await pg.wait_for_timeout(600); r = await pg.evaluate(T)
-    check('396 the first press of a volume key: E-Stop is on, and it says what both keys do', 'volume keys' in r and await pg.evaluate('__t.S.estop'), r); await pg.evaluate("__t.setEstop(false);document.querySelector('.toast').hidden=true;window.mk6VolUp('Volume Up')"); await pg.wait_for_timeout(600); r = await pg.evaluate(T); check('396 it says so once', 'volume keys' not in r, r); await ctx.close()
+    check('397 the first press of a volume key: E-Stop is on, and it says what both keys do', 'volume keys' in r and await pg.evaluate('__t.S.estop'), r); await pg.evaluate("__t.setEstop(false);document.querySelector('.toast').hidden=true;window.mk6VolUp('Volume Up')"); await pg.wait_for_timeout(600); r = await pg.evaluate(T); check('397 it says so once', 'volume keys' not in r, r); await ctx.close()
     import glob, re
     A = os.path.join(HERE, '../../app/src/main'); src = ''.join(re.sub(r'(?m)^\s*(//|\{b:\d).*$', '', open(f, encoding='utf-8').read()) for f in sorted(glob.glob(A + '/js/*.js'))); src = re.sub(r'/\*.*?\*/', '', src, flags=re.S); html = re.sub(r'<style.*?</style>|<!--.*?-->', '', open(A + '/assets/index.html', encoding='utf-8').read(), flags=re.S)
     said = [x for x in re.findall(r"'((?:[^'\\\n]|\\.)*)'", src) if re.search(r'\bas before\b|\bare now\b.*\bblocks?\b|needs its Bluetooth address', x)] + re.findall(r'>([^<]*\bas before\b[^<]*)<', html)
-    check('396 no words that lean on an older build', not said, said[:6]); new = re.findall(r'>\s*(?:New|NEW)\s*<', html) + re.findall(r"'(?:NEW)'", src.replace("{new:'NEW'", '')); check('396 no NEW label that stays for good', not new, new[:6])
+    check('397 no words that lean on an older build', not said, said[:6]); new = re.findall(r'>\s*(?:New|NEW)\s*<', html) + re.findall(r"'(?:NEW)'", src.replace("{new:'NEW'", '')); check('397 no NEW label that stays for good', not new, new[:6])
 
 
-async def t_bug396_link(b):
+async def t_bug397_link(b):
     """394 and before: "Hub active" in green with signal bars on a hub that never answers, and one tap on the pill ended the link."""
     async def one(ty, name, one):
         ctx, pg, finger = await opened(b, 360, 805, hubT=(ty, 6, 6), link=False); at = ' (%s)' % name
         await pg.evaluate("t=>{var c=__t.C;c.hubs=[t===6?0:-1,-1,-1];if(t!==6){c.hubA=c.hubA||['','',''];c.hubA[0]='AA:BB:CC:DD:EE:01'}__t.save();mk6Go('drive');document.getElementById('hubConn').click();onHubState('ready')}", ty); await pg.wait_for_timeout(700)
         t = await pg.evaluate("(()=>{var p=document.getElementById('v2Pill');return [p.innerText.replace(/\\s+/g,' '),[...p.querySelectorAll('.pbars,.v2-bars,[class*=bars]')].some(e=>e.getClientRects().length),[...p.querySelectorAll('.pwv')].some(e=>e.getClientRects().length)]})()")
-        if one: check('396 a hub that never answers: the app says what it does, and shows no signal it cannot know' + at, 'Sending' in t[0] and 'active' not in t[0].lower() and not t[1] and t[2], t)
-        else: check('396 a hub that answers keeps its words' + at, 'Sending' not in t[0] and not t[2], t)
-        ok = await press396(pg, finger, '#v2Pill'); r = await pg.evaluate("[__t.S.connected,!!document.getElementById('v2QS')]"); check('396 one tap on the pill shows the hub and ends nothing' + at, ok and r == [True, True], r)
-        txt = await pg.evaluate("document.getElementById('v2QS').innerText"); ok = await press396(pg, finger, '=Disconnect'); check('396 a button that says Disconnect ends the link' + at, ok and not await pg.evaluate('__t.S.connected'), txt[:120]); check('396 link: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+        if one: check('397 a hub that never answers: the app says what it does, and shows no signal it cannot know' + at, 'Sending' in t[0] and 'active' not in t[0].lower() and not t[1] and t[2], t)
+        else: check('397 a hub that answers keeps its words' + at, 'Sending' not in t[0] and not t[2], t)
+        ok = await press397(pg, finger, '#v2Pill'); r = await pg.evaluate("[__t.S.connected,!!document.getElementById('v2QS')]"); check('397 one tap on the pill shows the hub and ends nothing' + at, ok and r == [True, True], r)
+        txt = await pg.evaluate("document.getElementById('v2QS').innerText"); ok = await press397(pg, finger, '=Disconnect'); check('397 a button that says Disconnect ends the link' + at, ok and not await pg.evaluate('__t.S.connected'), txt[:120]); check('397 link: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     await asyncio.gather(*[one(*q) for q in ((6, 'MK 6.0', True), (24, 'LEGO', False), (30, 'Mi', False))])
     ctx, pg, finger = await opened(b, 360, 805, hubT=(6, 6, 6), link=False); await pg.evaluate("window.__hubAsk=1;mk6Go('drive');document.getElementById('hubConn').click();onHubState('ready')"); await pg.wait_for_timeout(1900)
-    r = await pg.evaluate("(document.getElementById('hubAsk')||{}).innerText||''"); i = await pg.evaluate("(()=>{var e=document.getElementById('hubAsk'),r=e.getBoundingClientRect(),b=document.getElementById('boardCard').getBoundingClientRect();return [getComputedStyle(e).position,r.top>=b.bottom-1,r.left>=0&&r.right<=innerWidth]})()"); check('396 the first link asks whether the light is steady, under the board and never over a control', 'blinking' in r and i == ['static', True, True], [r, i]); ok = await press396(pg, finger, '#hubAsk button:first-of-type'); r = await pg.evaluate("document.body.innerText"); check('396 Not yet: it says what to do', ok and 'The light still blinks' in r and 'Connect again' in r, ok)
-    await pg.evaluate("document.querySelectorAll('.pk-ov').forEach(e=>e.remove());window.mk6HubAsk()"); ok = await press396(pg, finger, '=Yes, it is steady'); await pg.evaluate("window.mk6HubAsk()"); check('396 after Yes it does not ask for this model again', ok and not await pg.evaluate("!!document.getElementById('hubAsk')"), ok); await ctx.close()
+    r = await pg.evaluate("(document.getElementById('hubAsk')||{}).innerText||''"); i = await pg.evaluate("(()=>{var e=document.getElementById('hubAsk'),r=e.getBoundingClientRect(),b=document.getElementById('boardCard').getBoundingClientRect();return [getComputedStyle(e).position,r.top>=b.bottom-1,r.left>=0&&r.right<=innerWidth]})()"); check('397 the first link asks whether the light is steady, under the board and never over a control', 'blinking' in r and i == ['static', True, True], [r, i]); ok = await press397(pg, finger, '#hubAsk button:first-of-type'); r = await pg.evaluate("document.body.innerText"); check('397 Not yet: it says what to do', ok and 'The light still blinks' in r and 'Connect again' in r, ok)
+    await pg.evaluate("document.querySelectorAll('.pk-ov').forEach(e=>e.remove());window.mk6HubAsk()"); ok = await press397(pg, finger, '=Yes, it is steady'); await pg.evaluate("window.mk6HubAsk()"); check('397 after Yes it does not ask for this model again', ok and not await pg.evaluate("!!document.getElementById('hubAsk')"), ok); await ctx.close()
 
 
-async def t_bug396_power(b):
+async def t_bug397_power(b):
     """394 and before: Home said Sport 100% while the motors got half: five limits, and nowhere one figure. The figure is held against what the motors get when a finger pushes."""
     BD = [{'k': 'j', 'c': 0, 'd': 1, 'w': 1, 'lbl': 'Stick', 'g': [0, 0, 24, 24]}]
     async def one(name, js, line):
@@ -2319,73 +2319,73 @@ async def t_bug396_power(b):
         x, y = await pg.evaluate("(()=>{var r=(document.querySelector('#boardGrid .joy,#boardGrid [class*=joy],#boardGrid .stk')||document.querySelector('#boardGrid .bdw')).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
         await finger('touchStart', x, y)
         for q in (20, 60, 110, 160): await finger('touchMove', x, y - q); await pg.wait_for_timeout(60)
-        await pg.wait_for_timeout(1500); mx = await pg.evaluate('__mx'); await finger('touchEnd'); check('396 the figure on Home is what the motors get' + at, mx > 5 and abs(mx - said[0]) <= 3, [L, mx])
-        check('396 the line is there only when something lowers the power, and names it' + at, (L is None) if line is None else L and line in L[0] and L[1], L)
+        await pg.wait_for_timeout(1500); mx = await pg.evaluate('__mx'); await finger('touchEnd'); check('397 the figure on Home is what the motors get' + at, mx > 5 and abs(mx - said[0]) <= 3, [L, mx])
+        check('397 the line is there only when something lowers the power, and names it' + at, (L is None) if line is None else L and line in L[0] and L[1], L)
         if line:
-            await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(700); ok = await press396(pg, finger, '#pwrLn'); n = await pg.evaluate("document.querySelectorAll('.pw-r').length"); ok2 = await press396(pg, finger, '.pw-r:last-of-type', wait=900); r = await pg.evaluate("[!!document.querySelector('.pw-r'),document.querySelector('.v2-pg:not([hidden])')&&1,document.body.dataset.v||'']"); check('396 a tap lists the limits, and Change leads on' + at, ok and ok2 and n >= 2 and not r[0], [n, r])
-        check('396 power: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+            await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(700); ok = await press397(pg, finger, '#pwrLn'); n = await pg.evaluate("document.querySelectorAll('.pw-r').length"); ok2 = await press397(pg, finger, '.pw-r:last-of-type', wait=900); r = await pg.evaluate("[!!document.querySelector('.pw-r'),document.querySelector('.v2-pg:not([hidden])')&&1,document.body.dataset.v||'']"); check('397 a tap lists the limits, and Change leads on' + at, ok and ok2 and n >= 2 and not r[0], [n, r])
+        check('397 power: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     await asyncio.gather(*[one(*q) for q in (('nothing else lowers it', '', None), ('stick range 50', "c.zone=50", 'Stick range'), ('two limits', "c.zone=50;c.board[0].jc={dz:0,sn:100,lm:50,ax:'f'}", 'and 1 more'), ('maximum of both ports', "c.ch[0].max=60;c.ch[1].max=60", 'Maximum of'), ('kids mode', "__t.store.prefs.kid={on:1,lim:50}", 'Kids mode'))])
 
 
-async def t_bug396_keep(b):
+async def t_bug397_keep(b):
     """394 and before: × on Joystick settings threw every change away without a word, and Save lay under eight screens of choices."""
     async def one(w, h):
         ctx, pg, finger = await opened(b, w, h); at = ' (%dx%d)' % (w, h); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500); ok = await pg.evaluate("(()=>{var t=document.querySelector('#boardGrid .bdw[data-k=xy] .bdw-h,#boardGrid .bdw[data-k=xy]');t.scrollIntoView({block:'center'});var r=t.getBoundingClientRect();return [r.left+r.width/2,r.top+12]})()")
-        await finger('touchStart', *ok); await pg.wait_for_timeout(760); await finger('touchEnd'); await pg.wait_for_timeout(500); a = await press396(pg, finger, '=Settings'); op = await pg.evaluate("!!document.getElementById('gEdit')"); check('396 settings of a stick: hold its name, one tap, also with the hub on' + at, a and op, [a, op])
+        await finger('touchStart', *ok); await pg.wait_for_timeout(760); await finger('touchEnd'); await pg.wait_for_timeout(500); a = await press397(pg, finger, '=Settings'); op = await pg.evaluate("!!document.getElementById('gEdit')"); check('397 settings of a stick: hold its name, one tap, also with the hub on' + at, a and op, [a, op])
         if not op: await ctx.close(); return
-        was = await pg.evaluate("JSON.stringify(__t.C.board)"); D = "(()=>{var b=[...document.querySelectorAll('#gEdit .ws-act button')].filter(x=>x.getClientRects().length).pop(),r=b&&b.getBoundingClientRect();return b?[b.textContent,r.top>=0&&r.bottom<=innerHeight+.5]:null})()"; r = await pg.evaluate(D); check('396 Done is in view at once' + at, r == ['Done', True], r)
-        ok = await pg.evaluate("(()=>{var b=[...document.querySelectorAll('#gEdit button[aria-pressed=false]')].filter(x=>x.getClientRects().length&&!x.closest('.ws-act'))[0];if(!b) return 0;b.setAttribute('data-t396','1');return b.textContent||1})()"); await press396(pg, finger, '[data-t396]'); now = await pg.evaluate("JSON.stringify(__t.C.board)"); check('396 a change holds at once' + at, ok and now != was, ok)
-        x = await press396(pg, finger, '#gEdit [aria-label=Close]') or await press396(pg, finger, '=×'); r = await pg.evaluate("[!!document.getElementById('gEdit'),JSON.stringify(__t.C.board),JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.board.length>0]"); check('396 × keeps what was changed' + at, x and not r[0] and r[1] == now, [x, r[0]]); check('396 keep: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+        was = await pg.evaluate("JSON.stringify(__t.C.board)"); D = "(()=>{var b=[...document.querySelectorAll('#gEdit .ws-act button')].filter(x=>x.getClientRects().length).pop(),r=b&&b.getBoundingClientRect();return b?[b.textContent,r.top>=0&&r.bottom<=innerHeight+.5]:null})()"; r = await pg.evaluate(D); check('397 Done is in view at once' + at, r == ['Done', True], r)
+        ok = await pg.evaluate("(()=>{var b=[...document.querySelectorAll('#gEdit button[aria-pressed=false]')].filter(x=>x.getClientRects().length&&!x.closest('.ws-act'))[0];if(!b) return 0;b.setAttribute('data-t397','1');return b.textContent||1})()"); await press397(pg, finger, '[data-t397]'); now = await pg.evaluate("JSON.stringify(__t.C.board)"); check('397 a change holds at once' + at, ok and now != was, ok)
+        x = await press397(pg, finger, '#gEdit [aria-label=Close]') or await press397(pg, finger, '=×'); r = await pg.evaluate("[!!document.getElementById('gEdit'),JSON.stringify(__t.C.board),JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.board.length>0]"); check('397 × keeps what was changed' + at, x and not r[0] and r[1] == now, [x, r[0]]); check('397 keep: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     await asyncio.gather(*[one(*q) for q in ((360, 805), (805, 360))])
-    # found by the explorer in 396 itself: a ring drawn as a needle stopped the board behind the window, and with it every choice after
+    # found by the explorer in 397 itself: a ring drawn as a needle stopped the board behind the window, and with it every choice after
     ctx, pg, finger = await opened(b, 360, 805, board=[{'k': 'f', 'c': 0, 'w': 1}], link=False); await pg.evaluate("mk6Go('drive');__t.wsEdit(__t.C.board[0])"); await pg.wait_for_timeout(400); n = 0
-    for w in ('LED ring', 'Needle (tachometer)', 'C Chrome', 'LED ring', 'Needle (tachometer)'): n += await press396(pg, finger, '=' + w)
-    r = await pg.evaluate("[__t.C.board[0].nd,document.querySelectorAll('#boardGrid .bdw svg').length>0]"); check('396 the widget behind its settings changes with them, and nothing stops', n == 5 and r == [1, True] and not pg.errors, [n, r, pg.errors[:2]]); await ctx.close()
+    for w in ('LED ring', 'Needle (tachometer)', 'C Chrome', 'LED ring', 'Needle (tachometer)'): n += await press397(pg, finger, '=' + w)
+    r = await pg.evaluate("[__t.C.board[0].nd,document.querySelectorAll('#boardGrid .bdw svg').length>0]"); check('397 the widget behind its settings changes with them, and nothing stops', n == 5 and r == [1, True] and not pg.errors, [n, r, pg.errors[:2]]); await ctx.close()
 
 
-async def t_bug396_edit(b):
+async def t_bug397_edit(b):
     """394 and before, upright: eight small buttons on the widget itself, half of them past the edge, Done under the whole board, and a board of 3D controls put itself in another order."""
     async def one(w, h):
         ctx, pg, finger = await opened(b, w, h, link=False); at = ' (%dx%d)' % (w, h); PL = "JSON.stringify([...document.querySelectorAll('#boardGrid>.bdw')].map(e=>{var r=e.getBoundingClientRect(),g=document.getElementById('boardGrid').getBoundingClientRect();return [Math.round((r.left-g.left)/12),Math.round(r.top-g.top)]}).map((v,i,a)=>[v[0],a.filter(q=>q[1]<v[1]-30).length]))"
         if w == 310: await pg.add_style_tag(content='#edBar *{letter-spacing:.04em}')
-        await pg.evaluate("mk6Go('tpl')"); await pg.wait_for_timeout(500); ok = await press396(pg, finger, '[data-wiz=t4x4]', wait=900); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(700); three = await pg.evaluate("document.querySelectorAll('#boardGrid .c3').length"); a = await pg.evaluate(PL)
-        await press396(pg, finger, '#bdEdit', wait=700); c = await pg.evaluate(PL); check('396 Edit leaves a board of 3D controls as it was' + at, ok and three > 1 and a == c, [three, a, c])
-        r = await pg.evaluate("(()=>{var d=document.getElementById('edDone').getBoundingClientRect();return [d.width>0,d.top>=0,d.right<=innerWidth,d.bottom<80]})()"); check('396 Done is in the top bar' + at, all(r), r); bad = []; n = await pg.evaluate("document.querySelectorAll('#boardGrid>.bdw').length")
+        await pg.evaluate("mk6Go('tpl')"); await pg.wait_for_timeout(500); ok = await press397(pg, finger, '[data-wiz=t4x4]', wait=900); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(700); three = await pg.evaluate("document.querySelectorAll('#boardGrid .c3').length"); a = await pg.evaluate(PL)
+        await press397(pg, finger, '#bdEdit', wait=700); c = await pg.evaluate(PL); check('397 Edit leaves a board of 3D controls as it was' + at, ok and three > 1 and a == c, [three, a, c])
+        r = await pg.evaluate("(()=>{var d=document.getElementById('edDone').getBoundingClientRect();return [d.width>0,d.top>=0,d.right<=innerWidth,d.bottom<80]})()"); check('397 Done is in the top bar' + at, all(r), r); bad = []; n = await pg.evaluate("document.querySelectorAll('#boardGrid>.bdw').length")
         for i in range(n):
             await pg.evaluate("i=>{var e=document.querySelectorAll('#boardGrid>.bdw')[i];e.scrollIntoView({block:'center'})}", i); await pg.wait_for_timeout(60); q = await pg.evaluate("i=>{var r=document.querySelectorAll('#boardGrid>.bdw')[i].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}", i)
             await finger('touchStart', *q); await pg.wait_for_timeout(40); await finger('touchEnd'); await pg.wait_for_timeout(350)
             o = await pg.evaluate("""()=>{var o=[],b=document.getElementById('edBar');if(!document.querySelector('.bdw.psel')) return ['not picked'];[...b.querySelectorAll('button')].forEach(e=>{var r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(r.left<0||r.right>innerWidth||r.bottom>innerHeight||r.top<60) o.push('outside: '+e.textContent);else if(!t||!e.contains(t)) o.push('covered: '+e.textContent);
               if(r.height<40) o.push('low: '+e.textContent);[...e.querySelectorAll('span')].forEach(s=>{if(s.scrollWidth>s.clientWidth+1||s.getBoundingClientRect().right>r.right) o.push('cut: '+s.textContent)})});[...document.querySelectorAll('.bdw-ed')].forEach(e=>{if(e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>1) o.push('old buttons on the widget')});return o}""")
             if o: bad.append([i, o])
-        check('396 every widget: its tools are in the bar, whole and under the finger' + at, not bad and n > 3, bad[:4]); await press396(pg, finger, '#boardGrid>.bdw'); BN = "document.querySelectorAll('#boardGrid>.bdw').length"; k = await pg.evaluate(BN); ok = await press396(pg, finger, '#edBar .eb-b[aria-label=Duplicate]'); k2 = await pg.evaluate(BN); ok2 = await press396(pg, finger, '#edBar [aria-label=Undo]', wait=700)
-        check('396 Copy and Undo in the bar do it' + at, ok and ok2 and k2 == k + 1 and await pg.evaluate(BN) == k, [k, k2]); ok = await press396(pg, finger, '#edDone'); r = await pg.evaluate("[document.documentElement.classList.contains('eb-on'),document.getElementById('bdEdit').getAttribute('aria-pressed')]"); check('396 Done ends it' + at, ok and r == [False, 'false'], r)
-        await pg.evaluate("__t.store.prefs.ui='light';document.documentElement.setAttribute('data-ui','light');document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(500); r = await pg.evaluate("getComputedStyle(document.getElementById('edBar')).backgroundColor"); check('396 the bar is light in the Light theme' + at, r == 'rgb(255, 255, 255)', r)
-        check('396 edit: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+        check('397 every widget: its tools are in the bar, whole and under the finger' + at, not bad and n > 3, bad[:4]); await press397(pg, finger, '#boardGrid>.bdw'); BN = "document.querySelectorAll('#boardGrid>.bdw').length"; k = await pg.evaluate(BN); ok = await press397(pg, finger, '#edBar .eb-b[aria-label=Duplicate]'); k2 = await pg.evaluate(BN); ok2 = await press397(pg, finger, '#edBar [aria-label=Undo]', wait=700)
+        check('397 Copy and Undo in the bar do it' + at, ok and ok2 and k2 == k + 1 and await pg.evaluate(BN) == k, [k, k2]); ok = await press397(pg, finger, '#edDone'); r = await pg.evaluate("[document.documentElement.classList.contains('eb-on'),document.getElementById('bdEdit').getAttribute('aria-pressed')]"); check('397 Done ends it' + at, ok and r == [False, 'false'], r)
+        await pg.evaluate("__t.store.prefs.ui='light';document.documentElement.setAttribute('data-ui','light');document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(500); r = await pg.evaluate("getComputedStyle(document.getElementById('edBar')).backgroundColor"); check('397 the bar is light in the Light theme' + at, r == 'rgb(255, 255, 255)', r)
+        check('397 edit: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     await asyncio.gather(*[one(*q) for q in ((360, 805), (393, 873), (413, 924), (310, 690))])
 
 
-async def t_bug396_wire(b):
+async def t_bug397_wire(b):
     """394 and before: a port was filled by stepping through eleven parts, one way round; and nothing was filled in of what the board already knew."""
     async def one(w, h):
-        ctx, pg, finger = await opened(b, w, h, link=False, hubT=(6, 6, 6)); at = ' (%dx%d)' % (w, h); await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(900); r = await pg.evaluate("(()=>{var e=document.getElementById('wrFill');return e&&!e.hidden?e.innerText:''})()"); ok = await press396(pg, finger, '=Fill in'); pf = await pg.evaluate("(__t.C.pf||[]).slice(0,6)")
-        check('396 the parts that the board knows are filled in by one tap' + at, 'Fill in the parts' in r and ok and pf[0] and pf[1] and pf[4] and not pf[5], [r, pf])
-        S = "(()=>{var s=document.querySelector('#wrHost').shadowRoot.querySelectorAll('.pt,.sock')[1];s.scrollIntoView({block:'center'});var r=s.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"; p = await pg.evaluate(S); await finger('touchStart', *p); await pg.wait_for_timeout(45); await finger('touchEnd'); await pg.wait_for_timeout(600); await press396(pg, finger, '.wr-grid button.sel')
-        n = await pg.evaluate("[...document.querySelectorAll('.wp-b')].map(e=>e.innerText.trim())"); i = await pg.evaluate("[...document.querySelectorAll('.wp-b')].filter(e=>{var r=e.getBoundingClientRect(),t=e.querySelector('b');return r.left<0||r.right>innerWidth||t.scrollWidth>t.clientWidth+1}).length"); ok = await press396(pg, finger, '.wp-b:nth-child(6)'); q = await pg.evaluate("__t.C.pf.join()")
-        check('396 a tap on a port shows all the parts as pictures, and one tap picks' + at, len(n) >= 8 and not i and ok and 'sv' in q.split(','), [n, i, q]); await pg.evaluate("__t.C.pf=[];__t.save();mk6Go('home');mk6Go('h-wire')"); await pg.wait_for_timeout(700); ok = await press396(pg, finger, '=No'); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true'); await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(700)
-        check('396 No stays no, also after a restart' + at, ok and not await pg.evaluate("(()=>{var e=document.getElementById('wrFill');return !!e&&!e.hidden})()"), ok); check('396 wiring: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
+        ctx, pg, finger = await opened(b, w, h, link=False, hubT=(6, 6, 6)); at = ' (%dx%d)' % (w, h); await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(900); r = await pg.evaluate("(()=>{var e=document.getElementById('wrFill');return e&&!e.hidden?e.innerText:''})()"); ok = await press397(pg, finger, '=Fill in'); pf = await pg.evaluate("(__t.C.pf||[]).slice(0,6)")
+        check('397 the parts that the board knows are filled in by one tap' + at, 'Fill in the parts' in r and ok and pf[0] and pf[1] and pf[4] and not pf[5], [r, pf])
+        S = "(()=>{var s=document.querySelector('#wrHost').shadowRoot.querySelectorAll('.pt,.sock')[1];s.scrollIntoView({block:'center'});var r=s.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"; p = await pg.evaluate(S); await finger('touchStart', *p); await pg.wait_for_timeout(45); await finger('touchEnd'); await pg.wait_for_timeout(600); await press397(pg, finger, '.wr-grid button.sel')
+        n = await pg.evaluate("[...document.querySelectorAll('.wp-b')].map(e=>e.innerText.trim())"); i = await pg.evaluate("[...document.querySelectorAll('.wp-b')].filter(e=>{var r=e.getBoundingClientRect(),t=e.querySelector('b');return r.left<0||r.right>innerWidth||t.scrollWidth>t.clientWidth+1}).length"); ok = await press397(pg, finger, '.wp-b:nth-child(6)'); q = await pg.evaluate("__t.C.pf.join()")
+        check('397 a tap on a port shows all the parts as pictures, and one tap picks' + at, len(n) >= 8 and not i and ok and 'sv' in q.split(','), [n, i, q]); await pg.evaluate("__t.C.pf=[];__t.save();mk6Go('home');mk6Go('h-wire')"); await pg.wait_for_timeout(700); ok = await press397(pg, finger, '=No'); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true'); await pg.evaluate("mk6Go('h-wire')"); await pg.wait_for_timeout(700)
+        check('397 No stays no, also after a restart' + at, ok and not await pg.evaluate("(()=>{var e=document.getElementById('wrFill');return !!e&&!e.hidden})()"), ok); check('397 wiring: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     await asyncio.gather(*[one(*q) for q in ((360, 805), (310, 690))])
 
 
-async def t_bug396_new(b):
+async def t_bug397_new(b):
     """394 and before: Pro yellow lay seven taps away in Model settings; and the ready boards Excavator and Robot had no E-Stop."""
     for k, cab in (('exc-p', 'p'), ('exc-c', 'c')):
-        ctx, pg, finger = await opened(b, 360, 805, link=False); ok = [await press396(pg, finger, '#tabPlus', wait=700), await press396(pg, finger, '[data-wiz="%s"]' % k, wait=1200)]; r = await pg.evaluate("[__t.store.profiles.find(p=>p.id===__t.store.active).cfg.cab,!!document.querySelector('.cab-e')]"); check('396 two taps from the + to the machine screen (%s)' % k, all(ok) and r[0] and r[1], [ok, r]); check('396 new model: no page errors (%s)' % k, not pg.errors, pg.errors[:3]); await ctx.close()
+        ctx, pg, finger = await opened(b, 360, 805, link=False); ok = [await press397(pg, finger, '#tabPlus', wait=700), await press397(pg, finger, '[data-wiz="%s"]' % k, wait=1200)]; r = await pg.evaluate("[__t.store.profiles.find(p=>p.id===__t.store.active).cfg.cab,!!document.querySelector('.cab-e')]"); check('397 two taps from the + to the machine screen (%s)' % k, all(ok) and r[0] and r[1], [ok, r]); check('397 new model: no page errors (%s)' % k, not pg.errors, pg.errors[:3]); await ctx.close()
     ctx, pg, finger = await opened(b, 360, 805, link=False); await pg.evaluate("mk6Go('tpl')"); await pg.wait_for_timeout(500); K = await pg.evaluate("[...document.querySelectorAll('[data-wiz]')].map(e=>e.getAttribute('data-wiz'))"); no = []
     for k in K:
         await pg.evaluate("mk6Go('tpl')"); await pg.wait_for_timeout(250); await pg.evaluate("k=>document.querySelector('[data-wiz=\"'+k+'\"]').click()", k); await pg.wait_for_timeout(500); r = await pg.evaluate("(()=>{var c=__t.store.profiles.find(p=>p.id===__t.store.active).cfg;return [c.board.length,c.board.some(x=>x.k==='e')]})()")
         if r[0] and not r[1]: no.append(k)
         n0 = await pg.evaluate('__t.store.profiles.length'); await pg.evaluate("__t.store.profiles.length>8&&__t.store.profiles.splice(1,4)")
-    no = [k for k in no if k not in ('copy', 'empty')]; check('396 every ready board has E-Stop', len(K) > 5 and not no, [K, no]); await ctx.close()
+    no = [k for k in no if k not in ('copy', 'empty')]; check('397 every ready board has E-Stop', len(K) > 5 and not no, [K, no]); await ctx.close()
 
 
 # ---- Azim on 394: "Saya rasa sound mcm ada masalah, app volume dah 100%": at 100 % a beep used 7 % of the loudness a phone can play ----

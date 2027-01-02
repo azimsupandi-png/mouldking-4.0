@@ -2335,7 +2335,7 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Build 396: this app's own page in Android's settings, where a refused permission is given back. */
+        /** Build 397: this app's own page in Android's settings, where a refused permission is given back. */
         @JavascriptInterface
         public void appSettings() {
             runOnUiThread(() -> {

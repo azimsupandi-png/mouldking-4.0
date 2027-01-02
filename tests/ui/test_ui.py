@@ -79,7 +79,7 @@ async def t_hub_paths(b):
     await pg.evaluate("mk6Go('home');__calls=[];document.getElementById('hubConn').click()")
     check('Connect calls MK6Bridge.start', 'start:0' in await pg.evaluate("__calls.join(',')"))
     r = await pg.evaluate("onHubState('connecting');onHubState('ready');" + W % "[document.documentElement.dataset.v,document.querySelector('#v2Pill .ptx').textContent]")
-    check('ready opens Drive and the pill shows Sending: a Mould King 6.0 hub never answers (396)', r == ['drive', 'Sending'], r)
+    check('ready opens Drive and the pill shows Sending: a Mould King 6.0 hub never answers (397)', r == ['drive', 'Sending'], r)
     r = await pg.evaluate("__calls=[];new Promise(r=>setTimeout(()=>r(__calls.filter(c=>c=='send').length),1200))")
     check('idle keep-alive sends at most ~1 frame/s at zero', r <= 3, r)
     r = await pg.evaluate("var o=document.getElementById('optRelink');o.checked=false;o.dispatchEvent(new Event('change'));mk6Go('home');onHubState('error');" + W % "[...document.querySelectorAll('#hAlerts h2')].map(e=>e.textContent)")
@@ -490,7 +490,7 @@ async def t_led(b):
     await pg.evaluate("__ed()")
     await pg.wait_for_timeout(300)
     r = await pg.evaluate("[getComputedStyle(document.getElementById('v2Undo')).display,document.querySelector('#edBar [aria-label=Undo]').closest('.ebar').id,document.querySelector('#edBar [aria-label=Undo]').getBoundingClientRect().width>=36]")
-    check('217 portrait: no floating undo bar; Undo sits in the bar with the tools (396)', r == ['none', 'edBar', True], r)
+    check('217 portrait: no floating undo bar; Undo sits in the bar with the tools (397)', r == ['none', 'edBar', True], r)
     await pg.evaluate("__ed()")
     await pg.set_viewport_size({'width': 844, 'height': 390})
     await pg.evaluate("__ed()")
@@ -4331,7 +4331,7 @@ async def t_ped(b):
     check('upright edit: no tools shown until a widget is tapped', r == 0, r)
     await pg.evaluate("document.querySelectorAll('#boardGrid>.bdw')[1].click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate("["+vis+",[...document.querySelectorAll('#edBar .eb-b')].map(e=>{var r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=40&&!!e.innerText.trim()}),document.querySelectorAll('#boardGrid>.bdw')[1].classList.contains('psel')]")
-    check('upright edit: the tools of the tapped widget are in the bar at the bottom, each with its word (396)', r[0] == 0 and len(r[1]) >= 5 and all(r[1]) and r[2], r)
+    check('upright edit: the tools of the tapped widget are in the bar at the bottom, each with its word (397)', r[0] == 0 and len(r[1]) >= 5 and all(r[1]) and r[2], r)
     await pg.evaluate("document.querySelectorAll('#boardGrid>.bdw')[1].click()"); await pg.wait_for_timeout(200)
     r = await pg.evaluate(vis)
     check('upright edit: tapping it again hides the tools', r == 0 and not await pg.evaluate("document.querySelectorAll('#edBar .eb-b').length"), r)
@@ -4659,7 +4659,7 @@ async def t_wire2(b):
     check('4.0 wiring: no E or F spots', 'E' not in r and 'F' not in r, r)
     await pg.evaluate("__t.switchProfile('m1');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=D]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(300)
-    await pg.evaluate("document.querySelectorAll('.pk-ov').forEach(e=>e.remove());document.querySelector('#wrPanel .wr-grid button[data-p=D]').click()"); await pg.wait_for_timeout(200)  # 396: a sheet with every part, no more stepping through them
+    await pg.evaluate("document.querySelectorAll('.pk-ov').forEach(e=>e.remove());document.querySelector('#wrPanel .wr-grid button[data-p=D]').click()"); await pg.wait_for_timeout(200)  # 397: a sheet with every part, no more stepping through them
     names = await pg.evaluate("[...document.querySelectorAll('.wp-g .wp-b b')].map(e=>e.textContent)"); await pg.evaluate("[...document.querySelectorAll('.wp-g .wp-b')].find(e=>e.textContent==='MK Servo').click()"); await pg.wait_for_timeout(200); last = await pg.evaluate("document.querySelector('#wrPanel .wr-grid button[data-p=D] b').textContent")
     check('a port offers every part, old and MK, and takes the one that is picked', last == 'MK Servo' and all(n in names for n in ['Nothing', 'Motor M', 'Servo', 'LED lights', 'MK Motor M', 'MK Motor L', 'MK Motor XL', 'MK Servo']), [last, names])
     r = await pg.evaluate("getComputedStyle(document.getElementById('wrHost').shadowRoot.querySelector('.hubled')).display")
@@ -5060,7 +5060,7 @@ async def t_b221(b):
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
     await pg.evaluate("mk6Go('safety')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[...document.querySelectorAll('#limProf .lp-c')].map(b=>b.querySelector('b').textContent+':'+b.querySelector('small').textContent+':'+b.getAttribute('aria-pressed')).join('|')")
-    check('221 limits: three profile cards show their power', r.startswith('Eco:40%') and 'Normal:85%' in r and 'Sport:100%' in r, r)  # 396: the same name as in Trim & safety
+    check('221 limits: three profile cards show their power', r.startswith('Eco:40%') and 'Normal:85%' in r and 'Sport:100%' in r, r)  # 397: the same name as in Trim & safety
     await pg.locator('#limProf .lp-c[data-i="0"]').click(); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[__t.C.limit,document.querySelector('#limProf .lp-c[data-i=\"0\"]').getAttribute('aria-pressed'),document.querySelector('#limProf .lp-c[data-i=\"0\"] small').textContent,document.getElementById('limit').value]")
     check('221 limits: tapping Eco uses it and marks it in use', r == [40, 'true', '40% · in use', '40'], r)
@@ -5807,7 +5807,7 @@ async def t_b249(b):
     await pg.evaluate("__t.C.board=[{k:'f',c:0,w:1},{k:'f',c:2,w:1},{k:'i',c:1,w:1},{k:'i',c:3,w:1}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(1400)
     await pg.evaluate("document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("(()=>{var u=document.querySelector('#edBar .eb-i[aria-label=Undo]').getBoundingClientRect();return [Math.round(u.height),u.bottom<=innerHeight&&u.right<=innerWidth]})()")
-    check('249 Undo/Redo at least 36 px, in the bar at the bottom (396)', r[0] >= 36 and r[1], r)
+    check('249 Undo/Redo at least 36 px, in the bar at the bottom (397)', r[0] >= 36 and r[1], r)
     for i in [1, 3]:
         await pg.evaluate(f"document.querySelectorAll('#boardGrid > .bdw')[{i}].click()"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("""(()=>{var bs=[...document.querySelectorAll('#edBar .eb-b')].map(b=>b.getBoundingClientRect()),ov=0;bs.forEach((a,x)=>bs.forEach((c,y)=>{if(y>x&&a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)ov++}));
@@ -6623,7 +6623,7 @@ async def t_b268_oc(b):
     await pg.evaluate("document.getElementById('subBack').click()"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[document.documentElement.getAttribute('data-v'),!document.getElementById('wrPanel').hidden,!!document.querySelector('#wrPanel .wr-chset')]")
     check('279 Back from Channels & motors returns to Hub wiring with the port still open', r == ['h-wire', True, True], r)
-    await pg.evaluate("document.querySelectorAll('.pk-ov').forEach(e=>e.remove());document.querySelector('#wrPanel .wr-chset').click()"); await pg.wait_for_timeout(300)  # 396: the tap on the port also opened the sheet with the parts
+    await pg.evaluate("document.querySelectorAll('.pk-ov').forEach(e=>e.remove());document.querySelector('#wrPanel .wr-chset').click()"); await pg.wait_for_timeout(300)  # 397: the tap on the port also opened the sheet with the parts
     await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(400)
     check('279 the phone Back button also returns to Hub wiring', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'h-wire')
     await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('m-ch')"); await pg.wait_for_timeout(200)
@@ -9897,7 +9897,7 @@ async def b363_bar(b, w, h, wide, mi):
     check('B363 upright board: no frame, no title, the widgets fill the page' + z, r[0] == '0px' and r[1] == 'none' and r[2] == 'rgba(0, 0, 0, 0)' and r[3] == r[4] and r[5] == 0 and 8 <= r[6] <= 14, r)
     r = await pg.evaluate("(()=>{var o=[];['home','models','settings','h-wire','d-rec'].forEach(v=>{mk6Go(v);['#bdLock','#micTbP'].forEach(q=>{if(document.querySelector(q)&&document.querySelector(q).getClientRects().length) o.push(v+q)})});mk6Go('drive');return o})()"); check('B363 the padlock shows on Drive only' + z, r == [], r)
     await pg.evaluate("onHubState('off')"); await pg.wait_for_timeout(300); await pg.evaluate("__ed()"); await pg.wait_for_timeout(700)
-    r = await pg.evaluate("(()=>{var a=[...document.querySelectorAll('#boardCard>.wr-head button,#edBar .eb-i')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()),g=document.getElementById('boardGrid').getBoundingClientRect();return [a.length,a.every(r=>(r.bottom<=g.top||r.top>innerHeight*.5&&r.bottom<=innerHeight)&&r.right<=innerWidth)]})()"); check('B363 editing: undo, redo and earlier boards on a row above the widgets, or in the bar of 396' + z, r == [3, True], r)
+    r = await pg.evaluate("(()=>{var a=[...document.querySelectorAll('#boardCard>.wr-head button,#edBar .eb-i')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()),g=document.getElementById('boardGrid').getBoundingClientRect();return [a.length,a.every(r=>(r.bottom<=g.top||r.top>innerHeight*.5&&r.bottom<=innerHeight)&&r.right<=innerWidth)]})()"); check('B363 editing: undo, redo and earlier boards on a row above the widgets, or in the bar of 397' + z, r == [3, True], r)
     await pg.evaluate("__ed()"); await pg.wait_for_timeout(600); r = await pg.evaluate("document.querySelector('#boardCard>.wr-head').getClientRects().length"); check('B363 after editing that row is gone' + z, r == 0, r)
     check('B363 bar: no JS errors' + z, not pg.errors, pg.errors[:3]); await ctx.close()
 async def t_b363_bar(b): await asyncio.gather(*[b363_bar(b, w, h, x, 1) for w, h, x in ((413, 924, 0), (393, 873, 0), (310, 690, 0), (320, 700, 1))])

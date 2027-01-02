@@ -597,7 +597,7 @@
     var rec={id:uid(),name:'Take '+(C.rec.length+1),dur:pts[pts.length-1][0],pts:pts,at:Date.now()};
     C.rec.push(rec);recSel=rec.id;recNote='Saved '+rec.name+' ('+fmtTime(rec.dur)+').';
     save();syncRec();
-    // build 396: the board says that it was kept, and can show it at once (only the Record page said so)
+    // build 397: the board says that it was kept, and can show it at once (only the Record page said so)
     if(S.estop) toast(rec.name+' is saved.');else toast(rec.name+' is saved ('+fmtTime(rec.dur)+').',6000,function(){if(!S.play&&!S.rec) startPlay(rec)},'Replay',true);
   }
   function startPlay(rec0,opts){
@@ -1016,7 +1016,7 @@
   // and only a tap on the red banner releases it, so a second panic press never restarts the motors.
   window.mk6Awake=function(){awake(!!S.connected)};
   window.mk6VolUp=function(w){if(!S.estop){setEstop(true,w||'Volume Up');
-      // build 396: said once, at the first press: a phone's volume keys do something else in every other app
+      // build 397: said once, at the first press: a phone's volume keys do something else in every other app
       try{if(!localStorage.getItem('mk6volTold')){localStorage.setItem('mk6volTold','1');setTimeout(function(){if(S.estop) toast('In this app both volume keys are the emergency stop. The loudness is in Settings: App volume and System volume.',8000)},250)}}catch(_){}}
     else toast('E-Stop is on. Tap the red '+(document.documentElement.classList.contains('cab-pro')?'button':'banner')+' to release it.')};
   banner.setAttribute('tabindex','0');

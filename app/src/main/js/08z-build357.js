@@ -33,7 +33,7 @@
     if(!bx._t){bx._t=t.textContent;bx._p=p.textContent}
     var out=on?nhSkipSet():{},left=activeSlots().filter(function(s){return !out[s]}).length,can=on&&left>0,tg=on?hubKindTag(f):'';
     var w=on?(n>1?'All hubs stopped. Switch Hub '+(f+1)+' on and try again'+(can?', or drive without it.':'.'):'Switch it on and hold it close to the phone, then try again.'):'';
-    // build 396: while the app tries again by itself the card says so (it kept "tap below" over a button that reads Stop trying), and a refused permission
+    // build 397: while the app tries again by itself the card says so (it kept "tap below" over a button that reads Stop trying), and a refused permission
     // has its own words and the way to Android's settings: after two refusals Android does not ask again, so Try again alone led nowhere
     var den=!on&&!S.connected&&hubMsg===HUB_TEXT.denied;
     if(RC.on) w=(RC.left>0?'Next try in '+RC.left+' sec':'Trying now')+'. The motors are at 0.';

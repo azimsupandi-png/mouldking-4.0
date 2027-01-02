@@ -19,8 +19,8 @@ F = {  # name: (what comes back, which result has to refuse it, how)
  'hold': ('366: the sideways board takes the place of Tilt steering', 't_b367_rot, turn', lambda: sub(J + '03-sticks-settings-link.js', "NB.orient(w?'tall':'auto')", "NB.orient('auto')")),
  'rings': ('367: with Animations Off, My models has its old cards', 't_bug368_rings, compare', lambda: css(':root[data-anim=off] #mList .v2-mcard{background-image:none!important;box-shadow:none!important}')),
  # what the explorer has to find by itself: nobody wrote it a test for these
- 'tour': ('394: the third card of the guided tour lies above the screen', 't_bug396_tour, explore (EDGE)', lambda: sub(J + '09-extras.js', "card.style.bottom='auto';card.style.top=Math.max(12,Math.min(mx,y))+'px';", "var bl=r.top+r.height/2<innerHeight/2;card.style.top=bl?Math.min(mx,dn)+'px':'auto';card.style.bottom=bl?'auto':Math.max(12,innerHeight-r.top+18)+'px';")),
- 'pill': ('394: one tap on the status at the top ends the link', 't_bug396_link, explore (STOP)', lambda: sub(J + '06-screens.js', "if(S.connected&&RH()&&window.mk6Quick){window.mk6Quick();return}v2Conn()", "v2Conn()")),
+ 'tour': ('394: the third card of the guided tour lies above the screen', 't_bug397_tour, explore (EDGE)', lambda: sub(J + '09-extras.js', "card.style.bottom='auto';card.style.top=Math.max(12,Math.min(mx,y))+'px';", "var bl=r.top+r.height/2<innerHeight/2;card.style.top=bl?Math.min(mx,dn)+'px':'auto';card.style.bottom=bl?'auto':Math.max(12,innerHeight-r.top+18)+'px';")),
+ 'pill': ('394: one tap on the status at the top ends the link', 't_bug397_link, explore (STOP)', lambda: sub(J + '06-screens.js', "if(S.connected&&RH()&&window.mk6Quick){window.mk6Quick();return}v2Conn()", "v2Conn()")),
 }
 
 

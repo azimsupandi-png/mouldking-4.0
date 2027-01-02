@@ -604,7 +604,7 @@ function wrGrid(box,cur){var g=box.querySelector('.wr-grid');if(!g) return;var o
   else if(t&&!isLg()&&baseOf(cur||'')===k) o+='<button type="button" class="wr-stk wr-add" data-p="'+k2+'" data-t=""><em>'+k+'</em><i class="wr-none">＋</i><b></b><small></small></button>'});
  g.innerHTML=o;
  [].forEach.call(g.children,function(b){var x=ST[b.getAttribute('data-p')];if(x&&x.bi){b.querySelector('b').textContent=tr2('Built-in motor');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'\u2014';return}if(!x){b.querySelector('b').textContent=tr2('Stack a part');b.querySelector('small').textContent=tr2('same channel');return}var t=x.t||'';b.querySelector('b').textContent=tr2(t?PARTS[t]:'Nothing');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'—'})}
-// a tap on a card opens that port and its parts as pictures (build 396; it used to step to the next of eleven parts)
+// a tap on a card opens that port and its parts as pictures (build 397; it used to step to the next of eleven parts)
 function wrCyc(k){var s2=isStk(k)&&!ST[k];if(s2){var b=baseOf(k);if(!ST[b]||ST[b].na||!ST[b].t) return}else if(!ST[k]||ST[k].na) return;
  own();WR.cur=k;if(!s2) wrPanel();window.mk6WrParts(k,s2?'':ST[k].t||'',s2?cycOf().slice(1):cycOf(),tagOf(s2?ST[baseOf(k)].i:ST[k].i),function(t){own();WR.cur=k;wrSetPart(t)})}
 // new part on the open port; its trim starts again at 0 (trim belongs to the part that was there)

@@ -1,4 +1,4 @@
-  /* ---------- build 396 (Azim, Jan 2, main problem 7): Edit board upright ----------
+  /* ---------- build 397 (Azim, Jan 2, main problem 7): Edit board upright ----------
      The widget that is picked had eight small buttons on top of itself, half of them past the edge of the screen; Done lay under the whole board. Now one bar at the
      bottom holds its tools with their words, Undo and Redo, and Done is always in the top bar. The bar works the widget's own buttons, so each does what it did. */
   var EBW={'Move earlier':'Earlier','Move later':'Later','Size':'Size','Vertical or horizontal':'Turn','Return to 0 on release':'Back to 0','Joystick settings':'Settings','Look and colour':'Look','Edit timeline':'Timeline','Distance settings':'Settings','Slider settings':'Settings','Choose program':'Program','Gear settings':'Settings','Widget settings':'Settings','Rename widget':'Rename','Duplicate':'Copy','Remove':'Remove'},

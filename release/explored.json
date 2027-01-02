@@ -1,7 +1,7 @@
 {
  "faults": [
   {
-   "why": "On the narrowest screen with wider letters than the owner's phones these words end in dots, as they did before 396. What the button does stays clear from its picture or its first word. Told to the owner on Jan 2.",
+   "why": "On the narrowest screen with wider letters than the owner's phones these words end in dots, as they did before 397. What the button does stays clear from its picture or its first word. Told to the owner on Jan 2.",
    "items": [
     "CUT | the narrowest screen | SMALL: + Add",
     "CUT | the narrowest screen | SMALL: Steady",
@@ -19,7 +19,7 @@
    ]
   },
   {
-   "why": "These words end in dots also at 360 px, since before 396. A change of the look needs the owner's yes: told on Jan 2, with the other things found beside the sixteen.",
+   "why": "These words end in dots also at 360 px, since before 397. A change of the look needs the owner's yes: told on Jan 2, with the other things found beside the sixteen.",
    "items": [
     "CUT | the narrowest screen | ptx: Permission denied",
     "CUT | every screen | ptx: Permission denied",
@@ -64,7 +64,7 @@
    ]
   },
   {
-   "why": "Adding a hub to a model that is linked stops the link, and only the status at the top shows it. So since before 396; told to the owner on Jan 2 as one to ask about.",
+   "why": "Adding a hub to a model that is linked stops the link, and only the status at the top shows it. So since before 397; told to the owner on Jan 2 as one to ask about.",
    "items": [
     "STOP | h-hubs | btn.v2-icbtn|Add: one tap ends the link to the hub, and the button does not say so"
    ]
@@ -87,7 +87,7 @@
    ]
   },
   {
-   "why": "The list of channels on a narrow phone held sideways goes past the bottom, so None and Names can't be reached there (upright they can). So since before 396; told to the owner on Jan 2, not one of the sixteen.",
+   "why": "The list of channels on a narrow phone held sideways goes past the bottom, so None and Names can't be reached there (upright they can). So since before 397; told to the owner on Jan 2, not one of the sixteen.",
    "items": [
     "EDGE | chPop | chpop goes past the screen: bottom",
     "EDGE | chPop | btn.chp-n|Names › outside the screen, and it cannot be scrolled to",
@@ -95,7 +95,7 @@
    ]
   },
   {
-   "why": "Check now looks again at once, and when nothing changed the page stays the same: the phone only buzzes. So since before 396; on the list for the owner.",
+   "why": "Check now looks again at once, and when nothing changed the page stays the same: the phone only buzzes. So since before 397; on the list for the owner.",
    "items": [
     "DEAD | h-prob | probGo|Check now does nothing that can be seen"
    ]
