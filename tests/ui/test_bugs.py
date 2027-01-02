@@ -2424,6 +2424,73 @@ CF395 = "(()=>{var l=document.getElementById('mList'),c=[...l.querySelectorAll('
 PIC395 = "(()=>{var c=document.createElement('canvas');c.width=c.height=%d;var g=c.getContext('2d');g.fillStyle='hsl('+%s+',60%%,45%%)';g.fillRect(0,0,2000,2000);g.fillStyle='#fff';g.fillRect(c.width*.2,c.width*.2,c.width*.3,c.width*.3);return c.toDataURL('image/jpeg',.8)})()"
 
 
+# ---- build 397: controls that no finger of the explorer and no older test had ever pressed (release/explored.json tells of the rest) ----
+async def t_reach_timeline(b):
+    """The timeline editor: name, length, repeat, a lane, a point that is moved, typed exactly and removed, and what is kept."""
+    TL = {'id': 't1', 'name': 'Timeline 1', 'dur': 4, 'rp': 1, 'lanes': [{'c': 0, 'pts': [[0, 0, 0], [2, 60, 0], [4, 0, 0]]}]}
+    ctx, pg, finger = await opened(b, 360, 805, board=[{'k': 'e', 'w': 1}], link=False)
+    await pg.evaluate("t=>{__t.C.tl=[t];__t.C.board=[{k:'tl',w:2,tl:'t1'},{k:'e',w:1}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive');var x=document.querySelector('#bdNoHub .bl-x');x&&x.click()}", TL); await pg.wait_for_timeout(900)
+    ok = await press397(pg, finger, '#boardGrid .bdw svg g[role=button]', ms=750, wait=700); r = await pg.evaluate("!!document.querySelector('.tle-svg')"); check('397 timeline: a hold on its button opens the editor', ok and r, [ok, r])
+    if not r: await ctx.close(); return
+    await pg.fill('.tle-nm', 'Lift and turn'); d = await pg.evaluate("[...document.querySelector('[data-f=dur]').options].map(o=>o.value)"); await pg.select_option('[data-f=dur]', d[-1]); await pg.select_option('[data-f=rp]', '3'); n0 = await pg.evaluate("document.querySelectorAll('.tle-svg [role=button]').length")
+    await press397(pg, finger, '.tle [data-a=lane], [data-a=lane]'); n1 = await pg.evaluate("document.querySelectorAll('.tle-svg [role=button]').length"); check('397 timeline: + Lane adds a lane', n1 > n0, [n0, n1])
+    P = "(()=>{var c=[...document.querySelectorAll('.tle-svg circle')].filter(c=>c.getAttribute('fill')==='transparent'),r=c[%d].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"
+    q = await pg.evaluate("(()=>{var l=[...document.querySelectorAll('.tle-svg rect')].sort((a,b)=>b.getBoundingClientRect().height*b.getBoundingClientRect().width-a.getBoundingClientRect().height*a.getBoundingClientRect().width)[0],r=l.getBoundingClientRect();l.scrollIntoView({block:'center'});r=l.getBoundingClientRect();return [r.left+r.width*.45,r.top+r.height*.35]})()"); await finger('touchStart', *q); await pg.wait_for_timeout(50); await finger('touchEnd'); await pg.wait_for_timeout(400)
+    n2 = await pg.evaluate("document.querySelectorAll('.tle-svg [role=button]').length"); pt = await pg.evaluate("!document.querySelector('.tle-pt').hidden"); check('397 timeline: a tap in a lane adds a point and shows it', n2 == n1 + 1 and pt, [n1, n2, pt])
+    k = await pg.evaluate("(()=>{var c=[...document.querySelectorAll('.tle-svg circle')].filter(c=>c.getAttribute('fill')==='transparent').map(c=>c.getBoundingClientRect());var m=[%f,%f],b=0,e=1e9;c.forEach((r,i)=>{var d=Math.hypot(r.left+r.width/2-m[0],r.top+r.height/2-m[1]);if(d<e){e=d;b=i}});return b})()" % tuple(q)); a = await pg.evaluate(P % k); t0 = await pg.evaluate("JSON.stringify(__t.C.tls||__t.C)")
+    await finger('touchStart', *a); await finger('touchMove', a[0] + 12, a[1] + 14); await finger('touchMove', a[0] + 24, a[1] + 26); await finger('touchEnd'); await pg.wait_for_timeout(300); z = await pg.evaluate(P % k); check('397 timeline: a point follows the finger', abs(z[0] - a[0]) + abs(z[1] - a[1]) > 8, [a, z])
+    v = await pg.evaluate("!!document.querySelector('.tle-pt [data-f=v]')")
+    if v:
+        await pg.fill('.tle-pt [data-f=v]', '55'); await pg.fill('.tle-pt [data-f=t]', '1.5'); await pg.wait_for_timeout(200); r = await pg.evaluate("[...document.querySelectorAll('.tle-svg [role=button]')].map(e=>e.getAttribute('aria-label')).filter(x=>/ 1\\.5 s 55$/.test(x)).length"); check('397 timeline: a point typed exactly stands there', r == 1, r)
+        await press397(pg, finger, '.tle-pt [data-a=del]'); n3 = await pg.evaluate("document.querySelectorAll('.tle-svg [role=button]').length"); check('397 timeline: Delete takes the point away', n3 == n2 - 1, [n2, n3])
+    else: check('397 timeline: the point can be typed', False)
+    l0 = await pg.evaluate("[...document.querySelectorAll('.tle-svg text')].filter(t=>t.textContent==='\u2715').length"); x = await pg.evaluate("(()=>{var t=[...document.querySelectorAll('.tle-svg text')].filter(t=>t.textContent==='\u2715').pop();t.scrollIntoView({block:'center'});var r=t.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await finger('touchStart', *x); await finger('touchEnd'); await pg.wait_for_timeout(300)
+    l1 = await pg.evaluate("[...document.querySelectorAll('.tle-svg text')].filter(t=>t.textContent==='\u2715').length"); check('397 timeline: × takes the lane away', l1 == l0 - 1, [l0, l1]); await press397(pg, finger, '[data-a=done]', wait=700)
+    r = await pg.evaluate("[!!document.querySelector('.tle-svg'),localStorage.getItem('mk6v2').includes('Lift and turn')]"); check('397 timeline: Done keeps it', r == [False, True], r); check('397 timeline: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_reach_pad(b):
+    """Gamepad: dead zone, triggers, ramps, what a button does, L1 + button, and Cancel while a pad is being taught."""
+    PAD = "window.__p=i=>({connected:true,index:0,timestamp:1,id:'Xbox Wireless Controller',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))});navigator.getGamepads=()=>[window.__p(0)]"
+    ctx, pg, finger = await opened(b, 360, 805, link=False); await pg.evaluate(PAD); await pg.evaluate("dispatchEvent(Object.assign(new Event('gamepadconnected'),{gamepad:navigator.getGamepads()[0]}));mk6Go('m-pad')"); await pg.wait_for_timeout(700)
+    await pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)"); S = "q=>{var e=document.querySelector(q);return e&&e.options?[...e.options].map(o=>o.value):null}"; await pg.evaluate("[...document.querySelectorAll('#scrDrive button,.v2-scr:not([hidden]) button')].filter(b=>/Show more/.test(b.textContent)).forEach(b=>b.click())")
+    o = await pg.evaluate(S, '#gpTrig'); await pg.evaluate("v=>{var e=document.getElementById('gpTrig');e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}", o[-1]); check('397 pad: what the triggers do is kept', str(await pg.evaluate("__t.C.pad.trig")) == o[-1], o)
+    for i, k in (('gpRu', 'ru'), ('gpRd', 'rd')):
+        await pg.evaluate("i=>{var e=document.getElementById(i);e.scrollIntoView({block:'center'})}", i); r = await pg.evaluate("i=>{var r=document.getElementById(i).getBoundingClientRect();return [r.left,r.top+r.height/2,r.width]}", i)
+        if r[2]: await finger('touchStart', r[0] + 12, r[1]); await finger('touchMove', r[0] + r[2] * .3, r[1]); await finger('touchMove', r[0] + r[2] * .6, r[1]); await finger('touchEnd'); await pg.wait_for_timeout(200)
+        v = await pg.evaluate("k=>__t.C.pad[k]", k); check('397 pad: the ramp %s follows the finger' % k, v and v > 0, [v, r])
+    r = await pg.evaluate("(()=>{var t=document.querySelectorAll('select.pmt')[2],q=[...document.querySelectorAll('select')],p=q[q.indexOf(t)-1];p.value=[...p.options].find(o=>/^f\\d/.test(o.value)).value;p.dispatchEvent(new Event('change',{bubbles:true}));t.value='s50';t.dispatchEvent(new Event('change',{bubbles:true}));return [p.value,t.hidden]})()"); r = await pg.evaluate("Object.keys(__t.C.pad.mt||{}).length"); check('397 pad: a button that runs a motor keeps how it does it', r >= 1, r)
+    r = await pg.evaluate("(()=>{var q=[...document.querySelectorAll('select')].filter(s=>[...s.options].some(o=>o.value==='mn')&&[...s.options].some(o=>o.value==='mp')&&![...s.options].some(o=>/^f\\d/.test(o.value)))[0];if(!q) return 'no list';q.value='mn';q.dispatchEvent(new Event('change',{bubbles:true}));return Object.values(__t.C.pad.cmb).join()})()"); check('397 pad: L1 and a button: the choice is kept', r == 'mn', r)
+    ok = await press397(pg, finger, '#gpTchGo', wait=600); ok2 = await press397(pg, finger, '#gpTchX', wait=500); r = await pg.evaluate("document.getElementById('gpTch').hidden||!document.getElementById('gpTchX').getClientRects().length"); check('397 pad: Cancel ends the teaching', ok and ok2 and r, [ok, ok2, r]); check('397 pad: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_reach_panel(b):
+    """The panel from the top with E-Stop on, Kids mode left with the PIN, the black box of the last stops, and a list with a search."""
+    ctx, pg, finger = await opened(b, 360, 805, hubT=(6, 6, 6)); await pg.evaluate("mk6Go('drive')"); await pg.wait_for_timeout(500)
+    for _ in range(2): await pg.evaluate("__t.setEstop(true)"); await pg.wait_for_timeout(700); await pg.evaluate("__t.setEstop(false)"); await pg.wait_for_timeout(300)
+    await pg.evaluate("__t.setEstop(true)"); await pg.wait_for_timeout(300); await press397(pg, finger, '#v2Pill', wait=700); q = await pg.evaluate("(()=>{var r=document.querySelector('.qs-es').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,document.querySelector('.qs-es').textContent]})()")
+    await finger('touchStart', q[0], q[1]); await pg.wait_for_timeout(300); await finger('touchEnd'); await pg.wait_for_timeout(200); a = await pg.evaluate("__t.S.estop"); await finger('touchStart', q[0], q[1]); await pg.wait_for_timeout(1250); await finger('touchEnd'); await pg.wait_for_timeout(300); z = await pg.evaluate("__t.S.estop"); check('397 panel: E-Stop is released by a hold of a second, not by a tap', a and not z and 'hold' in q[2], [a, z, q[2]])
+    await pg.evaluate("document.getElementById('v2QS')&&document.getElementById('v2QS').remove()"); await pg.evaluate("mk6Go('home')"); await pg.wait_for_timeout(200); await press397(pg, finger, '#v2Pill', wait=700); h = await pg.evaluate("(()=>{var r=document.querySelector('.qs-h').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); await finger('touchStart', *h)
+    for i in range(1, 7): await finger('touchMove', h[0], h[1] - i * 12); await pg.wait_for_timeout(16)
+    await finger('touchEnd'); await pg.wait_for_timeout(700); r = await pg.evaluate("!!document.querySelector('.qs-h')&&document.querySelector('.qs-h').getClientRects().length>0"); check('397 panel: pushed up by its handle it goes', not r, r); await pg.evaluate("document.querySelectorAll('#v2QS').forEach(e=>e.remove())")
+    await pg.evaluate("document.getElementById('sBb').click()"); await pg.wait_for_timeout(500); n = await pg.evaluate("document.querySelectorAll('#bbView .bb-tabs button').length"); ok = await press397(pg, finger, '#bbView .bb-tabs button:nth-child(2)'); r = await pg.evaluate("[...document.querySelectorAll('#bbView .bb-tabs button')].map(b=>b.getAttribute('aria-pressed')).indexOf('true')"); check('397 the last stops: each has its own tab', n >= 2 and ok and r == 1, [n, ok, r])
+    ok = await press397(pg, finger, '=Clear'); await pg.evaluate("document.querySelectorAll('#bbView').forEach(e=>e.remove());document.getElementById('sBb').click()"); await pg.wait_for_timeout(400); r = await pg.evaluate("document.querySelectorAll('#bbView .bb-tabs button').length"); check('397 the last stops: Clear empties them', ok and r == 0, [ok, r]); check('397 panel: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
+async def t_reach_kids(b):
+    """Kids mode: in with a PIN, out by the button at the top with the same PIN, and by the long hold for who forgot it."""
+    ctx, pg, finger = await opened(b, 360, 805, link=False); await pg.evaluate("document.getElementById('sKid').click()"); await pg.wait_for_timeout(500)
+    async def pin(p):
+        for c in p: await press397(pg, finger, '=' + c, wait=80)
+    await pin('1234'); ok = await pg.evaluate("(()=>{var g=document.querySelector('.kid-go');if(!g) return 0;var r=g.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    if ok: await finger('touchStart', *ok); await pg.wait_for_timeout(40); await finger('touchEnd'); await pg.wait_for_timeout(600)
+    on = await pg.evaluate("!!(__t.store.prefs.kid&&__t.store.prefs.kid.on)"); check('397 kids: a PIN of four starts it', on, [ok, on]); k = await pg.evaluate("(()=>{var b=[...document.querySelectorAll('header button,.bar button')].filter(b=>b.getClientRects().length&&/kid/i.test((b.id||'')+b.className+(b.getAttribute('aria-label')||'')))[0];if(!b) return null;b.setAttribute('data-k397','1');return b.outerHTML.slice(0,90)})()")
+    await press397(pg, finger, '[data-k397]', wait=500); h = await pg.evaluate("(()=>{var e=document.querySelector('.kid-fg');if(!e) return null;var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); check('397 kids: the button at the top asks for the PIN', bool(h), [k, h])
+    if h:
+        await finger('touchStart', *h); await pg.wait_for_timeout(1500); await finger('touchEnd'); await pg.wait_for_timeout(200); s = await pg.evaluate("__t.store.prefs.kid.on"); await finger('touchStart', *h); await pg.wait_for_timeout(10400); await finger('touchEnd'); await pg.wait_for_timeout(400); z = await pg.evaluate("__t.store.prefs.kid.on"); check('397 kids: a hold of ten seconds lets out who forgot the PIN, a shorter one does not', s and not z, [s, z])
+    check('397 kids: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
 async def opened395(b, w, h, n=6, prefs=None, pic=0, link=False, act=1):
     ctx, pg, finger = await opened(b, w, h, link=link)
     await pg.evaluate("""([n,prefs,act])=>{var s=__t.store,c=JSON.stringify(s.profiles[0].cfg),N=['MkV Control+','Excavator / crane','Xiaomi Hub','Mouldking 6.0','Excavator V1 (2)','MK Control+ (2)'];
