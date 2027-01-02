@@ -81,7 +81,7 @@
  ],
  "retired": [
   {
-   "match": "^test (t_b363_bar|t_b363_bar2|t_b357_lists|t_led|t_ped)$",
+   "match": "^test (t_b363_bar|t_b363_bar2|t_b357_lists|t_led|t_ped|t_b249)$",
    "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
    "why": "Edit upright: Undo, Redo, Earlier boards and the tools of the picked widget are in the bar at the bottom; the tests ask for them there"
   },
@@ -101,7 +101,7 @@
    "why": "A Mould King hub never answers the app: the word is Sending where it was Hub active or Connected"
   },
   {
-   "match": "^test (t_b383_boards|t_newdash|t_stage4)$",
+   "match": "^test (t_b383_boards|t_newdash|t_stage4|t_bug384_start)$",
    "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
    "why": "New model has two more ready boards (Pro yellow and Dark carbon excavator), and the button that finds hubs is called Find hubs"
   }

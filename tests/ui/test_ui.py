@@ -304,7 +304,7 @@ async def t_twelve(b):
     await pg.wait_for_timeout(200)
     await pg.evaluate("[...document.querySelectorAll('#boardGrid .bdw[data-k=s] .bdw-ed button')].find(b=>b.getAttribute('aria-label')==='Widget settings').click()")
     await pg.wait_for_timeout(200)
-    await pg.evaluate("var f=[...document.querySelectorAll('#gEdit .wsf')].find(x=>x.querySelector('.wsl').textContent.startsWith('Trim buttons'));[...f.querySelectorAll('.wsc .btn')].find(b=>b.textContent==='On').click();[...document.querySelectorAll('#gEdit .gact .btn')][0].click();__ed()")
+    await pg.evaluate("var f=[...document.querySelectorAll('#gEdit .wsf')].find(x=>x.querySelector('.wsl').textContent.startsWith('Trim buttons'));[...f.querySelectorAll('.wsc .btn')].find(b=>b.textContent==='On').click();document.querySelector('#gEdit .gact .btn.pri').click();__ed()")
     await pg.wait_for_timeout(300)
     await pg.evaluate("var p=document.querySelector('#boardGrid .bdw-trim .trb:last-child');p.click();p.click()")
     await pg.wait_for_timeout(500)
@@ -4712,7 +4712,7 @@ async def t_swipegrp(b):
         await pg.evaluate("[...document.querySelectorAll('#gEdit .gact .btn')].find(b=>/^(Save|Done)$/.test(b.textContent)).click()"); await pg.wait_for_timeout(300)
     labs = await pg.evaluate("""(()=>{var o=[];[0,1].forEach(i=>{__t.wsEdit(__t.C.board[i]);o.push([...document.querySelectorAll('#gEdit .wsl')].map(x=>x.textContent).join(','));document.getElementById('gEdit').remove()});return o})()""")
     check('pair: Stick settings start with the Vehicle (build 318), XY pad with channels and drive mode; LED rails on the XY pad only',
-          labs[0] == 'VehicleNEW,Vehicle feel,Look,Colour,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid'
+          labs[0] == 'Vehicle,Vehicle feel,Look,Colour,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid'
           and labs[1] == 'Channels,Drive mode,Deadzone,Sensitivity,Power limit,Axis lock,When you let go,Swipe to other pairs,Grid,LED rails', labs)
     # XY pad: axis lock + power limit shape what is sent
     await setf(1, [('Axis lock', 'Left / right')], [('Power limit', 50)])
@@ -5808,18 +5808,15 @@ async def t_b249(b):
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
     await pg.evaluate("__t.C.board=[{k:'f',c:0,w:1},{k:'f',c:2,w:1},{k:'i',c:1,w:1},{k:'i',c:3,w:1}];__t.save();__t.switchProfile(__t.store.active);mk6Go('drive')"); await pg.wait_for_timeout(1400)
     await pg.evaluate("document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("(()=>{var u=document.getElementById('unU').getBoundingClientRect(),g=document.querySelector('#boardGrid > .bdw').getBoundingClientRect();return [Math.round(u.height),Math.round(g.top-u.bottom)]})()")
-    check('249 Undo/Redo 36 px and clear of the widgets (at least 10 px above)', r[0] == 36 and r[1] >= 10, r)
+    r = await pg.evaluate("(()=>{var u=document.querySelector('#edBar .eb-i[aria-label=Undo]').getBoundingClientRect();return [Math.round(u.height),u.bottom<=innerHeight&&u.right<=innerWidth]})()")
+    check('249 Undo/Redo at least 36 px, in the bar at the bottom (396)', r[0] >= 36 and r[1], r)
     for i in [1, 3]:
         await pg.evaluate(f"document.querySelectorAll('#boardGrid > .bdw')[{i}].click()"); await pg.wait_for_timeout(300)
-        r = await pg.evaluate(f"""(()=>{{var ws=[...document.querySelectorAll('#boardGrid > .bdw')],w=ws[{i}],r=w.getBoundingClientRect(),bs=[...w.querySelectorAll('.bdw-ed .btn')].map(b=>b.getBoundingClientRect());
-          var ov=0;bs.forEach((a,x)=>bs.forEach((c,y)=>{{if(y>x&&a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)ov++}}));
-          var cols=new Set(bs.map(b=>Math.round(b.left))).size,other=ws.filter((x,k)=>k!=={i}).every(x=>getComputedStyle(x.querySelector('.bdw-ed')||document.body).display==='none'||!x.querySelector('.bdw-ed'));
-          return [bs.length,ov,bs.every(b=>b.left>=r.left+8&&b.right<=r.right-8&&b.top>=r.top+8&&b.bottom<=r.bottom-8),cols,other]}})()""")
-        check(f'250 widget {i}: 7 tools, none on another, all inside the silver frame, only on the tapped widget', r[0] == 7 and r[1] == 0 and r[2] and r[4], r)
-        if i == 1: check('250 a tall widget gets two neat columns', r[3] == 2, r)
+        r = await pg.evaluate("""(()=>{var bs=[...document.querySelectorAll('#edBar .eb-b')].map(b=>b.getBoundingClientRect()),ov=0;bs.forEach((a,x)=>bs.forEach((c,y)=>{if(y>x&&a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)ov++}));
+          return [bs.length,ov,bs.every(b=>b.left>=0&&b.right<=innerWidth&&b.top>=60&&b.bottom<=innerHeight),[...document.querySelectorAll('.bdw-ed')].every(e=>getComputedStyle(e).display==='none'||getComputedStyle(e).visibility==='hidden'||e.getBoundingClientRect().width<2)]})()""")
+        check(f'250 widget {i}: 7 tools, none on another, all inside the screen, none on the widgets', r[0] == 7 and r[1] == 0 and r[2] and r[3], r)
     await pg.evaluate("document.querySelectorAll('#boardGrid > .bdw')[1].click()"); await pg.wait_for_timeout(300)
-    await pg.evaluate("document.querySelector('#boardGrid > .bdw.psel .bdw-ed .btn:last-child').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("document.querySelector('#edBar .eb-b.del').click()"); await pg.wait_for_timeout(300)
     check('250 tools still work (remove)', await pg.evaluate("__t.C.board.length") == 3)
     check('250 no page errors', not pg.errors, pg.errors)
     await ctx.close()

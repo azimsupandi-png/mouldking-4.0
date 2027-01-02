@@ -57,7 +57,7 @@ WORLDS['tech'] = dict(active='m1', profiles=[prof(1, 'Lego car', CAR, (24, 6, 6)
 SCOPES = {  # the app in parts, so that they can go side by side: which pages, which starts, the way in, and (size, hub linked). A page that no part holds is found by pages()
     'news': (r'^(home|drive)', 'car tech mi', []), 'guide': (r'guide', 'first', []), 'home': (r'^home(?!.*guide)', 'car', []), 'homel': (r'^home(?!.*guide)', 'full', ['Home'], 'oppo', True), 'hubs': (r'^h-hubs', 'car tech mi', ['Hubs & names']), 'tests': (r'^h-(wck|cal|bud|prob|help)', 'car', ['Home', 'Tests'], 'oppo', True), 'wire': (r'^h-(wire|diag)', 'car tech', ['Hub wiring']),
     'drive': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'car cab', ['Drive']), 'drivel': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'full tech mi', ['Drive'], 'oppo', True), 'side': (r'^\w+/side(?!/edit)', 'full cab', [], 'oppo-side', True), 'sedit': (r'^\w+/side/edit', 'full', ['More', 'Edit board'], 'oppo-side'), 'edit': (r'^drive(/edit|.*(gEdit|chList|p4Feel))(?!.*p3)', 'car', ['Drive', 'Edit board']),
-    'kinds': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4))', KW, ['Drive'], 'oppo', True), 'kset': (r'^drive(/edit|.*(gEdit|p4Feel|vsSheet|dsSheet|jc))', KW, ['Drive', 'Edit board']), 'pick': (r'p3', 'car', ['Drive', 'Edit board', 'Add a widget']),
+    'kinds': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4))', KW, ['Drive'], 'oppo', True), 'kset': (r'^drive(/edit|.*(gEdit|p4Feel|vsSheet|dsSheet|jc))(?!.*p3)', KW, ['Drive', 'Edit board']), 'pick': (r'p3', 'car', ['Drive', 'Edit board', 'Add a widget']),
     'models': (r'^(models|tpl)', 'car', ['Models']), 'medit': (r'^medit', 'car', ['Models', 'hold Car', 'Model settings']), 'chans': (r'^m-ch', 'car tech', ['Models', 'hold ', 'Model settings', 'Channels & motors']),
     'set': (r'^(settings|s-|m-app|m-log)', 'car', ['Settings']), 'safe': (r'^safety', 'car', ['Settings', 'Safety', 'Limits & auto-stop']), 'backup': (r'^backup', 'car', ['Settings', 'Backup & data']),
     'rec': (r'^(d-rec)', 'full', ['Drive', 'Record 2 recordings'], 'oppo', True), 'tools': (r'^m-tilt', 'full', ['Drive', 'Tilt steer On'], 'oppo', True), 'quick': (r'^d-qa', 'full', ['Drive', 'Quick actions 2'], 'oppo', True), 'pad': (r'^m-pad', 'car', ['Drive', 'Gamepad']), 'prog': (r'^d-seq(?!.*pge)', 'full', ['Drive', 'Programs'], 'oppo', True), 'block': (r'pge', 'full', ['Drive', 'Programs'])}
@@ -66,7 +66,7 @@ SCOPES = {  # the app in parts, so that they can go side by side: which pages, w
 class Explorer:
     def __init__(x, browser, app, world, size, secs, log=lambda *a: None, pre='', scope='', entry=(), linked=False, name=''):
         x.name = name; x.b, x.app, x.world, x.size, x.secs, x.log, x.pre, x.scope, x.entry = browser, app, world, size, secs, log, pre, scope, entry; x.first = WORLDS[world]['profiles'][0]['name'] if WORLDS[world] else ''
-        x.faults = {}; x.states = {}; x.pressed = set(); x.found = {}; x.msgs = set(); x.cov = {}; x.resets = 0; x.presses = 0; x.linked = linked; x.hidden = {}; x.dead = set(); x.dull = {}; x.edited = ''; x.data = None; x.edge = {}; x.live = set(); x.bared = set(); x.T = {}
+        x.faults = {}; x.states = {}; x.pressed = set(); x.found = {}; x.msgs = set(); x.cov = {}; x.resets = 0; x.presses = 0; x.linked = linked; x.hidden = {}; x.dead = set(); x.dull = {}; x.edited = ''; x.data = None; x.edge = {}; x.live = set(); x.shy = 0; x.bared = set(); x.T = {}
     def fault(x, kind, where, what):
         where = re.sub(r'^.* > ', '', where) if kind in ('EDGE', 'CUT') else where; k = '%s | %s | %s' % (kind, where, what) if kind != 'CUT' else 'CUT | %s | %s' % ('the narrowest screen' if 'narrow' in x.size else 'every screen', what)  # a window is the same window whatever page is under it
         if k not in x.faults: x.faults[k] = ' > '.join(a[1][:40] for a in x.path[-6:]) or 'start'; x.log('  ' + k)
@@ -187,6 +187,10 @@ class Explorer:
         while time.time() - t0 < x.secs:
             T = x.todo(l) if re.search(x.scope, l['state']) else []
             if not T:  # nothing left here: the nearest known state that still has something
+                s = l['state']; rest = [k for k in x.found.get(s, {}) if ((s, k), 'tap') not in x.pressed]
+                if rest:
+                    x.T['at ' + s] = x.T.get('at ' + s, 0) + 1
+                    if x.T['at ' + s] > 2: x.pressed.update(((s, k), 'tap') for k in rest); x.shy += len(rest)  # it was there once and not again, three times over: words that changed, a row that went
                 open_ = {s for s in x.states if s != l['state'] and s not in x.dead and re.search(x.scope, s) and any(((s, k), 'tap') not in x.pressed and not re.search(r'~([4-9]|\d\d)$', k) for k in x.found.get(s, {}))}
                 if not open_: break
                 way, to = x.way(l['state'], open_)

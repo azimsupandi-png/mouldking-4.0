@@ -1617,7 +1617,7 @@ async def t_bug384_start(b):
             for i in range(k):
                 await pg.evaluate("__t.switchProfile('m2');mk6Go('tpl')"); await pg.wait_for_timeout(150)
                 boards.append((sel, i, await pg.evaluate("p=>{var a=document.querySelectorAll(p[0])[p[1]],n=a.textContent.slice(0,24);a.click();var c=__t.store.profiles.filter(p=>p.id===__t.store.active)[0].cfg;return [n,JSON.parse(JSON.stringify(c.board||[]))]}", [sel, i]))); await pg.wait_for_timeout(250)
-        check('384 the ready boards are found (%dx%d)' % (w, h), n[0] >= 4 and n[1] >= 5 and sum(1 for x in boards if x[2][1]) == 8, [n, [x[2][0] for x in boards if not x[2][1]]])
+        check('384 the ready boards are found (%dx%d)' % (w, h), n[0] >= 4 and n[1] >= 5 and sum(1 for x in boards if x[2][1]) == 10, [n, [x[2][0] for x in boards if not x[2][1]]])
         for sel, i, (nm, bd) in boards:
             if not bd: continue
             r = await start385(pg, bd); check('384 the app starts with the ready board %s (%dx%d)' % (nm, w, h), not r, r)

@@ -4600,7 +4600,7 @@ try{
   window.mk6Awake=function(){awake(!!S.connected)};
   window.mk6VolUp=function(w){if(!S.estop){setEstop(true,w||'Volume Up');
       // build 396: said once, at the first press: a phone's volume keys do something else in every other app
-      try{if(!localStorage.getItem('mk6volTold')){localStorage.setItem('mk6volTold','1');setTimeout(function(){toast('In this app both volume keys are the emergency stop. The loudness is in Settings: App volume and System volume.',8000)},250)}}catch(_){}}
+      try{if(!localStorage.getItem('mk6volTold')){localStorage.setItem('mk6volTold','1');setTimeout(function(){if(S.estop) toast('In this app both volume keys are the emergency stop. The loudness is in Settings: App volume and System volume.',8000)},250)}}catch(_){}}
     else toast('E-Stop is on. Tap the red '+(document.documentElement.classList.contains('cab-pro')?'button':'banner')+' to release it.')};
   banner.setAttribute('tabindex','0');
   banner.addEventListener('click',function(){if(S.estop){setEstop(false);feedback('ok')}});
@@ -15884,7 +15884,7 @@ return API;
     e.innerHTML='<i class="hk-l" aria-hidden="true"></i><p><b></b><small></small></p><div></div>';e.querySelector('b').textContent=n>1?'Have the lights of all '+n+' hubs stopped blinking?':'Has the light on the hub stopped blinking?';e.querySelector('small').textContent='This kind of hub cannot answer the app, so only you can see it.';
     var d=e.lastChild;d.appendChild(b7Btn('','Not yet',function(){hakShut();feedback('tap');hakHelp()}));d.appendChild(b7Btn('pri','Yes, it is steady',function(){hakPut();hakShut();feedback('ok')}));hakPlace(e);if(!e.isConnected) $('#boardCard').after(e)};
   // it stands in the page itself, never over it: on Drive under the board, on Home under the drive modes. Floating, it lay on joysticks and on Disconnect (found by the explorer)
-  function hakPlace(e){e=e||$('#hubAsk');if(!e||V2.v!=='drive'&&V2.v!=='home') return;var at=V2.v==='drive'?$('#boardCard'):$('#dMode');if(at&&e.previousElementSibling!==at) at.parentNode.insertBefore(e,at.nextSibling)}
+  function hakPlace(e){e=e||$('#hubAsk');if(!e) return;var on=V2.v==='drive'||V2.v==='home';if(e.hidden===on) e.hidden=!on;if(!on) return;var at=V2.v==='drive'?$('#boardCard'):$('#dMode');if(at&&e.previousElementSibling!==at) at.parentNode.insertBefore(e,at.nextSibling)}
   function hakHelp(){var o=b7Sheet('The light still blinks'),l=nwEl('ol','hk-h');['Hold the button on the hub for 2 seconds, until its light blinks.','Count the blinks: '+linkSlots().map(function(s){return 'Hub '+(s+1)+' needs '+(C.hubs[s]+1)}).join(', ')+'. The button on the hub changes the number.','Close the Mould King app, also on other phones.'].forEach(function(t){l.appendChild(nwEl('li','',t))});o.in.appendChild(l);
     var w=nwEl('div','hk-b');w.appendChild(b7Btn('','Hub settings',function(){o.close();v2Go('h-hubs')}));w.appendChild(b7Btn('pri','Connect again',function(){o.close();feedback('tap');if(S.connected){v2Conn();setTimeout(function(){if(!S.connected) v2Conn()},700)}else v2Conn()}));o.in.appendChild(w)}
   uiEvery(function(){var e=$('#hubAsk');if(!e) return;if(!S.connected) hakShut();else hakPlace()},400);
