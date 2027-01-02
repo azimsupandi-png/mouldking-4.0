@@ -14,10 +14,11 @@ import ast, datetime, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.path.insert(0, 'tools')
 import gate
 HOURS, RUNS = 48, 15
-UI = ['ui-%d' % i for i in range(1, gate.UI_PARTS + 1)]; CMP = ['compare-%d' % i for i in range(1, gate.CMP_PARTS + 1)]; AUD = ['audit-%s-port' % s for s in ('oppo', 'redmi', 'narrow')]
+UI = ['ui-%d' % i for i in range(1, gate.UI_PARTS + 1)]; CMP = ['compare-%d' % i for i in range(1, gate.CMP_PARTS + 1)]; EXP = ['explore-%d' % i for i in range(1, gate.EXP_PARTS + 1)]; AUD = ['audit-%s-port' % s for s in ('oppo', 'redmi', 'narrow')]
 CODE = ['jvm', 'leak', 'programs', 'gaps', 'bugproof', 'oldtests']; EMU = ['turn', 'backup', 'drive', 'claude']; TESTS = UI + ['bugproof', 'oldtests']
 ALL = [n for n in gate.NEED if n != 'plan']
 JOBS = {'check': {**{'ui %d' % i: ['ui-%d' % i] for i in range(1, gate.UI_PARTS + 1)}, **{'compare %d' % i: ['compare-%d' % i] for i in range(1, gate.CMP_PARTS + 1)},
+                  **{'explore %d' % i: ['explore-%d' % i] for i in range(1, gate.EXP_PARTS + 1)},
                   **{'audit ' + n.split('-')[1]: [n] for n in AUD}, 'code': CODE}, 'phone': {'drive': ['drive'], 'turn': ['turn', 'backup'], 'claude': ['claude']}}
 assert sorted(n for g in JOBS.values() for l in g.values() for n in l) == sorted(ALL), 'a check without a job'
 
@@ -27,11 +28,11 @@ FILES = [(r'app/|gradle|[\w.]*\.gradle$|BUILD$|keystore/|tools/(join_js|min_html
          (r'tests/(android|blocks\d+|ideas\d+|look\d+|uiux\d+)/|tests/gate_(faults|reuse)\.py$|tools/quick_check\.py$', []),  # quick_check runs every time
          (r'tests/ui/(shot_audit321)\.py$', AUD), (r'tests/ui/((shot|probe|perf|what_moves|same_look|run_some)[\w]*)\.py$', []),
          (r'\.github/workflows/build-apk\.yml$', TESTS), (r'tests/jvm/', ['jvm']), (r'tests/prog/', ['programs']),
-         (r'tests/ui/(gate_ui|test_bugs)\.py$', TESTS), (r'tests/ui/times\.json$', UI), (r'tests/ui/gaps356\.py$', TESTS + ['gaps']), (r'tests/ui/test_leak\.py$', ['leak']), (r'tests/ui/compare\.py$', CMP),
+         (r'tests/ui/(gate_ui|test_bugs)\.py$', TESTS), (r'tests/ui/times\.json$', UI), (r'tests/ui/gaps356\.py$', TESTS + ['gaps']), (r'tests/ui/test_leak\.py$', ['leak']), (r'tests/ui/compare\.py$', CMP), (r'(tests/ui/explore\.(py|js)|release/explored\.json)$', EXP),
          (r'tests/emu/use\d+\.py$', ['drive']), (r'tests/emu/(rot|cab)\d+\.py$', ['turn', 'backup']), (r'tests/emu/(claude|text|errlog|hole|carousel)\d+\.py$', ['claude']), (r'tests/emu/', EMU),
          (r'(tests/ui/test_ui\.py|tools/gate\.py|release/(plan|bugs|rejected)\.json)$', 'PIECES')]  # taken apart in pieces()
 # the functions of gate.py that belong to some checks only; the rest of that file counts for all
-OWN = {**{f: CMP for f in ('runs', 'compare', 'allow', 'P3')}, 'bugproof': ['bugproof'], 'oldtests': ['oldtests'], 'audit': AUD, 'drive': ['drive'], 'judge': AUD + ['drive'], 'seen': AUD + ['drive'],
+OWN = {**{f: CMP for f in ('runs', 'compare', 'allow', 'P3')}, 'explore': EXP, 'told': EXP, 'unexplored': [], 'bugproof': ['bugproof'], 'oldtests': ['oldtests'], 'audit': AUD, 'drive': ['drive'], 'judge': AUD + ['drive'], 'seen': AUD + ['drive'],
        **{f: [] for f in ('plan', 'verdict', 'pictures', 'changes', 'new_items', 'JS', 'NAMES')}}  # plan and verdict run every time
 
 

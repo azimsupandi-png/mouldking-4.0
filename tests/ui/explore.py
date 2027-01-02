@@ -93,7 +93,9 @@ class Explorer:
             if not i or not await x.press(i, how): return False
         return True
     async def ready(x):
-        await x.p.wait_for_function('window.mk6Ready===true', timeout=20000); await x.p.wait_for_timeout(250); await x.still()
+        await x.p.wait_for_function('window.mk6Ready===true', timeout=20000)
+        if 'narrow' in x.size: await x.p.add_style_tag(content='body *{letter-spacing:.02em}')
+        await x.p.wait_for_timeout(250); await x.still()
         if x.linked: await x.p.evaluate("document.getElementById('hubConn').click()"); await x.p.wait_for_timeout(500)
         await x.p.evaluate("window.__barB=(document.querySelector('header.bar')||{getBoundingClientRect:function(){return {bottom:0}}}).getBoundingClientRect().bottom")
     async def count(x):
@@ -278,7 +280,7 @@ def ways(app, runs):
     hub" stood there from 260 to 394, and Settings has no Find hub). Only what the finger has seen counts"""
     W = {}
     for r in runs:
-        for st, ws in r['words'].items(): W.setdefault(st, set()).update(re.sub(r'^[^A-Za-z]+', '', w).lower() for w in ws)
+        for st, ws in r.get('words', {}).items(): W.setdefault(st, set()).update(re.sub(r'^[^A-Za-z]+', '', w).lower() for w in ws)
     every = {w for v in W.values() for w in v}; bad = []; known = lambda text, names: any(len(n) > 2 and (text.startswith(n) or n.startswith(re.split(r'[.,;:!?)]| to | and | at | in | on | then ', text)[0].strip())) for n in names)
     for f in sorted(glob.glob(os.path.join(app, 'app/src/main/js/*.js'))):
         for line in open(f, encoding='utf-8'):
@@ -329,24 +331,34 @@ def handlers(app, runs):
     return o
 
 
-async def main(a):
+EXTRA = 'guide news home homel drivel side edit medit set pick chans prog kinds kset models'.split()  # also on the narrowest screen, with letters a little wider than here
+def runs(part=1, n=1):
+    """all there is to walk, shared out over the jobs: (scope, world, size, linked)"""
+    o = [(k, w, (v + ('oppo',))[3], len(v) > 4) for k, v in SCOPES.items() for w in v[1].split()]; o += [(k, w, 'narrow-side' if 'side' in s else 'narrow', l) for k, w, s, l in o if k in EXTRA]; return o[part - 1::n]
+
+
+async def walk(app, todo, secs=300, par=3, say=print, v=False):
     from playwright.async_api import async_playwright
     async with async_playwright() as p:
-        b = await p.chromium.launch(**({'executable_path': os.environ['MK6_CHROME'], 'args': ['--no-sandbox']} if os.environ.get('MK6_CHROME') else {}))
-        sem = asyncio.Semaphore(a.par); out = []
-        async def one(w, s, linked, sc):
+        b = await p.chromium.launch(**({'executable_path': os.environ['MK6_CHROME'], 'args': ['--no-sandbox']} if os.environ.get('MK6_CHROME') else {})); sem = asyncio.Semaphore(par); out = []
+        async def one(sc, w, s, linked):
             async with sem:
-                x = Explorer(b, a.app, w, s, a.secs, print if a.v else (lambda *q: None), scope=SCOPES[sc][0], entry=SCOPES[sc][2], linked=linked, name=sc)
+                x = Explorer(b, app, w, s, secs, print if v else (lambda *q: None), scope=SCOPES[sc][0], entry=SCOPES[sc][2], linked=linked, name=sc)
                 try: await (news(x) if sc == 'news' else x.run())
                 except Exception as e: x.fault('RUN', w, str(e)[:300]); x.t = 0; x.left = -1
-                r = report(x); r['scope'] = sc; print(sc + ' %s %s%s: %d states, %d controls, %d presses, %d resets, %d left, %d faults, %.0f s' % (w, s, ' linked' if linked else '', len(r['states']), r['controls'], r['presses'], r['resets'], r['left'], len(r['faults']), r['secs']), flush=True); r['cov'] = [[*k, v] for k, v in x.cov.items()]; out.append(r)
-        await asyncio.gather(*[one(w, s, l, sc) for sc in (a.scope.split(',') if a.scope else SCOPES) for w in (a.world.split(',') if a.world else SCOPES[sc][1].split()) for s in (a.size or (SCOPES[sc] + ('oppo',))[3]).split(',') for l in ([False, True] if a.link == 'both' else [a.link == 'on'] if a.link else [len(SCOPES[sc]) > 4])])
-        await b.close()
+                r = report(x); r['scope'] = sc; r['linked'] = linked; say(sc + ' %s %s%s: %d windows, %d controls, %d presses, %d times from the start again, %d left, %d faults, %.0f s' % (w, s, ' linked' if linked else '', len(r['states']), r['controls'], r['presses'], r['resets'], r['left'], len(r['faults']), r['secs']), flush=True); r['cov'] = [[*k, v] for k, v in x.cov.items()]; out.append(r)
+        await asyncio.gather(*[one(*t) for t in todo]); await b.close()
     return out
 
 
+async def main(a):
+    o = [(k, w, s, l) for k in (a.scope.split(',') if a.scope else SCOPES) for w in (a.world.split(',') if a.world else SCOPES[k][1].split()) for s in (a.size or (SCOPES[k] + ('oppo',))[3]).split(',') for l in ([False, True] if a.link == 'both' else [a.link == 'on'] if a.link else [len(SCOPES[k]) > 4])]
+    if a.part: o = runs(*map(int, a.part.split('/')))
+    return await walk(a.app, o, a.secs, a.par, v=a.v)
+
+
 if __name__ == '__main__':
-    q = argparse.ArgumentParser(); q.add_argument('--app', default=ROOT); q.add_argument('--world'); q.add_argument('--scope'); q.add_argument('--size'); q.add_argument('--secs', type=float, default=60); q.add_argument('--par', type=int, default=4); q.add_argument('--json'); q.add_argument('--link'); q.add_argument('-v', action='store_true')
+    q = argparse.ArgumentParser(); q.add_argument('--app', default=ROOT); q.add_argument('--world'); q.add_argument('--scope'); q.add_argument('--part'); q.add_argument('--size'); q.add_argument('--secs', type=float, default=60); q.add_argument('--par', type=int, default=4); q.add_argument('--json'); q.add_argument('--link'); q.add_argument('-v', action='store_true')
     a = q.parse_args(); r = asyncio.run(main(a))
     if a.json: json.dump(r, open(a.json, 'w'), ensure_ascii=False)
     if not os.environ.get('MK6_MIN'):

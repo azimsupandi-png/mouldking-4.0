@@ -146,6 +146,7 @@ jobs:
           case $1 in
             ui) python tests/ui/gate_ui.py --part $2/8 --res ui-$2;;
             compare) $G compare $2/12;;
+            explore) git checkout -q -- app/src/main/assets; $G explore $2/10;;  # the same app before it was made small: its own words say what was never reached
             audit) export AUD_LAY=$2-port,$2-land; cp tests/ui/shot_audit321.py tests/ui/test_ui.py /tmp/old/tests/ui/
               python /tmp/old/tests/ui/shot_audit321.py > /tmp/a.txt 2>&1 & python tests/ui/shot_audit321.py > /tmp/c.txt 2>&1; wait; $G audit /tmp/a.txt /tmp/c.txt;;
             code) set +e; X=0

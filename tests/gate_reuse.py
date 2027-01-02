@@ -52,14 +52,16 @@ eq('crashed later without a result: gone too', pick(run(2, drop=ALL, jobs={j: 'f
 eq('used again by a run that did not have to run it', pick(run(2, res={'from': 1, 'at': '2026-12-28T20:00:00Z'}, jobs={}), run(1)), ALL)
 # 3 the verdict works the keys out again by itself: what doesn't belong to this app and these checks refuses the build
 k = R.keys(); os.environ['APK_SHA'] = 'S'; os.environ.pop('APK', None); os.environ.pop('GITHUB_STEP_SUMMARY', None)
+import explore; ALLC = ['%s %s' % (f, c) for f, c, _ in explore.handlers(gate.ROOT, [])]
 def says(change=None, **m):
     d = tempfile.mkdtemp(); json.dump(k, open(d + '/keys.json', 'w'))
     for c in gate.NEED:
         x = {'name': c, 'ok': True, 'apk': 'S', 'key': k.get(c, '')}
+        if c.startswith('explore-'): x.update(reached=ALLC if c == 'explore-1' else [], silent=[])
         if c == change: x.update(m)
         if not (c == change and m.get('lost')): json.dump(x, open(d + '/%s.json' % c, 'w'))
     with contextlib.redirect_stdout(io.StringIO()): return gate.verdict(d)
-eq('verdict: everything right', says(), 0); eq('verdict: a result of other check code', says('compare-3', key='old'), 1); eq('verdict: a result without a key', says('drive', key=''), 1)
+eq('verdict: everything right', says(), 0); eq('verdict: a control that no finger ever reached', says('explore-1', reached=ALLC[1:]), 0 if ALLC[0] in gate.told('controls') else 1); eq('verdict: a result of other check code', says('compare-3', key='old'), 1); eq('verdict: a result without a key', says('drive', key=''), 1)
 eq('verdict: a result of another APK', says('ui-2', apk='T'), 1); eq('verdict: a result that is not there', says('turn', lost=1), 1); eq('verdict: a check that failed', says('jvm', ok=False), 1)
 # 4 the drive on the emulator: a motor's power off a live sensor may be a little off, a wrong strength or way may not
 def tilt(*was_now, name='upright'):

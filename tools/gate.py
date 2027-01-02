@@ -7,6 +7,7 @@
   python3 tools/gate.py bugproof        every bug fixed here has a test that fails on the build before (OLD=)
   python3 tools/gate.py oldtests        the build before's tests that were changed since, as they were (OLD=)
   python3 tools/gate.py audit A B       new faults in the check of every page: A = the build before, B = this one
+  python3 tools/gate.py explore K/10     a finger that finds every control by itself (tests/ui/explore.py); what it never reached is added up in the verdict
   python3 tools/gate.py drive A B       ordinary driving on the emulator, same two
   python3 tools/gate.py pictures RUN    the pictures of the differences a run found, into /tmp/pictures
   python3 tools/gate.py verdict DIR     every result is there, green and about this very APK; writes the report
@@ -14,7 +15,7 @@ Exit code 0 = go on, 1 = refused."""
 import base64, glob, hashlib, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); sys.path.insert(0, 'tests/ui')
 import gate_ui
-UI_PARTS, CMP_PARTS = 8, 12
+UI_PARTS, CMP_PARTS, EXP_PARTS = 8, 12, 10
 P3 = ['home,drive,models,settings,tpl,medit,m-ch,h-prob', 'h-help,h-wire,h-cal,h-wck,h-diag,h-hubs,d-rec,d-qa', 'd-seq,m-tilt,m-pad,s-disp,s-saf,s-snd,s-hub,s-vib,s-bat,s-abt,safety,backup']
 
 
@@ -234,9 +235,37 @@ def result(name, good, **more):
     os.makedirs('/tmp/res', exist_ok=True); json.dump(dict(name=name, ok=bool(good), apk=os.environ.get('APK_SHA', ''), key=json.loads(os.environ.get('KEYS') or '{}').get(name, ''), **more), open('/tmp/res/%s.json' % name, 'w'), ensure_ascii=False); return 0 if good else 1
 
 
-NEED = ['plan', 'jvm', 'leak', 'programs', 'gaps', 'oldtests', 'bugproof', 'audit-oppo-port', 'audit-redmi-port', 'audit-narrow-port', 'turn', 'backup', 'drive', 'claude'] + ['ui-%d' % i for i in range(1, UI_PARTS + 1)] + ['compare-%d' % i for i in range(1, CMP_PARTS + 1)]
+def told(kind): return {i: x['why'] for x in load('release/explored.json', {}).get(kind, []) for i in x['items'] if len(x.get('why', '')) >= 12}
+
+
+def explore(part):
+    """The finger that nobody tells which buttons there are. A fault counts when a second walk over the same part finds it too, and it is not on release/explored.json"""
+    import asyncio, explore as E; k, n = map(int, part.split('/')); known = told('faults'); secs = int(os.environ.get('SECS') or 240)
+    R = asyncio.run(E.walk(ROOT, E.runs(k, n), secs)); bad, once = [], []
+    odd = {(r['scope'], r['world'], r['size'], r['linked']): [f for f in r['faults'] if f not in known] for r in R}; T = {(r['scope'], r['world'], r['size'], r['linked']): r for r in asyncio.run(E.walk(ROOT, [w for w, f in odd.items() if f], secs))} if any(odd.values()) else {}
+    for r in list(R):
+        w = (r['scope'], r['world'], r['size'], r['linked'])
+        for f in odd[w]: (bad if f in T[w]['faults'] else once).append('%s   [%s %s %s: %s]' % (f, *w[:3], r['faults'][f]))
+    R += T.values()
+    for f in bad: print('REFUSED: ' + f)
+    for f in once: print('only once: ' + f)
+    H = E.handlers(ROOT, R); F, M = E.unreached(ROOT, R); runs = [dict({a: r[a] for a in ('scope', 'world', 'size', 'presses', 'controls', 'left', 'lost', 'secs')}, windows=sorted(r['states'])) for r in R]
+    return result('explore-%d' % k, not bad, faults=bad, once=once, walks=runs, reached=sorted({'%s %s' % (f, c) for f, c, z in H if z}), silent=['%s %s' % (f, w) for f, w in M], words={s: sorted({w for r in R for w in r['words'].get(s, [])}) for s in {s for r in R for s in r['words']}}, known=sorted({f for r in R for f in r['faults'] if f in known}))
+
+
+def unexplored(R):
+    """-> (what no finger reached and nobody gave a reason for, how many controls the app has, how many were reached, what has a reason)"""
+    import explore as E; X = [x for n, x in R.items() if n.startswith('explore-')]
+    al = ['%s %s' % (f, c) for f, c, _ in E.handlers(ROOT, [])]; got = {c for x in X for c in x.get('reached', [])}; why = told('controls'); tests = ''.join(open(f, encoding='utf-8').read() for f in glob.glob('tests/ui/test_*.py'))
+    left = [c for c in al if c not in got]; mute = set.intersection(*[set(x.get('silent', [])) for x in X]) if X else set(); wm = told('messages')
+    mute = [m for m in sorted(mute) if m.split(' says: ', 1)[-1].strip()[:28] not in tests]  # a message that a test reads word for word is tested
+    bad = ['no finger reached: ' + c for c in left if c not in why] + ['never seen: ' + m for m in mute if m not in wm] + ['no such button: %s %s' % z for z in E.ways(ROOT, [x for x in X]) if '(looked on' in z[1]]
+    return bad, len(al), len(al) - len(left), [(c, why[c]) for c in left if c in why] + [(m, wm[m]) for m in mute if m in wm]
+
+
+NEED = ['plan', 'jvm', 'leak', 'programs', 'gaps', 'oldtests', 'bugproof', 'audit-oppo-port', 'audit-redmi-port', 'audit-narrow-port', 'turn', 'backup', 'drive', 'claude'] + ['ui-%d' % i for i in range(1, UI_PARTS + 1)] + ['compare-%d' % i for i in range(1, CMP_PARTS + 1)] + ['explore-%d' % i for i in range(1, EXP_PARTS + 1)]
 NAMES = {'plan': 'Janji dan persetujuan', 'jvm': 'Protokol hub', 'leak': 'Kebocoran memori', 'programs': 'Program blok', 'gaps': 'Jarak pada setiap page', 'oldtests': 'Ujian build lama pada build ini', 'bugproof': 'Ujian bug terbukti gagal pada build lama',
-         'audit': 'Semakan setiap page, setiap saiz', 'turn': 'Telefon diputar (emulator)', 'backup': 'Backup 3 MB (emulator)', 'drive': 'Memandu biasa (emulator)', 'claude': 'Ask Claude, salin dan tampal (emulator)', 'ui': 'Ujian UI', 'compare': 'Setiap page dibandingkan dengan build lama'}
+         'audit': 'Semakan setiap page, setiap saiz', 'turn': 'Telefon diputar (emulator)', 'backup': 'Backup 3 MB (emulator)', 'drive': 'Memandu biasa (emulator)', 'claude': 'Ask Claude, salin dan tampal (emulator)', 'ui': 'Ujian UI', 'compare': 'Setiap page dibandingkan dengan build lama', 'explore': 'Jari yang mencari sendiri setiap kawalan'}
 
 
 def verdict(d):
@@ -247,12 +276,17 @@ def verdict(d):
     for n in NEED:
         x = R.get(n); g = re.sub(r'-.*', '', n); s = 'tiada hasil' if not x else 'APK lain' if x['apk'] != apk else 'kod semakan lain' if n != 'plan' and x.get('key') != K[n] else '' if x['ok'] else 'GAGAL'; groups.setdefault(g, []).append(s)
         if s: why += ['%s: %s' % (n, s)] + ['    ' + str(y) for r in [x or {}] for y in (r.get('faults') or [z for q in r.get('runs', []) if not q['ok'] for z in [q['run']] + q['faults'][:6]])[:30]]
+    un, al, got, rest = unexplored(R)
+    if un: why += ['belum pernah disentuh, tanpa sebab: %d' % len(un)] + ['    ' + u for u in un[:400]]
     pl = load('release/plan.json', {}); cur = changes(open(JS, encoding='utf-8').read()); shaky = [t for x in R.values() for t in x.get('shaky', [])]; known = sorted({k for x in R.values() for k in x.get('known', []) if 'audit' in x['name']})
     checks = sum(x.get('checks', 0) for n, x in R.items() if n.startswith('ui')); screens = sum(x.get('screens', 0) for x in R.values()); bug = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > base()[0]]
     o = ['**Build %d %s.** Diukur dengan %s.' % (B, 'DITOLAK' if why else 'lulus semua sekatan', tag), '', '## Janji build ini'] + ['- %s%s' % (t, ''.join(' (%s)' % x['yes'] for x in pl.get('items', []) if t.startswith(x['news']))) for _, _, t in new_items(cur, base()[0])]
-    o += ['', '## Yang diuji'] + ['- %s %s%s' % ('❌' if any(s) else '✅', NAMES[g], {'ui': ': %d semakan' % checks, 'compare': ': %d skrin' % screens}.get(g, '')) for g, s in groups.items()]
+    o += ['', '## Yang diuji'] + ['- %s %s%s' % ('❌' if any(s) else '✅', NAMES[g], {'ui': ': %d semakan' % checks, 'compare': ': %d skrin' % screens, 'explore': ': %d daripada %d kawalan dalam kod app disentuh, %d sentuhan' % (got, al, sum(w['presses'] for x in R.values() for w in x.get('walks', [])))}.get(g, '')) for g, s in groups.items()]
     o += ['', '## Pepijat yang dibaiki, kini ujian kekal'] + ['- %s' % y['said'] for y in bug] if bug else []
     o += ['', '## Belum diuji'] + ['- ' + x for x in ['Hub sebenar, motor, servo dan sensor', 'Telefon sebenar: rasa sentuhan, getaran, Bluetooth, dan Android selain versi 11', 'Text size Small dan Large pada setiap page'] + pl.get('not_checked', [])]
+    wy = {}
+    for c, w in rest: wy.setdefault(w, []).append(c)
+    o += ['- %s: %d' % (w, len(c)) for w, c in sorted(wy.items(), key=lambda z: -len(z[1]))]
     old = {}
     for n, x in R.items():
         if x.get('from'): old.setdefault((x['at'], x['from']), []).append(n)
@@ -272,4 +306,4 @@ if __name__ == '__main__':
     if a[0] == 'base': print(base()[2])
     elif a[0] == 'plan': bad = plan(); sys.exit(result('plan', not bad, faults=bad))
     elif a[0] == 'result': sys.exit(result(a[1], a[2] == '0', faults=[] if a[2] == '0' else ['exit code ' + a[2]]))
-    else: sys.exit({'compare': compare, 'bugproof': bugproof, 'oldtests': oldtests, 'audit': audit, 'drive': drive, 'verdict': verdict, 'pictures': pictures}[a[0]](*a[1:]))
+    else: sys.exit({'compare': compare, 'explore': explore, 'bugproof': bugproof, 'oldtests': oldtests, 'audit': audit, 'drive': drive, 'verdict': verdict, 'pictures': pictures}[a[0]](*a[1:]))
