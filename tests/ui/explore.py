@@ -171,6 +171,8 @@ class Explorer:
             if i['n'] > 3: continue  # a long row of the same thing: the first three stand for it
             if (k, 'tap') not in x.pressed: o.append((i, 'tap'))
             elif i['hold'] and (k, 'hold') not in x.pressed and i['tag'] not in ('INPUT', 'SELECT'): o.append((i, 'hold'))
+        LAST = lambda q: 2 if re.fullmatch(r'Save( changes)?|Done|OK', q[0]['w']) else 1 if re.fullmatch(r'×|✕|Close|Cancel|Back|the dark beside the window', q[0]['w']) else 0
+        if l['modal']: o.sort(key=LAST)  # first everything in the window, then the ways out: so × meets a window with something changed in it
         return o
     def way(x, a, goals):
         """the shortest way from window a to one that still has something to press, over what has been pressed before"""
@@ -225,7 +227,7 @@ class Explorer:
             if 'stop' in after[3] and before[4] and not re.search(STOPWORDS, i['w'], re.I): x.fault('STOP', s, '%s: one tap ends the link to the hub, and the button does not say so' % i['k'])
             a = l; l = await x.look(); x.edge.setdefault('bar' if i['bar'] and i['k'][:6] != 'v2Pill' else s, {})[(i['k'], how)] = (l['state'], i['w']); saves = any(re.fullmatch(r'Save( changes)?', q['w']) for q in a['items'])
             if l['state'] == s and saves and not same and i['t'] != 'search': x.edited = s
-            elif re.fullmatch(r'×|✕|Close|Back', i['w']) and s == x.edited and l['state'] != s:
+            elif re.fullmatch(r'×|✕|Close|Back|the dark beside the window', i['w']) and s == x.edited and l['state'] != s:
                 if len(x.dlg) == d0 and not after[2] and await x.p.evaluate('__data()') == x.data: x.fault('LOSS', s, '%s throws the change away without a word (the window has Save)' % i['k'])
             if l['state'] != s: x.edited = ''; x.data = await x.p.evaluate('__data()') if not x.edited else x.data
             g = await x.p.evaluate('__grown()')
