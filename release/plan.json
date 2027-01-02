@@ -86,7 +86,7 @@
    "why": "Edit upright: Undo, Redo, Earlier boards and the tools of the picked widget are in the bar at the bottom; the tests ask for them there"
   },
   {
-   "match": "^test (t_b274_lego|t_stack|t_wire)$",
+   "match": "^test (t_b274_lego|t_stack|t_wire|t_buggy|t_wire2|t_b268_oc)$",
    "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
    "why": "Hub wiring: a part is picked from pictures, no longer by stepping through all of them; the tests pick it there"
   },
@@ -104,6 +104,16 @@
    "match": "^test (t_b383_boards|t_newdash|t_stage4|t_bug384_start)$",
    "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
    "why": "New model has two more ready boards (Pro yellow and Dark carbon excavator), and the button that finds hubs is called Find hubs"
+  },
+  {
+   "match": "^test (t_b357_title)$",
+   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
+   "why": "The card of a joystick or slider now starts with Settings; the test asks for Reverse by its own button"
+  },
+  {
+   "match": "^test (t_b221|t_b376_pick)$",
+   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
+   "why": "The third power profile is called Sport everywhere, and the ready Excavator board has an E-Stop; the tests expect both"
   }
  ],
  "not_checked": [

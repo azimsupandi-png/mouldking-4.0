@@ -587,13 +587,13 @@ async def t_buggy(b):
     await pg.evaluate("window.MK6Bridge.send=function(f){window.__last=f};onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(600)
     await pg.evaluate("""(function(){var R=document.getElementById('wrHost').shadowRoot,g=R.querySelector('.pt[data-p=B]'),r=g.getBoundingClientRect();
       g.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:3,clientX:r.x+5,clientY:r.y+5}));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:3,clientX:r.x+5,clientY:r.y+5}))})()"""); await pg.wait_for_timeout(300)
-    await pg.evaluate("for(var n=0;n<8;n++){var g=document.querySelector('#wrPanel .wr-grid [data-p=B]');if(g.getAttribute('data-t')==='bg')break;g.click()}"); await pg.wait_for_timeout(300)
+    await pg.evaluate("(t=>{var b=document.querySelector('#wrPanel .wr-grid [data-p=B]');if(!document.querySelector('.wp-g')) b.click();[...document.querySelectorAll('.wp-g .wp-b')].find(e=>t?(e.querySelector('img')||{src:''}).src.endsWith('/'+t+'.webp'):!e.querySelector('img')).click()})('bg')"); await pg.wait_for_timeout(300)
     CRO = "(function(){var R=document.getElementById('wrHost').shadowRoot;return [R.getElementById('croB_0').getAttribute('transform'),R.getElementById('croB_1_0').getAttribute('transform')]})()"
     r = await pg.evaluate("(function(){var R=document.getElementById('wrHost').shadowRoot;return [!!R.querySelector('#ptB image[href*=\"bg.webp\"]'),!!R.getElementById('croB_0'),!!R.getElementById('croB_1_0'),JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.pf[1]]})()")
     g = await pg.evaluate("[...document.querySelectorAll('#wrPanel .wr-grid button:not(.wr-add)')].map(b=>b.getAttribute('data-p')).join('')+'|'+!!document.querySelector('#wrPanel .wr-wig')")
-    h0 = await pg.evaluate("for(var n=0;n<8;n++){var g=document.querySelector('#wrPanel .wr-grid [data-p=B]');if(g.getAttribute('data-t')==='')break;g.click()};[document.querySelector('#wrPanel .wr-holds').hidden,document.querySelector('#wrPanel .wr-tst').hidden]")
+    h0 = await pg.evaluate("(t=>{var b=document.querySelector('#wrPanel .wr-grid [data-p=B]');if(!document.querySelector('.wp-g')) b.click();[...document.querySelectorAll('.wp-g .wp-b')].find(e=>t?(e.querySelector('img')||{src:''}).src.endsWith('/'+t+'.webp'):!e.querySelector('img')).click()})('');[document.querySelector('#wrPanel .wr-holds').hidden,document.querySelector('#wrPanel .wr-tst').hidden]")
     check('110 Nothing on the port: Hold buttons and test slider still shown', h0 == [False, False], h0)
-    await pg.evaluate("for(var n=0;n<8;n++){var g=document.querySelector('#wrPanel .wr-grid [data-p=B]');if(g.getAttribute('data-t')==='bg')break;g.click()}")
+    await pg.evaluate("(t=>{var b=document.querySelector('#wrPanel .wr-grid [data-p=B]');if(!document.querySelector('.wp-g')) b.click();[...document.querySelectorAll('.wp-g .wp-b')].find(e=>t?(e.querySelector('img')||{src:''}).src.endsWith('/'+t+'.webp'):!e.querySelector('img')).click()})('bg')")
     check('109 panel shows the wiring grid A-F, no Wiggle', g == 'ABCDEF|false', g)
     check('99 Buggy motor is saved and shows with two output discs', r == [True, True, True, 'bg'], r)
     await pg.evaluate("document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(400)
@@ -4659,11 +4659,9 @@ async def t_wire2(b):
     check('4.0 wiring: no E or F spots', 'E' not in r and 'F' not in r, r)
     await pg.evaluate("__t.switchProfile('m1');mk6Go('h-wire')"); await pg.wait_for_timeout(700)
     await pg.evaluate("document.getElementById('wrHost').shadowRoot.querySelector('.pt[data-p=D]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5,pointerId:1}));window.dispatchEvent(new PointerEvent('pointerup',{clientX:5,clientY:5,pointerId:1}))"); await pg.wait_for_timeout(300)
-    names = []
-    for _ in range(11):
-        await pg.evaluate("document.querySelector('#wrPanel .wr-grid button[data-p=D]').click()"); await pg.wait_for_timeout(120)
-        names.append(await pg.evaluate("document.querySelector('#wrPanel .wr-grid button[data-p=D] b').textContent"))
-    check('a port cycles through every part, old and MK', all(n in names for n in ['Motor M', 'Servo', 'LED lights', 'MK Motor M', 'MK Motor L', 'MK Motor XL', 'MK Servo']), names)
+    await pg.evaluate("document.querySelectorAll('.pk-ov').forEach(e=>e.remove());document.querySelector('#wrPanel .wr-grid button[data-p=D]').click()"); await pg.wait_for_timeout(200)  # 396: a sheet with every part, no more stepping through them
+    names = await pg.evaluate("[...document.querySelectorAll('.wp-g .wp-b b')].map(e=>e.textContent)"); await pg.evaluate("[...document.querySelectorAll('.wp-g .wp-b')].find(e=>e.textContent==='MK Servo').click()"); await pg.wait_for_timeout(200); last = await pg.evaluate("document.querySelector('#wrPanel .wr-grid button[data-p=D] b').textContent")
+    check('a port offers every part, old and MK, and takes the one that is picked', last == 'MK Servo' and all(n in names for n in ['Nothing', 'Motor M', 'Servo', 'LED lights', 'MK Motor M', 'MK Motor L', 'MK Motor XL', 'MK Servo']), [last, names])
     r = await pg.evaluate("getComputedStyle(document.getElementById('wrHost').shadowRoot.querySelector('.hubled')).display")
     check('hub LED stays dark while the hub is not active', r == 'none', r)
     await pg.evaluate("window.MK6Bridge.send=function(){};document.getElementById('hubConn').click();onHubState('ready');mk6Go('h-wire')"); await pg.wait_for_timeout(1500)
@@ -5062,7 +5060,7 @@ async def t_b221(b):
     await pg.goto(HTML + '?mk6test'); await pg.wait_for_function('window.mk6Ready===true')
     await pg.evaluate("mk6Go('safety')"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("[...document.querySelectorAll('#limProf .lp-c')].map(b=>b.querySelector('b').textContent+':'+b.querySelector('small').textContent+':'+b.getAttribute('aria-pressed')).join('|')")
-    check('221 limits: three profile cards show their power', r.startswith('Eco:40%') and 'Normal:85%' in r and 'Full:100%' in r, r)
+    check('221 limits: three profile cards show their power', r.startswith('Eco:40%') and 'Normal:85%' in r and 'Sport:100%' in r, r)  # 396: the same name as in Trim & safety
     await pg.locator('#limProf .lp-c[data-i="0"]').click(); await pg.wait_for_timeout(200)
     r = await pg.evaluate("[__t.C.limit,document.querySelector('#limProf .lp-c[data-i=\"0\"]').getAttribute('aria-pressed'),document.querySelector('#limProf .lp-c[data-i=\"0\"] small').textContent,document.getElementById('limit').value]")
     check('221 limits: tapping Eco uses it and marks it in use', r == [40, 'true', '40% · in use', '40'], r)
@@ -6625,7 +6623,7 @@ async def t_b268_oc(b):
     await pg.evaluate("document.getElementById('subBack').click()"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[document.documentElement.getAttribute('data-v'),!document.getElementById('wrPanel').hidden,!!document.querySelector('#wrPanel .wr-chset')]")
     check('279 Back from Channels & motors returns to Hub wiring with the port still open', r == ['h-wire', True, True], r)
-    await pg.evaluate("document.querySelector('#wrPanel .wr-chset').click()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("document.querySelectorAll('.pk-ov').forEach(e=>e.remove());document.querySelector('#wrPanel .wr-chset').click()"); await pg.wait_for_timeout(300)  # 396: the tap on the port also opened the sheet with the parts
     await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(400)
     check('279 the phone Back button also returns to Hub wiring', await pg.evaluate("document.documentElement.getAttribute('data-v')") == 'h-wire')
     await pg.evaluate("mk6Go('medit')"); await pg.wait_for_timeout(200); await pg.evaluate("mk6Go('m-ch')"); await pg.wait_for_timeout(200)
@@ -9148,7 +9146,7 @@ async def t_b357_title(b):
             await T('touchEnd')
         await pg.evaluate("document.querySelector('.winfo .wi-h button').click()"); await push(); await pg.wait_for_timeout(700); a = await pg.evaluate("__fr[__fr.length-1].split(',')[0]"); await pg.evaluate("__fr.length=0")
         if not await pg.evaluate("!!document.querySelector('.winfo')"): await hold('Winch')
-        await tap("document.querySelector('.winfo .b7-b')"); await pg.wait_for_timeout(300); r = await pg.evaluate("[__t.C.ch[0].inv,__t.rt.t[0],[...new Set(__fr.map(f=>f.split(',')[0]))],document.querySelector('.winfo .b7-b').textContent,document.querySelectorAll('.winfo dd')[2].textContent]")
+        await tap("document.querySelector('.winfo .b7-b:not(.wi-set)')"); await pg.wait_for_timeout(300); r = await pg.evaluate("[__t.C.ch[0].inv,__t.rt.t[0],[...new Set(__fr.map(f=>f.split(',')[0]))],document.querySelector('.winfo .b7-b:not(.wi-set)').textContent,document.querySelectorAll('.winfo dd')[2].textContent]")
         check('B357 Reverse: a motor that runs goes to 0 first and stays there' + z, 20 <= int(a) and r[0] is True and r[1] == 0 and r[2][-1] == '0' and set(r[2]) <= {a, '0'} and r[3] == 'Reversed' and 'reversed' in r[4], [a, r])
         await pg.evaluate("document.querySelector('.winfo .wi-h button').click();__fr.length=0"); await push(); await hold('Winch'); await pg.wait_for_timeout(300); r = await pg.evaluate("[__fr[__fr.length-1].split(',')[0],document.querySelectorAll('.winfo dd')[1].textContent]"); check('B357 after Reverse the same push turns the motor the other way, and the card shows the output' + z, -100 <= int(r[0]) <= -20 and r[1].endswith('%') and r[1] != '0%', r)
         await tap("document.querySelector('.winfo .b7-s button')"); await tap("document.querySelector('.winfo .b7-s button')"); r = await pg.evaluate("[__t.C.ch[0].max,document.querySelector('.winfo .b7-s span').textContent]"); await tap("document.querySelector('.winfo .b7-s button:last-child')"); r += [await pg.evaluate("__t.C.ch[0].max"), await pg.evaluate("[...document.querySelectorAll('.winfo .b7-s button')].map(b=>b.disabled)")]

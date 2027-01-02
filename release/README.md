@@ -8,6 +8,7 @@ there and green. `trial` does all of it without publishing. Each release page th
 |---|---|
 | `plan.json` | This build: every line of What's new since the build before with the owner's yes, in the owner's words; `looks`, the differences that are meant; `retired`, a test or promise that goes, with a yes; `not_checked`, what this build could not have checked |
 | `bugs.json` | Every bug the owner reported: what was said, the cause, and the tests that keep it away. `seen`: only when a rejected build brought the bug; its test then has to fail on that one. Nothing is ever taken out |
+| `explored.json` | What the explorer could not reach, or finds and may stay, each with an honest reason: `faults`, `controls`, `messages`. Without a reason the build is refused |
 | `rejected.json` | Builds the owner turned down. The next build is measured against the one before them |
 
 ## What refuses a build
@@ -18,6 +19,12 @@ there and green. `trial` does all of it without publishing. Each release page th
    Outdoor, colour-blind; and Animations On next to Off and Auto.
 4. **audit**: every page at every size: errors, things past the edge, lists that update late.
 5. **phone** (Android 11 emulator): the phone turned, a 3 MB backup, ordinary driving next to the build before, Ask Claude with the real clipboard, the front camera hole with Android's own pretend holes.
+
+6. **explore**: a finger that nobody told where to go (`tests/ui/explore.py`). It finds every button, slider and window by itself, on Drive, Home, Models, Settings and the
+   block editor, with every kind of hub, upright and sideways, and touches them for real. It refuses: a control past the edge or under another one, a window without a way out, a
+   button that does nothing, one tap that stops the hub without saying so, × that throws a change away, a message that names a button its page hasn't got, the same message again and
+   again, cut words, an error. The inventory comes from the app's own code: every place that listens to a finger. What no finger reached is named, and refuses the build until it
+   is reached or has a reason in `explored.json`. What it can't judge: whether something is beautiful, clear or right; that still needs a test or a person.
 
 A test that fails runs once more by itself; one that passes only then is named on the release page.
 

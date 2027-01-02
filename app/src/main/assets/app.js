@@ -7287,8 +7287,8 @@ try{
     for(var i=0;i<7;i++){var r=34+i*15,x=r*Math.sin(.72),y=r*Math.cos(.72);a+='<path d="M'+(110-x).toFixed(1)+' '+(150-y).toFixed(1)+'A'+r+' '+r+' 0 0 1 '+(110+x).toFixed(1)+' '+(150-y).toFixed(1)+'"/>'}
     d.innerHTML='<svg viewBox="28 6 164 170" aria-hidden="true"><g class="ds-a">'+a+'</g><rect class="ds-s" x="86" y="140" width="48" height="33" rx="9"/><circle cx="98" cy="146" r="4"/><circle cx="122" cy="146" r="4"/></svg><span class="ds-i"><span class="ds-n"><b></b><small></small></span><em></em><small class="ds-l"></small></span>';
     el.appendChild(d);var w={el:el,it:it,c:c,d:d,a:d.querySelectorAll('.ds-a path'),n:$('.ds-n b',d),u:$('.ds-n small',d),t:$('em',d),l:$('.ds-l',d),k:''};
-    d.addEventListener('click',function(e){if(bdEditing) return;e.stopPropagation();if(it.fw) dsFolTog(it)});DS.w=w;w.paint=dsPaint;dsPaint();return w}
-  function dsPaint(){var w=DS.w;if(!w||!w.el.isConnected) return;var it=w.it,mm=S.connected?DS.mm:null,p=DS.port,on=S.connected,F=on&&DS.seen?dsShare(it,mm):1,
+    d.addEventListener('click',function(e){if(bdEditing) return;e.stopPropagation();if(it.fw) dsFolTog(it)});DS.w=w;w.paint=dsPaint;dsPaint(1);return w}
+  function dsPaint(nw){var w=DS.w;if(!w||(nw!==1&&!w.el.isConnected)) return;var it=w.it,mm=S.connected?DS.mm:null,p=DS.port,on=S.connected,F=on&&DS.seen?dsShare(it,mm):1,
       lit=mm==null?0:mm<0?7:Math.max(1,Math.min(7,Math.round(mm/200*7))),st='',cl='',f=DS.fol,num=mm==null?'\u2013':mm<0?'25+':String(Math.round(mm/10)),lim='Top speed '+Math.round(F*100)+'%';
     if(!on){st='Not connected';lim='Needs a LEGO hub'}else if(mm==null){st=DS.seen?'No reading':'No sensor yet';cl=DS.seen?'r':'';if(!DS.seen) lim='LEGO distance sensor'}
     else if(f){st=mm<0?'Show your hand':f.p>0?'Following':f.p<0?'Backing up':'Following';cl='g';lim='Tap to stop'}
