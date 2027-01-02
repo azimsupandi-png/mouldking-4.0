@@ -2359,6 +2359,7 @@ async def t_bug396_edit(b):
             if o: bad.append([i, o])
         check('396 every widget: its tools are in the bar, whole and under the finger' + at, not bad and n > 3, bad[:4]); await press396(pg, finger, '#boardGrid>.bdw'); BN = "document.querySelectorAll('#boardGrid>.bdw').length"; k = await pg.evaluate(BN); ok = await press396(pg, finger, '#edBar .eb-b[aria-label=Duplicate]'); k2 = await pg.evaluate(BN); ok2 = await press396(pg, finger, '#edBar [aria-label=Undo]', wait=700)
         check('396 Copy and Undo in the bar do it' + at, ok and ok2 and k2 == k + 1 and await pg.evaluate(BN) == k, [k, k2]); ok = await press396(pg, finger, '#edDone'); r = await pg.evaluate("[document.documentElement.classList.contains('eb-on'),document.getElementById('bdEdit').getAttribute('aria-pressed')]"); check('396 Done ends it' + at, ok and r == [False, 'false'], r)
+        await pg.evaluate("__t.store.prefs.ui='light';document.documentElement.setAttribute('data-ui','light');document.getElementById('bdEdit').click()"); await pg.wait_for_timeout(500); r = await pg.evaluate("getComputedStyle(document.getElementById('edBar')).backgroundColor"); check('396 the bar is light in the Light theme' + at, r == 'rgb(255, 255, 255)', r)
         check('396 edit: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     await asyncio.gather(*[one(*q) for q in ((360, 805), (393, 873), (413, 924), (310, 690))])
 
