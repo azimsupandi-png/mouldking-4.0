@@ -81,9 +81,29 @@
  ],
  "retired": [
   {
-   "match": "^test (t_b363_bar|t_b363_bar2)$",
+   "match": "^test (t_b363_bar|t_b363_bar2|t_b357_lists|t_led|t_ped)$",
    "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "why": "Undo, Redo and Earlier boards moved into the bar at the bottom upright; the test asks for them there"
+   "why": "Edit upright: Undo, Redo, Earlier boards and the tools of the picked widget are in the bar at the bottom; the tests ask for them there"
+  },
+  {
+   "match": "^test (t_b274_lego|t_stack|t_wire)$",
+   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
+   "why": "Hub wiring: a part is picked from pictures, no longer by stepping through all of them; the tests pick it there"
+  },
+  {
+   "match": "^test (t_b257_winch_kmh|t_b251cam|t_b203|t_swipegrp|t_twelve|t_wup|t_b374_camera_set|t_bug384_car)$",
+   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
+   "why": "The settings of a widget keep every change at once; the button is called Done where it was Save"
+  },
+  {
+   "match": "^test (t_otherphone|t_s1_lock|t_hub_paths|t_b386_words)$",
+   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
+   "why": "A Mould King hub never answers the app: the word is Sending where it was Hub active or Connected"
+  },
+  {
+   "match": "^test (t_b383_boards|t_newdash|t_stage4)$",
+   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
+   "why": "New model has two more ready boards (Pro yellow and Dark carbon excavator), and the button that finds hubs is called Find hubs"
   }
  ],
  "not_checked": [
