@@ -2600,6 +2600,12 @@ async def t_bug397_more(b):
     ctx, pg, finger = await opened(b, 360, 805, link=False, hubT=(6, 6, 6)); bad = []
     for st in ('denied', 'btoff', 'error'):
         await pg.evaluate("s=>{mk6Go('home');onHubState(s)}", st); await pg.wait_for_timeout(500); r = await pg.evaluate("(()=>{var e=document.querySelector('#v2Pill .ptx');return [e.textContent,e.scrollWidth-e.clientWidth]})()"); r[1] > 0 and bad.append(r)
+    for w, h in ((413, 924), (393, 873), (360, 805), (320, 690)):
+        c3, p3, _ = await opened(b, w, h, link=False, hubT=(6, 6, 6)); await p3.evaluate("__t.C.hubs=[0,1,2];__t.save();__t.switchProfile('m1');mk6Go('drive')"); await p3.wait_for_timeout(500)
+        for st in ('Connect', 'Connecting'):
+            if st != 'Connect': await p3.evaluate("document.getElementById('hubConn').click()"); await p3.wait_for_timeout(350)
+            r = await p3.evaluate("(()=>{var e=document.querySelector('#v2Pill .ptx');return [e.textContent,e.scrollWidth-e.clientWidth]})()"); (r[1] > 0 or not r[0].startswith(st)) and bad.append([w] + r)
+        await c3.close()
     check('397 what the status at the top says fits it', not bad, bad); check('397 more: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
     ctx, pg, finger = await opened(b, 360, 805, link=False, board=[{'k': 'cam', 'w': 2, 'c': 0, 'd': 1}]); await pg.evaluate("mk6Go('drive');var x=document.querySelector('#bdNoHub .bl-x');x&&x.click()"); await pg.wait_for_timeout(700); ok = await press397(pg, finger, '.cam-b[aria-label="Full screen"]', wait=500); a = await pg.evaluate("!!document.querySelector('.cam-fsl')"); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[!!document.querySelector('.cam-fsl'),document.documentElement.getAttribute('data-v')]"); check('397 the camera fills the screen: Back ends that and stays on Drive', ok and a and r == [False, 'drive'], [ok, a, r]); await ctx.close()
 
