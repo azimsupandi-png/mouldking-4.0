@@ -26,7 +26,7 @@ b.scanStart=function(){C.push('scanStart');window.__scan=1};b.scanStop=function(
 b.padCaps=function(){return '{}'};b.padBattery=function(){return ''};b.battery=function(){return 84};b.btOn=function(){return window.__bt!==false};b.lockCan=function(){return '{"bio":true,"pin":true}'};b.backupWhy=b.fileWhy=function(){return ''};b.backupList=function(){return '[]'};b.appInfo=function(){return '{"v":"1.4"}'};
 b.clipWrite=function(t){window.__clip=t;C.push('clipWrite');return true};b.clipRead=function(){return window.__clip||''};b.openClaude=function(){C.push('openClaude');return 1};b.mediaBegin=function(){return 1};b.mediaChunk=b.mediaEnd=b.hubRename=b.hubTest=b.hubMotorTest=b.hubSendRaw=function(){C.push('hub');return true};
 window.__log=[];})();""" % json.dumps(CALLS)
-STOPWORDS = r'stop|disconnect|release|off\b|cancel|exit|delete|reset|e-stop|practice|restore|use|switch|type|^m\d|mk |lego|mi |h4|h6|template|×|close|remove|load|open'
+STOPWORDS = r'stop|disconnect|release|off\b|cancel|exit|delete|reset|e-stop|practice|restore|use|switch|type|^m\d|mk |lego|mi |h4|h6|template|×|close|remove|load|open|connect again'
 
 
 def board(*w): return [dict({'w': 1, 'g': [0, 0, 12, 12]}, **x, lbl=x.get('lbl', 'W%d' % i)) for i, x in enumerate(w)]
@@ -39,7 +39,7 @@ WORLDS = {  # where the finger starts. None = the app as it is just after it was
     'first': None,
     'car': dict(active='m1', profiles=[prof(1, 'Car', CAR), prof(2, 'Digger', EXC)], prefs={'seen': True, 'wn': 9999}),
     'lego': dict(active='m1', profiles=[prof(1, 'Lego car', CAR, (24, 6, 6))], prefs={'seen': True, 'wn': 9999}),
-    'mi': dict(active='m1', profiles=[prof(1, 'Mi robot', CAR, (30, 31, 6), (0, 1, -1))], prefs={'seen': True, 'wn': 9999}),
+    'mi': dict(active='m1', profiles=[prof(1, 'Mi robot', CAR, (30, 31, 6), (0, 1, -1), hubA=[{'a': 'AA:BB:CC:DD:EE:03', 'n': 'Mibot'}, {'a': 'AA:BB:CC:DD:EE:02', 'n': 'Mi_Builder_C1B'}, None])], prefs={'seen': True, 'wn': 9999}),
     'cab': dict(active='m1', profiles=[prof(1, 'Digger', EXC, blook=2)], prefs={'seen': True, 'wn': 9999}),
 }
 # every kind of widget there is, as the code names them, eight to a board: a new kind is on a board here by itself
@@ -53,7 +53,7 @@ KW = ' '.join(w for w in WORLDS if w[0] == 'k')
 FULL = dict(rec=[{'id': 'r1', 'name': 'Garden lap', 'at': 1766800000000, 'btn': True, 'pts': [[0] + [0] * 18, [1500, 50] + [0] * 17, [3000, 50, -40] + [0] * 16, [4000] + [0] * 18]}, {'id': 'r2', 'name': 'Crane lift', 'at': 1766800000000, 'btn': False, 'pts': [[0] + [0] * 18, [4000] + [0] * 18]}], tilt={'on': True},
     seq=[{'id': 'a1', 'name': 'Patrol', 'loop': False, 'reps': 1, 'speed': 1, 'delay': 0, 'tk': {'b': [], 'l': [], 'z': None, 'mk': []}, 'pg': {'v': 1, 's': [{'x': 10, 'y': 10, 'h': 1, 's': [{'t': 'wait', 'd': 1}]}]}}])
 WORLDS['full'] = dict(active='m1', profiles=[prof(1, 'Car', CAR, **FULL), prof(2, 'Digger', EXC)], prefs={'seen': True, 'wn': 9999})
-WORLDS['tech'] = dict(active='m1', profiles=[prof(1, 'Lego car', CAR, (24, 6, 6), (-1, -1, -1), hubA=['AA:BB:CC:DD:EE:01', '', ''], pf=['lg_l', 'lg_l', 'lg_cd', 'lg_xl'])], prefs={'seen': True, 'wn': 9999})
+WORLDS['tech'] = dict(active='m1', profiles=[prof(1, 'Lego car', CAR, (24, 6, 6), (0, -1, -1), hubA=[{'a': 'AA:BB:CC:DD:EE:01', 'n': 'Technic Hub'}, None, None], pf=['lg_l', 'lg_l', 'lg_cd', 'lg_xl'])], prefs={'seen': True, 'wn': 9999})
 SCOPES = {  # the app in parts, so that they can go side by side: which pages, which starts, the way in, and (size, hub linked). A page that no part holds is found by pages()
     'news': (r'^(home|drive)', 'car tech mi', []), 'guide': (r'guide', 'first', []), 'home': (r'^home(?!.*guide)', 'car', []), 'homel': (r'^home(?!.*guide)', 'full', ['Home'], 'oppo', True), 'hubs': (r'^h-hubs', 'car tech mi', ['Hubs & names']), 'tests': (r'^h-(wck|cal|bud|prob|help)', 'car', ['Home', 'Tests'], 'oppo', True), 'wire': (r'^h-(wire|diag)', 'car tech', ['Hub wiring']),
     'drive': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'car cab', ['Drive']), 'drivel': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'full tech mi', ['Drive'], 'oppo', True), 'side': (r'^\w+/side(?!/edit)', 'full cab', [], 'oppo-side', True), 'sedit': (r'^\w+/side/edit', 'full', ['More', 'Edit board'], 'oppo-side'), 'edit': (r'^drive(/edit|.*(gEdit|chList|p4Feel))(?!.*p3)', 'car', ['Drive', 'Edit board']),
@@ -68,7 +68,7 @@ class Explorer:
         x.name = name; x.b, x.app, x.world, x.size, x.secs, x.log, x.pre, x.scope, x.entry = browser, app, world, size, secs, log, pre, scope, entry; x.first = WORLDS[world]['profiles'][0]['name'] if WORLDS[world] else ''
         x.faults = {}; x.states = {}; x.pressed = set(); x.found = {}; x.msgs = set(); x.cov = {}; x.resets = 0; x.presses = 0; x.linked = linked; x.hidden = {}; x.dead = set(); x.dull = {}; x.edited = ''; x.data = None; x.edge = {}; x.live = set(); x.bared = set(); x.T = {}
     def fault(x, kind, where, what):
-        where = re.sub(r'^.* > ', '', where) if kind in ('EDGE', 'CUT') else where; k = '%s | %s | %s' % (kind, where, what)  # a window is the same window whatever page is under it
+        where = re.sub(r'^.* > ', '', where) if kind in ('EDGE', 'CUT') else where; k = '%s | %s | %s' % (kind, where, what) if kind != 'CUT' else 'CUT | %s | %s' % ('the narrowest screen' if 'narrow' in x.size else 'every screen', what)  # a window is the same window whatever page is under it
         if k not in x.faults: x.faults[k] = ' > '.join(a[1][:40] for a in x.path[-6:]) or 'start'; x.log('  ' + k)
     async def open(x):
         w, h = SIZES[x.size]; x.ctx = await x.b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, has_touch=True, is_mobile=True)
@@ -165,7 +165,7 @@ class Explorer:
     def todo(x, l):
         o = []
         for i in l['items']:
-            if i['bad']: continue
+            if i['bad']: x.pressed.add(((l['state'], i['k']) if not i['bar'] else ('bar', i['k']), 'tap')); continue  # it has its EDGE fault; no finger gets there
             k = (l['state'], i['k']) if not i['bar'] else ('bar', i['k'])  # the bar is the same on every page: once in each part
             if x.name == 'kinds' and not i['bd'] or x.name == 'kset' and not l['modal'] and not (i['ed'] and not re.search(r'Earlier|Later|Duplicate|Copy|Remove|Rename|earlier|later', i['w'])): x.pressed.add((k, 'tap')); continue  # these parts are about the widgets alone
             if i['n'] > 3: continue  # a long row of the same thing: the first three stand for it
@@ -237,9 +237,9 @@ class Explorer:
 # what the hub and the phone can tell the app by themselves. Nobody presses anything for these, so the finger can't find them: they are sent one by one
 DENY = "window.MK6Bridge.start=function(){__calls.push('start');setTimeout(()=>onHubState('denied'),60)};"
 NEWS = {'the permission is refused': DENY + "document.getElementById('hubConn').click()", 'the link fails': "window.MK6Bridge.start=function(){__calls.push('start');setTimeout(()=>onHubState('error'),60)};document.getElementById('hubConn').click()",
-        'linked': "document.getElementById('hubConn').click()", 'the link is lost': "document.getElementById('hubConn').click();setTimeout(()=>onHubState('error'),500)", 'hub 1 is lost': "document.getElementById('hubConn').click();setTimeout(()=>onHubState('error:0'),500)", 'Bluetooth goes off': "window.__bt=false;window.onAppEvent&&onAppEvent('btoff')", 'Bluetooth comes back': "window.onAppEvent&&(onAppEvent('btoff'),setTimeout(()=>onAppEvent('bton'),200))",
-        'Bluetooth goes off while linked': "document.getElementById('hubConn').click();setTimeout(()=>{window.__bt=false;onAppEvent('btoff')},500)", 'the phone battery is low': "window.MK6Bridge.battery=()=>9;document.getElementById('hubConn').click()", 'a shared model arrives': "window.onSharedModel&&onSharedModel('abc')", 'an update is there': "window.onUpdate&&onUpdate('{\"v\":\"9.9\",\"u\":\"\"}')", 'a file could not be read': "window.onFileResult&&onFileResult('import','error')",
-        'a file is saved': "window.onFileResult&&onFileResult('export','ok')", 'a volume key': "window.mk6VolUp&&mk6VolUp('Volume Down')", 'E-Stop from outside': "window.onAppEvent&&onAppEvent('estop')", 'a second phone asks': "window.onPhoneLink&&onPhoneLink('192.168.1.5',8123,'ABCD')"}
+        'linked': "document.getElementById('hubConn').click()", 'the link is lost': "document.getElementById('hubConn').click();setTimeout(()=>onHubState('error'),500)", 'hub 1 is lost': "document.getElementById('hubConn').click();setTimeout(()=>onHubState('error:0'),500)", 'Bluetooth goes off': "window.__bt=false;onAppEvent('bt0')", 'Bluetooth comes back': "onAppEvent('bt0');setTimeout(()=>onAppEvent('bt1'),200)",
+        'Bluetooth goes off while linked': "document.getElementById('hubConn').click();setTimeout(()=>{window.__bt=false;onAppEvent('bt0');onAppEvent('btoff')},500)", 'the phone battery is low': "window.MK6Bridge.battery=()=>9;document.getElementById('hubConn').click()", 'a shared model arrives': "window.onSharedModel&&onSharedModel('abc')", 'an update is there': "window.onUpdate&&onUpdate('{\"v\":\"9.9\",\"u\":\"\"}')", 'a file could not be read': "window.onFileResult&&onFileResult('import','error')",
+        'a file is saved': "window.onFileResult&&onFileResult('export','ok')", 'a volume key': "window.mk6VolUp&&mk6VolUp('Volume Down')", 'Bluetooth comes back after a link': "document.getElementById('hubConn').click();setTimeout(()=>{window.__bt=false;onAppEvent('bt0');onAppEvent('btoff')},500);setTimeout(()=>{window.__bt=true;onAppEvent('bt1')},700)", 'E-Stop from outside': "window.onAppEvent&&onAppEvent('estop')", 'a second phone asks': "window.onPhoneLink&&onPhoneLink('192.168.1.5',8123,'ABCD')"}
 CARDS = """()=>[...document.querySelectorAll('#bdNoHub,#hAlerts>*,[role=alert],[role=alertdialog],.cab-msg,#nhConn,.v2-al')].filter(e=>e.getClientRects().length&&(e.innerText||'').trim()).map(e=>[e.innerText.replace(/\\s+/g,' ').trim(),[...e.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!/^(×|✕|Close|Hide.*)$/.test((b.innerText||b.getAttribute('aria-label')||'').trim())).map(b=>b.innerText.replace(/\\s+/g,' ').trim())])"""
 
 
