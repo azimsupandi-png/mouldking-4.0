@@ -24,7 +24,7 @@ try:
     r = look(); print('  ', json.dumps(r)[:500], screen()[:2], flush=True); check('20 models with photos stand as a carousel, as wide as on his phone', r.get('n') == 21 and 355 <= r['w'] <= 365, r)
     if r.get('card'):
         check('the cards show small copies of the photos', max(r['pic'][:8]) <= r['px'] * 1.2, [r['pic'], r['px']])
-        d = r['r']; sh('input', 'tap', int(r['w'] * d * .85), int(60 * d)); time.sleep(1.5); q = look(); oy = 60 - (q['down'] or [0, 60])[1]; y = int(((r['card'][1] + r['card'][3]) / 2 + oy) * d); sh('dumpsys', 'gfxinfo', PK, 'reset')
+        d = r['r']; sh('input', 'tap', int(r['w'] * d * .75), int(36 * d)); time.sleep(1.5); q = look(); oy = 36 - (q['down'] or [0, 36])[1]  # the empty part of the top bar; y = int(((r['card'][1] + r['card'][3]) / 2 + oy) * d); sh('dumpsys', 'gfxinfo', PK, 'reset')
         for k in range(6):
             a, c = (.85, .2) if k % 3 else (.2, .9); sh('input', 'swipe', int(r['w'] * d * a), y, int(r['w'] * d * c), y, 260); time.sleep(3); q = look(); W, H, D = screen()
             if not q.get('card'): check('swipe %d: My models is still there' % (k + 1), False, q); break
