@@ -212,6 +212,11 @@
    "news": "Adding or changing a hub while the link is on says t",
    "why": "The card of a LEGO hub on a narrow phone: the words Voltage, Current and Run time stand whole, where they ended in dots; looked at, enlarged",
    "match": "^LOOK \\| [^|]+ \\| \\d{3,4} px differ in \\(50, (277|561), 269, (285|569|645)\\)"
+  },
+  {
+   "news": "Adding or changing a hub while the link is on says t",
+   "why": "Model settings: the small words under Channels & motors stand whole, where they ended in dots",
+   "match": "^LOOK \\| medit\\b[^|]*\\| [1-4]?\\d\\d px differ in \\((14|15|18)\\d, \\d+, (2[56]\\d|355), \\d+\\)"
   }
  ],
  "retired": [
