@@ -2579,6 +2579,17 @@ async def t_bug397_voice(b):
         await pg.evaluate("mk6VoiceRun(['record'])"); await pg.wait_for_timeout(250); r = await pg.evaluate("document.getElementById('toast').textContent"); check('397 voice: record %s says why not' % name, want in r and not pg.errors, [r, pg.errors[:2]]); await ctx.close()
 
 
+async def t_reach_gears(b):
+    """The gears of a Gearbox: a gear is added and taken away, its power goes up and down, the window keeps it, also when it is closed by a tap beside it."""
+    ctx, pg, finger = await opened(b, 360, 805, link=False, board=[{'k': 'g', 'c': 0, 'w': 1}]); OPEN = "mk6Go('drive');var x=document.querySelector('#bdNoHub .bl-x');x&&x.click();if(!document.querySelector('.bdw.sel'))document.getElementById('bdEdit').click()"
+    G = "JSON.stringify([__t.C.board[0].gr,__t.C.board[0].gf])"; await pg.evaluate(OPEN); await pg.wait_for_timeout(500); await press397(pg, finger, '.bdw'); ok = [await press397(pg, finger, '=Settings')]; BX = ".wsov .gbox,#gEdit .gbox"
+    n0 = await pg.evaluate("document.querySelectorAll('#gEdit label.grow').length"); ok.append(await press397(pg, finger, '=Add gear')); n1 = await pg.evaluate("document.querySelectorAll('#gEdit label.grow').length"); ok.append(await press397(pg, finger, '=Remove gear')); n2 = await pg.evaluate("document.querySelectorAll('#gEdit label.grow').length")
+    check('397 gears: one is added and taken away again', all(ok) and n1 == n0 + 1 and n2 == n0, [ok, n0, n1, n2]); V = "+document.querySelectorAll('#gEdit label.grow input')[1].value"
+    a = await pg.evaluate(V); ok = [await press397(pg, finger, '#gEdit label.grow:nth-of-type(2) [aria-label=Increase]')]; u = await pg.evaluate(V); ok.append(await press397(pg, finger, '#gEdit label.grow:nth-of-type(2) [aria-label=Decrease]')); ok.append(await press397(pg, finger, '#gEdit label.grow:nth-of-type(2) [aria-label=Decrease]')); d = await pg.evaluate(V)
+    await finger('touchStart', 180, 8); await pg.wait_for_timeout(45); await finger('touchEnd'); await pg.wait_for_timeout(400); r = await pg.evaluate("[!!document.getElementById('gEdit'),(__t.C.board[0].gf||[])[0]]"); check('397 gears: + and - change the power, and a tap beside the window closes it and keeps it', all(ok) and u == a + 5 and d == a - 5 and r == [False, d], [ok, a, u, d, r])
+    await press397(pg, finger, '=Settings'); ok = await press397(pg, finger, '=Direction & limit'); r = await pg.evaluate("(document.querySelector('#gEdit h3')||{}).textContent||''"); check('397 gears: Direction & limit opens the other settings', ok and r and r != 'Gear settings', [ok, r]); check('397 gears: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+
+
 async def t_reach_sim(b):
     """Practice: the little model drives away on its card, and a tap puts it back in the middle."""
     ctx, pg, finger = await opened(b, 360, 805, link=False, board=[{'k': 's', 'c': 0, 'hold': True, 'w': 1}, {'k': 's', 'c': 1, 'hold': True, 'w': 1}]); await pg.evaluate("mk6Go('settings');document.getElementById('dtPrac').click();mk6Go('home');document.getElementById('hubConn').click();mk6Go('drive')"); await pg.wait_for_timeout(600)
