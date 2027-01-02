@@ -1,6 +1,7 @@
-# Build 396 on a real Android 11 with its own WebView: 20 models with photos of 1080 px on a screen with the pixels of Azim's OPPO (1240x2772). On 395 his
-# phone had no graphics memory left, and cards stood there without a part of their frame. After every swipe the frame of the front card has to be there, all the
-# way round, and the pictures have to be the small copies. Exit code 1 = no. How smooth it is only a real phone tells: this computer has no graphics chip.
+# Build 396 on a real Android 11 with its own WebView: 20 models with photos of 1080 px on a page as wide as on Azim's OPPO. On 395 his phone had
+# no graphics memory left, and cards stood there without a part of their frame. After every swipe the frame of the front card has to be there, all the way round,
+# and the pictures have to be the small copies. Exit code 1 = no. The emulator can't show his 1240x2772 pixels (Android allows twice its own screen at most), so
+# the lack of memory itself is made in tests/ui (t_bug395_frame), and how smooth it is only a real phone tells: this computer has no graphics chip.
 import base64, io, json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
 import js
@@ -17,16 +18,18 @@ look = lambda: json.loads(run(LOOK) or '{}')
 for p in ('BLUETOOTH_SCAN', 'BLUETOOTH_CONNECT', 'BLUETOOTH_ADVERTISE', 'ACCESS_FINE_LOCATION'): sh('pm', 'grant', PK, 'android.permission.' + p)
 sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '0')
 try:
-    sh('wm', 'size', '1240x2772'); sh('wm', 'density', '551'); time.sleep(3); sh('am', 'start', '-W', '-n', PK + '/.MainActivity'); time.sleep(14)
+    sh('wm', 'size', '640x1280'); sh('wm', 'density', '284'); time.sleep(3); sh('am', 'start', '-W', '-n', PK + '/.MainActivity'); time.sleep(14)
     run("window.mk6Flush&&mk6Flush();localStorage.setItem('mk6v2',atob('%s'));localStorage.setItem('mk6guide','1');localStorage.setItem('mk6wnSeen','9999');localStorage.setItem('mk6hint_mhold','1');location.href='index.html?mk6test';'ok'" % base64.b64encode(json.dumps(ST).encode()).decode()); time.sleep(10)
     run("var g=document.getElementById('gSkip');g&&g.click();document.querySelectorAll('.gedit,#gEdit').forEach(function(e){e.remove()});__t.store.profiles.forEach(function(p,i){var c=document.createElement('canvas'),g,k;c.width=c.height=1080;g=c.getContext('2d');for(k=0;k<700;k++){g.fillStyle='hsl('+(i*37+k*5)%360+',60%,'+(15+k%40)+'%)';g.fillRect(Math.random()*1080,Math.random()*1080,90,90)}p.cfg.photo=c.toDataURL('image/jpeg',.85)});mk6Go('home');mk6Go('models');document.addEventListener('pointerdown',function(e){window.__dn=[e.clientX,e.clientY]},true);'ok'", wait=20); time.sleep(20)
-    r = look(); print('  ', json.dumps(r)[:400], flush=True); check('20 models with photos stand as a carousel, as wide as on his phone', r.get('n') == 21 and 355 <= r['w'] <= 365, r)
+    r = look(); print('  ', json.dumps(r)[:500], screen()[:2], flush=True); check('20 models with photos stand as a carousel, as wide as on his phone', r.get('n') == 21 and 355 <= r['w'] <= 365, r)
     if r.get('card'):
         check('the cards show small copies of the photos', max(r['pic'][:8]) <= r['px'] * 1.2, [r['pic'], r['px']])
-        d = r['r']; sh('input', 'tap', int(r['w'] * d * .3), int(60 * d)); time.sleep(1.5); q = look(); oy = 60 - (q['down'] or [0, 60])[1]; y = int(((r['card'][1] + r['card'][3]) / 2 + oy) * d); sh('dumpsys', 'gfxinfo', PK, 'reset')
+        d = r['r']; sh('input', 'tap', int(r['w'] * d * .85), int(60 * d)); time.sleep(1.5); q = look(); oy = 60 - (q['down'] or [0, 60])[1]; y = int(((r['card'][1] + r['card'][3]) / 2 + oy) * d); sh('dumpsys', 'gfxinfo', PK, 'reset')
         for k in range(6):
-            a, c = (.85, .2) if k % 3 else (.2, .9); sh('input', 'swipe', int(r['w'] * d * a), y, int(r['w'] * d * c), y, 260); time.sleep(3); q = look(); W, H, D = screen(); L, T, R_, B = q['card']
-            lum = lambda x, yy: max(D[(int((yy + oy) * d) * W + int(x * d)) * 3 + i] for i in range(3))
+            a, c = (.85, .2) if k % 3 else (.2, .9); sh('input', 'swipe', int(r['w'] * d * a), y, int(r['w'] * d * c), y, 260); time.sleep(3); q = look(); W, H, D = screen()
+            if not q.get('card'): check('swipe %d: My models is still there' % (k + 1), False, q); break
+            L, T, R_, B = q['card']
+            lum = lambda x, yy: max(D[(min(H - 1, int((yy + oy) * d)) * W + int(x * d)) * 3 + i] for i in range(3))
             miss = []
             for i in range(1, 24):
                 yy = T + 20 + (B - T - 40) * i / 24
