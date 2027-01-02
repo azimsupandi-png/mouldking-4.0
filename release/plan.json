@@ -151,7 +151,7 @@
   {
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
    "why": "Help & about: the word at the top and the build number, together",
-   "match": "^LOOK \\| s-abt( unfolded)? \\| [5-9]\\d\\d px differ in \\(\\d+, 3,"
+   "match": "^LOOK \\| s-abt( unfolded)? \\| ([5-9]|1[0-4])\\d\\d px differ in \\(\\d+, 3,"
   }
  ],
  "retired": [

@@ -15,8 +15,7 @@
     "CUT | the narrowest screen | ptx: Active",
     "CUT | the narrowest screen | ptx: Tap to connect",
     "CUT | the narrowest screen | SMALL: File",
-    "CUT | the narrowest screen | SMALL: Share",
-    "CUT | the narrowest screen | um: Program from Claude not kept"
+    "CUT | the narrowest screen | SMALL: Share"
    ]
   },
   {
@@ -38,6 +37,8 @@
     "CUT | every screen | SMALL: Speed · trim · join",
     "CUT | the narrowest screen | SPAN: HUB POWER",
     "CUT | every screen | SPAN: HUB POWER",
+    "CUT | the narrowest screen | um: Program from Claude not kept",
+    "CUT | every screen | um: Program from Claude not kept",
     "CUT | the narrowest screen | SMALL: # s limit · tap to change",
     "CUT | every screen | SMALL: # s limit · tap to change",
     "CUT | the narrowest screen | ws-chn: Right wheel",
