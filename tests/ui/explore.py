@@ -55,7 +55,7 @@ FULL = dict(rec=[{'id': 'r1', 'name': 'Garden lap', 'at': 1766800000000, 'btn': 
 WORLDS['full'] = dict(active='m1', profiles=[prof(1, 'Car', CAR, **FULL), prof(2, 'Digger', EXC)], prefs={'seen': True, 'wn': 9999})
 WORLDS['tech'] = dict(active='m1', profiles=[prof(1, 'Lego car', CAR, (24, 6, 6), (-1, -1, -1), hubA=['AA:BB:CC:DD:EE:01', '', ''], pf=['lg_l', 'lg_l', 'lg_cd', 'lg_xl'])], prefs={'seen': True, 'wn': 9999})
 SCOPES = {  # the app in parts, so that they can go side by side: which pages, which starts, the way in, and (size, hub linked). A page that no part holds is found by pages()
-    'guide': (r'guide', 'first', []), 'home': (r'^home(?!.*guide)', 'car', []), 'homel': (r'^home(?!.*guide)', 'full', [], 'oppo', True), 'hubs': (r'^h-hubs', 'car tech mi', ['Hubs & names']), 'tests': (r'^h-(wck|cal|bud|prob|help)', 'car', ['Tests'], 'oppo', True), 'wire': (r'^h-(wire|diag)', 'car tech', ['Hub wiring']),
+    'news': (r'^(home|drive)', 'car tech mi', []), 'guide': (r'guide', 'first', []), 'home': (r'^home(?!.*guide)', 'car', []), 'homel': (r'^home(?!.*guide)', 'full', ['Home'], 'oppo', True), 'hubs': (r'^h-hubs', 'car tech mi', ['Hubs & names']), 'tests': (r'^h-(wck|cal|bud|prob|help)', 'car', ['Tests'], 'oppo', True), 'wire': (r'^h-(wire|diag)', 'car tech', ['Hub wiring']),
     'drive': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'car cab', ['Drive']), 'drivel': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'full tech mi', ['Drive'], 'oppo', True), 'side': (r'^drive/side(?!/edit)', 'full cab', ['Drive'], 'oppo-side', True), 'sedit': (r'^drive/side/edit', 'full', ['Drive', 'More', 'Edit'], 'oppo-side'), 'edit': (r'^drive(/edit|.*(gEdit|chList|p4Feel))(?!.*p3)', 'car', ['Drive', 'Edit board']),
     'kinds': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4))', KW, ['Drive'], 'oppo', True), 'kset': (r'^drive(/edit|.*(gEdit|p4Feel|vsSheet|dsSheet|jc))', KW, ['Drive', 'Edit board']), 'pick': (r'p3', 'car', ['Drive', 'Edit board', 'Add a widget']),
     'models': (r'^(models|tpl)', 'car', ['Models']), 'medit': (r'^medit', 'car', ['Models', 'hold Car', 'Model settings']), 'chans': (r'^m-ch', 'car tech', ['Models', 'hold ', 'Model settings', 'Channels & motors']),
@@ -200,7 +200,9 @@ class Explorer:
                     back += 1; was = l['state']; x.path = x.path + [('~back', 'phone Back', 'back')]; await x.p.evaluate('window.mk6Back&&mk6Back()'); await x.still(); l = await x.look()
                     if l['state'] != was: continue
                 x.log('  RESET from %s (way %s, back %s) to %s' % (l['state'], bool(way), back, sorted(open_)[:4])); tries = back = 0; n = min(open_, key=lambda s: len(x.states[s])); ok = await x.reset(list(x.states[n])); l = await x.look()
-                if not ok or l['state'] != n: x.dead.add(n)
+                if not ok or l['state'] != n:
+                    x.T[n] = x.T.get(n, 0) + 1
+                    if x.T[n] > 2: x.dead.add(n)  # three times on the way and never there: it counts as not reached
                 continue
             back = 0; i, how = T[0]; s = l['state']; key = ('bar' if i['bar'] else s, i['k']); x.pressed.add((key, how)); before = await x.p.evaluate('[__sig(),__calls.filter(c=>c!=="send"&&!/^(haptic|logNote|idle|keepAwake|hapticLevel)/.test(c)).length,__toast(),__calls.length,!!window.__on]'); n0 = len(x.errs); d0 = len(x.dlg); x.yes = False
             x.log('  %s | %s %s' % (s, how, i['k'])); ok = await x.press(i, how)
@@ -228,6 +230,41 @@ class Explorer:
             x.path = p; x.fault('DEAD', s, k + ' does nothing that can be seen')
         await x.count(); x.t = time.time() - t0; x.left = sum(1 for s in x.found for k in x.found[s] if re.search(x.scope, s) and s not in x.dead and ((s, k), 'tap') not in x.pressed and not re.search(r'~([4-9]|\d\d)$', k)); await x.ctx.close()
         return x
+
+
+# what the hub and the phone can tell the app by themselves. Nobody presses anything for these, so the finger can't find them: they are sent one by one
+DENY = "window.MK6Bridge.start=function(){__calls.push('start');setTimeout(()=>onHubState('denied'),60)};"
+NEWS = {'the permission is refused': DENY + "document.getElementById('hubConn').click()", 'the link fails': "window.MK6Bridge.start=function(){__calls.push('start');setTimeout(()=>onHubState('error'),60)};document.getElementById('hubConn').click()",
+        'linked': "document.getElementById('hubConn').click()", 'the link is lost': "document.getElementById('hubConn').click();setTimeout(()=>onHubState('error'),500)", 'hub 1 is lost': "document.getElementById('hubConn').click();setTimeout(()=>onHubState('error:0'),500)", 'Bluetooth goes off': "window.__bt=false;window.onAppEvent&&onAppEvent('btoff')", 'Bluetooth comes back': "window.onAppEvent&&(onAppEvent('btoff'),setTimeout(()=>onAppEvent('bton'),200))",
+        'Bluetooth goes off while linked': "document.getElementById('hubConn').click();setTimeout(()=>{window.__bt=false;onAppEvent('btoff')},500)", 'the phone battery is low': "window.MK6Bridge.battery=()=>9;document.getElementById('hubConn').click()", 'a shared model arrives': "window.onSharedModel&&onSharedModel('abc')", 'an update is there': "window.onUpdate&&onUpdate('{\"v\":\"9.9\",\"u\":\"\"}')", 'a file could not be read': "window.onFileResult&&onFileResult('import','error')",
+        'a file is saved': "window.onFileResult&&onFileResult('export','ok')", 'a volume key': "window.mk6VolUp&&mk6VolUp('Volume Down')", 'E-Stop from outside': "window.onAppEvent&&onAppEvent('estop')", 'a second phone asks': "window.onPhoneLink&&onPhoneLink('192.168.1.5',8123,'ABCD')"}
+CARDS = """()=>[...document.querySelectorAll('#bdNoHub,#hAlerts>*,[role=alert],[role=alertdialog],.cab-msg,#nhConn,.v2-al')].filter(e=>e.getClientRects().length&&(e.innerText||'').trim()).map(e=>[e.innerText.replace(/\\s+/g,' ').trim(),[...e.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!/^(×|✕|Close|Hide.*)$/.test((b.innerText||b.getAttribute('aria-label')||'').trim())).map(b=>b.innerText.replace(/\\s+/g,' ').trim())])"""
+
+
+async def news(x, part=None):
+    """CARD: a message whose own words fit its button; LOOP: a message whose only button brings the same message back, with no other way out"""
+    t0 = time.time(); pages = ['drive'] if 'side' in x.size else ['home', 'drive']
+    if part is None:  # four at a time
+        xs = [Explorer(x.b, x.app, x.world, x.size, x.secs, x.log, scope=x.scope, linked=False, name='news') for _ in range(4)]; await asyncio.gather(*[news(y, n) for n, y in enumerate(xs)])
+        for y in xs:
+            for a in ('faults', 'states', 'found'): getattr(x, a).update(getattr(y, a))
+            x.msgs |= y.msgs; x.presses += y.presses; x.resets += y.resets
+            for k, v in y.cov.items(): x.cov[k] = x.cov.get(k, 0) + v
+        x.t = time.time() - t0; x.left = 0; return x
+    await x.open()
+    for name, js in list(NEWS.items())[part::4]:
+        for pg in pages:
+            await x.reset([]); await x.p.evaluate("p=>{window.__on=0;mk6Go(p)}", pg); await x.still(); await x.p.evaluate("j=>{new Function(j)()}", js); await x.p.wait_for_timeout(900); await x.still()
+            x.path = [('', name, 'news'), ('', 'on ' + pg, 'news')]; t = await x.p.evaluate('__toast()'); t and x.msgs.add(t); l = await x.look()
+            for text, btn in await x.p.evaluate(CARDS):
+                if re.search(r'\b(tap|press) below\b', text) and btn and all(re.match(r'(Stop|Cancel)', b) for b in btn): x.fault('CARD', pg, '%s: says "tap below" over the button "%s"' % (name, btn[0]))
+                if len(btn) == 1:
+                    i = next((q for q in l['items'] if q['w'] == btn[0]), None); n = await x.p.evaluate('__calls.length')
+                    if i and await x.press(i):
+                        await x.p.wait_for_timeout(700); again = await x.p.evaluate(CARDS); l = await x.look()
+                        if [text, btn] in again and re.search(r'try again', btn[0], re.I): x.fault('LOOP', pg, '%s: "%s" brings the same message back, and there is no other way out' % (name, btn[0]))
+            if x.errs: x.fault('ERR', pg, name + ': ' + x.errs[-1]); x.errs.clear()
+    await x.count(); x.t = time.time() - t0; x.left = 0; await x.ctx.close(); return x
 
 
 def report(x): return dict(world=x.world, size=x.size, secs=round(x.t, 1), presses=x.presses, resets=x.resets, states={s: [a[1][:30] for a in p] for s, p in x.states.items()}, controls=sum(len(v) for v in x.found.values()), left=x.left, lost=sorted(x.dead), hidden=sorted('%s | %s' % k for k in x.hidden), faults=x.faults, msgs=sorted(x.msgs), words={s: sorted(set(v.values())) for s, v in x.found.items()})
@@ -300,7 +337,7 @@ async def main(a):
         async def one(w, s, linked, sc):
             async with sem:
                 x = Explorer(b, a.app, w, s, a.secs, print if a.v else (lambda *q: None), scope=SCOPES[sc][0], entry=SCOPES[sc][2], linked=linked, name=sc)
-                try: await x.run()
+                try: await (news(x) if sc == 'news' else x.run())
                 except Exception as e: x.fault('RUN', w, str(e)[:300]); x.t = 0; x.left = -1
                 r = report(x); r['scope'] = sc; print(sc + ' %s %s%s: %d states, %d controls, %d presses, %d resets, %d left, %d faults, %.0f s' % (w, s, ' linked' if linked else '', len(r['states']), r['controls'], r['presses'], r['resets'], r['left'], len(r['faults']), r['secs']), flush=True); r['cov'] = [[*k, v] for k, v in x.cov.items()]; out.append(r)
         await asyncio.gather(*[one(w, s, l, sc) for sc in (a.scope.split(',') if a.scope else SCOPES) for w in (a.world.split(',') if a.world else SCOPES[sc][1].split()) for s in (a.size or (SCOPES[sc] + ('oppo',))[3]).split(',') for l in ([False, True] if a.link == 'both' else [a.link == 'on'] if a.link else [len(SCOPES[sc]) > 4])])
