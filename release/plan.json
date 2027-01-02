@@ -192,6 +192,16 @@
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
    "why": "The word at the top while the D-pad is pressed",
    "match": "^LOOK \\| (drive|m-tilt) > button\\.dpb\\[[^|]*\\| 1\\d\\d\\d px differ in \\(54, 3, 302, 299\\)"
+  },
+  {
+   "news": "E-Stop can no longer be set off by the tap that pick",
+   "why": "A narrow phone held sideways: the list of outputs is as high as the screen and scrolls, where it went past the bottom",
+   "match": "^(LOOK|TAP|SCROLL) \\| (drive|m-tilt) > i\\.bdw-chip\\[Change channel\\]"
+  },
+  {
+   "news": "Adding or changing a hub while the link is on says t",
+   "why": "The name of a Mi or LEGO hub takes a second line on a narrow screen, where it ended in dots; what lies under it moves down a little",
+   "match": "^(LOOK|TAP|SCROLL) \\| h-hubs\\b"
   }
  ],
  "retired": [

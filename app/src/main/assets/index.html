@@ -962,12 +962,11 @@ html[data-ui=light].eb-on .ebar{background:#fff;border-color:#d6dbe3;box-shadow:
 html.v2-nohub:not(.v2-editing):not(.dash):not(.cab-on) #boardCard:not(.v2-none) #boardGrid{min-height:360px}
 /* build 397: words that ended in dots take a second line */
 html .ws-chb .ws-chn{white-space:normal;line-height:1.15}@media(max-width:400px){html .veh-row .ws-chb{padding-left:8px;padding-right:6px;gap:6px}html .veh-row .ws-chb .ws-chn{font-size:13px;letter-spacing:0}}
-.v2-li #mCh .li-sub,#mCh .li-sub{white-space:normal}
 .sesst small{white-space:normal!important;line-height:1.2}
 .undo-t .um{white-space:normal!important;line-height:1.25}
 .v2-slot .v2-mrow b{white-space:normal!important}
 html .p2 .kv span{letter-spacing:0!important}
-@media(max-width:383px){.v2-pill.rings.pflt .pbats{display:none}}
+#mCh .li-sub{max-width:none}@media(max-width:430px){.v2-pill.pflt .pbats,.v2-pill.pfall .prings{display:none!important}.v2-pill.pfall .ptx{margin-left:8px}}
 /* build 397: Done stands in the top bar while the board is edited, so that bar does not slide away */
 html.eb-on[data-v] header.bar{translate:none!important}
 /* build 397: the handle of the panel: without this a finger that pushes it up scrolled the page instead, and the panel stayed */
