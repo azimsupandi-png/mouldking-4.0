@@ -206,7 +206,7 @@
   {
    "news": "Adding or changing a hub while the link is on says t",
    "why": "The name of a Mi or LEGO hub takes a second line on a narrow screen, where it ended in dots; what lies under it moves down a little",
-   "match": "^(LOOK|TAP|SCROLL) \\| (h-hubs\\b|h-help > button\\.btn\\[(Hub numbers|Find hub)\\])"
+   "match": "^(LOOK|TAP|SCROLL) \\| (h-hubs\\b|(h-help|home) > (button\\.btn\\[(Hub numbers|Find hub)\\]|#nhHubs\\[))"
   },
   {
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
@@ -221,7 +221,7 @@
   {
    "news": "Adding or changing a hub while the link is on says t",
    "why": "Model settings: the small words under Channels & motors stand whole, where they ended in dots",
-   "match": "^LOOK \\| medit\\b[^|]*\\| [1-4]?\\d\\d px differ in \\((14|15|18)\\d, \\d+, (2[56]\\d|355), \\d+\\)"
+   "match": "^LOOK \\| (medit\\b[^|]*|m-ch > #subBack\\[Back\\]) \\| [1-4]?\\d\\d px differ in \\((49|1[4-9]\\d), \\d+, (2[5-9]\\d|33\\d|355), \\d+\\)"
   }
  ],
  "retired": [

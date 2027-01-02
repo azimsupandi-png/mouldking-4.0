@@ -2570,6 +2570,15 @@ async def t_reach_last(b):
     r = await pg.evaluate("[...document.querySelectorAll('.pk-list>*')].filter(e=>e.getClientRects().length).map(e=>e.textContent)"); check('397 a long list: what is typed leaves only the rows that hold it', ok and q and r and all('inch' in x for x in r), [ok, q, r[:5]]); await ctx.close()
 
 
+async def t_bug397_voice(b):
+    """396 and before: "record" said when it can't record just then was answered with "Didn't catch that"; the reason was written over at once."""
+    R = "__t.C.rec=[{id:'r1',name:'Lap',at:1766800000000,btn:true,pts:[[0].concat(Array(18).fill(0)),[1500,50].concat(Array(17).fill(0)),[9000].concat(Array(18).fill(0))]}];__t.save();__t.switchProfile('m1')"
+    for name, want, steps in (('away from Drive', 'Recording starts from the Drive dashboard.', ["mk6Go('home')"]), ('with E-Stop on', 'Release E-Stop first.', ["mk6Go('drive')", "__t.setEstop(true)"]), ('during a replay', 'Stop the replay first.', [R, "mk6Go('d-rec')", "document.getElementById('playBtn').click()", "mk6Go('drive')"])):
+        ctx, pg, finger = await opened(b, 360, 805, link=True)
+        for x in steps: await pg.evaluate(x); await pg.wait_for_timeout(350)
+        await pg.evaluate("mk6VoiceRun(['record'])"); await pg.wait_for_timeout(250); r = await pg.evaluate("document.getElementById('toast').textContent"); check('397 voice: record %s says why not' % name, want in r and not pg.errors, [r, pg.errors[:2]]); await ctx.close()
+
+
 async def t_reach_sim(b):
     """Practice: the little model drives away on its card, and a tap puts it back in the middle."""
     ctx, pg, finger = await opened(b, 360, 805, link=False, board=[{'k': 's', 'c': 0, 'hold': True, 'w': 1}, {'k': 's', 'c': 1, 'hold': True, 'w': 1}]); await pg.evaluate("mk6Go('settings');document.getElementById('dtPrac').click();mk6Go('home');document.getElementById('hubConn').click();mk6Go('drive')"); await pg.wait_for_timeout(600)
@@ -2640,9 +2649,6 @@ async def t_reach_messages(b):
          says('cruise and its button', 'Cruise off: its gamepad button is gone.', "__t.crz().on=true", 900, link=True),
          says('link from last time', 'Reconnecting the hub from last time.', 2500, init="if(!sessionStorage.__l){sessionStorage.__l=1;var q=JSON.parse(localStorage.getItem('mk6v2'));q.prefs.relink=true;q.prefs.linkOn=true;localStorage.setItem('mk6v2',JSON.stringify(q))}"),
          says('the play time is up', 'Play time is up. Motors are slowing down.', "__t.store.prefs.playLim=.02", 3200, link=True),
-         says('record away from Drive', 'Recording starts from the Drive dashboard.', "mk6Go('home')", 300, "mk6VoiceRun(['record'])", link=True),
-         says('record with E-Stop on', 'Release E-Stop first.', "mk6Go('drive')", 300, "__t.setEstop(true);mk6VoiceRun(['record'])", link=True),
-         says('record during a replay', 'Stop the replay first.', REC, 200, "mk6Go('d-rec');document.getElementById('playBtn').click()", 400, "mk6Go('drive')", 400, "mk6VoiceRun(['record'])", link=True),
          says('held controls', 'Every control is back at 0. Output on.', "mk6Go('drive')", 200, PUSH, 200, "document.getElementById('hubConn').click();onHubState('ready')", 600, "document.getElementById('v2Pill').click()", board=J[1:])]
     await asyncio.gather(*T)
     ctx, pg, finger = await opened(b, 360, 805, link=False); await pg.evaluate("for(var i=__t.store.profiles.length;i<30;i++){var q=JSON.parse(JSON.stringify(__t.store.profiles[1]));q.id='x'+i;__t.store.profiles.push(q)}__t.save();mk6Go('models')"); await pg.wait_for_timeout(700); await pg.evaluate(SAY397)
