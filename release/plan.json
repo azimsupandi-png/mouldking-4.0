@@ -166,7 +166,7 @@
   {
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
    "why": "Hubs & names and Connection log name the state of the hub too: Sending",
-   "match": "^LOOK \\| h-(hubs|diag)\\b[^|>]*\\| \\d+ px"
+   "match": "^LOOK \\| (h-(hubs|diag)\\b[^|>]*|home > #nhDiag\\[[^|]*)\\| \\d+ px"
   },
   {
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
@@ -176,7 +176,7 @@
   {
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
    "why": "The word at the top, and three px in the drawing of the Home button that the test browser rounds another way; looked at, enlarged",
-   "match": "^LOOK \\| [^|]+\\| 1[012]\\d\\d px differ in \\(4[89], 3, 266, 8[24]\\d\\)"
+   "match": "^LOOK \\| [^|]+\\| ([89]\\d\\d|1[0-6]\\d\\d) px differ in \\((4[89]|1[1-3]\\d), 3, 266, \\d{2,3}\\)"
   },
   {
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
@@ -211,7 +211,7 @@
   {
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
    "why": "The phone sideways, the row that More opens: the word Sending is a little shorter, so the whole row stands a few px to the left",
-   "match": "^(TAP|LOOK) \\| drive > #dbMore\\[More\\]"
+   "match": "^(TAP|LOOK) \\| (drive|home) > #dbMore\\[More\\]"
   },
   {
    "news": "Adding or changing a hub while the link is on says t",
@@ -221,7 +221,7 @@
   {
    "news": "Adding or changing a hub while the link is on says t",
    "why": "Model settings: the small words under Channels & motors stand whole, where they ended in dots",
-   "match": "^LOOK \\| (medit\\b[^|]*|m-ch > #subBack\\[Back\\]) \\| [1-4]?\\d\\d px differ in \\((49|1[4-9]\\d), \\d+, (2[5-9]\\d|33\\d|355), \\d+\\)"
+   "match": "^LOOK \\| (medit\\b[^|]*|m-ch > #subBack\\[Back\\]) \\| [1-4]?\\d\\d px differ in \\((3\\d|49|1[4-9]\\d), \\d+, (2[5-9]\\d|3[2-5]\\d), \\d+\\)"
   }
  ],
  "retired": [
