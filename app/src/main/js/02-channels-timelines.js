@@ -1454,7 +1454,7 @@
       if(it.k==='i'&&hz0!==!!it.hz&&dashOn()) dashRefit(it);
       save();
     }
-    function keep(){if(!live) return;dirty=true;put();un0.hidden=false}
+    function keep(){if(!live) return;dirty=true;put();un0.hidden=false;syncBoard()} // the widget behind is drawn anew at once: a ring drawn as a needle stopped the whole board
     function done(){ov.remove();if(dirty) syncBoard()}
     var act=mk('div','','gact ws-act');
     var un0=mk('button','Undo changes','btn'),sv=mk('button','Done','btn pri');sv.type=un0.type='button';sv.setAttribute('aria-pressed','true');un0.hidden=true;

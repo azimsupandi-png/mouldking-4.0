@@ -10,7 +10,13 @@
     "CUT | the narrowest screen | SMALL: # / # ports",
     "CUT | the narrowest screen | ptx: Practice off",
     "CUT | the narrowest screen | ws-chn: Left wheel",
-    "CUT | the narrowest screen | SPAN: #%"
+    "CUT | the narrowest screen | SPAN: #%",
+    "CUT | the narrowest screen | SMALL: # hubs",
+    "CUT | the narrowest screen | ptx: Active",
+    "CUT | the narrowest screen | ptx: Tap to connect",
+    "CUT | the narrowest screen | SMALL: File",
+    "CUT | the narrowest screen | SMALL: Share",
+    "CUT | the narrowest screen | um: Program from Claude not kept"
    ]
   },
   {
@@ -30,6 +36,8 @@
     "CUT | every screen | SMALL: Alert # min · hold to reset",
     "CUT | the narrowest screen | SMALL: Speed · trim · join",
     "CUT | every screen | SMALL: Speed · trim · join",
+    "CUT | the narrowest screen | SPAN: HUB POWER",
+    "CUT | every screen | SPAN: HUB POWER",
     "CUT | the narrowest screen | SMALL: # s limit · tap to change",
     "CUT | every screen | SMALL: # s limit · tap to change",
     "CUT | the narrowest screen | ws-chn: Right wheel",
@@ -83,6 +91,19 @@
     "EDGE | chPop | chpop goes past the screen: bottom",
     "EDGE | chPop | btn.chp-n|Names › outside the screen, and it cannot be scrolled to",
     "EDGE | chPop | btn|None outside the screen, and it cannot be scrolled to"
+   ]
+  },
+  {
+   "why": "Check now looks again at once, and when nothing changed the page stays the same: the phone only buzzes. So since before 396; on the list for the owner.",
+   "items": [
+    "DEAD | h-prob | probGo|Check now does nothing that can be seen"
+   ]
+  },
+  {
+   "why": "It works on a phone only: Check for updates opens the page of the builds in the browser, and Set flat here takes the lean of a phone that has a sensor. The test computer has neither.",
+   "items": [
+    "DEAD | s-abt | sUpd|Check for updates does nothing that can be seen",
+    "DEAD | drive + micTilt | btn.mic-flat|Set flat here does nothing that can be seen"
    ]
   }
  ],

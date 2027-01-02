@@ -2337,6 +2337,10 @@ async def t_bug396_keep(b):
         ok = await pg.evaluate("(()=>{var b=[...document.querySelectorAll('#gEdit button[aria-pressed=false]')].filter(x=>x.getClientRects().length&&!x.closest('.ws-act'))[0];if(!b) return 0;b.setAttribute('data-t396','1');return b.textContent||1})()"); await press396(pg, finger, '[data-t396]'); now = await pg.evaluate("JSON.stringify(__t.C.board)"); check('396 a change holds at once' + at, ok and now != was, ok)
         x = await press396(pg, finger, '#gEdit [aria-label=Close]') or await press396(pg, finger, '=×'); r = await pg.evaluate("[!!document.getElementById('gEdit'),JSON.stringify(__t.C.board),JSON.parse(localStorage.getItem('mk6v2')).profiles[0].cfg.board.length>0]"); check('396 × keeps what was changed' + at, x and not r[0] and r[1] == now, [x, r[0]]); check('396 keep: no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
     await asyncio.gather(*[one(*q) for q in ((360, 805), (805, 360))])
+    # found by the explorer in 396 itself: a ring drawn as a needle stopped the board behind the window, and with it every choice after
+    ctx, pg, finger = await opened(b, 360, 805, board=[{'k': 'f', 'c': 0, 'w': 1}], link=False); await pg.evaluate("mk6Go('drive');__t.wsEdit(__t.C.board[0])"); await pg.wait_for_timeout(400); n = 0
+    for w in ('LED ring', 'Needle (tachometer)', 'C Chrome', 'LED ring', 'Needle (tachometer)'): n += await press396(pg, finger, '=' + w)
+    r = await pg.evaluate("[__t.C.board[0].nd,document.querySelectorAll('#boardGrid .bdw svg').length>0]"); check('396 the widget behind its settings changes with them, and nothing stops', n == 5 and r == [1, True] and not pg.errors, [n, r, pg.errors[:2]]); await ctx.close()
 
 
 async def t_bug396_edit(b):

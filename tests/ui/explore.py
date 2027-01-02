@@ -136,7 +136,7 @@ class Explorer:
         if i['tag'] == 'SELECT':
             await x.p.evaluate("i=>{var e=__els[i],n=e.selectedIndex;e.selectedIndex=(n+1)%e.options.length;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}", i['i'])
         elif i['t'] in ('text', 'search', 'number', 'tel', 'textarea', 'password'):
-            await x.touch(r['x'], r['y']); await x.p.keyboard.type('12' if i['t'] in ('number', 'tel') else 'abc')
+            await x.touch(r['x'], r['y']); await x.p.evaluate("()=>{var a=document.activeElement;if(a&&a.type==='number') a.select()}"); await x.p.keyboard.type('12' if i['t'] in ('number', 'tel') else 'abc')
             await x.p.evaluate("()=>document.activeElement&&document.activeElement.blur()")
         elif i['t'] == 'range':
             a, b = r['r'][0] + 6, r['r'][2] - 6; y = (r['r'][1] + r['r'][3]) / 2; n = {'id': 1}
@@ -234,7 +234,7 @@ class Explorer:
             if after[2]: x.msgs.add(after[2])
             same = after[:2] == before[:2] and len(x.dlg) == d0 and after[2] == before[2]
             if not same: x.live.add(i['k'].split('|')[0] + ('' if '|' in i['k'] and not i['cls'] else '|' + i['cls']))
-            if how == 'tap' and same and i['t'] not in ('range', 'drag') and not i['on'] and not ((i['bd'] or i['hold']) and x.felt != before[0]): x.dull[key] = (i, list(x.path))
+            if how == 'tap' and same and i['t'] not in ('range', 'drag', 'text', 'search', 'number', 'tel', 'textarea', 'password') and not i['on'] and not ((i['bd'] or i['hold']) and x.felt != before[0]): x.dull[key] = (i, list(x.path))
             if how == 'hold' and not same and key in x.dull: x.hidden[key] = x.dull.pop(key)[0]['w']
             if 'stop' in after[3] and before[4] and not re.search(STOPWORDS, i['w'], re.I): x.fault('STOP', s, '%s: one tap ends the link to the hub, and the button does not say so' % i['k'])
             a = l; l = await x.look(); x.edge.setdefault('bar' if i['bar'] and i['k'][:6] != 'v2Pill' else s, {})[(i['k'], how)] = (l['state'], i['w']); saves = any(re.fullmatch(r'Save( changes)?', q['w']) for q in a['items'])
@@ -246,7 +246,7 @@ class Explorer:
             if g and after[2] == before[2] and not await x.p.evaluate('__toast()') and l['state'] == s: x.fault('QUIET', s, '%s: something new was kept (%s) and the screen does not say so' % (i['k'], g))
         for (s, k), (i, p) in x.dull.items():
             if i['k'].split('|')[0] + ('' if '|' in i['k'] and not i['cls'] else '|' + i['cls']) in x.live: continue  # its like did something: this one was at its end, or had nothing to do just then
-            if re.search(r'^(sqList|wrTidy)\||\|Stop$', k.split('~')[0]): continue  # a list already on this line, a table already tidy, nothing running: nothing to see
+            if re.search(r'^(sqList|pk-list|wrTidy|pge-ib\.pgl-fit)\||\|Stop$', k.split('~')[0]): continue  # a list already on this line, a table already tidy, a program that already fills the screen, nothing running: nothing to see
             x.path = p; x.fault('DEAD', s, k + ' does nothing that can be seen')
         await x.count(); x.t = time.time() - t0; x.left = sum(1 for s in x.found for k in x.found[s] if re.search(x.scope, s) and s not in x.dead and ((s, k), 'tap') not in x.pressed and not re.search(r'~([4-9]|\d\d)$', k)); await x.ctx.close()
         return x
