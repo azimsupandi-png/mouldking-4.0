@@ -2407,7 +2407,7 @@
   function dashTidy(){
     if(!dashOn()) return;
     var k=DG.k, list=C.board.filter(function(o){return o.k!=='e'&&o[k]});
-    if(!list.length) return;
+    if(!list.length){toast('Nothing to tidy: add a widget first.');return}
     BD_UNDO.push({board:JSON.parse(JSON.stringify(C.board))});if(BD_UNDO.length>20)BD_UNDO.shift();
     var order=list.slice().sort(function(a,b){return (a[k][1]-b[k][1])||(a[k][0]-b[k][0])});
     var size=order.map(function(o){return [o[k][2],o[k][3]]});

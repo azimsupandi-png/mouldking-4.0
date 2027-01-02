@@ -64,7 +64,7 @@
    ]
   },
   {
-   "why": "Adding a hub to a model that is linked stops the link, and only the status at the top shows it. So since before 397; told to the owner on Jan 2 as one to ask about.",
+   "why": "The link has to start again when the hubs change. Since 397 the app says so at once, and how to go on.",
    "items": [
     "STOP | h-hubs | btn.v2-icbtn|Add: one tap ends the link to the hub, and the button does not say so"
    ]
@@ -87,14 +87,6 @@
    ]
   },
   {
-   "why": "The list of channels on a narrow phone held sideways goes past the bottom, so None and Names can't be reached there (upright they can). So since before 397; told to the owner on Jan 2, not one of the sixteen.",
-   "items": [
-    "EDGE | chPop | chpop goes past the screen: bottom",
-    "EDGE | chPop | btn.chp-n|Names › outside the screen, and it cannot be scrolled to",
-    "EDGE | chPop | btn|None outside the screen, and it cannot be scrolled to"
-   ]
-  },
-  {
    "why": "Check now looks again at once, and when nothing changed the page stays the same: the phone only buzzes. So since before 397; on the list for the owner.",
    "items": [
     "DEAD | h-prob | probGo|Check now does nothing that can be seen"
@@ -108,6 +100,64 @@
    ]
   }
  ],
- "controls": [],
- "messages": []
+ "controls": [
+  {
+   "why": "Relic of an older screen: nothing in the app shows it or leads to it any more (looked at in the code and on every page, Jan 2). Harmless; to be cleared away in a build of its own.",
+   "items": [
+    "03-sticks-settings-link.js loopBox. change S.loop=loopBox.checked}); // MK 5.0 tank: default channel na",
+    "03-sticks-settings-link.js prof. change switchProfile(prof.value)}); profName.addEventListener('inpu",
+    "03-sticks-settings-link.js profRen. click labelEdit(profLabel.hidden)}); profLabel.addEventListener('i",
+    "03-sticks-settings-link.js profLabel. input  var ap=activeProfile();ap.label=profLabel.value.slice(0,24)",
+    "03-sticks-settings-link.js profLabel. change if(!profLabel.hidden)labelEdit(false)}); profName.addEventLi",
+    "03-sticks-settings-link.js seqLoop. change var c=seqCur();if(c){c.loop=seqLoop.checked;seqReps.disabled",
+    "03-sticks-settings-link.js seqReps. change var c=seqCur();if(c){c.reps=pickOf(seqReps.value,[1,2,3,5,10",
+    "04-dashboard-widgets.js sw. click  var r=sw.getBoundingClientRect(), side=(e.clientX-r.left)<r",
+    "04-dashboard-widgets.js b. click  if(!jcItem) return;if(b.getAttribute('data-sw')==='1') jcIt",
+    "04-dashboard-widgets.js optSound. change store.prefs.sound=optSound.checked;save();if(optSound.checke",
+    "06-screens.js h. click var o=!card.classList.contains('open');card.classList.toggle",
+    "08e-mirobot.js b. click MI.port[s]=q[0];MI.k=''});chips.appendChild(b)}); w.appendCh",
+    "08e-mirobot.js b. click miPortTest(s,cur,o[0])});row.appendChild(b)}); w.appendChild",
+    "08e-mirobot.js b. click if(!MI.res[s]) MI.res[s]={};MI.res[s][cur]=a[0];MI.k=''});q.",
+    "08e-mirobot.js ri. input MI.rawTxt=ri.value}); rw.querySelector('button').disabled=!o",
+    "08e-mirobot.js querySelector('button'). click miRaw(s,ri.value)}); rw.addEventListener('toggle',function()",
+    "08f-mictl.js b. click C.mimap=cleanMimap(C.mimap);C.mimap[d[0]][2]=v[0];micMapChan",
+    "08f-mictl.js rc. click C.mimap=cleanMimap(MIMAPCAR);micMapChanged();toast('Car sett",
+    "09-extras.js grip. pointerdown if(!upCan()) return;var r=bar.getBoundingClientRect();dg={dx",
+    "09-extras.js ElementById('wckQuiet'). click var cf=C.cal||{};cf.lo=!cf.lo;C.cal=cf;save();if(window.mk6C",
+    "03-sticks-settings-link.js out. click  if(bdEditing) return; e.stopPropagation();noteInput(); chs.",
+    "04-dashboard-widgets.js b. pointerdown e.preventDefault();try{b.setPointerCapture(e.pointerId)}catc"
+   ]
+  },
+  {
+   "why": "Opens Android's own picture or file picker, or stands in for it in a plain browser: the test computer has neither.",
+   "items": [
+    "04-dashboard-widgets.js $('#wallPick'). click  var sl=wallSlot(); if(NB&&NB.pickWallpaper){try{NB.pickWall",
+    "04-dashboard-widgets.js f. change  var file=f.files&&f.files[0];if(!file){return} var img=new ",
+    "09-extras.js f. change var file=f.files&&f.files[0];if(!file) return;var u=URL.crea",
+    "03-sticks-settings-link.js ioApply. click importText(ioText.value)}); /* ---------- Link, E-STOP, fram"
+   ]
+  },
+  {
+   "why": "The hidden panel for measuring speed, for the one who builds the app: it opens by a long hold on a title that no longer shows.",
+   "items": [
+    "09-extras.js lb. click e.stopPropagation();if(window.mk6Lite)window.mk6Lite.set(0)}",
+    "09-extras.js b. click e.stopPropagation();if(st){st.remove();st=null;b.style.backg",
+    "09-extras.js h. pointerdown clearTimeout(press);press=setTimeout(function(){on?stop():st"
+   ]
+  },
+  {
+   "why": "An old name of a page that only leads on to Settings.",
+   "items": [
+    "m-app"
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "why": "Only said when the banner at the top could not be drawn; the banner is always there, and it is tested.",
+   "items": [
+    "03-sticks-settings-link.js says: Hub link lost. Motors stopped."
+   ]
+  }
+ ]
 }
