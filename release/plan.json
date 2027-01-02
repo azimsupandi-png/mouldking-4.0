@@ -211,7 +211,7 @@
   {
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
    "why": "The phone sideways, the row that More opens: the word Sending is a little shorter, so the whole row stands a few px to the left",
-   "match": "^(TAP|LOOK) \\| (drive|home) > #dbMore\\[More\\]"
+   "match": "^(TAP|LOOK) \\| (drive|home|m-[a-z]+) > #dbMore\\[More\\]"
   },
   {
    "news": "Adding or changing a hub while the link is on says t",
