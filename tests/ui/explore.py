@@ -90,7 +90,12 @@ class Explorer:
         for w in labels:
             l = await x.p.evaluate('__look()'); how = 'hold' if w.startswith('hold ') else 'tap'; w = w.removeprefix('hold ') or x.first
             i = next((q for q in l['items'] if q['w'] == w), None) or next((q for q in l['items'] if q['w'].startswith(w)), None)
-            if not i or not await x.press(i, how): return False
+            if i and not await x.press(i, how):  # a message stands on it: closed first, as a person would
+                hide = x.last.get('toast') and next((q for q in l['items'] if re.match(r'Hide this message|Close|×', q['w'])), None)
+                if not hide or not await x.press(hide): return False
+                l = await x.p.evaluate('__look()'); i = next((q for q in l['items'] if q['k'] == i['k']), None)
+                if not i or not await x.press(i, how): return False
+            elif not i: return False
         return True
     async def ready(x):
         await x.p.wait_for_function('window.mk6Ready===true', timeout=20000)
@@ -113,7 +118,12 @@ class Explorer:
         for key, label, how in path:
             if how == 'back': await x.p.evaluate('window.mk6Back&&mk6Back()'); await x.still(); continue
             l = await x.p.evaluate('__look()'); i = next((q for q in l['items'] if q['k'] == key), None)
-            if not i or not await x.press(i, how): return False
+            if i and not await x.press(i, how):  # a message stands on it: closed first, as a person would
+                hide = x.last.get('toast') and next((q for q in l['items'] if re.match(r'Hide this message|Close|×', q['w'])), None)
+                if not hide or not await x.press(hide): return False
+                l = await x.p.evaluate('__look()'); i = next((q for q in l['items'] if q['k'] == i['k']), None)
+                if not i or not await x.press(i, how): return False
+            elif not i: return False
         return True
     async def touch(x, px, py, ms=45, feel=False):
         await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': px, 'y': py, 'id': 1}]}); await x.p.wait_for_timeout(ms); x.felt = await x.p.evaluate('__sig()') if feel else None; await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})

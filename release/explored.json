@@ -1,5 +1,59 @@
 {
- "faults": [],
+ "faults": [
+  {
+   "why": "On the narrowest screen with wider letters than the owner's phones these words end in dots, as they did before 396. What the button does stays clear from its picture or its first word. Told to the owner on Jan 2.",
+   "items": [
+    "CUT | the narrowest screen | SMALL: + Add",
+    "CUT | the narrowest screen | SMALL: Steady",
+    "CUT | the narrowest screen | SMALL: Camera",
+    "CUT | the narrowest screen | SMALL: # buttons",
+    "CUT | the narrowest screen | SMALL: # / # ports",
+    "CUT | the narrowest screen | ptx: Practice off",
+    "CUT | the narrowest screen | ws-chn: Left wheel"
+   ]
+  },
+  {
+   "why": "These words end in dots also at 360 px, since before 396. A change of the look needs the owner's yes: told on Jan 2, with the other things found beside the sixteen.",
+   "items": [
+    "CUT | the narrowest screen | ptx: Permission denied",
+    "CUT | every screen | ptx: Permission denied",
+    "CUT | the narrowest screen | ptx: Reconnecting in #…",
+    "CUT | every screen | ptx: Reconnecting in #…",
+    "CUT | the narrowest screen | ptx: Bluetooth was switched off",
+    "CUT | every screen | ptx: Bluetooth was switched off",
+    "CUT | the narrowest screen | ws-chn: Add a second motor",
+    "CUT | every screen | ws-chn: Add a second motor",
+    "CUT | the narrowest screen | li-sub: Reverse speed, servo, end stops",
+    "CUT | every screen | li-sub: Reverse speed, servo, end stops",
+    "CUT | the narrowest screen | SMALL: Alert # min · hold to reset",
+    "CUT | every screen | SMALL: Alert # min · hold to reset",
+    "CUT | the narrowest screen | SMALL: Speed · trim · join",
+    "CUT | every screen | SMALL: Speed · trim · join",
+    "CUT | the narrowest screen | B: Hub # · M# · Mi Builder C#",
+    "CUT | every screen | B: Hub # · M# · Mi Builder C#"
+   ]
+  },
+  {
+   "why": "Nothing to see is right here: the model already stands in the middle, the dial only turns and never jumps, the tip-over ring is dragged round, there is no camera, the program already fills the screen, or the part with the fault is already in view.",
+   "items": [
+    "DEAD | drive | cam-msg|No camera found on this phone. does nothing that can be seen",
+    "DEAD | drive | canvas|Practice: virtual model does nothing that can be seen",
+    "DEAD | drive | hl-knob|Tip-over stop does nothing that can be seen",
+    "DEAD | drive | p2.p2rk|# # # # # # # # # # # — KM/H does nothing that can be seen",
+    "DEAD | drive | dialk| does nothing that can be seen",
+    "DEAD | drive | dialk|~2 does nothing that can be seen",
+    "DEAD | drive > p4Links:All links # controls, live | p3-sv.p4-fx|# to fix does nothing that can be seen",
+    "DEAD | drive/side > pge.pgl | pge-ib.pgl-fit|Whole program does nothing that can be seen",
+    "DEAD | home/side > pge.pgl | pge-ib.pgl-fit|Whole program does nothing that can be seen"
+   ]
+  },
+  {
+   "why": "Adding a hub to a model that is linked stops the link, and only the status at the top shows it. So since before 396; told to the owner on Jan 2 as one to ask about.",
+   "items": [
+    "STOP | h-hubs | btn.v2-icbtn|Add: one tap ends the link to the hub, and the button does not say so"
+   ]
+  }
+ ],
  "controls": [],
  "messages": []
 }
