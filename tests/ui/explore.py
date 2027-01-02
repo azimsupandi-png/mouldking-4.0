@@ -119,6 +119,8 @@ class Explorer:
         await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': px, 'y': py, 'id': 1}]}); await x.p.wait_for_timeout(ms); x.felt = await x.p.evaluate('__sig()') if feel else None; await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
     async def press(x, i, how='tap'):
         r = await x.p.evaluate('i=>__reach(i)', i['i'])
+        if not r.get('gone') and not r['ok'] and not r.get('by'):  # the bar at the top slides away while the page goes down: a finger goes up first
+            await x.p.evaluate('scrollTo(0,0)'); await x.still(); r = await x.p.evaluate('i=>__reach(i)', i['i'])
         if r.get('gone') or not r['ok']: x.last = r; return False
         x.presses += 1; x.path = x.path + [(i['k'], i['w'], how)]; x.last = r
         if i['tag'] == 'SELECT':
