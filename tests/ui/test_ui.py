@@ -8887,7 +8887,7 @@ async def t_b318_uni(b):
         await pg.evaluate("__t.switchProfile('m2')"); await pg.wait_for_timeout(800)
         await pg.evaluate("__t.wsEdit(__t.C.board[0])"); await pg.wait_for_timeout(300)
         r = await pg.evaluate("(function(){var j=__t.C.board[0];return [j.vh,j.c2,[...document.querySelectorAll('#gEdit .veh-row')].map(r=>r.textContent.replace(/\\s+/g,'')).join('|')]})()")
-        check(tag + ': Mould King hub: the same Vehicle settings, Drive A, Steer B, no second motor added by itself', r[0] == 'car' and r[1] == -1 and 'Addasecondmotor' in r[2] and 'SteerB' in r[2], r)
+        check(tag + ': Mould King hub: the same Vehicle settings, Drive A, Steer B, no second motor added by itself', r[0] == 'car' and r[1] == -1 and '2ndmotor' in r[2] and 'SteerB' in r[2], r)
         check(tag + ': no page errors', not pg.errors, pg.errors[:3])
         await ctx.close()
 

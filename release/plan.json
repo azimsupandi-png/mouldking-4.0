@@ -229,6 +229,11 @@
    "match": "^test (t_b221|t_b376_pick)$",
    "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
    "why": "The third power profile is called Sport everywhere, and the ready Excavator board has an E-Stop; the tests expect both"
+  },
+  {
+   "match": "test t_b318_uni$",
+   "why": "The words Add a second motor ended in dots in Joystick settings; they are 2nd motor now, and the test reads the new words",
+   "yes": "Jan 2, \"Ya, guna semua\" to: fix in 397 too the six faults found beside the sixteen (words that are cut)"
   }
  ],
  "not_checked": [
