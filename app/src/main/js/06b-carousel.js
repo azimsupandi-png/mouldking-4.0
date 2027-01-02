@@ -22,7 +22,7 @@
       q.v.style.opacity=(.52*e+.2*Math.min(1,far)).toFixed(3);q.f.style.opacity=(1-.75*e).toFixed(2);
       var zi=q.card.classList.contains('mm-on')?'9501':String(100-Math.round(a*10));if(q.z!==zi) q.s.style.zIndex=q.z=zi;
       if(q.im) q.im.style.transform='translate3d('+(Math.max(-1,Math.min(1,d))*-5).toFixed(2)+'%,0,0)';
-      if(q.g){q.g.style.transform='translate3d('+(d*46).toFixed(2)+'%,0,0)';q.g.style.opacity=Math.min(1,a*4).toFixed(2)}
+      if(q.g){q.g.style.transform='translate3d('+(d*46).toFixed(2)+'%,0,0)';q.g.style.opacity=Math.min(1,a*4).toFixed(2);q.g.style.display=a<.01?'none':'block'}
     });
     if(f!==cfF){cfF=f;CF.forEach(function(q,i){q.s.classList.toggle('cf-on',i===f)});$('#cfPrev').disabled=f===0;$('#cfNext').disabled=f===n-1;
       var ad=cfPid(0)==='+add'?1:0,t=f>=ad?(f+1-ad)+' of '+(n-ad):'New';v2T($('#cfN'),t);
