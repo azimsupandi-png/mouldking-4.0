@@ -11499,7 +11499,7 @@ try{
   if(window.__t){window.__t.scanHubType=scanHubType;window.__t.hubMods=hubMods;window.__t.tagOf=tagOf;window.__t.miSvCh=miSvCh;window.__t.hubPorts=hubPorts}
   // build 325: Tilt mixing and hub changes for the C1 Motor C/D tests
   if(window.__t){window.__t.miMixSet=miMixSet;window.__t.onHubChange=onHubChange;window.__t.cleanMitilt=cleanMitilt}
-  if(window.__t){window.__t.syncBoard=syncBoard}
+  if(window.__t){window.__t.syncBoard=syncBoard;window.__t.chSet=chSet}
   var sfIdle=$('#sfIdle'), sfWarn=$('#sfWarn');
   function syncSafety(){if(!sfIdle) return;sfIdle.value=String(C.safety.idle);sfWarn.value=String(C.safety.warn);if(sfRun)sfRun.value=String(C.safety.run)}
   sfIdle.addEventListener('change',function(){C.safety.idle=pickOf(sfIdle.value,[0,10,30,60,120],60);save()});

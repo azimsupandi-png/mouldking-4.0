@@ -2586,6 +2586,57 @@ async def t_bug397_more(b):
     ctx, pg, finger = await opened(b, 360, 805, link=False, board=[{'k': 'cam', 'w': 2, 'c': 0, 'd': 1}]); await pg.evaluate("mk6Go('drive');var x=document.querySelector('#bdNoHub .bl-x');x&&x.click()"); await pg.wait_for_timeout(700); ok = await press397(pg, finger, '.cam-b[aria-label="Full screen"]', wait=500); a = await pg.evaluate("!!document.querySelector('.cam-fsl')"); await pg.evaluate("mk6Back()"); await pg.wait_for_timeout(300); r = await pg.evaluate("[!!document.querySelector('.cam-fsl'),document.documentElement.getAttribute('data-v')]"); check('397 the camera fills the screen: Back ends that and stays on Drive', ok and a and r == [False, 'drive'], [ok, a, r]); await ctx.close()
 
 
+async def t_reach_edit(b):
+    """Own picture of the LED matrix, the table of a dial's positions, and a picture behind the board that is stretched and taken away."""
+    ctx, pg, finger = await opened(b, 360, 805, link=False, board=[{'k': 'lx', 't': 'mx', 'c': 0, 'ic': 1, 'w': 1}, {'k': 'rs', 'sm': 1, 'ns': 4, 'w': 2}]); await pg.evaluate("mk6Go('drive');__t.wsEdit(__t.C.board[0])"); await pg.wait_for_timeout(500); G = "JSON.stringify(__t.C.board[0].px||null)"
+    ok = await press397(pg, finger, '.pxed-p button:last-child'); a = await pg.evaluate(G); ok2 = await press397(pg, finger, '.pxed-p button:first-child'); z = await pg.evaluate("[...document.querySelectorAll('.pxed-g .on')].length"); check('397 LED matrix: a ready picture is put in with one tap', ok and ok2 and z > 0, [ok, ok2, a, z]); await pg.evaluate("document.querySelectorAll('#gEdit').forEach(e=>e.remove());__t.wsEdit(__t.C.board[1])"); await pg.wait_for_timeout(500)
+    s = "input[aria-label=\"Position 2 channel B\"]"; await pg.evaluate("s=>{var e=document.querySelector(s);e&&e.scrollIntoView({block:'center'})}", s); ok = await press397(pg, finger, s); await pg.fill(s, '140'); await pg.evaluate("document.activeElement.blur()"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('#gEdit button')].filter(b=>/^(Done|Save)$/.test(b.textContent.trim())).forEach(b=>b.click())"); await pg.wait_for_timeout(300); r = await pg.evaluate("__t.C.board[1].sc[1][1]"); check('397 dial: a position typed stays between −100 and 100', ok and r == 100, [ok, r]); check('397 reach edit: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
+    ctx, pg, finger = await opened(b, 805, 360, link=False); await pg.evaluate("window.onWallpaper&&onWallpaper('l','data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=');mk6Go('drive');var x=document.querySelector('#bdNoHub .bl-x');x&&x.click()"); await pg.wait_for_timeout(600); await press397(pg, finger, '#dbMore'); await press397(pg, finger, '#dbEdit', wait=800); u = await pg.evaluate("(()=>{var g=document.querySelector('.v2-ugrip');return [!!g,g&&g.getClientRects().length]})()"); await press397(pg, finger, '#dbTpl', wait=500)
+    t = await pg.evaluate("document.getElementById('wallFit').textContent"); ok = await press397(pg, finger, '#wallFit'); z = await pg.evaluate("document.getElementById('wallFit').textContent"); ok2 = await press397(pg, finger, '#wallClr'); r = await pg.evaluate("document.getElementById('wallFit').disabled"); check('397 sideways: the picture behind is stretched, filled and taken away', ok and t != z and ok2 and r, [u, ok, t, z, ok2, r]); check('397 wallpaper: no page errors', not pg.errors, pg.errors[:3]); print('GRIP', u); await ctx.close()
+
+
+SAY397 = "window.__said=[];new MutationObserver(()=>{var t=document.getElementById('toast');if(t&&t.textContent&&__said[__said.length-1]!==t.textContent)__said.push(t.textContent)}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true})"
+
+
+async def t_reach_messages(b):
+    """What the app says by itself, or to somebody who does a thing that can't be done just then. Each one is brought about and read."""
+    LINK = "mk6Go('home');document.getElementById('hubConn').click();onHubState('ready')"
+    async def says(name, want, *steps, **o):
+        init = o.pop('init', ''); ctx, pg, finger = await opened(b, 360, 805, link=o.pop('link', False), **o)
+        if init: await ctx.add_init_script(init); await pg.reload(); await pg.wait_for_function('window.mk6Ready===true', timeout=15000)
+        await pg.evaluate(SAY397)
+        for s in steps: await (pg.wait_for_timeout(s) if isinstance(s, int) else pg.evaluate(s))
+        await pg.wait_for_timeout(250); r = await pg.evaluate('__said'); check('397 says: ' + name, any(want in x for x in r) and not pg.errors, [want, r, pg.errors[:2]]); await ctx.close()
+    J = [{'k': 'a', 'c': 0, 's': 1, 'w': 1}, {'k': 's', 'c': 0, 'hold': True, 'w': 1}]; PUSH = "var r=document.querySelector('#boardGrid input[type=range]');r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));r.value=60;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))"
+    REC = "__t.C.rec=Array.from({length:30},(_,i)=>({id:'r'+i,name:'Lap '+i,at:1766800000000,btn:true,pts:[[0].concat(Array(18).fill(0)),[1500,50].concat(Array(17).fill(0)),[3000].concat(Array(18).fill(0))]}));__t.save();__t.switchProfile('m1')"
+    T = [says('auto-stop', 'Auto-stop: channel A', "mk6Go('drive')", 400, PUSH, 1500, link=True, board=J),
+         says('no input', 'Stopped: no input for 1 s', "__t.C.safety.idle=1;mk6Go('drive')", 400, PUSH, 1700, link=True, board=J[1:]),
+         says('link back', 'Hub reconnected.', "__t.store.prefs.relink=true;onHubState('error')", 3400, "onHubState('ready')", 200, link=True),
+         says('link back when the app returns', 'Reconnecting the hub. Motors are at zero.', "__t.store.prefs.relink=true;onAppEvent('resume');onHubState('stopped')", 200, link=True),
+         says('connect while editing', 'Finish editing first, then connect the hub.', "mk6Go('drive');document.getElementById('bdEdit').click()", 300, "document.getElementById('hubConn').click()"),
+         says('recording list full', 'Not saved: the recording list is full', REC, 300, "mk6Go('drive');document.getElementById('dRec').click()", 900, PUSH, 500, "document.getElementById('dRec').click()", link=True, board=J[1:]),
+         says('recording kept when E-Stop ends it', ' is saved.', "mk6Go('drive');document.getElementById('dRec').click()", 900, PUSH, 500, "__t.setEstop(true)", 300, link=True, board=J[1:]),
+         says('search for a new build', 'Checking for updates…', "window.MK6Bridge.checkUpdate=()=>{};mk6Go('s-abt')", 200, "document.getElementById('sUpd').click()"),
+         says('play time', '2 minutes of play time left.', "__t.store.prefs.playLim=2", 1700, link=True),
+         says('smart motor', 'Smart motor found on Hub 1 B', "__t.C.pf=[];window.MK6Bridge.stats=()=>JSON.stringify({mode:'gatt',frames:1,ok:1,smart:[[0,1,0,0]]})", 2500, link=True, hubT=(16, 6, 6)),
+         says('backup', 'No backup for 9 days', "localStorage.removeItem('mk6bkNag');__t.store.prefs.lastBackup=Date.now()-9*864e5-1000;mk6BkNag()"),
+         says('preview and a hub', 'Hub connected. Preview stopped.', REC, 200, "mk6Go('d-rec');document.getElementById('playBtn').click()", 400, LINK, 400),
+         says('the hub is on the other phone', 'The hub is on the other phone. Tap Leave', "__t.gst().on=true;document.getElementById('hubConn').click();__t.gst().on=false"),
+         says('E-Stop of the first phone', 'Release E-Stop on the first phone.', "__t.gst().on=true;__t.gst().he=true;__t.setEstop(false);__t.gst().on=false"),
+         says('phone battery', 'Phone battery is low (9%)', 1500, init="if(window.MK6Bridge)MK6Bridge.battery=()=>9"),
+         says('no bridge: updates', 'Update check works in the Android app.', "MK6Bridge.checkUpdate=null;mk6Go('s-abt')", 200, "document.getElementById('sUpd').click()"),
+         says('Bluetooth', 'Bluetooth is on.', "MK6Bridge.btSettings=null;document.getElementById('btBtn').click()"),
+         says('same widget twice', 'This channel already has a swing angle widget.', "__t.chSet(__t.C.board[0],'c',1)", board=[{'k': 'sw', 'c': 0, 'a': 0, 'w': 1}, {'k': 'sw', 'c': 1, 'a': 0, 'w': 1}]),
+         says('two outputs the same', 'Pick different channels.', "__t.C.board[0].d=-1;__t.chSet(__t.C.board[0],'d',0)", board=[{'k': 'dp', 'c': 0, 'd': 1, 'm': 'car', 'p': 70, 'w': 1}]),
+         says('cruise and its button', 'Cruise off: its gamepad button is gone.', "__t.crz().on=true", 900, link=True),
+         says('link from last time', 'Reconnecting the hub from last time.', 2500, init="if(!sessionStorage.__l){sessionStorage.__l=1;var q=JSON.parse(localStorage.getItem('mk6v2'));q.prefs.relink=true;q.prefs.linkOn=true;localStorage.setItem('mk6v2',JSON.stringify(q))}"),
+         says('the play time is up', 'Play time is up. Motors are slowing down.', "__t.store.prefs.playLim=.02", 3200, link=True),
+         says('held controls', 'Every control is back at 0. Output on.', "mk6Go('drive')", 200, PUSH, 200, "document.getElementById('hubConn').click();onHubState('ready')", 600, "document.getElementById('v2Pill').click()", board=J[1:])]
+    await asyncio.gather(*T)
+    ctx, pg, finger = await opened(b, 360, 805, link=False); await pg.evaluate("for(var i=__t.store.profiles.length;i<30;i++){var q=JSON.parse(JSON.stringify(__t.store.profiles[1]));q.id='x'+i;__t.store.profiles.push(q)}__t.save();mk6Go('models')"); await pg.wait_for_timeout(700); await pg.evaluate(SAY397)
+    q = await pg.evaluate("(()=>{var t=document.elementFromPoint(innerWidth/2,300);return [innerWidth/2,300,t.className]})()"); await finger('touchStart', *q[:2]); await pg.wait_for_timeout(800); await finger('touchEnd'); await pg.wait_for_timeout(400); ok = await press397(pg, finger, '=Duplicate', wait=400); r = await pg.evaluate('__said'); check('397 says: model list full', ok and 'Model list is full.' in r, [q, ok, r]); await ctx.close()
+
+
 async def opened395(b, w, h, n=6, prefs=None, pic=0, link=False, act=1):
     ctx, pg, finger = await opened(b, w, h, link=link)
     await pg.evaluate("""([n,prefs,act])=>{var s=__t.store,c=JSON.stringify(s.profiles[0].cfg),N=['MkV Control+','Excavator / crane','Xiaomi Hub','Mouldking 6.0','Excavator V1 (2)','MK Control+ (2)'];
