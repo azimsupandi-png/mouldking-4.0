@@ -14744,7 +14744,7 @@ return API;
       tiles+='<button type="button" class="p2pt'+(j===i?' on':'')+(stk?' stk':'')+'" data-pt="'+j+'"'+(en?'':' disabled')+'><div class="a">'+L[m]+'</div><div class="n">'+p2E(nm)+'</div><div class="m">'+md+'</div></button>'}
     var html=p2card(p2Head('gauge','',i<0?'No motor to set':(activeSlots().length>1?'Hub '+(s+1)+' port ':'Port ')+L[p0]+' \u00b7 '+p2E(LG_PNAME[LG_PART[ty0]]||LG_DEV[ty0]||'Motor'),'Holds its speed uphill and under load')+
       '<div class="seg2" role="radiogroup" aria-label="How the motor runs" style="margin-bottom:12px"><button type="button" role="radio" data-cs="0" aria-checked="'+(!cs)+'"'+(!cs?' class="on"':'')+(i<0?' disabled':'')+'>Power<small>like a throttle</small></button><button type="button" role="radio" data-cs="1" aria-checked="'+cs+'"'+(cs?' class="on"':'')+(i<0?' disabled':'')+'>Constant speed<small>hub keeps it</small></button></div>'+
-      '<div class="well" style="padding:4px 0 0">'+g+'</div>'+p2Kv([['Set',setv+'<small>\u00b0/s</small>','y'],['Now',nowv+'<small>\u00b0/s</small>','g'],['Hub power',hp+'<small>%</small>','a']])+
+      '<div class="well" style="padding:4px 0 0">'+g+'</div>'+p2Kv([['Set',setv+'<small>\u00b0/s</small>','y'],['Now',nowv+'<small>\u00b0/s</small>','g'],['Power',hp+'<small>%</small>','a']])+
       '<div class="p2pts">'+tiles+'</div>','p2cs');
     p2Set(w,html)}
   function p2CsLive(now){Object.keys(P2.cs).forEach(function(s){var w=P2.cs[s];if(w.isConnected&&w.offsetParent!==null) p2CsPaint(+s,now)})}

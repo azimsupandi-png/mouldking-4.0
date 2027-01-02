@@ -75,6 +75,16 @@
     "DEAD | s-abt | sUpd|Check for updates does nothing that can be seen",
     "DEAD | drive + micTilt | btn.mic-flat|Set flat here does nothing that can be seen"
    ]
+  },
+  {
+   "why": "Edit on a phone held sideways: the tools of the picked widget, or the box for its name while it is typed, stand over what lies on the widget itself. They go when another widget is tapped. So since before 395.",
+   "items": [
+    "HIT | home/side/edit | btn|Widget settings lies under bdw-lbl.txt Widget name",
+    "HIT | home/side/edit | bdw-chip.tap|Change channel~2 lies under bdw-lbl.txt Widget name",
+    "HIT | home/side/edit | yr-chip|#% lies under btn Match size",
+    "HIT | home/side/edit | yr-chip|# s lies under btn Duplicate",
+    "HIT | home/side/edit | yr-chip|# s lies under boardGrid"
+   ]
   }
  ],
  "controls": [

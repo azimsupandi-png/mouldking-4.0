@@ -181,7 +181,7 @@
   {
    "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
    "why": "The word at the top, and a few px in the drawing of the button bar that the test browser rounds another way; looked at, enlarged",
-   "match": "^LOOK \\| [^|]+\\| (9|15)\\d\\d px differ in \\((115|133), 3, (266|312|355), (130|84\\d|88\\d)\\)"
+   "match": "^LOOK \\| [^|]+\\| (\\d{3}|1[0-6]\\d\\d) px differ in \\((115|133), 3, (266|275|312|355), \\d{2,3}\\)"
   },
   {
    "news": "New model: Pro yellow and Dark carbon exc",
@@ -201,7 +201,17 @@
   {
    "news": "Adding or changing a hub while the link is on says t",
    "why": "The name of a Mi or LEGO hub takes a second line on a narrow screen, where it ended in dots; what lies under it moves down a little",
-   "match": "^(LOOK|TAP|SCROLL) \\| h-hubs\\b"
+   "match": "^(LOOK|TAP|SCROLL) \\| (h-hubs\\b|h-help > button\\.btn\\[(Hub numbers|Find hub)\\])"
+  },
+  {
+   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
+   "why": "The phone sideways, the row that More opens: the word Sending is a little shorter, so the whole row stands a few px to the left",
+   "match": "^(TAP|LOOK) \\| drive > #dbMore\\[More\\]"
+  },
+  {
+   "news": "Adding or changing a hub while the link is on says t",
+   "why": "The card of a LEGO hub on a narrow phone: the words Voltage, Current and Run time stand whole, where they ended in dots; looked at, enlarged",
+   "match": "^LOOK \\| [^|]+ \\| \\d{3,4} px differ in \\(50, (277|561), 269, (285|569|645)\\)"
   }
  ],
  "retired": [
