@@ -8,9 +8,11 @@
   T3.forEach(function(t){DTPL[t[0]]=t[5].map(function(o){if(C3K[o.k]||C3S[o.k]) o.sk=t[3];return o});V2TPL[t[0]]={name:t[1],ch:t[6],light:[2]}});
   (function(){var g=$('#scrTpl .tp-grid');if(!g) return;var h=nwEl('p','t3-h','Ready to drive, 3D controls'),d=nwEl('div','t3-g'),n=0;
     T3.forEach(function(t){var b=p3Btn('t3-c','<span class="t3-a n'+t[4].length+'"></span><b>'+t[1]+'</b><small>'+t[2]+'</small>',function(){v2NewTpl(t[0])});b.dataset.wiz=t[0];d.appendChild(b)});
+    // build 396: the excavator with its machine screen, from here in two taps (it was seven: make an Excavator, then Models, hold, Model settings, Board look)
+    [['p','Pro yellow'],['c','Dark carbon']].forEach(function(q){var b=p3Btn('t3-c','<span class="t3-a t3-k"></span><b>Excavator</b><small>'+q[1]+' machine screen</small>',function(){v2NewTpl('exc',q[0])});b.dataset.wiz='exc-'+q[0];d.appendChild(b)});
     g.before(h,d,nwEl('p','t3-h','Start plain'));
     // the pictures only when the page is opened for the first time
-    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i class="'+k+'">'+(k==='gas'?'<div class="c3 c3s" style="--W:140;--H:310"><div class="c3a" style="--W:140;--H:310">'+c3L({k:'pd',sk:t[3]},'gas','base')+'</div></div>':c3Pic(k,t[3],0))+'</i>'}).join('')})},120)})();
+    uiEvery(function(){if(n||V2.v!=='tpl') return;n=1;['p','c'].forEach(function(q){var e=d.querySelector('[data-wiz=exc-'+q+'] .t3-a');if(e&&CABS[q]) e.innerHTML='<img src="'+CABS[q].d+'look.webp" alt="">'});T3.forEach(function(t,i){d.children[i].firstChild.innerHTML=t[4].map(function(k){return '<i class="'+k+'">'+(k==='gas'?'<div class="c3 c3s" style="--W:140;--H:310"><div class="c3a" style="--W:140;--H:310">'+c3L({k:'pd',sk:t[3]},'gas','base')+'</div></div>':c3Pic(k,t[3],0))+'</i>'}).join('')})},120)})();
 
   // ---- giving a model away: one sheet with three ways, from My models and from Model settings ----
   // what goes along: the board, the channels and the programs; never the Bluetooth addresses of the hubs or the address of a WiFi camera

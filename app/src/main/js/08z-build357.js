@@ -33,10 +33,17 @@
     if(!bx._t){bx._t=t.textContent;bx._p=p.textContent}
     var out=on?nhSkipSet():{},left=activeSlots().filter(function(s){return !out[s]}).length,can=on&&left>0,tg=on?hubKindTag(f):'';
     var w=on?(n>1?'All hubs stopped. Switch Hub '+(f+1)+' on and try again'+(can?', or drive without it.':'.'):'Switch it on and hold it close to the phone, then try again.'):'';
-    v2T(t,on?'Hub '+(f+1)+(tg?' ('+tg+')':'')+' did not answer':bx._t);v2T(p,on?w:bx._p);
+    // build 396: while the app tries again by itself the card says so (it kept "tap below" over a button that reads Stop trying), and a refused permission
+    // has its own words and the way to Android's settings: after two refusals Android does not ask again, so Try again alone led nowhere
+    var den=!on&&!S.connected&&hubMsg===HUB_TEXT.denied;
+    if(RC.on) w=(RC.left>0?'Next try in '+RC.left+' sec':'Trying now')+'. The motors are at 0.';
+    if(!on&&(RC.on||den)){v2T(t,den&&!RC.on?'Bluetooth permission is off':'Hub link lost: try '+RC.n+' of 5');v2T(p,RC.on?w:'Android keeps the app from the hub. Open App settings, tap Permissions and allow Nearby devices, then connect again.')}
+    else{
+    v2T(t,on?'Hub '+(f+1)+(tg?' ('+tg+')':'')+' did not answer':bx._t);v2T(p,on?w:bx._p)}
     if(!RC.on) v2T(go,on?(n>1?'Try all '+n+' again':'Try again'):'Connect hub');
-    if(!b){b=b7Btn('b7-skip','');b.id='bdSkipGo';b.addEventListener('click',nhSkipGo);go.after(b)}
-    if(b.hidden!==!can) b.hidden=!can;if(can) v2T(b,'Drive without '+nhNames(Object.keys(out)))}
+    if(!b){b=b7Btn('b7-skip','');b.id='bdSkipGo';b.addEventListener('click',function(){if(b._app) appSettings();else nhSkipGo()});go.after(b)}
+    b._app=den&&!RC.on;if(b.hidden!==!(can||b._app)) b.hidden=!(can||b._app);if(can) v2T(b,'Drive without '+nhNames(Object.keys(out)));else if(b._app) v2T(b,'App settings')}
+  function appSettings(){feedback('tap');try{if(NB&&NB.appSettings){NB.appSettings();return}}catch(_){}toast('Open Android Settings, Apps, MK6 Console, Permissions.',5000)}
   // true when the card is in view: then a message with the same words is not needed on top of it
   function nhFailShow(){var bx=$('#bdNoHub');if(!bx) return false;bx.classList.remove('gone');nhFailPaint();var on=bdSeen()&&C.layout==='board'&&!!C.board.length&&!bdEditing;
     // on a short screen, or a board scrolled down, the card comes into view by itself

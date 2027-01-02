@@ -360,7 +360,7 @@
       '<line x1="32" y1="5" x2="32" y2="14" stroke="#59606c" stroke-width="2"/><path d="M32 32 L32 8" stroke="#59606c" stroke-width="2" stroke-dasharray="3 3"/>'+
       '<path d="M32 32 L'+nx+' '+ny+'" stroke="#ffd84a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#ffd84a"/></svg><div><b></b><small></small></div>';
     hd.querySelector('b').textContent=t;hd.querySelector('small').textContent=sm;bx.appendChild(hd);
-    var n=document.createElement('p');n.className='note';n.textContent='Only while you push both tracks the same way. Turning with the sticks works as before, and the new heading becomes the one it holds.';bx.appendChild(n)}
+    var n=document.createElement('p');n.className='note';n.textContent='Only while you push both tracks the same way. You can still turn with the sticks, and the new heading becomes the one it holds.';bx.appendChild(n)}
 
   // ---- 9 · LEGO remote 88010 as a controller: + and − drive a channel while held, red stops it, green runs a job ----
   function lgrO(){var r=store.prefs.lgr;if(!r||typeof r!=='object') r=store.prefs.lgr={a:'',n:'',l:-1,r:-1,g:'estop',on:false};return r}

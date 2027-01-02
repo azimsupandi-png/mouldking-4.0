@@ -110,7 +110,7 @@
     var dl=['#dashTpl','#jcDlg','#lxDlg'].map(function(q){return $(q)}).filter(function(e){return e&&!e.hidden});
     if(dl.length){dl[0].hidden=true;return true}
     if(TLE){tlClose();return true}
-    var gd=['#pinDlg','#wnSheet','#gEdit'].map(function(q){return $(q)}).filter(Boolean);if(gd.length){gd[0].remove();return true}
+    var gd=['#pinDlg','#wnSheet','#gEdit'].map(function(q){return $(q)}).filter(Boolean);if(gd.length){if(gd[0].__done) gd[0].__done();else gd[0].remove();return true}
     if(v2QS){v2QuickClose();return true}
     if(window.mk6Nh&&window.mk6Nh.isOpen()){window.mk6Nh.close();return true}
     if(v2Co.el){guideClose();return true}
@@ -149,8 +149,10 @@
   (function(){
     var bi=document.querySelector('.bar-in');if(!bi) return;
     var b=document.createElement('button');b.type='button';b.id='v2Pill';b.className='v2-pill';b.setAttribute('data-st','off');b.setAttribute('data-bt','on');
-    b.innerHTML=v2Ic('bt','ic pbt')+'<i class="pdv" aria-hidden="true"></i><i class="pdot" aria-hidden="true"></i><span class="prings" aria-hidden="true"></span><span class="ptx"></span><span class="psig" hidden role="img"><s></s><s></s><s></s></span><span class="pbats"><em class="pbat" hidden>'+v2Ic('phone','pbi')+'<b></b></em><em class="pbat pdbat" hidden>'+v2Ic('pad','pbi')+'<b></b></em><em class="pbat phbat" hidden>'+v2Ic('hub','pbi')+'<b></b></em></span>';
-    b.addEventListener('click',function(){if(S.bt===false){$('#btBtn').click();return}v2Conn()});
+    b.innerHTML=v2Ic('bt','ic pbt')+'<i class="pdv" aria-hidden="true"></i><i class="pdot" aria-hidden="true"></i><span class="prings" aria-hidden="true"></span><span class="ptx"></span><span class="pwv" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span><span class="psig" hidden role="img"><s></s><s></s><s></s></span><span class="pbats"><em class="pbat" hidden>'+v2Ic('phone','pbi')+'<b></b></em><em class="pbat pdbat" hidden>'+v2Ic('pad','pbi')+'<b></b></em><em class="pbat phbat" hidden>'+v2Ic('hub','pbi')+'<b></b></em></span>';
+    b.addEventListener('click',function(){if(S.bt===false){$('#btBtn').click();return}
+      // build 396: a tap while the hub is on opens its panel, with Disconnect in it. It used to end the link at once, in the middle of a drive
+      if(S.connected&&RH()&&window.mk6Quick){window.mk6Quick();return}v2Conn()});
     bi.insertBefore(b,bi.firstChild);
   })();
 
@@ -316,7 +318,7 @@
     empty:{name:'My board',ch:null,light:[]}
   };
   // Templates page = the one place to start a model: name, template or copy, and optionally open it sideways to arrange
-  function v2NewTpl(key){
+  function v2NewTpl(key,look){
     if(store.profiles.length>=MAX_MODELS){toast('Model list is full.');return}
     var t=key==='copy'?null:V2TPL[key];if(key!=='copy'&&!t) return;
     var ni=$('#tpName'),nm=(ni&&ni.value.trim().slice(0,24))||(key==='copy'?((curName()||'Model')+' copy').slice(0,24):t.name);
@@ -325,7 +327,7 @@
     else{cfg=baseCfg(t.ch||undefined);t.light.forEach(function(i){cfg.ch[i].kind='light'});cfg.board=[];cfg.hubs=C.hubs.slice()}
     cfg.layout='board';cfg.dash=true;if(fav) cfg.fav=true;
     var p={id:uid(),name:nm,cfg:sanitizeCfg(cfg)};store.profiles.push(p);switchProfile(p.id);
-    if(key!=='copy'&&DTPL[key]) dtplApply(DTPL[key],nm);
+    if(key!=='copy'&&DTPL[key]) dtplApply(DTPL[key],nm);if(look){C.cab=look;syncBoard()}
     save();if(ni) ni.value='';v2Go('drive');feedback('success');
     if(key==='empty'){var e=$('#bdEdit');if(e&&e.getAttribute('aria-pressed')!=='true') e.click()}
   }

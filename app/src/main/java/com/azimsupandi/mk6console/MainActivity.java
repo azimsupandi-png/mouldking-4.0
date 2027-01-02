@@ -2335,6 +2335,18 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Build 396: this app's own page in Android's settings, where a refused permission is given back. */
+        @JavascriptInterface
+        public void appSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", getPackageName(), null)));
+                } catch (RuntimeException ignored) {
+                }
+            });
+        }
+
         @JavascriptInterface
         public void exportFile(String fileName, String json) {
             runOnUiThread(() -> {

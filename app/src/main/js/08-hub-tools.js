@@ -6,7 +6,7 @@
     var d={};try{d=NB&&NB.stats?JSON.parse(NB.stats()||'{}'):{}}catch(_){d={}}
     var M={off:'Off',connecting:'Connecting',single:'1 hub',parallel:'Several hubs at once',rotate:'Several hubs, taking turns'};
     var rows=[];
-    rows.push(['Link',S.connected?(RH()?'Hub active':'Practice'):'Not connected',S.connected?'ok':'bad']);
+    rows.push(['Link',S.connected?(RH()?hubOnTx():'Practice'):'Not connected',S.connected?'ok':'bad']);
     rows.push(['Bluetooth',S.bt===false?'Off':'On',S.bt===false?'bad':'ok']);
     if(NB&&NB.stats){
       rows.push(['Send mode',M[d.mode]||'—','']);
@@ -218,6 +218,7 @@
   }
   // ---- Connect sheet (Home › Connect): set up to three hubs (type and module), find H4.0 / H6.0 hubs, then connect ----
   var HTYPES=[[6,'MK 6.0'],[4,'MK 4.0'],[40,'MK 4.0 on/off'],[5,'MK 5.0 tank'],[14,'H4.0 (direct)'],[16,'H6.0 (direct)'],[24,'LEGO Control+'],[22,'LEGO PoweredUp'],[25,'LEGO Move Hub'],[30,'Mi Robot Builder'],[31,'Mi Builder C1']];
+  window.mk6HubSheet=function(){if(!document.getElementById('wizSheet')) wizOpen()};
   function wizOpen(){
     var old=document.getElementById('wizSheet');if(old) old.remove();
     var ov=document.createElement('div');ov.id='wizSheet';ov.className='gedit';
@@ -245,13 +246,13 @@
         sm.addEventListener('change',function(){onHubChange(s,+sm.value);paintRows()});
         st.addEventListener('change',function(){onHubChange(s,C.hubs[s],+st.value);paintRows()});
         r.appendChild(sm);r.appendChild(st);
-        if(C.hubs[s]>=0&&isHall(s)){var a=hubAddr(s),n=mk('small',null,'wz-addr');n.textContent=a?((C.hubA[s].n||'hub')+' · '+a):tr2('Not found yet: tap Find H4.0 / H6.0 / LEGO hubs');if(!a) n.classList.add('warn');r.appendChild(n)}
+        if(C.hubs[s]>=0&&isHall(s)){var a=hubAddr(s),n=mk('small',null,'wz-addr');n.textContent=a?((C.hubA[s].n||'hub')+' · '+a):tr2('Not found yet: tap Find hubs');if(!a) n.classList.add('warn');r.appendChild(n)}
         rows.appendChild(r)});
       cb.disabled=!hubsReadyQuiet();
     }
     function hubsReadyQuiet(){return activeSlots().every(function(s){return !isHall(s)||!!hubAddr(s)})}
     var ul=mk('ul',null,'v2-ins');ul.hidden=true;
-    var sb=btn('Find H4.0 / H6.0 / LEGO hubs',scan);
+    var sb=btn('Find hubs (LEGO, Mi, H4.0, H6.0)',scan);
     bx.appendChild(sb);bx.appendChild(ul);
     // a found H hub goes to the H hub row still waiting for an address, else to a free row
     // build 335 (Azim's check of 333): a hub already in a row stays there, and with every row taken the sheet asks which
@@ -282,16 +283,16 @@
         var b=document.createElement('b');b.textContent=nm+' · '+r.a;li.appendChild(b);
         var sm=document.createElement('small');sm.textContent=(ty>=22?hubTypeName(ty)+' · ':'')+r.r+' dBm';li.appendChild(sm);
         var pick=function(){var a=String(r.a).toUpperCase(),t=slotFor(a);
-          stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');
+          stopScan();sb.textContent=tr2('Find hubs (LEGO, Mi, H4.0, H6.0)');
           if(!t){askRow(a,nm,ty);return}
           ul.hidden=true;if(t.same){toast('Hub '+(t.s+1)+' is already '+nm+'.');return}
           useRow(t.s,a,nm,ty)};
         li.addEventListener('click',pick);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});ul.appendChild(li)});
       if(!hubs.length){var e=document.createElement('li');e.textContent=tr2(d.scanning?'Looking for hubs. Switch the hub on and hold the phone close.':'No H4.0 / H6.0, LEGO or Mi Robot Builder hub found. Switch it on, close the Mould King, LEGO or Mi app and try again.');ul.appendChild(e)}
-      if(!d.scanning&&timer){clearInterval(timer);timer=0;sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs')}
+      if(!d.scanning&&timer){clearInterval(timer);timer=0;sb.textContent=tr2('Find hubs (LEGO, Mi, H4.0, H6.0)')}
     }
     function scan(){
-      if(timer){stopScan();sb.textContent=tr2('Find H4.0 / H6.0 / LEGO hubs');ul.hidden=true;return}
+      if(timer){stopScan();sb.textContent=tr2('Find hubs (LEGO, Mi, H4.0, H6.0)');ul.hidden=true;return}
       if(!(NB&&NB.scanStart)){toast('Finding a hub works in the Android app.');return}
       var wa=bx.querySelector('.wz-ask');if(wa) wa.remove();
       try{NB.scanStart()}catch(_){}
@@ -447,7 +448,7 @@
       var nodes=root.querySelectorAll('.v2-li > span, .set-top > span:first-child, label, summary > span, h2, .v2-grp, button.btn');
       for(var i=0;i<nodes.length;i++){var n=nodes[i],t='';
         // build 293: a row's own name, without its grey line underneath or its New chip
-        if(n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('v2-li')&&n.querySelector('.li-sub,.set-new')){for(var c0=n.firstChild;c0;c0=c0.nextSibling){if(c0.nodeType===3) t+=c0.data}}
+        if(n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('v2-li')&&n.querySelector('.li-sub')){for(var c0=n.firstChild;c0;c0=c0.nextSibling){if(c0.nodeType===3) t+=c0.data}}
         else if(n.tagName==='LABEL'){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3) t+=c.data}if(!t.trim()){var sp=n.querySelector('.set-top > span:first-child');if(sp) continue}}
         else t=n.textContent;
         t=t.replace(/\s+/g,' ').trim();if(t.length<3||t.length>70) continue;

@@ -1707,7 +1707,7 @@
     cbgOff();dashFit();
     bdNote.textContent=C.board.length?'':'The board is empty. Tap Edit board to add controls.';
     try{shPaint()}catch(e){mk6Err('Shared channel note',e)}
-    paintBoard();tiltNative();cabSync();
+    paintBoard();tiltNative();cabSync();if(window.mk6EdBar) window.mk6EdBar();
   }
   function mirrorPairs(){
     if(S.estop||plkA()||!C.board) return;dlMirror();
@@ -2113,7 +2113,7 @@
     ['#bdLock','#dbLock'].forEach(function(q){var bl=$(q);if(bl&&bl._on!==on){bl._on=on;bl.setAttribute('aria-pressed',String(on));bl.innerHTML=icoSvg(on?'lock':'unlock','padlock');bl.setAttribute('aria-label',tr2(on?'Board locked':'Board unlocked'))}})
   }
   function bdEditEnd(why){bdEditing=false;dashAdd=false;bdPick=null;snapBoard();syncBoard();if(why) toast('Hub started: board editing ended.')}
-  bdEditBtn.addEventListener('click',function(){if(bdEditLocked()){toast(store.prefs.bdlock?'Board locked. Tap the lock to unlock.':'Stop the hub to edit the board.');return}bdEditing=!bdEditing;if(!bdEditing) snapBoard();else{bdPick=null;if(!dashOn()) toast('Tap a widget to show its tools.')}syncBoard()});
+  bdEditBtn.addEventListener('click',function(){if(bdEditLocked()){toast(store.prefs.bdlock?'Board locked. Tap the lock to unlock.':'Stop the hub to edit the board.');return}bdEditing=!bdEditing;if(!bdEditing) snapBoard();else bdPick=null;syncBoard()});
   // the lock on the Board card (and in the landscape bar): widgets ignore touches, so the page can be scrolled with no accidental moves
   function bdLockTog(){store.prefs.bdlock=!store.prefs.bdlock;save();if(store.prefs.bdlock&&bdEditing) bdEditEnd();if(store.prefs.bdlock) feedback('ok');bdEditPaint();if(!(CAB&&store.prefs.bdlock)) toast(store.prefs.bdlock?'Board locked: widgets ignore touches, scroll freely.':'Board unlocked: widgets work again.')}
   $('#bdLock').addEventListener('click',bdLockTog);$('#dbLock').addEventListener('click',function(){dashAdd=false;bdLockTog()});
@@ -2136,9 +2136,10 @@
   var DTPL={
     car:[{k:'s',c:0,w:1,v:true,g:[0,0,12,24]},{k:'l',c:2,w:1,g:[12,0,13,7]},{k:'b',c:0,w:1,g:[12,7,13,7]},
          {k:'t',c:3,y:'dir',w:1,g:[25,0,14,7]},{k:'l',c:4,w:1,g:[25,7,14,7]},{k:'e',w:1,g:[39,0,9,14]},{k:'s',c:1,w:1,g:[12,14,36,10]}],
-    exc:[{k:'s',c:0,w:1,v:true,g:[0,0,7,24]},{k:'d',c:2,d:5,e:3,f:4,m:'axis',w:2,g:[7,0,34,24]},{k:'s',c:1,w:1,v:true,g:[41,0,7,24]}],
-    mon:[{k:'i',c:0,w:1,g:[0,0,8,24]},{k:'f',c:0,w:1,g:[8,0,16,16]},{k:'s',c:0,w:1,g:[8,16,16,8]},{k:'k',c:0,w:1,g:[24,0,24,12]},{k:'y',c:0,w:1,p:80,d:4,sc:1,g:[24,12,24,12]}],
-    four:[{k:'f',c:0,w:1,g:[0,0,12,10]},{k:'f',c:1,w:1,g:[12,0,12,10]},{k:'f',c:2,w:1,g:[24,0,12,10]},{k:'f',c:3,w:1,g:[36,0,12,10]},{k:'j',c:0,d:1,m:'axis',w:1,g:[0,10,22,14]},{k:'k',c:0,w:1,g:[22,10,26,14]}],
+    // build 396: E-Stop on these three too; every other ready board had it
+    exc:[{k:'s',c:0,w:1,v:true,g:[0,0,7,24]},{k:'s',c:1,w:1,v:true,g:[41,0,7,24]},{k:'d',c:2,d:5,e:3,f:4,m:'axis',w:2,g:[7,7,34,17]},{k:'e',w:1,g:[19,0,10,7]}],
+    mon:[{k:'i',c:0,w:1,g:[0,0,8,24]},{k:'f',c:0,w:1,g:[8,0,16,16]},{k:'s',c:0,w:1,g:[8,16,16,8]},{k:'k',c:0,w:1,g:[24,0,24,12]},{k:'y',c:0,w:1,p:80,d:4,sc:1,g:[24,12,14,12]},{k:'e',w:1,g:[38,12,10,12]}],
+    four:[{k:'f',c:0,w:1,g:[0,0,12,10]},{k:'f',c:1,w:1,g:[12,0,12,10]},{k:'f',c:2,w:1,g:[24,0,12,10]},{k:'f',c:3,w:1,g:[36,0,12,10]},{k:'j',c:0,d:1,m:'axis',w:1,g:[0,10,22,14]},{k:'k',c:0,w:1,g:[22,10,16,14]},{k:'e',w:1,g:[38,10,10,14]}],
     dual:[{k:'j',c:0,d:1,m:'axis',w:1,g:[0,0,19,24]},{k:'e',w:1,g:[19,0,10,8]},{k:'l',c:4,w:1,g:[19,8,10,8]},{k:'b',c:0,w:1,g:[19,16,10,8]},
           {k:'j',c:2,d:3,m:'axis',w:1,g:[29,0,19,24]}]
   };

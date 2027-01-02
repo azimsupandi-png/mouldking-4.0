@@ -223,7 +223,7 @@
   function c3Min(k){return {mg:[6,9],ag:[5,9],hk:[4,8],tc:[6,8],tn:[8,10],sl:[7,4],dd:[8,4]}[k]}
   // how much of a row (24 parts) a control takes on the upright board; S and L are three quarters and a third more
   var C3SP={dd:24,tn:15,tc:9,hk:6,mg:9,ag:6,sl:14,st:14,pd:10,j:12,d:24,e:8};
-  function c3Span(it){if(bdEditing) return it.k==='d'||it.k==='dd'||it.sz===3?24:12;var n=C3SP[it.k]||12;return Math.max(5,Math.min(24,Math.round(n*(it.sz===1?.75:it.sz===3?1.35:1))))}
+  function c3Span(it){var n=C3SP[it.k]||12;return Math.max(5,Math.min(24,Math.round(n*(it.sz===1?.75:it.sz===3?1.35:1))))}
   function c3Build(el,it,w){return {mg:gearBuild,ag:gearBuild,hk:hkBuild,tc:tcBuild,tn:tnBuild,sl:slBuild,dd:ddBuild}[it.k](el,it,w)}
   // small drawings for the picture of a model and the old gallery
   function c3Th(k,x,y,w,h){var cx=x+w/2,cy=y+h/2,m=Math.min(w,h),Y='#ffc400',P=function(pw,ph,f){return '<rect x="'+(cx-pw/2)+'" y="'+(cy-ph/2)+'" width="'+pw+'" height="'+ph+'" rx="'+m*.08+'" fill="'+f+'" stroke="#4a5260" stroke-width=".3"/>'},L=function(d){return '<path d="'+d+'" fill="none" stroke="#0b0d11" stroke-width="'+m*.07+'" stroke-linecap="round"/>'},K=function(a,b,r,f){return '<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="'+(f||Y)+'"/>'};

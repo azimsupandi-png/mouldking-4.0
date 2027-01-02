@@ -257,7 +257,7 @@
       w.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-cs],[data-pt]');if(!t) return;
         if(t.hasAttribute('data-pt')){w._sel=+t.getAttribute('data-pt');feedback('tap');p2CsPaint(s,Date.now());return}
         var i=w._sel;if(i<0||!C.ch[i]) return;var on=t.getAttribute('data-cs')==='1';if(!!C.ch[i].lsp===on) return;C.ch[i].lsp=on;save();if(S.connected) sendHallCfg();feedback('tap');
-        toast('Port '+L[i%PER]+': '+(on?'constant speed. The motor holds its speed going uphill or under load.':'power, as before.'),3500);p2CsPaint(s,Date.now())})}
+        toast('Port '+L[i%PER]+': '+(on?'constant speed. The motor holds its speed going uphill or under load.':'plain power.'),3500);p2CsPaint(s,Date.now())})}
     return w}
   function p2CsPaint(s,now){var w=P2.cs[s];if(!w) return;var h=linkSlots().indexOf(s),d=h<0?null:lgInf(h),n=hubPorts(s),ok=[];
     for(var p=0;p<n;p++){var ty=d&&Array.isArray(d.dev)?d.dev[p]|0:0;if(LG_TACHO.indexOf(ty)>=0&&isActive(s*PER+p)&&!(C.ch[s*PER+p]&&C.ch[s*PER+p].hm===1)) ok.push(s*PER+p)}

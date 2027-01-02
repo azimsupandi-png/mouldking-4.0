@@ -1347,7 +1347,7 @@
   function vehChName(v){var s=(v/PER)|0;try{if(typeof isMi==='function'&&isMi(s)&&v===miSvCh(s)){var n=miSv(s).n;if(n>=0) return 'Servo '+miSvName(n)}}catch(e){}return C.ch[v].name}
   function vehBox(it,mk,again){
     if(!it.vh){it.vh=it.m==='tank'?'tank':'car';if(typeof it.c2!=='number') it.c2=-1}
-    var box=mk('div','','wsf veh'),vl=mk('span','Vehicle','wsl');vl.appendChild(mk('i','NEW','veh-new'));box.appendChild(vl);
+    var box=mk('div','','wsf veh'),vl=mk('span','Vehicle','wsl');box.appendChild(vl);
     var cards=mk('div','','veh-cards');cards.setAttribute('role','radiogroup');cards.setAttribute('aria-label','Vehicle');
     VEH_T.forEach(function(q){var b=mk('button','','veh-card'+(it.vh===q[0]?' on':''));b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',it.vh===q[0]?'true':'false');
       b.innerHTML=VEH_IC[q[0]];b.appendChild(mk('b',q[1]));b.appendChild(mk('small',q[2]));
@@ -1374,6 +1374,7 @@
       box.appendChild(g)}
     box.appendChild(mk('p','The same for Mould King, LEGO and Mi hubs. Drive takes one or two channels, Steer a servo or a steering motor.','veh-note'));
     return box}
+  function wsHas(it){var sp=WSPEC[it.k];return !!(sp&&sp.byT?sp.byT[it.t]:sp)}
   function wsEdit(it){
     var sp=WSPEC[it.k];if(sp&&sp.byT) sp=sp.byT[it.t];if(!sp) return;
     var old=document.getElementById('gEdit');if(old) old.remove();
@@ -1381,6 +1382,9 @@
     var bx=document.createElement('div');bx.className='gbox';ov.appendChild(bx);
     function mk(tag,txt,cls){var e=document.createElement(tag);if(txt) e.textContent=txt;if(cls) e.className=cls;return e}
     bx.appendChild(mk('h3',sp.t));
+    // build 396: with the hub on, the motors of this widget stand still while its settings are open
+    if(S.connected) chRoles(it).forEach(function(r){var v=chGet(it,r.k);if(v>=0) setT(v,0,false)});
+    var was=JSON.stringify(it),live=false,dirty=false;
     // build 318: the universal joystick: one place for every hub (Mould King, LEGO, Mi): the vehicle, then Drive and Steer
     var VEH=it.k==='j'&&!it.mx;if(VEH) bx.appendChild(vehBox(it,mk,function(){ov.remove();wsEdit(it)}));
     // the widget's channels: tap one to pick from the named list (the change is made at once)
@@ -1406,7 +1410,7 @@
       if(f.info){var ib=mk('div','','wsf wsinfo');ib.appendChild(mk('span',f.l,'wsl'));var it2=mk('div',f.info(it),'wsinfo-t');ib.appendChild(it2);bx.appendChild(ib);boxes[f.k]=ib;ib.refresh=function(){it2.textContent=f.info(it)};return}
       if(f.ed){
         vals[f.k]=f.g(it);var ebox=mk('div','','wsf');ebox.appendChild(mk('span',f.l,'wsl'));
-        ebox.appendChild((f.mk||cvEditor)(function(){return vals[f.k]},function(p){vals[f.k]=p}));
+        ebox.appendChild((f.mk||cvEditor)(function(){return vals[f.k]},function(p){vals[f.k]=p;keep()}));
         bx.appendChild(ebox);boxes[f.k]=ebox;return;
       }
       var cur0=f.g?f.g(it):it[f.k];
@@ -1420,7 +1424,7 @@
       var un=mk('em',f.u);
       function set(v,fromInp){
         var c=clampF(f,v);if(c===null) return;
-        vals[f.k]=c;if(!fromInp) inp.value=String(c);refreshDep();
+        var ch0=vals[f.k]!==c;vals[f.k]=c;if(!fromInp) inp.value=String(c);refreshDep();if(ch0) keep();
         [].forEach.call(chips.children,function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===c))});
       }
       mn.addEventListener('click',function(){set(vals[f.k]-f.st)});
@@ -1434,9 +1438,8 @@
       ins[f.k]=inp;boxes[f.k]=box;set(vals[f.k]);
     });
     refreshDep();
-    var act=mk('div','','gact');
-    var sv=mk('button','Save','btn'),cn=mk('button','Cancel','btn');sv.type=cn.type='button';sv.setAttribute('aria-pressed','true');
-    sv.addEventListener('click',function(){
+    // build 396: a change counts the moment it is made. Before, only Save at the very bottom kept it, and × threw everything away without a word
+    function put(){
       var sc0=!!it.sc, hz0=!!it.hz;
       sp.f.forEach(function(f){
         if(f.info||VEH&&f.k==='m') return; // build 384: the Vehicle cards set the drive mode; saving nothing here made a Car drive as a Tank until the next start
@@ -1449,11 +1452,16 @@
       if(it.k==='a') AUTOT[it.c]=0;
       if(it.k==='y'&&sc0!==!!it.sc&&dashOn()) dashRefit(it);
       if(it.k==='i'&&hz0!==!!it.hz&&dashOn()) dashRefit(it);
-      save();ov.remove();syncBoard();
-    });
-    cn.addEventListener('click',function(){ov.remove()});cn.classList.add('win-old');
-    act.appendChild(sv);act.appendChild(cn);bx.appendChild(act);winX(bx,function(){ov.remove()});
-    ov.addEventListener('click',function(e){if(e.target===ov) ov.remove()});
+      save();
+    }
+    function keep(){if(!live) return;dirty=true;put();un0.hidden=false}
+    function done(){ov.remove();if(dirty) syncBoard()}
+    var act=mk('div','','gact ws-act');
+    var un0=mk('button','Undo changes','btn'),sv=mk('button','Done','btn pri');sv.type=un0.type='button';sv.setAttribute('aria-pressed','true');un0.hidden=true;
+    un0.addEventListener('click',function(){var o=JSON.parse(was);Object.keys(it).forEach(function(k){if(!(k in o)) delete it[k]});Object.keys(o).forEach(function(k){it[k]=o[k]});save();syncBoard();ov.remove();wsEdit(it);toast('Back to how it was.',2500)});
+    sv.addEventListener('click',done);
+    act.appendChild(un0);act.appendChild(sv);bx.appendChild(act);winX(bx,done);
+    ov.addEventListener('click',function(e){if(e.target===ov) done()});ov.__done=done;live=true;
     document.body.appendChild(ov);
   }
   function gearEdit(it){
@@ -1488,17 +1496,15 @@
       var more=mk('button','Direction & limit','btn');more.type='button';
       more.addEventListener('click',function(){grab();it.gr=rv;it.gf=fw.slice();save();ov.remove();wsEdit(it)});
       bx.appendChild(more);
-      var act2=mk('div','', 'gact');
-      var sv=mk('button','Save','btn'),cn=mk('button','Cancel','btn');
-      sv.type=cn.type='button';sv.setAttribute('aria-pressed','true');
-      sv.addEventListener('click',function(){grab();it.gr=rv;it.gf=fw.slice();save();ov.remove();syncBoard()});
-      cn.addEventListener('click',function(){ov.remove()});
-      act2.appendChild(sv);act2.appendChild(cn);bx.appendChild(act2);
+      // build 396: kept however the window is closed, like the other settings
+      var act2=mk('div','', 'gact ws-act'),sv=mk('button','Done','btn pri');sv.type='button';sv.setAttribute('aria-pressed','true');sv.addEventListener('click',done);
+      act2.appendChild(sv);bx.appendChild(act2);winX(bx,done);
     }
+    function done(){grab();it.gr=rv;it.gf=fw.slice();save();ov.remove();syncBoard()}
     function num(i,a,b,d){var n=Math.round(+i.value);return isFinite(n)&&i.value!==''?Math.max(a,Math.min(b,n)):d}
     function grab(){rv=num(rows[0].i,-100,0,rv);fw=fw.map(function(v,i){return num(rows[i+1].i,1,100,v)})}
     build();
-    ov.addEventListener('click',function(e){if(e.target===ov) ov.remove()});
+    ov.addEventListener('click',function(e){if(e.target===ov) done()});ov.__done=done;
     document.body.appendChild(ov);
   }
   var SESS={ms:0,last:0,warned:false};
@@ -1769,11 +1775,11 @@
       x.addEventListener('change',function(){hmSend()})});
     function hkPaint(){var e=C.ch[i].lend||0;[].forEach.call(hk.querySelectorAll('[data-e]'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-e')===e))})}
     hk.querySelector('.seg').addEventListener('click',function(e){var b=e.target.closest('[data-e]');if(!b) return;var v=+b.getAttribute('data-e');if(v===(C.ch[i].lend||0)) return;
-      C.ch[i].lend=v;hkPaint();hmSend();feedback('tap');toast(v===1?'Let go: the motor brakes and stops at once.':v===2?'Let go: the motor holds its place.':'Let go: the motor rolls to a stop, as before.',3000)});
+      C.ch[i].lend=v;hkPaint();hmSend();feedback('tap');toast(v===1?'Let go: the motor brakes and stops at once.':v===2?'Let go: the motor holds its place.':'Let go: the motor rolls to a stop.',3000)});
     function habPaint(){var on=C.ch[i].labs===true;[].forEach.call(hab.querySelectorAll('[data-a]'),function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-a')==='1')===on))})}
     hab.querySelector('.seg').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b) return;var on=b.getAttribute('data-a')==='1';if(on===(C.ch[i].labs===true)) return;
       if(on) C.ch[i].labs=true;else delete C.ch[i].labs;habPaint();hmSend();feedback('tap');
-      toast(on?'The angle now counts from the motor\u2019s own mark. Set the centre and ends again once.':'The angle counts from where the motor is at connect, as before.',4500)});
+      toast(on?'The angle now counts from the motor\u2019s own mark. Set the centre and ends again once.':'The angle counts from where the motor is at connect.',4500)});
     // Find ends: the hub turns the motor at 30% power to the − end until it stalls, then to the + end; nothing is kept until Use these
     function feSigned(v){v=Math.round(v);return (v>0?'+':v<0?'\u2212':'')+Math.abs(v)+'\u00b0'}
     function fePaint(){hfe.hidden=!FE;if(!FE) return;

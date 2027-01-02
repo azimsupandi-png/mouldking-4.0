@@ -452,7 +452,7 @@ function render(){hubKind();layout();Object.keys(ST).forEach(function(k){ST[k].s
  s=s.replace('<defs>','<defs>'+GR3+'<radialGradient id="btnBlk" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#4a4e55"/><stop offset=".55" stop-color="#1a1c20"/><stop offset="1" stop-color="#08090b"/></radialGradient><pattern id="plate" width="'+U+'" height="'+U+'" patternUnits="userSpaceOnUse" x="'+(HX%U)+'" y="'+(HY%U)+'"><rect width="'+U+'" height="'+U+'" fill="#232a35"/><circle cx="'+U/2+'" cy="'+(U/2+2)+'" r="'+(U*.3)+'" fill="#1a2029"/><circle cx="'+U/2+'" cy="'+U/2+'" r="'+(U*.3)+'" fill="#2a323f" stroke="#343e4c" stroke-width="1.5"/></pattern><filter id="soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="10"/></filter><linearGradient id="plugTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a7079"/><stop offset=".5" stop-color="#50555d"/><stop offset="1" stop-color="#3a3e45"/></linearGradient><radialGradient id="studD" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#8a919b"/><stop offset=".6" stop-color="#555a62"/><stop offset="1" stop-color="#34383e"/></radialGradient><linearGradient id="plugG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a818b"/><stop offset=".5" stop-color="#4b5059"/><stop offset="1" stop-color="#2e3238"/></linearGradient>');
  WR.svg.innerHTML=s;WR.svg.classList.toggle('mk4',isMk4(WR.slot));wireEvents();
  // an empty spot also opens on a plain click (keyboard, accessibility tools)
- [].forEach.call(WR.svg.querySelectorAll('.slot'),function(g){g.addEventListener('click',function(){wrOpen(g.getAttribute('data-p'))})});
+ [].forEach.call(WR.svg.querySelectorAll('.slot'),function(g){g.addEventListener('click',function(){var k=g.getAttribute('data-p');wrOpen(k);if(ST[k]&&!ST[k].na&&!ST[k].t) wrCyc(k)})});
 }
 
 // ======================================================================
@@ -604,9 +604,9 @@ function wrGrid(box,cur){var g=box.querySelector('.wr-grid');if(!g) return;var o
   else if(t&&!isLg()&&baseOf(cur||'')===k) o+='<button type="button" class="wr-stk wr-add" data-p="'+k2+'" data-t=""><em>'+k+'</em><i class="wr-none">＋</i><b></b><small></small></button>'});
  g.innerHTML=o;
  [].forEach.call(g.children,function(b){var x=ST[b.getAttribute('data-p')];if(x&&x.bi){b.querySelector('b').textContent=tr2('Built-in motor');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'\u2014';return}if(!x){b.querySelector('b').textContent=tr2('Stack a part');b.querySelector('small').textContent=tr2('same channel');return}var t=x.t||'';b.querySelector('b').textContent=tr2(t?PARTS[t]:'Nothing');b.querySelector('small').textContent=(C.ch[x.i]&&C.ch[x.i].name)||'—'})}
-// a tap on a card gives that port the next part and opens it
-function wrCyc(k){if(isStk(k)&&!ST[k]){var b=baseOf(k);if(!ST[b]||ST[b].na||!ST[b].t) return;own();WR.cur=k;wrSetPart('m');return}
- if(!ST[k]||ST[k].na) return;own();WR.cur=k;var cy=cycOf();wrSetPart(cy[(cy.indexOf(ST[k].t||'')+1)%cy.length])}
+// a tap on a card opens that port and its parts as pictures (build 396; it used to step to the next of eleven parts)
+function wrCyc(k){var s2=isStk(k)&&!ST[k];if(s2){var b=baseOf(k);if(!ST[b]||ST[b].na||!ST[b].t) return}else if(!ST[k]||ST[k].na) return;
+ own();WR.cur=k;if(!s2) wrPanel();window.mk6WrParts(k,s2?'':ST[k].t||'',s2?cycOf().slice(1):cycOf(),tagOf(s2?ST[baseOf(k)].i:ST[k].i),function(t){own();WR.cur=k;wrSetPart(t)})}
 // new part on the open port; its trim starts again at 0 (trim belongs to the part that was there)
 function wrSetPart(t){var k=WR.cur;t=t||'';
  if(isStk(k)){var b=baseOf(k);if(!ST[b]||!ST[b].t) return;var i2=ST[b].i;if(!Array.isArray(C.pf2)) C.pf2=[];while(C.pf2.length<NMAX) C.pf2.push('');
@@ -865,6 +865,7 @@ return API;
     if(S.estop) v2Alert(box,'E-Stop is on','Every channel is locked at 0','Release',function(){setEstop(false)});
     if(lost) v2Alert(box,'Connection lost','Outputs were stopped automatically','Reconnect',function(){$('#lostBanner').hidden=true;if(!S.connected) v2Conn();v2Paint()});
     if(S.bt===false) v2Alert(box,'Bluetooth is off','Turn it on to reach the hub','Open',function(){$('#btBtn').click()});
+    else if(bad===HUB_TEXT.denied&&!lost) v2Alert(box,'Bluetooth permission is off','Android keeps the app from the hub. In App settings, tap Permissions and allow Nearby devices','App settings',appSettings,'Try again',v2Conn);
     else if(bad&&!lost) v2Alert(box,bad,'Check Bluetooth and the permission, then try again','Try again',v2Conn);
     lga.forEach(function(a){v2Alert(box,a[0],a[1],a[2]||null,a[3]||function(){})});
     if(low) v2Alert(box,'Phone battery low · '+pct+'%','Charge it before driving','OK',function(){bat.classList.remove('low');v2AlKey='';v2Alerts()});
@@ -909,7 +910,7 @@ return API;
   function v2Paint(){
     prTick(); // the clock of the Pro yellow board
     var busy=S.connected&&hubMsg==='Pairing…', real=RH();
-    var txt=real?(busy?'Pairing…':S.connected?'Hub active':(hubMsg||'Not connected')):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
+    var txt=real?(busy?'Pairing…':S.connected?hubOnTx():(hubMsg||'Not connected')):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
     var st=!S.connected?'off':busy?'busy':'on';
     var nm=(C.hubNames&&C.hubNames[hubNk(0)])||'', n=activeSlots().length;
     if(typeof dbRecPaint==='function') dbRecPaint();
@@ -919,7 +920,7 @@ return API;
     if(pl){
       var many=real&&activeSlots().length>1;
       var cn=0;if(st==='busy'){var dd=(typeof LK!=='undefined'&&LK.d)||{};if(dd.alive) cn=dd.alive.filter(function(x){return x===1||x===true}).length}
-      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?(many?'Active':'Hub active'):(many?'Connect':'Tap to connect'))):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
+      var ptx=st==='busy'&&real?('Connecting'+(linkSlots().length>1?' · '+cn+'/'+linkSlots().length:'…')):real?(hubMsg||(S.connected?hubOnTx(many):(many?'Connect':'Tap to connect'))):GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off');
       // safety lock (after connect, a model switch or a gamepad reconnect): say what lets the outputs start
       var lkd=st==='on'&&!!S.lock,lks=lkd&&lkStay();if(lkd) ptx=lks?'Centre controls to start':'Let go to start';
       // build 344: a Stay control holds the lock: say once how to free it
@@ -929,7 +930,7 @@ return API;
       pl._st=st;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');
       v2T(pl.querySelector('.ptx'),ptx);v2Rings(pl,st,real);
-      var sg=pl.querySelector('.psig');if(sg){var lv=st==='on'&&real&&LK.lvl?LK.lvl:'';if(sg.hidden===!!lv) sg.hidden=!lv;if(lv&&sg.getAttribute('data-l')!==lv){sg.setAttribute('data-l',lv);sg.setAttribute('aria-label',lv==='ok'?'Link steady':lv==='warn'?'Link: check':'Link problem')}}
+      var sg=pl.querySelector('.psig');if(sg){var ow=st==='on'&&real&&hubOneWay(),lv=st==='on'&&real&&!ow&&LK.lvl?LK.lvl:'',wv=pl.querySelector('.pwv');if(wv&&wv.hidden===ow) wv.hidden=!ow;pl.classList.toggle('pmany',ow&&many);pl.classList.toggle('ptx3',ow&&!lkd&&activeSlots().length>2);if(sg.hidden===!!lv) sg.hidden=!lv;if(lv&&sg.getAttribute('data-l')!==lv){sg.setAttribute('data-l',lv);sg.setAttribute('aria-label',lv==='ok'?'Link steady':lv==='warn'?'Link: check':'Link problem')}}
       var hb=$('#hbat'),bm=hb&&!hb.hidden?(hb.textContent.match(/(\d+)%/)||[]):[];
       var pb=pl.querySelector('.pbat');pb.hidden=!bm[1];v2T(pb.querySelector('b'),bm[1]?bm[1]+'%':'');pb.classList.toggle('low',!!(hb&&hb.classList.contains('low')));
       // the controller's own battery next to the phone's (Gamepad › DS4 battery)

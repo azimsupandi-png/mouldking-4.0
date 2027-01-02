@@ -257,7 +257,7 @@
     document.addEventListener('pointerdown',function(e){if(lpMenuEl&&!lpMenuEl.contains(e.target)&&e.target!==g) lpMenuClose()},true)})();
   [0,1,2].forEach(function(i){
     $('#limS'+i).addEventListener('click',function(){
-      store.prefs.lim[i]={l:C.limit,r:C.ramp};save();syncLimSeg();toast(['Eco','Normal','Full'][i]+' profile saved: '+C.limit+'%.');
+      store.prefs.lim[i]={l:C.limit,r:C.ramp};save();syncLimSeg();toast(['Eco','Normal','Sport'][i]+' profile saved: '+C.limit+'%.');
     });
   });
   $('#calPwr').addEventListener('input',function(){C.testPwr=+$('#calPwr').value;$('#calPwrOut').textContent=C.testPwr+'%'});
@@ -592,11 +592,13 @@
     recordSample(el,true);
     var pts=S.rec.pts;S.rec=null;
     var moved=pts.some(function(p){return p.slice(1).some(function(x){return x!==0})});
-    if(pts.length<2||!moved){recNote='Nothing was recorded.';paintRec();return}
-    if(C.rec.length>=MAX_RECS){recNote='Recording list is full. Delete one first.';paintRec();return}
+    if(pts.length<2||!moved){recNote='Nothing was recorded.';paintRec();if(!S.estop) toast('Nothing was recorded: no control moved.');return}
+    if(C.rec.length>=MAX_RECS){recNote='Recording list is full. Delete one first.';paintRec();toast('Not saved: the recording list is full. Delete one first.',5000);return}
     var rec={id:uid(),name:'Take '+(C.rec.length+1),dur:pts[pts.length-1][0],pts:pts,at:Date.now()};
     C.rec.push(rec);recSel=rec.id;recNote='Saved '+rec.name+' ('+fmtTime(rec.dur)+').';
     save();syncRec();
+    // build 396: the board says that it was kept, and can show it at once (only the Record page said so)
+    if(S.estop) toast(rec.name+' is saved.');else toast(rec.name+' is saved ('+fmtTime(rec.dur)+').',6000,function(){if(!S.play&&!S.rec) startPlay(rec)},'Replay',true);
   }
   function startPlay(rec0,opts){
     var rec=(rec0&&rec0.pts)?rec0:selectedRec();
@@ -851,7 +853,7 @@
   function paintLink(){
     link.setAttribute('aria-pressed',String(S.connected));
     paintLamps();
-    var t=RH()?(hubMsg||(S.connected?'Hub active':'Connect hub')):(GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
+    var t=RH()?(hubMsg||(S.connected?hubOnTx():'Connect hub')):(GST.on?gsTx():NB?(S.connected?'Practice on':'Practice off'):(S.connected?'Simulation on':'Simulation off'));
     $('#linkText').textContent=t;
     var hs=$('#hubStat');if(hs){hs.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));hs.querySelector('span').textContent=t}
     link.setAttribute('data-st',!S.connected?'off':(hubMsg==='Pairing…'?'busy':'on'));
@@ -931,7 +933,7 @@
     if(!RH()&&s!=='stopped') return;
     last=null;
     if(s==='connecting'){S.connected=true;hubMsg='Pairing…'}
-    else if(s==='ready'){S.connected=true;hubMsg='';relinkTries=0;feedback('ok');setTimeout(function(){try{window.mk6ProbAuto&&window.mk6ProbAuto()}catch(_){}},800);if(RH()&&!store.prefs.linkOn){store.prefs.linkOn=true;save()}}
+    else if(s==='ready'){S.connected=true;hubMsg='';relinkTries=0;feedback('ok');setTimeout(function(){try{window.mk6ProbAuto&&window.mk6ProbAuto()}catch(_){}},800);setTimeout(function(){try{window.mk6HubAsk()}catch(_){}},1200);if(RH()&&!store.prefs.linkOn){store.prefs.linkOn=true;save()}}
     else if(s==='stopped'){
       if(S.connected&&window.mk6PadEv) window.mk6PadEv('link');
       S.connected=false;hubMsg='';stopPlay(true,['fault','the hub was disconnected']);
@@ -1012,7 +1014,10 @@
   // The on-screen E-Stop button is gone: Volume Up turns E-Stop on (MainActivity sends the key here),
   // and only a tap on the red banner releases it, so a second panic press never restarts the motors.
   window.mk6Awake=function(){awake(!!S.connected)};
-  window.mk6VolUp=function(w){if(!S.estop) setEstop(true,w||'Volume Up');else toast('E-Stop is on. Tap the red '+(document.documentElement.classList.contains('cab-pro')?'button':'banner')+' to release it.')};
+  window.mk6VolUp=function(w){if(!S.estop){setEstop(true,w||'Volume Up');
+      // build 396: said once, at the first press: a phone's volume keys do something else in every other app
+      try{if(!localStorage.getItem('mk6volTold')){localStorage.setItem('mk6volTold','1');setTimeout(function(){toast('In this app both volume keys are the emergency stop. The loudness is in Settings: App volume and System volume.',8000)},250)}}catch(_){}}
+    else toast('E-Stop is on. Tap the red '+(document.documentElement.classList.contains('cab-pro')?'button':'banner')+' to release it.')};
   banner.setAttribute('tabindex','0');
   banner.addEventListener('click',function(){if(S.estop){setEstop(false);feedback('ok')}});
   banner.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&S.estop){e.preventDefault();setEstop(false)}});
@@ -1099,7 +1104,7 @@
   function paintSeqInfo(){
     var sq=seqCur();
     if(!sq){seqInfo.textContent='No program yet.';return}
-    seqInfo.textContent='Repeat and loop are now blocks in the program.';
+    seqInfo.textContent='To do steps more than once, put them in a repeat block.';
   }
   var recQBtns=[];
   function runRecBtn(r){
@@ -1384,9 +1389,9 @@
   function undoHide(){clearTimeout(UNDO.tm);clearInterval(UNDO.iv);UNDO.fn=null;if(UNDO.el) UNDO.el.hidden=true}
   window.mk6Undo=function(){return UNDO.el&&!UNDO.el.hidden?UNDO.el.querySelector('.um').textContent:''};
   window.mk6UndoBar=function(){return UNDO.el?UNDO.el.getAttribute('data-f')||'':''};
-  function toast(msg,ms,undo,act){
+  function toast(msg,ms,undo,act,ok){
     if(!toastEl) return;
-    if(typeof undo==='function'){toastEl.innerHTML=(act?'<span class="t-ok t-warn" aria-hidden="true">!</span>':'<span class="t-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>')+'<span class="t-tx"></span><button type="button" class="t-undo"></button>';toastEl.querySelector('.t-undo').textContent=act||'UNDO';
+    if(typeof undo==='function'){toastEl.innerHTML=(act&&!ok?'<span class="t-ok t-warn" aria-hidden="true">!</span>':'<span class="t-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>')+'<span class="t-tx"></span><button type="button" class="t-undo"></button>';toastEl.querySelector('.t-undo').textContent=act||'UNDO';
       toastEl.querySelector('.t-tx').textContent=msg;toastEl.classList.add('t-has');
       toastEl.querySelector('.t-undo').addEventListener('click',function(e){e.stopPropagation();clearTimeout(toastTimer);toastEl.hidden=true;try{undo()}catch(x){try{mk6Err('Undo',x)}catch(_){}}});
       ms=ms||6000}

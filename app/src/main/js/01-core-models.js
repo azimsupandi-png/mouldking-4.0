@@ -1033,6 +1033,7 @@ try{
     if(Array.isArray(c.p2)) d.p2=c.p2.filter(function(k){return typeof k==='string'&&/^[a-z]{1,3}:[\d.]{1,40}$/.test(k)}).slice(0,24); // build 384: what a second phone drives
     var st0=(c.st&&typeof c.st==='object')?c.st:{};d.st={ms:Math.max(0,Math.min(36e8*1e3,+st0.ms||0)),last:Math.max(0,+st0.last||0)};
     // build 257: channels where a winch and a swing share on purpose (Keep on the board's note)
+    if(c.pfno) d.pfno=1; // wiring: "No" to filling in the parts stays a no for this model
     d.shOk=Array.isArray(c.shOk)?c.shOk.filter(function(v){return typeof v==='number'&&v>=0&&v<48&&Math.floor(v)===v}).slice(0,48):[];
     d.photo=(typeof c.photo==='string'&&c.photo.length<640000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c.photo))?c.photo:'';
     // steering eases at speed: steering channel output shrinks as the throttle channel output grows
@@ -1293,12 +1294,17 @@ try{
   function sendHall(){sendHallCfg();
     try{if(NB&&NB.hubId) NB.hubId(C.hubId==='ae18'?'ae18':'7ba7')}catch(_){}}
   function hubsReady(){var bad=linkSlots().filter(function(s){return isHall(s)&&!hubAddr(s)});
-    if(bad.length){toast('Hub '+(bad[0]+1)+' needs its Bluetooth address. Open Settings, tap Find hub and choose it.',6000);return false}return true}
+    if(bad.length){hubFindAsk(bad[0]);return false}return true}
+  // build 396: a LEGO, Mi or H hub that was never found: the sheet that finds it opens right there (it used to send people to Settings, where no such button is)
+  function hubFindAsk(s){if(window.mk6HubSheet) window.mk6HubSheet(s);toast('Hub '+(s+1)+' is not found yet. Switch it on and tap Find hubs.',5000)}
   function activeSlots(){var o=[];for(var s=0;s<HMAX;s++) if(slotOn(s)) o.push(s);return o}
   // build 357: hubs left out with "Drive without Hub n" (S.skip) are not in the link, so everything the link numbers (frames, hub answers) goes by this list
   function hubSkip(s){return !!(S.skip&&S.skip[s])}
   function linkSlots(){return activeSlots().filter(function(s){return !hubSkip(s)})}
   // is hub q on the air (d = the link's stats, in link order)
+  // build 396: an MK 6.0, 4.0 or 5.0 hub only listens. The app knows that it sends, never that the hub hears it, so it does not say "Hub active" for them
+  function hubOneWay(){var l=linkSlots();return l.length>0&&l.every(function(s){return !isHall(s)})}
+  function hubOnTx(short){return hubOneWay()?'Sending':short?'Active':'Hub active'}
   function hubAlive(d,q){var h=linkSlots().indexOf(q);return h>=0&&(!d||!d.alive||d.alive[h]!==0)}
   function activeIdx(){var o=[];for(var i=0;i<NMAX;i++) if(isActive(i)) o.push(i);return o}
   // channel tag: A–F with one hub; A1, B1 … A2 … with two or three (the number is the hub's module number M1–M3,

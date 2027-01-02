@@ -641,7 +641,7 @@
       var w=document.createElement('div');w.className='qs-hubs';
       sl.forEach(function(s,k){var st=!S.connected?'off':hubAlive(d,s)?'on':'lost',r=document.createElement('div');r.className='qs-hub qs-'+st;
         r.innerHTML='<i></i><b></b><span></span>';var ty=(C.hubT&&RING_TAG[C.hubT[s]])||'6.0';r.querySelector('i').textContent=ty; // build 328: Mi, C1, LEGO and H hubs by their own tag (Azim's photo: three Mi hubs said 6.0)
-        r.querySelector('b').textContent='Hub '+(s+1);r.querySelector('span').textContent=st==='on'?'Active':st==='lost'?'Not found':'Off';w.appendChild(r)});
+        r.querySelector('b').textContent='Hub '+(s+1);r.querySelector('span').textContent=st==='on'?(isHall(s)?'Active':'Sending'):st==='lost'?'Not found':'Off';w.appendChild(r)});
       ov.querySelector('.qs-in').insertBefore(w,g)})();
     tile('bt','Bluetooth',S.bt!==false,function(){$('#btBtn').click()});
     tile('cap','Practice',!!store.prefs.practice,function(){v2Practice(!store.prefs.practice)});
@@ -655,6 +655,7 @@
     ov.addEventListener('pointerup',function(e){if(sy&&e.clientY-sy<-30) v2QuickClose();sy=0});
     document.body.appendChild(ov);v2QS=ov;requestAnimationFrame(function(){ov.classList.add('open')});feedback('ok');
   }
+  window.mk6Quick=v2QuickOpen;
   function v2QuickClose(){if(!v2QS) return;var o=v2QS;v2QS=null;o.classList.remove('open');setTimeout(function(){o.remove()},180)}
   (function(){
     var pl=$('#v2Pill');if(!pl) return;var y0=0,t=0,fired=false;
@@ -710,8 +711,10 @@
       hole.hidden=false;hole.style.left=(r.left-pad)+'px';hole.style.top=(r.top-pad)+'px';hole.style.width=(r.width+pad*2)+'px';hole.style.height=(r.height+pad*2)+'px';
       hole.style.borderRadius=Math.min(28,Math.max(r.width,r.height)/2+pad)+'px';
       hand.hidden=false;hand.style.left=(r.left+r.width*0.6)+'px';hand.style.top=(r.top+r.height*0.55)+'px';
-      var below=r.top+r.height/2<innerHeight/2;
-      card.style.top=below?Math.min(innerHeight-card.offsetHeight-12,r.bottom+18)+'px':'auto';card.style.bottom=below?'auto':Math.max(12,innerHeight-r.top+18)+'px';
+      // build 396: the card goes where there is room, and always lies whole on the screen. A target taller than the room (the model on Home) used to push it
+      // off the top edge, with Skip and Next out of reach (since 270)
+      var ch=card.offsetHeight,up=r.top-18-ch,dn=r.bottom+18,mx=Math.max(12,innerHeight-ch-12),y=r.top+r.height/2<innerHeight/2?(dn<=mx?dn:up>=12?up:mx):(up>=12?up:dn<=mx?dn:r.top>innerHeight-r.bottom?12:mx);
+      card.style.bottom='auto';card.style.top=Math.max(12,Math.min(mx,y))+'px';
     }else{hole.hidden=true;hand.hidden=true;card.style.top='';card.style.bottom=''}
   }
   window.addEventListener('resize',function(){if(v2Co.el) v2CoPlace()});
@@ -1354,6 +1357,8 @@
       var g=document.createElement('dl');rows.forEach(function(r){var dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r[0];dd.textContent=r[1];g.appendChild(dt);g.appendChild(dd)});d.appendChild(g);
       if(fx){var gd=g.querySelectorAll('dd');upd.push(wiFix(d,v,gd[1],gd[2]))}
     });
+    // build 396: the widget's settings from right here, also while the hub is on (it took stopping the hub, Edit, and five taps more)
+    if(typeof wsHas==='function'&&wsHas(it)&&!kidOn()){var sg=b7Btn('wi-set',icoSvg('p3gear')+'<span>Settings</span>',function(){wInfoClose();feedback('tap');wsEdit(it)});d.querySelector('.wi-k').after(sg)}
     d.querySelector('.wi-h button').addEventListener('click',wInfoClose);
     document.body.appendChild(d);WI.el=d;
     var r=head.getBoundingClientRect(),w=Math.min(280,innerWidth-24),x=Math.max(12,Math.min(innerWidth-w-12,r.left)),y=r.bottom+6;
