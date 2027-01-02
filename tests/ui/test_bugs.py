@@ -2604,7 +2604,7 @@ async def t_reach_edit(b):
     t = await pg.evaluate("document.getElementById('wallFit').textContent"); ok = await press397(pg, finger, '#wallFit'); z = await pg.evaluate("document.getElementById('wallFit').textContent"); ok2 = await press397(pg, finger, '#wallClr'); r = await pg.evaluate("document.getElementById('wallFit').disabled"); check('397 sideways: the picture behind is stretched, filled and taken away', ok and t != z and ok2 and r, [u, ok, t, z, ok2, r]); check('397 wallpaper: no page errors', not pg.errors, pg.errors[:3]); await ctx.close()
 
 
-SAY397 = "window.__said=[];new MutationObserver(()=>{var t=document.getElementById('toast');if(t&&t.textContent&&__said[__said.length-1]!==t.textContent)__said.push(t.textContent)}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true})"
+SAY397 = "window.__said=[(document.getElementById('toast')||{}).textContent||''];new MutationObserver(()=>{var t=document.getElementById('toast');if(t&&t.textContent&&__said[__said.length-1]!==t.textContent)__said.push(t.textContent)}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true})"
 
 
 async def t_reach_messages(b):
