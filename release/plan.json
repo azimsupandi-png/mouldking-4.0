@@ -1,272 +1,57 @@
 {
- "build": 397,
+ "build": 398,
  "items": [
   {
-   "news": "The guided tour: every card lies whole on the s",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-tour"
+   "news": "Pro yellow and Dark carbon: the excavator on the s",
+   "yes": "Jan 2, with three pictures: \"Buat animasi 3d menggunakan model ini untuk build 398\"; \"Animasi 397 sudah cukup smooth, hanya buat model 3d yg baru, paling hampir dengan excavator sebenar\"; \"Baiki semua tetapi saya mahu ia kelihatan baru\"; then \"Tebalkan sedikit garisan hitam seperti dalam gambar asal\", \"Semak semula kecacatan model 3d, beri saya final product\" and \"Betulkan Dan terus publish\" \"398\""
   },
   {
-   "news": "Connect with a LEGO, Mi, H4.0 or H6.0 hu",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-connect"
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-sending"
-  },
-  {
-   "news": "Home says how much power the motors real",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-power"
-  },
-  {
-   "news": "A tap on the hub button at the top shows",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-pill"
-  },
-  {
-   "news": "Hold the name of a joystick and tap Sett",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-settings"
-  },
-  {
-   "news": "Edit board, upright: Done is in the top bar, and th",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-edit"
-  },
-  {
-   "news": "Hub wiring: the app offers to fill in the ",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-wiring"
-  },
-  {
-   "news": "When the link to a hub is lost, the card",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-lost"
-  },
-  {
-   "news": "Bluetooth permission refused: a button opens the settings of",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-permission"
-  },
-  {
-   "news": "A recording that stops on Drive says tha",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-record"
-  },
-  {
-   "news": "The first time a volume key is pressed, ",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-volume"
-  },
-  {
-   "news": "New model: Pro yellow and Dark carbon exc",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-new"
-  },
-  {
-   "news": "Programs and the settings no longer comp",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "bug": "397-words"
-  },
-  {
-   "news": "E-Stop can no longer be set off by the tap that pick",
-   "yes": "Jan 2, \"Ya, guna semua\" to: use sketches 1 to 6, and fix in 397 too the six faults found beside the sixteen",
-   "bug": "397-more"
-  },
-  {
-   "news": "Adding or changing a hub while the link is on says t",
-   "yes": "Jan 2, \"Ya, guna semua\" to: use sketches 1 to 6, and fix in 397 too the six faults found beside the sixteen",
-   "bug": "397-hubs"
-  },
-  {
-   "news": "Second phone, upright: the button I have a code is b",
-   "yes": "Jan 2, \"Perbetulkan cara ujian supaya tidak ada lagi bahagian yg tertinggal\": found by the new tests",
-   "bug": "397-code"
-  },
-  {
-   "news": "Voice: say record when it can't record just then, ",
-   "yes": "Jan 2, \"Perbetulkan cara ujian supaya tidak ada lagi bahagian yg tertinggal\": found by the new tests",
-   "bug": "397-voice"
+   "news": "MK6 stands on the boom, the sides and the back of ",
+   "yes": "Jan 2: \"Tukar [nama pembuat] kepada MK6. Kurangkan kilauan cahaya. Buat skala model berpandukan drawing yang saya beri\"; \"Betulkan Dan terus publish\" \"398\""
   }
  ],
  "looks": [
   {
-   "news": "The guided tour: every card lies whole on the s",
-   "why": "Only the build number on Settings > Help & about, 395 now 397; a larger difference still counts",
+   "news": "Pro yellow and Dark carbon: the excavator on the s",
+   "why": "The new excavator on the screen of Pro yellow; nothing else on the board changed",
+   "match": "^LOOK \\| cab( locked(, E-Stop on)?| open again)? \\| "
+  },
+  {
+   "news": "MK6 stands on the boom, the sides and the back of ",
+   "why": "The small pictures of the two boards under New model",
+   "match": "^LOOK \\| (tpl\\b|[^|]*> (#tabPlus|button\\.v2-mcard\\[New model))[^|]*\\| \\d{3,5} px"
+  },
+  {
+   "news": "MK6 stands on the boom, the sides and the back of ",
+   "why": "The picture of the board in the question that Board look asks",
+   "match": "^LOOK \\| medit > button\\.btn\\[(Pro yellow|Dark carbon)\\][^|]*\\| "
+  },
+  {
+   "news": "Pro yellow and Dark carbon: the excavator on the s",
+   "why": "Only the build number on Settings > Help & about, 397 now 398; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
-  },
-  {
-   "news": "A tap on the hub button at the top shows",
-   "why": "A tap on the status now opens the panel with Disconnect in it; 395 ended the link at once, so the page behind it differs",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| [^|]*#v2Pill\\[[^|]*\\| "
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "Only the bar at the top: Sending and its waves where Active or Hub active and the bars stood",
-   "match": "^LOOK \\| [^|]+\\| \\d+ px differ in \\(\\d+, \\d+, \\d+, [1-5]\\d\\)"
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "The same button at the top, a few px narrower or wider with its new word",
-   "match": "^TAP \\| [^|]+\\| (#v2Pill\\[[^|]*|nothing) now (#v2Pill\\[[^|]*|nothing), \\d+ places at \\(\\d+, [1-4]?\\d\\)"
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "The same button at the top with its new word",
-   "match": "^PARTS \\| [^|]+\\| different buttons: \\[\\[0, '#v2Pill\\[[^\\]]*\\]'\\]\\]"
-  },
-  {
-   "news": "Programs and the settings no longer comp",
-   "why": "The label New is gone from settings that came with builds 294 to 318; the rows stand as high as the others",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| s-(disp|hub|snd)\\b"
-  },
-  {
-   "news": "Home says how much power the motors real",
-   "why": "The third profile is called Sport here too; it was Full",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (s-saf|safety)\\b[^|]*\\| (button\\.lp-c\\[Full|\\d+ px)"
-  },
-  {
-   "news": "Programs and the settings no longer comp",
-   "why": "The line about repeating says what to do, not what it used to be",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (d-seq\\b|drive > #dtSeq\\[)"
-  },
-  {
-   "news": "Hub wiring: the app offers to fill in the ",
-   "why": "The offer to fill in the parts stands above the picture, and everything under it moves down",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (h-wire\\b|[^|]*> #(tsNoPartsGo|wckEdit|nhWire)\\[)"
-  },
-  {
-   "news": "New model: Pro yellow and Dark carbon exc",
-   "why": "Two more ready boards, E-Stop on three boards, and Edit with its bar at the bottom",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (tpl\\b|[^|]*> (#tabPlus|button\\.v2-mcard\\[New model))"
-  },
-  {
-   "news": "Connect with a LEGO, Mi, H4.0 or H6.0 hu",
-   "why": "The sheet that finds hubs: its button is called Find hubs",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| h-hubs > #hubGo\\["
-  },
-  {
-   "news": "Hold the name of a joystick and tap Sett",
-   "why": "The settings of a joystick keep every change at once; Done where Save stood",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| drive > #dtLinks\\[[^|]*Settings of Drive"
-  },
-  {
-   "news": "Home says how much power the motors real",
-   "why": "The line with the real power under the drive modes",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| home\\b[^|#]*\\| "
-  },
-  {
-   "news": "Edit board, upright: Done is in the top bar, and",
-   "why": "Edit with Done in the top bar and the tools at the bottom",
-   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| drive > #bdEdit\\["
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "Hubs & names and Connection log name the state of the hub too: Sending",
-   "match": "^LOOK \\| (h-(hubs|diag)\\b[^|>]*|home > #nhDiag\\[[^|]*)\\| \\d+ px"
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "Help & about: the word at the top and the build number, together",
-   "match": "^LOOK \\| s-abt( unfolded)? \\| ([5-9]|1[0-4])\\d\\d px differ in \\(\\d+, 3,"
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "The word at the top, and three px in the drawing of the Home button that the test browser rounds another way; looked at, enlarged",
-   "match": "^LOOK \\| [^|]+\\| ([89]\\d\\d|1[0-6]\\d\\d) px differ in \\((4[89]|1[1-3]\\d), 3, 266, \\d{2,3}\\)"
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "Sideways the keys beside the status stand up to 7 px further to the left, because the word is shorter than the bars were",
-   "match": "^TAP \\| [^|]+\\| (nothing|#db(Rec|Edit|Blocks|Links)\\[[^|]*) now (nothing|#db(Rec|Edit|Blocks|Links)\\[[^|]*), [2-9] places at \\(\\d+, 10\\)"
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "The word at the top, and a few px in the drawing of the button bar that the test browser rounds another way; looked at, enlarged",
-   "match": "^LOOK \\| [^|]+\\| (\\d{3}|1[0-6]\\d\\d) px differ in \\((115|133), 3, (266|275|312|355), \\d{2,3}\\)"
-  },
-  {
-   "news": "New model: Pro yellow and Dark carbon exc",
-   "why": "All links > Add a widget opens Edit, with its bar at the bottom",
-   "match": "^(LOOK|SCROLL) \\| drive > #dtLinks\\[[^|]*Add a widget"
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "The word at the top while the D-pad is pressed",
-   "match": "^LOOK \\| (drive|m-tilt) > button\\.dpb\\[[^|]*\\| 1\\d\\d\\d px differ in \\(54, 3, 302, 299\\)"
-  },
-  {
-   "news": "E-Stop can no longer be set off by the tap that pick",
-   "why": "A narrow phone held sideways: the list of outputs is as high as the screen and scrolls, where it went past the bottom",
-   "match": "^(LOOK|TAP|SCROLL) \\| (drive|m-tilt) > i\\.bdw-chip\\[Change channel\\]"
-  },
-  {
-   "news": "Adding or changing a hub while the link is on says t",
-   "why": "The name of a Mi or LEGO hub takes a second line on a narrow screen, where it ended in dots; what lies under it moves down a little",
-   "match": "^(LOOK|TAP|SCROLL) \\| (h-hubs\\b|(h-help|home) > (button\\.btn\\[(Hub numbers|Find hub)\\]|#nhHubs\\[))"
-  },
-  {
-   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
-   "why": "The phone sideways, the row that More opens: the word Sending is a little shorter, so the whole row stands a few px to the left",
-   "match": "^(TAP|LOOK) \\| (drive|home|m-[a-z]+) > #dbMore\\[More\\]"
-  },
-  {
-   "news": "Adding or changing a hub while the link is on says t",
-   "why": "The card of a LEGO hub on a narrow phone: the words Voltage, Current and Run time stand whole, where they ended in dots; looked at, enlarged",
-   "match": "^LOOK \\| [^|]+ \\| \\d{3,4} px differ in \\(50, (277|561), 269, (285|569|645)\\)"
-  },
-  {
-   "news": "Adding or changing a hub while the link is on says t",
-   "why": "Model settings: the small words under Channels & motors stand whole, where they ended in dots",
-   "match": "^LOOK \\| (medit\\b[^|]*|m-ch > #subBack\\[Back\\]) \\| [1-4]?\\d\\d px differ in \\((3\\d|49|1[4-9]\\d), \\d+, (2[5-9]\\d|3[2-5]\\d), \\d+\\)"
   }
  ],
  "retired": [
   {
-   "match": "^test (t_b363_bar|t_b363_bar2|t_b357_lists|t_led|t_ped|t_b249)$",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "why": "Edit upright: Undo, Redo, Earlier boards and the tools of the picked widget are in the bar at the bottom; the tests ask for them there"
+   "match": "^test (t_b389_logo)$",
+   "yes": "Jan 2: \"Tukar [nama pembuat] kepada MK6. Kurangkan kilauan cahaya. Buat skala model berpandukan drawing yang saya beri\"; \"Betulkan Dan terus publish\" \"398\"",
+   "why": "The logo test asked for the large plates of 388, and for no black letters on boom and door. The owner asked for MK6 where his drawing has the name of the maker: on the boom, and smaller on the left door and the back"
   },
   {
-   "match": "^test (t_b274_lego|t_stack|t_wire|t_buggy|t_wire2|t_b268_oc)$",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "why": "Hub wiring: a part is picked from pictures, no longer by stepping through all of them; the tests pick it there"
+   "match": "^test (t_b385_link|t_b386_exc)$",
+   "yes": "Jan 2, with three pictures: \"Buat animasi 3d menggunakan model ini untuk build 398\"; \"Animasi 397 sudah cukup smooth, hanya buat model 3d yg baru, paling hampir dengan excavator sebenar\"; \"Baiki semua tetapi saya mahu ia kelihatan baru\"; then \"Tebalkan sedikit garisan hitam seperti dalam gambar asal\", \"Semak semula kecacatan model 3d, beri saya final product\" and \"Betulkan Dan terus publish\" \"398\"",
+   "why": "These hold the pins of the old machine as numbers. The new one has the proportions of the drawing, so the tests now ask the model itself where its pins are; what they demand is the same"
   },
   {
-   "match": "^test (t_b257_winch_kmh|t_b251cam|t_b203|t_swipegrp|t_twelve|t_wup|t_b374_camera_set|t_bug384_car)$",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "why": "The settings of a widget keep every change at once; the button is called Done where it was Save"
-  },
-  {
-   "match": "^test (t_otherphone|t_s1_lock|t_hub_paths|t_b386_words)$",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "why": "A Mould King hub never answers the app: the word is Sending where it was Hub active or Connected"
-  },
-  {
-   "match": "^test (t_b383_boards|t_newdash|t_stage4|t_bug384_start)$",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "why": "New model has two more ready boards (Pro yellow and Dark carbon excavator), and the button that finds hubs is called Find hubs"
-  },
-  {
-   "match": "^test (t_b357_title)$",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "why": "The card of a joystick or slider now starts with Settings; the test asks for Reverse by its own button"
-  },
-  {
-   "match": "^test (t_b221|t_b376_pick)$",
-   "yes": "Jan 2, on the review of 394 (8 main and 8 small problems): \"Selesaikan 8 masalah utama & 8 masalah kecil dalam build 396\"",
-   "why": "The third power profile is called Sport everywhere, and the ready Excavator board has an E-Stop; the tests expect both"
-  },
-  {
-   "match": "test t_b318_uni$",
-   "why": "The words Add a second motor ended in dots in Joystick settings; they are 2nd motor now, and the test reads the new words",
-   "yes": "Jan 2, \"Ya, guna semua\" to: fix in 397 too the six faults found beside the sixteen (words that are cut)"
+   "match": "^test (t_b388_loose)$",
+   "yes": "Jan 2, with three pictures: \"Buat animasi 3d menggunakan model ini untuk build 398\"; \"Animasi 397 sudah cukup smooth, hanya buat model 3d yg baru, paling hampir dengan excavator sebenar\"; \"Baiki semua tetapi saya mahu ia kelihatan baru\"; then \"Tebalkan sedikit garisan hitam seperti dalam gambar asal\", \"Semak semula kecacatan model 3d, beri saya final product\" and \"Betulkan Dan terus publish\" \"398\"",
+   "why": "The new machine has an idler wheel as a part of its own; the test measures it too, and demands the same"
   }
  ],
  "not_checked": [
+  "Jengkaut 3D baharu pada telefon sebenar: kelancaran, haba dan bateri. Komputer ujian tiada cip grafik; model baharu lebih ringan daripada model 397 pada komputer",
+  "Garisan hitam jengkaut semasa bergerak pada skrin OPPO dan Redmi: sama ada ia berkelip",
   "Gambar kamera sehingga ke bingkai pada OPPO dan Redmi sebenar",
   "Rasa kereta dengan motor sebenar: berapa lama model memecut dan berhenti",
   "Tukar gear sendiri dengan motor sebenar",
@@ -278,9 +63,7 @@
   "Imbas kod dengan kamera telefon",
   "Penghala yang menghalang telefon bercakap sesama sendiri",
   "Panel lut sinar di atas gambar kamera sebenar di luar rumah",
-  "Jengkaut 3D pada telefon sebenar: kelancaran, haba dan bateri. Komputer ujian tiada cip grafik",
   "Arah dan laju jengkaut 3D berbanding model sebenar",
-  "Pro yellow pada telefon sebenar: kelancaran jengkaut yang lebih terperinci, haba dan bateri",
   "Kelancaran joystick 3D Pro yellow pada telefon sebenar",
   "Pusingan track jengkaut berbanding arah model sebenar, dengan motor sebenar",
   "Kelancaran slider, anak panah dan animasi butang Pro yellow pada telefon sebenar",
@@ -300,8 +83,8 @@
   "Butang \"Open app settings\" pada telefon sebenar",
   "Yang penjelajah tidak boleh nilai: sama ada sesuatu cantik, jelas atau betul",
   "Kelancaran leret dan gambar yang tersekat pada telefon sebenar, seperti bingkai kad My models dalam 395: semakan komputer tidak menangkapnya",
-  "Dilihat, tidak dibaiki dalam 397: tetapan Joystick settings untuk Double joystick masih kotak lama, tidak seperti joystick biasa",
-  "Dilihat, tidak dibaiki dalam 397: bar atas semasa Edit pada telefon melintang; Exit boleh terpotong di hujung kanan bila tulisan lebih lebar",
+  "Dilihat, tidak dibaiki dalam 397 dan 398: tetapan Joystick settings untuk Double joystick masih kotak lama, tidak seperti joystick biasa",
+  "Dilihat, tidak dibaiki dalam 397 dan 398: bar atas semasa Edit pada telefon melintang; Exit boleh terpotong di hujung kanan bila tulisan lebih lebar",
   "Menaip kod telefon kedua dengan dua telefon sebenar"
  ]
 }

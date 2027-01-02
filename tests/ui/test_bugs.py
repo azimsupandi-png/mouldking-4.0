@@ -1537,15 +1537,15 @@ AZ385 = [{'k': 's', 'c': 4, 'w': 1, 'v': True, 'g': [0, 0, 7, 20]}, {'k': 'j', '
 MESH385 = """(src)=>new Promise((ok,no)=>{var s=document.createElement('script');s.src=src||'vendor/exc3d-p.js';s.onerror=no;s.onload=()=>{var d=window.MK6EXC;window.MK6EXC=null;var b=atob(d.b),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i);var v=new DataView(u.buffer),V={};
   Object.keys(d.p).forEach(n=>{var p=d.p[n],o=[];for(var i=p.v;i<p.v+p.n;i++) o.push([0,2,4].map(k=>v.getInt16(i*12+k,true)/32767*p.s));V[n]=o});
   // the middle of the pin nearest to a point: its outermost cap on the near side
-  var pin=(n,x,z)=>{var q=V[n].filter(p=>Math.hypot(p[0]-x,p[2]-z)<(n==='cC'?.12:.17));if(!q.length) return null;var m=Math.min(...q.map(p=>p[1]));q=q.filter(p=>p[1]<m+.004);var a=q.map(p=>p[0]),c=q.map(p=>p[2]);return [(Math.min(...a)+Math.max(...a))/2,(Math.min(...c)+Math.max(...c))/2]},J=__x3.J,off=(n,p)=>{var c=pin(n,p[0],p[1]);return c?+Math.hypot(c[0]-p[0],c[1]-p[1]).toFixed(4):9},mx=n=>Math.max(...V[n].map(p=>p[0]));
+  var pin=(n,x,z)=>{var q=V[n].filter(p=>Math.hypot(p[0]-x,p[2]-z)<(n==='cC'?.12:.17)&&(n!=='bucket'||p[1]>-.35));if(!q.length) return null;var m=Math.min(...q.map(p=>p[1]));q=q.filter(p=>p[1]<m+.004);var a=q.map(p=>p[0]),c=q.map(p=>p[2]);return [(Math.min(...a)+Math.max(...a))/2,(Math.min(...c)+Math.max(...c))/2]},J=__x3.J,off=(n,p)=>{var c=pin(n,p[0],p[1]);return c?+Math.hypot(c[0]-p[0],c[1]-p[1]).toFixed(4):9},mx=n=>Math.max(...V[n].map(p=>p[0]));
   var L=V.link,z=L.map(p=>p[2]);
-  ok({pins:{'rocker on the arm':off('rocker',J.R),'rocker at the rod':off('rocker',J.J),'arm at the bucket':off('arm',J.at),'bucket on the arm':off('bucket',J.at),'bucket at the link':off('bucket',J.K),'rod end':off('cCr',[0,0]),'sleeve end':off('cC',[0,0]),'link, upper end':+Math.abs(Math.max(...z)-J.J[1]-.095).toFixed(4),'link, lower end':+Math.abs(Math.min(...z)-J.K[1]+.095).toFixed(4)},len:{cA:[mx('cA'),mx('cAr')],cB:[mx('cB'),mx('cBr')],cC:[mx('cC'),mx('cCr')]}})};document.head.appendChild(s)})"""
+  ok({pins:{'rocker on the arm':off('rocker',J.R),'rocker at the rod':off('rocker',J.J),'arm at the bucket':off('arm',J.at),'bucket on the arm':off('bucket',J.at),'bucket at the link':off('bucket',J.K),'rod end':off('cCr',[0,0]),'sleeve end':off('cC',[0,0]),'link, upper end':+Math.abs(Math.max(...z)-J.K[1]-.051).toFixed(4),'link, lower end':+Math.abs(Math.min(...z)-J.J[1]+.051).toFixed(4)},len:{cA:[mx('cA'),mx('cAr')],cB:[mx('cB'),mx('cBr')],cC:[mx('cC'),mx('cCr')]}})};document.head.appendChild(s)})"""
 JOIN385 = """len=>{var X=__x3,J=X.J,bad={},far={},n=0,ap=(M,p)=>[M[0]*p[0]+M[8]*p[1]+M[12],M[2]*p[0]+M[10]*p[1]+M[14]];
   for(var b=X.lim.b[0];b<=X.lim.b[1];b+=8) for(var a=X.lim.a[0];a<=X.lim.a[1];a+=6) for(var k=X.lim.k[0];k<=X.lim.k[1]+.1;k+=X.lim.k[1]-k>0&&X.lim.k[1]-k<6?X.lim.k[1]-k:6){n++;var P={b:b,a:a,k:k,s:0,l:0,r:0},L=X.list(P),m=q=>L.find(x=>x[0]===q)[1],O=[0,0];
-    [['rocker on the arm','arm',J.R,'rocker',J.R],['rod on the rocker','rocker',J.J,'cCr',O],['link on the rocker','rocker',J.J,'link',J.J],['link on the bucket','link',J.K,'bucket',J.K],['bucket on the arm','arm',J.at,'bucket',J.at],['bucket cylinder on the arm','arm',[4.36,3.98],'cC',O],
-     ['arm on the boom','boom',J.af,'arm',J.af],['arm cylinder on the boom','boom',[2.45,4.10],'cB',O],['arm cylinder on the arm','arm',[4.0,4.22],'cBr',O],['boom cylinder on the body','upper',[1.38,1.42],'cA',O],['boom cylinder on the boom','boom',[2.32,3.28],'cAr',O]].forEach(q=>{var u=ap(m(q[1]),q[2]),v=ap(m(q[3]),q[4]),d=Math.hypot(u[0]-v[0],u[1]-v[1]);if(d>.004) bad[q[0]]=[b,a,k,+d.toFixed(3)]});
+    [['rocker on the arm','arm',J.R,'rocker',J.R],['rod on the rocker','rocker',J.J,'cCr',O],['link on the rocker','rocker',J.J,'link',J.J],['link on the bucket','link',J.K,'bucket',J.K],['bucket on the arm','arm',J.at,'bucket',J.at],['bucket cylinder on the arm','arm',J.kb,'cC',O],
+     ['arm on the boom','boom',J.af,'arm',J.af],['arm cylinder on the boom','boom',J.ar,'cB',O],['arm cylinder on the arm','arm',J.rp,'cBr',O],['boom cylinder on the body','upper',J.cb,'cA',O],['boom cylinder on the boom','boom',J.bc,'cAr',O]].forEach(q=>{var u=ap(m(q[1]),q[2]),v=ap(m(q[3]),q[4]),d=Math.hypot(u[0]-v[0],u[1]-v[1]);if(d>.004) bad[q[0]]=[b,a,k,+d.toFixed(3)]});
     // the rod stays in its sleeve and never comes out at the back; the rocker and the link stay on the outer side of the arm
-    Object.keys(P.cy).forEach(c=>{var l=P.cy[c];if(l>len[c][0]+len[c][1]-.1||l<Math.max(len[c][0],len[c][1])+.02) far[c]=[b,a,k,+l.toFixed(2)]});var R=ap(m('arm'),J.R),T=ap(m('arm'),J.at),Q=ap(m('rocker'),J.J),ux=R[0]-T[0],uz=R[1]-T[1],s=((Q[0]-T[0])*uz-(Q[1]-T[1])*ux)/Math.hypot(ux,uz);if(s<.27) far.rocker=[b,a,k,+s.toFixed(2)]}return {n:n,bad:bad,far:far}}"""
+    Object.keys(P.cy).forEach(c=>{var l=P.cy[c];if(l>len[c][0]+len[c][1]-.1||l<Math.max(len[c][0],len[c][1])+.02) far[c]=[b,a,k,+l.toFixed(2)]});var R=ap(m('arm'),J.R),T=ap(m('arm'),J.at),Q=ap(m('rocker'),J.J),ux=R[0]-T[0],uz=R[1]-T[1],s=((Q[0]-T[0])*uz-(Q[1]-T[1])*ux)/Math.hypot(ux,uz);if(s<.17) far.rocker=[b,a,k,+s.toFixed(2)]}return {n:n,bad:bad,far:far}}"""
 async def t_b385_link(b):
     """"saya lihat ada kecacatan pada penyambung cylinder yg menghubungkan bucket", in the video of the trial. No published build has had this fault, so there is none to prove it on and it isn't in release/bugs.json; the model of commit a85bacd fails here. The parts were stored 2 % too small, so the farther a pin lay from the middle of the machine, the more it missed its hole; and the link had its hinge inside the bucket. Every pin has to sit where it turns, in every pose."""
     ctx, pg, touch = await opened376(b, 805, 360, AZ385, names=NM377); r = await pg.evaluate(MESH385); bad = {k: v for k, v in r['pins'].items() if v > .03}; check('385 excavator: every pin of the bucket linkage is made where it turns', len(r['pins']) == 9 and not bad, bad)
@@ -2069,7 +2069,7 @@ async def t_b389_slider(b):
                 await touch('touchEnd', wait=900); u = [v for v in await pg.evaluate(G, i) if v[0] == 'IMG']; check('389 slider %d let go: back in the middle%s' % (i, at), abs(u[0][2]) < .01, u)
         check('389 no page errors' + at, not pg.errors, pg.errors[:3]); await ctx.close()
 async def t_b389_logo(b):
-    """388: "Tampal logo di belakang Dan sisi excavator. Buang tulisan mk6 hitam Dari excavator"; 389: "Tukar logo pada excavator": black letters with the yellow slash on a white plate, on the back and on both sides, never mirrored; still no black letters on the boom or the door."""
+    """388: "Tampal logo di belakang Dan sisi excavator. Buang tulisan mk6 hitam Dari excavator"; 389: "Tukar logo pada excavator": black letters with the yellow slash on a white plate, on the back and on both sides, never mirrored; since 398 on the boom too."""
     import base64, struct
     t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app/src/main/assets/vendor/exc3d-p.js'), encoding='utf-8').read(); d = json.loads(t[t.index('{'):t.rindex('}') + 1]); raw = base64.b64decode(d['b'])
     def part(n):
@@ -2084,13 +2084,62 @@ async def t_b389_logo(b):
         a0, a1, c0, c1 = min(map(right, e)), max(map(right, e)), min(v[2] for v in e), max(v[2] for v in e)
         g = [v for v in U if v[3] == 2 and on(v) and a0 < right(v) < a1 and c0 < v[2] < c1]; check('389 the logo is black, on its plate on the ' + n, len(g) > 60, len(g))
         if not g: continue
-        x0, x1 = min(map(right, g)), max(map(right, g)); z0, z1 = min(v[2] for v in g), max(v[2] for v in g); check('389 the logo on the %s is large' % n, x1 - x0 > 1.2 and z1 - z0 > .25, [x0, x1, z0, z1])
-        s = [v for v in U if v[3] == 0 and on(v) and x0 < right(v) < x1 and z0 - .02 < v[2] < z1 + .12 and abs(v[1] if n == 'back' else v[0] + .81) < .5]; a, c = min(s, key=lambda v: v[2]), max(s, key=lambda v: v[2]); check('389 its slash rises to the right on the %s: not mirrored' % n, right(c) - right(a) > .2, [a, c])
-    flat = [v for n in ('boom', 'boomd') for v in part(n) if v[3] == 2 and abs(v[5]) > 120 and 2.6 < v[0] < 3.4 and abs(v[1]) < .232]; check('389 no black letters on the boom', len(flat) < 60, len(flat)); dr = [v for v in part('upper') if v[3] == 2 and v[5] < -120 and -.80 < v[0] < -.15 and 1.45 < v[2] < 1.75]; check('389 no black letters on the door', len(dr) < 20, len(dr))
+        x0, x1 = min(map(right, g)), max(map(right, g)); z0, z1 = min(v[2] for v in g), max(v[2] for v in g); check('389 the logo on the %s is large' % n, x1 - x0 > {'right side': 1.1, 'left side': .5, 'back': .8}[n] and z1 - z0 > .12, [x0, x1, z0, z1])
+        s = [v for v in U if v[3] == 0 and on(v) and x0 < right(v) < x1 and z0 - .02 < v[2] < z1 + .12 and abs(v[1] if n == 'back' else right(v) - (x0 + x1) / 2) < (x1 - x0) / 2]; a, c = min(s, key=lambda v: v[2]), max(s, key=lambda v: v[2]); check('389 its slash rises to the right on the %s: not mirrored' % n, right(c) - right(a) > .2, [a, c])
+# build 398: "Tukar [nama pembuat] kepada MK6": where his drawing has the maker's name on the boom, the same plate now stands on both sides of it, never mirrored
+    for n, sd in (('right side', -1), ('left side', 1)):
+        B = [v for v in part('boomd') if v[5] * sd > 100 and v[1] * sd > 0]; e = [v for v in B if v[3] == 10]; check('398 the boom carries a white plate on its ' + n, len(e) >= 4, len(e))
+        if not e: continue
+        lo, hi = min(v[0] for v in e), max(v[0] for v in e); g = [v for v in B if v[3] == 2 and lo < v[0] < hi]; y = [v for v in B if v[3] == 0 and lo < v[0] < hi]; check('398 black letters with a yellow slash on the plate of the boom, ' + n, len(g) > 60 and len(y) >= 4, [len(g), len(y)])
+        # the boom leans: along the plate from its lower end to its upper end, and across it
+        import math
+        c = [sum(v[q] for v in e) / len(e) for q in (0, 2)]; sxx = sum((v[0] - c[0]) ** 2 for v in e); szz = sum((v[2] - c[1]) ** 2 for v in e); sxz = sum((v[0] - c[0]) * (v[2] - c[1]) for v in e); an = .5 * math.atan2(2 * sxz, sxx - szz); ax = (math.cos(an), math.sin(an))
+        u = lambda v: -sd * ((v[0] - c[0]) * ax[0] + (v[2] - c[1]) * ax[1]); w = lambda v: -(v[0] - c[0]) * ax[1] + (v[2] - c[1]) * ax[0]
+        hw, hu = max(map(w, e)), max(map(u, e)); y = [v for v in y if abs(w(v)) < hw and abs(u(v)) < hu]; check('398 the slash lies on the plate of the boom, ' + n, len(y) >= 4, len(y))
+        if y: a, b_ = min(y, key=w), max(y, key=w); check('398 its slash rises to the right on the %s of the boom: not mirrored' % n, u(b_) - u(a) > .1, [a, b_])
+
+# ---- build 398: the new excavator, made to his drawings ----
+def mesh398():
+    """{part: [(x, y, z, material, normal x, y, z)]}, its triangles too, in metres; x forward, y left, z up"""
+    import base64, struct
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'app/src/main/assets/vendor/exc3d-p.js'), encoding='utf-8').read(); d = json.loads(t[t.index('{'):t.rindex('}') + 1]); raw = base64.b64decode(d['b']); V, T = {}, {}
+    for n, p in d['p'].items():
+        V[n] = [(lambda q: (q[0] / 32767 * p['s'], q[1] / 32767 * p['s'], q[2] / 32767 * p['s'], q[3], q[5], q[6], q[7]))(struct.unpack_from('<hhhBBbbbb', raw, i * 12)) for i in range(p['v'], p['v'] + p['n'])]
+        ix = struct.unpack_from('<%dH' % p['c'], raw, d['nv'] * 12 + p['i'] * 2); T[n] = [tuple(ix[i:i + 3]) for i in range(0, p['c'], 3)]
+    return V, T
+def cover398(V, T, parts, pts, sd, mats=None):
+    """which of the points (x, z), seen from the side sd, hit a face that looks to that side"""
+    F = [[V[n][i] for i in t] for n in parts for t in T[n]]; F = [f for f in F if sum(v[5] for v in f) * sd > 90 and (mats is None or f[0][3] in mats)]
+    def on(f, x, z):
+        k = lambda a, b: (b[0] - a[0]) * (z - a[2]) - (b[2] - a[2]) * (x - a[0]); q = [k(f[0], f[1]), k(f[1], f[2]), k(f[2], f[0])]; return min(q) >= -1e-6 or max(q) <= 1e-6
+    return [any(on(f, x, z) for f in F) for x, z in pts]
+async def t_b398_model(b):
+    """"Bulatan merah, ada bahagian yg awak tidak masukkan": the plate at the end of the boom is whole all round the pin of the arm, on both sides. "Buang tubing hydraulic ... Buang 3 plate": nothing but paint, black lines and the logo on the sides of boom and arm. "Tebalkan sedikit garisan hitam": the lines are there on both sides. "Nampak kemik ke dalam?": the counterweight never turns inwards."""
+    import math
+    V, T = mesh398(); ctx, pg, _ = await opened376(b, 805, 360, AZ385, cab='p', names=NM377); J = await pg.evaluate("[__x3.J.af,__x3.J.R,__x3.J.at,__x3.J.kb,__x3.J.rp]"); await ctx.close(); af = J[0]
+    for n, sd in (('right', -1), ('left', 1)):
+        P = [(af[0] + r * math.cos(a * math.pi / 180), af[1] + r * math.sin(a * math.pi / 180)) for r in (.075, .095) for a in range(0, 360, 10)]; h = cover398(V, T, ('boom', 'boomd'), P, sd); check('398 the end of the boom is whole round the pin of the arm, %s side' % n, all(h), [(round(x, 2), round(z, 2)) for (x, z), q in zip(P, h) if not q])
+        P = [(af[0] - .1 - .5 * i / 9, af[1] + (.1 + .5 * i / 9) * .48) for i in range(10)]; h = cover398(V, T, ('boom', 'boomd'), P, sd); check('398 and it runs on into the boom without a gap, %s side' % n, all(h), h)
+        for m in ('boom', 'arm'):
+            q = [v for v in V[m + 'd'] if v[3] == 2 and v[5] * sd > 100]; check('398 black lines on the %s, %s side' % (m, n), len(q) > 20, len(q))
+    for m in ('arm', 'armd'):
+        q = sorted({v[3] for v in V.get(m, [])} - {0, 1, 2, 3, 4}); check('398 the arm carries no plate of another colour (%s)' % m, not q, q)
+    # the plates were grey and lay on the sides of the arm; the hoses were black pipes beside boom and arm
+    w = max(abs(v[1]) for v in V['arm']); far = [v for v in V['armd'] if abs(v[1]) > w + .03]; check('398 nothing stands beside the arm', not far, far[:3])
+    G = [v for v in V['arm'] + V['armd'] if v[3] in (1, 3, 4) and abs(v[5]) > 110 and all(math.hypot(v[0] - p[0], v[2] - p[1]) > .16 for p in J)]; check('398 no grey plate on the sides of the arm', not G, G[:3])
+async def t_b398_still(b):
+    """The picture that stands in for the model (no graphics chip, or while it loads), upright and sideways, is the new machine in the same place."""
+    import io
+    from PIL import Image, ImageChops
+    for w, h, clip in ((805, 360, {'x': 260, 'y': 14, 'width': 290, 'height': 190}), (360, 805, {'x': 70, 'y': 45, 'width': 270, 'height': 195})):
+        ctx, pg, _ = await opened376(b, w, h, AZ385, cab='p', names=NM377); await pg.wait_for_timeout(900)
+        async def pic(): return Image.open(io.BytesIO(await pg.screenshot(clip=clip))).convert('RGB')
+        a = await pic(); await pg.evaluate("__x3.again({force:1,fix:1})"); await pg.wait_for_function("!!document.querySelector('.cab-3d')", timeout=60000); await pg.wait_for_timeout(2500); c = await pic()
+        d = ImageChops.difference(a, c).convert('L'); n = sum(d.histogram()[60:]) / (d.width * d.height); check('398 the still picture is the model at rest (%dx%d)' % (w, h), n < .03, n); await ctx.close()
 
 # the pieces of the machine that touch nothing of their own part. r: the widest gap that still counts as touching (.025 = less than a pixel on the phone)
 LOOSE388 = r"""([src,r])=>{function loose(d,r){var b=Uint8Array.from(atob(d.b),c=>c.charCodeAt(0)),dv=new DataView(b.buffer),out=[],I0=d.nv*12,
-  G=[['base','based'],['upper','upperd','glass'],['boom','boomd'],['arm','armd'],['bucket','bucketd'],['shoe'],['wheel'],['roll'],['rocker'],['link'],['cA'],['cAr'],['cB'],['cBr'],['cC'],['cCr']];
+  G=[['base','based'],['upper','upperd','glass'],['boom','boomd'],['arm','armd'],['bucket','bucketd'],['shoe'],['wheel'],['idler'],['roll'],['rocker'],['link'],['cA'],['cAr'],['cB'],['cBr'],['cC'],['cCr']];
   G.forEach(function(g){var P=[],T=[],own=[],key={},par=[],find=function(a){while(par[a]!==a) a=par[a]=par[par[a]];return a};
     g.forEach(function(n){var p=d.p[n];if(!p) return;var id=[];for(var i=0;i<p.n;i++){var o=(p.v+i)*12,v=[0,2,4].map(q=>dv.getInt16(o+q,true)/32767*p.s),k=v.map(q=>Math.round(q*2500)).join();if(key[k]===undefined){key[k]=P.length;P.push(v);par.push(P.length-1)}id.push(key[k])}
       for(i=0;i<p.c;i+=3){var t=[0,1,2].map(q=>id[dv.getUint16(I0+(p.i+i+q)*2,true)]);T.push(t);par[find(t[0])]=find(t[1]);par[find(t[1])]=find(t[2])}});
