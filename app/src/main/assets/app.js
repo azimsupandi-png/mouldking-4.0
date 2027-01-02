@@ -3040,7 +3040,7 @@ try{
     var rows=it.vh==='tank'?[['Drive',[['c','Left wheel'],['d','Right wheel']]]]:it.vh==='own'?[['Outputs',OUTS]]:[['Drive',[['c','Drive'],['c2','Second motor']]],['Steer',[['d','Steer']]]];
     rows.forEach(function(rw){var r=mk('div','','veh-row'+(o4?' veh-o4':''));r.appendChild(mk('span',rw[0],'veh-rl'));
       rw[1].forEach(function(o){var v=typeof it[o[0]]==='number'?it[o[0]]:-1,b=mk('button','','btn ws-chb'),nmv=v>=0?vehChName(v):'';b.type='button';b.setAttribute('aria-label',rw[0]+': '+(v>=0?tagOf(v)+' '+nmv:'none'));
-        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?nmv:(o[0]==='c2'?'Add a second motor':'None'),'ws-chn'));
+        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?nmv:(o[0]==='c2'?'Second motor':'None'),'ws-chn'));
         b.addEventListener('click',function(){chList(it,o[0],function(nv){chApply(it,o[0],nv,again)})});r.appendChild(b)});
       box.appendChild(r)});
     // Custom: what each direction does to each output (the old Mi Stick setting, now on the joystick itself)
@@ -3917,7 +3917,7 @@ try{
     C.hubs=cleanHubs(h,C.hubT);S.skip=null;S.failHub=-1;
     stopPlay(true,['fault','the hub setup was changed']);
     for(var i=0;i<NMAX;i++) if(!isActive(i)){rt.t[i]=0;rt.o[i]=0;if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}}
-    if(RH()&&S.connected){NB.stop();S.connected=false;hubMsg='';live.textContent='Hub setup changed. Tap Connect hub to reconnect.'}
+    if(RH()&&S.connected){NB.stop();S.connected=false;hubMsg='';live.textContent='Hub setup changed. Tap Connect hub to reconnect.';toast('The link stopped because the hubs changed. Tap Connect at the top to go on.',5000)}
     last=null;
     syncAll();paintLink();save();
     // build 325: the Hubs & names cards follow the change at once (Azim's photo: Hub 3 said None with three hubs on)
@@ -9418,7 +9418,7 @@ try{
     ov.addEventListener('pointerdown',function(e){if(e.target===ov){e.preventDefault();close()}});
     document.body.appendChild(ov);
     var r=anchor&&anchor.getBoundingClientRect?anchor.getBoundingClientRect():{left:20,top:60,bottom:60},W=bx.offsetWidth,H=bx.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
-    var x=Math.max(8,Math.min(vw-W-8,r.left-10)), y=r.bottom+8;if(y+H>vh-8) y=Math.max(8,r.top-H-8);
+    var x=Math.max(8,Math.min(vw-W-8,r.left-10)), y=r.bottom+8;if(y+H>vh-8) y=Math.max(8,r.top-H-8);if(y+H>vh-8) y=Math.max(8,vh-H-8);
     bx.style.left=x+'px';bx.style.top=y+'px';
   }
   // option 3: the named list (channel names and which widget uses each one)
@@ -9845,7 +9845,8 @@ try{
       var w={it:it,drag:false,out:null,rng:null,sg:bdSig(it)};
       if(it.k==='e'){
         var eb=document.createElement('button');eb.type='button';eb.className='dw-es';eb.setAttribute('aria-label','Emergency stop');
-        eb.addEventListener('click',function(){setEstop(!S.estop)});
+        // build 397: while the board is being edited a tap picks the widget, as on every other one (it set E-Stop off)
+        eb.addEventListener('click',function(){if(bdEditing) return;setEstop(!S.estop)});
         el.appendChild(eb);w.es=eb;if(c3On(it)){el.classList.add('c3w');c3Stop(it,eb)}
         if(bdEditing) el.appendChild(bdToolbar(it));
       }else if(it.k==='j'){
@@ -12161,6 +12162,8 @@ try{
   })();
   // Android back button: close an open dialog, then go up one screen, then Home; only then leave the app
   window.mk6Back=function(){
+    // build 397: a camera that fills the screen closes first (Back left the page under it)
+    var cf=document.querySelector('.cam-fsl .cam-b[aria-label="Exit full screen"]');if(cf){cf.click();return true}
     if(window.mk6WinClose&&window.mk6WinClose()) return true;
     if(window.mk6MiClose&&window.mk6MiClose()) return true;
     if(MM){mmClose();return true}
@@ -13483,7 +13486,8 @@ return API;
       if(st==='on'&&pl._st&&pl._st!=='on'){pl.classList.remove('v2-pulse');void pl.offsetWidth;pl.classList.add('v2-pulse')}
       pl._st=st;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');
-      v2T(pl.querySelector('.ptx'),ptx);v2Rings(pl,st,real);
+      // build 397: words that did not fit beside the phone battery, shorter; the long ones stay for a screen reader and on the cards
+      v2T(pl.querySelector('.ptx'),({'Permission denied':'No permission','Bluetooth was switched off':'Bluetooth off','Bluetooth is off':'Bluetooth off','BLE advertising not supported':'Not supported'})[ptx]||ptx.replace(/^Reconnecting in /,'Retry in '));v2Tog(pl,'pflt',!!real&&!S.connected&&!!hubMsg);v2Rings(pl,st,real);
       var sg=pl.querySelector('.psig');if(sg){var ow=st==='on'&&real&&hubOneWay(),lv=st==='on'&&real&&!ow&&LK.lvl?LK.lvl:'',wv=pl.querySelector('.pwv');if(wv&&wv.hidden===ow) wv.hidden=!ow;pl.classList.toggle('pmany',ow&&many);pl.classList.toggle('ptx3',ow&&!lkd&&activeSlots().length>2);if(sg.hidden===!!lv) sg.hidden=!lv;if(lv&&sg.getAttribute('data-l')!==lv){sg.setAttribute('data-l',lv);sg.setAttribute('aria-label',lv==='ok'?'Link steady':lv==='warn'?'Link: check':'Link problem')}}
       var hb=$('#hbat'),bm=hb&&!hb.hidden?(hb.textContent.match(/(\d+)%/)||[]):[];
       var pb=pl.querySelector('.pbat');pb.hidden=!bm[1];v2T(pb.querySelector('b'),bm[1]?bm[1]+'%':'');pb.classList.toggle('low',!!(hb&&hb.classList.contains('low')));

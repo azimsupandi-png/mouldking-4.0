@@ -334,7 +334,7 @@
     C.hubs=cleanHubs(h,C.hubT);S.skip=null;S.failHub=-1;
     stopPlay(true,['fault','the hub setup was changed']);
     for(var i=0;i<NMAX;i++) if(!isActive(i)){rt.t[i]=0;rt.o[i]=0;if(refs[i]){refs[i].rng.value=0;refs[i].val.textContent='0'}}
-    if(RH()&&S.connected){NB.stop();S.connected=false;hubMsg='';live.textContent='Hub setup changed. Tap Connect hub to reconnect.'}
+    if(RH()&&S.connected){NB.stop();S.connected=false;hubMsg='';live.textContent='Hub setup changed. Tap Connect hub to reconnect.';toast('The link stopped because the hubs changed. Tap Connect at the top to go on.',5000)}
     last=null;
     syncAll();paintLink();save();
     // build 325: the Hubs & names cards follow the change at once (Azim's photo: Hub 3 said None with three hubs on)

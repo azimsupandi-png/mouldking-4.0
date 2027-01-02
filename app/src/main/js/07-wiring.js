@@ -929,7 +929,8 @@ return API;
       if(st==='on'&&pl._st&&pl._st!=='on'){pl.classList.remove('v2-pulse');void pl.offsetWidth;pl.classList.add('v2-pulse')}
       pl._st=st;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');
-      v2T(pl.querySelector('.ptx'),ptx);v2Rings(pl,st,real);
+      // build 397: words that did not fit beside the phone battery, shorter; the long ones stay for a screen reader and on the cards
+      v2T(pl.querySelector('.ptx'),({'Permission denied':'No permission','Bluetooth was switched off':'Bluetooth off','Bluetooth is off':'Bluetooth off','BLE advertising not supported':'Not supported'})[ptx]||ptx.replace(/^Reconnecting in /,'Retry in '));v2Tog(pl,'pflt',!!real&&!S.connected&&!!hubMsg);v2Rings(pl,st,real);
       var sg=pl.querySelector('.psig');if(sg){var ow=st==='on'&&real&&hubOneWay(),lv=st==='on'&&real&&!ow&&LK.lvl?LK.lvl:'',wv=pl.querySelector('.pwv');if(wv&&wv.hidden===ow) wv.hidden=!ow;pl.classList.toggle('pmany',ow&&many);pl.classList.toggle('ptx3',ow&&!lkd&&activeSlots().length>2);if(sg.hidden===!!lv) sg.hidden=!lv;if(lv&&sg.getAttribute('data-l')!==lv){sg.setAttribute('data-l',lv);sg.setAttribute('aria-label',lv==='ok'?'Link steady':lv==='warn'?'Link: check':'Link problem')}}
       var hb=$('#hbat'),bm=hb&&!hb.hidden?(hb.textContent.match(/(\d+)%/)||[]):[];
       var pb=pl.querySelector('.pbat');pb.hidden=!bm[1];v2T(pb.querySelector('b'),bm[1]?bm[1]+'%':'');pb.classList.toggle('low',!!(hb&&hb.classList.contains('low')));

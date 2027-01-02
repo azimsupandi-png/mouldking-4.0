@@ -517,7 +517,7 @@
     ov.addEventListener('pointerdown',function(e){if(e.target===ov){e.preventDefault();close()}});
     document.body.appendChild(ov);
     var r=anchor&&anchor.getBoundingClientRect?anchor.getBoundingClientRect():{left:20,top:60,bottom:60},W=bx.offsetWidth,H=bx.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
-    var x=Math.max(8,Math.min(vw-W-8,r.left-10)), y=r.bottom+8;if(y+H>vh-8) y=Math.max(8,r.top-H-8);
+    var x=Math.max(8,Math.min(vw-W-8,r.left-10)), y=r.bottom+8;if(y+H>vh-8) y=Math.max(8,r.top-H-8);if(y+H>vh-8) y=Math.max(8,vh-H-8);
     bx.style.left=x+'px';bx.style.top=y+'px';
   }
   // option 3: the named list (channel names and which widget uses each one)
@@ -944,7 +944,8 @@
       var w={it:it,drag:false,out:null,rng:null,sg:bdSig(it)};
       if(it.k==='e'){
         var eb=document.createElement('button');eb.type='button';eb.className='dw-es';eb.setAttribute('aria-label','Emergency stop');
-        eb.addEventListener('click',function(){setEstop(!S.estop)});
+        // build 397: while the board is being edited a tap picks the widget, as on every other one (it set E-Stop off)
+        eb.addEventListener('click',function(){if(bdEditing) return;setEstop(!S.estop)});
         el.appendChild(eb);w.es=eb;if(c3On(it)){el.classList.add('c3w');c3Stop(it,eb)}
         if(bdEditing) el.appendChild(bdToolbar(it));
       }else if(it.k==='j'){

@@ -99,6 +99,8 @@
   })();
   // Android back button: close an open dialog, then go up one screen, then Home; only then leave the app
   window.mk6Back=function(){
+    // build 397: a camera that fills the screen closes first (Back left the page under it)
+    var cf=document.querySelector('.cam-fsl .cam-b[aria-label="Exit full screen"]');if(cf){cf.click();return true}
     if(window.mk6WinClose&&window.mk6WinClose()) return true;
     if(window.mk6MiClose&&window.mk6MiClose()) return true;
     if(MM){mmClose();return true}
