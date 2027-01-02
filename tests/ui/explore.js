@@ -12,7 +12,7 @@
   window.__msgs=[];window.__calls=[];
   var W=function(){return innerWidth},H=function(){return innerHeight};
   function cs(e){return getComputedStyle(e)}
-  function shown(e){if(!e||e.nodeType!==1||!e.isConnected) return false;var r=e.getBoundingClientRect();if(r.width<1||r.height<1) return false;
+  function shown(e){if(!e||e.nodeType!==1||!e.isConnected||e.checkVisibility&&!e.checkVisibility()) return false;var r=e.getBoundingClientRect();if(r.width<1||r.height<1) return false;
     for(var a=e;a&&a.nodeType===1;a=a.parentElement){var c=cs(a);if(c.visibility==='hidden'&&a===e||c.display==='none'||+c.opacity<.06) return false;if(a.getAttribute('aria-hidden')==='true'&&a!==e&&a.closest('.ex-ghost')) return false}return true}
   function words(e){return ((e.getAttribute('aria-label')||'').trim()||(e.innerText||e.textContent||'').trim()||e.getAttribute('title')||e.placeholder||e.value||'').replace(/\s+/g,' ').trim()}
   function plain(t){return t.replace(/[-−+]?\d+([.:,]\d+)*/g,'#').slice(0,70)}
@@ -68,9 +68,11 @@
     var o=[];[].forEach.call((modal()||document.body).querySelectorAll('button,span,b,p,h2,h3,small,label,div'),function(e){if(e.children.length||!shown(e)||e.clientWidth<9||e.clientHeight<9) return;var c=cs(e);if(c.textOverflow!=='ellipsis'&&c.overflowX!=='hidden') return;if(e.scrollWidth>e.clientWidth+1) o.push((e.id||cls(e)||e.tagName)+': '+plain(words(e)))});return o};
   // what is kept: all of it as text, and which list got longer since the last time it was asked
   window.__data=function(){var o='';Object.keys(localStorage).sort().forEach(function(k){o+=k+localStorage[k]});return o};
-  var had=null;window.__grown=function(){var n={},r='';function go(v,p,d){if(Array.isArray(v)){n[p]=v.length;if(d<6) v.slice(0,12).forEach(function(q,i){go(q,p+'.'+(q&&q.id||i),d+1)})}else if(v&&typeof v==='object'&&d<6) Object.keys(v).forEach(function(k){go(v[k],p+'.'+k,d+1)})}
+  var had=null;window.__grown=function(){var n={},r='',nm={};function go(v,p,d){if(Array.isArray(v)){n[p]=v.length;nm[p]=v;if(d<6) v.slice(0,12).forEach(function(q,i){go(q,p+'.'+(q&&q.id||i),d+1)})}else if(v&&typeof v==='object'&&d<6) Object.keys(v).forEach(function(k){go(v[k],p+'.'+k,d+1)})}
     try{go(JSON.parse(localStorage.getItem('mk6v2')||'{}'),'',0)}catch(_){}
-    if(had) Object.keys(n).forEach(function(k){if(n[k]>(had[k]||0)&&(k in had||n[k]===1)&&/rec|macro|prog|seq|backup|snap/i.test(k)) r=k.split('.').pop()});had=n;return r};
+    if(had) Object.keys(n).forEach(function(k){if(!(n[k]>(had[k]||0)&&(k in had||n[k]===1)&&/rec|macro|prog|seq|backup|snap/i.test(k))) return;
+      var t=document.body.innerText;if(nm[k].some(function(q){return q&&q.name&&t.indexOf(q.name)>=0&&nm[k].indexOf(q)===n[k]-1})) return; // the new one stands there with its name
+      r=k.split('.').pop()});had=n;return r};
   window.__toast=function(){var t=document.querySelector('.toast');return t&&!t.hidden&&shown(t)?words(t):''};
   // things that still glide to their place (not the ones that never end, like a light that breathes)
   window.__moving=function(){try{return document.getAnimations().filter(function(a){if(a.playState!=='running') return false;var t=a.effect&&a.effect.getTiming();return t&&t.iterations!==Infinity&&(t.duration||0)<1500}).length+Object.keys(late).length}catch(_){return 0}};

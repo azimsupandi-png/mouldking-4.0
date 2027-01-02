@@ -55,12 +55,12 @@ FULL = dict(rec=[{'id': 'r1', 'name': 'Garden lap', 'at': 1766800000000, 'btn': 
 WORLDS['full'] = dict(active='m1', profiles=[prof(1, 'Car', CAR, **FULL), prof(2, 'Digger', EXC)], prefs={'seen': True, 'wn': 9999})
 WORLDS['tech'] = dict(active='m1', profiles=[prof(1, 'Lego car', CAR, (24, 6, 6), (-1, -1, -1), hubA=['AA:BB:CC:DD:EE:01', '', ''], pf=['lg_l', 'lg_l', 'lg_cd', 'lg_xl'])], prefs={'seen': True, 'wn': 9999})
 SCOPES = {  # the app in parts, so that they can go side by side: which pages, which starts, the way in, and (size, hub linked). A page that no part holds is found by pages()
-    'news': (r'^(home|drive)', 'car tech mi', []), 'guide': (r'guide', 'first', []), 'home': (r'^home(?!.*guide)', 'car', []), 'homel': (r'^home(?!.*guide)', 'full', ['Home'], 'oppo', True), 'hubs': (r'^h-hubs', 'car tech mi', ['Hubs & names']), 'tests': (r'^h-(wck|cal|bud|prob|help)', 'car', ['Tests'], 'oppo', True), 'wire': (r'^h-(wire|diag)', 'car tech', ['Hub wiring']),
-    'drive': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'car cab', ['Drive']), 'drivel': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'full tech mi', ['Drive'], 'oppo', True), 'side': (r'^drive/side(?!/edit)', 'full cab', ['Drive'], 'oppo-side', True), 'sedit': (r'^drive/side/edit', 'full', ['Drive', 'More', 'Edit'], 'oppo-side'), 'edit': (r'^drive(/edit|.*(gEdit|chList|p4Feel))(?!.*p3)', 'car', ['Drive', 'Edit board']),
+    'news': (r'^(home|drive)', 'car tech mi', []), 'guide': (r'guide', 'first', []), 'home': (r'^home(?!.*guide)', 'car', []), 'homel': (r'^home(?!.*guide)', 'full', ['Home'], 'oppo', True), 'hubs': (r'^h-hubs', 'car tech mi', ['Hubs & names']), 'tests': (r'^h-(wck|cal|bud|prob|help)', 'car', ['Home', 'Tests'], 'oppo', True), 'wire': (r'^h-(wire|diag)', 'car tech', ['Hub wiring']),
+    'drive': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'car cab', ['Drive']), 'drivel': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'full tech mi', ['Drive'], 'oppo', True), 'side': (r'^\w+/side(?!/edit)', 'full cab', [], 'oppo-side', True), 'sedit': (r'^\w+/side/edit', 'full', ['More', 'Edit board'], 'oppo-side'), 'edit': (r'^drive(/edit|.*(gEdit|chList|p4Feel))(?!.*p3)', 'car', ['Drive', 'Edit board']),
     'kinds': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4))', KW, ['Drive'], 'oppo', True), 'kset': (r'^drive(/edit|.*(gEdit|p4Feel|vsSheet|dsSheet|jc))', KW, ['Drive', 'Edit board']), 'pick': (r'p3', 'car', ['Drive', 'Edit board', 'Add a widget']),
     'models': (r'^(models|tpl)', 'car', ['Models']), 'medit': (r'^medit', 'car', ['Models', 'hold Car', 'Model settings']), 'chans': (r'^m-ch', 'car tech', ['Models', 'hold ', 'Model settings', 'Channels & motors']),
-    'set': (r'^(settings|s-)', 'car', ['Settings']), 'safe': (r'^safety', 'car', ['Settings', 'Safety', 'Limits & auto-stop']), 'backup': (r'^backup', 'car', ['Settings', 'Backup & data']),
-    'rec': (r'^(d-rec)', 'full', ['Drive', 'Recordings'], 'oppo', True), 'tools': (r'^(d-qa|m-tilt)', 'full', ['Drive', 'Tilt drive'], 'oppo', True), 'pad': (r'^m-pad', 'car', ['Drive', 'Gamepad']), 'prog': (r'^d-seq(?!.*pge)', 'full', ['Drive', 'Programs'], 'oppo', True), 'block': (r'pge', 'full', ['Drive', 'Programs'])}
+    'set': (r'^(settings|s-|m-app|m-log)', 'car', ['Settings']), 'safe': (r'^safety', 'car', ['Settings', 'Safety', 'Limits & auto-stop']), 'backup': (r'^backup', 'car', ['Settings', 'Backup & data']),
+    'rec': (r'^(d-rec)', 'full', ['Drive', 'Record 2 recordings'], 'oppo', True), 'tools': (r'^m-tilt', 'full', ['Drive', 'Tilt steer On'], 'oppo', True), 'quick': (r'^d-qa', 'full', ['Drive', 'Quick actions 2'], 'oppo', True), 'pad': (r'^m-pad', 'car', ['Drive', 'Gamepad']), 'prog': (r'^d-seq(?!.*pge)', 'full', ['Drive', 'Programs'], 'oppo', True), 'block': (r'pge', 'full', ['Drive', 'Programs'])}
 
 
 class Explorer:
@@ -115,8 +115,8 @@ class Explorer:
             l = await x.p.evaluate('__look()'); i = next((q for q in l['items'] if q['k'] == key), None)
             if not i or not await x.press(i, how): return False
         return True
-    async def touch(x, px, py, ms=45):
-        await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': px, 'y': py, 'id': 1}]}); await x.p.wait_for_timeout(ms); await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    async def touch(x, px, py, ms=45, feel=False):
+        await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': px, 'y': py, 'id': 1}]}); await x.p.wait_for_timeout(ms); x.felt = await x.p.evaluate('__sig()') if feel else None; await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
     async def press(x, i, how='tap'):
         r = await x.p.evaluate('i=>__reach(i)', i['i'])
         if r.get('gone') or not r['ok']: x.last = r; return False
@@ -135,7 +135,7 @@ class Explorer:
             n = {'id': 1}; await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': r['x'], 'y': r['y'], **n}]})
             for q in (8, 18, 30): await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': r['x'] + q * .6, 'y': r['y'] - q, **n}]}); await x.p.wait_for_timeout(16)
             await x.p.wait_for_timeout(60); x.felt = await x.p.evaluate('__sig()'); await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-        else: await x.touch(r['x'], r['y'], 45 if how == 'tap' else 760)
+        else: await x.touch(r['x'], r['y'], 45 if how == 'tap' else 760, i['bd'])
         await x.still(); return True
     async def still(x):
         """until the screen has come to rest, a second and a half at most"""
@@ -216,7 +216,7 @@ class Explorer:
             if after[2]: x.msgs.add(after[2])
             same = after[:2] == before[:2] and len(x.dlg) == d0 and after[2] == before[2]
             if not same: x.live.add(i['k'].split('|')[0] + ('' if '|' in i['k'] and not i['cls'] else '|' + i['cls']))
-            if how == 'tap' and same and i['t'] not in ('range', 'drag') and not i['on']: x.dull[key] = (i, list(x.path))
+            if how == 'tap' and same and i['t'] not in ('range', 'drag') and not i['on'] and not (i['bd'] and x.felt != before[0]): x.dull[key] = (i, list(x.path))
             if how == 'hold' and not same and key in x.dull: x.hidden[key] = x.dull.pop(key)[0]['w']
             if 'stop' in after[3] and before[4] and not re.search(STOPWORDS, i['w'], re.I): x.fault('STOP', s, '%s: one tap ends the link to the hub, and the button does not say so' % i['k'])
             a = l; l = await x.look(); x.edge.setdefault('bar' if i['bar'] and i['k'][:6] != 'v2Pill' else s, {})[(i['k'], how)] = (l['state'], i['w']); saves = any(re.fullmatch(r'Save( changes)?', q['w']) for q in a['items'])
@@ -335,6 +335,12 @@ EXTRA = 'guide news home homel drivel side edit medit set pick chans prog kinds 
 def runs(part=1, n=1):
     """all there is to walk, shared out over the jobs: (scope, world, size, linked)"""
     o = [(k, w, (v + ('oppo',))[3], len(v) > 4) for k, v in SCOPES.items() for w in v[1].split()]; o += [(k, w, 'narrow-side' if 'side' in s else 'narrow', l) for k, w, s, l in o if k in EXTRA]; return o[part - 1::n]
+
+
+def pages(app, runs):
+    """the pages that the app knows (its own list, V2PARENT) and that no walk has opened"""
+    src = open(os.path.join(app, 'app/src/main/assets/app.js'), encoding='utf-8').read(); m = re.search(r'V2PARENT=\{(.*?)\}', src).group(1); al = set(re.findall(r"'?([\w-]+)'?:'", m)) | {'home', 'drive', 'models', 'settings'}
+    seen = {re.split(r'[/ ]', w)[0] for r in runs for w in r.get('windows', r.get('states', ()))}; return sorted(al - seen - set(re.findall(r"if\(v==='([\w-]+)'\)\{?v='", src)))  # some names only lead on to another page
 
 
 async def walk(app, todo, secs=300, par=3, say=print, v=False):

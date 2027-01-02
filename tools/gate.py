@@ -259,7 +259,7 @@ def unexplored(R):
     al = ['%s %s' % (f, c) for f, c, _ in E.handlers(ROOT, [])]; got = {c for x in X for c in x.get('reached', [])}; why = told('controls'); tests = ''.join(open(f, encoding='utf-8').read() for f in glob.glob('tests/ui/test_*.py'))
     left = [c for c in al if c not in got]; mute = set.intersection(*[set(x.get('silent', [])) for x in X]) if X else set(); wm = told('messages')
     mute = [m for m in sorted(mute) if m.split(' says: ', 1)[-1].strip()[:28] not in tests]  # a message that a test reads word for word is tested
-    bad = ['no finger reached: ' + c for c in left if c not in why] + ['never seen: ' + m for m in mute if m not in wm] + ['no such button: %s %s' % z for z in E.ways(ROOT, [x for x in X]) if '(looked on' in z[1]]
+    bad = ['page never opened: ' + p for p in E.pages(ROOT, [w for x in X for w in x.get('walks', [])]) if p not in why] + ['no finger reached: ' + c for c in left if c not in why] + ['never seen: ' + m for m in mute if m not in wm] + ['no such button: %s %s' % z for z in E.ways(ROOT, [x for x in X]) if '(looked on' in z[1]]
     return bad, len(al), len(al) - len(left), [(c, why[c]) for c in left if c in why] + [(m, wm[m]) for m in mute if m in wm]
 
 

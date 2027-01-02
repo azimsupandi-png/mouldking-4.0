@@ -4516,7 +4516,8 @@ try{
     if(!RH()&&s!=='stopped') return;
     last=null;
     if(s==='connecting'){S.connected=true;hubMsg='Pairing…'}
-    else if(s==='ready'){S.connected=true;hubMsg='';relinkTries=0;feedback('ok');setTimeout(function(){try{window.mk6ProbAuto&&window.mk6ProbAuto()}catch(_){}},800);setTimeout(function(){try{window.mk6HubAsk()}catch(_){}},1200);if(RH()&&!store.prefs.linkOn){store.prefs.linkOn=true;save()}}
+    else if(s==='ready'){S.connected=true;hubMsg='';relinkTries=0;feedback('ok');var wzs=$('#wizSheet');if(wzs) wzs.remove(); // the sheet that finds hubs has done its work
+      setTimeout(function(){try{window.mk6ProbAuto&&window.mk6ProbAuto()}catch(_){}},800);setTimeout(function(){try{if(!/[?&]mk6test\b/.test(location.search)||window.__hubAsk) window.mk6HubAsk()}catch(_){}},1200);if(RH()&&!store.prefs.linkOn){store.prefs.linkOn=true;save()}}
     else if(s==='stopped'){
       if(S.connected&&window.mk6PadEv) window.mk6PadEv('link');
       S.connected=false;hubMsg='';stopPlay(true,['fault','the hub was disconnected']);
@@ -15882,12 +15883,13 @@ return API;
     var n=linkSlots().length,e=nwEl('div','hk-ask');e.id='hubAsk';e.setAttribute('role','dialog');e.setAttribute('aria-label','Hub light');
     e.innerHTML='<i class="hk-l" aria-hidden="true"></i><p><b></b><small></small></p><div></div>';e.querySelector('b').textContent=n>1?'Have the lights of all '+n+' hubs stopped blinking?':'Has the light on the hub stopped blinking?';e.querySelector('small').textContent='This kind of hub cannot answer the app, so only you can see it.';
     var d=e.lastChild;d.appendChild(b7Btn('','Not yet',function(){hakShut();feedback('tap');hakHelp()}));d.appendChild(b7Btn('pri','Yes, it is steady',function(){hakPut();hakShut();feedback('ok')}));document.body.appendChild(e);
-    // never over E-Stop: then it lies at the top
-    var r=e.getBoundingClientRect();[].some.call(document.querySelectorAll('#boardGrid .v2-es,#boardGrid .dw-es,.cab-e'),function(q){var z=q.getBoundingClientRect(),hit=z.width&&z.left<r.right&&z.right>r.left&&z.top<r.bottom&&z.bottom>r.top;if(hit) e.classList.add('top');return hit})};
+    // it lies where it covers the fewest controls, the bottom or the top, and never on E-Stop when there is another place
+    var over=function(){var r=e.getBoundingClientRect(),n=0;[].forEach.call(document.querySelectorAll('#boardGrid .bdw,.cab-p0,.cab-p1,.cab-s0,.cab-s1,.cab-e'),function(q){var z=q.getBoundingClientRect(),w=Math.min(z.right,r.right)-Math.max(z.left,r.left),h=Math.min(z.bottom,r.bottom)-Math.max(z.top,r.top);
+      if(z.width&&w>0&&h>0) n+=w*h*(/\b(v2-es|cab-e)\b/.test(q.className)||q.querySelector('.dw-es')?50:1)});return n},lo=over();if(lo>0){e.classList.add('top');if(over()>=lo) e.classList.remove('top')}};
   function hakHelp(){var o=b7Sheet('The light still blinks'),l=nwEl('ol','hk-h');['Hold the button on the hub for 2 seconds, until its light blinks.','Count the blinks: '+linkSlots().map(function(s){return 'Hub '+(s+1)+' needs '+(C.hubs[s]+1)}).join(', ')+'. The button on the hub changes the number.','Close the Mould King app, also on other phones.'].forEach(function(t){l.appendChild(nwEl('li','',t))});o.in.appendChild(l);
     var w=nwEl('div','hk-b');w.appendChild(b7Btn('','Hub settings',function(){o.close();v2Go('h-hubs')}));w.appendChild(b7Btn('pri','Connect again',function(){o.close();feedback('tap');if(S.connected){v2Conn();setTimeout(function(){if(!S.connected) v2Conn()},700)}else v2Conn()}));o.in.appendChild(w)}
   uiEvery(function(){var e=$('#hubAsk');if(!e) return;if(!S.connected||S.estop||bdEditing||S.rec||S.play||rt.t.some(function(v){return Math.abs(v)>15})) hakShut(); // it is being driven: no question in the way
-    else{var t=$('#toast');e.classList.toggle('up',!!(t&&!t.hidden&&!e.classList.contains('top')))}},400);
+    else{e.hidden=V2.v!=='home'&&V2.v!=='drive';var t=$('#toast');e.classList.toggle('up',!!(t&&!t.hidden&&!e.classList.contains('top')))}},400);
   /* ---------- build 396 (Azim, Jan 2, main problem 7): Edit board upright ----------
      The widget that is picked had eight small buttons on top of itself, half of them past the edge of the screen; Done lay under the whole board. Now one bar at the
      bottom holds its tools with their words, Undo and Redo, and Done is always in the top bar. The bar works the widget's own buttons, so each does what it did. */

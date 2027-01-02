@@ -57,7 +57,7 @@ def says(change=None, **m):
     d = tempfile.mkdtemp(); json.dump(k, open(d + '/keys.json', 'w'))
     for c in gate.NEED:
         x = {'name': c, 'ok': True, 'apk': 'S', 'key': k.get(c, '')}
-        if c.startswith('explore-'): x.update(reached=ALLC if c == 'explore-1' else [], silent=[])
+        if c.startswith('explore-'): x.update(reached=ALLC if c == 'explore-1' else [], silent=[], walks=[{'presses': 1, 'windows': explore.pages(gate.ROOT, [])}])
         if c == change: x.update(m)
         if not (c == change and m.get('lost')): json.dump(x, open(d + '/%s.json' % c, 'w'))
     with contextlib.redirect_stdout(io.StringIO()): return gate.verdict(d)

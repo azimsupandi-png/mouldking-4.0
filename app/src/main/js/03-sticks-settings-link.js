@@ -933,7 +933,8 @@
     if(!RH()&&s!=='stopped') return;
     last=null;
     if(s==='connecting'){S.connected=true;hubMsg='Pairing…'}
-    else if(s==='ready'){S.connected=true;hubMsg='';relinkTries=0;feedback('ok');setTimeout(function(){try{window.mk6ProbAuto&&window.mk6ProbAuto()}catch(_){}},800);setTimeout(function(){try{window.mk6HubAsk()}catch(_){}},1200);if(RH()&&!store.prefs.linkOn){store.prefs.linkOn=true;save()}}
+    else if(s==='ready'){S.connected=true;hubMsg='';relinkTries=0;feedback('ok');var wzs=$('#wizSheet');if(wzs) wzs.remove(); // the sheet that finds hubs has done its work
+      setTimeout(function(){try{window.mk6ProbAuto&&window.mk6ProbAuto()}catch(_){}},800);setTimeout(function(){try{if(!/[?&]mk6test\b/.test(location.search)||window.__hubAsk) window.mk6HubAsk()}catch(_){}},1200);if(RH()&&!store.prefs.linkOn){store.prefs.linkOn=true;save()}}
     else if(s==='stopped'){
       if(S.connected&&window.mk6PadEv) window.mk6PadEv('link');
       S.connected=false;hubMsg='';stopPlay(true,['fault','the hub was disconnected']);
