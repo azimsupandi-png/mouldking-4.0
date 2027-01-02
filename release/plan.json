@@ -1,38 +1,50 @@
 {
- "build": 395,
+ "build": 396,
  "items": [
   {
-   "news": "My models: one model stands in front",
-   "yes": "Jan 2, on the sketches (mk6-carousel-depth), asked where to build the carousel: \"My models sahaja\"; asked what goes into 395: \"Carousel sahaja\", then \"Bersama bunyi\""
+   "news": "My models: the cards follow your finger",
+   "yes": "Jan 2, after trying 395 on his phone, with a video and two pictures: \"Scrolling tidak smooth, especially pada kad yang ada gambar. Ada juga bug yg kadang2 muncul. Cuba tune animasi.\"; asked whether this goes out first as 396: \"Setuju\"",
+   "bug": "395-smooth"
   },
   {
-   "news": "My models: the button beside the title",
-   "yes": "Jan 2, on the sketches (mk6-carousel-depth), asked where to build the carousel: \"My models sahaja\"; asked what goes into 395: \"Carousel sahaja\", then \"Bersama bunyi\""
+   "news": "My models: a card no longer stands there",
+   "yes": "Jan 2, after trying 395 on his phone, with a video and two pictures: \"Scrolling tidak smooth, especially pada kad yang ada gambar. Ada juga bug yg kadang2 muncul. Cuba tune animasi.\"; asked whether this goes out first as 396: \"Setuju\"",
+   "bug": "395-frame"
   },
   {
-   "news": "The sounds of the app are much louder",
-   "yes": "Jan 2: \"Saya rasa sound mcm ada masalah, app volume dah 100%\"; asked what goes into 395: \"Carousel sahaja\", then \"Bersama bunyi\"",
-   "bug": "394-sound"
+   "news": "My models: the ring round the model in use is yellow",
+   "yes": "Jan 2: \"Sekarang gelang aktif berwarna merah, tukarkan kepada warna kuning\"; asked whether this goes out first as 396: \"Setuju\""
   }
  ],
  "looks": [
   {
-   "news": "My models: one model stands in front",
-   "why": "Only the build number on Settings > Help & about, 394 now 395; a larger difference still counts",
+   "news": "My models: the cards follow your finger",
+   "why": "Only the build number on Settings > Help & about, 395 now 396; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
   },
   {
-   "news": "My models: one model stands in front",
-   "why": "The page My models itself: the grid is a carousel now, with a rail and a button. Compared with the sketch; the page's own tests are t_b395_*, and its grid was compared with build 394",
+   "news": "My models: the ring round the model in use is yellow",
+   "why": "The page My models itself: the yellow ring, and cards without the moving light and the sliding picture. Its own tests are t_b395_*, t_bug395_* and t_b396_ring",
    "match": "^(LOOK|TAP|SCROLL|PARTS) \\| models\\b"
   },
   {
-   "news": "My models: one model stands in front",
+   "news": "My models: the ring round the model in use is yellow",
    "why": "The same page My models, reached from the switch on Home's picture and by Back from Model settings and New model",
    "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (home > #nhSwitch\\[|(medit|tpl) > #subBack\\[)"
   }
  ],
- "retired": [],
+ "retired": [
+  {
+   "match": "test t_b274_lego$",
+   "why": "The ring of the model in use was red since build 277; the test now asks for the yellow one, once, and for no red",
+   "yes": "Jan 2: \"Sekarang gelang aktif berwarna merah, tukarkan kepada warna kuning\"; asked whether this goes out first as 396: \"Setuju\""
+  },
+  {
+   "match": "test t_b319_ring$",
+   "why": "The ring of the model in use was red since build 277; the test now asks for the yellow one, once, and for no red",
+   "yes": "Jan 2: \"Sekarang gelang aktif berwarna merah, tukarkan kepada warna kuning\"; asked whether this goes out first as 396: \"Setuju\""
+  }
+ ],
  "not_checked": [
   "Gambar kamera sehingga ke bingkai pada OPPO dan Redmi sebenar",
   "Rasa kereta dengan motor sebenar: berapa lama model memecut dan berhenti",
@@ -59,7 +71,7 @@
   "Lampu WARN tidak menyala bila Bluetooth telefon dimatikan, dan tidak boleh menyala bila hub MK 6.0 dimatikan kerana hub itu tidak pernah menjawab app. Azim, Jan 1: \"Abaikan warn\"",
   "Mesej kamera pada telefon sebenar semasa Android bertanya kebenaran kamera",
   "Garis slider yang malap di bawah cahaya matahari pada telefon sebenar",
-  "Rasa leret carousel My models dengan jari dan kelancarannya pada telefon sebenar",
+  "Kelancaran leret carousel My models pada telefon sebenar: komputer ujian tiada cip grafik, jadi ia mengira memori dan kerja lukisan, bukan rasa jari",
   "Carousel My models dengan TalkBack yang sebenar; nama butang dan kad sudah disemak",
   "Carousel My models pada Android yang lebih lama daripada 11",
   "Kuat bunyi app pada pembesar suara telefon sebenar, dan bunyi selepas panggilan telefon atau selepas app di latar belakang"

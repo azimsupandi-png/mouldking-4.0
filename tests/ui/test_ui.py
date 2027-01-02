@@ -7009,7 +7009,7 @@ async def t_b274_lego(b):
     check('277 the channel slider reaches past the card text edge (longer stroke)', r and r[0] == '49px' and r[1] > r[2] - 40, r)
     await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(500)
     r = await pg.evaluate("(function(){var c=document.querySelector('.v2-mcard.v2on:not(.v2-madd)');return c?getComputedStyle(c).backgroundImage:null})()")
-    check('277 the model in use wears a red metal ring', r and 'rgb(179, 38, 30)' in r, r)
+    check('277 the model in use wears a metal ring of its own (red; yellow since build 396)', r and 'rgb(255, 196, 0)' in r and 'rgb(179, 38, 30)' not in r, r)
     check('274 no page errors', not pg.errors, pg.errors)
     await ctx.close()
 
@@ -8811,8 +8811,8 @@ async def t_b321_plus(b):
 
 
 async def t_b319_ring(b):
-    """Build 319: on Models, the active model's card keeps only its red ring while its menu is open (Azim's photo:
-    a yellow ring sat over the red one)."""
+    """Build 319: on Models, the active model's card keeps only its own ring while its menu is open (Azim's photo:
+    a yellow ring sat over the red one; its own ring is yellow since build 396, so it may be there only once)."""
     for w, hgt in ((393, 873), (873, 393)):
         ctx = await b.new_context(viewport={'width': w, 'height': hgt})
         pg = await ctx.new_page(); pg.errors = []
@@ -8826,10 +8826,10 @@ async def t_b319_ring(b):
         await pg.evaluate("mk6Go('models')"); await pg.wait_for_timeout(800)
         tag = '319 %s' % ('sideways' if w > hgt else 'upright')
         r = await pg.evaluate("(function(){var c=document.querySelector('#mList .v2-mcard.v2on');return getComputedStyle(c).boxShadow})()")
-        check(tag + ': the active card has its red glow when no menu is open', '226, 75, 74' in r, r)
+        check(tag + ': the active card has its own glow when no menu is open', r.count('255, 196, 0') == 1 and '226, 75, 74' not in r, r)
         await pg.evaluate("window.mk6ModelMenu(0)"); await pg.wait_for_timeout(500)
         r = await pg.evaluate("(function(){var c=document.querySelector('#mList .v2-mcard.mm-on');return c?[c.classList.contains('v2on'),getComputedStyle(c).boxShadow]:null})()")
-        check(tag + ': with its menu open the active card keeps only the red ring, no yellow ring over it', r and r[0] is True and '255, 196, 0' not in r[1] and '226, 75, 74' in r[1], r)
+        check(tag + ': with its menu open the active card keeps only its own ring, no second ring over it', r and r[0] is True and r[1].count('255, 196, 0') == 1 and '226, 75, 74' not in r[1], r)
         await pg.evaluate("window.mk6ModelMenu(1)"); await pg.wait_for_timeout(500)
         r = await pg.evaluate("(function(){var c=document.querySelector('#mList .v2-mcard.mm-on');return c?[c.classList.contains('v2on'),getComputedStyle(c).boxShadow,getComputedStyle(c).zIndex]:null})()")
         check(tag + ': build 320: another card with its menu open has no yellow ring either, and stands above the dimmed page', r and r[0] is False and '255, 196, 0' not in r[1] and r[2] == '9501', r)

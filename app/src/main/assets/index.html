@@ -3606,12 +3606,14 @@ html #mList .v2-mcard.v2-madd.mc-on{animation:mcIn .3s cubic-bezier(.22,.8,.3,1)
 html .v2-mcard:not(.v2-madd)::before{content:none}
 html .v2-mcard:not(.v2-madd),html .v2-mcard.v2on:not(.v2-madd){border:3px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--rim) border-box}
 html .v2-mcard:not(.v2-madd):not(.mm-on),html .v2-mcard.v2on:not(.v2-madd):not(.mm-on){box-shadow:0 4px 10px rgba(0,0,0,.45)}
-/* build 277 (Azim 17 Dec): the model in use wears a red ring in the same metal style as the steel rim */
-html .v2-mcard.v2on:not(.v2-madd){background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#ffd0cf 0%,#f06b6a 26%,#b3261e 55%,#5c0f0c 72%,#f39291 100%) border-box}
-html .v2-mcard.v2on:not(.v2-madd):not(.mm-on){box-shadow:0 0 12px 1px rgba(226,75,74,.45),0 4px 10px rgba(0,0,0,.45)}
-/* build 319: the active model's card keeps only its red ring while its menu is open. Build 320: no card gets a yellow ring
+/* build 277 (Azim 17 Dec): the model in use wears a ring in the same metal style as the steel rim; build 396 (Azim: "Sekarang gelang aktif
+   berwarna merah, tukarkan kepada warna kuning"): in the app's yellow */
+html .v2-mcard.v2on:not(.v2-madd){background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#fff1b8 0%,#ffd23d 26%,#ffc400 55%,#8f6a00 72%,#ffe07a 100%) border-box}
+html[data-ui=light] .v2-mcard.v2on:not(.v2-madd){background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#ffd23d 0%,#ffc400 30%,#f2b400 55%,#8f6a00 74%,#ffc400 100%) border-box}
+html .v2-mcard.v2on:not(.v2-madd):not(.mm-on){box-shadow:0 0 12px 1px rgba(255,196,0,.45),0 4px 10px rgba(0,0,0,.45)}
+/* build 319: the active model's card keeps only its own ring while its menu is open. Build 320: no card gets a yellow ring
    for an open menu (Azim: "Bug, gelang kuning"); the card stands above the dimmed page instead */
-html .v2-mcard.v2on.mm-on:not(.v2-madd){box-shadow:0 0 12px 1px rgba(226,75,74,.45),0 14px 30px rgba(0,0,0,.6)}
+html .v2-mcard.v2on.mm-on:not(.v2-madd){box-shadow:0 0 12px 1px rgba(255,196,0,.45),0 14px 30px rgba(0,0,0,.6)}
 .shw{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(239,159,39,.12);border:1px solid rgba(239,159,39,.55);color:#f3d9ae;font-size:13px;line-height:1.35;display:grid;gap:6px}
 .shw[hidden]{display:none}.shw b{color:#ffcf6e;font-size:14px}.shw .shw-b{display:flex;flex-wrap:wrap;gap:8px}
 .shw button{border:1px solid rgba(255,255,255,.2);background:#1b1f26;color:#e8e8ea;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;min-height:40px}
@@ -4497,23 +4499,24 @@ html[data-ui=light] .p4{--trk:#CBD2DA}
 .cf-c>.v2-mcard{flex:1 1 auto;width:100%;min-width:0;box-sizing:border-box;margin:0}
 .cf-c .v2-mmain{height:100%}
 .cf-c .v2-thw{aspect-ratio:auto;height:calc(var(--cw) - 22px);margin-bottom:11px;box-sizing:border-box}
-.cf-c .v2-mph{aspect-ratio:auto;height:100%;width:112%;max-width:none;margin-left:-6%;border-radius:0;pointer-events:none}
+.cf-c .v2-mph{aspect-ratio:auto;height:100%;border-radius:0;pointer-events:none}
 .cf-c .v2-mmain b{font-size:18px}.cf-c .v2-mmain small,.cf-c .v2-mst{font-size:13px}
 .cf-c .v2-madd{min-height:0}
-/* veil: a card that stands back is darker. Light: a soft band that passes over the picture as the card turns. Shadow on the floor under the front card */
-.cf-v,.cf-g{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:16px;pointer-events:none;z-index:4}
-.cf-v{background:#07090c;opacity:0}html[data-ui=light] .cf-v{background:#aeb6c2}
-.cf-g{top:11px;right:11px;bottom:auto;left:11px;height:calc(var(--cw) - 22px);border-radius:10px;overflow:hidden}
-.cf-g i{position:absolute;top:-10%;bottom:-10%;left:-60%;right:-60%;opacity:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.26) 50%,transparent 58%)}
+/* veil: a card that stands back is darker. The card with its shadow is one layer and the veil the second; build 396: no third (see the js) */
+.cf-v{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:16px;pointer-events:none;z-index:4;background:#07090c;opacity:0;will-change:opacity}html[data-ui=light] .cf-v{background:#aeb6c2}
 .cf-f{position:absolute;left:8%;right:8%;bottom:-20px;height:20px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);pointer-events:none}
 html[data-ui=light] .cf-f{background:radial-gradient(closest-side,rgba(40,48,60,.42),transparent)}
 .cf-bar{display:flex;align-items:center;margin:0 0 2px}.cf-bar[hidden]{display:none}
 .cf-bar button{flex:0 0 48px;height:48px;border:0;background:none;color:var(--fg);display:grid;place-items:center;padding:0}
 .cf-bar button:disabled{opacity:.28}.cf-bar svg{width:22px;height:22px}
 #cfN{flex:0 0 auto;min-width:52px;margin-left:6px;text-align:center;font:600 13px var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
-#cfRail{flex:1 1 auto;min-width:0;height:48px;margin:0;padding:0;border:0;background:none;box-shadow:none;-webkit-appearance:none;appearance:none}
-#cfRail::-webkit-slider-runnable-track{height:4px;border:0;border-radius:2px;box-shadow:none;background:linear-gradient(#ffc400,#ffc400) 0/calc(var(--k,0)*100%) 100% no-repeat,var(--line)}
-#cfRail::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#ffc400;border:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.cf-rl{flex:1 1 auto;min-width:0;height:48px;position:relative;overflow:hidden}
+.cf-rl i{position:absolute;left:0;right:0;top:22px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;pointer-events:none}
+.cf-rl i::before{content:none}#cfKf{position:absolute;right:100%;top:0;width:100%;height:100%;margin-right:-9px;background:#ffc400;will-change:transform}
+#cfK{position:absolute;left:0;top:15px;width:18px;height:18px;border-radius:50%;background:#ffc400;box-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none;will-change:transform}
+#cfRail{display:block;position:relative;width:100%;height:48px;margin:0;padding:0;border:0;background:none;box-shadow:none;-webkit-appearance:none;appearance:none}
+#cfRail::-webkit-slider-runnable-track{height:4px;border:0;box-shadow:none;background:none}
+#cfRail::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border:0;border-radius:50%;background:none;box-shadow:none}
 #scrModels #mList.cf ~ .m-bkl{margin-top:8px}
 </style>
 </head>
@@ -4722,7 +4725,7 @@ html[data-ui=light] .cf-f{background:radial-gradient(closest-side,rgba(40,48,60,
     <label class="v2-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><input id="mSearch" type="search" placeholder="Search models…" autocomplete="off" aria-label="Search models"></label>
     <div class="v2-chips" id="mSort" role="group" aria-label="Sort models"><button class="btn" type="button" data-s="f" aria-pressed="true"><svg class="ico st" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"  fill="currentColor"/></svg><span>Favourites</span></button><button class="btn" type="button" data-s="r" aria-pressed="false">Recent</button><button class="btn" type="button" data-s="a" aria-pressed="false">A–Z</button></div>
     <div class="v2-gal" id="mList"></div>
-    <div class="cf-bar" id="cfBar" hidden><button type="button" id="cfPrev" aria-label="Previous model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><input type="range" id="cfRail" min="0" max="1" step="any" value="0" aria-label="Browse models"><span id="cfN" aria-hidden="true"></span><button type="button" id="cfNext" aria-label="Next model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+    <div class="cf-bar" id="cfBar" hidden><button type="button" id="cfPrev" aria-label="Previous model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="cf-rl"><i aria-hidden="true"><u id="cfKf"></u></i><u id="cfK" aria-hidden="true"></u><input type="range" id="cfRail" min="0" max="1" step="any" value="0" aria-label="Browse models"></div><span id="cfN" aria-hidden="true"></span><button type="button" id="cfNext" aria-label="Next model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
     <div class="m-none" id="mNone" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><b id="mNoneT">No model matches your search</b><button type="button" class="btn" id="mNoneX">Clear search</button></div>
     <button class="v2-li nh-li m-bkl" type="button" id="mScan"><span class="nh-ib" style="--k:#ffc400"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12v4a1 1 0 0 1-1 1h-4"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M17 8V7"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M7 17h.01"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="5" height="5" rx="1"/></svg></span><span>Scan a model code</span><small>Camera</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     <button class="v2-li nh-li m-bkl" type="button" id="mBkGo"><span class="nh-ib" style="--k:#3b8fe0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><span>Restore from backup</span><small>File</small><svg class="ic v2ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
