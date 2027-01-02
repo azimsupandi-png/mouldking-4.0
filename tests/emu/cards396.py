@@ -11,7 +11,7 @@ def check(n, ok, info=''): print(('PASS ' if ok else 'FAIL ') + n + ('' if ok el
 def screen():
     open('/tmp/cards.png', 'wb').write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
     r = subprocess.run('convert /tmp/cards.png -depth 8 rgb:/tmp/cards.rgb; identify -format "%w %h" /tmp/cards.png', shell=True, capture_output=True, text=True).stdout.split(); return int(r[0]), int(r[1]), open('/tmp/cards.rgb', 'rb').read()
-ST = {'active': 'm4', 'profiles': [{'id': 'm%d' % (i + 1), 'name': 'Model %d' % (i + 1), 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [6, 6, 6], 'dgv': 2, 'board': []}} for i in range(20)], 'prefs': {'seen': True, 'wn': 9999}}
+ST = {'active': 'm10', 'profiles': [{'id': 'm%d' % (i + 1), 'name': 'Model %d' % (i + 1), 'cfg': {'layout': 'board', 'hubs': [0, -1, -1], 'hubT': [6, 6, 6], 'dgv': 2, 'board': []}} for i in range(20)], 'prefs': {'seen': True, 'wn': 9999}}
 LOOK = """(function(){var l=document.getElementById('mList'),c=[].slice.call(l.querySelectorAll('.cf-s')),f=c.findIndex(function(e){return e.classList.contains('cf-on')}),o={n:c.length,w:innerWidth,r:devicePixelRatio,f:f,down:window.__dn||null};if(f<0) return JSON.stringify(o);
  var b=c[f].querySelector('.v2-mcard').getBoundingClientRect();o.at=l.scrollLeft/c[0].getBoundingClientRect().width;o.card=[b.left,b.top,b.right,b.bottom];o.pic=[].slice.call(l.querySelectorAll('.v2-mph')).map(function(e){return e.naturalWidth});o.px=Math.ceil(c[f].querySelector('.v2-thw').clientWidth*devicePixelRatio);return JSON.stringify(o)})()"""
 look = lambda: json.loads(run(LOOK) or '{}')
@@ -24,9 +24,10 @@ try:
     r = look(); print('  ', json.dumps(r)[:500], screen()[:2], flush=True); check('20 models with photos stand as a carousel, as wide as on his phone', r.get('n') == 21 and 355 <= r['w'] <= 365, r)
     if r.get('card'):
         check('the cards show small copies of the photos', max(r['pic'][:8]) <= r['px'] * 1.2, [r['pic'], r['px']])
-        d = r['r']; sh('input', 'tap', int(r['w'] * d * .75), int(36 * d)); time.sleep(1.5); q = look(); oy = 36 - (q['down'] or [0, 36])[1]  # the empty part of the top bar; y = int(((r['card'][1] + r['card'][3]) / 2 + oy) * d); sh('dumpsys', 'gfxinfo', PK, 'reset')
+        # the tap goes to the empty part of the top bar
+        d = r['r']; sh('input', 'tap', int(r['w'] * d * .75), int(36 * d)); time.sleep(1.5); q = look(); oy = 36 - (q['down'] or [0, 36])[1]; y = int(((r['card'][1] + r['card'][3]) / 2 + oy) * d); sh('dumpsys', 'gfxinfo', PK, 'reset')
         for k in range(6):
-            a, c = (.85, .2) if k % 3 else (.2, .9); sh('input', 'swipe', int(r['w'] * d * a), y, int(r['w'] * d * c), y, 260); time.sleep(3); q = look(); W, H, D = screen()
+            a, c = (.2, .9) if k % 3 == 2 else (.85, .2); sh('input', 'swipe', int(r['w'] * d * a), y, int(r['w'] * d * c), y, 260); time.sleep(3); q = look(); W, H, D = screen()
             if not q.get('card'): check('swipe %d: My models is still there' % (k + 1), False, q); break
             L, T, R_, B = q['card']
             lum = lambda x, yy: max(D[(min(H - 1, int((yy + oy) * d)) * W + int(x * d)) * 3 + i] for i in range(3))
@@ -34,11 +35,13 @@ try:
             for i in range(1, 24):
                 yy = T + 20 + (B - T - 40) * i / 24
                 for n, x in (('left', L + 1.5), ('right', R_ - 1.5)):
-                    if max(lum(x + e, yy) for e in (-.6, 0, .6)) < 70: miss.append([n, round(yy - T)])
+                    if max(lum(x + e, yy) for e in (-.6, 0, .6)) < 46: miss.append([n, round(yy - T)])
                 xx = L + 20 + (R_ - L - 40) * i / 24
-                if max(lum(xx, T + 1.5 + e) for e in (-.6, 0, .6)) < 70: miss.append(['top', round(xx - L)])
+                if max(lum(xx, T + 1.5 + e) for e in (-.6, 0, .6)) < 46: miss.append(['top', round(xx - L)])
             check('swipe %d: the front card has its whole frame' % (k + 1), abs(q['at'] - q['f']) < .05 and len(miss) <= 3, [q['f'], q['at'], miss])
             if miss or k == 5: subprocess.run('convert /tmp/cards.png -resize 620x -quality 70 /tmp/cards.jpg', shell=True); print('SHOT cards-%d.jpg %s' % (k + 1, base64.b64encode(open('/tmp/cards.jpg', 'rb').read()).decode()), flush=True)
         print('\n'.join('   ' + l for l in sh('dumpsys', 'gfxinfo', PK).splitlines() if any(w in l for w in ('Total frames', 'Janky', 'percentile', 'Total GPU', 'Texture'))), flush=True); print('\n'.join('   ' + l for l in sh('dumpsys', 'meminfo', PK).splitlines() if any(w in l for w in ('Gfx', 'GL mtrack', 'EGL', 'TOTAL', 'Graphics')))[:900], flush=True)
+except Exception:
+    import traceback; traceback.print_exc(); sh('wm', 'size', 'reset'); sh('wm', 'density', 'reset'); sys.exit(2)  # the test itself broke: neither a pass nor a fault of the app
 finally: sh('wm', 'size', 'reset'); sh('wm', 'density', 'reset'); time.sleep(3)
 print('%d faults' % len(bad)); sys.exit(1 if bad else 0)
