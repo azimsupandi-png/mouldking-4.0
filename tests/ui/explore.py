@@ -135,7 +135,7 @@ class Explorer:
             n = {'id': 1}; await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': r['x'], 'y': r['y'], **n}]})
             for q in (8, 18, 30): await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': r['x'] + q * .6, 'y': r['y'] - q, **n}]}); await x.p.wait_for_timeout(16)
             await x.p.wait_for_timeout(60); x.felt = await x.p.evaluate('__sig()'); await x.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-        else: await x.touch(r['x'], r['y'], 45 if how == 'tap' else 760, i['bd'])
+        else: await x.touch(r['x'], r['y'], 45 if how == 'tap' else 760, i['bd'] or i['hold'])
         await x.still(); return True
     async def still(x):
         """until the screen has come to rest, a second and a half at most"""
@@ -222,7 +222,7 @@ class Explorer:
             if after[2]: x.msgs.add(after[2])
             same = after[:2] == before[:2] and len(x.dlg) == d0 and after[2] == before[2]
             if not same: x.live.add(i['k'].split('|')[0] + ('' if '|' in i['k'] and not i['cls'] else '|' + i['cls']))
-            if how == 'tap' and same and i['t'] not in ('range', 'drag') and not i['on'] and not (i['bd'] and x.felt != before[0]): x.dull[key] = (i, list(x.path))
+            if how == 'tap' and same and i['t'] not in ('range', 'drag') and not i['on'] and not ((i['bd'] or i['hold']) and x.felt != before[0]): x.dull[key] = (i, list(x.path))
             if how == 'hold' and not same and key in x.dull: x.hidden[key] = x.dull.pop(key)[0]['w']
             if 'stop' in after[3] and before[4] and not re.search(STOPWORDS, i['w'], re.I): x.fault('STOP', s, '%s: one tap ends the link to the hub, and the button does not say so' % i['k'])
             a = l; l = await x.look(); x.edge.setdefault('bar' if i['bar'] and i['k'][:6] != 'v2Pill' else s, {})[(i['k'], how)] = (l['state'], i['w']); saves = any(re.fullmatch(r'Save( changes)?', q['w']) for q in a['items'])
