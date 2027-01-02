@@ -4492,8 +4492,10 @@ html[data-ui=light] .p4{--trk:#CBD2DA}
 .cf-view::after{content:"";position:absolute;top:-6px;bottom:-6px;left:-3px;right:-3px}
 .cf-view svg,.cf-bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #mList.cf{--cw:min(57vw,236px);--p:min(33vw,140px);display:flex;grid-gap:0;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;
-  margin:0 calc(50% - 50vw);padding:16px calc(50vw - var(--p)/2) 26px;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+  margin:0 calc(50% - 50vw);padding:16px 0 26px calc(50vw - var(--p)/2);overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 #mList.cf::-webkit-scrollbar{display:none}
+/* the room after the last card is a piece of its own: an older WebView (83) leaves the right padding of a scroller out, so the last model could not reach the middle */
+#mList.cf::after{content:"";flex:0 0 calc(50vw - var(--p)/2)}
 .cf-s{flex:0 0 var(--p);width:var(--p);scroll-snap-align:center;position:relative;display:flex;justify-content:center;pointer-events:none}
 .cf-c{flex:0 0 var(--cw);width:var(--cw);position:relative;display:flex;pointer-events:auto;will-change:transform}
 .cf-c>.v2-mcard{flex:1 1 auto;width:100%;min-width:0;box-sizing:border-box;margin:0}
