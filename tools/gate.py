@@ -254,13 +254,13 @@ def explore(part):
 
 
 def unexplored(R):
-    """-> (what no finger reached and nobody gave a reason for, how many controls the app has, how many were reached, what has a reason)"""
+    """-> (what neither a finger nor a test of its own reached and nobody gave a reason for, how many controls the app has, how many a finger reached, how many only a test pressed, what has a reason)"""
     import explore as E; X = [x for n, x in R.items() if n.startswith('explore-')]
     al = ['%s %s' % (f, c) for f, c, _ in E.handlers(ROOT, [])]; got = {c for x in X for c in x.get('reached', [])}; why = told('controls'); tests = ''.join(open(f, encoding='utf-8').read() for f in glob.glob('tests/ui/test_*.py'))
-    left = [c for c in al if c not in got]; mute = set.intersection(*[set(x.get('silent', [])) for x in X]) if X else set(); wm = told('messages')
+    ran = {'%s %s' % (f, c) for f, c, z in E.handlers(ROOT, [{'cov': [(q, 0, '', 1) for n, x in R.items() if n.startswith('ui-') for q in x.get('ran', [])]}]) if z}; own = [c for c in al if c not in got and c in ran]; left = [c for c in al if c not in got and c not in ran]; mute = set.intersection(*[set(x.get('silent', [])) for x in X]) if X else set(); wm = told('messages')
     mute = [m for m in sorted(mute) if m.split(' says: ', 1)[-1].strip()[:28] not in tests]  # a message that a test reads word for word is tested
-    bad = ['page never opened: ' + p for p in E.pages(ROOT, [w for x in X for w in x.get('walks', [])]) if p not in why] + ['no finger reached: ' + c for c in left if c not in why] + ['never seen: ' + m for m in mute if m not in wm] + ['no such button: %s %s' % z for z in E.ways(ROOT, [x for x in X]) if '(looked on' in z[1]]
-    return bad, len(al), len(al) - len(left), [(c, why[c]) for c in left if c in why] + [(m, wm[m]) for m in mute if m in wm]
+    bad = ['page never opened: ' + p for p in E.pages(ROOT, [w for x in X for w in x.get('walks', [])]) if p not in why] + ['neither a finger nor a test reached: ' + c for c in left if c not in why] + ['never seen: ' + m for m in mute if m not in wm] + ['no such button: %s %s' % z for z in E.ways(ROOT, [x for x in X]) if '(looked on' in z[1]]
+    return bad, len(al), len(al) - len(left) - len(own), own, [(c, why[c]) for c in left if c in why] + [(m, wm[m]) for m in mute if m in wm]
 
 
 NEED = ['plan', 'jvm', 'leak', 'programs', 'gaps', 'oldtests', 'bugproof', 'audit-oppo-port', 'audit-redmi-port', 'audit-narrow-port', 'turn', 'backup', 'drive', 'claude'] + ['ui-%d' % i for i in range(1, UI_PARTS + 1)] + ['compare-%d' % i for i in range(1, CMP_PARTS + 1)] + ['explore-%d' % i for i in range(1, EXP_PARTS + 1)]
@@ -276,12 +276,12 @@ def verdict(d):
     for n in NEED:
         x = R.get(n); g = re.sub(r'-.*', '', n); s = 'tiada hasil' if not x else 'APK lain' if x['apk'] != apk else 'kod semakan lain' if n != 'plan' and x.get('key') != K[n] else '' if x['ok'] else 'GAGAL'; groups.setdefault(g, []).append(s)
         if s: why += ['%s: %s' % (n, s)] + ['    ' + str(y) for r in [x or {}] for y in (r.get('faults') or [z for q in r.get('runs', []) if not q['ok'] for z in [q['run']] + q['faults'][:6]])[:30]]
-    un, al, got, rest = unexplored(R)
+    un, al, got, own, rest = unexplored(R)
     if un: why += ['belum pernah disentuh, tanpa sebab: %d' % len(un)] + ['    ' + u for u in un[:400]]
     pl = load('release/plan.json', {}); cur = changes(open(JS, encoding='utf-8').read()); shaky = [t for x in R.values() for t in x.get('shaky', [])]; known = sorted({k for x in R.values() for k in x.get('known', []) if 'audit' in x['name']})
     checks = sum(x.get('checks', 0) for n, x in R.items() if n.startswith('ui')); screens = sum(x.get('screens', 0) for x in R.values()); bug = [y for y in load('release/bugs.json', []) if y.get('fixed', 0) > base()[0]]
     o = ['**Build %d %s.** Diukur dengan %s.' % (B, 'DITOLAK' if why else 'lulus semua sekatan', tag), '', '## Janji build ini'] + ['- %s%s' % (t, ''.join(' (%s)' % x['yes'] for x in pl.get('items', []) if t.startswith(x['news']))) for _, _, t in new_items(cur, base()[0])]
-    o += ['', '## Yang diuji'] + ['- %s %s%s' % ('❌' if any(s) else '✅', NAMES[g], {'ui': ': %d semakan' % checks, 'compare': ': %d skrin' % screens, 'explore': ': %d daripada %d kawalan dalam kod app disentuh, %d sentuhan' % (got, al, sum(w['presses'] for x in R.values() for w in x.get('walks', [])))}.get(g, '')) for g, s in groups.items()]
+    o += ['', '## Yang diuji'] + ['- %s %s%s' % ('❌' if any(s) else '✅', NAMES[g], {'ui': ': %d semakan' % checks, 'compare': ': %d skrin' % screens, 'explore': ': %d daripada %d kawalan dalam kod app disentuh jari, %d lagi hanya ditekan oleh ujiannya sendiri; %d sentuhan' % (got, al, len(own), sum(w['presses'] for x in R.values() for w in x.get('walks', [])))}.get(g, '')) for g, s in groups.items()]
     o += ['', '## Pepijat yang dibaiki, kini ujian kekal'] + ['- %s' % y['said'] for y in bug] if bug else []
     o += ['', '## Belum diuji'] + ['- ' + x for x in ['Hub sebenar, motor, servo dan sensor', 'Telefon sebenar: rasa sentuhan, getaran, Bluetooth, dan Android selain versi 11', 'Text size Small dan Large pada setiap page'] + pl.get('not_checked', [])]
     wy = {}

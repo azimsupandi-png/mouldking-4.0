@@ -54,11 +54,41 @@ async def reload(page, **k):
     seen in 376 and 377). A mark shows it: then what was kept is put back and the page is loaded once more. What the app forgets by itself is still found."""
     try: was = await page.evaluate("localStorage.setItem('gate_mark','1'),JSON.stringify(Object.assign({},localStorage))")
     except Exception: was = None
+    await took(page)
     for i in range(3):
         r = await page.reload0(**k)
         if not was or await page.evaluate("s=>{if(localStorage.getItem('gate_mark')){localStorage.removeItem('gate_mark');return 1}localStorage.clear();s=JSON.parse(s);for(var k in s) localStorage.setItem(k,s[k]);return 0}", was): break
         print('the test browser forgot what the page had kept; loaded once more', flush=True)
     return r
+
+
+RAN = set()  # where in app.js the functions start that ran in these tests: what no finger of the explorer reaches may still have a test of its own
+
+
+async def took(page):
+    """adds what this page has run so far"""
+    c = getattr(page, 'cov0', None)
+    if not c: return
+    try:
+        for s in (await asyncio.wait_for(c.send('Profiler.takePreciseCoverage'), 8))['result']:
+            if s['url'].endswith('/app.js'): RAN.update(f['ranges'][0]['startOffset'] for f in s['functions'] if f['ranges'][0]['count'])
+    except Exception: pass  # a page that was closed in the middle
+
+
+def watch():
+    """every page a test opens also says which functions of the app ran"""
+    from playwright.async_api import BrowserContext, Page
+    if hasattr(BrowserContext, 'new_page0'): return
+    BrowserContext.new_page0, BrowserContext.close0 = BrowserContext.new_page, BrowserContext.close
+    async def new_page(ctx, **k):
+        p = await ctx.new_page0(**k)
+        try: c = await ctx.new_cdp_session(p); await c.send('Profiler.enable'); await c.send('Profiler.startPreciseCoverage', {'callCount': False, 'detailed': False}); p.cov0 = c
+        except Exception: pass
+        return p
+    async def close(ctx, **k):
+        for p in ctx.pages: await took(p)
+        return await ctx.close0(**k)
+    BrowserContext.new_page, BrowserContext.close = new_page, close
 
 
 async def run(jobs, app, par):
@@ -84,6 +114,8 @@ async def run(jobs, app, par):
                 out[n]['t'] = round(time.time() - t0, 1)
                 print(('ok   ' if not out[n]['fail'] else 'FAIL ') + '%-22s %5.1f s  %d checks' % (n, out[n]['t'], out[n]['ok'] + len(out[n]['fail'])) + ''.join('\n       %s -> %s' % tuple(x) for x in out[n]['fail']), flush=True)
         await asyncio.gather(*[asyncio.create_task(one(n, f)) for n, f in todo])
+        for c in b.contexts:
+            for q in c.pages: await took(q)
         await b.close()
     return out
 
@@ -100,6 +132,7 @@ def main():
     if a.part:
         tj = os.path.join(HERE, 'times.json'); mine = set(split([n for _, l in jobs for n in l], a.part, json.load(open(tj)) if os.path.exists(tj) else {}))
         jobs = [(f, [n for n in l if n in mine]) for f, l in jobs]
+    if a.res: watch()
     r = asyncio.run(run(jobs, a.app, par)); bad = [n for n in r if r[n]['fail']]; shaky = []
     if bad:
         print('\nOnce more, one at a time: ' + ', '.join(bad)); s = asyncio.run(run([(f, [n for n in l if n in bad]) for f, l in jobs], a.app, 1))
@@ -111,7 +144,8 @@ def main():
     if a.json: json.dump({'tests': r, 'failed': bad, 'shaky': shaky}, open(a.json, 'w'), indent=0)
     if a.res:
         sys.path.insert(0, os.path.join(REPO, 'tools')); import gate
-        gate.result(a.res, not bad, checks=sum(x['ok'] for x in r.values()), shaky=shaky, times={n: x['t'] for n, x in r.items()}, faults=['%s: %s -> %s' % (n, y[0], y[1][:160]) for n in bad for y in r[n]['fail'][:4]])
+        print('%d functions of the app ran in these tests' % len(RAN))
+        gate.result(a.res, not bad, ran=sorted(RAN), checks=sum(x['ok'] for x in r.values()), shaky=shaky, times={n: x['t'] for n, x in r.items()}, faults=['%s: %s -> %s' % (n, y[0], y[1][:160]) for n in bad for y in r[n]['fail'][:4]])
     sys.exit(1 if bad else 0)
 
 
