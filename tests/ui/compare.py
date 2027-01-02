@@ -54,7 +54,7 @@ REST = os.environ.get('REST')  # REST=1: this build only, Animations On next to 
 # release/plan.json ("looks", written here by tools/gate.py). A line ends with " @size-theme-hub", so a difference can be meant for Light only.
 ALWAYS = [r"\| s-abt > #sNew\["] if not REST else [r"#sAnim\[", r"^LOOK \| s-disp"]
 _al = os.path.join(HERE, 'compare_allow.json')
-if REST: INIT = INIT.replace("s.textContent='", "s.textContent='.v2-hubpic i,.tlh-ph{display:none!important}", 1)  # two pictures that never rest: the waves round the hub and the phone that rocks on Tilt steering; with motion off they stand still, drawn on purpose
+if REST: INIT = INIT.replace("s.textContent='", "s.textContent='.v2-hubpic i,.tlh-ph{display:none!important}:root:not(#a):not(#b) .lv-stop{animation:none!important;filter:none!important}", 1)  # what never rests: the waves round the hub, the phone that rocks on Tilt steering and the red cards that blink while E-Stop is on; with motion off they stand still, drawn on purpose
 ALLOW = [{'match': x} for x in ALWAYS] + (json.load(open(_al)) if os.path.exists(_al) and not REST else [])
 found = {}; count = [0, 0]
 async def opn(b, root, anim='on'):
