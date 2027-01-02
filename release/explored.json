@@ -9,7 +9,8 @@
     "CUT | the narrowest screen | SMALL: # buttons",
     "CUT | the narrowest screen | SMALL: # / # ports",
     "CUT | the narrowest screen | ptx: Practice off",
-    "CUT | the narrowest screen | ws-chn: Left wheel"
+    "CUT | the narrowest screen | ws-chn: Left wheel",
+    "CUT | the narrowest screen | SPAN: #%"
    ]
   },
   {
@@ -29,6 +30,10 @@
     "CUT | every screen | SMALL: Alert # min · hold to reset",
     "CUT | the narrowest screen | SMALL: Speed · trim · join",
     "CUT | every screen | SMALL: Speed · trim · join",
+    "CUT | the narrowest screen | SMALL: # s limit · tap to change",
+    "CUT | every screen | SMALL: # s limit · tap to change",
+    "CUT | the narrowest screen | ws-chn: Right wheel",
+    "CUT | every screen | ws-chn: Right wheel",
     "CUT | the narrowest screen | B: Hub # · M# · Mi Builder C#",
     "CUT | every screen | B: Hub # · M# · Mi Builder C#"
    ]
@@ -44,6 +49,8 @@
     "DEAD | drive | dialk|~2 does nothing that can be seen",
     "DEAD | drive > p4Links:All links # controls, live | p3-sv.p4-fx|# to fix does nothing that can be seen",
     "DEAD | drive/side > pge.pgl | pge-ib.pgl-fit|Whole program does nothing that can be seen",
+    "DEAD | home/side/edit > pge.pgl | pge-ib.pgl-fit|Whole program does nothing that can be seen",
+    "DEAD | drive/side/edit > pge.pgl | pge-ib.pgl-fit|Whole program does nothing that can be seen",
     "DEAD | home/side > pge.pgl | pge-ib.pgl-fit|Whole program does nothing that can be seen"
    ]
   },
@@ -51,6 +58,31 @@
    "why": "Adding a hub to a model that is linked stops the link, and only the status at the top shows it. So since before 396; told to the owner on Jan 2 as one to ask about.",
    "items": [
     "STOP | h-hubs | btn.v2-icbtn|Add: one tap ends the link to the hub, and the button does not say so"
+   ]
+  },
+  {
+   "why": "Edit on a phone held sideways: the first tap picks the widget, and its channel is then changed in the bar of tools. So since the sideways Edit was made, and the same in 395.",
+   "items": [
+    "HIT | home/side/edit | bdw-chip.tap|Change channel lies under boardGrid",
+    "HIT | home/side/edit | bdw-chip.tap|Change channel~2 lies under boardGrid",
+    "HIT | home/side/edit | bdw-chip.tap|Change channel~3 lies under boardGrid",
+    "HIT | home/side/edit + msBar | bdw-chip.tap|Change channel lies under boardGrid",
+    "HIT | home/side/edit + msBar | bdw-chip.tap|Change channel~2 lies under boardGrid",
+    "HIT | home/side/edit + msBar | bdw-chip.tap|Change channel~3 lies under boardGrid",
+    "HIT | drive/side/edit | bdw-chip.tap|Change channel lies under boardGrid",
+    "HIT | drive/side/edit | bdw-chip.tap|Change channel~2 lies under boardGrid",
+    "HIT | drive/side/edit | bdw-chip.tap|Change channel~3 lies under boardGrid",
+    "HIT | drive/side/edit + msBar | bdw-chip.tap|Change channel lies under boardGrid",
+    "HIT | drive/side/edit + msBar | bdw-chip.tap|Change channel~2 lies under boardGrid",
+    "HIT | drive/side/edit + msBar | bdw-chip.tap|Change channel~3 lies under boardGrid"
+   ]
+  },
+  {
+   "why": "The list of channels on a narrow phone held sideways goes past the bottom, so None and Names can't be reached there (upright they can). So since before 396; told to the owner on Jan 2, not one of the sixteen.",
+   "items": [
+    "EDGE | chPop | chpop goes past the screen: bottom",
+    "EDGE | chPop | btn.chp-n|Names › outside the screen, and it cannot be scrolled to",
+    "EDGE | chPop | btn|None outside the screen, and it cannot be scrolled to"
    ]
   }
  ],

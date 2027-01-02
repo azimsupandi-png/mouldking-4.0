@@ -77,6 +77,71 @@
    "news": "The guided tour: every card lies whole on the s",
    "why": "Only the build number on Settings > Help & about, 395 now 396; a larger difference still counts",
    "match": "^LOOK \\| s-abt\\b.* \\| (\\d\\d|1[0-4]\\d) px differ"
+  },
+  {
+   "news": "A tap on the hub button at the top shows",
+   "why": "A tap on the status now opens the panel with Disconnect in it; 395 ended the link at once, so the page behind it differs",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| [^|]*#v2Pill\\[[^|]*\\| "
+  },
+  {
+   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
+   "why": "Only the bar at the top: Sending and its waves where Active or Hub active and the bars stood",
+   "match": "^LOOK \\| [^|]+\\| \\d+ px differ in \\(\\d+, \\d+, \\d+, [1-5]\\d\\)"
+  },
+  {
+   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
+   "why": "The same button at the top, a few px narrower or wider with its new word",
+   "match": "^TAP \\| [^|]+\\| (#v2Pill\\[[^|]*|nothing) now (#v2Pill\\[[^|]*|nothing), \\d+ places at \\(\\d+, [1-4]?\\d\\)"
+  },
+  {
+   "news": "An MK 4.0, 5.0 or 6.0 hub never answers ",
+   "why": "The same button at the top with its new word",
+   "match": "^PARTS \\| [^|]+\\| different buttons: \\[\\[0, '#v2Pill\\[[^\\]]*\\]'\\]\\]"
+  },
+  {
+   "news": "Programs and the settings no longer comp",
+   "why": "The label New is gone from settings that came with builds 294 to 318; the rows stand as high as the others",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| s-(disp|hub|snd)\\b"
+  },
+  {
+   "news": "Home says how much power the motors real",
+   "why": "The third profile is called Sport here too; it was Full",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (s-saf|safety)\\b[^|]*\\| (button\\.lp-c\\[Full|\\d+ px)"
+  },
+  {
+   "news": "Programs and the settings no longer comp",
+   "why": "The line about repeating says what to do, not what it used to be",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| d-seq\\b"
+  },
+  {
+   "news": "Hub wiring: the app offers to fill in the ",
+   "why": "The offer to fill in the parts stands above the picture, and everything under it moves down",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| (h-wire|h-wck > #tsNoPartsGo)\\b"
+  },
+  {
+   "news": "New model: Pro yellow and Dark carbon exc",
+   "why": "Two more ready boards, E-Stop on three boards, and Edit with its bar at the bottom",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| tpl\\b"
+  },
+  {
+   "news": "Connect with a LEGO, Mi, H4.0 or H6.0 hu",
+   "why": "The sheet that finds hubs: its button is called Find hubs",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| h-hubs > #hubGo\\["
+  },
+  {
+   "news": "Hold the name of a joystick and tap Sett",
+   "why": "The settings of a joystick keep every change at once; Done where Save stood",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| drive > #dtLinks\\[[^|]*Settings of Drive"
+  },
+  {
+   "news": "Home says how much power the motors real",
+   "why": "The line with the real power under the drive modes",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| home\\b[^|#]*\\| "
+  },
+  {
+   "news": "Edit board, upright: Done is in the top bar, and",
+   "why": "Edit with Done in the top bar and the tools at the bottom",
+   "match": "^(LOOK|TAP|SCROLL|PARTS) \\| drive > #bdEdit\\["
   }
  ],
  "retired": [
