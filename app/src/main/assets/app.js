@@ -3040,7 +3040,7 @@ try{
     var rows=it.vh==='tank'?[['Drive',[['c','Left wheel'],['d','Right wheel']]]]:it.vh==='own'?[['Outputs',OUTS]]:[['Drive',[['c','Drive'],['c2','Second motor']]],['Steer',[['d','Steer']]]];
     rows.forEach(function(rw){var r=mk('div','','veh-row'+(o4?' veh-o4':''));r.appendChild(mk('span',rw[0],'veh-rl'));
       rw[1].forEach(function(o){var v=typeof it[o[0]]==='number'?it[o[0]]:-1,b=mk('button','','btn ws-chb'),nmv=v>=0?vehChName(v):'';b.type='button';b.setAttribute('aria-label',rw[0]+': '+(v>=0?tagOf(v)+' '+nmv:'none'));
-        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?nmv:(o[0]==='c2'?'Second motor':'None'),'ws-chn'));
+        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?nmv:(o[0]==='c2'?'2nd motor':'None'),'ws-chn'));
         b.addEventListener('click',function(){chList(it,o[0],function(nv){chApply(it,o[0],nv,again)})});r.appendChild(b)});
       box.appendChild(r)});
     // Custom: what each direction does to each output (the old Mi Stick setting, now on the joystick itself)
@@ -13487,7 +13487,7 @@ return API;
       pl._st=st;
       pl.setAttribute('data-st',st);pl.setAttribute('data-bt',S.bt===false?'off':'on');
       // build 397: words that did not fit beside the phone battery, shorter; the long ones stay for a screen reader and on the cards
-      v2T(pl.querySelector('.ptx'),({'Permission denied':'No permission','Bluetooth was switched off':'Bluetooth off','Bluetooth is off':'Bluetooth off','BLE advertising not supported':'Not supported'})[ptx]||ptx.replace(/^Reconnecting in /,'Retry in '));v2Tog(pl,'pflt',!!real&&!S.connected&&!!hubMsg);v2Rings(pl,st,real);
+      v2T(pl.querySelector('.ptx'),({'Permission denied':'No permission','Bluetooth was switched off':'Bluetooth off','Bluetooth is off':'Bluetooth off','BLE advertising not supported':'Not supported'})[ptx]||ptx.replace(/^Reconnecting in /,'Retry in '));v2Tog(pl,'pflt',!!real&&!S.connected&&(!!hubMsg||V2.v==='drive'&&activeSlots().length>2));v2Rings(pl,st,real);
       var sg=pl.querySelector('.psig');if(sg){var ow=st==='on'&&real&&hubOneWay(),lv=st==='on'&&real&&!ow&&LK.lvl?LK.lvl:'',wv=pl.querySelector('.pwv');if(wv&&wv.hidden===ow) wv.hidden=!ow;pl.classList.toggle('pmany',ow&&many);pl.classList.toggle('ptx3',ow&&!lkd&&activeSlots().length>2);if(sg.hidden===!!lv) sg.hidden=!lv;if(lv&&sg.getAttribute('data-l')!==lv){sg.setAttribute('data-l',lv);sg.setAttribute('aria-label',lv==='ok'?'Link steady':lv==='warn'?'Link: check':'Link problem')}}
       var hb=$('#hbat'),bm=hb&&!hb.hidden?(hb.textContent.match(/(\d+)%/)||[]):[];
       var pb=pl.querySelector('.pbat');pb.hidden=!bm[1];v2T(pb.querySelector('b'),bm[1]?bm[1]+'%':'');pb.classList.toggle('low',!!(hb&&hb.classList.contains('low')));
@@ -15866,9 +15866,9 @@ return API;
     var H=[{n:'Drive mode: '+(md?MDN[+md.getAttribute('data-lp')]:'own limit'),v:C.limit,g:function(){v2Go('home');var b=document.querySelector('#dMode [aria-pressed=true]');if(b) setTimeout(function(){mdOpen(+b.getAttribute('data-lp'),b)},250);else v2Go('safety')}}];
     if(kd) H.push({n:'Kids mode',v:k.lim,g:function(){v2Go('settings')}});if(sticks&&zn<100) H.push({n:'Stick range, all joysticks',v:zn,g:function(){v2Go('safety');setTimeout(function(){var z=$('#zoneSel');if(z) z.closest('label').scrollIntoView({block:'center'})},200)}});
     if(hi<0) lo=hi=Math.min(C.limit,kd?k.lim:100);
-    // which controls get which figure, in words a newcomer reads: "Joysticks get 50%, other controls 100%"
-    var low=G.filter(function(q){return q.v<lo+1}),oth=G.filter(function(q){return q.v>=lo+1}),l0=Math.round(lo),h0=Math.round(hi),nm=low.every(function(q){return q.n===low[0].n})&&low[0]&&low[0].n,who=low.every(function(q){return q.s})&&!oth.some(function(q){return q.s})?'Joysticks get':nm&&nm.length<15&&!oth.some(function(q){return q.n===nm})?nm+' gets':'';
-    var up=oth.some(function(q){return q.v<hi-1})?'up to ':'',w=l0===h0?'All controls get up to '+l0+'%':who?who+' '+l0+'%, other controls '+up+h0+'%':'Some controls get only '+l0+'%';
+    // which controls get which figure, in words a newcomer reads: "Joysticks 50%, the rest 100%"
+    var low=G.filter(function(q){return q.v<lo+1}),oth=G.filter(function(q){return q.v>=lo+1}),l0=Math.round(lo),h0=Math.round(hi),nm=low.every(function(q){return q.n===low[0].n})&&low[0]&&low[0].n,who=low.every(function(q){return q.s})&&!oth.some(function(q){return q.s})?'Joysticks':nm&&nm.length<15&&!oth.some(function(q){return q.n===nm})?nm:'';
+    var up=oth.some(function(q){return q.v<hi-1})?'up to ':'',w=l0===h0?'All controls get up to '+l0+'%':who?who+' '+l0+'%, the rest '+up+h0+'%':'Some controls get only '+l0+'%';
     return {lo:l0,hi:h0,w:w,L:H.concat(M,L)}}
   function pwrPaint(){var row=$('#dMode');if(!row) return;var b=$('#pwrLn');if(!b){b=nwEl('button','pw-ln');b.type='button';b.id='pwrLn';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg><span><b></b><small></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
       b.addEventListener('click',function(){feedback('tap');pwrSheet()});row.parentNode.insertBefore(b,row.nextSibling)}
@@ -18583,7 +18583,7 @@ try{
     root.classList.toggle('v2-hidehd',!h);root.classList.toggle('v2-hideft',!f);
   }
   function step(){raf=0;
-    if(!root.hasAttribute('data-v')||root.classList.contains('dash')){show(true,true);lastY=window.scrollY||0;acc=0;return}
+    if(!root.hasAttribute('data-v')||root.classList.contains('dash')||root.classList.contains('eb-on')){show(true,true);lastY=window.scrollY||0;acc=0;return}
     var y=window.scrollY||0,d=y-lastY;lastY=y;
     if(y<40){acc=0;show(true,true);return}
     if((d>0)!==(acc>0)) acc=0;acc+=d;

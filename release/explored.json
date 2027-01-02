@@ -9,11 +9,9 @@
     "CUT | the narrowest screen | SMALL: # buttons",
     "CUT | the narrowest screen | SMALL: # / # ports",
     "CUT | the narrowest screen | ptx: Practice off",
-    "CUT | the narrowest screen | ws-chn: Left wheel",
     "CUT | the narrowest screen | SPAN: #%",
     "CUT | the narrowest screen | SMALL: # hubs",
     "CUT | the narrowest screen | ptx: Active",
-    "CUT | the narrowest screen | ptx: Tap to connect",
     "CUT | the narrowest screen | SMALL: File",
     "CUT | the narrowest screen | SMALL: Share"
    ]
@@ -21,30 +19,8 @@
   {
    "why": "These words end in dots also at 360 px, since before 397. A change of the look needs the owner's yes: told on Jan 2, with the other things found beside the sixteen.",
    "items": [
-    "CUT | the narrowest screen | ptx: Permission denied",
-    "CUT | every screen | ptx: Permission denied",
-    "CUT | the narrowest screen | ptx: Reconnecting in #…",
-    "CUT | every screen | ptx: Reconnecting in #…",
-    "CUT | the narrowest screen | ptx: Bluetooth was switched off",
-    "CUT | every screen | ptx: Bluetooth was switched off",
-    "CUT | the narrowest screen | ws-chn: Add a second motor",
-    "CUT | every screen | ws-chn: Add a second motor",
-    "CUT | the narrowest screen | li-sub: Reverse speed, servo, end stops",
-    "CUT | every screen | li-sub: Reverse speed, servo, end stops",
-    "CUT | the narrowest screen | SMALL: Alert # min · hold to reset",
-    "CUT | every screen | SMALL: Alert # min · hold to reset",
     "CUT | the narrowest screen | SMALL: Speed · trim · join",
-    "CUT | every screen | SMALL: Speed · trim · join",
-    "CUT | the narrowest screen | SPAN: HUB POWER",
-    "CUT | every screen | SPAN: HUB POWER",
-    "CUT | the narrowest screen | um: Program from Claude not kept",
-    "CUT | every screen | um: Program from Claude not kept",
-    "CUT | the narrowest screen | SMALL: # s limit · tap to change",
-    "CUT | every screen | SMALL: # s limit · tap to change",
-    "CUT | the narrowest screen | ws-chn: Right wheel",
-    "CUT | every screen | ws-chn: Right wheel",
-    "CUT | the narrowest screen | B: Hub # · M# · Mi Builder C#",
-    "CUT | every screen | B: Hub # · M# · Mi Builder C#"
+    "CUT | every screen | SMALL: Speed · trim · join"
    ]
   },
   {

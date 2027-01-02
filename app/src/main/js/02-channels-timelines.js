@@ -1359,7 +1359,7 @@
     var rows=it.vh==='tank'?[['Drive',[['c','Left wheel'],['d','Right wheel']]]]:it.vh==='own'?[['Outputs',OUTS]]:[['Drive',[['c','Drive'],['c2','Second motor']]],['Steer',[['d','Steer']]]];
     rows.forEach(function(rw){var r=mk('div','','veh-row'+(o4?' veh-o4':''));r.appendChild(mk('span',rw[0],'veh-rl'));
       rw[1].forEach(function(o){var v=typeof it[o[0]]==='number'?it[o[0]]:-1,b=mk('button','','btn ws-chb'),nmv=v>=0?vehChName(v):'';b.type='button';b.setAttribute('aria-label',rw[0]+': '+(v>=0?tagOf(v)+' '+nmv:'none'));
-        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?nmv:(o[0]==='c2'?'Second motor':'None'),'ws-chn'));
+        b.appendChild(mk('i',v>=0?tagOf(v):'+','bdw-chip'));b.appendChild(mk('span',v>=0?nmv:(o[0]==='c2'?'2nd motor':'None'),'ws-chn'));
         b.addEventListener('click',function(){chList(it,o[0],function(nv){chApply(it,o[0],nv,again)})});r.appendChild(b)});
       box.appendChild(r)});
     // Custom: what each direction does to each output (the old Mi Stick setting, now on the joystick itself)

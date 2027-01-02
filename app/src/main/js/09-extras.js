@@ -2649,7 +2649,7 @@ try{
     root.classList.toggle('v2-hidehd',!h);root.classList.toggle('v2-hideft',!f);
   }
   function step(){raf=0;
-    if(!root.hasAttribute('data-v')||root.classList.contains('dash')){show(true,true);lastY=window.scrollY||0;acc=0;return}
+    if(!root.hasAttribute('data-v')||root.classList.contains('dash')||root.classList.contains('eb-on')){show(true,true);lastY=window.scrollY||0;acc=0;return}
     var y=window.scrollY||0,d=y-lastY;lastY=y;
     if(y<40){acc=0;show(true,true);return}
     if((d>0)!==(acc>0)) acc=0;acc+=d;
