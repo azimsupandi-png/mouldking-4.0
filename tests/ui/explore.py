@@ -56,11 +56,13 @@ WORLDS['full'] = dict(active='m1', profiles=[prof(1, 'Car', CAR, **FULL), prof(2
 WORLDS['tech'] = dict(active='m1', profiles=[prof(1, 'Lego car', CAR, (24, 6, 6), (0, -1, -1), hubA=[{'a': 'AA:BB:CC:DD:EE:01', 'n': 'Technic Hub'}, None, None], pf=['lg_l', 'lg_l', 'lg_cd', 'lg_xl'])], prefs={'seen': True, 'wn': 9999})
 SCOPES = {  # the app in parts, so that they can go side by side: which pages, which starts, the way in, and (size, hub linked). A page that no part holds is found by pages()
     'news': (r'^(home|drive)', 'car tech mi', []), 'guide': (r'guide', 'first', []), 'home': (r'^home(?!.*guide)', 'car', []), 'homel': (r'^home(?!.*guide)', 'full', ['Home'], 'oppo', True), 'hubs': (r'^h-hubs', 'car tech mi', ['Hubs & names']), 'tests': (r'^h-(wck|cal|bud|prob|help)', 'car', ['Home', 'Tests'], 'oppo', True), 'wire': (r'^h-(wire|diag)', 'car tech', ['Hub wiring']),
-    'drive': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'car cab', ['Drive']), 'drivel': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'full tech mi', ['Drive'], 'oppo', True), 'side': (r'^\w+/side(?!/edit)', 'full cab', [], 'oppo-side', True), 'sedit': (r'^\w+/side/edit', 'full', ['More', 'Edit board'], 'oppo-side'), 'edit': (r'^drive(/edit|.*(gEdit|chList|p4Feel))(?!.*p3)', 'car', ['Drive', 'Edit board']),
+    'drive': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'car cab', ['Drive']), 'drivel': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4Feel))', 'full tech mi', ['Drive'], 'oppo', True), 'side': (r'^\w+/side(?!/edit)', 'full cab', [], 'oppo-side', True), 'sedit': (r'^\w+/side/edit', 'full', ['More', 'Edit board'], 'oppo-side'), 'sbar': (r'^\w+/side/edit(?!.*(p3|msBar|gEdit|ch[LPS]|p4Feel|v2QS|pge|d-seq))', 'bar', ['More', 'Edit board'], 'oppo-side'), 'edit': (r'^drive(/edit|.*(gEdit|chList|p4Feel))(?!.*p3)', 'car', ['Drive', 'Edit board']),
     'kinds': (r'^drive(?!/edit)(?!.*(p3|pge|gEdit|chList|p4))', KW, ['Drive'], 'oppo', True), 'kset': (r'^drive(/edit|.*(gEdit|p4Feel|vsSheet|dsSheet|jc))(?!.*p3)', KW, ['Drive', 'Edit board']), 'pick': (r'p3', 'car', ['Drive', 'Edit board', 'Add a widget']),
     'models': (r'^(models|tpl)', 'car', ['Models']), 'medit': (r'^medit', 'car', ['Models', 'hold Car', 'Model settings']), 'chans': (r'^m-ch', 'car tech', ['Models', 'hold ', 'Model settings', 'Channels & motors']),
     'set': (r'^(settings|s-|m-app|m-log)', 'car', ['Settings']), 'safe': (r'^safety', 'car', ['Settings', 'Safety', 'Limits & auto-stop']), 'backup': (r'^backup', 'car', ['Settings', 'Backup & data']),
     'rec': (r'^(d-rec)', 'full', ['Drive', 'Record 2 recordings'], 'oppo', True), 'tools': (r'^m-tilt', 'full', ['Drive', 'Tilt steer On'], 'oppo', True), 'quick': (r'^d-qa', 'full', ['Drive', 'Quick actions 2'], 'oppo', True), 'pad': (r'^m-pad', 'car', ['Drive', 'Gamepad']), 'prog': (r'^d-seq(?!.*pge)', 'full', ['Drive', 'Programs'], 'oppo', True), 'block': (r'pge', 'full', ['Drive', 'Programs'])}
+
+WORLDS['bar'] = dict(active='m1', profiles=[prof(1, 'Car', board({'k': 'd', 'c': 0, 'd': 1, 'e': 2, 'f': 3}), **FULL), prof(2, 'Digger', EXC)], prefs={'seen': True, 'wn': 9999})  # one widget: what the tool bar of the phone held sideways leads to
 
 
 class Explorer:
@@ -116,7 +118,7 @@ class Explorer:
         x.dlg = []
         await x.p.evaluate("s=>sessionStorage.setItem('__back',s)", x.keep); await x.p.reload(); await x.ready(); x.errs.clear()
         for key, label, how in path:
-            if how == 'back': await x.p.evaluate('window.mk6Back&&mk6Back()'); await x.still(); continue
+            if how == 'back': x.path.append((key, label, how)); await x.p.evaluate('window.mk6Back&&mk6Back()'); await x.still(); continue
             l = await x.p.evaluate('__look()'); i = next((q for q in l['items'] if q['k'] == key), None)
             if i and not await x.press(i, how):  # a message stands on it: closed first, as a person would
                 hide = x.last.get('toast') and next((q for q in l['items'] if re.match(r'Hide this message|Close|×', q['w'])), None)
